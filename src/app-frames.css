@@ -320,6 +320,7 @@
   border: 1px solid var(--edge);
 }
 .toolbar .seg button {
+  flex-basis: auto;
   padding-inline: 17px;
 }
 .button-row {

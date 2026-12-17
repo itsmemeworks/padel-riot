@@ -67,7 +67,7 @@ npm run setup -- --new-link
 
 Use the original environment. This replaces any unused setup URL and authorises **one new squad**. Existing squads and push keys remain. To get back into an existing squad use a linked device or its private recovery link.
 
-For a typical release, stop the server, take a snapshot, update the checkout, run `npm ci` and `npm run check`, and restart with the original environment. SQLite applies numbered migrations once at startup. Skip setup during a normal upgrade.
+Follow the [archive upgrade and rollback guide](archives.md#upgrade-an-existing-host) before updating. Keep the old build and a tested snapshot together. SQLite applies numbered migrations at startup. Reuse the original environment and skip setup.
 
 ## Backup and restore
 
@@ -75,7 +75,7 @@ For a typical release, stop the server, take a snapshot, update the checkout, ru
 npm run backup
 ```
 
-This checks the source and writes a timestamped SQLite snapshot under `./backups/`. To pick a private destination, pass a new filename with `npm run backup -- /path/to/new.sqlite`. Keep a separate protected copy of the matching `host.json`. Store the two together in your backup system with access restricted to operators. Backups contain player data, session digests, push subscriptions and signing keys.
+This writes and checks a timestamped SQLite snapshot under `./backups/`. To pick a private destination, pass a new filename with `npm run backup -- /path/to/new.sqlite`. Keep a separate protected copy of the matching `host.json`. Store the two together in your backup system with access restricted to operators. Backups contain player data, session digests, push subscriptions and signing keys.
 
 Restore to an empty directory on a trusted machine. Keep the old data directory untouched. Stop the service before switching it to a restored copy.
 
@@ -90,12 +90,12 @@ Restore checks the snapshot and refuses to overwrite a database or its sidecars.
 
 ## Quick diagnosis
 
-| Symptom                                    | Check                                                                                                                                                                                      |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Web page returns 421 or a save returns 403 | Match the full origin, preserve Host and Origin, and use the exact hostname in the printed link. `localhost` and `127.0.0.1` differ.                                                       |
-| Setup says the host is already configured  | Check `RIOT_DATA` and use the existing recovery or device link. Use `--new-link` only to provision a fresh squad.                                                                          |
-| Another screen has stopped updating        | Bring the app to the foreground, check its connection banner and verify the proxy allows long requests. A normal idle poll lasts roughly ten seconds.                                      |
-| No background alerts                       | Check the HTTPS keys, device permission and installation guidance in **My account → Alerts**. Use **Send test alert**. Live updates while open work independently.                         |
-| A large upload fails                       | Start with the exact template, 100 rows or fewer and a file of 180 KB or less. A single request is capped at 225,000 bytes. The beta limits a stored squad to under 1,810,000 UTF-8 bytes. |
+| Symptom                                    | Check                                                                                                                                                                                                             |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web page returns 421 or a save returns 403 | Match the full origin, preserve Host and Origin, and use the exact hostname in the printed link. `localhost` and `127.0.0.1` differ.                                                                              |
+| Setup says the host is already configured  | Check `RIOT_DATA` and use the existing recovery or device link. Use `--new-link` only to provision a fresh squad.                                                                                                 |
+| Another screen has stopped updating        | Bring the app to the foreground, check its connection banner and verify the proxy allows long requests. A normal idle poll lasts roughly ten seconds.                                                             |
+| No background alerts                       | Check the HTTPS keys, device permission and installation guidance in **My account → Alerts**. Use **Send test alert**. Live updates while open work independently.                                                |
+| A large upload fails                       | Start with the exact template, 100 rows or fewer and a file of 180 KB or less. A single request is capped at 225,000 bytes. Check the host’s [archive budget](archives.md#set-an-optional-budget) and disk space. |
 
 See [security and reporting](../SECURITY.md) for the trust boundary and [Worker setup](worker.md) for the alternative runtime.

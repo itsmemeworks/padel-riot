@@ -63,6 +63,8 @@ export type Game = Booking & {
   cup?: ID
   imported?: boolean
   cancelled?: boolean
+  // Count on summary pages. Only an open match downloads its conversation.
+  messageCount?: number
   messages?: { id: string; at: number; by: ID; text: string }[]
   seen?: Record<ID, string>
 }
@@ -105,7 +107,19 @@ export type Group = {
 }
 export type RequestInfo = { id: ID; name: string; code: string; until: number }
 export type DeviceInfo = { id: string; label: string; created: number; current: boolean; push: boolean }
+export type Space = {
+  matches: number
+  gameBytes: number
+  chatBytes: number
+  photoBytes: number
+  receiptBytes: number
+}
+export const archiveSize = (s: Space) => s.gameBytes + s.chatBytes + s.photoBytes + s.receiptBytes
 export type Board = {
+  space?: Space
+  archiveBudget?: number
+  latestDraw?: RecordOfDraw
+  detail?: ID
   group: Group
   me: ID
   revision: number
@@ -123,7 +137,7 @@ export const player = (g: Group, id: ID) => g.players.find((p) => p.id === id)
 export const name = (g: Group, id: ID) => player(g, id)?.name ?? (id ? 'Former player' : 'Open spot')
 export const names = (g: Group, list: ID[], separator = ' & ') =>
   list.map((p) => name(g, p)).join(separator)
-export const hasFour = (m: Game) => m.slots.length === 4 && m.slots.every(Boolean)
+export const hasFour = (m: Pick<Game, 'slots'>) => m.slots.length === 4 && m.slots.every(Boolean)
 export const available = (g: Group, m: Game) => ids(g).filter((id) => m.answers[id] === true)
 export const responded = (g: Group, m: Game) =>
   ids(g).filter((id) => typeof m.answers[id] === 'boolean').length

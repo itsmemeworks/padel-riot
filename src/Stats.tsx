@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Activity,
   Award,
@@ -29,6 +29,8 @@ import {
   selectPeriod,
   leaderboard,
   record,
+  outcome,
+  percent,
   tips,
   carry,
   duos,
@@ -95,10 +97,14 @@ function Overview({ rows, games }: { rows: Line[]; games: Game[] }) {
 function Trend({ entry }: { entry: Line }) {
   const { g, go } = useClub(),
     played = entry.played
-  const series = played.map((_, i) => {
-    const games = played.slice(Math.max(0, i - 9), i + 1)
-    return record(games, entry.id).rate
-  })
+  const series = useMemo(() => {
+    let wins = 0
+    return played.map((m, i) => {
+      wins += Number(outcome(m, entry.id) === 'W')
+      if (i >= 10) wins -= Number(outcome(played[i - 10], entry.id) === 'W')
+      return percent(wins, Math.min(i + 1, 10))
+    })
+  }, [played, entry.id])
   const [highlight, set] = useState<number>()
   const position = Math.min(played.length - 1, highlight ?? played.length - 1)
   if (!played.length) return <p>No results yet for this player.</p>
@@ -595,6 +601,24 @@ function Picks({ members, games }: { members: Player[]; games: Game[] }) {
     </section>
   )
 }
+function PersonalResults({ matches }: { matches: Game[] }) {
+  const [count, more] = useState(12)
+  return (
+    <>
+      {matches
+        .slice(-count)
+        .reverse()
+        .map((m) => (
+          <Result m={m} key={m.id} />
+        ))}
+      {count < matches.length && (
+        <button className="btn soft older-results" onClick={() => more((n) => n + 12)}>
+          Show older results · {matches.length - count} left
+        </button>
+      )}
+    </>
+  )
+}
 function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
   const { g, now, go } = useClub()
   const goals = targets(g, id, now)
@@ -672,10 +696,7 @@ function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
       <section className="card">
         <h2>Results</h2>
         {r.total ? (
-          r.played
-            .slice()
-            .reverse()
-            .map((m) => <Result m={m} key={m.id} />)
+          <PersonalResults key={id + '-' + r.total} matches={r.played} />
         ) : (
           <p>No matches in this period.</p>
         )}
@@ -684,7 +705,7 @@ function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
   )
 }
 export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
-  const { g, me, go, now } = useClub()
+  const { g, me, go, now, games: confirmedGames } = useClub()
   const [period, select] = useState<Period>(() => {
     try {
       return (sessionStorage.getItem('period:' + g.id) as Period) || 'all'
@@ -692,7 +713,12 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
       return 'all'
     }
   })
-  const games = selectPeriod(g, period, now)
+  const thisYear = localTime(now).day.slice(0, 4)
+  const years = [...new Set(confirmedGames.map((m) => m.day.slice(0, 4)).filter((y) => y < thisYear))]
+    .sort()
+    .reverse()
+  const chosen = period.length === 4 && period !== 'year' && !years.includes(period) ? 'all' : period
+  const games = selectPeriod(g, chosen, now)
   const members = g.players.filter((p) => !p.retired || games.some((m) => m.slots.includes(p.id)))
   const rows = leaderboard(members, games)
   return (
@@ -702,12 +728,13 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
       action={
         <Select
           label="Stats period"
-          value={period}
+          value={chosen}
           options={[
             ['all', 'All time'],
             ['year', 'This year'],
             ['90', '90 days'],
             ['30', '30 days'],
+            ...years.map((y) => [y as Period, y] as const),
           ]}
           onChange={(n) => {
             select(n)
@@ -746,7 +773,7 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
                 className="plain"
                 disabled={!games.length}
                 onClick={() =>
-                  download(exportCSV(g, games), 'padel-riot-' + period + '.csv', 'text/csv')
+                  download(exportCSV(g, games), 'padel-riot-' + chosen + '.csv', 'text/csv')
                 }
               >
                 <Download />

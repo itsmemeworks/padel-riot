@@ -2,6 +2,7 @@
 // cookie, request body or private snapshot, even on failure.
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import { DatabaseSync } from 'node:sqlite'
 import { mkdtempSync, rmSync, statSync, copyFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -54,11 +55,12 @@ async function stop() {
   child = undefined
 }
 const cookie = new Map()
-async function api(status, payload, query = '') {
+async function api(status, payload, query = '', accept = 'gzip', compression = false) {
   const r = await fetch(url + '/api/riot' + query, {
     method: payload ? 'POST' : 'GET',
     headers: {
       Origin: url,
+      'Accept-Encoding': accept,
       'X-Riot': '1',
       'Content-Type': 'application/json',
       Cookie: [...cookie.values()].join('; '),
@@ -66,6 +68,8 @@ async function api(status, payload, query = '') {
     body: payload ? JSON.stringify(payload) : undefined,
   })
   assert.equal(r.status, status)
+  assert.equal(r.headers.get('content-encoding'), compression ? 'gzip' : null)
+  if (compression) assert.match(r.headers.get('vary'), /Accept-Encoding/)
   const session = r.headers.get('set-cookie')?.split(';')[0]
   if (session) cookie.set(session.split('=')[0], session)
   assert.match(r.headers.get('cache-control'), /no-store/)
@@ -112,10 +116,42 @@ try {
   assert.notEqual(second === first, true)
   await api(201, create('Fridays', second))
   assert.equal((await api(200)).lobby.groups.length, 2)
+  const historyQuery = '?sync=2&group=' + id
+  const venues = []
+  let revision = one.board.revision
+  for (let i = 0; i < 14; i++) {
+    const venue = 'Example Padel ' + (i + 1)
+    venues.push(venue)
+    const action = {
+      type: 'book',
+      booking: {
+        day: '2090-10-' + String(1 + i).padStart(2, '0'),
+        time: '15:00',
+        minutes: 90,
+        venue,
+        court: 'Court A',
+        link: '',
+      },
+    }
+    const saved = await api(200, { op: 'action', group: id, revision, action }, '?sync=2')
+    assert.ok(saved.game)
+    revision++
+  }
+  const active = await api(200, undefined, historyQuery, 'br, gzip', true)
+  assert.equal(active.board.revision, revision)
+  assert.equal(active.board.space.matches, venues.length)
+  const expanded = await api(200, undefined, historyQuery, 'gzip;q=0, identity')
+  assert.deepEqual(expanded.board.group.games, active.board.group.games)
   run(dir, 'snapshot', 'backup', file)
   assert.throws(() => run(dir, 'snapshot', 'backup', file))
   if (process.platform !== 'win32') assert.equal(statSync(file).mode & 0o077, 0)
   await stop()
+  const missing = join(tmp, 'missing.sqlite')
+  copyFileSync(file, missing)
+  const broken = new DatabaseSync(missing)
+  broken.exec('DELETE FROM riot_matches WHERE rowid=(SELECT min(rowid) FROM riot_matches)')
+  broken.close()
+  assert.throws(() => run(recover, 'snapshot', 'restore', missing))
   run(recover, 'snapshot', 'restore', file)
   assert.throws(() => run(recover, 'snapshot', 'restore', file))
   copyFileSync(join(dir, 'host.json'), join(recover, 'host.json'))
@@ -123,11 +159,14 @@ try {
   const restored = await api(200)
   assert.deepEqual(restored.lobby.groups.map((g) => g.name).sort(), ['Fridays', 'Wednesdays'])
   assert.equal((await api(200, undefined, '?group=' + id)).board.me, one.board.me)
+  const archive = await api(200, undefined, historyQuery, 'gzip', true)
+  assert.deepEqual(archive.board.group.games, active.board.group.games)
+  assert.deepEqual(archive.board.space, active.board.space)
   await api(400, create('Reused after restore', second))
   cookie.clear()
   await api(403, undefined, '?group=' + id)
   console.log(
-    'Host verified · private setup, two groups, link rotation, persistence, SQLite backup and restore.',
+    'Host verified · private setup, two groups, link rotation, compressed history, SQLite backup and restore.',
   )
 } finally {
   await stop()

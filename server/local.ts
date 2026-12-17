@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync, readdirSync } from 'node:fs'
-import type { Row, Store } from './store.js'
+import { groupStore } from './store.js'
 export function sqliteStore(file: string) {
   const db = new DatabaseSync(file)
   db.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;')
@@ -19,36 +19,22 @@ export function sqliteStore(file: string) {
       throw e
     }
   }
-  const store: Store = {
-    async read(id) {
-      return db.prepare('SELECT id,rev,body FROM riot_groups WHERE id=?').get(id) as unknown as
-        | Row
-        | undefined
+  const store = groupStore({
+    async all<T>(q: { sql: string; args: (string | number | null)[] }) {
+      return db.prepare(q.sql).all(...q.args) as T[]
     },
-    async revision(id) {
-      return db.prepare('SELECT rev FROM riot_groups WHERE id=?').get(id)?.rev as number | undefined
+    async batch(stmts) {
+      db.exec('BEGIN IMMEDIATE')
+      try {
+        let count = 0
+        for (const q of stmts) count = Number(db.prepare(q.sql).run(...q.args).changes)
+        db.exec('COMMIT')
+        return count
+      } catch (e) {
+        db.exec('ROLLBACK')
+        throw e
+      }
     },
-    async insert(id, body, key) {
-      return (
-        db
-          .prepare('INSERT OR IGNORE INTO riot_groups(id,rev,body,bootstrap) VALUES(?,1,?,?)')
-          .run(id, body, key).changes === 1
-      )
-    },
-    async save(id, rev, body) {
-      return (
-        db.prepare('UPDATE riot_groups SET rev=rev+1,body=? WHERE id=? AND rev=?').run(body, id, rev)
-          .changes === 1
-      )
-    },
-    async limit(bucket, until, now) {
-      db.prepare('DELETE FROM riot_limits WHERE until <= ?').run(now)
-      return db
-        .prepare(
-          'INSERT INTO riot_limits(bucket,count,until) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 RETURNING count',
-        )
-        .get(bucket, until)!.count as number
-    },
-  }
-  return { store, db }
+  })
+  return { db, store }
 }

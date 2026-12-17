@@ -25,6 +25,7 @@
     "db:local": "wrangler d1 migrations apply DB --local",
     "format": "prettier --write .",
     "check:format": "prettier --check .",
+    "test:years": "tsx test/years.ts && tsx test/years.ts --worker",
     "test:host": "node scripts/check-host.mjs",
     "test:worker": "node scripts/check-worker.mjs"
   },

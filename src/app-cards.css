@@ -502,3 +502,221 @@
     box-shadow: 0 0 0 1px var(--pop);
   }
 }
+
+.archive-bar,
+.archive-filters,
+.result-pager,
+.archive-count,
+.archive-storage dt {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.archive-bar {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.archive-jump {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.archive-jump small:has(+ .sel) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.archive-jump select,
+.archive-bar small,
+.result-pager {
+  font-variant-numeric: tabular-nums;
+}
+.archive-filters {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.archive-filters .sel {
+  max-width: 224px;
+}
+.result-pager {
+  justify-content: center;
+  margin-top: 24px;
+  gap: 12px;
+}
+.result-pager .sel {
+  width: fit-content;
+}
+.result-pager .btn {
+  min-width: 94px;
+}
+.older-results {
+  margin-top: 15px;
+  width: 100%;
+}
+.history-progress {
+  width: 100%;
+  accent-color: var(--pop);
+}
+.archive-count strong {
+  font: 400 2.6rem/1.1 var(--title);
+  letter-spacing: -0.01em;
+  color: var(--pop);
+}
+.archive-count span {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.archive-count small {
+  display: block;
+  letter-spacing: 0;
+}
+.archive-storage .card-head {
+  margin: 0;
+}
+.archive-storage .card-head strong {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+}
+.archive-storage [data-part='0'] {
+  background: var(--pop);
+}
+.archive-storage [data-part='1'] {
+  background: #a379ff;
+}
+.archive-storage [data-part='2'] {
+  background: #24c5c4;
+}
+.archive-storage [data-part='3'] {
+  background: #ff9864;
+}
+.archive-storage dl,
+.archive-storage dd {
+  margin: 0;
+}
+.archive-storage dl {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+}
+.archive-storage dl > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  font-size: 0.92rem;
+  flex-wrap: wrap;
+}
+.archive-storage dt {
+  color: var(--muted);
+  gap: 7px;
+}
+.archive-storage dd {
+  font-weight: 710;
+  font-variant-numeric: tabular-nums;
+}
+.archive-storage dt i {
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+}
+.size-chart {
+  height: 12px;
+  border-radius: 10px;
+  background: var(--edge);
+  overflow: hidden;
+  display: flex;
+}
+.size-chart i {
+  transition: width 0.4s ease;
+}
+.app .decade-preview {
+  border-radius: var(--r);
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 100% 0, #815bfe7a, transparent 62%),
+    linear-gradient(137deg, #1635c9, #31138b);
+  color: white;
+}
+.app .decade-preview .btn {
+  background: var(--lime);
+  color: #101523;
+  justify-self: start;
+}
+.app .decade-preview h2 svg {
+  color: var(--lime);
+}
+.app .decade-preview p {
+  color: #f3f4ff;
+}
+@media (hover: hover) {
+  .app .decade-preview .btn:hover {
+    background: white;
+  }
+}
+@media (max-width: 1040px) {
+  .archive-storage dl {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .archive-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .archive-filters .sel {
+    max-width: none;
+  }
+  .archive-filters {
+    display: contents;
+  }
+  .archive-jump {
+    justify-content: flex-end;
+  }
+  .archive-jump .sel {
+    width: 100%;
+  }
+  .archive-jump .sel select {
+    font-size: 0.87rem;
+    padding-inline: 9px 28px;
+  }
+  .archive-jump .sel svg {
+    right: 8px;
+  }
+  .archive-filters .sel select,
+  .result-pager .sel select {
+    font-size: 0.94rem;
+    padding-left: 10px;
+    padding-right: 29px;
+  }
+  .result-pager {
+    gap: 8px;
+  }
+  .result-pager .btn {
+    min-width: 0;
+  }
+  .app .decade-preview {
+    padding: 20px;
+  }
+}
+
+.app .budget-warn {
+  display: grid;
+  gap: 6px;
+}
+.archive-storage summary {
+  color: var(--pop);
+  cursor: pointer;
+  font-weight: 700;
+  padding: 10px 0;
+}
+.archive-storage details p {
+  line-height: 1.5;
+  font-size: 0.93rem;
+}

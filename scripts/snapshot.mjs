@@ -8,7 +8,30 @@ process.umask(0o077)
 function check(db) {
   if (db.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok')
     throw Error('SQLite consistency check failed.')
-  db.prepare('SELECT id,rev,body FROM riot_groups LIMIT 1').get()
+  for (const { id, body } of db.prepare('SELECT id,body FROM riot_groups').iterate()) {
+    const state = JSON.parse(body)
+    if (state.deleted || (state.group && state.format === undefined)) continue
+    const space = state.archive?.space
+    if (state.format !== 2 || !space || state.club?.id !== id) throw Error('Unrecognised data format.')
+    for (const [table, key] of [
+      ['riot_matches', 'gameBytes'],
+      ['riot_chats', 'chatBytes'],
+      ['riot_photos', 'photoBytes'],
+      ['riot_draws', 'receiptBytes'],
+    ]) {
+      const stored = db
+        .prepare(
+          'SELECT count(*) AS rows,coalesce(sum(length(CAST(body AS BLOB))),0) AS bytes FROM ' +
+            table +
+            ' WHERE squad=?',
+        )
+        .get(id)
+      if (stored.bytes !== space[key] || (key === 'gameBytes' && stored.rows !== space.matches))
+        throw Error(
+          'Archive data is incomplete. Use another snapshot and investigate the source database.',
+        )
+    }
+  }
 }
 if (op === 'backup') {
   const out = resolve(
@@ -18,10 +41,14 @@ if (op === 'backup') {
   if (!existsSync(file) || existsSync(out))
     throw Error('Check the source database and choose a new backup path.')
   const db = new DatabaseSync(file, { readOnly: true })
-  check(db)
   await backup(db, out)
   db.close()
   chmodSync(out, 0o600)
+  // Verify the immutable copy, so a concurrent result on the running
+  // host cannot change the counters between verification queries.
+  const copy = new DatabaseSync(out, { readOnly: true })
+  check(copy)
+  copy.close()
   console.log('Private snapshot saved to ' + out + '. Keep host.json safe separately.')
 } else if (op === 'restore' && path) {
   if (['', '-wal', '-shm'].some((x) => existsSync(file + x)))

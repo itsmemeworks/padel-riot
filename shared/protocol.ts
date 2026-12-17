@@ -3,6 +3,13 @@ export type Lobby = { operator: boolean; groups: { id: ID; name: string; pending
 export type KeyResult = { kind: 'invite' | 'link' | 'recovery'; value: string; until?: number }
 export type Reply = {
   board?: Board
+  sync?: {
+    after: number
+    cursor?: { rev: number; game: string }
+    photos: boolean
+    resetChat: boolean
+    count: number
+  }
   waiting?: { code: string; name: string; until: number }
   lobby?: Lobby
   error?: string

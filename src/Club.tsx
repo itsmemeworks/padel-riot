@@ -148,9 +148,15 @@ function Inbox() {
   )
 }
 function Content() {
-  const { path, g, admin, go } = useClub()
+  const { path, g, admin, go, board, demo, status } = useClub()
   const [section, id, sub] = path.split('/')
   const m = g.games.find((x) => x.id === id && !x.cancelled)
+  if (!demo && m && ['match', 'chat', 'receipts', 'edit'].includes(section) && board.detail !== m.id)
+    return (
+      <Page title="Match">
+        <p role="status">{status === 'offline' ? 'Reconnecting to the squad…' : 'Opening match…'}</p>
+      </Page>
+    )
   switch (section) {
     case '':
       return <Home />
@@ -305,6 +311,7 @@ export default function Club(props: ClubProps) {
     ? (cmd, id) => {
         try {
           props.demo!(cmd, id)
+          if (cmd === 'decade') toast('944 more results. Still calling it a friendly?')
           if (['cup', 'round', 'approve', 'reset'].includes(cmd))
             toast(cmd === 'reset' ? 'Fresh demo ready' : 'Demo results updated')
         } catch (e) {
@@ -322,11 +329,15 @@ export default function Club(props: ClubProps) {
   }
   const played = useRef<Set<string> | undefined>(undefined)
   useEffect(() => {
-    const records = g.games
-      .filter((m) => !m.cancelled)
-      .flatMap((m) => m.records)
-      .filter((r) => ['lottery', 'shuffle'].includes(r.kind))
-      .sort((a, b) => b.at - a.at)
+    const records = !props.demo
+      ? board.latestDraw
+        ? [board.latestDraw]
+        : []
+      : g.games
+          .filter((m) => !m.cancelled)
+          .flatMap((m) => m.records)
+          .filter((r) => ['lottery', 'shuffle'].includes(r.kind))
+          .sort((a, b) => b.at - a.at)
     const r = records.find((x) => played.current && !played.current.has(x.id))
     played.current = new Set(records.map((x) => x.id))
     if (!r || now - r.at > 8000) return

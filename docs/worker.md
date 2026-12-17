@@ -51,6 +51,8 @@ npx wrangler deploy --config wrangler.private.jsonc \
 
 Keep the same secrets on subsequent deployments. To provision a different squad use `npm run setup:worker -- --new-link` with the original environment, then update the Worker secrets. The old digest remains active remotely until the update is deployed.
 
+For an existing database, follow the [upgrade and rollback instructions](archives.md#upgrade-an-existing-host) first. See the [optional per-squad storage budget](archives.md#set-an-optional-budget) for operators sharing a database.
+
 ## Acceptance checks
 
 - Check the access policy in a signed-out browser before using a real name. Check that the demo works inside the gate.

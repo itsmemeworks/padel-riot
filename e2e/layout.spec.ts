@@ -10,6 +10,7 @@ const paths = [
   'demo/book',
   'demo/history',
   'demo/matches',
+  'demo/matches/results',
   'demo/achievements/p0',
   'demo/stats',
   'demo/stats/pairs',

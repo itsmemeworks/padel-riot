@@ -2,8 +2,10 @@ import { createServer } from 'node:http'
 import { existsSync, readFileSync, mkdirSync, statSync } from 'node:fs'
 import { resolve, join, extname, sep } from 'node:path'
 import { handle, type Runtime } from './api.js'
+import { archiveBudget } from './archive.js'
 import { sqliteStore } from './local.js'
 const dev = process.argv.includes('--dev')
+const budget = archiveBudget(process.env.RIOT_ARCHIVE_MB)
 const port = Number(process.env.PORT || 5198)
 const host = dev ? '127.0.0.1' : process.env.HOST || '127.0.0.1'
 const origin = new URL(
@@ -97,6 +99,12 @@ const server = createServer(async (req, res) => {
       const runtime: Runtime = {
         store,
         operator: dev,
+        archiveBudget: budget,
+        gzip: req.headers['accept-encoding']
+          ?.split(',')
+          .some((token) =>
+            /^\s*gzip(?:\s*;\s*q=(?:1(?:\.0{0,3})?|0\.\d{0,2}[1-9]\d{0,2}))?\s*$/i.test(token),
+          ),
         ip: req.socket.remoteAddress,
         origin: origin.origin,
         secure: origin.protocol === 'https:',

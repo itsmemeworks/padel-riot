@@ -7,6 +7,8 @@ import {
   ChevronDown,
   ChevronUp,
   CircleUserRound,
+  Database,
+  CalendarRange,
   Download,
   FlaskConical,
   KeyRound,
@@ -29,7 +31,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react'
-import { active, player, name, ids } from '../shared/model.js'
+import { active, player, name, ids, archiveSize } from '../shared/model.js'
 import { currentCup } from '../shared/rotation.js'
 import { record } from '../shared/stats.js'
 import { exportCSV } from '../shared/csv.js'
@@ -379,6 +381,103 @@ function Order() {
     </section>
   )
 }
+function fileSize(amount: number) {
+  if (!amount) return '0 KB'
+  if (amount < 1000) return '<1 KB'
+  return amount < 1000000
+    ? Math.round(amount / 1000).toLocaleString() + ' KB'
+    : (amount / 1000000).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' MB'
+}
+function Storage() {
+  const { board } = useClub()
+  const cost = board.space
+  if (!cost) return null
+  const parts = [
+    ['Matches', cost.gameBytes],
+    ['Draw records', cost.receiptBytes],
+    ['Match chat', cost.chatBytes],
+    ['Photos', cost.photoBytes],
+  ] as const
+  const total = archiveSize(cost)
+  const budget = board.archiveBudget
+  const near = budget && total >= budget * 0.8
+  return (
+    <section className="card stack archive-storage">
+      <div className="card-head">
+        <h2>
+          <Database /> Squad storage
+        </h2>
+        <strong>{fileSize(total)}</strong>
+      </div>
+      {budget && (
+        <div className={near ? 'hint warn budget-warn' : 'side-by'}>
+          <b>
+            {Math.floor((100 * total) / budget)}% of {fileSize(budget)} allocated
+          </b>
+          {near ? (
+            <span>
+              {total >= budget * 0.9
+                ? 'Photo, chat and import space is limited.'
+                : 'Getting close to the space reserved for matches.'}{' '}
+              Ask the host for more room. Scores and reviews can still be saved while the database has
+              space.
+            </span>
+          ) : (
+            <small>10% reserved for matches</small>
+          )}
+        </div>
+      )}
+      <div className="size-chart" aria-hidden="true">
+        {parts.map(([label, n], i) => (
+          <i key={label} data-part={i} style={{ width: (100 * n) / (total || 1) + '%' }} />
+        ))}
+      </div>
+      <dl>
+        {parts.map(([label, n], i) => (
+          <div key={label}>
+            <dt>
+              <i data-part={i} />
+              {label}
+            </dt>
+            <dd>{fileSize(n)}</dd>
+          </div>
+        ))}
+      </dl>
+      <small>
+        Sizes show saved data across every season. Your host’s database also stores account details and
+        indexes. A CSV or backup leaves storage unchanged.
+      </small>
+      <details>
+        <summary>How can I make more room?</summary>
+        <p>
+          Ask your host to increase storage first. Players can remove their own photos. Turning off chat
+          or photos in Squad settings permanently clears that content for everyone. Results and draw
+          records stay put.
+        </p>
+      </details>
+    </section>
+  )
+}
+function Decade() {
+  const { demo, g, go } = useClub()
+  if (!demo) return null
+  const added = g.games.some((m) => m.id.startsWith('decade-'))
+  return (
+    <section className="decade-preview stack">
+      <h2>
+        <CalendarRange /> {added ? 'Ten years on court' : 'Try a decade'}
+      </h2>
+      <p>
+        {added
+          ? 'Ten years of evidence. Pick the year you remember being good.'
+          : 'Add 944 earlier matches to the demo. Plenty of time to settle a rivalry. Or keep it going.'}
+      </p>
+      <button className="btn soft" onClick={() => (added ? go('matches/results') : demo('decade'))}>
+        {added ? 'Browse by year' : 'Add ten years of results'}
+      </button>
+    </section>
+  )
+}
 export function Organiser() {
   const { board, g, me, now, go, busy, demo, send, move, games } = useClub()
   const [s, update] = useState(g.settings),
@@ -438,7 +537,24 @@ export function Organiser() {
               <Download />
               Match history
             </h2>
-            <p>Bring past results into this squad or save a copy of your confirmed matches.</p>
+            <div className="archive-count">
+              <strong>{games.length.toLocaleString()}</strong>
+              <span>
+                {games.length === 1 ? 'confirmed match' : 'confirmed matches'}
+                {games.length > 0 && (
+                  <small>
+                    {games.at(-1)!.day.substring(0, 4) === games[0].day.substring(0, 4)
+                      ? games[0].day.substring(0, 4)
+                      : games.at(-1)!.day.substring(0, 4) + ' – ' + games[0].day.substring(0, 4)}
+                  </small>
+                )}
+              </span>
+            </div>
+            {!!games.length && (
+              <button className="plain" onClick={() => go('matches/results')}>
+                Browse results
+              </button>
+            )}
             <div className="button-row">
               <button className="btn soft" onClick={() => go('history')}>
                 Add results
@@ -452,6 +568,7 @@ export function Organiser() {
               </button>
             </div>
           </section>
+          {demo ? <Decade /> : <Storage />}
           <Order key={g.order.join()} />
         </div>
         <aside className="stack">
@@ -784,6 +901,7 @@ export function Account() {
               >
                 Start fresh demo
               </button>
+              <Decade />
             </section>
           ) : (
             <a href="#demo" className="btn soft">

@@ -1,87 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sqliteStore } from '../server/local.js'
-import { handle, digest, secret, type Runtime } from '../server/api.js'
+import { make, data } from './host.js'
+import { digest, secret } from '../server/api.js'
 import { verifyRecords } from '../shared/rotation.js'
-import type { Reply } from '../shared/protocol.js'
 import type { Action } from '../shared/schema.js'
 import { HOUR, uid, localTime } from '../shared/model.js'
 import { validPush } from '../server/push.js'
-const origin = 'https://squad.example'
-const data = {
-  name: 'The Test Club',
-  admin: 'Liv',
-  settings: { capacity: 8, chat: true, history: false, photos: false, venue: 'The club' },
-}
-const make = () => {
-  const { store, db } = sqliteStore(':memory:')
-  let at = Date.parse('2026-11-05T10:00:00Z')
-  const rt: Runtime = { secure: true, operator: true, store, now: () => at }
-  function client() {
-    const cookies = new Map<string, string>()
-    let gid = ''
-    async function hit(body?: object, query = '', expected = 200, headers: Record<string, string> = {}) {
-      const req = new Request(origin + '/api/riot' + query, {
-        method: body ? 'POST' : 'GET',
-        headers: {
-          origin,
-          'Content-Type': 'application/json',
-          'X-Riot': '1',
-          cookie: Array.from(cookies, ([k, v]) => k + '=' + v).join('; '),
-          ...headers,
-        },
-        body: body ? JSON.stringify(body) : undefined,
-      })
-      const r = await handle(req, rt)
-      const json = (await r.json()) as Reply
-      assert.equal(r.status, expected, json.error || 'unexpected status')
-      assert.match(r.headers.get('cache-control')!, /no-store/)
-      const cookie = r.headers.get('set-cookie')
-      if (cookie) {
-        assert.match(cookie, /^__Host-riot-.*HttpOnly; SameSite=Lax;.*Secure/)
-        const [k, v] = cookie.split(';')[0].split('=')
-        if (v) cookies.set(k, v)
-        else cookies.delete(k)
-      }
-      if (json.board) gid = json.board.group.id
-      return json
-    }
-    const post = (body: object, status = 200) => hit({ group: gid, ...body }, '', status)
-    const get = async (group = gid, status = 200) => hit(undefined, '?group=' + group, status)
-    const act = async (action: Action, status = 200, revision?: number) =>
-      post({ op: 'action', action, revision: revision || (await get()).board!.revision }, status)
-    const create = async (setup?: string, status = 201) =>
-      hit({ op: 'create', data: { ...data, setup } }, '', status)
-    return { get, hit, post, act, create }
-  }
-  async function squad(n = 5) {
-    const admin = client()
-    const created = await admin.create()
-    const token = (await admin.post({ op: 'issue', kind: 'invite' })).token!.value
-    const group = created.board!.group.id
-    const members = [admin]
-    for (let i = 1; i < n; i++) {
-      const member = client()
-      members.push(member)
-      const join = await member.post({ op: 'join', name: 'A' + i, group, token })
-      assert.deepEqual(Object.keys(join), ['waiting'])
-      const pending = (await admin.get()).board!.pending.at(-1)!
-      assert.equal(pending.code, join.waiting!.code)
-      await admin.post({ op: 'decide', id: pending.id, accept: true })
-      assert.ok((await member.get(group)).board)
-    }
-    return { members, admin, group, token, recovery: created.token!.value }
-  }
-  return {
-    client,
-    rt,
-    db,
-    squad,
-    advance: (t: number) => {
-      at += t
-    },
-  }
-}
 test('bootstrap token is required, used once across a race and never returned', async () => {
   const { client, rt, db } = make()
   rt.operator = false

@@ -126,9 +126,41 @@ try {
   const live = (await api(undefined, 200, entrant.session, query)).json.board
   assert.equal(live.group.players.length, 2)
   assert.equal(live.pending.length, 0)
+  const match = {
+    type: 'book',
+    booking: {
+      day: '2090-08-12',
+      time: '19:00',
+      minutes: 90,
+      venue: 'Test Padel',
+      court: 'Three',
+      link: 'https://app.playtomic.com/t/test-case',
+    },
+  }
+  const submit = (action, revision, session = owner.session, status = 200) =>
+    api({ op: 'action', group, action, revision }, status, session, '?sync=2')
+  const booked = await submit(match, live.revision)
+  const game = booked.json.game
+  assert.ok(game)
+  await submit(
+    { ...match, booking: { ...match.booking, day: '2090-08-15' } },
+    live.revision + 1,
+    owner.session,
+    400,
+  )
+  await submit({ type: 'post', game, text: 'See you on court' }, live.revision + 1, entrant.session)
+  const updates = query + '&sync=2&after=' + live.revision
+  const feed = (await api(undefined, 200, owner.session, updates)).json
+  assert.equal(feed.board.space.matches, 1)
+  assert.equal(feed.board.group.games[0].messageCount, 1)
+  assert.equal(feed.board.group.games[0].messages, undefined)
+  assert.ok(feed.board.space.chatBytes > 0)
+  const detail = (await api(undefined, 200, entrant.session, updates + '&focus=' + game)).json
+  assert.equal(detail.board.space, undefined)
+  assert.equal(detail.board.group.games[0].messages[0].text, 'See you on court')
   await api(undefined, 403, '', query)
   console.log(
-    'Local Worker verified · private setup, D1 migrations, invite approval, restricted sessions and assets.',
+    'Local Worker verified · private setup, D1 migrations, invite approval, booking, duplicate detection, chat deltas, restricted sessions and assets.',
   )
 } finally {
   if (worker && worker.exitCode == null) {

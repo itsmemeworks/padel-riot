@@ -1,3 +1,4 @@
+import { archiveBudget } from './archive.js'
 import { handle } from './api.js'
 import { d1Store } from './store.js'
 import type { Keys } from './push.js'
@@ -5,6 +6,7 @@ interface Env {
   DB: D1Database
   ASSETS: Fetcher
   RIOT_SETUP_HASH?: string
+  RIOT_ARCHIVE_MB?: string
   RIOT_VAPID?: string
 }
 export default {
@@ -14,6 +16,7 @@ export default {
       const keys: Keys | undefined = env.RIOT_VAPID ? JSON.parse(env.RIOT_VAPID) : undefined
       return handle(request, {
         store: d1Store(env.DB),
+        archiveBudget: archiveBudget(env.RIOT_ARCHIVE_MB),
         secure: url.protocol === 'https:',
         origin: url.origin,
         setupHash: env.RIOT_SETUP_HASH,

@@ -82,9 +82,12 @@ Each squad has its own roster, results and access. The beta handles **one court 
 npm run check
 npm run test:host
 npm run test:worker
+npm run test:years
 npx playwright install chromium webkit
 npm run test:e2e
 ```
+
+**Ten years of “I’m usually better than this.”** Open **Demo → Squad → Admin → Try a decade** to jump from 96 to 1,040 results. Filter by year or player and replay the table. The [archive guide](docs/archives.md) covers storage use, backups and a 2,080-match test on both hosts.
 
 The browser suite puts six friends in separate sessions and checks they all saw exactly the same draw. It runs its own server on port 5218. The SQLite and Worker checks create disposable stores. See the [testing notes](CONTRIBUTING.md) for details.
 

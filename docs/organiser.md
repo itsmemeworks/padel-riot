@@ -74,6 +74,7 @@ Import at most 100 rows and 180 KB per file. The app checks duplicates and rejec
 
 ### Before you hand over
 
+- [Browse by year and player and check squad storage](archives.md) in **Squad → Admin**. If your host has set an allowance, you’ll see how much you’re using.
 - Export confirmed results from the organiser panel. A CSV leaves out profiles, invitations, device sessions, messages and receipts. The host needs a separate [backup](self-hosting.md#backup-and-restore).
 - Turning chat or photos off removes that content from the live squad. Removing a member signs out their devices and keeps historical results.
 - **Offer organiser role** gives the selected player 24 hours to accept. Once accepted, they receive a new recovery link. Old recovery and device links, outstanding invites and pending requests are invalidated.

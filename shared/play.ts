@@ -19,7 +19,7 @@ import {
   scoreLine,
   player,
 } from './model.js'
-import { currentCup, lock, assign, respond, audit, unique } from './rotation.js'
+import { type Turn, currentCup, lock, assign, respond, audit, unique } from './rotation.js'
 import type { Action } from './schema.js'
 export function notify(g: Group, title: string, body: string, at: number, m?: Game, audience?: ID[]) {
   g.notices.unshift({ id: uid(), title, body, at, game: m?.id, read: [], audience })
@@ -52,6 +52,7 @@ export function change(
   me: ID,
   a: Action,
   at = Date.now(),
+  turns?: Turn[],
 ): { game?: string; draw?: RecordOfDraw } {
   const admin = me === g.owner,
     person = player(g, me)
@@ -238,7 +239,7 @@ export function change(
         admin || m.by === me || m.answers[me] === true,
         'Reply first or ask the organiser to lock the four.',
       )
-      draw = lock(g, m, me, at, a.mode, a.friendly)
+      draw = lock(g, m, me, at, a.mode, a.friendly, turns)
       notify(
         g,
         'The four are locked',

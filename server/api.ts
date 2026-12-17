@@ -1,6 +1,19 @@
 import { z } from 'zod'
 import type { PushSubscription } from '@block65/webcrypto-web-push'
-import type { Store } from './store.js'
+import { changes, type Store } from './store.js'
+import {
+  decode,
+  encode,
+  emptyArchive,
+  checkLegacySize,
+  reserveSpace,
+  incremental,
+  loadForChange,
+  loadView,
+  track,
+  type Archive,
+  type Projection,
+} from './archive.js'
 import { type Keys, sendPush, validPush } from './push.js'
 import {
   initial,
@@ -8,6 +21,7 @@ import {
   RuleError,
   requireOK,
   active,
+  archiveSize,
   HOUR,
   name,
   player,
@@ -32,6 +46,7 @@ type Device = {
 type Pending = RequestInfo & { session: string; label: string }
 type Credential = { hash: string; until: number; player?: ID }
 type State = {
+  archive?: Archive
   group: Group
   devices: Device[]
   requests: Pending[]
@@ -43,6 +58,8 @@ type State = {
 }
 export type Runtime = {
   store: Store
+  archiveBudget?: number
+  gzip?: boolean
   operator?: boolean
   setupHash?: string
   ip?: string
@@ -112,18 +129,8 @@ function compare(a: string | undefined, b: string) {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
   return !diff
 }
-function read(raw: string): State {
-  return JSON.parse(raw)
-}
-function encode(state: State) {
-  const s = JSON.stringify(state)
-  requireOK(
-    enc.encode(s).length < 1_810_000,
-    'Squad storage is full. Export a backup before adding more results or photos.',
-  )
-  return s
-}
-function json(data: Reply, status = 200, cookie?: string) {
+const read = (raw: string) => decode<State>(raw)
+function json(data: Reply, status = 200, cookie?: string, gzip = false) {
   const headers = new Headers({
     'Content-Type': 'application/json',
     'Cache-Control': 'private, no-store',
@@ -131,7 +138,18 @@ function json(data: Reply, status = 200, cookie?: string) {
     Vary: 'Cookie',
   })
   if (cookie) headers.set('Set-Cookie', cookie)
-  return new Response(JSON.stringify(data), { status, headers })
+  const body = JSON.stringify(data)
+  // Only the Node host opts in, on a history GET without pending
+  // approval codes. Never compress setup, device or recovery secrets.
+  if (data.sync && data.board && !data.board.pending.length) {
+    headers.set('Vary', 'Cookie, Accept-Encoding')
+    if (gzip && body.length >= 4096) {
+      headers.set('Content-Encoding', 'gzip')
+      const stream = new Response(body).body!.pipeThrough(new CompressionStream('gzip'))
+      return new Response(stream, { status, headers })
+    }
+  }
+  return new Response(body, { status, headers })
 }
 function prefix(rt: Runtime) {
   return (rt.secure ? '__Host-' : '') + 'riot-'
@@ -191,7 +209,14 @@ function device(s: State, hash: string) {
 function allowed(key: Credential | undefined, hash: string, now: number) {
   return key && key.until > now && compare(key.hash, hash)
 }
-function snapshot(s: State, hash: string, rev: number, now: number, rt: Runtime): Reply {
+function snapshot(
+  s: State,
+  hash: string,
+  rev: number,
+  now: number,
+  rt: Runtime,
+  view: Projection = {},
+): Reply {
   const d = device(s, hash)
   if (!d) {
     const request = s.requests.find((r) => r.session === hash && r.until > now)
@@ -204,6 +229,11 @@ function snapshot(s: State, hash: string, rev: number, now: number, rt: Runtime)
     me: d.player,
     now,
     revision: rev,
+    space: owner ? s.archive?.space : undefined,
+    archiveBudget: owner ? rt.archiveBudget : undefined,
+    latestDraw:
+      s.archive?.latestDraw && now - s.archive.latestDraw.at < 9000 ? s.archive.latestDraw : undefined,
+    detail: view.detail,
     pending: owner
       ? s.requests
           .filter((r) => r.until > now)
@@ -219,7 +249,29 @@ function snapshot(s: State, hash: string, rev: number, now: number, rt: Runtime)
         ? s.handover
         : undefined,
   }
-  return { board }
+  return { board, sync: view.sync }
+}
+
+async function currentView(rt: Runtime, u: URL, id: string, hash: string, at: number): Promise<Reply> {
+  for (let tries = 0; tries < 6; tries++) {
+    const row = await rt.store.read(id)
+    requireOK(row, ACCESS)
+    const s = read(row.body)
+    requireOK(s.group, ACCESS)
+    if (!device(s, hash)) return snapshot(s, hash, row.rev, at, rt)
+    if (!s.archive) {
+      // Lazy, lossless upgrade only after membership is verified. A race
+      // leaves either the intact old state or exactly one archived copy.
+      const delta = track(s)(row.rev + 1)
+      await rt.store.save(id, row.rev, encode(s), delta)
+      continue
+    }
+    const view = await loadView(rt.store, s, u, row.rev, at)
+    // Refuse a torn view, including when this device has just been revoked.
+    if ((await rt.store.revision(id)) !== row.rev) continue
+    return snapshot(s, hash, row.rev, at, rt, view)
+  }
+  return { error: 'The squad is busy. Try opening it again.', errorCode: 'conflict' }
 }
 async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }>, at: number) {
   const hash = await digest(a.data.setup || '')
@@ -239,6 +291,7 @@ async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }
   g.publicKey = await crypto.subtle.exportKey('jwk', pair.publicKey)
   const recovery = secret()
   const s: State = {
+    archive: emptyArchive(),
     group: g,
     devices: [{ id: uid(), label: label(req), created: at, player: me, hash: session }],
     requests: [],
@@ -288,6 +341,7 @@ async function update(
   at: number,
 ) {
   const id = a.group
+  const paged = incremental(new URL(req.url))
   for (let attempt = 0; attempt < 6; attempt++) {
     const row = await rt.store.read(id)
     requireOK(row, ACCESS)
@@ -296,10 +350,12 @@ async function update(
     const s = read(row.body),
       g = s.group
     requireOK(g, ACCESS)
+    let initialBytes = s.archive && archiveSize(s.archive.space)
     const before = g.notices[0]?.id
     s.requests = s.requests.filter((r) => r.until > at)
     const d = device(s, hash)
     let reply: Reply = {}
+    let collect = track(s)
     if (a.op === 'join' || a.op === 'device' || a.op === 'recover') {
       const proof = await digest(a.token)
       requireOK(
@@ -401,7 +457,16 @@ async function update(
               },
               409,
             )
-          const result = change(g, me, a.action, at)
+          if (initialBytes === undefined && rt.archiveBudget) {
+            // Measure a legacy squad before its first write without mutating
+            // the pending upgrade. A refused upload leaves the old row intact.
+            const prior: { group: Group; archive?: Archive } = { group: g }
+            track(prior)(row.rev)
+            initialBytes = archiveSize(prior.archive!.space)
+          }
+          const turns = s.archive ? await loadForChange(rt.store, g, a.action, at) : undefined
+          collect = track(s, a.action)
+          const result = change(g, me, a.action, at, turns)
           reply.game = result.game
           reply.drawId = result.draw?.id
           if (a.action.type === 'retire') {
@@ -522,19 +587,33 @@ async function update(
         case 'delete':
           owner()
           requireOK(a.confirm === g.name, 'Enter the exact squad name to confirm.')
-          if (await rt.store.save(id, row.rev, JSON.stringify({ deleted: true })))
+          if (
+            await rt.store.save(id, row.rev, JSON.stringify({ deleted: true }), {
+              ...changes(),
+              destroy: true,
+            })
+          )
             return json({ signedOut: true }, 200, cookie(id, '', rt))
           return json({ error: 'Squad changed. Check again before deleting.' }, 409)
       }
     }
-    if (!(await rt.store.save(id, row.rev, encode(s)))) continue
+    const delta = collect(row.rev + 1)
+    // Older installed clients expect the entire squad in the response.
+    // Prompt them to reload before committing a change they cannot read.
+    if (!paged && !reply.signedOut) checkLegacySize(s.archive!.space)
+    if (a.op === 'action' && initialBytes !== undefined)
+      reserveSpace(rt.archiveBudget, initialBytes, s.archive!.space, a.action)
+    if (!(await rt.store.save(id, row.rev, encode(s), delta))) continue
     if (rt.keys && before !== g.notices[0]?.id) {
       const p = pushNotices(s, before, rt)
       if (rt.defer) rt.defer(p)
       else await p
     }
     return json(
-      { ...(reply.signedOut ? {} : snapshot(s, hash, row.rev + 1, at, rt)), ...reply },
+      {
+        ...(reply.signedOut || paged ? {} : await currentView(rt, new URL(req.url), id, hash, at)),
+        ...reply,
+      },
       200,
       set,
     )
@@ -589,9 +668,9 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
         key = all.get(id)
       requireOK(key, ACCESS)
       const hash = await sessionHash(rt, key)
-      let row = await rt.store.read(id)
+      const row = await rt.store.read(id)
       requireOK(row, ACCESS)
-      let s = read(row.body)
+      const s = read(row.body)
       requireOK(s.group, ACCESS)
       if (u.searchParams.get('wait') === '1' && row.rev === Number(u.searchParams.get('rev'))) {
         requireOK(device(s, hash), ACCESS)
@@ -602,12 +681,9 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
           if ((await rt.store.revision(id)) !== row.rev) break
           if (i === 11) return json({ unchanged: true })
         }
-        row = await rt.store.read(id)
-        requireOK(row, ACCESS)
-        s = read(row.body)
-        requireOK(s.group, ACCESS)
       }
-      return json(snapshot(s, hash, row.rev, now(), rt))
+      const result = await currentView(rt, u, id, hash, now())
+      return json(result, result.error ? 409 : 200, undefined, rt.gzip)
     }
     if (req.method !== 'POST') return json({ error: 'Use GET or POST.' }, 405)
     const origin = req.headers.get('Origin')

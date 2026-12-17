@@ -1,0 +1,66 @@
+import type { Board, Game } from '../shared/model.js'
+import type { Reply } from '../shared/protocol.js'
+import { Problem, request } from './api.js'
+
+// A live snapshot exists only in memory, scoped to one squad and viewer.
+// Keep every result for stats but retain at most one open thread.
+export async function readClub(
+  group: string,
+  previous: Board | undefined,
+  focus: string | undefined,
+  wait = false,
+  signal?: AbortSignal,
+  serverNow = Date.now(),
+  get: (query: string) => Promise<Reply> = (q) => request(undefined, q, signal),
+  progress?: (loaded: number, total: number) => void,
+): Promise<Reply> {
+  const after = previous?.revision ?? 0
+  const args = new URLSearchParams({ group, sync: '2', after: String(after) })
+  if (focus) args.set('focus', focus)
+  if (wait && after) {
+    args.set('wait', '1')
+    args.set('rev', String(after))
+  }
+  for (const m of previous?.group.games ?? [])
+    if (m.picked && m.starts <= serverNow) args.append('reveal', m.id)
+  const updates = new Map<string, Game>()
+  let viewer = previous?.me
+  for (;;) {
+    if (signal?.aborted) throw new Problem('Stopped loading.', 'cancelled')
+    const reply = await get('?' + args.toString())
+    const { board, sync } = reply
+    if (!board || !sync) return reply
+    if (board.group.id !== group || (viewer && viewer !== board.me))
+      throw new Problem('Your active profile changed. Reopen the squad.', 'access')
+    viewer = board.me
+    for (const m of board.group.games) updates.set(m.id, m)
+    if (sync.cursor) {
+      const cursor = sync.cursor.rev + ':' + sync.cursor.game
+      if (cursor === args.get('cursor')) throw new Problem('Could not finish loading the match history.')
+      args.set('cursor', cursor)
+      args.delete('wait')
+      progress?.(updates.size, sync.count)
+      continue
+    }
+    if (previous && sync.after === previous.revision) {
+      if (!sync.photos) {
+        const media = new Map(previous.group.players.map((p) => [p.id, p.photo]))
+        for (const p of board.group.players) p.photo = media.get(p.id)
+      }
+      for (const m of previous.group.games) {
+        if (updates.has(m.id)) continue
+        if (m.id !== previous.detail && !sync.resetChat) updates.set(m.id, m)
+        else {
+          const { messages: _messages, seen: _seen, ...copy } = m
+          updates.set(m.id, { ...copy, records: [], messageCount: sync.resetChat ? 0 : m.messageCount })
+        }
+      }
+    }
+    if (updates.size !== sync.count)
+      throw new Problem('Could not verify all the results. Retrying the history.', 'history')
+    board.group.games = [...updates.values()].sort(
+      (a, b) => b.starts - a.starts || a.id.localeCompare(b.id),
+    )
+    return reply
+  }
+}

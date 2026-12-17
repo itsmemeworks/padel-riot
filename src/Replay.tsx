@@ -227,6 +227,9 @@ export function Replay({
   const row = standings.find((r) => r.id === follow) || standings[0]
   const currentLeader = standings[0]
   const active = onScreen && !paused
+  // Fit a long history into about half a minute. The slider still lets
+  // players inspect each individual fixture and its exact standings.
+  const stride = Math.max(1, Math.ceil(games.length / 100))
   const duration = Math.min(820, Math.max(295, 17600 / games.length))
   useEffect(() => {
     if (!auto || touched || !active || !ready || reduced || games.length < 2) return
@@ -243,9 +246,9 @@ export function Replay({
       run(false)
       return
     }
-    const timer = setTimeout(() => setPos(i + 1), i === 1 ? 700 : duration)
+    const timer = setTimeout(() => setPos(Math.min(games.length, i + stride)), i === 1 ? 700 : duration)
     return () => clearTimeout(timer)
-  }, [active, playing, i, games.length, duration])
+  }, [active, playing, i, games.length, duration, stride])
   useEffect(() => {
     if (reduced) run(false)
   }, [reduced])

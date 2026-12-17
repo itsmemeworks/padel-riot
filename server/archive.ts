@@ -1,0 +1,324 @@
+import {
+  type Group,
+  type Game,
+  type Space,
+  type RecordOfDraw,
+  requireOK,
+  archiveSize,
+  confirmed,
+  due,
+  kickoff,
+  playtomicKey,
+} from '../shared/model.js'
+import type { Turn } from '../shared/rotation.js'
+import type { Action } from '../shared/schema.js'
+import type { Reply } from '../shared/protocol.js'
+import { changes, PAGE, type StoredGame, type Cursor, type Store } from './store.js'
+
+export type Archive = {
+  space: Space
+  photosAt: number
+  clearedAt: number
+  latestDraw?: RecordOfDraw
+}
+type Room = { group: Group; archive?: Archive }
+export const emptyArchive = (): Archive => ({
+  space: { matches: 0, gameBytes: 0, chatBytes: 0, photoBytes: 0, receiptBytes: 0 },
+  photosAt: 0,
+  clearedAt: 0,
+})
+
+// Format 1 kept the entire club under "group". A pre-upgrade writer
+// doesn't recognise "club", so it cannot overwrite a migrated history.
+export function encode<T extends Room>(s: T) {
+  const { group, ...rest } = s
+  const players = group.players.map(({ photo: _photo, ...p }) => p)
+  return JSON.stringify({ ...rest, format: 2, club: { ...group, games: [], players } })
+}
+export function decode<T extends Room>(raw: string): T {
+  const { club, format, ...s } = JSON.parse(raw)
+  if (format === 2) {
+    if (!club || !s.archive) throw Error('Invalid squad header')
+    return { ...s, group: club }
+  }
+  if (format !== undefined) throw Error('Unknown squad version')
+  return s
+}
+const enc = new TextEncoder()
+const bytes = (s?: string) => (s ? enc.encode(s).length : 0)
+const unpack = (row: StoredGame): Game => ({
+  ...JSON.parse(row.body),
+  records: [],
+  messageCount: row.messages,
+})
+const gameBody = (m: Game) => {
+  const { messages: _chat, seen: _seen, records: _records, messageCount: _count, ...game } = m
+  return JSON.stringify(game)
+}
+const chatBody = (m: Game) =>
+  m.messages || m.seen ? JSON.stringify({ messages: m.messages, seen: m.seen }) : undefined
+const newest = (a: Game, b: Game) => b.starts - a.starts || a.id.localeCompare(b.id)
+const start: Cursor = { rev: 0, game: '' }
+
+async function allMatches(store: Store, id: string) {
+  // No chat, images or signatures in historical rules queries. Bound each
+  // read, including during imports spanning several years.
+  const games: Game[] = []
+  let cursor = start
+  for (;;) {
+    const rows = await store.page(id, cursor, 512)
+    for (const row of rows) games.push(unpack(row))
+    if (rows.length < 512) break
+    cursor = rows.at(-1)!
+  }
+  return games.sort(newest)
+}
+async function photos(store: Store, g: Group) {
+  if (!g.settings.photos) return
+  const media = new Map((await store.photos(g.id)).map((p) => [p.player, p.body]))
+  for (const p of g.players) p.photo = media.get(p.id)
+}
+async function attach(store: Store, g: Group, part: 'draws' | 'chats', game?: string) {
+  if (part === 'chats' && !g.settings.chat) return
+  const byId = new Map(g.games.map((m) => [m.id, m]))
+  const rows = await store[part](g.id, game)
+  for (const row of rows) {
+    const m = byId.get(row.game)
+    if (!m) continue
+    const body = JSON.parse(row.body)
+    if (part === 'draws') m.records.push(body)
+    else Object.assign(m, body)
+  }
+}
+const isThread = (a: Action) => ['post', 'erase', 'seen'].includes(a.type)
+const isDraw = (a: Action) => ['answer', 'lock', 'pair'].includes(a.type)
+// No scans of finished seasons for booking, import, score or Cup changes.
+// Reuse the normal rules with just the possible conflicts and current Cup.
+export async function loadForChange(store: Store, g: Group, a: Action, at: number) {
+  if ((a.type === 'profile' && a.photo !== undefined) || a.type === 'retire') await photos(store, g)
+  const game = 'game' in a ? a.game : undefined
+  const bookings =
+    a.type === 'history'
+      ? a.rows.map((r) => r.booking)
+      : a.type === 'book' || a.type === 'edit'
+        ? [a.booking]
+        : []
+  const season = ['cup', 'closeCup', 'retire', 'lock', 'answer'].includes(a.type) ? g.cups[0] : undefined
+  const rows = await store.lookup(g.id, {
+    game,
+    times: bookings.map(kickoff),
+    sources: bookings.map((b) => playtomicKey(b.link)).filter(Boolean),
+    cup: season && !season.closed ? season.id : undefined,
+    unresolvedAt: a.type === 'retire' ? at : undefined,
+  })
+  g.games = rows.map(unpack)
+  if (a.type === 'retire') {
+    // Only active fixtures can need a signed replacement.
+    for (const m of g.games)
+      if (!m.score && !m.cancelled && m.answers[a.player] && m.slots.length)
+        await attach(store, g, 'draws', m.id)
+  } else if ('game' in a) {
+    if (isThread(a)) await attach(store, g, 'chats', a.game)
+    if (isDraw(a)) await attach(store, g, 'draws', a.game)
+  }
+  if (a.type !== 'lock') return
+  const target = g.games.find((m) => m.id === a.game)
+  if (!target) return
+  const turns: Turn[] = []
+  let key = ''
+  for (;;) {
+    const batch = await store.turns(g.id, target.starts, key, 512)
+    for (const row of batch)
+      turns.push({ starts: row.starts, slots: JSON.parse(row.slots), rested: JSON.parse(row.rested) })
+    if (batch.length < 512) return turns
+    key = batch.at(-1)!.game
+  }
+}
+
+export function track(s: Room, a?: Action) {
+  const g = s.group
+  const legacy = !s.archive
+  const modified = (m: Game) =>
+    legacy || (!!a && (a.type === 'retire' || a.type === 'closeCup' || ('game' in a && a.game === m.id)))
+  const initial = new Set(legacy ? [] : g.games.map((m) => m.id))
+  const prior = new Map(
+    legacy
+      ? []
+      : g.games
+          .filter(modified)
+          .map((m) => [m.id, { body: gameBody(m), chat: chatBody(m), draws: m.records.length }]),
+  )
+  const pictures = new Map(legacy ? [] : g.players.filter((p) => p.photo).map((p) => [p.id, p.photo!]))
+  const prefs = { ...g.settings }
+  return (rev: number) => {
+    const delta = changes()
+    const arc = (s.archive ??= emptyArchive())
+    const usage = arc.space
+    if (!g.settings.chat && prefs.chat) {
+      delta.clearChat = true
+      usage.chatBytes = 0
+      arc.clearedAt = rev
+    }
+    if (!g.settings.photos && prefs.photos) {
+      delta.clearPhotos = true
+      usage.photoBytes = 0
+      arc.photosAt = rev
+    } else if (g.settings.photos) {
+      for (const p of g.players) {
+        const old = pictures.get(p.id)
+        if (old === p.photo) continue
+        arc.photosAt = rev
+        usage.photoBytes += bytes(p.photo) - bytes(old)
+        if (p.photo) delta.photos.push([p.id, p.photo])
+        else delta.removePhotos.push(p.id)
+      }
+    }
+    for (const m of g.games) {
+      const fresh = !initial.has(m.id)
+      if (!fresh && !modified(m)) continue
+      const was = prior.get(m.id)
+      const core = gameBody(m)
+      const chat = chatBody(m)
+      const signed = m.records.slice(was?.draws || 0)
+      if (fresh) usage.matches++
+      if (core !== was?.body || chat !== was?.chat || signed.length) {
+        // A cancelled result remains in the history but releases its
+        // calendar slot. A disputed score stays open until all four agree.
+        const resolves =
+          !m.score || m.review?.change
+            ? Number.MAX_SAFE_INTEGER
+            : m.review && !m.review.acceptedAt
+              ? due(m)
+              : null
+        delta.matches.push([
+          m.id,
+          core,
+          m.cancelled ? null : m.starts,
+          m.cancelled ? null : playtomicKey(m.link) || null,
+          m.cancelled ? null : m.cup || null,
+          m.cancelled ? null : resolves,
+        ])
+        usage.gameBytes += bytes(core) - bytes(was?.body)
+      }
+      if (chat && g.settings.chat && chat !== was?.chat) {
+        delta.chats.push([m.id, chat, m.messages?.length ?? 0])
+        usage.chatBytes += bytes(chat) - bytes(was?.chat)
+      }
+      for (const [i, r] of signed.entries()) {
+        const body = JSON.stringify(r)
+        delta.draws.push([m.id, body, (was?.draws ?? 0) + i])
+        usage.receiptBytes += bytes(body)
+        if (
+          (r.kind === 'lottery' || r.kind === 'shuffle') &&
+          (!arc.latestDraw || arc.latestDraw.at <= r.at)
+        )
+          arc.latestDraw = r
+      }
+      if (m.cancelled && arc.latestDraw?.game === m.id) delete arc.latestDraw
+    }
+    return delta
+  }
+}
+
+export function archiveBudget(value?: string) {
+  if (!value) return undefined
+  if (!/^[1-9]\d{0,6}$/.test(value))
+    throw Error('RIOT_ARCHIVE_MB must be a positive whole number of MB.')
+  return Number(value) * 1_000_000
+}
+// Optional host policy. This is a soft allocation for saved content, not
+// a prediction of the underlying disk quota. Never reject a score, review,
+// fixture, device or recovery operation on account of this setting.
+export function reserveSpace(budget: number | undefined, before: number, space: Space, a: Action) {
+  if (!budget || !['profile', 'post', 'history'].includes(a.type)) return
+  const next = archiveSize(space)
+  if (next <= before || next <= budget * 0.9) return
+  requireOK(
+    false,
+    'Space is reserved for matches. Ask your organiser to check Squad storage before adding photos, chat or past results.',
+  )
+}
+export function checkLegacySize(space: Space) {
+  requireOK(archiveSize(space) < 3_500_000, 'Reload Padel Riot to use the new match history.')
+}
+export function incremental(u: URL) {
+  return u.searchParams.get('sync') === '2'
+}
+export type Projection = {
+  sync?: Reply['sync']
+  detail?: string
+}
+// Every page is authorised against the current session. A write moves its
+// fixture forward in (revision, id) order. The client merges by id so a
+// match updated partway through a long read is included exactly once.
+export async function loadView(
+  store: Store,
+  s: Room,
+  u: URL,
+  rev: number,
+  at: number,
+): Promise<Projection> {
+  const g = s.group,
+    arc = s.archive
+  if (!arc) return {}
+  if (!incremental(u)) {
+    // Compatibility for previously installed clients. Never return an
+    // incomplete history to a client which does not know how to page.
+    checkLegacySize(arc.space)
+    g.games = await allMatches(store, g.id)
+    await Promise.all([photos(store, g), attach(store, g, 'draws'), attach(store, g, 'chats')])
+    return {}
+  }
+  const p = u.searchParams
+  const version = Number(p.get('after') || 0)
+  const after = Number.isSafeInteger(version) && version > 0 && version <= rev ? version : 0
+  const continuation = p.get('cursor')
+  const from = continuation?.match(/^(\d+):([\da-f-]{36})$/)
+  requireOK(!continuation || from, 'Invalid match page.')
+  const cursor = from ? { rev: Number(from[1]), game: from[2] } : { rev: after, game: '\uffff' }
+  requireOK(
+    cursor.rev >= after && cursor.rev <= rev && Number.isSafeInteger(cursor.rev),
+    'Invalid match page.',
+  )
+  const rows = await store.page(g.id, cursor, PAGE + 1)
+  const more = rows.length > PAGE
+  if (more) rows.pop()
+  const last = rows.at(-1)
+  g.games = rows.map(unpack)
+  const focus = p.get('focus')
+  const includePhotos = !more && (after === 0 || arc.photosAt > after)
+  const detail = !more && focus && /^[\da-f-]{36}$/.test(focus) ? focus : undefined
+  if (!more) {
+    if (includePhotos) await photos(store, g)
+    if (detail) {
+      if (!g.games.some((m) => m.id === detail)) {
+        const row = await store.game(g.id, detail)
+        if (row) g.games.push(unpack(row))
+      }
+      await Promise.all([attach(store, g, 'draws', detail), attach(store, g, 'chats', detail)])
+    }
+    // Kickoff is time-based. Reveal sealed picks even if nobody wrote
+    // anything since the previous revision.
+    for (const id of p.getAll('reveal').slice(0, 8)) {
+      if (!/^[\da-f-]{36}$/.test(id) || g.games.some((m) => m.id === id)) continue
+      const row = await store.game(g.id, id)
+      if (row) g.games.push(unpack(row))
+    }
+  }
+  for (const m of g.games)
+    if (confirmed(m, at) && m.id !== detail) {
+      m.answers = {}
+      m.waiting = []
+      m.reactions = {}
+    }
+  return {
+    detail,
+    sync: {
+      after,
+      photos: includePhotos,
+      resetChat: arc.clearedAt > after,
+      count: arc.space.matches,
+      cursor: more && last ? { rev: last.rev, game: last.game } : undefined,
+    },
+  }
+}

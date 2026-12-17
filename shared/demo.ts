@@ -199,3 +199,43 @@ export function simulateCup(g: Group, at: number, all = false) {
   }
   notify(g, 'Demo Cup updated', n + ' simulated result' + (n === 1 ? '' : 's') + ' added.', at)
 }
+
+// Expand the fictional season in place. Keep the open bookings, Cup and
+// any practice imports, and never shift the dates of the original demo.
+export function addDecade(g: Group, at = Date.now()) {
+  if (g.id !== 'sample' || g.games.some((m) => m.id.startsWith('decade-'))) return
+  const rng = fixed(712),
+    today = localTime(at).day
+  const days = new Set(g.games.map((m) => m.day))
+  const roster = g.players.map((p) => p.id)
+  const extra: Game[] = []
+  for (let i = 0; i < 944; i++) {
+    let day = shift(today, -292 - Math.floor((i * 3357) / 943))
+    while (days.has(day)) day = shift(day, -1)
+    days.add(day)
+    const m = booking(
+      'decade-' + i,
+      {
+        day,
+        time: i % 4 === 0 ? '10:00' : '19:00',
+        minutes: 90,
+        venue: 'Riverside Padel',
+        court: 'Court ' + ((i % 4) + 1),
+        link: '',
+      },
+      g.owner,
+    )
+    const players = shuffle(roster, rng)
+    m.slots = players.slice(0, 4)
+    m.waiting = players.slice(4, 4 + rng(players.length - 3))
+    m.rested = [...m.waiting]
+    m.answers = Object.fromEntries(
+      players.map((id) => [id, m.slots.includes(id) || m.rested.includes(id)]),
+    )
+    m.paired = true
+    m.score = sampleScore(rng, rng(2) === 1)
+    for (const id of players) if (rng(3)) bet(m, rng(9), id)
+    extra.push(m)
+  }
+  g.games.push(...extra)
+}

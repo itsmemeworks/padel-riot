@@ -2,12 +2,13 @@ import { useEffect, useState, useRef, useCallback, type FormEvent, type ReactNod
 import { Clock3, KeyRound, LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-react'
 import { type Board, localTime, type Preferences, active } from '../shared/model.js'
 import { type Lobby, type Reply, parseSecret } from '../shared/protocol.js'
-import { makeDemo, simulateCup } from '../shared/demo.js'
+import { makeDemo, simulateCup, addDecade } from '../shared/demo.js'
 import { move } from '../shared/schema.js'
 import { change, boardFor } from '../shared/play.js'
 import { Brand, Select, Share, Toggle, stash } from './ui.js'
 import { deepUrl, goto, Problem, request } from './api'
 import Club from './Club'
+import { readClub } from './history'
 import type { DemoTool, Run } from './context'
 
 export default function App({ route }: { route: string }) {
@@ -121,12 +122,15 @@ function Launcher({ route }: { route: string }) {
         sensitive = { id, url: deepUrl(id, 'recovery', r.token!.value) }
         goto('s/' + id + '/welcome')
       } else if (deep) {
-        const r = await request({
-          op: deep.kind,
-          group: deep.group,
-          token: deep.token,
-          name: deep.kind === 'join' ? admin : undefined,
-        })
+        const r = await request(
+          {
+            op: deep.kind,
+            group: deep.group,
+            token: deep.token,
+            name: deep.kind === 'join' ? admin : undefined,
+          },
+          '?sync=2',
+        )
         if (r.token) sensitive = { id: deep.group, url: deepUrl(deep.group, 'recovery', r.token.value) }
         goto('s/' + deep.group + (r.token ? '/welcome' : deep.kind === 'join' ? '/start' : ''))
       } else setError('Paste the entire invite, setup or device link.')
@@ -322,6 +326,7 @@ function Demo({ path }: { path: string }) {
       goto('demo')
       return
     }
+    if (cmd === 'decade') addDecade(g)
     if (cmd === 'cup' || cmd === 'round') simulateCup(g, Date.now(), cmd === 'cup')
     const m = g.games.find((m) => m.id === id)
     if (m && cmd === 'approve' && m.review && !m.review.acceptedAt) {
@@ -359,9 +364,22 @@ function Live({ id, path }: { id: string; path: string }) {
   const [recovery, setRecovery] = useState(() => (sensitive?.id === id ? sensitive.url : ''))
   const ref = useRef<Board | undefined>(undefined),
     delta = useRef(0)
-  const base = '?group=' + id
-  const receive = useCallback((r: Reply) => {
-    if (r.board && r.board.revision >= (ref.current?.revision || 0)) {
+  const focus = /^(?:match|chat|receipts|edit)\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
+  const currentFocus = useRef(focus)
+  currentFocus.current = focus
+  const [loading, loaded] = useState<[number, number]>()
+  const refreshAll = useRef(false)
+  const receive = useCallback((r: Reply, before?: Board) => {
+    if (
+      r.board &&
+      r.board.detail === currentFocus.current &&
+      // A restored database can legitimately move the revision backwards.
+      // Accept only a full reload with no intervening, newer client update.
+      (r.board.revision >= (ref.current?.revision || 0) ||
+        (r.sync?.after === 0 && before === ref.current))
+    ) {
+      loaded(undefined)
+      refreshAll.current = false
       delta.current = r.board.now - Date.now()
       ref.current = r.board
       setBoard(r.board)
@@ -383,16 +401,34 @@ function Live({ id, path }: { id: string; path: string }) {
       if (!live || document.hidden) return
       const signal = ctl.signal
       try {
-        const rev = ref.current?.revision
-        const r = await request(undefined, base + (rev && wait ? '&wait=1&rev=' + rev : ''), signal)
+        const before = ref.current
+        const r = await readClub(
+          id,
+          refreshAll.current ? undefined : before,
+          focus,
+          wait,
+          signal,
+          Date.now() + delta.current,
+          undefined,
+          (n, total) => {
+            if (!signal.aborted && live && !ref.current) loaded([n, total])
+          },
+        )
         if (!live || signal.aborted) return
         if (
           r.unchanged &&
           ref.current?.group.games.some((m) => m.picked && m.starts <= Date.now() + delta.current)
         ) {
-          const reveal = await request(undefined, base, signal)
+          const reveal = await readClub(
+            id,
+            ref.current,
+            focus,
+            false,
+            signal,
+            Date.now() + delta.current,
+          )
           if (live && !signal.aborted) receive(reveal)
-        } else receive(r)
+        } else receive(r, before)
         fail = 0
         if (!signal.aborted && live) next = setTimeout(() => poll(true), r.waiting ? 1850 : 130)
       } catch (e) {
@@ -401,6 +437,7 @@ function Live({ id, path }: { id: string; path: string }) {
           denied(true)
           return
         }
+        if (e instanceof Problem && e.code === 'history') refreshAll.current = true
         connection(false)
         next = setTimeout(() => poll(), Math.min(15000, 1200 * 2 ** fail++))
       }
@@ -423,19 +460,42 @@ function Live({ id, path }: { id: string; path: string }) {
       window.removeEventListener('pageshow', restart)
       document.removeEventListener('visibilitychange', restart)
     }
-  }, [base, retry, receive])
+  }, [id, focus, retry, receive])
   const run: Run = async (body) => {
     try {
-      const r = await request({
-        ...body,
-        group: id,
-        revision: body.op === 'action' ? ref.current?.revision : undefined,
-      })
+      const r = await request(
+        {
+          ...body,
+          group: id,
+          revision: body.op === 'action' ? ref.current?.revision : undefined,
+        },
+        '?sync=2',
+      )
       if (r.signedOut) {
         goto('app')
         return r
       }
-      receive(r)
+      // A failed refresh must never turn a successful write into a retry of
+      // a booking, a message or a draw.
+      try {
+        receive(
+          await readClub(
+            id,
+            ref.current,
+            currentFocus.current,
+            false,
+            undefined,
+            Date.now() + delta.current,
+          ),
+        )
+      } catch (e) {
+        if (e instanceof Problem && e.code === 'access') denied(true)
+        else {
+          connection(false)
+          refreshAll.current = true
+          bump((x) => x + 1)
+        }
+      }
       if (r.token?.kind === 'recovery') setRecovery(deepUrl(id, 'recovery', r.token.value))
       return r
     } catch (e) {
@@ -480,7 +540,19 @@ function Live({ id, path }: { id: string; path: string }) {
             </button>
           </>
         ) : (
-          <p role="status">Opening your clubhouse…</p>
+          <div className="stack" role="status">
+            {loading ? (
+              <>
+                <b>Loading your match history</b>
+                <progress className="history-progress" value={loading[0]} max={loading[1]} />
+                <small>
+                  {loading[0].toLocaleString()} of {loading[1].toLocaleString()} matches
+                </small>
+              </>
+            ) : (
+              <p>Opening your clubhouse…</p>
+            )}
+          </div>
         )}
         {!online && (
           <button className="btn soft" onClick={() => bump((x) => x + 1)}>

@@ -39,7 +39,7 @@ import {
 import { currentCup, cupGames, cupLength, rotation } from '../shared/rotation.js'
 import { type Stats, leaderboard, targets } from '../shared/stats.js'
 import { useClub } from './context'
-import { Avatar, Stack, FormDots, Meter, Tabs } from './ui.js'
+import { Avatar, Stack, FormDots, Meter, Tabs, Select } from './ui.js'
 import { Page } from './Club'
 
 export function statusOf(g: Group, m: Game, me: ID, now: number) {
@@ -219,7 +219,8 @@ export function Next({ m }: { m: Game }) {
         {g.settings.chat && m.answers[me] !== undefined && (
           <button className="btn ghost" onClick={() => go('chat/' + m.id)}>
             <MessageCircle />
-            Chat{m.messages?.length ? ' · ' + m.messages.length : ''}
+            Chat
+            {m.messages?.length || m.messageCount ? ' · ' + (m.messages?.length || m.messageCount) : ''}
           </button>
         )}
       </div>
@@ -448,8 +449,121 @@ export function Home() {
     </>
   )
 }
+const perPage = 24
+function ResultArchive() {
+  const { g, games, go, path } = useClub()
+  const [, , yearChoice, personChoice, direction, pageChoice] = path.split('/')
+  const years = Array.from(new Set(games.map((m) => m.day.slice(0, 4))))
+  const year = years.includes(yearChoice) ? yearChoice : 'all'
+  const who = g.players.some((p) => p.id === personChoice) ? personChoice : 'all'
+  const order = direction === 'oldest' ? 'oldest' : 'newest'
+  const list = games.filter(
+    (m) => (year === 'all' || m.day.startsWith(year + '-')) && (who === 'all' || m.slots.includes(who)),
+  )
+  if (order === 'oldest') list.reverse()
+  const pages = Math.ceil(list.length / perPage)
+  const page = Math.max(1, Math.min(pages, Number.parseInt(pageChoice) || 1))
+  const skip = (page - 1) * perPage
+  const range = (n: number) =>
+    (n * perPage + 1).toLocaleString() + '–' + Math.min((n + 1) * perPage, list.length).toLocaleString()
+  const show = (y: string, p: string, d: string, n = 1) => go(['matches/results', y, p, d, n].join('/'))
+  if (!games.length)
+    return (
+      <section className="card">
+        <p>No confirmed results yet.</p>
+      </section>
+    )
+  return (
+    <>
+      <div className="archive-bar">
+        <div className="archive-filters">
+          <Select
+            label="Results year"
+            value={year}
+            options={[['all', 'All years'], ...years.map((y) => [y, y] as const)]}
+            onChange={(y) => show(y, who, order)}
+          />
+          <Select
+            label="Results player"
+            value={who}
+            options={[['all', 'All players'], ...g.players.map((p) => [p.id, p.name] as const)]}
+            onChange={(p) => show(year, p, order)}
+          />
+          <Select
+            label="Result order"
+            value={order}
+            options={[
+              ['newest', 'Newest first'],
+              ['oldest', 'Oldest first'],
+            ]}
+            onChange={(d) => show(year, who, d)}
+          />
+        </div>
+        <div className="archive-jump">
+          <small role="status">
+            {list.length ? range(page - 1) + ' of ' : ''}
+            {list.length.toLocaleString()} {list.length === 1 ? 'result' : 'results'}
+          </small>
+          {pages > 1 && (
+            <Select
+              label="Jump to results"
+              value={String(page)}
+              options={Array.from(
+                { length: pages },
+                (_, i) => [String(i + 1), range(i) + ' of ' + list.length.toLocaleString()] as const,
+              )}
+              onChange={(n) => show(year, who, order, Number(n))}
+            />
+          )}
+        </div>
+      </div>
+      <section className="list-grid">
+        {list.slice(skip, skip + perPage).map((m) => (
+          <div className="card" key={m.id}>
+            <Result m={m} />
+          </div>
+        ))}
+      </section>
+      {!list.length && (
+        <div className="card stack">
+          <p>Nothing in the book for this selection.</p>
+          <button className="plain" onClick={() => go('matches/results')}>
+            Clear filters
+          </button>
+        </div>
+      )}
+      {pages > 1 && (
+        <nav className="result-pager" aria-label="Result pages">
+          <button
+            className="btn soft compact"
+            disabled={page === 1}
+            onClick={() => show(year, who, order, page - 1)}
+          >
+            Previous
+          </button>
+          <Select
+            label="Results page"
+            value={String(page)}
+            options={Array.from(
+              { length: pages },
+              (_, i) => [String(i + 1), i + 1 + ' / ' + pages] as const,
+            )}
+            onChange={(n) => show(year, who, order, Number(n))}
+          />
+          <button
+            className="btn soft compact"
+            disabled={page === pages}
+            onClick={() => show(year, who, order, page + 1)}
+          >
+            Next
+          </button>
+        </nav>
+      )}
+    </>
+  )
+}
 export function Matches() {
-  const { path, go, g, me, now, games, admin } = useClub()
+  const { path, go, g, me, now, admin } = useClub()
   const tab = path.split('/')[1] || 'next'
   const next = upcoming(g)
   const review = g.games.filter((m) => !m.cancelled && m.score && !confirmed(m, now))
@@ -481,55 +595,55 @@ export function Matches() {
           </button>
         )}
       </div>
-      <section className="list-grid">
-        {(tab === 'results' ? games : tab === 'review' ? review : next).map((m) =>
-          m.score ? (
-            <div key={m.id} className="card">
-              <Result m={m} />
-            </div>
-          ) : (
-            <section className="card stack" key={m.id}>
-              <button className="stack touch fixture" onClick={() => go('match/' + m.id)}>
-                <div className="side-by">
-                  <b>
-                    {pretty(m.day)} · {m.time}
-                  </b>
-                  <span className="flag">{statusOf(g, m, me, now)}</span>
-                </div>
-                <p>{[m.venue, m.court].filter(Boolean).join(' · ')}</p>
-                <div className="flex">
-                  <Stack g={g} list={m.slots.length ? m.slots : available(g, m)} />
-                  {m.paired
-                    ? names(g, m.slots.slice(0, 2)) + ' vs ' + names(g, m.slots.slice(2))
-                    : available(g, m).length + ' available'}
-                </div>
-              </button>
-              <div className="button-row">
-                <button className="btn soft" onClick={() => go('match/' + m.id)}>
-                  View match
-                </button>
-                {g.settings.chat && (
-                  <button className="btn soft" onClick={() => go('chat/' + m.id)}>
-                    <MessageCircle />
-                    Chat
-                  </button>
-                )}
+      {tab === 'results' ? (
+        <ResultArchive />
+      ) : (
+        <section className="list-grid">
+          {(tab === 'review' ? review : next).map((m) =>
+            m.score ? (
+              <div key={m.id} className="card">
+                <Result m={m} />
               </div>
-            </section>
-          ),
-        )}
-        {!(tab === 'results' ? games : tab === 'review' ? review : next).length && (
-          <div className="card">
-            <p>
-              {tab === 'results'
-                ? 'No confirmed results yet.'
-                : tab === 'review'
-                  ? 'You’re all caught up.'
-                  : 'No open matches. Add your next booking.'}
-            </p>
-          </div>
-        )}
-      </section>
+            ) : (
+              <section className="card stack" key={m.id}>
+                <button className="stack touch fixture" onClick={() => go('match/' + m.id)}>
+                  <div className="side-by">
+                    <b>
+                      {pretty(m.day)} · {m.time}
+                    </b>
+                    <span className="flag">{statusOf(g, m, me, now)}</span>
+                  </div>
+                  <p>{[m.venue, m.court].filter(Boolean).join(' · ')}</p>
+                  <div className="flex">
+                    <Stack g={g} list={m.slots.length ? m.slots : available(g, m)} />
+                    {m.paired
+                      ? names(g, m.slots.slice(0, 2)) + ' vs ' + names(g, m.slots.slice(2))
+                      : available(g, m).length + ' available'}
+                  </div>
+                </button>
+                <div className="button-row">
+                  <button className="btn soft" onClick={() => go('match/' + m.id)}>
+                    View match
+                  </button>
+                  {g.settings.chat && (
+                    <button className="btn soft" onClick={() => go('chat/' + m.id)}>
+                      <MessageCircle />
+                      Chat
+                    </button>
+                  )}
+                </div>
+              </section>
+            ),
+          )}
+          {!(tab === 'review' ? review : next).length && (
+            <div className="card">
+              <p>
+                {tab === 'review' ? 'You’re all caught up.' : 'No open matches. Add your next booking.'}
+              </p>
+            </div>
+          )}
+        </section>
+      )}
     </Page>
   )
 }

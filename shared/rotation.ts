@@ -18,15 +18,19 @@ export function cupGames(g: Group, c: Cup) {
   return g.games.filter((m) => m.cup === c.id && !m.cancelled)
 }
 export function currentCup(g: Group, now = Date.now()) {
-  return g.cups.find(
-    (c) => !c.closed && cupGames(g, c).filter((m) => confirmed(m, now)).length < cupLength(c),
-  )
+  // Creating a Cup requires the preceding one to have finished or
+  // closed. Confirmed Cup results cannot be removed or reopened.
+  const c = g.cups[0]
+  return c && !c.closed && cupGames(g, c).filter((m) => confirmed(m, now)).length < cupLength(c)
+    ? c
+    : undefined
 }
 // Only matches a person could take part in affect their run. An absence
 // leaves it unchanged. Earlier locked fixtures also reserve a turn so two
 // advance bookings cannot accidentally bench the same group in succession.
-export function rotation(g: Group, until = Infinity) {
-  const prior = g.games
+export type Turn = Pick<Game, 'starts' | 'slots' | 'rested' | 'cancelled'>
+export function rotation(g: Group, until = Infinity, turns: Turn[] = g.games) {
+  const prior = turns
     .filter((m) => m.starts < until && !m.cancelled && hasFour(m))
     .sort((a, b) => a.starts - b.starts)
   return active(g)
@@ -98,10 +102,11 @@ export function lineup(
   friendly = false,
   now = Date.now(),
   rng = secureInt,
+  turns?: Turn[],
 ) {
   const present = available(g, m)
   requireOK(present.length >= 4, 'Four people need to say they can play first.')
-  const priority = rotation(g, m.starts)
+  const priority = rotation(g, m.starts, turns)
     .filter((p) => present.includes(p.id))
     .map((p) => p.id)
     .reverse()
@@ -154,9 +159,10 @@ export function lock(
   at: number,
   mode: 'rotation' | 'lottery',
   friendly = false,
+  turns?: Turn[],
 ) {
   requireOK(!m.slots.length, 'The four are already locked. Replay the pick instead.')
-  const { four, queue, cup, reason } = lineup(g, m, mode === 'lottery', friendly, at)
+  const { four, queue, cup, reason } = lineup(g, m, mode === 'lottery', friendly, at, undefined, turns)
   requireOK(!reason, reason + ' Choose a friendly.')
   m.slots = four
   m.waiting = queue

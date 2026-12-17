@@ -13,9 +13,11 @@ import {
   active,
 } from './model.js'
 import { side, cupGames, cupLength } from './rotation.js'
-export type Period = 'all' | 'year' | '90' | '30'
+export type Period = 'all' | 'year' | '90' | '30' | `20${number}`
 export function selectPeriod(g: Group, period: Period = 'all', now = Date.now()) {
   const today = localTime(now).day
+  if (/^20\d{2}$/.test(period))
+    return history(g, now).filter((m) => m.day.startsWith(period + '-') && m.day <= today)
   const since =
     period === 'all'
       ? ''
