@@ -91,3 +91,40 @@ test('a batch across years opens in its own paged list and stays selected on ret
   await expect(count).toHaveText('1–24 of 122 results')
   await expect(page.locator('.import-result')).toHaveCount(0)
 })
+
+test('in-app links and archive controls stay in the document with working browser Back and Forward', async ({
+  page,
+}) => {
+  const docs: string[] = []
+  page.on('request', (r) => {
+    if (r.resourceType() === 'document') docs.push(r.url())
+  })
+  await page.goto('/')
+  await page.evaluate(() => {
+    document.documentElement.dataset.riotVisit = 'first'
+    addEventListener('hashchange', () => {
+      document.documentElement.dataset.hashJump = 'yes'
+    })
+  })
+  await page.getByRole('link', { name: 'Try the demo', exact: true }).first().click()
+  await page.getByRole('button', { name: 'Matches', exact: true }).click()
+  await page.getByRole('button', { name: 'Results', exact: true }).click()
+  const count = page.locator('.archive-bar [role=status]')
+  await expect(count).toHaveText('1–24 of 96 results')
+  const pageOne = page.url()
+  await page.getByLabel('Jump to results').selectOption('3')
+  await expect(count).toHaveText('49–72 of 96 results')
+  const pageThree = page.url()
+  expect(pageThree).not.toEqual(pageOne)
+  await expect(page.locator('html')).not.toHaveAttribute('data-hash-jump', 'yes')
+  await page.goBack()
+  await expect(page).toHaveURL(pageOne)
+  await expect(count).toHaveText('1–24 of 96 results')
+  await page.goForward()
+  await expect(page).toHaveURL(pageThree)
+  await expect(count).toHaveText('49–72 of 96 results')
+  await expect(page.locator('html')).toHaveAttribute('data-riot-visit', 'first')
+  expect(docs).toHaveLength(1)
+  await page.reload()
+  await expect(count).toHaveText('49–72 of 96 results')
+})

@@ -52,6 +52,16 @@ test('the single-file demo draws teams and completes a season offline without co
     await btn('Add ten years of results').click()
     await btn('Browse by year').click()
     await expect(page.locator('.archive-bar [role=status]')).toHaveText('1–24 of 1,048 results')
+    const portraits = page.locator('.list-grid .avatar.club-portrait')
+    expect(await portraits.count()).toBeGreaterThanOrEqual(96)
+    // Offline portraits share one embedded image. The document must not
+    // grow by hundreds of kilobytes for every avatar in a list.
+    expect(
+      await portraits.evaluateAll((nodes) =>
+        nodes.every((el) => !el.getAttribute('style')?.includes('data:image')),
+      ),
+    ).toBe(true)
+    await expect(portraits.first()).toHaveCSS('background-image', /data:image\/webp/)
     await page.getByRole('link', { name: 'Exit demo' }).click()
     await expect(page.locator('.site-nav')).toBeVisible()
     expect(requests).toEqual([])

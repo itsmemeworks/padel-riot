@@ -44,6 +44,3 @@ export const deepUrl = (group: string, kind: string, key: string) =>
   group +
   '/' +
   key
-export const goto = (path: string) => {
-  location.hash = path
-}

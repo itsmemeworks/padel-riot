@@ -29,19 +29,15 @@ export function Avatar({
   const n = p?.avatar,
     tag = p?.name || 'Open spot'
   const style: CSSProperties = { width: size, height: size, fontSize: Math.max(12, size * 0.39) }
-  if (n !== undefined && !p?.photo)
-    Object.assign(style, {
-      backgroundImage: 'url(/club.webp)',
-      backgroundPosition: (n % 3) * 50 + '% ' + Math.floor(n / 3) * 50 + '%',
-      backgroundSize: '300% 300%',
-    })
+  const portrait = n !== undefined && !p?.photo
+  if (portrait) style.backgroundPosition = (n % 3) * 50 + '% ' + Math.floor(n / 3) * 50 + '%'
   else if (p)
     style.backgroundColor =
       'hsl(' + ([...p.id].reduce((s, c) => s + c.charCodeAt(0) * 23, 0) % 360) + ' 55% 39%)'
   const alt = tag + (form?.length ? ' · Last ' + form.length + ' · ' + form.join(' ') : '')
   return (
     <span
-      className="avatar"
+      className={portrait ? 'avatar club-portrait' : 'avatar'}
       style={style}
       role={decorative ? undefined : 'img'}
       aria-hidden={decorative || undefined}
