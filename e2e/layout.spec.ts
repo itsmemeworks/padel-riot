@@ -74,8 +74,7 @@ test('compact and split screens stay within the viewport, including long nicknam
   }
   expect(issues).toEqual([])
 })
-test('keyboard names, contrast and semantic checks', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'One engine runs axe-core')
+test('keyboard names, contrast and semantic checks', async ({ page }) => {
   test.setTimeout(135000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const hits: string[] = []

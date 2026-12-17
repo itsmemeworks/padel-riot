@@ -257,6 +257,10 @@ export function RivalryGrid({ g, games, members, value, select }: GridProps) {
     Math.max(0, Math.floor(members.findIndex((m) => m.id === b) / pageSize)),
   )
   const pages = Math.ceil(members.length / pageSize)
+  useEffect(() => {
+    // Player selectors and the top-pairs list can pick an opponent on another page.
+    setPage(Math.max(0, Math.floor(members.findIndex((p) => p.id === b) / pageSize)))
+  }, [b])
   const offset = Math.min(page, pages - 1) * pageSize
   const cols = members.slice(offset, offset + pageSize)
   const focusRef = useRef<HTMLTableElement>(null)

@@ -25,7 +25,7 @@ import { exampleGroup, examples, sampleHistory } from '../shared/demo.js'
 import { counts, player, name, names, type Group } from '../shared/model.js'
 import { leaderboard, duos, predictPoints } from '../shared/stats.js'
 import { shuffle } from '../shared/rotation.js'
-import { Avatar, Brand, Burst, FormDots, Stack, isReduced } from './ui.js'
+import { Avatar, Brand, Burst, FormDots, Stack, useReducedMotion } from './ui.js'
 import { PhoneShow, Theatre, ShowStage, useLoop, useVisible } from './Theatre'
 import { GoldCup, MedalArt } from './Prizes'
 import { Replay } from './Replay'
@@ -215,21 +215,27 @@ export function Landing() {
     [order, pick] = useState<string[]>([]),
     [film, watch] = useState<'' | 'bench' | 'teams'>('')
   const [sound, audio] = useState(false)
-  const [played, reveal] = useState<'bench' | 'teams' | ''>('')
+  const [played, reveal] = useState<string[]>([])
+  const openedBy = useRef<HTMLElement | null>(null)
   const clubNow = { ...club, ...exampleGroup(size), games: club.games }
   function resize(n: number) {
     setSize(n)
     pick([])
-    reveal('')
+    reveal([])
   }
   function start(mode: 'bench' | 'teams') {
+    if (!film) openedBy.current = document.activeElement as HTMLElement | null
     if (!order.length) pick(shuffle(clubNow.order))
     if (sound) enableSound()
     watch(size === 4 ? 'teams' : mode)
   }
   function close() {
-    if (film) reveal(film)
+    if (film) reveal((v) => (v.includes(film) ? v : [...v, film]))
     watch('')
+    const opener = openedBy.current
+    requestAnimationFrame(() => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true })
+    })
   }
   const frozen = paused || !!film
   useEffect(() => {
@@ -388,7 +394,12 @@ export function Landing() {
           setSound={audio}
           close={close}
           nextText={film === 'bench' ? 'Draw teams' : 'Finish'}
-          next={() => (film === 'bench' ? start('teams') : close())}
+          next={() => {
+            if (film === 'bench') {
+              reveal((v) => (v.includes('bench') ? v : [...v, 'bench']))
+              start('teams')
+            } else close()
+          }}
           byline="Sample draw · Replay keeps the same result"
         />
       )}
@@ -407,7 +418,7 @@ function DrawSample({
   group: Group
   start: (s: 'teams' | 'bench') => void
   resize: (s: number) => void
-  played: string
+  played: string[]
   order: string[]
   paused: boolean
 }) {
@@ -418,9 +429,10 @@ function DrawSample({
   const hasRun = !!order.length
   const ref = useRef<HTMLDivElement>(null),
     seen = useVisible(ref)
-  const t = useLoop(!paused && seen && !isReduced(), 8000)
+  const reduced = useReducedMotion()
+  const t = useLoop(!paused && seen && !reduced && !(hasRun && played.includes(mode)), 8000)
   const four = hasRun ? order.slice(0, 4) : ['p0', 'p2', 'p1', 'p3']
-  const preview = hasRun && played === mode
+  const preview = hasRun && played.includes(mode)
   return (
     <section className="feature frame draw-sample arrive" id="draw">
       <div className="sell">
@@ -468,7 +480,7 @@ function DrawSample({
               eligible: g.order,
               teams: team,
             }}
-            time={preview || isReduced() ? 8500 : team ? 3000 + t * 0.84 : 2410 + (t % 4000) * 0.75}
+            time={preview || reduced ? 8500 : team ? 3000 + t * 0.84 : 2410 + (t % 4000) * 0.75}
             paused={paused}
           />
           <button
@@ -734,7 +746,8 @@ function Season({ paused }: { paused: boolean }) {
   const [rolling, roll] = useState(true)
   const ref = useRef<HTMLDivElement>(null)
   const visible = useVisible(ref, 0.28)
-  const on = rolling && visible && !paused && !isReduced()
+  const reduced = useReducedMotion()
+  const on = rolling && visible && !paused && !reduced
   function next() {
     if (on) set((n) => (n + 1) % 3)
   }

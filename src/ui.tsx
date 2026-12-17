@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode, type CSSProperties } from 'react'
+import { useEffect, useState, useSyncExternalStore, type ReactNode, type CSSProperties } from 'react'
 import { Check, ChevronDown, Copy, Share2 } from 'lucide-react'
 import { type Group, type Player, type ID, player } from '../shared/model.js'
 import type { Result } from '../shared/stats.js'
@@ -234,8 +234,8 @@ export function Burst({ count = 32 }: { count?: number }) {
             key={i}
             style={
               {
-                '--x': Math.cos(a) * r + 'px',
-                '--y': Math.sin(a) * r + 'px',
+                '--x': Number((Math.cos(a) * r).toFixed(2)) + 'px',
+                '--y': Number((Math.sin(a) * r).toFixed(2)) + 'px',
                 '--rot': 186 + 53 * i + 'deg',
                 animationDelay: (i % 6) * 0.03 + 's',
               } as CSSProperties
@@ -249,6 +249,12 @@ export function Burst({ count = 32 }: { count?: number }) {
 export const px = (n: number) => (n > 0 ? '+' + n : String(n))
 export const isReduced = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+function observeMotion(change: () => void) {
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+  media.addEventListener('change', change)
+  return () => media.removeEventListener('change', change)
+}
+export const useReducedMotion = () => useSyncExternalStore(observeMotion, isReduced, () => false)
 export const stash = (key: string, value?: string) => {
   try {
     if (value !== undefined) localStorage.setItem('riot:' + key, value)

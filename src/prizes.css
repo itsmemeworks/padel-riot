@@ -230,7 +230,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .story-toggle,
+  .story-nav .story-toggle,
   .story-nav button i {
     display: none;
   }

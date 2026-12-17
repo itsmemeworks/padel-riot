@@ -26,7 +26,7 @@ import {
 } from '../shared/model.js'
 import { leaderboard, outcome, percent, type Stats } from '../shared/stats.js'
 import { useVisible } from './Theatre'
-import { Avatar, FormDots, isReduced } from './ui.js'
+import { Avatar, FormDots, useReducedMotion } from './ui.js'
 
 function Spotlight({
   g,
@@ -213,6 +213,7 @@ export function Replay({
   const ref = useRef<HTMLDivElement>(null),
     onScreen = useVisible(ref, 0.002),
     ready = useVisible(ref, 0.33)
+  const reduced = useReducedMotion()
   const [follow, setFollow] = useState(focus)
   const [pos, setPos] = useState(games.length),
     [playing, run] = useState(false)
@@ -228,14 +229,14 @@ export function Replay({
   const active = onScreen && !paused
   const duration = Math.min(820, Math.max(295, 17600 / games.length))
   useEffect(() => {
-    if (!auto || touched || !active || !ready || isReduced() || games.length < 2) return
+    if (!auto || touched || !active || !ready || reduced || games.length < 2) return
     const id = setTimeout(() => {
       setPos(1)
       setTouched(true)
       run(true)
     }, 850)
     return () => clearTimeout(id)
-  }, [auto, touched, active, ready, games.length])
+  }, [auto, touched, active, ready, reduced, games.length])
   useEffect(() => {
     if (!playing || !active) return
     if (i >= games.length) {
@@ -245,6 +246,9 @@ export function Replay({
     const timer = setTimeout(() => setPos(i + 1), i === 1 ? 700 : duration)
     return () => clearTimeout(timer)
   }, [active, playing, i, games.length, duration])
+  useEffect(() => {
+    if (reduced) run(false)
+  }, [reduced])
   function jump(n: number) {
     setTouched(true)
     run(false)

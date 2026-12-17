@@ -22,7 +22,9 @@
     "preview:worker": "wrangler dev",
     "db:local": "wrangler d1 migrations apply DB --local",
     "format": "prettier --write .",
-    "check:format": "prettier --check ."
+    "check:format": "prettier --check .",
+    "test:host": "node scripts/check-host.mjs",
+    "test:worker": "node scripts/check-worker.mjs"
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "2.0.0",

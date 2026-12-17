@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { type Group, type ID, player, name, names, history } from '../shared/model.js'
 import { record as tally } from '../shared/stats.js'
-import { Avatar, Stack, isReduced } from './ui.js'
+import { Avatar, Stack, useReducedMotion } from './ui.js'
 import { beat, enableSound } from './sound'
 
 export type DrawPlan = { four: ID[]; queue: ID[]; eligible: ID[]; teams: boolean }
@@ -78,8 +78,8 @@ function Confetti({ orange = false }: { orange?: boolean }) {
             key={i}
             style={
               {
-                '--fly': Math.cos(a) * rad + 'cqmin',
-                '--high': Math.sin(a) * rad - 20 + 'cqmin',
+                '--fly': (Math.cos(a) * rad).toFixed(3) + 'cqmin',
+                '--high': (Math.sin(a) * rad - 20).toFixed(3) + 'cqmin',
                 '--spin': 300 + (i % 7) * 75 + 'deg',
                 '--wait': ((i * 11) % 17) * 0.014 + 's',
                 '--drop': 0.95 + (i % 5) * 0.17 + 's',
@@ -152,8 +152,8 @@ function SafeOrbit({ g, plan, elapsed: t }: { g: Group; plan: DrawPlan; elapsed:
               key={id}
               className={'runner' + (locked ? ' saved' : id === lit ? ' lit' : '')}
               style={{
-                left: 50 + radius * Math.sin(angle) + '%',
-                top: 50 - radius * Math.cos(angle) + '%',
+                left: Number((50 + radius * Math.sin(angle)).toFixed(3)) + '%',
+                top: Number((50 - radius * Math.cos(angle)).toFixed(3)) + '%',
                 width: Math.min(21, 179 / n) + '%',
               }}
             >
@@ -391,8 +391,9 @@ export function Theatre({
   nextText,
   byline,
 }: FullProps) {
+  const prefersReduced = useReducedMotion()
   const end = finishAt(plan.teams),
-    reduced = limited || isReduced()
+    reduced = limited || prefersReduced
   const [time, seek] = useState(reduced ? end : Math.min(end, offset))
   const [paused, pause] = useState(false)
   const [version, bump] = useState(0)
@@ -429,11 +430,20 @@ export function Theatre({
     document.addEventListener('keydown', key)
     return () => {
       document.removeEventListener('keydown', key)
-      if (prior?.isConnected) prior.focus({ preventScroll: true })
+      // Wait until the parent has removed inert, including when one draw leads to the next.
+      if (prior && prior !== document.body)
+        requestAnimationFrame(() => {
+          if (prior.isConnected && !document.querySelector('.arena-overlay'))
+            prior.focus({ preventScroll: true })
+        })
     }
   }, [])
   useEffect(() => {
-    if (paused || done || reduced) return
+    if (reduced) {
+      seek(end)
+      return
+    }
+    if (paused || done) return
     let id = 0
     const origin = performance.now() - time
     const cues: [number, Parameters<typeof beat>[0], number?][] = [
@@ -563,14 +573,14 @@ export function Theatre({
 export function PhoneShow({ g, paused }: { g: Group; paused: boolean }) {
   const ref = useRef<HTMLDivElement>(null),
     on = useVisible(ref)
-  const reduced = isReduced()
+  const reduced = useReducedMotion()
   const t = useLoop(on && !paused && !reduced, 24400, 52)
   const teams = t > 3500 && t < 13700
   const bench = t >= 13700 && t < 23800
   const plan = { eligible: g.order.slice(0, 5), four: ['p0', 'p2', 'p1', 'p4'], queue: ['p3'], teams }
   return (
     <div className="phone-loop" ref={ref} aria-hidden="true">
-      {(teams || bench) && (
+      {!reduced && (teams || bench) && (
         <div key={teams ? 'pairs' : 'bench'} className="film">
           <ShowStage g={g} plan={plan} paused={paused} time={teams ? t - 3500 : t - 13700} />
           <span className="screen-footer">PADEL RIOT</span>

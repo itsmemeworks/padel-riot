@@ -346,8 +346,11 @@ html:has(.arena-overlay) {
   top: 113%;
   left: 50%;
   translate: -50% 0;
-  max-width: 130%;
+  max-width: 125%;
   font-size: min(5.8cqw, 3.4cqh);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
   line-height: 1.15;
 }
 .last-few .duel-heads {
@@ -432,7 +435,7 @@ html:has(.arena-overlay) {
 .court-strip .draw-who {
   position: relative;
   width: min(14.2cqw, 8cqh);
-  aspect-ratio: 1;
+  height: min(14.2cqw, 8cqh);
   display: block;
   animation: latched 0.42s 0.33s both;
 }
@@ -568,7 +571,9 @@ html:has(.arena-overlay) {
   font: 750 min(2cqw, 3cqh)/1.1 var(--font);
   letter-spacing: -0.024em;
   text-align: center;
-  width: 130%;
+  width: 128%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   max-height: 2.25em;
   overflow: hidden;
 }
@@ -1099,5 +1104,78 @@ html:has(.arena-overlay) {
     background: #e0ff39;
     color: #0e1020;
     transform: scale(1.13);
+  }
+}
+
+/* Keep captions outside the square. WebKit can stretch an auto-sized flex item
+   by the height of the caption when its child also has a percentage height. */
+.court-strip .draw-who .avatar {
+  display: flex;
+}
+.jersey {
+  grid-template-columns: minmax(0, 1fr);
+}
+.duel-heads b {
+  min-width: 0;
+}
+.arena-overlay .bench-rest p {
+  overflow-wrap: anywhere;
+  max-width: 90cqw;
+}
+@container (max-height: 560px) and (aspect-ratio >= 1/1) {
+  .arena-overlay .court-strip .draw-who {
+    width: 12cqh;
+    height: 12cqh;
+  }
+  .arena-overlay .theatre .court-strip b,
+  .arena-overlay .bench-payoff p {
+    font-size: clamp(0.71rem, 3.1cqh, 0.93rem);
+  }
+  .arena-overlay .show-field .avatar-stack .avatar {
+    font-size: 3.9cqh !important;
+  }
+  .arena-overlay .theatre .team-block small {
+    font-size: clamp(0.71rem, 3cqh, 0.91rem);
+  }
+  .arena-overlay .jersey > b {
+    font-size: clamp(0.74rem, 3.5cqh, 0.97rem);
+  }
+  .arena-overlay .last-few .duel-heads {
+    width: 90cqw;
+    max-width: 144cqh;
+    gap: 4.2cqh;
+  }
+  .arena-overlay .last-few .duel-heads > div {
+    width: 12cqh;
+    margin-bottom: 3.5cqh;
+  }
+  .arena-overlay .last-few .duel-heads b {
+    font-size: clamp(0.67rem, 2.65cqh, 0.9rem);
+    top: 103%;
+  }
+  .arena-overlay .radar-text b,
+  .arena-overlay .runner .bib {
+    font-size: 2.5cqh;
+  }
+  .arena-overlay .radar-container {
+    width: 58cqh;
+  }
+  .arena-overlay .cinema-row {
+    font-size: 3.14cqh;
+  }
+}
+@container (max-width: 390px) {
+  .last-few .duel-heads b {
+    font-size: clamp(0.65rem, 3.1cqw, 0.82rem);
+  }
+  .arena-overlay .last-few .duel-heads {
+    gap: 4.6cqw;
+  }
+  .arena-overlay .last-few .duel-heads > div {
+    margin-bottom: 2.8cqh;
+  }
+  .arena-overlay .runner .bib,
+  .arena-overlay .radar-text b {
+    font-size: clamp(0.68rem, 3.2cqw, 0.88rem);
   }
 }

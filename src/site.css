@@ -585,8 +585,20 @@
     transform: translateX(-50%);
   }
 }
-.stopped * {
+.stopped :is(.splash, .tape, .theatre, .poster) * {
   animation-play-state: paused !important;
+}
+.stopped :is(.arrive, .arrive *, .fight-plot *, .poster, .poster *, .draw-box *) {
+  animation: none !important;
+  transition: none !important;
+}
+.stopped .burst,
+.stopped .shower {
+  display: none;
+}
+.stopped .arrive.watch {
+  opacity: 1;
+  transform: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
