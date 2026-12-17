@@ -1,0 +1,62 @@
+# Run the Worker adapter
+
+Use this option when you want a small hosted beta on your own Cloudflare account. The [Node and SQLite host](self-hosting.md) is the simpler path for a single server. Both use the same application, rules and API. They keep separate databases.
+
+## Start locally
+
+```sh
+npm ci
+npm run check
+npm run test:worker
+```
+
+The last command runs a disposable local Workers and D1 emulator. It generates two test setup links in a temporary directory, checks key rotation, applies migrations, loads the website, creates a squad and tests invite approval and access restrictions. It does not publish a Worker or require a cloud account.
+
+For a local demo with persistent emulator storage, run `npm run db:local` and `npm run preview:worker -- --local`. Use the printed URL for the demo. The ordinary preview has no setup secret, so squad creation remains closed.
+
+## Prepare a private deployment
+
+1. Choose a dedicated hostname in a zone you manage and a unique Worker name. Set up your private access policy before connecting the route. The Worker does not add a host-level sign-in page. Without that policy, anyone reaching the hostname can see the fictional sample site.
+2. Create a new D1 database for this installation in your own account. Keep the database and any production exports separate from development.
+3. Copy `wrangler.jsonc` to `wrangler.private.jsonc`. Change the Worker name, database name and dummy UUID to your values. Keep the bindings named `DB` and `ASSETS`. Keep both public preview settings disabled. Configure a [custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) for the intended hostname.
+4. Set the production origin and private data directory before generating the single-use link. The path must stay outside the asset directory. Run the following in a private terminal.
+
+```sh
+export RIOT_ORIGIN=https://padel.example.org
+export RIOT_DATA="$HOME/.local/share/padel-riot-worker"
+export RIOT_PUSH_CONTACT=mailto:organiser@example.org
+npm run setup:worker
+```
+
+Keep the printed organiser URL private. The host file `worker-secrets.json` contains a setup digest and the Web Push configuration. A normal Node `host.json` is a different format. Never commit or serve either file.
+
+### Check the bundle without publishing
+
+```sh
+npx wrangler deploy --dry-run --config wrangler.private.jsonc \
+  --secrets-file "$RIOT_DATA/worker-secrets.json"
+```
+
+Review the reported bindings and configuration. This checks bundling. It cannot confirm the remote database, domain or access rules.
+
+### When the operator is ready to go live
+
+The next two commands modify the cloud account. Confirm the target account, worker, private hostname and database in the copied config before running them. See [D1 migrations](https://developers.cloudflare.com/d1/reference/migrations/) and [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/).
+
+```sh
+npx wrangler d1 migrations apply DB --remote --config wrangler.private.jsonc
+npx wrangler deploy --config wrangler.private.jsonc \
+  --secrets-file "$RIOT_DATA/worker-secrets.json"
+```
+
+Keep the same secrets on subsequent deployments. To provision a different squad use `npm run setup:worker -- --new-link` with the original environment, then update the Worker secrets. The old digest remains active remotely until the update is deployed.
+
+## Acceptance checks
+
+- Check the access policy in a signed-out browser before using a real name. Check that the demo works inside the gate.
+- Open your one-use link and save the recovery link. Approve a second test browser. Confirm a third browser cannot read the squad just by knowing its ID.
+- Submit a reply and confirm the other browser sees it. The long poll checks the revision roughly every 850 ms while a squad is open. Watch request and D1 read volume before adding groups.
+- Enable **My account → Alerts** on a supported test device and use **Send test alert**. Validate foreground and background alerts separately.
+- Test database recovery on a separate instance using the provider’s backup tools. The SQLite snapshot commands only operate on a local Node data directory.
+
+The private hosted preview can use a separate access adapter managed by its platform. It is isolated from this Worker, and its access policy does not carry over.

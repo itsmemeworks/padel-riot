@@ -8,3 +8,7 @@ backups
 playwright-report
 public/fonts
 package-lock.json
+**/host.json*
+**/worker-secrets.json*
+**/wrangler.private*.json*
+secrets

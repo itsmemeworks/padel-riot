@@ -6,11 +6,12 @@
   "type": "module",
   "license": "AGPL-3.0-only",
   "engines": {
-    "node": ">=22.13.0"
+    "node": "^22.19.0 || >=24.0.0"
   },
   "scripts": {
     "dev": "tsx server/node.ts --dev",
     "setup": "node scripts/setup.mjs",
+    "setup:worker": "node scripts/setup.mjs --worker",
     "build": "vite build && tsc -p tsconfig.server.json",
     "start": "node build/server/node.js",
     "typecheck": "tsc --noEmit",

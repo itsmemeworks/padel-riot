@@ -26,3 +26,6 @@ wrangler.private*.json*
 *.key
 *.env
 host.json
+worker-secrets.json
+worker-secrets.json.tmp-*
+host.json.tmp-*

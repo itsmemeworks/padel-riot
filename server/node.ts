@@ -11,7 +11,7 @@ const origin = new URL(
 )
 const loop = ['127.0.0.1', 'localhost', '[::1]'].includes(origin.hostname)
 if (
-  (!loop && origin.protocol !== 'https:') ||
+  (origin.protocol !== 'https:' && (!loop || origin.protocol !== 'http:')) ||
   origin.pathname !== '/' ||
   origin.username ||
   origin.password ||
@@ -39,7 +39,9 @@ const vite =
               '**/data/**',
               '**/backups/**',
               '**/*.sqlite*',
-              '**/host.json',
+              '**/host.json*',
+              '**/worker-secrets.json*',
+              '**/wrangler.private*.json*',
               '**/.dev.vars*',
             ],
           },

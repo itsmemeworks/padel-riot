@@ -1,0 +1,35 @@
+# Private beta playbook
+
+The first question is whether another group can organise, play and confirm a match without the project owner helping. The second is whether the group comes back to look at the rivalry, prediction or Cup before the next booking.
+
+## A small pilot
+
+After the owner chooses who can take part, start with three different groups. Include a four-player group, a group of five that rotates every week and a larger squad with several reserves. Ask each organiser to nominate a second person who can test device linking.
+
+| Moment            | What to try                                                                                   | What to watch for                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Before joining    | Play the two website draws, predict a result, replay a rivalry                                | Can a first-time visitor tell who sits out and who plays together?                       |
+| First ten minutes | Create a squad, save recovery, approve a friend from a message and link a second browser      | Can the organiser distinguish the three links? Does the request arrive without a reload? |
+| Booking           | Paste a future share with placeholder names, then collect availability                        | Are the actual replies independent of the booking names?                                 |
+| Match day         | Lock the four, choose two pairs, replay, then test a genuine withdrawal on a practice booking | Does every device show the same people and receipt? Can a reserve take the vacant spot?  |
+| After play        | Approve one result, challenge a second practice score and agree a correction                  | Do the table and Cup reflect only confirmed results?                                     |
+| Week two          | Replay the closest rivalry, check form and compare partners                                   | Which screen did the group share without prompting?                                      |
+
+Use fictional practice fixtures in the demo or a disposable test squad. Keep live league data clean. Ask for counts, device type and feedback with permission. The app includes no third-party analytics.
+
+## Release checks
+
+- Each organiser can complete an invitation and a second booking independently.
+- Check a real Android phone, an installed iPhone app and a desktop browser. Record whether the same draw, foreground updates, device revocation and background alerts work. Emulation covers layout and interactions. Push delivery needs real devices and a configured HTTPS host.
+- Test a six-person withdrawal, a 16-player Cup, a contested result and a restore drill. Treat a reroll, a leaked prediction, a stale approval or cross-squad access as a release blocker.
+- Confirm owners can export the results, hand over the group, revoke devices and delete their squad. Explain recovery and backup retention to pilot groups.
+- Budget for D1 reads and connection time. Revisit the per-squad document and long-poll design before wider adoption. Measure the largest squad after a season with chat and photos.
+- Reconfirm the name, licence choice, credits, access model, privacy information and private reporting channel before any public launch. Review the complete Git history and release artefacts for private data. Keep publishing and changing repository visibility as separate owner decisions.
+
+## Current boundaries
+
+One regular squad per clubhouse, 4–16 active members, four players per match, Europe/London time. One browser can belong to several squads. There is no venue marketplace, simultaneous multi-court schedule, two-way Playtomic sync, billing, mail delivery or public player search. A lost non-organiser account with no remaining linked session has no automatic account recovery. A replacement profile does not inherit the old player’s results.
+
+### Feedback to send privately
+
+> Which device and browser did you use? What were you trying to do? What happened instead? Which part would you show the group again? Please leave out names, private links, booking references and screenshots of other people’s messages.

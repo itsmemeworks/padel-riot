@@ -1,19 +1,18 @@
 // Disposable local Workers/D1 integration test. No Cloudflare login needed.
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { execFileSync, spawn } from 'node:child_process'
 import { createServer } from 'node:net'
-import { randomBytes, createHash } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 const tmp = mkdtempSync(join(tmpdir(), 'riot-worker-'))
 const state = join(tmp, 'd1')
-const secret = randomBytes(32).toString('base64url')
-const hash = createHash('sha256').update(secret).digest('base64')
 const envFile = join(tmp, '.env')
-writeFileSync(envFile, 'RIOT_SETUP_HASH="' + hash + '"\n', { mode: 0o600 })
+const workerSetup = join(tmp, 'worker-secrets.json')
+let secret
 const tempPort = createServer()
 tempPort.listen(0, '127.0.0.1')
 await once(tempPort, 'listening')
@@ -38,6 +37,32 @@ const api = async (payload, expected, session = '', query = '') => {
   return { json: await res.json(), session: res.headers.get('Set-Cookie')?.split(';')[0] }
 }
 try {
+  const provision = (...args) => {
+    const result = execFileSync(process.execPath, ['scripts/setup.mjs', '--worker', ...args], {
+      encoding: 'utf8',
+      stdio: 'pipe',
+      env: { ...env, RIOT_DATA: tmp, RIOT_ORIGIN: 'https://beta.example.org', RIOT_PUSH_CONTACT: '' },
+    })
+    const link = new URL(result.trim().split('\n').at(-1))
+    assert.equal(link.origin, 'https://beta.example.org')
+    const key = link.hash.slice(7)
+    const raw = readFileSync(workerSetup, 'utf8')
+    const config = JSON.parse(raw)
+    assert.ok(!raw.includes(key))
+    assert.ok(createHash('sha256').update(key).digest('base64') === config.RIOT_SETUP_HASH)
+    if (process.platform !== 'win32') assert.equal(statSync(workerSetup).mode & 0o077, 0)
+    return { key, config }
+  }
+  const first = provision()
+  assert.throws(() => provision())
+  const second = provision('--new-link')
+  assert.ok(first.key !== second.key)
+  assert.ok(first.config.RIOT_VAPID === second.config.RIOT_VAPID)
+  const push = JSON.parse(second.config.RIOT_VAPID)
+  assert.ok(push.privateKey && push.publicKey && push.subject === 'https://beta.example.org')
+  secret = second.key
+  // Use only the hash for the emulator. No real push subscriptions or calls.
+  writeFileSync(envFile, 'RIOT_SETUP_HASH="' + second.config.RIOT_SETUP_HASH + '"\n', { mode: 0o600 })
   execFileSync(
     process.execPath,
     [cli, 'd1', 'migrations', 'apply', 'DB', '--local', '--persist-to', state],
