@@ -1,0 +1,47 @@
+{
+  "name": "padel-riot",
+  "private": true,
+  "version": "0.1.0-beta.1",
+  "description": "A private padel clubhouse for friends. One court, an open roster and a whole season of bragging rights.",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "tsx server/node.ts --dev",
+    "setup": "node scripts/setup.mjs",
+    "build": "vite build && tsc -p tsconfig.server.json",
+    "start": "node build/server/node.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm test && npm run build",
+    "backup": "node scripts/snapshot.mjs backup",
+    "restore": "node scripts/snapshot.mjs restore",
+    "preview:worker": "wrangler dev",
+    "db:local": "wrangler d1 migrations apply DB --local"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "2.0.0",
+    "lucide-react": "1.31.0",
+    "papaparse": "5.7.2",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "4.20260515.1",
+    "@playwright/test": "1.59.1",
+    "@types/node": "22.19.19",
+    "@types/papaparse": "5.5.3",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.2",
+    "prettier": "3.8.1",
+    "tsx": "4.22.1",
+    "typescript": "5.9.3",
+    "vite": "8.4.4",
+    "wrangler": "4.175.0"
+  }
+}
