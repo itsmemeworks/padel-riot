@@ -41,7 +41,7 @@ import { Page } from './Club'
 import { RSVP, statusOf, RotationBox } from './Home'
 import { ScoreEditor } from './Booking'
 import { useClub } from './context'
-import { Avatar, Stack, Toggle, Share, Tabs, FormDots, download } from './ui.js'
+import { Avatar, Stack, Toggle, Share, Tabs, FormDots, download, counted } from './ui.js'
 const date = (at: number) =>
   new Date(at).toLocaleString('en-GB', { timeZone: zone, dateStyle: 'medium', timeStyle: 'medium' })
 type Kind = RecordOfDraw['kind']
@@ -251,6 +251,17 @@ function Pair({ m }: { m: Game }) {
     </section>
   )
 }
+function pairGoal(stats: ReturnType<typeof record>) {
+  const { streak, peak, worst, wins, total } = stats
+  if (!total) return 'First outing together'
+  if (streak > 0 && streak === peak) return 'A win sets a new best of ' + (streak + 1) + ' in a row'
+  if (streak === 1) return 'Can they make it two in a row?'
+  if (streak > 1) return streak + ' wins in a row'
+  if (streak < -1 && -streak === worst) return 'A win breaks a ' + -streak + '-match losing streak'
+  if (!wins) return 'Playing for a first win'
+  if (streak < 0) return 'Time to bounce back'
+  return 'Chasing win number ' + (wins + 1)
+}
 function Teams({ m }: { m: Game }) {
   const { g, games, go } = useClub()
   const before = games.filter((x) => x.starts < m.starts)
@@ -269,19 +280,7 @@ function Teams({ m }: { m: Game }) {
       </div>
       {[0, 1].map((i) => {
         const ids = m.slots.slice(i * 2, i * 2 + 2),
-          stats = record(before, ids[0], ids[1]),
-          form = stats.streak
-        const goal = !stats.total
-          ? 'First outing together'
-          : form > 0 && form === stats.peak
-            ? 'A win sets a new best of ' + (form + 1) + ' in a row'
-            : form < 0 && -form === stats.worst
-              ? 'A win breaks a ' + -form + '-match losing streak'
-              : form > 0
-                ? form + ' wins in a row'
-                : !stats.wins
-                  ? 'Playing for a first win'
-                  : 'Chasing win number ' + (stats.wins + 1)
+          stats = record(before, ids[0], ids[1])
         return (
           <div className="pair-info" key={i}>
             <div className="flex">
@@ -292,7 +291,7 @@ function Teams({ m }: { m: Game }) {
             {!!stats.total && (
               <div className="side-by">
                 <small>
-                  {stats.wins} wins from {stats.total} · {stats.rate}%
+                  {counted(stats.wins, 'win')} from {stats.total} · {stats.rate}%
                 </small>
                 <FormDots values={stats.form} />
               </div>
@@ -300,7 +299,7 @@ function Teams({ m }: { m: Game }) {
             {!m.score && (
               <div className="stake">
                 <Zap size={16} />
-                {goal}
+                {pairGoal(stats)}
               </div>
             )}
           </div>
@@ -367,7 +366,7 @@ function Tip({ m }: { m: Game }) {
           </button>
           <div className="side-by">
             <b>{p ? 'Your call · ' + p.sets.join('–') : 'Make a pick'}</b>
-            <small>{list.length} picks · Hidden until start</small>
+            <small>{counted(list.length, 'pick')} · Hidden until start</small>
           </div>
         </>
       ) : (

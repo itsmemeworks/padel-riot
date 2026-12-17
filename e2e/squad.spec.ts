@@ -22,6 +22,7 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
   browser,
   page: owner,
 }) => {
+  test.setTimeout(110000)
   const ctx = owner.context()
   const others: BrowserContext[] = []
   try {
@@ -89,31 +90,43 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
           op(c, { op: 'action', group, revision: 1, action: { type: 'answer', game, yes: true } }),
         ),
     )
-    await expect(owner.getByText('6 in', { exact: true })).toBeVisible()
+    const squad = [
+      owner,
+      member,
+      ...(await Promise.all(
+        others.slice(1).map(async (c) => {
+          const p = await c.newPage()
+          await p.goto(base + '/#s/' + group + '/match/' + game)
+          return p
+        }),
+      )),
+    ]
+    await Promise.all(squad.map((p) => expect(p.getByText('6 in', { exact: true })).toBeVisible()))
+    async function compareDraw(title: string, completed: string, labels: string) {
+      await Promise.all(
+        squad.map(async (p) => {
+          const stage = p.getByRole('dialog', { name: title })
+          await expect(stage).toBeVisible()
+          await expect(stage.locator(completed)).toHaveCount(4)
+        }),
+      )
+      const results = await Promise.all(squad.map((p) => p.locator(labels).allInnerTexts()))
+      expect(results[0]).toHaveLength(4)
+      expect(new Set(results[0]).size).toBe(4)
+      for (const shown of results.slice(1)) expect(shown).toEqual(results[0])
+      await Promise.all(squad.map((p) => button(p, 'View match').click()))
+      return results[0]
+    }
     await button(owner, 'Random').click()
     await button(owner, 'Draw & lock four').click()
-    for (const p of [owner, member])
-      await expect(p.getByRole('dialog', { name: 'Line-up draw' })).toBeVisible()
-    await expect(owner.locator('.draw-who.landed')).toHaveCount(4)
-    await expect(member.locator('.draw-who.landed')).toHaveCount(4)
-    expect(await owner.locator('.draw-who b').allInnerTexts()).toEqual(
-      await member.locator('.draw-who b').allInnerTexts(),
-    )
-    await button(owner, 'View match').click()
-    await button(member, 'View match').click()
+    const four = await compareDraw('Line-up draw', '.draw-who.landed', '.draw-who b')
     await button(owner, 'Draw & lock teams').click()
-    await expect(member.getByRole('dialog', { name: 'Team draw' })).toBeVisible()
-    await expect(owner.locator('.jersey.latched')).toHaveCount(4)
-    await expect(member.locator('.jersey.latched')).toHaveCount(4)
-    expect(await member.locator('.jersey b').allInnerTexts()).toEqual(
-      await owner.locator('.jersey b').allInnerTexts(),
-    )
-    await button(owner, 'View match').click()
-    await button(member, 'View match').click()
+    const teams = await compareDraw('Team draw', '.jersey.latched', '.jersey b')
+    expect(teams.sort()).toEqual(four.sort())
     await expect(button(owner, 'Draw & lock teams')).toHaveCount(0)
     await button(owner, '2–1').click()
     await expect(owner.getByText('Your call · 2–1')).toBeVisible()
-    await expect(member.getByText('1 picks · Hidden until start')).toBeVisible()
+    await expect(member.getByText('1 pick · Hidden until start')).toBeVisible()
     expect(Object.keys((await snapshot(partner, group)).group.games[0].predictions)).toHaveLength(0)
     await button(owner, /View pick records/).click()
     await expect(owner.getByText(/Signatures match/)).toBeVisible()

@@ -285,8 +285,10 @@ export function recap(g: Group, period: string, person: string | undefined, now:
   const list = person ? g.players.filter((p) => p.id === person) : g.players
   const rows = leaderboard(list, games).filter((r) => r.total)
   const scorers = rows.slice().sort((a, b) => b.wins - a.wins || b.rate - a.rate)
-  const longest = rows.slice().sort((a, b) => b.peak - a.peak)[0]
-  const pair = duos(g.players, games).find((d) => !person || d.id === person || d.partner === person)
+  const longest = rows.filter((r) => r.peak >= 2).sort((a, b) => b.peak - a.peak)[0]
+  const pair = duos(g.players, games).find(
+    (d) => d.wins > 0 && (!person || d.id === person || d.partner === person),
+  )
   const minutes = games.reduce((v, m) => v + m.minutes, 0)
   const sets = games.reduce((v, m) => v + (m.score?.sets.length || 0), 0)
   const best = tips(list, games)[0]

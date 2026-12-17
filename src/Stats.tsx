@@ -42,7 +42,19 @@ import { RivalryGrid } from './Rivalries'
 import { Page } from './Club'
 import { Table, Result } from './Home'
 import { useClub } from './context'
-import { Avatar, FormDots, Stack, Tabs, Select, Meter, Share, Burst, download, px } from './ui.js'
+import {
+  Avatar,
+  FormDots,
+  Stack,
+  Tabs,
+  Select,
+  Meter,
+  Share,
+  Burst,
+  download,
+  px,
+  counted,
+} from './ui.js'
 
 function Overview({ rows, games }: { rows: Line[]; games: Game[] }) {
   const { g } = useClub()
@@ -351,8 +363,8 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
                     names(g, [a, b], friends ? ' & ' : ' vs ') +
                     '\n' +
                     (friends
-                      ? r.wins + ' wins in ' + r.total + ' matches'
-                      : r.wins + '–' + r.losses + ' · ' + r.draws + ' draws')
+                      ? counted(r.wins, 'win') + ' in ' + counted(r.total, 'match', 'matches')
+                      : r.wins + '–' + r.losses + ' · ' + counted(r.draws, 'draw'))
                   }
                 />
               </>
@@ -498,7 +510,11 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
                 </small>
               </b>
               <span className={'flag ' + (s.streak < 0 ? 'warn' : 'ok')}>
-                {s.streak === 0 ? 'Even' : s.streak > 0 ? s.streak + ' wins' : -s.streak + ' losses'}
+                {s.streak === 0
+                  ? 'Even'
+                  : s.streak > 0
+                    ? counted(s.streak, 'win')
+                    : counted(-s.streak, 'loss', 'losses')}
               </span>
             </button>
           ))}
@@ -508,7 +524,7 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
           <ChartNoAxesColumn />
           Set scores
         </h2>
-        <small className="help">{total} sets, excluding match tie-breaks.</small>
+        <small className="help">{counted(total, 'set')}, excluding match tie-breaks.</small>
         {all.map(([label, n]) => (
           <div className="record-line" key={label}>
             <b>{label}</b>
@@ -623,7 +639,7 @@ function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
         </div>
         <div className="side-by">
           <b>Best streak</b>
-          <span>{r.peak} wins</span>
+          <span>{counted(r.peak, 'win')}</span>
         </div>
         <div className="side-by">
           <b>Comebacks</b>
@@ -643,14 +659,13 @@ function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
             '\n' +
             name(g, id) +
             ' · ' +
-            r.wins +
-            ' wins from ' +
-            r.total +
-            ' matches\n' +
+            counted(r.wins, 'win') +
+            ' from ' +
+            counted(r.total, 'match', 'matches') +
+            '\n' +
             r.rate +
-            '% win rate · ' +
-            r.peak +
-            ' best win streak'
+            '% win rate · Best streak of ' +
+            counted(r.peak, 'win')
           }
         />
       </section>
@@ -938,13 +953,13 @@ export function Wrapped() {
     {
       label: scope === 'group' ? 'Squad matches' : 'Your matches',
       figure: String(r.games.length),
-      note: Math.round(r.minutes / 6) / 10 + ' hours on court · ' + r.sets + ' sets',
+      note: counted(Math.round(r.minutes / 6) / 10, 'hour') + ' on court · ' + counted(r.sets, 'set'),
       people: scope === 'group' ? r.scorers.map((p) => p.id) : [me],
       color: '#1542e9',
     },
   ]
   const leader = r.scorers[0]
-  if (leader)
+  if (leader && (leader.wins || scope === 'me'))
     slides.push({
       label: scope === 'group' ? 'Most wins' : 'Your wins',
       figure: String(leader.wins),
@@ -968,11 +983,11 @@ export function Wrapped() {
       people: [r.pair.id, r.pair.partner],
       color: '#6c25bb',
     })
-  if (r.best?.total)
+  if (r.best?.points)
     slides.push({
       label: 'Crystal ball',
       figure: r.best.points + ' pts',
-      note: name(g, r.best.id) + ' · ' + r.best.exact + ' exact scores',
+      note: name(g, r.best.id) + ' · ' + counted(r.best.exact, 'exact score'),
       people: [r.best.id],
       color: '#1245dd',
     })

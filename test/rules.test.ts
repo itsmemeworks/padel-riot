@@ -15,7 +15,7 @@ import {
 } from '../shared/model.js'
 import { change, boardFor, round } from '../shared/play.js'
 import { cupQuota, cupLength, rotation, unique, lineup } from '../shared/rotation.js'
-import { cupRows, predictPoints, record } from '../shared/stats.js'
+import { cupRows, predictPoints, record, recap } from '../shared/stats.js'
 import { shareBooking, calendarBooking } from '../shared/import.js'
 import { move } from '../shared/schema.js'
 const score = {
@@ -59,6 +59,28 @@ function draw(g: Group, m: Game, mode: 'rotation' | 'lottery' = 'rotation') {
   change(g, 'u0', { type: 'lock', mode, game: m.id, friendly: false }, at)
   change(g, 'u0', { type: 'pair', game: m.id }, at)
 }
+test('Wrapped only awards a pair after a win and a hot streak after consecutive wins', () => {
+  const g = group(4)
+  const add = (day: number) => {
+    const m = fixture(g, day)
+    m.slots = ['u0', 'u1', 'u2', 'u3']
+    m.score = score
+  }
+  const now = at + 7 * 24 * HOUR
+  add(0)
+  const loser = recap(g, '2027-01', 'u3', now)
+  assert.equal(loser.games.length, 1)
+  assert.equal(loser.pair, undefined)
+  assert.equal(loser.longest, undefined)
+  const winner = recap(g, '2027', 'u1', now)
+  assert.equal(winner.pair?.wins, 1)
+  assert.equal(winner.longest, undefined)
+  add(1)
+  const squad = recap(g, '2027-01', undefined, now)
+  assert.equal(squad.longest?.peak, 2)
+  assert.equal(squad.pair?.wins, 2)
+  assert.equal(recap(g, '2027', 'u2', now).pair, undefined)
+})
 for (let n = 4; n <= 16; n++) {
   test(n + ' friends get equal court time through a complete rotation', () => {
     const g = group(n)
