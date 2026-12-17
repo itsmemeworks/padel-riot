@@ -364,7 +364,9 @@ export function RivalryGrid({ g, games, members, value, select, paused = false }
   const { a, b, partners } = value
   const [preview, previewPair] = useState<Versus>()
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const aiming = useRef('')
   function clearPreview() {
+    aiming.current = ''
     clearTimeout(pending.current)
     previewPair(undefined)
   }
@@ -505,11 +507,26 @@ export function RivalryGrid({ g, games, members, value, select, paused = false }
                         className={r.total ? 'heat-cell' : 'heat-cell empty'}
                         style={{ '--cell': bands(r), '--n': i + j } as CSSProperties}
                         onKeyDown={(e) => keyMove(e, i, j)}
-                        onPointerEnter={(e) => {
-                          if (e.pointerType === 'mouse') {
-                            clearTimeout(pending.current)
-                            pending.current = setTimeout(() => previewPair(pick), 95)
-                          }
+                        onPointerMove={(e) => {
+                          // Scrolling the grid under a stationary cursor fires pointerenter.
+                          // Only moving the mouse should override a pinned comparison.
+                          const cell = i + '/' + (offset + j)
+                          if (
+                            e.pointerType !== 'mouse' ||
+                            e.buttons !== 0 ||
+                            aiming.current === cell ||
+                            !matchMedia('(hover: hover)').matches ||
+                            (e.movementX === 0 && e.movementY === 0)
+                          )
+                            return
+                          clearTimeout(pending.current)
+                          aiming.current = cell
+                          if (pinned) previewPair(undefined)
+                          else pending.current = setTimeout(() => previewPair(pick), 95)
+                        }}
+                        onPointerLeave={() => {
+                          clearTimeout(pending.current)
+                          aiming.current = ''
                         }}
                         onClick={() => {
                           clearPreview()
