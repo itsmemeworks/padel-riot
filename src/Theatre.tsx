@@ -1,0 +1,581 @@
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import {
+  Check,
+  Pause,
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  Shuffle,
+  SkipForward,
+  Volume2,
+  VolumeX,
+  X,
+  Zap,
+} from 'lucide-react'
+import { type Group, type ID, player, name, names, history } from '../shared/model.js'
+import { record as tally } from '../shared/stats.js'
+import { Avatar, Stack, isReduced } from './ui.js'
+import { beat, enableSound } from './sound'
+
+export type DrawPlan = { four: ID[]; queue: ID[]; eligible: ID[]; teams: boolean }
+const second = 770,
+  intro = second * 3,
+  benchEnds = 7650,
+  teamEnds = 7050
+export const finishAt = (teams: boolean) => (teams ? teamEnds : benchEnds)
+export function useVisible<T extends HTMLElement>(ref: React.RefObject<T | null>, fraction = 0.075) {
+  const [inView, set] = useState(false)
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return
+    let seen = false
+    const check = () => set(seen && !document.hidden)
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        seen = entry.isIntersecting && entry.intersectionRatio >= fraction
+        check()
+      },
+      { threshold: [0, fraction] },
+    )
+    obs.observe(node)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      obs.disconnect()
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [ref, fraction])
+  return inView
+}
+export function useLoop(running: boolean, ms: number, step = 48) {
+  const [time, set] = useState(0)
+  const carry = useRef(0)
+  useEffect(() => {
+    if (!running) return
+    let frame = 0,
+      start = performance.now() - carry.current,
+      prev = -1
+    function tick(t: number) {
+      if (t - prev >= step) {
+        prev = t
+        carry.current = Math.max(0, t - start) % ms
+        set(carry.current)
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [running, ms, step])
+  return time
+}
+function Confetti({ orange = false }: { orange?: boolean }) {
+  return (
+    <div className={'shower' + (orange ? ' orange' : '')} aria-hidden="true">
+      {Array.from({ length: 66 }, (_, i) => {
+        const a = (Math.PI * 2 * i) / 66,
+          rad = 34 + ((i * 13) % 32)
+        return (
+          <i
+            key={i}
+            style={
+              {
+                '--fly': Math.cos(a) * rad + 'cqmin',
+                '--high': Math.sin(a) * rad - 20 + 'cqmin',
+                '--spin': 300 + (i % 7) * 75 + 'deg',
+                '--wait': ((i * 11) % 17) * 0.014 + 's',
+                '--drop': 0.95 + (i % 5) * 0.17 + 's',
+              } as CSSProperties
+            }
+          />
+        )
+      })}
+    </div>
+  )
+}
+// Hand drawn jersey numerals with their ink boxes centred on the ring.
+const numbers = [
+  'M-33 -47H16L32 -31V-11L21 0L32 11V31L16 47H-33V25H8V11H-16V-11H8V-25H-33Z',
+  'M-32 -47H17L32 -32V-5L17 10H-9V24H32V47H-32V3L-17 -12H9V-25H-32Z',
+  'M-24 -31L1 -47H16V25H29V47H-29V25H-9V-16L-24 -8Z',
+]
+function CountIn({ t }: { t: number }) {
+  const n = Math.floor(t / second),
+    progress = (t % second) / second
+  return (
+    <div key={n} className="count-new">
+      <svg viewBox="-104 -104 208 208" role="img" aria-label={String(3 - n)}>
+        <circle r="98" fill="none" stroke="#adcbff" strokeWidth="1" strokeDasharray="1 7" />
+        <circle r="88" fill="#050a3880" stroke="#ffffff25" strokeWidth="5" />
+        <circle
+          r="88"
+          fill="none"
+          stroke="var(--lime)"
+          strokeWidth="5"
+          strokeLinecap="round"
+          transform="rotate(-90)"
+          pathLength="1"
+          strokeDasharray="1"
+          strokeDashoffset={progress}
+        />
+        <path d={numbers[n]} fill="white" transform="skewX(-8)" />
+      </svg>
+    </div>
+  )
+}
+function SafeOrbit({ g, plan, elapsed: t }: { g: Group; plan: DrawPlan; elapsed: number }) {
+  const a = plan.eligible,
+    n = a.length,
+    stops = [990, 1830, 2650]
+  const safe = stops.filter((stop) => t >= stop).length
+  const first = plan.four.slice(0, safe),
+    which = plan.four[safe]
+  const next = stops[safe] ?? 0
+  const lit = safe === 3 ? '' : t > next - 260 ? which : a[Math.floor(t / 113) % n]
+  const radius = n <= 6 ? 34 : n <= 10 ? 36 : 39
+  return (
+    <div className="orbit-suspense">
+      <div className="radar-container">
+        <div className="radar-echo" />
+        <svg className="radar-edge" viewBox="-100 -100 200 200" aria-hidden="true">
+          <circle r="94" fill="none" stroke="#bcd7ff80" strokeWidth="2" strokeDasharray="1 5" />
+          <circle r="83" fill="#090f482f" stroke="#8cb7ff75" strokeWidth=".5" />
+          <circle r="54" fill="none" stroke="#c9e9ff40" strokeWidth="1" />
+        </svg>
+        <div className="radar-text" key={safe}>
+          <strong>{4 - safe}</strong>
+          <b>{safe === 3 ? 'spot left' : 'spots left'}</b>
+        </div>
+        {a.map((id, i) => {
+          const angle = (i * 2 * Math.PI) / n
+          const locked = first.includes(id)
+          return (
+            <div
+              key={id}
+              className={'runner' + (locked ? ' saved' : id === lit ? ' lit' : '')}
+              style={{
+                left: 50 + radius * Math.sin(angle) + '%',
+                top: 50 - radius * Math.cos(angle) + '%',
+                width: Math.min(21, 179 / n) + '%',
+              }}
+            >
+              <Avatar p={player(g, id)} size={88} />
+              {locked && (
+                <span className="winner-tick">
+                  <Check />
+                </span>
+              )}
+              {n <= 8 && <span className="bib">{name(g, id)}</span>}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+function FaceOff({ g, plan, t }: { g: Group; plan: DrawPlan; t: number }) {
+  const { four, queue, eligible } = plan
+  const duel = [four[3], ...queue].sort((a, b) => eligible.indexOf(a) - eligible.indexOf(b))
+  const last = duel.length === 2
+  const side = Math.floor(t / (t > 1100 ? 280 : 151)) % duel.length
+  return (
+    <div className={'duel ' + (last ? 'last-two' : 'last-few')}>
+      <b className="cinema-title">{last ? 'Down to two.' : 'One place left.'}</b>
+      <div className="duel-heads">
+        {duel.map((id, i) => (
+          <div className={i === side ? 'lit' : ''} key={id}>
+            <Avatar p={player(g, id)} size={129} />
+            <b>{name(g, id)}</b>
+          </div>
+        ))}
+      </div>
+      <span className="final-question">Who gets the last spot?</span>
+    </div>
+  )
+}
+function Benched({ g, plan }: { g: Group; plan: DrawPlan }) {
+  const { four, queue } = plan
+  const one = queue.length === 1
+  const lineup = [...four].sort((a, b) => plan.eligible.indexOf(a) - plan.eligible.indexOf(b))
+  return (
+    <div className="bench-payoff">
+      {one ? (
+        <>
+          <div className="bench-photo">
+            <Avatar p={player(g, queue[0])} size={168} />
+            <span>BENCHED</span>
+          </div>
+          <strong className={'cinema-title' + (name(g, queue[0]).length > 10 ? ' wide-name' : '')}>
+            {name(g, queue[0])} sits out!
+          </strong>
+          <p>Still five points to play for in predictions.</p>
+        </>
+      ) : (
+        <>
+          <strong className="cinema-title">The four are in.</strong>
+          <div className="bench-rest">
+            <Stack g={g} list={queue} size={41} limit={6} />
+            <p>{name(g, queue[0])} is first reserve.</p>
+          </div>
+        </>
+      )}
+      <div className="court-strip">
+        {lineup.map((id) => (
+          <div className="draw-who landed" key={id}>
+            <Avatar p={player(g, id)} size={66} />
+            <b>{name(g, id)}</b>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+function Reel({ index, g, plan, t }: { index: number; g: Group; plan: DrawPlan; t: number }) {
+  const end = [1170, teamEnds - intro, 2420, teamEnds - intro][index]
+  const start = [80, 2540, 1220, 2540][index]
+  const done = t >= end,
+    hidden = t < start || (!done && index % 2 === 1 && t > 3750)
+  const racers = [...plan.four].sort((a, b) => plan.eligible.indexOf(a) - plan.eligible.indexOf(b))
+  const i = Math.floor((t - start) / 117)
+  const target = done ? plan.four[index] : racers[(i + index + 40) % 4]
+  return (
+    <div className={'jersey ' + (done ? 'latched' : hidden ? 'hidden-slot' : 'reeling')}>
+      <div className="reel-face">
+        {hidden ? (
+          <div className="sealed">
+            <img src="/ball.webp" alt="" />
+            <span>?</span>
+          </div>
+        ) : (
+          <>
+            <Avatar p={player(g, target)} size={116} />
+            {done && (
+              <span className="winner-tick">
+                <Check />
+              </span>
+            )}
+          </>
+        )}
+      </div>
+      <b title={done ? name(g, target) : undefined}>{done ? name(g, target) : hidden ? '?' : '•••'}</b>
+    </div>
+  )
+}
+function PairPayoff({ g, plan, t }: { g: Group; plan: DrawPlan; t: number }) {
+  const done = t >= teamEnds - intro
+  const before = done ? history(g) : []
+  return (
+    <div className={'versus-reveal ' + (done ? 'decided' : '')}>
+      <div className="team-arena">
+        {[0, 1].map((n) => {
+          const a = n * 2
+          const r = done ? tally(before, plan.four[a], plan.four[a + 1]) : null
+          return (
+            <div className={'team-block team-block-' + n} key={n}>
+              <div className="kit-label">
+                <i />
+                {n ? 'Violet' : 'Cobalt'}
+              </div>
+              <div className="jerseys">
+                <Reel index={a} g={g} plan={plan} t={t} />
+                <Reel index={a + 1} g={g} plan={plan} t={t} />
+              </div>
+              <small>
+                {r
+                  ? r.total
+                    ? r.rate + '% wins together'
+                    : 'First outing together'
+                  : n === 0
+                    ? t < 1200
+                      ? 'Picking a captain…'
+                      : t < 2500
+                        ? 'Captain locked'
+                        : 'Finding a partner…'
+                    : t < 2460
+                      ? 'Picking a captain…'
+                      : 'Finding a partner…'}
+              </small>
+            </div>
+          )
+        })}
+        <div className="vs-seal">VS</div>
+      </div>
+    </div>
+  )
+}
+export function ShowStage({
+  g,
+  plan,
+  time,
+  paused = false,
+}: {
+  g: Group
+  plan: DrawPlan
+  time: number
+  paused?: boolean
+}) {
+  const t = Math.max(0, time),
+    done = t >= finishAt(plan.teams)
+  const introNow = t < intro
+  const phase = introNow ? 'opening' : done ? 'celebration' : 'race-on'
+  return (
+    <div
+      aria-hidden="true"
+      className={
+        'theatre ' + (plan.teams ? 'blue-corner ' : 'orange-corner ') + phase + (paused ? ' frozen' : '')
+      }
+    >
+      <div className="theatre-lights" />
+      <div className="theatre-lines" />
+      <div className="theatre-speed" />
+      <div className="cinema-row">
+        {plan.teams ? (
+          done ? (
+            <>
+              <Check /> Teams locked
+            </>
+          ) : (
+            <>
+              <Shuffle />
+              Team draw
+            </>
+          )
+        ) : done ? (
+          <>
+            <Check />
+            Line-up locked
+          </>
+        ) : (
+          <>
+            <Zap />
+            Sit-out draw
+          </>
+        )}
+      </div>
+      <div className="show-field">
+        {introNow ? (
+          <CountIn t={t} />
+        ) : plan.teams ? (
+          <PairPayoff g={g} plan={plan} t={t - intro} />
+        ) : done ? (
+          <Benched g={g} plan={plan} />
+        ) : t < intro + 3150 ? (
+          <SafeOrbit g={g} plan={plan} elapsed={t - intro} />
+        ) : (
+          <FaceOff g={g} plan={plan} t={t - intro - 3150} />
+        )}
+      </div>
+      {done && <Confetti orange={!plan.teams} />}
+    </div>
+  )
+}
+type FullProps = {
+  g: Group
+  plan: DrawPlan
+  offset?: number
+  limited?: boolean
+  sound: boolean
+  setSound: (v: boolean) => void
+  close: () => void
+  next: () => void
+  nextText: string
+  byline?: string
+}
+export function Theatre({
+  g,
+  plan,
+  offset = 0,
+  limited = false,
+  sound,
+  setSound,
+  close,
+  next,
+  nextText,
+  byline,
+}: FullProps) {
+  const end = finishAt(plan.teams),
+    reduced = limited || isReduced()
+  const [time, seek] = useState(reduced ? end : Math.min(end, offset))
+  const [paused, pause] = useState(false)
+  const [version, bump] = useState(0)
+  const region = useRef<HTMLDivElement>(null),
+    past = useRef(offset - 12)
+  const done = time >= end
+  const soundRef = useRef(sound)
+  soundRef.current = sound
+  useLayoutEffect(() => {
+    const prior = document.activeElement as HTMLElement | null
+    region.current?.focus({ preventScroll: true })
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        close()
+      }
+      if (e.key === 'Tab') {
+        const all = [
+          ...region.current!.querySelectorAll('button:not([disabled])'),
+        ] as HTMLButtonElement[]
+        if (
+          e.shiftKey &&
+          (document.activeElement === region.current || document.activeElement === all[0])
+        ) {
+          all.at(-1)?.focus()
+          e.preventDefault()
+        }
+        if (!e.shiftKey && document.activeElement === all.at(-1)) {
+          all[0]?.focus()
+          e.preventDefault()
+        }
+      }
+    }
+    document.addEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('keydown', key)
+      if (prior?.isConnected) prior.focus({ preventScroll: true })
+    }
+  }, [])
+  useEffect(() => {
+    if (paused || done || reduced) return
+    let id = 0
+    const origin = performance.now() - time
+    const cues: [number, Parameters<typeof beat>[0], number?][] = [
+      [0, 'count', 0],
+      [second, 'count', 1],
+      [second * 2, 'count', 2],
+      [intro, 'land'],
+      [end - 815, 'rise'],
+      [end, 'payoff'],
+    ]
+    for (const at of plan.teams ? [1170, 2420] : [990, 1830, 2650]) cues.push([intro + at, 'land'])
+    for (let j = intro + 125; j < end - 800; j += 124)
+      cues.push([j, 'tick', Math.floor((j - intro) / 420)])
+    function frame(now: number) {
+      const t = Math.max(0, now - origin)
+      if (t - past.current > 29 || t >= end) {
+        if (soundRef.current && !document.hidden)
+          for (const [at, cue, i] of cues) if (at > past.current && at <= t && t - at < 138) beat(cue, i)
+        past.current = t
+        seek(Math.min(end, t))
+      }
+      if (t < end) id = requestAnimationFrame(frame)
+    }
+    id = requestAnimationFrame(frame)
+    return () => cancelAnimationFrame(id)
+  }, [version, done, paused, reduced])
+  const replay = () => {
+    if (sound) enableSound()
+    past.current = -5
+    pause(false)
+    seek(0)
+    bump((v) => v + 1)
+  }
+  return (
+    <div
+      className="arena-overlay"
+      ref={region}
+      role="dialog"
+      aria-label={plan.teams ? 'Team draw' : 'Line-up draw'}
+      aria-modal="true"
+      tabIndex={-1}
+    >
+      <div className="show-actions">
+        <div>
+          <button
+            className="show-action"
+            aria-label={sound ? 'Mute draw' : 'Enable draw sound'}
+            aria-pressed={sound}
+            onClick={() => {
+              if (!sound) {
+                enableSound()
+                beat('land')
+              }
+              setSound(!sound)
+            }}
+          >
+            {sound ? <Volume2 /> : <VolumeX />}
+            <span>{sound ? 'Sound on' : 'Sound off'}</span>
+          </button>
+          {!done && (
+            <button
+              className="show-action"
+              aria-label={paused ? 'Resume draw' : 'Pause draw'}
+              onClick={() => pause(!paused)}
+            >
+              {paused ? <Play /> : <Pause />}
+            </button>
+          )}
+        </div>
+        <button className="show-action" aria-label="Close draw" onClick={close}>
+          <X />
+        </button>
+      </div>
+      <div className="show-window" aria-hidden="true">
+        <ShowStage g={g} plan={plan} time={time} paused={paused} />
+      </div>
+      <div className="sr" role="status">
+        {done
+          ? plan.teams
+            ? names(g, plan.four.slice(0, 2)) + ' vs ' + names(g, plan.four.slice(2))
+            : 'On court ' + names(g, plan.four, ', ') + '. Reserves ' + names(g, plan.queue, ', ')
+          : 'Draw in progress'}
+      </div>
+      <div className="show-controls">
+        {done ? (
+          <>
+            {byline && (
+              <span className="locked-by">
+                <ShieldCheck size={16} />
+                {byline}
+              </span>
+            )}
+            <div>
+              {!reduced && (
+                <button className="btn ghost" onClick={replay}>
+                  <RotateCcw />
+                  Replay
+                </button>
+              )}
+              <button className="btn primary" onClick={next}>
+                {nextText}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="show-progress">
+              <i style={{ width: (time / end) * 100 + '%' }} />
+            </div>
+            <button
+              className="btn ghost compact"
+              onClick={() => {
+                seek(end)
+                pause(false)
+                if (sound) beat('payoff')
+              }}
+            >
+              <SkipForward />
+              Skip animation
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+export function PhoneShow({ g, paused }: { g: Group; paused: boolean }) {
+  const ref = useRef<HTMLDivElement>(null),
+    on = useVisible(ref)
+  const reduced = isReduced()
+  const t = useLoop(on && !paused && !reduced, 24400, 52)
+  const teams = t > 3500 && t < 13700
+  const bench = t >= 13700 && t < 23800
+  const plan = { eligible: g.order.slice(0, 5), four: ['p0', 'p2', 'p1', 'p4'], queue: ['p3'], teams }
+  return (
+    <div className="phone-loop" ref={ref} aria-hidden="true">
+      {(teams || bench) && (
+        <div key={teams ? 'pairs' : 'bench'} className="film">
+          <ShowStage g={g} plan={plan} paused={paused} time={teams ? t - 3500 : t - 13700} />
+          <span className="screen-footer">PADEL RIOT</span>
+        </div>
+      )}
+    </div>
+  )
+}

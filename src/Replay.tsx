@@ -1,0 +1,402 @@
+import { useEffect, useId, useRef, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import {
+  Activity,
+  ArrowDown,
+  ArrowUp,
+  ChevronRight,
+  Crown,
+  Flame,
+  Pause,
+  Play,
+  RotateCcw,
+  SkipBack,
+  SkipForward,
+  TrendingUp,
+} from 'lucide-react'
+import {
+  type Game,
+  type Group,
+  type Player,
+  counts,
+  name,
+  names,
+  player,
+  pretty,
+  scoreLine,
+} from '../shared/model.js'
+import { leaderboard, outcome, percent, type Stats } from '../shared/stats.js'
+import { useVisible } from './Theatre'
+import { Avatar, FormDots, isReduced } from './ui.js'
+
+function Spotlight({
+  g,
+  games,
+  who,
+  i,
+  row,
+  rank,
+  visit,
+}: {
+  g: Group
+  games: Game[]
+  who: string
+  i: number
+  row: Stats
+  rank: number
+  visit?: () => void
+}) {
+  const lineId = useId().replaceAll(':', '')
+  const rates = useMemo(() => {
+    const played: number[] = []
+    // Null points postpone the line until this player's debut. Later absences
+    // retain the last rolling rate, keeping the chart aligned to the same match.
+    return games
+      .slice()
+      .reverse()
+      .map((m) => {
+        if (m.slots.includes(who)) {
+          played.push(Number(outcome(m, who) === 'W'))
+          if (played.length > 10) played.shift()
+        }
+        return played.length
+          ? percent(
+              played.reduce((n, v) => n + v, 0),
+              played.length,
+            )
+          : null
+      })
+  }, [who, games])
+  const w = 400,
+    h = 135,
+    step = w / Math.max(1, games.length - 1)
+  const points = rates
+    .slice(0, i)
+    .flatMap((rate, k) => (rate === null ? [] : [[k * step, h - rate * 1.25]]))
+  const d = points.map((p, k) => (k ? 'L' : 'M') + p.join(',')).join(' ')
+  const [x, y] = points.at(-1) ?? [0, h]
+  const rate = rates[i - 1]
+  return (
+    <div className="spotlight">
+      <div className="star-line">
+        <Avatar p={player(g, who)} size={64} />
+        <div>
+          <b>{name(g, who)}</b>
+          <small>
+            {row.total} played · {row.wins} won
+          </small>
+        </div>
+        <span className="spot-rank">{row.total ? '#' + rank : '–'}</span>
+      </div>
+      <div className="spot-head">
+        <div>
+          <strong>
+            {row.total ? (
+              <>
+                {row.rate}
+                <span>%</span>
+              </>
+            ) : (
+              '—'
+            )}
+          </strong>
+          <small>Win rate</small>
+        </div>
+        <div className="spot-form">
+          {row.total > 0 && (
+            <>
+              <FormDots values={row.form} />
+              <b className={row.streak >= 3 ? 'hot-run' : ''}>
+                {row.streak >= 3 && <Flame fill="currentColor" size={17} />}
+                {row.streak ? Math.abs(row.streak) + (row.streak > 0 ? 'W' : 'L') + ' streak' : 'Draw'}
+              </b>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="spot-chart">
+        <div>
+          <TrendingUp size={18} />
+          <b>Form · Last {Math.min(row.total || 10, 10)}</b>
+          <b>{rate != null ? rate + '%' : '—'}</b>
+        </div>
+        <svg
+          viewBox="0 0 400 152"
+          role="img"
+          aria-label={
+            name(g, who) + ' rolling win rate ' + (rate == null ? 'before first match' : rate + '%')
+          }
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id={lineId} x2="0" y2="1">
+              <stop stopColor="var(--lime)" stopOpacity=".48" />
+              <stop offset="1" stopColor="var(--lime)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {[10, 72, 135].map((h) => (
+            <path
+              key={h}
+              d={'M0 ' + h + 'H400'}
+              stroke="#ffffff6a"
+              strokeDasharray="4 5"
+              strokeWidth="1.25"
+            />
+          ))}
+          {!!points.length && (
+            <>
+              <path d={d + 'L' + x + ',142H' + points[0][0] + 'Z'} fill={'url(#' + lineId + ')'} />
+              <path
+                d={d}
+                stroke="var(--lime)"
+                strokeWidth="3.4"
+                fill="none"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+              <line
+                x1={x}
+                y1="4"
+                x2={x}
+                y2="140"
+                stroke="white"
+                strokeDasharray="4 4"
+                strokeWidth="1.3"
+                opacity=".65"
+              />
+              <circle cx={x} cy={y} r="12" fill="var(--lime)" opacity=".25" />
+              <circle cx={x} cy={y} r="6.5" fill="var(--lime)" stroke="#16299b" strokeWidth="2.6" />
+            </>
+          )}
+        </svg>
+      </div>
+      <div className="spot-numbers">
+        <div>
+          <b>{row.peak}</b>Best run
+        </div>
+        <div>
+          <b>{row.comebacks}</b>Comebacks
+        </div>
+        <div>
+          <b>{row.clean}</b>Straight sets
+        </div>
+      </div>
+      {visit && (
+        <button type="button" className="btn compact" onClick={visit}>
+          Full player stats
+          <ChevronRight />
+        </button>
+      )}
+    </div>
+  )
+}
+type RaceProps = {
+  g: Group
+  members: Player[]
+  games: Game[]
+  focus: string
+  auto?: boolean
+  paused?: boolean
+  open?: (id: string) => void
+  result?: (m: Game) => ReactNode
+}
+export function Replay({
+  g,
+  members,
+  games,
+  auto = false,
+  paused = false,
+  focus,
+  open,
+  result,
+}: RaceProps) {
+  const ref = useRef<HTMLDivElement>(null),
+    onScreen = useVisible(ref, 0.002),
+    ready = useVisible(ref, 0.33)
+  const [follow, setFollow] = useState(focus)
+  const [pos, setPos] = useState(games.length),
+    [playing, run] = useState(false)
+  const [touched, setTouched] = useState(false)
+  const i = Math.max(1, Math.min(pos, games.length))
+  const [standings, previous] = useMemo(() => {
+    const prefix = games.slice(-i)
+    return [leaderboard(members, prefix), leaderboard(members, prefix.slice(1))]
+  }, [members, games, i])
+  const m = games[games.length - i]
+  const row = standings.find((r) => r.id === follow) || standings[0]
+  const currentLeader = standings[0]
+  const active = onScreen && !paused
+  const duration = Math.min(820, Math.max(295, 17600 / games.length))
+  useEffect(() => {
+    if (!auto || touched || !active || !ready || isReduced() || games.length < 2) return
+    const id = setTimeout(() => {
+      setPos(1)
+      setTouched(true)
+      run(true)
+    }, 850)
+    return () => clearTimeout(id)
+  }, [auto, touched, active, ready, games.length])
+  useEffect(() => {
+    if (!playing || !active) return
+    if (i >= games.length) {
+      run(false)
+      return
+    }
+    const timer = setTimeout(() => setPos(i + 1), i === 1 ? 700 : duration)
+    return () => clearTimeout(timer)
+  }, [active, playing, i, games.length, duration])
+  function jump(n: number) {
+    setTouched(true)
+    run(false)
+    setPos(n)
+  }
+  function toggle() {
+    setTouched(true)
+    if (i >= games.length) {
+      setPos(1)
+      run(true)
+    } else run(!playing)
+  }
+  const winner = counts(m.score!).winner
+  function winPercent(s: Stats) {
+    const same = standings.some(
+      (q) => q.total && q.rate === s.rate && q.wins * s.total !== s.wins * q.total,
+    )
+    return !s.total ? '–' : ((s.wins * 100) / s.total).toFixed(same ? 1 : 0) + '%'
+  }
+  const speed = duration < 400 ? duration * 0.89 : 345
+  return (
+    <div className="sprint" ref={ref}>
+      <Spotlight
+        g={g}
+        games={games}
+        who={row.id}
+        row={row}
+        i={i}
+        rank={standings.indexOf(row) + 1}
+        key={row.id}
+        visit={open ? () => open(row.id) : undefined}
+      />
+      <div className="race-board">
+        <div className="race-top">
+          <b>
+            <Activity />
+            Ranking replay
+          </b>
+          <button
+            type="button"
+            className="race-toggle"
+            onClick={toggle}
+            disabled={games.length === 1 || paused}
+          >
+            {playing ? (
+              <>
+                <Pause fill="currentColor" />
+                Pause
+              </>
+            ) : i === games.length ? (
+              <>
+                <RotateCcw />
+                Replay
+              </>
+            ) : (
+              <>
+                <Play fill="currentColor" />
+                Play
+              </>
+            )}
+          </button>
+        </div>
+        <div className="race-meta">
+          <span>{pretty(m.day)}</span>
+          <span>
+            Match <b>{i}</b> of {games.length}
+          </span>
+        </div>
+        <div className="race-track">
+          <button aria-label="Go to first match" disabled={i === 1} onClick={() => jump(1)}>
+            <SkipBack />
+          </button>
+          <input
+            aria-label="Rankings after match"
+            type="range"
+            min="1"
+            max={games.length}
+            value={i}
+            onPointerDown={() => jump(i)}
+            aria-valuetext={
+              'Match ' + i + ' of ' + games.length + '. ' + name(g, currentLeader.id) + ' leads.'
+            }
+            style={{ '--p': ((i - 1) / Math.max(1, games.length - 1)) * 100 + '%' } as CSSProperties}
+            onChange={(e) => jump(Number(e.target.value))}
+          />
+          <button
+            aria-label="Go to latest match"
+            disabled={i === games.length}
+            onClick={() => jump(games.length)}
+          >
+            <SkipForward />
+          </button>
+        </div>
+        <div
+          className="race-lines"
+          style={{ '--runners': members.length, '--pace': speed + 'ms' } as CSSProperties}
+        >
+          {members.map((p) => {
+            const j = standings.findIndex((entry) => entry.id === p.id)
+            const r = standings[j],
+              delta = i === 1 ? 0 : previous.findIndex((e) => e.id === p.id) - j
+            return (
+              <button
+                type="button"
+                className={'sprint-row' + (j === 0 && r.total ? ' ahead' : '')}
+                key={p.id}
+                aria-pressed={r.id === row.id}
+                onClick={() => {
+                  setTouched(true)
+                  setFollow(p.id)
+                }}
+                style={{ '--position': j, '--percent': r.rate + '%' } as CSSProperties}
+                aria-description={
+                  'Rank ' + (j + 1) + ', ' + (r.total ? winPercent(r) + ' wins' : 'no matches')
+                }
+              >
+                <small>{j + 1}</small>
+                <Avatar p={p} decorative size={34} />
+                <b>
+                  <span className="sr">Follow </span>
+                  {p.name}
+                </b>
+                <span className={'rank-change' + (delta > 0 ? ' rise' : delta < 0 ? ' drop' : '')}>
+                  {delta ? (
+                    <>
+                      {delta > 0 ? <ArrowUp /> : <ArrowDown />}
+                      {Math.abs(delta)}
+                    </>
+                  ) : j === 0 && r.total ? (
+                    <Crown size={16} fill="currentColor" />
+                  ) : (
+                    '–'
+                  )}
+                </span>
+                <i>
+                  <span />
+                </i>
+                <b>{winPercent(r)}</b>
+              </button>
+            )
+          })}
+        </div>
+        {result ? (
+          result(m)
+        ) : (
+          <div className="race-foot">
+            <b className={winner === 0 ? 'won' : ''}>{names(g, m.slots.slice(0, 2))}</b>
+            <span>{scoreLine(m.score!)}</span>
+            <b className={winner === 1 ? 'won' : ''}>{names(g, m.slots.slice(2))}</b>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

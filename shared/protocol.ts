@@ -1,9 +1,21 @@
-import type {Board,ID} from './model.js'
-export type Lobby = {operator:boolean;groups:{id:ID;name:string;pending:boolean}[]}
-export type KeyResult={kind:'invite'|'link'|'recovery';value:string;until?:number}
-export type Reply={board?:Board;waiting?:{code:string;name:string;until:number};lobby?:Lobby;error?:string;errorCode?:string;game?:ID;drawId?:string;token?:KeyResult;unchanged?:boolean;signedOut?:boolean;sent?:boolean}
-export type DeepLink = {kind:'join'|'device'|'recover';group:ID;token:string}
-export function parseSecret(input:string):DeepLink|undefined{
- const found=input.match(/#(join|device|recover)\/([a-f0-9-]{36})\/([\w-]{43})(?![\w-])/)
- return found?{kind:found[1] as DeepLink['kind'],group:found[2],token:found[3]}:undefined
+import type { Board, ID } from './model.js'
+export type Lobby = { operator: boolean; groups: { id: ID; name: string; pending: boolean }[] }
+export type KeyResult = { kind: 'invite' | 'link' | 'recovery'; value: string; until?: number }
+export type Reply = {
+  board?: Board
+  waiting?: { code: string; name: string; until: number }
+  lobby?: Lobby
+  error?: string
+  errorCode?: string
+  game?: ID
+  drawId?: string
+  token?: KeyResult
+  unchanged?: boolean
+  signedOut?: boolean
+  sent?: boolean
+}
+export type DeepLink = { kind: 'join' | 'device' | 'recover'; group: ID; token: string }
+export function parseSecret(input: string): DeepLink | undefined {
+  const found = input.match(/#(join|device|recover)\/([a-f0-9-]{36})\/([\w-]{43})(?![\w-])/)
+  return found ? { kind: found[1] as DeepLink['kind'], group: found[2], token: found[3] } : undefined
 }

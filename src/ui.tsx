@@ -1,0 +1,259 @@
+import { useEffect, useState, type ReactNode, type CSSProperties } from 'react'
+import { Check, ChevronDown, Copy, Share2 } from 'lucide-react'
+import { type Group, type Player, type ID, player } from '../shared/model.js'
+import type { Result } from '../shared/stats.js'
+export const repo = 'https://github.com/pete001/padel-riot'
+export function Brand({ href = '#top' }: { href?: string }) {
+  return (
+    <a className="brand" href={href} aria-label="Padel Riot home">
+      <img src="/logo.svg" width="35" height="35" alt="" />
+      <span>
+        PADEL <i>RIOT</i>
+      </span>
+    </a>
+  )
+}
+export function Avatar({
+  p,
+  size = 34,
+  form,
+  decorative = false,
+}: {
+  p?: Player
+  size?: number
+  form?: Result[]
+  decorative?: boolean
+}) {
+  const n = p?.avatar,
+    tag = p?.name || 'Open spot'
+  const style: CSSProperties = { width: size, height: size, fontSize: Math.max(12, size * 0.39) }
+  if (n !== undefined && !p?.photo)
+    Object.assign(style, {
+      backgroundImage: 'url(/club.webp)',
+      backgroundPosition: (n % 3) * 50 + '% ' + Math.floor(n / 3) * 50 + '%',
+      backgroundSize: '300% 300%',
+    })
+  else if (p)
+    style.backgroundColor =
+      'hsl(' + ([...p.id].reduce((s, c) => s + c.charCodeAt(0) * 23, 0) % 360) + ' 55% 39%)'
+  const alt = tag + (form?.length ? ' · Last ' + form.length + ' · ' + form.join(' ') : '')
+  return (
+    <span
+      className="avatar"
+      style={style}
+      role={decorative ? undefined : 'img'}
+      aria-hidden={decorative || undefined}
+      aria-label={decorative ? undefined : alt}
+      title={alt}
+    >
+      {p?.photo ? (
+        <img alt="" src={p.photo} />
+      ) : n === undefined ? (
+        p?.name?.slice(0, 1).toUpperCase() || '?'
+      ) : null}
+    </span>
+  )
+}
+export function Stack({
+  g,
+  list,
+  size = 33,
+  limit = 6,
+}: {
+  g: Group
+  list: ID[]
+  size?: number
+  limit?: number
+}) {
+  return (
+    <span className="avatar-stack" style={{ '--gap': -size * 0.245 + 'px' } as CSSProperties}>
+      {list.slice(0, limit).map((id, i) => (
+        <Avatar key={id + i} size={size} p={player(g, id)} />
+      ))}
+      {list.length > limit && (
+        <span className="avatar extras" style={{ height: size, width: size }}>
+          +{list.length - limit}
+        </span>
+      )}
+    </span>
+  )
+}
+export function FormDots({ values }: { values: Result[] }) {
+  return (
+    <span
+      className="form-dots"
+      aria-label={values.length ? 'Last results, oldest first. ' + values.join(', ') : 'No results'}
+    >
+      {values.map((r, i) => (
+        <span className={'f-' + r} key={i}>
+          {r}
+        </span>
+      ))}
+    </span>
+  )
+}
+export function Select<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  disabled,
+}: {
+  label: string
+  value: T
+  options: readonly (readonly [T, string])[]
+  onChange: (v: T) => void
+  disabled?: boolean
+}) {
+  return (
+    <span className="sel">
+      <select
+        aria-label={label}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value as T)}
+      >
+        {options.map(([k, v]) => (
+          <option key={k} value={k}>
+            {v}
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={16} />
+    </span>
+  )
+}
+export function Tabs<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: T
+  options: readonly (readonly [T, string])[]
+  onChange: (v: T) => void
+}) {
+  return (
+    <div className="seg" role="group" aria-label={label}>
+      {options.map(([k, v]) => (
+        <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)}>
+          {v}
+        </button>
+      ))}
+    </div>
+  )
+}
+export function Toggle({
+  on,
+  onChange,
+  children,
+  disabled = false,
+}: {
+  on: boolean
+  onChange: (v: boolean) => void
+  children: ReactNode
+  disabled?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      role="switch"
+      aria-checked={on}
+      className="toggle"
+      onClick={() => onChange(!on)}
+    >
+      <span>{children}</span>
+      <span className="switch" />
+    </button>
+  )
+}
+export function Meter({ value }: { value: number }) {
+  return (
+    <span className="meter">
+      <i style={{ width: Math.min(100, Math.max(0, value * 100)) + '%' }} />
+    </span>
+  )
+}
+export function Share({
+  text,
+  label = 'Share',
+  copy = false,
+}: {
+  text: string
+  label?: string
+  copy?: boolean
+}) {
+  const [status, set] = useState('')
+  useEffect(() => {
+    if (status === 'Copied') {
+      const id = setTimeout(() => set(''), 2200)
+      return () => clearTimeout(id)
+    }
+  }, [status])
+  async function run() {
+    try {
+      if (!copy && navigator.share) await navigator.share({ text })
+      else {
+        await navigator.clipboard.writeText(text)
+        set('Copied')
+      }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') set('Select to copy')
+    }
+  }
+  return (
+    <>
+      <button type="button" className="btn soft compact" onClick={run}>
+        {status === 'Copied' ? <Check /> : copy ? <Copy /> : <Share2 />}
+        {status || label}
+      </button>
+      {status === 'Select to copy' && (
+        <textarea aria-label="Text to share" readOnly onFocus={(e) => e.target.select()} value={text} />
+      )}
+    </>
+  )
+}
+export function download(text: string, file: string, mime = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([text], { type: mime })),
+    a = document.createElement('a')
+  a.download = file
+  a.href = url
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+export function Burst({ count = 32 }: { count?: number }) {
+  return (
+    <div className="burst" aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => {
+        const a = (Math.PI * 2 * i) / count,
+          r = 90 + ((i * 71) % 135)
+        return (
+          <i
+            key={i}
+            style={
+              {
+                '--x': Math.cos(a) * r + 'px',
+                '--y': Math.sin(a) * r + 'px',
+                '--rot': 186 + 53 * i + 'deg',
+                animationDelay: (i % 6) * 0.03 + 's',
+              } as CSSProperties
+            }
+          />
+        )
+      })}
+    </div>
+  )
+}
+export const px = (n: number) => (n > 0 ? '+' + n : String(n))
+export const isReduced = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+export const stash = (key: string, value?: string) => {
+  try {
+    if (value !== undefined) localStorage.setItem('riot:' + key, value)
+    return localStorage.getItem('riot:' + key)
+  } catch {
+    return null
+  }
+}

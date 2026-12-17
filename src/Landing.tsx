@@ -1,0 +1,876 @@
+import { useEffect, useRef, useState } from 'react'
+import {
+  ChevronRight,
+  Bell,
+  CalendarDays,
+  ChartNoAxesColumn,
+  Check,
+  CircleCheck,
+  Flame,
+  House,
+  LockKeyhole,
+  Menu,
+  Minus,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  Shuffle,
+  Trophy,
+  Users,
+  X,
+  Zap,
+} from 'lucide-react'
+import { exampleGroup, examples, sampleHistory } from '../shared/demo.js'
+import { counts, player, name, names, type Group } from '../shared/model.js'
+import { leaderboard, duos, predictPoints } from '../shared/stats.js'
+import { shuffle } from '../shared/rotation.js'
+import { Avatar, Brand, Burst, FormDots, Stack, isReduced } from './ui.js'
+import { PhoneShow, Theatre, ShowStage, useLoop, useVisible } from './Theatre'
+import { GoldCup, MedalArt } from './Prizes'
+import { Replay } from './Replay'
+import { RivalryGrid, type Versus } from './Rivalries'
+import { beat, enableSound } from './sound'
+const club = sampleHistory(1797508800000)
+const table = leaderboard(club.players, club.games)
+const recent = club.games[0]
+const duets = duos(club.players, club.games)
+const quick = [
+  'Fair rotation',
+  'Team draws',
+  'Match chat',
+  'Live stats',
+  'Prediction league',
+  'Season cups',
+  'Personal bests',
+  'Squad Wrapped',
+]
+function CTA({ secondary = true }: { secondary?: boolean }) {
+  return (
+    <div className="cta">
+      <a className="btn primary tall" href="#demo">
+        <Play fill="currentColor" size={19} />
+        Try the demo
+      </a>
+      {secondary && (
+        <a className="btn ghost tall" href="#create">
+          Create a squad
+        </a>
+      )}
+    </div>
+  )
+}
+function Phone({ paused }: { paused: boolean }) {
+  return (
+    <div className="phone-stage" aria-label="Example result and standings">
+      <div className="phone-case">
+        <div className="phone-glass">
+          <PhoneShow g={club} paused={paused} />
+          <div className="phone-status">
+            <b>9:41</b>
+            <i />
+            <span>
+              <svg viewBox="0 0 67 15" width="63" fill="currentColor">
+                <path d="M0 9h3v5H0zm5-2h3v7H5zm5-3h3v10h-3zm5-3h3v13h-3zM24 5Q33-3 42 5l-2 2Q33 1 26 7zM27 8Q33 3 39 8l-2 2Q33 7 29 10zm3 3q3-3 6 0l-3 3Z" />
+                <rect x="46" y="2" width="19" height="11" rx="3" fill="none" stroke="currentColor" />
+                <rect x="48" y="4" width="15" height="7" rx="1" />
+              </svg>
+            </span>
+          </div>
+          <div className="phone-top">
+            <span>
+              <img src="/logo.svg" alt="" />
+              PADEL RIOT
+            </span>
+            <Bell size={19} />
+            <Avatar p={examples[0]} size={31} />
+          </div>
+          <div className="phone-feature">
+            <div className="side-by">
+              <b>
+                <CircleCheck size={15} strokeWidth={2.8} /> FINAL SCORE
+              </b>
+              <span>Court 2</span>
+            </div>
+            <div className="phone-teams">
+              {[0, 1].map((i) => (
+                <div className={'side-by ph-team team' + i} key={i}>
+                  <Stack g={club} list={recent.slots.slice(i * 2, i * 2 + 2)} size={33} />
+                  <b>{names(club, recent.slots.slice(i * 2, i * 2 + 2))}</b>
+                  {recent.score!.sets.map((s, j) => (
+                    <strong className={s[i] > s[1 - i] ? 'won' : ''} key={j}>
+                      {s[i]}
+                    </strong>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="ph-reactions">
+              <span>🔥 4</span>
+              <span>👏 2</span>
+              <span>😮‍💨 1</span>
+            </div>
+          </div>
+          <div className="phone-row">
+            <Trophy size={18} />
+            Leaderboard
+          </div>
+          <div className="phone-table">
+            {table.slice(0, 5).map((s, i) => (
+              <div key={s.id}>
+                <small>{i + 1}</small>
+                <Avatar p={player(club, s.id)} size={29} />
+                <b>{name(club, s.id)}</b>
+                <FormDots values={s.form} />
+                <b>{s.rate}%</b>
+              </div>
+            ))}
+          </div>
+          <div className="ph-nav">
+            <House />
+            <CalendarDays />
+            <i>
+              <Plus />
+            </i>
+            <ChartNoAxesColumn />
+            <Users />
+          </div>
+          <div className="ph-end" />
+        </div>
+      </div>
+    </div>
+  )
+}
+function Exhibition({ paused }: { paused: boolean }) {
+  return (
+    <div className="exhibit" aria-label="Thursday Club demo">
+      <div className="court-paint" aria-hidden="true">
+        <svg viewBox="0 0 1100 1000" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="courtFill" x1="0" y1="1" x2="1" y2="0">
+              <stop stopColor="#091364" />
+              <stop offset=".42" stopColor="#1143f7" />
+              <stop offset=".75" stopColor="#285dff" />
+              <stop offset="1" stopColor="#688dff" />
+            </linearGradient>
+            <pattern id="fineNet" width="8" height="8" patternUnits="userSpaceOnUse">
+              <path d="M8 0H0V8" stroke="#8bb2ff" fill="none" />
+            </pattern>
+          </defs>
+          <g transform="rotate(25 570 500)">
+            <path d="M139-150 H935 V1400 H139Z" fill="url(#courtFill)" />
+            <path
+              d="M182 -320V1500 M899 -200V1500 M186 100H899 M186 826H899 M540 58V876"
+              stroke="#bacfff"
+              opacity=".76"
+              strokeWidth="4"
+              fill="none"
+            />
+            <path fill="#010442" d="M137 470H940V555H137Z" opacity=".45" />
+            <path fill="#08158e" d="M137 403H940V475H137Z" />
+            <path d="M137 403H940V475H137Z" fill="url(#fineNet)" />
+            <path d="M137 403H940" stroke="#fff" strokeWidth="6" />
+            <path d="M139-150V1250M934-150V1250" stroke="#3164ff" strokeWidth="9" />
+          </g>
+        </svg>
+      </div>
+      <div className="velocity" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+      <div className="hero-mobile">
+        <Phone paused={paused} />
+      </div>
+      <div className="streak-sticker" aria-hidden="true">
+        <div>
+          <Flame strokeWidth={2.5} />
+          <span>
+            7 WIN
+            <br />
+            STREAK!
+          </span>
+        </div>
+      </div>
+      <div className="points-sticker">
+        <span>
+          <Avatar p={examples[1]} size={43} />
+          <Check size={16} />
+        </span>
+        <div>
+          Exact score!<strong>+5 PTS</strong>
+        </div>
+        <Zap size={26} fill="currentColor" />
+      </div>
+      <div className="flight" aria-hidden="true">
+        <img src="/ball.webp" width="215" height="215" alt="" />
+      </div>
+    </div>
+  )
+}
+export function Landing() {
+  const [paused, setPaused] = useState(false),
+    [menu, setMenu] = useState(false)
+  const [size, setSize] = useState(5),
+    [order, pick] = useState<string[]>([]),
+    [film, watch] = useState<'' | 'bench' | 'teams'>('')
+  const [sound, audio] = useState(false)
+  const [played, reveal] = useState<'bench' | 'teams' | ''>('')
+  const clubNow = { ...club, ...exampleGroup(size), games: club.games }
+  function resize(n: number) {
+    setSize(n)
+    pick([])
+    reveal('')
+  }
+  function start(mode: 'bench' | 'teams') {
+    if (!order.length) pick(shuffle(clubNow.order))
+    if (sound) enableSound()
+    watch(size === 4 ? 'teams' : mode)
+  }
+  function close() {
+    if (film) reveal(film)
+    watch('')
+  }
+  const frozen = paused || !!film
+  useEffect(() => {
+    const visible = new IntersectionObserver(
+      (items) => {
+        for (const item of items)
+          if (item.isIntersecting) {
+            item.target.classList.add('revealed')
+            visible.unobserve(item.target)
+          }
+      },
+      { threshold: 0.07 },
+    )
+    document.querySelectorAll('.arrive').forEach((el) => {
+      el.classList.add('watch')
+      visible.observe(el)
+    })
+    return () => visible.disconnect()
+  }, [])
+  return (
+    <>
+      <div inert={!!film} className={'site' + (frozen ? ' stopped' : '')} id="top">
+        <header className="site-header">
+          <div className="frame site-nav">
+            <Brand />
+            <nav
+              aria-label="Website"
+              id="links"
+              className={menu ? 'show' : ''}
+              onClick={() => setMenu(false)}
+            >
+              <a href="#draw">The draws</a>
+              <a href="#numbers">Rivalries</a>
+              <a href="#replay">Replay</a>
+              <a href="#cup">The Cup</a>
+              <a href="#faq">FAQs</a>
+            </nav>
+            <a className="btn top-open" href="#app">
+              Open app
+            </a>
+            <button
+              className="hamburger icon-btn"
+              aria-label="Navigation"
+              aria-controls="links"
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
+          </div>
+        </header>
+        <main>
+          <section className="splash">
+            <div className="frame front">
+              <div className="lead">
+                <div className="label hero-label">
+                  <span className="speed-mark">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  PADEL FOR FRIENDS
+                </div>
+                <h1>
+                  Good mates.
+                  <br />
+                  <em>Bad losers.</em>
+                </h1>
+                <p>
+                  Turn your regular padel night into a private league. Find out who’s benched, who’s on
+                  fire and who’s been carrying you all along.
+                </p>
+                <div className="cta">
+                  <button
+                    className="btn primary tall"
+                    onClick={() => start(size === 4 ? 'teams' : 'bench')}
+                  >
+                    <Play fill="currentColor" />
+                    Play the draw
+                  </button>
+                  <a className="btn ghost tall" href="#demo">
+                    Try the demo
+                  </a>
+                </div>
+                <div className="micro">
+                  <Users size={18} />
+                  4–16 players <i /> One court <i /> No download
+                </div>
+              </div>
+              <Exhibition paused={frozen} />
+              <button
+                className="motion-control"
+                aria-label={paused ? 'Play page animations' : 'Pause page animations'}
+                onClick={() => setPaused(!paused)}
+              >
+                {paused ? <Play /> : <Pause />}
+              </button>
+            </div>
+          </section>
+          <div className="tape" aria-hidden="true">
+            <div>
+              {[0, 1].map((i) => (
+                <div key={i}>
+                  {quick.map((t) => (
+                    <span key={t}>
+                      <Zap fill="currentColor" />
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+          <DrawSample
+            group={clubNow}
+            start={start}
+            resize={resize}
+            played={played}
+            order={order}
+            paused={frozen}
+          />
+          <Rivals />
+          <Numbers paused={frozen} />
+          <Predictions sound={sound} />
+          <Season paused={frozen} />
+          <FAQ />
+          <section className="close-out">
+            <div className="frame">
+              <div className="label">Your court. Your rules.</div>
+              <h2>
+                WHO’S <em>IN?</em>
+              </h2>
+              <CTA />
+            </div>
+          </section>
+        </main>
+        <footer className="frame site-foot">
+          <Brand />
+          <span>Private beta</span>
+          <a href="#faq">FAQs</a>
+          <a href="#demo">Demo</a>
+          <a href="#app">Open app</a>
+        </footer>
+      </div>
+      {film && (
+        <Theatre
+          key={film}
+          g={clubNow}
+          plan={{
+            teams: film === 'teams',
+            four: order.slice(0, 4),
+            queue: order.slice(4),
+            eligible: clubNow.order,
+          }}
+          sound={sound}
+          setSound={audio}
+          close={close}
+          nextText={film === 'bench' ? 'Draw teams' : 'Finish'}
+          next={() => (film === 'bench' ? start('teams') : close())}
+          byline="Sample draw · Replay keeps the same result"
+        />
+      )}
+    </>
+  )
+}
+
+function DrawSample({
+  group: g,
+  start,
+  resize,
+  played,
+  order,
+  paused,
+}: {
+  group: Group
+  start: (s: 'teams' | 'bench') => void
+  resize: (s: number) => void
+  played: string
+  order: string[]
+  paused: boolean
+}) {
+  const size = g.order.length
+  const [choice, choose] = useState<'bench' | 'teams'>('bench')
+  const mode = size === 4 ? 'teams' : choice,
+    team = mode === 'teams'
+  const hasRun = !!order.length
+  const ref = useRef<HTMLDivElement>(null),
+    seen = useVisible(ref)
+  const t = useLoop(!paused && seen && !isReduced(), 8000)
+  const four = hasRun ? order.slice(0, 4) : ['p0', 'p2', 'p1', 'p3']
+  const preview = hasRun && played === mode
+  return (
+    <section className="feature frame draw-sample arrive" id="draw">
+      <div className="sell">
+        <div className="label">
+          <Shuffle />
+          The draws
+        </div>
+        <h2>
+          Who’s in?
+          <br />
+          <em>Who’s out?</em>
+        </h2>
+        <p>
+          One booking. Too many “I’m in” replies. Give the regulars a fair turn out, or put your fate in
+          the draw.
+        </p>
+        <p>
+          Everyone watches the same reveal. Once the four are in, it’s time to find out who you’ve got on
+          your side.
+        </p>
+        <div className="one-shot">
+          <LockKeyhole size={17} />
+          One draw. Unlimited replays. No sneaky rerolls.
+        </div>
+      </div>
+      <div className="draw-box" ref={ref}>
+        <div className="side-by">
+          <strong>Try the draw</strong>
+          <small className="sample-flag">Sample</small>
+        </div>
+        <div className="draw-switch">
+          <button disabled={size === 4} aria-pressed={!team} onClick={() => choose('bench')}>
+            Who sits out?
+          </button>
+          <button aria-pressed={team} onClick={() => choose('teams')}>
+            Who plays with who?
+          </button>
+        </div>
+        <div className="draw-court preview-film">
+          <ShowStage
+            g={g}
+            plan={{
+              four,
+              queue: hasRun ? order.slice(4) : g.order.slice(4),
+              eligible: g.order,
+              teams: team,
+            }}
+            time={preview || isReduced() ? 8500 : team ? 3000 + t * 0.84 : 2410 + (t % 4000) * 0.75}
+            paused={paused}
+          />
+          <button
+            type="button"
+            aria-label={'Play ' + (team ? 'team draw' : 'sit-out draw')}
+            className="film-watch"
+            onClick={() => start(mode)}
+          >
+            <span>
+              <Play fill="currentColor" size={16} />
+            </span>
+          </button>
+        </div>
+        <div className="sample-controls">
+          <div className="stepper">
+            <button
+              aria-label="Remove a sample player"
+              disabled={size === 4}
+              onClick={() => resize(size - 1)}
+            >
+              <Minus />
+            </button>
+            <b>{size} players</b>
+            <button
+              aria-label="Add a sample player"
+              disabled={size === 16}
+              onClick={() => resize(size + 1)}
+            >
+              <Plus />
+            </button>
+          </div>
+          <button className="btn primary" onClick={() => start(mode)}>
+            {preview ? <RotateCcw /> : <Play fill="currentColor" />}
+            {preview ? 'Replay' : team ? 'Draw teams' : 'Draw sit-out'}
+          </button>
+        </div>
+        {hasRun && (
+          <button className="plain reset" onClick={() => resize(size)}>
+            Reset example
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function Rivals() {
+  const [duel, set] = useState<Versus>({ a: 'p0', b: 'p2', partners: false })
+  return (
+    <section className="rival-section" id="numbers">
+      <div className="frame arrive">
+        <div className="label">
+          <Zap />
+          Head-to-head
+        </div>
+        <div className="number-head">
+          <h2>
+            Who owns <em>who?</em>
+          </h2>
+          <p>
+            Pick a square to settle a rivalry. Then switch to partners and see who’s doing all the
+            carrying.
+          </p>
+        </div>
+        <RivalryGrid g={club} games={club.games} members={club.players} value={duel} select={set} />
+      </div>
+    </section>
+  )
+}
+function Numbers({ paused }: { paused: boolean }) {
+  return (
+    <section className="numbers" id="replay">
+      <div className="frame arrive">
+        <div className="label">
+          <ChartNoAxesColumn />
+          Ranking replay
+        </div>
+        <div className="number-head">
+          <h2>
+            Race to <em>the top.</em>
+          </h2>
+          <p>
+            Eight friends. 96 matches. Pick a player and wind back the season to see the hot streaks, the
+            collapses and every change at the top.
+          </p>
+        </div>
+        <Replay g={club} games={club.games} members={club.players} auto paused={paused} focus="p0" />
+      </div>
+    </section>
+  )
+}
+
+const predictions: [number, number][] = [
+  [2, 0],
+  [2, 1],
+  [0, 2],
+  [1, 2],
+]
+const cheers = [
+  ['🔥', 'Fire'],
+  ['😂', 'Laugh'],
+  ['👏', 'Clap'],
+  ['👀', 'Eyes'],
+]
+function Predictions({ sound }: { sound: boolean }) {
+  const [pick, setPick] = useState<number>(),
+    [final, setFinal] = useState(false),
+    [emoji, react] = useState('')
+  const [burst, send] = useState(0)
+  const sets = predictions[pick ?? 0],
+    points = predictPoints(recent, { sets, winner: sets[0] > sets[1] ? 0 : 1 })
+  const left = names(club, recent.slots.slice(0, 2)),
+    right = names(club, recent.slots.slice(2))
+  const verdict = points === 5 ? 'Bang on!' : points === 3 ? 'Right winner!' : 'Unlucky!'
+  const result = counts(recent.score!)
+  function show() {
+    if (sound) {
+      enableSound()
+      if (points > 0) beat('payoff')
+      else beat('land')
+    }
+    setFinal(true)
+  }
+  return (
+    <section className="feature frame tips-sample arrive" id="picks">
+      <div className="sell">
+        <div className="label">
+          <Zap />
+          Prediction league
+        </div>
+        <h2>
+          Sitting out?
+          <br />
+          <em>Call it.</em>
+        </h2>
+        <p>
+          Pick the winner before the first serve. Get three points for calling it right and two more for
+          the exact set score.
+        </p>
+        <p>
+          Everyone’s picks stay hidden until the start. The bench gets its own table, so you can win from
+          the sidelines.
+        </p>
+        <a className="match-demo" href="#demo/match/predict">
+          Try a prediction in the demo <ChevronRight size={18} />
+        </a>
+      </div>
+      <div className={'pick-box' + (final ? ' paid' : '')}>
+        {!final ? (
+          <div className="prediction-slip">
+            <div className="side-by">
+              <b>Who takes it?</b>
+              <small className="sample-flag">Sample</small>
+            </div>
+            <div className="pick-face">
+              {[left, right].map((team, i) => (
+                <span key={i} className={pick !== undefined && Number(pick > 1) === i ? 'backed' : ''}>
+                  <Stack g={club} size={56} list={recent.slots.slice(i * 2, i * 2 + 2)} />
+                  <b>{team}</b>
+                </span>
+              ))}
+              <em>VS</em>
+            </div>
+            <div className="pred-opts">
+              {predictions.map(([a, b], i) => (
+                <button key={i} aria-pressed={i === pick} onClick={() => setPick(i)}>
+                  {a}–{b}
+                </button>
+              ))}
+            </div>
+            <span className="call-text" aria-live="polite">
+              {pick === undefined
+                ? 'Predict the final score in sets.'
+                : 'You’re backing ' +
+                  (pick < 2 ? left : right) +
+                  ' to win ' +
+                  Math.max(...sets) +
+                  '–' +
+                  Math.min(...sets) +
+                  '.'}
+            </span>
+            <button className="btn primary" onClick={show} disabled={pick === undefined}>
+              Reveal the result
+            </button>
+          </div>
+        ) : (
+          <div
+            className={'ticket-payoff' + (points === 5 ? ' perfect' : points === 3 ? ' close' : ' miss')}
+          >
+            <div className="side-by">
+              <small>
+                YOUR PICK · {sets[0]}–{sets[1]}
+              </small>
+              <button
+                className="plain"
+                onClick={() => {
+                  setPick(undefined)
+                  setFinal(false)
+                  react('')
+                }}
+              >
+                <RotateCcw /> Reset
+              </button>
+            </div>
+            <div className="result-flare" role="status">
+              <b>
+                {verdict} <strong>+{points} pts</strong>
+              </b>
+              {points > 0 && <Burst count={45} />}
+            </div>
+            <div className="end-score">
+              <b>{left}</b>
+              <span>{result.sets.join('–')}</span>
+              <b>{right}</b>
+            </div>
+            <div className="sideline">
+              <div>
+                <Avatar p={examples[1]} size={36} />
+                <div>
+                  <small>Finn · Match chat</small>
+                  <b>
+                    {points === 5
+                      ? 'Right, who leaked the score? 👀'
+                      : points === 3
+                        ? 'Nearly had the full five there 😅'
+                        : 'Stick to playing, yeah? 😂'}
+                  </b>
+                </div>
+              </div>
+              <div className="quick-fire">
+                {cheers.map(([reaction, word]) => (
+                  <button
+                    key={reaction}
+                    aria-pressed={emoji === reaction}
+                    aria-label={word}
+                    onClick={() => {
+                      react(emoji === reaction ? '' : reaction)
+                      send((n) => n + 1)
+                      if (sound) {
+                        enableSound()
+                        beat('tick', 4)
+                      }
+                    }}
+                  >
+                    {reaction}
+                    {emoji === reaction && (
+                      <span key={burst} className="reaction-pop" aria-hidden="true">
+                        {reaction}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+function Season({ paused }: { paused: boolean }) {
+  const [page, set] = useState(0)
+  const [rolling, roll] = useState(true)
+  const ref = useRef<HTMLDivElement>(null)
+  const visible = useVisible(ref, 0.28)
+  const on = rolling && visible && !paused && !isReduced()
+  function next() {
+    if (on) set((n) => (n + 1) % 3)
+  }
+  return (
+    <section className="season" id="cup">
+      <div className="frame season-inner arrive">
+        <div className="sell">
+          <div className="label">
+            <Trophy /> Season mode
+          </div>
+          <h2>
+            One more
+            <br />
+            <em>for the cup.</em>
+          </h2>
+          <p>
+            Kick off a Mini Cup for four appearances each, or go the distance with twelve. The line-up
+            takes care of equal court time across the season.
+          </p>
+          <p>
+            Chase personal badges along the way. When the month or year is over, share your own
+            highlights with the group.
+          </p>
+          <a className="match-demo" href="#demo/cups">
+            Play a season in the demo <ChevronRight size={18} />
+          </a>
+        </div>
+        <div className={'showcase' + (visible ? '' : ' awaiting')} ref={ref}>
+          <div className="stories" aria-live={on ? 'off' : 'polite'}>
+            {page === 0 ? (
+              <div className="poster trophy-poster" key="t">
+                <div className="poster-light" />
+                <small>THURSDAY CLUB · MINI CUP</small>
+                <GoldCup />
+                <Burst />
+                <span>CHAMPION</span>
+                <b>
+                  <Avatar p={examples[2]} size={38} />
+                  Jay · 12 pts
+                </b>
+              </div>
+            ) : page === 1 ? (
+              <div className="poster streak-poster" key="s">
+                <small>PERSONAL BEST · MAYA</small>
+                <MedalArt />
+                <Burst />
+                <span>HOT HANDS</span>
+                <b>
+                  <Check /> Win three in a row
+                </b>
+              </div>
+            ) : (
+              <div className="poster end-poster" key="e">
+                <small>THURSDAY CLUB · WRAPPED</small>
+                <div className="poster-avatars">
+                  <Avatar p={examples[0]} size={97} />
+                  <Avatar p={examples[2]} size={97} />
+                  <div className="pair-star">
+                    <Zap fill="currentColor" />
+                  </div>
+                </div>
+                <span>POWER PAIR</span>
+                <b>Maya &amp; Jay · {duets[0].wins} wins together</b>
+              </div>
+            )}
+          </div>
+          <div className={'story-nav' + (on ? '' : ' paused')}>
+            {['Cup', 'Badges', 'Wrapped'].map((n, i) => (
+              <button
+                key={i}
+                aria-pressed={page === i}
+                onClick={() => {
+                  set(i)
+                  roll(false)
+                }}
+              >
+                {n}
+                {page === i && rolling && <i onAnimationEnd={next} />}
+              </button>
+            ))}
+            <button
+              className="story-toggle"
+              aria-label={rolling ? 'Pause highlights' : 'Play highlights'}
+              onClick={() => roll(!rolling)}
+            >
+              {rolling ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+const faqs = [
+  [
+    'Do we all need to install the app?',
+    'No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.',
+  ],
+  [
+    'How do we book a court?',
+    'Keep using your usual booking app. Paste a Playtomic share message, import a calendar event or type the details. Check the date and venue, then ask the squad who can play. Bookings and scores don’t sync back to Playtomic.',
+  ],
+  [
+    'What happens if eleven people say yes?',
+    'Four play and seven get an ordered reserve list. Choose rotation to give people a fair turn or draw at random. Anyone unavailable skips the draw. A reserve can step into a vacant spot without picking the teams again. This beta handles one court per match.',
+  ],
+  [
+    'Can we argue about the score?',
+    'Of course. All four players can approve the score or suggest a correction. Unchallenged scores count after 12 hours. A challenge pauses the clock until all four agree.',
+  ],
+  [
+    'Who can see our results?',
+    'You need access to the private beta and a squad invitation to join. Each squad has separate matches, profiles and stats. The interactive examples here use fictional players. Your live squad never appears in the demo.',
+  ],
+  [
+    'Can I run my own version?',
+    'Yes. The beta includes a self-hosted version with setup instructions for the organiser. Source access is private while we test it with early groups.',
+  ],
+]
+function FAQ() {
+  return (
+    <section className="frame faq arrive" id="faq">
+      <h2>
+        Quick <em>answers.</em>
+      </h2>
+      <div>
+        {faqs.map(([q, a]) => (
+          <details key={q}>
+            <summary>
+              {q}
+              <Plus />
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}

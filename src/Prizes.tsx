@@ -1,0 +1,194 @@
+import { useId } from 'react'
+import { Flame } from 'lucide-react'
+function Gem({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={'translate(' + x + ' ' + y + ') scale(' + s + ')'}>
+      <path
+        className="gem"
+        d="M0-14C1-3 4-1 12 0C3 2 1 4 0 14C-1 4-4 1-12 0C-4-1-1-3 0-14"
+        fill="#fffce7"
+      />
+    </g>
+  )
+}
+
+export function GoldCup() {
+  const id = useId().replaceAll(':', '')
+  const fill = 'url(#' + id + '-metal)'
+  const bowl = 'M61 52 Q58 135 89 161 Q109 178 130 178 Q151 178 171 161 Q202 135 199 52Z'
+  return (
+    <div className="prize-cup" aria-hidden="true">
+      <svg viewBox="0 0 260 260" fill="none">
+        <defs>
+          <linearGradient id={id + '-metal'} x1="0" y1="0" x2="1" y2=".14">
+            <stop stopColor="#dc6710" />
+            <stop offset=".12" stopColor="#ffbe22" />
+            <stop offset=".27" stopColor="#fff38d" />
+            <stop offset=".36" stopColor="#ffdf52" />
+            <stop offset=".51" stopColor="#ffaf15" />
+            <stop offset=".68" stopColor="#fc8111" />
+            <stop offset=".83" stopColor="#f59314" />
+            <stop offset=".94" stopColor="#ffce41" />
+            <stop offset="1" stopColor="#fff0a3" />
+          </linearGradient>
+          <linearGradient id={id + '-rim'} x1="0" y1="0" x2="0" y2="1">
+            <stop stopColor="#fffbc6" />
+            <stop offset=".43" stopColor="#ffde38" />
+            <stop offset="1" stopColor="#de6c12" />
+          </linearGradient>
+          <linearGradient id={id + '-pedestal'}>
+            <stop stopColor="#181858" />
+            <stop offset=".28" stopColor="#484e91" />
+            <stop offset=".56" stopColor="#212058" />
+            <stop offset="1" stopColor="#080d3b" />
+          </linearGradient>
+          <clipPath id={id + '-mask'}>
+            <path d={bowl} />
+          </clipPath>
+        </defs>
+        <ellipse cx="130" cy="241" rx="78" ry="10" fill="#130d6d" opacity=".4" />
+        <g className="lift-cup">
+          {[0, 1].map((i) => (
+            <g key={i} transform={i ? 'translate(260 0) scale(-1 1)' : ''}>
+              <path
+                d="M77 73Q45 52 31 67Q22 80 36 108C50 134 72 117 84 143"
+                stroke="#b7520e"
+                strokeWidth="17"
+                strokeLinecap="round"
+              />
+              <path
+                d="M77 70Q45 49 31 64Q22 77 36 105C50 131 72 114 84 140"
+                stroke={fill}
+                strokeWidth="15"
+                strokeLinecap="round"
+              />
+              <path
+                d="M75 64Q42 44 29 62Q19 78 38 106"
+                stroke="#fff8ae"
+                strokeWidth="3.6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M56 73Q39 99 29 142L45 132L55 148Q53 104 69 73Z"
+                fill={i ? '#b191ff' : '#d2ff46'}
+              />
+              <path d="M56 73Q50 100 57 120L64 111L69 122L69 73Z" fill={i ? '#804df6' : '#89c40a'} />
+            </g>
+          ))}
+          <path
+            d="M115 164Q122 184 111 196L96 205H164L149 196Q138 184 145 164Z"
+            fill={fill}
+            stroke="#c26514"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M99 203H161Q166 203 169 210L177 232H83L91 210Q94 203 99 203Z"
+            fill={'url(#' + id + '-pedestal)'}
+            stroke="#1d123c"
+            strokeWidth="2"
+          />
+          <rect x="94" y="199" width="72" height="9" rx="4.5" fill={fill} />
+          <rect x="107" y="213" width="46" height="13" rx="3" fill={fill} />
+          <path d="M114 217H146M120 221H140" stroke="#c16818" strokeWidth="1.6" strokeLinecap="round" />
+          <rect x="77" y="230" width="106" height="10" rx="3" fill={fill} />
+          <rect x="77" y="230" width="106" height="2" rx="1" fill="#fff8b0" />
+          <path d={bowl} fill={fill} stroke="#c36811" strokeWidth="3" />
+          <path
+            d="M72 57Q70 170 132 172Q192 170 191 60"
+            stroke="#fff6a3"
+            strokeWidth="3"
+            opacity=".66"
+          />
+          <path d="M89 59Q80 131 103 149Q94 97 105 60Z" fill="#ffffbf" opacity=".54" />
+          <path d="M161 55Q182 104 153 159Q193 141 184 55Z" fill="#a13c0a" opacity=".22" />
+          <rect x="52" y="42" width="156" height="20" rx="9" fill={'url(#' + id + '-rim)'} />
+          <ellipse cx="130" cy="45" rx="76" ry="6" fill="#cf5d0a" stroke="#fff4a1" strokeWidth="3" />
+          <path d="M61 46Q130 41 199 46Q130 53 61 46" fill="#803411" opacity=".56" />
+          <circle cx="130" cy="109" r="35" fill="#ca6012" stroke="#ffffa2" strokeWidth="2" />
+          <circle
+            cx="130"
+            cy="108"
+            r="30"
+            fill={'url(#' + id + '-rim)'}
+            stroke="#e18513"
+            strokeWidth="3"
+          />
+          <path
+            d="M125 85H143L133 102H149L117 131L125 111H110Z"
+            fill="#ad470a"
+            stroke="#ffec85"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+          />
+          <g clipPath={'url(#' + id + '-mask)'}>
+            <path d="M0 20H25L-64 190H-89Z" fill="white" opacity=".52" className="shine-sweep" />
+          </g>
+          <Gem x={58} y={50} s={1.4} />
+          <Gem x={174} y={127} />
+          <Gem x={153} y={208} s={0.76} />
+        </g>
+        <Gem x={19} y={155} s={0.8} />
+        <Gem x={217} y={182} />
+        <Gem x={157} y={19} s={0.82} />
+      </svg>
+    </div>
+  )
+}
+
+export function MedalArt({ icon: Icon = Flame, tier = 0 }: { icon?: typeof Flame; tier?: number }) {
+  const id = useId().replaceAll(':', '')
+  const a = [
+    ['#fff0b4', '#ffad4a', '#ff512b', '#ae2361', '#601b68'],
+    ['#e8f4ff', '#98dcff', '#4564fd', '#2a24c4', '#2b1878'],
+    ['#fffad7', '#ffee75', '#fdad09', '#b45505', '#7b3712'],
+    ['#f4e5ff', '#ddadff', '#a84dff', '#6329da', '#241275'],
+  ][tier % 4]
+  return (
+    <div className="medal-art" aria-hidden="true">
+      <svg viewBox="0 0 222 240">
+        <defs>
+          <linearGradient id={id + '-m1'} x1=".1" y1="0" x2=".92" y2="1">
+            {a.map((c, i) => (
+              <stop offset={i / 4} stopColor={c} key={c} />
+            ))}
+          </linearGradient>
+          <linearGradient id={id + '-m2'} x1=".4" y1="1" x2=".71" y2="0">
+            {[...a].reverse().map((c, i) => (
+              <stop offset={i / 4} stopColor={c} key={c} />
+            ))}
+          </linearGradient>
+          <path
+            id={id + '-poly'}
+            d="M99 11Q111 5 123 11L197 52Q210 59 210 73V159Q210 176 196 184L124 226Q111 233 98 226L26 184Q12 176 12 159V73Q12 59 25 52Z"
+          />
+        </defs>
+        {[1, 0.95, 0.89, 0.82].map((s, i) => (
+          <use
+            key={i}
+            href={'#' + id + '-poly'}
+            transform={'translate(111 118) scale(' + s + ') translate(-111 -118)'}
+            fill={'url(#' + id + (i % 2 ? '-m2)' : '-m1)')}
+            stroke={i % 2 ? a[3] : a[0]}
+            strokeWidth="2"
+          />
+        ))}
+        <path d="M31 104L124 36L173 65L45 162L31 154Z" fill="#fff" opacity=".11" />
+        <path
+          d="M61 168L111 197L161 168"
+          stroke={a[0]}
+          strokeWidth="5"
+          fill="none"
+          strokeLinecap="round"
+        />
+        <Gem x={36} y={71} />
+        <Gem x={180} y={147} s={0.7} />
+      </svg>
+      <Icon
+        className="prize-icon"
+        fill={tier === 0 ? '#ff6427' : 'transparent'}
+        color={a[0]}
+        strokeWidth={2.1}
+      />
+    </div>
+  )
+}

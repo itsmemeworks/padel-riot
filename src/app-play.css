@@ -1,0 +1,414 @@
+.booking-page {
+  grid-template-columns: 1fr 1.15fr;
+}
+.booking-sample,
+.cup-banner {
+  padding: 32px;
+  gap: 6px;
+}
+.booking-sample h2,
+.cup-banner h2,
+.onboard h1 {
+  font-size: clamp(2.3rem, 3.4vw, 3.5rem);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.booking-sample:before,
+.cup-banner:before,
+.badge-hero:before,
+.onboard:before {
+  content: '';
+  position: absolute;
+  height: 176%;
+  width: 48%;
+  border: 2px solid #ffffff30;
+  top: -22%;
+  right: -19%;
+  background: #ffffff08;
+  transform: rotate(32deg);
+  z-index: -1;
+}
+.booking-sample p,
+.cup-banner p {
+  font-weight: 550;
+  color: white;
+}
+.preview-row {
+  padding-top: 15px;
+}
+.teams,
+.score-inputs,
+.quick-sets,
+.tip-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.teams > div {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 9px;
+}
+.set-edit {
+  padding-top: 15px;
+  border-top: 1px solid var(--edge);
+}
+.set-edit > .side-by {
+  margin-bottom: 13px;
+}
+.set-edit > .side-by .plain {
+  margin-block: -8px;
+  color: var(--muted);
+}
+.score-inputs > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 4px;
+  justify-content: center;
+}
+.score-inputs input:not([type='range'], [type='file']) {
+  min-width: 28px;
+  max-width: 96px;
+  flex: 1;
+  font-size: 1.4rem;
+  font-weight: 790;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  min-height: 46px;
+  line-height: 1.2;
+  border: none;
+  padding: 5px;
+}
+.score-inputs button,
+.quick-sets button,
+.tip-options button,
+.reacts button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  line-height: 1;
+  font-weight: 730;
+  border-radius: 11px;
+  background: var(--tint);
+  font-variant-numeric: tabular-nums;
+}
+.score-inputs button {
+  min-width: 43px;
+  font-size: 1.35rem;
+}
+.quick-sets {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 9px;
+}
+.quick-sets button {
+  min-height: 41px;
+  font-size: 0.965rem;
+}
+.quick-sets button[aria-pressed='true'],
+.tip-options button[aria-pressed='true'] {
+  background: var(--lime);
+  color: var(--ink);
+}
+.tip-options {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.tip-options button {
+  font-size: 1.14rem;
+  line-height: 1.35;
+  min-height: 49px;
+}
+.align-start {
+  justify-self: start;
+}
+.choice-block,
+.pair-info,
+.pair-choice {
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--panel);
+  padding: 16px;
+  --ring: var(--panel);
+}
+.pair-choice[aria-pressed='true'] {
+  border-color: var(--pop);
+  box-shadow: 0 0 0 1px var(--pop);
+}
+.pair-info {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.pair-info strong {
+  flex: 1;
+  font-size: 1.05rem;
+}
+.pair-info .stake {
+  color: var(--pop);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.92rem;
+  font-weight: 720;
+}
+.reacts {
+  gap: 7px;
+}
+.reacts button {
+  font-size: 1.2rem;
+  padding: 6px 11px;
+  min-width: 45px;
+  gap: 6px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+}
+.reacts button[aria-pressed='true'] {
+  border-color: var(--pop);
+  animation: popIn 0.28s;
+}
+.reacts + form input:not([type='file'], [type='range']) {
+  min-height: 44px;
+  padding-block: 9px;
+}
+.reacts + form .btn {
+  flex: none;
+}
+.thread {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: min(750px, calc(100dvh - 246px));
+  min-height: 385px;
+}
+.convo {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px 0 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.convo > p {
+  margin: auto;
+  text-align: center;
+}
+.chat-day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 650;
+  padding: 4px 0 14px;
+}
+.chat-day:before,
+.chat-day:after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--edge);
+}
+.post {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.post > div {
+  max-width: 83%;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+}
+.chat-avatar {
+  position: relative;
+  border-radius: 50%;
+}
+.chat-avatar [role='tooltip'] {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  display: none;
+  z-index: 3;
+  padding: 7px;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px #0002;
+  background: var(--tint);
+  width: max-content;
+  font-size: 0.825rem;
+}
+.chat-avatar:focus-visible [role='tooltip'] {
+  display: block;
+}
+.chat-author {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  line-height: 1.2;
+  min-height: 30px;
+  margin-bottom: 4px;
+}
+.chat-author b {
+  font-size: 0.926rem;
+}
+.chat-author small {
+  font-size: 0.78rem;
+}
+.chat-erase {
+  color: var(--low);
+  padding: 6px;
+}
+.bubble {
+  background: var(--panel);
+  border-radius: 5px 16px 16px;
+  padding: 11px 14px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  white-space: pre-wrap;
+}
+.my-post {
+  flex-direction: row-reverse;
+}
+.my-post > div {
+  align-items: flex-end;
+}
+.my-post .bubble {
+  background: var(--blue);
+  color: white;
+  border-radius: 16px 5px 16px 16px;
+}
+.my-post .chat-avatar [role='tooltip'] {
+  left: auto;
+  right: 0;
+}
+.compose {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid var(--edge);
+}
+.compose button {
+  background: var(--lime);
+  color: var(--ink);
+}
+.onboard {
+  margin-top: 30px;
+  display: grid;
+  align-items: stretch;
+  background: linear-gradient(141deg, #1e54f6, #301bb6);
+  padding: 34px;
+  gap: 22px;
+}
+.onboard .icon-btn {
+  background: #ffffff21;
+}
+.welcome-story {
+  animation: inUp 0.28s both;
+  min-height: 250px;
+  align-self: center;
+}
+.welcome-story > svg {
+  width: 67px;
+  height: 67px;
+  color: var(--lime);
+  margin-bottom: 24px;
+}
+.welcome-story p {
+  font-size: 1.11rem;
+  color: #f1f3ff;
+  max-width: 500px;
+}
+.onboard .progress-pips {
+  margin-bottom: 12px;
+}
+.progress-pips {
+  display: flex;
+  width: 100%;
+  gap: 5px;
+}
+.progress-pips i {
+  height: 4px;
+  flex: 1;
+  background: #fff4;
+  border-radius: 4px;
+}
+.progress-pips i.filled {
+  background: var(--lime);
+}
+@media (hover: hover) {
+  .chat-avatar:hover [role='tooltip'] {
+    display: block;
+  }
+  .reacts button:hover,
+  .quick-sets button:hover,
+  .score-inputs button:hover,
+  .tip-options button:hover {
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .chat-erase:hover {
+    color: var(--red);
+  }
+}
+@media (max-width: 740px) {
+  .thread {
+    height: calc(100dvh - 286px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  }
+  .chat-author {
+    gap: 6px;
+  }
+  .onboard {
+    padding: 24px;
+  }
+  .welcome-story {
+    min-height: 0;
+  }
+  .booking-sample,
+  .cup-banner {
+    padding: 25px;
+  }
+  .score-inputs,
+  .teams {
+    gap: 9px;
+  }
+  .score-inputs > div {
+    gap: 1px;
+  }
+  .score-inputs button {
+    min-width: 36px;
+    min-height: 41px;
+  }
+  .quick-sets {
+    gap: 5px;
+  }
+  .quick-sets button {
+    font-size: 0.89rem;
+  }
+  .choice-block,
+  .pair-info,
+  .pair-choice {
+    padding: 14px;
+  }
+}
+@media (max-width: 350px) {
+  .score-inputs button {
+    min-width: 32px;
+  }
+  .score-inputs > div {
+    padding: 3px;
+  }
+  .quick-sets button {
+    font-size: 0.8rem;
+  }
+  .chat-author {
+    gap: 5px;
+  }
+}

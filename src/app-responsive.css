@@ -1,0 +1,626 @@
+@media (max-width: 1070px) {
+  .bounds {
+    width: 94%;
+  }
+  .club-header .tab-bar button {
+    font-size: 0.9rem;
+    padding: 12px;
+    gap: 7px !important;
+  }
+  .club-header .tab-bar {
+    gap: 1px;
+  }
+  .head-tools {
+    gap: 6px;
+  }
+  .club-header .brand span {
+    font-size: 1.39rem;
+  }
+  .club-header .brand img {
+    width: 29px;
+    height: 29px;
+  }
+  .hero-card {
+    padding: 26px;
+  }
+  .split,
+  .dashboard,
+  .list-grid {
+    gap: 15px;
+  }
+  .hero-open strong {
+    font-size: 2.35rem;
+    max-width: 70%;
+  }
+  .app .card {
+    padding: 20px;
+  }
+  .form-line .form-dots {
+    gap: 2px;
+  }
+  .form-line .form-dots span {
+    width: 16px;
+  }
+  .toolbar .seg button {
+    padding-inline: 14px;
+  }
+  .hero-card .button-row {
+    gap: 8px;
+  }
+  .hero-card .btn {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 900px) {
+  .club-header .tab-bar {
+    position: fixed;
+    z-index: 29;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    justify-content: space-evenly;
+    border-top: 1px solid var(--edge);
+    padding: 7px max(6px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom))
+      max(6px, env(safe-area-inset-left));
+    background: var(--bg);
+    gap: 3px;
+  }
+  .tab-bar button {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 142px;
+  }
+  .club-header .tab-bar button {
+    min-height: 57px;
+    font-size: 0.835rem;
+    line-height: 1.18;
+    gap: 4px !important;
+    padding: 6px 1px 5px;
+  }
+  .tab-bar button svg {
+    height: 22px;
+    width: 22px;
+  }
+  .club-header > .bounds {
+    height: 64px;
+  }
+  .app .main-body {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+  .app .toast {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page-title {
+    margin: 24px 0 20px;
+  }
+  .app h2 {
+    font-size: 1.15rem;
+    gap: 7px;
+  }
+  .app .card-head {
+    gap: 7px;
+  }
+  .hero-card {
+    padding: 23px;
+    gap: 17px;
+  }
+  .hero-open {
+    font-size: 0.97rem;
+  }
+  .hero-open .hero-who {
+    font-size: 0.875rem;
+    gap: 10px;
+  }
+  .hero-open .avatar {
+    max-width: 27px;
+    max-height: 27px;
+  }
+  .hero-ball {
+    right: -2%;
+    width: 29%;
+  }
+  .rot-row {
+    padding: 7px 0;
+  }
+  .app .hero-card h2 {
+    font-size: 2rem;
+  }
+  .app .card {
+    padding: 18px;
+  }
+  .card-head .sel {
+    max-width: min(130px, 52%);
+  }
+  .app .fields.two {
+    gap: 10px;
+  }
+  .form-line {
+    gap: 8px;
+  }
+  .form-line small {
+    font-size: 0.79rem;
+  }
+}
+@media (max-width: 740px) {
+  .app {
+    --r: 19px;
+  }
+  .bounds {
+    width: min(92%, 620px);
+  }
+  .wide-only {
+    display: none !important;
+  }
+  .club-header .brand {
+    gap: 6px;
+  }
+  .club-header .brand span {
+    font-size: 1.3rem;
+  }
+  .club-header .brand img {
+    width: 27px;
+    height: 27px;
+  }
+  .head-tools .live-pill {
+    font-size: 0.78rem;
+    padding: 6px 9px;
+  }
+  .head-tools {
+    gap: 6px;
+  }
+  .head-tools .avatar,
+  .account-btn {
+    width: 33px !important;
+    height: 33px !important;
+  }
+  .club-header > .bounds {
+    gap: 10px;
+  }
+  .demo-bar {
+    gap: 8px;
+    font-size: 0.81rem;
+    min-height: 40px;
+    margin: 8px 0;
+  }
+  .demo-bar > span {
+    gap: 5px;
+  }
+  .demo-bar .sel select {
+    font-size: 0.84rem;
+    min-height: 38px;
+    padding: 5px 30px 5px 10px;
+  }
+  .demo-bar .sel {
+    max-width: 50%;
+  }
+  .demo-bar .sel svg {
+    right: 9px;
+  }
+  .demo-bar .plain {
+    font-size: 0.8125rem;
+    gap: 5px;
+    padding-inline: 4px;
+  }
+  .demo-bar .plain svg {
+    width: 15px;
+  }
+  .app h1 {
+    font-size: 1.8rem;
+  }
+  .page-title {
+    margin: 20px 0 18px;
+    gap: 10px;
+    align-items: center;
+  }
+  .demo-bar + .app-section .page-title {
+    margin-top: 16px;
+  }
+  .page-title .return {
+    width: 37px;
+    min-height: 37px;
+    height: 37px;
+  }
+  .page-title p {
+    font-size: 0.87rem;
+    line-height: 1.38;
+  }
+  .page-title .btn,
+  .page-title .sel select {
+    padding: 11px 14px;
+    font-size: 0.88rem;
+    gap: 6px;
+    min-height: 43px;
+  }
+  .page-title .sel select {
+    padding-right: 34px;
+  }
+  .page-title .btn svg {
+    height: 17px;
+    width: 17px;
+  }
+  .page-title .page-action {
+    max-width: 45%;
+  }
+  .app .dashboard,
+  .app .split,
+  .app .list-grid,
+  .app .badge-grid,
+  .app .wrapped-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .app .stack {
+    gap: 15px;
+  }
+  .main-body > .hint {
+    margin-top: 11px;
+  }
+  .card .explain,
+  .app .explain {
+    font-size: 0.9rem;
+  }
+  .app .card {
+    padding: 18px;
+  }
+  .app .card-head {
+    margin-bottom: 12px;
+    gap: 9px;
+  }
+  .app .stack > .card-head {
+    margin-bottom: 0;
+  }
+  .app .card-head h2 {
+    font-size: 1.15rem;
+  }
+  .app .card-head .plain {
+    font-size: 0.865rem;
+  }
+  .app .card-head .seg {
+    max-width: 100%;
+  }
+  .card-head .seg button {
+    font-size: 0.85rem;
+    padding: 8px;
+  }
+  .toolbar {
+    margin-bottom: 16px;
+    gap: 9px;
+  }
+  .toolbar .seg {
+    width: 100%;
+  }
+  .toolbar .seg button {
+    padding: 8px 4px;
+    font-size: 0.88rem;
+  }
+  .toolbar > .button-row {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .app .toolbar .plain {
+    font-size: 0.86rem;
+    gap: 6px;
+  }
+  .app .hero-card {
+    min-height: 272px;
+    padding: 24px;
+    gap: 18px;
+  }
+  .hero-open .label {
+    font-size: 0.75rem;
+  }
+  .hero-open strong {
+    font-size: clamp(1.96rem, 7.8vw, 2.76rem);
+    margin-block: 6px;
+    max-width: 85%;
+  }
+  .hero-open > span {
+    max-width: 78%;
+  }
+  .hero-open > span svg {
+    width: 17px;
+    height: 17px;
+  }
+  .hero-open .hero-who {
+    margin-top: 7px;
+    max-width: 100%;
+  }
+  .hero-ball {
+    right: -3%;
+    top: 47%;
+    width: 29%;
+    min-width: 96px;
+  }
+  .hero-card .btn {
+    min-width: 0;
+    font-size: 0.9rem;
+    padding: 11px 13px;
+    gap: 7px;
+    min-height: 44px;
+  }
+  .hero-card .button-row {
+    flex-wrap: wrap;
+  }
+  .hero-card .rsvp {
+    gap: 8px;
+  }
+  .app .target-strip {
+    display: grid;
+    grid-template-columns: 39px 1fr auto;
+    gap: 12px;
+    padding: 17px;
+  }
+  .mini-medal {
+    width: 39px;
+    height: 42px;
+  }
+  .target-strip > div:nth-child(2) {
+    grid-column: 2/-1;
+  }
+  .target-strip > .goal-progress {
+    grid-column: 1/3;
+    width: 100%;
+    gap: 6px;
+  }
+  .target-strip > .pop {
+    grid-column: 3/4;
+    grid-row: 2;
+    font-size: 0.82rem;
+    align-self: end;
+  }
+  .target-strip small,
+  .target-strip b {
+    font-size: 0.85rem;
+  }
+  .target-strip > div > b {
+    font-size: 1rem;
+  }
+  .inline-tasks {
+    gap: 8px;
+  }
+  .inline-tasks .hint {
+    padding: 12px 14px;
+    font-size: 0.88rem;
+  }
+  .app .poster-link {
+    min-height: 115px;
+    gap: 14px;
+  }
+  .poster-link > svg {
+    width: 37px;
+    height: 37px;
+  }
+  .poster-link b {
+    font-size: 1.13rem;
+  }
+  .card .poster-link p,
+  .poster-link.card p {
+    font-size: 0.94rem;
+  }
+  .person-row,
+  .rank-row,
+  .rot-row,
+  .link-row,
+  .form-line,
+  .options > a,
+  .options > button {
+    gap: 9px;
+  }
+  .rank-row {
+    gap: 5px;
+  }
+  .score-row {
+    gap: 7px;
+    font-size: 0.91rem;
+  }
+  .score-row > span:not(.avatar-stack),
+  .score-row > strong {
+    width: 19px;
+  }
+  .app .btn {
+    max-width: 100%;
+  }
+  .app .entry-card h1 {
+    font-size: 1.8rem;
+  }
+  .entry .brand span {
+    font-size: 1.3rem;
+  }
+  .app .person-row .form-dots {
+    gap: 2px;
+  }
+  .app .person-row .form-dots span {
+    width: 17px;
+  }
+  .app .form-line > .avatar {
+    max-width: 32px;
+    max-height: 32px;
+  }
+  .person-row.sort-row {
+    gap: 8px;
+  }
+  .app .seg button {
+    min-height: 41px;
+  }
+  .app .flag {
+    font-size: 0.78rem;
+  }
+  .app input[type='date'],
+  .app input[type='time'] {
+    padding-inline: 8px !important;
+  }
+  .app input[type='date']::-webkit-date-and-time-value,
+  .app input[type='time']::-webkit-date-and-time-value {
+    min-width: 0;
+    text-align: left;
+  }
+  .app .booking-page > aside {
+    display: contents;
+  }
+  .booking-page .booking-sample {
+    order: 3;
+  }
+  .app .rsvp .btn {
+    flex: auto;
+  }
+  .app .options {
+    padding-block: 11px;
+  }
+  .app .options > * {
+    min-height: 55px;
+  }
+}
+@media (max-width: 374px) {
+  .app {
+    --r: 16px;
+  }
+  .club-header .brand span {
+    font-size: 1.12rem;
+  }
+  .club-header > .bounds {
+    gap: 4px;
+  }
+  .app .account-btn,
+  .app .account-btn .avatar {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  .head-tools .alarm {
+    width: 36px;
+  }
+  .head-tools {
+    gap: 4px;
+  }
+  .head-tools .live-pill {
+    font-size: 0.76rem;
+    padding-inline: 7px;
+  }
+  .club-header .tab-bar button {
+    font-size: 0.76rem;
+  }
+  .app .card {
+    padding: 15px;
+  }
+  .app .page-title .btn {
+    padding-inline: 10px;
+    font-size: 0.84rem;
+  }
+  .app .page-title h1 {
+    font-size: 1.55rem;
+  }
+  .app .page-title {
+    gap: 8px;
+  }
+  .page-title p {
+    font-size: 0.81rem;
+  }
+  .app .hero-card {
+    padding: 19px;
+  }
+  .app .hero-open strong {
+    font-size: 1.79rem;
+  }
+  .app .hero-open {
+    font-size: 0.9rem;
+  }
+  .hero-open .hero-who {
+    gap: 9px;
+  }
+  .app .hero-card .btn {
+    padding-inline: 10px;
+    font-size: 0.85rem;
+  }
+  .app .toolbar .seg button {
+    font-size: 0.8125rem;
+    padding-inline: 3px;
+  }
+  .app .card-head h2,
+  .app h2 {
+    font-size: 1.07rem;
+  }
+  .app .form-line {
+    font-size: 0.845rem;
+  }
+  .app .form-line .form-dots {
+    gap: 1px;
+  }
+  .app .form-line .form-dots span {
+    width: 15px;
+  }
+  .app .form-line small {
+    font-size: 0.77rem;
+  }
+  .app .sort-row .icon-btn {
+    width: 37px;
+  }
+  .app .demo-bar {
+    gap: 5px;
+  }
+  .score-row {
+    gap: 5px;
+    font-size: 0.85rem;
+  }
+  .score-row > span:not(.avatar-stack),
+  .score-row > strong {
+    width: 16px;
+  }
+  .app .stack .btn {
+    padding-inline: 13px;
+  }
+}
+
+.app .seg button {
+  overflow-wrap: normal;
+}
+.app .seg {
+  max-width: 100%;
+}
+.app .totals-head .seg button {
+  white-space: nowrap;
+}
+@media (max-width: 530px) {
+  .app .totals-head .seg {
+    width: 100%;
+  }
+  .app .page-title:has(.return) h1 {
+    font-size: 1.5rem;
+  }
+  .app .page-title:has(.return) {
+    align-items: flex-start;
+  }
+  .app .page-title .return {
+    margin-top: -3px;
+  }
+  .app .page-title:has(.return) .page-action {
+    max-width: 39%;
+  }
+  .app .page-title:has(.return) .page-action .btn {
+    padding-inline: 11px;
+  }
+  .app .page-title h1 {
+    text-wrap: balance;
+  }
+  .app .main-body {
+    scroll-padding-bottom: 95px;
+  }
+  .app .main-body input,
+  .app .main-body textarea,
+  .app .main-body select,
+  .app .main-body button {
+    scroll-margin-block: 85px 95px;
+  }
+}
+@media (max-width: 360px) {
+  .app .totals-head .seg button {
+    font-size: 0.82rem;
+  }
+}

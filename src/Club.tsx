@@ -1,0 +1,470 @@
+import { useCallback, useLayoutEffect, useState, useEffect, useRef, type ReactNode } from 'react'
+import {
+  Bell,
+  ChartNoAxesColumn,
+  Check,
+  CircleAlert,
+  CalendarDays,
+  House,
+  RotateCcw,
+  Trophy,
+  Users,
+  X,
+  ChevronLeft,
+  FlaskConical,
+  WifiOff,
+  CheckCheck,
+  MailPlus,
+} from 'lucide-react'
+import { active, player, history, type RecordOfDraw } from '../shared/model.js'
+import { Session, useClub, type AppState, type ClubProps } from './context'
+import { Avatar, Brand, Select, stash } from './ui.js'
+import { Draw, enableSound, ping } from './Draw'
+import { goto } from './api'
+import { Home, Matches } from './Home'
+import { BookingPage, HistoryPage } from './Booking'
+import { Match, MatchChat, AuditTrail } from './Match'
+import { Stats, Achievements, Wrapped } from './Stats'
+import { Cups } from './Cups'
+import { Squad, Account, Devices, Organiser, Invite, Alerts, Welcome } from './Controls'
+
+const nav = [
+  ['', 'Home', House],
+  ['matches', 'Matches', CalendarDays],
+  ['stats', 'Stats', ChartNoAxesColumn],
+  ['cups', 'Cup', Trophy],
+  ['squad', 'Squad', Users],
+] as const
+const roots = ['', 'matches', 'stats', 'cups', 'squad']
+function TabBar({ section }: { section: string }) {
+  const { go } = useClub()
+  const selected = ['book', 'history', 'match', 'chat', 'receipts', 'edit', 'score'].includes(section)
+    ? 'matches'
+    : ['compare', 'achievements', 'wrapped', 'player'].includes(section)
+      ? 'stats'
+      : ['admin', 'invite', 'settings', 'devices', 'alerts', 'order'].includes(section)
+        ? 'squad'
+        : section
+  return (
+    <nav aria-label="Clubhouse" className="tab-bar">
+      {nav.map(([path, title, Icon]) => (
+        <button
+          key={path}
+          aria-current={path === selected ? 'page' : undefined}
+          onClick={() => go(path)}
+        >
+          <Icon />
+          {title}
+        </button>
+      ))}
+    </nav>
+  )
+}
+export function Page({
+  title,
+  children,
+  action,
+  subtitle,
+  back = true,
+}: {
+  title: string
+  children: ReactNode
+  action?: ReactNode
+  subtitle?: string
+  back?: boolean
+}) {
+  const ctx = useClub()
+  return (
+    <>
+      <div className="page-title">
+        {back && (
+          <button className="icon-btn return" aria-label="Back" onClick={ctx.back}>
+            <ChevronLeft />
+          </button>
+        )}
+        <div>
+          <h1>{title}</h1>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
+        {action && <div className="page-action">{action}</div>}
+      </div>
+      {children}
+    </>
+  )
+}
+function Inbox() {
+  const { g, me, go, move, admin } = useClub()
+  return (
+    <Page
+      title="Notifications"
+      action={
+        <button className="plain" onClick={() => go('alerts')}>
+          Alert settings
+        </button>
+      }
+    >
+      <section className="card narrow">
+        <div className="side-by">
+          <b>{g.notices.filter((n) => !n.read.includes(me)).length} unread</b>
+          <button className="plain" onClick={() => move({ type: 'read' }, 'All caught up')}>
+            <CheckCheck />
+            Mark all read
+          </button>
+        </div>
+        {!g.notices.length && <p>Bookings, replies and scores will appear here.</p>}
+        {g.notices.map((n) => {
+          const game = g.games.find((m) => m.id === n.game && !m.cancelled)
+          const to = game
+            ? (n.title.includes('match chat') && g.settings.chat ? 'chat/' : 'match/') + game.id
+            : n.title === 'Join request' && admin
+              ? 'admin'
+              : n.title === 'Admin handover'
+                ? 'settings'
+                : null
+          const contents = (
+            <>
+              <b>
+                {n.title}
+                {!n.read.includes(me) && <i className="notice-dot" />}
+              </b>
+              <p>{n.body}</p>
+              <small>
+                {new Date(n.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
+              </small>
+            </>
+          )
+          return to ? (
+            <button key={n.id} className="notice" onClick={() => go(to)}>
+              {contents}
+            </button>
+          ) : (
+            <div key={n.id} className="notice">
+              {contents}
+            </div>
+          )
+        })}
+      </section>
+    </Page>
+  )
+}
+function Content() {
+  const { path, g, admin, go } = useClub()
+  const [section, id, sub] = path.split('/')
+  const m = g.games.find((x) => x.id === id && !x.cancelled)
+  switch (section) {
+    case '':
+      return <Home />
+    case 'matches':
+      return <Matches />
+    case 'match':
+      if (m) return <Match m={m} tab={sub} />
+      break
+    case 'chat':
+      if (m && g.settings.chat) return <MatchChat m={m} />
+      break
+    case 'receipts':
+      if (m) return <AuditTrail m={m} />
+      break
+    case 'edit':
+      if (m) return <BookingPage m={m} />
+      break
+    case 'book':
+      return <BookingPage />
+    case 'history':
+      if (admin || g.settings.history) return <HistoryPage />
+      break
+    case 'stats':
+      return <Stats tab={id} />
+    case 'player':
+      if (player(g, id)) return <Stats tab="player" id={id} />
+      break
+    case 'achievements':
+      return <Achievements id={id} badge={sub} />
+    case 'wrapped':
+      return <Wrapped />
+    case 'cups':
+      return <Cups id={id} />
+    case 'squad':
+      return <Squad />
+    case 'settings':
+      return <Account />
+    case 'admin':
+      if (admin) return <Organiser />
+      break
+    case 'invite':
+      if (admin) return <Invite />
+      break
+    case 'devices':
+      return <Devices />
+    case 'alerts':
+      return <Alerts />
+    case 'inbox':
+      return <Inbox />
+    case 'start':
+      return <Welcome />
+  }
+  return (
+    <Page title="Unavailable">
+      <div className="card stack narrow">
+        <p>This page may have moved, or you don’t have access.</p>
+        <button className="btn primary" onClick={() => go()}>
+          Go home
+        </button>
+      </div>
+    </Page>
+  )
+}
+export default function Club(props: ClubProps) {
+  const { board, path, run, status } = props,
+    { group: g, me, now } = board,
+    admin = g.owner === me
+  const [busy, setBusy] = useState(false),
+    saving = useRef(false)
+  const [flying, setDraw] = useState<{ r: RecordOfDraw; offset: number }>()
+  const [msg, setMsg] = useState<{ s: string; bad: boolean }>(),
+    timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const [preferences, prefs] = useState(() => ({
+    dark: stash('dark') !== '0',
+    quiet: stash('quiet') === '1',
+    sound: stash('sound') === '1',
+  }))
+  const base = props.demo ? 'demo' : 's/' + g.id,
+    section = path.split('/')[0]
+  const lastY = useRef(0)
+  const go = useCallback(
+    (p = '') => {
+      if (p === path) {
+        window.scrollTo({ top: 0 })
+        return
+      }
+      lastY.current = window.scrollY
+      goto(base + (p ? '/' + p : ''))
+    },
+    [base, path],
+  )
+  const trail = useRef<{ path: string; y: number }[]>([])
+  const previous = useRef(path)
+  useLayoutEffect(() => {
+    const from = previous.current
+    const last = trail.current.at(-1)
+    const returning = last && last.path === path
+    if (returning) {
+      trail.current.pop()
+    } else if (from !== path) {
+      if (roots.includes(path) && roots.includes(from)) trail.current = []
+      else trail.current.push({ path: from, y: lastY.current })
+    }
+    previous.current = path
+    lastY.current = returning ? last.y : 0
+    window.scrollTo(0, lastY.current)
+    const observe = () => {
+      lastY.current = window.scrollY
+    }
+    window.addEventListener('scroll', observe, { passive: true })
+    document.title = (g.name || 'Squad') + ' · Padel Riot'
+    return () => {
+      window.removeEventListener('scroll', observe)
+      document.title = 'Padel Riot · Make every match count'
+    }
+  }, [path])
+  const back = () => go(trail.current.at(-1)?.path || '')
+  const toast = (s: string, bad = false) => {
+    clearTimeout(timer.current)
+    setMsg({ s, bad })
+    timer.current = setTimeout(() => setMsg(undefined), bad ? 6800 : 3150)
+  }
+  useEffect(() => {
+    const original = window.history.scrollRestoration
+    window.history.scrollRestoration = 'manual'
+    return () => {
+      clearTimeout(timer.current)
+      window.history.scrollRestoration = original
+    }
+  }, [])
+  const send: AppState['send'] = async (body, success) => {
+    if (saving.current) return
+    saving.current = true
+    setBusy(true)
+    if (preferences.sound) enableSound()
+    try {
+      const reply = await run(body)
+      if (success) {
+        toast(success)
+        if (preferences.sound) ping()
+      }
+      return reply
+    } catch (e) {
+      toast((e as Error).message, true)
+    } finally {
+      saving.current = false
+      setBusy(false)
+    }
+  }
+  const move: AppState['move'] = async (action, success) => send({ op: 'action', action }, success)
+  const demo: AppState['demo'] = props.demo
+    ? (cmd, id) => {
+        try {
+          props.demo!(cmd, id)
+          if (['cup', 'round', 'approve', 'reset'].includes(cmd))
+            toast(cmd === 'reset' ? 'Fresh demo ready' : 'Demo results updated')
+        } catch (e) {
+          toast((e as Error).message, true)
+        }
+      }
+    : undefined
+  const pref: AppState['pref'] = (key, value) => {
+    stash(key, value ? '1' : '0')
+    prefs((prev) => ({ ...prev, [key]: value }))
+    if (key === 'sound' && value) {
+      enableSound()
+      ping(true)
+    }
+  }
+  const played = useRef<Set<string> | undefined>(undefined)
+  useEffect(() => {
+    const records = g.games
+      .filter((m) => !m.cancelled)
+      .flatMap((m) => m.records)
+      .filter((r) => ['lottery', 'shuffle'].includes(r.kind))
+      .sort((a, b) => b.at - a.at)
+    const r = records.find((x) => played.current && !played.current.has(x.id))
+    played.current = new Set(records.map((x) => x.id))
+    if (!r || now - r.at > 8000) return
+    setDraw({ r, offset: Math.max(0, now - r.at) })
+  }, [board.revision])
+  const ctx: AppState = {
+    ...props,
+    ...preferences,
+    demo,
+    pref,
+    base,
+    g,
+    admin,
+    me,
+    now,
+    games: history(g, now),
+    move,
+    send,
+    busy,
+    toast,
+    go,
+    back,
+    replay: (r) => {
+      if (preferences.sound) enableSound()
+      setDraw({ r, offset: 0 })
+    },
+  }
+  const unseen = g.notices.filter((n) => !n.read.includes(me)).length
+  return (
+    <Session.Provider value={ctx}>
+      <div
+        className={'app club ' + (preferences.dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
+      >
+        <div inert={!!flying}>
+          <header className="club-header">
+            <div className="bounds">
+              <Brand href={'#' + base} />
+              <TabBar section={section} />
+              <div className="head-tools">
+                {demo && (
+                  <a href="#app" className="live-pill demo">
+                    Exit demo
+                  </a>
+                )}
+                {status === 'offline' && (
+                  <span className="live-pill offline">
+                    <WifiOff size={14} />
+                    Offline
+                  </span>
+                )}
+                <button
+                  className="icon-btn alarm"
+                  aria-label={'Notifications, ' + unseen + ' unread'}
+                  onClick={() => go('inbox')}
+                >
+                  <Bell />
+                  {unseen > 0 && <i className="notice-dot" />}
+                </button>
+                <button className="account-btn" aria-label="My account" onClick={() => go('settings')}>
+                  <Avatar p={player(g, me)} size={37} />
+                </button>
+              </div>
+            </div>
+          </header>
+          <main className="bounds main-body">
+            {demo && (
+              <div className="demo-bar">
+                <span>
+                  <FlaskConical size={16} />
+                  <b>Demo</b>
+                  <span className="wide-only"> · Only on this device</span>
+                </span>
+                <Select
+                  label="Demo player"
+                  value={me}
+                  onChange={(id) => demo('switch', id)}
+                  options={active(g).map((p) => [p.id, 'Play as ' + p.name])}
+                />
+                <button
+                  className="plain"
+                  onClick={() => {
+                    if (confirm('Reset the demo to its original matches?'))
+                      demo('reset', String(Math.max(4, active(g).length)))
+                  }}
+                >
+                  <RotateCcw />
+                  Reset
+                </button>
+                <a href="#top" className="plain wide-only">
+                  Back to site
+                </a>
+              </div>
+            )}
+            {status === 'offline' && (
+              <div className="hint warn">
+                <WifiOff />
+                Reconnecting. Recent changes may be missing.
+              </div>
+            )}
+            {!!(admin && board.pending.length && section !== 'admin') && (
+              <button className="hint pending" onClick={() => go('admin')}>
+                <MailPlus />
+                {board.pending.length} waiting to join · Review requests
+              </button>
+            )}
+            {board.handover?.to === me && (
+              <div className="hint">
+                You’ve been offered the organiser role.
+                <button className="btn primary compact" onClick={() => send({ op: 'accept' })}>
+                  Accept
+                </button>
+              </div>
+            )}
+            <div key={me + path} className="app-section">
+              <Content />
+            </div>
+          </main>
+        </div>
+        {msg && (
+          <button
+            className={'toast' + (msg.bad ? ' bad' : '')}
+            onClick={() => setMsg(undefined)}
+            role={msg.bad ? 'alert' : 'status'}
+          >
+            {msg.bad ? <CircleAlert /> : <Check />}
+            {msg.s}
+            <X size={16} />
+          </button>
+        )}
+        {flying && (
+          <Draw
+            key={flying.r.id}
+            record={flying.r}
+            offset={flying.offset}
+            close={() => setDraw(undefined)}
+          />
+        )}
+      </div>
+    </Session.Provider>
+  )
+}

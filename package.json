@@ -20,7 +20,9 @@
     "backup": "node scripts/snapshot.mjs backup",
     "restore": "node scripts/snapshot.mjs restore",
     "preview:worker": "wrangler dev",
-    "db:local": "wrangler d1 migrations apply DB --local"
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "format": "prettier --write .",
+    "check:format": "prettier --check ."
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "2.0.0",
@@ -32,12 +34,13 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "4.20260515.1",
-    "@playwright/test": "1.59.1",
+    "@playwright/test": "1.66.0",
     "@types/node": "22.19.19",
     "@types/papaparse": "5.5.3",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
+    "axe-core": "4.14.1",
     "prettier": "3.8.1",
     "tsx": "4.22.1",
     "typescript": "5.9.3",

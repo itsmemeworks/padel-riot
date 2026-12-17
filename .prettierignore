@@ -1,0 +1,10 @@
+node_modules
+dist
+build
+.wrangler
+data
+test-results
+backups
+playwright-report
+public/fonts
+package-lock.json

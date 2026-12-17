@@ -19,3 +19,10 @@ playwright-report/
 .DS_Store
 *.zip
 *.tgz
+wrangler.private*.json*
+*.bak
+*.tar.gz
+*.pem
+*.key
+*.env
+host.json

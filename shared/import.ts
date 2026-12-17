@@ -1,311 +1,236 @@
-import {type Booking,linkIsPlaytomic,localTime,shift,zone} from "./model.js";
-type ImportResult = Partial<
-  Pick<Booking, "link" | "day" | "time" | "minutes" | "venue" | "court">
->;
-const pad = (s: number | string) => String(s).padStart(2, "0");
-const checkedDay = (
-  y: string | number,
-  m: string | number,
-  d: string | number,
-) => {
-  const day = y + "-" + pad(m) + "-" + pad(d);
-  if (
-    day < "2000-01-01" ||
-    day > "2100-12-31" ||
-    !Number.isFinite(Date.parse(day + "T12:00Z"))
-  )
-    return;
-  return shift(day, 0) === day ? day : undefined;
-};
-const validMinutes = (n: number) => Number.isInteger(n) && n >= 15 && n <= 300;
-const monthNames = [
-  "jan",
-  "feb",
-  "mar",
-  "apr",
-  "may",
-  "jun",
-  "jul",
-  "aug",
-  "sep",
-  "oct",
-  "nov",
-  "dec",
-];
+import { type Booking, linkIsPlaytomic, localTime, shift, zone } from './model.js'
+type ImportResult = Partial<Pick<Booking, 'link' | 'day' | 'time' | 'minutes' | 'venue' | 'court'>>
+const pad = (s: number | string) => String(s).padStart(2, '0')
+const checkedDay = (y: string | number, m: string | number, d: string | number) => {
+  const day = y + '-' + pad(m) + '-' + pad(d)
+  if (day < '2000-01-01' || day > '2100-12-31' || !Number.isFinite(Date.parse(day + 'T12:00Z'))) return
+  return shift(day, 0) === day ? day : undefined
+}
+const validMinutes = (n: number) => Number.isInteger(n) && n >= 15 && n <= 300
+const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 function dateIn(s: string, today: string) {
-  const iso = s.match(/\b(20\d\d)-(\d\d?)-(\d\d?)(?:T|\b)/);
-  if (iso) return checkedDay(iso[1], iso[2], iso[3]);
-  const uk = s.match(/\b(\d\d?)[\/.-](\d\d?)[\/.-](20\d\d|\d\d)\b/);
-  if (uk)
-    return checkedDay(uk[3].length === 2 ? "20" + uk[3] : uk[3], uk[2], uk[1]);
-  const short = s.match(/\b(\d\d?)\/(\d\d?)(?![\/-])\b/);
+  const iso = s.match(/\b(20\d\d)-(\d\d?)-(\d\d?)(?:T|\b)/)
+  if (iso) return checkedDay(iso[1], iso[2], iso[3])
+  const uk = s.match(/\b(\d\d?)[\/.-](\d\d?)[\/.-](20\d\d|\d\d)\b/)
+  if (uk) return checkedDay(uk[3].length === 2 ? '20' + uk[3] : uk[3], uk[2], uk[1])
+  const short = s.match(/\b(\d\d?)\/(\d\d?)(?![\/-])\b/)
   if (short) {
-    const year = +today.slice(0, 4);
-    const parsed = checkedDay(year, short[2], short[1]);
-    if (parsed)
-      return parsed < today ? checkedDay(year + 1, short[2], short[1]) : parsed;
+    const year = +today.slice(0, 4)
+    const parsed = checkedDay(year, short[2], short[1])
+    if (parsed) return parsed < today ? checkedDay(year + 1, short[2], short[1]) : parsed
   }
   const us = s.match(
     /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d\d))?\b(?!:)/i,
-  );
-  if (us)
-    return dateIn(us[2] + " " + us[1] + (us[3] ? " " + us[3] : ""), today);
+  )
+  if (us) return dateIn(us[2] + ' ' + us[1] + (us[3] ? ' ' + us[3] : ''), today)
   const md = s.match(
     /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?(?:,?\s+(20\d\d))?\b/i,
-  );
+  )
   if (md) {
     const y = Number(md[3] || today.slice(0, 4)),
-      month = monthNames.indexOf(md[2].slice(0, 3).toLowerCase()) + 1;
-    const date = checkedDay(y, month, md[1]);
-    return date && !md[3] && date < today
-      ? checkedDay(y + 1, month, md[1])
-      : date;
+      month = monthNames.indexOf(md[2].slice(0, 3).toLowerCase()) + 1
+    const date = checkedDay(y, month, md[1])
+    return date && !md[3] && date < today ? checkedDay(y + 1, month, md[1]) : date
   }
-  if (/\btomorrow\b/i.test(s)) return shift(today, 1);
-  if (/\btoday\b/i.test(s)) return today;
+  if (/\btomorrow\b/i.test(s)) return shift(today, 1)
+  if (/\btoday\b/i.test(s)) return today
 }
 function minuteOfDay(h: string, m: string, ampm?: string) {
-  let hour = Number(h);
+  let hour = Number(h)
   if (ampm) {
-    if (hour < 1 || hour > 12) return NaN;
-    hour = (hour % 12) + (/p/i.test(ampm) ? 12 : 0);
+    if (hour < 1 || hour > 12) return NaN
+    hour = (hour % 12) + (/p/i.test(ampm) ? 12 : 0)
   }
-  if (hour > 23 || Number(m) > 59) return NaN;
-  return hour * 60 + Number(m);
+  if (hour > 23 || Number(m) > 59) return NaN
+  return hour * 60 + Number(m)
 }
-export function shareBooking(
-  raw: string,
-  today = localTime().day,
-): ImportResult {
-  const result: ImportResult = {};
-  const linkPattern = /https?:\/\/[^\s<>"'\\\u0000-\u001f]+/gi;
+export function shareBooking(raw: string, today = localTime().day): ImportResult {
+  const result: ImportResult = {}
+  const linkPattern = /https?:\/\/[^\s<>"'\\\u0000-\u001f]+/gi
   const source = raw
     .slice(0, 12000)
-    .replace(/[\u00a0\u202f]/g, " ")
-    .replace(/[\u200b\u200e\u200f\ufeff]/g, "")
-    .replace(/\r\n?/g, "\n")
-    .replace(
-      /^\s*\[[^\]\n]{0,55}\d:\d{2}[^\]\n]{0,35}\]\s*[^:\n]{1,55}:\s*/,
-      "",
-    )
-    .replace(
-      /^\d{1,2}\/\d\d?\/\d{2,4},\s+\d\d?:\d{2}(?:\s*[AP]M)?\s*-\s*[^:\n]{1,55}:\s*/i,
-      "",
-    );
-  const links = source
-    .match(linkPattern)
-    ?.map((v) => v.replace(/[)\]},.;!?*]+$/g, ""));
-  const link = links?.find((v) => v.length <= 600 && linkIsPlaytomic(v));
-  if (link) result.link = link;
+    .replace(/[\u00a0\u202f]/g, ' ')
+    .replace(/[\u200b\u200e\u200f\ufeff]/g, '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/^\s*\[[^\]\n]{0,55}\d:\d{2}[^\]\n]{0,35}\]\s*[^:\n]{1,55}:\s*/, '')
+    .replace(/^\d{1,2}\/\d\d?\/\d{2,4},\s+\d\d?:\d{2}(?:\s*[AP]M)?\s*-\s*[^:\n]{1,55}:\s*/i, '')
+  const links = source.match(linkPattern)?.map((v) => v.replace(/[)\]},.;!?*]+$/g, ''))
+  const link = links?.find((v) => v.length <= 600 && linkIsPlaytomic(v))
+  if (link) result.link = link
   // Do not infer dates or a venue from query strings in a booking link.
-  const plain = source.replace(linkPattern, " ");
+  const plain = source.replace(linkPattern, ' ')
   // The pin in Playtomic’s English match share is the city. The club
   // lives in the bold heading above it. A green tick denotes a booked seat.
   const heading = plain.match(
     /(?:^|\n|\*+|🎾)\s*(?:padel\s+)?(?:match|booking|reservation)\s+(?:in|at|@)\s+([^\n*]{1,110})/iu,
-  );
+  )
   const s = plain
-    .replace(/(?:✅|☑|✔|🟢)[^\n]*/gu, " ")
-    .replace(/\*/g, "")
-    .replace(/\s*\|\s*/g, "\n");
+    .replace(/(?:✅|☑|✔|🟢)[^\n]*/gu, ' ')
+    .replace(/\*/g, '')
+    .replace(/\s*\|\s*/g, '\n')
   // A "4/4 players" header and forwarded chat timestamps are not dates.
-  const dateLine = s.match(/(?:📅|📆|🗓️?|(?:date|when)\s*:)[^\n]*/iu)?.[0];
+  const dateLine = s.match(/(?:📅|📆|🗓️?|(?:date|when)\s*:)[^\n]*/iu)?.[0]
   const filtered = s.replace(
     /\b[0-5]\s*\/\s*[45]\s*(?:spots?|seats?|players?|joined|confirmed|full)\b/gi,
-    " ",
-  );
-  const day = (dateLine && dateIn(dateLine, today)) || dateIn(filtered, today);
-  if (day) result.day = day;
-  const court = s.match(
-    /\b(?:padel\s+)?court\s*[:#-]?\s*(\d{1,2}[A-Za-z]?|[A-Za-z])\b/i,
-  );
-  if (court) result.court = "Court " + court[1].toUpperCase();
+    ' ',
+  )
+  const day = (dateLine && dateIn(dateLine, today)) || dateIn(filtered, today)
+  if (day) result.day = day
+  const court = s.match(/\b(?:padel\s+)?court\s*[:#-]?\s*(\d{1,2}[A-Za-z]?|[A-Za-z])\b/i)
+  if (court) result.court = 'Court ' + court[1].toUpperCase()
   const where =
     s.match(
       /(?:^|\n|[•·,]\s*)\s*(?:📍\s*(?:(?:venue|club|location|where)\s*[:\-]\s*)?|(?:venue|club|location|where)\s*[:\-]\s*)([^\n]{1,150})/i,
-    ) ||
-    s.match(
-      /(?:^|\n)\s*(?:padel|padel match|padel booking)\s+(?:at|@)\s+([^\n]{1,150})/i,
-    );
+    ) || s.match(/(?:^|\n)\s*(?:padel|padel match|padel booking)\s+(?:at|@)\s+([^\n]{1,150})/i)
   if (heading || where) {
     const venue = (heading?.[1] || where![1])
       .split(
         /\s*(?:[•·📅⏰]|[,–-]?\s*\b(?:padel\s+)?court\s*[:#-]?\s*\d|[,–-]?\s+(?:on |at )?\d{1,2}[:\/]\d\d)/iu,
       )[0]
       .trim()
-      .replace(/[\s,–-]+$/, "");
+      .replace(/[\s,–-]+$/, '')
     if (venue && venue.length <= 70)
       result.venue =
         heading && venue === venue.toUpperCase()
           ? venue.replace(/\p{L}[\p{L}’']*/gu, (word) =>
-              /^(UK|USA|LTA|PT|HQ|LTD|NCL)$/i.test(word)
-                ? word
-                : word[0] + word.slice(1).toLowerCase(),
+              /^(UK|USA|LTA|PT|HQ|LTD|NCL)$/i.test(word) ? word : word[0] + word.slice(1).toLowerCase(),
             )
-          : venue;
+          : venue
   }
   const schedule =
     s.match(
       /(?:📅|📆|⏰|🕐|🗓|(?:time|when)\s*:)[^\n]*?(?:\d\d?:\d\d|\d\d?\s*(?:am|pm)\b)[^\n]*/iu,
-    )?.[0] || s;
+    )?.[0] || s
   const times = schedule
     .replace(
       /(?<![:/.\d])(\d{1,2})(?=\s*(?:–|—|-|to|until)\s*\d{1,2}(?::\d\d)?\s*[ap]\.?m\b)/gi,
-      "$1:00",
+      '$1:00',
     )
-    .replace(/(\d{1,2})\s*([ap])\.?m\.?\b/gi, (whole, h, p, offset, line) =>
-      line[offset - 1] === ":" ? h + p + "m" : h + ":00" + p + "m",
-    );
+    .replace(/(\d{1,2})\s*([ap])\.?m\.?\b/gi, (_whole, h, p, offset, line) =>
+      line[offset - 1] === ':' ? h + p + 'm' : h + ':00' + p + 'm',
+    )
   const time = times.match(
     /(?:\b|T)([0-2]?\d):([0-5]\d)\s*(am|pm)?\b(?:\s*(?:–|—|-|to|until)\s*([0-2]?\d):([0-5]\d)\s*(am|pm)?\b)?/i,
-  );
+  )
   if (time) {
     const start = minuteOfDay(
       time[1],
-      time[2] || "00",
+      time[2] || '00',
       time[3] ||
         (time[6] && +time[1] % 12 <= +time[4] % 12
           ? time[6]
           : time[6]
             ? /p/i.test(time[6])
-              ? "am"
-              : "pm"
+              ? 'am'
+              : 'pm'
             : undefined),
-    );
+    )
     if (Number.isFinite(start)) {
-      result.time = pad(Math.floor(start / 60)) + ":" + pad(start % 60);
+      result.time = pad(Math.floor(start / 60)) + ':' + pad(start % 60)
       if (time[4]) {
-        const end = minuteOfDay(time[4], time[5], time[6] || time[3]);
-        const duration = (end - start + 1440) % 1440;
-        if (validMinutes(duration)) result.minutes = duration;
+        const end = minuteOfDay(time[4], time[5], time[6] || time[3])
+        const duration = (end - start + 1440) % 1440
+        if (validMinutes(duration)) result.minutes = duration
       }
     }
   }
-  const mins = s.match(/\b(\d{2,3})\s*min(?:ute)?s?\b/i);
+  const mins = s.match(/\b(\d{2,3})\s*min(?:ute)?s?\b/i)
   const hrs = s.match(
     /\b([1-5](?:[.,]\d+)?)\s*(?:hours?|hrs?|h)(?:\s*(\d{1,2})\s*(?:minutes?|mins?|m)?)?\b/i,
-  );
+  )
   if (!result.minutes) {
-    const value = hrs
-      ? Number(hrs[1].replace(",", ".")) * 60 + Number(hrs[2] || 0)
-      : Number(mins?.[1]);
-    if (validMinutes(value)) result.minutes = value;
+    const value = hrs ? Number(hrs[1].replace(',', '.')) * 60 + Number(hrs[2] || 0) : Number(mins?.[1])
+    if (validMinutes(value)) result.minutes = value
   }
-  return result;
+  return result
 }
 
 function timestamp(value: string, tz: string) {
-  const m = value.match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)?(Z?)$/i);
-  if (
-    !m ||
-    !checkedDay(m[1], m[2], m[3]) ||
-    Number(m[4]) > 23 ||
-    Number(m[5]) > 59
-  )
-    throw new Error("Choose a single calendar event with a start time.");
-  const time = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
-  if (m[7] || /^(UTC|GMT|Etc\/UTC)$/i.test(tz)) return time;
-  const name = tz || zone;
+  const m = value.match(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)?(Z?)$/i)
+  if (!m || !checkedDay(m[1], m[2], m[3]) || Number(m[4]) > 23 || Number(m[5]) > 59)
+    throw new Error('Choose a single calendar event with a start time.')
+  const time = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])
+  if (m[7] || /^(UTC|GMT|Etc\/UTC)$/i.test(tz)) return time
+  const name = tz || zone
   try {
-    const fmt = new Intl.DateTimeFormat("en-GB", {
+    const fmt = new Intl.DateTimeFormat('en-GB', {
       timeZone: name,
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-      hour: "numeric",
-      minute: "numeric",
-      hourCycle: "h23",
-    });
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      hourCycle: 'h23',
+    })
     // Resolve a floating wall-clock time in the calendar's own zone first.
-    let utc = time;
+    let utc = time
     for (let n = 0; n < 3; n++) {
-      const fields = Object.fromEntries(
-        fmt.formatToParts(utc).map((p) => [p.type, +p.value]),
-      );
-      const local = Date.UTC(
-        fields.year,
-        fields.month - 1,
-        fields.day,
-        fields.hour,
-        fields.minute,
-      );
-      if (local === time) return utc;
-      utc += time - local;
+      const fields = Object.fromEntries(fmt.formatToParts(utc).map((p) => [p.type, +p.value]))
+      const local = Date.UTC(fields.year, fields.month - 1, fields.day, fields.hour, fields.minute)
+      if (local === time) return utc
+      utc += time - local
     }
   } catch {}
-  throw new Error(
-    "Couldn’t read this time zone. Enter the booking in London time.",
-  );
+  throw new Error('Couldn’t read this time zone. Enter the booking in London time.')
 }
 export function calendarBooking(raw: string): ImportResult {
-  if (raw.length > 250000) throw new Error("Use one event under 250 KB.");
-  const text = raw.replace(/\r?\n[ \t]/g, "").replace(/\r\n?/g, "\n");
-  const events = Array.from(
-    text.matchAll(/^BEGIN:VEVENT\s*$([\s\S]*?)^END:VEVENT\s*$/gim),
-  );
-  if (events.length !== 1)
-    throw new Error("Choose an .ics file with just one booking.");
-  const data = new Map<string, { text: string; tz: string }>();
-  for (const line of events[0][1].split("\n")) {
-    if (/^BEGIN:/i.test(line)) break;
-    const colon = line.indexOf(":");
-    if (colon < 0) continue;
+  if (raw.length > 250000) throw new Error('Use one event under 250 KB.')
+  const text = raw.replace(/\r?\n[ \t]/g, '').replace(/\r\n?/g, '\n')
+  const events = Array.from(text.matchAll(/^BEGIN:VEVENT\s*$([\s\S]*?)^END:VEVENT\s*$/gim))
+  if (events.length !== 1) throw new Error('Choose an .ics file with just one booking.')
+  const data = new Map<string, { text: string; tz: string }>()
+  for (const line of events[0][1].split('\n')) {
+    if (/^BEGIN:/i.test(line)) break
+    const colon = line.indexOf(':')
+    if (colon < 0) continue
     const head = line.slice(0, colon),
-      key = head.split(";")[0].toUpperCase();
+      key = head.split(';')[0].toUpperCase()
     const val = line
       .slice(colon + 1)
-      .replace(/\\n/gi, "\n")
-      .replace(/\\([\\;,])/g, "$1")
-      .trim();
-    const tz = head.match(/;TZID="?([^";]+)/i)?.[1] || "";
-    if (!data.has(key)) data.set(key, { text: val, tz });
+      .replace(/\\n/gi, '\n')
+      .replace(/\\([\\;,])/g, '$1')
+      .trim()
+    const tz = head.match(/;TZID="?([^";]+)/i)?.[1] || ''
+    if (!data.has(key)) data.set(key, { text: val, tz })
   }
-  if (data.get("STATUS")?.text.toUpperCase() === "CANCELLED")
-    throw new Error("This booking was cancelled.");
-  if (data.has("RRULE"))
-    throw new Error("Choose a single booking instead of a recurring series.");
-  const start = data.get("DTSTART"),
-    end = data.get("DTEND");
-  if (!start) throw new Error("This event doesn’t have a start time.");
-  const from = timestamp(start.text, start.tz);
-  const location = data.get("LOCATION")?.text.split("\n")[0].trim() || "";
-  const summary = data.get("SUMMARY")?.text || "";
+  if (data.get('STATUS')?.text.toUpperCase() === 'CANCELLED')
+    throw new Error('This booking was cancelled.')
+  if (data.has('RRULE')) throw new Error('Choose a single booking instead of a recurring series.')
+  const start = data.get('DTSTART'),
+    end = data.get('DTEND')
+  if (!start) throw new Error('This event doesn’t have a start time.')
+  const from = timestamp(start.text, start.tz)
+  const location = data.get('LOCATION')?.text.split('\n')[0].trim() || ''
+  const summary = data.get('SUMMARY')?.text || ''
   const fields = shareBooking(
-    [
-      data.get("URL")?.text,
-      summary,
-      data.get("DESCRIPTION")?.text,
-      location ? "Venue: " + location : "",
-    ]
+    [data.get('URL')?.text, summary, data.get('DESCRIPTION')?.text, location ? 'Venue: ' + location : '']
       .filter(Boolean)
-      .join("\n"),
-  );
-  delete fields.minutes;
+      .join('\n'),
+  )
+  delete fields.minutes
   if (end) {
-    const duration = (timestamp(end.text, end.tz || start.tz) - from) / 60000;
-    if (!validMinutes(duration))
-      throw new Error("This event must last between 15 minutes and 5 hours.");
-    fields.minutes = duration;
+    const duration = (timestamp(end.text, end.tz || start.tz) - from) / 60000
+    if (!validMinutes(duration)) throw new Error('This event must last between 15 minutes and 5 hours.')
+    fields.minutes = duration
   } else {
-    const d = data.get("DURATION")?.text.match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/i);
+    const d = data.get('DURATION')?.text.match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/i)
     if (d) {
-      const n = Number(d[1] || 0) * 60 + Number(d[2] || 0);
-      if (validMinutes(n)) fields.minutes = n;
+      const n = Number(d[1] || 0) * 60 + Number(d[2] || 0)
+      if (validMinutes(n)) fields.minutes = n
     }
   }
-  return { ...fields, ...localTime(from) };
+  return { ...fields, ...localTime(from) }
 }
 export function foundDetails(fields: ImportResult) {
   const labels = {
-    day: "date",
-    time: "time",
-    minutes: "duration",
-    venue: "venue",
-    court: "court",
-    link: "Playtomic link",
-  };
+    day: 'date',
+    time: 'time',
+    minutes: 'duration',
+    venue: 'venue',
+    court: 'court',
+    link: 'Playtomic link',
+  }
   return (Object.keys(labels) as (keyof ImportResult)[])
     .filter((k) => fields[k] !== undefined)
-    .map((key) => labels[key]);
+    .map((key) => labels[key])
 }
-

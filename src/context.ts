@@ -1,0 +1,37 @@
+import { createContext, useContext } from 'react'
+import type { Action } from '../shared/schema'
+import type { Board, Group, ID, Game, RecordOfDraw } from '../shared/model'
+import type { Reply } from '../shared/protocol'
+export type Run = (body: Record<string, unknown> & { op: string }) => Promise<Reply>
+export type DemoTool = (
+  command: 'reset' | 'switch' | 'cup' | 'round' | 'play' | 'approve' | 'rsvp',
+  id?: string,
+) => void
+export interface ClubProps {
+  board: Board
+  path: string
+  run: Run
+  demo?: DemoTool
+  status: 'demo' | 'live' | 'offline'
+}
+export interface AppState extends ClubProps {
+  me: ID
+  g: Group
+  admin: boolean
+  now: number
+  games: Game[]
+  base: string
+  go: (path?: string) => void
+  back: () => void
+  busy: boolean
+  move: (action: Action, success?: string) => Promise<Reply | undefined>
+  send: (body: Parameters<Run>[0], success?: string) => Promise<Reply | undefined>
+  toast: (msg: string, bad?: boolean) => void
+  replay: (r: RecordOfDraw) => void
+  dark: boolean
+  quiet: boolean
+  sound: boolean
+  pref: (key: 'dark' | 'quiet' | 'sound', v: boolean) => void
+}
+export const Session = createContext<AppState | null>(null)
+export const useClub = () => useContext(Session)!

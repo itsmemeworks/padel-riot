@@ -1,0 +1,144 @@
+import { test, expect, type Page, type BrowserContext } from '@playwright/test'
+import { localTime, shift } from '../shared/model'
+import type { Reply } from '../shared/protocol'
+const base = 'http://127.0.0.1:5218'
+function button(p: Page, name: string | RegExp) {
+  return p.getByRole('button', { name, exact: typeof name === 'string' })
+}
+async function op(c: BrowserContext, body: object) {
+  const r = await c.request.post(base + '/api/riot', {
+    data: body,
+    headers: { 'X-Riot': '1', origin: base },
+  })
+  const json = (await r.json()) as Reply
+  expect(r.ok(), json.error).toBeTruthy()
+  return json
+}
+async function snapshot(c: BrowserContext, id: string) {
+  const r = await c.request.get(base + '/api/riot?group=' + id)
+  return ((await r.json()) as Reply).board!
+}
+test('organiser creates a squad, verifies a request, gets six replies, shares one draw and revokes a linked browser', async ({
+  browser,
+  page: owner,
+}) => {
+  const ctx = owner.context()
+  const others: BrowserContext[] = []
+  try {
+    await owner.goto('/#create')
+    await owner.getByLabel('Squad name').fill('Test Rallies')
+    await owner.getByLabel('Your nickname').fill('Em')
+    await owner.getByRole('switch', { name: /Match chat/ }).click()
+    await button(owner, 'Create squad').click()
+    await expect(owner.getByRole('heading', { name: 'Save your private link.' })).toBeVisible()
+    await button(owner, 'Continue').click()
+    await button(owner, 'Create invite').click()
+    const link = await owner.getByLabel('Invite link').inputValue()
+    const [, group, token] = link.split('#join/').join('/').split('/').slice(-3)
+    expect(group).toHaveLength(36)
+    expect(token).toHaveLength(43)
+    const partner = await browser.newContext()
+    others.push(partner)
+    const member = await partner.newPage()
+    await member.goto(link)
+    await member.getByLabel('Your nickname').fill('Sky')
+    expect(member.url()).not.toContain(token)
+    await button(member, 'Request to join').click()
+    const code = (await member.locator('.big-code').innerText()).trim()
+    await expect(owner.locator('.confirm-code')).toHaveText(code)
+    await button(owner, 'Approve').click()
+    await expect(member.getByRole('button', { name: 'Go home' })).toBeVisible()
+    await button(member, 'Go home').click()
+    await button(member, 'Squad').click()
+    await expect(button(member, 'Admin')).toHaveCount(0)
+    for (const name of ['Jayden', 'Lex', 'Toni', 'Cam']) {
+      const c = await browser.newContext()
+      others.push(c)
+      const join = await op(c, { op: 'join', group, token, name })
+      const b = await snapshot(ctx, group)
+      const candidate = b.pending.find((p) => p.code === join.waiting?.code && p.name === name)!
+      await op(ctx, { op: 'decide', group, id: candidate.id, accept: true })
+    }
+    await button(owner, 'Home').click()
+    await button(owner, 'Add match').click()
+    const day = shift(localTime().day, 5)
+    await owner
+      .getByLabel('Playtomic share')
+      .fill(
+        '*MATCH IN NORTHSIDE PADEL*\n📅 ' +
+          day +
+          ', 14:30 (90min)\n✅ Someone Else (2.1)\nhttps://app.playtomic.com/t/demoSample',
+      )
+    await button(owner, 'Use details').click()
+    await expect(owner.getByLabel('Date', { exact: true })).toHaveValue(day)
+    await expect(owner.getByLabel('Start time')).toHaveValue('14:30')
+    await button(owner, 'Add match & ask the squad').click()
+    await button(owner, 'I’m in').click()
+    await expect(button(owner, 'You’re in')).toHaveAttribute('aria-pressed', 'true')
+    const board = await snapshot(ctx, group)
+    const game = board.group.games[0].id
+    expect(board.group.games[0].answers).toEqual({ [board.me]: true })
+    await button(member, 'Matches').click()
+    await button(member, 'View match').click()
+    await button(member, 'I’m in').click()
+    await expect(button(member, 'You’re in')).toHaveAttribute('aria-pressed', 'true')
+    await Promise.all(
+      others
+        .slice(1)
+        .map((c) =>
+          op(c, { op: 'action', group, revision: 1, action: { type: 'answer', game, yes: true } }),
+        ),
+    )
+    await expect(owner.getByText('6 in', { exact: true })).toBeVisible()
+    await button(owner, 'Random').click()
+    await button(owner, 'Draw & lock four').click()
+    for (const p of [owner, member])
+      await expect(p.getByRole('dialog', { name: 'Line-up draw' })).toBeVisible()
+    await expect(owner.locator('.draw-who.landed')).toHaveCount(4)
+    await expect(member.locator('.draw-who.landed')).toHaveCount(4)
+    expect(await owner.locator('.draw-who b').allInnerTexts()).toEqual(
+      await member.locator('.draw-who b').allInnerTexts(),
+    )
+    await button(owner, 'View match').click()
+    await button(member, 'View match').click()
+    await button(owner, 'Draw & lock teams').click()
+    await expect(member.getByRole('dialog', { name: 'Team draw' })).toBeVisible()
+    await expect(owner.locator('.jersey.latched')).toHaveCount(4)
+    await expect(member.locator('.jersey.latched')).toHaveCount(4)
+    expect(await member.locator('.jersey b').allInnerTexts()).toEqual(
+      await owner.locator('.jersey b').allInnerTexts(),
+    )
+    await button(owner, 'View match').click()
+    await button(member, 'View match').click()
+    await expect(button(owner, 'Draw & lock teams')).toHaveCount(0)
+    await button(owner, '2–1').click()
+    await expect(owner.getByText('Your call · 2–1')).toBeVisible()
+    await expect(member.getByText('1 picks · Hidden until start')).toBeVisible()
+    expect(Object.keys((await snapshot(partner, group)).group.games[0].predictions)).toHaveLength(0)
+    await button(owner, /View pick records/).click()
+    await expect(owner.getByText(/Signatures match/)).toBeVisible()
+    await button(owner, 'Back').click()
+    await button(owner, 'Chat').click()
+    await owner.getByLabel('Message', { exact: true }).fill('See you by court two!')
+    await button(owner, 'Send message').click()
+    await button(member, /^Chat/).click()
+    await expect(member.getByText('See you by court two!')).toBeVisible()
+    await expect(owner.locator('[title="Seen by Sky"]')).toBeVisible()
+    await button(member, 'My account').click()
+    await button(member, 'My devices').click()
+    await button(member, 'Create device link').click()
+    const newDevice = await browser.newContext()
+    others.push(newDevice)
+    const laptop = await newDevice.newPage()
+    await laptop.goto(await member.getByLabel('Keep private').inputValue())
+    await button(laptop, 'Link this device').click()
+    await expect(laptop.getByText('Ready, Sky?')).toBeVisible()
+    member.once('dialog', (d) => d.accept())
+    await button(member, 'Sign out this device').click()
+    await expect(laptop.getByText('Access has ended')).toBeVisible()
+    await button(member, 'Back').click()
+    await expect(member.getByRole('heading', { name: 'My account' })).toBeVisible()
+  } finally {
+    await Promise.all(others.map((c) => c.close()))
+  }
+})

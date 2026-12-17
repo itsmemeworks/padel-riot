@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Padel Riot",
+  "short_name": "Padel Riot",
+  "description": "Draw teams and track your private padel league.",
+  "start_url": "/#app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0c10",
+  "theme_color": "#0a0c10",
+  "icons": [
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}
