@@ -40,7 +40,25 @@ test('landing examples run independently of a live clubhouse', async ({ page }) 
   await btn(arena, 'Skip animation').click()
   await expect(teams).toHaveCount(4)
   expect(await teams.allTextContents()).toEqual(picks)
-  await btn(arena, 'Finish').click()
+  await btn(arena, 'Call the score').click()
+  await expect(page.locator('.pick-face b')).toHaveText([
+    picks.slice(0, 2).join(' & '),
+    picks.slice(2).join(' & '),
+  ])
+  await expect(page.locator('.pick-box')).toBeInViewport()
+  await btn(page, '2–1').click()
+  await btn(page, 'Reveal the result').click()
+  await expect(page.locator('.cast-sets b')).toHaveText([
+    picks.slice(0, 2).join(' & '),
+    picks.slice(2).join(' & '),
+  ])
+  await btn(page, 'Skip to result').click()
+  const locked = await page.locator('.end-score span').textContent()
+  await btn(page, 'Reset').click()
+  await btn(page, '1–2').click()
+  await btn(page, 'Reveal the result').click()
+  await expect(page.locator('.end-score span')).toHaveText(locked!)
+  await expect(page.locator('.sideline small')).toContainText('Match chat')
   await expect(arena).toHaveCount(0)
   await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden')
   await btn(page, 'Reset example').click()
@@ -55,6 +73,17 @@ test('landing examples run independently of a live clubhouse', async ({ page }) 
   await expect(page.locator('.lift-chart')).toContainText('Who’s carrying who?')
   await btn(page, 'Rivals').click()
   await btn(grid, /Maya against Jay,/).click()
+  await expect(page.locator('.fight-person strong')).toHaveText(['11', '9'])
+  const duel = page.getByRole('slider', { name: 'Meeting in rivalry history' })
+  await btn(page, 'Replay rivalry').click()
+  await expect(duel).not.toHaveValue('20')
+  await btn(page, 'Pause rivalry').click()
+  await duel.press('Home')
+  await expect(duel).toHaveValue('1')
+  const opening = await page.locator('.fight-person strong').allTextContents()
+  expect(opening.map(Number).reduce((a, b) => a + b, 0)).toBe(1)
+  await btn(page, 'Latest meeting').click()
+  await expect(duel).toHaveValue('20')
   await expect(page.locator('.fight-person strong')).toHaveText(['11', '9'])
   const race = page.locator('.race-board')
   await race.scrollIntoViewIfNeeded()
@@ -236,4 +265,31 @@ test('each prediction pays the advertised number of points and supports a reacti
     await expect(btn(page, 'Fire')).toHaveAttribute('aria-pressed', 'true')
     await btn(page, 'Reset').click()
   }
+})
+
+test('a squad of sixteen can follow the draw to a sample prediction and rivalry without motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#draw')
+  for (let i = 5; i < 16; i++) await btn(page, 'Add a sample player').click()
+  await btn(page, 'Draw sit-out').click()
+  const dialog = page.getByRole('dialog')
+  await btn(dialog, 'Draw teams').click()
+  const teams = await dialog.locator('.jersey.latched b').allTextContents()
+  await btn(dialog, 'Call the score').click()
+  await expect(page.locator('.pick-face b')).toHaveText([
+    teams.slice(0, 2).join(' & '),
+    teams.slice(2).join(' & '),
+  ])
+  await btn(page, '2–0').click()
+  await btn(page, 'Reveal the result').click()
+  await expect(page.locator('.end-score')).toBeVisible({ timeout: 1300 })
+  const caption = (await page.locator('.rival-next').innerText()).trim()
+  await page.locator('.rival-next').click()
+  await expect(page.locator('.heat-cell[aria-pressed="true"]')).toBeInViewport()
+  if (caption.startsWith('See ')) {
+    await expect(page.locator('.fight-person b')).toHaveText(caption.slice(4).split(' vs '))
+  }
+  await expect(page.locator('.heat-table .heat-cell')).toHaveCount(56)
 })

@@ -22,11 +22,12 @@ import {
   Zap,
 } from 'lucide-react'
 import { exampleGroup, examples, sampleHistory } from '../shared/demo.js'
-import { counts, player, name, names, type Group } from '../shared/model.js'
-import { leaderboard, duos, predictPoints } from '../shared/stats.js'
+import { counts, player, name, names, type Group, type Game } from '../shared/model.js'
+import { leaderboard, duos, predictPoints, record } from '../shared/stats.js'
 import { shuffle } from '../shared/rotation.js'
 import { Avatar, Brand, Burst, FormDots, Stack, useReducedMotion } from './ui.js'
 import { PhoneShow, Theatre, ShowStage, useLoop, useVisible } from './Theatre'
+import { SetReplay } from './SetReplay'
 import { GoldCup, MedalArt } from './Prizes'
 import { Replay } from './Replay'
 import { RivalryGrid, type Versus } from './Rivalries'
@@ -216,10 +217,13 @@ export function Landing() {
     [film, watch] = useState<'' | 'bench' | 'teams'>('')
   const [sound, audio] = useState(false)
   const [played, reveal] = useState<string[]>([])
+  const [round, setRound] = useState<Game>()
+  const [duel, setDuel] = useState<Versus>({ a: 'p0', b: 'p2', partners: false })
   const openedBy = useRef<HTMLElement | null>(null)
   const clubNow = { ...club, ...exampleGroup(size), games: club.games }
   function resize(n: number) {
     setSize(n)
+    setRound(undefined)
     pick([])
     reveal([])
   }
@@ -228,6 +232,37 @@ export function Landing() {
     if (!order.length) pick(shuffle(clubNow.order))
     if (sound) enableSound()
     watch(size === 4 ? 'teams' : mode)
+  }
+  function focusSection(selector: string) {
+    // The drawer restores focus after unmount. Hand it on to the chosen
+    // example once the page is interactive again.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const panel = document.querySelector<HTMLElement>(selector)
+        panel?.focus({ preventScroll: true })
+        panel?.scrollIntoView({ block: 'center', behavior: 'instant' })
+      }),
+    )
+  }
+  function followDraw() {
+    // Choose the sample result BEFORE the visitor predicts. The same
+    // line-up always returns to the same fixture and the same outcome.
+    if (!round) {
+      const score = shuffle(club.games)[0].score!
+      setRound({
+        ...recent,
+        id: 'sample-' + order.join('-'),
+        slots: order.slice(0, 4),
+        rested: order.slice(4),
+        score,
+      })
+    }
+    close()
+    focusSection('#picks .pick-box')
+  }
+  function compare(value: Versus) {
+    setDuel(value)
+    focusSection('#numbers .heat-cell[aria-pressed="true"]')
   }
   function close() {
     if (film) reveal((v) => (v.includes(film) ? v : [...v, film]))
@@ -357,9 +392,17 @@ export function Landing() {
             order={order}
             paused={frozen}
           />
-          <Rivals />
+          <Rivals duel={duel} set={setDuel} paused={frozen} />
           <Numbers paused={frozen} />
-          <Predictions sound={sound} />
+          <Predictions
+            key={round?.id || 'original'}
+            sound={sound}
+            game={round || recent}
+            g={round ? clubNow : club}
+            drawn={!!round}
+            compare={compare}
+            paused={paused}
+          />
           <Season paused={frozen} />
           <FAQ />
           <section className="close-out">
@@ -393,12 +436,12 @@ export function Landing() {
           sound={sound}
           setSound={audio}
           close={close}
-          nextText={film === 'bench' ? 'Draw teams' : 'Finish'}
+          nextText={film === 'bench' ? 'Draw teams' : 'Call the score'}
           next={() => {
             if (film === 'bench') {
               reveal((v) => (v.includes('bench') ? v : [...v, 'bench']))
               start('teams')
-            } else close()
+            } else followDraw()
           }}
           byline="Sample draw · Replay keeps the same result"
         />
@@ -527,8 +570,7 @@ function DrawSample({
   )
 }
 
-function Rivals() {
-  const [duel, set] = useState<Versus>({ a: 'p0', b: 'p2', partners: false })
+function Rivals({ duel, set, paused }: { duel: Versus; set: (value: Versus) => void; paused: boolean }) {
   return (
     <section className="rival-section" id="numbers">
       <div className="frame arrive">
@@ -545,7 +587,14 @@ function Rivals() {
             carrying.
           </p>
         </div>
-        <RivalryGrid g={club} games={club.games} members={club.players} value={duel} select={set} />
+        <RivalryGrid
+          g={club}
+          games={club.games}
+          members={club.players}
+          value={duel}
+          select={set}
+          paused={paused}
+        />
       </div>
     </section>
   )
@@ -585,24 +634,65 @@ const cheers = [
   ['👏', 'Clap'],
   ['👀', 'Eyes'],
 ]
-function Predictions({ sound }: { sound: boolean }) {
+function Predictions({
+  sound,
+  game,
+  g,
+  drawn,
+  compare,
+  paused,
+}: {
+  sound: boolean
+  game: Game
+  g: Group
+  drawn: boolean
+  compare: (value: Versus) => void
+  paused: boolean
+}) {
+  const [playing, play] = useState(false)
+  const reduced = useReducedMotion()
+  const teams = [game.slots.slice(0, 2), game.slots.slice(2)]
+  const fan =
+    drawn && game.rested.length
+      ? player(g, game.rested[0])!
+      : examples.find((p) => !game.slots.includes(p.id))!
+  const rivals = teams[0]
+    .flatMap((a) => teams[1].map((b) => ({ a, b, partners: false })))
+    .filter(({ a, b }) => club.order.includes(a) && club.order.includes(b))
+    .sort(
+      (l, r) =>
+        record(club.games, r.a, r.b, 'against').total - record(club.games, l.a, l.b, 'against').total,
+    )[0]
+  const card = useRef<HTMLDivElement>(null)
+  function keepFocus() {
+    requestAnimationFrame(() => card.current?.focus({ preventScroll: true }))
+  }
   const [pick, setPick] = useState<number>(),
     [final, setFinal] = useState(false),
     [emoji, react] = useState('')
   const [burst, send] = useState(0)
   const sets = predictions[pick ?? 0],
-    points = predictPoints(recent, { sets, winner: sets[0] > sets[1] ? 0 : 1 })
-  const left = names(club, recent.slots.slice(0, 2)),
-    right = names(club, recent.slots.slice(2))
+    points = predictPoints(game, { sets, winner: sets[0] > sets[1] ? 0 : 1 })
+  const left = names(g, teams[0]),
+    right = names(g, teams[1])
   const verdict = points === 5 ? 'Bang on!' : points === 3 ? 'Right winner!' : 'Unlucky!'
-  const result = counts(recent.score!)
+  const result = counts(game.score!)
   function show() {
-    if (sound) {
-      enableSound()
+    if (sound) enableSound()
+    if (reduced || paused) finish()
+    else {
+      play(true)
+      keepFocus()
+    }
+  }
+  function finish() {
+    if (sound && !document.hidden) {
       if (points > 0) beat('payoff')
       else beat('land')
     }
+    play(false)
     setFinal(true)
+    keepFocus()
   }
   return (
     <section className="feature frame tips-sample arrive" id="picks">
@@ -628,18 +718,34 @@ function Predictions({ sound }: { sound: boolean }) {
           Try a prediction in the demo <ChevronRight size={18} />
         </a>
       </div>
-      <div className={'pick-box' + (final ? ' paid' : '')}>
-        {!final ? (
+      <div
+        ref={card}
+        tabIndex={-1}
+        role="group"
+        aria-label={final ? 'Prediction result' : playing ? 'Set highlights' : 'Predict the score'}
+        className={'pick-box' + (final ? ' paid' : '')}
+      >
+        {playing ? (
+          <SetReplay g={g} game={game} sound={sound} skip={paused || reduced} finish={finish} />
+        ) : !final ? (
           <div className="prediction-slip">
             <div className="side-by">
               <b>Who takes it?</b>
-              <small className="sample-flag">Sample</small>
+              <small className="sample-flag">{drawn ? 'Your draw' : 'Sample'}</small>
             </div>
             <div className="pick-face">
               {[left, right].map((team, i) => (
                 <span key={i} className={pick !== undefined && Number(pick > 1) === i ? 'backed' : ''}>
-                  <Stack g={club} size={56} list={recent.slots.slice(i * 2, i * 2 + 2)} />
+                  <Stack g={g} size={56} list={teams[i]} />
                   <b>{team}</b>
+                  {drawn && (
+                    <small>
+                      {(() => {
+                        const r = record(club.games, teams[i][0], teams[i][1])
+                        return r.total ? r.rate + '% wins together' : 'First outing'
+                      })()}
+                    </small>
+                  )}
                 </span>
               ))}
               <em>VS</em>
@@ -680,6 +786,7 @@ function Predictions({ sound }: { sound: boolean }) {
                   setPick(undefined)
                   setFinal(false)
                   react('')
+                  keepFocus()
                 }}
               >
                 <RotateCcw /> Reset
@@ -698,9 +805,9 @@ function Predictions({ sound }: { sound: boolean }) {
             </div>
             <div className="sideline">
               <div>
-                <Avatar p={examples[1]} size={36} />
+                <Avatar p={fan} size={36} />
                 <div>
-                  <small>Finn · Match chat</small>
+                  <small>{fan.name} · Match chat</small>
                   <b>
                     {points === 5
                       ? 'Right, who leaked the score? 👀'
@@ -735,6 +842,15 @@ function Predictions({ sound }: { sound: boolean }) {
                 ))}
               </div>
             </div>
+            <button
+              className="rival-next"
+              onClick={() => compare(rivals || { a: 'p0', b: 'p2', partners: false })}
+            >
+              {rivals
+                ? 'See ' + name(club, rivals.a) + ' vs ' + name(club, rivals.b)
+                : 'Explore rivalries'}{' '}
+              <ChevronRight size={17} />
+            </button>
           </div>
         )}
       </div>

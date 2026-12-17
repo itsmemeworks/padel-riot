@@ -625,3 +625,62 @@
     font-size: 0.74rem;
   }
 }
+
+.duel-control {
+  display: flex;
+  align-items: center;
+  margin-block: -6px;
+  gap: 4px;
+}
+.duel-control button {
+  background: #ffffff10;
+  color: white;
+  font-weight: 750;
+  font-size: 0.83rem;
+  border-radius: 12px;
+  min-height: 39px;
+  min-width: 39px;
+  padding: 6px 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.duel-control button:first-child {
+  background: #c6a8ff;
+  color: #110b26;
+  min-width: 90px;
+}
+@media (hover: hover) {
+  .duel-control button:not(:disabled):hover {
+    background: #ffffff32;
+  }
+  .duel-control button:first-child:hover {
+    background: #dfcaff;
+  }
+}
+@container (max-width:330px) {
+  .duel-control button {
+    min-width: 32px;
+    min-height: 36px;
+    font-size: 0.76rem;
+    padding: 6px 8px;
+  }
+  .duel-control button:first-child {
+    min-width: 76px;
+  }
+  .duel-control {
+    gap: 2px;
+  }
+  .fight-head {
+    font-size: 0.78rem;
+  }
+}
+@container (max-width:279px) {
+  .duel-control button:first-child {
+    min-width: 57px;
+  }
+  .duel-control button:first-child svg {
+    display: none;
+  }
+}

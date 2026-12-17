@@ -7,9 +7,20 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from 'react'
-import { ChevronLeft, ChevronRight, Grid3x3, Handshake, Swords, Zap } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Grid3x3,
+  Handshake,
+  Swords,
+  Zap,
+  Pause,
+  Play,
+  SkipForward,
+} from 'lucide-react'
 import { name, player, pretty, type Game, type Group, type Player } from '../shared/model.js'
 import { carry, record, outcome, type Stats } from '../shared/stats.js'
+import { useVisible } from './Theatre'
 import { Avatar, Tabs } from './ui.js'
 
 export type Versus = { a: string; b: string; partners: boolean }
@@ -19,45 +30,88 @@ type GridProps = {
   members: Player[]
   value: Versus
   select: (value: Versus) => void
+  paused?: boolean
 }
 
 function lineLabel(a: string, b: string, r: Stats, partners: boolean) {
   const suffix = r.total
-    ? r.wins + ' wins, ' + r.losses + ' losses, ' + r.draws + ' draws'
+    ? r.wins +
+      (r.wins === 1 ? ' win, ' : ' wins, ') +
+      r.losses +
+      (r.losses === 1 ? ' loss, ' : ' losses, ') +
+      r.draws +
+      (r.draws === 1 ? ' draw' : ' draws')
     : 'no matches'
   return a + (partners ? ' with ' : ' against ') + b + ', ' + suffix
 }
 // Draw each win at its actual position in the list of meetings. A draw advances
 // the x axis but neither side's victory count.
-function FightChart({ r, left, right }: { r: Stats; left: string; right: string }) {
+function meetings(r: Stats) {
+  let a = 0,
+    b = 0
+  return [
+    { a, b },
+    ...r.played.map((m) => {
+      const result = outcome(m, r.id)
+      if (result === 'W') a++
+      if (result === 'L') b++
+      return { a, b }
+    }),
+  ]
+}
+function FightChart({
+  r,
+  left,
+  right,
+  path,
+  at,
+  seek,
+  playing,
+  toggle,
+}: {
+  r: Stats
+  left: string
+  right: string
+  path: ReturnType<typeof meetings>
+  at: number
+  seek: (n: number | null) => void
+  playing: boolean
+  toggle: () => void
+}) {
   const id = useId().replaceAll(':', '')
-  const path = useMemo(() => {
-    let a = 0,
-      b = 0
-    return [
-      { a, b },
-      ...r.played.map((m) => {
-        const result = outcome(m, r.id)
-        if (result === 'W') a++
-        if (result === 'L') b++
-        return { a, b }
-      }),
-    ]
-  }, [r])
-  const [hover, seek] = useState<number | null>(null)
+  const transient = useRef(false)
   const n = r.total
-  if (!n) return null
-  const at = Math.max(1, Math.min(n, hover ?? n))
   const x = (i: number) => 6 + (388 * i) / n
   const y = (v: number) => 97 - (88 * v) / Math.max(r.wins, r.losses, 1)
   const m = r.played[at - 1]
-  const leader =
-    path[at].a === path[at].b ? 'All square' : (path[at].a > path[at].b ? left : right) + ' ahead'
   return (
     <div className="fight-chart">
       <div className="fight-head">
         <b>Wins over time</b>
-        <span>{leader}</span>
+        {n > 1 && (
+          <div className="duel-control">
+            <button
+              aria-label={playing ? 'Pause rivalry' : at === n ? 'Replay rivalry' : 'Play rivalry'}
+              type="button"
+              onClick={toggle}
+            >
+              {playing ? (
+                <Pause size={14} fill="currentColor" />
+              ) : (
+                <Play size={14} fill="currentColor" />
+              )}
+              {playing ? 'Pause' : at === n ? 'Replay' : 'Play'}
+            </button>
+            <button
+              type="button"
+              aria-label="Latest meeting"
+              disabled={at === n}
+              onClick={() => seek(null)}
+            >
+              <SkipForward size={15} />
+            </button>
+          </div>
+        )}
       </div>
       <div className="fight-plot">
         <svg viewBox="0 0 400 104" preserveAspectRatio="none" aria-hidden="true">
@@ -79,10 +133,13 @@ function FightChart({ r, left, right }: { r: Stats; left: string; right: string 
             />
           ))}
           {(['b', 'a'] as const).map((k) => {
-            const d = path.map((p, i) => (i ? 'L' : 'M') + x(i) + ',' + y(p[k])).join(' ')
+            const d = path
+              .slice(0, at + 1)
+              .map((p, i) => (i ? 'L' : 'M') + x(i) + ',' + y(p[k]))
+              .join(' ')
             return (
               <g key={k} fill={'var(--side-' + k + ')'}>
-                <path d={d + ' L394,97H6Z'} fill={'url(#' + id + k + ')'} />
+                <path d={d + ' L' + x(at) + ',97H6Z'} fill={'url(#' + id + k + ')'} />
                 <path
                   d={d}
                   pathLength="1"
@@ -116,14 +173,23 @@ function FightChart({ r, left, right }: { r: Stats; left: string; right: string 
           aria-valuetext={
             pretty(m.day) + ', ' + left + ' ' + path[at].a + ', ' + right + ' ' + path[at].b
           }
-          onChange={(e) => seek(+e.target.value)}
+          onChange={(e) => {
+            transient.current = false
+            seek(+e.target.value)
+          }}
           onPointerMove={(e) => {
-            if (e.pointerType === 'mouse') {
+            if (e.pointerType === 'mouse' && !playing && e.buttons === 0) {
+              transient.current = true
               const box = e.currentTarget.getBoundingClientRect()
               seek(Math.round(((e.clientX - box.left) * n) / box.width))
             }
           }}
-          onMouseLeave={() => seek(null)}
+          onMouseLeave={() => {
+            if (transient.current) {
+              transient.current = false
+              seek(null)
+            }
+          }}
         />
       </div>
       <div className="fight-kicker">
@@ -140,7 +206,17 @@ function FightChart({ r, left, right }: { r: Stats; left: string; right: string 
     </div>
   )
 }
-function FaceCard({ g, games, duel }: { g: Group; games: Game[]; duel: Versus }) {
+function FaceCard({
+  g,
+  games,
+  duel,
+  paused,
+}: {
+  g: Group
+  games: Game[]
+  duel: Versus
+  paused: boolean
+}) {
   const { a, b, partners } = duel
   const results = useMemo(() => carry(games, a, b), [games, a, b])
   const r = useMemo(
@@ -149,16 +225,48 @@ function FaceCard({ g, games, duel }: { g: Group; games: Game[]; duel: Versus })
   )
   const left = name(g, a),
     right = name(g, b)
+  const ref = useRef<HTMLDivElement>(null)
+  const visible = useVisible(ref)
+  const path = useMemo(() => meetings(r), [r])
+  const [meeting, move] = useState<number | null>(null)
+  const [playing, setPlay] = useState(false)
+  const at = Math.max(0, Math.min(meeting ?? r.total, r.total))
+  const back = at < r.total
+  const { a: one, b: two } = path[at]
+  function seek(n: number | null) {
+    setPlay(false)
+    move(n === null ? null : Math.max(1, n))
+  }
+  function toggle() {
+    if (!back) move(1)
+    setPlay((v) => !v)
+  }
+  useEffect(() => {
+    if (!playing || paused || !visible) return
+    if (!back) {
+      setPlay(false)
+      move(null)
+      return
+    }
+    const delay = Math.max(230, Math.min(800, 8900 / r.total))
+    const timer = setTimeout(() => move(at + 1), delay)
+    return () => clearTimeout(timer)
+  }, [playing, at, r.total, paused, visible, back])
   const verdict = () => {
     if (!r.total) return partners ? 'Never teamed up' : 'Still to meet'
     if (partners) return r.rate + '% win rate'
-    if (r.wins === r.losses) return 'All square'
+    if (one === two) return 'All square'
+    if (back) {
+      const before = path[at - 1]
+      const name = one > two ? left : right
+      return name + (before.a === before.b ? ' takes the lead' : ' leads by ' + Math.abs(one - two))
+    }
     if (Math.abs(r.streak) >= 3)
       return name(g, r.streak > 0 ? a : b) + ' on a ' + Math.abs(r.streak) + '-win run'
     return (r.wins > r.losses ? left : right) + ' leads by ' + Math.abs(r.wins - r.losses)
   }
   return (
-    <div className={'face-card' + (partners ? ' mates' : '')}>
+    <div ref={ref} className={'face-card' + (partners ? ' mates' : '')}>
       <div className="fight-banner">
         <div className="fight-label">{partners ? 'Partner chemistry' : 'Head-to-head'}</div>
         <div className="fight-pair">
@@ -166,7 +274,7 @@ function FaceCard({ g, games, duel }: { g: Group; games: Game[]; duel: Versus })
             <div key={i + pid} className="fight-person">
               <Avatar p={player(g, pid)} size={118} decorative />
               <b>{name(g, pid)}</b>
-              {!partners && <strong>{i ? r.losses : r.wins}</strong>}
+              {!partners && <strong key={i ? two : one}>{i ? two : one}</strong>}
             </div>
           ))}
           <span className="vs-stamp">{partners ? '&' : 'VS'}</span>
@@ -184,8 +292,8 @@ function FaceCard({ g, games, duel }: { g: Group; games: Game[]; duel: Versus })
             {verdict()}
           </span>
           <small>
-            {r.total} {r.total === 1 ? 'match' : 'matches'}
-            {r.draws ? ' · ' + r.draws + ' drawn' : ''}
+            {back ? 'Match ' + at + ' of ' + r.total : r.total + (r.total === 1 ? ' match' : ' matches')}
+            {!back && r.draws ? ' · ' + r.draws + ' drawn' : ''}
           </small>
         </div>
         {!r.total ? (
@@ -216,7 +324,16 @@ function FaceCard({ g, games, duel }: { g: Group; games: Game[]; duel: Versus })
             <small>Win rates as a pair and with other partners.</small>
           </div>
         ) : (
-          <FightChart key={a + b} r={r} left={left} right={right} />
+          <FightChart
+            r={r}
+            left={left}
+            right={right}
+            path={path}
+            at={at}
+            seek={seek}
+            playing={playing}
+            toggle={toggle}
+          />
         )}
       </div>
     </div>
@@ -243,7 +360,7 @@ const bands = (r: Stats) =>
       ]
     : ''
 const pageSize = 8
-export function RivalryGrid({ g, games, members, value, select }: GridProps) {
+export function RivalryGrid({ g, games, members, value, select, paused = false }: GridProps) {
   const { a, b, partners } = value
   const [preview, previewPair] = useState<Versus>()
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -417,7 +534,13 @@ export function RivalryGrid({ g, games, members, value, select }: GridProps) {
           </span>
         </div>
       </div>
-      <FaceCard g={g} games={games} duel={hovered} />
+      <FaceCard
+        key={hovered.a + '-' + hovered.b + '-' + hovered.partners}
+        g={g}
+        games={games}
+        duel={hovered}
+        paused={paused}
+      />
       <span aria-live="polite" className="sr">
         {lineLabel(name(g, a), name(g, b), record(games, a, b, partners ? 'with' : 'against'), partners)}
       </span>
