@@ -720,3 +720,20 @@
   line-height: 1.5;
   font-size: 0.93rem;
 }
+
+.import-result,
+.import-result b {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.import-result {
+  justify-content: space-between;
+  background: var(--surface);
+  color: var(--fg);
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  margin-bottom: 16px;
+}

@@ -452,12 +452,14 @@ export function Home() {
 const perPage = 24
 function ResultArchive() {
   const { g, games, go, path } = useClub()
-  const [, , yearChoice, personChoice, direction, pageChoice] = path.split('/')
-  const years = Array.from(new Set(games.map((m) => m.day.slice(0, 4))))
+  const [, , yearChoice, personChoice, direction, pageChoice, batchChoice] = path.split('/')
+  const batch = /^[a-f0-9-]{36}$/.test(batchChoice) ? batchChoice : undefined
+  const source = batch ? games.filter((m) => m.importBatch === batch) : games
+  const years = Array.from(new Set(source.map((m) => m.day.slice(0, 4))))
   const year = years.includes(yearChoice) ? yearChoice : 'all'
   const who = g.players.some((p) => p.id === personChoice) ? personChoice : 'all'
   const order = direction === 'oldest' ? 'oldest' : 'newest'
-  const list = games.filter(
+  const list = source.filter(
     (m) => (year === 'all' || m.day.startsWith(year + '-')) && (who === 'all' || m.slots.includes(who)),
   )
   if (order === 'oldest') list.reverse()
@@ -466,7 +468,8 @@ function ResultArchive() {
   const skip = (page - 1) * perPage
   const range = (n: number) =>
     (n * perPage + 1).toLocaleString() + '–' + Math.min((n + 1) * perPage, list.length).toLocaleString()
-  const show = (y: string, p: string, d: string, n = 1) => go(['matches/results', y, p, d, n].join('/'))
+  const show = (y: string, p: string, d: string, n = 1) =>
+    go(['matches/results', y, p, d, n].join('/') + (batch ? '/' + batch : ''))
   if (!games.length)
     return (
       <section className="card">
@@ -475,6 +478,17 @@ function ResultArchive() {
     )
   return (
     <>
+      {batch && (
+        <div className="import-result">
+          <b>
+            <CheckCircle2 className="good" size={18} />
+            This import · {source.length} {source.length === 1 ? 'result' : 'results'}
+          </b>
+          <button className="plain" onClick={() => go('matches/results')}>
+            Show all results
+          </button>
+        </div>
+      )}
       <div className="archive-bar">
         <div className="archive-filters">
           <Select
@@ -527,7 +541,12 @@ function ResultArchive() {
       {!list.length && (
         <div className="card stack">
           <p>Nothing in the book for this selection.</p>
-          <button className="plain" onClick={() => go('matches/results')}>
+          <button
+            className="plain"
+            onClick={() =>
+              batch && source.length ? show('all', 'all', 'newest') : go('matches/results')
+            }
+          >
             Clear filters
           </button>
         </div>

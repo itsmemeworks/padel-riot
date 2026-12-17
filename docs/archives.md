@@ -2,6 +2,8 @@
 
 Open **Matches → Results**. Pick any year and player, sort oldest first or jump to a range. Open a fixture, then **Back** to return to that page. **Stats → All time** also offers earlier years. The leaderboard, partnerships, head-to-head records and Wrapped use the same confirmed results. Results under review stay out until agreed or automatically accepted.
 
+After a CSV import you’ll see just the matches you added, even if they’re several years apart. Use **Show all results** to return to the full archive. Duplicate bookings stop the whole batch so you can correct the file and try again.
+
 In the fictional demo, go to **Squad → Admin → Try a decade**. That adds 944 earlier fixtures to the original 96 while keeping the matches you’ve already tried. Pick a year you were good. If anyone asks, it’s a perfectly reasonable sample size.
 
 ## What takes up space?

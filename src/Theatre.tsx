@@ -467,9 +467,27 @@ export function Theatre({
       }
       if (t < end) id = requestAnimationFrame(frame)
     }
+    // A suspended tab may receive no animation frames. Finish on the same
+    // timeline even then, or catch up as soon as a frozen page returns.
+    const due = Date.now() + end - time
+    const complete = () => {
+      cancelAnimationFrame(id)
+      frame(Math.max(origin + end + 1, performance.now()))
+    }
+    const resume = () => {
+      if (!document.hidden && Date.now() >= due) complete()
+    }
+    const deadline = window.setTimeout(complete, Math.ceil(end - time))
+    document.addEventListener('visibilitychange', resume)
+    window.addEventListener('pageshow', resume)
     id = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(id)
-  }, [version, done, paused, reduced])
+    return () => {
+      cancelAnimationFrame(id)
+      clearTimeout(deadline)
+      document.removeEventListener('visibilitychange', resume)
+      window.removeEventListener('pageshow', resume)
+    }
+  }, [version, done, paused, reduced, end])
   const replay = () => {
     if (sound) enableSound()
     past.current = -5

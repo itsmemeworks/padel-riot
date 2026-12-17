@@ -53,7 +53,7 @@ export function change(
   a: Action,
   at = Date.now(),
   turns?: Turn[],
-): { game?: string; draw?: RecordOfDraw } {
+): { game?: string; draw?: RecordOfDraw; importBatch?: string } {
   const admin = me === g.owner,
     person = player(g, me)
   requireOK(person && !person.retired, 'Rejoin the squad to continue.')
@@ -147,6 +147,7 @@ export function change(
     }
     case 'history': {
       requireOK(admin || g.settings.history, 'Past results are restricted to the organiser.')
+      const importBatch = uid()
       for (const row of a.rows) {
         const m = booking(uid(), row.booking, me)
         const error = scoreError(row.score)
@@ -164,6 +165,7 @@ export function change(
         m.paired = true
         m.score = row.score
         m.imported = true
+        m.importBatch = importBatch
         m.answers = Object.fromEntries(row.slots.map((i) => [i, true]))
         g.games.push(m)
         audit(g, m, 'import', me, at)
@@ -174,7 +176,7 @@ export function change(
         who + ' added ' + a.rows.length + ' past ' + (a.rows.length === 1 ? 'match' : 'matches') + '.',
         at,
       )
-      return {}
+      return { importBatch }
     }
     case 'read':
       for (const n of g.notices)

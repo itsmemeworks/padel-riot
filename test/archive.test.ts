@@ -170,12 +170,16 @@ test('Pagination handles a simultaneous reaction, duplicate import and single-ma
         tiebreak: false,
       },
     })
+    const batches = new Set<string>()
     for (let k = 0; k < 3; k++) {
-      await admin.write(
+      const reply = await admin.write(
         { type: 'history', rows: Array.from({ length: 100 }, (_, i) => row(k * 100 + i)) },
         owner.revision + k,
       )
+      assert.ok(reply.importBatch)
+      batches.add(reply.importBatch)
     }
+    assert.equal(batches.size, 3)
     const revision = owner.revision + 3
     await admin.write({ type: 'history', rows: [row(360), row(1)] }, revision, 400)
     assert.equal(await rt.store.revision(group), revision)
@@ -194,6 +198,8 @@ test('Pagination handles a simultaneous reaction, duplicate import and single-ma
     owner = (await readClub(group, undefined, undefined, false, undefined, rt.now!(), read)).board!
     assert.equal(calls, 2)
     assert.equal(owner.group.games.length, 300)
+    for (const batch of batches)
+      assert.equal(owner.group.games.filter((m) => m.importBatch === batch).length, 100)
     assert.equal(new Set(owner.group.games.map((m) => m.id)).size, 300)
     assert.equal(owner.revision, revision + 1)
     const old = owner.group.games.at(-1)!

@@ -409,7 +409,7 @@ export function HistoryPage() {
       { type: 'history', rows },
       rows.length === 1 ? 'Result added' : rows.length + ' results added',
     )
-    if (r) go('matches/results')
+    if (r) go(r.importBatch ? 'matches/results/all/all/newest/1/' + r.importBatch : 'matches/results')
   }
   return (
     <Page title="Past results" subtitle="Check the teams and final scores against the original booking.">

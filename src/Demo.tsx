@@ -38,7 +38,7 @@ export function Demo({ path }: { path: string }) {
     const result = change(next.group, next.me, action.data)
     next.revision++
     save(next)
-    return { game: result.game, drawId: result.draw?.id }
+    return { game: result.game, drawId: result.draw?.id, importBatch: result.importBatch }
   }
   const demo: DemoTool = (cmd, id) => {
     const next = structuredClone(b.current),

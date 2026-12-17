@@ -468,6 +468,7 @@ async function update(
           collect = track(s, a.action)
           const result = change(g, me, a.action, at, turns)
           reply.game = result.game
+          reply.importBatch = result.importBatch
           reply.drawId = result.draw?.id
           if (a.action.type === 'retire') {
             const retired = a.action.player

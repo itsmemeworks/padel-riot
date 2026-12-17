@@ -1,11 +1,11 @@
 import { test, expect, type Page, type BrowserContext } from '@playwright/test'
 import { localTime, shift } from '../shared/model'
 import type { Reply } from '../shared/protocol'
-const base = 'http://127.0.0.1:5218'
 function button(p: Page, name: string | RegExp) {
   return p.getByRole('button', { name, exact: typeof name === 'string' })
 }
 async function op(c: BrowserContext, body: object) {
+  const base = test.info().project.use.baseURL!
   const r = await c.request.post(base + '/api/riot', {
     data: body,
     headers: { 'X-Riot': '1', origin: base },
@@ -15,12 +15,13 @@ async function op(c: BrowserContext, body: object) {
   return json
 }
 async function snapshot(c: BrowserContext, id: string) {
-  const r = await c.request.get(base + '/api/riot?group=' + id)
+  const r = await c.request.get(test.info().project.use.baseURL! + '/api/riot?group=' + id)
   return ((await r.json()) as Reply).board!
 }
 test('organiser creates a squad, verifies a request, gets six replies, shares one draw and revokes a linked browser', async ({
   browser,
   page: owner,
+  baseURL,
 }) => {
   test.setTimeout(110000)
   const ctx = owner.context()
@@ -96,7 +97,7 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
       ...(await Promise.all(
         others.slice(1).map(async (c) => {
           const p = await c.newPage()
-          await p.goto(base + '/#s/' + group + '/match/' + game)
+          await p.goto(baseURL + '/#s/' + group + '/match/' + game)
           return p
         }),
       )),
@@ -107,7 +108,8 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
         squad.map(async (p) => {
           const stage = p.getByRole('dialog', { name: title })
           await expect(stage).toBeVisible()
-          await expect(stage.locator(completed)).toHaveCount(4)
+          // Six WebKit processes share a runner. Allow for the 7.65s reveal and scheduling.
+          await expect(stage.locator(completed)).toHaveCount(4, { timeout: 13500 })
         }),
       )
       const results = await Promise.all(squad.map((p) => p.locator(labels).allInnerTexts()))

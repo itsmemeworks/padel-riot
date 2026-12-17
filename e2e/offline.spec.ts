@@ -6,7 +6,7 @@ test('the single-file demo draws teams and completes a season offline without co
   page,
   context,
 }) => {
-  const body = await readFile('build/demo/index.html', 'utf8')
+  const body = await readFile(new URL('../build/demo/index.html', import.meta.url), 'utf8')
   expect(body.includes('/api/riot')).toBe(false)
   expect(body.includes("connect-src 'none'")).toBe(true)
   const requests: string[] = []

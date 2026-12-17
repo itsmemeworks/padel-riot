@@ -214,6 +214,12 @@ test('import preview rejects duplicates, then adds only after confirmation', asy
   await expect(page.getByText('Review 1 match')).toBeVisible()
   await btn(page, 'Confirm import').click()
   await expect(page.getByText('Imported', { exact: true })).toHaveCount(1)
+  await expect(page.locator('.import-result')).toContainText('This import · 1 result')
+  await expect(page.locator('.list-grid .result')).toContainText('2020')
+  await btn(page, 'Show all results').click()
+  await expect(page.locator('.archive-bar [role=status]')).toHaveText('1–24 of 97 results')
+  await page.getByLabel('Results year').selectOption('2020')
+  await expect(page.getByText('Imported', { exact: true })).toHaveCount(1)
 })
 
 test('reduced motion gives immediate draws, stable results and no automatic replay', async ({

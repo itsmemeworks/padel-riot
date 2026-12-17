@@ -62,6 +62,7 @@ export type Game = Booking & {
   reactions: Record<ID, string>
   cup?: ID
   imported?: boolean
+  importBatch?: ID
   cancelled?: boolean
   // Count on summary pages. Only an open match downloads its conversation.
   messageCount?: number

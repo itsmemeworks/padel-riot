@@ -55,3 +55,39 @@ test('ten seasons stay navigable, from a filtered result back to the same page a
   await expect(page.getByLabel('Rankings after match')).toHaveValue('1040')
   expect(errors).toEqual([])
 })
+
+test('a batch across years opens in its own paged list and stays selected on return', async ({
+  page,
+}) => {
+  await page.goto('/#demo/history')
+  const header =
+    'Date,Time,Minutes,Venue,Court,Player A1,Player A2,Player B1,Player B2,Score,Timed,Playtomic'
+  const dates = [
+    ...Array.from({ length: 25 }, (_, i) => '2018-01-' + String(i + 1).padStart(2, '0')),
+    '2019-01-01',
+  ]
+  const rows = dates.map((day) => day + ',10:45,90,Northside,3,Maya,Finn,Ruby,Jay,6-3 4-6 [10-8],no,')
+  await page.getByLabel('Or paste CSV').fill([header, ...rows].join('\n'))
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click()
+  await click('Review results')
+  await click('Confirm import')
+  await expect(page.locator('.import-result')).toContainText('This import · 26 results')
+  const count = page.locator('.archive-bar [role=status]')
+  const games = page.locator('.list-grid .result')
+  await expect(count).toHaveText('1–24 of 26 results')
+  await expect(games).toHaveCount(24)
+  await expect(games.first()).toContainText('2019')
+  await click('Next')
+  await expect(games).toHaveCount(2)
+  const pageTwo = page.url()
+  await games.last().click()
+  await click('Back')
+  await expect(page).toHaveURL(pageTwo)
+  await expect(count).toHaveText('25–26 of 26 results')
+  await page.getByLabel('Results year').selectOption('2019')
+  await expect(count).toHaveText('1–1 of 1 result')
+  await expect(games).toHaveCount(1)
+  await click('Show all results')
+  await expect(count).toHaveText('1–24 of 122 results')
+  await expect(page.locator('.import-result')).toHaveCount(0)
+})
