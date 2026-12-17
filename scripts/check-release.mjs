@@ -1,0 +1,80 @@
+// Inspect what will go into a source archive. Works in a plain unpacked ZIP too.
+import { execFileSync } from 'node:child_process'
+import { readFileSync, readdirSync, existsSync, lstatSync } from 'node:fs'
+import { dirname, relative, resolve, join, sep } from 'node:path'
+import assert from 'node:assert/strict'
+
+const omitted = new Set([
+  'node_modules',
+  'build',
+  'dist',
+  '.wrangler',
+  'test-results',
+  'playwright-report',
+])
+function walk(dir = '.') {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const name = join(dir, entry.name)
+    return entry.isDirectory() ? (omitted.has(entry.name) ? [] : walk(name)) : [name]
+  })
+}
+const paths = existsSync('.git')
+  ? execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean)
+  : walk()
+const files = new Set(paths.map((file) => file.split(sep).join('/')))
+const read = (name) => readFileSync(name, 'utf8')
+const manifest = JSON.parse(read('package.json'))
+const lock = JSON.parse(read('package-lock.json'))
+assert.equal(manifest.private, true)
+assert.equal(manifest.license, 'AGPL-3.0-only')
+assert.match(read('LICENSE'), /GNU AFFERO GENERAL PUBLIC LICENSE/)
+assert.equal(manifest.version, lock.packages[''].version)
+assert.equal(manifest.version, lock.version)
+for (const name of [
+  'public/notices.txt',
+  'public/fonts/anton-OFL.txt',
+  'public/fonts/variable-dm-sans-OFL.txt',
+  'SECURITY.md',
+  'CHANGELOG.md',
+  'docs/assets.md',
+  'docs/self-hosting.md',
+  'docs/archives.md',
+])
+  assert.ok(files.has(name), 'Missing ' + name)
+assert.ok(read('CHANGELOG.md').includes(manifest.version), 'Add release notes for the current version.')
+let links = 0
+for (const file of files) {
+  assert.ok(!lstatSync(file).isSymbolicLink(), 'Review symlink in source package')
+  assert.doesNotMatch(
+    file,
+    /(^|\/)(?:\.env(?:\.|$)|\.dev\.vars|\.openai\/|\.wrangler\/|\.sites-runtime\/|node_modules\/|host\.json|worker-secrets\.json|wrangler\.private|data\/|backups\/|secrets\/)|\.(?:bak|pem|key|pfx|db|sqlite(?:3)?(?:-.+)?|log|zip|tgz|har|m4a|wav|mp3)$/i,
+    'Remove private or generated file from package',
+  )
+  if (!file.endsWith('.md')) continue
+  const refs = read(file).matchAll(/\]\(([^\s)]+)(?:\s+"[^"]*")?\)|<img\s+[^>]*src="([^"]+)"/g)
+  for (const ref of refs) {
+    const href = ref[1] || ref[2]
+    if (/^(https?:|mailto:|#)/.test(href)) continue
+    const name = relative('.', resolve(dirname(file), decodeURIComponent(href.split('#')[0])))
+      .split(sep)
+      .join('/')
+    assert.ok(files.has(name), file + ' references missing file ' + name)
+    links++
+  }
+}
+const packages = Object.entries(lock.packages).filter(([dir, pkg]) => dir && !pkg.dev)
+for (const [dir, pkg] of packages) {
+  const name = dir.split('node_modules/').at(-1)
+  assert.ok(
+    read('public/notices.txt').includes(name + ' ' + pkg.version + '\n'),
+    'Missing production notice for ' + name,
+  )
+}
+console.log(
+  files.size +
+    ' source files, ' +
+    links +
+    ' relative links and ' +
+    packages.length +
+    ' production notices verified.',
+)

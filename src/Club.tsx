@@ -26,6 +26,7 @@ import { BookingPage, HistoryPage } from './Booking'
 import { Match, MatchChat, AuditTrail } from './Match'
 import { Stats, Achievements, Wrapped } from './Stats'
 import { Cups } from './Cups'
+import { liveEntry } from './edition'
 import { Squad, Account, Devices, Organiser, Invite, Alerts, Welcome } from './Controls'
 
 const nav = [
@@ -378,7 +379,7 @@ export default function Club(props: ClubProps) {
               <TabBar section={section} />
               <div className="head-tools">
                 {demo && (
-                  <a href="#app" className="live-pill demo">
+                  <a href={liveEntry} className="live-pill demo">
                     Exit demo
                   </a>
                 )}

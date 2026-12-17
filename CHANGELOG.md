@@ -1,0 +1,31 @@
+# Release notes
+
+## 0.1.0-beta.1 · Private release candidate
+
+> “We’re about even, aren’t we?”
+>
+> Maya leads Jay 11–9. He’s asked if we can start the table from last Thursday.
+
+Padel Riot gives a regular group of 4–16 friends a league of its own. It runs on your server. You can try everything with the fictional Thursday Club first.
+
+### On court
+
+- Paste a Playtomic share or import a calendar booking. Players still choose whether they can make it.
+- Rotate the four or run a shared draw. Pick teams manually or at random. Replay the result and check the signed record. A withdrawal promotes the next reserve.
+- Let the bench predict the score. Post a result, approve it or challenge it. An unchallenged score counts after 12 hours.
+- Explore form, streaks, partnerships, head-to-head records, badges, Mini and Full Cups, and monthly or yearly Wrapped.
+- Revisit any season by player or year. Try ten years in the demo before handing anyone the all-time table.
+
+### For the organiser
+
+- Run the app on [Node and SQLite](docs/self-hosting.md) or [Workers and D1](docs/worker.md). The organiser approves new members, controls imports and can hand over the squad.
+- Use **Squad → Admin → Squad storage** to check matches, photos, chats and draw records. A host can optionally set a per-squad storage budget.
+- Build a [single-file demo](docs/demo.md) that works offline with fictional players. Its sample records stay in the browser.
+
+### Upgrading a preview
+
+Read the [upgrade and rollback steps](docs/archives.md#upgrade-an-existing-host) before starting. This version separates the old squad document into a small header, matches, chats, photos and signed draws. A first authenticated visit upgrades that squad. Keep a matching pre-upgrade snapshot and server build for rollback. Reload older browser tabs.
+
+### Scope and support
+
+Use Node 24 for the self-hosted beta. CI also tests the Node 22.19 baseline. Run one court per booking in Europe/London time. Playtomic imports are a point-in-time copy. Device alerts require HTTPS and host configuration. A new live session downloads result summaries in pages before displaying all-time stats. The per-match chat retains 60 messages. See [security and reporting](SECURITY.md) and the [pilot checklist](docs/beta.md).

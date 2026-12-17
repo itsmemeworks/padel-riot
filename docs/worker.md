@@ -14,6 +14,8 @@ The last command runs a disposable local Workers and D1 emulator. It generates t
 
 For a local demo with persistent emulator storage, run `npm run db:local` and `npm run preview:worker -- --local`. Use the printed URL for the demo. The ordinary preview has no setup secret, so squad creation remains closed.
 
+Configure the [source code link](demo.md#offer-the-corresponding-source) when building a modified deployment.
+
 ## Prepare a private deployment
 
 1. Choose a dedicated hostname in a zone you manage and a unique Worker name. Set up your private access policy before connecting the route. The Worker does not add a host-level sign-in page. Without that policy, anyone reaching the hostname can see the fictional sample site.

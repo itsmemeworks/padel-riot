@@ -35,3 +35,14 @@ One regular squad per clubhouse, 4–16 active members, four players per match, 
 ### Feedback to send privately
 
 > Which device and browser did you use? What were you trying to do? What happened instead? Which part would you show the group again? Please leave out names, private links, booking references and screenshots of other people’s messages.
+
+## First-install exercise
+
+Use a disposable host and fictional players. An organiser who did not build the app should try this from the supplied ZIP with only the written guide.
+
+1. Verify the checksum in the same folder as the ZIP. Extract it and run `npm run check:release`. Follow [self-hosting](self-hosting.md) to run over HTTPS. Keep the source ZIP, private data and setup link separate.
+2. Create a four-person squad. Save the recovery link. Send a test invite only to consenting participants, or join from other isolated browser profiles. Approve the displayed codes. Try a second device and revoke it.
+3. Schedule a game a few minutes ahead. Check that replies and both draws arrive without a reload. After kickoff submit and approve the score. Write down the teams, score and number of confirmed results.
+4. Make a full backup. Restore it to a separate location. Compare the oldest result, export, signed draw and storage panel. Keep the original untouched.
+5. Follow the [upgrade instructions](archives.md#upgrade-an-existing-host) with the next candidate. Refresh the second browser. Check the same result and record another match.
+6. Note time to first match, unclear instructions and any missing detail. Report browser and runtime versions, the first step that needed help, and whether the group could organise a second match without assistance. Omit private links, keys, screenshots of real players and exports.

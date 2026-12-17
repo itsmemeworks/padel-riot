@@ -1,15 +1,14 @@
 import { useEffect, useState, useRef, useCallback, type FormEvent, type ReactNode } from 'react'
 import { Clock3, KeyRound, LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-react'
-import { type Board, localTime, type Preferences, active } from '../shared/model.js'
+import { type Board } from '../shared/model.js'
 import { type Lobby, type Reply, parseSecret } from '../shared/protocol.js'
-import { makeDemo, simulateCup, addDecade } from '../shared/demo.js'
-import { move } from '../shared/schema.js'
-import { change, boardFor } from '../shared/play.js'
-import { Brand, Select, Share, Toggle, stash } from './ui.js'
+import { Demo } from './Demo'
+import { defaults, SettingsFields } from './SettingsFields'
+import { Brand, Share } from './ui.js'
 import { deepUrl, goto, Problem, request } from './api'
 import Club from './Club'
 import { readClub } from './history'
-import type { DemoTool, Run } from './context'
+import type { Run } from './context'
 
 export default function App({ route }: { route: string }) {
   const [kind, id] = route.split('/')
@@ -38,50 +37,6 @@ function Gateway({ children }: { children: ReactNode }) {
       </header>
       <div className="entry-card stack">{children}</div>
     </main>
-  )
-}
-export const defaults: Preferences = {
-  history: false,
-  photos: false,
-  chat: false,
-  capacity: 8,
-  venue: '',
-}
-export function SettingsFields({
-  settings: s,
-  update,
-}: {
-  settings: Preferences
-  update: (p: Preferences) => void
-}) {
-  return (
-    <>
-      <label>
-        Squad size
-        <Select
-          value={String(s.capacity)}
-          label="Squad size"
-          options={Array.from({ length: 13 }, (_, i) => [String(i + 4), i + 4 + ' players'] as const)}
-          onChange={(n) => update({ ...s, capacity: Number(n) })}
-        />
-        <small>You can grow the squad later, up to 16 players.</small>
-      </label>
-      <label>
-        Usual venue <span className="small">Optional</span>
-        <input
-          value={s.venue}
-          maxLength={80}
-          placeholder="e.g. Riverside Padel"
-          onChange={(e) => update({ ...s, venue: e.target.value })}
-        />
-      </label>
-      <Toggle on={s.chat} onChange={(chat) => update({ ...s, chat })}>
-        Match chat<small>All members can read the latest 60 messages per match.</small>
-      </Toggle>
-      <Toggle on={s.photos} onChange={(photos) => update({ ...s, photos })}>
-        Profile photos<small>Players can upload a photo for the squad to see.</small>
-      </Toggle>
-    </>
   )
 }
 let sensitive: { id: string; url: string } | undefined
@@ -282,78 +237,6 @@ function Launcher({ route }: { route: string }) {
 function historyReplace(hash: string) {
   window.history.replaceState({}, '', location.pathname + hash)
 }
-const roomKey = 'demo-v1'
-const demoLoad = () => {
-  try {
-    const stored = JSON.parse(stash(roomKey) || 'null')
-    if (stored && stored.board.group.id === 'sample' && stored.day === localTime().day)
-      return stored.board as Board
-  } catch {}
-  return makeDemo()
-}
-function Demo({ path }: { path: string }) {
-  const [board, setBoard] = useState(demoLoad),
-    [now, setNow] = useState(Date.now)
-  const b = useRef(board)
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 15000)
-    return () => clearInterval(id)
-  }, [])
-  const save = (next: Board) => {
-    b.current = next
-    setBoard(next)
-    setNow(Date.now())
-    stash(roomKey, JSON.stringify({ day: localTime().day, board: next }))
-  }
-  const run: Run = async (body) => {
-    if (body.op !== 'action') throw new Error('This action needs a live squad.')
-    const action = move.safeParse(body.action)
-    if (!action.success) throw new Error('Check the fields and try again.')
-    const next = structuredClone(b.current)
-    const result = change(next.group, next.me, action.data)
-    next.revision++
-    save(next)
-    return { game: result.game, drawId: result.draw?.id }
-  }
-  const demo: DemoTool = (cmd, id) => {
-    const next = structuredClone(b.current),
-      g = next.group
-    if (cmd === 'switch') {
-      if (g.players.some((p) => p.id === id && !p.retired)) next.me = id!
-    }
-    if (cmd === 'reset') {
-      save(makeDemo(Date.now(), Number(id) || 8))
-      goto('demo')
-      return
-    }
-    if (cmd === 'decade') addDecade(g)
-    if (cmd === 'cup' || cmd === 'round') simulateCup(g, Date.now(), cmd === 'cup')
-    const m = g.games.find((m) => m.id === id)
-    if (m && cmd === 'approve' && m.review && !m.review.acceptedAt) {
-      for (const p of m.slots)
-        if (!m.review.acceptedAt)
-          change(g, p, {
-            type: 'approve',
-            game: m.id,
-            round: m.review.change?.at || m.review.at,
-            change: !!m.review.change,
-          })
-    }
-    if (m && cmd === 'play') {
-      Object.assign(m, localTime(Date.now() - 60000), { starts: Date.now() - 60000 })
-      next.me = m.slots[0]
-    }
-    if (m && cmd === 'rsvp') {
-      for (const p of active(g))
-        if (m.answers[p.id] === undefined) change(g, p.id, { type: 'answer', game: m.id, yes: true })
-    }
-    next.revision++
-    save(next)
-  }
-  const view = { ...board, group: boardFor(board.group, board.me, now), now }
-  return <Club board={view} path={path} run={run} demo={demo} status="demo" />
-}
-
 function Live({ id, path }: { id: string; path: string }) {
   const [board, setBoard] = useState<Board>(),
     [waiting, setWait] = useState<Reply['waiting']>(),

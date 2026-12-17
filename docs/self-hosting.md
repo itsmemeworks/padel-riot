@@ -15,6 +15,8 @@ npm run check
 npm run test:host
 ```
 
+If you run a modified version, configure the [source code link](demo.md#offer-the-corresponding-source) before building.
+
 The check builds `dist/` and `build/`. The host test creates a disposable database, verifies the first link is single-use, creates a second squad, restarts and checks a restored snapshot. A SQLite experimental warning on some Node releases is expected.
 
 ## 2. Pick an address
@@ -38,6 +40,8 @@ Replace the examples with your own values. Run from the project root so the proc
 | `RIOT_ORIGIN`       | `http://127.0.0.1:5198` with the chosen port | Exact browser origin including any non-standard public port. No path, query or fragment. HTTPS is required away from loopback.        |
 | `RIOT_DATA`         | `./data`                                     | Private, persistent directory for `riot.sqlite`, SQLite sidecars and `host.json`. Put this outside the checkout for a shared install. |
 | `RIOT_PUSH_CONTACT` | The HTTPS origin when configured             | A `mailto:` address or HTTPS URL used when generating the push configuration. No push keys are created on plain loopback by default.  |
+
+The optional `RIOT_ARCHIVE_MB` setting gives each squad its own [storage allowance](archives.md#set-an-optional-budget). Leave it unset to use the host’s available capacity.
 
 ### Reverse proxy checklist
 

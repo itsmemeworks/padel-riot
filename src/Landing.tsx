@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { standalone, sourceUrl } from './edition'
 import {
   ChevronRight,
   Bell,
@@ -56,8 +57,8 @@ function CTA({ secondary = true }: { secondary?: boolean }) {
         Try the demo
       </a>
       {secondary && (
-        <a className="btn ghost tall" href="#create">
-          Create a squad
+        <a className="btn ghost tall" href={standalone ? '#demo/admin' : '#create'}>
+          {standalone ? 'Try admin' : 'Create a squad'}
         </a>
       )}
     </div>
@@ -310,8 +311,8 @@ export function Landing() {
               <a href="#cup">The Cup</a>
               <a href="#faq">FAQs</a>
             </nav>
-            <a className="btn top-open" href="#app">
-              Open app
+            <a className="btn top-open" href={standalone ? '#demo' : '#app'}>
+              {standalone ? 'Open demo' : 'Open app'}
             </a>
             <button
               className="hamburger icon-btn"
@@ -419,10 +420,15 @@ export function Landing() {
         </main>
         <footer className="frame site-foot">
           <Brand />
-          <span>Private beta</span>
+          <span>{standalone ? 'Offline demo' : 'Private beta'}</span>
           <a href="#faq">FAQs</a>
           <a href="#demo">Demo</a>
-          <a href="#app">Open app</a>
+          {standalone ? <a href="#demo/admin">Try admin</a> : <a href="#app">Open app</a>}
+          {sourceUrl && (
+            <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+              Source code
+            </a>
+          )}
         </footer>
       </div>
       {film && (
@@ -999,7 +1005,9 @@ const faqs = [
   ],
   [
     'Who can see our results?',
-    'Each squad has its own players, matches and results. New players need an invite and approval from the organiser. The hosted beta also needs site access. Everyone you see in the demo is fictional.',
+    standalone
+      ? 'This demo uses fictional players. Changes stay in this browser. Reset the demo under My account before handing the device to anyone else.'
+      : 'Each squad has its own players, matches and results. New players need an invite and approval from the organiser. The hosted beta also needs site access. Everyone you see in the demo is fictional.',
   ],
   [
     'Can I run my own version?',

@@ -1,0 +1,80 @@
+import { useEffect, useState, useRef } from 'react'
+import { type Board, localTime, active } from '../shared/model.js'
+import { makeDemo, simulateCup, addDecade } from '../shared/demo.js'
+import { move } from '../shared/schema.js'
+import { change, boardFor } from '../shared/play.js'
+import { stash } from './ui.js'
+import { goto } from './api'
+import Club from './Club'
+import type { DemoTool, Run } from './context'
+const roomKey = 'demo-v1'
+const demoLoad = () => {
+  try {
+    const stored = JSON.parse(stash(roomKey) || 'null')
+    if (stored && stored.board.group.id === 'sample' && stored.day === localTime().day)
+      return stored.board as Board
+  } catch {}
+  return makeDemo()
+}
+export function Demo({ path }: { path: string }) {
+  const [board, setBoard] = useState(demoLoad),
+    [now, setNow] = useState(Date.now)
+  const b = useRef(board)
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 15000)
+    return () => clearInterval(id)
+  }, [])
+  const save = (next: Board) => {
+    b.current = next
+    setBoard(next)
+    setNow(Date.now())
+    stash(roomKey, JSON.stringify({ day: localTime().day, board: next }))
+  }
+  const run: Run = async (body) => {
+    if (body.op !== 'action') throw new Error('This action needs a live squad.')
+    const action = move.safeParse(body.action)
+    if (!action.success) throw new Error('Check the fields and try again.')
+    const next = structuredClone(b.current)
+    const result = change(next.group, next.me, action.data)
+    next.revision++
+    save(next)
+    return { game: result.game, drawId: result.draw?.id }
+  }
+  const demo: DemoTool = (cmd, id) => {
+    const next = structuredClone(b.current),
+      g = next.group
+    if (cmd === 'switch') {
+      if (g.players.some((p) => p.id === id && !p.retired)) next.me = id!
+    }
+    if (cmd === 'reset') {
+      save(makeDemo(Date.now(), Number(id) || 8))
+      goto('demo')
+      return
+    }
+    if (cmd === 'decade') addDecade(g)
+    if (cmd === 'cup' || cmd === 'round') simulateCup(g, Date.now(), cmd === 'cup')
+    const m = g.games.find((m) => m.id === id)
+    if (m && cmd === 'approve' && m.review && !m.review.acceptedAt) {
+      for (const p of m.slots)
+        if (!m.review.acceptedAt)
+          change(g, p, {
+            type: 'approve',
+            game: m.id,
+            round: m.review.change?.at || m.review.at,
+            change: !!m.review.change,
+          })
+    }
+    if (m && cmd === 'play') {
+      Object.assign(m, localTime(Date.now() - 60000), { starts: Date.now() - 60000 })
+      next.me = m.slots[0]
+    }
+    if (m && cmd === 'rsvp') {
+      for (const p of active(g))
+        if (m.answers[p.id] === undefined) change(g, p.id, { type: 'answer', game: m.id, yes: true })
+    }
+    next.revision++
+    save(next)
+  }
+  const view = { ...board, group: boardFor(board.group, board.me, now), now }
+  return <Club board={view} path={path} run={run} demo={demo} status="demo" />
+}

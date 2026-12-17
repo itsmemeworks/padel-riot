@@ -2,7 +2,6 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode, type CSSProp
 import { Check, ChevronDown, Copy, Share2 } from 'lucide-react'
 import { type Group, type Player, type ID, player } from '../shared/model.js'
 import type { Result } from '../shared/stats.js'
-export const repo = 'https://github.com/pete001/padel-riot'
 export function counted(n: number, label: string, plural = label + 's') {
   return n + ' ' + (n === 1 ? label : plural)
 }

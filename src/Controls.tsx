@@ -39,7 +39,8 @@ import { useClub } from './context'
 import { deepUrl } from './api'
 import { Avatar, FormDots, Select, Share, Toggle, download, isReduced } from './ui.js'
 import { Page } from './Club'
-import { SettingsFields } from './App'
+import { SettingsFields } from './SettingsFields'
+import { liveEntry, standalone, sourceUrl } from './edition'
 import { RotationBox } from './Home'
 import { CupForm } from './Cups'
 import { ping, enableSound } from './Draw'
@@ -248,8 +249,8 @@ export function Invite() {
             How it works
           </h2>
           <p>
-            On the private hosted beta, each player also needs access to this site before they can use
-            your invite.
+            If the host restricts access, each player needs permission to open the site before they can
+            use your invite.
           </p>
           <p>
             New players confirm their nickname. You check the four-digit code here or in Admin, then
@@ -314,8 +315,8 @@ export function Devices() {
               Sign out here
             </button>
           ) : (
-            <a className="btn soft" href="#app">
-              Open a live squad
+            <a className="btn soft" href={liveEntry}>
+              {standalone ? 'Back to website' : 'Open a live squad'}
             </a>
           )}
         </section>
@@ -865,14 +866,22 @@ export function Account() {
               <Play />
               How to play
             </button>
-            <a href="#app">
-              <Users />
-              Switch squad or link a device
-            </a>
+            {!standalone && (
+              <a href={liveEntry}>
+                <Users />
+                Switch squad or link a device
+              </a>
+            )}
             <a href="#top">
               <BookOpen />
               About Padel Riot
             </a>
+            {sourceUrl && (
+              <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+                <Link2 />
+                Source code
+              </a>
+            )}
           </section>
           {demo ? (
             <section className="card stack">
@@ -930,7 +939,7 @@ export function Alerts() {
   const enabled = board.devices.find((d) => d.current)?.push
   const capable = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window
   async function enable() {
-    if (!board.vapid || !capable) return
+    if (standalone || !board.vapid || !capable) return
     wait(true)
     try {
       const result = await Notification.requestPermission()
@@ -989,8 +998,8 @@ export function Alerts() {
             </div>
           )}
           {demo ? (
-            <a href="#app" className="btn soft">
-              Open live squad
+            <a href={liveEntry} className="btn soft">
+              {standalone ? 'Back to website' : 'Open live squad'}
             </a>
           ) : !board.vapid ? (
             <p>This host hasn’t configured background notifications. The in-app inbox still works.</p>

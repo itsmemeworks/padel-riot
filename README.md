@@ -7,7 +7,7 @@
 > **Finn** · I can do half seven.<br />
 > **Maya** · You booked it.
 
-[Organise a squad](docs/organiser.md) · [Self-host](docs/self-hosting.md) · [Try the Worker](docs/worker.md) · [Contribute](CONTRIBUTING.md)
+[What’s new](CHANGELOG.md) · [Organise a squad](docs/organiser.md) · [Self-host](docs/self-hosting.md) · [Try the Worker](docs/worker.md) · [Contribute](CONTRIBUTING.md)
 
 ![Good mates. Bad losers. The animated Padel Riot website showing two pairs in the team reveal.](docs/screens/cover.png)
 
@@ -15,7 +15,7 @@
 
 Eight fictional players. Ninety-six matches. One ongoing disagreement about whether it hit the glass or the floor first.
 
-Run the [private beta](docs/beta.md) locally with Node.js 24 and npm.
+Try the [single-file offline demo](docs/demo.md), or run the [private beta](docs/beta.md) with Node.js 24 and npm. All the interactive links below open on your **local development server**.
 
 ```sh
 npm ci
@@ -83,6 +83,7 @@ npm run check
 npm run test:host
 npm run test:worker
 npm run test:years
+npm run check:release
 npx playwright install chromium webkit
 npm run test:e2e
 ```

@@ -2,9 +2,17 @@
 
 ## Report a problem
 
-Contact the repository owner through the private channel you used to join the beta. If you are using a self-hosted installation, contact that operator too. Include the affected version, runtime, browser, steps with fictional data and what you expected. Keep live squad names, session cookies, invite and recovery links, access codes, push endpoints and database files out of reports.
+During the private beta, contact the maintainer **@pete001** through the private channel used for your invitation. Keep suspected security problems out of issues, discussions and pull requests. If you have no direct contact, ask the organiser to put you in touch without describing the vulnerability.
+
+Once this repository is public and private reporting is enabled, use [GitHub’s private report form](https://github.com/pete001/padel-riot/security/advisories/new). If the form is unavailable, use the private contact above.
+
+If you are using a self-hosted installation, contact that operator too. Include the affected version, runtime, browser, steps with fictional data and what you expected. Keep live squad names, session cookies, invite and recovery links, access codes, push endpoints and database files out of reports.
 
 Keep testing on a disposable local squad. Do not test another group’s data or its production host.
+
+## Supported versions
+
+During beta, fixes target the latest private candidate on `main`. Apply updates after a [verified backup](docs/archives.md#upgrade-an-existing-host). There are no maintained older release branches.
 
 ## What the app checks
 
@@ -16,7 +24,7 @@ Keep testing on a disposable local squad. Do not test another group’s data or 
 
 ## Data handled by the host
 
-The host can read the data it stores. This includes names, optional photos, booking information and links, results, messages, reactions, read markers, predictions, notifications and device records. The latest 60 chat messages per match are retained. Disabling photos or chat clears that content from live squad state. Member retirement keeps the historical scores. Squad deletion replaces the live state with a deletion marker. Backups follow the operator’s separate retention policy.
+The host can read the data it stores. This includes names, optional photos, booking information and links, results, messages, reactions, read markers, predictions, notifications and device records. The latest 60 chat messages per match are retained. Disabling photos or chat clears that content from live squad state. Member retirement keeps the historical scores. Squad deletion removes the squad’s match, photo, chat and signed draw rows and leaves a deletion marker in its header. Backups follow the operator’s separate retention policy.
 
 The browser stores the local demo and display preferences. Avoid pasting real exports into a shared browser. Live API responses use `no-store`. The alert service worker does not cache squad data. Opted-in push subscriptions use the browser’s push service and alerts may appear on the lock screen. Notifications are best effort. Opening the squad fetches current state.
 
