@@ -4,6 +4,8 @@ The first question is whether another group can organise, play and confirm a mat
 
 ## A small pilot
 
+A good sign is someone opening the table unprompted on Friday morning. An even better sign is someone doing that after a loss.
+
 After the owner chooses who can take part, start with three different groups. Include a four-player group, a group of five that rotates every week and a larger squad with several reserves. Ask each organiser to nominate a second person who can test device linking.
 
 | Moment            | What to try                                                                                   | What to watch for                                                                        |

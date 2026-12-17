@@ -264,6 +264,72 @@ test('the grid supports keyboard selection and a second page of opponents', asyn
   await btn(page, 'Previous columns').click()
   await expect(btn(grid, /Maya with Jay,/)).toBeVisible()
 })
+test('the Thursday Club has a different chat for each rivalry and partnership', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#numbers')
+  const grid = page.locator('.heat-table')
+  const chat = page.getByRole('complementary', { name: 'Thursday Club sample chat' })
+  await expect(chat).toContainText('Ten each, give or take.')
+  const exchanges = new Set<string>()
+  for (const mode of ['Rivals', 'Partners']) {
+    await btn(page, mode).click()
+    const names = await grid.locator('tbody th b').allTextContents()
+    expect(names).toHaveLength(8)
+    for (let i = 0; i < names.length; i++) {
+      for (let j = i + 1; j < names.length; j++) {
+        const [a, b] = [names[i], names[j]]
+        const relation = mode === 'Rivals' ? ' against ' : ' with '
+        for (const [row, col] of [
+          [a, b],
+          [b, a],
+        ]) {
+          await btn(grid, new RegExp('^' + row + relation + col + ',')).click()
+          await expect(page.locator('.fight-person b')).toHaveText([row, col])
+          const authors = await chat.locator('b').allTextContents()
+          expect(authors.sort()).toEqual([a, b].sort())
+          const messages = await chat.locator('.chat-exchange > div').allTextContents()
+          expect(messages).toHaveLength(2)
+          exchanges.add(messages.join(' '))
+        }
+      }
+    }
+  }
+  expect(exchanges.size).toBe(56)
+  await page.goto('/#demo/stats')
+  await expect(page.locator('.app-section')).toBeVisible()
+  await expect(chat).toHaveCount(0)
+})
+
+test('the sample bench remembers a reset, and four-player games never invent a fifth speaker', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#picks')
+  const reply = page.locator('.chat-reply')
+  await btn(page, '1–2').click()
+  await btn(page, 'Reveal the result').click()
+  await expect(reply).toContainText('delete that')
+  await btn(page, 'Fire').click()
+  await expect(reply).toHaveText('Burning the evidence?')
+  await btn(page, 'Fire').click()
+  await expect(reply).toContainText('delete that')
+  await btn(page, 'Reset').click()
+  await btn(page, '2–1').click()
+  await btn(page, 'Reveal the result').click()
+  await expect(reply).toHaveText('Knowing the score does help.')
+  await btn(page, 'Remove a sample player').click()
+  await btn(page, 'Draw teams').click()
+  const stage = page.getByRole('dialog')
+  const four = await stage.locator('.jersey.latched b').allTextContents()
+  expect(four).toHaveLength(4)
+  await btn(stage, 'Call the score').click()
+  await btn(page, '2–1').click()
+  await btn(page, 'Reveal the result').click()
+  const author = (await page.locator('.sideline small').innerText()).split(' · ')[0]
+  expect(four).toContain(author)
+  await expect(reply).not.toContainText('Knowing the score')
+})
+
 test('each prediction pays the advertised number of points and supports a reaction', async ({
   page,
 }) => {

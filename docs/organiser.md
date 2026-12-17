@@ -1,5 +1,7 @@
 # Your first padel night
 
+If you’ve ever sent “Still need one” and “Sorry, we’re full” six minutes apart, this is for you.
+
 Padel Riot runs a private league alongside the app you already use to book the court. One person runs the squad. Everyone else joins with a nickname and an approved invitation.
 
 ## Try it in two minutes
@@ -40,6 +42,8 @@ From the signed-in device, open **My account → My devices → Create device li
 Keep a second device linked if you can. You can review and revoke other sessions in **My devices**. Each player can have up to eight. If a non-organiser loses every device, contact the organiser before joining under a different nickname. This beta does not automatically merge player records.
 
 ## From booking to bragging rights
+
+The useful question to settle before the warm-up is whether this one counts for the Cup. You’ll get four different answers afterwards.
 
 **Book first.** Paste a Playtomic share, select an .ics event or fill in the booking. A short link on its own may need the date and venue. Check London time, court and duration. A list of names on the booking does not answer for anyone. **Add match & ask the squad** sends the availability request.
 

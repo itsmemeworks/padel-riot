@@ -1,6 +1,18 @@
-# Contributing during the beta
+# Contributing to Padel Riot
+
+If the draw puts you with the same person three Thursdays running, that’s possible. If it puts you with yourself, we’d love the steps to reproduce it.
+
+For a bug report, tell us the squad size, what you did, what you expected and which browser you used. For a feature, start with the bit of your weekly game that’s harder than it needs to be.
 
 Use a private branch, synthetic nicknames and invented booking references. Public examples must work without private league data. Keep real contacts, screenshots, voice recordings, access links and push subscriptions outside this project. Report sensitive issues through the [private process](SECURITY.md).
+
+## Writing for the squad
+
+Write the way you’d message someone you play with every week. A little detail goes further than a punchline. “Same time Thursday?” is usually enough.
+
+Keep the jokes in the examples. A real player should never look like they said something they didn’t. Bookings, scores, alerts, permissions and recovery steps need a straight answer.
+
+The [Thursday Club conversations](src/ThursdayChat.tsx) use the fictional website results. If you change the sample players or scores, check both sides of the rivalry grid. Jay will check anyway.
 
 ## Development
 

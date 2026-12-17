@@ -28,6 +28,7 @@ import { shuffle } from '../shared/rotation.js'
 import { Avatar, Brand, Burst, FormDots, Stack, useReducedMotion } from './ui.js'
 import { PhoneShow, Theatre, ShowStage, useLoop, useVisible } from './Theatre'
 import { SetReplay } from './SetReplay'
+import { ThursdayChat } from './ThursdayChat'
 import { GoldCup, MedalArt } from './Prizes'
 import { Replay } from './Replay'
 import { RivalryGrid, type Versus } from './Rivalries'
@@ -43,6 +44,7 @@ const quick = [
   'Live stats',
   'Prediction league',
   'Season cups',
+  '“That was going out”',
   'Personal bests',
   'Squad Wrapped',
 ]
@@ -340,8 +342,8 @@ export function Landing() {
                   <em>Bad losers.</em>
                 </h1>
                 <p>
-                  Turn your regular padel night into a private league. Find out who’s benched, who’s on
-                  fire and who’s been carrying you all along.
+                  A private padel league for your mates. Draw teams, track scores and keep a record of
+                  the games that became friendlies in the car park.
                 </p>
                 <div className="cta">
                   <button
@@ -407,7 +409,7 @@ export function Landing() {
           <FAQ />
           <section className="close-out">
             <div className="frame">
-              <div className="label">Your court. Your rules.</div>
+              <div className="label">Same time Thursday?</div>
               <h2>
                 WHO’S <em>IN?</em>
               </h2>
@@ -488,17 +490,14 @@ function DrawSample({
           <br />
           <em>Who’s out?</em>
         </h2>
+        <p>For three days you couldn’t get a fourth. Now you’ve got seven.</p>
         <p>
-          One booking. Too many “I’m in” replies. Give the regulars a fair turn out, or put your fate in
-          the draw.
-        </p>
-        <p>
-          Everyone watches the same reveal. Once the four are in, it’s time to find out who you’ve got on
-          your side.
+          Take turns sitting out or let the draw pick the four. Then choose the pairs or draw those too.
+          Everyone sees the same reveal.
         </p>
         <div className="one-shot">
           <LockKeyhole size={17} />
-          One draw. Unlimited replays. No sneaky rerolls.
+          Replay it all you like. Same four. Same pairs.
         </div>
       </div>
       <div className="draw-box" ref={ref}>
@@ -583,8 +582,8 @@ function Rivals({ duel, set, paused }: { duel: Versus; set: (value: Versus) => v
             Who owns <em>who?</em>
           </h2>
           <p>
-            Pick a square to settle a rivalry. Then switch to partners and see who’s doing all the
-            carrying.
+            Pick a square to see how close “about even” is. Switch to Partners to find out who’s carrying
+            who.
           </p>
         </div>
         <RivalryGrid
@@ -593,6 +592,9 @@ function Rivals({ duel, set, paused }: { duel: Versus; set: (value: Versus) => v
           members={club.players}
           value={duel}
           select={set}
+          afterComparison={({ a, b, partners }) => (
+            <ThursdayChat a={player(club, a)!} b={player(club, b)!} partners={partners} />
+          )}
           paused={paused}
         />
       </div>
@@ -612,8 +614,8 @@ function Numbers({ paused }: { paused: boolean }) {
             Race to <em>the top.</em>
           </h2>
           <p>
-            Eight friends. 96 matches. Pick a player and wind back the season to see the hot streaks, the
-            collapses and every change at the top.
+            Follow a mate through 96 matches. You can almost pinpoint the week they stopped sending
+            screenshots of the table.
           </p>
         </div>
         <Replay g={club} games={club.games} members={club.players} auto paused={paused} focus="p0" />
@@ -634,6 +636,27 @@ const cheers = [
   ['👏', 'Clap'],
   ['👀', 'Eyes'],
 ]
+// The example keeps the same result on reset. The bench remembers too.
+function replyFromClub(points: number, seenScore: boolean, emoji: string, speaker: string) {
+  if (emoji === '👀') return 'I’ve got the screenshot if you need it.'
+  if (emoji === '😂')
+    return points === 5 ? 'Oh, you’re going to be unbearable.' : 'At least you’ve taken it well.'
+  if (emoji === '👏')
+    return points === 0 ? 'Very sporting of you.' : 'Clapping your own prediction. Lovely.'
+  if (emoji === '🔥') return points === 0 ? 'Burning the evidence?' : 'We’ll never hear the end of this.'
+  if (seenScore) {
+    if (points === 5) return 'Knowing the score does help.'
+    if (points === 3) return 'You had the score in front of you.'
+    return 'You’ve seen the result and still backed them.'
+  }
+  if (points === 5)
+    return speaker === 'Finn'
+      ? 'Go on then. What time am I turning up?'
+      : 'Go on then. What time will Finn turn up?'
+  if (points === 3) return 'I’d leave the score off the screenshot.'
+  return 'Want me to delete that before they see it?'
+}
+
 function Predictions({
   sound,
   game,
@@ -652,10 +675,9 @@ function Predictions({
   const [playing, play] = useState(false)
   const reduced = useReducedMotion()
   const teams = [game.slots.slice(0, 2), game.slots.slice(2)]
-  const fan =
-    drawn && game.rested.length
-      ? player(g, game.rested[0])!
-      : examples.find((p) => !game.slots.includes(p.id))!
+  const fan = drawn
+    ? player(g, game.rested[0] ?? game.slots[0])!
+    : examples.find((p) => !game.slots.includes(p.id))!
   const rivals = teams[0]
     .flatMap((a) => teams[1].map((b) => ({ a, b, partners: false })))
     .filter(({ a, b }) => club.order.includes(a) && club.order.includes(b))
@@ -671,6 +693,7 @@ function Predictions({
     [final, setFinal] = useState(false),
     [emoji, react] = useState('')
   const [burst, send] = useState(0)
+  const [seenScore, remember] = useState(false)
   const sets = predictions[pick ?? 0],
     points = predictPoints(game, { sets, winner: sets[0] > sets[1] ? 0 : 1 })
   const left = names(g, teams[0]),
@@ -706,13 +729,10 @@ function Predictions({
           <br />
           <em>Call it.</em>
         </h2>
+        <p>“I said it’d be 2–1” means a bit more if you say it before it’s 2–1.</p>
         <p>
-          Pick the winner before the first serve. Get three points for calling it right and two more for
-          the exact set score.
-        </p>
-        <p>
-          Everyone’s picks stay hidden until the start. The bench gets its own table, so you can win from
-          the sidelines.
+          Three points for the winner, five for the exact score in sets. Picks stay hidden until the
+          match starts. The bench gets its own table.
         </p>
         <a className="match-demo" href="#demo/match/predict">
           Try a prediction in the demo <ChevronRight size={18} />
@@ -785,6 +805,7 @@ function Predictions({
                 onClick={() => {
                   setPick(undefined)
                   setFinal(false)
+                  remember(true)
                   react('')
                   keepFocus()
                 }}
@@ -808,12 +829,10 @@ function Predictions({
                 <Avatar p={fan} size={36} />
                 <div>
                   <small>{fan.name} · Match chat</small>
-                  <b>
-                    {points === 5
-                      ? 'Right, who leaked the score? 👀'
-                      : points === 3
-                        ? 'Nearly had the full five there 😅'
-                        : 'Stick to playing, yeah? 😂'}
+                  <b aria-live="polite">
+                    <span className="chat-reply" key={emoji}>
+                      {replyFromClub(points, seenScore, emoji, fan.name)}
+                    </span>
                   </b>
                 </div>
               </div>
@@ -880,12 +899,12 @@ function Season({ paused }: { paused: boolean }) {
             <em>for the cup.</em>
           </h2>
           <p>
-            Kick off a Mini Cup for four appearances each, or go the distance with twelve. The line-up
-            takes care of equal court time across the season.
+            Four matches each in a Mini Cup. Twelve in a Full Cup. By week two, the one who “isn’t
+            bothered” knows everyone’s set difference.
           </p>
           <p>
-            Chase personal badges along the way. When the month or year is over, share your own
-            highlights with the group.
+            Earn badges as you play, then share your best bits with the group in your monthly or yearly
+            Wrapped.
           </p>
           <a className="match-demo" href="#demo/cups">
             Play a season in the demo <ChevronRight size={18} />
@@ -968,19 +987,23 @@ const faqs = [
   ],
   [
     'What happens if eleven people say yes?',
-    'Four play and seven get an ordered reserve list. Choose rotation to give people a fair turn or draw at random. Anyone unavailable skips the draw. A reserve can step into a vacant spot without picking the teams again. This beta handles one court per match.',
+    'Check you’ve put the right date in. Four play and seven go on the reserve list. Pick a fair rotation or draw at random. Anyone who can’t make it skips the draw. There’s one court per booking.',
+  ],
+  [
+    'Can we draw the teams again?',
+    'You can watch it again. You’ll still be playing with Finn. If someone actually drops out, the next reserve takes their place and the other three keep theirs.',
   ],
   [
     'Can we argue about the score?',
-    'Of course. All four players can approve the score or suggest a correction. Unchallenged scores count after 12 hours. A challenge pauses the clock until all four agree.',
+    'Best done while you can still remember who served. All four players can approve the score or suggest a correction. An unchallenged score counts after 12 hours. A correction pauses the clock until all four agree.',
   ],
   [
     'Who can see our results?',
-    'You need access to the private beta and a squad invitation to join. Each squad has separate matches, profiles and stats. The interactive examples here use fictional players. Your live squad never appears in the demo.',
+    'Each squad has its own players, matches and results. New players need an invite and approval from the organiser. The hosted beta also needs site access. Everyone you see in the demo is fictional.',
   ],
   [
     'Can I run my own version?',
-    'Yes. The beta includes a self-hosted version with setup instructions for the organiser. Source access is private while we test it with early groups.',
+    'Yes. The self-hosting guide covers setup, invites and backups. While the beta is private, you’ll need access to the repository to get started.',
   ],
 ]
 function FAQ() {

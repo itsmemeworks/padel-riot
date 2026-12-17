@@ -1061,6 +1061,7 @@ html:has(.arena-overlay) {
   font-size: clamp(0.68rem, 3.3cqh, 0.97rem);
 }
 .preview-film .court-strip b {
+  margin-inline: -1.45cqw;
   font-size: clamp(0.68rem, 2.75cqh, 0.86rem);
 }
 .preview-film .bench-payoff p {

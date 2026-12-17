@@ -6,6 +6,7 @@ import {
   useEffect,
   type CSSProperties,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react'
 import {
   ChevronLeft,
@@ -30,6 +31,7 @@ type GridProps = {
   members: Player[]
   value: Versus
   select: (value: Versus) => void
+  afterComparison?: (pair: Versus) => ReactNode
   paused?: boolean
 }
 
@@ -360,7 +362,15 @@ const bands = (r: Stats) =>
       ]
     : ''
 const pageSize = 8
-export function RivalryGrid({ g, games, members, value, select, paused = false }: GridProps) {
+export function RivalryGrid({
+  g,
+  games,
+  members,
+  value,
+  select,
+  afterComparison,
+  paused = false,
+}: GridProps) {
   const { a, b, partners } = value
   const [preview, previewPair] = useState<Versus>()
   const pending = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -558,6 +568,7 @@ export function RivalryGrid({ g, games, members, value, select, paused = false }
         duel={hovered}
         paused={paused}
       />
+      {afterComparison?.(hovered)}
       <span aria-live="polite" className="sr">
         {lineLabel(name(g, a), name(g, b), record(games, a, b, partners ? 'with' : 'against'), partners)}
       </span>

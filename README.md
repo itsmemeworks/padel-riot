@@ -1,21 +1,28 @@
 # Padel Riot
 
-**A private padel league for 4–16 friends.** Book your usual court, ask who’s playing, draw the teams and give the bench something to shout about.
+**A self-hosted padel league for 4–16 mates.** Book one court, rotate the four, draw the pairs and keep score. The bench gets a prediction league of its own.
+
+> **Finn** · What time are we playing Thursday?<br />
+> **Maya** · Seven.<br />
+> **Finn** · I can do half seven.<br />
+> **Maya** · You booked it.
 
 [Organise a squad](docs/organiser.md) · [Self-host](docs/self-hosting.md) · [Try the Worker](docs/worker.md) · [Contribute](CONTRIBUTING.md)
 
 ![Good mates. Bad losers. The animated Padel Riot website showing two pairs in the team reveal.](docs/screens/cover.png)
 
-## Give it a spin
+## Meet the Thursday Club
 
-Use Node.js 24 and npm in this checkout. The [private beta](docs/beta.md) runs on your own machine with a fictional Thursday Club.
+Eight fictional players. Ninety-six matches. One ongoing disagreement about whether it hit the glass or the floor first.
+
+Run the [private beta](docs/beta.md) locally with Node.js 24 and npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open [the website](http://127.0.0.1:5198/) and press **Play the draw**. Sound is optional. Pick a score after the teams land, watch the sets, then meet two rivals from that draw. Changing your pick won’t change the result.
+Open [the website](http://127.0.0.1:5198/) and press **Play the draw**. Turn the sound on for the countdown, pick the final score and watch the sets. You can **Replay** the draw if you missed it. If you’re on your third replay, yes, those really are the teams.
 
 <p align="center">
   <img width="31%" src="docs/screens/draw.jpg" alt="The five players orbit the draw as the four places fill up.">
@@ -23,18 +30,31 @@ Open [the website](http://127.0.0.1:5198/) and press **Play the draw**. Sound is
   <img width="31%" src="docs/screens/teams.jpg" alt="Cobalt take on Violet with both pairs’ previous win rates.">
 </p>
 
-### Find out who’s carrying you
+### “We’re about even, aren’t we?”
 
-[Open the head-to-head grid](http://127.0.0.1:5198/#numbers). Maya leads Jay **11–9** across the net. Put them on the same side and they’ve won **11 of 14**. Press **Replay** to watch the lead change, then switch to **Partners** to compare their records together and apart.
+Maya leads Jay **11–9**. Jay has a different way of adding it up.
 
-![Interactive rivalry grid with player portraits, match totals, a two-player score and a timeline of every meeting.](docs/screens/rivals.png)
+[Pick any two players](http://127.0.0.1:5198/#numbers) and see what they’ve got to say for themselves. Press **Replay** to watch the lead change. Switch to **Partners** and suddenly Maya and Jay are all for playing together. They’ve won **11 of 14**.
 
-- **[Race through 96 results](http://127.0.0.1:5198/#replay).** Follow one friend as the table moves, scrub back to a comeback or look for a personal best.
-- **[Make a prediction](http://127.0.0.1:5198/#picks).** Three points for the winner, five for the exact score in sets. Reserves have their own table.
-- **[Play a season](http://127.0.0.1:5198/#demo/cups).** Complete a Mini or Full Cup, chase badges and share monthly or yearly highlights.
+![Maya leads Jay 11–9 on the rivalry grid. Jay calls it ten each, give or take. Maya suggests giving her one and taking one off him.](docs/screens/rivals.png)
+
+<details>
+<summary><strong>What about Ruby and Jay? They’ve played together seven times.</strong></summary>
+
+One win. They’ve had a word about the formation.
+
+![Ruby proposes a new formation. Jay suggests opposite sides of the net.](docs/screens/partners.png)
+
+</details>
+
+### A few things to try before Thursday
+
+- **[Race through 96 results](http://127.0.0.1:5198/#replay).** Follow a player up the table. If you’re sharing a screenshot, you can stop the replay whenever you like.
+- **[Make a prediction](http://127.0.0.1:5198/#picks).** Three points for the winner, five for the exact score in sets. The reserves get their own table. It’s possible to win something in your slippers.
+- **[Play a season](http://127.0.0.1:5198/#demo/cups).** Four appearances each in the Mini Cup, twelve in the Full Cup. Collect badges, finish the season and share a monthly or yearly Wrapped.
 - **[Run the whole demo](http://127.0.0.1:5198/#demo).** Switch players and try approvals, corrections, chat, rotation and imports. Change the demo size under **My account**.
 
-## Bring your own friends
+## Set up your own squad
 
 The development server keeps its squad data in memory. Stop it before using the same port for a persistent host. Keep the setup link private.
 
@@ -51,7 +71,7 @@ Open the one-use link printed by setup, save your organiser recovery link and cr
 | A venue, optional match chat and photos, member approvals, history permissions and a handover | **Squad → Admin**              |
 | A Playtomic share, calendar event or manual booking                                           | **Add a match**                |
 | Rotation, reserve order, locked draws and receipts                                            | **Matches → select a booking** |
-| Four-player score review and a 12-hour window for corrections                                 | **Matches → select a result**  |
+| Four-player score review and a 12-hour timer for unchallenged results                         | **Matches → select a result**  |
 | A personal device link, sign-out or notification preferences                                  | **My account**                 |
 
 Each squad has its own roster, results and access. The beta handles **one court per booking** and uses **Europe/London** time. Playtomic stays in charge of the booking. Padel Riot reads what you paste or import and never asks for your Playtomic credentials.
@@ -66,8 +86,10 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-The browser suite runs its own test server on port 5218. The SQLite and Worker checks create disposable stores. See the [testing notes](CONTRIBUTING.md) for details.
+The browser suite puts six friends in separate sessions and checks they all saw exactly the same draw. It runs its own server on port 5218. The SQLite and Worker checks create disposable stores. See the [testing notes](CONTRIBUTING.md) for details.
 
 The same React components drive both the website and the app. Shared TypeScript rules handle rotation, scoring, Cups and statistics. The [API](server/README.md) supports a Node.js host with SQLite or a Worker with D1. See [security and reporting](SECURITY.md) before running a real squad.
+
+Found a bug or got an idea? [Here’s how to get involved](CONTRIBUTING.md).
 
 **Private beta** · [AGPL-3.0-only](LICENSE) · [Third-party notices](public/notices.txt) · [Fictional portraits, artwork and fonts](docs/assets.md)

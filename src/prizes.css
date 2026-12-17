@@ -389,6 +389,7 @@
   align-items: center;
 }
 .sideline > div:first-child {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 11px;
@@ -400,7 +401,13 @@
   margin-bottom: 2px;
   color: #d3d8e9;
 }
+.chat-reply {
+  display: block;
+  min-height: 2.72em;
+  line-height: 1.36;
+}
 .sideline b {
+  display: block;
   font-size: 0.96rem;
   font-weight: 570;
 }
