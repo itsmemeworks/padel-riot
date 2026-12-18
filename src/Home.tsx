@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { hello, quip } from './SquadStyle'
 import { YourTime, courtHours } from './TimeZone'
 import { courtLabel } from './display.js'
 import { locale, tr, phrase } from './language'
@@ -317,6 +319,8 @@ function OnForm({ rows }: { rows: Stats[] }) {
 }
 export function Home() {
   const { g, games, now, me, go, admin } = useClub()
+  const [seed, shuffleGreeting] = useState(() => Math.floor(Math.random() * 99999))
+  const joke = quip(g, me, seed)
   const list = upcoming(g),
     next = list.find((m) => m.starts >= now) || list.at(-1)
   const pending = g.games.filter(
@@ -334,8 +338,26 @@ export function Home() {
   return (
     <>
       <Page
-        title={tr('Ready, {0}?', name(g, me))}
-        subtitle={tr('{0} · {1} of {2} players', g.name, count, g.settings.capacity)}
+        title={hello(g, me, seed)}
+        subtitle={
+          joke || g.style?.greetings.length ? (
+            <span className="club-line">
+              {joke || tr('{0} · {1} of {2} players', g.name, count, g.settings.capacity)}
+              {((g.style?.lines.length ?? 0) > 1 || (g.style?.greetings.length ?? 0) > 1) && (
+                <button
+                  type="button"
+                  className="shuffle-line"
+                  aria-label={tr('Shuffle greeting')}
+                  onClick={() => shuffleGreeting(seed + 1)}
+                >
+                  <Shuffle size={16} />
+                </button>
+              )}
+            </span>
+          ) : (
+            tr('{0} · {1} of {2} players', g.name, count, g.settings.capacity)
+          )
+        }
         action={
           <button className="btn primary" onClick={() => go('book')}>
             <Plus />

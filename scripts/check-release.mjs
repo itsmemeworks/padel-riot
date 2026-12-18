@@ -23,6 +23,8 @@ const paths = existsSync('.git')
   : walk()
 const files = new Set(paths.map((file) => file.split(sep).join('/')))
 const read = (name) => readFileSync(name, 'utf8')
+for (const path of walk('public'))
+  assert.doesNotMatch(path, /\.squad\.json$/i, 'Keep private squad packs outside public/.')
 const manifest = JSON.parse(read('package.json'))
 const lock = JSON.parse(read('package-lock.json'))
 assert.equal(manifest.private, true)
@@ -58,6 +60,7 @@ for (const name of [
   'docs/assets.md',
   'docs/self-hosting.md',
   'docs/archives.md',
+  'docs/squad-style.md',
 ])
   assert.ok(files.has(name), 'Missing ' + name)
 assert.ok(read('CHANGELOG.md').includes(manifest.version), 'Add release notes for the current version.')
@@ -70,7 +73,7 @@ for (const file of files) {
   }
   assert.doesNotMatch(
     file,
-    /(^|\/)(?:\.env(?:\.|$)|\.dev\.vars|\.openai\/|\.wrangler\/|\.sites-runtime\/|node_modules\/|host\.json|worker-secrets\.json|wrangler\.private|data\/|backups\/|secrets\/)|\.(?:bak|pem|key|pfx|db|sqlite(?:3)?(?:-.+)?|log|zip|tgz|har|m4a|wav|mp3)$/i,
+    /(^|\/)(?:\.env(?:\.|$)|\.dev\.vars|\.openai\/|\.wrangler\/|\.sites-runtime\/|node_modules\/|host\.json|worker-secrets\.json|wrangler\.private|data\/|backups\/|secrets\/)|\.(?:bak|pem|key|pfx|db|sqlite(?:3)?(?:-.+)?|log|zip|tgz|har|m4a|wav|mp3|squad\.json)$/i,
     'Remove private or generated file from package',
   )
   if (!file.endsWith('.md')) continue

@@ -1,14 +1,7 @@
 import { z } from 'zod'
 import { linkIsPlaytomic, MAX_PLAYERS, validZone } from './model.js'
-const clean = (max: number) =>
-  z
-    .string()
-    .trim()
-    .min(1)
-    .max(max)
-    .refine((v) => !/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(v))
-export const nickname = clean(22)
-export const groupName = clean(42)
+import { clean, groupName, nickname, jpeg, kitRule } from './identity.js'
+export { groupName, nickname } from './identity.js'
 export const id = z
   .string()
   .min(2)
@@ -85,6 +78,14 @@ export const move = z.discriminatedUnion('type', [
   z.object({ type: z.literal('history'), rows: z.array(historyEntry).min(1).max(100) }).strict(),
   z.object({ type: z.literal('cup'), title: groupName, format: z.enum(['mini', 'full']) }).strict(),
   z.object({ type: z.literal('closeCup'), cup: id }).strict(),
+  z
+    .object({
+      type: z.literal('style'),
+      kit: kitRule.nullable(),
+      stamp: z.number().int().nonnegative(),
+      original: groupName,
+    })
+    .strict(),
   z.object({ type: z.literal('prefs'), name: groupName, settings }).strict(),
   z.object({ type: z.literal('order'), order: z.array(id).min(1).max(MAX_PLAYERS) }).strict(),
   z
@@ -92,12 +93,7 @@ export const move = z.discriminatedUnion('type', [
       type: z.literal('profile'),
       name: nickname,
       alias: opt(10).refine((s) => s.split(/\s+/).length <= 2),
-      photo: z
-        .string()
-        .max(41000)
-        .regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/)
-        .or(z.literal(''))
-        .optional(),
+      photo: jpeg.or(z.literal('')).optional(),
     })
     .strict(),
   z.object({ type: z.literal('retire'), player: id }).strict(),

@@ -307,6 +307,10 @@ small {
   font-size: 0.8125rem;
   color: var(--fg);
 }
+.hero-card .avatar.extras {
+  color: #fff;
+  background: var(--ink);
+}
 .form-dots {
   display: flex;
   gap: 3px;

@@ -461,6 +461,7 @@ type FullProps = {
   next: () => void
   nextText: string
   byline?: string
+  voice?: (point: 'start' | 'finish') => void
 }
 export function Theatre({
   g,
@@ -473,6 +474,7 @@ export function Theatre({
   next,
   nextText,
   byline,
+  voice,
 }: FullProps) {
   const prefersReduced = useReducedMotion()
   const end = finishAt(plan.teams),
@@ -483,6 +485,8 @@ export function Theatre({
   const region = useRef<HTMLDivElement>(null),
     past = useRef(offset - 12)
   const done = time >= end
+  const voiceRef = useRef(voice)
+  voiceRef.current = voice
   const soundRef = useRef(sound)
   soundRef.current = sound
   useLayoutEffect(() => {
@@ -544,7 +548,12 @@ export function Theatre({
       const t = Math.max(0, now - origin)
       if (t - past.current > 29 || t >= end) {
         if (soundRef.current && !document.hidden)
-          for (const [at, cue, i] of cues) if (at > past.current && at <= t && t - at < 138) beat(cue, i)
+          for (const [at, cue, i] of cues)
+            if (at > past.current && at <= t && t - at < 138) {
+              beat(cue, i)
+              if (at === 0) voiceRef.current?.('start')
+              if (cue === 'payoff') voiceRef.current?.('finish')
+            }
         past.current = t
         seek(Math.min(end, t))
       }
@@ -659,7 +668,10 @@ export function Theatre({
               onClick={() => {
                 seek(end)
                 pause(false)
-                if (sound) beat('payoff')
+                if (sound) {
+                  beat('payoff')
+                  voice?.('finish')
+                }
               }}
             >
               <SkipForward />

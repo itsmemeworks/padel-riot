@@ -9,6 +9,7 @@ playwright-report
 public/fonts
 package-lock.json
 **/host.json*
+**/*.squad.json
 **/worker-secrets.json*
 **/wrangler.private*.json*
 secrets

@@ -137,7 +137,31 @@ try {
     assert.ok(saved.game)
     revision++
   }
+  const kit = {
+    format: 'padel-riot-squad',
+    version: 1,
+    name: 'Wednesdays',
+    style: {
+      palette: 'clay',
+      badge: '',
+      greetings: ['How’s the lob, {name}?'],
+      lines: [],
+      calls: ['Mine!'],
+      soundName: 'Match point',
+      clips: [{ label: 'Bounce', events: ['teams'] }],
+      starters: [],
+    },
+    audio: [Buffer.alloc(16000, 5).toString('base64')],
+  }
+  await api(
+    200,
+    { op: 'action', group: id, revision, action: { type: 'style', kit, original: kit.name, stamp: 0 } },
+    '?kit=' + id,
+  )
+  revision++
   const active = await api(200, undefined, historyQuery, 'br, gzip', true)
+  assert.deepEqual(active.board.group.style, kit.style)
+  assert.ok(active.board.space.styleBytes > kit.audio[0].length)
   assert.equal(active.board.revision, revision)
   assert.equal(active.board.space.matches, venues.length)
   const expanded = await api(200, undefined, historyQuery, 'gzip;q=0, identity')
@@ -152,6 +176,12 @@ try {
   broken.exec('DELETE FROM riot_matches WHERE rowid=(SELECT min(rowid) FROM riot_matches)')
   broken.close()
   assert.throws(() => run(recover, 'snapshot', 'restore', missing))
+  const lostStyle = join(tmp, 'lost-style.sqlite')
+  copyFileSync(file, lostStyle)
+  const corrupt = new DatabaseSync(lostStyle)
+  corrupt.exec("UPDATE riot_styles SET audio='[]'")
+  corrupt.close()
+  assert.throws(() => run(recover, 'snapshot', 'restore', lostStyle))
   run(recover, 'snapshot', 'restore', file)
   assert.throws(() => run(recover, 'snapshot', 'restore', file))
   copyFileSync(join(dir, 'host.json'), join(recover, 'host.json'))
@@ -162,11 +192,20 @@ try {
   const archive = await api(200, undefined, historyQuery, 'gzip', true)
   assert.deepEqual(archive.board.group.games, active.board.group.games)
   assert.deepEqual(archive.board.space, active.board.space)
+  assert.deepEqual(archive.board.group.style, kit.style)
+  const media = await api(
+    200,
+    undefined,
+    '?group=' + id + '&audio=' + archive.board.group.styleAt,
+    'identity',
+  )
+  assert.equal(media.audio.length, 1)
+  assert.equal(media.audio[0] === kit.audio[0], true)
   await api(400, create('Reused after restore', second))
   cookie.clear()
   await api(403, undefined, '?group=' + id)
   console.log(
-    'Host verified · private setup, two groups, link rotation, compressed history, SQLite backup and restore.',
+    'Host verified · private setup, two groups, link rotation, compressed history, squad style, audio, SQLite backup and restore.',
   )
 } finally {
   await stop()

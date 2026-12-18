@@ -18,6 +18,7 @@ test-results/
 playwright-report/
 .DS_Store
 *.zip
+*.squad.json
 *.tgz
 wrangler.private*.json*
 *.bak

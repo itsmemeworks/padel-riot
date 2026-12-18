@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { existsSync, readFileSync, mkdirSync, statSync } from 'node:fs'
 import { resolve, join, extname, sep } from 'node:path'
-import { handle, type Runtime } from './api.js'
+import { handle, type Runtime, bodyLimit } from './api.js'
 import { archiveBudget } from './archive.js'
 import { sqliteStore } from './local.js'
 const dev = process.argv.includes('--dev')
@@ -41,6 +41,7 @@ const vite =
               '**/data/**',
               '**/backups/**',
               '**/*.sqlite*',
+              '**/*.squad.json',
               '**/host.json*',
               '**/worker-secrets.json*',
               '**/wrangler.private*.json*',
@@ -89,7 +90,7 @@ const server = createServer(async (req, res) => {
       let bytes = 0
       for await (const chunk of req) {
         bytes += chunk.length
-        if (bytes > 225000) return fail(413)
+        if (bytes > bodyLimit(url)) return fail(413)
         parts.push(chunk)
       }
       const headers = new Headers()
@@ -145,7 +146,7 @@ const server = createServer(async (req, res) => {
       return fail()
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+      "default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     )
     res.setHeader('Content-Type', types[extname(file)])
     res.setHeader(

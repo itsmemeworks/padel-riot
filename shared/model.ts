@@ -1,3 +1,4 @@
+import type { Style } from './identity.js'
 import { type CourtTime, possibleStarts, zone } from './time.js'
 export * from './time.js'
 // An ID belongs to a person, never a position in a list.
@@ -16,6 +17,7 @@ export type Player = {
   name: string
   avatar?: number
   photo?: string
+  chosePhoto?: boolean
   retired?: boolean
   alias?: string
 }
@@ -104,6 +106,9 @@ export type Group = {
   players: Player[]
   order: ID[]
   settings: Preferences
+  style?: Style
+  styleAt?: number
+  audio?: string[]
   games: Game[]
   cups: Cup[]
   notices: Notice[]
@@ -116,9 +121,11 @@ export type Space = {
   gameBytes: number
   chatBytes: number
   photoBytes: number
+  styleBytes?: number
   receiptBytes: number
 }
-export const archiveSize = (s: Space) => s.gameBytes + s.chatBytes + s.photoBytes + s.receiptBytes
+export const archiveSize = (s: Space) =>
+  s.gameBytes + s.chatBytes + s.photoBytes + s.receiptBytes + (s.styleBytes ?? 0)
 export type Board = {
   space?: Space
   archiveBudget?: number

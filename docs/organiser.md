@@ -36,6 +36,10 @@ For an away game, change **Court time zone** on that booking. Playtomic share te
 
 Everyone sees the same start. When the clocks differ, **Your time** shows the start and finish on your device, including any change of day. A score review still lasts 12 elapsed hours across a clock change.
 
+### Add your own touches
+
+Open **Squad style** on the invite step or in **Squad → Admin**. Set a badge, choose a colour and add a few lines people will recognise. Have a pack from another installation? Choose **Squad pack → Import pack**, check the preview, then **Save style**. Give each starter photo the exact nickname that person will use. Each player chooses whether to hear recordings in **My account**. [See what moves with a pack](squad-style.md#moving-to-another-host).
+
 ### Invite your regulars
 
 1. Tap **Create invite**. Use **Copy for WhatsApp** or **Share invite**. A group invite stays open for 48 hours unless cancelled or replaced.

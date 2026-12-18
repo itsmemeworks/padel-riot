@@ -1,8 +1,11 @@
+import { sampleRate } from '../shared/identity.js'
 let audio: AudioContext | undefined
 export function enableSound() {
   try {
     if ('audioSession' in navigator)
       (navigator as unknown as { audioSession: { type: string } }).audioSession.type = 'playback'
+  } catch {}
+  try {
     audio ??= new AudioContext()
     if (audio.state !== 'running') void audio.resume().catch(() => {})
   } catch {}
@@ -24,7 +27,7 @@ export function ping(final = false) {
     o.stop(when + 0.7)
   }
 }
-// All cues are synthesised locally. The page stays silent until a user opts in.
+// Core draw cues are synthesised locally. The page stays silent until a user opts in.
 export function beat(kind: 'count' | 'tick' | 'land' | 'rise' | 'payoff', n = 0) {
   if (!audio || audio.state !== 'running') return
   const a = audio,
@@ -72,4 +75,93 @@ export function beat(kind: 'count' | 'tick' | 'land' | 'rise' | 'payoff', n = 0)
     )
     blip(130.81, 130.81, 0.095, 1440, 55, 'triangle')
   }
+}
+
+let playing: (() => void) | undefined
+export function stopClip() {
+  playing?.()
+  playing = undefined
+}
+function wav(raw: Uint8Array) {
+  const header = new DataView(new ArrayBuffer(44))
+  const word = (n: number, s: string) =>
+    [...s].forEach((c, i) => header.setUint8(n + i, c.charCodeAt(0)))
+  const u32 = (n: number, v: number) => header.setUint32(n, v, true)
+  word(0, 'RIFF')
+  u32(4, 36 + raw.length)
+  word(8, 'WAVEfmt ')
+  u32(16, 16)
+  header.setUint16(20, 1, true)
+  header.setUint16(22, 1, true)
+  u32(24, sampleRate)
+  u32(28, sampleRate * 2)
+  header.setUint16(32, 2, true)
+  header.setUint16(34, 16, true)
+  word(36, 'data')
+  u32(40, raw.length)
+  return new Blob([header.buffer, new Uint8Array(raw)], { type: 'audio/wav' })
+}
+// Use the media path on iOS, where the ringer switch can mute a Web
+// Audio-only session. Fallback to the unlocked context when autoplay is blocked.
+let player: HTMLAudioElement | undefined
+export function playClip(data: string, failed?: () => void) {
+  if (!data || document.hidden) return
+  stopClip()
+  enableSound()
+  const raw = Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
+  function bufferPlay() {
+    try {
+      if (!audio || audio.state === 'closed') return failed?.()
+      const view = new DataView(raw.buffer)
+      const clip = audio.createBuffer(1, raw.length / 2, sampleRate)
+      const target = clip.getChannelData(0)
+      for (let i = 0; i < target.length; i++) target[i] = view.getInt16(i * 2, true) / 32768
+      const source = audio.createBufferSource(),
+        g = audio.createGain()
+      source.buffer = clip
+      g.gain.value = 0.8
+      source.connect(g).connect(audio.destination)
+      const stop = () => source.stop()
+      playing = stop
+      source.onended = () => {
+        if (playing === stop) playing = undefined
+        source.disconnect()
+        g.disconnect()
+      }
+      source.start()
+      const ctx = audio
+      if (ctx.state !== 'running')
+        setTimeout(() => {
+          if (playing === stop && ctx.state !== 'running') {
+            stopClip()
+            failed?.()
+          }
+        }, 600)
+    } catch {
+      failed?.()
+    }
+  }
+  const apple =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)
+  if (!apple && audio) return bufferPlay()
+  const sound = (player ??= new Audio())
+  const url = URL.createObjectURL(wav(raw))
+  const release = () => {
+    if (playing !== release) return
+    playing = undefined
+    sound.onended = null
+    sound.pause()
+    sound.removeAttribute('src')
+    URL.revokeObjectURL(url)
+  }
+  playing = release
+  sound.src = url
+  sound.onended = release
+  void sound.play().catch(() => {
+    if (playing === release) {
+      release()
+      bufferPlay()
+    }
+  })
 }

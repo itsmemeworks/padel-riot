@@ -24,7 +24,9 @@ During beta, fixes target the latest code on `main`. Apply updates after a [veri
 
 ## Data handled by the host
 
-The host can read the data it stores. This includes names, optional photos, booking information and links, results, messages, reactions, read markers, predictions, notifications and device records. The latest 60 chat messages per match are retained. Disabling photos or chat clears that content from live squad state. Member retirement keeps the historical scores. Squad deletion removes the squad’s match, photo, chat and signed draw rows and leaves a deletion marker in its header. Backups follow the operator’s separate retention policy.
+The host can read the data it stores. This includes names, optional photos, booking information and links, results, messages, reactions, read markers, predictions, notifications and device records. The latest 60 chat messages per match are retained. Disabling photos or chat clears that content from live squad state. Member retirement keeps the historical scores. Squad deletion removes the squad’s match, photo, chat, style, audio and signed draw rows and leaves a deletion marker in its header. Backups follow the operator’s separate retention policy.
+
+An organiser may enable a [squad style](docs/squad-style.md) with a name, badge, text, starter photos and optional voice clips. Unassigned photos are restricted to the organiser. A matching approved player takes control of the photo on assignment. Approved members can access recordings even when they leave playback disabled. Confirm permission to share media first. Any exported pack is a private, unencrypted file that can contain recordings and unused portraits. Keep it out of source code, public uploads, issues and screenshots.
 
 The browser stores the local demo and display preferences. Avoid pasting real exports into a shared browser. Live API responses use `no-store`. The alert service worker does not cache squad data. Opted-in push subscriptions use the browser’s push service and alerts may appear on the lock screen. Notifications are best effort. Opening the squad fetches current state.
 

@@ -641,7 +641,7 @@
   box-shadow: 0 6px 35px #0005;
   animation: inUp 0.24s;
 }
-.toast.bad {
+.app .toast.bad {
   background: #ffc2be;
 }
 .toast svg:first-child {

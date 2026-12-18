@@ -63,18 +63,19 @@ The installation record lives under `~/.local/share/padel-riot/` in a folder ide
 ## The five steps
 
 1. **Squad** — Choose a name and your nickname. You become the organiser.
-2. **Court** — Set the maximum squad size including yourself, and optionally the venue. The app shows how many players rotate out if everyone can play.
+2. **Court** — Set the maximum squad size including yourself, choose the usual court time zone and add the venue if you like. The app shows how many players rotate out if everyone can play.
 3. **Rules** — Decide whether to enable chat, profile photos and uploading past results. All three switches start off. Initially only you can add history.
 4. **Recovery** — Save your organiser recovery link privately. If the page refreshes before you save, you can replace the link from this screen. A replacement invalidates the previous link.
-5. **Invite** — Create a separate invite and use **Copy for WhatsApp** or **Share invite**. People pick a nickname. Ask each person for their four digits privately, then check the request in the wizard or in **Squad → Admin**. Choose **Add first match** to paste a booking.
+5. **Invite** — Optionally choose [Squad style](squad-style.md) to import a private pack or make one from scratch. Create a separate invite and use **Copy for WhatsApp** or **Share invite**. People pick a nickname. Ask each person for their four digits privately, then check the request in the wizard or in **Squad → Admin**. Choose **Add first match** to paste a booking.
 
 That’s it. The person who usually replies “might be able to” now has two actual buttons.
 
-| Keep this private            | What it does                                                                                       |
-| ---------------------------- | -------------------------------------------------------------------------------------------------- |
-| Setup code or installer link | Creates the first squad. Spent on creation, even if someone changes the code or deletes the squad. |
-| Organiser recovery link      | Restores organiser access. Anyone holding it can take over the squad.                              |
-| Personal device link         | Signs a second device in to an existing profile. Lasts ten minutes, one use.                       |
+| Keep this private            | What it does                                                                                                      |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Squad pack                   | Contains your badge, text, unused starter photos and voice clips. Import it in the app after creating your squad. |
+| Setup code or installer link | Creates the first squad. Spent on creation, even if someone changes the code or deletes the squad.                |
+| Organiser recovery link      | Restores organiser access. Anyone holding it can take over the squad.                                             |
+| Personal device link         | Signs a second device in to an existing profile. Lasts ten minutes, one use.                                      |
 
 **Only the group invite goes in the group chat.** It lasts 48 hours unless replaced or cancelled. A request needs approval before the player can see matches.
 

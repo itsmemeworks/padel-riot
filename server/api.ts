@@ -9,6 +9,7 @@ import {
   reserveSpace,
   incremental,
   loadForChange,
+  loadStyle,
   loadView,
   track,
   type Archive,
@@ -31,6 +32,7 @@ import {
   type RequestInfo,
 } from '../shared/model.js'
 import { proofData } from '../shared/rotation.js'
+import { assignStarters, maxKitBytes } from '../shared/identity.js'
 import { change, notify, message, boardFor, freeName } from '../shared/play.js'
 import { nickname, createInput, move, id } from '../shared/schema.js'
 import type { Reply } from '../shared/protocol.js'
@@ -482,6 +484,7 @@ async function update(
               'remove',
               'edit',
               'prefs',
+              'style',
               'history',
               'retire',
               'cup',
@@ -560,8 +563,13 @@ async function update(
               active(g).length < g.settings.capacity && freeName(g, r.name),
               'No place available for this player.',
             )
+            if (g.styleAt && g.settings.photos) {
+              await loadStyle(rt.store, g)
+              collect = track(s)
+            }
             const p = uid()
             g.players.push({ id: p, name: r.name })
+            assignStarters(g, p)
             g.order.push(p)
             s.devices.push({ id: uid(), player: p, label: r.label, created: at, hash: r.session })
             notify(
@@ -603,6 +611,7 @@ async function update(
           requireOK(s.handover?.to === me && s.handover.until > at, 'This offer is no longer active.')
           const old = g.owner
           g.owner = me
+          if (g.styleAt) g.styleAt = row.rev + 1
           delete s.handover
           delete s.invite
           delete s.links
@@ -670,9 +679,9 @@ async function update(
   }
   return json({ error: 'Another player is saving. Please retry.' }, 409)
 }
-const MAX_BODY = 225_000
-async function parse(req: Request) {
-  requireOK(Number(req.headers.get('content-length') || 0) <= MAX_BODY, 'That upload is too large.')
+export const bodyLimit = (url: URL) => (url.searchParams.has('kit') ? maxKitBytes + 4096 : 225_000)
+async function parse(req: Request, limit: number) {
+  requireOK(Number(req.headers.get('content-length') || 0) <= limit, 'That upload is too large.')
   const reader = req.body?.getReader()
   requireOK(reader, 'Empty request.')
   const decoder = new TextDecoder()
@@ -682,7 +691,7 @@ async function parse(req: Request) {
     const part = await reader.read()
     if (part.done) break
     bytes += part.value.byteLength
-    if (bytes > MAX_BODY) {
+    if (bytes > limit) {
       await reader.cancel()
       throw new RuleError('That upload is too large.')
     }
@@ -729,6 +738,16 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       requireOK(row, ACCESS)
       const s = read(row.body)
       requireOK(s.group, ACCESS)
+      if (u.searchParams.has('audio')) {
+        requireOK(device(s, hash), ACCESS)
+        requireOK(
+          s.group.styleAt && String(s.group.styleAt) === u.searchParams.get('audio'),
+          'Squad style changed. Reopen this page before saving.',
+        )
+        const bank = await rt.store.audio(id)
+        requireOK((await rt.store.revision(id)) === row.rev, 'The squad is busy. Try opening it again.')
+        return json({ audio: bank ? JSON.parse(bank.audio) : [] }, 200, undefined, rt.gzip)
+      }
       if (u.searchParams.get('wait') === '1' && row.rev === Number(u.searchParams.get('rev'))) {
         requireOK(device(s, hash), ACCESS)
         // One short GET per connected device. Pause on the client while hidden.
@@ -751,11 +770,22 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       req.headers.get('content-type')?.split(';')[0].trim() !== 'application/json'
     )
       return json({ error: 'Open the app on its original site and try again.' }, 403)
-    const data = await parse(req)
+    const kit = u.searchParams.get('kit')
+    if (kit !== null) {
+      const key = all.get(kit)
+      requireOK(key, ACCESS)
+      const row = await rt.store.read(kit)
+      requireOK(row, ACCESS)
+      const s = read(row.body)
+      requireOK(s.group && device(s, await sessionHash(rt, key))?.player === s.group.owner, ACCESS)
+    }
+    const data = await parse(req, bodyLimit(u))
     if (!data.success)
       return json({ error: 'Check the fields and try again.', errorCode: 'invalid' }, 400)
     const a = data.data,
       at = now()
+    if (kit !== null)
+      requireOK(a.op === 'action' && a.action.type === 'style' && a.group === kit, 'Invalid request.')
     const gate = ['verifySetup', 'create', 'join', 'device', 'recover', 'testPush'].includes(a.op)
     const bucket = await digest(
       [gate ? 'access' : 'write', rt.ip || 'local', Math.floor(at / 60000)].join(':'),

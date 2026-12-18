@@ -8,18 +8,19 @@ In the fictional demo, go to **Squad → Admin → Try a decade**. That adds 944
 
 ## What takes up space?
 
-**Squad → Admin → Squad storage** shows the organiser the saved bytes for matches, chat, photos and signed draw records. The database also has accounts, indexes, spare pages and its own overhead. The totals describe one squad’s content. Check database usage and free disk space with the host too.
+**Squad → Admin → Squad storage** shows the organiser the saved bytes for matches, chat, photos, signed draw records and [squad style](squad-style.md). The database also has accounts, indexes, spare pages and its own overhead. The totals describe one squad’s content. Check database usage and free disk space with the host too.
 
 - There is no expiry date for results. A player leaving keeps their historical record. Cancelling a match leaves it out of the stats.
 - The existing chat policy keeps the most recent 60 messages per match. The archive upgrade preserves all retained messages and read markers. Alerts keep the latest 90 entries.
 - Increasing the host allocation preserves everything. A player can remove a photo. Switching off chat or photos removes the corresponding content for **everyone** after confirmation. These actions leave scores and signed draws alone.
+- A style pack counts once per squad. Its badge, unused starter photos and voices live separately from results. Once a starter photo is assigned, its bytes move to the player photos total. Resetting the style leaves assigned photos alone.
 - Exporting a CSV or taking a snapshot does **not** free space. A CSV contains confirmed results. Only a complete backup includes device access, draw signatures and conversations.
 
 ## Set an optional budget
 
 By default the app sets no total squad size limit. Hosts can set `RIOT_ARCHIVE_MB` to a whole number of decimal MB per squad. For example, set `RIOT_ARCHIVE_MB=100` in the Node service environment or `"vars": { "RIOT_ARCHIVE_MB": "100" }` in the private Worker configuration. Restart or redeploy after changing it.
 
-The organiser sees the allocation, with a warning at 80%. A photo, chat post or history import that would grow the archive past 90% is declined before saving. Shrinking content is allowed. Bookings, results, reviews, withdrawals and account recovery can still use the remaining room. A physical database limit can still stop any write. Leave capacity for other squads, indexes and migration, and monitor the real storage separately. Check your plan’s [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) if you use a Worker.
+The organiser sees the allocation, with a warning at 80%. An upload of a photo or style pack, a chat post or a history import that would grow the archive past 90% is declined before saving. Shrinking content is allowed. Bookings, results, reviews, withdrawals and account recovery can still use the remaining room. A physical database limit can still stop any write. Leave capacity for other squads, indexes and migration, and monitor the real storage separately. Check your plan’s [D1 limits](https://developers.cloudflare.com/d1/platform/limits/) if you use a Worker.
 
 ## Check the scale yourself
 

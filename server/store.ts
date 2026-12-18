@@ -24,6 +24,7 @@ export type Changes = {
   draws: [string, string, number][]
   photos: [string, string][]
   removePhotos: string[]
+  style?: { body: string; audio?: string } | null
   clearChat?: boolean
   clearPhotos?: boolean
   destroy?: boolean
@@ -40,8 +41,25 @@ function commit(id: string, rev: number, body: string, delta: Changes) {
   const clear = (table: string) =>
     jobs.push(query('DELETE FROM ' + table + ' WHERE squad=? AND ' + guard, id, id, rev))
   if (delta.destroy) {
-    for (const table of ['riot_matches', 'riot_draws', 'riot_chats', 'riot_photos']) clear(table)
+    for (const table of ['riot_matches', 'riot_draws', 'riot_chats', 'riot_photos', 'riot_styles'])
+      clear(table)
   } else {
+    if (delta.style === null) clear('riot_styles')
+    else if (delta.style) {
+      const { body: style, audio } = delta.style
+      jobs.push(
+        audio === undefined
+          ? query('UPDATE riot_styles SET body=? WHERE squad=? AND ' + guard, style, id, id, rev)
+          : query(
+              'INSERT OR REPLACE INTO riot_styles(squad,body,audio) SELECT ?,?,? WHERE ' + guard,
+              id,
+              style,
+              audio,
+              id,
+              rev,
+            ),
+      )
+    }
     if (delta.clearChat) clear('riot_chats')
     if (delta.clearPhotos) clear('riot_photos')
     for (const p of delta.removePhotos)
@@ -176,6 +194,10 @@ export function groupStore(driver: Driver) {
           limit,
         ),
       ),
+    style: (id: string) =>
+      one<{ body: string }>(query('SELECT body FROM riot_styles WHERE squad=?', id)),
+    audio: (id: string) =>
+      one<{ audio: string }>(query('SELECT audio FROM riot_styles WHERE squad=?', id)),
     photos: (id: string) =>
       driver.all<{ player: string; body: string }>(
         query('SELECT player,body FROM riot_photos WHERE squad=?', id),

@@ -13,6 +13,15 @@ function check(db) {
     if (state.deleted || (state.group && state.format === undefined)) continue
     const space = state.archive?.space
     if (state.format !== 2 || !space || state.club?.id !== id) throw Error('Unrecognised data format.')
+    if (space.styleBytes !== undefined) {
+      const installed = db
+        .prepare(
+          'SELECT coalesce(sum(length(CAST(body AS BLOB))+length(CAST(audio AS BLOB))),0) AS bytes FROM riot_styles WHERE squad=?',
+        )
+        .get(id)
+      if (installed.bytes !== space.styleBytes)
+        throw Error('Squad style is missing or incomplete. Check the original database.')
+    }
     for (const [table, key] of [
       ['riot_matches', 'gameBytes'],
       ['riot_chats', 'chatBytes'],

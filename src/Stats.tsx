@@ -361,6 +361,7 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
                   )}
                 </p>
                 <Share
+                  credit
                   text={
                     g.name +
                     '\n' +
@@ -600,6 +601,7 @@ function Picks({ members, games }: { members: Player[]; games: Game[] }) {
         ))}
       </div>
       <Share
+        credit
         text={
           g.name +
           ' · ' +
@@ -688,6 +690,7 @@ function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
           {phrase('{0} / {1} badges', goals.filter((t) => t.earned).length, goals.length)}
         </button>
         <Share
+          credit
           text={tr(
             '{0}\n{1} · {2} from {3}\n{4}% win rate · Best streak of {5}',
             g.name,
@@ -869,6 +872,7 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
           </div>
           {item.earned && (
             <Share
+              credit
               text={tr('{0} · {1} earned {2}! {3}', g.name, name(g, who), tr(item.title), tr(item.desc))}
             />
           )}
@@ -1097,6 +1101,7 @@ export function Wrapped() {
               </div>
               <div className="button-row">
                 <Share
+                  credit
                   label={tr('Share recap')}
                   text={
                     g.name +

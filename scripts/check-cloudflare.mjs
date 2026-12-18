@@ -111,7 +111,7 @@ if (!isMainThread) {
         db
           .prepare("SELECT count(*) AS n FROM sqlite_master WHERE name LIKE 'riot_%' AND type='table'")
           .get().n,
-        6,
+        7,
       )
       assert.ok(
         body.includes(record.uuid) && body.includes('RIOT_INSTALL_HASH') && body.includes(digest),

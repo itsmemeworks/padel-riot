@@ -146,6 +146,7 @@ export function Cups({ id }: { id?: string }) {
                   {tr('Standings')}
                 </h2>
                 <Share
+                  credit
                   text={tr(
                     '{0} · {1}\n{2} / {3} matches\n{4}',
                     g.name,

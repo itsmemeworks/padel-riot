@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { Voices } from './useVoices'
 import type { Action } from '../shared/schema'
 import type { Board, Group, ID, Game, RecordOfDraw } from '../shared/model'
 import type { Reply } from '../shared/protocol'
@@ -9,6 +10,7 @@ export type DemoTool = (
 ) => void
 export interface ClubProps {
   board: Board
+  loadAudio?: (stamp: number, signal: AbortSignal) => Promise<string[] | undefined>
   path: string
   run: Run
   demo?: DemoTool
@@ -31,6 +33,7 @@ export interface AppState extends ClubProps {
   dark: boolean
   quiet: boolean
   sound: boolean
+  voices: Voices
   pref: (key: 'dark' | 'quiet' | 'sound', v: boolean) => void
 }
 export const Session = createContext<AppState | null>(null)

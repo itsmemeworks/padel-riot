@@ -185,14 +185,17 @@ export function Meter({ value }: { value: number }) {
   )
 }
 export function Share({
-  text,
+  text: content,
+  credit = false,
   label = tr('Share'),
   copy = false,
 }: {
   text: string
+  credit?: boolean
   label?: string
   copy?: boolean
 }) {
+  const text = credit ? content + '\n🎾 Padel Riot' : content
   const [status, set] = useState('')
   useEffect(() => {
     if (status === 'Copied') {
@@ -205,17 +208,17 @@ export function Share({
       if (!copy && navigator.share) await navigator.share({ text })
       else {
         await navigator.clipboard.writeText(text)
-        set(tr('Copied'))
+        set('Copied')
       }
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') set(tr('Select to copy'))
+      if ((e as Error).name !== 'AbortError') set('Select to copy')
     }
   }
   return (
     <>
       <button type="button" className="btn soft compact" onClick={run}>
         {status === 'Copied' ? <Check /> : copy ? <Copy /> : <Share2 />}
-        {status || label}
+        {status ? tr(status) : label}
       </button>
       {status === 'Select to copy' && (
         <textarea

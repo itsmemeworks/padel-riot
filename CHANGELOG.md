@@ -2,6 +2,8 @@
 
 ## On main
 
+- [Make the clubhouse yours](docs/squad-style.md) with a badge, colours, starter photos, greetings, quick reactions and opt-in sound clips. Save a private squad pack and preview it on another host. **Existing Worker hosts must apply migration `0004_squad_style.sql` before deploying.**
+
 - Choose English, Spanish, Italian, French, Portuguese, Dutch, German, Swedish, Danish or Finnish on the website and in the app. Use the globe to switch without losing the score you’re entering. [Try the Spanish demo](https://itsmemeworks.github.io/padel-riot/?lang=es#demo). Booking shares recognise more date and court formats.
 - Set a squad time zone or play away with a different clock on a single booking. Calendar imports, shared start times, score reviews and history exports all keep the court time. [Set the clock](docs/organiser.md#set-the-clock).
 - The team draw rolls through the player portraits and lands on the recorded pair. The moving strip pauses when you scroll on a phone.

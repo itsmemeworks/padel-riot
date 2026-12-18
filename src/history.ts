@@ -45,6 +45,8 @@ export async function readClub(
       continue
     }
     if (previous && sync.after === previous.revision) {
+      if (!sync.style && previous.group.styleAt === board.group.styleAt)
+        board.group.style = previous.group.style
       if (!sync.photos) {
         const media = new Map(previous.group.players.map((p) => [p.id, p.photo]))
         for (const p of board.group.players) p.photo = media.get(p.id)

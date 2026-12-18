@@ -19,8 +19,11 @@ import {
 } from 'lucide-react'
 import { noticeText, active, player, history, type RecordOfDraw } from './display.js'
 import { Session, useClub, type AppState, type ClubProps } from './context'
-import { Avatar, Brand, Select, stash } from './ui.js'
+import { SquadMark, SquadStyle } from './SquadStyle'
+import { Avatar, Select, stash } from './ui.js'
 import { Draw, enableSound, ping } from './Draw'
+import { actionCue, useVoices } from './useVoices'
+import type { Action } from '../shared/schema.js'
 import { goto } from './navigation'
 import { Home, Matches } from './Home'
 import { BookingPage, HistoryPage } from './Booking'
@@ -45,7 +48,7 @@ function TabBar({ section }: { section: string }) {
     ? 'matches'
     : ['compare', 'achievements', 'wrapped', 'player'].includes(section)
       ? 'stats'
-      : ['admin', 'invite', 'settings', 'devices', 'alerts', 'order'].includes(section)
+      : ['admin', 'style', 'invite', 'settings', 'devices', 'alerts', 'order'].includes(section)
         ? 'squad'
         : section
   return (
@@ -207,6 +210,9 @@ function Content() {
       return <Squad />
     case 'settings':
       return <Account />
+    case 'style':
+      if (admin) return <SquadStyle />
+      break
     case 'admin':
       if (admin) return <Organiser />
       break
@@ -249,6 +255,7 @@ export default function Club(props: ClubProps) {
   }))
   const base = props.demo ? 'demo' : 's/' + g.id,
     section = path.split('/')[0]
+  const voices = useVoices(g, me, preferences.sound, admin && section === 'style', props.loadAudio)
   const lastY = useRef(0)
   const go = useCallback(
     (p = '') => {
@@ -285,7 +292,7 @@ export default function Club(props: ClubProps) {
       window.removeEventListener('scroll', observe)
       resetTitle()
     }
-  }, [path])
+  }, [path, g.name])
   const back = () => go(trail.current.at(-1)?.path || '')
   const toast = (s: string, bad = false) => {
     clearTimeout(timer.current)
@@ -307,9 +314,13 @@ export default function Club(props: ClubProps) {
     if (preferences.sound) enableSound()
     try {
       const reply = await run(body)
+      const action = body.op === 'action' ? (body.action as Action) : undefined
+      const cue = action && actionCue(action)
+      const voiced =
+        cue && voices.play(cue, undefined, action?.type === 'react' ? action.emoji : undefined)
       if (success) {
         toast(success)
-        if (preferences.sound) ping()
+        if (preferences.sound && !voiced) ping()
       }
       return reply
     } catch (e) {
@@ -359,6 +370,7 @@ export default function Club(props: ClubProps) {
   const ctx: AppState = {
     ...props,
     ...preferences,
+    voices,
     demo,
     pref,
     base,
@@ -382,6 +394,7 @@ export default function Club(props: ClubProps) {
   return (
     <Session.Provider value={ctx}>
       <div
+        data-palette={g.style?.palette}
         className={'app club ' + (preferences.dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
       >
         {section === 'kickoff' && admin && !demo ? (
@@ -390,7 +403,7 @@ export default function Club(props: ClubProps) {
           <div inert={!!flying}>
             <header className="club-header">
               <div className="bounds">
-                <Brand href={'#' + base} />
+                <SquadMark label={g.name} style={g.style} href={'#' + base} />
                 <TabBar section={section} />
                 <div className="head-tools">
                   <LanguagePicker />
@@ -481,15 +494,18 @@ export default function Club(props: ClubProps) {
           </div>
         )}
         {msg && (
-          <button
-            className={'toast' + (msg.bad ? ' bad' : '')}
-            onClick={() => setMsg(undefined)}
-            role={msg.bad ? 'alert' : 'status'}
-          >
-            {msg.bad ? <CircleAlert /> : <Check />}
-            {msg.s}
-            <X size={16} />
-          </button>
+          <div role={msg.bad ? 'alert' : 'status'}>
+            <button
+              type="button"
+              className={'toast' + (msg.bad ? ' bad' : '')}
+              onClick={() => setMsg(undefined)}
+              aria-label={msg.s + ' · ' + tr('Close')}
+            >
+              {msg.bad ? <CircleAlert aria-hidden="true" /> : <Check aria-hidden="true" />}
+              {msg.s}
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
         )}
         {flying && (
           <Draw

@@ -144,6 +144,7 @@ try {
     type: 'book',
     booking: {
       day: '2090-08-12',
+      timeZone: 'Europe/Madrid',
       time: '19:00',
       minutes: 90,
       venue: 'Test Padel',
@@ -173,6 +174,43 @@ try {
   assert.equal(detail.board.space, undefined)
   assert.equal(detail.board.group.games[0].messages[0].text, 'See you on court')
   await api(undefined, 403, '', query)
+  assert.equal(feed.board.group.games[0].starts, Date.parse('2090-08-12T17:00:00Z'))
+  // A maximum-duration clip bank exercises an actual D1 row and the
+  // authenticated upload path. Normal incremental reads omit all audio.
+  const stamp = feed.board.revision
+  const kit = {
+    format: 'padel-riot-squad',
+    version: 1,
+    name: 'The away team',
+    style: {
+      palette: 'mint',
+      badge: '',
+      greetings: ['Hi, {name}'],
+      lines: [],
+      calls: ['Mine!'],
+      starters: [],
+      soundName: 'Our calls',
+      clips: Array(8).fill({ label: 'Lob', events: ['teams'] }),
+    },
+    audio: Array(8).fill(Buffer.alloc(96000, 4).toString('base64')),
+  }
+  const save = {
+    op: 'action',
+    group,
+    revision: stamp,
+    action: { type: 'style', kit, original: payload.data.name, stamp: 0 },
+  }
+  await api(save, 403, entrant.session, '?sync=2&kit=' + group)
+  await api(save, 200, owner.session, '?sync=2&kit=' + group)
+  const styled = (await api(undefined, 200, entrant.session, query + '&sync=2&after=' + stamp)).json
+    .board.group
+  assert.equal(styled.style.palette, 'mint')
+  assert.equal(styled.audio, undefined)
+  const audioQuery = query + '&audio=' + styled.styleAt
+  await api(undefined, 403, '', audioQuery)
+  const clips = (await api(undefined, 200, entrant.session, audioQuery)).json.audio
+  assert.equal(clips.length, 8)
+  assert.equal(clips[0] === kit.audio[0], true)
   // Start over with separate storage. Exercise both fresh-install paths and a code change.
   const fresh = join(tmp, 'fresh')
   await start(fresh, { RIOT_SETUP_CODE: 'short' })

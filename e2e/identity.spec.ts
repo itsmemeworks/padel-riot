@@ -1,0 +1,199 @@
+import { test, expect, type Page, type BrowserContext } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { blankStyle, kitRule, squadKit, sampleRate, samples } from '../shared/identity.js'
+import type { Reply } from '../shared/protocol.js'
+
+const btn = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const switcher = (page: Page, name: RegExp) => page.getByRole('switch', { name })
+const header = (page: Page) => page.locator('.club-header .squad-mark b')
+async function send(ctx: BrowserContext, body: object) {
+  const base = test.info().project.use.baseURL!
+  const r = await ctx.request.post(base + '/api/riot', {
+    data: body,
+    headers: { 'X-Riot': '1', origin: base },
+  })
+  const reply = (await r.json()) as Reply
+  expect(r.ok(), reply.error).toBe(true)
+  return reply
+}
+async function make(ctx: BrowserContext, name: string) {
+  const created = await send(ctx, {
+    op: 'create',
+    data: {
+      name,
+      admin: 'Jules',
+      settings: {
+        timeZone: 'Europe/Rome',
+        capacity: 6,
+        venue: 'Home',
+        chat: true,
+        photos: true,
+        history: false,
+      },
+    },
+  })
+  return created.board!.group.id
+}
+const tone = () => {
+  const length = sampleRate * 4
+  const data = Buffer.alloc(length * 2 + 44)
+  data.write('RIFF', 0)
+  data.writeUInt32LE(data.length - 8, 4)
+  data.write('WAVEfmt ', 8)
+  data.writeUInt32LE(16, 16)
+  data.writeUInt16LE(1, 20)
+  data.writeUInt16LE(1, 22)
+  data.writeUInt32LE(sampleRate, 24)
+  data.writeUInt32LE(sampleRate * 2, 28)
+  data.writeUInt16LE(2, 32)
+  data.writeUInt16LE(16, 34)
+  data.write('data', 36)
+  data.writeUInt32LE(length * 2, 40)
+  for (let i = 0; i < length; i++) data.writeInt16LE(Math.round(1000 * Math.sin(i * 0.25)), 44 + 2 * i)
+  return { name: 'Great return.wav', mimeType: 'audio/wav', buffer: data }
+}
+const packFile = (obj: unknown) => ({
+  name: 'squad.json',
+  mimeType: 'application/json',
+  buffer: Buffer.from(JSON.stringify(obj)),
+})
+
+test('style travels between installations while members and permission choices stay put', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const other = await browser.newContext({ viewport: { width: 340, height: 700 }, locale: 'en-GB' })
+  const owner = page.context()
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  try {
+    const first = await make(owner, 'Local five')
+    const second = await make(owner, 'New court')
+    await page.goto('/#s/' + first + '/admin')
+    await page.locator('.style-link').click()
+    await page.getByLabel('Squad name').fill('Lob Club')
+    await btn(page, 'Mint').click()
+    await page.locator('.badge-upload input').setInputFiles('public/ball.webp')
+    await expect(page.locator('.badge-upload img')).toBeVisible()
+    await btn(page, 'Banter').click()
+    await page.getByLabel('Greetings').fill('There you are, {name}!')
+    await page.getByLabel('One-liners').fill('The glass sends its regards.')
+    await page.getByLabel('Match catchphrases').fill('way too long')
+    await expect(btn(page, 'Save style')).toBeDisabled()
+    await page.getByLabel('Match catchphrases').fill('Mine!\nLob it')
+    await expect(page.locator('.kit-preview')).toContainText('There you are, Jules!')
+    await expect(header(page)).toHaveCount(0)
+    await btn(page, 'Sounds').click()
+    await page.getByLabel('Sound pack name').fill('Call outs')
+    await page.locator('.voice-editor input[type=file]').setInputFiles(tone())
+    await expect(page.getByLabel('Clip name')).toHaveValue('Great return')
+    await expect(btn(page, 'Save style')).toBeDisabled()
+    await page.locator('.clip-trim input[type=range]').last().fill('1.25')
+    await btn(page, 'Match reactions').click()
+    await btn(page, 'Add clip').click()
+    await expect(page.locator('.clip-entry')).toContainText('1.25 s')
+    await btn(page, 'Save style').click()
+    await expect(header(page)).toHaveText('Lob Club')
+    await page.reload()
+    await expect(header(page)).toHaveText('Lob Club')
+    await expect(
+      page.locator('.archive-storage dl div').filter({ hasText: 'Squad style' }).locator('dd'),
+    ).toHaveText(/^[1-9]/)
+    await page.locator('.style-link').click()
+    await btn(page, 'Squad pack').click()
+    const download = page.waitForEvent('download')
+    await btn(page, 'Export pack').click()
+    const exported = await download
+    const body = readFileSync(await exported.path(), 'utf8')
+    const kit = kitRule.parse(JSON.parse(body))
+    expect(kit.style.badge.startsWith('data:image/jpeg;base64,')).toBeTruthy()
+    expect(kit.style.calls).toEqual(['Mine!', 'Lob it'])
+    expect(samples(kit.audio[0])).toBe(sampleRate * 1.25)
+    expect(body).not.toMatch(/session|owner|invite|Jules|Europe\/Rome|privateKey/)
+    await page.goto('/#s/' + second + '/kickoff')
+    await page.locator('.style-link').click()
+    await btn(page, 'Cancel').click()
+    await expect(btn(page, 'Create invite')).toBeVisible()
+    await page.locator('.style-link').click()
+    await btn(page, 'Squad pack').click()
+    await page.locator('input[type=file]').setInputFiles(packFile({ ...kit, owner: 'admin' }))
+    await expect(page.locator('.toast')).toContainText('valid Padel Riot')
+    await page.locator('input[type=file]').setInputFiles(packFile(kit))
+    await expect(page.locator('.kit-preview')).toContainText('Lob Club')
+    await expect(header(page)).toHaveCount(0)
+    await btn(page, 'Save style').click()
+    await expect(btn(page, 'Create invite')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Get the group in.' })).toBeVisible()
+    await page.getByRole('link', { name: 'Go to squad' }).click()
+    await expect(header(page)).toHaveText('Lob Club')
+    await page.goto('/#s/' + second + '/admin')
+    const view = await owner.request.get(baseURL + '/api/riot?group=' + second)
+    const { group } = ((await view.json()) as Reply).board!
+    expect(group.settings).toMatchObject({ history: false, timeZone: 'Europe/Rome' })
+    expect(group.games.length).toBe(0)
+    expect(group.players.length).toBe(1)
+    const invite = await send(owner, { op: 'issue', kind: 'invite', group: second })
+    await send(other, { op: 'join', group: second, token: invite.token!.value, name: 'Kai' })
+    await btn(page, 'Approve').click()
+    const guest = await other.newPage()
+    guest.on('pageerror', (e) => errors.push(e.message))
+    const fetches: string[] = []
+    guest.on('request', (r) => {
+      if (r.url().includes('&audio=')) fetches.push(r.url())
+    })
+    await guest.goto(baseURL + '/#s/' + second)
+    await expect(guest.getByRole('heading', { name: 'There you are, Kai!' })).toBeVisible()
+    await expect(header(guest)).toHaveText('Lob Club')
+    await guest.goto(baseURL + '/#s/' + second + '/style')
+    await expect(guest.locator('.studio')).toHaveCount(0)
+    await btn(guest, 'My account').click()
+    await expect(switcher(guest, /Call outs/)).toHaveCount(0)
+    await switcher(guest, /Sound effects/).click()
+    await expect(switcher(guest, /Call outs/)).not.toBeChecked()
+    expect(fetches.length).toBe(0)
+    await switcher(guest, /Call outs/).click()
+    await expect(btn(guest, 'Great return')).toBeVisible()
+    await btn(guest, 'Great return').click()
+    expect(fetches.length).toBe(1)
+    await page.locator('.style-link').click()
+    await btn(page, 'Squad pack').click()
+    page.once('dialog', (d) => d.accept())
+    await btn(page, 'Reset squad style').click()
+    await expect(header(page)).toHaveCount(0)
+    await expect(header(guest)).toHaveCount(0)
+    await expect(switcher(guest, /Call outs/)).toHaveCount(0)
+    await page.goto('/#s/' + first)
+    await expect(header(page)).toHaveText('Lob Club')
+    expect(errors).toEqual([])
+  } finally {
+    await other.close()
+  }
+})
+test('demo imports a pack without a server and keeps style controls organiser-only', async ({
+  page,
+}) => {
+  const unexpected: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('/api/riot')) unexpected.push(r.url())
+  })
+  await page.goto('/#demo/style')
+  await btn(page, 'Squad pack').click()
+  const kit = squadKit(
+    'Practice club',
+    { ...blankStyle(), palette: 'clay', calls: ['Yes!'], greetings: ['Welcome, {name}'] },
+    [],
+  )
+  await page.locator('input[type=file]').setInputFiles(packFile(kit))
+  await btn(page, 'Save style').click()
+  await expect(header(page)).toHaveText('Practice club')
+  await page.getByLabel('Demo player').selectOption('p2')
+  await expect(page.locator('.style-link')).toHaveCount(0)
+  await page.goto('/#demo/match/next')
+  await page.locator('.call-reaction').click()
+  await expect(page.locator('.call-reaction')).toHaveAttribute('aria-pressed', 'true')
+  await page.reload()
+  await expect(header(page)).toHaveText('Practice club')
+  expect(unexpected).toEqual([])
+})

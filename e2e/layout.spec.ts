@@ -5,6 +5,7 @@ const paths = [
   'demo',
   'demo/settings',
   'demo/admin',
+  'demo/style',
   'demo/devices',
   'demo/invite',
   'demo/book',

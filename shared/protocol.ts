@@ -14,10 +14,12 @@ export type Lobby = {
 export type KeyResult = { kind: 'invite' | 'link' | 'recovery'; value: string; until?: number }
 export type Reply = {
   board?: Board
+  audio?: string[]
   sync?: {
     after: number
     cursor?: { rev: number; game: string }
     photos: boolean
+    style?: boolean
     resetChat: boolean
     count: number
   }

@@ -28,6 +28,8 @@ The website, demo and app follow your browser language. Use the globe to change 
 2. **Paste your code** into `RIOT_SETUP_CODE`. Get it from the [setup page](https://itsmemeworks.github.io/padel-riot/#install) or generate 24 random letters and numbers in a password manager. Keep this code to yourself.
 3. **Deploy and visit.** Enter the same code on your new site. The wizard takes you through your squad, house rules, recovery link and invitations. Send the group invite to your mates. The recovery link stays with you.
 
+**[Give it your squad’s voice](docs/squad-style.md).** Add a badge, choose your colours and trim your mate’s “Leave it!” for the team draw. The app can’t promise they’ll leave it. Everyone chooses whether to hear the clips. Keep your private pack when you update or change hosts. [Try the editor](https://itsmemeworks.github.io/padel-riot/#demo/style).
+
 **Padel Riot Cloud is coming soon.** For now, you can self-host or play with the fictional squad in your browser.
 
 [Cloudflare walkthrough](docs/cloudflare.md#public-template) · [Prefer a desktop installer?](docs/cloudflare.md#automatic-setup) · [Already have the organiser kit?](docs/cloudflare.md#browser-setup)

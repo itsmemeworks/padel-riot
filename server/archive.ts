@@ -34,8 +34,9 @@ export const emptyArchive = (): Archive => ({
 // doesn't recognise "club", so it cannot overwrite a migrated history.
 export function encode<T extends Room>(s: T) {
   const { group, ...rest } = s
+  const { style: _style, audio: _audio, ...head } = group
   const players = group.players.map(({ photo: _photo, ...p }) => p)
-  return JSON.stringify({ ...rest, format: 2, club: { ...group, games: [], players } })
+  return JSON.stringify({ ...rest, format: 2, club: { ...head, games: [], players } })
 }
 export function decode<T extends Room>(raw: string): T {
   const { club, format, ...s } = JSON.parse(raw)
@@ -75,6 +76,11 @@ async function allMatches(store: Store, id: string) {
   }
   return games.sort(newest)
 }
+export async function loadStyle(store: Store, g: Group) {
+  if (!g.styleAt) return
+  const row = await store.style(g.id)
+  if (row) g.style = JSON.parse(row.body)
+}
 async function photos(store: Store, g: Group) {
   if (!g.settings.photos) return
   const media = new Map((await store.photos(g.id)).map((p) => [p.player, p.body]))
@@ -97,7 +103,14 @@ const isDraw = (a: Action) => ['answer', 'lock', 'pair'].includes(a.type)
 // No scans of finished seasons for booking, import, score or Cup changes.
 // Reuse the normal rules with just the possible conflicts and current Cup.
 export async function loadForChange(store: Store, g: Group, a: Action, at: number) {
-  if ((a.type === 'profile' && a.photo !== undefined) || a.type === 'retire') await photos(store, g)
+  if (a.type === 'react' || (a.type === 'prefs' && !a.settings.photos && g.settings.photos))
+    await loadStyle(store, g)
+  if (
+    (a.type === 'profile' && a.photo !== undefined) ||
+    a.type === 'retire' ||
+    (a.type === 'style' && a.kit?.style.starters.length)
+  )
+    await photos(store, g)
   const game = 'game' in a ? a.game : undefined
   const original = a.type === 'edit' && !a.booking.timeZone ? await store.game(g.id, a.game) : undefined
   const prior = original && unpack(original)
@@ -156,10 +169,26 @@ export function track(s: Room, a?: Action) {
   )
   const pictures = new Map(legacy ? [] : g.players.filter((p) => p.photo).map((p) => [p.id, p.photo!]))
   const prefs = { ...g.settings }
+  const oldStyle = g.style && JSON.stringify(g.style)
   return (rev: number) => {
     const delta = changes()
     const arc = (s.archive ??= emptyArchive())
     const usage = arc.space
+    if (a?.type === 'style') {
+      const body = JSON.stringify(g.style)
+      const audio = JSON.stringify(g.audio)
+      delta.style = g.style ? { body, audio } : null
+      usage.styleBytes = bytes(body) + bytes(audio)
+      g.styleAt = rev
+    } else if (oldStyle && g.style) {
+      // Consuming a starter photo must never load or rewrite the sound bank.
+      const body = JSON.stringify(g.style)
+      if (oldStyle !== body) {
+        delta.style = { body }
+        usage.styleBytes = (usage.styleBytes ?? 0) + bytes(body) - bytes(oldStyle)
+        g.styleAt = rev
+      }
+    }
     if (!g.settings.chat && prefs.chat) {
       delta.clearChat = true
       usage.chatBytes = 0
@@ -236,7 +265,7 @@ export function archiveBudget(value?: string) {
 // a prediction of the underlying disk quota. Never reject a score, review,
 // fixture, device or recovery operation on account of this setting.
 export function reserveSpace(budget: number | undefined, before: number, space: Space, a: Action) {
-  if (!budget || !['profile', 'post', 'history'].includes(a.type)) return
+  if (!budget || !['profile', 'post', 'history', 'style'].includes(a.type)) return
   const next = archiveSize(space)
   if (next <= before || next <= budget * 0.9) return
   requireOK(
@@ -272,7 +301,12 @@ export async function loadView(
     // incomplete history to a client which does not know how to page.
     checkLegacySize(arc.space)
     g.games = await allMatches(store, g.id)
-    await Promise.all([photos(store, g), attach(store, g, 'draws'), attach(store, g, 'chats')])
+    await Promise.all([
+      loadStyle(store, g),
+      photos(store, g),
+      attach(store, g, 'draws'),
+      attach(store, g, 'chats'),
+    ])
     return {}
   }
   const p = u.searchParams
@@ -292,9 +326,11 @@ export async function loadView(
   const last = rows.at(-1)
   g.games = rows.map(unpack)
   const focus = p.get('focus')
+  const includeStyle = !more && (after === 0 || (g.styleAt ?? 0) > after)
   const includePhotos = !more && (after === 0 || arc.photosAt > after)
   const detail = !more && focus && /^[\da-f-]{36}$/.test(focus) ? focus : undefined
   if (!more) {
+    if (includeStyle) await loadStyle(store, g)
     if (includePhotos) await photos(store, g)
     if (detail) {
       if (!g.games.some((m) => m.id === detail)) {
@@ -322,6 +358,7 @@ export async function loadView(
     sync: {
       after,
       photos: includePhotos,
+      style: includeStyle,
       resetChat: arc.clearedAt > after,
       count: arc.space.matches,
       cursor: more && last ? { rev: last.rev, game: last.game } : undefined,

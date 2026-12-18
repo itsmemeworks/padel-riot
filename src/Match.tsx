@@ -39,6 +39,7 @@ import {
   zone,
 } from './display.js'
 import { currentCup, lineup, splits, verifyRecords } from '../shared/rotation.js'
+import { callOptions } from '../shared/identity.js'
 import { isEmoji, round } from '../shared/play.js'
 import { predictPoints, record } from '../shared/stats.js'
 import { Page } from './Club'
@@ -474,7 +475,7 @@ function Review({ m }: { m: Game }) {
           <ShieldCheck />
           {final ? tr('Final score') : correction ? tr('Pick the right score') : tr('Review the score')}
         </h2>
-        {final && <Share text={text} />}
+        {final && <Share credit text={text} />}
       </div>
       {!final && r && (
         <p>
@@ -572,7 +573,9 @@ function Review({ m }: { m: Game }) {
 function ReactionBar({ m }: { m: Game }) {
   const { move, me, g } = useClub()
   const [own, set] = useState('')
-  const options = Array.from(new Set(['🔥', '👏', '😂', '🏆', '🫡', ...Object.values(m.reactions)]))
+  const options = Array.from(
+    new Set(['🔥', '👏', '😂', '🏆', '🫡', ...callOptions(g), ...Object.values(m.reactions)]),
+  )
   const react = (v: string) => move({ type: 'react', game: m.id, emoji: m.reactions[me] === v ? '' : v })
   return (
     <section className="card stack">
@@ -586,8 +589,10 @@ function ReactionBar({ m }: { m: Game }) {
           return (
             <button
               key={o}
+              className={isEmoji(o) ? undefined : 'call-reaction'}
               title={names(g, voters, ', ')}
               aria-pressed={o === m.reactions[me]}
+              disabled={!isEmoji(o) && !callOptions(g).includes(o) && m.reactions[me] !== o}
               onClick={() => react(o)}
             >
               {o}

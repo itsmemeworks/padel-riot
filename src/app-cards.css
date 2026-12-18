@@ -593,6 +593,9 @@
 .archive-storage [data-part='3'] {
   background: #ff9864;
 }
+.archive-storage [data-part='4'] {
+  background: #fc82b9;
+}
 .archive-storage dl,
 .archive-storage dd {
   margin: 0;

@@ -453,7 +453,9 @@ function Live({ id, path }: { id: string; path: string }) {
           group: id,
           revision: body.op === 'action' ? ref.current?.revision : undefined,
         },
-        '?sync=2',
+        body.op === 'action' && (body.action as { type?: string })?.type === 'style'
+          ? '?sync=2&kit=' + id
+          : '?sync=2',
       )
       if (r.signedOut) {
         goto('app')
@@ -597,6 +599,9 @@ function Live({ id, path }: { id: string; path: string }) {
       board={{ ...board, now: Date.now() + delta.current }}
       path={path}
       run={run}
+      loadAudio={async (stamp, signal) =>
+        (await request(undefined, '?group=' + id + '&audio=' + stamp, signal)).audio
+      }
       status={online ? 'live' : 'offline'}
     />
   )

@@ -12,7 +12,7 @@ export function Draw({
   offset: number
   close: () => void
 }) {
-  const { g, quiet, sound, pref, go } = useClub()
+  const { g, quiet, sound, pref, go, voices } = useClub()
   const timeZone = g.games.find((m) => m.id === r.game)?.timeZone
   const teams = r.kind === 'shuffle' || r.kind === 'manual'
   return (
@@ -22,6 +22,7 @@ export function Draw({
       offset={offset}
       limited={quiet}
       sound={sound}
+      voice={(point) => voices.play(point === 'start' ? 'draw' : teams ? 'teams' : 'reserve', r.id)}
       setSound={(v) => pref('sound', v)}
       close={close}
       next={() => {

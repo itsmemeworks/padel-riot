@@ -24,6 +24,7 @@ import {
   player,
 } from './model.js'
 import { type Turn, currentCup, lock, assign, respond, audit, unique } from './rotation.js'
+import { assignStarters, callOptions } from './identity.js'
 import type { Action } from './schema.js'
 export function message(key: string, ...values: NoticeText['values']): NoticeText {
   return { key, values }
@@ -102,6 +103,27 @@ export function change(
   const organiser = () => requireOK(admin, 'Only the organiser can do that.')
   const who = person.name
   switch (a.type) {
+    case 'style':
+      organiser()
+      requireOK(
+        (g.styleAt ?? 0) === a.stamp && g.name === a.original,
+        'Squad style changed. Reopen this page before saving.',
+      )
+      if (a.kit) {
+        requireOK(
+          !a.kit.style.starters.length || g.settings.photos,
+          'Turn on profile photos first or remove the starter photos.',
+        )
+        g.name = a.kit.name
+        g.style = structuredClone(a.kit.style)
+        g.audio = a.kit.audio
+        assignStarters(g)
+      } else {
+        delete g.style
+        delete g.audio
+      }
+      g.styleAt = (g.styleAt ?? 0) + 1
+      return {}
     case 'prefs':
       organiser()
       requireOK(a.settings.capacity >= active(g).length, 'You already have more players than that.')
@@ -111,6 +133,7 @@ export function change(
           delete m.messages
           delete m.seen
         }
+      if (!a.settings.photos && g.style) g.style.starters = []
       g.name = a.name
       g.settings = { ...a.settings, timeZone: a.settings.timeZone ?? g.settings.timeZone ?? zone }
       return {}
@@ -121,6 +144,7 @@ export function change(
       if (a.photo !== undefined) {
         requireOK(!a.photo || g.settings.photos, 'The organiser has turned off profile uploads.')
         person.photo = a.photo || undefined
+        person.chosePhoto = true
       }
       return {}
     case 'order':
@@ -424,7 +448,7 @@ export function change(
       break
     }
     case 'react':
-      requireOK(isEmoji(a.emoji), 'Choose one emoji.')
+      requireOK(isEmoji(a.emoji) || callOptions(g).includes(a.emoji), 'Choose one emoji.')
       if (a.emoji) m.reactions[me] = a.emoji
       else delete m.reactions[me]
       break
@@ -462,6 +486,7 @@ export function change(
 }
 export function boardFor(g: Group, me: ID, at: number) {
   const copy = structuredClone(g)
+  if (copy.style && me !== g.owner) copy.style.starters = []
   copy.notices = copy.notices.filter((n) => !n.audience || n.audience.includes(me))
   for (const m of copy.games) {
     if (at < m.starts) {
