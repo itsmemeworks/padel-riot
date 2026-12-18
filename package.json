@@ -1,23 +1,37 @@
 {
   "name": "padel-riot",
   "private": true,
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "A private padel clubhouse for friends. One court, an open roster and a whole season of bragging rights.",
   "type": "module",
   "license": "AGPL-3.0-only",
   "engines": {
     "node": "^22.19.0 || >=24.0.0"
   },
+  "cloudflare": {
+    "bindings": {
+      "DB": {
+        "description": "Your squad’s players, matches and results. Choose a new database for this club."
+      },
+      "RIOT_SETUP_CODE": {
+        "description": "Paste your private Padel Riot setup code or make a fresh random 24-character password. Save it for the first visit. Never enter your Cloudflare password."
+      }
+    }
+  },
   "scripts": {
     "dev": "tsx server/node.ts --dev",
     "setup": "node scripts/setup.mjs",
     "setup:worker": "node scripts/setup.mjs --worker",
+    "cloudflare": "npm run build && node scripts/cloudflare.mjs",
+    "test:install": "node --test scripts/install.test.mjs && node scripts/cloudflare.mjs --dry-run && node scripts/check-cloudflare.mjs",
     "build": "vite build && tsc -p tsconfig.server.json",
+    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "build:kit": "npm run build && tsx scripts/build-kit.ts",
     "build:demo": "tsx scripts/build-demo.ts",
     "start": "node build/server/node.js",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
-    "test:e2e": "npm run build:demo && playwright test",
+    "test:e2e": "npm run build:demo && npm run build:kit && playwright test",
     "notices": "node scripts/notices.mjs",
     "check": "npm run typecheck && npm test && node scripts/notices.mjs --check && npm run build",
     "backup": "node scripts/snapshot.mjs backup",
@@ -49,6 +63,7 @@
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
     "axe-core": "4.14.1",
+    "fflate": "0.8.4",
     "prettier": "3.8.1",
     "tsx": "4.22.1",
     "typescript": "5.9.3",

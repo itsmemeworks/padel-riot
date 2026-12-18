@@ -89,6 +89,8 @@ function commit(id: string, rev: number, body: string, delta: Changes) {
 export function groupStore(driver: Driver) {
   const one = async <T>(q: Query): Promise<T | undefined> => (await driver.all<T>(q))[0]
   return {
+    // Tombstones count too. Changing a secret or deleting a club must never reopen the installer.
+    occupied: async () => !!(await one(query('SELECT 1 FROM riot_groups LIMIT 1'))),
     read: (id: string) => one<Row>(query('SELECT id,rev,body FROM riot_groups WHERE id=?', id)),
     revision: async (id: string) =>
       (await one<{ rev: number }>(query('SELECT rev FROM riot_groups WHERE id=?', id)))?.rev,

@@ -17,6 +17,8 @@ During beta, fixes target the latest private candidate on `main`. Apply updates 
 ## What the app checks
 
 - The portable server requires a single-use setup key for each new squad. The development host allows local test creation. A platform host can authorise organisers through its own access policy.
+- New Cloudflare installations accept a single claim per database. A unique index rejects concurrent attempts. The setup secret can be replaced before the first claim. Changing it later never reopens the installer. Browser-generated ZIPs and the desktop launcher supply a digest. The native template uses a Cloudflare secret. Keep setup credentials, installer records and backup files private.
+- Direct-upload ZIPs are personalised in the browser. The installer makes no network requests for packaging. Only load it from a trusted source. Production and preview must never share a database. Use the production origin for every player.
 - Every live squad has a separate browser credential in an HTTP-only cookie. HTTPS uses the `__Host-` prefix and the Secure flag. The browser cookie lasts up to 180 days. Device sign-out revokes the associated server session.
 - Invitations allow a join request. Membership starts with organiser approval. Verify the code outside the app. A device link signs into an existing profile and a recovery link grants organiser access. Use each only on a trusted device.
 - Requests are scoped to a squad and player on the server. The API checks origin, content type, a custom header and a strict schema on mutations. The server removes other players’ unsealed predictions, device details and private alerts from normal responses.

@@ -13,3 +13,15 @@ export function sourceForBuild(input?: string) {
   }
   return url.href
 }
+
+// Enabling the native template is an explicit release decision. Private builds offer the ZIP.
+export function deployForBuild(input?: string) {
+  if (!input?.trim()) return ''
+  if (
+    !/^https:\/\/(?:github\.com|gitlab\.com)\/[\w.-]+\/[\w.-]+$/.test(input) ||
+    new URL(input).href !== input
+  ) {
+    throw Error('Set VITE_RIOT_DEPLOY_REPO to the public HTTPS GitHub or GitLab project URL.')
+  }
+  return 'https://deploy.workers.cloudflare.com/?url=' + input
+}

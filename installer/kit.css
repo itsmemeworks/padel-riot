@@ -1,0 +1,242 @@
+.pack .setup-mast .brand {
+  margin-right: auto;
+}
+.pack .setup-stage {
+  padding-block: 34px;
+  gap: clamp(26px, 6.5vw, 86px);
+}
+.pack .setup-intro h1 {
+  font-size: clamp(2.5rem, 4.3vw, 4.3rem);
+}
+.kit-file,
+.kit-line,
+.kit-once,
+.kit-repeat {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.kit-file strong {
+  font-size: clamp(1.1rem, 2vw, 1.62rem);
+  letter-spacing: -0.036em;
+}
+.kit-file > svg {
+  color: var(--lime);
+  transform: rotate(-8deg);
+}
+.kit-line,
+.kit-once {
+  align-items: flex-start;
+}
+.kit-line > svg,
+.kit-once > svg {
+  color: var(--lime);
+  margin-top: 4px;
+}
+.kit-once p,
+.kit-file p,
+.kit-key p {
+  color: white;
+  font-size: 0.92rem;
+}
+.kit-line p {
+  font-size: 0.98rem;
+}
+.kit-repeat {
+  color: white;
+  font-size: 0.94rem;
+  font-weight: 680;
+  gap: 8px;
+}
+.kit-pass {
+  gap: 21px;
+  min-height: 480px;
+}
+.kit-key {
+  background: var(--bg);
+  font-size: 0.94rem;
+  display: grid;
+  gap: 15px;
+  border-radius: 18px;
+  padding: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.kit-key .setup-code input:not([type='range'], [type='file']) {
+  font-size: 1rem;
+  padding-right: 49px;
+  border-color: var(--edge);
+  background: var(--surface);
+}
+.kit-key .setup-code button {
+  bottom: 0;
+}
+.pack label.kit-saved:not(.file) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.pack .kit-saved input[type='checkbox'] {
+  display: block;
+  margin: 0;
+  min-height: 21px;
+  width: 21px;
+  height: 21px;
+  accent-color: var(--lime);
+  padding: 0;
+}
+.kit-steps {
+  margin: 0;
+  display: grid;
+  gap: 16px;
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  color: var(--muted);
+}
+.kit-steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 44px;
+  line-height: 1.5;
+}
+.kit-steps li:before {
+  content: counter(step);
+  width: 29px;
+  height: 29px;
+  background: var(--panel);
+  color: var(--lime);
+  font-weight: 760;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.kit-steps b {
+  color: var(--fg);
+}
+.kit-steps strong {
+  color: var(--lime);
+  background: var(--tint);
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+.pack a[aria-disabled='true'] {
+  pointer-events: none;
+  opacity: 0.6;
+}
+.pack small a,
+footer a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pack footer {
+  text-align: center;
+  padding-top: 18px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+#notices {
+  display: none;
+  margin: 32px auto;
+  padding: 0 22px;
+  width: min(100%, 800px);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#notices:target {
+  display: block;
+}
+@media (max-width: 850px) {
+  .pack .setup-stage {
+    padding: 12px 0 25px;
+  }
+  .kit-pass {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-height: 0;
+    padding: 18px;
+    gap: 14px;
+  }
+  .kit-file svg {
+    width: 37px;
+    height: 37px;
+  }
+  .kit-file p,
+  .kit-once p {
+    font-size: 0.84rem;
+  }
+  .kit-key {
+    padding: 14px;
+    gap: 10px;
+  }
+  .pack .setup-work {
+    width: 100%;
+  }
+  .kit-key .setup-code input:not([type='range'], [type='file']) {
+    padding-left: 10px;
+  }
+  .pack .setup-intro {
+    margin-bottom: -6px;
+  }
+  .pack .setup-actions .btn {
+    font-size: 0.9rem;
+  }
+  .pack .setup-mast .setup-safe {
+    display: flex;
+  }
+}
+@media (max-width: 850px) {
+  .pack:is([data-phase='1'], [data-phase='2']) .kit-key,
+  .pack:is([data-phase='1'], [data-phase='2']) .kit-once,
+  .pack:is([data-phase='1'], [data-phase='2']) .kit-file p,
+  .pack[data-phase='3'] .kit-file,
+  .pack[data-phase='3'] a.kit-repeat {
+    display: none;
+  }
+  .pack:is([data-phase='1'], [data-phase='2']) .kit-file svg {
+    width: 29px;
+    height: 29px;
+  }
+  .pack .setup-pass {
+    min-height: auto;
+  }
+}
+
+.pack .kit-resume {
+  justify-self: center;
+  padding: 10px 4px;
+  margin-top: -10px;
+  color: var(--lilac);
+  font-size: 0.95rem;
+  font-weight: 680;
+}
+.pack .kit-hint {
+  display: block;
+  margin-top: 4px;
+  color: var(--lime);
+  font-size: 0.87rem;
+}
+.kit-key > svg {
+  color: var(--lime);
+}
+.kit-key > strong {
+  font-size: 1.3rem;
+}
+.kit-repeat,
+.kit-resume {
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+}
+.kit-repeat:is(:focus-visible, :hover),
+.kit-resume:is(:focus-visible, :hover) {
+  text-decoration-color: currentColor;
+}

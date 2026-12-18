@@ -62,46 +62,60 @@ try {
   assert.ok(push.privateKey && push.publicKey && push.subject === 'https://beta.example.org')
   secret = second.key
   // Use only the hash for the emulator. No real push subscriptions or calls.
-  writeFileSync(envFile, 'RIOT_SETUP_HASH="' + second.config.RIOT_SETUP_HASH + '"\n', { mode: 0o600 })
-  execFileSync(
-    process.execPath,
-    [cli, 'd1', 'migrations', 'apply', 'DB', '--local', '--persist-to', state],
-    { stdio: 'pipe', env },
-  )
-  worker = spawn(
-    process.execPath,
-    [
-      cli,
-      'dev',
-      '--local',
-      '--ip',
-      '127.0.0.1',
-      '--port',
-      String(port),
-      '--inspector-port',
-      '0',
-      '--env-file',
+  const start = async (state, vars) => {
+    if (worker && worker.exitCode == null) {
+      const stop = once(worker, 'exit')
+      worker.kill('SIGTERM')
+      await stop
+    }
+    writeFileSync(
       envFile,
-      '--persist-to',
-      state,
-    ],
-    { stdio: ['ignore', 'pipe', 'pipe'], env },
-  )
-  worker.stdout.resume()
-  worker.stderr.resume()
-  let ready = false
-  for (let i = 0; i < 175; i++) {
-    if (worker.exitCode != null) break
-    try {
-      const homepage = await fetch(url)
-      if (homepage.ok && (await homepage.text()).includes('Padel Riot')) {
-        ready = true
-        break
-      }
-    } catch {}
-    await delay(110)
+      Object.entries(vars)
+        .map(([k, v]) => k + '=' + JSON.stringify(v))
+        .join('\n') + '\n',
+      { mode: 0o600 },
+    )
+    execFileSync(
+      process.execPath,
+      [cli, 'd1', 'migrations', 'apply', 'DB', '--local', '--persist-to', state],
+      { stdio: 'pipe', env },
+    )
+    worker = spawn(
+      process.execPath,
+      [
+        cli,
+        'dev',
+        '--local',
+        '--ip',
+        '127.0.0.1',
+        '--port',
+        String(port),
+        '--inspector-port',
+        '0',
+        '--env-file',
+        envFile,
+        '--persist-to',
+        state,
+      ],
+      { stdio: ['ignore', 'pipe', 'pipe'], env },
+    )
+    worker.stdout.resume()
+    worker.stderr.resume()
+    let ready = false
+    for (let i = 0; i < 175; i++) {
+      if (worker.exitCode != null) break
+      try {
+        const homepage = await fetch(url)
+        if (homepage.ok && (await homepage.text()).includes('Padel Riot')) {
+          ready = true
+          break
+        }
+      } catch {}
+      await delay(110)
+    }
+    assert.ok(ready, 'Unable to start the local Worker. Build the frontend first.')
   }
-  assert.ok(ready, 'Unable to start the local Worker. Build the frontend first.')
+  await start(state, { RIOT_SETUP_HASH: second.config.RIOT_SETUP_HASH })
   const initial = await api(undefined, 200)
   assert.deepEqual(initial.json.lobby, { operator: false, groups: [] })
   const payload = {
@@ -159,6 +173,38 @@ try {
   assert.equal(detail.board.space, undefined)
   assert.equal(detail.board.group.games[0].messages[0].text, 'See you on court')
   await api(undefined, 403, '', query)
+  // Start over with separate storage. Exercise both fresh-install paths and a code change.
+  const fresh = join(tmp, 'fresh')
+  await start(fresh, { RIOT_SETUP_CODE: 'short' })
+  const index = await fetch(url)
+  assert.match(await index.text(), /data-install="single"/)
+  assert.equal(index.headers.get('x-content-type-options'), 'nosniff')
+  assert.equal((await api(undefined, 200)).json.lobby.installation, 'missing')
+  await api(payload, 400)
+  await start(fresh, { RIOT_SETUP_CODE: secret })
+  assert.equal((await api(undefined, 200)).json.lobby.installation, 'ready')
+  await api({ op: 'verifySetup', setup: first.key }, 400)
+  assert.deepEqual((await api({ op: 'verifySetup', setup: secret }, 200)).json, { verified: true })
+  const club = await api(payload, 201)
+  const pk = club.json.board.vapid
+  assert.match(pk, /^B[\w-]{86}$/)
+  assert.ok(!JSON.stringify(club.json).includes('privateKey'))
+  await api(payload, 400)
+  await start(fresh, { RIOT_INSTALL_HASH: first.config.RIOT_SETUP_HASH })
+  const claimed = (await api(undefined, 200)).json
+  assert.deepEqual(claimed.lobby, { installation: 'claimed', operator: false, groups: [] })
+  payload.data.setup = first.key
+  await api(payload, 400)
+  assert.equal(
+    (await api(undefined, 200, club.session, '?group=' + club.json.board.group.id)).json.board.vapid,
+    pk,
+  )
+  await start(join(tmp, 'installer'), { RIOT_INSTALL_HASH: first.config.RIOT_SETUP_HASH })
+  assert.equal((await api(undefined, 200)).json.lobby.installation, 'ready')
+  await api(payload, 201)
+  console.log(
+    'Cloudflare installer verified · no default password, native code, private installer, single claim, stable alert key and safe redeployment.',
+  )
   console.log(
     'Local Worker verified · private setup, D1 migrations, invite approval, booking, duplicate detection, chat deltas, restricted sessions and assets.',
   )

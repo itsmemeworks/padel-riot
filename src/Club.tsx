@@ -27,7 +27,7 @@ import { Match, MatchChat, AuditTrail } from './Match'
 import { Stats, Achievements, Wrapped } from './Stats'
 import { Cups } from './Cups'
 import { liveEntry } from './edition'
-import { Squad, Account, Devices, Organiser, Invite, Alerts, Welcome } from './Controls'
+import { Squad, Account, Devices, Organiser, Invite, Alerts, Welcome, Kickoff } from './Controls'
 
 const nav = [
   ['', 'Home', House],
@@ -372,91 +372,95 @@ export default function Club(props: ClubProps) {
       <div
         className={'app club ' + (preferences.dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
       >
-        <div inert={!!flying}>
-          <header className="club-header">
-            <div className="bounds">
-              <Brand href={'#' + base} />
-              <TabBar section={section} />
-              <div className="head-tools">
-                {demo && (
-                  <a href={liveEntry} className="live-pill demo">
-                    Exit demo
-                  </a>
-                )}
-                {status === 'offline' && (
-                  <span className="live-pill offline">
-                    <WifiOff size={14} />
-                    Offline
+        {section === 'kickoff' && admin && !demo ? (
+          <Kickoff />
+        ) : (
+          <div inert={!!flying}>
+            <header className="club-header">
+              <div className="bounds">
+                <Brand href={'#' + base} />
+                <TabBar section={section} />
+                <div className="head-tools">
+                  {demo && (
+                    <a href={liveEntry} className="live-pill demo">
+                      Exit demo
+                    </a>
+                  )}
+                  {status === 'offline' && (
+                    <span className="live-pill offline">
+                      <WifiOff size={14} />
+                      Offline
+                    </span>
+                  )}
+                  <button
+                    className="icon-btn alarm"
+                    aria-label={'Notifications, ' + unseen + ' unread'}
+                    onClick={() => go('inbox')}
+                  >
+                    <Bell />
+                    {unseen > 0 && <i className="notice-dot" />}
+                  </button>
+                  <button className="account-btn" aria-label="My account" onClick={() => go('settings')}>
+                    <Avatar p={player(g, me)} size={37} />
+                  </button>
+                </div>
+              </div>
+            </header>
+            <main className="bounds main-body">
+              {demo && (
+                <div className="demo-bar">
+                  <span>
+                    <FlaskConical size={16} />
+                    <b>Demo</b>
+                    <span className="wide-only"> · Only on this device</span>
                   </span>
-                )}
-                <button
-                  className="icon-btn alarm"
-                  aria-label={'Notifications, ' + unseen + ' unread'}
-                  onClick={() => go('inbox')}
-                >
-                  <Bell />
-                  {unseen > 0 && <i className="notice-dot" />}
+                  <Select
+                    label="Demo player"
+                    value={me}
+                    onChange={(id) => demo('switch', id)}
+                    options={active(g).map((p) => [p.id, 'Play as ' + p.name])}
+                  />
+                  <button
+                    className="plain"
+                    onClick={() => {
+                      if (confirm('Reset the demo to its original matches?'))
+                        demo('reset', String(Math.max(4, active(g).length)))
+                    }}
+                  >
+                    <RotateCcw />
+                    Reset
+                  </button>
+                  <a href="#top" className="plain wide-only">
+                    Back to site
+                  </a>
+                </div>
+              )}
+              {status === 'offline' && (
+                <div className="hint warn">
+                  <WifiOff />
+                  Reconnecting. Recent changes may be missing.
+                </div>
+              )}
+              {!!(admin && board.pending.length && section !== 'admin') && (
+                <button className="hint pending" onClick={() => go('admin')}>
+                  <MailPlus />
+                  {board.pending.length} waiting to join · Review requests
                 </button>
-                <button className="account-btn" aria-label="My account" onClick={() => go('settings')}>
-                  <Avatar p={player(g, me)} size={37} />
-                </button>
+              )}
+              {board.handover?.to === me && (
+                <div className="hint">
+                  You’ve been offered the organiser role.
+                  <button className="btn primary compact" onClick={() => send({ op: 'accept' })}>
+                    Accept
+                  </button>
+                </div>
+              )}
+              <div key={me + path} className="app-section">
+                <Content />
               </div>
-            </div>
-          </header>
-          <main className="bounds main-body">
-            {demo && (
-              <div className="demo-bar">
-                <span>
-                  <FlaskConical size={16} />
-                  <b>Demo</b>
-                  <span className="wide-only"> · Only on this device</span>
-                </span>
-                <Select
-                  label="Demo player"
-                  value={me}
-                  onChange={(id) => demo('switch', id)}
-                  options={active(g).map((p) => [p.id, 'Play as ' + p.name])}
-                />
-                <button
-                  className="plain"
-                  onClick={() => {
-                    if (confirm('Reset the demo to its original matches?'))
-                      demo('reset', String(Math.max(4, active(g).length)))
-                  }}
-                >
-                  <RotateCcw />
-                  Reset
-                </button>
-                <a href="#top" className="plain wide-only">
-                  Back to site
-                </a>
-              </div>
-            )}
-            {status === 'offline' && (
-              <div className="hint warn">
-                <WifiOff />
-                Reconnecting. Recent changes may be missing.
-              </div>
-            )}
-            {!!(admin && board.pending.length && section !== 'admin') && (
-              <button className="hint pending" onClick={() => go('admin')}>
-                <MailPlus />
-                {board.pending.length} waiting to join · Review requests
-              </button>
-            )}
-            {board.handover?.to === me && (
-              <div className="hint">
-                You’ve been offered the organiser role.
-                <button className="btn primary compact" onClick={() => send({ op: 'accept' })}>
-                  Accept
-                </button>
-              </div>
-            )}
-            <div key={me + path} className="app-section">
-              <Content />
-            </div>
-          </main>
-        </div>
+            </main>
+          </div>
+        )}
         {msg && (
           <button
             className={'toast' + (msg.bad ? ' bad' : '')}

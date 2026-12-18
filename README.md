@@ -7,9 +7,28 @@
 > **Finn** · I can do half seven.<br />
 > **Maya** · You booked it.
 
-[What’s new](CHANGELOG.md) · [Organise a squad](docs/organiser.md) · [Self-host](docs/self-hosting.md) · [Try the Worker](docs/worker.md) · [Contribute](CONTRIBUTING.md)
+[What’s new](CHANGELOG.md) · [Organise a squad](docs/organiser.md) · [Cloudflare setup](docs/cloudflare.md) · [Run your own server](docs/self-hosting.md) · [Contribute](CONTRIBUTING.md)
 
 ![Good mates. Bad losers. The animated Padel Riot website showing two pairs in the team reveal.](docs/screens/cover.png)
+
+## Get your squad online
+
+One organiser needs a Cloudflare account. Everyone else needs an invite. If your group already has a name, you’ve finished the part most likely to take all evening.
+
+**[Start with the Cloudflare guide](docs/cloudflare.md).** The private beta includes a browser installer for anyone without GitHub or Node.js. You can also unzip the source on a computer with Node.js 24 and open **Install on Cloudflare** to create the app and database automatically.
+
+![The organiser adjusts the number of players in a new squad, with a live preview of the club pass.](docs/screens/setup.png)
+
+<details>
+<summary>Native template for the public release</summary>
+
+Cloudflare requires public source for its native button. Keep using [the private installer](docs/cloudflare.md#browser-setup) until that release.
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/pete001/padel-riot)
+
+When prompted, use a fresh, random 24-character secret for `RIOT_SETUP_CODE`. Save it privately. You’ll need it to unlock your new address.
+
+</details>
 
 ## Meet the Thursday Club
 
@@ -54,7 +73,7 @@ One win. They’ve had a word about the formation.
 - **[Play a season](http://127.0.0.1:5198/#demo/cups).** Four appearances each in the Mini Cup, twelve in the Full Cup. Collect badges, finish the season and share a monthly or yearly Wrapped.
 - **[Run the whole demo](http://127.0.0.1:5198/#demo).** Switch players and try approvals, corrections, chat, rotation and imports. Change the demo size under **My account**.
 
-## Set up your own squad
+## Host on your own Node server
 
 The development server keeps its squad data in memory. Stop it before using the same port for a persistent host. Keep the setup link private.
 
@@ -81,6 +100,7 @@ Each squad has its own roster, results and access. The beta handles **one court 
 ```sh
 npm run check
 npm run test:host
+npm run test:install
 npm run test:worker
 npm run test:years
 npm run check:release

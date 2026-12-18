@@ -58,6 +58,7 @@ jobs:
       - run: npm run test:host
       - if: matrix.node == '24'
         run: |
+          npm run test:install
           npm run test:worker
           npm run test:years
           npm run check:release

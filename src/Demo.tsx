@@ -6,6 +6,7 @@ import { change, boardFor } from '../shared/play.js'
 import { stash } from './ui.js'
 import { goto } from './navigation'
 import Club from './Club'
+import { SetupDemo } from './Setup'
 import type { DemoTool, Run } from './context'
 const roomKey = 'demo-v1'
 const demoLoad = () => {
@@ -75,6 +76,7 @@ export function Demo({ path }: { path: string }) {
     next.revision++
     save(next)
   }
+  if (path === 'setup') return <SetupDemo />
   const view = { ...board, group: boardFor(board.group, board.me, now), now }
   return <Club board={view} path={path} run={run} demo={demo} status="demo" />
 }

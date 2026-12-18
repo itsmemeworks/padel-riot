@@ -23,6 +23,10 @@ Give an invited organiser the checked archive, checksum and [hosting guide](self
 
 ## Hold for owner approval
 
+For a private organiser pilot, build the offline installer with `npm run build:kit`. Share the resulting HTML only with approved testers. A downloaded ZIP belongs to a single installation. Confirm the [Cloudflare setup](cloudflare.md) and a restore before introducing real matches.
+
+The [native template](cloudflare.md#public-template) is a separate launch check. After explicit publication approval, verify Cloudflare recognises `RIOT_SETUP_CODE`, creates D1, sets the build and deploy commands, and opens the first-run screen in a clean account. Test a redeploy without reinitialising storage. Enable the website’s template URL only when the public template works.
+
 Treat opening the code, sharing the fictional demo, publishing a release tag and inviting live groups as separate decisions. Keep the development and production squads private. Before opening the repo, agree a monitored private security contact. As soon as the repo is public, enable [private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository) and verify [the reporting instructions](../SECURITY.md) from a non-maintainer account. Review branch protection and require the successful checks for merges where available.
 
 For a public release, use the reviewed commit and the signed-off release notes. Verify a fresh download, checksum and source offer. Hosted sign-ups have a [separate pilot checklist](beta.md).

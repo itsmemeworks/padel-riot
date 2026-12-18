@@ -39,3 +39,8 @@ export function followFragment(e: MouseEvent) {
   e.preventDefault()
   goto(a.hash)
 }
+// A completed setup or a spent private link isn't a page to return to with Back.
+export function replaceRoute(path: string) {
+  history.replaceState(history.state, '', location.pathname + '#' + path)
+  window.dispatchEvent(new Event(routeEvent))
+}

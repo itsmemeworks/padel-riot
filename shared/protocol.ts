@@ -1,5 +1,16 @@
 import type { Board, ID } from './model.js'
-export type Lobby = { operator: boolean; groups: { id: ID; name: string; pending: boolean }[] }
+export type InstallStatus =
+  | 'ready'
+  | 'claimed'
+  | 'missing'
+  | 'database'
+  | 'wrong-database'
+  | 'unavailable'
+export type Lobby = {
+  installation?: InstallStatus
+  operator: boolean
+  groups: { id: ID; name: string; pending: boolean }[]
+}
 export type KeyResult = { kind: 'invite' | 'link' | 'recovery'; value: string; until?: number }
 export type Reply = {
   board?: Board
@@ -12,6 +23,7 @@ export type Reply = {
   }
   waiting?: { code: string; name: string; until: number }
   lobby?: Lobby
+  verified?: boolean
   error?: string
   errorCode?: string
   game?: ID

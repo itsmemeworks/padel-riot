@@ -39,6 +39,7 @@ import { useClub } from './context'
 import { deepUrl } from './api'
 import { Avatar, FormDots, Select, Share, Toggle, download, isReduced } from './ui.js'
 import { Page } from './Club'
+import { InvitesStep } from './Setup'
 import { SettingsFields } from './SettingsFields'
 import { liveEntry, standalone, sourceUrl } from './edition'
 import { RotationBox } from './Home'
@@ -232,6 +233,20 @@ function LinkBox({ invite }: { invite: boolean }) {
         </>
       )}
     </section>
+  )
+}
+export function Kickoff() {
+  const { g, me, base, status } = useClub()
+  return (
+    <InvitesStep club={{ name: g.name, admin: name(g, me), settings: g.settings }} base={'#' + base}>
+      {status === 'offline' && (
+        <div role="status" className="hint warn">
+          Reconnecting. New requests may take a moment.
+        </div>
+      )}
+      <LinkBox invite />
+      <ConfirmRequests />
+    </InvitesStep>
   )
 }
 export function Invite() {
@@ -511,6 +526,11 @@ export function Organiser() {
       <div className="split">
         <div className="stack">
           <ConfirmRequests />
+          {demo && (
+            <a href="#demo/setup" className="btn soft">
+              <FlaskConical /> Try organiser setup
+            </a>
+          )}
           <form className="card stack" onSubmit={submit}>
             <h2>
               <Settings2 />

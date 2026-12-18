@@ -1,6 +1,6 @@
 # Run the Worker adapter
 
-Use this option when you want a small hosted beta on your own Cloudflare account. The [Node and SQLite host](self-hosting.md) is the simpler path for a single server. Both use the same application, rules and API. They keep separate databases.
+For the guided installation and automatic first-squad setup, follow the [Cloudflare quick start](cloudflare.md). This page covers the advanced option for an operator with a custom domain and private gate. The [Node and SQLite host](self-hosting.md) supports the same rules and API on your own server.
 
 ## Start locally
 
@@ -20,7 +20,7 @@ Configure the [source code link](demo.md#offer-the-corresponding-source) when bu
 
 1. Choose a dedicated hostname in a zone you manage and a unique Worker name. Set up your private access policy before connecting the route. The Worker does not add a host-level sign-in page. Without that policy, anyone reaching the hostname can see the fictional sample site.
 2. Create a new D1 database for this installation in your own account. Keep the database and any production exports separate from development.
-3. Copy `wrangler.jsonc` to `wrangler.private.jsonc`. Change the Worker name, database name and dummy UUID to your values. Keep the bindings named `DB` and `ASSETS`. Keep both public preview settings disabled. Configure a [custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) for the intended hostname.
+3. Copy `wrangler.jsonc` to `wrangler.private.jsonc`. Change the Worker name, database name and dummy UUID to your values. Keep the bindings named `DB` and `ASSETS`. Set `workers_dev` and `preview_urls` to `false` in the private copy. Remove the `RIOT_INSTALL` entry from `vars` for a host that issues separate organiser links. Configure a [custom domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) for the intended hostname.
 4. Set the production origin and private data directory before generating the single-use link. The path must stay outside the asset directory. Run the following in a private terminal.
 
 ```sh

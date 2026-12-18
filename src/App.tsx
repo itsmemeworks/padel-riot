@@ -3,10 +3,12 @@ import { Clock3, KeyRound, LockKeyhole, Play, Plus, ShieldCheck, Users } from 'l
 import { type Board } from '../shared/model.js'
 import { type Lobby, type Reply, parseSecret } from '../shared/protocol.js'
 import { Demo } from './Demo'
-import { defaults, SettingsFields } from './SettingsFields'
+import { InstallGuide } from './InstallGuide'
+import { CreateSquad, RecoveryStep } from './Setup'
+import { name } from '../shared/model.js'
 import { Brand, Share } from './ui.js'
 import { deepUrl, Problem, request } from './api'
-import { goto } from './navigation'
+import { goto, replaceRoute } from './navigation'
 import Club from './Club'
 import { readClub } from './history'
 import type { Run } from './context'
@@ -21,6 +23,7 @@ export default function App({ route }: { route: string }) {
     navigator.serviceWorker.addEventListener('message', receive)
     return () => navigator.serviceWorker.removeEventListener('message', receive)
   }, [])
+  if (kind === 'install') return <InstallGuide />
   if (kind === 'demo') return <Demo path={route.slice(5)} />
   if (kind === 's' && /^[a-f0-9-]{36}$/.test(id || ''))
     return <Live key={id} id={id} path={route.split('/').slice(2).join('/')} />
@@ -47,20 +50,26 @@ function Launcher({ route }: { route: string }) {
       route.startsWith('setup/') ? '#' + route : parseSecret('#' + route) ? '#' + route : '',
     ),
     [admin, setName] = useState(''),
-    [squad, setSquad] = useState(''),
-    [settings, setSettings] = useState(defaults),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [tries, retry] = useState(0)
   const deep = parseSecret(link)
   const setup = link.match(/#setup\/([A-Za-z0-9_-]{43})/)?.[1]
-  const create = !!setup || (route === 'create' && lobby?.operator && !deep)
+  const single = lobby?.installation
+  const fresh = (route === 'create' || route === 'start') && (single === 'ready' || single === 'missing')
   useEffect(() => {
     window.scrollTo(0, 0)
     if (route.includes('/')) historyReplace('#access')
     const ctl = new AbortController()
     request(undefined, '', ctl.signal)
-      .then((r) => setLobby(r.lobby))
+      .then((r) => {
+        if (ctl.signal.aborted) return
+        if (route === 'start' && r.lobby?.groups.length === 1) {
+          replaceRoute('s/' + r.lobby.groups[0].id)
+          return
+        }
+        setLobby(r.lobby)
+      })
       .catch((e) => {
         if (!ctl.signal.aborted) setError(e.message)
       })
@@ -72,12 +81,7 @@ function Launcher({ route }: { route: string }) {
     setBusy(true)
     setError('')
     try {
-      if (create) {
-        const r = await request({ op: 'create', data: { admin, name: squad, settings, setup } })
-        const id = r.board!.group.id
-        sensitive = { id, url: deepUrl(id, 'recovery', r.token!.value) }
-        goto('s/' + id + '/welcome')
-      } else if (deep) {
+      if (deep) {
         const r = await request(
           {
             op: deep.kind,
@@ -96,15 +100,83 @@ function Launcher({ route }: { route: string }) {
       setBusy(false)
     }
   }
-  const heading = create
-    ? 'Start your squad'
-    : deep
-      ? { join: 'Join the squad', device: 'Link this device', recover: 'Recover organiser access' }[
-          deep.kind
-        ]
-      : route === 'create'
-        ? 'Set up a squad'
-        : 'Your clubhouses'
+  if (single === 'database' || single === 'wrong-database' || single === 'unavailable') {
+    return (
+      <Gateway>
+        <div className="label">
+          <LockKeyhole />
+          Cloudflare setup
+        </div>
+        <h1>
+          {single === 'database'
+            ? 'Connect your database.'
+            : single === 'wrong-database'
+              ? 'Choose an empty database.'
+              : 'Check the connection.'}
+        </h1>
+        <p>
+          {single === 'database'
+            ? 'The app is online. Connect a new D1 database to store this squad’s matches.'
+            : single === 'wrong-database'
+              ? 'This database belongs to another project or a newer version. Nothing was changed. Use a new, empty D1 database for this installation.'
+              : 'We couldn’t open storage just now. Check the D1 connection and retry before changing anything.'}
+        </p>
+        <p>
+          In your Pages project, open <b>Settings → Bindings</b>. Add a D1 database with the variable
+          name <b>DB</b>, choose the database and save. Deploy the same ZIP again to apply the
+          connection.
+        </p>
+        <a
+          href="https://dash.cloudflare.com/?to=/:account/workers-and-pages"
+          rel="noreferrer"
+          target="_blank"
+          className="btn soft"
+        >
+          Open Cloudflare
+        </a>
+        <button className="btn primary" onClick={() => location.reload()}>
+          Check connection
+        </button>
+      </Gateway>
+    )
+  }
+  if (
+    lobby &&
+    !deep &&
+    ((setup && single !== 'claimed' && single !== 'missing') ||
+      (route === 'create' && lobby.operator) ||
+      fresh)
+  ) {
+    return (
+      <CreateSquad
+        initialCode={setup}
+        missing={single === 'missing'}
+        check={
+          single
+            ? async (setup) => {
+                const result = await request({ op: 'verifySetup', setup })
+                if (!result.verified) throw Error('Couldn’t confirm the setup code. Try again.')
+              }
+            : undefined
+        }
+        onCreate={async (club, code) => {
+          const r = await request({ op: 'create', data: { ...club, setup: code } })
+          const id = r.board!.group.id
+          sensitive = { id, url: deepUrl(id, 'recovery', r.token!.value) }
+          replaceRoute('s/' + id + '/welcome')
+        }}
+      />
+    )
+  }
+  const heading = deep
+    ? { join: 'Join the squad', device: 'Link this device', recover: 'Recover organiser access' }[
+        deep.kind
+      ]
+    : route === 'create'
+      ? single === 'claimed'
+        ? 'Open your squad'
+        : 'Set up a squad'
+      : 'Your clubhouses'
   return (
     <Gateway>
       <div className="label">
@@ -114,8 +186,7 @@ function Launcher({ route }: { route: string }) {
       {!lobby && !error && <p role="status">Checking this device…</p>}
       {lobby && (
         <>
-          {!create &&
-            !deep &&
+          {!deep &&
             lobby.groups.map((g) => (
               <a className="link-row" key={g.id} href={'#s/' + g.id}>
                 <Users />
@@ -124,28 +195,14 @@ function Launcher({ route }: { route: string }) {
               </a>
             ))}
           <form className="stack" onSubmit={submit}>
-            {create ? (
+            {!deep ? (
               <>
                 <p>
-                  You’ll be the organiser. Start with a name, then invite players with a private link.
-                </p>
-                <label>
-                  Squad name
-                  <input
-                    required
-                    maxLength={42}
-                    placeholder="The Thursday Club"
-                    value={squad}
-                    onChange={(e) => setSquad(e.target.value)}
-                  />
-                </label>
-              </>
-            ) : !deep ? (
-              <>
-                <p>
-                  {route === 'create'
-                    ? 'This beta is invite-only. Use the setup link from your host to create a squad, or try the demo.'
-                    : 'Open an existing squad, paste your invite or sign in with a device link.'}
+                  {single === 'claimed'
+                    ? 'Your clubhouse is ready. Open a private invite or a device link from a player who is already signed in.'
+                    : route === 'create'
+                      ? 'This beta is invite-only. Use the setup link from your host or try a practice run.'
+                      : 'Open an existing squad, paste your invite or sign in with a device link.'}
                 </p>
                 <label>
                   Private link
@@ -168,7 +225,7 @@ function Launcher({ route }: { route: string }) {
                     : 'This signs the organiser out on all other devices and replaces the recovery link. Continue only if you own this squad.'}
               </div>
             )}
-            {(create || deep?.kind === 'join') && (
+            {deep?.kind === 'join' && (
               <label>
                 Your nickname
                 <input
@@ -181,29 +238,26 @@ function Launcher({ route }: { route: string }) {
                 />
               </label>
             )}
-            {create && <SettingsFields settings={settings} update={setSettings} />}
-            {(create || deep || link) && (
+            {(deep || link) && (
               <button className="btn primary" disabled={busy}>
                 {busy
                   ? 'One moment…'
-                  : create
-                    ? 'Create squad'
-                    : deep?.kind === 'recover'
-                      ? 'Recover access'
-                      : deep?.kind === 'device'
-                        ? 'Link this device'
-                        : deep?.kind === 'join'
-                          ? 'Request to join'
-                          : 'Check link'}
+                  : deep?.kind === 'recover'
+                    ? 'Recover access'
+                    : deep?.kind === 'device'
+                      ? 'Link this device'
+                      : deep?.kind === 'join'
+                        ? 'Request to join'
+                        : 'Check link'}
               </button>
             )}
-            {!create && !deep && lobby.operator && (
+            {!deep && !link && (lobby.operator || single === 'ready' || single === 'missing') && (
               <a className="btn primary" href="#create">
                 <Plus />
-                Create a squad
+                {single ? 'Set up your squad' : 'Create a squad'}
               </a>
             )}
-            {(create || deep) && (
+            {deep && (
               <a href="#app" className="btn soft" onClick={() => setLink('')}>
                 Back to clubhouses
               </a>
@@ -227,7 +281,12 @@ function Launcher({ route }: { route: string }) {
           Reconnect
         </button>
       )}
-      {!create && !deep && (
+      {route === 'create' && !deep && !single && (
+        <a className="btn soft" href="#demo/setup">
+          Try organiser setup
+        </a>
+      )}
+      {!deep && (
         <a className="plain" href="#demo">
           Try the demo
         </a>
@@ -445,6 +504,24 @@ function Live({ id, path }: { id: string; path: string }) {
         )}
       </Gateway>
     )
+  if (path === 'welcome' && board.me === board.group.owner)
+    return (
+      <RecoveryStep
+        club={{
+          name: board.group.name,
+          admin: name(board.group, board.me),
+          settings: board.group.settings,
+        }}
+        link={recovery}
+        next={() => {
+          setRecovery('')
+          replaceRoute('s/' + id + '/kickoff')
+        }}
+        refresh={async () => {
+          await run({ op: 'issue', kind: 'recovery' })
+        }}
+      />
+    )
   if (recovery)
     return (
       <Gateway>
@@ -461,7 +538,6 @@ function Live({ id, path }: { id: string; path: string }) {
           className="btn primary"
           onClick={() => {
             setRecovery('')
-            if (path === 'welcome') goto('s/' + id + '/invite')
           }}
         >
           Continue

@@ -35,6 +35,7 @@ Change the shared rules and enforce permissions on the server. Add tests for all
 npm run check:format
 npm run check
 npm run test:host
+npm run test:install
 npm run test:worker
 npm run test:years
 npm run check:release
@@ -44,6 +45,7 @@ npm audit
 ```
 
 - `check` runs TypeScript, tests, notice verification and both production builds. If a dependency changes, run `npm run notices` and review the resulting licences.
+- `test:install` checks provisioning, a failed install, isolation and a local bundle. `build:kit` makes the single-file installer and the browser suite runs its ZIP through a disposable Pages runtime. These checks need no cloud credentials.
 - `test:host` exercises a fresh SQLite store, single-use setup, two isolated squads, a restart, snapshot creation and restoration. `test:worker` tests local D1 and the Worker with temporary setup secrets. Both expect a completed build.
 - `test:years` checks [ten seasons of history](docs/archives.md), migration and restoration on SQLite and a local D1 emulator. It does not contact a live squad.
 - `check:release` checks tracked files or a clean source ZIP, including relative documentation links, packaged asset licences and all production notices. [Release checks](docs/releasing.md) also cover the full history.

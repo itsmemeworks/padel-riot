@@ -1,0 +1,96 @@
+# Host your squad on Cloudflare
+
+Only the organiser needs Cloudflare. Your friends just need a link and a nickname. One installation runs one squad of 4–16 players, with London time for bookings.
+
+**Try it first** in the demo under **Squad → Admin → Try organiser setup**. The practice run uses fictional players and never sends an invite.
+
+![A live preview of the Thursday Club alongside the organiser’s squad size and venue choices.](screens/setup.png)
+
+## Pick a route
+
+| What you have                          | Where to begin                                                                               |
+| -------------------------------------- | -------------------------------------------------------------------------------------------- |
+| A browser and the Padel Riot installer | [Browser setup](#browser-setup). Works during the private beta without GitHub or a terminal. |
+| The source ZIP and Node.js 24          | [Automatic setup](#automatic-setup). The desktop launcher creates the Worker and database.   |
+| A public template after release        | [Deploy to Cloudflare](#public-template). Keep this option for public source only.           |
+
+Choose one route. Running two creates two separate clubs. The website will be reachable by link. Players must be approved to read the squad. If the site itself needs an access gate, follow the [private domain guide](worker.md) instead.
+
+A small trial can start on the free plan. Check [Workers usage](https://developers.cloudflare.com/workers/platform/pricing/) and [database limits](https://developers.cloudflare.com/d1/platform/pricing/), especially if you have other apps in the same account. Live screens keep checking for changes while open. The installer never buys a plan or domain.
+
+## Browser setup
+
+Open **Padel Riot Cloudflare** in a browser on your computer, or choose **Self-host → Start browser setup** on the private beta site. An organiser can use the HTML installer from the host even without access to the source repository. Open the HTML file itself, not a file preview.
+
+1. **Save the code.** Copy the setup code to a password manager. Download the app ZIP and keep the installer tab open. The ZIP contains a way to check the code. It never contains the code itself. A reload creates a new pair. If you saved both, choose **I already have a ZIP and code** to resume the guide using the originals. The unlock screen shows the ZIP filename so you can check it matches.
+2. **Upload.** In [Cloudflare](https://dash.cloudflare.com/), open **Workers & Pages → Create application** and choose **Pages → Drag and drop your files**. Give the project a public-facing name, upload the unopened ZIP and deploy. Keep the new project open.
+3. **Add storage.** Create a fresh D1 database in the same account. Back in the Pages project’s **Production** settings, choose **Bindings → Add → D1 database**. Enter **DB** in capitals for the variable name, choose your new database and save. Make a new production deployment with **the same ZIP** so the connection takes effect.
+4. **Open the main address** ending in `.pages.dev`. Use the production address each time. Enter the private setup code and follow [the five steps](#the-five-steps).
+
+Cloudflare supports a bundled `_worker.js` in a [Pages direct upload](https://developers.cloudflare.com/pages/get-started/direct-upload/). The [database connection](https://developers.cloudflare.com/pages/functions/bindings/#d1-databases) takes effect on redeploy. The installer checks for unrelated tables and sets up the Padel Riot tables in one transaction. Keep the database for Production only. Never point a preview at it.
+
+### Make a browser installer from source
+
+On a clean, trusted checkout, use Node.js 24 and run the following. The group organiser does not need to run these commands when given the resulting HTML file.
+
+```sh
+npm ci
+npm run build:kit
+```
+
+The output is `build/installer/cloudflare.html`. Give approved testers the **HTML file** so each can generate their own ZIP. Keep this installer separate from your app’s public files. It contains a prebuilt copy of the server as well as the client. A reviewer can run `npm run test:e2e` to exercise the generated ZIP with a local Pages server.
+
+## Automatic setup
+
+Download the approved private source ZIP or use a private checkout. [Install Node.js 24](https://nodejs.org/en/download) if needed. Unzip into a folder you plan to keep. On macOS, open **Install on Cloudflare.command**. On Windows, open **Install on Cloudflare.cmd**. Run only a trusted copy. If your computer blocks the launcher, the browser route also works.
+
+1. Confirm the installation. Sign in to Cloudflare in the browser. The temporary Wrangler login requests account and user details, Worker script access and D1 access. These permissions cover more than one project. Only continue if you trust the installer.
+2. Pick your Cloudflare account if prompted. The installer gives the Worker and database unique names, applies the database updates and uploads the site. If Cloudflare needs a first `workers.dev` address for the account, set it up in **Workers & Pages**, then reopen the same installer.
+3. The installer signs out of its isolated Wrangler session and checks the new address. It opens your private setup link in your browser. Bookmark the short **site address**, keep the first link private and follow the wizard below.
+
+The launchers install the locked dependencies in that folder. On Linux, or from an existing development checkout, run `npm ci` then `npm run cloudflare`. For a local check, run `npm run build` then `npm run test:install`. This builds a dry run and sends a trial deployment to a local test server with a disposable database. It never signs in to Cloudflare or publishes anything.
+
+### If you close the window
+
+Reopen the launcher in the **same folder** on the same computer. It can resume an interrupted installation. Once live, it opens the existing app. A new folder is for a new club.
+
+The installation record lives under `~/.local/share/padel-riot/` in a folder identified by the original checkout path. It holds the account and database IDs, the address and the first-use key. The launcher forgets that key when it next sees a claimed club. Keep the record private. The launcher uses a separate temporary login directory, attempts sign-out even after an error and removes its temporary files. Check your Cloudflare profile if the computer shut down mid-installation or sign-out was interrupted.
+
+## The five steps
+
+1. **Squad** — Choose a name and your nickname. You become the organiser.
+2. **Court** — Set the maximum squad size including yourself, and optionally the venue. The app shows how many players rotate out if everyone can play.
+3. **Rules** — Decide whether to enable chat, profile photos and uploading past results. All three switches start off. Initially only you can add history.
+4. **Recovery** — Save your organiser recovery link privately. If the page refreshes before you save, you can replace the link from this screen. A replacement invalidates the previous link.
+5. **Invite** — Create a separate invite and use **Copy for WhatsApp** or **Share invite**. People pick a nickname. Ask each person for their four digits privately, then check the request in the wizard or in **Squad → Admin**. Choose **Add first match** to paste a booking.
+
+That’s it. The person who usually replies “might be able to” now has two actual buttons.
+
+| Keep this private            | What it does                                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------------------------------- |
+| Setup code or installer link | Creates the first squad. Spent on creation, even if someone changes the code or deletes the squad. |
+| Organiser recovery link      | Restores organiser access. Anyone holding it can take over the squad.                              |
+| Personal device link         | Signs a second device in to an existing profile. Lasts ten minutes, one use.                       |
+
+**Only the group invite goes in the group chat.** It lasts 48 hours unless replaced or cancelled. A request needs approval before the player can see matches.
+
+## Troubleshooting
+
+- **Can’t find the app after upload.** Choose Cloudflare Pages for the browser ZIP. Keep the ZIP intact. A generic static file upload or the source ZIP won’t run the app.
+- **Connect your database.** Check the Production binding is called `DB` and redeploy after saving. If the database is unrelated or from a newer release, use a new empty database for a fresh install. Never clear an existing one to proceed.
+- **Code lost before setup.** With the browser installer, reopen it to generate a new ZIP and code. Redeploy that ZIP to the same project. With the desktop launcher, reopen it from the original folder. With the native template, replace the Worker’s `RIOT_SETUP_CODE` secret with a fresh random code and redeploy.
+- **Already set up.** Open your existing browser, follow a personal device link or use the recovery link. Changing the setup code cannot reclaim a squad.
+- **No notifications.** Each device needs its own alert permission. Use **My account → Alerts**. The automatic routes create a Web Push key on the first claim and keep it in the squad’s private database state.
+- **Updating.** [Back up and verify the database](archives.md#upgrade-an-existing-host). Use the existing project, database and origin. For Pages, upload the ZIP from a newer trusted installer to the same production project. For a desktop install, update the source in the same folder, run `npm ci` then `npm run cloudflare -- --update`. Keep existing deployment records. Reinstalling into an empty database starts with no history.
+
+## Public template
+
+Cloudflare’s [Deploy button](https://developers.cloudflare.com/workers/platform/deploy-buttons/) requires public source. The private beta deliberately uses the routes above. Once the owner approves publication, set `VITE_RIOT_DEPLOY_REPO` on the website build to the public GitHub or GitLab project address, such as `https://github.com/pete001/padel-riot`. This turns on the native button at `#install`. It does not change repository visibility.
+
+1. Open **Self-host** on the website. Save the code and choose **Deploy to Cloudflare**.
+2. Connect GitHub or GitLab. Make a private copy. Leave the suggested Worker and database bindings in place and paste the code into the **RIOT_SETUP_CODE** secret. Never use an account password here.
+3. Deploy and open **Visit**. Paste the same setup code and follow the wizard.
+
+Cloudflare reads the empty secret declaration in `.env.example`, the binding descriptions in `package.json` and the resource placeholders in `wrangler.jsonc`. It replaces the D1 ID and supplies the selected secrets. The deploy command applies migrations by the stable binding name `DB` before publishing. The template’s primary `workers.dev` URL is on, and version preview URLs are off.
+
+For a modified build, follow [the source offer instructions](demo.md#offer-the-corresponding-source).

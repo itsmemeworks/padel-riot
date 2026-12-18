@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { standalone, sourceUrl } from './edition'
+import { standalone, sourceUrl, deployment } from './edition'
 import {
   ChevronRight,
   Bell,
@@ -422,6 +422,7 @@ export function Landing() {
           <Brand />
           <span>{standalone ? 'Offline demo' : 'Private beta'}</span>
           <a href="#faq">FAQs</a>
+          {standalone ? <a href="#demo/setup">Try setup</a> : <a href="#install">Self-host</a>}
           <a href="#demo">Demo</a>
           {standalone ? <a href="#demo/admin">Try admin</a> : <a href="#app">Open app</a>}
           {sourceUrl && (
@@ -1011,7 +1012,11 @@ const faqs = [
   ],
   [
     'Can I run my own version?',
-    'Yes. The self-hosting guide covers setup, invites and backups. While the beta is private, you’ll need access to the repository to get started.',
+    standalone
+      ? 'Yes. One organiser sets up the squad and the rest join by invite. You can try all five steps with sample players here.'
+      : deployment
+        ? 'Yes. Deploy a copy to your Cloudflare account and open the organiser setup. Your friends only need an invite.'
+        : 'Yes. A single organiser can host the squad on Cloudflare. Try a practice run to see how setup and invites work.',
   ],
 ]
 function FAQ() {
@@ -1027,7 +1032,17 @@ function FAQ() {
               {q}
               <Plus />
             </summary>
-            <p>{a}</p>
+            <p>
+              {a}
+              {q === 'Can I run my own version?' && (
+                <>
+                  {' '}
+                  <a className="faq-link" href={standalone ? '#demo/setup' : '#install'}>
+                    {standalone ? 'Try organiser setup' : 'Set up on Cloudflare'}
+                  </a>
+                </>
+              )}
+            </p>
           </details>
         ))}
       </div>

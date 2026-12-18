@@ -45,6 +45,10 @@ assert.ok(read('CHANGELOG.md').includes(manifest.version), 'Add release notes fo
 let links = 0
 for (const file of files) {
   assert.ok(!lstatSync(file).isSymbolicLink(), 'Review symlink in source package')
+  if (file === '.env.example') {
+    assert.equal(read(file).trim(), 'RIOT_SETUP_CODE=', 'Never ship a populated setup code.')
+    continue
+  }
   assert.doesNotMatch(
     file,
     /(^|\/)(?:\.env(?:\.|$)|\.dev\.vars|\.openai\/|\.wrangler\/|\.sites-runtime\/|node_modules\/|host\.json|worker-secrets\.json|wrangler\.private|data\/|backups\/|secrets\/)|\.(?:bak|pem|key|pfx|db|sqlite(?:3)?(?:-.+)?|log|zip|tgz|har|m4a|wav|mp3)$/i,

@@ -21,6 +21,8 @@
     "server",
     "shared",
     "scripts/build-demo.ts",
+    "scripts/build-kit.ts",
+    "installer",
     "test",
     "vite.config.ts",
     "e2e",

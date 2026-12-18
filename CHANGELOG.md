@@ -1,5 +1,13 @@
 # Release notes
 
+## 0.1.0-beta.2 · Private organiser pilot
+
+- Host a squad on Cloudflare with the offline browser installer, or use the Mac and Windows launchers for automatic database creation. The native Cloudflare template is prepared for a future public release.
+- Set the name, size, venue and house rules with a live squad pass. Save your recovery link, invite your regulars and add the first booking. Try it in **Demo → Squad → Admin**.
+- One database accepts one first organiser. Repeat attempts and concurrent claims cannot reopen setup. Notification keys survive redeployment.
+- Open private links in a tab that already has the app open. The second navigation event no longer dismisses the join screen after the secret is removed.
+- The browser installer, Worker, Pages, Node server and offline demo have separate checks. [Read the Cloudflare setup guide](docs/cloudflare.md).
+
 ## 0.1.0-beta.1 · Private release candidate
 
 > “We’re about even, aren’t we?”

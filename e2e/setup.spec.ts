@@ -1,0 +1,233 @@
+import { test, expect, type Page } from '@playwright/test'
+import { randomBytes } from 'node:crypto'
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { createServer } from 'node:net'
+import { once } from 'node:events'
+
+const press = (p: Page, name: string) => p.getByRole('button', { name, exact: true }).click()
+async function fits(p: Page) {
+  await expect
+    .poll(() => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+    .toBe(true)
+}
+test('an organiser rehearses every step with long names, back navigation and no live requests', async ({
+  page,
+}) => {
+  const live: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('/api/riot')) live.push(r.method())
+  })
+  await page.setViewportSize({ width: 320, height: 700 })
+  await page.goto('/#demo/admin')
+  await page.getByRole('link', { name: 'Try organiser setup' }).click()
+  await page.getByLabel('Squad name').fill('W'.repeat(42))
+  await page.getByLabel('Your nickname').fill('A'.repeat(22))
+  await fits(page)
+  await press(page, 'Continue')
+  const size = page.getByLabel('Squad size')
+  await size.selectOption('4')
+  await expect(page.getByRole('button', { name: 'Remove one place' })).toBeDisabled()
+  await expect(page.getByText(/Four in, four on court/)).toBeVisible()
+  await press(page, 'Add one place')
+  await expect(page.getByText(/1 player sits out/)).toBeVisible()
+  await size.selectOption('16')
+  await expect(page.getByRole('button', { name: 'Add one place' })).toBeDisabled()
+  await expect(page.getByText(/12 players sit out/)).toBeVisible()
+  await page.getByLabel('Usual venue').fill('M'.repeat(80))
+  await fits(page)
+  await press(page, 'Continue')
+  await expect(page.getByRole('switch', { name: /past results/ })).not.toBeChecked()
+  await page.getByRole('switch', { name: /Match chat/ }).click()
+  await fits(page)
+  await press(page, 'Back')
+  await expect(size).toHaveValue('16')
+  await press(page, 'Back')
+  await expect(page.getByLabel('Squad name')).toHaveValue('W'.repeat(42))
+  await press(page, 'Continue')
+  await press(page, 'Continue')
+  await expect(page.getByRole('switch', { name: /Match chat/ })).toBeChecked()
+  await press(page, 'Preview squad')
+  await fits(page)
+  await press(page, 'Try saving the link')
+  await press(page, 'Continue to invites')
+  await press(page, 'Simulate an invite')
+  await fits(page)
+  await press(page, 'Approve')
+  await expect(page.getByText(/Sam’s in/)).toBeVisible()
+  await page.waitForTimeout(400)
+  await fits(page)
+  await page.getByRole('link', { name: 'Try a booking' }).click()
+  await expect(page.getByLabel('Playtomic share')).toBeVisible()
+  expect(live).toEqual([])
+})
+
+test('the private guide links to rehearsals and avoids offering a broken native deploy', async ({
+  page,
+}) => {
+  await page.goto('/#install')
+  await expect(page.getByRole('heading', { name: 'Your own clubhouse.' })).toBeVisible()
+  if (!process.env.VITE_RIOT_DEPLOY_REPO) {
+    await expect(page.getByRole('link', { name: 'Download private beta' })).toHaveAttribute(
+      'href',
+      /github\.com\/.+\.zip$/,
+    )
+    await expect(page.locator('a[href^="https://deploy.workers.cloudflare.com"]')).toHaveCount(0)
+  }
+  await fits(page)
+  await page.getByRole('link', { name: 'Try organiser setup first' }).click()
+  await expect(page.getByText('Practice run', { exact: true })).toBeVisible()
+  if (!process.env.VITE_RIOT_DEPLOY_REPO) {
+    await page.evaluate(() => {
+      document.documentElement.dataset.riotKit = 'on'
+      location.hash = '#install'
+    })
+    await expect(page.getByRole('link', { name: 'Start browser setup' })).toHaveAttribute(
+      'href',
+      '/cloudflare.html',
+    )
+    await page.getByText('Prefer automatic database setup?').click()
+    await expect(page.getByRole('link', { name: 'download the desktop installer' })).toBeVisible()
+    await fits(page)
+  }
+})
+
+test('fresh Cloudflare installation, recovery after refresh, first booking and private return', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(70000)
+  page.setDefaultTimeout(9500)
+  const folder = mkdtempSync(join(tmpdir(), 'riot-install-'))
+  const workerCLI = resolve('node_modules/wrangler/bin/wrangler.js')
+  const env = {
+    ...process.env,
+    WRANGLER_SEND_METRICS: 'false',
+    WRANGLER_HIDE_BANNER: 'true',
+    CLOUDFLARE_API_TOKEN: '',
+    CLOUDFLARE_API_KEY: '',
+  }
+  let dev: ChildProcess | undefined
+  try {
+    const server = createServer()
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    const addr = server.address()
+    if (typeof addr !== 'object' || !addr) throw Error('No port')
+    const root = 'http://127.0.0.1:' + addr.port
+    await new Promise<void>((resolve) => server.close(() => resolve()))
+    const setup = randomBytes(32).toString('base64url')
+    const vars = join(folder, '.env')
+    writeFileSync(vars, 'RIOT_SETUP_CODE=' + setup + '\n', { mode: 0o600 })
+    execFileSync(
+      process.execPath,
+      [workerCLI, 'd1', 'migrations', 'apply', 'DB', '--local', '--persist-to', folder],
+      { env, stdio: 'pipe' },
+    )
+    dev = spawn(
+      process.execPath,
+      [
+        workerCLI,
+        'dev',
+        '--ip',
+        '127.0.0.1',
+        '--port',
+        String(addr.port),
+        '--local',
+        '--inspector-port',
+        '0',
+        '--env-file',
+        vars,
+        '--persist-to',
+        folder,
+      ],
+      { env, stdio: 'ignore' },
+    )
+    await expect
+      .poll(
+        async () =>
+          fetch(root)
+            .then((r) => r.ok)
+            .catch(() => false),
+        { timeout: 22000 },
+      )
+      .toBe(true)
+    await page.goto(root)
+    await expect(page.getByRole('heading', { name: 'Unlock your clubhouse.' })).toBeVisible()
+    await page.getByLabel('Setup code', { exact: true }).fill('wrong')
+    await press(page, 'Unlock setup')
+    await expect(page.getByRole('alert')).toContainText('didn’t match')
+    await page.getByLabel('Setup code', { exact: true }).fill(setup)
+    await press(page, 'Unlock setup')
+    await page.getByLabel('Squad name').fill('Extra time')
+    await page.getByLabel('Your nickname').fill('Rae')
+    await press(page, 'Continue')
+    await page.getByLabel('Squad size').selectOption('5')
+    await page.getByLabel('Usual venue').fill('Riverside')
+    await press(page, 'Continue')
+    await press(page, 'Create squad')
+    await expect(page.getByText('Save your private link.')).toBeVisible()
+    await expect(page).toHaveURL(/\/welcome$/)
+    expect(
+      await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, location.href])),
+    ).not.toContain(setup)
+    await page.reload()
+    await expect(page.getByText('Did you save it?')).toBeVisible()
+    await press(page, 'Replace recovery link')
+    await expect(page.getByRole('button', { name: 'Copy recovery link' })).toBeVisible()
+    await press(page, 'Continue to invites')
+    await press(page, 'Create invite')
+    const invite = await page.getByLabel('Invite link').inputValue()
+    expect(invite).toContain('/#join/')
+    expect(invite).not.toContain(setup)
+    await page.getByRole('link', { name: 'Add first match' }).click()
+    await expect(page.getByLabel('Venue', { exact: true })).toHaveValue('Riverside')
+    await page.goto(root)
+    await expect(page.getByRole('button', { name: 'Add match', exact: true })).toBeVisible()
+    const guest = await browser.newPage()
+    guest.setDefaultTimeout(9500)
+    try {
+      await guest.goto(root)
+      await expect(guest.getByText(/Your clubhouse is ready/)).toBeVisible()
+      await expect(guest.getByText('Extra time', { exact: true })).toHaveCount(0)
+      await expect(guest.getByRole('button', { name: 'Unlock setup' })).toHaveCount(0)
+      await guest.goto(invite)
+      await guest.getByLabel('Your nickname').fill('Kim')
+      await press(guest, 'Request to join')
+      await expect(guest.locator('.big-code')).toBeVisible()
+    } finally {
+      await guest.close()
+    }
+  } finally {
+    if (dev && dev.exitCode === null && dev.signalCode === null) {
+      const exit = once(dev, 'exit')
+      dev.kill('SIGTERM')
+      await exit
+    }
+    rmSync(folder, { force: true, recursive: true })
+  }
+})
+
+test('opening private links in an existing tab keeps the correct screen and clears the secret', async ({
+  page,
+}) => {
+  const [key, group] = [randomBytes(32).toString('base64url'), '12345678-1010-4010-8010-123456781010']
+  await page.goto('/#app')
+  for (const [type, heading] of [
+    ['join', 'Join the squad'],
+    ['device', 'Link this device'],
+    ['recover', 'Recover organiser access'],
+    ['setup', 'Name your squad.'],
+  ]) {
+    await page.goto('/#' + type + '/' + (type === 'setup' ? '' : group + '/') + key)
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible()
+    await expect(page).toHaveURL(/#access$/)
+    expect(
+      await page.evaluate(() => JSON.stringify([history.state, sessionStorage, localStorage])),
+    ).not.toContain(key)
+    await page.goBack()
+    await expect(page.getByRole('heading', { name: 'Your clubhouses' })).toBeVisible()
+  }
+})

@@ -30,10 +30,12 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
     await owner.goto('/#create')
     await owner.getByLabel('Squad name').fill('Test Rallies')
     await owner.getByLabel('Your nickname').fill('Em')
+    await button(owner, 'Continue').click()
+    await button(owner, 'Continue').click()
     await owner.getByRole('switch', { name: /Match chat/ }).click()
     await button(owner, 'Create squad').click()
     await expect(owner.getByRole('heading', { name: 'Save your private link.' })).toBeVisible()
-    await button(owner, 'Continue').click()
+    await button(owner, 'Continue to invites').click()
     await button(owner, 'Create invite').click()
     const link = await owner.getByLabel('Invite link').inputValue()
     const [, group, token] = link.split('#join/').join('/').split('/').slice(-3)
@@ -61,7 +63,7 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
       const candidate = b.pending.find((p) => p.code === join.waiting?.code && p.name === name)!
       await op(ctx, { op: 'decide', group, id: candidate.id, accept: true })
     }
-    await button(owner, 'Home').click()
+    await owner.getByRole('link', { name: 'Go to squad' }).click()
     await button(owner, 'Add match').click()
     const day = shift(localTime().day, 5)
     await owner

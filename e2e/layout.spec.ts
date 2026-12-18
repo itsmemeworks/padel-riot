@@ -25,6 +25,7 @@ const paths = [
   'demo/squad',
   'demo/start',
   'create',
+  'install',
   'app',
   'top',
 ]
@@ -32,7 +33,13 @@ async function open(page: Page, path: string) {
   await page.goto('/#' + path)
   await page
     .locator(
-      path === 'top' ? '.site-nav' : path.startsWith('demo') ? '.app-section' : '.entry-card form',
+      path === 'install'
+        ? '.install-page'
+        : path === 'top'
+          ? '.site-nav'
+          : path.startsWith('demo')
+            ? '.app-section'
+            : '.entry-card form',
     )
     .first()
     .waitFor()

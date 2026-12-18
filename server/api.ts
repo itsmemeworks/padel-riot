@@ -53,6 +53,7 @@ type State = {
   invite?: Credential
   links?: Record<ID, Credential>
   recovery?: string
+  notificationKeys?: Keys
   privateKey: JsonWebKey
   handover?: { to: ID; until: number }
 }
@@ -62,6 +63,7 @@ export type Runtime = {
   gzip?: boolean
   operator?: boolean
   setupHash?: string
+  singleInstall?: boolean
   ip?: string
   secure?: boolean
   origin?: string
@@ -74,6 +76,7 @@ const uuid = z.string().uuid()
 const token = z.string().regex(/^[a-zA-Z0-9_-]{43}$/)
 const base = { group: uuid }
 const input = z.discriminatedUnion('op', [
+  z.object({ op: z.literal('verifySetup'), setup: z.string().min(1).max(180) }).strict(),
   z.object({ op: z.literal('create'), data: createInput }).strict(),
   z.object({ op: z.literal('join'), ...base, token, name: nickname }).strict(),
   z.object({ op: z.literal('device'), ...base, token }).strict(),
@@ -243,7 +246,7 @@ function snapshot(
       .filter((other) => other.player === d.player)
       .map(({ id, label, created, sub }) => ({ id, label, created, current: d.id === id, push: !!sub })),
     inviteUntil: owner ? s.invite?.until : undefined,
-    vapid: rt.keys?.publicKey,
+    vapid: (s.notificationKeys || rt.keys)?.publicKey,
     handover:
       s.handover && s.handover.until > now && (owner || d.player === s.handover.to)
         ? s.handover
@@ -273,12 +276,41 @@ async function currentView(rt: Runtime, u: URL, id: string, hash: string, at: nu
   }
   return { error: 'The squad is busy. Try opening it again.', errorCode: 'conflict' }
 }
-async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }>, at: number) {
-  const hash = await digest(a.data.setup || '')
+async function verifySetup(rt: Runtime, setup?: string) {
+  const hash = await digest(setup || '')
+  if (rt.singleInstall) {
+    requireOK(
+      !(await rt.store.occupied()),
+      'This clubhouse is already set up. Use an invite, device or recovery link.',
+    )
+    requireOK(
+      !!setup && compare(rt.setupHash, hash),
+      'That setup code didn’t match. Use the code from your Cloudflare setup.',
+    )
+    // All setup codes compete for one database-unique slot, even across deployments.
+    return 'cloudflare:first-squad'
+  }
   requireOK(
-    rt.operator || (!!a.data.setup && compare(rt.setupHash, hash)),
+    rt.operator || (!!setup && compare(rt.setupHash, hash)),
     'Use the private setup link supplied by your host.',
   )
+  return rt.operator ? null : hash
+}
+
+async function notificationKeys(subject: string): Promise<Keys> {
+  // Keep the Web Push signing key independent of both the setup code and draw receipts.
+  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
+    'sign',
+    'verify',
+  ])
+  const { d } = await crypto.subtle.exportKey('jwk', pair.privateKey)
+  const raw = await crypto.subtle.exportKey('raw', pair.publicKey)
+  const publicKey = b64(raw).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
+  return { publicKey, privateKey: d!, subject }
+}
+
+async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }>, at: number) {
+  const bootstrap = await verifySetup(rt, a.data.setup)
   const key = secret(),
     session = await sessionHash(rt, key),
     me = uid(),
@@ -295,11 +327,13 @@ async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }
     group: g,
     devices: [{ id: uid(), label: label(req), created: at, player: me, hash: session }],
     requests: [],
+    notificationKeys:
+      rt.singleInstall && !rt.keys ? await notificationKeys(new URL(req.url).origin) : undefined,
     privateKey: await crypto.subtle.exportKey('jwk', pair.privateKey),
     recovery: await digest(recovery),
   }
   requireOK(
-    await rt.store.insert(id, encode(s), rt.operator ? null : hash),
+    await rt.store.insert(id, encode(s), bootstrap),
     'This setup link was already used. Try a device or recovery link.',
   )
   return json(
@@ -321,22 +355,19 @@ async function signNew(s: State) {
   for (const r of unsigned)
     r.signature = b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, proofData(r)))
 }
-async function pushNotices(s: State, oldest: string | undefined, rt: Runtime) {
-  if (!rt.keys) return
+async function pushNotices(s: State, oldest: string | undefined, keys: Keys) {
   const list = s.group.notices
   const index = list.findIndex((n) => n.id === oldest)
   for (const n of list.slice(0, index < 0 ? list.length : index)) {
     const jobs = s.devices.filter((d) => d.sub && (!n.audience || n.audience.includes(d.player)))
     for (let i = 0; i < jobs.length; i += 4)
-      await Promise.allSettled(
-        jobs.slice(i, i + 4).map((d) => sendPush(d.sub!, n, s.group.id, rt.keys!)),
-      )
+      await Promise.allSettled(jobs.slice(i, i + 4).map((d) => sendPush(d.sub!, n, s.group.id, keys)))
   }
 }
 async function update(
   req: Request,
   rt: Runtime,
-  a: Exclude<Op, { op: 'create' }>,
+  a: Exclude<Op, { op: 'create' | 'verifySetup' }>,
   current: string,
   at: number,
 ) {
@@ -351,6 +382,7 @@ async function update(
       g = s.group
     requireOK(g, ACCESS)
     let initialBytes = s.archive && archiveSize(s.archive.space)
+    const keys = s.notificationKeys || rt.keys
     const before = g.notices[0]?.id
     s.requests = s.requests.filter((r) => r.until > at)
     const d = device(s, hash)
@@ -569,20 +601,20 @@ async function update(
             delete d.sub
             break
           }
-          requireOK(rt.keys, 'Push delivery is not configured for this host.')
+          requireOK(keys, 'Push delivery is not configured for this host.')
           for (const other of s.devices)
             if (other.sub?.endpoint === a.subscription.endpoint) delete other.sub
           d.sub = a.subscription as PushSubscription
           break
         }
         case 'testPush':
-          requireOK(d.sub && rt.keys, 'Enable alerts first.')
+          requireOK(d.sub && keys, 'Enable alerts first.')
           return json({
             sent: await sendPush(
               d.sub,
               { title: 'Your test alert arrived', body: '', at, id: uid(), read: [] },
               id,
-              rt.keys,
+              keys,
             ).catch(() => false),
           })
         case 'delete':
@@ -605,8 +637,8 @@ async function update(
     if (a.op === 'action' && initialBytes !== undefined)
       reserveSpace(rt.archiveBudget, initialBytes, s.archive!.space, a.action)
     if (!(await rt.store.save(id, row.rev, encode(s), delta))) continue
-    if (rt.keys && before !== g.notices[0]?.id) {
-      const p = pushNotices(s, before, rt)
+    if (keys && before !== g.notices[0]?.id) {
+      const p = pushNotices(s, before, keys)
       if (rt.defer) rt.defer(p)
       else await p
     }
@@ -663,7 +695,14 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
           if (!pending || s.requests.some((p) => p.session === hash && p.until > now()))
             groups.push({ id, name: s.group.name, pending })
         }
-        return json({ lobby: { operator: !!rt.operator, groups } })
+        const installation = rt.singleInstall
+          ? (await rt.store.occupied())
+            ? 'claimed'
+            : rt.setupHash
+              ? 'ready'
+              : 'missing'
+          : undefined
+        return json({ lobby: { operator: !!rt.operator, groups, installation } })
       }
       const id = u.searchParams.get('group')!,
         key = all.get(id)
@@ -700,12 +739,17 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       return json({ error: 'Check the fields and try again.', errorCode: 'invalid' }, 400)
     const a = data.data,
       at = now()
-    const gate = ['create', 'join', 'device', 'recover', 'testPush'].includes(a.op)
+    const gate = ['verifySetup', 'create', 'join', 'device', 'recover', 'testPush'].includes(a.op)
     const bucket = await digest(
       [gate ? 'access' : 'write', rt.ip || 'local', Math.floor(at / 60000)].join(':'),
     )
     if ((await rt.store.limit(bucket, at + 60_000, at)) > (gate ? 30 : 350))
       return json({ error: 'Lots of requests. Try again in a minute.' }, 429)
+    if (a.op === 'verifySetup') {
+      requireOK(rt.singleInstall, 'Use a private setup link on this host.')
+      await verifySetup(rt, a.setup)
+      return json({ verified: true })
+    }
     if (a.op === 'create') return await create(req, rt, a, at)
     const key = all.get(a.group)
     if (!gate && a.op !== 'leave') requireOK(key, ACCESS)
