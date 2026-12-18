@@ -22,9 +22,28 @@ test('an organiser rehearses every step with long names, back navigation and no 
   })
   await page.setViewportSize({ width: 320, height: 700 })
   await page.goto('/#demo/admin')
-  await page.getByRole('link', { name: 'Try organiser setup' }).click()
-  await page.getByLabel('Squad name').fill('W'.repeat(42))
-  await page.getByLabel('Your nickname').fill('A'.repeat(22))
+  const open = page.getByRole('link', { name: 'Try organiser setup' })
+  // Both forms have a Squad name field. Check what a keyboard user sees *in the
+  // same event*, before a delayed render could remove the previous form.
+  await open.evaluate(() => {
+    document.addEventListener(
+      'click',
+      () => {
+        document.body.dataset.visibleForm = document.querySelector('form.setup-fields')
+          ? 'wizard'
+          : 'admin'
+      },
+      { once: true },
+    )
+  })
+  await open.click()
+  expect(await page.locator('body').getAttribute('data-visible-form')).toBe('wizard')
+  await expect(page.getByRole('heading', { name: 'Name your squad.' })).toBeVisible()
+  const name = page.getByLabel('Squad name')
+  const nickname = page.getByLabel('Your nickname')
+  await name.fill('W'.repeat(42))
+  await nickname.fill('A'.repeat(22))
+  await expect(name).toHaveValue('W'.repeat(42))
   await fits(page)
   await press(page, 'Continue')
   const size = page.getByLabel('Squad size')
@@ -45,7 +64,8 @@ test('an organiser rehearses every step with long names, back navigation and no 
   await press(page, 'Back')
   await expect(size).toHaveValue('16')
   await press(page, 'Back')
-  await expect(page.getByLabel('Squad name')).toHaveValue('W'.repeat(42))
+  await expect(name).toHaveValue('W'.repeat(42))
+  await expect(nickname).toHaveValue('A'.repeat(22))
   await press(page, 'Continue')
   await press(page, 'Continue')
   await expect(page.getByRole('switch', { name: /Match chat/ })).toBeChecked()

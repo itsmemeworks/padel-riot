@@ -42,6 +42,7 @@
     "check:format": "prettier --check .",
     "check:release": "node scripts/check-release.mjs",
     "package:source": "node scripts/package-source.mjs",
+    "package:organiser": "node scripts/package-source.mjs --organiser",
     "test:years": "tsx test/years.ts && tsx test/years.ts --worker",
     "test:host": "node scripts/check-host.mjs",
     "test:worker": "node scripts/check-worker.mjs"

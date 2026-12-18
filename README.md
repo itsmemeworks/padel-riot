@@ -15,6 +15,8 @@
 
 One organiser needs a Cloudflare account. Everyone else needs an invite. If your group already has a name, you’ve finished the part most likely to take all evening.
 
+**Have the organiser kit?** Extract the ZIP and open **START HERE.html**. You can practise the five steps before signing in to Cloudflare.
+
 **[Start with the Cloudflare guide](docs/cloudflare.md).** The private beta includes a browser installer for anyone without GitHub or Node.js. You can also unzip the source on a computer with Node.js 24 and open **Install on Cloudflare** to create the app and database automatically.
 
 ![The organiser adjusts the number of players in a new squad, with a live preview of the club pass.](docs/screens/setup.png)

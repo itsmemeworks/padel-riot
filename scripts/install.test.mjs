@@ -4,10 +4,19 @@ import { readFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createHash, randomBytes } from 'node:crypto'
+import { welcome } from './organiser.mjs'
 import { configFor, deploymentURL, isolatedEnv, provision } from './cloudflare.mjs'
 const name = 'padel-riot-0123456789ab',
   db = '01234567-1111-4222-8333-556677889900'
 const domain = 'https://' + name + '.example.workers.dev'
+test('the private kit starts offline and keeps the installer, rehearsal and source separate', () => {
+  const html = welcome('0.1.0-beta.2')
+  assert.ok(html.includes('0.1.0-beta.2'))
+  assert.doesNotMatch(html, /<script|(?:src|href)="https?:/i)
+  const links = Array.from(html.matchAll(/href="Kit\/([^"]+)"/g), (m) => m[1])
+  assert.deepEqual(links, ['Cloudflare.html', 'Practice.html#demo/setup', 'Source.zip', 'Licences.txt'])
+  assert.throws(() => welcome('<invalid>'))
+})
 function harness(t) {
   const folder = mkdtempSync(join(tmpdir(), 'squad-test-'))
   t.after(() => rmSync(folder, { recursive: true, force: true }))

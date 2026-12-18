@@ -17,6 +17,18 @@ shasum -a 256 -c padel-riot-candidate.zip.sha256
 
 The command requires a successful workflow on that commit. It uses `git archive` and creates a local ZIP and SHA-256 file. It cannot publish, tag a release or change access. Check the ZIP contents separately and run `npm run check:release` from an extracted copy before installing anything.
 
+## Package the organiser kit
+
+To give an approved tester one download, run the following from the same clean checkout after installing the locked dependencies.
+
+```sh
+npm run package:organiser -- ../padel-riot-organiser.zip
+cd ..
+shasum -a 256 -c padel-riot-organiser.zip.sha256
+```
+
+This command checks the same commit and workflow as the source release. It builds an offline welcome page, a working rehearsal, a fresh installer, licences and the full corresponding source ZIP. Keep this bundle private during beta. Extract it and open **START HERE.html** to test both routes. The organiser will generate a separate personalised ZIP for Pages.
+
 ## Rehearse with another organiser
 
 Give an invited organiser the checked archive, checksum and [hosting guide](self-hosting.md). Ask them to follow the [first-install exercise](beta.md#first-install-exercise) without help. Record the first unclear step, fix the guide and repeat. Use the [archive rollback drill](archives.md#roll-back-safely) on an isolated copy.

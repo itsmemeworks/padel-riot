@@ -6,6 +6,8 @@ Only the organiser needs Cloudflare. Your friends just need a link and a nicknam
 
 ![A live preview of the Thursday Club alongside the organiser’s squad size and venue choices.](screens/setup.png)
 
+**Got the organiser kit?** Extract it on your computer, open **START HERE.html**, then choose **Practise first** or **Set up on Cloudflare**. The practice squad stays on your device. The installer creates the smaller ZIP that goes to Cloudflare.
+
 ## Pick a route
 
 | What you have                          | Where to begin                                                                               |

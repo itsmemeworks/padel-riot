@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom'
+
 // A native fragment navigation can load a second copy of the entire page
 // in iPhone Safari. Keep internal visits in the current document and let
 // the browser keep the URL, shareable links and Back/Forward history.
@@ -37,7 +39,9 @@ export function followFragment(e: MouseEvent) {
   )
     return
   e.preventDefault()
-  goto(a.hash)
+  // Commit the new page with the native link click. Otherwise the URL can point to
+  // setup while keyboard entry or autofill still targets the admin form underneath.
+  flushSync(() => goto(a.hash))
 }
 // A completed setup or a spent private link isn't a page to return to with Back.
 export function replaceRoute(path: string) {
