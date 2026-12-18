@@ -55,6 +55,51 @@ const quick = [
   '“Both of us said yours”',
   'Squad Wrapped',
 ]
+function Highlights() {
+  const tape = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const bar = tape.current!
+    const group = bar.firstElementChild!
+    const small = matchMedia('(max-width: 820px), (pointer: coarse)')
+    // Keep a steady reading speed as the font, language or viewport changes.
+    const measure = () => {
+      const speed = small.matches ? 32 : 46
+      bar.style.setProperty('--lap', group.getBoundingClientRect().width / speed + 's')
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(group)
+    let release = 0
+    const rest = () => {
+      if (!small.matches) return
+      if (!bar.hasAttribute('data-scrolling')) bar.setAttribute('data-scrolling', '')
+      clearTimeout(release)
+      release = window.setTimeout(() => bar.removeAttribute('data-scrolling'), 165)
+    }
+    window.addEventListener('scroll', rest, { passive: true })
+    window.addEventListener('touchmove', rest, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', rest)
+      window.removeEventListener('touchmove', rest)
+      clearTimeout(release)
+    }
+  }, [])
+  return (
+    <div className="tape" aria-hidden="true" ref={tape} dir="ltr">
+      {[0, 1].map((i) => (
+        <div key={i}>
+          {quick.map((label) => (
+            <span key={label} dir="auto">
+              <Zap fill="currentColor" />
+              {label}
+            </span>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function CTA({ secondary = true }: { secondary?: boolean }) {
   return (
     <div className="cta">
@@ -414,20 +459,7 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
               </button>
             </div>
           </section>
-          <div className="tape" aria-hidden="true">
-            <div>
-              {[0, 1].map((i) => (
-                <div key={i}>
-                  {quick.map((t) => (
-                    <span key={t}>
-                      <Zap fill="currentColor" />
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
+          <Highlights />
           <DrawSample
             group={clubNow}
             start={start}
@@ -587,7 +619,8 @@ function DrawSample({
               teams: team,
             }}
             time={preview || reduced ? 8500 : team ? 3000 + t * 0.84 : 2410 + (t % 4000) * 0.75}
-            paused={paused}
+            speed={0.84}
+            paused={paused || !seen}
           />
           <button
             type="button"

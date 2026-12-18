@@ -228,14 +228,90 @@ function Benched({ g, plan }: { g: Group; plan: DrawPlan }) {
     </div>
   )
 }
-function Reel({ index, g, plan, t }: { index: number; g: Group; plan: DrawPlan; t: number }) {
+// Project the front of an eight-sided wheel into each tile's transform.
+// A preserve-3d drum inside a clipped circle can expose the *back* of the
+// wheel in WebKit. These projections stay upright even on a tilted phone.
+function roll(steps: number, index: number) {
+  const frames: Keyframe[] = []
+  const end = steps * 8
+  for (let tick = 0; tick <= end; tick++) {
+    const distance = tick / 8 - steps + index
+    if (Math.abs(distance) > 1.5 && tick !== 0 && tick !== end) continue
+    const angle = (Math.max(-1.5, Math.min(1.5, distance)) * Math.PI) / 4
+    frames.push({
+      offset: tick / end,
+      transform: 'translate3d(0,' + 123 * Math.sin(angle) + '%,0) scaleY(' + Math.cos(angle) + ')',
+    })
+  }
+  return frames
+}
+// Tile zero is the locked player. All devices end on that same tile.
+function Drum({
+  g,
+  plan,
+  index,
+  elapsed,
+  duration,
+  paused,
+  speed,
+}: ReelProps & { elapsed: number; duration: number }) {
+  const drum = useRef<HTMLDivElement>(null)
+  const spin = useRef<Animation[]>([])
+  const steps = index % 2 ? 10 : 5
+  useLayoutEffect(() => {
+    const animations = Array.from(drum.current!.children, (tile, i) =>
+      tile.animate(roll(steps, i), {
+        duration,
+        easing: 'cubic-bezier(.22,.33,.36,1)',
+        fill: 'both',
+      }),
+    )
+    spin.current = animations
+    return () => {
+      for (const a of animations) a.cancel()
+      spin.current = []
+    }
+  }, [duration, steps])
+  useLayoutEffect(() => {
+    // Composite between React ticks. Seek on entry, pause and tab resumption.
+    const current = spin.current[0]?.currentTime
+    const seek = paused || current == null || Math.abs(Number(current) - elapsed) > 85
+    for (const a of spin.current) {
+      if (a.playbackRate !== speed) a.playbackRate = speed
+      if (seek) a.currentTime = elapsed
+      if (paused && a.playState !== 'paused') a.pause()
+      if (!paused && a.playState === 'paused') a.play()
+    }
+  }, [elapsed, paused, speed])
+
+  const locked = index % 2 ? [plan.four[0], plan.four[2]] : index === 2 ? [plan.four[0]] : []
+  const pool = plan.four
+    .filter((id) => !locked.includes(id))
+    .sort((a, b) => plan.eligible.indexOf(a) - plan.eligible.indexOf(b))
+  const first = pool.indexOf(plan.four[index])
+  return (
+    <div className="reel-window">
+      <div className="reel-drum" ref={drum}>
+        {Array.from({ length: steps + 1 }, (_, i) => {
+          const id = pool[(first + i) % pool.length]
+          return (
+            <div key={i} className="reel-tile">
+              <Avatar p={player(g, id)} decorative size={116} />
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+type ReelProps = { index: number; g: Group; plan: DrawPlan; paused: boolean; speed: number }
+function Reel({ t, ...props }: ReelProps & { t: number }) {
+  const { index, g, plan } = props
   const end = [1170, teamEnds - intro, 2420, teamEnds - intro][index]
   const start = [80, 2540, 1220, 2540][index]
   const done = t >= end,
-    hidden = t < start || (!done && index % 2 === 1 && t > 3750)
-  const racers = [...plan.four].sort((a, b) => plan.eligible.indexOf(a) - plan.eligible.indexOf(b))
-  const i = Math.floor((t - start) / 117)
-  const target = done ? plan.four[index] : racers[(i + index + 40) % 4]
+    hidden = t < start,
+    target = plan.four[index]
   return (
     <div className={'jersey ' + (done ? 'latched' : hidden ? 'hidden-slot' : 'reeling')}>
       <div className="reel-face">
@@ -244,22 +320,22 @@ function Reel({ index, g, plan, t }: { index: number; g: Group; plan: DrawPlan; 
             <img src="/ball.webp" alt="" />
             <span>?</span>
           </div>
-        ) : (
+        ) : done ? (
           <>
             <Avatar p={player(g, target)} size={116} />
-            {done && (
-              <span className="winner-tick">
-                <Check />
-              </span>
-            )}
+            <span className="winner-tick">
+              <Check />
+            </span>
           </>
+        ) : (
+          <Drum {...props} elapsed={t - start} duration={end - start} />
         )}
       </div>
       <b title={done ? name(g, target) : undefined}>{done ? name(g, target) : hidden ? '?' : '•••'}</b>
     </div>
   )
 }
-function PairPayoff({ g, plan, t }: { g: Group; plan: DrawPlan; t: number }) {
+function PairPayoff({ g, plan, t, paused, speed }: Omit<ReelProps, 'index'> & { t: number }) {
   const done = t >= teamEnds - intro
   const before = done ? history(g) : []
   return (
@@ -275,8 +351,8 @@ function PairPayoff({ g, plan, t }: { g: Group; plan: DrawPlan; t: number }) {
                 {n ? 'Violet' : 'Cobalt'}
               </div>
               <div className="jerseys">
-                <Reel index={a} g={g} plan={plan} t={t} />
-                <Reel index={a + 1} g={g} plan={plan} t={t} />
+                <Reel index={a} paused={paused} speed={speed} g={g} plan={plan} t={t} />
+                <Reel index={a + 1} paused={paused} speed={speed} g={g} plan={plan} t={t} />
               </div>
               <small>
                 {r
@@ -306,11 +382,13 @@ export function ShowStage({
   plan,
   time,
   paused = false,
+  speed = 1,
 }: {
   g: Group
   plan: DrawPlan
   time: number
   paused?: boolean
+  speed?: number
 }) {
   const t = Math.max(0, time),
     done = t >= finishAt(plan.teams)
@@ -354,7 +432,7 @@ export function ShowStage({
         {introNow ? (
           <CountIn t={t} />
         ) : plan.teams ? (
-          <PairPayoff g={g} plan={plan} t={t - intro} />
+          <PairPayoff paused={paused} speed={speed} g={g} plan={plan} t={t - intro} />
         ) : done ? (
           <Benched g={g} plan={plan} />
         ) : t < intro + 3150 ? (
@@ -600,7 +678,7 @@ export function PhoneShow({ g, paused }: { g: Group; paused: boolean }) {
     <div className="phone-loop" ref={ref} aria-hidden="true">
       {!reduced && (teams || bench) && (
         <div key={teams ? 'pairs' : 'bench'} className="film">
-          <ShowStage g={g} plan={plan} paused={paused} time={teams ? t - 3500 : t - 13700} />
+          <ShowStage g={g} plan={plan} paused={paused || !on} time={teams ? t - 3500 : t - 13700} />
           <span className="screen-footer">PADEL RIOT</span>
         </div>
       )}

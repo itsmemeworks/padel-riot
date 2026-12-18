@@ -559,20 +559,25 @@
   font-size: 1.55rem;
 }
 .tape > div,
-.tape > div > div,
 .tape span {
   display: flex;
   align-items: center;
   flex: none;
 }
 .tape > div {
-  animation: ticker 45s infinite linear;
   width: max-content;
+  min-width: 100%;
+  justify-content: space-around;
+  animation: ticker var(--lap, 50s) infinite linear;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.tape[data-scrolling] > div {
+  animation-play-state: paused;
 }
 .tape span {
   gap: 35px;
   margin-right: 35px;
-  transform: skew(-6deg);
   letter-spacing: 0.015em;
   white-space: nowrap;
 }
@@ -581,8 +586,11 @@
   height: 22px;
 }
 @keyframes ticker {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-100%, 0, 0);
   }
 }
 .stopped :is(.splash, .tape, .theatre, .poster) * {
