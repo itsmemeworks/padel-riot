@@ -52,7 +52,9 @@ test('landing examples run independently of a live clubhouse', async ({ page }) 
     picks.slice(0, 2).join(' & '),
     picks.slice(2).join(' & '),
   ])
-  await btn(page, 'Skip to result').click()
+  // The replay finishes on its own. A scrolling touch viewport may still
+  // be settling, so exercise the instant keyboard skip while it is on screen.
+  await btn(page, 'Skip to result').press('Enter')
   const locked = await page.locator('.end-score span').textContent()
   await btn(page, 'Reset').click()
   await btn(page, '1–2').click()

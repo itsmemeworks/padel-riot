@@ -82,12 +82,12 @@ export function ZoneField({
         ref={trigger}
         type="button"
         aria-expanded={open}
-        aria-labelledby={id + ' ' + id + '-zone'}
+        aria-describedby={id}
         className="zone-current"
         onClick={() => (open ? close() : toggle(true))}
       >
         <Globe2 aria-hidden="true" />
-        <b id={id + '-zone'}>{place(value)}</b>
+        <b>{place(value)}</b>
         <small>{utcLabel(at, value)}</small>
         <ChevronDown aria-hidden="true" />
       </button>

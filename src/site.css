@@ -617,6 +617,14 @@
       opacity 0.65s,
       transform 0.65s;
   }
+  /* Once a prediction is being entered, keep its controls stationary
+     even when a fast jump brought it into view during the entrance. */
+  .arrive.watch.tips-sample:focus-within,
+  .arrive.watch.tips-sample:has(.set-cast) {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
   .arrive.revealed {
     opacity: 1;
     transform: none;
