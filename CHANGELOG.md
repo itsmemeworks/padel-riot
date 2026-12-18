@@ -6,6 +6,7 @@
 
 - Choose English, Spanish, Italian, French, Portuguese, Dutch, German, Swedish, Danish or Finnish on the website and in the app. Use the globe to switch without losing the score you’re entering. [Try the Spanish demo](https://itsmemeworks.github.io/padel-riot/?lang=es#demo). Booking shares recognise more date and court formats.
 - Set a squad time zone or play away with a different clock on a single booking. Calendar imports, shared start times, score reviews and history exports all keep the court time. [Set the clock](docs/organiser.md#set-the-clock).
+- After a host update, open devices can reload from Home when the new interface is available. The prompt leaves score entry and team draws alone.
 - The team draw rolls through the player portraits and lands on the recorded pair. The moving strip pauses when you scroll on a phone.
 - [Meet other organisers](https://github.com/itsmemeworks/padel-riot/discussions/5) and get help with the first match.
 

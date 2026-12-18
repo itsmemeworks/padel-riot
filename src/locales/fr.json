@@ -1602,5 +1602,7 @@
   "Use a recording under 8 MB and up to one minute long.": "Choisis un enregistrement de moins de 8 Mo et d’une minute maximum.",
   "Couldn’t open that recording. Try MP3, M4A or WAV.": "Impossible d’ouvrir cet enregistrement. Essaie un fichier MP3, M4A ou WAV.",
   "Import a pack or choose your colours before inviting players.": "Importe un pack ou choisis tes couleurs avant d’inviter le groupe.",
-  "Demo changes stay in this browser. Use a sample pack on shared devices.": "Les changements de la démo restent dans ce navigateur. Sur un appareil partagé, utilise un pack d’exemple."
+  "Demo changes stay in this browser. Use a sample pack on shared devices.": "Les changements de la démo restent dans ce navigateur. Sur un appareil partagé, utilise un pack d’exemple.",
+  "A Padel Riot update is ready.": "Une mise à jour de Padel Riot est disponible.",
+  "Reload app": "Recharger l’appli"
 }

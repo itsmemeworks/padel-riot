@@ -1,0 +1,84 @@
+import { test, expect } from '@playwright/test'
+
+test('a host deployment can be dismissed or reloaded from Home without interrupting a draft', async ({
+  page,
+  baseURL,
+}) => {
+  const reply = await page.request.post('/api/riot', {
+    data: {
+      op: 'create',
+      data: {
+        name: 'Evening Club',
+        admin: 'Lou',
+        settings: {
+          capacity: 5,
+          history: false,
+          chat: true,
+          photos: false,
+          venue: 'The courts',
+          timeZone: 'Europe/Madrid',
+        },
+      },
+    },
+    headers: { 'X-Riot': '1', origin: baseURL! },
+  })
+  expect(reply.ok()).toBeTruthy()
+  const id = (await reply.json()).board.group.id
+  const home = '/#s/' + id
+  await page.goto(home + '/book')
+  const venue = page.getByLabel('Venue', { exact: true })
+  await venue.fill('Unsaved venue')
+  const reload = page.getByRole('button', { name: 'Reload app' })
+  const banner = page.locator('.host-update')
+  let probes = 0
+  let navigation = 0
+  let update = 'offline'
+  await page.route(baseURL + '/', (route) => {
+    if (route.request().isNavigationRequest()) {
+      navigation++
+      return route.continue()
+    }
+    probes++
+    if (update === 'offline') return route.abort()
+    if (update === 'gateway')
+      return route.fulfill({ contentType: 'text/html', body: '<html>Connection unavailable</html>' })
+    return route.fulfill({
+      contentType: 'text/html',
+      body:
+        '<html><head><script type="module" crossorigin src="/assets/index-' +
+        update +
+        '.js"></script></head></html>',
+    })
+  })
+  async function restore(n: number) {
+    await page.evaluate(() =>
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
+    )
+    await expect.poll(() => probes).toBe(n)
+  }
+  await restore(1)
+  await page.getByRole('button', { name: 'Home', exact: true }).click()
+  await expect(reload).toHaveCount(0)
+  update = 'gateway'
+  await restore(2)
+  await expect(reload).toHaveCount(0)
+  update = 'newEntry'
+  await restore(3)
+  await expect(reload).toBeVisible()
+  await banner.getByRole('button', { name: 'Close' }).click()
+  await expect(reload).toHaveCount(0)
+  await page.getByRole('button', { name: 'Add match', exact: true }).first().click()
+  await venue.fill('Second draft')
+  update = 'newerEntry'
+  await restore(4)
+  await expect(banner).toHaveCount(0)
+  await expect(venue).toHaveValue('Second draft')
+  expect(navigation).toBe(0)
+  await page.getByRole('button', { name: 'Home', exact: true }).click()
+  await expect(reload).toBeVisible()
+  await reload.click()
+  await expect.poll(() => navigation).toBe(1)
+  await expect(page.getByRole('heading', { name: 'Ready, Lou?' })).toBeVisible()
+  await expect(banner).toHaveCount(0)
+  expect(new URL(page.url()).hash).toBe('#s/' + id)
+})

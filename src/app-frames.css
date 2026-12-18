@@ -599,6 +599,28 @@
 .main-body > .hint {
   margin-top: 16px;
 }
+.app .hint.host-update {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 9px;
+  padding: 9px 12px 9px 18px;
+  font-weight: 720;
+}
+.host-update .btn {
+  min-height: 44px;
+}
+@media (max-width: 530px) {
+  .app .hint.host-update {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 12px 14px;
+  }
+  .host-update .icon-btn {
+    grid-area: 1/2;
+  }
+  .host-update .btn {
+    grid-column: 1/-1;
+  }
+}
 .app .pending {
   font-weight: 700;
 }

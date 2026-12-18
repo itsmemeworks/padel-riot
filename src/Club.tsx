@@ -30,7 +30,8 @@ import { BookingPage, HistoryPage } from './Booking'
 import { Match, MatchChat, AuditTrail } from './Match'
 import { Stats, Achievements, Wrapped } from './Stats'
 import { Cups } from './Cups'
-import { liveEntry } from './edition'
+import { liveEntry, standalone } from './edition'
+import { HostUpdate } from './HostUpdate'
 import { Squad, Account, Devices, Organiser, Invite, Alerts, Welcome, Kickoff } from './Controls'
 
 const nav = () =>
@@ -437,6 +438,7 @@ export default function Club(props: ClubProps) {
               </div>
             </header>
             <main className="bounds main-body">
+              {!standalone && !demo && <HostUpdate />}
               {demo && (
                 <div className="demo-bar">
                   <span>
