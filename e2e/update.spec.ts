@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Request } from '@playwright/test'
 
 test('a host deployment can be dismissed or reloaded from Home without interrupting a draft', async ({
   page,
@@ -51,10 +51,20 @@ test('a host deployment can be dismissed or reloaded from Home without interrupt
     })
   })
   async function restore(n: number) {
-    await page.evaluate(() =>
-      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })),
-    )
-    await expect.poll(() => probes).toBe(n)
+    // The route runs before the browser has received the response. A restore
+    // while a check is pending is deliberately coalesced with the first one.
+    const isProbe = (request: Request) =>
+      request.url() === baseURL + '/' && !request.isNavigationRequest()
+    const completed =
+      update === 'offline'
+        ? page.waitForEvent('requestfailed', isProbe)
+        : page.waitForEvent('requestfinished', isProbe)
+    await page.evaluate(() => {
+      for (let i = 0; i < 2; i++)
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+    })
+    await completed
+    expect(probes).toBe(n)
   }
   await restore(1)
   await page.getByRole('button', { name: 'Home', exact: true }).click()
