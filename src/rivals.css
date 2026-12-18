@@ -759,3 +759,25 @@
     margin: 0 2px;
   }
 }
+
+/* Keep the shared score and its two lines of chat in view, even on a phone. */
+.rival-section .face-card {
+  scroll-margin-block-start: 24px;
+}
+.thursday-chat .chat-caption {
+  flex-wrap: wrap;
+}
+.thursday-chat .chat-caption .btn {
+  margin-left: auto;
+  min-height: 42px;
+}
+.thursday-chat .chat-caption textarea {
+  flex: 1 0 100%;
+  min-width: 0;
+  color: var(--fg);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 8px;
+  font-size: 1rem;
+}

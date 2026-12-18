@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: First time contributing?
+    url: https://github.com/itsmemeworks/padel-riot/blob/main/CONTRIBUTING.md#your-first-contribution
+    about: Try the demo, suggest a change or edit a guide in your browser.
+  - name: Report a security issue privately
+    url: https://github.com/itsmemeworks/padel-riot/security/advisories/new
+    about: Use this for anything that could expose squad data or give someone access.

@@ -89,6 +89,15 @@ test('the offline installer makes a unique ZIP, boots on Pages and protects the 
     await page.goto(pathToFileURL(resolve('build/installer/cloudflare.html')).href)
     const code = await page.getByLabel('Your private setup code').inputValue()
     expect(code.length).toBe(29)
+    await page.getByRole('button', { name: 'Show code' }).click()
+    const revealed = page.getByLabel('Your private setup code')
+    await expect(revealed).toHaveValue(code)
+    expect(
+      await revealed.evaluate(
+        (el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+      ),
+    ).toBe(true)
+    await page.getByRole('button', { name: 'Hide code' }).click()
     const digest = createHash('sha256').update(code).digest('base64')
     const fits = async () =>
       expect(await page.evaluate(() => document.body.scrollWidth <= innerWidth)).toBe(true)

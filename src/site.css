@@ -1510,3 +1510,237 @@
     font-size: 0.75rem;
   }
 }
+
+/* Public website and hosting options */
+.public-nav {
+  gap: 22px;
+}
+.public-nav nav {
+  gap: clamp(16px, 2.1vw, 32px);
+}
+.site-launch,
+.site-git,
+.project-link,
+.host-future > div {
+  display: flex;
+  align-items: center;
+}
+.site-launch {
+  gap: 20px;
+}
+.site-launch .site-git,
+.project-link {
+  min-height: 44px;
+  gap: 8px;
+  font-weight: 700;
+  width: fit-content;
+  font-size: 1rem;
+  color: #f5f6ff;
+}
+.public-nav .top-open {
+  gap: 8px;
+}
+.hosting {
+  display: grid;
+  grid-template-columns: 0.91fr 1.09fr;
+  align-items: center;
+  gap: clamp(30px, 6vw, 105px);
+  padding-block: clamp(62px, 9vw, 126px);
+  border-bottom: 1px solid var(--edge);
+}
+.hosting .sell p {
+  max-width: 405px;
+}
+.hosting .project-link {
+  margin-top: 22px;
+}
+.host-choices {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 28px;
+  overflow: hidden;
+  min-width: 0;
+}
+.self-choice,
+.host-future {
+  padding: clamp(24px, 3.15vw, 46px);
+}
+.self-choice {
+  background:
+    linear-gradient(
+      120deg,
+      transparent 0 79%,
+      #ffffff1f 79% 79.4%,
+      transparent 79.4% 91%,
+      #ffffff1f 91% 91.4%,
+      transparent 91.4%
+    ),
+    linear-gradient(125deg, #1b48fd, #1536cb);
+}
+.self-choice > svg {
+  color: var(--lime);
+  margin-bottom: 18px;
+}
+.host-choices h3 {
+  font-size: clamp(1.45rem, 2.1vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.host-choices p {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  margin: 12px 0 0;
+  max-width: 450px;
+}
+.self-choice p {
+  color: #f2f5ff;
+  margin-bottom: 24px;
+}
+.host-rehearsal {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-left: 22px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+.host-future > div {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.host-future h3 {
+  font-size: 1.38rem;
+}
+.host-future span {
+  display: inline-block;
+  font-size: 0.875rem;
+  font-weight: 720;
+  padding: 5px 11px;
+  background: #b59aff21;
+  color: #d1baff;
+  border-radius: 999px;
+}
+@media (hover: hover) {
+  .public-nav .site-git:hover,
+  .project-link:hover,
+  .host-rehearsal:hover {
+    color: var(--lime);
+  }
+}
+@media (max-width: 1120px) {
+  .public-nav nav {
+    gap: 16px;
+    font-size: 0.91rem;
+  }
+  .public-nav,
+  .site-launch {
+    gap: 14px;
+  }
+  .site-git span {
+    display: none;
+  }
+  .site-launch .site-git {
+    justify-content: center;
+    width: 44px;
+  }
+  .public-nav .top-open {
+    padding-inline: 16px;
+  }
+}
+@media (min-width: 741px) and (max-width: 1020px) {
+  .public-nav nav a[href='#replay'],
+  .public-nav nav a[href='#faq'] {
+    display: none;
+  }
+  .public-nav nav {
+    gap: 14px;
+  }
+}
+@media (min-width: 741px) and (max-width: 815px) {
+  .public-nav nav a[href='#cup'] {
+    display: none;
+  }
+}
+@media (max-width: 915px) {
+  .self-choice .btn,
+  .host-rehearsal {
+    width: 100%;
+    justify-content: center;
+  }
+  .host-rehearsal {
+    margin: 8px 0 0;
+  }
+  .self-choice {
+    padding-bottom: 16px;
+  }
+}
+@media (max-width: 740px) {
+  .public-nav {
+    gap: 10px;
+  }
+  .site-launch {
+    gap: 8px;
+    margin-left: auto;
+  }
+  .public-nav .top-open {
+    margin: 0;
+    min-height: 44px;
+    padding: 8px 13px;
+  }
+  .public-nav .site-launch .site-git {
+    padding: 0;
+  }
+  .hosting {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .host-choices {
+    border-radius: 20px;
+  }
+  .host-choices p {
+    font-size: 1rem;
+  }
+  .host-future > div {
+    gap: 10px;
+  }
+  .host-future h3 {
+    font-size: 1.22rem;
+  }
+  .hosting .project-link {
+    margin: 12px auto 0;
+  }
+}
+@media (max-width: 430px) {
+  .public-nav,
+  .site-launch {
+    gap: 4px;
+  }
+  .public-nav .top-open svg {
+    display: none;
+  }
+  .public-nav .top-open {
+    padding-inline: 10px;
+  }
+  .host-future,
+  .self-choice {
+    padding-inline: 20px;
+  }
+}
+@media (max-width: 353px) {
+  .public-nav .brand {
+    font-size: 1rem;
+    gap: 5px;
+  }
+  .site .public-nav .brand span {
+    font-size: 1.13rem;
+  }
+  .site .public-nav .brand img {
+    width: 24px;
+    height: 24px;
+  }
+  .site .public-nav .top-open {
+    padding-inline: 8px;
+  }
+}

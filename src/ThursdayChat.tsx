@@ -1,6 +1,10 @@
 import { MessageCircle } from 'lucide-react'
 import { type Player } from '../shared/model.js'
-import { Avatar } from './ui.js'
+import { Avatar, Share } from './ui.js'
+import { showcase } from './edition'
+import { website } from '../shared/source'
+import { examples } from '../shared/demo'
+import type { Versus } from './Rivalries'
 
 // The two sides of a Thursday Club fixture. These snippets live on the public
 // example only, never in a squad's messages, activity feed or notifications.
@@ -15,24 +19,24 @@ const thursday: Record<string, Thread> = {
     ],
   },
   'Maya/Finn': {
-    rivals: ['Best of 19?', 'You said best of 17.'],
-    partners: ['You can leave the ones going out.', 'How far out are we talking?'],
+    rivals: ['That smash came back lovely off the glass.', 'I know. I was still celebrating.'],
+    partners: ['When I say “leave it”, I mean the ball.', 'I thought you meant the point.'],
   },
   'Ruby/Maya': {
     rivals: ['I was looking straight into the sun.', 'We finished at half nine in November.'],
-    partners: ['I’ll have the left tonight.', 'Good. I’ve been watching a video.'],
+    partners: ['You said you’d cover the middle.', 'I was there. So were you.'],
   },
   'Maya/Liv': {
     rivals: ['Same time Thursday?', 'Give me a minute. I’m still in the car park.'],
     partners: ['That last lob was lovely.', 'That was my smash.'],
   },
   'Nico/Maya': {
-    rivals: ['I’ve worked out how to beat you.', 'You’ve booked singles, haven’t you?'],
+    rivals: ['Any chance of a ball to my side next week?', 'You had all four in the warm-up.'],
     partners: ['Which one of us takes the middle?', 'Ideally one of us.'],
   },
   'Zoe/Maya': {
     rivals: ['Six each. Leave it there?', 'Already booked Thursday.'],
-    partners: ['You were really quiet today.', 'I was trying to breathe.'],
+    partners: ['You didn’t put a foot wrong in that set.', 'I was in the fridge. I didn’t hit a ball.'],
   },
   'Max/Maya': {
     rivals: ['Reckon I had you worried at 5–2.', 'You did. Our parking ran out at eight.'],
@@ -48,7 +52,7 @@ const thursday: Record<string, Thread> = {
   },
   'Liv/Finn': {
     rivals: ['That’s me one up.', 'You were very quiet about this table yesterday.'],
-    partners: ['It’s the calling we need to work on.', 'I did call it. You called it as well.'],
+    partners: ['We called every ball down the middle.', 'We both called “yours”, Liv.'],
   },
   'Finn/Nico': {
     rivals: ['Are we playing for coffees again?', 'I’ve brought a flask.'],
@@ -62,7 +66,7 @@ const thursday: Record<string, Thread> = {
     ],
   },
   'Max/Finn': {
-    rivals: ['Six all. Next one wins?', 'Put that in writing.'],
+    rivals: ['I nearly got that one out the side door.', 'You did. On the serve.'],
     partners: ['I’ll bring the balls.', 'New ones, or the ones that live in your boot?'],
   },
   'Ruby/Jay': {
@@ -94,7 +98,7 @@ const thursday: Record<string, Thread> = {
   },
   'Nico/Ruby': {
     rivals: ['You said you’d never played before.', 'With you.'],
-    partners: ['I’ll cover the back if you take the net.', 'How far back? You were in the doorway.'],
+    partners: ['That was meant to be a bandeja.', 'Ah. I thought you’d changed your mind halfway.'],
   },
   'Zoe/Ruby': {
     rivals: ['You were very good today.', 'Cheers. Can you approve the score?'],
@@ -117,17 +121,39 @@ const thursday: Record<string, Thread> = {
     partners: ['We’ve got to stop going for the same ball.', 'Fine. You have it Thursday.'],
   },
   'Zoe/Nico': {
-    rivals: ['I was a bit stiff for the first set.', 'I saw. I kept it low.'],
+    rivals: ['We need a plan for your lob.', 'Have you tried moving backwards?'],
     partners: ['Are you happy on the right?', 'Happier since you stopped coming over.'],
   },
   'Nico/Max': {
-    rivals: ['I’ll take a scrappy win.', 'You usually do.'],
+    rivals: ['That was a cracking drop shot.', 'Cheers. Caught it on the frame.'],
     partners: ['You can shout a bit louder if you like.', 'Court 4 heard me.'],
   },
   'Zoe/Max': {
     rivals: ['Five each. We’ve found our level.', 'Are you as disappointed as I am?'],
     partners: ['We looked quite good on that video.', 'I’ve cut a bit out.'],
   },
+}
+
+// Public links only resolve pairs with a fictional exchange. Never put a
+// squad identifier, install code, query string or live origin in a shared URL.
+export function samplePair(path: string): Versus | undefined {
+  if (!showcase) return
+  const parts = /^numbers\/(partners|rivals)\/([a-z]+)\/([a-z]+)$/.exec(path)
+  if (!parts) return
+  const a = examples.find((p) => p.name.toLowerCase() === parts[2])
+  const b = examples.find((p) => p.name.toLowerCase() === parts[3])
+  if (!a || !b || !(thursday[a.name + '/' + b.name] || thursday[b.name + '/' + a.name])) return
+  return { a: a.id, b: b.id, partners: parts[1] === 'partners' }
+}
+
+export function sampleLink(a: Player, b: Player, partners: boolean) {
+  return (
+    '#numbers/' +
+    (partners ? 'partners/' : 'rivals/') +
+    a.name.toLowerCase() +
+    '/' +
+    b.name.toLowerCase()
+  )
 }
 
 export function ThursdayChat({ a, b, partners }: { a: Player; b: Player; partners: boolean }) {
@@ -139,7 +165,20 @@ export function ThursdayChat({ a, b, partners }: { a: Player; b: Player; partner
     <aside className="thursday-chat" aria-label="Thursday Club sample chat">
       <div className="chat-caption">
         <MessageCircle size={15} />
-        Thursday Club <span>Sample chat</span>
+        {showcase ? (
+          <>
+            Sample chat
+            <Share
+              key={a.id + b.id + partners}
+              text={website + sampleLink(a, b, partners)}
+              label="Share pair"
+            />
+          </>
+        ) : (
+          <>
+            Thursday Club <span>Sample chat</span>
+          </>
+        )}
       </div>
       <div key={first.id + second.id + partners} className="chat-exchange">
         {[first, second].map((p, i) => (

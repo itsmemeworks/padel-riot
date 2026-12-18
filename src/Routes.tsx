@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Landing } from './Landing'
-import { standalone } from './edition'
+import { samplePair } from './ThursdayChat'
+import { standalone, showcase } from './edition'
 import { followFragment, routeEvent } from './navigation'
 export function Routes({ children }: { children: (route: string) => ReactNode }) {
   const [route, set] = useState(() =>
@@ -15,7 +16,12 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
       if (event instanceof HashChangeEvent && event.newURL !== location.href) return
       const path =
         location.hash.slice(1) || (document.documentElement.dataset.install === 'single' ? 'start' : '')
-      if (standalone && !/^(top|draw|numbers|replay|picks|cup|faq|demo(?:\/.*)?)?$/.test(path)) {
+      if (
+        standalone &&
+        !samplePair(path) &&
+        !(showcase && ['hosting', 'install'].includes(path)) &&
+        !/^(top|draw|numbers|replay|picks|cup|faq|demo(?:\/.*)?)?$/.test(path)
+      ) {
         history.replaceState({}, '', location.pathname + '#top')
         set('top')
       } else set(path)
@@ -32,16 +38,35 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
       window.removeEventListener('hashchange', onHash)
     }
   }, [])
-  const landing = ['', 'top', 'draw', 'numbers', 'replay', 'picks', 'cup', 'faq'].includes(route)
+  const pair = useMemo(() => samplePair(route), [route])
+  const landing =
+    !!pair ||
+    [
+      '',
+      'top',
+      'draw',
+      'numbers',
+      'replay',
+      'picks',
+      'cup',
+      'faq',
+      ...(showcase ? ['hosting'] : []),
+    ].includes(route)
   useEffect(() => {
     if (landing) {
-      requestAnimationFrame(() => {
-        const target = document.getElementById(route || 'top')
-        if (target) target.scrollIntoView()
+      const frame = requestAnimationFrame(() => {
+        if (pair) {
+          document
+            .querySelector('#numbers .face-card')
+            ?.scrollIntoView({ block: 'start', behavior: 'instant' })
+        } else {
+          document.getElementById(route || 'top')?.scrollIntoView()
+        }
       })
+      return () => cancelAnimationFrame(frame)
     }
-  }, [route, landing])
+  }, [route, landing, pair])
   if (route === 'opening') return <div className="app-loader">Opening your clubhouse…</div>
-  if (landing) return <Landing />
+  if (landing) return <Landing linkedPair={pair} />
   return children(route)
 }

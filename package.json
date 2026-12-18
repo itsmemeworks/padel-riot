@@ -5,6 +5,7 @@
   "description": "A private padel clubhouse for friends. One court, an open roster and a whole season of bragging rights.",
   "type": "module",
   "license": "AGPL-3.0-only",
+  "homepage": "https://itsmemeworks.github.io/padel-riot/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/itsmemeworks/padel-riot.git"
@@ -35,10 +36,11 @@
     "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
     "build:kit": "npm run build && tsx scripts/build-kit.ts",
     "build:demo": "tsx scripts/build-demo.ts",
+    "build:website": "tsx scripts/build-demo.ts --website",
     "start": "node build/server/node.js",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
-    "test:e2e": "npm run build:demo && npm run build:kit && playwright test",
+    "test:e2e": "npm run build:demo && npm run build:website && npm run build:kit && playwright test",
     "notices": "node scripts/notices.mjs",
     "check": "npm run typecheck && npm test && node scripts/notices.mjs --check && npm run build",
     "backup": "node scripts/snapshot.mjs backup",

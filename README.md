@@ -2,24 +2,27 @@
 
 **A self-hosted padel league for 4–16 mates.** Book one court, rotate the four, draw the pairs and keep score. The bench gets a prediction league of its own.
 
-> **Finn** · What time are we playing Thursday?<br />
-> **Maya** · Seven.<br />
-> **Finn** · I can do half seven.<br />
-> **Maya** · You booked it.
+> **Maya** · [That smash of yours](https://itsmemeworks.github.io/padel-riot/#numbers/rivals/maya/finn) won us about six points tonight.<br />
+> **Finn** · I was playing against you.<br />
+> **Maya** · I know.
 
-[What’s new](CHANGELOG.md) · [Organise a squad](docs/organiser.md) · [Cloudflare setup](docs/cloudflare.md) · [Run your own server](docs/self-hosting.md) · [Contribute](CONTRIBUTING.md)
+**[Visit the website](https://itsmemeworks.github.io/padel-riot/)** · **[Try the demo](https://itsmemeworks.github.io/padel-riot/#demo)** · **[Self-host on Cloudflare](https://itsmemeworks.github.io/padel-riot/#install)** · **[Make a first contribution](CONTRIBUTING.md#your-first-contribution)**
 
 ![Good mates. Bad losers. The animated Padel Riot website showing two pairs in the team reveal.](docs/screens/cover.png)
 
 ## Get your squad online
 
-One organiser needs a Cloudflare account. Everyone else needs an invite. If your group already has a name, you’ve finished the part most likely to take all evening.
+**[Practise the setup](https://itsmemeworks.github.io/padel-riot/#demo/setup)** with the Thursday Club. No account, no real invites. When you’re ready, one organiser needs a Cloudflare account and a GitHub or GitLab account. Everyone else just needs an invite.
+
+**[Get a setup code and launch Cloudflare](https://itsmemeworks.github.io/padel-riot/#install)** from your browser. Keep that tab open. Already have a code? Go straight to the template below.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot)
 
-1. **Make your own copy.** Connect GitHub or GitLab, keep your copy private and choose a **new** D1 database.
-2. **Save your setup code.** Generate 24 random letters and numbers in a password manager. Paste them into `RIOT_SETUP_CODE`. Keep this code for yourself.
-3. **Deploy and visit.** Enter the same code on your new site. The organiser wizard takes you through your squad, house rules, recovery link and invitations. Send the group invite to your mates. The recovery link stays with you.
+1. **Make a private copy.** Connect GitHub or GitLab. Tick **Create private Git repository**, choose **+ Create new** for D1 (your database) and turn off **Enable Preview builds**.
+2. **Paste your code** into `RIOT_SETUP_CODE`. Get it from the [setup page](https://itsmemeworks.github.io/padel-riot/#install) or generate 24 random letters and numbers in a password manager. Keep this code to yourself.
+3. **Deploy and visit.** Enter the same code on your new site. The wizard takes you through your squad, house rules, recovery link and invitations. Send the group invite to your mates. The recovery link stays with you.
+
+**Padel Riot Cloud is coming soon.** For now, you can self-host or play with the fictional squad in your browser.
 
 [Cloudflare walkthrough](docs/cloudflare.md#public-template) · [Prefer a desktop installer?](docs/cloudflare.md#automatic-setup) · [Already have the organiser kit?](docs/cloudflare.md#browser-setup)
 
@@ -29,14 +32,7 @@ One organiser needs a Cloudflare account. Everyone else needs an invite. If your
 
 Eight fictional players. Ninety-six matches. One ongoing disagreement about whether it hit the glass or the floor first.
 
-Try the [single-file offline demo](docs/demo.md), or run your own copy with Node.js 24 and npm. All the interactive links below open on your **local development server**.
-
-```sh
-npm ci
-npm run dev
-```
-
-Open [the website](http://127.0.0.1:5198/) and press **Play the draw**. Turn the sound on for the countdown, pick the final score and watch the sets. You can **Replay** the draw if you missed it. If you’re on your third replay, yes, those really are the teams.
+Open [the website](https://itsmemeworks.github.io/padel-riot/) and press **Play the draw**. Turn the sound on for the countdown, pick the final score and watch the sets. You can **Replay** the draw if you missed it. If you’re on your third replay, yes, those really are the teams.
 
 <p align="center">
   <img width="31%" src="docs/screens/draw.jpg" alt="The five players orbit the draw as the four places fill up.">
@@ -48,25 +44,46 @@ Open [the website](http://127.0.0.1:5198/) and press **Play the draw**. Turn the
 
 Maya leads Jay **11–9**. Jay has a different way of adding it up.
 
-[Pick any two players](http://127.0.0.1:5198/#numbers) and see what they’ve got to say for themselves. Press **Replay** to watch the lead change. Switch to **Partners** and suddenly Maya and Jay are all for playing together. They’ve won **11 of 14**.
+[Pick any two players](https://itsmemeworks.github.io/padel-riot/#numbers) and see what they’ve got to say for themselves. Press **Replay** to watch the lead change. Switch to **Partners** and suddenly Maya and Jay are all for playing together. They’ve won **11 of 14**.
 
 ![Maya leads Jay 11–9 on the rivalry grid. Jay calls it ten each, give or take. Maya suggests giving her one and taking one off him.](docs/screens/rivals.png)
 
 <details>
 <summary><strong>What about Ruby and Jay? They’ve played together seven times.</strong></summary>
 
-One win. They’ve had a word about the formation.
+[One win](https://itsmemeworks.github.io/padel-riot/#numbers/partners/ruby/jay). They’ve had a word about the formation.
 
 ![Ruby proposes a new formation. Jay suggests opposite sides of the net.](docs/screens/partners.png)
 
 </details>
 
+### From the group chat
+
+- [Liv and Finn](https://itsmemeworks.github.io/padel-riot/#numbers/partners/liv/finn) called every ball down the middle. Unfortunately, they both called “yours”.
+- [Maya and Zoe](https://itsmemeworks.github.io/padel-riot/#numbers/partners/maya/zoe) kept the errors down. Easy enough when the other pair stick you in the fridge and you barely touch a ball.
+- [Liv and Ruby](https://itsmemeworks.github.io/padel-riot/#numbers/rivals/liv/ruby) are still deciding how many lobs count as taking the mick.
+
+Pick any two faces on the grid and swap **Rivals** for **Partners**. There are 56 little conversations, all fictional. Tap **Share pair** to send that exact comparison to a mate.
+
 ### A few things to try before Thursday
 
-- **[Race through 96 results](http://127.0.0.1:5198/#replay).** Follow a player up the table. If you’re sharing a screenshot, you can stop the replay whenever you like.
-- **[Make a prediction](http://127.0.0.1:5198/#picks).** Three points for the winner, five for the exact score in sets. The reserves get their own table. It’s possible to win something in your slippers.
-- **[Play a season](http://127.0.0.1:5198/#demo/cups).** Four appearances each in the Mini Cup, twelve in the Full Cup. Collect badges, finish the season and share a monthly or yearly Wrapped.
-- **[Run the whole demo](http://127.0.0.1:5198/#demo).** Switch players and try approvals, corrections, chat, rotation and imports. Change the demo size under **My account**.
+- **[Race through 96 results](https://itsmemeworks.github.io/padel-riot/#replay).** Follow a player up the table. If you’re sharing a screenshot, you can stop the replay whenever you like.
+- **[Make a prediction](https://itsmemeworks.github.io/padel-riot/#picks).** Three points for the winner, five for the exact score in sets. The reserves get their own table. It’s possible to win something in your slippers.
+- **[Play a season](https://itsmemeworks.github.io/padel-riot/#demo/cups).** Four appearances each in the Mini Cup, twelve in the Full Cup. Collect badges, finish the season and share a monthly or yearly Wrapped.
+- **[Run the whole demo](https://itsmemeworks.github.io/padel-riot/#demo).** Switch players and try approvals, corrections, chat, rotation and imports. Change the demo size under **My account**.
+
+## Run it on your computer
+
+Install [Node.js 24](https://nodejs.org/en/download) and [Git](https://git-scm.com/downloads). In a terminal, run these lines in order.
+
+```sh
+git clone https://github.com/itsmemeworks/padel-riot.git
+cd padel-riot
+npm ci
+npm run dev
+```
+
+Open [your local copy](http://127.0.0.1:5198/). Press **Ctrl+C** in the terminal to stop it. You can also [build a single-file demo](docs/demo.md) that plays offline.
 
 ## Host on your own Node server
 
@@ -109,6 +126,10 @@ The browser suite puts six friends in separate sessions and checks they all saw 
 
 The same React components drive both the website and the app. Shared TypeScript rules handle rotation, scoring, Cups and statistics. The [API](server/README.md) supports a Node.js host with SQLite or a Worker with D1. See [security and reporting](SECURITY.md) before running a real squad.
 
-Found a bug or got an idea? [Here’s how to get involved](CONTRIBUTING.md).
+## Fancy helping out?
+
+[Report a problem](https://github.com/itsmemeworks/padel-riot/issues/new?template=bug.md), [suggest an idea](https://github.com/itsmemeworks/padel-riot/issues/new?template=idea.md) or [make your first edit](CONTRIBUTING.md#your-first-contribution) in the browser. A clearer sentence in the setup guide is a useful contribution. Leave real squad data out of public posts. For private reports, see [Security](SECURITY.md).
+
+[What’s new](CHANGELOG.md) · [Organiser’s guide](docs/organiser.md) · [Hosting guide](docs/self-hosting.md) · [Contributing](CONTRIBUTING.md)
 
 **Open-source beta** · [AGPL-3.0-only](LICENSE) · [Third-party notices](public/notices.txt) · [Fictional portraits, artwork and fonts](docs/assets.md)

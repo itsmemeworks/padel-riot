@@ -2,13 +2,33 @@
 
 If the draw puts you with the same person three Thursdays running, that’s possible. If it puts you with yourself, we’d love the steps to reproduce it.
 
-For a bug report, tell us the squad size, what you did, what you expected and which browser you used. For a feature, start with the bit of your weekly game that’s harder than it needs to be.
+## Your first contribution
 
-Fork the repository and work on a branch. Use fictional nicknames and invented booking references. Public examples must work without private league data. Keep real contacts, screenshots, voice recordings, access links and push subscriptions outside this project. Report sensitive issues through the [private process](SECURITY.md).
+You can help in five minutes, even if you’ve never written code.
+
+- **Try a match.** [Open the demo](https://itsmemeworks.github.io/padel-riot/#demo) on your phone. Can you find out who’s sitting out and make a prediction? If you get stuck, [tell us where](https://github.com/itsmemeworks/padel-riot/issues/new?template=bug.md). A short description is enough.
+- **Try organising.** [Practise setting up a squad](https://itsmemeworks.github.io/padel-riot/#demo/setup). If a step is confusing, suggest the words you’d like to see or edit the [organiser guide](docs/organiser.md).
+- **Pitch an idea.** [Open an issue](https://github.com/itsmemeworks/padel-riot/issues/new?template=idea.md) about something your group does every week. An issue is a public conversation about a problem or an idea. [Check existing issues](https://github.com/itsmemeworks/padel-riot/issues) first in case someone has already started one.
+
+Please use invented names and bookings. Public posts, screenshots and files must leave out real contact details, invitations, scores from private squads, recordings, recovery links and device subscriptions. If you think someone’s data or access is at risk, [report it privately](SECURITY.md).
+
+### Edit a guide in your browser
+
+1. Sign in to GitHub. Open the file you’d like to improve, such as [the organiser guide](https://github.com/itsmemeworks/padel-riot/blob/main/docs/organiser.md), and select the pencil icon.
+2. If GitHub asks you to **fork**, accept. A fork is your own copy of the project. You can safely try things there.
+3. Make one small change. Use **Preview** to check the result. Choose **Commit changes** and write a short summary, such as “Explain which link goes in the group chat”. If offered a choice, create a new branch.
+4. Choose **Propose changes** or **Create pull request**. Check the comparison goes from your branch into `itsmemeworks/padel-riot` on `main`. A pull request asks the team to review your edit before it goes into the shared project.
+5. Say what you changed and how you checked it. “I previewed the guide and followed the link” is enough for a link fix. GitHub runs automated checks. If one fails or needs maintainer approval, leave a comment and we can help.
+
+### Small code changes
+
+Want to write a better return for a smash? [Try the rivalries grid](https://itsmemeworks.github.io/padel-riot/#numbers), pick two players, then switch to **Partners**. Their two-line exchanges live in [ThursdayChat.tsx](src/ThursdayChat.tsx). Pick one pair, keep the score accurate and check their conversation in both modes.
+
+For bigger changes, talk through the idea in an issue first so we can help work out what to test.
 
 ## Writing for the squad
 
-Write the way you’d message someone you play with every week. A little detail goes further than a punchline. “Same time Thursday?” is usually enough.
+Write the way you’d message someone you play with every week. A little detail goes further than a punchline. “We both called yours” tells us exactly what happened.
 
 Keep the jokes in the examples. A real player should never look like they said something they didn’t. Bookings, scores, alerts, permissions and recovery steps need a straight answer.
 
@@ -16,7 +36,19 @@ The [Thursday Club conversations](src/ThursdayChat.tsx) use the fictional websit
 
 ## Development
 
-Use Node.js 24, `npm ci` and `npm run dev`. Open `http://127.0.0.1:5198/`. For a different port run `PORT=5200 npm run dev`. The in-memory server binds to loopback. Use a separate browser profile for each test player. A second tab in the same browser shares cookies.
+Install [Git](https://git-scm.com/downloads) and [Node.js 24](https://nodejs.org/en/download). Use **Fork** on the [project page](https://github.com/itsmemeworks/padel-riot) and copy your fork’s HTTPS address from **Code**. Replace `YOUR-USERNAME` below with your GitHub name.
+
+```sh
+git clone https://github.com/YOUR-USERNAME/padel-riot.git
+cd padel-riot
+git switch -c improve-squad-guide
+npm ci
+npm run dev
+```
+
+Open [your local copy](http://127.0.0.1:5198/). Stop the server with **Ctrl+C**. When you’re happy with your changes, use `git status` to review the files. Commit just the ones you intended to change, then run `git push -u origin improve-squad-guide`. Open your fork in GitHub and choose **Compare & pull request**.
+
+For a different port run `PORT=5200 npm run dev`. The in-memory server binds to loopback. Use a separate browser profile for each test player. A second tab in the same browser shares cookies.
 
 | Directory          | Responsibility                                                                          |
 | ------------------ | --------------------------------------------------------------------------------------- |
@@ -30,6 +62,8 @@ Use Node.js 24, `npm ci` and `npm run dev`. Open `http://127.0.0.1:5198/`. For a
 Change the shared rules and enforce permissions on the server. Add tests for allowed and rejected actions, fresh and stale revisions, and the 4, 5 and 16 player cases. Add a new numbered migration for schema changes. Never edit applied migrations in place. Keep the API response filtered for each recipient.
 
 ## Checks before review
+
+For a guide edit, preview it and follow any links you changed. For code, start with `npm run check` and try the affected screen. Let us know what you tried and where you could use help. Here’s how to run the full set locally.
 
 ```sh
 npm run check:format

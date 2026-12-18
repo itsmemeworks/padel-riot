@@ -1,9 +1,9 @@
-## What changes for the squad?
+## What will be easier for the next person?
+
+<!-- A sentence is fine. If this solves an issue, link it here. -->
 
 ## How did you check it?
 
-Mention the group sizes, devices and commands you tried. Include anything that still needs testing.
+<!-- A guide edit might just need a preview and a link check. For an app change, mention the devices, group sizes or tests you tried. Say where you’d like help. -->
 
-- [ ] I used fictional examples and kept real player details, credentials and recovery links out of the change.
-- [ ] I checked the affected flows on a narrow screen and with a keyboard.
-- [ ] If stored data changes, I tested an upgrade and a restore and documented how to roll back.
+<!-- Please use fictional examples. Leave out private links, codes and real player details. For interface changes, try a narrow screen and a keyboard. For stored data changes, describe the upgrade, restore and rollback checks. -->

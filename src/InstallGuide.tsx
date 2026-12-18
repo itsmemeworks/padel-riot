@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Check,
   Clipboard,
   Cloud,
   CloudCheck,
-  Eye,
-  EyeOff,
   FlaskConical,
   FolderOpen,
   KeyRound,
@@ -16,6 +14,7 @@ import {
   LockKeyhole,
 } from 'lucide-react'
 import { newInstallCode } from '../shared/install'
+import { SetupCode } from './SetupCode'
 import { Brand } from './ui'
 import { deployment } from './edition'
 import { upstream } from '../shared/source'
@@ -24,6 +23,7 @@ const sourceZip = upstream + '/archive/refs/heads/main.zip'
 
 function TemplateLaunch({ url }: { url: string }) {
   const [code] = useState(newInstallCode)
+  const input = useRef<HTMLTextAreaElement>(null)
   const [copied, set] = useState(false),
     [show, reveal] = useState(false),
     [manual, select] = useState(false)
@@ -31,37 +31,26 @@ function TemplateLaunch({ url }: { url: string }) {
     try {
       await navigator.clipboard.writeText(code)
       set(true)
+      select(false)
     } catch {
       reveal(true)
+      set(false)
       select(true)
+      requestAnimationFrame(() => {
+        input.current?.focus()
+        input.current?.select()
+      })
     }
   }
   return (
     <>
-      <div className="setup-code">
-        <label htmlFor="new-code">Your private setup code</label>
-        <input
-          id="new-code"
-          readOnly
-          autoComplete="off"
-          type={show ? 'text' : 'password'}
-          value={code}
-          onFocus={(e) => e.target.select()}
-        />
-        <button
-          type="button"
-          onClick={() => reveal(!show)}
-          aria-label={show ? 'Hide code' : 'Show code'}
-        >
-          {show ? <EyeOff size={20} /> : <Eye size={20} />}
-        </button>
-      </div>
+      <SetupCode code={code} visible={show} reveal={reveal} input={input} />
       <button className="btn soft" onClick={copy}>
         {copied ? <Check /> : <Clipboard />}
         {copied ? 'Code copied' : 'Copy setup code'}
       </button>
       <p className="setup-note" role="status">
-        {manual ? 'Select and copy the code above. ' : ''}Save it privately. It’s generated here in your
+        {manual && show ? 'Copy the selected code. ' : ''}Save it privately. It’s generated here in your
         browser and disappears if you reload.
       </p>
       <a className="btn primary" href={url} target="_blank" rel="noreferrer">
@@ -86,8 +75,13 @@ export function InstallGuide() {
         ],
         [
           Cloud,
-          'Sign in and deploy',
-          'Connect GitHub or GitLab. Make a private copy, choose a new D1 database and paste your code into RIOT_SETUP_CODE.',
+          'Make a private copy',
+          'Connect GitHub or GitLab and tick “Create private Git repository”. Give your club a unique project name.',
+        ],
+        [
+          CloudCheck,
+          'Deploy your site',
+          'Choose “+ Create new” for D1. Paste your code into RIOT_SETUP_CODE. Turn off “Enable Preview builds” and select Deploy.',
         ],
         [
           Users,
@@ -158,7 +152,7 @@ export function InstallGuide() {
             <>
               <TemplateLaunch url={deployment} />
               <details className="setup-help">
-                <summary>No GitHub or GitLab account?</summary>
+                <summary>Prefer to skip the Git connection?</summary>
                 <p>
                   <a href={sourceZip} rel="noreferrer">
                     Download the desktop installer

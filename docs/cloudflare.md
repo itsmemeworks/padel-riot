@@ -2,7 +2,7 @@
 
 Only the organiser needs Cloudflare. Your friends just need a link and a nickname. One installation runs one squad of 4–16 players, with London time for bookings.
 
-**Try it first** in the demo under **Squad → Admin → Try organiser setup**. The practice run uses fictional players and never sends an invite.
+**[Try it first](https://itsmemeworks.github.io/padel-riot/#demo/setup)** in the demo under **Squad → Admin → Try organiser setup**. The practice run uses fictional players and never sends an invite.
 
 ![A live preview of the Thursday Club alongside the organiser’s squad size and venue choices.](screens/setup.png)
 
@@ -89,13 +89,15 @@ That’s it. The person who usually replies “might be able to” now has two a
 
 ## Public template
 
-1. **Save a setup code.** If you started on **Self-host**, save the generated code. If you started on GitHub, use a password manager to generate 24 random letters and numbers. Never reuse a password.
-2. **[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot).** Sign in to Cloudflare and connect GitHub or GitLab. Give the project a unique name and keep your new repository private. Choose a fresh D1 database for `DB`. Paste the code into the **RIOT_SETUP_CODE** secret.
-3. **Check and deploy.** Keep the build and deploy commands (`npm run build` and `npm run deploy`). Click **Deploy**. Once the build finishes, choose **Visit** and paste the same code. Follow [the five steps](#the-five-steps). Bookmark your site so you can get back to it without running the installer again.
+1. **Save a setup code.** Open [Self-host](https://itsmemeworks.github.io/padel-riot/#install) in a separate tab and save the generated code. You can also generate 24 random letters and numbers with a password manager. Never reuse a password.
+2. **[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot).** Choose **New GitHub connection** or **New GitLab connection** if your account isn’t linked. Tick **Create private Git repository** and give your project a unique name. If you prefer to avoid a Git connection, use the [desktop installer](#automatic-setup).
+3. **Choose your database.** Under **Select D1 database**, pick **+ Create new**. Keep the suggested location. Paste your code into **RIOT_SETUP_CODE** and leave **RIOT_INSTALL** set to `single`.
+4. **Check and deploy.** Keep the build and deploy commands (`npm run build` and `npm run deploy`). Turn off **Enable Preview builds**. You only need your main site for a squad. Choose **Deploy**.
+5. **Open the site.** Once the build finishes, choose **Visit** and paste the same code. Follow [the five steps](#the-five-steps). Bookmark your site so you can get back to it without running the installer again.
 
 The [Deploy button](https://developers.cloudflare.com/workers/platform/deploy-buttons/) copies this project into your Git account. Cloudflare connects that copy to your Worker. Review changes in your copy before pushing to its production branch.
 
-Cloudflare reads the empty secret declaration in `.env.example`, the binding descriptions in `package.json` and the resource placeholders in `wrangler.jsonc`. It replaces the D1 ID and supplies the selected secrets. The deploy command applies migrations by the stable binding name `DB` before publishing. The template’s primary `workers.dev` URL is on, and version preview URLs are off.
+Cloudflare reads the empty secret declaration in `.env.example`, the binding descriptions in `package.json` and the resource placeholders in `wrangler.jsonc`. It replaces the D1 ID and supplies the selected secrets. The deploy command applies migrations by the stable binding name `DB` before publishing. The template enables the primary `workers.dev` address and disables version URLs. [Preview builds for other branches](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/) are controlled by the separate switch in Cloudflare.
 
 For a modified build, follow [the source offer instructions](demo.md#offer-the-corresponding-source).
 

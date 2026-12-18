@@ -2,8 +2,11 @@
 
 ## 0.1.0-beta.3 · Open-source beta
 
+- [Play the website](https://itsmemeworks.github.io/padel-riot/) with the Thursday Club. Pair up two players or put them on opposite sides of the net to see their record and their version of events.
+- [First time contributing?](CONTRIBUTING.md#your-first-contribution) Try a browser edit, report a confusing step or run the app on your computer.
+- Setup codes now wrap on narrow screens and support manual copying if clipboard access is blocked.
 - Set up your own squad from [the public template](docs/cloudflare.md#public-template). The organiser saves one code, chooses a new database and runs the wizard on their own address.
-- The self-hosting page generates a code in the browser and offers the desktop installer for organisers without a Git account. Try the setup in the demo before connecting anything.
+- The self-hosting page generates a code in the browser and offers the desktop installer for organisers who prefer to skip the Git connection. Try the setup in the demo before connecting anything.
 - The code is open under [AGPL-3.0-only](LICENSE). Squad data stays with the host. Use [private reporting](SECURITY.md) for security issues.
 
 ## 0.1.0-beta.2 · Private organiser pilot

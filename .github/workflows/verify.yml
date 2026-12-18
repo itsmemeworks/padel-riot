@@ -79,3 +79,25 @@ jobs:
       - run: npm ci
       - run: npx --no-install playwright install --with-deps chromium webkit
       - run: npm run test:e2e
+      - name: Package the tested website
+        if: github.repository == 'itsmemeworks/padel-riot' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build/website
+
+  website:
+    name: Publish the website
+    if: github.repository == 'itsmemeworks/padel-riot' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [history, verify, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish on GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

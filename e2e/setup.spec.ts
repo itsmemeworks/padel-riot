@@ -98,7 +98,13 @@ test('self-hosting keeps the code local and offers a rehearsal and alternative i
     await expect(code).toHaveValue(/^(?:[A-Z2-9]{4}-){5}[A-Z2-9]{4}$/)
     const first = await code.inputValue()
     await press(page, 'Show code')
-    await expect(code).toHaveAttribute('type', 'text')
+    await expect(code).toHaveValue(first)
+    await expect(code).toHaveAttribute('wrap', 'soft')
+    expect(
+      await code.evaluate(
+        (el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+      ),
+    ).toBe(true)
     await press(page, 'Hide code')
     await expect(code).toHaveAttribute('type', 'password')
     await expect(deploy).toHaveAttribute('href', 'https://deploy.workers.cloudflare.com/?url=' + project)
@@ -117,7 +123,21 @@ test('self-hosting keeps the code local and offers a rehearsal and alternative i
     ).toBe(false)
     await page.reload()
     await expect(code).not.toHaveValue(first)
-    await page.getByText('No GitHub or GitLab account?').click()
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }),
+    )
+    await press(page, 'Copy setup code')
+    await expect(page.getByText(/Copy the selected code/)).toBeVisible()
+    await expect
+      .poll(() =>
+        code.evaluate(
+          (el: HTMLTextAreaElement) => el.selectionStart === 0 && el.selectionEnd === el.value.length,
+        ),
+      )
+      .toBe(true)
+    await expect(page.getByText(/Create private Git repository/)).toBeVisible()
+    await expect(page.getByText(/Enable Preview builds/)).toBeVisible()
+    await page.getByText('Prefer to skip the Git connection?').click()
   } else {
     await expect(deploy).toHaveCount(0)
   }
@@ -207,8 +227,16 @@ test('fresh Cloudflare installation, recovery after refresh, first booking and p
     await page.getByLabel('Setup code', { exact: true }).fill('wrong')
     await press(page, 'Unlock setup')
     await expect(page.getByRole('alert')).toContainText('didn’t match')
-    await page.getByLabel('Setup code', { exact: true }).fill(setup)
-    await press(page, 'Unlock setup')
+    const entry = page.getByLabel('Setup code', { exact: true })
+    await entry.fill(setup)
+    await press(page, 'Show code')
+    await expect(entry).toHaveValue(setup)
+    expect(
+      await entry.evaluate(
+        (el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+      ),
+    ).toBe(true)
+    await entry.press('Enter')
     await page.getByLabel('Squad name').fill('Extra time')
     await page.getByLabel('Your nickname').fill('Rae')
     await press(page, 'Continue')

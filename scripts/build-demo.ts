@@ -1,10 +1,12 @@
 import { build } from 'vite'
-import { sourceForBuild } from '../shared/source.js'
+import { sourceForBuild, deployForBuild, upstream, website } from '../shared/source.js'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 const root = process.cwd()
-const out = resolve('build/demo/index.html')
+const publicPage = process.argv.includes('--website')
+const target = publicPage ? 'build/website' : 'build/demo'
+const out = resolve(target, 'index.html')
 const str = (p: string) => readFileSync(resolve(root, p), 'utf8')
 const inline = (f: string, mime: string) =>
   'data:' + mime + ';base64,' + readFileSync(resolve(root, 'public', f)).toString('base64')
@@ -35,7 +37,10 @@ const built = await build({
   logLevel: 'error',
   define: {
     __RIOT_STANDALONE__: 'true',
-    __RIOT_SOURCE_URL__: JSON.stringify(sourceForBuild(process.env.VITE_RIOT_SOURCE_URL)),
+    __RIOT_SOURCE_URL__: JSON.stringify(
+      sourceForBuild(process.env.VITE_RIOT_SOURCE_URL) || (publicPage ? upstream : ''),
+    ),
+    __RIOT_DEPLOY_URL__: JSON.stringify(publicPage ? deployForBuild() : ''),
     'process.env.NODE_ENV': '"production"',
   },
   plugins: [plugin],
@@ -85,22 +90,40 @@ const notes = [
   .join('\n\n')
   .replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;')
+const title = publicPage
+  ? 'Padel Riot · A padel league for your mates'
+  : 'Padel Riot · Play the offline demo'
+const description =
+  'Draw the teams, rotate the bench and settle the score. Try 96 matches with the Thursday Club or self-host your own padel league for 4–16 friends.'
+const metadata = publicPage
+  ? `
+<link rel="canonical" href="${website}">
+<meta name="description" content="${description}">
+<meta property="og:title" content="${title}">
+<meta property="og:type" content="website">
+<meta property="og:description" content="${description}">
+<meta property="og:url" content="${website}">
+<meta property="og:image" content="${website}cover.png">
+<meta property="og:image:alt" content="The Thursday Club reveals its teams in Padel Riot">
+<meta name="twitter:card" content="summary_large_image">`
+  : '<meta name="robots" content="noindex,nofollow">'
 const html = `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
+${metadata}
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-${hash}'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#0a0c10">
-<title>Padel Riot · Play the offline demo</title>
+<title>${title}</title>
 <link rel="icon" href="${files['/logo.svg']}">
 <style>${css}</style>
 </head>
 <body><div id="root"></div><noscript>Open this demo in a browser with JavaScript enabled.</noscript>
 <template id="notices"><pre>${notes}</pre></template>
 <script>${js}</script></body></html>`
-mkdirSync('build/demo', { recursive: true })
+mkdirSync(target, { recursive: true })
+if (publicPage) writeFileSync(resolve(target, 'cover.png'), readFileSync('docs/screens/cover.png'))
 writeFileSync(out, html)
-console.log('Standalone demo built at build/demo/index.html ·', Buffer.byteLength(html), 'bytes')
+console.log('Static build at ' + target + '/index.html ·', Buffer.byteLength(html), 'bytes')

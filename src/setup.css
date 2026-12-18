@@ -811,8 +811,32 @@ p.setup-note,
 .install-page .setup-fields > .btn {
   min-height: 53px;
 }
-.install-page .setup-code input {
-  font-size: 0.94rem !important;
+.setup-code-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  margin-top: 8px;
+}
+.organiser .setup-code-box input[type='password'],
+.organiser .setup-fields .setup-code-box input[type='password'] {
+  margin: 0;
+  font-size: 1rem;
+}
+.app .setup-code-box textarea {
+  resize: none;
+  field-sizing: content;
+  overflow-wrap: anywhere;
+  min-height: 55px;
+  padding: 14px 52px 14px 12px;
+  background: var(--surface);
+  font:
+    600 1rem/1.5 ui-monospace,
+    monospace;
+}
+.organiser .setup-code-box button {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
 }
 @media (max-width: 850px) {
   .install-page .setup-stage {

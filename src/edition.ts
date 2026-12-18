@@ -5,3 +5,5 @@ export const sourceUrl = typeof __RIOT_SOURCE_URL__ !== 'undefined' ? __RIOT_SOU
 export const liveEntry = standalone ? '#top' : '#app'
 declare const __RIOT_DEPLOY_URL__: string
 export const deployment = typeof __RIOT_DEPLOY_URL__ !== 'undefined' ? __RIOT_DEPLOY_URL__ : ''
+// Only the published demo has a Cloudflare link. The downloaded demo stays offline.
+export const showcase = standalone && Boolean(deployment)

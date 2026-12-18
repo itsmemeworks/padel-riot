@@ -34,6 +34,17 @@ for (const doc of ['README.md', 'docs/cloudflare.md']) {
 }
 assert.ok(read('SECURITY.md').includes('](' + upstream + '/security/advisories/new)'))
 assert.ok(read('shared/source.ts').includes("upstream = '" + upstream + "'"))
+const homepage = manifest.homepage
+assert.match(homepage, /^https:\/\/[\w.-]+\.github\.io\/[\w.-]+\/$/)
+assert.ok(read('shared/source.ts').includes("website = '" + homepage + "'"))
+for (const suffix of ['', '#demo', '#numbers', '#demo/setup', '#install']) {
+  assert.ok(read('README.md').includes('](' + homepage + suffix + ')'), 'Missing public link ' + suffix)
+}
+for (const templateName of ['bug.md', 'idea.md']) {
+  assert.ok(files.has('.github/ISSUE_TEMPLATE/' + templateName))
+  const link = '](' + upstream + '/issues/new?template=' + templateName + ')'
+  for (const doc of ['README.md', 'CONTRIBUTING.md']) assert.ok(read(doc).includes(link))
+}
 assert.equal(manifest.license, 'AGPL-3.0-only')
 assert.match(read('LICENSE'), /GNU AFFERO GENERAL PUBLIC LICENSE/)
 assert.equal(manifest.version, lock.packages[''].version)

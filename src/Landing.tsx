@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { standalone, sourceUrl, deployment } from './edition'
+import { standalone, sourceUrl, deployment, showcase } from './edition'
 import { upstream } from '../shared/source'
+import { GitHubMark } from './GitHubMark'
 import {
   ChevronRight,
+  Cloud,
+  Server,
   Bell,
   CalendarDays,
   ChartNoAxesColumn,
@@ -30,7 +33,7 @@ import { shuffle } from '../shared/rotation.js'
 import { Avatar, Brand, Burst, FormDots, Stack, useReducedMotion } from './ui.js'
 import { PhoneShow, Theatre, ShowStage, useLoop, useVisible } from './Theatre'
 import { SetReplay } from './SetReplay'
-import { ThursdayChat } from './ThursdayChat'
+import { ThursdayChat, sampleLink } from './ThursdayChat'
 import { GoldCup, MedalArt } from './Prizes'
 import { Replay } from './Replay'
 import { RivalryGrid, type Versus } from './Rivalries'
@@ -46,8 +49,9 @@ const quick = [
   'Live stats',
   'Prediction league',
   'Season cups',
-  '“That was going out”',
+  '“Let it bounce”',
   'Personal bests',
+  '“Both of us said yours”',
   'Squad Wrapped',
 ]
 function CTA({ secondary = true }: { secondary?: boolean }) {
@@ -58,8 +62,11 @@ function CTA({ secondary = true }: { secondary?: boolean }) {
         Try the demo
       </a>
       {secondary && (
-        <a className="btn ghost tall" href={standalone ? '#demo/admin' : '#create'}>
-          {standalone ? 'Try admin' : 'Create a squad'}
+        <a
+          className="btn ghost tall"
+          href={showcase ? '#install' : standalone ? '#demo/admin' : '#create'}
+        >
+          {showcase ? 'Self-host on Cloudflare' : standalone ? 'Try admin' : 'Create a squad'}
         </a>
       )}
     </div>
@@ -213,7 +220,7 @@ function Exhibition({ paused }: { paused: boolean }) {
     </div>
   )
 }
-export function Landing() {
+export function Landing({ linkedPair }: { linkedPair?: Versus }) {
   const [paused, setPaused] = useState(false),
     [menu, setMenu] = useState(false)
   const [size, setSize] = useState(5),
@@ -222,7 +229,18 @@ export function Landing() {
   const [sound, audio] = useState(false)
   const [played, reveal] = useState<string[]>([])
   const [round, setRound] = useState<Game>()
-  const [duel, setDuel] = useState<Versus>({ a: 'p0', b: 'p2', partners: false })
+  const [duel, setDuel] = useState<Versus>(linkedPair || { a: 'p0', b: 'p2', partners: false })
+  useEffect(() => {
+    if (linkedPair) setDuel(linkedPair)
+  }, [linkedPair])
+  function choosePair(value: Versus) {
+    setDuel(value)
+    if (linkedPair) {
+      const a = player(club, value.a)
+      const b = player(club, value.b)
+      if (a && b) history.replaceState(history.state, '', sampleLink(a, b, value.partners))
+    }
+  }
   const openedBy = useRef<HTMLElement | null>(null)
   const clubNow = { ...club, ...exampleGroup(size), games: club.games }
   function resize(n: number) {
@@ -265,7 +283,7 @@ export function Landing() {
     focusSection('#picks .pick-box')
   }
   function compare(value: Versus) {
-    setDuel(value)
+    choosePair(value)
     focusSection('#numbers .heat-cell[aria-pressed="true"]')
   }
   function close() {
@@ -298,7 +316,7 @@ export function Landing() {
     <>
       <div inert={!!film} className={'site' + (frozen ? ' stopped' : '')} id="top">
         <header className="site-header">
-          <div className="frame site-nav">
+          <div className={'frame site-nav' + (showcase ? ' public-nav' : '')}>
             <Brand />
             <nav
               aria-label="Website"
@@ -310,11 +328,32 @@ export function Landing() {
               <a href="#numbers">Rivalries</a>
               <a href="#replay">Replay</a>
               <a href="#cup">The Cup</a>
+              {showcase && <a href="#hosting">Hosting</a>}
               <a href="#faq">FAQs</a>
             </nav>
-            <a className="btn top-open" href={standalone ? '#demo' : '#app'}>
-              {standalone ? 'Open demo' : 'Open app'}
-            </a>
+            {showcase ? (
+              <div className="site-launch">
+                <a
+                  className="site-git"
+                  href={upstream}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="GitHub"
+                  title="Padel Riot on GitHub"
+                >
+                  <GitHubMark />
+                  <span>GitHub</span>
+                </a>
+                <a className="btn top-open" href="#install">
+                  <Cloud size={19} />
+                  Self-host
+                </a>
+              </div>
+            ) : (
+              <a className="btn top-open" href={standalone ? '#demo' : '#app'}>
+                {standalone ? 'Open demo' : 'Open app'}
+              </a>
+            )}
             <button
               className="hamburger icon-btn"
               aria-label="Navigation"
@@ -344,8 +383,8 @@ export function Landing() {
                   <em>Bad losers.</em>
                 </h1>
                 <p>
-                  A private padel league for your mates. Draw teams, track scores and keep a record of
-                  the games that became friendlies in the car park.
+                  A private padel league for your mates. Draw teams, track scores and find your best
+                  partner. Ideally someone who’ll talk you out of that smash.
                 </p>
                 <div className="cta">
                   <button
@@ -396,7 +435,7 @@ export function Landing() {
             order={order}
             paused={frozen}
           />
-          <Rivals duel={duel} set={setDuel} paused={frozen} />
+          <Rivals duel={duel} set={choosePair} paused={frozen} />
           <Numbers paused={frozen} />
           <Predictions
             key={round?.id || 'original'}
@@ -408,6 +447,7 @@ export function Landing() {
             paused={paused}
           />
           <Season paused={frozen} />
+          {showcase && <Hosting />}
           <FAQ />
           <section className="close-out">
             <div className="frame">
@@ -421,11 +461,20 @@ export function Landing() {
         </main>
         <footer className="frame site-foot">
           <Brand />
-          <span>{standalone ? 'Offline demo' : 'Open source'}</span>
+          <span>{standalone && !showcase ? 'Offline demo' : 'Open source'}</span>
           <a href="#faq">FAQs</a>
-          {standalone ? <a href="#demo/setup">Try setup</a> : <a href="#install">Self-host</a>}
+          {standalone && !showcase ? (
+            <a href="#demo/setup">Try setup</a>
+          ) : (
+            <a href="#install">Self-host</a>
+          )}
           <a href="#demo">Demo</a>
           {standalone ? <a href="#demo/admin">Try admin</a> : <a href="#app">Open app</a>}
+          {showcase && (
+            <a href={upstream + '/blob/main/CONTRIBUTING.md'} target="_blank" rel="noreferrer">
+              Contribute
+            </a>
+          )}
           {sourceUrl ? (
             <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
               Source code
@@ -1019,13 +1068,63 @@ const faqs = [
   ],
   [
     'Can I run my own version?',
-    standalone
+    standalone && !showcase
       ? 'Yes. One organiser sets up the squad and the rest join by invite. You can try all five steps with sample players here.'
       : deployment
         ? 'Yes. Deploy a copy to your Cloudflare account and open the organiser setup. Your friends only need an invite.'
         : 'Yes. A single organiser can host the squad on Cloudflare. Try a practice run to see how setup and invites work.',
   ],
 ]
+function Hosting() {
+  return (
+    <section className="frame hosting arrive" id="hosting" aria-labelledby="hosting-heading">
+      <div className="sell">
+        <div className="label">
+          <Server /> Hosting
+        </div>
+        <h2 id="hosting-heading">
+          Your squad.
+          <br />
+          <em>Your call.</em>
+        </h2>
+        <p>
+          One of you sets it up. Everyone else taps an invite. Even the one who only replies with a
+          thumbs up.
+        </p>
+        <a className="project-link" href={upstream} target="_blank" rel="noreferrer">
+          <GitHubMark /> View on GitHub
+        </a>
+      </div>
+      <div className="host-choices">
+        <div className="self-choice">
+          <Cloud size={34} aria-hidden="true" />
+          <h3>Self-host on Cloudflare</h3>
+          <p>
+            Get a setup code, deploy your copy and invite your mates. Your league stays in your
+            Cloudflare account.
+          </p>
+          <a className="btn primary tall" href="#install">
+            Start Cloudflare setup
+          </a>
+          <a className="host-rehearsal" href="#demo/setup">
+            Practise first
+          </a>
+        </div>
+        <div className="host-future">
+          <div>
+            <h3>Padel Riot Cloud</h3>
+            <span>Coming soon</span>
+          </div>
+          <p>
+            We’ll run the league for you. You can get back to deciding whether it hit the floor or the
+            glass first.
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function FAQ() {
   return (
     <section className="frame faq arrive" id="faq">
@@ -1044,8 +1143,8 @@ function FAQ() {
               {q === 'Can I run my own version?' && (
                 <>
                   {' '}
-                  <a className="faq-link" href={standalone ? '#demo/setup' : '#install'}>
-                    {standalone ? 'Try organiser setup' : 'Set up on Cloudflare'}
+                  <a className="faq-link" href={standalone && !showcase ? '#demo/setup' : '#install'}>
+                    {standalone && !showcase ? 'Try organiser setup' : 'Set up on Cloudflare'}
                   </a>
                 </>
               )}

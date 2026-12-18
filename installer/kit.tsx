@@ -9,13 +9,12 @@ import {
   Database,
   Download,
   ExternalLink,
-  Eye,
-  EyeOff,
   FileArchive,
   KeyRound,
   LockKeyhole,
   ShieldCheck,
 } from 'lucide-react'
+import { SetupCode } from '../src/SetupCode'
 import { newInstallCode } from '../shared/install'
 import '../src/common.css'
 import '../src/app-frames.css'
@@ -63,7 +62,7 @@ function Kit() {
     [copied, mark] = useState(false)
   const [saved, confirm] = useState(false),
     [downloaded, download] = useState(false)
-  const input = useRef<HTMLInputElement>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     let live = true,
@@ -369,25 +368,7 @@ function Kit() {
                 </a>
               )}
               <div className="kit-key">
-                <div className="setup-code">
-                  <label htmlFor="private-code">Your private setup code</label>
-                  <input
-                    ref={input}
-                    type={visible ? 'text' : 'password'}
-                    id="private-code"
-                    readOnly
-                    autoComplete="off"
-                    value={code}
-                    onFocus={(e) => e.target.select()}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => reveal(!visible)}
-                    aria-label={visible ? 'Hide code' : 'Show code'}
-                  >
-                    {visible ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
+                <SetupCode code={code} visible={visible} reveal={reveal} input={input} />
                 <button className="btn primary" onClick={copy}>
                   {copied ? <Check /> : <Copy />}
                   {copied ? 'Copied' : 'Copy code'}

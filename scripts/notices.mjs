@@ -19,6 +19,7 @@ const text =
   [
     'Padel Riot · Third-party notices',
     'Font licences are supplied separately in /fonts/anton-OFL.txt and /fonts/variable-dm-sans-OFL.txt.',
+    'GitHub mark · @primer/octicons 19.44.0\n' + read('artwork/octicons-LICENSE.txt').trim(),
     ...section,
   ].join('\n\n') + '\n'
 const out = 'public/notices.txt'

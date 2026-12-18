@@ -11,8 +11,6 @@ import {
   Users,
   ClipboardCheck,
   CircleCheck,
-  Eye,
-  EyeOff,
   CalendarPlus,
   FlaskConical,
   Link2,
@@ -24,6 +22,7 @@ import {
 import { groupName, nickname, settings as settingsRule } from '../shared/schema.js'
 import { MAX_PLAYERS, type Preferences } from '../shared/model.js'
 import { defaults } from './SettingsFields'
+import { SetupCode } from './SetupCode'
 import { Brand, Share, Toggle, Burst, download, counted } from './ui'
 
 type ClubCard = { name: string; admin: string; settings: Preferences }
@@ -274,28 +273,7 @@ export function CreateSquad({
                   )}{' '}
                   It works until your first squad is created.
                 </Intro>
-                <div className="setup-code">
-                  <label htmlFor="install-code">Setup code</label>
-                  <input
-                    id="install-code"
-                    type={visible ? 'text' : 'password'}
-                    placeholder="Your private code"
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    required
-                    maxLength={128}
-                    value={code}
-                    onChange={(e) => type(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    aria-label={visible ? 'Hide code' : 'Show code'}
-                    onClick={() => show(!visible)}
-                  >
-                    {visible ? <EyeOff size={20} /> : <Eye size={20} />}
-                  </button>
-                </div>
+                <SetupCode code={code} visible={visible} reveal={show} edit={type} />
                 <details className="setup-help">
                   <summary>Lost the code?</summary>
                   <p>
