@@ -15,6 +15,7 @@ import {
   House,
   LockKeyhole,
   Menu,
+  MessagesSquare,
   Minus,
   Pause,
   Play,
@@ -1091,9 +1092,19 @@ function Hosting() {
           One of you sets it up. Everyone else taps an invite. Even the one who only replies with a
           thumbs up.
         </p>
-        <a className="project-link" href={upstream} target="_blank" rel="noreferrer">
-          <GitHubMark /> View on GitHub
-        </a>
+        <div className="project-links">
+          <a className="project-link" href={upstream} target="_blank" rel="noreferrer">
+            <GitHubMark /> View on GitHub
+          </a>
+          <a
+            className="project-link"
+            href={upstream + '/discussions/5'}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <MessagesSquare size={20} aria-hidden="true" /> Join the discussion
+          </a>
+        </div>
       </div>
       <div className="host-choices">
         <div className="self-choice">

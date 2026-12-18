@@ -1,0 +1,18 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell us about a moment from your games. You can write in any language.
+        Keep real names, scores, photos and private links out of this public discussion.
+  - type: textarea
+    id: situation
+    attributes:
+      label: What happens in your group?
+      placeholder: We’ve got six players and one court. Two people often share a place by swapping after a set.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would make it easier?
+      placeholder: Could we change a player between sets and still get the right stats?

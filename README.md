@@ -6,7 +6,7 @@
 > **Finn** · I was playing against you.<br />
 > **Maya** · I know.
 
-**[Visit the website](https://itsmemeworks.github.io/padel-riot/)** · **[Try the demo](https://itsmemeworks.github.io/padel-riot/#demo)** · **[Self-host on Cloudflare](https://itsmemeworks.github.io/padel-riot/#install)** · **[Make a first contribution](CONTRIBUTING.md#your-first-contribution)**
+**[Visit the website](https://itsmemeworks.github.io/padel-riot/)** · **[Try the demo](https://itsmemeworks.github.io/padel-riot/#demo)** · **[Self-host on Cloudflare](https://itsmemeworks.github.io/padel-riot/#install)** · **[Meet the community](https://github.com/itsmemeworks/padel-riot/discussions/5)** · **[Make a first contribution](CONTRIBUTING.md#your-first-contribution)**
 
 ![Good mates. Bad losers. The animated Padel Riot website showing two pairs in the team reveal.](docs/screens/cover.png)
 
@@ -125,6 +125,14 @@ npm run test:e2e
 The browser suite puts six friends in separate sessions and checks they all saw exactly the same draw. It runs its own server on port 5218. The SQLite and Worker checks create disposable stores. See the [testing notes](CONTRIBUTING.md) for details.
 
 The same React components drive both the website and the app. Shared TypeScript rules handle rotation, scoring, Cups and statistics. The [API](server/README.md) supports a Node.js host with SQLite or a Worker with D1. See [security and reporting](SECURITY.md) before running a real squad.
+
+## Join the conversation
+
+[GitHub Discussions](https://github.com/itsmemeworks/padel-riot/discussions) is the clubhouse for players, organisers and contributors. Tell us [how many of you play](https://github.com/itsmemeworks/padel-riot/discussions/5) or settle an argument. [If you’re away with work, does that count as your turn to sit out?](https://github.com/itsmemeworks/padel-riot/discussions/1)
+
+- **Setting up?** [Check who needs an account](https://github.com/itsmemeworks/padel-riot/discussions/2) or [ask a question](https://github.com/itsmemeworks/padel-riot/discussions/new?category=q-a).
+- **Know a good house rule?** [Help us choose between a close game and a random draw](https://github.com/itsmemeworks/padel-riot/discussions/4).
+- **Here for the group chat?** [Give us a two-line exchange](https://github.com/itsmemeworks/padel-riot/discussions/3) in the language you play in. Made-up names only, please.
 
 ## Fancy helping out?
 

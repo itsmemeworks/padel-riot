@@ -1,5 +1,11 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question
+    url: https://github.com/itsmemeworks/padel-riot/discussions/new?category=q-a
+    about: Get help with setup, joining a squad or playing a match.
+  - name: Talk through a house rule or an idea
+    url: https://github.com/itsmemeworks/padel-riot/discussions/new?category=ideas
+    about: Find out how other groups play before proposing a change.
   - name: First time contributing?
     url: https://github.com/itsmemeworks/padel-riot/blob/main/CONTRIBUTING.md#your-first-contribution
     about: Try the demo, suggest a change or edit a guide in your browser.

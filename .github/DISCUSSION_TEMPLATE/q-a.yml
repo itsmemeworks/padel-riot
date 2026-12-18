@@ -1,0 +1,20 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask in the language you play in. A sentence or two is fine.
+        This page is public. Leave out names, invite links, setup codes and recovery links.
+        For a security concern, [report it privately](https://github.com/itsmemeworks/padel-riot/security/advisories/new).
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like help with?
+      placeholder: I’ve got to the invite screen. Which link goes in the group chat?
+    validations:
+      required: true
+  - type: input
+    id: context
+    attributes:
+      label: Where are you trying this?
+      description: If it helps, mention the screen, device and browser.
+      placeholder: Practice run on an iPhone in Safari
