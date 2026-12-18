@@ -6,15 +6,31 @@ import { standalone, showcase } from './edition'
 export const languages = {
   en: 'English',
   es: 'Español',
+  it: 'Italiano',
+  fr: 'Français',
+  pt: 'Português',
+  nl: 'Nederlands',
+  de: 'Deutsch',
+  sv: 'Svenska',
+  da: 'Dansk',
+  fi: 'Suomi',
 } as const
 type Language = keyof typeof languages
 type Words = Record<string, string>
-// The standalone IIFE includes these modules, even when opened offline.
-// A live installation downloads only the chosen language from its own host.
+// The offline build stores the shared English keys once. A live installation
+// fetches just the selected language from its own host.
+declare const __RIOT_COPY__: { keys: string[]; columns: Record<string, string[]> }
+const bundled = typeof __RIOT_COPY__ === 'undefined' ? undefined : __RIOT_COPY__
 const dictionaries: Record<string, () => Promise<Words>> =
-  typeof document === 'undefined'
+  typeof document === 'undefined' || typeof __RIOT_COPY__ !== 'undefined'
     ? {}
     : import.meta.glob<Words>('./locales/*.json', { import: 'default' })
+function loadWords(code: Language): Words | Promise<Words> {
+  if (code === 'en') return {}
+  if (!bundled) return dictionaries['./locales/' + code + '.json']()
+  const column = bundled.columns[code]
+  return Object.fromEntries(bundled.keys.map((key, i) => [key, column[i]]))
+}
 const preference = 'riot:language'
 let current: Language = 'en'
 let words: Words = {}
@@ -61,7 +77,7 @@ export function resetTitle() {
 }
 async function changeLanguage(next: Language, remember = true) {
   const token = ++revision
-  const nextWords = next === 'en' ? {} : await dictionaries['./locales/' + next + '.json']()
+  const nextWords = await loadWords(next)
   if (token !== revision) return
   const prevTitle = defaultTitle()
   current = next

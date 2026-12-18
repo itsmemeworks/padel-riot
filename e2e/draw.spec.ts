@@ -25,6 +25,18 @@ test('a stalled animation still reveals the locked four, with a real pause and r
   await page.clock.fastForward(15000)
   await expect(four).toHaveCount(4, { timeout: 2000 })
   const names = await four.allTextContents()
+  // The portrait and the stamp are both spans. Only the stamp should be offset.
+  const centers = await dialog.locator('.bench-payoff').evaluate((panel) => {
+    for (const track of panel.getAnimations({ subtree: true })) track.finish()
+    const x = (el: Element) => {
+      const r = el.getBoundingClientRect()
+      return r.x + r.width / 2
+    }
+    return ['.bench-photo .avatar', '.bench-stamp'].map((s) =>
+      Math.abs(x(panel.querySelector(s)!) - x(panel)),
+    )
+  })
+  for (const offset of centers) expect(offset).toBeLessThan(1)
   await press('Replay')
   await expect(four).toHaveCount(0)
   await page.clock.fastForward(15000)
@@ -40,6 +52,13 @@ test('the pair draw rolls complete faces into the window and stops on the record
   await page.getByRole('button', { name: 'Draw teams', exact: true }).click()
   await expect(film.locator('.reel-drum')).toHaveCount(2)
   await film.getByLabel('Pause draw').evaluate((el: HTMLButtonElement) => el.click())
+  const progress = await film
+    .locator('.show-progress')
+    .evaluate(
+      (bar) => bar.firstElementChild!.getBoundingClientRect().width / bar.getBoundingClientRect().width,
+    )
+  expect(progress).toBeGreaterThan(0.5)
+  expect(progress).toBeLessThan(1)
   const expected = await film
     .locator('.jersey')
     .evaluateAll((els) => els.map((e) => e.querySelector<HTMLElement>('.avatar')!.title))

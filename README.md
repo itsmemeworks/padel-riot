@@ -12,7 +12,9 @@
 
 **[Pruébalo en español](https://itsmemeworks.github.io/padel-riot/?lang=es#demo)** · [Sortea las parejas](https://itsmemeworks.github.io/padel-riot/?lang=es#draw) · [Configura tu grupo](https://itsmemeworks.github.io/padel-riot/?lang=es#install/practice)
 
-Use the globe to choose a language on this device. The site and app start in a supported browser language. Your squad can use different languages in the same game. The booking clock stays on London time, including British Summer Time.
+[English](https://itsmemeworks.github.io/padel-riot/?lang=en) · [Español](https://itsmemeworks.github.io/padel-riot/?lang=es) · [Italiano](https://itsmemeworks.github.io/padel-riot/?lang=it) · [Français](https://itsmemeworks.github.io/padel-riot/?lang=fr) · [Português](https://itsmemeworks.github.io/padel-riot/?lang=pt) · [Nederlands](https://itsmemeworks.github.io/padel-riot/?lang=nl) · [Deutsch](https://itsmemeworks.github.io/padel-riot/?lang=de) · [Svenska](https://itsmemeworks.github.io/padel-riot/?lang=sv) · [Dansk](https://itsmemeworks.github.io/padel-riot/?lang=da) · [Suomi](https://itsmemeworks.github.io/padel-riot/?lang=fi)
+
+The website, demo and app follow your browser language. Use the globe to change it on this device. Play in Spanish, reply in Swedish and let everyone see the same draw. Names and chat messages stay as you wrote them. The booking clock uses London time, including British Summer Time.
 
 ## Get your squad online
 

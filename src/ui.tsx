@@ -6,6 +6,10 @@ import type { Result } from '../shared/stats.js'
 export function counted(n: number, label: string, plural = label + 's') {
   return n.toLocaleString(locale()) + ' ' + tr(n === 1 ? label : plural)
 }
+// The offline app embeds the artwork once, however many places use the ball.
+export function Ball({ size, className }: { size?: number; className?: string }) {
+  return <img src="/ball.webp" width={size} height={size} className={className} alt="" />
+}
 export function Brand({ href = '#top' }: { href?: string }) {
   return (
     <a className="brand" href={href} aria-label={tr('Padel Riot home')}>

@@ -1,4 +1,4 @@
-import { tr, phrase } from './language'
+import { tr, phrase, locale } from './language'
 import { useEffect, useId, useRef, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   Activity,
@@ -275,7 +275,11 @@ export function Replay({
     const same = standings.some(
       (q) => q.total && q.rate === s.rate && q.wins * s.total !== s.wins * q.total,
     )
-    return !s.total ? '–' : ((s.wins * 100) / s.total).toFixed(same ? 1 : 0) + '%'
+    const digits = same ? 1 : 0
+    return ((s.wins * 100) / s.total).toLocaleString(locale(), {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    })
   }
   const speed = duration < 400 ? duration * 0.89 : 345
   return (
@@ -374,7 +378,7 @@ export function Replay({
                 aria-description={tr(
                   'Rank {0}, {1}',
                   j + 1,
-                  r.total ? tr('{0} wins', winPercent(r)) : tr('no matches'),
+                  r.total ? tr('{0}% win rate', winPercent(r)) : tr('no matches'),
                 )}
               >
                 <small>{j + 1}</small>
@@ -398,7 +402,7 @@ export function Replay({
                 <i>
                   <span />
                 </i>
-                <b>{winPercent(r)}</b>
+                <b>{r.total ? winPercent(r) + '%' : '–'}</b>
               </button>
             )
           })}

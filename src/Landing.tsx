@@ -1,5 +1,5 @@
 import { LanguagePicker, tr, phrase } from './language'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { standalone, sourceUrl, deployment, showcase } from './edition'
 import { upstream } from '../shared/source'
 import { GitHubMark } from './GitHubMark'
@@ -32,7 +32,7 @@ import { exampleGroup, examples, sampleHistory } from '../shared/demo.js'
 import { counts, player, name, names, type Group, type Game } from './display.js'
 import { leaderboard, duos, predictPoints, record } from '../shared/stats.js'
 import { shuffle } from '../shared/rotation.js'
-import { Avatar, Brand, Burst, FormDots, Stack, useReducedMotion } from './ui.js'
+import { Avatar, Ball, Brand, Burst, FormDots, Stack, useReducedMotion } from './ui.js'
 import { PhoneShow, Theatre, ShowStage, useLoop, useVisible } from './Theatre'
 import { SetReplay } from './SetReplay'
 import { ThursdayChat, sampleLink } from './ThursdayChat'
@@ -267,7 +267,7 @@ function Exhibition({ paused }: { paused: boolean }) {
         <Zap size={26} fill="currentColor" />
       </div>
       <div className="flight" aria-hidden="true">
-        <img src="/ball.webp" width="215" height="215" alt="" />
+        <Ball size={215} />
       </div>
     </div>
   )
@@ -584,7 +584,15 @@ function DrawSample({
     seen = useVisible(ref)
   const reduced = useReducedMotion()
   const t = useLoop(!paused && seen && !reduced && !(hasRun && played.includes(mode)), 8000)
-  const four = hasRun ? order.slice(0, 4) : ['p0', 'p2', 'p1', 'p3']
+  const plan = useMemo(
+    () => ({
+      four: hasRun ? order.slice(0, 4) : ['p0', 'p2', 'p1', 'p3'],
+      queue: hasRun ? order.slice(4) : g.order.slice(4),
+      eligible: g.order,
+      teams: team,
+    }),
+    [hasRun, order, g.order, team],
+  )
   const preview = hasRun && played.includes(mode)
   return (
     <section className="feature frame draw-sample arrive" id="draw">
@@ -625,12 +633,7 @@ function DrawSample({
         <div className="draw-court preview-film">
           <ShowStage
             g={g}
-            plan={{
-              four,
-              queue: hasRun ? order.slice(4) : g.order.slice(4),
-              eligible: g.order,
-              teams: team,
-            }}
+            plan={plan}
             time={preview || reduced ? 8500 : team ? 3000 + t * 0.84 : 2410 + (t % 4000) * 0.75}
             speed={0.84}
             paused={paused || !seen}

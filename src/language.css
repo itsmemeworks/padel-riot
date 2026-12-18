@@ -263,3 +263,79 @@
     font-size: clamp(0.69rem, 3.42vw, 0.76rem);
   }
 }
+/* Wide labels can reach the edge of a split view before the viewport
+   reaches the phone breakpoint. Use the controls' own available width. */
+.demo-bar,
+.draw-box {
+  container-type: inline-size;
+}
+.demo-bar {
+  container-name: demo;
+}
+.draw-box {
+  container-name: draw;
+}
+@container demo (max-width: 840px) {
+  .demo-bar > span .wide-only {
+    display: none;
+  }
+}
+@container demo (max-width: 450px) {
+  .demo-bar .sel {
+    width: auto;
+    flex: 0 1 auto;
+  }
+  .demo-bar .sel select {
+    max-width: 100%;
+  }
+}
+@container draw (max-width: 365px) {
+  .sample-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .sample-controls .stepper {
+    font-size: 0.94rem;
+  }
+  .sample-controls .stepper button {
+    width: 42px;
+    height: 42px;
+  }
+  .sample-controls > .btn {
+    font-size: 0.92rem;
+    min-height: 47px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1230px) {
+  .club-header .bounds {
+    gap: 9px;
+    width: 95%;
+  }
+  .club-header .tab-bar {
+    gap: 1px;
+  }
+  .club-header .tab-bar button {
+    font-size: 0.9rem;
+    padding-inline: clamp(6px, calc(3.7vw - 28px), 16px);
+    gap: 6px !important;
+  }
+  .club-header .head-tools {
+    gap: 4px;
+  }
+  .club-header .brand span {
+    font-size: 1.35rem;
+  }
+}
+@media (min-width: 901px) and (max-width: 1050px) {
+  .club-header .tab-bar .tab-wide {
+    display: none;
+  }
+  .club-header .tab-bar .tab-short {
+    display: inline;
+  }
+  .club-header .language-control b {
+    display: none;
+  }
+}

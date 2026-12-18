@@ -90,7 +90,7 @@ test('a live build recognises Spanish, imports the share, and preserves unsaved 
   }
 })
 
-test('every language fits a narrow phone and a desktop without an extra network request in the standalone build', async ({
+test('every language fits a phone, tablet and desktop without an extra network request in the standalone build', async ({
   page,
 }) => {
   const body = await readFile(publicSite, 'utf8')
@@ -102,20 +102,89 @@ test('every language fits a narrow phone and a desktop without an extra network 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(website)
   const language = page.locator(selector).first()
-  for (const width of [320, 1024]) {
-    await page.setViewportSize({ width, height: 812 })
-    for (const code of Object.keys(languages)) {
-      await language.selectOption(code)
-      await expect(language).toHaveValue(code)
-      await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + code + '(-|$)', 'i'))
-      const overflow = await page.evaluate(async () => {
-        await document.fonts.ready
-        return [...document.querySelectorAll('html,.public-nav,.site-launch,.hosting,.site-foot')]
-          .filter((el) => el.scrollWidth > el.clientWidth + 1)
-          .map((e) => e.className || e.nodeName)
-      })
-      expect(overflow, code + ' at ' + width).toEqual([])
+  const labels = new Map<string, Record<string, string>>()
+  for (const code of Object.keys(languages)) {
+    if (code === 'en') continue
+    const file = new URL('../src/locales/' + code + '.json', import.meta.url)
+    labels.set(code, JSON.parse(await readFile(file, 'utf8')))
+  }
+  test.slow()
+  for (const route of ['top', 'demo']) {
+    if (route === 'demo') await page.evaluate(() => (location.hash = 'demo'))
+    await expect(page.locator(route === 'demo' ? '.demo-bar' : '.public-nav')).toBeVisible()
+    for (const width of [320, 741, 1024, 1071]) {
+      await page.setViewportSize({ width, height: 812 })
+      for (const code of Object.keys(languages)) {
+        await language.selectOption(code)
+        await expect(language).toHaveValue(code)
+        await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + code + '(-|$)', 'i'))
+        const key = route === 'top' ? 'Good mates.' : 'Home'
+        const label = labels.get(code)?.[key] ?? key
+        await expect(
+          page.locator(route === 'top' ? 'h1' : '.tab-bar [aria-current=page]').first(),
+        ).toContainText(label)
+        const overflow = await page.evaluate(async () => {
+          await document.fonts.ready
+          return [
+            ...document.querySelectorAll(
+              'html,.public-nav,.site-launch,.hosting,.site-foot,.stepper,.sample-controls,.race-top,.race-toggle,.club-header,.demo-bar,.tab-bar',
+            ),
+          ]
+            .filter((el) => el.scrollWidth > el.clientWidth + 1)
+            .map((e) => e.className || e.nodeName)
+        })
+        expect(overflow, route + ' · ' + code + ' at ' + width).toEqual([])
+      }
     }
   }
   expect(requests).toHaveLength(1)
+})
+
+test('translated replay notes clear both teams and actions on short phones', async ({ page }) => {
+  test.slow()
+  const body = await readFile(publicSite, 'utf8')
+  await page.route('**/*', (r) => r.fulfill({ body, contentType: 'text/html; charset=utf-8' }))
+  await page.setViewportSize({ width: 320, height: 585 })
+  await page.goto(website + '?lang=es#draw')
+  await page.locator('.draw-switch button').last().click()
+  await page.locator('.sample-controls .btn').click()
+  const arena = page.locator('.arena-overlay')
+  await arena.locator('.show-controls .compact').click()
+  await expect(arena.locator('.jersey.latched')).toHaveCount(4)
+  const locked = await arena.locator('.jersey b').allTextContents()
+  // Force the end of the entrance animation so measurements use the resting cards.
+  await arena.evaluate((el) => {
+    for (const card of el.querySelectorAll('.team-block'))
+      for (const a of card.getAnimations()) a.finish()
+  })
+  // A phone rotation may reflow the byline and final action after the draw.
+  for (const [width, height] of [
+    [320, 585],
+    [375, 650],
+    [390, 844],
+    [744, 390],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const errors = await arena.evaluate(async (el) => {
+      await document.fonts.ready
+      const rect = (s: string) => el.querySelector(s)!.getBoundingClientRect()
+      const issues: string[] = []
+      const cards = rect('.team-arena')
+      if (cards.top < rect('.cinema-row').bottom + 4) issues.push('heading')
+      if (cards.bottom > rect('.show-controls').top - 4) issues.push('replay note')
+      for (const a of el.querySelectorAll('button')) {
+        const r = a.getBoundingClientRect()
+        if (
+          r.left < 0 ||
+          r.right > innerWidth + 1 ||
+          r.bottom > innerHeight + 1 ||
+          a.scrollWidth > a.clientWidth + 1
+        )
+          issues.push(a.textContent || 'control')
+      }
+      return issues
+    })
+    expect(errors, width + ' × ' + height).toEqual([])
+    expect(await arena.locator('.jersey b').allTextContents()).toEqual(locked)
+  }
 })

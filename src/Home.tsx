@@ -41,7 +41,7 @@ import {
 import { currentCup, cupGames, cupLength, rotation } from '../shared/rotation.js'
 import { type Stats, leaderboard, targets } from '../shared/stats.js'
 import { useClub } from './context'
-import { Avatar, Stack, FormDots, Meter, Tabs, Select } from './ui.js'
+import { Avatar, Ball, Stack, FormDots, Meter, Tabs, Select } from './ui.js'
 import { Page } from './Club'
 
 export function statusOf(g: Group, m: Game, me: ID, now: number) {
@@ -150,7 +150,7 @@ export function Table({
         <span>{tr('P')}</span>
         <span>{tr('W')}</span>
         <span className="extra">{points ? '±' : tr('L')}</span>
-        <span>{points ? tr('Pts') : tr('Win %')}</span>
+        <span title={points ? undefined : tr('Win rate')}>{points ? tr('Pts') : tr('Win %')}</span>
         <span className="form-head">{tr('Form')}</span>
       </div>
       {rows.map((s, i) => (
@@ -183,7 +183,7 @@ export function Next({ m }: { m: Game }) {
   return (
     <section className="hero-card">
       <div className="match-lines" />
-      <img className="hero-ball" src="/ball.webp" alt="" />
+      <Ball className="hero-ball" />
       <button onClick={() => go('match/' + m.id)} className="hero-open">
         <span className="label">
           <Zap fill="currentColor" />
@@ -358,7 +358,7 @@ export function Home() {
           ) : (
             <section className="hero-card empty-hero">
               <div className="match-lines" />
-              <img src="/ball.webp" alt="" className="hero-ball" />
+              <Ball className="hero-ball" />
               <span className="label">
                 <CalendarDays />
                 {tr('Next match')}

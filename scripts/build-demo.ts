@@ -1,4 +1,5 @@
 import { build } from 'vite'
+import { languages } from '../src/language.js'
 import { sourceForBuild, deployForBuild, upstream, website } from '../shared/source.js'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -16,6 +17,22 @@ const files = {
   '/logo.svg': inline('logo.svg', 'image/svg+xml'),
   '/fonts/anton.woff2': inline('fonts/anton.woff2', 'font/woff2'),
   '/fonts/variable-dm-sans.woff2': inline('fonts/variable-dm-sans.woff2', 'font/woff2'),
+}
+
+// Align by key, never file order. Each new language only adds its translated
+// column to the standalone HTML. This also keeps installation fully offline.
+function offlineCopy() {
+  const keys = Object.keys(JSON.parse(str('src/locales/es.json')))
+  const columns: Record<string, string[]> = {}
+  for (const code of Object.keys(languages)) {
+    if (code === 'en') continue
+    const words = JSON.parse(str('src/locales/' + code + '.json'))
+    columns[code] = keys.map((key) => {
+      if (typeof words[key] !== 'string') throw new Error('Missing ' + code + ' translation for ' + key)
+      return words[key]
+    })
+  }
+  return { keys, columns }
 }
 
 // Keep CSS asset resolution offline too. This build has its own entry
@@ -37,6 +54,7 @@ const built = await build({
   logLevel: 'error',
   define: {
     __RIOT_STANDALONE__: 'true',
+    __RIOT_COPY__: JSON.stringify(offlineCopy()),
     __RIOT_SOURCE_URL__: JSON.stringify(
       sourceForBuild(process.env.VITE_RIOT_SOURCE_URL) || (publicPage ? upstream : ''),
     ),

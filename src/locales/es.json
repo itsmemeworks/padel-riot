@@ -429,7 +429,7 @@
   "Imported": "Importado",
   "P": "PJ",
   "Pts": "Pts",
-  "Win %": "% victorias",
+  "Win %": "% vic.",
   "Form": "Racha",
   "On court": "En pista",
   "Cup match": "Partido de Copa",
@@ -850,7 +850,7 @@
   "Rankings after match": "Clasificación tras el partido",
   "Match {0} of {1}. {2} leads.": "Partido {0} de {1}. Lidera {2}.",
   "Go to latest match": "Ir al último partido",
-  "{0} wins": "{0} de victorias",
+  "{0} wins": "Victorias de {0}",
   "no matches": "sin partidos",
   "Rank {0}, {1}": "Puesto {0}, {1}",
   "Follow": "Seguir",
@@ -1519,5 +1519,6 @@
   "Invalid match page.": "Página de partido no válida.",
   "Short · Matches": "Partidos",
   "Short · Stats": "Datos",
-  "Short · Recovery": "Acceso"
+  "Short · Recovery": "Acceso",
+  "together": "juntos"
 }

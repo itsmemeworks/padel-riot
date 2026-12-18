@@ -112,6 +112,7 @@
   align-items: end;
 }
 .spot-head strong {
+  padding-inline-end: 0.055em;
   font: 400 clamp(4rem, 23cqw, 8.6rem)/1 var(--title);
   display: block;
   letter-spacing: -0.02em;

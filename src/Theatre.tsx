@@ -1,5 +1,5 @@
 import { tr, phrase } from './language'
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   Check,
   Pause,
@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { type Group, type ID, player, name, names, history } from './display.js'
 import { record as tally } from '../shared/stats.js'
-import { Avatar, Stack, useReducedMotion } from './ui.js'
+import { Avatar, Ball, Stack, useReducedMotion } from './ui.js'
 import { beat, enableSound } from './sound'
 
 export type DrawPlan = { four: ID[]; queue: ID[]; eligible: ID[]; teams: boolean }
@@ -202,7 +202,7 @@ function Benched({ g, plan }: { g: Group; plan: DrawPlan }) {
         <>
           <div className="bench-photo">
             <Avatar p={player(g, queue[0])} size={168} />
-            <span>{tr('BENCHED')}</span>
+            <span className="bench-stamp">{tr('BENCHED')}</span>
           </div>
           <strong className={'cinema-title' + (name(g, queue[0]).length > 10 ? ' wide-name' : '')}>
             {phrase('{0} sits out!', name(g, queue[0]))}
@@ -285,22 +285,26 @@ function Drum({
     }
   }, [elapsed, paused, speed])
 
-  const locked = index % 2 ? [plan.four[0], plan.four[2]] : index === 2 ? [plan.four[0]] : []
-  const pool = plan.four
-    .filter((id) => !locked.includes(id))
-    .sort((a, b) => plan.eligible.indexOf(a) - plan.eligible.indexOf(b))
-  const first = pool.indexOf(plan.four[index])
+  // Keep the tiles mounted. Only playback time changes during a spin.
+  const tiles = useMemo(() => {
+    const locked = index % 2 ? [plan.four[0], plan.four[2]] : index === 2 ? [plan.four[0]] : []
+    const pool = plan.four
+      .filter((id) => !locked.includes(id))
+      .sort((a, b) => plan.eligible.indexOf(a) - plan.eligible.indexOf(b))
+    const first = pool.indexOf(plan.four[index])
+    return Array.from({ length: steps + 1 }, (_, i) => {
+      const id = pool[(first + i) % pool.length]
+      return (
+        <div key={i} className="reel-tile">
+          <Avatar p={player(g, id)} decorative size={116} />
+        </div>
+      )
+    })
+  }, [g, index, plan, steps])
   return (
     <div className="reel-window">
       <div className="reel-drum" ref={drum}>
-        {Array.from({ length: steps + 1 }, (_, i) => {
-          const id = pool[(first + i) % pool.length]
-          return (
-            <div key={i} className="reel-tile">
-              <Avatar p={player(g, id)} decorative size={116} />
-            </div>
-          )
-        })}
+        {tiles}
       </div>
     </div>
   )
@@ -318,7 +322,7 @@ function Reel({ t, ...props }: ReelProps & { t: number }) {
       <div className="reel-face">
         {hidden ? (
           <div className="sealed">
-            <img src="/ball.webp" alt="" />
+            <Ball />
             <span>?</span>
           </div>
         ) : done ? (
@@ -648,7 +652,7 @@ export function Theatre({
         ) : (
           <>
             <div className="show-progress">
-              <i style={{ width: (time / end) * 100 + '%' }} />
+              <i style={{ transform: 'scaleX(' + time / end + ')' }} />
             </div>
             <button
               className="btn ghost compact"
@@ -674,7 +678,10 @@ export function PhoneShow({ g, paused }: { g: Group; paused: boolean }) {
   const t = useLoop(on && !paused && !reduced, 24400, 52)
   const teams = t > 3500 && t < 13700
   const bench = t >= 13700 && t < 23800
-  const plan = { eligible: g.order.slice(0, 5), four: ['p0', 'p2', 'p1', 'p4'], queue: ['p3'], teams }
+  const plan = useMemo(
+    () => ({ eligible: g.order.slice(0, 5), four: ['p0', 'p2', 'p1', 'p4'], queue: ['p3'], teams }),
+    [g.order, teams],
+  )
   return (
     <div className="phone-loop" ref={ref} aria-hidden="true">
       {!reduced && (teams || bench) && (

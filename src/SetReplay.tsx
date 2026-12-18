@@ -2,7 +2,7 @@ import { tr } from './language'
 import { useEffect, useRef, useState } from 'react'
 import { SkipForward } from 'lucide-react'
 import { names, type Game, type Group } from './display.js'
-import { Stack } from './ui'
+import { Ball, Stack } from './ui'
 import { beat } from './sound'
 
 // This is a fast-forward through a sample result. The prediction never changes
@@ -54,7 +54,7 @@ export function SetReplay({
           <i />
         </div>
         <span className="cast-ball">
-          <img src="/ball.webp" alt="" />
+          <Ball />
         </span>
         <strong key={current}>{current === 2 ? tr('Decider') : tr('Set {0}', current + 1)}</strong>
       </div>

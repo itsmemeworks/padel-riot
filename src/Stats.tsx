@@ -376,7 +376,7 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
               <p>
                 {phrase(
                   'No matches {0} in this period yet.',
-                  friends ? 'together' : tr('against each other'),
+                  tr(friends ? 'together' : 'against each other'),
                 )}
               </p>
             )}
@@ -681,7 +681,7 @@ function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
         </div>
         <div className="side-by">
           <b>{tr('Hours booked')}</b>
-          <span>{Math.round(r.minutes / 6) / 10}</span>
+          <span>{(Math.round(r.minutes / 6) / 10).toLocaleString(locale())}</span>
         </div>
         <button className="btn soft" onClick={() => go('achievements/' + id)}>
           <Award />
