@@ -81,7 +81,7 @@ export function Page({
   title: string
   children: ReactNode
   action?: ReactNode
-  subtitle?: string
+  subtitle?: ReactNode
   back?: boolean
 }) {
   const ctx = useClub()

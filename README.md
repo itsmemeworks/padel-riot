@@ -14,7 +14,7 @@
 
 [English](https://itsmemeworks.github.io/padel-riot/?lang=en) · [Español](https://itsmemeworks.github.io/padel-riot/?lang=es) · [Italiano](https://itsmemeworks.github.io/padel-riot/?lang=it) · [Français](https://itsmemeworks.github.io/padel-riot/?lang=fr) · [Português](https://itsmemeworks.github.io/padel-riot/?lang=pt) · [Nederlands](https://itsmemeworks.github.io/padel-riot/?lang=nl) · [Deutsch](https://itsmemeworks.github.io/padel-riot/?lang=de) · [Svenska](https://itsmemeworks.github.io/padel-riot/?lang=sv) · [Dansk](https://itsmemeworks.github.io/padel-riot/?lang=da) · [Suomi](https://itsmemeworks.github.io/padel-riot/?lang=fi)
 
-The website, demo and app follow your browser language. Use the globe to change it on this device. Play in Spanish, reply in Swedish and let everyone see the same draw. Names and chat messages stay as you wrote them. The booking clock uses London time, including British Summer Time.
+The website, demo and app follow your browser language. Use the globe to change it on this device. Play in Spanish, reply in Swedish and let everyone see the same draw. Names and chat messages stay as you wrote them. Set your home time zone once. Book a court abroad and everyone sees the court time plus their own if it differs.
 
 ## Get your squad online
 
@@ -111,7 +111,7 @@ Open the one-use link printed by setup, save your organiser recovery link and cr
 | Four-player score review and a 12-hour timer for unchallenged results                         | **Matches → select a result**  |
 | A personal device link, sign-out or notification preferences                                  | **My account**                 |
 
-Each squad has its own roster, results and access. The beta handles **one court per booking** and uses **Europe/London** time. Playtomic stays in charge of the booking. Padel Riot reads what you paste or import and never asks for your Playtomic credentials.
+Each squad has its own roster, results and access. The beta handles **one court per booking** with a **time zone for each court**. Playtomic stays in charge of the booking. Padel Riot reads what you paste or import and never asks for your Playtomic credentials.
 
 ## Build and verify
 

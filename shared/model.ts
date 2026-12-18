@@ -1,12 +1,11 @@
+import { type CourtTime, possibleStarts, zone } from './time.js'
+export * from './time.js'
 // An ID belongs to a person, never a position in a list.
 export type ID = string
 export const MAX_PLAYERS = 16
 export const REVIEW_HOURS = 12
 export const HOUR = 3600_000
-export const zone = 'Europe/London'
-export type Booking = {
-  day: string
-  time: string
+export type Booking = CourtTime & {
   minutes: number
   venue: string
   court: string
@@ -91,6 +90,7 @@ export type Notice = {
   read: ID[]
 }
 export type Preferences = {
+  timeZone?: string
   history: boolean
   chat: boolean
   photos: boolean
@@ -156,10 +156,6 @@ export class RuleError extends Error {}
 export function requireOK(condition: unknown, message: string): asserts condition {
   if (!condition) throw new RuleError(message)
 }
-export const timeLabel = (b: Booking) =>
-  b.time +
-  ' – ' +
-  new Date(Date.parse('2000-01-01T' + b.time + ':00Z') + b.minutes * 60000).toISOString().slice(11, 16)
 export const pretty = (s: string, long = false, locale = 'en-GB') =>
   new Date(s + 'T12:00:00Z').toLocaleDateString(locale, {
     timeZone: 'UTC',
@@ -167,9 +163,9 @@ export const pretty = (s: string, long = false, locale = 'en-GB') =>
     day: 'numeric',
     month: 'short',
   })
-export const clockLabel = (t: number, locale = 'en-GB') =>
+export const clockLabel = (t: number, locale = 'en-GB', timeZone = zone) =>
   new Date(t).toLocaleString(locale, {
-    timeZone: zone,
+    timeZone,
     hourCycle: 'h23',
     hour: '2-digit',
     minute: '2-digit',
@@ -180,7 +176,7 @@ export function initial(id: ID, title: string, admin: Player, settings: Preferen
     name: title,
     owner: admin.id,
     players: [admin],
-    settings,
+    settings: { ...settings, timeZone: settings.timeZone ?? zone },
     order: [admin.id],
     games: [],
     notices: [],
@@ -189,7 +185,7 @@ export function initial(id: ID, title: string, admin: Player, settings: Preferen
 }
 export function booking(id: string, b: Booking, by: ID): Game {
   return {
-    ...b,
+    ...courtBooking(b),
     id,
     by,
     starts: kickoff(b),
@@ -203,31 +199,13 @@ export function booking(id: string, b: Booking, by: ID): Game {
     reactions: {},
   }
 }
-// UK local wall time. Skip the missing spring hour and use the first autumn occurrence.
-export function kickoff(b: Pick<Booking, 'day' | 'time'>) {
-  const t = Date.parse(b.day + 'T' + b.time + ':00Z')
-  for (const guess of [t - HOUR, t]) {
-    if (!Number.isFinite(guess)) continue
-    const local = localTime(guess)
-    if (local.day === b.day && local.time === b.time) return guess
-  }
-  throw new RuleError('Check the date and time. Some UK clock-change times do not exist.')
+export function kickoff(b: CourtTime) {
+  const at = possibleStarts(b)[b.later ? 1 : 0]
+  requireOK(at !== undefined, 'Check the date and time. This time may not exist after a clock change.')
+  return at
 }
-const dateParts = new Intl.DateTimeFormat('en-GB', {
-  timeZone: zone,
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-})
-export function localTime(ms = Date.now()) {
-  const parts = Object.fromEntries(dateParts.formatToParts(ms).map((p) => [p.type, p.value]))
-  return {
-    day: parts.year + '-' + parts.month + '-' + parts.day,
-    time: parts.hour + ':' + parts.minute,
-  }
+export function courtBooking(b: Booking, timeZone = zone): Booking {
+  return { ...b, timeZone: b.timeZone ?? timeZone }
 }
 export const shift = (day: string, days: number) =>
   new Date(Date.parse(day + 'T12:00:00Z') + days * 86400000).toISOString().slice(0, 10)

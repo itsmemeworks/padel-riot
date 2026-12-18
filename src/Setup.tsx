@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { groupName, nickname, settings as settingsRule } from '../shared/schema.js'
 import { MAX_PLAYERS, type Preferences } from './display.js'
+import { ZoneField } from './TimeZone'
 import { defaults } from './SettingsFields'
 import { SetupCode } from './SetupCode'
 import { Brand, Share, Toggle, Burst, download, counted } from './ui'
@@ -411,6 +412,7 @@ export function CreateSquad({
                 onChange={(e) => change({ venue: e.target.value })}
               />
             </label>
+            <ZoneField value={settings.timeZone} onChange={(timeZone) => change({ timeZone })} />
           </>
         )}
         {step === 3 && (

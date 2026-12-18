@@ -1,6 +1,6 @@
 # Host your squad on Cloudflare
 
-Only the organiser needs Cloudflare. Your friends just need a link and a nickname. One installation runs one squad of 4–16 players, with London time for bookings.
+Only the organiser needs Cloudflare. Your friends just need a link and a nickname. One installation runs one squad of 4–16 players, with your chosen time zone for bookings.
 
 **[Try the five steps](https://itsmemeworks.github.io/padel-riot/#install/practice)** with fictional players. No invites go out. **Back to setup** takes you to the Cloudflare installer. From the demo, you can also practise under **Squad → Admin → Try organiser setup**.
 

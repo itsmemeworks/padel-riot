@@ -2,7 +2,7 @@ import { tr, phrase } from './language'
 import { GoldCup } from './Prizes'
 import { useState } from 'react'
 import { Medal, Play, Plus, Trophy } from 'lucide-react'
-import { active, confirmed, name, names, pretty } from './display.js'
+import { active, confirmed, name, names, pretty, startLabel } from './display.js'
 import { cupGames, cupLength, cupQuota, currentCup } from '../shared/rotation.js'
 import { cupRows, podium } from '../shared/stats.js'
 import { Page } from './Club'
@@ -218,7 +218,7 @@ export function Cups({ id }: { id?: string }) {
                   <button key={m.id} className="person-row touch" onClick={() => go('match/' + m.id)}>
                     <Stack g={g} list={m.slots} size={27} />
                     <b>
-                      {pretty(m.day)} · {m.time}
+                      {pretty(m.day)} · {startLabel(m)}
                     </b>
                   </button>
                 ),

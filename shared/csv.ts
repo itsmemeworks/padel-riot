@@ -1,6 +1,7 @@
 import Papa from 'papaparse'
 import {
   active,
+  zone,
   kickoff,
   scoreError,
   name,
@@ -12,7 +13,7 @@ import {
   type Score,
 } from './model.js'
 import { move, type HistoryEntry } from './schema.js'
-export const columns = [
+const legacy = [
   'Date',
   'Time',
   'Minutes',
@@ -26,6 +27,7 @@ export const columns = [
   'Timed',
   'Playtomic',
 ]
+export const columns = [...legacy, 'Time zone', 'Occurrence']
 export function exportCSV(g: Group, games: Game[]) {
   const rows = games
     .filter((m) => m.score)
@@ -39,6 +41,8 @@ export function exportCSV(g: Group, games: Game[]) {
       scoreLine(m.score!),
       m.score!.timed ? 'yes' : 'no',
       m.link,
+      m.timeZone ?? zone,
+      m.later ? '2' : '',
     ])
   return Papa.unparse([columns, ...rows], { escapeFormulae: true })
 }
@@ -65,7 +69,9 @@ export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
   requireOK(!csv.errors.length, 'Check the CSV quotes and commas.')
   const [keys, ...rows] = csv.data
   requireOK(
-    keys?.map((s) => s.trim().toLowerCase()).join('|') === columns.join('|').toLowerCase(),
+    [legacy, columns].some(
+      (list) => keys?.map((s) => s.trim().toLowerCase()).join('|') === list.join('|').toLowerCase(),
+    ),
     'Use all the columns in the downloadable template, in the same order.',
   )
   requireOK(rows.length > 0 && rows.length <= 100, 'Add between 1 and 100 rows.')
@@ -80,9 +86,8 @@ export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
   return rows.map((row, i) => {
     try {
       requireOK(row.length === keys.length, 'Check the number of columns.')
-      const [day, time, length, venue, court, a, b, c, d, rawScore, timed, link] = row.map((v) =>
-        v.trim(),
-      )
+      const [day, time, length, venue, court, a, b, c, d, rawScore, timed, link, tz, occurrence] =
+        row.map((v) => v.trim())
       const slots = [a, b, c, d].map((n) => {
         const p = people.find(
           (p) => p.name.normalize('NFKC').toLowerCase() === n.normalize('NFKC').toLowerCase(),
@@ -92,7 +97,13 @@ export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
       })
       requireOK(new Set(slots).size === 4, 'Choose four different players.')
       const score = parseScore(rawScore, timed)
+      requireOK(
+        !occurrence || ['1', '2'].includes(occurrence),
+        'Use 1 or 2 for a repeated hour, or leave Occurrence blank.',
+      )
       const booking = {
+        timeZone: tz || g.settings.timeZone || zone,
+        later: occurrence === '2',
         day,
         time,
         minutes: Number(length || 90),

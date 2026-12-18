@@ -1,3 +1,4 @@
+import { YourTime, courtHours } from './TimeZone'
 import { courtLabel } from './display.js'
 import { locale, tr, phrase } from './language'
 import {
@@ -35,7 +36,7 @@ import {
   pretty,
   responded,
   scoreLine,
-  timeLabel,
+  startLabel,
   upcoming,
 } from './display.js'
 import { currentCup, cupGames, cupLength, rotation } from '../shared/rotation.js'
@@ -192,8 +193,9 @@ export function Next({ m }: { m: Game }) {
         <strong>{pretty(m.day, true)}</strong>
         <span>
           <Clock />
-          {timeLabel(m)}
+          {courtHours(m)}
         </span>
+        <YourTime b={m} />
         <span>
           <MapPin />
           {[m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}
@@ -655,7 +657,7 @@ export function Matches() {
                 <button className="stack touch fixture" onClick={() => go('match/' + m.id)}>
                   <div className="side-by">
                     <b>
-                      {pretty(m.day)} · {m.time}
+                      {pretty(m.day)} · {startLabel(m)}
                     </b>
                     <span className="flag">{statusOf(g, m, me, now)}</span>
                   </div>

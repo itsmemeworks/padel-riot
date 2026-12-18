@@ -1,5 +1,14 @@
-import { type Booking, linkIsPlaytomic, localTime, shift, zone } from './model.js'
-type ImportResult = Partial<Pick<Booking, 'link' | 'day' | 'time' | 'minutes' | 'venue' | 'court'>>
+import {
+  type Booking,
+  linkIsPlaytomic,
+  localTime,
+  shift,
+  zone,
+  validZone,
+  kickoff,
+  wallAt,
+} from './model.js'
+type ImportResult = Partial<Booking>
 const pad = (s: number | string) => String(s).padStart(2, '0')
 const checkedDay = (y: string | number, m: string | number, d: string | number) => {
   const day = y + '-' + pad(m) + '-' + pad(d)
@@ -192,29 +201,11 @@ function timestamp(value: string, tz: string) {
     throw new Error('Choose a single calendar event with a start time.')
   const time = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])
   if (m[7] || /^(UTC|GMT|Etc\/UTC)$/i.test(tz)) return time
-  const name = tz || zone
-  try {
-    const fmt = new Intl.DateTimeFormat('en-GB', {
-      timeZone: name,
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      hourCycle: 'h23',
-    })
-    // Resolve a floating wall-clock time in the calendar's own zone first.
-    let utc = time
-    for (let n = 0; n < 3; n++) {
-      const fields = Object.fromEntries(fmt.formatToParts(utc).map((p) => [p.type, +p.value]))
-      const local = Date.UTC(fields.year, fields.month - 1, fields.day, fields.hour, fields.minute)
-      if (local === time) return utc
-      utc += time - local
-    }
-  } catch {}
-  throw new Error('Couldn’t read this time zone. Enter the booking in London time.')
+  if (!validZone(tz))
+    throw new Error('Unknown time zone. Check the calendar or enter the court time manually.')
+  return kickoff({ day: m[1] + '-' + m[2] + '-' + m[3], time: m[4] + ':' + m[5], timeZone: tz })
 }
-export function calendarBooking(raw: string): ImportResult {
+export function calendarBooking(raw: string, timeZone = zone): ImportResult {
   if (raw.length > 250000) throw new Error('Use one event under 250 KB.')
   const text = raw.replace(/\r?\n[ \t]/g, '').replace(/\r\n?/g, '\n')
   const events = Array.from(text.matchAll(/^BEGIN:VEVENT\s*$([\s\S]*?)^END:VEVENT\s*$/gim))
@@ -240,7 +231,8 @@ export function calendarBooking(raw: string): ImportResult {
   const start = data.get('DTSTART'),
     end = data.get('DTEND')
   if (!start) throw new Error('This event doesn’t have a start time.')
-  const from = timestamp(start.text, start.tz)
+  const eventZone = start.tz || text.match(/^X-WR-TIMEZONE:(.+)$/im)?.[1].trim() || timeZone
+  const from = timestamp(start.text, eventZone)
   const location = data.get('LOCATION')?.text.split('\n')[0].trim() || ''
   const summary = data.get('SUMMARY')?.text || ''
   const fields = shareBooking(
@@ -250,7 +242,7 @@ export function calendarBooking(raw: string): ImportResult {
   )
   delete fields.minutes
   if (end) {
-    const duration = (timestamp(end.text, end.tz || start.tz) - from) / 60000
+    const duration = (timestamp(end.text, end.tz || eventZone) - from) / 60000
     if (!validMinutes(duration)) throw new Error('This event must last between 15 minutes and 5 hours.')
     fields.minutes = duration
   } else {
@@ -260,7 +252,7 @@ export function calendarBooking(raw: string): ImportResult {
       if (validMinutes(n)) fields.minutes = n
     }
   }
-  return { ...fields, ...localTime(from) }
+  return { ...fields, ...wallAt(from, timeZone) }
 }
 export function foundDetails(fields: ImportResult) {
   const labels = {
@@ -271,7 +263,7 @@ export function foundDetails(fields: ImportResult) {
     court: 'court',
     link: 'Playtomic link',
   }
-  return (Object.keys(labels) as (keyof ImportResult)[])
+  return (Object.keys(labels) as (keyof typeof labels)[])
     .filter((k) => fields[k] !== undefined)
     .map((key) => labels[key])
 }

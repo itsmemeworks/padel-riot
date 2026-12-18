@@ -30,7 +30,7 @@ Use fictional practice fixtures in the demo or a disposable test squad. Keep liv
 
 ## Current boundaries
 
-One regular squad per clubhouse, 4–16 active members, four players per match, Europe/London time. One browser can belong to several squads. There is no venue marketplace, simultaneous multi-court schedule, two-way Playtomic sync, billing, mail delivery or public player search. A lost non-organiser account with no remaining linked session has no automatic account recovery. A replacement profile does not inherit the old player’s results.
+One regular squad per clubhouse, 4–16 active members, four players per match, a squad time zone and an optional override for each match. One browser can belong to several squads. There is no venue marketplace, simultaneous multi-court schedule, two-way Playtomic sync, billing, mail delivery or public player search. A lost non-organiser account with no remaining linked session has no automatic account recovery. A replacement profile does not inherit the old player’s results.
 
 ### Feedback to send privately
 

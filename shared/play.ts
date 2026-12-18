@@ -12,6 +12,9 @@ import {
   uid,
   booking,
   kickoff,
+  courtBooking,
+  zone,
+  startLabel,
   playtomicKey,
   pretty,
   hasFour,
@@ -59,13 +62,18 @@ export function notify(
   })
   g.notices.length = Math.min(g.notices.length, 90)
 }
-function duplicate(g: Group, b: Booking, exclude = '') {
+export function editedBooking(b: Booking, m?: Game): Booking {
+  // Older clients editing only the venue may omit both zone and occurrence.
+  const later = b.later ?? (!b.timeZone && m?.time === b.time && m.day === b.day && !!m.later)
+  return { ...courtBooking(b, m?.timeZone), later }
+}
+function duplicate(g: Group, b: Booking & { starts: number }, exclude = '') {
   const ref = playtomicKey(b.link)
   return g.games.some(
     (m) =>
       !m.cancelled &&
       m.id !== exclude &&
-      ((m.day === b.day && m.time === b.time) || !!(ref && ref === playtomicKey(m.link))),
+      (m.starts === b.starts || !!(ref && ref === playtomicKey(m.link))),
   )
 }
 export function freeName(g: Group, n: string, except = '') {
@@ -104,7 +112,7 @@ export function change(
           delete m.seen
         }
       g.name = a.name
-      g.settings = a.settings
+      g.settings = { ...a.settings, timeZone: a.settings.timeZone ?? g.settings.timeZone ?? zone }
       return {}
     case 'profile':
       requireOK(freeName(g, a.name, me), 'Someone already uses that nickname.')
@@ -182,13 +190,13 @@ export function change(
       return {}
     }
     case 'book': {
-      const m = booking(uid(), a.booking, me)
+      const m = booking(uid(), courtBooking(a.booking, g.settings.timeZone), me)
       requireOK(m.starts > at, 'Use Add past result for a match that already started.')
-      requireOK(!duplicate(g, a.booking), 'This booking is already in the calendar.')
+      requireOK(!duplicate(g, m), 'This booking is already in the calendar.')
       g.games.unshift(m)
       notify(
         g,
-        message('{0} · {1}', { day: m.day }, m.time),
+        message('{0} · {1}', { day: m.day }, startLabel(m)),
         message('{0} booked {1}. Are you in?', who, m.venue),
         at,
         m,
@@ -199,7 +207,7 @@ export function change(
       requireOK(admin || g.settings.history, 'Past results are restricted to the organiser.')
       const importBatch = uid()
       for (const row of a.rows) {
-        const m = booking(uid(), row.booking, me)
+        const m = booking(uid(), courtBooking(row.booking, g.settings.timeZone), me)
         const error = scoreError(row.score)
         requireOK(!error, error)
         requireOK(m.starts <= at, 'A past result must have started.')
@@ -237,7 +245,7 @@ export function change(
   }
   const m = g.games.find((x) => x.id === a.game)
   requireOK(m && !m.cancelled, 'This match is no longer available.')
-  const when = [{ day: m.day }, m.time] as const
+  const when = [{ day: m.day }, startLabel(m)] as const
   const open = () => requireOK(!m.score, 'This match already has a score.')
   const playing = () =>
     requireOK(hasFour(m) && m.slots.includes(me), 'Only one of the four players can do that.')
@@ -246,9 +254,10 @@ export function change(
     case 'edit': {
       open()
       requireOK(admin || me === m.by, 'Only the organiser or booker can edit this match.')
-      const starts = kickoff(a.booking)
+      const next = editedBooking(a.booking, m)
+      const starts = kickoff(next)
       requireOK(starts > at && m.starts > at, 'Choose a future time.')
-      requireOK(!duplicate(g, a.booking, m.id), 'This booking is already in the calendar.')
+      requireOK(!duplicate(g, { ...next, starts }, m.id), 'This booking is already in the calendar.')
       if (m.starts !== starts) {
         requireOK(
           !m.slots.length,
@@ -256,8 +265,14 @@ export function change(
         )
         m.answers = {}
       }
-      Object.assign(m, a.booking, { starts })
-      notify(g, 'Booking updated', message('{0} · {1} at {2}', { day: m.day }, m.time, m.venue), at, m)
+      Object.assign(m, next, { starts })
+      notify(
+        g,
+        'Booking updated',
+        message('{0} · {1} at {2}', { day: m.day }, startLabel(m), m.venue),
+        at,
+        m,
+      )
       break
     }
     case 'remove':
@@ -330,7 +345,7 @@ export function change(
         notify(
           g,
           'Your call',
-          message('On the bench? Predict the score before {0}.', m.time),
+          message('On the bench? Predict the score before {0}.', startLabel(m)),
           at,
           m,
           m.waiting,

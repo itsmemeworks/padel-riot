@@ -1,6 +1,6 @@
 import { tr } from './language'
 import { useEffect, useState, useRef } from 'react'
-import { type Board, localTime, active } from './display.js'
+import { type Board, localTime, active, deviceZone, wallAt } from './display.js'
 import { makeDemo, simulateCup, addDecade } from '../shared/demo.js'
 import { move } from '../shared/schema.js'
 import { change, boardFor } from '../shared/play.js'
@@ -13,10 +13,14 @@ const roomKey = 'demo-v1'
 const demoLoad = () => {
   try {
     const stored = JSON.parse(stash(roomKey) || 'null')
-    if (stored && stored.board.group.id === 'sample' && stored.day === localTime().day)
+    if (
+      stored &&
+      stored.board.group.id === 'sample' &&
+      stored.day === localTime(Date.now(), stored.board.group.settings.timeZone).day
+    )
       return stored.board as Board
   } catch {}
-  return makeDemo()
+  return makeDemo(Date.now(), 8, deviceZone())
 }
 export function Demo({ path }: { path: string }) {
   const [board, setBoard] = useState(demoLoad),
@@ -30,7 +34,10 @@ export function Demo({ path }: { path: string }) {
     b.current = next
     setBoard(next)
     setNow(Date.now())
-    stash(roomKey, JSON.stringify({ day: localTime().day, board: next }))
+    stash(
+      roomKey,
+      JSON.stringify({ day: localTime(Date.now(), next.group.settings.timeZone).day, board: next }),
+    )
   }
   const run: Run = async (body) => {
     if (body.op !== 'action') throw new Error(tr('This action needs a live squad.'))
@@ -49,7 +56,7 @@ export function Demo({ path }: { path: string }) {
       if (g.players.some((p) => p.id === id && !p.retired)) next.me = id!
     }
     if (cmd === 'reset') {
-      save(makeDemo(Date.now(), Number(id) || 8))
+      save(makeDemo(Date.now(), Number(id) || 8, deviceZone()))
       goto('demo')
       return
     }
@@ -67,7 +74,8 @@ export function Demo({ path }: { path: string }) {
           })
     }
     if (m && cmd === 'play') {
-      Object.assign(m, localTime(Date.now() - 60000), { starts: Date.now() - 60000 })
+      const starts = Math.floor(Date.now() / 60000) * 60000 - 60000
+      Object.assign(m, { later: false }, wallAt(starts, m.timeZone), { starts })
       next.me = m.slots[0]
     }
     if (m && cmd === 'rsvp') {

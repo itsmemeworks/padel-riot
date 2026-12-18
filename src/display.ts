@@ -6,7 +6,7 @@ import type { Game, Group, ID, Notice } from '../shared/model.js'
 // language. Dates here are the same calendar day for the entire squad.
 export * from '../shared/model.js'
 export const pretty = (s: string, long = false) => model.pretty(s, long, locale())
-export const clockLabel = (t: number) => model.clockLabel(t, locale())
+export const clockLabel = (t: number, timeZone = model.zone) => model.clockLabel(t, locale(), timeZone)
 export const name = (g: Group, id: ID) =>
   model.player(g, id)?.name ?? (id ? tr('Former player') : tr('Open spot'))
 export const names = (g: Group, list: ID[], separator = ' & ') =>

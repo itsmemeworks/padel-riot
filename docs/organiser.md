@@ -13,7 +13,7 @@ Padel Riot runs a private league alongside the app you already use to book the c
 5. Choose **Squad → Admin → Try organiser setup**. Try four players, change it to five and watch the rotation advice change. Practice saving access and approving a teammate without sending a real invite.
 6. Start a Cup as Maya. Play through fixtures or use **Finish season** in the demo. Try a score correction and swap to a different player to approve it.
 
-The examples and demo use fictional players. Demo changes stay in the browser and the demo starts fresh on the next London day when loaded. Real invites, device links and push alerts need a live squad.
+The examples and demo use fictional players. Demo changes stay in the browser and the demo starts fresh on the next day in the demo squad’s time zone when loaded. Real invites, device links and push alerts need a live squad.
 
 ## Set up your own squad
 
@@ -27,6 +27,14 @@ The examples and demo use fictional players. Demo changes stay in the browser an
 Choose a squad name, your nickname and a maximum size, including yourself. The default is eight. You can go up to sixteen. The usual venue is optional. Ask your group before enabling photos or chat. Both start off.
 
 **Save your organiser recovery link straight away.** Keep it in a password manager. Anyone with that link can take the organiser role. Using it signs out your other devices and replaces the link. A setup code is only for creating a squad. Use a recovery link or another signed-in device to get back into an existing one.
+
+### Set the clock
+
+Choose the time zone where you usually play. Setup suggests your device’s zone. Search by city if you’re away. Change it later in **Squad → Admin → Squad settings**. That choice affects new bookings. Matches already saved keep their original start, including older matches recorded in London time.
+
+For an away game, change **Court time zone** on that booking. Playtomic share text uses the clock at the venue. Calendar files with a zone or UTC time convert to the selected court time. Files without a zone use the selected clock. If the clocks go back and a time occurs twice, pick the right offset. Times skipped in spring cannot be booked.
+
+Everyone sees the same start. When the clocks differ, **Your time** shows the start and finish on your device, including any change of day. A score review still lasts 12 elapsed hours across a clock change.
 
 ### Invite your regulars
 
@@ -47,7 +55,7 @@ Keep a second device linked if you can. You can review and revoke other sessions
 
 The useful question to settle before the warm-up is whether this one counts for the Cup. You’ll get four different answers afterwards.
 
-**Book first.** Paste a Playtomic share, select an .ics event or fill in the booking. A short link on its own may need the date and venue. Check London time, court and duration. A list of names on the booking does not answer for anyone. **Add match & ask the squad** sends the availability request.
+**Book first.** Paste a Playtomic share, select an .ics event or fill in the booking. A short link on its own may need the date and venue. Check the court’s local time, time zone and duration. A list of names on the booking does not answer for anyone. **Add match & ask the squad** sends the availability request.
 
 **Pick four.** Wait for replies before locking. With four yeses all four play. With more, choose rotation or a random draw. Rotation rests players with the longest runs first. A “can’t play” neither adds to that run nor uses a rest. Earlier locked bookings also reserve turns. Set the initial tie-break in **Squad → Admin → Starting order**.
 
@@ -71,6 +79,8 @@ A win earns three points and a draw earns one. Set difference, then game differe
 ## Bring past results over
 
 Only the organiser can add history by default. In **Squad → Admin** open **Match history → Add results**. Use a single entry or download the CSV template. Copy confirmed results from your booking records. Match the squad nicknames and column order exactly. Use `YYYY-MM-DD`, 24-hour times and scores from team A’s perspective, such as `6-3 4-6 [10-8]`. Brackets mark a match tie-break. Review the preview before saving.
+
+The optional **Time zone** column takes a city identifier such as `Europe/Madrid`. Leave it blank to use the squad setting. Older templates still work. Use **Occurrence** only when a clock change repeats an hour. Enter `2` for the second start. Both fields survive export and import.
 
 Import at most 100 rows and 180 KB per file. The app checks duplicates and rejects the entire batch if a row fails. History is recorded as confirmed. To delegate, turn on **Let everyone add past results** and save. This grants both manual entry and CSV import.
 

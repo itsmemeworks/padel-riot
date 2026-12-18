@@ -2,6 +2,7 @@ import {
   booking,
   initial,
   localTime,
+  zone,
   shift,
   uid,
   confirmed,
@@ -35,8 +36,9 @@ export const examples: Player[] = [
   'Noor',
   'Val',
 ].map((name, i) => ({ name, id: 'p' + i, avatar: i < 9 ? i : undefined }))
-export function exampleGroup(size = 8) {
+export function exampleGroup(size = 8, timeZone = zone) {
   const g = initial('sample', 'The Thursday Club', examples[0], {
+    timeZone,
     capacity: 16,
     history: false,
     chat: true,
@@ -68,16 +70,24 @@ const bet = (m: Game, i: number, id: string) => {
 function fixture(g: Group, day: string, id: string, time = '19:00') {
   const m = booking(
     id,
-    { day, time, minutes: 90, link: '', venue: g.settings.venue, court: 'Court 2' },
+    {
+      day,
+      time,
+      timeZone: g.settings.timeZone,
+      minutes: 90,
+      link: '',
+      venue: g.settings.venue,
+      court: 'Court 2',
+    },
     g.owner,
   )
   g.games.unshift(m)
   return m
 }
-export function sampleHistory(at: number, size = 8): Group {
-  const g = exampleGroup(size),
+export function sampleHistory(at: number, size = 8, timeZone = zone): Group {
+  const g = exampleGroup(size, timeZone),
     r = fixed(777),
-    today = localTime(at).day
+    today = localTime(at, timeZone).day
   const list = g.order
   for (let i = 0; i < 96; i++) {
     const m = fixture(
@@ -115,9 +125,9 @@ export function sampleHistory(at: number, size = 8): Group {
   }
   return g
 }
-export function makeDemo(at = Date.now(), size = 8): Board {
-  const g = sampleHistory(at, size),
-    today = localTime(at).day,
+export function makeDemo(at = Date.now(), size = 8, timeZone = zone): Board {
+  const g = sampleHistory(at, size, timeZone),
+    today = localTime(at, timeZone).day,
     players = g.order
   const make = (n: number, id: string, stage: number) => {
     const m = fixture(g, shift(today, n), id)
@@ -180,15 +190,16 @@ export function simulateCup(g: Group, at: number, all = false) {
     let m = cupGames(g, c).find((m) => !confirmed(m, at))
     if (!m) {
       const start = at + HOUR * (cupGames(g, c).length + 1)
-      const b = localTime(start)
+      const b = localTime(start, g.settings.timeZone)
       m = fixture(g, b.day, uid(), b.time)
       m.answers = Object.fromEntries(c.roster.map((p) => [p, true]))
       lock(g, m, g.owner, at, 'rotation')
     }
     if (m.slots.some((id) => !id)) throw Error('Fill the open place first.')
     if (!m.paired) assign(g, m, g.owner, at, splits(g, m.slots, m)[0].four[1])
-    let day = localTime(at - HOUR * 24).day
+    let day = localTime(at - HOUR * 24, m.timeZone).day
     while (g.games.some((x) => x !== m && x.day === day && x.time === '14:00')) day = shift(day, -1)
+    delete m.later
     const minutes = booking(m.id, { ...m, day, time: '14:00' }, g.owner)
     m.day = day
     m.time = '14:00'
@@ -210,7 +221,7 @@ export function simulateCup(g: Group, at: number, all = false) {
 export function addDecade(g: Group, at = Date.now()) {
   if (g.id !== 'sample' || g.games.some((m) => m.id.startsWith('decade-'))) return
   const rng = fixed(712),
-    today = localTime(at).day
+    today = localTime(at, g.settings.timeZone).day
   const days = new Set(g.games.map((m) => m.day))
   const roster = g.players.map((p) => p.id)
   const extra: Game[] = []
@@ -222,6 +233,7 @@ export function addDecade(g: Group, at = Date.now()) {
       'decade-' + i,
       {
         day,
+        timeZone: g.settings.timeZone,
         time: i % 4 === 0 ? '10:00' : '19:00',
         minutes: 90,
         venue: 'Riverside Padel',

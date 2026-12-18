@@ -719,7 +719,7 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
       return 'all'
     }
   })
-  const thisYear = localTime(now).day.slice(0, 4)
+  const thisYear = localTime(now, g.settings.timeZone).day.slice(0, 4)
   const years = [...new Set(confirmedGames.map((m) => m.day.slice(0, 4)).filter((y) => y < thisYear))]
     .sort()
     .reverse()
@@ -970,7 +970,7 @@ export function Wrapped() {
     [period, choose] = useState('')
   const intervals = Array.from(
     new Set(
-      [localTime(now).day, ...games.map((m) => m.day)].map((day) =>
+      [localTime(now, g.settings.timeZone).day, ...games.map((m) => m.day)].map((day) =>
         day.slice(0, frequency === 'month' ? 7 : 4),
       ),
     ),
@@ -984,7 +984,11 @@ export function Wrapped() {
   const sub =
     key.length === 4
       ? key
-      : new Date(key + '-01T12:00Z').toLocaleDateString(locale(), { month: 'long', year: 'numeric' })
+      : new Date(key + '-01T12:00Z').toLocaleDateString(locale(), {
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'UTC',
+        })
   const slides: Highlight[] = [
     {
       label: scope === 'group' ? tr('Squad matches') : tr('Your matches'),
@@ -1075,6 +1079,7 @@ export function Wrapped() {
               t.length === 4
                 ? t
                 : new Date(t + '-01T12:00Z').toLocaleDateString(locale(), {
+                    timeZone: 'UTC',
                     month: 'long',
                     year: 'numeric',
                   }),

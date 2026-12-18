@@ -30,7 +30,9 @@ import {
   pretty,
   responded,
   scoreLine,
-  timeLabel,
+  startLabel,
+  city,
+  utcLabel,
   type Game,
   type RecordOfDraw,
   localTime,
@@ -41,11 +43,17 @@ import { isEmoji, round } from '../shared/play.js'
 import { predictPoints, record } from '../shared/stats.js'
 import { Page } from './Club'
 import { RSVP, statusOf, RotationBox } from './Home'
+import { courtHours, YourTime } from './TimeZone'
 import { ScoreEditor } from './Booking'
 import { useClub } from './context'
 import { Avatar, Stack, Toggle, Share, Tabs, FormDots, download, counted } from './ui.js'
-const date = (at: number) =>
-  new Date(at).toLocaleString(locale(), { timeZone: zone, dateStyle: 'medium', timeStyle: 'medium' })
+const date = (at: number, timeZone = zone) =>
+  new Date(at).toLocaleString(locale(), { timeZone, dateStyle: 'medium', timeStyle: 'medium' }) +
+  ' · ' +
+  city(timeZone) +
+  ' (' +
+  utcLabel(at, timeZone) +
+  ')'
 type Kind = RecordOfDraw['kind']
 const verbs = (): Record<Kind, string> => ({
   manual: tr('Set the pairs'),
@@ -370,7 +378,7 @@ function Tip({ m }: { m: Game }) {
           <p>
             {phrase(
               'Call the sets before {0}. Three points for the winner, five for an exact score.',
-              m.time,
+              startLabel(m),
             )}
           </p>
           <div className="side-by">
@@ -427,7 +435,7 @@ function Review({ m }: { m: Game }) {
         <div className="card stack">
           <h2>
             <Clock3 />
-            {phrase('Score opens at {0}', m.time)}
+            {phrase('Score opens at {0}', startLabel(m))}
           </h2>
           <p>{tr('One of the four players can enter the score once the game starts.')}</p>
           {demo && (
@@ -473,8 +481,8 @@ function Review({ m }: { m: Game }) {
           {correction
             ? tr('Automatic approval is paused. All four players need to agree.')
             : tr(
-                'Confirm by {0} UK time. The score counts after 12 hours unless challenged.',
-                date(due(m)),
+                'Confirm by {0}. The score counts after 12 hours unless challenged.',
+                date(due(m), m.timeZone),
               )}
         </p>
       )}
@@ -620,7 +628,12 @@ export function Match({ m }: { m: Game; tab?: string }) {
   return (
     <Page
       title={pretty(m.day, true)}
-      subtitle={timeLabel(m) + ' · ' + [m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}
+      subtitle={
+        <>
+          {courtHours(m) + ' · ' + [m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}
+          <YourTime b={m} />
+        </>
+      }
       action={
         g.settings.chat ? (
           <button className="btn soft" onClick={() => go('chat/' + m.id)}>
@@ -691,7 +704,7 @@ export function Match({ m }: { m: Game; tab?: string }) {
             <p>
               {[m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}
               <br />
-              {phrase('{0} · {1} UK', m.day, timeLabel(m))}
+              {phrase('{0} · {1}', m.day, courtHours(m))}
               <br />
               {phrase('{0} min · Added by {1}', m.minutes, name(g, m.by))}
             </p>
@@ -753,7 +766,7 @@ export function AuditTrail({ m }: { m: Game }) {
         {m.records.map((r) => (
           <section className="card stack" key={r.id}>
             <h2>{verbs()[r.kind]}</h2>
-            <b>{phrase('{0} · {1} UK', name(g, r.actor), date(r.at))}</b>
+            <b>{phrase('{0} · {1}', name(g, r.actor), date(r.at, m.timeZone))}</b>
             <p>{phrase('Available · {0}', names(g, r.eligible, ', '))}</p>
             <div className="flex">
               <Stack g={g} list={r.four} />
@@ -809,7 +822,7 @@ function Post({ m, post }: { m: Game; post: NonNullable<Game['messages']>[number
       <div>
         <div className="chat-author">
           <b>{name(g, post.by)}</b>
-          <small title={date(post.at)}>{clockLabel(post.at)}</small>
+          <small title={date(post.at, m.timeZone)}>{clockLabel(post.at, m.timeZone)}</small>
           {!!readers.length && (
             <span title={tr('Seen by {0}', names(g, readers, ', '))}>
               <Stack g={g} size={19} list={readers} />
@@ -879,7 +892,7 @@ export function MatchChat({ m }: { m: Game }) {
   return (
     <Page
       title={tr('Match chat')}
-      subtitle={pretty(m.day) + ' · ' + m.time}
+      subtitle={pretty(m.day) + ' · ' + startLabel(m)}
       action={
         <button className="btn soft compact" onClick={() => go('match/' + m.id)}>
           {tr('View match')}
@@ -899,8 +912,9 @@ export function MatchChat({ m }: { m: Game }) {
             {!list.length && <p>{tr('Who’s bringing the balls?')}</p>}
             {list.map((post, i) => (
               <div key={post.id}>
-                {(!i || localTime(post.at).day !== localTime(list[i - 1].at).day) && (
-                  <div className="chat-day">{pretty(localTime(post.at).day)}</div>
+                {(!i ||
+                  localTime(post.at, m.timeZone).day !== localTime(list[i - 1].at, m.timeZone).day) && (
+                  <div className="chat-day">{pretty(localTime(post.at, m.timeZone).day)}</div>
                 )}
                 <Post post={post} m={m} />
               </div>

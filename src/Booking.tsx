@@ -24,7 +24,9 @@ import {
   scoreLine,
   pretty,
   kickoff,
-  timeLabel,
+  startLabel,
+  zone,
+  possibleStarts,
 } from './display.js'
 import { type HistoryEntry } from '../shared/schema.js'
 import { columns, parseCSV } from '../shared/csv.js'
@@ -32,22 +34,34 @@ import { shareBooking, calendarBooking, foundDetails } from '../shared/import.js
 import { useClub } from './context'
 import { Select, Stack, Tabs, Toggle, download } from './ui.js'
 import { Page } from './Club'
+import { CourtField, courtHours, YourTime } from './TimeZone'
 
-function initialBooking(venue: string, now: number, m?: Game, past = false): Booking {
+function initialBooking(
+  venue: string,
+  now: number,
+  defaultZone = zone,
+  m?: Game,
+  past = false,
+): Booking {
+  const timeZone = m ? (m.timeZone ?? zone) : defaultZone
   const { day, time, minutes, court, link } = m || {
-    day: shift(localTime(now).day, past ? -1 : 1),
+    day: shift(localTime(now, timeZone).day, past ? -1 : 1),
     time: '19:00',
     minutes: 90,
     court: '',
     link: '',
   }
-  return { day, time, minutes, court, link, venue: m?.venue || venue }
+  return { day, time, timeZone, later: !!m?.later, minutes, court, link, venue: m?.venue || venue }
 }
 function BookingFields({ b, onChange }: { b: Booking; onChange: (b: Booking) => void }) {
   const field = (key: 'day' | 'time' | 'venue' | 'court' | 'link') => ({
     value: b[key],
     onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-      onChange({ ...b, [key]: e.currentTarget.value }),
+      onChange({
+        ...b,
+        [key]: e.currentTarget.value,
+        later: key === 'day' || key === 'time' ? false : b.later,
+      }),
   })
   return (
     <>
@@ -61,6 +75,7 @@ function BookingFields({ b, onChange }: { b: Booking; onChange: (b: Booking) => 
           <input type="time" required {...field('time')} />
         </label>
       </div>
+      <CourtField b={b} onChange={onChange} />
       <label>
         {tr('Duration in minutes')}
         <input
@@ -92,13 +107,12 @@ function BookingFields({ b, onChange }: { b: Booking; onChange: (b: Booking) => 
       {b.link && !linkIsPlaytomic(b.link) && (
         <p className="error">{tr('Use an HTTPS link from Playtomic or leave this field blank.')}</p>
       )}
-      <small>{tr('Dates and start times use UK time.')}</small>
     </>
   )
 }
 export function BookingPage({ m }: { m?: Game }) {
   const { g, admin, move, busy, go, toast, now } = useClub()
-  const [b, set] = useState(() => initialBooking(g.settings.venue, now, m))
+  const [b, set] = useState(() => initialBooking(g.settings.venue, now, g.settings.timeZone, m))
   const [raw, paste] = useState(''),
     [found, show] = useState('')
   const [error, warn] = useState('')
@@ -109,7 +123,7 @@ export function BookingPage({ m }: { m?: Game }) {
       warn(tr('No booking details found. Enter the date, time and venue below.'))
       return
     }
-    set({ ...b, ...data })
+    set({ ...b, later: data.day || data.time ? false : b.later, ...data })
     show(tr('Filled {0}. Check the details before saving.', keys.map((k) => tr(k)).join(', ')))
     warn('')
   }
@@ -175,7 +189,7 @@ export function BookingPage({ m }: { m?: Game }) {
               <button
                 className="btn soft"
                 disabled={!raw.trim()}
-                onClick={() => fill(shareBooking(raw, localTime(now).day))}
+                onClick={() => fill(shareBooking(raw, localTime(now, b.timeZone).day))}
               >
                 {tr('Use details')}
               </button>
@@ -191,7 +205,7 @@ export function BookingPage({ m }: { m?: Game }) {
                     if (f)
                       try {
                         if (f.size > 250000) throw Error(tr('File too large. Use one calendar event.'))
-                        fill(calendarBooking(await f.text()))
+                        fill(calendarBooking(await f.text(), b.timeZone))
                       } catch (e) {
                         warn(problemText((e as Error).message))
                       }
@@ -214,11 +228,12 @@ export function BookingPage({ m }: { m?: Game }) {
               {tr('A link alone often has no date or venue. Only the fields you save are shared.')}
             </small>
           </section>
-          {b.day && b.time && b.minutes > 0 && (
+          {possibleStarts(b).length > 0 && b.minutes > 0 && b.minutes <= 300 && (
             <div className="booking-sample">
               <div className="label">{tr('Preview')}</div>
               <h2>{pretty(b.day, true)}</h2>
-              <p>{phrase('{0} · {1} min', timeLabel(b), b.minutes)}</p>
+              <p>{phrase('{0} · {1} min', courtHours(b), b.minutes)}</p>
+              <YourTime b={b} />
               <p>{[b.venue, b.court].filter(Boolean).join(' · ') || tr('Venue to confirm')}</p>
             </div>
           )}
@@ -390,7 +405,9 @@ export function HistoryPage() {
   const [tab, setTab] = useState('csv'),
     [rows, preview] = useState<HistoryEntry[]>([]),
     [error, warn] = useState('')
-  const [b, set] = useState(() => initialBooking(g.settings.venue, now, undefined, true))
+  const [b, set] = useState(() =>
+    initialBooking(g.settings.venue, now, g.settings.timeZone, undefined, true),
+  )
   const [slots, pick] = useState(() =>
     active(g)
       .slice(0, 4)
@@ -438,7 +455,7 @@ export function HistoryPage() {
           {rows.map((r, i) => (
             <div key={i} className="preview-row">
               <b>
-                {r.booking.day} · {r.booking.time}
+                {r.booking.day} · {startLabel(r.booking)}
               </b>{' '}
               · {r.booking.venue}
               <p>{phrase('{0} vs {1}', names(g, r.slots.slice(0, 2)), names(g, r.slots.slice(2)))}</p>
@@ -481,7 +498,13 @@ export function HistoryPage() {
                 </p>
                 <small>
                   {tr(
-                    'Use YYYY-MM-DD, 24-hour UK times and set scores like 6-3 4-6 [10-8]. Use “yes” in Timed for a shortened final set.',
+                    'Use YYYY-MM-DD, 24-hour court times and scores like 6-3 4-6 [10-8]. Use “yes” in Timed for a shortened final set.',
+                  )}
+                </small>
+                <small>
+                  {tr(
+                    'Leave Time zone blank for {0}. Use 2 in Occurrence only for the second start in a repeated hour.',
+                    g.settings.timeZone ?? zone,
                   )}
                 </small>
                 <button

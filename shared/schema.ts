@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { linkIsPlaytomic, MAX_PLAYERS } from './model.js'
+import { linkIsPlaytomic, MAX_PLAYERS, validZone } from './model.js'
 const clean = (max: number) =>
   z
     .string()
@@ -27,8 +27,11 @@ const score = z
   })
   .strict()
 const opt = (n: number) => z.union([z.literal(''), clean(n)])
+const timeZone = z.string().max(64).refine(validZone).optional()
 const booking = z
   .object({
+    timeZone,
+    later: z.boolean().optional(),
     day: z.string().regex(/^20\d\d-[01]\d-[0-3]\d$/),
     time: z.string().regex(/^[0-2]\d:[0-5]\d$/),
     minutes: z.number().int().min(15).max(300),
@@ -42,6 +45,7 @@ const booking = z
   .strict()
 export const settings = z
   .object({
+    timeZone,
     history: z.boolean(),
     chat: z.boolean(),
     photos: z.boolean(),

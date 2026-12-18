@@ -8,8 +8,10 @@ import {
   confirmed,
   due,
   kickoff,
+  courtBooking,
   playtomicKey,
 } from '../shared/model.js'
+import { editedBooking } from '../shared/play.js'
 import type { Turn } from '../shared/rotation.js'
 import type { Action } from '../shared/schema.js'
 import type { Reply } from '../shared/protocol.js'
@@ -97,6 +99,8 @@ const isDraw = (a: Action) => ['answer', 'lock', 'pair'].includes(a.type)
 export async function loadForChange(store: Store, g: Group, a: Action, at: number) {
   if ((a.type === 'profile' && a.photo !== undefined) || a.type === 'retire') await photos(store, g)
   const game = 'game' in a ? a.game : undefined
+  const original = a.type === 'edit' && !a.booking.timeZone ? await store.game(g.id, a.game) : undefined
+  const prior = original && unpack(original)
   const bookings =
     a.type === 'history'
       ? a.rows.map((r) => r.booking)
@@ -106,7 +110,9 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
   const season = ['cup', 'closeCup', 'retire', 'lock', 'answer'].includes(a.type) ? g.cups[0] : undefined
   const rows = await store.lookup(g.id, {
     game,
-    times: bookings.map(kickoff),
+    times: bookings.map((b) =>
+      kickoff(a.type === 'edit' ? editedBooking(b, prior) : courtBooking(b, g.settings.timeZone)),
+    ),
     sources: bookings.map((b) => playtomicKey(b.link)).filter(Boolean),
     cup: season && !season.closed ? season.id : undefined,
     unresolvedAt: a.type === 'retire' ? at : undefined,

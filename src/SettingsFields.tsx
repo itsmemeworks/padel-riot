@@ -1,7 +1,9 @@
 import { tr } from './language'
-import type { Preferences } from './display.js'
+import { ZoneField } from './TimeZone'
+import { deviceZone, type Preferences } from './display.js'
 import { Select, Toggle } from './ui.js'
 export const defaults: Preferences = {
+  timeZone: deviceZone(),
   history: false,
   photos: false,
   chat: false,
@@ -39,6 +41,12 @@ export function SettingsFields({
           onChange={(e) => update({ ...s, venue: e.target.value })}
         />
       </label>
+      <div>
+        <ZoneField value={s.timeZone} onChange={(timeZone) => update({ ...s, timeZone })} />
+        <small className="help">
+          {tr('New matches use this time zone. Existing bookings keep their original times.')}
+        </small>
+      </div>
       <Toggle on={s.chat} onChange={(chat) => update({ ...s, chat })}>
         {tr('Match chat')}
         <small>{tr('All members can read the latest 60 messages per match.')}</small>
