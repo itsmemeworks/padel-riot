@@ -78,7 +78,10 @@ export type Cup = {
   closed?: number
   endedEarly?: boolean
 }
+export type NoticeText = { key: string; values: (string | number | { day: string })[] }
 export type Notice = {
+  // Older readers and archived notices use the canonical title and body.
+  copy?: { title?: NoticeText; body?: NoticeText }
   id: ID
   at: number
   title: string
@@ -157,15 +160,20 @@ export const timeLabel = (b: Booking) =>
   b.time +
   ' – ' +
   new Date(Date.parse('2000-01-01T' + b.time + ':00Z') + b.minutes * 60000).toISOString().slice(11, 16)
-export const pretty = (s: string, long = false) =>
-  new Date(s + 'T12:00:00Z').toLocaleDateString('en-GB', {
+export const pretty = (s: string, long = false, locale = 'en-GB') =>
+  new Date(s + 'T12:00:00Z').toLocaleDateString(locale, {
     timeZone: 'UTC',
     weekday: long ? 'long' : 'short',
     day: 'numeric',
     month: 'short',
   })
-export const clockLabel = (t: number) =>
-  new Date(t).toLocaleString('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit' })
+export const clockLabel = (t: number, locale = 'en-GB') =>
+  new Date(t).toLocaleString(locale, {
+    timeZone: zone,
+    hourCycle: 'h23',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 export function initial(id: ID, title: string, admin: Player, settings: Preferences): Group {
   return {
     id,

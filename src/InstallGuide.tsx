@@ -1,3 +1,4 @@
+import { LanguagePicker, tr, phrase } from './language'
 import { useEffect, useRef, useState } from 'react'
 import {
   Check,
@@ -47,14 +48,16 @@ function TemplateLaunch({ url, code }: { url: string; code: string }) {
       <SetupCode code={code} visible={show} reveal={reveal} input={input} />
       <button className="btn soft" onClick={copy}>
         {copied ? <Check /> : <Clipboard />}
-        {copied ? 'Code copied' : 'Copy setup code'}
+        {copied ? tr('Code copied') : tr('Copy setup code')}
       </button>
       <p className="setup-note" role="status">
-        {manual && show ? 'Copy the selected code. ' : ''}Save it privately. It stays here during
-        practice. Reloading or leaving setup clears it.
+        {phrase(
+          '{0}Save it privately. It stays here during practice. Reloading or leaving setup clears it.',
+          manual && show ? tr('Copy the selected code.') + ' ' : '',
+        )}
       </p>
       <a className="btn primary" href={url} target="_blank" rel="noreferrer">
-        <Cloud /> Deploy to Cloudflare
+        <Cloud /> {tr('Deploy to Cloudflare')}
       </a>
     </>
   )
@@ -74,69 +77,88 @@ export function InstallGuide({ practice = false }: { practice?: boolean }) {
     ? ([
         [
           KeyRound,
-          'Save your setup code',
-          'Only the organiser needs this. Keep this tab open and use the same code when the new site opens.',
+          tr('Save your setup code'),
+          tr(
+            'Only the organiser needs this. Keep this tab open and use the same code when the new site opens.',
+          ),
         ],
         [
           Cloud,
-          'Make a private copy',
-          'Connect GitHub or GitLab and tick “Create private Git repository”. Give your club a unique project name.',
+          tr('Make a private copy'),
+          tr(
+            'Connect GitHub or GitLab and tick “Create private Git repository”. Give your club a unique project name.',
+          ),
         ],
         [
           CloudCheck,
-          'Deploy your site',
-          'Choose “+ Create new” for D1. Paste your code into RIOT_SETUP_CODE. Turn off “Enable Preview builds” and select Deploy.',
+          tr('Deploy your site'),
+          tr(
+            'Choose “+ Create new” for D1. Paste your code into RIOT_SETUP_CODE. Turn off “Enable Preview builds” and select Deploy.',
+          ),
         ],
         [
           Users,
-          'Open your new address',
-          'Choose Visit on Cloudflare. Unlock your squad, save the private recovery link, then share the group invite.',
+          tr('Open your new address'),
+          tr(
+            'Choose Visit on Cloudflare. Unlock your squad, save the private recovery link, then share the group invite.',
+          ),
         ],
       ] as const)
     : hasKit
       ? ([
           [
             Download,
-            'Get a personalised ZIP',
-            'The installer prepares a copy in this browser. Save the matching setup code privately.',
+            tr('Get a personalised ZIP'),
+            tr('The installer prepares a copy in this browser. Save the matching setup code privately.'),
           ],
           [
             Cloud,
-            'Upload it to Cloudflare Pages',
-            'The installer walks you through the upload and shows you how to connect an empty D1 database.',
+            tr('Upload it to Cloudflare Pages'),
+            tr(
+              'The installer walks you through the upload and shows you how to connect an empty D1 database.',
+            ),
           ],
           [
             Users,
-            'Invite the group',
-            'Open your new address and enter the code. Name the squad, set the rules and send the group invite.',
+            tr('Invite the group'),
+            tr(
+              'Open your new address and enter the code. Name the squad, set the rules and send the group invite.',
+            ),
           ],
         ] as const)
       : ([
           [
             Laptop,
-            'Use a Mac or Windows PC',
-            'Install Node.js 24 LTS first. Unzip the source file and keep that folder. It’s how you can get back to the same installation.',
+            tr('Use a Mac or Windows PC'),
+            tr(
+              'Install Node.js 24 LTS first. Unzip the source file and keep that folder. It’s how you can get back to the same installation.',
+            ),
           ],
           [
             FolderOpen,
-            'Open “Install on Cloudflare”',
-            'Use the .command file on Mac or .cmd on Windows. Type Y to continue. Sign in to Cloudflare and approve the temporary access.',
+            tr('Open “Install on Cloudflare”'),
+            tr(
+              'Use the .command file on Mac or .cmd on Windows. Type Y to continue. Sign in to Cloudflare and approve the temporary access.',
+            ),
           ],
           [
             Users,
-            'Name your squad',
-            'The organiser setup opens automatically. Save your recovery link privately, then share the separate invitation with the group.',
+            tr('Name your squad'),
+            tr(
+              'The organiser setup opens automatically. Save your recovery link privately, then share the separate invitation with the group.',
+            ),
           ],
         ] as const)
   return (
     <main className="app organiser install-page">
       <header className="setup-mast">
         <Brand />
+        <LanguagePicker />
         <span className="setup-safe">
-          <LockKeyhole size={16} /> Your own account
+          <LockKeyhole size={16} /> {tr('Your own account')}
         </span>
         <a className="setup-leave" href="#top">
-          Back to site
+          {tr('Back to site')}
         </a>
       </header>
       <div className="setup-stage">
@@ -146,23 +168,25 @@ export function InstallGuide({ practice = false }: { practice?: boolean }) {
             Cloudflare
           </div>
           <div className="setup-intro">
-            <h1>Your own clubhouse.</h1>
+            <h1>{tr('Your own clubhouse.')}</h1>
             <p>
-              Keep the league in your own Cloudflare account. One person sets it up. Everyone else joins
-              with an invite.
+              {tr(
+                'Keep the league in your own Cloudflare account. One person sets it up. Everyone else joins with an invite.',
+              )}
             </p>
           </div>
           {template ? (
             <>
               <TemplateLaunch url={deployment} code={code} />
               <details className="setup-help">
-                <summary>Prefer to skip the Git connection?</summary>
+                <summary>{tr('Prefer to skip the Git connection?')}</summary>
                 <p>
-                  <a href={sourceZip} rel="noreferrer">
-                    Download the desktop installer
-                  </a>{' '}
-                  and unzip it. With Node.js 24 installed, open “Install on Cloudflare” on Mac or
-                  Windows. It creates its own code.
+                  {phrase(
+                    '{0} and unzip it. With Node.js 24 installed, open “Install on Cloudflare” on Mac or Windows. It creates its own code.',
+                    <a href={sourceZip} rel="noreferrer">
+                      {tr('Download the desktop installer')}
+                    </a>,
+                  )}
                 </p>
               </details>
             </>
@@ -170,21 +194,23 @@ export function InstallGuide({ practice = false }: { practice?: boolean }) {
             <>
               <a className="btn primary" href="/cloudflare.html">
                 <Cloud />
-                Start browser setup
+                {tr('Start browser setup')}
               </a>
               <p className="setup-note">
                 <ShieldCheck size={18} />
-                You only need your Cloudflare account. Your setup code stays on this device until you use
-                it.
+                {tr(
+                  'You only need your Cloudflare account. Your setup code stays on this device until you use it.',
+                )}
               </p>
               <details className="setup-help">
-                <summary>Prefer automatic database setup?</summary>
+                <summary>{tr('Prefer automatic database setup?')}</summary>
                 <p>
-                  With Node.js 24,{' '}
-                  <a href={sourceZip} rel="noreferrer">
-                    download the desktop installer
-                  </a>
-                  . Unzip it and open “Install on Cloudflare” for your computer.
+                  {phrase(
+                    'With Node.js 24, {0}. Unzip it and open “Install on Cloudflare” for your computer.',
+                    <a href={sourceZip} rel="noreferrer">
+                      {tr('download the desktop installer')}
+                    </a>,
+                  )}
                 </p>
               </details>
             </>
@@ -192,35 +218,35 @@ export function InstallGuide({ practice = false }: { practice?: boolean }) {
             <>
               <a className="btn primary" href={sourceZip} rel="noreferrer">
                 <Download />
-                Download desktop installer
+                {tr('Download desktop installer')}
               </a>
               <p className="setup-note">
                 <ShieldCheck size={18} />
-                Download the ZIP, extract it and keep the folder so you can reopen the installer.
+                {tr('Download the ZIP, extract it and keep the folder so you can reopen the installer.')}
               </p>
             </>
           )}
           <div className="install-note">
             <CloudCheck size={20} />
             <p>
-              {hasKit
-                ? 'Use a dedicated database for this squad.'
-                : 'The installer creates the database.'}{' '}
-              Anyone with the address can open the sign-in screen. Only approved players can see your
-              matches.{' '}
-              <a
-                href="https://developers.cloudflare.com/workers/platform/pricing/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Cloudflare usage limits
-              </a>{' '}
-              apply.
+              {phrase(
+                '{0} Anyone with the address can open the sign-in screen. Only approved players can see your matches. {1} apply.',
+                hasKit
+                  ? tr('Use a dedicated database for this squad.')
+                  : tr('The installer creates the database.'),
+                <a
+                  href="https://developers.cloudflare.com/workers/platform/pricing/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {tr('Cloudflare usage limits')}
+                </a>,
+              )}
             </p>
           </div>
         </section>
         <section className="install-how">
-          <h2>How it works</h2>
+          <h2>{tr('How it works')}</h2>
           <ol>
             {steps.map(([Icon, title, blurb], i) => (
               <li key={title}>
@@ -235,7 +261,7 @@ export function InstallGuide({ practice = false }: { practice?: boolean }) {
                       <>
                         {' '}
                         <a href="https://nodejs.org/en/download" target="_blank" rel="noreferrer">
-                          Get Node.js
+                          {tr('Get Node.js')}
                         </a>
                       </>
                     )}
@@ -246,7 +272,7 @@ export function InstallGuide({ practice = false }: { practice?: boolean }) {
           </ol>
           <a href="#install/practice" className="btn ghost">
             <FlaskConical />
-            Try organiser setup first
+            {tr('Try organiser setup first')}
           </a>
         </section>
       </div>

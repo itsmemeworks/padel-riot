@@ -1,13 +1,14 @@
+import { locale, tr } from './language'
 import { useEffect, useState, useSyncExternalStore, type ReactNode, type CSSProperties } from 'react'
 import { Check, ChevronDown, Copy, Share2 } from 'lucide-react'
-import { type Group, type Player, type ID, player } from '../shared/model.js'
+import { type Group, type Player, type ID, player } from './display.js'
 import type { Result } from '../shared/stats.js'
 export function counted(n: number, label: string, plural = label + 's') {
-  return n + ' ' + (n === 1 ? label : plural)
+  return n.toLocaleString(locale()) + ' ' + tr(n === 1 ? label : plural)
 }
 export function Brand({ href = '#top' }: { href?: string }) {
   return (
-    <a className="brand" href={href} aria-label="Padel Riot home">
+    <a className="brand" href={href} aria-label={tr('Padel Riot home')}>
       <img src="/logo.svg" width="35" height="35" alt="" />
       <span>
         PADEL <i>RIOT</i>
@@ -27,14 +28,15 @@ export function Avatar({
   decorative?: boolean
 }) {
   const n = p?.avatar,
-    tag = p?.name || 'Open spot'
+    tag = p?.name || tr('Open spot')
   const style: CSSProperties = { width: size, height: size, fontSize: Math.max(12, size * 0.39) }
   const portrait = n !== undefined && !p?.photo
   if (portrait) style.backgroundPosition = (n % 3) * 50 + '% ' + Math.floor(n / 3) * 50 + '%'
   else if (p)
     style.backgroundColor =
       'hsl(' + ([...p.id].reduce((s, c) => s + c.charCodeAt(0) * 23, 0) % 360) + ' 55% 39%)'
-  const alt = tag + (form?.length ? ' · Last ' + form.length + ' · ' + form.join(' ') : '')
+  const alt =
+    tag + (form?.length ? tr(' · Last {0} · {1}', form.length, form.map((r) => tr(r)).join(' ')) : '')
   return (
     <span
       className={portrait ? 'avatar club-portrait' : 'avatar'}
@@ -80,11 +82,15 @@ export function FormDots({ values }: { values: Result[] }) {
   return (
     <span
       className="form-dots"
-      aria-label={values.length ? 'Last results, oldest first. ' + values.join(', ') : 'No results'}
+      aria-label={
+        values.length
+          ? tr('Last results, oldest first. {0}', values.map((r) => tr(r)).join(', '))
+          : tr('No results')
+      }
     >
       {values.map((r, i) => (
         <span className={'f-' + r} key={i}>
-          {r}
+          {tr(r)}
         </span>
       ))}
     </span>
@@ -176,7 +182,7 @@ export function Meter({ value }: { value: number }) {
 }
 export function Share({
   text,
-  label = 'Share',
+  label = tr('Share'),
   copy = false,
 }: {
   text: string
@@ -195,10 +201,10 @@ export function Share({
       if (!copy && navigator.share) await navigator.share({ text })
       else {
         await navigator.clipboard.writeText(text)
-        set('Copied')
+        set(tr('Copied'))
       }
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') set('Select to copy')
+      if ((e as Error).name !== 'AbortError') set(tr('Select to copy'))
     }
   }
   return (
@@ -208,7 +214,12 @@ export function Share({
         {status || label}
       </button>
       {status === 'Select to copy' && (
-        <textarea aria-label="Text to share" readOnly onFocus={(e) => e.target.select()} value={text} />
+        <textarea
+          aria-label={tr('Text to share')}
+          readOnly
+          onFocus={(e) => e.target.select()}
+          value={text}
+        />
       )}
     </>
   )

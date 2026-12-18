@@ -1,3 +1,4 @@
+import { problemText, tr, phrase } from './language'
 import { useState, type FormEvent } from 'react'
 import {
   CalendarPlus,
@@ -24,7 +25,7 @@ import {
   pretty,
   kickoff,
   timeLabel,
-} from '../shared/model.js'
+} from './display.js'
 import { type HistoryEntry } from '../shared/schema.js'
 import { columns, parseCSV } from '../shared/csv.js'
 import { shareBooking, calendarBooking, foundDetails } from '../shared/import.js'
@@ -52,16 +53,16 @@ function BookingFields({ b, onChange }: { b: Booking; onChange: (b: Booking) => 
     <>
       <div className="fields two">
         <label>
-          Date
+          {tr('Date')}
           <input type="date" required min="2000-01-01" max="2099-12-31" {...field('day')} />
         </label>
         <label>
-          Start time
+          {tr('Start time')}
           <input type="time" required {...field('time')} />
         </label>
       </div>
       <label>
-        Duration in minutes
+        {tr('Duration in minutes')}
         <input
           type="number"
           min={15}
@@ -72,15 +73,15 @@ function BookingFields({ b, onChange }: { b: Booking; onChange: (b: Booking) => 
         />
       </label>
       <label>
-        Venue
-        <input maxLength={80} placeholder="Club name" required {...field('venue')} />
+        {tr('Venue')}
+        <input maxLength={80} placeholder={tr('Club name')} required {...field('venue')} />
       </label>
       <label>
-        Court <small>Optional</small>
-        <input maxLength={30} placeholder="Court 2" {...field('court')} />
+        {tr('Court')} <small>{tr('Optional')}</small>
+        <input maxLength={30} placeholder={tr('Court 2')} {...field('court')} />
       </label>
       <label>
-        Playtomic link <small>Optional</small>
+        {tr('Playtomic link')} <small>{tr('Optional')}</small>
         <input
           type="url"
           placeholder="https://app.playtomic.com/…"
@@ -89,9 +90,9 @@ function BookingFields({ b, onChange }: { b: Booking; onChange: (b: Booking) => 
         />
       </label>
       {b.link && !linkIsPlaytomic(b.link) && (
-        <p className="error">Use an HTTPS link from Playtomic or leave this field blank.</p>
+        <p className="error">{tr('Use an HTTPS link from Playtomic or leave this field blank.')}</p>
       )}
-      <small>Dates and start times use UK time.</small>
+      <small>{tr('Dates and start times use UK time.')}</small>
     </>
   )
 }
@@ -105,43 +106,43 @@ export function BookingPage({ m }: { m?: Game }) {
     const keys = foundDetails(data)
     if (!keys.length) {
       show('')
-      warn('No booking details found. Enter the date, time and venue below.')
+      warn(tr('No booking details found. Enter the date, time and venue below.'))
       return
     }
     set({ ...b, ...data })
-    show('Filled ' + keys.join(', ') + '. Check the details before saving.')
+    show(tr('Filled {0}. Check the details before saving.', keys.map((k) => tr(k)).join(', ')))
     warn('')
   }
   async function submit(e: FormEvent) {
     e.preventDefault()
     try {
-      if (!b.venue.trim()) throw Error('Enter a venue.')
-      if (kickoff(b) <= now) throw Error('Choose a future start time.')
-      if (b.link && !linkIsPlaytomic(b.link)) throw Error('Check the Playtomic link.')
+      if (!b.venue.trim()) throw Error(tr('Enter a venue.'))
+      if (kickoff(b) <= now) throw Error(tr('Choose a future start time.'))
+      if (b.link && !linkIsPlaytomic(b.link)) throw Error(tr('Check the Playtomic link.'))
       if (
         m &&
         m.starts !== kickoff(b) &&
         Object.keys(m.answers).length &&
-        !confirm('Changing the time clears existing replies. Ask everyone again?')
+        !confirm(tr('Changing the time clears existing replies. Ask everyone again?'))
       )
         return
       const r = await move(
         m ? { type: 'edit', game: m.id, booking: b } : { type: 'book', booking: b },
-        m ? 'Booking updated' : 'Squad notified',
+        m ? tr('Booking updated') : tr('Squad notified'),
       )
       if (r?.game) go('match/' + r.game)
     } catch (e) {
-      toast((e as Error).message, true)
+      toast(problemText((e as Error).message), true)
     }
   }
   return (
     <Page
-      title={m ? 'Edit match' : 'Add a match'}
+      title={m ? tr('Edit match') : tr('Add a match')}
       action={
         !m &&
         (admin || g.settings.history) && (
           <button className="btn soft compact" onClick={() => go('history')}>
-            Past results
+            {tr('Past results')}
           </button>
         )
       }
@@ -151,16 +152,17 @@ export function BookingPage({ m }: { m?: Game }) {
           <section className="card stack">
             <h2>
               <ClipboardPaste />
-              Import a booking
+              {tr('Import a booking')}
             </h2>
             <p>
-              Paste a Playtomic share message or choose one calendar event. Names on the booking won’t
-              set the teams.
+              {tr(
+                'Paste a Playtomic share message or choose one calendar event. Names on the booking won’t set the teams.',
+              )}
             </p>
             <textarea
-              aria-label="Playtomic share"
+              aria-label={tr('Playtomic share')}
               rows={4}
-              placeholder="Paste the share message or link…"
+              placeholder={tr('Paste the share message or link…')}
               value={raw}
               maxLength={12000}
               onChange={(e) => {
@@ -175,11 +177,11 @@ export function BookingPage({ m }: { m?: Game }) {
                 disabled={!raw.trim()}
                 onClick={() => fill(shareBooking(raw, localTime(now).day))}
               >
-                Use details
+                {tr('Use details')}
               </button>
               <label className="btn ghost file">
                 <FileUp />
-                Import .ics
+                {tr('Import .ics')}
                 <input
                   type="file"
                   accept=".ics,text/calendar"
@@ -188,10 +190,10 @@ export function BookingPage({ m }: { m?: Game }) {
                     e.target.value = ''
                     if (f)
                       try {
-                        if (f.size > 250000) throw Error('File too large. Use one calendar event.')
+                        if (f.size > 250000) throw Error(tr('File too large. Use one calendar event.'))
                         fill(calendarBooking(await f.text()))
                       } catch (e) {
-                        warn((e as Error).message)
+                        warn(problemText((e as Error).message))
                       }
                   }}
                 />
@@ -208,27 +210,27 @@ export function BookingPage({ m }: { m?: Game }) {
                 {error}
               </p>
             )}
-            <small>A link alone often has no date or venue. Only the fields you save are shared.</small>
+            <small>
+              {tr('A link alone often has no date or venue. Only the fields you save are shared.')}
+            </small>
           </section>
           {b.day && b.time && b.minutes > 0 && (
             <div className="booking-sample">
-              <div className="label">Preview</div>
+              <div className="label">{tr('Preview')}</div>
               <h2>{pretty(b.day, true)}</h2>
-              <p>
-                {timeLabel(b)} · {b.minutes} min
-              </p>
-              <p>{[b.venue, b.court].filter(Boolean).join(' · ') || 'Venue to confirm'}</p>
+              <p>{phrase('{0} · {1} min', timeLabel(b), b.minutes)}</p>
+              <p>{[b.venue, b.court].filter(Boolean).join(' · ') || tr('Venue to confirm')}</p>
             </div>
           )}
         </aside>
         <form className="card stack" onSubmit={submit}>
           <h2>
             <CalendarPlus />
-            Booking details
+            {tr('Booking details')}
           </h2>
           <BookingFields b={b} onChange={set} />
           <button className="btn primary" disabled={busy}>
-            {m ? 'Save changes' : 'Add match & ask the squad'}
+            {m ? tr('Save changes') : tr('Add match & ask the squad')}
           </button>
         </form>
       </div>
@@ -258,7 +260,7 @@ export function ScoreEditor({
       tiebreak: false,
     },
   )
-  const err = scoreError(s)
+  const err = problemText(scoreError(s))
   function value(i: number, j: number, v: number) {
     const next = structuredClone(s)
     next.sets[i][j] = Math.min(99, Math.max(0, v))
@@ -285,14 +287,14 @@ export function ScoreEditor({
       {s.sets.map((row, i) => (
         <div className="set-edit" key={i}>
           <div className="side-by">
-            <b>Set {i + 1}</b>
+            <b>{phrase('Set {0}', i + 1)}</b>
             {i > 0 && i === s.sets.length - 1 && (
               <button
                 className="plain"
                 type="button"
                 onClick={() => set({ ...s, sets: s.sets.slice(0, -1), tiebreak: false })}
               >
-                Remove set
+                {tr('Remove set')}
               </button>
             )}
           </div>
@@ -301,14 +303,14 @@ export function ScoreEditor({
               <div key={j}>
                 <button
                   type="button"
-                  aria-label={'Decrease ' + (j ? 'B' : 'A') + ' in set ' + (i + 1)}
+                  aria-label={tr('Decrease {0} in set {1}', j ? 'B' : 'A', i + 1)}
                   disabled={!v}
                   onClick={() => value(i, j, v - 1)}
                 >
                   −
                 </button>
                 <input
-                  aria-label={'Set ' + (i + 1) + ' ' + (j ? 'B' : 'A')}
+                  aria-label={tr('Set {0} {1}', i + 1, j ? 'B' : 'A')}
                   inputMode="numeric"
                   type="text"
                   pattern="[0-9]*"
@@ -321,7 +323,7 @@ export function ScoreEditor({
                 />
                 <button
                   type="button"
-                  aria-label={'Increase ' + (j ? 'B' : 'A') + ' in set ' + (i + 1)}
+                  aria-label={tr('Increase {0} in set {1}', j ? 'B' : 'A', i + 1)}
                   onClick={() => value(i, j, v + 1)}
                 >
                   +
@@ -335,7 +337,7 @@ export function ScoreEditor({
                 <button
                   key={title}
                   type="button"
-                  aria-label={'Set ' + (i + 1) + ' ' + title}
+                  aria-label={tr('Set {0} {1}', i + 1, title)}
                   aria-pressed={row[0] === a && row[1] === b}
                   onClick={() => {
                     const copy = structuredClone(s)
@@ -357,19 +359,21 @@ export function ScoreEditor({
           onClick={() => set({ ...s, sets: [...s.sets, [0, 0]] })}
         >
           <Plus />
-          Add set
+          {tr('Add set')}
         </button>
       ) : (
         <Toggle on={s.tiebreak} onChange={(v) => set({ ...s, tiebreak: v, timed: false })}>
-          Match tie-break<small>Third set to 10, win by two.</small>
+          {tr('Match tie-break')}
+          <small>{tr('Third set to 10, win by two.')}</small>
         </Toggle>
       )}
       {!s.tiebreak && (
         <Toggle on={s.timed} onChange={(v) => set({ ...s, timed: v })}>
-          Timed finish<small>Count the unfinished final set as it stands.</small>
+          {tr('Timed finish')}
+          <small>{tr('Count the unfinished final set as it stands.')}</small>
         </Toggle>
       )}
-      <div className="hint">{err || 'Final score · ' + scoreLine(s)}</div>
+      <div className="hint">{err || tr('Final score · {0}', scoreLine(s))}</div>
       <button
         className="btn primary"
         type="button"
@@ -400,32 +404,36 @@ export function HistoryPage() {
       preview(entries)
       warn('')
     } catch (e) {
-      warn((e as Error).message)
+      warn(problemText((e as Error).message))
       preview([])
     }
   }
   async function apply() {
     const r = await move(
       { type: 'history', rows },
-      rows.length === 1 ? 'Result added' : rows.length + ' results added',
+      rows.length === 1 ? tr('Result added') : tr('{0} results added', rows.length),
     )
     if (r) go(r.importBatch ? 'matches/results/all/all/newest/1/' + r.importBatch : 'matches/results')
   }
   return (
-    <Page title="Past results" subtitle="Check the teams and final scores against the original booking.">
+    <Page
+      title={tr('Past results')}
+      subtitle={tr('Check the teams and final scores against the original booking.')}
+    >
       {active(g).length < 4 ? (
         <div className="hint">
           <ShieldCheck />
-          Invite four players before uploading history.
+          {tr('Invite four players before uploading history.')}
         </div>
       ) : rows.length ? (
         <section className="card stack narrow">
           <h2>
-            Review {rows.length} {rows.length === 1 ? 'match' : 'matches'}
+            {phrase('Review {0} {1}', rows.length, rows.length === 1 ? tr('match') : tr('matches'))}
           </h2>
           <p>
-            These will count immediately. They don’t change past Cup rosters or create a rotation rest
-            for anyone.
+            {tr(
+              'These will count immediately. They don’t change past Cup rosters or create a rotation rest for anyone.',
+            )}
           </p>
           {rows.map((r, i) => (
             <div key={i} className="preview-row">
@@ -433,18 +441,16 @@ export function HistoryPage() {
                 {r.booking.day} · {r.booking.time}
               </b>{' '}
               · {r.booking.venue}
-              <p>
-                {names(g, r.slots.slice(0, 2))} vs {names(g, r.slots.slice(2))}
-              </p>
+              <p>{phrase('{0} vs {1}', names(g, r.slots.slice(0, 2)), names(g, r.slots.slice(2)))}</p>
               <strong>{scoreLine(r.score)}</strong>
             </div>
           ))}
           <div className="button-row">
             <button className="btn soft" onClick={() => preview([])}>
-              Edit
+              {tr('Edit')}
             </button>
             <button className="btn primary" disabled={busy} onClick={apply}>
-              Confirm import
+              {tr('Confirm import')}
             </button>
           </div>
         </section>
@@ -454,10 +460,10 @@ export function HistoryPage() {
             <Tabs
               value={tab}
               onChange={setTab}
-              label="Import type"
+              label={tr('Import type')}
               options={[
-                ['csv', 'Upload CSV'],
-                ['manual', 'Single result'],
+                ['csv', tr('Upload CSV')],
+                ['manual', tr('Single result')],
               ]}
             />
           </div>
@@ -466,15 +472,17 @@ export function HistoryPage() {
               <div className="card stack">
                 <h2>
                   <Upload />
-                  Bring your history
+                  {tr('Bring your history')}
                 </h2>
                 <p>
-                  Copy results into the template, using exact squad nicknames. Review up to 100 matches
-                  at a time.
+                  {tr(
+                    'Copy results into the template, using exact squad nicknames. Review up to 100 matches at a time.',
+                  )}
                 </p>
                 <small>
-                  Use YYYY-MM-DD, 24-hour UK times and set scores like 6-3 4-6 [10-8]. Use “yes” in Timed
-                  for a shortened final set.
+                  {tr(
+                    'Use YYYY-MM-DD, 24-hour UK times and set scores like 6-3 4-6 [10-8]. Use “yes” in Timed for a shortened final set.',
+                  )}
                 </small>
                 <button
                   className="btn soft"
@@ -483,13 +491,13 @@ export function HistoryPage() {
                   }
                 >
                   <Download />
-                  Get template
+                  {tr('Get template')}
                 </button>
               </div>
               <section className="card stack">
                 <label className="btn ghost file">
                   <Upload />
-                  Select CSV
+                  {tr('Select CSV')}
                   <input
                     type="file"
                     accept=".csv,text/csv"
@@ -498,7 +506,7 @@ export function HistoryPage() {
                       e.target.value = ''
                       if (!f) return
                       if (f.size > 180000) {
-                        warn('Use a CSV smaller than 180 KB.')
+                        warn(tr('Use a CSV smaller than 180 KB.'))
                         return
                       }
                       try {
@@ -506,13 +514,13 @@ export function HistoryPage() {
                         setText(t)
                         read(t)
                       } catch {
-                        warn('Couldn’t read the file.')
+                        warn(tr('Couldn’t read the file.'))
                       }
                     }}
                   />
                 </label>
                 <label>
-                  Or paste CSV
+                  {tr('Or paste CSV')}
                   <textarea
                     value={text}
                     onChange={(e) => setText(e.target.value)}
@@ -526,24 +534,24 @@ export function HistoryPage() {
                   </p>
                 )}
                 <button className="btn primary" onClick={() => read(text)} disabled={!text.trim()}>
-                  Review results
+                  {tr('Review results')}
                 </button>
               </section>
             </div>
           ) : (
             <div className="split">
               <div className="card stack">
-                <h2>Match details</h2>
+                <h2>{tr('Match details')}</h2>
                 <BookingFields b={b} onChange={set} />
               </div>
               <div className="card stack">
-                <h2>Teams &amp; score</h2>
+                <h2>{tr('Teams & score')}</h2>
                 <div className="fields two">
                   {slots.map((id, i) => (
                     <label key={i}>
                       {['A1', 'A2', 'B1', 'B2'][i]}
                       <Select
-                        label={'Past player ' + (i + 1)}
+                        label={tr('Past player {0}', i + 1)}
                         value={id}
                         options={active(g).map((p) => [p.id, p.name])}
                         onChange={(v) => {
@@ -560,7 +568,7 @@ export function HistoryPage() {
                 <ScoreEditor
                   slots={slots}
                   initial={edited}
-                  label="Review result"
+                  label={tr('Review result')}
                   onSubmit={(score) => {
                     try {
                       if (
@@ -570,11 +578,11 @@ export function HistoryPage() {
                         b.minutes > 300 ||
                         (b.link && !linkIsPlaytomic(b.link))
                       )
-                        throw Error('Check the date, venue, link and duration.')
+                        throw Error(tr('Check the date, venue, link and duration.'))
                       edit(score)
                       preview([{ booking: b, score, slots }])
                     } catch (e) {
-                      toast((e as Error).message, true)
+                      toast(problemText((e as Error).message), true)
                     }
                   }}
                 />

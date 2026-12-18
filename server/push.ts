@@ -27,7 +27,14 @@ export async function sendPush(sub: PushSubscription, notice: Notice, group: str
   if (!validPush(sub.endpoint)) return false
   const packet = await buildPushPayload(
     {
-      data: { title: 'Padel Riot', body: notice.title, game: notice.game || '', id: notice.id, group },
+      data: {
+        title: 'Padel Riot',
+        body: notice.title,
+        copy: notice.copy?.title ?? null,
+        game: notice.game || '',
+        id: notice.id,
+        group,
+      },
       options: { urgency: 'high', ttl: 3600 },
     },
     sub,

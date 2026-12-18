@@ -1,3 +1,4 @@
+import { tr, phrase } from './language'
 import {
   useId,
   useMemo,
@@ -19,7 +20,7 @@ import {
   Play,
   SkipForward,
 } from 'lucide-react'
-import { name, player, pretty, type Game, type Group, type Player } from '../shared/model.js'
+import { name, player, pretty, type Game, type Group, type Player } from './display.js'
 import { carry, record, outcome, type Stats } from '../shared/stats.js'
 import { useVisible } from './Theatre'
 import { Avatar, Tabs } from './ui.js'
@@ -38,13 +39,13 @@ type GridProps = {
 function lineLabel(a: string, b: string, r: Stats, partners: boolean) {
   const suffix = r.total
     ? r.wins +
-      (r.wins === 1 ? ' win, ' : ' wins, ') +
+      (r.wins === 1 ? ' ' + tr('win,') + ' ' : ' ' + tr('wins,') + ' ') +
       r.losses +
-      (r.losses === 1 ? ' loss, ' : ' losses, ') +
+      (r.losses === 1 ? ' ' + tr('loss,') + ' ' : ' ' + tr('losses,') + ' ') +
       r.draws +
-      (r.draws === 1 ? ' draw' : ' draws')
-    : 'no matches'
-  return a + (partners ? ' with ' : ' against ') + b + ', ' + suffix
+      (r.draws === 1 ? ' ' + tr('draw') : ' ' + tr('draws'))
+    : tr('no matches')
+  return a + (partners ? ' ' + tr('with') + ' ' : ' ' + tr('against') + ' ') + b + ', ' + suffix
 }
 // Draw each win at its actual position in the list of meetings. A draw advances
 // the x axis but neither side's victory count.
@@ -89,11 +90,13 @@ function FightChart({
   return (
     <div className="fight-chart">
       <div className="fight-head">
-        <b>Wins over time</b>
+        <b>{tr('Wins over time')}</b>
         {n > 1 && (
           <div className="duel-control">
             <button
-              aria-label={playing ? 'Pause rivalry' : at === n ? 'Replay rivalry' : 'Play rivalry'}
+              aria-label={
+                playing ? tr('Pause rivalry') : at === n ? tr('Replay rivalry') : tr('Play rivalry')
+              }
               type="button"
               onClick={toggle}
             >
@@ -102,11 +105,11 @@ function FightChart({
               ) : (
                 <Play size={14} fill="currentColor" />
               )}
-              {playing ? 'Pause' : at === n ? 'Replay' : 'Play'}
+              {playing ? tr('Pause') : at === n ? tr('Replay') : tr('Play')}
             </button>
             <button
               type="button"
-              aria-label="Latest meeting"
+              aria-label={tr('Latest meeting')}
               disabled={at === n}
               onClick={() => seek(null)}
             >
@@ -171,7 +174,7 @@ function FightChart({
           max={n}
           step="1"
           value={at}
-          aria-label="Meeting in rivalry history"
+          aria-label={tr('Meeting in rivalry history')}
           aria-valuetext={
             pretty(m.day) + ', ' + left + ' ' + path[at].a + ', ' + right + ' ' + path[at].b
           }
@@ -255,22 +258,25 @@ function FaceCard({
     return () => clearTimeout(timer)
   }, [playing, at, r.total, paused, visible, back])
   const verdict = () => {
-    if (!r.total) return partners ? 'Never teamed up' : 'Still to meet'
-    if (partners) return r.rate + '% win rate'
-    if (one === two) return 'All square'
+    if (!r.total) return partners ? tr('Never teamed up') : tr('Still to meet')
+    if (partners) return tr('{0}% win rate', r.rate)
+    if (one === two) return tr('All square')
     if (back) {
       const before = path[at - 1]
       const name = one > two ? left : right
-      return name + (before.a === before.b ? ' takes the lead' : ' leads by ' + Math.abs(one - two))
+      return (
+        name +
+        (before.a === before.b ? ' ' + tr('takes the lead') : tr(' leads by {0}', Math.abs(one - two)))
+      )
     }
     if (Math.abs(r.streak) >= 3)
-      return name(g, r.streak > 0 ? a : b) + ' on a ' + Math.abs(r.streak) + '-win run'
-    return (r.wins > r.losses ? left : right) + ' leads by ' + Math.abs(r.wins - r.losses)
+      return tr('{0} on a {1}-win run', name(g, r.streak > 0 ? a : b), Math.abs(r.streak))
+    return tr('{0} leads by {1}', r.wins > r.losses ? left : right, Math.abs(r.wins - r.losses))
   }
   return (
     <div ref={ref} className={'face-card' + (partners ? ' mates' : '')}>
       <div className="fight-banner">
-        <div className="fight-label">{partners ? 'Partner chemistry' : 'Head-to-head'}</div>
+        <div className="fight-label">{partners ? tr('Partner chemistry') : tr('Head-to-head')}</div>
         <div className="fight-pair">
           {[a, b].map((pid, i) => (
             <div key={i + pid} className="fight-person">
@@ -283,7 +289,7 @@ function FaceCard({
         </div>
         {partners && (
           <strong className="duet-score">
-            {r.wins} <small>{r.wins === 1 ? 'win' : 'wins'} together</small>
+            {r.wins} <small>{phrase('{0} together', r.wins === 1 ? tr('win') : tr('wins'))}</small>
           </strong>
         )}
       </div>
@@ -294,28 +300,30 @@ function FaceCard({
             {verdict()}
           </span>
           <small>
-            {back ? 'Match ' + at + ' of ' + r.total : r.total + (r.total === 1 ? ' match' : ' matches')}
-            {!back && r.draws ? ' · ' + r.draws + ' drawn' : ''}
+            {back
+              ? tr('Match {0} of {1}', at, r.total)
+              : r.total + (r.total === 1 ? ' ' + tr('match') : ' ' + tr('matches'))}
+            {!back && r.draws ? tr(' · {0} drawn', r.draws) : ''}
           </small>
         </div>
         {!r.total ? (
-          <p>Pick a different square to explore the results so far.</p>
+          <p>{tr('Pick a different square to explore the results so far.')}</p>
         ) : partners ? (
           <div className="lift-chart">
             <div className="fight-head">
-              <b>Who’s carrying who?</b>
+              <b>{tr('Who’s carrying who?')}</b>
               <span>
                 {!results.enough
-                  ? 'Too early to call'
+                  ? tr('Too early to call')
                   : results.carrier
-                    ? name(g, results.carrier) + ' takes it!'
-                    : 'A team effort'}
+                    ? tr('{0} takes it!', name(g, results.carrier))
+                    : tr('A team effort')}
               </span>
             </div>
             <div className="lift-bars">
               {[r, results.apartA, results.apartB].map((s, i) => (
                 <div key={i}>
-                  <span>{['Together', left + ' apart', right + ' apart'][i]}</span>
+                  <span>{[tr('Together'), tr('{0} apart', left), tr('{0} apart', right)][i]}</span>
                   <div>
                     <i style={{ width: s.rate + '%' }} />
                   </div>
@@ -323,7 +331,7 @@ function FaceCard({
                 </div>
               ))}
             </div>
-            <small>Win rates as a pair and with other partners.</small>
+            <small>{tr('Win rates as a pair and with other partners.')}</small>
           </div>
         ) : (
           <FightChart
@@ -427,11 +435,11 @@ export function RivalryGrid({
       <div className="duel-table">
         <div className="grid-switch">
           <Tabs
-            label="Grid mode"
+            label={tr('Grid mode')}
             value={partners ? 'partners' : 'rivals'}
             options={[
-              ['rivals', 'Rivals'],
-              ['partners', 'Partners'],
+              ['rivals', tr('Rivals')],
+              ['partners', tr('Partners')],
             ]}
             onChange={(tab) => {
               clearPreview()
@@ -440,13 +448,13 @@ export function RivalryGrid({
           />
           <div>
             <Grid3x3 size={17} />
-            {partners ? 'Pair wins' : 'Head-to-head'}
+            {partners ? tr('Pair wins') : tr('Head-to-head')}
           </div>
         </div>
         {pages > 1 && (
           <div className="grid-pages">
             <button
-              aria-label="Previous columns"
+              aria-label={tr('Previous columns')}
               onClick={() => {
                 clearPreview()
                 setPage((page + pages - 1) % pages)
@@ -454,11 +462,9 @@ export function RivalryGrid({
             >
               <ChevronLeft size={19} />
             </button>
-            <b>
-              Players {offset + 1}–{offset + cols.length} of {members.length}
-            </b>
+            <b>{phrase('Players {0}–{1} of {2}', offset + 1, offset + cols.length, members.length)}</b>
             <button
-              aria-label="Next columns"
+              aria-label={tr('Next columns')}
               onClick={() => {
                 clearPreview()
                 setPage((page + 1) % pages)
@@ -470,14 +476,18 @@ export function RivalryGrid({
         )}
         <table className="heat-table" ref={focusRef} onMouseLeave={clearPreview}>
           <caption className="sr">
-            {partners ? 'Wins as partners' : 'Wins for the row player against the column player'}. Choose
-            a square or use the arrow keys to compare.
+            {phrase(
+              '{0}. Choose a square or use the arrow keys to compare.',
+              partners
+                ? tr('Wins as partners')
+                : tr('Wins for the row player against the column player'),
+            )}
           </caption>
           <thead>
             <tr>
               <th scope="col">
                 {partners ? <Handshake /> : <Swords />}
-                <span className="sr">Player</span>
+                <span className="sr">{tr('Player')}</span>
               </th>
               {cols.map((q) => (
                 <th key={q.id} scope="col" className={q.id === hovered.b ? 'aim-col' : ''}>
@@ -553,8 +563,8 @@ export function RivalryGrid({
           </tbody>
         </table>
         <div className="matrix-note">
-          <span>{partners ? 'Wins together' : 'Row wins vs column'}</span>
-          <span aria-label="Colour shows win rate">
+          <span>{partners ? tr('Wins together') : tr('Row wins vs column')}</span>
+          <span aria-label={tr('Colour shows win rate')}>
             <b>0%</b>
             <i />
             <b>100%</b>

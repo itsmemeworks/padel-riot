@@ -1,3 +1,4 @@
+import { tr } from './language'
 import type { ChangeEvent, FocusEvent, RefObject } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 
@@ -22,7 +23,7 @@ export function SetupCode({
     autoCapitalize: 'none',
     readOnly: !edit,
     required: !!edit,
-    placeholder: edit ? 'Your private code' : undefined,
+    placeholder: edit ? tr('Your private code') : undefined,
     maxLength: 128,
     value: code,
     onChange: edit
@@ -35,7 +36,7 @@ export function SetupCode({
   }
   return (
     <div className="setup-code">
-      <label htmlFor={field.id}>{edit ? 'Setup code' : 'Your private setup code'}</label>
+      <label htmlFor={field.id}>{edit ? tr('Setup code') : tr('Your private setup code')}</label>
       <div className="setup-code-box">
         {visible ? (
           <textarea
@@ -56,7 +57,7 @@ export function SetupCode({
         <button
           type="button"
           onClick={() => reveal(!visible)}
-          aria-label={visible ? 'Hide code' : 'Show code'}
+          aria-label={visible ? tr('Hide code') : tr('Show code')}
         >
           {visible ? <EyeOff size={20} /> : <Eye size={20} />}
         </button>

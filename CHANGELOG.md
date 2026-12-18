@@ -1,5 +1,11 @@
 # Release notes
 
+## On main
+
+- Use the globe to switch languages without losing the score you’re entering. [Try the Spanish demo](https://itsmemeworks.github.io/padel-riot/?lang=es#demo). Booking shares recognise more date and court formats. Match times still use London time.
+- The team draw rolls through the player portraits and lands on the recorded pair. The moving strip pauses when you scroll on a phone.
+- [Meet other organisers](https://github.com/itsmemeworks/padel-riot/discussions/5) and get help with the first match.
+
 ## 0.1.0-beta.3 · Open-source beta
 
 - [Play the website](https://itsmemeworks.github.io/padel-riot/) with the Thursday Club. Pair up two players or put them on opposite sides of the net to see their record and their version of events.

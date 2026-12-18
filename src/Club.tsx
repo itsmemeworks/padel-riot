@@ -1,3 +1,4 @@
+import { shortLabel, problemText, locale, resetTitle, LanguagePicker, tr, phrase } from './language'
 import { useCallback, useLayoutEffect, useState, useEffect, useRef, type ReactNode } from 'react'
 import {
   Bell,
@@ -16,7 +17,7 @@ import {
   CheckCheck,
   MailPlus,
 } from 'lucide-react'
-import { active, player, history, type RecordOfDraw } from '../shared/model.js'
+import { noticeText, active, player, history, type RecordOfDraw } from './display.js'
 import { Session, useClub, type AppState, type ClubProps } from './context'
 import { Avatar, Brand, Select, stash } from './ui.js'
 import { Draw, enableSound, ping } from './Draw'
@@ -29,13 +30,14 @@ import { Cups } from './Cups'
 import { liveEntry } from './edition'
 import { Squad, Account, Devices, Organiser, Invite, Alerts, Welcome, Kickoff } from './Controls'
 
-const nav = [
-  ['', 'Home', House],
-  ['matches', 'Matches', CalendarDays],
-  ['stats', 'Stats', ChartNoAxesColumn],
-  ['cups', 'Cup', Trophy],
-  ['squad', 'Squad', Users],
-] as const
+const nav = () =>
+  [
+    ['', tr('Home'), House],
+    ['matches', tr('Matches'), CalendarDays, shortLabel('Matches')],
+    ['stats', tr('Stats'), ChartNoAxesColumn, shortLabel('Stats')],
+    ['cups', tr('Cup'), Trophy],
+    ['squad', tr('Squad'), Users],
+  ] as const
 const roots = ['', 'matches', 'stats', 'cups', 'squad']
 function TabBar({ section }: { section: string }) {
   const { go } = useClub()
@@ -47,15 +49,23 @@ function TabBar({ section }: { section: string }) {
         ? 'squad'
         : section
   return (
-    <nav aria-label="Clubhouse" className="tab-bar">
-      {nav.map(([path, title, Icon]) => (
+    <nav aria-label={tr('Clubhouse')} className="tab-bar">
+      {nav().map(([path, title, Icon, short]) => (
         <button
           key={path}
+          aria-label={title}
           aria-current={path === selected ? 'page' : undefined}
           onClick={() => go(path)}
         >
           <Icon />
-          {title}
+          {short && short !== title ? (
+            <>
+              <span className="tab-wide">{title}</span>
+              <span className="tab-short">{short}</span>
+            </>
+          ) : (
+            title
+          )}
         </button>
       ))}
     </nav>
@@ -79,7 +89,7 @@ export function Page({
     <>
       <div className="page-title">
         {back && (
-          <button className="icon-btn return" aria-label="Back" onClick={ctx.back}>
+          <button className="icon-btn return" aria-label={tr('Back')} onClick={ctx.back}>
             <ChevronLeft />
           </button>
         )}
@@ -97,22 +107,22 @@ function Inbox() {
   const { g, me, go, move, admin } = useClub()
   return (
     <Page
-      title="Notifications"
+      title={tr('Notifications')}
       action={
         <button className="plain" onClick={() => go('alerts')}>
-          Alert settings
+          {tr('Alert settings')}
         </button>
       }
     >
       <section className="card narrow">
         <div className="side-by">
-          <b>{g.notices.filter((n) => !n.read.includes(me)).length} unread</b>
-          <button className="plain" onClick={() => move({ type: 'read' }, 'All caught up')}>
+          <b>{phrase('{0} unread', g.notices.filter((n) => !n.read.includes(me)).length)}</b>
+          <button className="plain" onClick={() => move({ type: 'read' }, tr('All caught up'))}>
             <CheckCheck />
-            Mark all read
+            {tr('Mark all read')}
           </button>
         </div>
-        {!g.notices.length && <p>Bookings, replies and scores will appear here.</p>}
+        {!g.notices.length && <p>{tr('Bookings, replies and scores will appear here.')}</p>}
         {g.notices.map((n) => {
           const game = g.games.find((m) => m.id === n.game && !m.cancelled)
           const to = game
@@ -125,12 +135,12 @@ function Inbox() {
           const contents = (
             <>
               <b>
-                {n.title}
+                {noticeText(n, 'title')}
                 {!n.read.includes(me) && <i className="notice-dot" />}
               </b>
-              <p>{n.body}</p>
+              <p>{noticeText(n, 'body')}</p>
               <small>
-                {new Date(n.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
+                {new Date(n.at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}
               </small>
             </>
           )
@@ -154,8 +164,10 @@ function Content() {
   const m = g.games.find((x) => x.id === id && !x.cancelled)
   if (!demo && m && ['match', 'chat', 'receipts', 'edit'].includes(section) && board.detail !== m.id)
     return (
-      <Page title="Match">
-        <p role="status">{status === 'offline' ? 'Reconnecting to the squad…' : 'Opening match…'}</p>
+      <Page title={tr('Match')}>
+        <p role="status">
+          {status === 'offline' ? tr('Reconnecting to the squad…') : tr('Opening match…')}
+        </p>
       </Page>
     )
   switch (section) {
@@ -211,11 +223,11 @@ function Content() {
       return <Welcome />
   }
   return (
-    <Page title="Unavailable">
+    <Page title={tr('Unavailable')}>
       <div className="card stack narrow">
-        <p>This page may have moved, or you don’t have access.</p>
+        <p>{tr('This page may have moved, or you don’t have access.')}</p>
         <button className="btn primary" onClick={() => go()}>
-          Go home
+          {tr('Go home')}
         </button>
       </div>
     </Page>
@@ -268,10 +280,10 @@ export default function Club(props: ClubProps) {
       lastY.current = window.scrollY
     }
     window.addEventListener('scroll', observe, { passive: true })
-    document.title = (g.name || 'Squad') + ' · Padel Riot'
+    document.title = tr('{0} · Padel Riot', g.name || tr('Squad'))
     return () => {
       window.removeEventListener('scroll', observe)
-      document.title = 'Padel Riot · Make every match count'
+      resetTitle()
     }
   }, [path])
   const back = () => go(trail.current.at(-1)?.path || '')
@@ -301,7 +313,7 @@ export default function Club(props: ClubProps) {
       }
       return reply
     } catch (e) {
-      toast((e as Error).message, true)
+      toast(problemText((e as Error).message), true)
     } finally {
       saving.current = false
       setBusy(false)
@@ -312,11 +324,11 @@ export default function Club(props: ClubProps) {
     ? (cmd, id) => {
         try {
           props.demo!(cmd, id)
-          if (cmd === 'decade') toast('944 more results. Still calling it a friendly?')
+          if (cmd === 'decade') toast(tr('944 more results. Still calling it a friendly?'))
           if (['cup', 'round', 'approve', 'reset'].includes(cmd))
-            toast(cmd === 'reset' ? 'Fresh demo ready' : 'Demo results updated')
+            toast(cmd === 'reset' ? tr('Fresh demo ready') : tr('Demo results updated'))
         } catch (e) {
-          toast((e as Error).message, true)
+          toast(problemText((e as Error).message), true)
         }
       }
     : undefined
@@ -381,26 +393,31 @@ export default function Club(props: ClubProps) {
                 <Brand href={'#' + base} />
                 <TabBar section={section} />
                 <div className="head-tools">
+                  <LanguagePicker />
                   {demo && (
                     <a href={liveEntry} className="live-pill demo">
-                      Exit demo
+                      {tr('Exit demo')}
                     </a>
                   )}
                   {status === 'offline' && (
                     <span className="live-pill offline">
                       <WifiOff size={14} />
-                      Offline
+                      {tr('Offline')}
                     </span>
                   )}
                   <button
                     className="icon-btn alarm"
-                    aria-label={'Notifications, ' + unseen + ' unread'}
+                    aria-label={tr('Notifications, {0} unread', unseen)}
                     onClick={() => go('inbox')}
                   >
                     <Bell />
                     {unseen > 0 && <i className="notice-dot" />}
                   </button>
-                  <button className="account-btn" aria-label="My account" onClick={() => go('settings')}>
+                  <button
+                    className="account-btn"
+                    aria-label={tr('My account')}
+                    onClick={() => go('settings')}
+                  >
                     <Avatar p={player(g, me)} size={37} />
                   </button>
                 </div>
@@ -411,47 +428,49 @@ export default function Club(props: ClubProps) {
                 <div className="demo-bar">
                   <span>
                     <FlaskConical size={16} />
-                    <b>Demo</b>
-                    <span className="wide-only"> · Only on this device</span>
+                    <b>{tr('Demo')}</b>
+                    <span className="wide-only"> {tr('· Only on this device')}</span>
                   </span>
                   <Select
-                    label="Demo player"
+                    label={tr('Demo player')}
                     value={me}
                     onChange={(id) => demo('switch', id)}
-                    options={active(g).map((p) => [p.id, 'Play as ' + p.name])}
+                    options={active(g).map((p) => [p.id, tr('Play as {0}', p.name)])}
                   />
                   <button
                     className="plain"
+                    aria-label={tr('Reset')}
+                    title={tr('Reset')}
                     onClick={() => {
-                      if (confirm('Reset the demo to its original matches?'))
+                      if (confirm(tr('Reset the demo to its original matches?')))
                         demo('reset', String(Math.max(4, active(g).length)))
                     }}
                   >
                     <RotateCcw />
-                    Reset
+                    <span>{tr('Reset')}</span>
                   </button>
                   <a href="#top" className="plain wide-only">
-                    Back to site
+                    {tr('Back to site')}
                   </a>
                 </div>
               )}
               {status === 'offline' && (
                 <div className="hint warn">
                   <WifiOff />
-                  Reconnecting. Recent changes may be missing.
+                  {tr('Reconnecting. Recent changes may be missing.')}
                 </div>
               )}
               {!!(admin && board.pending.length && section !== 'admin') && (
                 <button className="hint pending" onClick={() => go('admin')}>
                   <MailPlus />
-                  {board.pending.length} waiting to join · Review requests
+                  {phrase('{0} waiting to join · Review requests', board.pending.length)}
                 </button>
               )}
               {board.handover?.to === me && (
                 <div className="hint">
-                  You’ve been offered the organiser role.
+                  {tr('You’ve been offered the organiser role.')}
                   <button className="btn primary compact" onClick={() => send({ op: 'accept' })}>
-                    Accept
+                    {tr('Accept')}
                   </button>
                 </div>
               )}

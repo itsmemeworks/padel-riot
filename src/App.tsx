@@ -1,11 +1,12 @@
+import { useLanguage, problemText, locale, LanguagePicker, tr, phrase } from './language'
 import { useEffect, useState, useRef, useCallback, type FormEvent, type ReactNode } from 'react'
 import { Clock3, KeyRound, LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-react'
-import { type Board } from '../shared/model.js'
+import { type Board } from './display.js'
 import { type Lobby, type Reply, parseSecret } from '../shared/protocol.js'
 import { Demo } from './Demo'
 import { InstallGuide } from './InstallGuide'
 import { CreateSquad, RecoveryStep } from './Setup'
-import { name } from '../shared/model.js'
+import { name } from './display.js'
 import { Brand, Share } from './ui.js'
 import { deepUrl, Problem, request } from './api'
 import { goto, replaceRoute } from './navigation'
@@ -34,9 +35,10 @@ function Gateway({ children }: { children: ReactNode }) {
     <main className="entry app">
       <header>
         <Brand />
+        <LanguagePicker />
         <a className="btn soft compact" href="#demo">
           <Play />
-          Demo
+          {tr('Demo')}
         </a>
       </header>
       <div className="entry-card stack">{children}</div>
@@ -71,7 +73,7 @@ function Launcher({ route }: { route: string }) {
         setLobby(r.lobby)
       })
       .catch((e) => {
-        if (!ctl.signal.aborted) setError(e.message)
+        if (!ctl.signal.aborted) setError(problemText(e.message))
       })
     return () => ctl.abort()
   }, [route, tries])
@@ -93,9 +95,9 @@ function Launcher({ route }: { route: string }) {
         )
         if (r.token) sensitive = { id: deep.group, url: deepUrl(deep.group, 'recovery', r.token.value) }
         goto('s/' + deep.group + (r.token ? '/welcome' : deep.kind === 'join' ? '/start' : ''))
-      } else setError('Paste the entire invite, setup or device link.')
+      } else setError(tr('Paste the entire invite, setup or device link.'))
     } catch (e) {
-      setError((e as Error).message)
+      setError(problemText((e as Error).message))
     } finally {
       setBusy(false)
     }
@@ -105,26 +107,32 @@ function Launcher({ route }: { route: string }) {
       <Gateway>
         <div className="label">
           <LockKeyhole />
-          Cloudflare setup
+          {tr('Cloudflare setup')}
         </div>
         <h1>
           {single === 'database'
-            ? 'Connect your database.'
+            ? tr('Connect your database.')
             : single === 'wrong-database'
-              ? 'Choose an empty database.'
-              : 'Check the connection.'}
+              ? tr('Choose an empty database.')
+              : tr('Check the connection.')}
         </h1>
         <p>
           {single === 'database'
-            ? 'The app is online. Connect a new D1 database to store this squad’s matches.'
+            ? tr('The app is online. Connect a new D1 database to store this squad’s matches.')
             : single === 'wrong-database'
-              ? 'This database belongs to another project or a newer version. Nothing was changed. Use a new, empty D1 database for this installation.'
-              : 'We couldn’t open storage just now. Check the D1 connection and retry before changing anything.'}
+              ? tr(
+                  'This database belongs to another project or a newer version. Nothing was changed. Use a new, empty D1 database for this installation.',
+                )
+              : tr(
+                  'We couldn’t open storage just now. Check the D1 connection and retry before changing anything.',
+                )}
         </p>
         <p>
-          In your Pages project, open <b>Settings → Bindings</b>. Add a D1 database with the variable
-          name <b>DB</b>, choose the database and save. Deploy the same ZIP again to apply the
-          connection.
+          {phrase(
+            'In your Pages project, open {0}. Add a D1 database with the variable name {1}, choose the database and save. Deploy the same ZIP again to apply the connection.',
+            <b>{tr('Settings → Bindings')}</b>,
+            <b>DB</b>,
+          )}
         </p>
         <a
           href="https://dash.cloudflare.com/?to=/:account/workers-and-pages"
@@ -132,10 +140,10 @@ function Launcher({ route }: { route: string }) {
           target="_blank"
           className="btn soft"
         >
-          Open Cloudflare
+          {tr('Open Cloudflare')}
         </a>
         <button className="btn primary" onClick={() => location.reload()}>
-          Check connection
+          {tr('Check connection')}
         </button>
       </Gateway>
     )
@@ -155,7 +163,7 @@ function Launcher({ route }: { route: string }) {
           single
             ? async (setup) => {
                 const result = await request({ op: 'verifySetup', setup })
-                if (!result.verified) throw Error('Couldn’t confirm the setup code. Try again.')
+                if (!result.verified) throw Error(tr('Couldn’t confirm the setup code. Try again.'))
               }
             : undefined
         }
@@ -169,21 +177,23 @@ function Launcher({ route }: { route: string }) {
     )
   }
   const heading = deep
-    ? { join: 'Join the squad', device: 'Link this device', recover: 'Recover organiser access' }[
-        deep.kind
-      ]
+    ? {
+        join: tr('Join the squad'),
+        device: tr('Link this device'),
+        recover: tr('Recover organiser access'),
+      }[deep.kind]
     : route === 'create'
       ? single === 'claimed'
-        ? 'Open your squad'
-        : 'Set up a squad'
-      : 'Your clubhouses'
+        ? tr('Open your squad')
+        : tr('Set up a squad')
+      : tr('Your clubhouses')
   return (
     <Gateway>
       <div className="label">
-        <LockKeyhole /> Members only
+        <LockKeyhole /> {tr('Members only')}
       </div>
       <h1>{heading}</h1>
-      {!lobby && !error && <p role="status">Checking this device…</p>}
+      {!lobby && !error && <p role="status">{tr('Checking this device…')}</p>}
       {lobby && (
         <>
           {!deep &&
@@ -191,7 +201,7 @@ function Launcher({ route }: { route: string }) {
               <a className="link-row" key={g.id} href={'#s/' + g.id}>
                 <Users />
                 {g.name}
-                <small>{g.pending ? 'Waiting' : 'Open'}</small>
+                <small>{g.pending ? tr('Waiting') : tr('Open')}</small>
               </a>
             ))}
           <form className="stack" onSubmit={submit}>
@@ -199,17 +209,19 @@ function Launcher({ route }: { route: string }) {
               <>
                 <p>
                   {single === 'claimed'
-                    ? 'Your clubhouse is ready. Open a private invite or a device link from a player who is already signed in.'
+                    ? tr(
+                        'Your clubhouse is ready. Open a private invite or a device link from a player who is already signed in.',
+                      )
                     : route === 'create'
-                      ? 'Use the setup link from your host to start a squad, or try a practice run.'
-                      : 'Open an existing squad, paste your invite or sign in with a device link.'}
+                      ? tr('Use the setup link from your host to start a squad, or try a practice run.')
+                      : tr('Open an existing squad, paste your invite or sign in with a device link.')}
                 </p>
                 <label>
-                  Private link
+                  {tr('Private link')}
                   <textarea
                     autoComplete="off"
                     rows={2}
-                    placeholder="Paste the full link or invite message"
+                    placeholder={tr('Paste the full link or invite message')}
                     value={link}
                     onChange={(e) => setLink(e.target.value)}
                   />
@@ -219,21 +231,25 @@ function Launcher({ route }: { route: string }) {
               <div className="hint">
                 <ShieldCheck />
                 {deep.kind === 'join'
-                  ? 'Pick a nickname and send your request. Your organiser will check your code.'
+                  ? tr('Pick a nickname and send your request. Your organiser will check your code.')
                   : deep.kind === 'device'
-                    ? 'Only link a device you trust. This signs you in to your existing player profile.'
-                    : 'This signs the organiser out on all other devices and replaces the recovery link. Continue only if you own this squad.'}
+                    ? tr(
+                        'Only link a device you trust. This signs you in to your existing player profile.',
+                      )
+                    : tr(
+                        'This signs the organiser out on all other devices and replaces the recovery link. Continue only if you own this squad.',
+                      )}
               </div>
             )}
             {deep?.kind === 'join' && (
               <label>
-                Your nickname
+                {tr('Your nickname')}
                 <input
                   autoComplete="nickname"
                   required
                   maxLength={22}
                   value={admin}
-                  placeholder="Name on the leaderboard"
+                  placeholder={tr('Name on the leaderboard')}
                   onChange={(e) => setName(e.target.value)}
                 />
               </label>
@@ -241,25 +257,25 @@ function Launcher({ route }: { route: string }) {
             {(deep || link) && (
               <button className="btn primary" disabled={busy}>
                 {busy
-                  ? 'One moment…'
+                  ? tr('One moment…')
                   : deep?.kind === 'recover'
-                    ? 'Recover access'
+                    ? tr('Recover access')
                     : deep?.kind === 'device'
-                      ? 'Link this device'
+                      ? tr('Link this device')
                       : deep?.kind === 'join'
-                        ? 'Request to join'
-                        : 'Check link'}
+                        ? tr('Request to join')
+                        : tr('Check link')}
               </button>
             )}
             {!deep && !link && (lobby.operator || single === 'ready' || single === 'missing') && (
               <a className="btn primary" href="#create">
                 <Plus />
-                {single ? 'Set up your squad' : 'Create a squad'}
+                {single ? tr('Set up your squad') : tr('Create a squad')}
               </a>
             )}
             {deep && (
               <a href="#app" className="btn soft" onClick={() => setLink('')}>
-                Back to clubhouses
+                {tr('Back to clubhouses')}
               </a>
             )}
           </form>
@@ -278,17 +294,17 @@ function Launcher({ route }: { route: string }) {
             retry(tries + 1)
           }}
         >
-          Reconnect
+          {tr('Reconnect')}
         </button>
       )}
       {route === 'create' && !deep && !single && (
         <a className="btn soft" href="#demo/setup">
-          Try organiser setup
+          {tr('Try organiser setup')}
         </a>
       )}
       {!deep && (
         <a className="plain" href="#demo">
-          Try the demo
+          {tr('Try the demo')}
         </a>
       )}
     </Gateway>
@@ -312,6 +328,31 @@ function Live({ id, path }: { id: string; path: string }) {
   currentFocus.current = focus
   const [loading, loaded] = useState<[number, number]>()
   const refreshAll = useRef(false)
+  const lang = useLanguage()
+  const alerts = board?.devices.some((d) => d.current && d.push)
+  useEffect(() => {
+    if (!alerts || !('serviceWorker' in navigator)) return
+    const url = '/alerts.js?lang=' + lang
+    let active = true
+    void navigator.serviceWorker
+      .getRegistration()
+      .then((registration) => {
+        const worker = registration?.active
+        if (
+          active &&
+          worker &&
+          worker.scriptURL !== location.origin + url &&
+          new URL(worker.scriptURL).pathname === '/alerts.js'
+        )
+          return navigator.serviceWorker.register(url)
+      })
+      .catch(() => {
+        /* Keep the existing worker when offline. */
+      })
+    return () => {
+      active = false
+    }
+  }, [lang, alerts])
   const receive = useCallback((r: Reply, before?: Board) => {
     if (
       r.board &&
@@ -450,13 +491,14 @@ function Live({ id, path }: { id: string; path: string }) {
   if (bad)
     return (
       <Gateway>
-        <h1>Access has ended</h1>
+        <h1>{tr('Access has ended')}</h1>
         <p>
-          This device may have been signed out, or your request was declined or expired. Ask your
-          organiser for a fresh invite or use a device link.
+          {tr(
+            'This device may have been signed out, or your request was declined or expired. Ask your organiser for a fresh invite or use a device link.',
+          )}
         </p>
         <a className="btn primary" href="#app">
-          Your clubhouses
+          {tr('Your clubhouses')}
         </a>
       </Gateway>
     )
@@ -466,40 +508,45 @@ function Live({ id, path }: { id: string; path: string }) {
         {waiting ? (
           <>
             <div className="label">
-              <Clock3 /> Waiting for approval
+              <Clock3 /> {tr('Waiting for approval')}
             </div>
-            <h1>Almost in, {waiting.name}.</h1>
+            <h1>{phrase('Almost in, {0}.', waiting.name)}</h1>
             <p>
-              Tell the organiser this code over a channel you both trust. This screen will update when
-              they approve you.
+              {tr(
+                'Tell the organiser this code over a channel you both trust. This screen will update when they approve you.',
+              )}
             </p>
             <strong className="big-code">{waiting.code}</strong>
-            <small>Valid until {new Date(waiting.until).toLocaleString('en-GB')}</small>
+            <small>{phrase('Valid until {0}', new Date(waiting.until).toLocaleString(locale()))}</small>
             <button
               className="btn soft"
               onClick={() => run({ op: 'leave' }).catch(() => connection(false))}
             >
-              Withdraw request
+              {tr('Withdraw request')}
             </button>
           </>
         ) : (
           <div className="stack" role="status">
             {loading ? (
               <>
-                <b>Loading your match history</b>
+                <b>{tr('Loading your match history')}</b>
                 <progress className="history-progress" value={loading[0]} max={loading[1]} />
                 <small>
-                  {loading[0].toLocaleString()} of {loading[1].toLocaleString()} matches
+                  {phrase(
+                    '{0} of {1} matches',
+                    loading[0].toLocaleString(locale()),
+                    loading[1].toLocaleString(locale()),
+                  )}
                 </small>
               </>
             ) : (
-              <p>Opening your clubhouse…</p>
+              <p>{tr('Opening your clubhouse…')}</p>
             )}
           </div>
         )}
         {!online && (
           <button className="btn soft" onClick={() => bump((x) => x + 1)}>
-            Offline · Retry
+            {tr('Offline · Retry')}
           </button>
         )}
       </Gateway>
@@ -526,21 +573,22 @@ function Live({ id, path }: { id: string; path: string }) {
     return (
       <Gateway>
         <div className="label">
-          <KeyRound /> Organiser recovery
+          <KeyRound /> {tr('Organiser recovery')}
         </div>
-        <h1>Save your private link.</h1>
+        <h1>{tr('Save your private link.')}</h1>
         <p>
-          If you lose your last device, this is how you get back in. Anyone with this link can become the
-          organiser. Save it in your password manager and keep it out of the group chat.
+          {tr(
+            'If you lose your last device, this is how you get back in. Anyone with this link can become the organiser. Save it in your password manager and keep it out of the group chat.',
+          )}
         </p>
-        <Share copy text={recovery} label="Copy recovery link" />
+        <Share copy text={recovery} label={tr('Copy recovery link')} />
         <button
           className="btn primary"
           onClick={() => {
             setRecovery('')
           }}
         >
-          Continue
+          {tr('Continue')}
         </button>
       </Gateway>
     )

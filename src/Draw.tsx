@@ -1,4 +1,5 @@
-import { type RecordOfDraw, name } from '../shared/model.js'
+import { locale, tr } from './language'
+import { type RecordOfDraw, name } from './display.js'
 import { useClub } from './context'
 import { Theatre } from './Theatre'
 export { enableSound, ping } from './sound'
@@ -26,13 +27,12 @@ export function Draw({
         close()
         go('match/' + r.game)
       }}
-      nextText="View match"
-      byline={
-        'Locked by ' +
-        name(g, r.actor) +
-        ' · ' +
-        new Date(r.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-      }
+      nextText={tr('View match')}
+      byline={tr(
+        'Locked by {0} · {1}',
+        name(g, r.actor),
+        new Date(r.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }),
+      )}
     />
   )
 }

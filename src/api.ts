@@ -1,3 +1,4 @@
+import { tr } from './language'
 import type { Reply } from '../shared/protocol.js'
 export class Problem extends Error {
   constructor(
@@ -23,14 +24,14 @@ export async function request(body?: object, query = '', signal?: AbortSignal) {
       credentials: 'same-origin',
     })
     if (!r.headers.get('Content-Type')?.includes('application/json'))
-      throw new Problem('The app couldn’t reach your squad. Reopen the private site and try again.')
+      throw new Problem(tr('The app couldn’t reach your squad. Reopen the private site and try again.'))
     const reply = (await r.json()) as Reply
     if (reply.error) throw new Problem(reply.error, reply.errorCode)
-    if (!r.ok) throw new Problem('The server couldn’t save that change.')
+    if (!r.ok) throw new Problem(tr('The server couldn’t save that change.'))
     return reply
   } catch (e) {
     if (e instanceof Problem) throw e
-    throw new Problem('Connection interrupted. Check the latest details before retrying.', 'network')
+    throw new Problem(tr('Connection interrupted. Check the latest details before retrying.'), 'network')
   } finally {
     signal?.removeEventListener('abort', cancel)
     clearTimeout(timer)

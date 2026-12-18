@@ -20,6 +20,14 @@ Please use invented names and bookings. Public posts, screenshots and files must
 4. Choose **Propose changes** or **Create pull request**. Check the comparison goes from your branch into `itsmemeworks/padel-riot` on `main`. A pull request asks the team to review your edit before it goes into the shared project.
 5. Say what you changed and how you checked it. “I previewed the guide and followed the link” is enough for a link fix. GitHub runs automated checks. If one fails or needs maintainer approval, leave a comment and we can help.
 
+### Help with a translation
+
+Do your mates actually say it like that? [Play a match in Spanish](https://itsmemeworks.github.io/padel-riot/?lang=es#demo) or change language with the globe. Tell us the page, the current line and what your group would say in [Discussions](https://github.com/itsmemeworks/padel-riot/discussions/5). Feel free to write in the language you play in.
+
+You can also [edit a translation](https://github.com/itsmemeworks/padel-riot/tree/main/src/locales) using the pencil steps above. The English text on the left identifies the line. Edit the words on the right. Keep each numbered placeholder such as `{0}` exactly once for each time it appears in English. You can move it to where a name or number fits. Keep line breaks in share messages. The short labels have to fit a 320px phone.
+
+Developers can run `npm test` to check the dictionaries and `npm run test:e2e` to try them in both browsers. The active languages are in [language.tsx](src/language.tsx). Only translate text that the app provides. Put names, club details and scores into placeholders and leave real chat untouched.
+
 ### Small code changes
 
 Want to write a better return for a smash? [Try the rivalries grid](https://itsmemeworks.github.io/padel-riot/#numbers), pick two players, then switch to **Partners**. Their two-line exchanges live in [ThursdayChat.tsx](src/ThursdayChat.tsx). Pick one pair, keep the score accurate and check their conversation in both modes.

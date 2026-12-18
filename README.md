@@ -10,6 +10,10 @@
 
 ![Good mates. Bad losers. The animated Padel Riot website showing two pairs in the team reveal.](docs/screens/cover.png)
 
+**[Pruébalo en español](https://itsmemeworks.github.io/padel-riot/?lang=es#demo)** · [Sortea las parejas](https://itsmemeworks.github.io/padel-riot/?lang=es#draw) · [Configura tu grupo](https://itsmemeworks.github.io/padel-riot/?lang=es#install/practice)
+
+Use the globe to choose a language on this device. The site and app start in a supported browser language. Your squad can use different languages in the same game. The booking clock stays on London time, including British Summer Time.
+
 ## Get your squad online
 
 **[Practise the setup](https://itsmemeworks.github.io/padel-riot/#install/practice)** with the Thursday Club. No account, no real invites. Choose **Back to setup** when you finish. When you’re ready, one organiser needs a Cloudflare account and a GitHub or GitLab account. Everyone else just needs an invite.

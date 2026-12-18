@@ -1,6 +1,7 @@
+import { tr } from './language'
 import { useEffect, useRef, useState } from 'react'
 import { SkipForward } from 'lucide-react'
-import { names, type Game, type Group } from '../shared/model'
+import { names, type Game, type Group } from './display.js'
 import { Stack } from './ui'
 import { beat } from './sound'
 
@@ -43,9 +44,9 @@ export function SetReplay({
     <div className="set-cast">
       <div className="side-by">
         <b>
-          <i /> Match replay
+          <i /> {tr('Match replay')}
         </b>
-        <small>Sample result</small>
+        <small>{tr('Sample result')}</small>
       </div>
       <div className="cast-pitch" aria-hidden="true">
         <div className="court-lines">
@@ -55,7 +56,7 @@ export function SetReplay({
         <span className="cast-ball">
           <img src="/ball.webp" alt="" />
         </span>
-        <strong key={current}>{current === 2 ? 'Decider' : 'Set ' + (current + 1)}</strong>
+        <strong key={current}>{current === 2 ? tr('Decider') : tr('Set {0}', current + 1)}</strong>
       </div>
       <div className="cast-sets">
         {[0, 1].map((i) => {
@@ -79,7 +80,7 @@ export function SetReplay({
       </div>
       <button className="cast-skip" onClick={finish}>
         <SkipForward size={16} />
-        Skip to result
+        {tr('Skip to result')}
       </button>
     </div>
   )

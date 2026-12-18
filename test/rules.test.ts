@@ -214,3 +214,34 @@ test('Shared booking drops names and levels, supports calendar, catches missing 
   assert.equal(cal.minutes, 90)
   assert.throws(() => kickoff({ day: '2027-03-28', time: '01:30' }))
 })
+
+test('a Playtomic share uses the sender’s language, but the group still picks the four', () => {
+  const today = '2026-12-01'
+  const spanish = shareBooking(
+    '*PARTIDO EN PÁDEL NORTE*\n📅 miércoles 23 de diciembre de 2026, 15:30 a 17:00\n📍 Madrid\nPista 4\n✅ Dani (2.6)\nhttps://app.playtomic.com/t/example',
+    today,
+  )
+  assert.deepEqual(spanish, {
+    venue: 'Pádel Norte',
+    court: 'Pista 4',
+    day: '2026-12-23',
+    time: '15:30',
+    minutes: 90,
+    link: 'https://app.playtomic.com/t/example',
+  })
+  for (const [date, day] of [
+    ['23 dic.', '2026-12-23'],
+    ['23 dicembre', '2026-12-23'],
+    ['23 février', '2027-02-23'],
+    ['23 de março', '2027-03-23'],
+    ['23 maart', '2027-03-23'],
+    ['23. März', '2027-03-23'],
+    ['23 maj', '2027-05-23'],
+    ['23. oktober', '2027-10-23'],
+    ['23. kesäkuuta', '2027-06-23'],
+    ['mañana', '2026-12-02'],
+    ['hoy', '2026-12-01'],
+  ])
+    assert.equal(shareBooking('📅 ' + date + ', 19:30 (90 min)', today).day, day, date)
+  assert.deepEqual(shareBooking('4/4 jugadores\n✅ Toni (3.5)', today), {})
+})

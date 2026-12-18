@@ -1,3 +1,4 @@
+import { locale, tr, phrase } from './language'
 import { useMemo, useState } from 'react'
 import {
   Activity,
@@ -13,16 +14,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react'
-import {
-  localTime,
-  name,
-  names,
-  player,
-  pretty,
-  type Game,
-  type ID,
-  type Player,
-} from '../shared/model.js'
+import { localTime, name, names, player, pretty, type Game, type ID, type Player } from './display.js'
 import {
   type Period,
   type Stats as Line,
@@ -65,29 +57,29 @@ function Overview({ rows, games }: { rows: Line[]; games: Game[] }) {
     <div className="metrics">
       <div>
         <strong>{games.length}</strong>
-        <small>Matches</small>
+        <small>{tr('Matches')}</small>
       </div>
       <div>
         <strong>{games.reduce((n, m) => n + m.score!.sets.length, 0)}</strong>
-        <small>Sets</small>
+        <small>{tr('Sets')}</small>
       </div>
       <div>
         <strong>{Math.round(games.reduce((n, m) => n + m.minutes, 0) / 60)}</strong>
-        <small>Hours booked</small>
+        <small>{tr('Hours booked')}</small>
       </div>
       <div>
         {top?.streak > 0 ? (
           <>
             <strong className="pop">
               <Avatar p={player(g, top.id)} />
-              {top.streak}W
+              {phrase('{0}W', top.streak)}
             </strong>
-            <small>{name(g, top.id)} on form</small>
+            <small>{phrase('{0} on form', name(g, top.id))}</small>
           </>
         ) : (
           <>
             <strong>{rows.filter((r) => r.total > 0).length}</strong>
-            <small>Active players</small>
+            <small>{tr('Active players')}</small>
           </>
         )}
       </div>
@@ -107,7 +99,7 @@ function Trend({ entry }: { entry: Line }) {
   }, [played, entry.id])
   const [highlight, set] = useState<number>()
   const position = Math.min(played.length - 1, highlight ?? played.length - 1)
-  if (!played.length) return <p>No results yet for this player.</p>
+  if (!played.length) return <p>{tr('No results yet for this player.')}</p>
   const point = (i: number) => [
     6 + 388 * (played.length === 1 ? 1 : i / (played.length - 1)),
     128 - 1.18 * series[i],
@@ -119,13 +111,13 @@ function Trend({ entry }: { entry: Line }) {
       <div className="flex">
         <b>{series[position]}%</b>
         <small>
-          Last {Math.min(position + 1, 10)} to {pretty(played[position].day)}
+          {phrase('Last {0} to {1}', Math.min(position + 1, 10), pretty(played[position].day))}
         </small>
       </div>
       <svg
         viewBox="0 0 400 140"
         role="img"
-        aria-label="Rolling win percentage"
+        aria-label={tr('Rolling win percentage')}
         onPointerMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect()
           set(
@@ -169,7 +161,7 @@ function Trend({ entry }: { entry: Line }) {
         <small>{pretty(played.at(-1)!.day)}</small>
       </div>
       <button className="btn soft" onClick={() => go('player/' + entry.id)}>
-        Explore {name(g, entry.id)}’s stats
+        {phrase('Explore {0}’s stats', name(g, entry.id))}
       </button>
     </div>
   )
@@ -177,7 +169,7 @@ function Trend({ entry }: { entry: Line }) {
 function RankHistory({ games, members }: { games: Game[]; members: Player[] }) {
   const { g, go, me } = useClub()
   return (
-    <section aria-label="Ranking replay">
+    <section aria-label={tr('Ranking replay')}>
       <Replay
         g={g}
         members={members}
@@ -208,22 +200,22 @@ function ResultsGrid({ games, members, rows }: { games: Game[]; members: Player[
           <div className="card-head">
             <h2>
               <Trophy />
-              Leaderboard
+              {tr('Leaderboard')}
             </h2>
           </div>
           <Table rows={rows} />
           <small className="help">
-            Ranked by win rate, then wins, set difference and game difference.
+            {tr('Ranked by win rate, then wins, set difference and game difference.')}
           </small>
         </section>
         <section className="card">
           <div className="card-head">
             <h2>
               <ChartNoAxesColumn />
-              Win rate
+              {tr('Win rate')}
             </h2>
             <Select
-              label="Trend player"
+              label={tr('Trend player')}
               value={selected}
               onChange={select}
               options={members.map((p) => [p.id, p.name])}
@@ -236,22 +228,22 @@ function ResultsGrid({ games, members, rows }: { games: Game[]; members: Player[
         </div>
         <section className="card span-all">
           <div className="card-head totals-head">
-            <h2>Overall scores</h2>
+            <h2>{tr('Overall scores')}</h2>
             <Tabs
-              label="Scoring unit"
+              label={tr('Scoring unit')}
               value={units}
               onChange={set}
               options={[
-                ['matches', 'Matches'],
-                ['sets', 'Sets'],
-                ['games', 'Games'],
+                ['matches', tr('Matches')],
+                ['sets', tr('Sets')],
+                ['games', tr('Games')],
               ]}
             />
           </div>
           <div className="numbers-row legend">
-            <span>Player</span>
-            <b>Won</b>
-            <b>Lost</b>
+            <span>{tr('Player')}</span>
+            <b>{tr('Won')}</b>
+            <b>{tr('Lost')}</b>
             <b>±</b>
           </div>
           {totals.map((t) => (
@@ -265,7 +257,7 @@ function ResultsGrid({ games, members, rows }: { games: Game[]; members: Player[
               <b>{px(t.won - t.lost)}</b>
             </div>
           ))}
-          {units === 'games' && <small>Match tie-break points are excluded.</small>}
+          {units === 'games' && <small>{tr('Match tie-break points are excluded.')}</small>}
         </section>
       </div>
     </>
@@ -276,7 +268,7 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
   const [a, setA] = useState(me),
     [b, setB] = useState(members.find((p) => p.id !== me)?.id || '')
   const [mode, choose] = useState('foes')
-  if (!b || members.length < 2) return <p>Invite a second player to compare.</p>
+  if (!b || members.length < 2) return <p>{tr('Invite a second player to compare.')}</p>
   const results = carry(games, a, b)
   const friends = mode === 'partners'
   const vs = record(games, a, b, 'against'),
@@ -302,14 +294,14 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
           <section className="card stack">
             <h2>
               <Users />
-              {friends ? 'Partnership' : 'Head-to-head'} details
+              {phrase('{0} details', friends ? tr('Partnership') : tr('Head-to-head'))}
             </h2>
             <Tabs
-              label="Comparison"
+              label={tr('Comparison')}
               value={mode}
               options={[
-                ['foes', 'Head-to-head'],
-                ['partners', 'As partners'],
+                ['foes', tr('Head-to-head')],
+                ['partners', tr('As partners')],
               ]}
               onChange={choose}
             />
@@ -318,7 +310,7 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
                 <div key={i}>
                   <Avatar p={player(g, v)} size={65} />
                   <Select
-                    label={'Player ' + (i + 1)}
+                    label={tr('Player {0}', i + 1)}
                     value={v}
                     options={people}
                     onChange={(id) => {
@@ -340,76 +332,93 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
                 <div className="metrics">
                   <div>
                     <strong>{r.wins}</strong>
-                    <small>{friends ? 'Won' : name(g, a) + ' wins'}</small>
+                    <small>{friends ? tr('Won') : tr('{0} wins', name(g, a))}</small>
                   </div>
                   <div>
                     <strong>{r.losses}</strong>
-                    <small>{friends ? 'Lost' : name(g, b) + ' wins'}</small>
+                    <small>{friends ? tr('Lost') : tr('{0} wins', name(g, b))}</small>
                   </div>
                   <div>
                     <strong>{r.draws}</strong>
-                    <small>Draws</small>
+                    <small>{tr('Draws')}</small>
                   </div>
                   <div>
                     <strong>{r.total}</strong>
-                    <small>Played</small>
+                    <small>{tr('Played')}</small>
                   </div>
                 </div>
                 <div className="side-by">
-                  <b>{friends ? 'Pair form' : name(g, a) + '’s form'}</b>
+                  <b>{friends ? tr('Pair form') : tr('{0}’s form', name(g, a))}</b>
                   <FormDots values={r.form} />
                 </div>
                 <p>
-                  Sets {r.setsFor}–{r.setsAgainst} · Games {r.gamesFor}–{r.gamesAgainst}
+                  {phrase(
+                    'Sets {0}–{1} · Games {2}–{3}',
+                    r.setsFor,
+                    r.setsAgainst,
+                    r.gamesFor,
+                    r.gamesAgainst,
+                  )}
                 </p>
                 <Share
                   text={
                     g.name +
                     '\n' +
-                    names(g, [a, b], friends ? ' & ' : ' vs ') +
+                    names(g, [a, b], friends ? ' & ' : ' ' + tr('vs') + ' ') +
                     '\n' +
                     (friends
-                      ? counted(r.wins, 'win') + ' in ' + counted(r.total, 'match', 'matches')
+                      ? tr('{0} in {1}', counted(r.wins, 'win'), counted(r.total, 'match', 'matches'))
                       : r.wins + '–' + r.losses + ' · ' + counted(r.draws, 'draw'))
                   }
                 />
               </>
             ) : (
-              <p>No matches {friends ? 'together' : 'against each other'} in this period yet.</p>
+              <p>
+                {phrase(
+                  'No matches {0} in this period yet.',
+                  friends ? 'together' : tr('against each other'),
+                )}
+              </p>
             )}
           </section>
           {friends && (
             <section className="card stack">
               <h2>
                 <HeartHandshake />
-                Who’s carrying who?
+                {tr('Who’s carrying who?')}
               </h2>
               {results.enough ? (
                 <>
                   <div className="hint">
                     <Zap />
                     {results.carrier
-                      ? name(g, results.carrier) + ' gets the bragging rights.'
-                      : 'Too close to call.'}
+                      ? tr('{0} gets the bragging rights.', name(g, results.carrier))
+                      : tr('Too close to call.')}
                   </div>
                   <p>
-                    {r.rate}% together. Without this partnership, {name(g, a)} wins {results.apartA.rate}
-                    % and {name(g, b)} wins {results.apartB.rate}%.
+                    {phrase(
+                      '{0}% together. Without this partnership, {1} wins {2}% and {3} wins {4}%.',
+                      r.rate,
+                      name(g, a),
+                      results.apartA.rate,
+                      name(g, b),
+                      results.apartB.rate,
+                    )}
                   </p>
                   <small>
-                    We compare each player’s win rate with and without this pairing. A lift of at least
-                    10 percentage points and a 10-point gap in lift earns the other partner the credit.
-                    Just for fun.
+                    {tr(
+                      'We compare each player’s win rate with and without this pairing. A lift of at least 10 percentage points and a 10-point gap in lift earns the other partner the credit. Just for fun.',
+                    )}
                   </small>
                 </>
               ) : (
-                <p>Play at least three together and three each with somebody else.</p>
+                <p>{tr('Play at least three together and three each with somebody else.')}</p>
               )}
             </section>
           )}
           {!!r.total && (
             <section className="card">
-              <h2>Recent meetings</h2>
+              <h2>{tr('Recent meetings')}</h2>
               {r.played
                 .slice(-5)
                 .reverse()
@@ -422,9 +431,9 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
         <section className="card">
           <h2>
             <Medal />
-            Top pairs
+            {tr('Top pairs')}
           </h2>
-          <small className="help">Most wins together. Select any pair to compare.</small>
+          <small className="help">{tr('Most wins together. Select any pair to compare.')}</small>
           {all.map((p) => (
             <button
               className="person-row touch"
@@ -461,14 +470,14 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
     'minutes',
   ] as const
   const titles = [
-    'Longest winning run',
-    'Longest losing run',
-    'Comeback wins',
-    'Deciding sets won',
-    'Straight-set wins',
-    'Tie-breaks won',
-    '6–0 sets won',
-    'Minutes booked',
+    tr('Longest winning run'),
+    tr('Longest losing run'),
+    tr('Comeback wins'),
+    tr('Deciding sets won'),
+    tr('Straight-set wins'),
+    tr('Tie-breaks won'),
+    tr('6–0 sets won'),
+    tr('Minutes booked'),
   ]
   const hist = new Map<string, number>()
   for (const m of games)
@@ -484,7 +493,7 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
       <section className="card">
         <h2>
           <Medal />
-          Squad records
+          {tr('Squad records')}
         </h2>
         {keys.map((key, i) => {
           const best = Math.max(0, ...rows.map((r) => r[key]))
@@ -501,7 +510,7 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
       <section className="card">
         <h2>
           <Activity />
-          Streaks
+          {tr('Streaks')}
         </h2>
         {rows
           .slice()
@@ -511,13 +520,11 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
               <Avatar p={player(g, s.id)} />
               <b>
                 {name(g, s.id)}
-                <small>
-                  Best {s.peak}W · Worst {s.worst}L
-                </small>
+                <small>{phrase('Best {0}W · Worst {1}L', s.peak, s.worst)}</small>
               </b>
               <span className={'flag ' + (s.streak < 0 ? 'warn' : 'ok')}>
                 {s.streak === 0
-                  ? 'Even'
+                  ? tr('Even')
                   : s.streak > 0
                     ? counted(s.streak, 'win')
                     : counted(-s.streak, 'loss', 'losses')}
@@ -528,9 +535,11 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
       <section className="card span-all">
         <h2>
           <ChartNoAxesColumn />
-          Set scores
+          {tr('Set scores')}
         </h2>
-        <small className="help">{counted(total, 'set')}, excluding match tie-breaks.</small>
+        <small className="help">
+          {phrase('{0}, excluding match tie-breaks.', counted(total, 'set'))}
+        </small>
         {all.map(([label, n]) => (
           <div className="record-line" key={label}>
             <b>{label}</b>
@@ -552,29 +561,30 @@ function Picks({ members, games }: { members: Player[]; games: Game[] }) {
       <div className="card-head">
         <h2>
           <Zap />
-          Prediction league
+          {tr('Prediction league')}
         </h2>
         <Tabs
-          label="Predictions"
+          label={tr('Predictions')}
           value={tab}
           onChange={change}
           options={[
-            ['all', 'All'],
-            ['bench', 'Bench only'],
+            ['all', tr('All')],
+            ['bench', tr('Bench only')],
           ]}
         />
       </div>
       <p>
-        Three points for picking the winner, plus two for the exact set score. Bench only counts picks by
-        players who took a turn out.
+        {tr(
+          'Three points for picking the winner, plus two for the exact set score. Bench only counts picks by players who took a turn out.',
+        )}
       </p>
       <div>
         <div className="numbers-row legend">
-          <span>Player</span>
-          <span>Picks</span>
-          <span>Right</span>
-          <span>Exact</span>
-          <span>Pts</span>
+          <span>{tr('Player')}</span>
+          <span>{tr('Picks')}</span>
+          <span>{tr('Right')}</span>
+          <span>{tr('Exact')}</span>
+          <span>{tr('Pts')}</span>
         </div>
         {rows.map((r) => (
           <div className="numbers-row" key={r.id}>
@@ -593,9 +603,9 @@ function Picks({ members, games }: { members: Player[]; games: Game[] }) {
         text={
           g.name +
           ' · ' +
-          (tab === 'bench' ? 'From the bench' : 'Prediction league') +
+          (tab === 'bench' ? tr('From the bench') : tr('Prediction league')) +
           '\n' +
-          rows.map((r, i) => i + 1 + '. ' + name(g, r.id) + ' · ' + r.points + ' pts').join('\n')
+          rows.map((r, i) => tr('{0}. {1} · {2} pts', i + 1, name(g, r.id), r.points)).join('\n')
         }
       />
     </section>
@@ -613,7 +623,7 @@ function PersonalResults({ matches }: { matches: Game[] }) {
         ))}
       {count < matches.length && (
         <button className="btn soft older-results" onClick={() => more((n) => n + 12)}>
-          Show older results · {matches.length - count} left
+          {phrase('Show older results · {0} left', matches.length - count)}
         </button>
       )}
     </>
@@ -629,15 +639,15 @@ function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
           <Avatar p={player(g, id)} size={76} />
           <div>
             <h2>{name(g, id)}</h2>
-            <p>{player(g, id)?.alias || 'Squad member'}</p>
+            <p>{player(g, id)?.alias || tr('Squad member')}</p>
           </div>
         </div>
         <div className="metrics">
           {[
-            [r.total, 'Played'],
-            [r.wins, 'Won'],
-            [r.losses, 'Lost'],
-            [r.rate + '%', 'Win rate'],
+            [r.total, tr('Played')],
+            [r.wins, tr('Won')],
+            [r.losses, tr('Lost')],
+            [r.rate + '%', tr('Win rate')],
           ].map(([v, k]) => (
             <div key={k}>
               <strong>{v}</strong>
@@ -646,59 +656,55 @@ function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
           ))}
         </div>
         <div className="side-by">
-          <b>Recent form</b>
+          <b>{tr('Recent form')}</b>
           <FormDots values={r.form} />
         </div>
         <div className="side-by">
-          <b>Sets</b>
+          <b>{tr('Sets')}</b>
           <span>
             {r.setsFor}–{r.setsAgainst}
           </span>
         </div>
         <div className="side-by">
-          <b>Games</b>
+          <b>{tr('Games')}</b>
           <span>
             {r.gamesFor}–{r.gamesAgainst}
           </span>
         </div>
         <div className="side-by">
-          <b>Best streak</b>
+          <b>{tr('Best streak')}</b>
           <span>{counted(r.peak, 'win')}</span>
         </div>
         <div className="side-by">
-          <b>Comebacks</b>
+          <b>{tr('Comebacks')}</b>
           <span>{r.comebacks}</span>
         </div>
         <div className="side-by">
-          <b>Hours booked</b>
+          <b>{tr('Hours booked')}</b>
           <span>{Math.round(r.minutes / 6) / 10}</span>
         </div>
         <button className="btn soft" onClick={() => go('achievements/' + id)}>
           <Award />
-          {goals.filter((t) => t.earned).length} / {goals.length} badges
+          {phrase('{0} / {1} badges', goals.filter((t) => t.earned).length, goals.length)}
         </button>
         <Share
-          text={
-            g.name +
-            '\n' +
-            name(g, id) +
-            ' · ' +
-            counted(r.wins, 'win') +
-            ' from ' +
-            counted(r.total, 'match', 'matches') +
-            '\n' +
-            r.rate +
-            '% win rate · Best streak of ' +
-            counted(r.peak, 'win')
-          }
+          text={tr(
+            '{0}\n{1} · {2} from {3}\n{4}% win rate · Best streak of {5}',
+            g.name,
+            name(g, id),
+            counted(r.wins, 'win'),
+            counted(r.total, 'match', 'matches'),
+            r.rate,
+            counted(r.peak, 'win'),
+          )}
         />
       </section>
       <section className="card">
-        <h2>Results</h2>
+        <h2>{tr('Results')}</h2>
         {r.total ? (
           <PersonalResults key={id + '-' + r.total} matches={r.played} />
         ) : (
-          <p>No matches in this period.</p>
+          <p>{tr('No matches in this period.')}</p>
         )}
       </section>
     </div>
@@ -724,16 +730,16 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
   return (
     <Page
       back={!!id}
-      title={id ? 'Player stats' : 'Stats'}
+      title={id ? tr('Player stats') : tr('Stats')}
       action={
         <Select
-          label="Stats period"
+          label={tr('Stats period')}
           value={chosen}
           options={[
-            ['all', 'All time'],
-            ['year', 'This year'],
-            ['90', '90 days'],
-            ['30', '30 days'],
+            ['all', tr('All time')],
+            ['year', tr('This year')],
+            ['90', tr('90 days')],
+            ['30', tr('30 days')],
             ...years.map((y) => [y as Period, y] as const),
           ]}
           onChange={(n) => {
@@ -750,12 +756,12 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
           <Overview rows={rows} games={games} />
           <div className="toolbar">
             <Tabs
-              label="Stats view"
+              label={tr('Stats view')}
               options={[
-                ['players', 'Players'],
-                ['pairs', 'Compare'],
-                ['picks', 'Picks'],
-                ['records', 'Records'],
+                ['players', tr('Players')],
+                ['pairs', tr('Compare')],
+                ['picks', tr('Picks')],
+                ['records', tr('Records')],
               ]}
               value={tab}
               onChange={(t) => go('stats/' + t)}
@@ -763,11 +769,11 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
             <div className="button-row">
               <button className="plain" onClick={() => go('achievements/' + me)}>
                 <Award />
-                Badges
+                {tr('Badges')}
               </button>
               <button className="plain" onClick={() => go('wrapped')}>
                 <Zap />
-                Wrapped
+                {tr('Wrapped')}
               </button>
               <button
                 className="plain"
@@ -784,8 +790,9 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
           {!games.length ? (
             <section className="card">
               <p>
-                No confirmed matches in this period yet. Try a longer period or play a match to get
-                started.
+                {tr(
+                  'No confirmed matches in this period yet. Try a longer period or play a match to get started.',
+                )}
               </p>
             </section>
           ) : tab === 'pairs' ? (
@@ -839,14 +846,14 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
     const Icon = icons[item.icon]
     const holders = g.players.filter((p) => targets(g, p.id, now)[Number(badge)].earned).map((p) => p.id)
     return (
-      <Page title="Badge details">
+      <Page title={tr('Badge details')}>
         <section className="card stack narrow">
           <div className="badge-hero">
             <div className={'badge-emblem ' + (item.earned ? 'earned' : '')}>
               <MedalArt icon={Icon} tier={item.icon === 'flame' ? 0 : 1 + (Number(badge) % 3)} />
             </div>
-            <h2>{item.title}</h2>
-            <p>{item.desc}</p>
+            <h2>{tr(item.title)}</h2>
+            <p>{tr(item.desc)}</p>
             {item.earned && <Burst />}
           </div>
           <div className="side-by">
@@ -857,11 +864,13 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
           </div>
           <Meter value={item.fraction} />
           <div className="side-by">
-            <b>{holders.length ? 'Earned by' : 'No one’s earned this yet.'}</b>
+            <b>{holders.length ? tr('Earned by') : tr('No one’s earned this yet.')}</b>
             <Stack g={g} list={holders} />
           </div>
           {item.earned && (
-            <Share text={g.name + ' · ' + name(g, who) + ' earned ' + item.title + '! ' + item.desc} />
+            <Share
+              text={tr('{0} · {1} earned {2}! {3}', g.name, name(g, who), tr(item.title), tr(item.desc))}
+            />
           )}
         </section>
       </Page>
@@ -869,8 +878,8 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
   }
   return (
     <Page
-      title="Achievements"
-      subtitle={name(g, who) + ' · All confirmed matches'}
+      title={tr('Achievements')}
+      subtitle={tr('{0} · All confirmed matches', name(g, who))}
       action={
         <span className="flag">
           {earned} / {goals.length}
@@ -879,11 +888,11 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
     >
       <div className="toolbar">
         <Tabs
-          label="Show badges"
+          label={tr('Show badges')}
           options={[
-            ['all', 'All'],
-            ['chasing', 'Chasing'],
-            ['earned', 'Earned'],
+            ['all', tr('All')],
+            ['chasing', tr('Chasing')],
+            ['earned', tr('Earned')],
           ]}
           value={tab}
           onChange={set}
@@ -902,17 +911,17 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
                 <MedalArt icon={Icon} tier={t.icon === 'flame' ? 0 : 1 + (t.i % 3)} />
               </div>
               <div>
-                <b>{t.title}</b>
-                <p>{t.desc}</p>
+                <b>{tr(t.title)}</b>
+                <p>{tr(t.desc)}</p>
                 <div className="flex">
                   <Meter value={t.fraction} />
-                  <small>{t.earned ? 'Earned' : t.count + ' / ' + t.target}</small>
+                  <small>{t.earned ? tr('Earned') : t.count + ' / ' + t.target}</small>
                 </div>
               </div>
             </button>
           )
         })}
-        {!display.length && <p>No badges in this view yet.</p>}
+        {!display.length && <p>{tr('No badges in this view yet.')}</p>}
       </div>
     </Page>
   )
@@ -950,7 +959,7 @@ function cardImage(slide: Highlight, subtitle: string, squad: string) {
   label(slide.figure.toUpperCase(), 975, 350, 'Anton', false)
   label(slide.note, 1130, 62)
   label(squad, 1450, 55)
-  label('WRAPPED', 1520, 36)
+  label(tr('WRAPPED'), 1520, 36)
   return c.toDataURL('image/png')
 }
 export function Wrapped() {
@@ -975,12 +984,16 @@ export function Wrapped() {
   const sub =
     key.length === 4
       ? key
-      : new Date(key + '-01T12:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+      : new Date(key + '-01T12:00Z').toLocaleDateString(locale(), { month: 'long', year: 'numeric' })
   const slides: Highlight[] = [
     {
-      label: scope === 'group' ? 'Squad matches' : 'Your matches',
+      label: scope === 'group' ? tr('Squad matches') : tr('Your matches'),
       figure: String(r.games.length),
-      note: counted(Math.round(r.minutes / 6) / 10, 'hour') + ' on court · ' + counted(r.sets, 'set'),
+      note: tr(
+        '{0} on court · {1}',
+        counted(Math.round(r.minutes / 6) / 10, 'hour'),
+        counted(r.sets, 'set'),
+      ),
       people: scope === 'group' ? r.scorers.map((p) => p.id) : [me],
       color: '#1542e9',
     },
@@ -988,32 +1001,32 @@ export function Wrapped() {
   const leader = r.scorers[0]
   if (leader && (leader.wins || scope === 'me'))
     slides.push({
-      label: scope === 'group' ? 'Most wins' : 'Your wins',
+      label: scope === 'group' ? tr('Most wins') : tr('Your wins'),
       figure: String(leader.wins),
-      note: name(g, leader.id) + ' · ' + leader.rate + '% win rate',
+      note: tr('{0} · {1}% win rate', name(g, leader.id), leader.rate),
       people: [leader.id],
       color: '#5624c6',
     })
   if (r.longest)
     slides.push({
-      label: 'Longest hot streak',
-      figure: r.longest.peak + 'W',
-      note: name(g, r.longest.id) + ' · consecutive wins',
+      label: tr('Longest hot streak'),
+      figure: r.longest.peak + tr('W'),
+      note: tr('{0} · consecutive wins', name(g, r.longest.id)),
       people: [r.longest.id],
       color: '#bb3128',
     })
   if (r.pair)
     slides.push({
-      label: 'Power pair',
-      figure: r.pair.wins + 'W',
+      label: tr('Power pair'),
+      figure: r.pair.wins + tr('W'),
       note: names(g, [r.pair.id, r.pair.partner]),
       people: [r.pair.id, r.pair.partner],
       color: '#6c25bb',
     })
   if (r.best?.points)
     slides.push({
-      label: 'Crystal ball',
-      figure: r.best.points + ' pts',
+      label: tr('Crystal ball'),
+      figure: tr('{0} pts', r.best.points),
       note: name(g, r.best.id) + ' · ' + counted(r.best.exact, 'exact score'),
       people: [r.best.id],
       color: '#1245dd',
@@ -1021,16 +1034,16 @@ export function Wrapped() {
   const i = n % slides.length,
     slide = slides[i]
   return (
-    <Page title="Wrapped">
+    <Page title={tr('Wrapped')}>
       <div className="wrapped-layout">
         <div className="card stack">
-          <h2>Choose your highlights</h2>
+          <h2>{tr('Choose your highlights')}</h2>
           <Tabs
-            label="Highlights for"
+            label={tr('Highlights for')}
             value={scope}
             options={[
-              ['group', 'Squad'],
-              ['me', 'Just me'],
+              ['group', tr('Squad')],
+              ['me', tr('Just me')],
             ]}
             onChange={(v) => {
               setScope(v)
@@ -1038,11 +1051,11 @@ export function Wrapped() {
             }}
           />
           <Tabs
-            label="Wrapped period"
+            label={tr('Wrapped period')}
             value={frequency}
             options={[
-              ['month', 'Monthly'],
-              ['year', 'Yearly'],
+              ['month', tr('Monthly')],
+              ['year', tr('Yearly')],
             ]}
             onChange={(v) => {
               change(v)
@@ -1051,7 +1064,7 @@ export function Wrapped() {
             }}
           />
           <Select
-            label="Month or year"
+            label={tr('Month or year')}
             value={key}
             onChange={(v) => {
               choose(v)
@@ -1061,7 +1074,7 @@ export function Wrapped() {
               t,
               t.length === 4
                 ? t
-                : new Date(t + '-01T12:00Z').toLocaleDateString('en-GB', {
+                : new Date(t + '-01T12:00Z').toLocaleDateString(locale(), {
                     month: 'long',
                     year: 'numeric',
                   }),
@@ -1079,7 +1092,7 @@ export function Wrapped() {
               </div>
               <div className="button-row">
                 <Share
-                  label="Share recap"
+                  label={tr('Share recap')}
                   text={
                     g.name +
                     ' · ' +
@@ -1099,14 +1112,14 @@ export function Wrapped() {
                   }}
                 >
                   <Download />
-                  Save card
+                  {tr('Save card')}
                 </button>
               </div>
             </>
           )}
         </div>
         {!r.games.length ? (
-          <p>No confirmed matches for this period.</p>
+          <p>{tr('No confirmed matches for this period.')}</p>
         ) : (
           <div className="wrapped-stage">
             <article
@@ -1120,25 +1133,25 @@ export function Wrapped() {
                   <i className={i >= k ? 'filled' : ''} key={k} />
                 ))}
               </div>
-              <small>PADEL RIOT · {sub.toUpperCase()}</small>
+              <small>{phrase('PADEL RIOT · {0}', sub.toUpperCase())}</small>
               <Stack g={g} list={slide.people} size={61} limit={4} />
               <b>{slide.label}</b>
               <strong>{slide.figure}</strong>
               <span>{slide.note}</span>
-              <small>{g.name} · WRAPPED</small>
+              <small>{phrase('{0} · WRAPPED', g.name)}</small>
             </article>
             <div className="side-by">
               <button
                 className="btn soft compact"
                 onClick={() => set((i + slides.length - 1) % slides.length)}
               >
-                Previous
+                {tr('Previous')}
               </button>
               <small>
                 {i + 1} / {slides.length}
               </small>
               <button className="btn soft compact" onClick={() => set((i + 1) % slides.length)}>
-                Next
+                {tr('Next')}
               </button>
             </div>
           </div>

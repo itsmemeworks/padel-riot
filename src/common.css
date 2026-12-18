@@ -455,6 +455,7 @@ small {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.001ms !important;
     transition-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
@@ -467,6 +468,7 @@ small {
 .reduced *,
 .reduced *:after,
 .reduced *:before {
+  animation-delay: 0s !important;
   animation-duration: 0.001ms !important;
   transition-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;

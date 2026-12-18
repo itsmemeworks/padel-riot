@@ -1,3 +1,4 @@
+import { shortLabel, problemText, LanguagePicker, tr, phrase } from './language'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
   Check,
@@ -20,7 +21,7 @@ import {
   MessageCircle,
 } from 'lucide-react'
 import { groupName, nickname, settings as settingsRule } from '../shared/schema.js'
-import { MAX_PLAYERS, type Preferences } from '../shared/model.js'
+import { MAX_PLAYERS, type Preferences } from './display.js'
 import { defaults } from './SettingsFields'
 import { SetupCode } from './SetupCode'
 import { Brand, Share, Toggle, Burst, download, counted } from './ui'
@@ -28,7 +29,7 @@ import { Brand, Share, Toggle, Burst, download, counted } from './ui'
 type ClubCard = { name: string; admin: string; settings: Preferences }
 type PracticeProps = { demo?: boolean; demoExit?: '#install' }
 type StepProps = PracticeProps & { club: ClubCard }
-const stages = ['Squad', 'Court', 'Rules', 'Recovery', 'Invite']
+const stages = () => [tr('Squad'), tr('Court'), tr('Rules'), shortLabel('Recovery'), tr('Invite')]
 
 // A live club pass. The miniature court always has four positions, regardless of roster size.
 function ClubPass({ club, ready }: StepProps & { ready: boolean }) {
@@ -38,21 +39,21 @@ function ClubPass({ club, ready }: StepProps & { ready: boolean }) {
     settings: { venue, capacity },
   } = club
   return (
-    <aside className="setup-pass" aria-label="Squad preview">
+    <aside className="setup-pass" aria-label={tr('Squad preview')}>
       <div className="pass-banner">
         <span>
           <span className="pass-light" />
-          {ready ? 'Squad live' : 'Squad preview'}
+          {ready ? tr('Squad live') : tr('Squad preview')}
         </span>
         <span>01 / {String(capacity).padStart(2, '0')}</span>
       </div>
       <div className="pass-title">
         <strong className={name.length > 24 ? 'long' : name.length > 13 ? 'medium' : ''}>
-          {name.trim() || 'Your squad'}
+          {name.trim() || tr('Your squad')}
         </strong>
         <span>
           <MapPin size={16} />
-          {venue.trim() || 'Home court'}
+          {venue.trim() || tr('Home court')}
         </span>
       </div>
       <div className="pass-court" aria-hidden="true">
@@ -72,7 +73,7 @@ function ClubPass({ club, ready }: StepProps & { ready: boolean }) {
       <div className="pass-foot">
         <span>
           <ShieldCheck size={18} />
-          <b>{admin.trim() || 'You'}</b> · Organiser
+          {phrase('{0} · Organiser', <b>{admin.trim() || tr('You')}</b>)}
         </span>
         <div className="pass-spots" aria-hidden="true">
           {Array.from({ length: capacity }, (_, i) => (
@@ -100,26 +101,27 @@ function SetupFrame({
     <main className="app organiser">
       <header className="setup-mast">
         <Brand href={exit || '#top'} />
+        <LanguagePicker />
         {demo ? (
           <span className="setup-test">
-            <FlaskConical size={16} /> Practice run
+            <FlaskConical size={16} /> {tr('Practice run')}
           </span>
         ) : (
           <span className="setup-safe">
-            <LockKeyhole size={15} /> Private setup
+            <LockKeyhole size={15} /> {tr('Private setup')}
           </span>
         )}
         {exit && (
           <a className="setup-leave" href={exit}>
-            {demo ? 'Exit' : 'Close'}
+            {demo ? tr('Exit') : tr('Close')}
           </a>
         )}
       </header>
       <div className="setup-stage">
         <div className="setup-work entry-card" ref={main}>
           {step > 0 && (
-            <nav className="setup-track" aria-label="Squad setup progress">
-              {stages.map((stage, i) => (
+            <nav className="setup-track" aria-label={tr('Squad setup progress')}>
+              {stages().map((stage, i) => (
                 <span
                   key={stage}
                   className={i + 1 < step ? 'done' : ''}
@@ -165,7 +167,7 @@ export function CreateSquad({
 }) {
   const [club, setClub] = useState<ClubCard>({
     name: demo ? 'The Thursday Club' : '',
-    admin: demo ? 'Alex' : '',
+    admin: demo ? tr('Alex') : '',
     settings: { ...defaults, venue: demo ? 'Riverside Padel' : '' },
   })
   const [step, advance] = useState(check && !initialCode ? 0 : 1),
@@ -198,13 +200,13 @@ export function CreateSquad({
     if (lock.current || missing) return
     if (step === 1) {
       if (!groupName.safeParse(name).success || !nickname.safeParse(admin).success)
-        return fail('Enter a squad name and your nickname. Use plain text on one line.')
+        return fail(tr('Enter a squad name and your nickname. Use plain text on one line.'))
       setClub({ ...club, name: name.trim(), admin: admin.trim() })
       return go(2)
     }
     if (step === 2) {
       const parsed = settingsRule.safeParse({ ...settings, venue: settings.venue.trim() })
-      if (!parsed.success) return fail('Check the venue name. Use plain text on one line.')
+      if (!parsed.success) return fail(tr('Check the venue name. Use plain text on one line.'))
       setClub({ ...club, settings: parsed.data })
       return go(3)
     }
@@ -218,7 +220,7 @@ export function CreateSquad({
       } else await onCreate(club, code.trim() || undefined)
     } catch (e) {
       if (step === 3 && check && /setup code/.test((e as Error).message)) advance(0)
-      fail((e as Error).message)
+      fail(problemText((e as Error).message))
     } finally {
       lock.current = false
       setBusy(false)
@@ -230,24 +232,31 @@ export function CreateSquad({
         {step === 0 && (
           <>
             <div className="setup-eyebrow">
-              <Cloud size={18} /> Cloudflare · First visit
+              <Cloud size={18} /> {tr('Cloudflare · First visit')}
             </div>
             {missing ? (
               <>
-                <Intro title="One setting left.">
-                  Your app is online. Add a private setup code in Cloudflare to unlock it for the
-                  organiser.
+                <Intro title={tr('One setting left.')}>
+                  {tr(
+                    'Your app is online. Add a private setup code in Cloudflare to unlock it for the organiser.',
+                  )}
                 </Intro>
                 <ol className="setup-tips">
                   <li>
-                    Open your Worker in Cloudflare. Choose <b>Settings</b>, then{' '}
-                    <b>Variables and Secrets</b>.
+                    {phrase(
+                      'Open your Worker in Cloudflare. Choose {0}, then {1}.',
+                      <b>{tr('Settings')}</b>,
+                      <b>{tr('Variables and Secrets')}</b>,
+                    )}
                   </li>
                   <li>
-                    Add a <b>Secret</b> called <code>RIOT_SETUP_CODE</code>. Use a fresh random password
-                    with 24 characters and no spaces. Save it somewhere private.
+                    {phrase(
+                      'Add a {0} called {1}. Use a fresh random password with 24 characters and no spaces. Save it somewhere private.',
+                      <b>{tr('Secret')}</b>,
+                      <code>RIOT_SETUP_CODE</code>,
+                    )}
                   </li>
-                  <li>Deploy your change, then come back here.</li>
+                  <li>{tr('Deploy your change, then come back here.')}</li>
                 </ol>
                 <a
                   className="btn soft"
@@ -255,41 +264,47 @@ export function CreateSquad({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Open Cloudflare
+                  {tr('Open Cloudflare')}
                 </a>
                 <button className="btn primary" onClick={() => location.reload()} type="button">
                   <RefreshCw />
-                  Check again
+                  {tr('Check again')}
                 </button>
               </>
             ) : (
               <>
-                <Intro title="Unlock your clubhouse.">
-                  {zip ? (
-                    <>
-                      Paste the setup code you saved with <b>{zip}</b>.
-                    </>
-                  ) : (
-                    'Paste the private setup code you saved during deployment.'
-                  )}{' '}
-                  It works until your first squad is created.
+                <Intro title={tr('Unlock your clubhouse.')}>
+                  {phrase(
+                    '{0} It works until your first squad is created.',
+                    zip ? (
+                      <>
+                        {tr('Paste the setup code you saved with')} <b>{zip}</b>.
+                      </>
+                    ) : (
+                      tr('Paste the private setup code you saved during deployment.')
+                    ),
+                  )}
                 </Intro>
                 <SetupCode code={code} visible={visible} reveal={show} edit={type} />
                 <details className="setup-help">
-                  <summary>Lost the code?</summary>
+                  <summary>{tr('Lost the code?')}</summary>
                   <p>
                     {zip ? (
                       <>
-                        Reopen the browser installer and save a fresh code and ZIP. Upload the new ZIP to
-                        the <b>same Pages project</b> as a production deployment. Keep the existing
-                        database connected. Open the main project address and check that the filename
-                        matches.
+                        {tr(
+                          'Reopen the browser installer and save a fresh code and ZIP. Upload the new ZIP to the',
+                        )}{' '}
+                        <b>{tr('same Pages project')}</b>{' '}
+                        {tr(
+                          'as a production deployment. Keep the existing database connected. Open the main project address and check that the filename matches.',
+                        )}
                       </>
                     ) : (
                       <>
-                        Before you create a squad, you can replace the <b>RIOT_SETUP_CODE</b> secret
-                        under your Worker’s Settings in Cloudflare. If you used the desktop installer,
-                        reopen it from the same folder instead.
+                        {tr('Before you create a squad, you can replace the')} <b>RIOT_SETUP_CODE</b>{' '}
+                        {tr(
+                          'secret under your Worker’s Settings in Cloudflare. If you used the desktop installer, reopen it from the same folder instead.',
+                        )}
                       </>
                     )}
                   </p>
@@ -300,11 +315,13 @@ export function CreateSquad({
         )}
         {step === 1 && (
           <>
-            <Intro title="Name your squad.">
-              The group chat name will do. You’ll be the organiser and the first name on the leaderboard.
+            <Intro title={tr('Name your squad.')}>
+              {tr(
+                'The group chat name will do. You’ll be the organiser and the first name on the leaderboard.',
+              )}
             </Intro>
             <label>
-              Squad name
+              {tr('Squad name')}
               <input
                 required
                 value={name}
@@ -315,35 +332,35 @@ export function CreateSquad({
               />
             </label>
             <label>
-              Your nickname
+              {tr('Your nickname')}
               <input
                 required
                 value={admin}
                 autoComplete="nickname"
                 maxLength={22}
-                placeholder="What your mates call you"
+                placeholder={tr('What your mates call you')}
                 onChange={(e) => setClub({ ...club, admin: e.target.value })}
               />
             </label>
             {demo && (
               <p className="setup-note">
                 <FlaskConical size={18} />
-                Try the steps with made-up names. Nothing here creates a real squad.
+                {tr('Try the steps with made-up names. Nothing here creates a real squad.')}
               </p>
             )}
           </>
         )}
         {step === 2 && (
           <>
-            <Intro title="Who’s playing?">
-              Count yourself and the regulars. You can always make room for more in Admin.
+            <Intro title={tr('Who’s playing?')}>
+              {tr('Count yourself and the regulars. You can always make room for more in Admin.')}
             </Intro>
             <div className="setup-size">
-              <label htmlFor="setup-size">Squad size</label>
+              <label htmlFor="setup-size">{tr('Squad size')}</label>
               <div className="size-picker">
                 <button
                   type="button"
-                  aria-label="Remove one place"
+                  aria-label={tr('Remove one place')}
                   disabled={capacity <= 4}
                   onClick={() => change({ capacity: capacity - 1 })}
                 >
@@ -356,13 +373,13 @@ export function CreateSquad({
                 >
                   {Array.from({ length: MAX_PLAYERS - 3 }, (_, i) => (
                     <option key={i} value={i + 4}>
-                      {i + 4} players
+                      {phrase('{0} players', i + 4)}
                     </option>
                   ))}
                 </select>
                 <button
                   type="button"
-                  aria-label="Add one place"
+                  aria-label={tr('Add one place')}
                   disabled={capacity >= MAX_PLAYERS}
                   onClick={() => change({ capacity: capacity + 1 })}
                 >
@@ -372,19 +389,23 @@ export function CreateSquad({
               <p aria-live="polite">
                 {extra ? (
                   <>
-                    If all {capacity} can play, four take the court and {counted(extra, 'player')}{' '}
-                    {extra === 1 ? 'sits' : 'sit'} out. Choose fair rotation or a random draw each match.
+                    {phrase(
+                      'If all {0} can play, four take the court and {1} {2} out. Choose fair rotation or a random draw each match.',
+                      capacity,
+                      counted(extra, 'player'),
+                      extra === 1 ? tr('sits') : tr('sit'),
+                    )}
                   </>
                 ) : (
-                  <>Four in, four on court. Add a fifth player later to start rotating.</>
+                  <>{tr('Four in, four on court. Add a fifth player later to start rotating.')}</>
                 )}
               </p>
             </div>
             <label>
-              Usual venue <small>Optional</small>
+              {tr('Usual venue')} <small>{tr('Optional')}</small>
               <input
                 maxLength={80}
-                placeholder="e.g. Riverside Padel"
+                placeholder={tr('e.g. Riverside Padel')}
                 autoComplete="off"
                 value={settings.venue}
                 onChange={(e) => change({ venue: e.target.value })}
@@ -394,29 +415,35 @@ export function CreateSquad({
         )}
         {step === 3 && (
           <>
-            <Intro title="House rules.">
-              Only players you approve can get in. Choose what they can do once they’re here.
+            <Intro title={tr('House rules.')}>
+              {tr('Only players you approve can get in. Choose what they can do once they’re here.')}
             </Intro>
             <div className="setup-options">
               <Toggle on={settings.chat} onChange={(chat) => change({ chat })}>
-                Match chat
-                <small>Keep the latest 60 messages per match. Plenty of room for excuses.</small>
+                {tr('Match chat')}
+                <small>{tr('Keep the latest 60 messages per match. Plenty of room for excuses.')}</small>
               </Toggle>
               <Toggle on={settings.photos} onChange={(photos) => change({ photos })}>
-                Profile photos<small>Players can share a photo with the squad.</small>
+                {tr('Profile photos')}
+                <small>{tr('Players can share a photo with the squad.')}</small>
               </Toggle>
               <Toggle on={settings.history} onChange={(history) => change({ history })}>
-                Let everyone add past results
+                {tr('Let everyone add past results')}
                 <small>
                   {settings.history
-                    ? 'Everyone can enter or import earlier scores.'
-                    : 'Only you can enter or import earlier scores.'}
+                    ? tr('Everyone can enter or import earlier scores.')
+                    : tr('Only you can enter or import earlier scores.')}
                 </small>
               </Toggle>
             </div>
             <p className="setup-note">
               <ClipboardCheck size={18} />
-              {name} · {capacity} players{settings.venue ? ' · ' + settings.venue : ''}
+              {phrase(
+                '{0} · {1} players{2}',
+                name,
+                capacity,
+                settings.venue ? ' · ' + settings.venue : '',
+              )}
             </p>
           </>
         )}
@@ -429,27 +456,27 @@ export function CreateSquad({
           <div className="setup-actions">
             {step > 1 && (
               <button className="btn soft" disabled={busy} onClick={() => go(step - 1)} type="button">
-                Back
+                {tr('Back')}
               </button>
             )}
             <button className="btn primary" disabled={busy}>
               {busy
                 ? step
-                  ? 'Creating…'
-                  : 'Checking…'
+                  ? tr('Creating…')
+                  : tr('Checking…')
                 : step === 0
-                  ? 'Unlock setup'
+                  ? tr('Unlock setup')
                   : step === 3
                     ? demo
-                      ? 'Preview squad'
-                      : 'Create squad'
-                    : 'Continue'}
+                      ? tr('Preview squad')
+                      : tr('Create squad')
+                    : tr('Continue')}
             </button>
           </div>
         )}
         {step === 0 && (
           <a className="setup-alt" href="#app">
-            Already a player? Open a private link
+            {tr('Already a player? Open a private link')}
           </a>
         )}
       </form>
@@ -472,43 +499,48 @@ export function RecoveryStep({
       <div className="setup-fields">
         <div className="setup-eyebrow">
           <CircleCheck size={17} />
-          {demo ? 'Practice squad ready' : 'Squad created'}
+          {demo ? tr('Practice squad ready') : tr('Squad created')}
         </div>
-        <Intro title="Save your private link.">
-          This gets you back in if you lose your last device. Anyone with it can take over as organiser.
+        <Intro title={tr('Save your private link.')}>
+          {tr(
+            'This gets you back in if you lose your last device. Anyone with it can take over as organiser.',
+          )}
         </Intro>
         {link ? (
           <div className="setup-vault">
             <span>
               <KeyRound size={19} />
-              For you only
+              {tr('For you only')}
             </span>
             <p>
               {demo
-                ? 'A live squad gives you a private recovery link here. This example won’t sign you in.'
-                : 'Save it in a password manager or a secure file. The group invite comes next.'}
+                ? tr(
+                    'A live squad gives you a private recovery link here. This example won’t sign you in.',
+                  )
+                : tr('Save it in a password manager or a secure file. The group invite comes next.')}
             </p>
             {demo ? (
               <button className="btn soft" onClick={() => mark(true)}>
-                <Copy /> {saved ? 'Saved in preview' : 'Try saving the link'}
+                <Copy /> {saved ? tr('Saved in preview') : tr('Try saving the link')}
               </button>
             ) : (
               <div className="setup-vault-actions">
-                <Share copy label="Copy recovery link" text={link} />
+                <Share copy label={tr('Copy recovery link')} text={link} />
                 <button
                   className="btn soft compact"
                   onClick={() => {
                     download(
-                      'Padel Riot · Private organiser recovery link\n\nKeep this file private. Anyone with this link can take over your squad.\n\n' +
-                        link +
-                        '\n',
+                      tr(
+                        'Padel Riot · Private organiser recovery link\n\nKeep this file private. Anyone with this link can take over your squad.\n\n{0}\n',
+                        link,
+                      ),
                       'Padel-Riot-Recovery.txt',
                     )
                     mark(true)
                   }}
                 >
                   <Download />
-                  {saved ? 'Download again' : 'Download'}
+                  {saved ? tr('Download again') : tr('Download')}
                 </button>
               </div>
             )}
@@ -517,11 +549,12 @@ export function RecoveryStep({
           <div className="setup-vault">
             <span>
               <KeyRound size={19} />
-              Did you save it?
+              {tr('Did you save it?')}
             </span>
             <p>
-              For privacy the original link disappears on refresh. If you need a new one, replacing it
-              will disable the original.
+              {tr(
+                'For privacy the original link disappears on refresh. If you need a new one, replacing it will disable the original.',
+              )}
             </p>
             <button
               className="btn soft"
@@ -531,13 +564,13 @@ export function RecoveryStep({
                 try {
                   await refresh?.()
                 } catch (e) {
-                  fail((e as Error).message)
+                  fail(problemText((e as Error).message))
                 } finally {
                   wait(false)
                 }
               }}
             >
-              Replace recovery link
+              {tr('Replace recovery link')}
             </button>
           </div>
         )}
@@ -547,9 +580,9 @@ export function RecoveryStep({
           </p>
         )}
         <button className="btn primary" disabled={busy} onClick={next}>
-          Continue to invites
+          {tr('Continue to invites')}
         </button>
-        <small>You can replace this link later in Admin.</small>
+        <small>{tr('You can replace this link later in Admin.')}</small>
       </div>
     </SetupFrame>
   )
@@ -564,18 +597,19 @@ export function InvitesStep({
   return (
     <SetupFrame club={club} step={5} demo={demo} exit={demoExit || base}>
       <div className="setup-fields setup-invites">
-        <Intro title="Get the group in.">
-          Send the invite to your group chat. Ask each player for their four digits privately, then
-          approve them here or in Admin.
+        <Intro title={tr('Get the group in.')}>
+          {tr(
+            'Send the invite to your group chat. Ask each player for their four digits privately, then approve them here or in Admin.',
+          )}
         </Intro>
         {children}
         <div className="setup-actions">
           <a href={demoExit || base} className="btn soft">
-            {demoExit ? 'Back to setup' : demo ? 'Explore demo' : 'Go to squad'}
+            {demoExit ? tr('Back to setup') : demo ? tr('Explore demo') : tr('Go to squad')}
           </a>
           <a href={base + '/book'} className="btn primary">
             <CalendarPlus />
-            {demo ? 'Try a booking' : 'Add first match'}
+            {demo ? tr('Try a booking') : tr('Add first match')}
           </a>
         </div>
       </div>
@@ -604,35 +638,37 @@ export function SetupDemo({ exit }: { exit?: '#install' }) {
       <div className="setup-vault">
         <span>
           <MessageCircle size={18} />
-          WhatsApp preview
+          {tr('WhatsApp preview')}
         </span>
         <p>
-          🎾 You’re invited to {club.name} on Padel Riot. Pick a nickname, then send me your four-digit
-          code privately so I can let you in.
+          {phrase(
+            '🎾 You’re invited to {0} on Padel Riot. Pick a nickname, then send me your four-digit code privately so I can let you in.',
+            club.name,
+          )}
         </p>
         {!sample ? (
           <button className="btn soft" onClick={() => send(true)}>
             <Link2 />
-            Simulate an invite
+            {tr('Simulate an invite')}
           </button>
         ) : approved ? (
           <div className="setup-celebrate" role="status">
             <Burst />
-            <CircleCheck /> Sam’s in. That’s two of you.
+            <CircleCheck /> {tr('Sam’s in. That’s two of you.')}
           </div>
         ) : (
           <div className="setup-approval">
             <span>
-              <Users size={18} /> Sam · <b>4826</b>
+              <Users size={18} /> {phrase('Sam · {0}', <b>4826</b>)}
             </span>
             <button className="btn primary compact" onClick={() => accept(true)}>
-              Approve
+              {tr('Approve')}
             </button>
           </div>
         )}
       </div>
       <small>
-        Practice only. No invites go out. Continue with the sample players and their matches.
+        {tr('Practice only. No invites go out. Continue with the sample players and their matches.')}
       </small>
     </InvitesStep>
   )

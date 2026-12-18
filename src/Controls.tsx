@@ -1,3 +1,4 @@
+import { language, problemText, locale, LanguagePicker, tr, phrase } from './language'
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   Award,
@@ -31,7 +32,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react'
-import { active, player, name, ids, archiveSize } from '../shared/model.js'
+import { active, player, name, ids, archiveSize } from './display.js'
 import { currentCup } from '../shared/rotation.js'
 import { record } from '../shared/stats.js'
 import { exportCSV } from '../shared/csv.js'
@@ -48,24 +49,24 @@ import { ping, enableSound } from './Draw'
 import type { KeyResult } from '../shared/protocol.js'
 
 const when = (at: number) =>
-  new Date(at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+  new Date(at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
 export function Squad() {
   const { g, go, admin, me, games } = useClub()
   const list = active(g)
   return (
     <Page
       title={g.name}
-      subtitle={list.length + ' of ' + g.settings.capacity + ' · Organised by ' + name(g, g.owner)}
+      subtitle={tr('{0} of {1} · Organised by {2}', list.length, g.settings.capacity, name(g, g.owner))}
       back={false}
       action={
         admin ? (
           <button className="btn primary" onClick={() => go('admin')}>
             <Settings2 />
-            Admin
+            {tr('Admin')}
           </button>
         ) : (
           <button className="btn soft" onClick={() => go('settings')}>
-            My account
+            {tr('My account')}
           </button>
         )
       }
@@ -75,12 +76,12 @@ export function Squad() {
           <div className="card-head">
             <h2>
               <Users />
-              Your squad
+              {tr('Your squad')}
             </h2>
             {admin && (
               <button className="plain" onClick={() => go('invite')}>
                 <UserPlus />
-                Invite
+                {tr('Invite')}
               </button>
             )}
           </div>
@@ -89,8 +90,8 @@ export function Squad() {
               <Avatar p={p} size={41} />
               <b>
                 {p.name}
-                {p.id === me ? ' · You' : ''}
-                <small>{p.id === g.owner ? 'Organiser' : p.alias || 'Player'}</small>
+                {p.id === me ? ' ' + tr('· You') : ''}
+                <small>{p.id === g.owner ? tr('Organiser') : p.alias || tr('Player')}</small>
               </b>
               <FormDots values={record(games, p.id).form} />
             </button>
@@ -100,15 +101,15 @@ export function Squad() {
         <button className="card poster-link touch" onClick={() => go('wrapped')}>
           <Zap />
           <div>
-            <b>Squad Wrapped</b>
-            <p>Share the month or the year</p>
+            <b>{tr('Squad Wrapped')}</b>
+            <p>{tr('Share the month or the year')}</p>
           </div>
         </button>
         <button className="card poster-link lilac touch" onClick={() => go('achievements/' + me)}>
           <Award />
           <div>
-            <b>Achievements</b>
-            <p>Track your personal goals</p>
+            <b>{tr('Achievements')}</b>
+            <p>{tr('Track your personal goals')}</p>
           </div>
         </button>
       </div>
@@ -122,11 +123,12 @@ function ConfirmRequests() {
     <section className="card stack">
       <h2>
         <UserPlus />
-        Join requests
+        {tr('Join requests')}
       </h2>
       <p>
-        Ask the player to tell you their four digits on a channel you trust. Check they match before
-        approving.
+        {tr(
+          'Ask the player to tell you their four digits on a channel you trust. Check they match before approving.',
+        )}
       </p>
       {board.pending.map((p) => (
         <div key={p.id} className="choice-block stack">
@@ -134,22 +136,22 @@ function ConfirmRequests() {
             <b>{p.name}</b>
             <strong className="confirm-code">{p.code}</strong>
           </div>
-          <small>Expires {when(p.until)}</small>
+          <small>{phrase('Expires {0}', when(p.until))}</small>
           <div className="button-row">
             <button
               disabled={busy}
               className="btn primary"
-              onClick={() => send({ op: 'decide', id: p.id, accept: true }, 'Approved ' + p.name)}
+              onClick={() => send({ op: 'decide', id: p.id, accept: true }, tr('Approved {0}', p.name))}
             >
               <Check />
-              Approve
+              {tr('Approve')}
             </button>
             <button
               className="btn ghost"
               disabled={busy}
-              onClick={() => send({ op: 'decide', id: p.id, accept: false }, 'Request declined')}
+              onClick={() => send({ op: 'decide', id: p.id, accept: false }, tr('Request declined'))}
             >
-              Decline
+              {tr('Decline')}
             </button>
           </div>
         </div>
@@ -166,68 +168,83 @@ function LinkBox({ invite }: { invite: boolean }) {
   const kind = invite ? 'invite' : 'link'
   const full = active(g).length >= g.settings.capacity
   const message = invite
-    ? '🎾 You’re invited to ' +
-      g.name +
-      ' on Padel Riot.\n\nOpen the link on the device you’ll play from. Pick your nickname, then send me your four-digit code privately so I can let you in.\n\n' +
-      url
+    ? tr(
+        '🎾 You’re invited to {0} on Padel Riot.\n\nOpen the link on the device you’ll play from. Pick your nickname, then send me your four-digit code privately so I can let you in.\n\n{1}',
+        g.name,
+        url,
+      )
     : url
   return (
     <section className="card stack">
       <h2>
         {invite ? <UserPlus /> : <Smartphone />}
-        {invite ? 'Private squad invite' : 'Add a device'}
+        {invite ? tr('Private squad invite') : tr('Add a device')}
       </h2>
       <p>
         {invite
-          ? 'Create a link for the squad chat. It lasts 48 hours. Every player still needs your approval.'
-          : 'Open the link in the new browser within ten minutes. It works once. Anyone holding it can use your profile.'}
+          ? tr(
+              'Create a link for the squad chat. It lasts 48 hours. Every player still needs your approval.',
+            )
+          : tr(
+              'Open the link in the new browser within ten minutes. It works once. Anyone holding it can use your profile.',
+            )}
       </p>
       {demo ? (
         <div className="hint">
           <FlaskConical />
-          In demo mode, switch players using the demo bar. {invite ? 'Real invites' : 'Device links'} are
-          only available inside a live squad.
+          {phrase(
+            'In demo mode, switch players using the demo bar. {0} are only available inside a live squad.',
+            invite ? tr('Real invites') : tr('Device links'),
+          )}
         </div>
       ) : (
         <>
           {invite && full && (
-            <div className="hint warn">The roster is full. Increase the size in Admin first.</div>
+            <div className="hint warn">
+              {tr('The roster is full. Increase the size in Admin first.')}
+            </div>
           )}
           {key && available && (
             <>
               <label>
-                {invite ? 'Invite link' : 'Keep private'}
+                {invite ? tr('Invite link') : tr('Keep private')}
                 <input type="text" readOnly value={url} onFocus={(e) => e.target.select()} />
               </label>
               <div className="button-row">
-                <Share copy text={message} label={invite ? 'Copy for WhatsApp' : 'Copy link'} />
-                {invite && <Share text={message} label="Share invite" />}
+                <Share copy text={message} label={invite ? tr('Copy for WhatsApp') : tr('Copy link')} />
+                {invite && <Share text={message} label={tr('Share invite')} />}
               </div>
             </>
           )}
-          {available && <small>Expires {when(until!)}. A new link replaces this one.</small>}
+          {available && (
+            <small>{phrase('Expires {0}. A new link replaces this one.', when(until!))}</small>
+          )}
           <button
             className="btn primary"
             disabled={busy || (invite && full)}
             onClick={async () => {
-              if (available && !confirm('Replace the current link? The previous one will stop working.'))
+              if (
+                available &&
+                !confirm(tr('Replace the current link? The previous one will stop working.'))
+              )
                 return
               const r = await send({ op: 'issue', kind })
               if (r?.token) show(r.token)
             }}
           >
             <Link2 />
-            {available ? 'Replace link' : invite ? 'Create invite' : 'Create device link'}
+            {available ? tr('Replace link') : invite ? tr('Create invite') : tr('Create device link')}
           </button>
           {available && (
             <button
               className="plain danger"
               onClick={async () => {
-                if (invite && !confirm('Stop new requests and remove all unapproved requests?')) return
-                if (await send({ op: 'cancel', kind }, 'Link cancelled')) show(undefined)
+                if (invite && !confirm(tr('Stop new requests and remove all unapproved requests?')))
+                  return
+                if (await send({ op: 'cancel', kind }, tr('Link cancelled'))) show(undefined)
               }}
             >
-              Cancel link
+              {tr('Cancel link')}
             </button>
           )}
         </>
@@ -241,7 +258,7 @@ export function Kickoff() {
     <InvitesStep club={{ name: g.name, admin: name(g, me), settings: g.settings }} base={'#' + base}>
       {status === 'offline' && (
         <div role="status" className="hint warn">
-          Reconnecting. New requests may take a moment.
+          {tr('Reconnecting. New requests may take a moment.')}
         </div>
       )}
       <LinkBox invite />
@@ -252,7 +269,7 @@ export function Kickoff() {
 export function Invite() {
   const { go } = useClub()
   return (
-    <Page title="Invite players">
+    <Page title={tr('Invite players')}>
       <div className="split">
         <div className="stack">
           <LinkBox invite />
@@ -261,19 +278,25 @@ export function Invite() {
         <aside className="card stack">
           <h2>
             <ShieldCheck />
-            How it works
+            {tr('How it works')}
           </h2>
           <p>
-            If the host restricts access, each player needs permission to open the site before they can
-            use your invite.
+            {tr(
+              'If the host restricts access, each player needs permission to open the site before they can use your invite.',
+            )}
           </p>
           <p>
-            New players confirm their nickname. You check the four-digit code here or in Admin, then
-            they’re in. The code is for checking the request, never for signing in.
+            {tr(
+              'New players confirm their nickname. You check the four-digit code here or in Admin, then they’re in. The code is for checking the request, never for signing in.',
+            )}
           </p>
-          <p>Already joined on another phone or laptop? Create your own one-use sign-in link instead.</p>
+          <p>
+            {tr(
+              'Already joined on another phone or laptop? Create your own one-use sign-in link instead.',
+            )}
+          </p>
           <button className="btn soft" onClick={() => go('devices')}>
-            My devices
+            {tr('My devices')}
           </button>
         </aside>
       </div>
@@ -283,32 +306,32 @@ export function Invite() {
 export function Devices() {
   const { board, send, demo, busy } = useClub()
   return (
-    <Page title="My devices">
+    <Page title={tr('My devices')}>
       <div className="split">
         <LinkBox invite={false} />
         <section className="card stack">
           <h2>
             <Monitor />
-            Signed in here
+            {tr('Signed in here')}
           </h2>
           {board.devices.map((d) => (
             <div className="choice-block stack" key={d.id}>
               <b>
                 {d.label}
-                {d.current ? ' · This device' : ''}
+                {d.current ? ' ' + tr('· This device') : ''}
               </b>
               <small>
-                Connected {when(d.created)} · Alerts {d.push ? 'on' : 'off'}
+                {phrase('Connected {0} · Alerts {1}', when(d.created), d.push ? tr('on') : tr('off'))}
               </small>
               {!d.current && (
                 <button
                   className="plain danger"
                   onClick={() => {
-                    if (confirm('Sign this other device out?'))
-                      void send({ op: 'revoke', id: d.id }, 'Device signed out')
+                    if (confirm(tr('Sign this other device out?')))
+                      void send({ op: 'revoke', id: d.id }, tr('Device signed out'))
                   }}
                 >
-                  Sign out this device
+                  {tr('Sign out this device')}
                 </button>
               )}
             </div>
@@ -320,18 +343,18 @@ export function Devices() {
               onClick={() => {
                 if (
                   confirm(
-                    'Sign out here? Make sure you have access on another device or a recovery link.',
+                    tr('Sign out here? Make sure you have access on another device or a recovery link.'),
                   )
                 )
                   void send({ op: 'leave' })
               }}
             >
               <LogOut />
-              Sign out here
+              {tr('Sign out here')}
             </button>
           ) : (
             <a className="btn soft" href={liveEntry}>
-              {standalone ? 'Back to website' : 'Open a live squad'}
+              {standalone ? tr('Back to website') : tr('Open a live squad')}
             </a>
           )}
         </section>
@@ -351,11 +374,12 @@ function Order() {
     <section className="card stack">
       <h2>
         <RefreshCw />
-        Starting order
+        {tr('Starting order')}
       </h2>
       <p>
-        The first person rests first when availability and match history are tied. Real turns always take
-        priority.
+        {tr(
+          'The first person rests first when availability and match history are tied. Real turns always take priority.',
+        )}
       </p>
       <div>
         {order.map((id, i) => (
@@ -366,7 +390,7 @@ function Order() {
             <button
               className="icon-btn"
               disabled={i === 0}
-              aria-label={'Move ' + name(g, id) + ' up'}
+              aria-label={tr('Move {0} up', name(g, id))}
               onClick={() => shift(i, i - 1)}
             >
               <ChevronUp />
@@ -374,7 +398,7 @@ function Order() {
             <button
               className="icon-btn"
               disabled={i === order.length - 1}
-              aria-label={'Move ' + name(g, id) + ' down'}
+              aria-label={tr('Move {0} down', name(g, id))}
               onClick={() => shift(i, i + 1)}
             >
               <ChevronDown />
@@ -384,14 +408,14 @@ function Order() {
       </div>
       <div className="button-row">
         <button className="btn soft" onClick={() => arrange(ids(g))}>
-          Reset
+          {tr('Reset')}
         </button>
         <button
           className="btn primary"
           disabled={busy || order.join() === g.order.join()}
-          onClick={() => move({ type: 'order', order }, 'Starting order saved')}
+          onClick={() => move({ type: 'order', order }, tr('Starting order saved'))}
         >
-          Save order
+          {tr('Save order')}
         </button>
       </div>
     </section>
@@ -401,18 +425,18 @@ function fileSize(amount: number) {
   if (!amount) return '0 KB'
   if (amount < 1000) return '<1 KB'
   return amount < 1000000
-    ? Math.round(amount / 1000).toLocaleString() + ' KB'
-    : (amount / 1000000).toLocaleString('en-GB', { maximumFractionDigits: 1 }) + ' MB'
+    ? Math.round(amount / 1000).toLocaleString(locale()) + ' KB'
+    : (amount / 1000000).toLocaleString(locale(), { maximumFractionDigits: 1 }) + ' MB'
 }
 function Storage() {
   const { board } = useClub()
   const cost = board.space
   if (!cost) return null
   const parts = [
-    ['Matches', cost.gameBytes],
-    ['Draw records', cost.receiptBytes],
-    ['Match chat', cost.chatBytes],
-    ['Photos', cost.photoBytes],
+    [tr('Matches'), cost.gameBytes],
+    [tr('Draw records'), cost.receiptBytes],
+    [tr('Match chat'), cost.chatBytes],
+    [tr('Photos'), cost.photoBytes],
   ] as const
   const total = archiveSize(cost)
   const budget = board.archiveBudget
@@ -421,25 +445,24 @@ function Storage() {
     <section className="card stack archive-storage">
       <div className="card-head">
         <h2>
-          <Database /> Squad storage
+          <Database /> {tr('Squad storage')}
         </h2>
         <strong>{fileSize(total)}</strong>
       </div>
       {budget && (
         <div className={near ? 'hint warn budget-warn' : 'side-by'}>
-          <b>
-            {Math.floor((100 * total) / budget)}% of {fileSize(budget)} allocated
-          </b>
+          <b>{phrase('{0}% of {1} allocated', Math.floor((100 * total) / budget), fileSize(budget))}</b>
           {near ? (
             <span>
-              {total >= budget * 0.9
-                ? 'Photo, chat and import space is limited.'
-                : 'Getting close to the space reserved for matches.'}{' '}
-              Ask the host for more room. Scores and reviews can still be saved while the database has
-              space.
+              {phrase(
+                '{0} Ask the host for more room. Scores and reviews can still be saved while the database has space.',
+                total >= budget * 0.9
+                  ? tr('Photo, chat and import space is limited.')
+                  : tr('Getting close to the space reserved for matches.'),
+              )}
             </span>
           ) : (
-            <small>10% reserved for matches</small>
+            <small>{tr('10% reserved for matches')}</small>
           )}
         </div>
       )}
@@ -460,15 +483,16 @@ function Storage() {
         ))}
       </dl>
       <small>
-        Sizes show saved data across every season. Your host’s database also stores account details and
-        indexes. A CSV or backup leaves storage unchanged.
+        {tr(
+          'Sizes show saved data across every season. Your host’s database also stores account details and indexes. A CSV or backup leaves storage unchanged.',
+        )}
       </small>
       <details>
-        <summary>How can I make more room?</summary>
+        <summary>{tr('How can I make more room?')}</summary>
         <p>
-          Ask your host to increase storage first. Players can remove their own photos. Turning off chat
-          or photos in Squad settings permanently clears that content for everyone. Results and draw
-          records stay put.
+          {tr(
+            'Ask your host to increase storage first. Players can remove their own photos. Turning off chat or photos in Squad settings permanently clears that content for everyone. Results and draw records stay put.',
+          )}
         </p>
       </details>
     </section>
@@ -481,15 +505,17 @@ function Decade() {
   return (
     <section className="decade-preview stack">
       <h2>
-        <CalendarRange /> {added ? 'Ten years on court' : 'Try a decade'}
+        <CalendarRange /> {added ? tr('Ten years on court') : tr('Try a decade')}
       </h2>
       <p>
         {added
-          ? 'Ten years of evidence. Pick the year you remember being good.'
-          : 'Add 944 earlier matches to the demo. Plenty of time to settle a rivalry. Or keep it going.'}
+          ? tr('Ten years of evidence. Pick the year you remember being good.')
+          : tr(
+              'Add 944 earlier matches to the demo. Plenty of time to settle a rivalry. Or keep it going.',
+            )}
       </p>
       <button className="btn soft" onClick={() => (added ? go('matches/results') : demo('decade'))}>
-        {added ? 'Browse by year' : 'Add ten years of results'}
+        {added ? tr('Browse by year') : tr('Add ten years of results')}
       </button>
     </section>
   )
@@ -507,19 +533,21 @@ export function Organiser() {
     e.preventDefault()
     if (
       ((g.settings.photos && !s.photos) || (g.settings.chat && !s.chat)) &&
-      !confirm('Turning off photos or chat permanently removes that content for the squad. Continue?')
+      !confirm(
+        tr('Turning off photos or chat permanently removes that content for the squad. Continue?'),
+      )
     )
       return
-    await move({ type: 'prefs', name: title, settings: s }, 'Squad settings saved')
+    await move({ type: 'prefs', name: title, settings: s }, tr('Squad settings saved'))
   }
   return (
     <Page
-      title="Organiser panel"
+      title={tr('Organiser panel')}
       subtitle={g.name}
       action={
         <button className="btn primary" onClick={() => go('invite')}>
           <UserPlus />
-          Invite
+          {tr('Invite')}
         </button>
       }
     >
@@ -528,40 +556,40 @@ export function Organiser() {
           <ConfirmRequests />
           {demo && (
             <a href="#demo/setup" className="btn soft">
-              <FlaskConical /> Try organiser setup
+              <FlaskConical /> {tr('Try organiser setup')}
             </a>
           )}
           <form className="card stack" onSubmit={submit}>
             <h2>
               <Settings2 />
-              Squad settings
+              {tr('Squad settings')}
             </h2>
             <label>
-              Squad name
+              {tr('Squad name')}
               <input required maxLength={42} value={title} onChange={(e) => setTitle(e.target.value)} />
             </label>
             <SettingsFields settings={s} update={update} />
             <Toggle on={s.history} onChange={(history) => update({ ...s, history })}>
-              Let everyone add past results
+              {tr('Let everyone add past results')}
               <small>
                 {s.history
-                  ? 'All players can add and import history.'
-                  : 'Only you can add or import past results.'}
+                  ? tr('All players can add and import history.')
+                  : tr('Only you can add or import past results.')}
               </small>
             </Toggle>
             <button className="btn primary" disabled={busy}>
-              Save settings
+              {tr('Save settings')}
             </button>
           </form>
           <section className="card stack">
             <h2>
               <Download />
-              Match history
+              {tr('Match history')}
             </h2>
             <div className="archive-count">
-              <strong>{games.length.toLocaleString()}</strong>
+              <strong>{games.length.toLocaleString(locale())}</strong>
               <span>
-                {games.length === 1 ? 'confirmed match' : 'confirmed matches'}
+                {games.length === 1 ? tr('confirmed match') : tr('confirmed matches')}
                 {games.length > 0 && (
                   <small>
                     {games.at(-1)!.day.substring(0, 4) === games[0].day.substring(0, 4)
@@ -573,19 +601,19 @@ export function Organiser() {
             </div>
             {!!games.length && (
               <button className="plain" onClick={() => go('matches/results')}>
-                Browse results
+                {tr('Browse results')}
               </button>
             )}
             <div className="button-row">
               <button className="btn soft" onClick={() => go('history')}>
-                Add results
+                {tr('Add results')}
               </button>
               <button
                 className="btn ghost"
                 disabled={!games.length}
                 onClick={() => download(exportCSV(g, games), 'confirmed-results.csv', 'text/csv')}
               >
-                Export CSV
+                {tr('Export CSV')}
               </button>
             </div>
           </section>
@@ -598,7 +626,7 @@ export function Organiser() {
               <Trophy />
               <div>
                 <b>{c.title}</b>
-                <p>View or manage season</p>
+                <p>{tr('View or manage season')}</p>
               </div>
             </button>
           ) : (
@@ -607,12 +635,12 @@ export function Organiser() {
           <section className="card stack">
             <h2>
               <Users />
-              Manage members
+              {tr('Manage members')}
             </h2>
             {current ? (
               <>
                 <Select
-                  label="Manage member"
+                  label={tr('Manage member')}
                   value={current.id}
                   onChange={pick}
                   options={others.map((p) => [p.id, p.name])}
@@ -621,14 +649,17 @@ export function Organiser() {
                   (board.handover ? (
                     <div className="stack">
                       <p>
-                        {name(g, board.handover.to)} can accept the organiser role until{' '}
-                        {when(board.handover.until)}.
+                        {phrase(
+                          '{0} can accept the organiser role until {1}.',
+                          name(g, board.handover.to),
+                          when(board.handover.until),
+                        )}
                       </p>
                       <button
                         className="btn soft"
-                        onClick={() => send({ op: 'cancel', kind: 'handover' }, 'Offer cancelled')}
+                        onClick={() => send({ op: 'cancel', kind: 'handover' }, tr('Offer cancelled'))}
                       >
-                        Cancel handover
+                        {tr('Cancel handover')}
                       </button>
                     </div>
                   ) : (
@@ -638,20 +669,22 @@ export function Organiser() {
                       onClick={() => {
                         if (
                           confirm(
-                            'Offer the organiser role to ' +
-                              current.name +
-                              '? If accepted, they control this squad and receive a fresh recovery link.',
+                            tr(
+                              'Offer the organiser role to {0}? If accepted, they control this squad and receive a fresh recovery link.',
+                              current.name,
+                            ),
                           )
                         )
-                          void send({ op: 'transfer', player: current.id }, 'Handover offered')
+                          void send({ op: 'transfer', player: current.id }, tr('Handover offered'))
                       }}
                     >
-                      Offer organiser role
+                      {tr('Offer organiser role')}
                     </button>
                   ))}
                 <p>
-                  Removing a player signs them out and frees a place. Their past scores stay in the
-                  squad.
+                  {tr(
+                    'Removing a player signs them out and frees a place. Their past scores stay in the squad.',
+                  )}
                 </p>
                 <button
                   className="plain danger"
@@ -659,17 +692,17 @@ export function Organiser() {
                   onClick={() => {
                     if (
                       confirm(
-                        'Remove ' + current.name + ' from the squad? Their past results will remain.',
+                        tr('Remove {0} from the squad? Their past results will remain.', current.name),
                       )
                     )
-                      void move({ type: 'retire', player: current.id }, 'Member removed')
+                      void move({ type: 'retire', player: current.id }, tr('Member removed'))
                   }}
                 >
-                  Remove {current.name}
+                  {phrase('Remove {0}', current.name)}
                 </button>
               </>
             ) : (
-              <p>Invite your first teammate to manage members.</p>
+              <p>{tr('Invite your first teammate to manage members.')}</p>
             )}
           </section>
           {!demo && (
@@ -677,42 +710,44 @@ export function Organiser() {
               <section className="card stack">
                 <h2>
                   <KeyRound />
-                  Recovery
+                  {tr('Recovery')}
                 </h2>
                 <p>
-                  Keep your organiser recovery link in a password manager. You can replace a lost link
-                  here.
+                  {tr(
+                    'Keep your organiser recovery link in a password manager. You can replace a lost link here.',
+                  )}
                 </p>
                 <button
                   className="btn soft"
                   onClick={() => {
-                    if (confirm('Replace the old recovery link? This cannot be undone.'))
+                    if (confirm(tr('Replace the old recovery link? This cannot be undone.')))
                       void send({ op: 'issue', kind: 'recovery' })
                   }}
                 >
-                  New recovery link
+                  {tr('New recovery link')}
                 </button>
               </section>
               <details className="card danger-zone">
-                <summary>Delete squad</summary>
+                <summary>{tr('Delete squad')}</summary>
                 <div className="stack">
                   <p>
-                    This permanently removes the squad and all its live results, messages, device
-                    sessions and photos. Save any results you need first.
+                    {tr(
+                      'This permanently removes the squad and all its live results, messages, device sessions and photos. Save any results you need first.',
+                    )}
                   </p>
                   <label>
-                    Type “{g.name}” to confirm
+                    {phrase('Type “{0}” to confirm', g.name)}
                     <input value={check} autoComplete="off" onChange={(e) => type(e.target.value)} />
                   </label>
                   <button
                     className="btn negative"
                     disabled={busy || check !== g.name}
                     onClick={() => {
-                      if (confirm('Permanently delete ' + g.name + ' for everyone?'))
+                      if (confirm(tr('Permanently delete {0} for everyone?', g.name)))
                         void send({ op: 'delete', confirm: check })
                     }}
                   >
-                    Delete this squad
+                    {tr('Delete this squad')}
                   </button>
                 </div>
               </details>
@@ -726,11 +761,11 @@ export function Organiser() {
 // Re-encoding drops EXIF coordinates and keeps uploaded profiles small.
 async function thumbnail(file: File) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10000000)
-    throw Error('Use a JPEG, PNG or WebP under 10 MB.')
+    throw Error(tr('Use a JPEG, PNG or WebP under 10 MB.'))
   const img = await createImageBitmap(file)
   if (img.width * img.height > 50e6) {
     img.close()
-    throw Error('Choose a smaller image.')
+    throw Error(tr('Choose a smaller image.'))
   }
   const side = Math.min(img.width, img.height),
     c = document.createElement('canvas')
@@ -752,24 +787,24 @@ async function thumbnail(file: File) {
     const s = c.toDataURL('image/jpeg', q)
     if (s.length < 41000) return s
   }
-  throw Error('Choose a smaller image.')
+  throw Error(tr('Choose a smaller image.'))
 }
 export function Account() {
   const { g, admin, go, me, demo, move, pref, dark, quiet, sound, busy, toast } = useClub()
   const p = player(g, me)!
   const [nick, nameIt] = useState(p.name),
-    [alias, phrase] = useState(p.alias || ''),
+    [alias, setAlias] = useState(p.alias || ''),
     [photo, pic] = useState<string>()
   const [n, size] = useState(String(Math.max(4, active(g).length)))
   return (
-    <Page title="My account">
+    <Page title={tr('My account')}>
       <div className="split">
         <div className="stack">
           <form
             className="card stack"
             onSubmit={(e) => {
               e.preventDefault()
-              void move({ type: 'profile', name: nick, alias, photo }, 'Profile saved')
+              void move({ type: 'profile', name: nick, alias, photo }, tr('Profile saved'))
             }}
           >
             <div className="player-title">
@@ -777,7 +812,7 @@ export function Account() {
               <div>
                 <h2>{p.name}</h2>
                 <p>
-                  {admin ? 'Organiser' : 'Player'} · {g.name}
+                  {admin ? tr('Organiser') : tr('Player')} · {g.name}
                 </p>
               </div>
             </div>
@@ -785,7 +820,7 @@ export function Account() {
               <div className="button-row">
                 <label className="btn soft file">
                   <Upload />
-                  Choose photo
+                  {tr('Choose photo')}
                   <input
                     type="file"
                     accept="image/jpeg,image/webp,image/png"
@@ -796,51 +831,56 @@ export function Account() {
                         try {
                           pic(await thumbnail(f))
                         } catch (e) {
-                          toast((e as Error).message, true)
+                          toast(problemText((e as Error).message), true)
                         }
                     }}
                   />
                 </label>
                 {(photo ?? p.photo) && (
                   <button className="plain" type="button" onClick={() => pic('')}>
-                    Remove photo
+                    {tr('Remove photo')}
                   </button>
                 )}
               </div>
             )}
             <label>
-              Nickname
+              {tr('Nickname')}
               <input value={nick} required maxLength={22} onChange={(e) => nameIt(e.target.value)} />
             </label>
             <label>
-              Catchphrase <small>Optional · Two words, ten characters</small>
+              {tr('Catchphrase')} <small>{tr('Optional · Two words, ten characters')}</small>
               <input
                 value={alias}
                 maxLength={10}
-                placeholder="Game on"
-                onChange={(e) => phrase(e.target.value)}
+                placeholder={tr('Game on')}
+                onChange={(e) => setAlias(e.target.value)}
               />
             </label>
             <button
               className="btn primary"
               disabled={busy || alias.trim().split(/\s+/).length > 2 || alias.length > 10}
             >
-              Save profile
+              {tr('Save profile')}
             </button>
           </form>
           <section className="card stack">
             <h2>
               <Sun />
-              On this device
+              {tr('On this device')}
             </h2>
+            <LanguagePicker full />
             <Toggle on={dark} onChange={(v) => pref('dark', v)}>
-              Dark mode
+              {tr('Dark mode')}
             </Toggle>
             <Toggle on={quiet || isReduced()} disabled={isReduced()} onChange={(v) => pref('quiet', v)}>
-              Reduce motion{isReduced() && <small>Your system preference is on.</small>}
+              {phrase(
+                'Reduce motion{0}',
+                isReduced() && <small>{tr('Your system preference is on.')}</small>,
+              )}
             </Toggle>
             <Toggle on={sound} onChange={(v) => pref('sound', v)}>
-              Sound effects<small>Short tones during draws and saves.</small>
+              {tr('Sound effects')}
+              <small>{tr('Short tones during draws and saves.')}</small>
             </Toggle>
             {sound && (
               <button
@@ -851,7 +891,7 @@ export function Account() {
                 }}
                 type="button"
               >
-                Test sound
+                {tr('Test sound')}
               </button>
             )}
           </section>
@@ -861,45 +901,45 @@ export function Account() {
             {admin && (
               <button onClick={() => go('admin')}>
                 <Settings2 />
-                Organiser panel
+                {tr('Organiser panel')}
               </button>
             )}
             <button onClick={() => go('player/' + me)}>
               <CircleUserRound />
-              My stats
+              {tr('My stats')}
             </button>
             <button onClick={() => go('alerts')}>
               <Bell />
-              Alerts
+              {tr('Alerts')}
             </button>
             {admin && (
               <button onClick={() => go('invite')}>
                 <MailPlus />
-                Invite players
+                {tr('Invite players')}
               </button>
             )}
             <button onClick={() => go('devices')}>
               <Monitor />
-              My devices
+              {tr('My devices')}
             </button>
             <button onClick={() => go('start')}>
               <Play />
-              How to play
+              {tr('How to play')}
             </button>
             {!standalone && (
               <a href={liveEntry}>
                 <Users />
-                Switch squad or link a device
+                {tr('Switch squad or link a device')}
               </a>
             )}
             <a href="#top">
               <BookOpen />
-              About Padel Riot
+              {tr('About Padel Riot')}
             </a>
             {sourceUrl && (
               <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
                 <Link2 />
-                Source code
+                {tr('Source code')}
               </a>
             )}
           </section>
@@ -907,35 +947,36 @@ export function Account() {
             <section className="card stack">
               <h2>
                 <FlaskConical />
-                Demo lab
+                {tr('Demo lab')}
               </h2>
               <p>
-                Start fresh with a different group size. This resets sample scores, settings and seasons
-                on this browser.
+                {tr(
+                  'Start fresh with a different group size. This resets sample scores, settings and seasons on this browser.',
+                )}
               </p>
               <Select
-                label="Demo squad size"
+                label={tr('Demo squad size')}
                 value={n}
                 options={Array.from(
                   { length: 13 },
-                  (_, i) => [String(i + 4), i + 4 + ' players'] as const,
+                  (_, i) => [String(i + 4), tr('{0} players', i + 4)] as const,
                 )}
                 onChange={size}
               />
               <button
                 className="btn soft"
                 onClick={() => {
-                  if (confirm('Reset the demo with ' + n + ' players?')) demo('reset', n)
+                  if (confirm(tr('Reset the demo with {0} players?', n))) demo('reset', n)
                 }}
               >
-                Start fresh demo
+                {tr('Start fresh demo')}
               </button>
               <Decade />
             </section>
           ) : (
             <a href="#demo" className="btn soft">
               <FlaskConical />
-              Try sample squad
+              {tr('Try sample squad')}
             </a>
           )}
         </aside>
@@ -965,20 +1006,22 @@ export function Alerts() {
       const result = await Notification.requestPermission()
       access(result)
       if (result !== 'granted') {
-        toast('Allow notifications in your browser to continue.', true)
+        toast(tr('Allow notifications in your browser to continue.'), true)
         return
       }
-      await navigator.serviceWorker.register('/alerts.js')
+      await navigator.serviceWorker.register('/alerts.js?lang=' + language())
       const sw = await Promise.race([
         navigator.serviceWorker.ready,
-        new Promise<never>((_, r) => setTimeout(() => r(Error('Notification setup timed out.')), 9000)),
+        new Promise<never>((_, r) =>
+          setTimeout(() => r(Error(tr('Notification setup timed out.'))), 9000),
+        ),
       ])
       const sub =
         (await sw.pushManager.getSubscription()) ||
         (await sw.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: board.vapid }))
-      await send({ op: 'push', subscription: sub.toJSON() }, 'Alerts ready')
+      await send({ op: 'push', subscription: sub.toJSON() }, tr('Alerts ready'))
     } catch {
-      toast('Alerts could not be enabled. Check browser permissions and try again.', true)
+      toast(tr('Alerts could not be enabled. Check browser permissions and try again.'), true)
     } finally {
       wait(false)
     }
@@ -988,55 +1031,59 @@ export function Alerts() {
       ? 'iPad'
       : 'iPhone'
     : mobile
-      ? 'Mobile'
-      : 'Desktop'
+      ? tr('Mobile')
+      : tr('Desktop')
   return (
-    <Page title="Alerts">
+    <Page title={tr('Alerts')}>
       <div className="narrow stack">
         <div className="hint">
           <RefreshCw />
           {demo
-            ? 'The demo stays in this browser.'
+            ? tr('The demo stays in this browser.')
             : status === 'offline'
-              ? 'Trying to reconnect…'
-              : 'While this page is open, the squad updates automatically.'}
+              ? tr('Trying to reconnect…')
+              : tr('While this page is open, the squad updates automatically.')}
         </div>
         <section className="card stack">
-          <h2>
-            {mobile ? <Smartphone /> : <Monitor />}
-            {kind} alerts
-          </h2>
+          <h2>{phrase('{0}{1} alerts', mobile ? <Smartphone /> : <Monitor />, kind)}</h2>
           <p>
-            Get notified of bookings, replies, draws and scores on this device. Notifications may show
-            match details on your lock screen.
+            {tr(
+              'Get notified of bookings, replies, draws and scores on this device. Notifications may show match details on your lock screen.',
+            )}
           </p>
           {apple && !installed && (
             <div className="hint">
               <Share2 />
-              In Safari, tap Share, then Add to Home Screen. Open Padel Riot from its icon and link the
-              device if asked. Enable alerts there.
+              {tr(
+                'In Safari, tap Share, then Add to Home Screen. Open Padel Riot from its icon and link the device if asked. Enable alerts there.',
+              )}
             </div>
           )}
           {demo ? (
             <a href={liveEntry} className="btn soft">
-              {standalone ? 'Back to website' : 'Open live squad'}
+              {standalone ? tr('Back to website') : tr('Open live squad')}
             </a>
           ) : !board.vapid ? (
-            <p>This host hasn’t configured background notifications. The in-app inbox still works.</p>
+            <p>
+              {tr('This host hasn’t configured background notifications. The in-app inbox still works.')}
+            </p>
           ) : !capable ? (
             <p>
-              Push is unavailable in this browser. Try an installed browser with notification support.
+              {tr(
+                'Push is unavailable in this browser. Try an installed browser with notification support.',
+              )}
             </p>
           ) : permission === 'denied' ? (
             <p>
-              Notifications are blocked. Allow them in this browser’s site settings, then reopen this
-              page.
+              {tr(
+                'Notifications are blocked. Allow them in this browser’s site settings, then reopen this page.',
+              )}
             </p>
           ) : enabled && permission === 'granted' ? (
             <>
               <div className="hint">
                 <Check />
-                Enabled on this device
+                {tr('Enabled on this device')}
               </div>
               <button
                 className="btn primary"
@@ -1045,21 +1092,21 @@ export function Alerts() {
                   if (r)
                     toast(
                       r.sent
-                        ? 'Test sent. Check your notifications.'
-                        : 'Couldn’t send a test. Turn alerts off and on again.',
+                        ? tr('Test sent. Check your notifications.')
+                        : tr('Couldn’t send a test. Turn alerts off and on again.'),
                       !r.sent,
                     )
                 }}
               >
-                Send test alert
+                {tr('Send test alert')}
               </button>
               <button
                 className="btn soft"
                 onClick={() =>
-                  send({ op: 'push', subscription: null }, 'Alerts disabled for this squad')
+                  send({ op: 'push', subscription: null }, tr('Alerts disabled for this squad'))
                 }
               >
-                Disable for this squad
+                {tr('Disable for this squad')}
               </button>
             </>
           ) : (
@@ -1069,17 +1116,17 @@ export function Alerts() {
               onClick={enable}
             >
               <Bell />
-              {trying ? 'Setting up…' : 'Enable ' + kind.toLowerCase() + ' alerts'}
+              {trying ? tr('Setting up…') : tr('Enable {0} alerts', kind.toLowerCase())}
             </button>
           )}
         </section>
         {!installed && !apple && (
           <section className="card stack">
-            <h2>{mobile ? 'Add to home screen' : 'Keep Padel Riot handy'}</h2>
+            <h2>{mobile ? tr('Add to home screen') : tr('Keep Padel Riot handy')}</h2>
             <p>
               {mobile
-                ? 'Open your browser menu and choose Install app or Add to Home screen.'
-                : 'Bookmark this page, or choose Install in your browser menu if available.'}
+                ? tr('Open your browser menu and choose Install app or Add to Home screen.')
+                : tr('Bookmark this page, or choose Install in your browser menu if available.')}
             </p>
           </section>
         )}
@@ -1094,28 +1141,34 @@ export function Welcome() {
   const scenes = [
     [
       Users,
-      'You’re in, ' + name(g, me) + '!',
-      'Open a match and reply. You’re in the running once you confirm you can play.',
+      tr('You’re in, {0}!', name(g, me)),
+      tr('Open a match and reply. You’re in the running once you confirm you can play.'),
     ],
     [
       Shuffle,
-      'The draw is final',
-      'See the four take shape live. Miss it? Replay it. If a player drops out, the next reserve steps up.',
+      tr('The draw is final'),
+      tr(
+        'See the four take shape live. Miss it? Replay it. If a player drops out, the next reserve steps up.',
+      ),
     ],
     [
       Zap,
-      'Call the score',
-      'Lock your prediction before kick-off. A perfect call earns five points, even if you’re on the bench.',
+      tr('Call the score'),
+      tr(
+        'Lock your prediction before kick-off. A perfect call earns five points, even if you’re on the bench.',
+      ),
     ],
     [
       Trophy,
-      'Play for the Cup',
-      'Check your form, chase badges and help your squad finish a full season.',
+      tr('Play for the Cup'),
+      tr('Check your form, chase badges and help your squad finish a full season.'),
     ],
     [
       Bell,
-      'Stay in the loop',
-      'Choose alerts for bookings, draws and score reviews on this device. You can change this in My account.',
+      tr('Stay in the loop'),
+      tr(
+        'Choose alerts for bookings, draws and score reviews on this device. You can change this in My account.',
+      ),
     ],
   ] as const
   const [Icon, title, body] = scenes[at]
@@ -1130,7 +1183,7 @@ export function Welcome() {
         <div className="label">{g.name}</div>
         <button
           className="icon-btn"
-          aria-label={pause ? 'Play stories' : 'Pause stories'}
+          aria-label={pause ? tr('Play stories') : tr('Pause stories')}
           onClick={() => toggle(!pause)}
         >
           {pause ? <Play /> : <Pause />}
@@ -1149,18 +1202,18 @@ export function Welcome() {
       <div className="button-row">
         {at > 0 && (
           <button className="btn ghost" onClick={() => set(at - 1)}>
-            Previous
+            {tr('Previous')}
           </button>
         )}
         <button
           className="btn primary"
           onClick={() => (at === scenes.length - 1 ? go('alerts') : set(at + 1))}
         >
-          {at === scenes.length - 1 ? 'Alert settings' : 'Next'}
+          {at === scenes.length - 1 ? tr('Alert settings') : tr('Next')}
         </button>
       </div>
       <button className="plain" onClick={() => go()}>
-        Go home
+        {tr('Go home')}
       </button>
     </section>
   )

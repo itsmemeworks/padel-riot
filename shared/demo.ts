@@ -15,7 +15,7 @@ import {
   type ID,
 } from './model.js'
 import { audit, shuffle, assign, lock, cupLength, cupGames, currentCup, splits } from './rotation.js'
-import { notify } from './play.js'
+import { notify, message } from './play.js'
 
 export const examples: Player[] = [
   'Maya',
@@ -197,7 +197,12 @@ export function simulateCup(g: Group, at: number, all = false) {
     m.review = { by: m.slots[0], at, approved: [...m.slots], acceptedAt: at }
     for (const p of c.roster) bet(m, random(9), p)
   }
-  notify(g, 'Demo Cup updated', n + ' simulated result' + (n === 1 ? '' : 's') + ' added.', at)
+  notify(
+    g,
+    'Demo Cup updated',
+    n === 1 ? '1 simulated result added.' : message('{0} simulated results added.', n),
+    at,
+  )
 }
 
 // Expand the fictional season in place. Keep the open bookings, Cup and

@@ -8,6 +8,25 @@ const checkedDay = (y: string | number, m: string | number, d: string | number) 
 }
 const validMinutes = (n: number) => Number.isInteger(n) && n >= 15 && n <= 300
 const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+// A booking can be forwarded by someone whose phone uses a different
+// language. Parse month words only next to a day, never in club names.
+const calendarMonths = [
+  'jan janeiro enero ene gennaio gen janvier janv januari januar tammikuu tammikuuta tammi',
+  'feb fev fevereiro febrero febbraio fevrier fevr februari februar helmikuu helmikuuta helmi',
+  'mar mars marco marzo maart mrt marz maerz mrz maaliskuu maaliskuuta maalis',
+  'apr avril avr abril abr aprile huhtikuu huhtikuuta huhti',
+  'may mai mei maj mayo maggio mag maio toukokuu toukokuuta touko',
+  'jun junio junho giugno giu juin juni kesakuu kesakuuta kesa',
+  'jul julio julho luglio lug juillet juil juill juli heinakuu heinakuuta heina',
+  'aug ago agosto aout augustus august elokuu elokuuta elo',
+  'sep sept septiembre setiembre set setembro settembre sett septembre september syyskuu syyskuuta syys',
+  'oct octubre outubro out ottobre ott octobre oktober okt lokakuu lokakuuta loka',
+  'nov noviembre novembro novembre november marraskuu marraskuuta marras',
+  'dec dic diciembre dezembro dez dicembre decembre december dezember joulukuu joulukuuta joulu',
+]
+const calendarTokens = new Map(
+  calendarMonths.flatMap((names, i) => names.split(' ').map((m) => [m, i + 1] as const)),
+)
 function dateIn(s: string, today: string) {
   const iso = s.match(/\b(20\d\d)-(\d\d?)-(\d\d?)(?:T|\b)/)
   if (iso) return checkedDay(iso[1], iso[2], iso[3])
@@ -23,17 +42,33 @@ function dateIn(s: string, today: string) {
     /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d\d))?\b(?!:)/i,
   )
   if (us) return dateIn(us[2] + ' ' + us[1] + (us[3] ? ' ' + us[3] : ''), today)
-  const md = s.match(
-    /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?(?:,?\s+(20\d\d))?\b/i,
-  )
+  const md = s
+    .replace(/\s+de\s+(?=20\d\d\b)/gi, ' ')
+    .match(
+      /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?(?:,?\s+(20\d\d))?\b/i,
+    )
   if (md) {
     const y = Number(md[3] || today.slice(0, 4)),
       month = monthNames.indexOf(md[2].slice(0, 3).toLowerCase()) + 1
     const date = checkedDay(y, month, md[1])
     return date && !md[3] && date < today ? checkedDay(y + 1, month, md[1]) : date
   }
-  if (/\btomorrow\b/i.test(s)) return shift(today, 1)
-  if (/\btoday\b/i.test(s)) return today
+  const plain = s
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .toLowerCase()
+  for (const word of plain.matchAll(
+    /\b(\d{1,2})\.?\s+(?:de\s+)?([a-z]+)\.?(?:,?\s+(?:de\s+)?(20\d\d))?\b/g,
+  )) {
+    const month = calendarTokens.get(word[2])
+    if (!month) continue
+    const y = Number(word[3] || today.slice(0, 4)),
+      date = checkedDay(y, month, word[1])
+    return date && !word[3] && date < today ? checkedDay(y + 1, month, word[1]) : date
+  }
+  if (/\b(?:today|hoy|oggi|aujourd.hui|hoje|vandaag|heute|i ?dag|tanaan)\b/i.test(plain)) return today
+  if (/\b(?:tomorrow|manana|domani|demain|amanha|morgen|i ?morgon|i morgen|huomenna)\b/i.test(plain))
+    return shift(today, 1)
 }
 function minuteOfDay(h: string, m: string, ampm?: string) {
   let hour = Number(h)
@@ -59,33 +94,39 @@ export function shareBooking(raw: string, today = localTime().day): ImportResult
   if (link) result.link = link
   // Do not infer dates or a venue from query strings in a booking link.
   const plain = source.replace(linkPattern, ' ')
-  // The pin in Playtomic’s English match share is the city. The club
+  // The pin in a Playtomic match share is the city. The club
   // lives in the bold heading above it. A green tick denotes a booked seat.
   const heading = plain.match(
-    /(?:^|\n|\*+|🎾)\s*(?:padel\s+)?(?:match|booking|reservation)\s+(?:in|at|@)\s+([^\n*]{1,110})/iu,
+    /(?:^|\n|\*+|🎾)\s*(?:p[aá]del\s+)?(?:match|booking|r[eé]servation|partido|reserva|partita|prenotazione|jogo|wedstrijd|boeking|spiel|buchung|kamp|bokning|ottelu|varaus)(?:\s+(?:(?:de|di)\s+)?p[aá]del)?\s+(?:in|at|@|en|no|na|em|a|al|au|à|chez|bij|op|im|bei|i|på|hos)\s+([^\n*]{1,110})/iu,
   )
   const s = plain
     .replace(/(?:✅|☑|✔|🟢)[^\n]*/gu, ' ')
     .replace(/\*/g, '')
     .replace(/\s*\|\s*/g, '\n')
   // A "4/4 players" header and forwarded chat timestamps are not dates.
-  const dateLine = s.match(/(?:📅|📆|🗓️?|(?:date|when)\s*:)[^\n]*/iu)?.[0]
+  const dateLine = s.match(
+    /(?:📅|📆|🗓️?|(?:date|when|fecha|data|datum|dato|päivä|pvm)\s*:)[^\n]*/iu,
+  )?.[0]
   const filtered = s.replace(
-    /\b[0-5]\s*\/\s*[45]\s*(?:spots?|seats?|players?|joined|confirmed|full)\b/gi,
+    /\b[0-5]\s*\/\s*[45]\s*(?:spots?|seats?|players?|joined|confirmed|full|jugador(?:es)?|giocator[ei]|joueurs?|jogador(?:es)?|spelers?|spieler|spelare|spillere|pelaajaa)\b/gi,
     ' ',
   )
   const day = (dateLine && dateIn(dateLine, today)) || dateIn(filtered, today)
   if (day) result.day = day
-  const court = s.match(/\b(?:padel\s+)?court\s*[:#-]?\s*(\d{1,2}[A-Za-z]?|[A-Za-z])\b/i)
-  if (court) result.court = 'Court ' + court[1].toUpperCase()
+  const court = s.match(
+    /\b(?:p[aá]del\s+)?(court|pista|cancha|campo|terrain|quadra|baan|platz|bana|bane|kenttä)\s*[:#-]?\s*(\d{1,2}[A-Za-z]?|[A-Za-z])\b/iu,
+  )
+  if (court)
+    result.court =
+      court[1][0].toUpperCase() + court[1].slice(1).toLowerCase() + ' ' + court[2].toUpperCase()
   const where =
     s.match(
-      /(?:^|\n|[•·,]\s*)\s*(?:📍\s*(?:(?:venue|club|location|where)\s*[:\-]\s*)?|(?:venue|club|location|where)\s*[:\-]\s*)([^\n]{1,150})/i,
+      /(?:^|\n|[•·,]\s*)\s*(?:📍\s*(?:(?:venue|club|location|where|lugar|lieu|centro|luogo|local|locatie|ort|plats|sted|paikka)\s*[:\-]\s*)?|(?:venue|club|location|where|lugar|lieu|centro|luogo|local|locatie|ort|plats|sted|paikka)\s*[:\-]\s*)([^\n]{1,150})/i,
     ) || s.match(/(?:^|\n)\s*(?:padel|padel match|padel booking)\s+(?:at|@)\s+([^\n]{1,150})/i)
   if (heading || where) {
     const venue = (heading?.[1] || where![1])
       .split(
-        /\s*(?:[•·📅⏰]|[,–-]?\s*\b(?:padel\s+)?court\s*[:#-]?\s*\d|[,–-]?\s+(?:on |at )?\d{1,2}[:\/]\d\d)/iu,
+        /\s*(?:[•·📅⏰]|[,–-]?\s*\b(?:p[aá]del\s+)?(?:court|pista|cancha|campo|terrain|quadra|baan|platz|bana|bane|kenttä)\s*[:#-]?\s*\d|[,–-]?\s+(?:on |at )?\d{1,2}[:\/]\d\d)/iu,
       )[0]
       .trim()
       .replace(/[\s,–-]+$/, '')
@@ -99,7 +140,7 @@ export function shareBooking(raw: string, today = localTime().day): ImportResult
   }
   const schedule =
     s.match(
-      /(?:📅|📆|⏰|🕐|🗓|(?:time|when)\s*:)[^\n]*?(?:\d\d?:\d\d|\d\d?\s*(?:am|pm)\b)[^\n]*/iu,
+      /(?:📅|📆|⏰|🕐|🗓|(?:time|when|hora|heure|ora|tijd|zeit|tid|aika)\s*:)[^\n]*?(?:\d\d?:\d\d|\d\d?\s*(?:am|pm)\b)[^\n]*/iu,
     )?.[0] || s
   const times = schedule
     .replace(
@@ -110,7 +151,7 @@ export function shareBooking(raw: string, today = localTime().day): ImportResult
       line[offset - 1] === ':' ? h + p + 'm' : h + ':00' + p + 'm',
     )
   const time = times.match(
-    /(?:\b|T)([0-2]?\d):([0-5]\d)\s*(am|pm)?\b(?:\s*(?:–|—|-|to|until)\s*([0-2]?\d):([0-5]\d)\s*(am|pm)?\b)?/i,
+    /(?:\b|T)([0-2]?\d):([0-5]\d)\s*(am|pm)?\b(?:\s*(?:–|—|-|to|until|a|às|à|alle|tot|bis|til|till)\s*([0-2]?\d):([0-5]\d)\s*(am|pm)?\b)?/i,
   )
   if (time) {
     const start = minuteOfDay(
@@ -134,9 +175,9 @@ export function shareBooking(raw: string, today = localTime().day): ImportResult
       }
     }
   }
-  const mins = s.match(/\b(\d{2,3})\s*min(?:ute)?s?\b/i)
+  const mins = s.match(/\b(\d{2,3})\s*min(?:ute|uto|ut|uti|uten|uter|utter|uuttia)?s?\b/i)
   const hrs = s.match(
-    /\b([1-5](?:[.,]\d+)?)\s*(?:hours?|hrs?|h)(?:\s*(\d{1,2})\s*(?:minutes?|mins?|m)?)?\b/i,
+    /\b([1-5](?:[.,]\d+)?)\s*(?:hours?|horas?|heures?|ore|uur|stunden?|timmar|timer|tuntia|hrs?|h)(?:\s*(\d{1,2})\s*(?:minutes?|mins?|m)?)?\b/i,
   )
   if (!result.minutes) {
     const value = hrs ? Number(hrs[1].replace(',', '.')) * 60 + Number(hrs[2] || 0) : Number(mins?.[1])

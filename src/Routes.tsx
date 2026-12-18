@@ -1,9 +1,12 @@
+import { useLanguage, tr } from './language'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Landing } from './Landing'
 import { samplePair } from './ThursdayChat'
 import { standalone, showcase } from './edition'
 import { followFragment, routeEvent } from './navigation'
 export function Routes({ children }: { children: (route: string) => ReactNode }) {
+  // Re-render the route without remounting a form, replay or demo session.
+  useLanguage()
   const [route, set] = useState(() =>
     typeof document !== 'undefined' && document.documentElement.dataset.install === 'single'
       ? 'opening'
@@ -66,7 +69,7 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
       return () => cancelAnimationFrame(frame)
     }
   }, [route, landing, pair])
-  if (route === 'opening') return <div className="app-loader">Opening your clubhouse…</div>
+  if (route === 'opening') return <div className="app-loader">{tr('Opening your clubhouse…')}</div>
   if (landing) return <Landing linkedPair={pair} />
   return children(route)
 }

@@ -31,7 +31,7 @@ import {
   type RequestInfo,
 } from '../shared/model.js'
 import { proofData } from '../shared/rotation.js'
-import { change, notify, boardFor, freeName } from '../shared/play.js'
+import { change, notify, message, boardFor, freeName } from '../shared/play.js'
 import { nickname, createInput, move, id } from '../shared/schema.js'
 import type { Reply } from '../shared/protocol.js'
 
@@ -425,7 +425,7 @@ async function update(
         notify(
           g,
           'Join request',
-          a.name + ' requested a place. Check their code before approving.',
+          message('{0} requested a place. Check their code before approving.', a.name),
           at,
           undefined,
           [g.owner],
@@ -451,7 +451,14 @@ async function update(
         )
         if (s.links) delete s.links[me]
         s.devices.push({ id: uid(), label: label(req), created: at, hash, player: me })
-        notify(g, 'A new device joined', label(req) + ' is linked to your profile.', at, undefined, [me])
+        notify(
+          g,
+          'A new device joined',
+          message('{0} is linked to your profile.', label(req)),
+          at,
+          undefined,
+          [me],
+        )
       }
     } else if (a.op === 'leave') {
       s.devices = s.devices.filter((x) => x.hash !== hash)
@@ -557,7 +564,12 @@ async function update(
             g.players.push({ id: p, name: r.name })
             g.order.push(p)
             s.devices.push({ id: uid(), player: p, label: r.label, created: at, hash: r.session })
-            notify(g, r.name + ' joined', 'The squad has ' + active(g).length + ' active members.', at)
+            notify(
+              g,
+              message('{0} joined', r.name),
+              message('The squad has {0} active members.', active(g).length),
+              at,
+            )
           }
           s.requests = s.requests.filter((u) => u.id !== r.id)
           break
@@ -578,9 +590,14 @@ async function update(
             'Choose another current player.',
           )
           s.handover = { to: a.player, until: at + 24 * HOUR }
-          notify(g, 'Admin handover', name(g, me) + ' offered you the organiser role.', at, undefined, [
-            a.player,
-          ])
+          notify(
+            g,
+            'Admin handover',
+            message('{0} offered you the organiser role.', name(g, me)),
+            at,
+            undefined,
+            [a.player],
+          )
           break
         case 'accept': {
           requireOK(s.handover?.to === me && s.handover.until > at, 'This offer is no longer active.')
@@ -593,7 +610,7 @@ async function update(
           const k = secret()
           s.recovery = await digest(k)
           reply.token = { kind: 'recovery', value: k }
-          notify(g, 'New organiser', name(g, me) + ' took over from ' + name(g, old) + '.', at)
+          notify(g, 'New organiser', message('{0} took over from {1}.', name(g, me), name(g, old)), at)
           break
         }
         case 'push': {

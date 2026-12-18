@@ -1,4 +1,22 @@
 // Network only. No private response is cached by this service worker.
+const headings = /* HEADINGS */ {}
+const lang = new URL(self.location.href).searchParams.get('lang') || 'en'
+const words = Object.hasOwn(headings, lang) ? headings[lang] : {}
+function headline(n) {
+  const key = n.copy?.key || n.body || 'Your squad has an update'
+  if (!Object.hasOwn(words, key) || (!n.copy && key.includes('{'))) return n.body || key
+  return words[key].replace(/\{(\d+)\}/g, (_, i) => {
+    const value = n.copy.values[Number(i)]
+    return typeof value === 'object'
+      ? new Date(value.day + 'T12:00:00Z').toLocaleDateString(lang, {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          timeZone: 'UTC',
+        })
+      : String(value)
+  })
+}
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()))
 self.addEventListener('push', (e) => {
@@ -9,7 +27,7 @@ self.addEventListener('push', (e) => {
   if (!/^[a-f0-9-]{36}$/.test(n.group)) return
   e.waitUntil(
     self.registration.showNotification('Padel Riot', {
-      body: n.body || 'Your squad has an update',
+      body: headline(n),
       data: { group: n.group, game: n.game },
       tag: 'riot-' + n.id,
       icon: '/icon-192.png',

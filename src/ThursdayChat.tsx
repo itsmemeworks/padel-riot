@@ -1,5 +1,6 @@
+import { tr } from './language'
 import { MessageCircle } from 'lucide-react'
-import { type Player } from '../shared/model.js'
+import { type Player } from './display.js'
 import { Avatar, Share } from './ui.js'
 import { showcase } from './edition'
 import { website } from '../shared/source'
@@ -162,21 +163,21 @@ export function ThursdayChat({ a, b, partners }: { a: Player; b: Player; partner
   if (!thread) return null
   const lines = partners ? thread.partners : thread.rivals
   return (
-    <aside className="thursday-chat" aria-label="Thursday Club sample chat">
+    <aside className="thursday-chat" aria-label={tr('Thursday Club sample chat')}>
       <div className="chat-caption">
         <MessageCircle size={15} />
         {showcase ? (
           <>
-            Sample chat
+            {tr('Sample chat')}
             <Share
               key={a.id + b.id + partners}
               text={website + sampleLink(a, b, partners)}
-              label="Share pair"
+              label={tr('Share pair')}
             />
           </>
         ) : (
           <>
-            Thursday Club <span>Sample chat</span>
+            Thursday Club <span>{tr('Sample chat')}</span>
           </>
         )}
       </div>
@@ -185,7 +186,7 @@ export function ThursdayChat({ a, b, partners }: { a: Player; b: Player; partner
           <div key={p.id}>
             <Avatar p={p} decorative size={29} />
             <span>
-              <b>{p.name}</b> {lines[i]}
+              <b>{p.name}</b> {tr(lines[i])}
             </span>
           </div>
         ))}

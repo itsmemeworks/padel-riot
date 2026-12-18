@@ -1,3 +1,4 @@
+import { tr } from './language'
 import type { Board, Game } from '../shared/model.js'
 import type { Reply } from '../shared/protocol.js'
 import { Problem, request } from './api.js'
@@ -26,17 +27,18 @@ export async function readClub(
   const updates = new Map<string, Game>()
   let viewer = previous?.me
   for (;;) {
-    if (signal?.aborted) throw new Problem('Stopped loading.', 'cancelled')
+    if (signal?.aborted) throw new Problem(tr('Stopped loading.'), 'cancelled')
     const reply = await get('?' + args.toString())
     const { board, sync } = reply
     if (!board || !sync) return reply
     if (board.group.id !== group || (viewer && viewer !== board.me))
-      throw new Problem('Your active profile changed. Reopen the squad.', 'access')
+      throw new Problem(tr('Your active profile changed. Reopen the squad.'), 'access')
     viewer = board.me
     for (const m of board.group.games) updates.set(m.id, m)
     if (sync.cursor) {
       const cursor = sync.cursor.rev + ':' + sync.cursor.game
-      if (cursor === args.get('cursor')) throw new Problem('Could not finish loading the match history.')
+      if (cursor === args.get('cursor'))
+        throw new Problem(tr('Could not finish loading the match history.'))
       args.set('cursor', cursor)
       args.delete('wait')
       progress?.(updates.size, sync.count)
@@ -57,7 +59,7 @@ export async function readClub(
       }
     }
     if (updates.size !== sync.count)
-      throw new Problem('Could not verify all the results. Retrying the history.', 'history')
+      throw new Problem(tr('Could not verify all the results. Retrying the history.'), 'history')
     board.group.games = [...updates.values()].sort(
       (a, b) => b.starts - a.starts || a.id.localeCompare(b.id),
     )

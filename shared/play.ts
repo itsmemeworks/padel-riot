@@ -3,6 +3,7 @@ import {
   type Game,
   type ID,
   type Booking,
+  type NoticeText,
   type RecordOfDraw,
   active,
   ids,
@@ -21,8 +22,41 @@ import {
 } from './model.js'
 import { type Turn, currentCup, lock, assign, respond, audit, unique } from './rotation.js'
 import type { Action } from './schema.js'
-export function notify(g: Group, title: string, body: string, at: number, m?: Game, audience?: ID[]) {
-  g.notices.unshift({ id: uid(), title, body, at, game: m?.id, read: [], audience })
+export function message(key: string, ...values: NoticeText['values']): NoticeText {
+  return { key, values }
+}
+function canonical(value: string | NoticeText) {
+  if (typeof value === 'string') return value
+  return value.key.replace(/\{(\d+)\}/g, (_, i) => {
+    const v = value.values[Number(i)]
+    return typeof v === 'object' ? pretty(v.day) : String(v)
+  })
+}
+export function notify(
+  g: Group,
+  title: string | NoticeText,
+  body: string | NoticeText,
+  at: number,
+  m?: Game,
+  audience?: ID[],
+) {
+  const copy =
+    typeof title === 'string' && typeof body === 'string'
+      ? undefined
+      : {
+          title: typeof title === 'string' ? undefined : title,
+          body: typeof body === 'string' ? undefined : body,
+        }
+  g.notices.unshift({
+    id: uid(),
+    title: canonical(title),
+    body: canonical(body),
+    copy,
+    at,
+    game: m?.id,
+    read: [],
+    audience,
+  })
   g.notices.length = Math.min(g.notices.length, 90)
 }
 function duplicate(g: Group, b: Booking, exclude = '') {
@@ -111,7 +145,12 @@ export function change(
       delete p.photo
       delete p.alias
       g.order = g.order.filter((i) => i !== p.id)
-      notify(g, 'Roster changed', p.name + ' has left. Their past results stay on record.', at)
+      notify(
+        g,
+        'Roster changed',
+        message('{0} has left. Their past results stay on record.', p.name),
+        at,
+      )
       return {}
     }
     case 'cup': {
@@ -119,7 +158,12 @@ export function change(
       requireOK(active(g).length >= 4, 'You need at least four members to start a Cup.')
       requireOK(!currentCup(g, at), 'Finish the current Cup before starting another.')
       g.cups.unshift({ id: uid(), title: a.title, format: a.format, roster: ids(g), at })
-      notify(g, a.title + ' is on!', who + ' started a new season. The next eligible draw counts.', at)
+      notify(
+        g,
+        message('{0} is on!', a.title),
+        message('{0} started a new season. The next eligible draw counts.', who),
+        at,
+      )
       return {}
     }
     case 'closeCup': {
@@ -132,7 +176,7 @@ export function change(
       notify(
         g,
         'Season closed',
-        c.title + ' ended early. Your matches still count towards squad stats.',
+        message('{0} ended early. Your matches still count towards squad stats.', c.title),
         at,
       )
       return {}
@@ -142,7 +186,13 @@ export function change(
       requireOK(m.starts > at, 'Use Add past result for a match that already started.')
       requireOK(!duplicate(g, a.booking), 'This booking is already in the calendar.')
       g.games.unshift(m)
-      notify(g, pretty(m.day) + ' · ' + m.time, who + ' booked ' + m.venue + '. Are you in?', at, m)
+      notify(
+        g,
+        message('{0} · {1}', { day: m.day }, m.time),
+        message('{0} booked {1}. Are you in?', who, m.venue),
+        at,
+        m,
+      )
       return { game: m.id }
     }
     case 'history': {
@@ -173,7 +223,9 @@ export function change(
       notify(
         g,
         'History added',
-        who + ' added ' + a.rows.length + ' past ' + (a.rows.length === 1 ? 'match' : 'matches') + '.',
+        a.rows.length === 1
+          ? message('{0} added 1 past match.', who)
+          : message('{0} added {1} past matches.', who, a.rows.length),
         at,
       )
       return { importBatch }
@@ -185,7 +237,7 @@ export function change(
   }
   const m = g.games.find((x) => x.id === a.game)
   requireOK(m && !m.cancelled, 'This match is no longer available.')
-  const info = pretty(m.day) + ' · ' + m.time
+  const when = [{ day: m.day }, m.time] as const
   const open = () => requireOK(!m.score, 'This match already has a score.')
   const playing = () =>
     requireOK(hasFour(m) && m.slots.includes(me), 'Only one of the four players can do that.')
@@ -205,7 +257,7 @@ export function change(
         m.answers = {}
       }
       Object.assign(m, a.booking, { starts })
-      notify(g, 'Booking updated', pretty(m.day) + ' · ' + m.time + ' at ' + m.venue, at, m)
+      notify(g, 'Booking updated', message('{0} · {1} at {2}', { day: m.day }, m.time, m.venue), at, m)
       break
     }
     case 'remove':
@@ -215,7 +267,12 @@ export function change(
       )
       requireOK(!m.cup, 'A Cup fixture cannot be removed once it is reserved. Close the season first.')
       m.cancelled = true
-      notify(g, m.score ? 'Result removed' : 'Match cancelled', who + ' removed ' + info + '.', at)
+      notify(
+        g,
+        m.score ? 'Result removed' : 'Match cancelled',
+        message('{0} removed {1} · {2}.', who, ...when),
+        at,
+      )
       break
     case 'answer':
       open()
@@ -226,11 +283,12 @@ export function change(
       draw = respond(g, m, me, at, a.yes)
       notify(
         g,
-        draw ? 'Line-up changed' : who + (a.yes ? ' is in' : ' can’t play'),
+        draw ? 'Line-up changed' : message(a.yes ? '{0} is in' : '{0} can’t play', who),
         draw
-          ? (hasFour(m) ? names(g, m.slots, ', ') : 'Waiting for a replacement.') +
-              ' New predictions needed.'
-          : info,
+          ? hasFour(m)
+            ? message('{0} New predictions needed.', names(g, m.slots, ', '))
+            : 'Waiting for a replacement. New predictions needed.'
+          : message('{0} · {1}', ...when),
         at,
         m,
       )
@@ -245,7 +303,9 @@ export function change(
       notify(
         g,
         'The four are locked',
-        a.mode === 'lottery' ? 'Watch the line-up reveal.' : names(g, m.slots, ', ') + ' are on court.',
+        a.mode === 'lottery'
+          ? 'Watch the line-up reveal.'
+          : message('{0} are on court.', names(g, m.slots, ', ')),
         at,
         m,
       )
@@ -261,8 +321,8 @@ export function change(
         g,
         'Teams are locked',
         a.partner
-          ? names(g, m.slots.slice(0, 2)) + ' vs ' + names(g, m.slots.slice(2))
-          : 'Watch the team draw for ' + info + '.',
+          ? message('{0} vs {1}', names(g, m.slots.slice(0, 2)), names(g, m.slots.slice(2)))
+          : message('Watch the team draw for {0} · {1}.', ...when),
         at,
         m,
       )
@@ -270,7 +330,7 @@ export function change(
         notify(
           g,
           'Your call',
-          'On the bench? Predict the score before ' + m.time + '.',
+          message('On the bench? Predict the score before {0}.', m.time),
           at,
           m,
           m.waiting,
@@ -301,7 +361,7 @@ export function change(
       notify(
         g,
         'Score posted',
-        who + ' posted ' + scoreLine(a.score) + '. Check it within 12 hours.',
+        message('{0} posted {1}. Check it within 12 hours.', who, scoreLine(a.score)),
         at,
         m,
         m.slots,
@@ -327,7 +387,7 @@ export function change(
         notify(
           g,
           'Score challenged',
-          who + ' suggests ' + scoreLine(a.score) + '. Automatic confirmation is paused.',
+          message('{0} suggests {1}. Automatic confirmation is paused.', who, scoreLine(a.score)),
           at,
           m,
           m.slots,
@@ -343,7 +403,7 @@ export function change(
           r.acceptedAt = at
           r.approved = [...m.slots]
           delete r.change
-          notify(g, 'Score confirmed', info + ' · ' + scoreLine(m.score), at, m)
+          notify(g, 'Score confirmed', message('{0} · {1} · {2}', ...when, scoreLine(m.score)), at, m)
         }
       }
       break
@@ -360,8 +420,8 @@ export function change(
       m.messages = m.messages.slice(-60)
       notify(
         g,
-        who + ' in match chat',
-        'New message for ' + info + '.',
+        message('{0} in match chat', who),
+        message('New message for {0} · {1}.', ...when),
         at,
         m,
         ids(g).filter((i) => i !== me),

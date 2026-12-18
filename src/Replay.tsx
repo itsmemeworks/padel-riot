@@ -1,3 +1,4 @@
+import { tr, phrase } from './language'
 import { useEffect, useId, useRef, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   Activity,
@@ -23,7 +24,7 @@ import {
   player,
   pretty,
   scoreLine,
-} from '../shared/model.js'
+} from './display.js'
 import { leaderboard, outcome, percent, type Stats } from '../shared/stats.js'
 import { useVisible } from './Theatre'
 import { Avatar, FormDots, useReducedMotion } from './ui.js'
@@ -81,9 +82,7 @@ function Spotlight({
         <Avatar p={player(g, who)} size={64} />
         <div>
           <b>{name(g, who)}</b>
-          <small>
-            {row.total} played · {row.wins} won
-          </small>
+          <small>{phrase('{0} played · {1} won', row.total, row.wins)}</small>
         </div>
         <span className="spot-rank">{row.total ? '#' + rank : '–'}</span>
       </div>
@@ -99,7 +98,7 @@ function Spotlight({
               '—'
             )}
           </strong>
-          <small>Win rate</small>
+          <small>{tr('Win rate')}</small>
         </div>
         <div className="spot-form">
           {row.total > 0 && (
@@ -107,7 +106,9 @@ function Spotlight({
               <FormDots values={row.form} />
               <b className={row.streak >= 3 ? 'hot-run' : ''}>
                 {row.streak >= 3 && <Flame fill="currentColor" size={17} />}
-                {row.streak ? Math.abs(row.streak) + (row.streak > 0 ? 'W' : 'L') + ' streak' : 'Draw'}
+                {row.streak
+                  ? tr('{0} streak', Math.abs(row.streak) + tr(row.streak > 0 ? 'W' : 'L'))
+                  : tr('Draw')}
               </b>
             </>
           )}
@@ -116,15 +117,17 @@ function Spotlight({
       <div className="spot-chart">
         <div>
           <TrendingUp size={18} />
-          <b>Form · Last {Math.min(row.total || 10, 10)}</b>
+          <b>{phrase('Form · Last {0}', Math.min(row.total || 10, 10))}</b>
           <b>{rate != null ? rate + '%' : '—'}</b>
         </div>
         <svg
           viewBox="0 0 400 152"
           role="img"
-          aria-label={
-            name(g, who) + ' rolling win rate ' + (rate == null ? 'before first match' : rate + '%')
-          }
+          aria-label={tr(
+            '{0} rolling win rate {1}',
+            name(g, who),
+            rate == null ? tr('before first match') : rate + '%',
+          )}
           preserveAspectRatio="none"
         >
           <defs>
@@ -172,18 +175,21 @@ function Spotlight({
       </div>
       <div className="spot-numbers">
         <div>
-          <b>{row.peak}</b>Best run
+          <b>{row.peak}</b>
+          {tr('Best run')}
         </div>
         <div>
-          <b>{row.comebacks}</b>Comebacks
+          <b>{row.comebacks}</b>
+          {tr('Comebacks')}
         </div>
         <div>
-          <b>{row.clean}</b>Straight sets
+          <b>{row.clean}</b>
+          {tr('Straight sets')}
         </div>
       </div>
       {visit && (
         <button type="button" className="btn compact" onClick={visit}>
-          Full player stats
+          {tr('Full player stats')}
           <ChevronRight />
         </button>
       )}
@@ -288,7 +294,7 @@ export function Replay({
         <div className="race-top">
           <b>
             <Activity />
-            Ranking replay
+            {tr('Ranking replay')}
           </b>
           <button
             type="button"
@@ -299,46 +305,47 @@ export function Replay({
             {playing ? (
               <>
                 <Pause fill="currentColor" />
-                Pause
+                {tr('Pause')}
               </>
             ) : i === games.length ? (
               <>
                 <RotateCcw />
-                Replay
+                {tr('Replay')}
               </>
             ) : (
               <>
                 <Play fill="currentColor" />
-                Play
+                {tr('Play')}
               </>
             )}
           </button>
         </div>
         <div className="race-meta">
           <span>{pretty(m.day)}</span>
-          <span>
-            Match <b>{i}</b> of {games.length}
-          </span>
+          <span>{phrase('Match {0} of {1}', <b>{i}</b>, games.length)}</span>
         </div>
         <div className="race-track">
-          <button aria-label="Go to first match" disabled={i === 1} onClick={() => jump(1)}>
+          <button aria-label={tr('Go to first match')} disabled={i === 1} onClick={() => jump(1)}>
             <SkipBack />
           </button>
           <input
-            aria-label="Rankings after match"
+            aria-label={tr('Rankings after match')}
             type="range"
             min="1"
             max={games.length}
             value={i}
             onPointerDown={() => jump(i)}
-            aria-valuetext={
-              'Match ' + i + ' of ' + games.length + '. ' + name(g, currentLeader.id) + ' leads.'
-            }
+            aria-valuetext={tr(
+              'Match {0} of {1}. {2} leads.',
+              i,
+              games.length,
+              name(g, currentLeader.id),
+            )}
             style={{ '--p': ((i - 1) / Math.max(1, games.length - 1)) * 100 + '%' } as CSSProperties}
             onChange={(e) => jump(Number(e.target.value))}
           />
           <button
-            aria-label="Go to latest match"
+            aria-label={tr('Go to latest match')}
             disabled={i === games.length}
             onClick={() => jump(games.length)}
           >
@@ -364,14 +371,16 @@ export function Replay({
                   setFollow(p.id)
                 }}
                 style={{ '--position': j, '--percent': r.rate + '%' } as CSSProperties}
-                aria-description={
-                  'Rank ' + (j + 1) + ', ' + (r.total ? winPercent(r) + ' wins' : 'no matches')
-                }
+                aria-description={tr(
+                  'Rank {0}, {1}',
+                  j + 1,
+                  r.total ? tr('{0} wins', winPercent(r)) : tr('no matches'),
+                )}
               >
                 <small>{j + 1}</small>
                 <Avatar p={p} decorative size={34} />
                 <b>
-                  <span className="sr">Follow </span>
+                  <span className="sr">{tr('Follow')} </span>
                   {p.name}
                 </b>
                 <span className={'rank-change' + (delta > 0 ? ' rise' : delta < 0 ? ' drop' : '')}>

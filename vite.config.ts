@@ -1,10 +1,11 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { alertWorker } from './scripts/alert-worker.ts'
 import { sourceForBuild, deployForBuild } from './shared/source.ts'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_RIOT_')
   return {
-    plugins: [react()],
+    plugins: [react(), alertWorker()],
     define: {
       __RIOT_SOURCE_URL__: JSON.stringify(sourceForBuild(env.VITE_RIOT_SOURCE_URL)),
       __RIOT_DEPLOY_URL__: JSON.stringify(deployForBuild(env.VITE_RIOT_DEPLOY_REPO)),

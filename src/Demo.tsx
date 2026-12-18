@@ -1,5 +1,6 @@
+import { tr } from './language'
 import { useEffect, useState, useRef } from 'react'
-import { type Board, localTime, active } from '../shared/model.js'
+import { type Board, localTime, active } from './display.js'
 import { makeDemo, simulateCup, addDecade } from '../shared/demo.js'
 import { move } from '../shared/schema.js'
 import { change, boardFor } from '../shared/play.js'
@@ -32,9 +33,9 @@ export function Demo({ path }: { path: string }) {
     stash(roomKey, JSON.stringify({ day: localTime().day, board: next }))
   }
   const run: Run = async (body) => {
-    if (body.op !== 'action') throw new Error('This action needs a live squad.')
+    if (body.op !== 'action') throw new Error(tr('This action needs a live squad.'))
     const action = move.safeParse(body.action)
-    if (!action.success) throw new Error('Check the fields and try again.')
+    if (!action.success) throw new Error(tr('Check the fields and try again.'))
     const next = structuredClone(b.current)
     const result = change(next.group, next.me, action.data)
     next.revision++

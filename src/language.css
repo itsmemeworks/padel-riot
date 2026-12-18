@@ -1,0 +1,265 @@
+/* Keep a real system picker on touch screens and the full language names
+   in settings. Only this small control changes direction independently. */
+.language,
+.language-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+}
+.language {
+  flex: none;
+}
+.language-control {
+  justify-content: center;
+  min-height: 44px;
+  min-width: 42px;
+  padding-inline: 5px;
+  color: inherit;
+  border-radius: 12px;
+  font: 700 0.86rem/1.25 var(--font);
+  direction: ltr;
+}
+.language-control b {
+  font-weight: inherit;
+}
+.language-control:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .language-control:hover {
+    background: var(--tint);
+    color: var(--fg);
+  }
+}
+.language .language-control select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 16px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.language [role='alert'] {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  padding: 10px;
+  background: var(--panel);
+  color: var(--fg);
+  width: min(210px, 50vw);
+  border-radius: 12px;
+  z-index: 15;
+}
+.language-full {
+  justify-content: space-between;
+  font-weight: 650;
+}
+.language-full .language-control {
+  padding-inline: 14px;
+  background: var(--tint);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.entry header .language {
+  margin-inline-start: auto;
+  margin-inline-end: 12px;
+}
+.site-foot {
+  flex-wrap: wrap;
+}
+.site-nav .top-open,
+.site-nav .brand,
+.site-nav .site-git {
+  flex: none;
+}
+.site-nav .top-open {
+  white-space: nowrap;
+}
+@media (max-width: 1210px) {
+  .site-nav {
+    gap: 12px;
+  }
+  .site-nav nav {
+    gap: 15px;
+  }
+  .site-nav nav a[href='#replay'] {
+    display: none;
+  }
+}
+@media (max-width: 1020px) {
+  .site-nav .language-control b,
+  .club-header .language-control b {
+    display: none;
+  }
+  .site-nav .language-control,
+  .club-header .language-control {
+    padding: 0;
+  }
+  .site-nav nav {
+    gap: 12px;
+  }
+}
+@media (min-width: 741px) and (max-width: 1000px) {
+  .site-nav nav a[href='#faq'],
+  .site-nav nav a[href='#cup'] {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .site-nav nav a[href='#replay'] {
+    display: block;
+  }
+  .site-nav {
+    gap: 5px;
+  }
+  .site-nav .language {
+    margin-inline-start: auto;
+  }
+  .site-nav .top-open,
+  .site-launch {
+    margin-inline-start: 0;
+  }
+  .site-nav .site-launch {
+    gap: 3px;
+  }
+  .setup-mast .language-control b {
+    display: none;
+  }
+  .setup-mast .language-control {
+    padding: 0;
+  }
+  .setup-mast .brand {
+    margin-right: 0;
+    margin-inline-end: auto;
+  }
+}
+@media (max-width: 540px) {
+  .setup-mast {
+    gap: 8px;
+  }
+  .setup-mast .setup-test {
+    font-size: 0.76rem;
+  }
+  .setup-mast .setup-safe svg,
+  .setup-mast .setup-test svg {
+    display: none;
+  }
+  .setup-mast .setup-leave {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 430px) {
+  .site-nav {
+    width: calc(100% - 16px);
+    gap: 2px;
+  }
+  .site-nav .language-control {
+    min-width: 36px;
+  }
+  .site-nav .site-launch .site-git {
+    width: 35px;
+  }
+  .club-header .head-tools {
+    gap: 4px;
+  }
+  .club-header .language-control {
+    min-width: 36px;
+  }
+  .setup-mast .setup-test,
+  .setup-mast .setup-safe {
+    text-align: center;
+    line-height: 1.15;
+  }
+}
+@media (max-width: 372px) {
+  .site-nav .language-control,
+  .site-nav .site-launch .site-git {
+    min-width: 33px;
+    width: 33px;
+  }
+  .site-nav .hamburger {
+    width: 34px;
+  }
+  .site .site-nav.public-nav .brand span {
+    font-size: 1.04rem;
+  }
+  .site-nav.public-nav .brand {
+    gap: 4px;
+  }
+  .site .site-nav.public-nav .brand img {
+    width: 22px;
+    height: 22px;
+  }
+  .club-header .brand img,
+  .setup-mast .brand img {
+    display: none;
+  }
+  .setup-mast .language-control {
+    min-width: 34px;
+  }
+}
+.brand {
+  direction: ltr;
+}
+
+.tab-bar .tab-short,
+.tab-bar .tab-wide {
+  font: inherit;
+}
+.tab-bar .tab-short {
+  display: none;
+}
+.demo-bar > span,
+.head-tools .live-pill,
+.demo-bar .plain,
+.pass-banner > span:last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.demo-bar .sel {
+  min-width: 0;
+}
+.setup-track span {
+  flex: 1 0 auto;
+}
+@media (max-width: 640px) {
+  .tab-bar .tab-wide {
+    display: none;
+  }
+  .tab-bar .tab-short {
+    display: inline;
+  }
+}
+@media (max-width: 490px) {
+  .demo-bar button.plain span {
+    display: none;
+  }
+  .demo-bar button.plain {
+    flex: 0 0 42px;
+    justify-content: center;
+  }
+  .demo-bar button.plain svg {
+    width: 19px;
+  }
+  .demo-bar .sel {
+    max-width: calc(100% - 132px);
+  }
+  .site .site-nav .top-open {
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 372px) {
+  .site .site-nav .top-open {
+    padding-inline: 7px;
+    font-size: 0.81rem;
+  }
+  .club-header .tab-bar button {
+    font-size: clamp(0.69rem, 3.42vw, 0.76rem);
+  }
+}

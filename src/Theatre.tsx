@@ -1,3 +1,4 @@
+import { tr, phrase } from './language'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   Check,
@@ -12,7 +13,7 @@ import {
   X,
   Zap,
 } from 'lucide-react'
-import { type Group, type ID, player, name, names, history } from '../shared/model.js'
+import { type Group, type ID, player, name, names, history } from './display.js'
 import { record as tally } from '../shared/stats.js'
 import { Avatar, Stack, useReducedMotion } from './ui.js'
 import { beat, enableSound } from './sound'
@@ -142,7 +143,7 @@ function SafeOrbit({ g, plan, elapsed: t }: { g: Group; plan: DrawPlan; elapsed:
         </svg>
         <div className="radar-text" key={safe}>
           <strong>{4 - safe}</strong>
-          <b>{safe === 3 ? 'spot left' : 'spots left'}</b>
+          <b>{safe === 3 ? tr('spot left') : tr('spots left')}</b>
         </div>
         {a.map((id, i) => {
           const angle = (i * 2 * Math.PI) / n
@@ -178,7 +179,7 @@ function FaceOff({ g, plan, t }: { g: Group; plan: DrawPlan; t: number }) {
   const side = Math.floor(t / (t > 1100 ? 280 : 151)) % duel.length
   return (
     <div className={'duel ' + (last ? 'last-two' : 'last-few')}>
-      <b className="cinema-title">{last ? 'Down to two.' : 'One place left.'}</b>
+      <b className="cinema-title">{last ? tr('Down to two.') : tr('One place left.')}</b>
       <div className="duel-heads">
         {duel.map((id, i) => (
           <div className={i === side ? 'lit' : ''} key={id}>
@@ -187,7 +188,7 @@ function FaceOff({ g, plan, t }: { g: Group; plan: DrawPlan; t: number }) {
           </div>
         ))}
       </div>
-      <span className="final-question">Who gets the last spot?</span>
+      <span className="final-question">{tr('Who gets the last spot?')}</span>
     </div>
   )
 }
@@ -201,19 +202,19 @@ function Benched({ g, plan }: { g: Group; plan: DrawPlan }) {
         <>
           <div className="bench-photo">
             <Avatar p={player(g, queue[0])} size={168} />
-            <span>BENCHED</span>
+            <span>{tr('BENCHED')}</span>
           </div>
           <strong className={'cinema-title' + (name(g, queue[0]).length > 10 ? ' wide-name' : '')}>
-            {name(g, queue[0])} sits out!
+            {phrase('{0} sits out!', name(g, queue[0]))}
           </strong>
-          <p>Still five points to play for in predictions.</p>
+          <p>{tr('Still five points to play for in predictions.')}</p>
         </>
       ) : (
         <>
-          <strong className="cinema-title">The four are in.</strong>
+          <strong className="cinema-title">{tr('The four are in.')}</strong>
           <div className="bench-rest">
             <Stack g={g} list={queue} size={41} limit={6} />
-            <p>{name(g, queue[0])} is first reserve.</p>
+            <p>{phrase('{0} is first reserve.', name(g, queue[0]))}</p>
           </div>
         </>
       )}
@@ -348,7 +349,7 @@ function PairPayoff({ g, plan, t, paused, speed }: Omit<ReelProps, 'index'> & { 
             <div className={'team-block team-block-' + n} key={n}>
               <div className="kit-label">
                 <i />
-                {n ? 'Violet' : 'Cobalt'}
+                {n ? tr('Violet') : tr('Cobalt')}
               </div>
               <div className="jerseys">
                 <Reel index={a} paused={paused} speed={speed} g={g} plan={plan} t={t} />
@@ -357,17 +358,17 @@ function PairPayoff({ g, plan, t, paused, speed }: Omit<ReelProps, 'index'> & { 
               <small>
                 {r
                   ? r.total
-                    ? r.rate + '% wins together'
-                    : 'First outing together'
+                    ? tr('{0}% wins together', r.rate)
+                    : tr('First outing together')
                   : n === 0
                     ? t < 1200
-                      ? 'Picking a captain…'
+                      ? tr('Picking a captain…')
                       : t < 2500
-                        ? 'Captain locked'
-                        : 'Finding a partner…'
+                        ? tr('Captain locked')
+                        : tr('Finding a partner…')
                     : t < 2460
-                      ? 'Picking a captain…'
-                      : 'Finding a partner…'}
+                      ? tr('Picking a captain…')
+                      : tr('Finding a partner…')}
               </small>
             </div>
           )
@@ -408,23 +409,23 @@ export function ShowStage({
         {plan.teams ? (
           done ? (
             <>
-              <Check /> Teams locked
+              <Check /> {tr('Teams locked')}
             </>
           ) : (
             <>
               <Shuffle />
-              Team draw
+              {tr('Team draw')}
             </>
           )
         ) : done ? (
           <>
             <Check />
-            Line-up locked
+            {tr('Line-up locked')}
           </>
         ) : (
           <>
             <Zap />
-            Sit-out draw
+            {tr('Sit-out draw')}
           </>
         )}
       </div>
@@ -578,7 +579,7 @@ export function Theatre({
       className="arena-overlay"
       ref={region}
       role="dialog"
-      aria-label={plan.teams ? 'Team draw' : 'Line-up draw'}
+      aria-label={plan.teams ? tr('Team draw') : tr('Line-up draw')}
       aria-modal="true"
       tabIndex={-1}
     >
@@ -586,7 +587,7 @@ export function Theatre({
         <div>
           <button
             className="show-action"
-            aria-label={sound ? 'Mute draw' : 'Enable draw sound'}
+            aria-label={sound ? tr('Mute draw') : tr('Enable draw sound')}
             aria-pressed={sound}
             onClick={() => {
               if (!sound) {
@@ -597,19 +598,19 @@ export function Theatre({
             }}
           >
             {sound ? <Volume2 /> : <VolumeX />}
-            <span>{sound ? 'Sound on' : 'Sound off'}</span>
+            <span>{sound ? tr('Sound on') : tr('Sound off')}</span>
           </button>
           {!done && (
             <button
               className="show-action"
-              aria-label={paused ? 'Resume draw' : 'Pause draw'}
+              aria-label={paused ? tr('Resume draw') : tr('Pause draw')}
               onClick={() => pause(!paused)}
             >
               {paused ? <Play /> : <Pause />}
             </button>
           )}
         </div>
-        <button className="show-action" aria-label="Close draw" onClick={close}>
+        <button className="show-action" aria-label={tr('Close draw')} onClick={close}>
           <X />
         </button>
       </div>
@@ -619,9 +620,9 @@ export function Theatre({
       <div className="sr" role="status">
         {done
           ? plan.teams
-            ? names(g, plan.four.slice(0, 2)) + ' vs ' + names(g, plan.four.slice(2))
-            : 'On court ' + names(g, plan.four, ', ') + '. Reserves ' + names(g, plan.queue, ', ')
-          : 'Draw in progress'}
+            ? tr('{0} vs {1}', names(g, plan.four.slice(0, 2)), names(g, plan.four.slice(2)))
+            : tr('On court {0}. Reserves {1}', names(g, plan.four, ', '), names(g, plan.queue, ', '))
+          : tr('Draw in progress')}
       </div>
       <div className="show-controls">
         {done ? (
@@ -636,7 +637,7 @@ export function Theatre({
               {!reduced && (
                 <button className="btn ghost" onClick={replay}>
                   <RotateCcw />
-                  Replay
+                  {tr('Replay')}
                 </button>
               )}
               <button className="btn primary" onClick={next}>
@@ -658,7 +659,7 @@ export function Theatre({
               }}
             >
               <SkipForward />
-              Skip animation
+              {tr('Skip animation')}
             </button>
           </>
         )}

@@ -1,3 +1,4 @@
+import { LanguagePicker, tr, phrase } from './language'
 import { useEffect, useRef, useState } from 'react'
 import { standalone, sourceUrl, deployment, showcase } from './edition'
 import { upstream } from '../shared/source'
@@ -28,7 +29,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { exampleGroup, examples, sampleHistory } from '../shared/demo.js'
-import { counts, player, name, names, type Group, type Game } from '../shared/model.js'
+import { counts, player, name, names, type Group, type Game } from './display.js'
 import { leaderboard, duos, predictPoints, record } from '../shared/stats.js'
 import { shuffle } from '../shared/rotation.js'
 import { Avatar, Brand, Burst, FormDots, Stack, useReducedMotion } from './ui.js'
@@ -43,17 +44,17 @@ const club = sampleHistory(1797508800000)
 const table = leaderboard(club.players, club.games)
 const recent = club.games[0]
 const duets = duos(club.players, club.games)
-const quick = [
-  'Fair rotation',
-  'Team draws',
-  'Match chat',
-  'Live stats',
-  'Prediction league',
-  'Season cups',
-  '“Let it bounce”',
-  'Personal bests',
-  '“Both of us said yours”',
-  'Squad Wrapped',
+const quick = () => [
+  tr('Fair rotation'),
+  tr('Team draws'),
+  tr('Match chat'),
+  tr('Live stats'),
+  tr('Prediction league'),
+  tr('Season cups'),
+  tr('“Let it bounce”'),
+  tr('Personal bests'),
+  tr('“Both of us said yours”'),
+  tr('Squad Wrapped'),
 ]
 function Highlights() {
   const tape = useRef<HTMLDivElement>(null)
@@ -88,7 +89,7 @@ function Highlights() {
     <div className="tape" aria-hidden="true" ref={tape} dir="ltr">
       {[0, 1].map((i) => (
         <div key={i}>
-          {quick.map((label) => (
+          {quick().map((label) => (
             <span key={label} dir="auto">
               <Zap fill="currentColor" />
               {label}
@@ -105,14 +106,18 @@ function CTA({ secondary = true }: { secondary?: boolean }) {
     <div className="cta">
       <a className="btn primary tall" href="#demo">
         <Play fill="currentColor" size={19} />
-        Try the demo
+        {tr('Try the demo')}
       </a>
       {secondary && (
         <a
           className="btn ghost tall"
           href={showcase ? '#install' : standalone ? '#demo/admin' : '#create'}
         >
-          {showcase ? 'Self-host on Cloudflare' : standalone ? 'Try admin' : 'Create a squad'}
+          {showcase
+            ? tr('Self-host on Cloudflare')
+            : standalone
+              ? tr('Try admin')
+              : tr('Create a squad')}
         </a>
       )}
     </div>
@@ -120,7 +125,7 @@ function CTA({ secondary = true }: { secondary?: boolean }) {
 }
 function Phone({ paused }: { paused: boolean }) {
   return (
-    <div className="phone-stage" aria-label="Example result and standings">
+    <div className="phone-stage" aria-label={tr('Example result and standings')}>
       <div className="phone-case">
         <div className="phone-glass">
           <PhoneShow g={club} paused={paused} />
@@ -146,9 +151,9 @@ function Phone({ paused }: { paused: boolean }) {
           <div className="phone-feature">
             <div className="side-by">
               <b>
-                <CircleCheck size={15} strokeWidth={2.8} /> FINAL SCORE
+                <CircleCheck size={15} strokeWidth={2.8} /> {tr('FINAL SCORE')}
               </b>
-              <span>Court 2</span>
+              <span>{tr('Court 2')}</span>
             </div>
             <div className="phone-teams">
               {[0, 1].map((i) => (
@@ -171,7 +176,7 @@ function Phone({ paused }: { paused: boolean }) {
           </div>
           <div className="phone-row">
             <Trophy size={18} />
-            Leaderboard
+            {tr('Leaderboard')}
           </div>
           <div className="phone-table">
             {table.slice(0, 5).map((s, i) => (
@@ -201,7 +206,7 @@ function Phone({ paused }: { paused: boolean }) {
 }
 function Exhibition({ paused }: { paused: boolean }) {
   return (
-    <div className="exhibit" aria-label="Thursday Club demo">
+    <div className="exhibit" aria-label={tr('Thursday Club demo')}>
       <div className="court-paint" aria-hidden="true">
         <svg viewBox="0 0 1100 1000" preserveAspectRatio="xMidYMid slice">
           <defs>
@@ -244,9 +249,9 @@ function Exhibition({ paused }: { paused: boolean }) {
         <div>
           <Flame strokeWidth={2.5} />
           <span>
-            7 WIN
+            {tr('7 WIN')}
             <br />
-            STREAK!
+            {tr('STREAK!')}
           </span>
         </div>
       </div>
@@ -256,7 +261,8 @@ function Exhibition({ paused }: { paused: boolean }) {
           <Check size={16} />
         </span>
         <div>
-          Exact score!<strong>+5 PTS</strong>
+          {tr('Exact score!')}
+          <strong>{tr('+5 PTS')}</strong>
         </div>
         <Zap size={26} fill="currentColor" />
       </div>
@@ -365,18 +371,19 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
           <div className={'frame site-nav' + (showcase ? ' public-nav' : '')}>
             <Brand />
             <nav
-              aria-label="Website"
+              aria-label={tr('Website')}
               id="links"
               className={menu ? 'show' : ''}
               onClick={() => setMenu(false)}
             >
-              <a href="#draw">The draws</a>
-              <a href="#numbers">Rivalries</a>
-              <a href="#replay">Replay</a>
-              <a href="#cup">The Cup</a>
-              {showcase && <a href="#hosting">Hosting</a>}
-              <a href="#faq">FAQs</a>
+              <a href="#draw">{tr('The draws')}</a>
+              <a href="#numbers">{tr('Rivalries')}</a>
+              <a href="#replay">{tr('Replay')}</a>
+              <a href="#cup">{tr('The Cup')}</a>
+              {showcase && <a href="#hosting">{tr('Hosting')}</a>}
+              <a href="#faq">{tr('FAQs')}</a>
             </nav>
+            <LanguagePicker />
             {showcase ? (
               <div className="site-launch">
                 <a
@@ -385,24 +392,24 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
                   target="_blank"
                   rel="noreferrer"
                   aria-label="GitHub"
-                  title="Padel Riot on GitHub"
+                  title={tr('Padel Riot on GitHub')}
                 >
                   <GitHubMark />
                   <span>GitHub</span>
                 </a>
                 <a className="btn top-open" href="#install">
                   <Cloud size={19} />
-                  Self-host
+                  {tr('Self-host')}
                 </a>
               </div>
             ) : (
               <a className="btn top-open" href={standalone ? '#demo' : '#app'}>
-                {standalone ? 'Open demo' : 'Open app'}
+                {standalone ? tr('Open demo') : tr('Open app')}
               </a>
             )}
             <button
               className="hamburger icon-btn"
-              aria-label="Navigation"
+              aria-label={tr('Navigation')}
               aria-controls="links"
               aria-expanded={menu}
               onClick={() => setMenu(!menu)}
@@ -421,16 +428,17 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
                     <i />
                     <i />
                   </span>
-                  PADEL FOR FRIENDS
+                  {tr('PADEL FOR FRIENDS')}
                 </div>
                 <h1>
-                  Good mates.
+                  {tr('Good mates.')}
                   <br />
-                  <em>Bad losers.</em>
+                  <em>{tr('Bad losers.')}</em>
                 </h1>
                 <p>
-                  A private padel league for your mates. Draw teams, track scores and find your best
-                  partner. Ideally someone who’ll talk you out of that smash.
+                  {tr(
+                    'A private padel league for your mates. Draw teams, track scores and find your best partner. Ideally someone who’ll talk you out of that smash.',
+                  )}
                 </p>
                 <div className="cta">
                   <button
@@ -438,21 +446,21 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
                     onClick={() => start(size === 4 ? 'teams' : 'bench')}
                   >
                     <Play fill="currentColor" />
-                    Play the draw
+                    {tr('Play the draw')}
                   </button>
                   <a className="btn ghost tall" href="#demo">
-                    Try the demo
+                    {tr('Try the demo')}
                   </a>
                 </div>
                 <div className="micro">
                   <Users size={18} />
-                  4–16 players <i /> One court <i /> No download
+                  {tr('4–16 players')} <i /> {tr('One court')} <i /> {tr('No download')}
                 </div>
               </div>
               <Exhibition paused={frozen} />
               <button
                 className="motion-control"
-                aria-label={paused ? 'Play page animations' : 'Pause page animations'}
+                aria-label={paused ? tr('Play page animations') : tr('Pause page animations')}
                 onClick={() => setPaused(!paused)}
               >
                 {paused ? <Play /> : <Pause />}
@@ -484,9 +492,9 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
           <FAQ />
           <section className="close-out">
             <div className="frame">
-              <div className="label">Same time Thursday?</div>
+              <div className="label">{tr('Same time Thursday?')}</div>
               <h2>
-                WHO’S <em>IN?</em>
+                {tr('WHO’S')} <em>{tr('IN?')}</em>
               </h2>
               <CTA />
             </div>
@@ -494,23 +502,27 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
         </main>
         <footer className="frame site-foot">
           <Brand />
-          <span>{standalone && !showcase ? 'Offline demo' : 'Open source'}</span>
-          <a href="#faq">FAQs</a>
+          <span>{standalone && !showcase ? tr('Offline demo') : tr('Open source')}</span>
+          <a href="#faq">{tr('FAQs')}</a>
           {standalone && !showcase ? (
-            <a href="#demo/setup">Try setup</a>
+            <a href="#demo/setup">{tr('Try setup')}</a>
           ) : (
-            <a href="#install">Self-host</a>
+            <a href="#install">{tr('Self-host')}</a>
           )}
-          <a href="#demo">Demo</a>
-          {standalone ? <a href="#demo/admin">Try admin</a> : <a href="#app">Open app</a>}
+          <a href="#demo">{tr('Demo')}</a>
+          {standalone ? (
+            <a href="#demo/admin">{tr('Try admin')}</a>
+          ) : (
+            <a href="#app">{tr('Open app')}</a>
+          )}
           {showcase && (
             <a href={upstream + '/blob/main/CONTRIBUTING.md'} target="_blank" rel="noreferrer">
-              Contribute
+              {tr('Contribute')}
             </a>
           )}
           {sourceUrl ? (
             <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
-              Source code
+              {tr('Source code')}
             </a>
           ) : (
             !standalone && (
@@ -534,14 +546,14 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
           sound={sound}
           setSound={audio}
           close={close}
-          nextText={film === 'bench' ? 'Draw teams' : 'Call the score'}
+          nextText={film === 'bench' ? tr('Draw teams') : tr('Call the score')}
           next={() => {
             if (film === 'bench') {
               reveal((v) => (v.includes('bench') ? v : [...v, 'bench']))
               start('teams')
             } else followDraw()
           }}
-          byline="Sample draw · Replay keeps the same result"
+          byline={tr('Sample draw · Replay keeps the same result')}
         />
       )}
     </>
@@ -579,34 +591,35 @@ function DrawSample({
       <div className="sell">
         <div className="label">
           <Shuffle />
-          The draws
+          {tr('The draws')}
         </div>
         <h2>
-          Who’s in?
+          {tr('Who’s in?')}
           <br />
-          <em>Who’s out?</em>
+          <em>{tr('Who’s out?')}</em>
         </h2>
-        <p>For three days you couldn’t get a fourth. Now you’ve got seven.</p>
+        <p>{tr('For three days you couldn’t get a fourth. Now you’ve got seven.')}</p>
         <p>
-          Take turns sitting out or let the draw pick the four. Then choose the pairs or draw those too.
-          Everyone sees the same reveal.
+          {tr(
+            'Take turns sitting out or let the draw pick the four. Then choose the pairs or draw those too. Everyone sees the same reveal.',
+          )}
         </p>
         <div className="one-shot">
           <LockKeyhole size={17} />
-          Replay it all you like. Same four. Same pairs.
+          {tr('Replay it all you like. Same four. Same pairs.')}
         </div>
       </div>
       <div className="draw-box" ref={ref}>
         <div className="side-by">
-          <strong>Try the draw</strong>
-          <small className="sample-flag">Sample</small>
+          <strong>{tr('Try the draw')}</strong>
+          <small className="sample-flag">{tr('Sample')}</small>
         </div>
         <div className="draw-switch">
           <button disabled={size === 4} aria-pressed={!team} onClick={() => choose('bench')}>
-            Who sits out?
+            {tr('Who sits out?')}
           </button>
           <button aria-pressed={team} onClick={() => choose('teams')}>
-            Who plays with who?
+            {tr('Who plays with who?')}
           </button>
         </div>
         <div className="draw-court preview-film">
@@ -624,7 +637,7 @@ function DrawSample({
           />
           <button
             type="button"
-            aria-label={'Play ' + (team ? 'team draw' : 'sit-out draw')}
+            aria-label={tr('Play {0}', team ? tr('team draw') : tr('sit-out draw'))}
             className="film-watch"
             onClick={() => start(mode)}
           >
@@ -636,15 +649,15 @@ function DrawSample({
         <div className="sample-controls">
           <div className="stepper">
             <button
-              aria-label="Remove a sample player"
+              aria-label={tr('Remove a sample player')}
               disabled={size === 4}
               onClick={() => resize(size - 1)}
             >
               <Minus />
             </button>
-            <b>{size} players</b>
+            <b>{phrase('{0} players', size)}</b>
             <button
-              aria-label="Add a sample player"
+              aria-label={tr('Add a sample player')}
               disabled={size === 16}
               onClick={() => resize(size + 1)}
             >
@@ -653,12 +666,12 @@ function DrawSample({
           </div>
           <button className="btn primary" onClick={() => start(mode)}>
             {preview ? <RotateCcw /> : <Play fill="currentColor" />}
-            {preview ? 'Replay' : team ? 'Draw teams' : 'Draw sit-out'}
+            {preview ? tr('Replay') : team ? tr('Draw teams') : tr('Draw sit-out')}
           </button>
         </div>
         {hasRun && (
           <button className="plain reset" onClick={() => resize(size)}>
-            Reset example
+            {tr('Reset example')}
           </button>
         )}
       </div>
@@ -672,15 +685,16 @@ function Rivals({ duel, set, paused }: { duel: Versus; set: (value: Versus) => v
       <div className="frame arrive">
         <div className="label">
           <Zap />
-          Head-to-head
+          {tr('Head-to-head')}
         </div>
         <div className="number-head">
           <h2>
-            Who owns <em>who?</em>
+            {tr('Who owns')} <em>{tr('who?')}</em>
           </h2>
           <p>
-            Pick a square to see how close “about even” is. Switch to Partners to find out who’s carrying
-            who.
+            {tr(
+              'Pick a square to see how close “about even” is. Switch to Partners to find out who’s carrying who.',
+            )}
           </p>
         </div>
         <RivalryGrid
@@ -704,15 +718,16 @@ function Numbers({ paused }: { paused: boolean }) {
       <div className="frame arrive">
         <div className="label">
           <ChartNoAxesColumn />
-          Ranking replay
+          {tr('Ranking replay')}
         </div>
         <div className="number-head">
           <h2>
-            Race to <em>the top.</em>
+            {tr('Race to')} <em>{tr('the top.')}</em>
           </h2>
           <p>
-            Follow a mate through 96 matches. You can almost pinpoint the week they stopped sending
-            screenshots of the table.
+            {tr(
+              'Follow a mate through 96 matches. You can almost pinpoint the week they stopped sending screenshots of the table.',
+            )}
           </p>
         </div>
         <Replay g={club} games={club.games} members={club.players} auto paused={paused} focus="p0" />
@@ -727,31 +742,32 @@ const predictions: [number, number][] = [
   [0, 2],
   [1, 2],
 ]
-const cheers = [
-  ['🔥', 'Fire'],
-  ['😂', 'Laugh'],
-  ['👏', 'Clap'],
-  ['👀', 'Eyes'],
+const cheers = () => [
+  ['🔥', tr('Fire')],
+  ['😂', tr('Laugh')],
+  ['👏', tr('Clap')],
+  ['👀', tr('Eyes')],
 ]
 // The example keeps the same result on reset. The bench remembers too.
 function replyFromClub(points: number, seenScore: boolean, emoji: string, speaker: string) {
-  if (emoji === '👀') return 'I’ve got the screenshot if you need it.'
+  if (emoji === '👀') return tr('I’ve got the screenshot if you need it.')
   if (emoji === '😂')
-    return points === 5 ? 'Oh, you’re going to be unbearable.' : 'At least you’ve taken it well.'
+    return points === 5 ? tr('Oh, you’re going to be unbearable.') : tr('At least you’ve taken it well.')
   if (emoji === '👏')
-    return points === 0 ? 'Very sporting of you.' : 'Clapping your own prediction. Lovely.'
-  if (emoji === '🔥') return points === 0 ? 'Burning the evidence?' : 'We’ll never hear the end of this.'
+    return points === 0 ? tr('Very sporting of you.') : tr('Clapping your own prediction. Lovely.')
+  if (emoji === '🔥')
+    return points === 0 ? tr('Burning the evidence?') : tr('We’ll never hear the end of this.')
   if (seenScore) {
-    if (points === 5) return 'Knowing the score does help.'
-    if (points === 3) return 'You had the score in front of you.'
-    return 'You’ve seen the result and still backed them.'
+    if (points === 5) return tr('Knowing the score does help.')
+    if (points === 3) return tr('You had the score in front of you.')
+    return tr('You’ve seen the result and still backed them.')
   }
   if (points === 5)
     return speaker === 'Finn'
-      ? 'Go on then. What time am I turning up?'
-      : 'Go on then. What time will Finn turn up?'
-  if (points === 3) return 'I’d leave the score off the screenshot.'
-  return 'Want me to delete that before they see it?'
+      ? tr('Go on then. What time am I turning up?')
+      : tr('Go on then. What time will Finn turn up?')
+  if (points === 3) return tr('I’d leave the score off the screenshot.')
+  return tr('Want me to delete that before they see it?')
 }
 
 function Predictions({
@@ -795,7 +811,7 @@ function Predictions({
     points = predictPoints(game, { sets, winner: sets[0] > sets[1] ? 0 : 1 })
   const left = names(g, teams[0]),
     right = names(g, teams[1])
-  const verdict = points === 5 ? 'Bang on!' : points === 3 ? 'Right winner!' : 'Unlucky!'
+  const verdict = points === 5 ? tr('Bang on!') : points === 3 ? tr('Right winner!') : tr('Unlucky!')
   const result = counts(game.score!)
   function show() {
     if (sound) enableSound()
@@ -819,27 +835,30 @@ function Predictions({
       <div className="sell">
         <div className="label">
           <Zap />
-          Prediction league
+          {tr('Prediction league')}
         </div>
         <h2>
-          Sitting out?
+          {tr('Sitting out?')}
           <br />
-          <em>Call it.</em>
+          <em>{tr('Call it.')}</em>
         </h2>
-        <p>“I said it’d be 2–1” means a bit more if you say it before it’s 2–1.</p>
+        <p>{tr('“I said it’d be 2–1” means a bit more if you say it before it’s 2–1.')}</p>
         <p>
-          Three points for the winner, five for the exact score in sets. Picks stay hidden until the
-          match starts. The bench gets its own table.
+          {tr(
+            'Three points for the winner, five for the exact score in sets. Picks stay hidden until the match starts. The bench gets its own table.',
+          )}
         </p>
         <a className="match-demo" href="#demo/match/predict">
-          Try a prediction in the demo <ChevronRight size={18} />
+          {tr('Try a prediction in the demo')} <ChevronRight size={18} />
         </a>
       </div>
       <div
         ref={card}
         tabIndex={-1}
         role="group"
-        aria-label={final ? 'Prediction result' : playing ? 'Set highlights' : 'Predict the score'}
+        aria-label={
+          final ? tr('Prediction result') : playing ? tr('Set highlights') : tr('Predict the score')
+        }
         className={'pick-box' + (final ? ' paid' : '')}
       >
         {playing ? (
@@ -847,8 +866,8 @@ function Predictions({
         ) : !final ? (
           <div className="prediction-slip">
             <div className="side-by">
-              <b>Who takes it?</b>
-              <small className="sample-flag">{drawn ? 'Your draw' : 'Sample'}</small>
+              <b>{tr('Who takes it?')}</b>
+              <small className="sample-flag">{drawn ? tr('Your draw') : tr('Sample')}</small>
             </div>
             <div className="pick-face">
               {[left, right].map((team, i) => (
@@ -859,7 +878,7 @@ function Predictions({
                     <small>
                       {(() => {
                         const r = record(club.games, teams[i][0], teams[i][1])
-                        return r.total ? r.rate + '% wins together' : 'First outing'
+                        return r.total ? tr('{0}% wins together', r.rate) : tr('First outing')
                       })()}
                     </small>
                   )}
@@ -876,17 +895,16 @@ function Predictions({
             </div>
             <span className="call-text" aria-live="polite">
               {pick === undefined
-                ? 'Predict the final score in sets.'
-                : 'You’re backing ' +
-                  (pick < 2 ? left : right) +
-                  ' to win ' +
-                  Math.max(...sets) +
-                  '–' +
-                  Math.min(...sets) +
-                  '.'}
+                ? tr('Predict the final score in sets.')
+                : tr(
+                    'You’re backing {0} to win {1}–{2}.',
+                    pick < 2 ? left : right,
+                    Math.max(...sets),
+                    Math.min(...sets),
+                  )}
             </span>
             <button className="btn primary" onClick={show} disabled={pick === undefined}>
-              Reveal the result
+              {tr('Reveal the result')}
             </button>
           </div>
         ) : (
@@ -894,9 +912,7 @@ function Predictions({
             className={'ticket-payoff' + (points === 5 ? ' perfect' : points === 3 ? ' close' : ' miss')}
           >
             <div className="side-by">
-              <small>
-                YOUR PICK · {sets[0]}–{sets[1]}
-              </small>
+              <small>{phrase('YOUR PICK · {0}–{1}', sets[0], sets[1])}</small>
               <button
                 className="plain"
                 onClick={() => {
@@ -907,12 +923,12 @@ function Predictions({
                   keepFocus()
                 }}
               >
-                <RotateCcw /> Reset
+                <RotateCcw /> {tr('Reset')}
               </button>
             </div>
             <div className="result-flare" role="status">
               <b>
-                {verdict} <strong>+{points} pts</strong>
+                {verdict} <strong>{phrase('+{0} pts', points)}</strong>
               </b>
               {points > 0 && <Burst count={45} />}
             </div>
@@ -925,7 +941,7 @@ function Predictions({
               <div>
                 <Avatar p={fan} size={36} />
                 <div>
-                  <small>{fan.name} · Match chat</small>
+                  <small>{phrase('{0} · Match chat', fan.name)}</small>
                   <b aria-live="polite">
                     <span className="chat-reply" key={emoji}>
                       {replyFromClub(points, seenScore, emoji, fan.name)}
@@ -934,7 +950,7 @@ function Predictions({
                 </div>
               </div>
               <div className="quick-fire">
-                {cheers.map(([reaction, word]) => (
+                {cheers().map(([reaction, word]) => (
                   <button
                     key={reaction}
                     aria-pressed={emoji === reaction}
@@ -963,8 +979,8 @@ function Predictions({
               onClick={() => compare(rivals || { a: 'p0', b: 'p2', partners: false })}
             >
               {rivals
-                ? 'See ' + name(club, rivals.a) + ' vs ' + name(club, rivals.b)
-                : 'Explore rivalries'}{' '}
+                ? tr('See {0} vs {1}', name(club, rivals.a), name(club, rivals.b))
+                : tr('Explore rivalries')}{' '}
               <ChevronRight size={17} />
             </button>
           </div>
@@ -988,23 +1004,25 @@ function Season({ paused }: { paused: boolean }) {
       <div className="frame season-inner arrive">
         <div className="sell">
           <div className="label">
-            <Trophy /> Season mode
+            <Trophy /> {tr('Season mode')}
           </div>
           <h2>
-            One more
+            {tr('One more')}
             <br />
-            <em>for the cup.</em>
+            <em>{tr('for the cup.')}</em>
           </h2>
           <p>
-            Four matches each in a Mini Cup. Twelve in a Full Cup. By week two, the one who “isn’t
-            bothered” knows everyone’s set difference.
+            {tr(
+              'Four matches each in a Mini Cup. Twelve in a Full Cup. By week two, the one who “isn’t bothered” knows everyone’s set difference.',
+            )}
           </p>
           <p>
-            Earn badges as you play, then share your best bits with the group in your monthly or yearly
-            Wrapped.
+            {tr(
+              'Earn badges as you play, then share your best bits with the group in your monthly or yearly Wrapped.',
+            )}
           </p>
           <a className="match-demo" href="#demo/cups">
-            Play a season in the demo <ChevronRight size={18} />
+            {tr('Play a season in the demo')} <ChevronRight size={18} />
           </a>
         </div>
         <div className={'showcase' + (visible ? '' : ' awaiting')} ref={ref}>
@@ -1012,28 +1030,28 @@ function Season({ paused }: { paused: boolean }) {
             {page === 0 ? (
               <div className="poster trophy-poster" key="t">
                 <div className="poster-light" />
-                <small>THURSDAY CLUB · MINI CUP</small>
+                <small>{tr('THURSDAY CLUB · MINI CUP')}</small>
                 <GoldCup />
                 <Burst />
-                <span>CHAMPION</span>
+                <span>{tr('CHAMPION')}</span>
                 <b>
                   <Avatar p={examples[2]} size={38} />
-                  Jay · 12 pts
+                  {tr('Jay · 12 pts')}
                 </b>
               </div>
             ) : page === 1 ? (
               <div className="poster streak-poster" key="s">
-                <small>PERSONAL BEST · MAYA</small>
+                <small>{tr('PERSONAL BEST · MAYA')}</small>
                 <MedalArt />
                 <Burst />
-                <span>HOT HANDS</span>
+                <span>{tr('HOT HANDS')}</span>
                 <b>
-                  <Check /> Win three in a row
+                  <Check /> {tr('Win three in a row')}
                 </b>
               </div>
             ) : (
               <div className="poster end-poster" key="e">
-                <small>THURSDAY CLUB · WRAPPED</small>
+                <small>{tr('THURSDAY CLUB · WRAPPED')}</small>
                 <div className="poster-avatars">
                   <Avatar p={examples[0]} size={97} />
                   <Avatar p={examples[2]} size={97} />
@@ -1041,13 +1059,13 @@ function Season({ paused }: { paused: boolean }) {
                     <Zap fill="currentColor" />
                   </div>
                 </div>
-                <span>POWER PAIR</span>
-                <b>Maya &amp; Jay · {duets[0].wins} wins together</b>
+                <span>{tr('POWER PAIR')}</span>
+                <b>{phrase('Maya & Jay · {0} wins together', duets[0].wins)}</b>
               </div>
             )}
           </div>
           <div className={'story-nav' + (on ? '' : ' paused')}>
-            {['Cup', 'Badges', 'Wrapped'].map((n, i) => (
+            {[tr('Cup'), tr('Badges'), tr('Wrapped')].map((n, i) => (
               <button
                 key={i}
                 aria-pressed={page === i}
@@ -1062,7 +1080,7 @@ function Season({ paused }: { paused: boolean }) {
             ))}
             <button
               className="story-toggle"
-              aria-label={rolling ? 'Pause highlights' : 'Play highlights'}
+              aria-label={rolling ? tr('Pause highlights') : tr('Play highlights')}
               onClick={() => roll(!rolling)}
             >
               {rolling ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
@@ -1073,40 +1091,60 @@ function Season({ paused }: { paused: boolean }) {
     </section>
   )
 }
-const faqs = [
+const faqs = () => [
   [
-    'Do we all need to install the app?',
-    'No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.',
+    tr('Do we all need to install the app?'),
+    tr(
+      'No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.',
+    ),
   ],
   [
-    'How do we book a court?',
-    'Keep using your usual booking app. Paste a Playtomic share message, import a calendar event or type the details. Check the date and venue, then ask the squad who can play. Bookings and scores don’t sync back to Playtomic.',
+    tr('How do we book a court?'),
+    tr(
+      'Keep using your usual booking app. Paste a Playtomic share message, import a calendar event or type the details. Check the date and venue, then ask the squad who can play. Bookings and scores don’t sync back to Playtomic.',
+    ),
   ],
   [
-    'What happens if eleven people say yes?',
-    'Check you’ve put the right date in. Four play and seven go on the reserve list. Pick a fair rotation or draw at random. Anyone who can’t make it skips the draw. There’s one court per booking.',
+    tr('What happens if eleven people say yes?'),
+    tr(
+      'Check you’ve put the right date in. Four play and seven go on the reserve list. Pick a fair rotation or draw at random. Anyone who can’t make it skips the draw. There’s one court per booking.',
+    ),
   ],
   [
-    'Can we draw the teams again?',
-    'You can watch it again. You’ll still be playing with Finn. If someone actually drops out, the next reserve takes their place and the other three keep theirs.',
+    tr('Can we draw the teams again?'),
+    tr(
+      'You can watch it again. You’ll still be playing with Finn. If someone actually drops out, the next reserve takes their place and the other three keep theirs.',
+    ),
   ],
   [
-    'Can we argue about the score?',
-    'Best done while you can still remember who served. All four players can approve the score or suggest a correction. An unchallenged score counts after 12 hours. A correction pauses the clock until all four agree.',
+    tr('Can we argue about the score?'),
+    tr(
+      'Best done while you can still remember who served. All four players can approve the score or suggest a correction. An unchallenged score counts after 12 hours. A correction pauses the clock until all four agree.',
+    ),
   ],
   [
-    'Who can see our results?',
+    tr('Who can see our results?'),
     standalone
-      ? 'This demo uses fictional players. Changes stay in this browser. Reset the demo under My account before handing the device to anyone else.'
-      : 'Each squad has its own players, matches and results. New players need an invite and approval from the organiser. Everyone you see in the demo is fictional.',
+      ? tr(
+          'This demo uses fictional players. Changes stay in this browser. Reset the demo under My account before handing the device to anyone else.',
+        )
+      : tr(
+          'Each squad has its own players, matches and results. New players need an invite and approval from the organiser. Everyone you see in the demo is fictional.',
+        ),
   ],
   [
-    'Can I run my own version?',
+    tr('Can I run my own version?'),
     standalone && !showcase
-      ? 'Yes. One organiser sets up the squad and the rest join by invite. You can try all five steps with sample players here.'
+      ? tr(
+          'Yes. One organiser sets up the squad and the rest join by invite. You can try all five steps with sample players here.',
+        )
       : deployment
-        ? 'Yes. Deploy a copy to your Cloudflare account and open the organiser setup. Your friends only need an invite.'
-        : 'Yes. A single organiser can host the squad on Cloudflare. Try a practice run to see how setup and invites work.',
+        ? tr(
+            'Yes. Deploy a copy to your Cloudflare account and open the organiser setup. Your friends only need an invite.',
+          )
+        : tr(
+            'Yes. A single organiser can host the squad on Cloudflare. Try a practice run to see how setup and invites work.',
+          ),
   ],
 ]
 function Hosting() {
@@ -1114,20 +1152,21 @@ function Hosting() {
     <section className="frame hosting arrive" id="hosting" aria-labelledby="hosting-heading">
       <div className="sell">
         <div className="label">
-          <Server /> Hosting
+          <Server /> {tr('Hosting')}
         </div>
         <h2 id="hosting-heading">
-          Your squad.
+          {tr('Your squad.')}
           <br />
-          <em>Your call.</em>
+          <em>{tr('Your call.')}</em>
         </h2>
         <p>
-          One of you sets it up. Everyone else taps an invite. Even the one who only replies with a
-          thumbs up.
+          {tr(
+            'One of you sets it up. Everyone else taps an invite. Even the one who only replies with a thumbs up.',
+          )}
         </p>
         <div className="project-links">
           <a className="project-link" href={upstream} target="_blank" rel="noreferrer">
-            <GitHubMark /> View on GitHub
+            <GitHubMark /> {tr('View on GitHub')}
           </a>
           <a
             className="project-link"
@@ -1135,33 +1174,35 @@ function Hosting() {
             target="_blank"
             rel="noreferrer"
           >
-            <MessagesSquare size={20} aria-hidden="true" /> Join the discussion
+            <MessagesSquare size={20} aria-hidden="true" /> {tr('Join the discussion')}
           </a>
         </div>
       </div>
       <div className="host-choices">
         <div className="self-choice">
           <Cloud size={34} aria-hidden="true" />
-          <h3>Self-host on Cloudflare</h3>
+          <h3>{tr('Self-host on Cloudflare')}</h3>
           <p>
-            Get a setup code, deploy your copy and invite your mates. Your league stays in your
-            Cloudflare account.
+            {tr(
+              'Get a setup code, deploy your copy and invite your mates. Your league stays in your Cloudflare account.',
+            )}
           </p>
           <a className="btn primary tall" href="#install">
-            Start Cloudflare setup
+            {tr('Start Cloudflare setup')}
           </a>
           <a className="host-rehearsal" href="#install/practice">
-            Practise first
+            {tr('Practise first')}
           </a>
         </div>
         <div className="host-future">
           <div>
             <h3>Padel Riot Cloud</h3>
-            <span>Coming soon</span>
+            <span>{tr('Coming soon')}</span>
           </div>
           <p>
-            We’ll run the league for you. You can get back to deciding whether it hit the floor or the
-            glass first.
+            {tr(
+              'We’ll run the league for you. You can get back to deciding whether it hit the floor or the glass first.',
+            )}
           </p>
         </div>
       </div>
@@ -1173,10 +1214,10 @@ function FAQ() {
   return (
     <section className="frame faq arrive" id="faq">
       <h2>
-        Quick <em>answers.</em>
+        {tr('Quick')} <em>{tr('answers.')}</em>
       </h2>
       <div>
-        {faqs.map(([q, a]) => (
+        {faqs().map(([q, a]) => (
           <details key={q}>
             <summary>
               {q}
@@ -1184,11 +1225,11 @@ function FAQ() {
             </summary>
             <p>
               {a}
-              {q === 'Can I run my own version?' && (
+              {q === tr('Can I run my own version?') && (
                 <>
                   {' '}
                   <a className="faq-link" href={standalone && !showcase ? '#demo/setup' : '#install'}>
-                    {standalone && !showcase ? 'Try organiser setup' : 'Set up on Cloudflare'}
+                    {standalone && !showcase ? tr('Try organiser setup') : tr('Set up on Cloudflare')}
                   </a>
                 </>
               )}
