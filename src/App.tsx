@@ -180,7 +180,7 @@ function Launcher({ route }: { route: string }) {
   return (
     <Gateway>
       <div className="label">
-        <LockKeyhole /> Private beta
+        <LockKeyhole /> Members only
       </div>
       <h1>{heading}</h1>
       {!lobby && !error && <p role="status">Checking this device…</p>}
@@ -201,7 +201,7 @@ function Launcher({ route }: { route: string }) {
                   {single === 'claimed'
                     ? 'Your clubhouse is ready. Open a private invite or a device link from a player who is already signed in.'
                     : route === 'create'
-                      ? 'This beta is invite-only. Use the setup link from your host or try a practice run.'
+                      ? 'Use the setup link from your host to start a squad, or try a practice run.'
                       : 'Open an existing squad, paste your invite or sign in with a device link.'}
                 </p>
                 <label>

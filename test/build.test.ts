@@ -16,8 +16,12 @@ test('the optional source link is stable, public-facing and never includes acces
     assert.throws(() => sourceForBuild(text), /VITE_RIOT_SOURCE_URL/)
   }
 })
-test('deploy links are opt-in and accept only bare HTTPS project URLs', () => {
-  assert.equal(deployForBuild(), '')
+test('deploy defaults to the public repo, allows opt-out and accepts only bare HTTPS project URLs', () => {
+  assert.equal(
+    deployForBuild(),
+    'https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot',
+  )
+  assert.equal(deployForBuild(''), '')
   for (const host of ['github.com', 'gitlab.com']) {
     const url = 'https://' + host + '/squad/league'
     assert.equal(deployForBuild(url), 'https://deploy.workers.cloudflare.com/?url=' + url)

@@ -1,4 +1,4 @@
-// Build a private source ZIP or organiser kit from a verified commit. No upload,
+// Build a local source ZIP or organiser kit from a verified commit. No upload,
 // tag or change of visibility. The kit includes the identical source archive.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'

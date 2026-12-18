@@ -14,8 +14,10 @@ export function sourceForBuild(input?: string) {
   return url.href
 }
 
-// Enabling the native template is an explicit release decision. Private builds offer the ZIP.
-export function deployForBuild(input?: string) {
+export const upstream = 'https://github.com/itsmemeworks/padel-riot'
+
+// Use the public template unless the host chooses another project or explicitly disables it.
+export function deployForBuild(input: string = upstream) {
   if (!input?.trim()) return ''
   if (
     !/^https:\/\/(?:github\.com|gitlab\.com)\/[\w.-]+\/[\w.-]+$/.test(input) ||

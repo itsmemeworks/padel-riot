@@ -26,6 +26,14 @@ const read = (name) => readFileSync(name, 'utf8')
 const manifest = JSON.parse(read('package.json'))
 const lock = JSON.parse(read('package-lock.json'))
 assert.equal(manifest.private, true)
+const upstream = manifest.repository.url.replace(/^git\+/, '').replace(/\.git$/, '')
+const template = 'https://deploy.workers.cloudflare.com/?url=' + upstream
+assert.match(upstream, /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/)
+for (const doc of ['README.md', 'docs/cloudflare.md']) {
+  assert.ok(read(doc).includes('](' + template + ')'), doc + ' needs the project deploy button.')
+}
+assert.ok(read('SECURITY.md').includes('](' + upstream + '/security/advisories/new)'))
+assert.ok(read('shared/source.ts').includes("upstream = '" + upstream + "'"))
 assert.equal(manifest.license, 'AGPL-3.0-only')
 assert.match(read('LICENSE'), /GNU AFFERO GENERAL PUBLIC LICENSE/)
 assert.equal(manifest.version, lock.packages[''].version)

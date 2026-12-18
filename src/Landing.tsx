@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { standalone, sourceUrl, deployment } from './edition'
+import { upstream } from '../shared/source'
 import {
   ChevronRight,
   Bell,
@@ -420,15 +421,21 @@ export function Landing() {
         </main>
         <footer className="frame site-foot">
           <Brand />
-          <span>{standalone ? 'Offline demo' : 'Private beta'}</span>
+          <span>{standalone ? 'Offline demo' : 'Open source'}</span>
           <a href="#faq">FAQs</a>
           {standalone ? <a href="#demo/setup">Try setup</a> : <a href="#install">Self-host</a>}
           <a href="#demo">Demo</a>
           {standalone ? <a href="#demo/admin">Try admin</a> : <a href="#app">Open app</a>}
-          {sourceUrl && (
+          {sourceUrl ? (
             <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
               Source code
             </a>
+          ) : (
+            !standalone && (
+              <a href={upstream} target="_blank" rel="noopener noreferrer">
+                GitHub
+              </a>
+            )
           )}
         </footer>
       </div>
@@ -1008,7 +1015,7 @@ const faqs = [
     'Who can see our results?',
     standalone
       ? 'This demo uses fictional players. Changes stay in this browser. Reset the demo under My account before handing the device to anyone else.'
-      : 'Each squad has its own players, matches and results. New players need an invite and approval from the organiser. The hosted beta also needs site access. Everyone you see in the demo is fictional.',
+      : 'Each squad has its own players, matches and results. New players need an invite and approval from the organiser. Everyone you see in the demo is fictional.',
   ],
   [
     'Can I run my own version?',

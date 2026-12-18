@@ -1,10 +1,17 @@
 {
   "name": "padel-riot",
   "private": true,
-  "version": "0.1.0-beta.2",
+  "version": "0.1.0-beta.3",
   "description": "A private padel clubhouse for friends. One court, an open roster and a whole season of bragging rights.",
   "type": "module",
   "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itsmemeworks/padel-riot.git"
+  },
+  "bugs": {
+    "url": "https://github.com/itsmemeworks/padel-riot/issues"
+  },
   "engines": {
     "node": "^22.19.0 || >=24.0.0"
   },

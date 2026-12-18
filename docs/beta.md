@@ -1,4 +1,4 @@
-# Private beta playbook
+# Hosted pilot playbook
 
 The first question is whether another group can organise, play and confirm a match without the project owner helping. The second is whether the group comes back to look at the rivalry, prediction or Cup before the next booking.
 
@@ -26,7 +26,7 @@ Use fictional practice fixtures in the demo or a disposable test squad. Keep liv
 - Test a six-person withdrawal, a 16-player Cup, a contested result and a restore drill. Treat a reroll, a leaked prediction, a stale approval or cross-squad access as a release blocker.
 - Confirm owners can export the results, hand over the group, revoke devices and delete their squad. Explain recovery and backup retention to pilot groups.
 - Budget for D1 reads and connection time. Revisit the per-squad document and long-poll design before wider adoption. Measure the largest squad after a season with chat and photos.
-- Reconfirm the name, licence choice, credits, access model, privacy information and private reporting channel before any public launch. Review the complete Git history and release artefacts for private data. Keep publishing and changing repository visibility as separate owner decisions.
+- Check the access policy, backup retention, privacy information and private reporting channel before inviting other groups. Keep player data out of public issues, release artefacts and screenshots.
 
 ## Current boundaries
 

@@ -1,10 +1,8 @@
-# Security and privacy in the private beta
+# Security and privacy
 
 ## Report a problem
 
-During the private beta, contact the maintainer **@pete001** through the private channel used for your invitation. Keep suspected security problems out of issues, discussions and pull requests. If you have no direct contact, ask the organiser to put you in touch without describing the vulnerability.
-
-Once this repository is public and private reporting is enabled, use [GitHub’s private report form](https://github.com/pete001/padel-riot/security/advisories/new). If the form is unavailable, use the private contact above.
+Use [GitHub’s private report form](https://github.com/itsmemeworks/padel-riot/security/advisories/new). If the form is unavailable, ask the project maintainers to enable private vulnerability reports without including any details of the issue. Keep suspected vulnerabilities out of public issues, discussions and pull requests.
 
 If you are using a self-hosted installation, contact that operator too. Include the affected version, runtime, browser, steps with fictional data and what you expected. Keep live squad names, session cookies, invite and recovery links, access codes, push endpoints and database files out of reports.
 
@@ -12,7 +10,7 @@ Keep testing on a disposable local squad. Do not test another group’s data or 
 
 ## Supported versions
 
-During beta, fixes target the latest private candidate on `main`. Apply updates after a [verified backup](docs/archives.md#upgrade-an-existing-host). There are no maintained older release branches.
+During beta, fixes target the latest code on `main`. Apply updates after a [verified backup](docs/archives.md#upgrade-an-existing-host). There are no maintained older release branches.
 
 ## What the app checks
 

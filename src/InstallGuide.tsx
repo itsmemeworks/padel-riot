@@ -18,8 +18,9 @@ import {
 import { newInstallCode } from '../shared/install'
 import { Brand } from './ui'
 import { deployment } from './edition'
+import { upstream } from '../shared/source'
 
-const betaZip = 'https://github.com/pete001/padel-riot/archive/refs/heads/main.zip'
+const sourceZip = upstream + '/archive/refs/heads/main.zip'
 
 function TemplateLaunch({ url }: { url: string }) {
   const [code] = useState(newInstallCode)
@@ -74,9 +75,8 @@ export function InstallGuide() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
-  const template = !!deployment
-  const hasKit =
-    !template && typeof document !== 'undefined' && document.documentElement.dataset.riotKit === 'on'
+  const hasKit = typeof document !== 'undefined' && document.documentElement.dataset.riotKit === 'on'
+  const template = !hasKit && !!deployment
   const steps = template
     ? ([
         [
@@ -87,7 +87,7 @@ export function InstallGuide() {
         [
           Cloud,
           'Sign in and deploy',
-          'Cloudflare will ask you to connect GitHub or GitLab and make a copy. Keep your copy private. Use the suggested settings and paste your code in RIOT_SETUP_CODE.',
+          'Connect GitHub or GitLab. Make a private copy, choose a new D1 database and paste your code into RIOT_SETUP_CODE.',
         ],
         [
           Users,
@@ -117,7 +117,7 @@ export function InstallGuide() {
           [
             Laptop,
             'Use a Mac or Windows PC',
-            'Install Node.js 24 LTS first. Unzip the beta file and keep that folder. It’s how you can get back to the same installation.',
+            'Install Node.js 24 LTS first. Unzip the source file and keep that folder. It’s how you can get back to the same installation.',
           ],
           [
             FolderOpen,
@@ -145,7 +145,7 @@ export function InstallGuide() {
         <section className="setup-fields">
           <div className="setup-eyebrow">
             <Cloud size={18} />
-            Cloudflare {template ? '' : '· Private beta'}
+            Cloudflare
           </div>
           <div className="setup-intro">
             <h1>Your own clubhouse.</h1>
@@ -155,7 +155,19 @@ export function InstallGuide() {
             </p>
           </div>
           {template ? (
-            <TemplateLaunch url={deployment} />
+            <>
+              <TemplateLaunch url={deployment} />
+              <details className="setup-help">
+                <summary>No GitHub or GitLab account?</summary>
+                <p>
+                  <a href={sourceZip} rel="noreferrer">
+                    Download the desktop installer
+                  </a>{' '}
+                  and unzip it. With Node.js 24 installed, open “Install on Cloudflare” on Mac or
+                  Windows. It creates its own code.
+                </p>
+              </details>
+            </>
           ) : hasKit ? (
             <>
               <a className="btn primary" href="/cloudflare.html">
@@ -170,8 +182,8 @@ export function InstallGuide() {
               <details className="setup-help">
                 <summary>Prefer automatic database setup?</summary>
                 <p>
-                  With Node.js 24 and repository access,{' '}
-                  <a href={betaZip} rel="noreferrer">
+                  With Node.js 24,{' '}
+                  <a href={sourceZip} rel="noreferrer">
                     download the desktop installer
                   </a>
                   . Unzip it and open “Install on Cloudflare” for your computer.
@@ -180,14 +192,13 @@ export function InstallGuide() {
             </>
           ) : (
             <>
-              <a className="btn primary" href={betaZip} rel="noreferrer">
+              <a className="btn primary" href={sourceZip} rel="noreferrer">
                 <Download />
-                Download private beta
+                Download desktop installer
               </a>
               <p className="setup-note">
                 <ShieldCheck size={18} />
-                Sign in to GitHub with repository access, or use the ZIP your host gave you. The
-                Cloudflare template button needs a public repository.
+                Download the ZIP, extract it and keep the folder so you can reopen the installer.
               </p>
             </>
           )}

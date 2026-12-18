@@ -10,11 +10,13 @@ Only the organiser needs Cloudflare. Your friends just need a link and a nicknam
 
 ## Pick a route
 
-| What you have                          | Where to begin                                                                               |
-| -------------------------------------- | -------------------------------------------------------------------------------------------- |
-| A browser and the Padel Riot installer | [Browser setup](#browser-setup). Works during the private beta without GitHub or a terminal. |
-| The source ZIP and Node.js 24          | [Automatic setup](#automatic-setup). The desktop launcher creates the Worker and database.   |
-| A public template after release        | [Deploy to Cloudflare](#public-template). Keep this option for public source only.           |
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot)
+
+| What you have                          | Where to begin                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| GitHub or GitLab                       | [Deploy to Cloudflare](#public-template). The button creates a copy for you.               |
+| A browser and the Padel Riot installer | [Browser setup](#browser-setup). No Git account or terminal needed.                        |
+| The source ZIP and Node.js 24          | [Automatic setup](#automatic-setup). The desktop launcher creates the Worker and database. |
 
 Choose one route. Running two creates two separate clubs. The website will be reachable by link. Players must be approved to read the squad. If the site itself needs an access gate, follow the [private domain guide](worker.md) instead.
 
@@ -22,7 +24,7 @@ A small trial can start on the free plan. Check [Workers usage](https://develope
 
 ## Browser setup
 
-Open **Padel Riot Cloudflare** in a browser on your computer, or choose **Self-host → Start browser setup** on the private beta site. An organiser can use the HTML installer from the host even without access to the source repository. Open the HTML file itself, not a file preview.
+Open **Padel Riot Cloudflare** in a browser on your computer, or choose **Self-host → Start browser setup** on a site that includes the browser installer. Open the HTML file itself, not a file preview.
 
 1. **Save the code.** Copy the setup code to a password manager. Download the app ZIP and keep the installer tab open. The ZIP contains a way to check the code. It never contains the code itself. A reload creates a new pair. If you saved both, choose **I already have a ZIP and code** to resume the guide using the originals. The unlock screen shows the ZIP filename so you can check it matches.
 2. **Upload.** In [Cloudflare](https://dash.cloudflare.com/), open **Workers & Pages → Create application** and choose **Pages → Drag and drop your files**. Give the project a public-facing name, upload the unopened ZIP and deploy. Keep the new project open.
@@ -40,11 +42,11 @@ npm ci
 npm run build:kit
 ```
 
-The output is `build/installer/cloudflare.html`. Give approved testers the **HTML file** so each can generate their own ZIP. Keep this installer separate from your app’s public files. It contains a prebuilt copy of the server as well as the client. A reviewer can run `npm run test:e2e` to exercise the generated ZIP with a local Pages server.
+The output is `build/installer/cloudflare.html`. Give organisers the **HTML file** so each can generate their own ZIP. Keep this installer separate from your app’s public files. It contains a prebuilt copy of the server as well as the client. A reviewer can run `npm run test:e2e` to exercise the generated ZIP with a local Pages server.
 
 ## Automatic setup
 
-Download the approved private source ZIP or use a private checkout. [Install Node.js 24](https://nodejs.org/en/download) if needed. Unzip into a folder you plan to keep. On macOS, open **Install on Cloudflare.command**. On Windows, open **Install on Cloudflare.cmd**. Run only a trusted copy. If your computer blocks the launcher, the browser route also works.
+[Download the source ZIP](https://github.com/itsmemeworks/padel-riot/archive/refs/heads/main.zip) or use a local checkout. [Install Node.js 24](https://nodejs.org/en/download) if needed. Unzip into a folder you plan to keep. On macOS, open **Install on Cloudflare.command**. On Windows, open **Install on Cloudflare.cmd**. Run only a trusted copy. If your computer blocks the launcher, the browser route also works.
 
 1. Confirm the installation. Sign in to Cloudflare in the browser. The temporary Wrangler login requests account and user details, Worker script access and D1 access. These permissions cover more than one project. Only continue if you trust the installer.
 2. Pick your Cloudflare account if prompted. The installer gives the Worker and database unique names, applies the database updates and uploads the site. If Cloudflare needs a first `workers.dev` address for the account, set it up in **Workers & Pages**, then reopen the same installer.
@@ -87,12 +89,14 @@ That’s it. The person who usually replies “might be able to” now has two a
 
 ## Public template
 
-Cloudflare’s [Deploy button](https://developers.cloudflare.com/workers/platform/deploy-buttons/) requires public source. The private beta deliberately uses the routes above. Once the owner approves publication, set `VITE_RIOT_DEPLOY_REPO` on the website build to the public GitHub or GitLab project address, such as `https://github.com/pete001/padel-riot`. This turns on the native button at `#install`. It does not change repository visibility.
+1. **Save a setup code.** If you started on **Self-host**, save the generated code. If you started on GitHub, use a password manager to generate 24 random letters and numbers. Never reuse a password.
+2. **[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot).** Sign in to Cloudflare and connect GitHub or GitLab. Give the project a unique name and keep your new repository private. Choose a fresh D1 database for `DB`. Paste the code into the **RIOT_SETUP_CODE** secret.
+3. **Check and deploy.** Keep the build and deploy commands (`npm run build` and `npm run deploy`). Click **Deploy**. Once the build finishes, choose **Visit** and paste the same code. Follow [the five steps](#the-five-steps). Bookmark your site so you can get back to it without running the installer again.
 
-1. Open **Self-host** on the website. Save the code and choose **Deploy to Cloudflare**.
-2. Connect GitHub or GitLab. Make a private copy. Leave the suggested Worker and database bindings in place and paste the code into the **RIOT_SETUP_CODE** secret. Never use an account password here.
-3. Deploy and open **Visit**. Paste the same setup code and follow the wizard.
+The [Deploy button](https://developers.cloudflare.com/workers/platform/deploy-buttons/) copies this project into your Git account. Cloudflare connects that copy to your Worker. Review changes in your copy before pushing to its production branch.
 
 Cloudflare reads the empty secret declaration in `.env.example`, the binding descriptions in `package.json` and the resource placeholders in `wrangler.jsonc`. It replaces the D1 ID and supplies the selected secrets. The deploy command applies migrations by the stable binding name `DB` before publishing. The template’s primary `workers.dev` URL is on, and version preview URLs are off.
 
 For a modified build, follow [the source offer instructions](demo.md#offer-the-corresponding-source).
+
+For a different public template, set `VITE_RIOT_DEPLOY_REPO` at build time to its HTTPS GitHub or GitLab project URL. An explicitly empty value selects the desktop download. A bundled browser installer takes priority when present.

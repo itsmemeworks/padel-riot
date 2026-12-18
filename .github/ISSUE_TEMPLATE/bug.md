@@ -3,7 +3,7 @@ name: Something went wrong
 about: Tell us which bit of the match went sideways.
 ---
 
-If this could expose a player’s data or let someone access a squad, use [private reporting](https://github.com/pete001/padel-riot/blob/main/SECURITY.md) instead. Please leave out player names, personal details, codes, invites, real bookings and exports.
+If this could expose a player’s data or let someone access a squad, use [private reporting](https://github.com/itsmemeworks/padel-riot/blob/main/SECURITY.md) instead. Please leave out player names, personal details, codes, invites, real bookings and exports.
 
 **What happened?**
 

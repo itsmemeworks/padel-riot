@@ -84,34 +84,62 @@ test('an organiser rehearses every step with long names, back navigation and no 
   expect(live).toEqual([])
 })
 
-test('the private guide links to rehearsals and avoids offering a broken native deploy', async ({
+test('self-hosting keeps the code local and offers a rehearsal and alternative installers', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
   await page.goto('/#install')
   await expect(page.getByRole('heading', { name: 'Your own clubhouse.' })).toBeVisible()
-  if (!process.env.VITE_RIOT_DEPLOY_REPO) {
-    await expect(page.getByRole('link', { name: 'Download private beta' })).toHaveAttribute(
-      'href',
-      /github\.com\/.+\.zip$/,
-    )
-    await expect(page.locator('a[href^="https://deploy.workers.cloudflare.com"]')).toHaveCount(0)
+  const project = process.env.VITE_RIOT_DEPLOY_REPO ?? 'https://github.com/itsmemeworks/padel-riot'
+  const deploy = page.getByRole('link', { name: 'Deploy to Cloudflare' })
+  if (project.trim()) {
+    const code = page.getByLabel('Your private setup code')
+    await expect(code).toHaveAttribute('type', 'password')
+    await expect(code).toHaveValue(/^(?:[A-Z2-9]{4}-){5}[A-Z2-9]{4}$/)
+    const first = await code.inputValue()
+    await press(page, 'Show code')
+    await expect(code).toHaveAttribute('type', 'text')
+    await press(page, 'Hide code')
+    await expect(code).toHaveAttribute('type', 'password')
+    await expect(deploy).toHaveAttribute('href', 'https://deploy.workers.cloudflare.com/?url=' + project)
+    await expect(deploy).toHaveAttribute('rel', 'noreferrer')
+    expect(
+      await page.evaluate(
+        (value) =>
+          [
+            location.href,
+            JSON.stringify(localStorage),
+            JSON.stringify(sessionStorage),
+            ...Array.from(document.links, (a) => a.href),
+          ].some((s) => s.includes(value)),
+        first,
+      ),
+    ).toBe(false)
+    await page.reload()
+    await expect(code).not.toHaveValue(first)
+    await page.getByText('No GitHub or GitLab account?').click()
+  } else {
+    await expect(deploy).toHaveCount(0)
   }
+  await expect(page.getByRole('link', { name: /download (the )?desktop installer/i })).toHaveAttribute(
+    'href',
+    'https://github.com/itsmemeworks/padel-riot/archive/refs/heads/main.zip',
+  )
   await fits(page)
   await page.getByRole('link', { name: 'Try organiser setup first' }).click()
   await expect(page.getByText('Practice run', { exact: true })).toBeVisible()
-  if (!process.env.VITE_RIOT_DEPLOY_REPO) {
-    await page.evaluate(() => {
-      document.documentElement.dataset.riotKit = 'on'
-      location.hash = '#install'
-    })
-    await expect(page.getByRole('link', { name: 'Start browser setup' })).toHaveAttribute(
-      'href',
-      '/cloudflare.html',
-    )
-    await page.getByText('Prefer automatic database setup?').click()
-    await expect(page.getByRole('link', { name: 'download the desktop installer' })).toBeVisible()
-    await fits(page)
-  }
+  await page.evaluate(() => {
+    document.documentElement.dataset.riotKit = 'on'
+    location.hash = '#install'
+  })
+  await expect(page.getByRole('link', { name: 'Start browser setup' })).toHaveAttribute(
+    'href',
+    '/cloudflare.html',
+  )
+  await expect(deploy).toHaveCount(0)
+  await page.getByText('Prefer automatic database setup?').click()
+  await expect(page.getByRole('link', { name: 'download the desktop installer' })).toBeVisible()
+  await fits(page)
 })
 
 test('fresh Cloudflare installation, recovery after refresh, first booking and private return', async ({

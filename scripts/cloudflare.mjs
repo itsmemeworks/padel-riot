@@ -1,4 +1,4 @@
-// The private beta uses the same pinned Wrangler CLI and migrations as the public template.
+// The desktop launcher uses the same pinned Wrangler CLI and migrations as the public template.
 // Keep local state out of the source tree, browser storage, logs and static assets.
 import { createHash, randomBytes } from 'node:crypto'
 import {

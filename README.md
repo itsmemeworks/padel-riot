@@ -15,28 +15,21 @@
 
 One organiser needs a Cloudflare account. Everyone else needs an invite. If your group already has a name, you’ve finished the part most likely to take all evening.
 
-**Have the organiser kit?** Extract the ZIP and open **START HERE.html**. You can practise the five steps before signing in to Cloudflare.
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot)
 
-**[Start with the Cloudflare guide](docs/cloudflare.md).** The private beta includes a browser installer for anyone without GitHub or Node.js. You can also unzip the source on a computer with Node.js 24 and open **Install on Cloudflare** to create the app and database automatically.
+1. **Make your own copy.** Connect GitHub or GitLab, keep your copy private and choose a **new** D1 database.
+2. **Save your setup code.** Generate 24 random letters and numbers in a password manager. Paste them into `RIOT_SETUP_CODE`. Keep this code for yourself.
+3. **Deploy and visit.** Enter the same code on your new site. The organiser wizard takes you through your squad, house rules, recovery link and invitations. Send the group invite to your mates. The recovery link stays with you.
+
+[Cloudflare walkthrough](docs/cloudflare.md#public-template) · [Prefer a desktop installer?](docs/cloudflare.md#automatic-setup) · [Already have the organiser kit?](docs/cloudflare.md#browser-setup)
 
 ![The organiser adjusts the number of players in a new squad, with a live preview of the club pass.](docs/screens/setup.png)
-
-<details>
-<summary>Native template for the public release</summary>
-
-Cloudflare requires public source for its native button. Keep using [the private installer](docs/cloudflare.md#browser-setup) until that release.
-
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/pete001/padel-riot)
-
-When prompted, use a fresh, random 24-character secret for `RIOT_SETUP_CODE`. Save it privately. You’ll need it to unlock your new address.
-
-</details>
 
 ## Meet the Thursday Club
 
 Eight fictional players. Ninety-six matches. One ongoing disagreement about whether it hit the glass or the floor first.
 
-Try the [single-file offline demo](docs/demo.md), or run the [private beta](docs/beta.md) with Node.js 24 and npm. All the interactive links below open on your **local development server**.
+Try the [single-file offline demo](docs/demo.md), or run your own copy with Node.js 24 and npm. All the interactive links below open on your **local development server**.
 
 ```sh
 npm ci
@@ -118,4 +111,4 @@ The same React components drive both the website and the app. Shared TypeScript 
 
 Found a bug or got an idea? [Here’s how to get involved](CONTRIBUTING.md).
 
-**Private beta** · [AGPL-3.0-only](LICENSE) · [Third-party notices](public/notices.txt) · [Fictional portraits, artwork and fonts](docs/assets.md)
+**Open-source beta** · [AGPL-3.0-only](LICENSE) · [Third-party notices](public/notices.txt) · [Fictional portraits, artwork and fonts](docs/assets.md)
