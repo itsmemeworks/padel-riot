@@ -7,6 +7,12 @@ import { Demo } from './Demo'
 import './index.css'
 createRoot(document.getElementById('root')!).render(
   <Routes>
-    {(route) => (showcase && route === 'install' ? <InstallGuide /> : <Demo path={route.slice(5)} />)}
+    {(route) =>
+      showcase && (route === 'install' || route === 'install/practice') ? (
+        <InstallGuide practice={route === 'install/practice'} />
+      ) : (
+        <Demo path={route.slice(5)} />
+      )
+    }
   </Routes>,
 )

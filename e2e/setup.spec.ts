@@ -148,6 +148,7 @@ test('self-hosting keeps the code local and offers a rehearsal and alternative i
   await fits(page)
   await page.getByRole('link', { name: 'Try organiser setup first' }).click()
   await expect(page.getByText('Practice run', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Exit', exact: true })).toHaveAttribute('href', '#install')
   await page.evaluate(() => {
     document.documentElement.dataset.riotKit = 'on'
     location.hash = '#install'

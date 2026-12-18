@@ -12,7 +12,7 @@
 
 ## Get your squad online
 
-**[Practise the setup](https://itsmemeworks.github.io/padel-riot/#demo/setup)** with the Thursday Club. No account, no real invites. When you’re ready, one organiser needs a Cloudflare account and a GitHub or GitLab account. Everyone else just needs an invite.
+**[Practise the setup](https://itsmemeworks.github.io/padel-riot/#install/practice)** with the Thursday Club. No account, no real invites. Choose **Back to setup** when you finish. When you’re ready, one organiser needs a Cloudflare account and a GitHub or GitLab account. Everyone else just needs an invite.
 
 **[Get a setup code and launch Cloudflare](https://itsmemeworks.github.io/padel-riot/#install)** from your browser. Keep that tab open. Already have a code? Go straight to the template below.
 

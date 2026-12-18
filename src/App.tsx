@@ -23,7 +23,7 @@ export default function App({ route }: { route: string }) {
     navigator.serviceWorker.addEventListener('message', receive)
     return () => navigator.serviceWorker.removeEventListener('message', receive)
   }, [])
-  if (kind === 'install') return <InstallGuide />
+  if (kind === 'install') return <InstallGuide practice={route === 'install/practice'} />
   if (kind === 'demo') return <Demo path={route.slice(5)} />
   if (kind === 's' && /^[a-f0-9-]{36}$/.test(id || ''))
     return <Live key={id} id={id} path={route.split('/').slice(2).join('/')} />

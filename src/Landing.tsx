@@ -1106,7 +1106,7 @@ function Hosting() {
           <a className="btn primary tall" href="#install">
             Start Cloudflare setup
           </a>
-          <a className="host-rehearsal" href="#demo/setup">
+          <a className="host-rehearsal" href="#install/practice">
             Practise first
           </a>
         </div>

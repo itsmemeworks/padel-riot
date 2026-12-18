@@ -19,7 +19,7 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
       if (
         standalone &&
         !samplePair(path) &&
-        !(showcase && ['hosting', 'install'].includes(path)) &&
+        !(showcase && ['hosting', 'install', 'install/practice'].includes(path)) &&
         !/^(top|draw|numbers|replay|picks|cup|faq|demo(?:\/.*)?)?$/.test(path)
       ) {
         history.replaceState({}, '', location.pathname + '#top')

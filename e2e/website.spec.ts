@@ -75,8 +75,44 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(deploy).toHaveAttribute('href', deployForBuild())
   await expect(deploy).toHaveAttribute('rel', 'noreferrer')
   await expect(page.getByText(/Paste your code into RIOT_SETUP_CODE/)).toBeVisible()
-  await page.getByRole('link', { name: 'Try organiser setup first' }).click()
+  const practice = page.getByRole('link', { name: 'Try organiser setup first' })
+  const original = await code.inputValue()
+  await page.getByRole('button', { name: 'Show code' }).click()
+  await practice.click()
   await expect(page.getByText('Practice run', { exact: true })).toBeVisible()
+  await expect(code).toHaveCount(0)
+  await expect(page).toHaveURL(website + '#install/practice')
+  await page.getByRole('link', { name: 'Exit', exact: true }).click()
+  await expect(page).toHaveURL(website + '#install')
+  await expect(code).toHaveAttribute('type', 'password')
+  await expect(code).toHaveValue(original)
+  await practice.click()
+  for (const name of [
+    'Continue',
+    'Continue',
+    'Preview squad',
+    'Try saving the link',
+    'Continue to invites',
+  ])
+    await page.getByRole('button', { name, exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Exit', exact: true })).toHaveAttribute('href', '#install')
+  await page.getByRole('link', { name: 'Back to setup', exact: true }).click()
+  await expect(code).toHaveValue(original)
+  await practice.click()
+  await page.goBack()
+  await expect(code).toHaveValue(original)
+  expect(
+    await page.evaluate(
+      (value) =>
+        [
+          location.href,
+          JSON.stringify(history.state),
+          JSON.stringify(localStorage),
+          JSON.stringify(sessionStorage),
+        ].some((s) => s?.includes(value)),
+      original,
+    ),
+  ).toBe(false)
   await page.goto(website + '#numbers')
   const chat = page.locator('.thursday-chat')
   await page.getByRole('button', { name: /Maya against Finn,/ }).click()
@@ -85,6 +121,7 @@ test('the public website keeps the demo local and opens the right project and in
   await page.getByRole('button', { name: /Liv with Finn,/ }).click()
   await expect(chat).toContainText('both called “yours”')
   await page.goto(website + '#install')
+  await expect(code).not.toHaveValue(original)
   await expect(code).toHaveAttribute('type', 'password')
   await expect(deploy).toHaveAttribute('href', deployForBuild())
   expect(requests).toEqual([])

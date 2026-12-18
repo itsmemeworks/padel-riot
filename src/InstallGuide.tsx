@@ -15,14 +15,14 @@ import {
 } from 'lucide-react'
 import { newInstallCode } from '../shared/install'
 import { SetupCode } from './SetupCode'
+import { SetupDemo } from './Setup'
 import { Brand } from './ui'
 import { deployment } from './edition'
 import { upstream } from '../shared/source'
 
 const sourceZip = upstream + '/archive/refs/heads/main.zip'
 
-function TemplateLaunch({ url }: { url: string }) {
-  const [code] = useState(newInstallCode)
+function TemplateLaunch({ url, code }: { url: string; code: string }) {
   const input = useRef<HTMLTextAreaElement>(null)
   const [copied, set] = useState(false),
     [show, reveal] = useState(false),
@@ -50,8 +50,8 @@ function TemplateLaunch({ url }: { url: string }) {
         {copied ? 'Code copied' : 'Copy setup code'}
       </button>
       <p className="setup-note" role="status">
-        {manual && show ? 'Copy the selected code. ' : ''}Save it privately. It’s generated here in your
-        browser and disappears if you reload.
+        {manual && show ? 'Copy the selected code. ' : ''}Save it privately. It stays here during
+        practice. Reloading or leaving setup clears it.
       </p>
       <a className="btn primary" href={url} target="_blank" rel="noreferrer">
         <Cloud /> Deploy to Cloudflare
@@ -60,12 +60,16 @@ function TemplateLaunch({ url }: { url: string }) {
   )
 }
 
-export function InstallGuide() {
+export function InstallGuide({ practice = false }: { practice?: boolean }) {
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [])
+  }, [practice])
   const hasKit = typeof document !== 'undefined' && document.documentElement.dataset.riotKit === 'on'
   const template = !hasKit && !!deployment
+  // Keep this code for a trip through the rehearsal. Leaving the installer
+  // or reloading it discards it. The demo never receives the code.
+  const [code] = useState(() => (template ? newInstallCode() : ''))
+  if (practice) return <SetupDemo exit="#install" />
   const steps = template
     ? ([
         [
@@ -150,7 +154,7 @@ export function InstallGuide() {
           </div>
           {template ? (
             <>
-              <TemplateLaunch url={deployment} />
+              <TemplateLaunch url={deployment} code={code} />
               <details className="setup-help">
                 <summary>Prefer to skip the Git connection?</summary>
                 <p>
@@ -240,7 +244,7 @@ export function InstallGuide() {
               </li>
             ))}
           </ol>
-          <a href="#demo/setup" className="btn ghost">
+          <a href="#install/practice" className="btn ghost">
             <FlaskConical />
             Try organiser setup first
           </a>

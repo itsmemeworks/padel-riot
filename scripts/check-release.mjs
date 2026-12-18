@@ -37,7 +37,7 @@ assert.ok(read('shared/source.ts').includes("upstream = '" + upstream + "'"))
 const homepage = manifest.homepage
 assert.match(homepage, /^https:\/\/[\w.-]+\.github\.io\/[\w.-]+\/$/)
 assert.ok(read('shared/source.ts').includes("website = '" + homepage + "'"))
-for (const suffix of ['', '#demo', '#numbers', '#demo/setup', '#install']) {
+for (const suffix of ['', '#demo', '#numbers', '#install/practice', '#install']) {
   assert.ok(read('README.md').includes('](' + homepage + suffix + ')'), 'Missing public link ' + suffix)
 }
 for (const templateName of ['bug.md', 'idea.md']) {

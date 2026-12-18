@@ -26,7 +26,8 @@ import { SetupCode } from './SetupCode'
 import { Brand, Share, Toggle, Burst, download, counted } from './ui'
 
 type ClubCard = { name: string; admin: string; settings: Preferences }
-type StepProps = { club: ClubCard; demo?: boolean }
+type PracticeProps = { demo?: boolean; demoExit?: '#install' }
+type StepProps = PracticeProps & { club: ClubCard }
 const stages = ['Squad', 'Court', 'Rules', 'Recovery', 'Invite']
 
 // A live club pass. The miniature court always has four positions, regardless of roster size.
@@ -154,12 +155,12 @@ export function CreateSquad({
   check,
   onCreate,
   demo = false,
+  demoExit,
   missing = false,
-}: {
+}: PracticeProps & {
   initialCode?: string
   check?: (code: string) => Promise<void>
   onCreate: (club: ClubCard, setup?: string) => Promise<void>
-  demo?: boolean
   missing?: boolean
 }) {
   const [club, setClub] = useState<ClubCard>({
@@ -224,7 +225,7 @@ export function CreateSquad({
     }
   }
   return (
-    <SetupFrame club={club} step={step} demo={demo} exit={demo ? '#demo/admin' : '#app'}>
+    <SetupFrame club={club} step={step} demo={demo} exit={demo ? demoExit || '#demo/admin' : '#app'}>
       <form onSubmit={submit} className="setup-fields">
         {step === 0 && (
           <>
@@ -461,12 +462,13 @@ export function RecoveryStep({
   refresh,
   next,
   demo = false,
+  demoExit,
 }: StepProps & { link: string; next: () => void; refresh?: () => Promise<void> }) {
   const [saved, mark] = useState(false),
     [busy, wait] = useState(false),
     [error, fail] = useState('')
   return (
-    <SetupFrame club={club} step={4} demo={demo}>
+    <SetupFrame club={club} step={4} demo={demo} exit={demoExit}>
       <div className="setup-fields">
         <div className="setup-eyebrow">
           <CircleCheck size={17} />
@@ -557,9 +559,10 @@ export function InvitesStep({
   children,
   base,
   demo = false,
+  demoExit,
 }: StepProps & { children: ReactNode; base: string }) {
   return (
-    <SetupFrame club={club} step={5} demo={demo} exit={base}>
+    <SetupFrame club={club} step={5} demo={demo} exit={demoExit || base}>
       <div className="setup-fields setup-invites">
         <Intro title="Get the group in.">
           Send the invite to your group chat. Ask each player for their four digits privately, then
@@ -567,8 +570,8 @@ export function InvitesStep({
         </Intro>
         {children}
         <div className="setup-actions">
-          <a href={base} className="btn soft">
-            {demo ? 'Explore demo' : 'Go to squad'}
+          <a href={demoExit || base} className="btn soft">
+            {demoExit ? 'Back to setup' : demo ? 'Explore demo' : 'Go to squad'}
           </a>
           <a href={base + '/book'} className="btn primary">
             <CalendarPlus />
@@ -579,7 +582,7 @@ export function InvitesStep({
     </SetupFrame>
   )
 }
-export function SetupDemo() {
+export function SetupDemo({ exit }: { exit?: '#install' }) {
   const [club, create] = useState<ClubCard>(),
     [invites, start] = useState(false),
     [sample, send] = useState(false),
@@ -588,14 +591,16 @@ export function SetupDemo() {
     return (
       <CreateSquad
         demo
+        demoExit={exit}
         onCreate={async (data) => {
           create(data)
         }}
       />
     )
-  if (!invites) return <RecoveryStep demo club={club} link="example" next={() => start(true)} />
+  if (!invites)
+    return <RecoveryStep demo demoExit={exit} club={club} link="example" next={() => start(true)} />
   return (
-    <InvitesStep club={club} demo base="#demo">
+    <InvitesStep club={club} demo demoExit={exit} base="#demo">
       <div className="setup-vault">
         <span>
           <MessageCircle size={18} />
