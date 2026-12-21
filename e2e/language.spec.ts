@@ -57,6 +57,15 @@ test('the offline website, setup and demo share a language without losing the se
     'https://cloud.padelriot.app/?lang=es',
   )
   await expect(page.locator('.host-future')).toContainText('1,49 £')
+  await language.selectOption('en')
+  await expect(page.locator('.public-nav .app-link')).toHaveAttribute(
+    'href',
+    'https://cloud.padelriot.app/?lang=en',
+  )
+  await expect(page.locator('.lead .new-squad')).toHaveAttribute(
+    'href',
+    'https://cloud.padelriot.app/?lang=en#create',
+  )
   expect(errors).toEqual([])
   expect(requests).toHaveLength(1)
 })

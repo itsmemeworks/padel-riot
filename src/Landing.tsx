@@ -1,5 +1,5 @@
 import { stepView, useMode } from './Plan'
-import { LanguagePicker, tr, phrase, language } from './language'
+import { LanguagePicker, tr, phrase, languageQuery } from './language'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { cloud, standalone, sourceUrl, deployment, showcase } from './edition'
 import { upstream, website, cloudSite } from '../shared/source'
@@ -43,7 +43,7 @@ import { RivalryGrid, type Versus } from './Rivalries'
 import { beat, enableSound } from './sound'
 // Carry only the selected language. Private links and setup codes stay in their original tab.
 function hostedLink(site: string, page: 'app' | 'create' | 'hosting') {
-  return site + (language() === 'en' ? '' : '?lang=' + language()) + (page === 'app' ? '' : '#' + page)
+  return site + languageQuery() + (page === 'app' ? '' : '#' + page)
 }
 const club = sampleHistory(1797508800000)
 const table = leaderboard(club.players, club.games)

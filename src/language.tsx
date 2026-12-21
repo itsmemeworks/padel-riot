@@ -33,6 +33,7 @@ function loadWords(code: Language): Words | Promise<Words> {
 }
 const preference = 'riot:language'
 let current: Language = 'en'
+let explicitChoice = false
 let words: Words = {}
 let revision = 0
 const subscribers = new Set<() => void>()
@@ -54,18 +55,24 @@ function supported(tag?: string | null): Language | undefined {
 }
 function initialLanguage(): Language {
   const link = supported(new URLSearchParams(location.search).get('lang'))
-  if (link) return link
-  try {
-    const saved = supported(localStorage.getItem(preference))
-    if (saved) return saved
-  } catch {
-    /* Storage can be disabled on a local file. */
+  let chosen = link
+  if (!chosen) {
+    try {
+      chosen = supported(localStorage.getItem(preference))
+    } catch {
+      /* Storage can be disabled on a local file. */
+    }
   }
+  explicitChoice = Boolean(chosen)
+  if (chosen) return chosen
   return navigator.languages?.map(supported).find(Boolean) || supported(navigator.language) || 'en'
 }
 let format = 'en-GB'
 export const locale = () => format
 export const language = () => current
+// Cloud and the website have separate settings. An explicit English selection
+// must also survive the trip when the other host defaults to another language.
+export const languageQuery = () => (current === 'en' && !explicitChoice ? '' : '?lang=' + current)
 const defaultTitle = () =>
   standalone
     ? showcase
@@ -87,6 +94,7 @@ async function changeLanguage(next: Language, remember = true) {
   document.documentElement.lang = next === 'en' ? 'en-GB' : localTag || next
   if (!remember || document.title === prevTitle) resetTitle()
   if (remember) {
+    explicitChoice = true
     try {
       localStorage.setItem(preference, next)
     } catch {
