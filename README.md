@@ -1,16 +1,16 @@
 # Padel Riot
 
-**A self-hosted padel league for 4–16 mates.** Book one court, rotate the four, draw the pairs and keep score. The bench gets a prediction league of its own.
+**A private padel league for the people you already play with.** Book a court as usual. Find out who’s in, give everyone a fair turn, draw the pairs and keep the score. Even the person sitting out gets a prediction league.
+
+**[Start a squad in the free Cloud beta](https://cloud.padelriot.app/#create)** · **[Try the demo](https://padelriot.app/#demo)** · **[Self-host for free](#self-host-on-cloudflare)** · [Visit the website](https://padelriot.app/)
 
 > **Maya** · [That smash of yours](https://padelriot.app/#numbers/rivals/maya/finn) won us about six points tonight.<br />
 > **Finn** · I was playing against you.<br />
 > **Maya** · I know.
 
-**[Visit the website](https://padelriot.app/)** · **[Try the demo](https://padelriot.app/#demo)** · **[Self-host on Cloudflare](https://padelriot.app/#install)** · **[Meet the community](https://github.com/itsmemeworks/padel-riot/discussions/5)** · **[Make a first contribution](CONTRIBUTING.md#your-first-contribution)**
+[![The live Padel Riot website with Create a squad, Try the demo and two pairs in the team reveal.](docs/screens/cover.png)](https://padelriot.app/)
 
-![Good mates. Bad losers. The animated Padel Riot website showing two pairs in the team reveal.](docs/screens/cover.png)
-
-**[Pruébalo en español](https://padelriot.app/?lang=es#demo)** · [Sortea las parejas](https://padelriot.app/?lang=es#draw) · [Configura tu grupo](https://padelriot.app/?lang=es#install/practice)
+**[Crea tu grupo gratis durante la beta](https://cloud.padelriot.app/?lang=es#create)** · [Prueba la demo](https://padelriot.app/?lang=es#demo) · [Sortea las parejas](https://padelriot.app/?lang=es#draw) · [Instálalo en Cloudflare](https://padelriot.app/?lang=es#install)
 
 [English](https://padelriot.app/?lang=en) · [Español](https://padelriot.app/?lang=es) · [Italiano](https://padelriot.app/?lang=it) · [Français](https://padelriot.app/?lang=fr) · [Português](https://padelriot.app/?lang=pt) · [Nederlands](https://padelriot.app/?lang=nl) · [Deutsch](https://padelriot.app/?lang=de) · [Svenska](https://padelriot.app/?lang=sv) · [Dansk](https://padelriot.app/?lang=da) · [Suomi](https://padelriot.app/?lang=fi)
 
@@ -18,9 +18,24 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 ## Get your squad online
 
-**Choose how to self-host.** [Take the code from GitHub](https://github.com/itsmemeworks/padel-riot) and [run it yourself](docs/cloudflare.md), or use the [one-click Cloudflare installer](https://padelriot.app/#install). Your organiser runs one squad of 4–16 players, installs new releases and looks after backups. Everyone gets the same draws, predictions, score reviews, player stats, Cups and Wrapped.
+**Organising the next game?** [Create a squad on Cloud](https://cloud.padelriot.app/#create) in your browser. Name the squad, choose your court time zone and save your organiser recovery link privately. Send **only the squad invite** to your mates. Match each nickname and four-digit code before approving. [See the first-match guide](docs/organiser.md).
 
-[Compare hosting and match features](https://padelriot.app/#hosting) if you’d prefer us to handle upgrades, backups and private support.
+**Invited by a mate?** Open their private link or [paste their message](https://cloud.padelriot.app/#app) for a Cloud squad. If they host their own copy, use the address they sent you. Already signed in? [Open Cloud](https://cloud.padelriot.app/).
+
+|                      | Padel Riot Cloud                                                            | Open source on your own host                                                                   |
+| -------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Get started          | [Free beta, no card](https://cloud.padelriot.app/#create)                   | [Deploy on Cloudflare](https://padelriot.app/self-host) or [use Node.js](docs/self-hosting.md) |
+| Players              | No squad size limit. Play in multiple squads                                | 4–16 per squad. One squad per Cloudflare installation                                          |
+| Game night           | Rotation, locked draws, predictions, score reviews, stats, Cups and Wrapped | The same match features                                                                        |
+| Upgrades and backups | We handle them                                                              | You install updates and keep backups                                                           |
+| Help                 | Private replies in **My account → Cloud support**                           | [GitHub Discussions](https://github.com/itsmemeworks/padel-riot/discussions)                   |
+| Cost                 | Free throughout beta. No automatic charges                                  | No Padel Riot subscription. Your provider’s costs may apply                                    |
+
+**After beta** we plan to charge **£1.49 per player per month** on Cloud. Joining, organising and adding bookings stay free. To record a result, only the four who played will each need a pass. One pass covers all your linked Cloud squads. [Compare the options](https://padelriot.app/hosting) · [Cloud privacy and deletion](https://cloud.padelriot.app/about)
+
+## Self-host on Cloudflare
+
+This repository is the open-source edition. [Start with the one-click Cloudflare installer](https://padelriot.app/self-host) or [run the code yourself](#run-it-on-your-computer). You control the data. [Optional usage counts](docs/usage-counts.md) are off by default.
 
 **[Practise the setup](https://padelriot.app/#install/practice)** with the Thursday Club. No account, no real invites. Choose **Back to setup** when you finish. When you’re ready, one organiser needs a Cloudflare account and a GitHub or GitLab account. Everyone else just needs an invite.
 
@@ -34,10 +49,6 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 **[Give it your squad’s voice](docs/squad-style.md).** Add a badge, choose your colours and trim your mate’s “Leave it!” for the team draw. The app can’t promise they’ll leave it. Everyone chooses whether to hear the clips. Keep your private pack when you update or change hosts. [Try the editor](https://padelriot.app/#demo/style).
 
-**Prefer to skip hosting?** [Create a squad on Padel Riot Cloud](https://cloud.padelriot.app/#create). Cloud is free during the beta. There’s no card, no automatic charge and no squad size limit. After beta we plan to charge **£1.49 per player per month**. Set up your squad, invite friends, book courts and draw teams for free. Only the four who played will need passes to record a result. One pass covers your linked Cloud squads. Self-hosting stays free.
-
-**Keeping your own clubhouse?** This open-source edition supports up to 16 players with no Padel Riot subscription. Your host may charge for infrastructure. [Optional usage counts](docs/usage-counts.md) start off. Only your organiser can opt in.
-
 [Cloudflare walkthrough](docs/cloudflare.md#public-template) · [Prefer a desktop installer?](docs/cloudflare.md#automatic-setup) · [Already have the organiser kit?](docs/cloudflare.md#browser-setup)
 
 ![The organiser adjusts the number of players in a new squad, with a live preview of the club pass.](docs/screens/setup.png)
@@ -46,7 +57,7 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 Eight fictional players. Ninety-six matches. One ongoing disagreement about whether it hit the glass or the floor first.
 
-Open [the website](https://padelriot.app/) and press **Play the draw**. Turn the sound on for the countdown, pick the final score and watch the sets. You can **Replay** the draw if you missed it. If you’re on your third replay, yes, those really are the teams.
+[Play the draw](https://padelriot.app/#draw). Turn the sound on for the countdown, pick the final score and watch the sets. You can **Replay** the draw if you missed it. If you’re on your third replay, yes, those really are the teams.
 
 <p align="center">
   <img width="31%" src="docs/screens/draw.jpg" alt="The five players orbit the draw as the four places fill up.">
@@ -152,6 +163,6 @@ The same React components drive both the website and the app. Shared TypeScript 
 
 [Report a problem](https://github.com/itsmemeworks/padel-riot/issues/new?template=bug.md), [suggest an idea](https://github.com/itsmemeworks/padel-riot/issues/new?template=idea.md) or [make your first edit](CONTRIBUTING.md#your-first-contribution) in the browser. A clearer sentence in the setup guide is a useful contribution. Leave real squad data out of public posts. For private reports, see [Security](SECURITY.md).
 
-[What’s new](CHANGELOG.md) · [Organiser’s guide](docs/organiser.md) · [Hosting guide](docs/self-hosting.md) · [Contributing](CONTRIBUTING.md)
+[Meet the community](https://github.com/itsmemeworks/padel-riot/discussions/5) · [What’s new](CHANGELOG.md) · [Organiser’s guide](docs/organiser.md) · [Hosting guide](docs/self-hosting.md) · [Contributing](CONTRIBUTING.md)
 
 **Open-source beta** · [AGPL-3.0-only](LICENSE) · [Third-party notices](public/notices.txt) · [Fictional portraits, artwork and fonts](docs/assets.md)

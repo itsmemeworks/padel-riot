@@ -2,9 +2,9 @@
 
 ## On main
 
+- [Start a free Cloud squad](https://cloud.padelriot.app/#create) directly from the website. Already invited? [Join or sign in](https://cloud.padelriot.app/#app). Open **My account → Cloud support** for private help.
 - [Compare Cloud and self-hosting](https://padelriot.app/#hosting), see match features during setup and practise organising before inviting anyone.
 - Copy a private invite link or ready-to-send message. Use your device’s share menu where available or open an email draft. New players can copy their approval code to send privately.
-
 - Keep the free open-source edition on your own server or [try the hosted beta](https://cloud.padelriot.app/). The two installations have separate squads and sign-ins.
 - Use a compatible mobile client with your own HTTPS server. The same organiser approvals, single-use links, locked draws and score reviews apply across devices.
 - [Share usage counts](docs/usage-counts.md) if your group wants to help us improve Padel Riot. The organiser can opt in at setup or in Admin. The default is off.

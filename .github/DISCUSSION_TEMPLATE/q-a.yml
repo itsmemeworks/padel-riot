@@ -3,6 +3,7 @@ body:
     attributes:
       value: |
         Ask in the language you play in. A sentence or two is fine.
+        For private help with a Cloud squad, open **My account → Cloud support** in [the app](https://cloud.padelriot.app/).
         This page is public. Leave out names, invite links, setup codes and recovery links.
         For a security concern, [report it privately](https://github.com/itsmemeworks/padel-riot/security/advisories/new).
   - type: textarea

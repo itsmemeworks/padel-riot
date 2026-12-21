@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Get private help with a Cloud squad
+    url: https://cloud.padelriot.app/
+    about: Open My account → Cloud support to ask a question and see replies.
   - name: Ask a question
     url: https://github.com/itsmemeworks/padel-riot/discussions/new?category=q-a
     about: Get help with setup, joining a squad or playing a match.

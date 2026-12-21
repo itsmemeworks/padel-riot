@@ -42,6 +42,21 @@ assert.ok(read('shared/source.ts').includes("website = '" + homepage + "'"))
 for (const suffix of ['', '#demo', '#numbers', '#install/practice', '#install']) {
   assert.ok(read('README.md').includes('](' + homepage + suffix + ')'), 'Missing public link ' + suffix)
 }
+// Public setup and join links must lead to the same live installation in both guides.
+for (const doc of ['README.md', 'docs/organiser.md']) {
+  const text = read(doc)
+  for (const path of ['#create', '#app', 'about']) {
+    assert.ok(
+      text.includes('](https://cloud.padelriot.app/' + path + ')'),
+      doc + ' needs the Cloud link for ' + path,
+    )
+  }
+  assert.doesNotMatch(
+    text,
+    /https:\/\/(?:beta\.padelriot\.app|itsmemeworks\.github\.io)\//i,
+    doc + ' must link directly to the current public sites.',
+  )
+}
 for (const templateName of ['bug.md', 'idea.md']) {
   assert.ok(files.has('.github/ISSUE_TEMPLATE/' + templateName))
   const link = '](' + upstream + '/issues/new?template=' + templateName + ')'

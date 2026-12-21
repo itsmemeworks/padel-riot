@@ -1,4 +1,6 @@
-# Hosted pilot playbook
+# Testing the free beta
+
+[Start a Cloud squad](https://cloud.padelriot.app/#create) · [Try the demo](https://padelriot.app/#demo) · [Install your own copy](cloudflare.md) · [First game guide](organiser.md)
 
 The first question is whether another group can organise, play and confirm a match without the project owner helping. The second is whether the group comes back to look at the rivalry, prediction or Cup before the next booking.
 
@@ -6,7 +8,7 @@ The first question is whether another group can organise, play and confirm a mat
 
 A good sign is someone opening the table unprompted on Friday morning. An even better sign is someone doing that after a loss.
 
-After the owner chooses who can take part, start with three different groups. Include a four-player group, a group of five that rotates every week and a larger squad with several reserves. Ask each organiser to nominate a second person who can test device linking.
+Anyone can start a Cloud squad during the free beta. For a small trial, start with three groups. Include a four-player group, a group of five that rotates every week and a larger squad with several reserves. Ask each organiser to nominate a second person who can test device linking.
 
 | Moment            | What to try                                                                                   | What to watch for                                                                        |
 | ----------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -30,9 +32,11 @@ Use fictional practice fixtures in the demo or a disposable test squad. Keep liv
 
 ## Current boundaries
 
-One regular squad per clubhouse, 4–16 active members, four players per match, a squad time zone and an optional override for each match. One browser can belong to several squads. There is no venue marketplace, simultaneous multi-court schedule, two-way Playtomic sync, billing, mail delivery or public player search. A lost non-organiser account with no remaining linked session has no automatic account recovery. A replacement profile does not inherit the old player’s results.
+Cloud has no squad size limit and supports multiple squads. The open-source edition supports 4–16 players per squad, with one squad per Cloudflare installation. Both use four players per match, a squad time zone and an optional override per booking. There is no venue marketplace, simultaneous multi-court schedule, two-way Playtomic sync, billing, mail delivery or public player search. A lost non-organiser account with no remaining linked session has no automatic account recovery. A replacement profile does not inherit the old player’s results.
 
 ### Feedback to send privately
+
+For a Cloud squad, use **My account → Cloud support**. For a self-hosted squad, contact the organiser.
 
 > Which device and browser did you use? What were you trying to do? What happened instead? Which part would you show the group again? Please leave out names, private links, booking references and screenshots of other people’s messages.
 

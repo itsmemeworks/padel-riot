@@ -12,7 +12,7 @@ How many people have actually got four players together and finished a match? An
 
 ## When the switch is on
 
-Your **server** sends a snapshot to [Padel Riot Cloud](https://cloud.padelriot.app/about.html). It goes to the fixed `/api/counts` endpoint. Players’ browsers do not contact a tracking service. The report contains only the following fields.
+Your **server** sends a snapshot to [Padel Riot Cloud](https://cloud.padelriot.app/about). It goes to the fixed `/api/counts` endpoint. Players’ browsers do not contact a tracking service. The report contains only the following fields.
 
 | Field                                    | What it tells us                                                                                                                                                           |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
