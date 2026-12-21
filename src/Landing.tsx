@@ -1,6 +1,7 @@
-import { LanguagePicker, tr, phrase } from './language'
+import { stepView, useMode } from './Plan'
+import { LanguagePicker, tr, phrase, language } from './language'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { standalone, sourceUrl, deployment, showcase } from './edition'
+import { cloud, standalone, sourceUrl, deployment, showcase } from './edition'
 import { upstream } from '../shared/source'
 import { GitHubMark } from './GitHubMark'
 import {
@@ -275,6 +276,10 @@ function Exhibition({ paused }: { paused: boolean }) {
 export function Landing({ linkedPair }: { linkedPair?: Versus }) {
   const [paused, setPaused] = useState(false),
     [menu, setMenu] = useState(false)
+  const mode = useMode()
+  useEffect(() => {
+    stepView('welcome')
+  }, [])
   const [size, setSize] = useState(5),
     [order, pick] = useState<string[]>([]),
     [film, watch] = useState<'' | 'bench' | 'teams'>('')
@@ -428,7 +433,11 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
                     <i />
                     <i />
                   </span>
-                  {tr('PADEL FOR FRIENDS')}
+                  {cloud
+                    ? mode === 'beta'
+                      ? tr('CLOUD · FREE BETA')
+                      : 'PADEL RIOT CLOUD'
+                    : tr('PADEL FOR FRIENDS')}
                 </div>
                 <h1>
                   {tr('Good mates.')}
@@ -441,21 +450,59 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
                   )}
                 </p>
                 <div className="cta">
-                  <button
-                    className="btn primary tall"
-                    onClick={() => start(size === 4 ? 'teams' : 'bench')}
-                  >
-                    <Play fill="currentColor" />
-                    {tr('Play the draw')}
-                  </button>
+                  {cloud ? (
+                    <a className="btn primary tall" href="#create">
+                      <Users />
+                      {tr('Create a squad')}
+                    </a>
+                  ) : (
+                    <button
+                      className="btn primary tall"
+                      onClick={() => start(size === 4 ? 'teams' : 'bench')}
+                    >
+                      <Play fill="currentColor" />
+                      {tr('Play the draw')}
+                    </button>
+                  )}
                   <a className="btn ghost tall" href="#demo">
                     {tr('Try the demo')}
                   </a>
                 </div>
                 <div className="micro">
                   <Users size={18} />
-                  {tr('4–16 players')} <i /> {tr('One court')} <i /> {tr('No download')}
+                  {cloud ? tr('No squad size limit') : tr('4–16 players')} <i />{' '}
+                  {cloud && mode === 'beta' ? tr('No card needed') : tr('One court')} <i />{' '}
+                  {tr('No download')}
                 </div>
+                {cloud && (
+                  <div className="launch-terms">
+                    <b>
+                      {mode === 'beta'
+                        ? tr('Free beta. No automatic charges.')
+                        : tr('£1.49 per player per month.')}
+                    </b>{' '}
+                    {mode === 'beta'
+                      ? tr('After the beta, £1.49 per player per month.')
+                      : tr(
+                          'Set up and book for free. Only the four on court need a pass to record a score.',
+                        )}{' '}
+                    <a
+                      href={
+                        'https://itsmemeworks.github.io/padel-riot/' +
+                        (language() === 'en' ? '' : '?lang=' + language()) +
+                        '#hosting'
+                      }
+                      rel="noreferrer"
+                    >
+                      {tr('Free self-hosting')}
+                    </a>
+                  </div>
+                )}
+                {showcase && (
+                  <div className="launch-terms">
+                    <a href="#hosting">{tr('Free self-hosting')} / Padel Riot Cloud →</a>
+                  </div>
+                )}
               </div>
               <Exhibition paused={frozen} />
               <button
@@ -502,7 +549,11 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
         </main>
         <footer className="frame site-foot">
           <Brand />
-          <span>{standalone && !showcase ? tr('Offline demo') : tr('Open source')}</span>
+          {cloud ? (
+            <a href="/about.html">{mode === 'beta' ? tr('About the beta') : tr('Your player pass')}</a>
+          ) : (
+            <span>{standalone && !showcase ? tr('Offline demo') : tr('Open source')}</span>
+          )}
           <a href="#faq">{tr('FAQs')}</a>
           {standalone && !showcase ? (
             <a href="#demo/setup">{tr('Try setup')}</a>
@@ -1184,7 +1235,7 @@ function Hosting() {
       <div className="host-choices">
         <div className="self-choice">
           <Cloud size={34} aria-hidden="true" />
-          <h3>{tr('Self-host on Cloudflare')}</h3>
+          <h3>{tr('Free self-hosting')}</h3>
           <p>
             {tr(
               'Get a setup code, deploy your copy and invite your mates. Your league stays in your Cloudflare account.',
@@ -1200,13 +1251,25 @@ function Hosting() {
         <div className="host-future">
           <div>
             <h3>Padel Riot Cloud</h3>
-            <span>{tr('Coming soon')}</span>
+            <span>{tr('Free beta')}</span>
           </div>
           <p>
-            {tr(
-              'We’ll run the league for you. You can get back to deciding whether it hit the floor or the glass first.',
-            )}
+            <strong>{tr('Free beta. No automatic charges.')}</strong>{' '}
+            {tr('After the beta, £1.49 per player per month.')}{' '}
+            {tr('Set up and book for free. Only the four on court need a pass to record a score.')}
           </p>
+          <a
+            className="btn primary tall"
+            href={
+              'https://padel-riot-cloud.pete-cheyne.workers.dev/' +
+              (language() === 'en' ? '' : '?lang=' + language()) +
+              '#create'
+            }
+            rel="noreferrer"
+          >
+            {tr('Create a squad')}
+            <ChevronRight size={18} />
+          </a>
         </div>
       </div>
     </section>

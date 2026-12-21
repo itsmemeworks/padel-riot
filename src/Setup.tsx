@@ -1,3 +1,5 @@
+import { CloudTerms, ShareUsage, stepView } from './Plan'
+import { cloud } from './edition'
 import { shortLabel, problemText, LanguagePicker, tr, phrase } from './language'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
@@ -46,7 +48,7 @@ function ClubPass({ club, ready }: StepProps & { ready: boolean }) {
           <span className="pass-light" />
           {ready ? tr('Squad live') : tr('Squad preview')}
         </span>
-        <span>01 / {String(capacity).padStart(2, '0')}</span>
+        <span>{capacity ? '01 / ' + String(capacity).padStart(2, '0') : tr('No squad size limit')}</span>
       </div>
       <div className="pass-title">
         <strong className={name.length > 24 ? 'long' : name.length > 13 ? 'medium' : ''}>
@@ -77,7 +79,7 @@ function ClubPass({ club, ready }: StepProps & { ready: boolean }) {
           {phrase('{0} · Organiser', <b>{admin.trim() || tr('You')}</b>)}
         </span>
         <div className="pass-spots" aria-hidden="true">
-          {Array.from({ length: capacity }, (_, i) => (
+          {Array.from({ length: capacity || 4 }, (_, i) => (
             <i key={i} />
           ))}
         </div>
@@ -95,9 +97,10 @@ function SetupFrame({
 }: StepProps & { step: number; children: ReactNode; exit?: string }) {
   const main = useRef<HTMLDivElement>(null)
   useEffect(() => {
+    if (!demo) stepView(['', 'details', 'preferences', 'review', 'recovery', 'invites'][step] || '')
     window.scrollTo(0, 0)
     main.current?.querySelector('h1')?.focus({ preventScroll: true })
-  }, [step])
+  }, [step, demo])
   return (
     <main className="app organiser">
       <header className="setup-mast">
@@ -160,16 +163,22 @@ export function CreateSquad({
   demo = false,
   demoExit,
   missing = false,
+  canReport = false,
 }: PracticeProps & {
   initialCode?: string
   check?: (code: string) => Promise<void>
-  onCreate: (club: ClubCard, setup?: string) => Promise<void>
+  canReport?: boolean
+  onCreate: (club: ClubCard, setup?: string, shareUsage?: boolean) => Promise<void>
   missing?: boolean
 }) {
   const [club, setClub] = useState<ClubCard>({
     name: demo ? 'The Thursday Club' : '',
     admin: demo ? tr('Alex') : '',
-    settings: { ...defaults, venue: demo ? 'Riverside Padel' : '' },
+    settings: {
+      ...defaults,
+      capacity: cloud && !demo ? 0 : defaults.capacity,
+      venue: demo ? 'Riverside Padel' : '',
+    },
   })
   const [step, advance] = useState(check && !initialCode ? 0 : 1),
     [busy, setBusy] = useState(false),
@@ -182,6 +191,8 @@ export function CreateSquad({
   const zip = upload && /^Padel-Riot-[0-9a-f]{6}\.zip$/.test(upload) ? upload : undefined
   const change = (prefs: Partial<Preferences>) =>
     setClub({ ...club, settings: { ...settings, ...prefs } })
+  const [sharing, share] = useState(false)
+  const max = MAX_PLAYERS
   const capacity = settings.capacity,
     extra = capacity - 4
   const lock = useRef(false)
@@ -218,8 +229,9 @@ export function CreateSquad({
       if (step === 0) {
         await check!(code.trim())
         if (mounted.current) go(1)
-      } else await onCreate(club, code.trim() || undefined)
+      } else await onCreate(club, code.trim() || undefined, (canReport && sharing) || undefined)
     } catch (e) {
+      if (!demo) stepView('setupError')
       if (step === 3 && check && /setup code/.test((e as Error).message)) advance(0)
       fail(problemText((e as Error).message))
     } finally {
@@ -354,54 +366,66 @@ export function CreateSquad({
         {step === 2 && (
           <>
             <Intro title={tr('Who’s playing?')}>
-              {tr('Count yourself and the regulars. You can always make room for more in Admin.')}
+              {cloud && !demo
+                ? tr('Set up and book for free. Only the four on court need a pass to record a score.')
+                : tr('Count yourself and the regulars. You can always make room for more in Admin.')}
             </Intro>
-            <div className="setup-size">
-              <label htmlFor="setup-size">{tr('Squad size')}</label>
-              <div className="size-picker">
-                <button
-                  type="button"
-                  aria-label={tr('Remove one place')}
-                  disabled={capacity <= 4}
-                  onClick={() => change({ capacity: capacity - 1 })}
-                >
-                  <Minus />
-                </button>
-                <select
-                  id="setup-size"
-                  value={capacity}
-                  onChange={(e) => change({ capacity: Number(e.target.value) })}
-                >
-                  {Array.from({ length: MAX_PLAYERS - 3 }, (_, i) => (
-                    <option key={i} value={i + 4}>
-                      {phrase('{0} players', i + 4)}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  aria-label={tr('Add one place')}
-                  disabled={capacity >= MAX_PLAYERS}
-                  onClick={() => change({ capacity: capacity + 1 })}
-                >
-                  <Plus />
-                </button>
+            {!capacity ? (
+              <div className="setup-note open-roster">
+                <ShieldCheck size={18} />
+                <div>
+                  <strong>{tr('No squad size limit')}</strong>
+                  <p>{tr('Invite your whole group. Four play each match and everyone else rotates.')}</p>
+                </div>
               </div>
-              <p aria-live="polite">
-                {extra ? (
-                  <>
-                    {phrase(
-                      'If all {0} can play, four take the court and {1} {2} out. Choose fair rotation or a random draw each match.',
-                      capacity,
-                      counted(extra, 'player'),
-                      extra === 1 ? tr('sits') : tr('sit'),
-                    )}
-                  </>
-                ) : (
-                  <>{tr('Four in, four on court. Add a fifth player later to start rotating.')}</>
-                )}
-              </p>
-            </div>
+            ) : (
+              <div className="setup-size">
+                <label htmlFor="setup-size">{tr('Squad size')}</label>
+                <div className="size-picker">
+                  <button
+                    type="button"
+                    aria-label={tr('Remove one place')}
+                    disabled={capacity <= 4}
+                    onClick={() => change({ capacity: capacity - 1 })}
+                  >
+                    <Minus />
+                  </button>
+                  <select
+                    id="setup-size"
+                    value={capacity}
+                    onChange={(e) => change({ capacity: Number(e.target.value) })}
+                  >
+                    {Array.from({ length: max - 3 }, (_, i) => (
+                      <option key={i} value={i + 4}>
+                        {phrase('{0} players', i + 4)}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    aria-label={tr('Add one place')}
+                    disabled={capacity >= max}
+                    onClick={() => change({ capacity: capacity + 1 })}
+                  >
+                    <Plus />
+                  </button>
+                </div>
+                <p aria-live="polite">
+                  {extra ? (
+                    <>
+                      {phrase(
+                        'If all {0} can play, four take the court and {1} {2} out. Choose fair rotation or a random draw each match.',
+                        capacity,
+                        counted(extra, 'player'),
+                        extra === 1 ? tr('sits') : tr('sit'),
+                      )}
+                    </>
+                  ) : (
+                    <>{tr('Four in, four on court. Add a fifth player later to start rotating.')}</>
+                  )}
+                </p>
+              </div>
+            )}
             <label>
               {tr('Usual venue')} <small>{tr('Optional')}</small>
               <input
@@ -437,15 +461,34 @@ export function CreateSquad({
                     : tr('Only you can enter or import earlier scores.')}
                 </small>
               </Toggle>
+              {canReport && !cloud && !demo && <ShareUsage enabled={sharing} change={share} />}
             </div>
+            {cloud && !demo && (
+              <p className="setup-note">
+                <LockKeyhole size={18} />
+                <span>
+                  <CloudTerms />{' '}
+                  <a
+                    href="/about.html"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ textDecoration: 'underline' }}
+                  >
+                    {tr('About the beta')}
+                  </a>
+                </span>
+              </p>
+            )}
             <p className="setup-note">
               <ClipboardCheck size={18} />
-              {phrase(
-                '{0} · {1} players{2}',
-                name,
-                capacity,
-                settings.venue ? ' · ' + settings.venue : '',
-              )}
+              {!capacity
+                ? [name, settings.venue].filter(Boolean).join(' · ')
+                : phrase(
+                    '{0} · {1} players{2}',
+                    name,
+                    capacity,
+                    settings.venue ? ' · ' + settings.venue : '',
+                  )}
             </p>
           </>
         )}
@@ -606,10 +649,22 @@ export function InvitesStep({
         </Intro>
         {children}
         <div className="setup-actions">
-          <a href={demoExit || base} className="btn soft">
+          <a
+            href={demoExit || base}
+            className="btn soft"
+            onClick={() => {
+              if (!demo) stepView('finish')
+            }}
+          >
             {demoExit ? tr('Back to setup') : demo ? tr('Explore demo') : tr('Go to squad')}
           </a>
-          <a href={base + '/book'} className="btn primary">
+          <a
+            href={base + '/book'}
+            className="btn primary"
+            onClick={() => {
+              if (!demo) stepView('finish')
+            }}
+          >
             <CalendarPlus />
             {demo ? tr('Try a booking') : tr('Add first match')}
           </a>

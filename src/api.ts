@@ -1,4 +1,5 @@
-import { tr } from './language'
+import { cloud } from './edition'
+import { language, tr } from './language'
 import type { Reply } from '../shared/protocol.js'
 export class Problem extends Error {
   constructor(
@@ -18,7 +19,9 @@ export async function request(body?: object, query = '', signal?: AbortSignal) {
     r = await fetch('/api/riot' + query, {
       method: body ? 'POST' : 'GET',
       body: body ? JSON.stringify(body) : undefined,
-      headers: body ? { 'Content-Type': 'application/json', 'X-Riot': '1' } : undefined,
+      headers: body
+        ? { 'Content-Type': 'application/json', 'X-Riot': '1', 'Accept-Language': language() }
+        : undefined,
       cache: 'no-store',
       signal: ctl.signal,
       credentials: 'same-origin',
@@ -39,7 +42,7 @@ export async function request(body?: object, query = '', signal?: AbortSignal) {
 }
 export const deepUrl = (group: string, kind: string, key: string) =>
   location.origin +
-  '/#' +
+  (cloud ? '/open#' : '/#') +
   (kind === 'invite' ? 'join' : kind === 'link' ? 'device' : 'recover') +
   '/' +
   group +

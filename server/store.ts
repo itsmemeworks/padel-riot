@@ -28,6 +28,8 @@ export type Changes = {
   clearChat?: boolean
   clearPhotos?: boolean
   destroy?: boolean
+  // Only cloud deployments use the membership tables.
+  unlink?: { player: string } | 'squad'
 }
 export function changes(): Changes {
   return { matches: [], chats: [], draws: [], photos: [], removePhotos: [] }
@@ -40,6 +42,26 @@ function commit(id: string, rev: number, body: string, delta: Changes) {
   const guard = 'EXISTS (SELECT 1 FROM riot_groups WHERE id=? AND rev=?)'
   const clear = (table: string) =>
     jobs.push(query('DELETE FROM ' + table + ' WHERE squad=? AND ' + guard, id, id, rev))
+  if (delta.unlink) {
+    // Never discard an entitlement belonging to another linked squad. Delete
+    // its encrypted evidence only when the player leaves their final squad.
+    const all = delta.unlink === 'squad'
+    const filter = all ? 'squad=?' : 'squad=? AND player=?'
+    const params = delta.unlink === 'squad' ? [id] : [id, delta.unlink.player]
+    jobs.push(
+      query(
+        'DELETE FROM cloud_receipts WHERE account IN (SELECT account FROM cloud_members WHERE ' +
+          filter +
+          ') AND NOT EXISTS (SELECT 1 FROM cloud_members AS other WHERE other.account=cloud_receipts.account AND other.squad<>?) AND ' +
+          guard,
+        ...params,
+        id,
+        id,
+        rev,
+      ),
+      query('DELETE FROM cloud_members WHERE ' + filter + ' AND ' + guard, ...params, id, rev),
+    )
+  }
   if (delta.destroy) {
     for (const table of ['riot_matches', 'riot_draws', 'riot_chats', 'riot_photos', 'riot_styles'])
       clear(table)
@@ -109,6 +131,20 @@ export function groupStore(driver: Driver) {
   return {
     // Tombstones count too. Changing a secret or deleting a club must never reopen the installer.
     occupied: async () => !!(await one(query('SELECT 1 FROM riot_groups LIMIT 1'))),
+    // Read the most recent committed counters and totals in one snapshot.
+    // Revocation or switching to a new sharing key invalidates queued work.
+    usage: (id: string, at: number, key: string) =>
+      one<{ matches: number; confirmed: number; rev: number; counts: string }>(
+        query(
+          `SELECT g.rev,json_extract(g.body,'$.usage') AS counts,
+        (SELECT count(*) FROM riot_matches m WHERE m.squad=g.id AND m.starts IS NOT NULL) AS matches,
+        (SELECT count(*) FROM riot_matches m WHERE m.squad=g.id AND m.starts IS NOT NULL AND (m.resolves IS NULL OR m.resolves<=?)) AS confirmed
+       FROM riot_groups g WHERE g.id=? AND json_extract(g.body,'$.reporting.token')=?`,
+          at,
+          id,
+          key,
+        ),
+      ),
     read: (id: string) => one<Row>(query('SELECT id,rev,body FROM riot_groups WHERE id=?', id)),
     revision: async (id: string) =>
       (await one<{ rev: number }>(query('SELECT rev FROM riot_groups WHERE id=?', id)))?.rev,

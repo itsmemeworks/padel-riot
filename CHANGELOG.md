@@ -2,6 +2,10 @@
 
 ## On main
 
+- Keep the free open-source edition on your own server or [try the hosted beta](https://padel-riot-cloud.pete-cheyne.workers.dev/). The two installations have separate squads and sign-ins.
+- Use a compatible mobile client with your own HTTPS server. The same organiser approvals, single-use links, locked draws and score reviews apply across devices.
+- [Share usage counts](docs/usage-counts.md) if your group wants to help us improve Padel Riot. The organiser can opt in at setup or in Admin. The default is off.
+
 - [Make the clubhouse yours](docs/squad-style.md) with a badge, colours, starter photos, greetings, quick reactions and opt-in sound clips. Save a private squad pack and preview it on another host. **Existing Worker hosts must apply migration `0004_squad_style.sql` before deploying.**
 
 - Choose English, Spanish, Italian, French, Portuguese, Dutch, German, Swedish, Danish or Finnish on the website and in the app. Use the globe to switch without losing the score you’re entering. [Try the Spanish demo](https://itsmemeworks.github.io/padel-riot/?lang=es#demo). Booking shares recognise more date and court formats.

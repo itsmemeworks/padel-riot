@@ -342,7 +342,10 @@ export function Home() {
         subtitle={
           joke || g.style?.greetings.length ? (
             <span className="club-line">
-              {joke || tr('{0} · {1} of {2} players', g.name, count, g.settings.capacity)}
+              {joke ||
+                (!g.settings.capacity
+                  ? g.name + ' · ' + tr('{0} players', count)
+                  : tr('{0} · {1} of {2} players', g.name, count, g.settings.capacity))}
               {((g.style?.lines.length ?? 0) > 1 || (g.style?.greetings.length ?? 0) > 1) && (
                 <button
                   type="button"
@@ -354,6 +357,8 @@ export function Home() {
                 </button>
               )}
             </span>
+          ) : !g.settings.capacity ? (
+            g.name + ' · ' + tr('{0} players', count)
           ) : (
             tr('{0} · {1} of {2} players', g.name, count, g.settings.capacity)
           )

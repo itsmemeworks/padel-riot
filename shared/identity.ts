@@ -20,7 +20,7 @@ export const jpeg = z
 // The browser creates 180 px thumbnails. Treat a file imported from
 // elsewhere as untrusted. A short JPEG may still declare an enormous frame.
 // Check the SOF before allowing a browser to render an imported badge/photo.
-function smallFrame(uri: string) {
+export function smallFrame(uri: string) {
   let data: string
   try {
     data = atob(uri.slice('data:image/jpeg;base64,'.length))

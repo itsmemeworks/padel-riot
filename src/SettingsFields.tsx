@@ -12,26 +12,30 @@ export const defaults: Preferences = {
 }
 export function SettingsFields({
   settings: s,
+  limit = 16,
   update,
 }: {
+  limit?: number
   settings: Preferences
   update: (p: Preferences) => void
 }) {
   return (
     <>
-      <label>
-        {tr('Squad size')}
-        <Select
-          value={String(s.capacity)}
-          label={tr('Squad size')}
-          options={Array.from(
-            { length: 13 },
-            (_, i) => [String(i + 4), tr('{0} players', i + 4)] as const,
-          )}
-          onChange={(n) => update({ ...s, capacity: Number(n) })}
-        />
-        <small>{tr('You can grow the squad later, up to 16 players.')}</small>
-      </label>
+      {!!limit && (
+        <label>
+          {tr('Squad size')}
+          <Select
+            value={String(s.capacity)}
+            label={tr('Squad size')}
+            options={Array.from(
+              { length: limit - 3 },
+              (_, i) => [String(i + 4), tr('{0} players', i + 4)] as const,
+            )}
+            onChange={(n) => update({ ...s, capacity: Number(n) })}
+          />
+          <small>{tr('You can grow the squad later, up to 16 players.')}</small>
+        </label>
+      )}
       <label>
         {tr('Usual venue')} <span className="small">{tr('Optional')}</span>
         <input

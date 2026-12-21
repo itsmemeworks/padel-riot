@@ -9,8 +9,10 @@ import {
   reserveSpace,
   incremental,
   loadForChange,
+  loadDeparture,
   loadStyle,
   loadView,
+  loadForNative,
   track,
   type Archive,
   type Projection,
@@ -26,17 +28,22 @@ import {
   HOUR,
   name,
   player,
+  localTime,
   type Group,
   type ID,
   type Board,
+  type Notice,
   type RequestInfo,
 } from '../shared/model.js'
-import { proofData } from '../shared/rotation.js'
+import { proofData, respond as withdraw } from '../shared/rotation.js'
 import { assignStarters, maxKitBytes } from '../shared/identity.js'
 import { change, notify, message, boardFor, freeName } from '../shared/play.js'
 import { nickname, createInput, move, id } from '../shared/schema.js'
+import { shareBooking } from '../shared/import.js'
+import { record, prepareCounts, type Sample, type Sender, type Category } from './usage.js'
 import type { Reply } from '../shared/protocol.js'
 
+export type NativeSubscription = { platform: 'iOS' | 'Android'; token: string }
 type Device = {
   id: ID
   label: string
@@ -44,10 +51,11 @@ type Device = {
   created: number
   player: ID
   sub?: PushSubscription
+  native?: NativeSubscription
 }
 type Pending = RequestInfo & { session: string; label: string }
 type Credential = { hash: string; until: number; player?: ID }
-type State = {
+type State = Sample & {
   archive?: Archive
   group: Group
   devices: Device[]
@@ -64,6 +72,17 @@ export type Runtime = {
   archiveBudget?: number
   gzip?: boolean
   operator?: boolean
+  publicBeta?: boolean
+  reportUsage?: Sender
+  originKeys?: () => Promise<Keys>
+  nativePlatform?: NativeSubscription['platform']
+  renderNative?: (board: Board) => Response
+  alerts?: {
+    available: (platform: NativeSubscription['platform']) => boolean
+    send: (subscription: NativeSubscription, notice: Notice, group: string) => Promise<boolean>
+  }
+  // Only present for a paid Cloud service. It gates a new result, never the organiser.
+  covered?: (squad: string, players: string[], refresh?: boolean) => Promise<Set<string>>
   setupHash?: string
   singleInstall?: boolean
   ip?: string
@@ -79,7 +98,8 @@ const token = z.string().regex(/^[a-zA-Z0-9_-]{43}$/)
 const base = { group: uuid }
 const input = z.discriminatedUnion('op', [
   z.object({ op: z.literal('verifySetup'), setup: z.string().min(1).max(180) }).strict(),
-  z.object({ op: z.literal('create'), data: createInput }).strict(),
+  z.object({ op: z.literal('create'), data: createInput, shareUsage: z.boolean().optional() }).strict(),
+  z.object({ op: z.literal('reporting'), ...base, enabled: z.boolean() }).strict(),
   z.object({ op: z.literal('join'), ...base, token, name: nickname }).strict(),
   z.object({ op: z.literal('device'), ...base, token }).strict(),
   z.object({ op: z.literal('recover'), ...base, token }).strict(),
@@ -109,7 +129,10 @@ const input = z.discriminatedUnion('op', [
         .nullable(),
     })
     .strict(),
+  z.object({ op: z.literal('nativeAlerts'), ...base, token: z.string().max(1024).nullable() }).strict(),
   z.object({ op: z.literal('testPush'), ...base }).strict(),
+  z.object({ op: z.literal('preview'), ...base, text: z.string().min(1).max(8000) }).strict(),
+  z.object({ op: z.literal('eraseProfile'), ...base, confirm: nickname }).strict(),
   z.object({ op: z.literal('delete'), ...base, confirm: z.string().max(42) }).strict(),
 ])
 type Op = z.infer<typeof input>
@@ -181,8 +204,22 @@ function sessions(req: Request, rt: Runtime) {
   }
   return result
 }
+// Reuse the exact device and retirement checks for cloud-only routes.
+// A pending request is never a billing identity.
+export async function signedInPlayer(request: Request, rt: Runtime, group: string) {
+  const key = sessions(request, rt).get(group)
+  if (!key) return
+  const row = await rt.store.read(group)
+  if (!row) return
+  const s = read(row.body)
+  const current = s.group && device(s, await sessionHash(rt, key))
+  if (!current) return
+  return { player: current.player, admin: s.group.owner === current.player, device: current.id }
+}
 function label(req: Request) {
   const ua = req.headers.get('User-Agent') ?? ''
+  if (ua === 'RiotNative/iOS') return 'iOS · Padel Riot'
+  if (ua === 'RiotNative/Android') return 'Android · Padel Riot'
   const device = /iPhone/.test(ua)
     ? 'iPhone'
     : /iPad/.test(ua)
@@ -234,6 +271,7 @@ function snapshot(
     me: d.player,
     now,
     revision: rev,
+    usageSharing: owner && rt.reportUsage && !rt.publicBeta ? !!s.reporting : undefined,
     space: owner ? s.archive?.space : undefined,
     archiveBudget: owner ? rt.archiveBudget : undefined,
     latestDraw:
@@ -246,7 +284,13 @@ function snapshot(
       : [],
     devices: s.devices
       .filter((other) => other.player === d.player)
-      .map(({ id, label, created, sub }) => ({ id, label, created, current: d.id === id, push: !!sub })),
+      .map(({ id, label, created, sub, native }) => ({
+        id,
+        label,
+        created,
+        current: d.id === id,
+        push: !!(sub || native),
+      })),
     inviteUntil: owner ? s.invite?.until : undefined,
     vapid: (s.notificationKeys || rt.keys)?.publicKey,
     handover:
@@ -271,10 +315,29 @@ async function currentView(rt: Runtime, u: URL, id: string, hash: string, at: nu
       await rt.store.save(id, row.rev, encode(s), delta)
       continue
     }
-    const view = await loadView(rt.store, s, u, row.rev, at)
+    const view = rt.renderNative
+      ? await loadForNative(rt.store, s.group, u, at)
+      : await loadView(rt.store, s, u, row.rev, at)
+    if (rt.publicBeta) s.group.settings.capacity = 0
+    const result = snapshot(s, hash, row.rev, at, rt, view)
+    if (rt.covered && result.board) {
+      const { me, group } = result.board
+      const focus = u.searchParams.get('focus')
+      const games = group.games.filter(
+        (m) => !m.score && !m.cancelled && m.slots.length === 4 && (!focus || m.id === focus),
+      )
+      const seats = [...new Set([me, ...games.flatMap((m) => m.slots)])]
+      const paid = await rt.covered(id, seats)
+      // Give the viewer their own status and a head count. No other player's
+      // account, receipts, billing status or store is visible in a squad response.
+      result.board.passes = {
+        mine: paid.has(me),
+        ready: Object.fromEntries(games.map((m) => [m.id, m.slots.filter((p) => paid.has(p)).length])),
+      }
+    }
     // Refuse a torn view, including when this device has just been revoked.
     if ((await rt.store.revision(id)) !== row.rev) continue
-    return snapshot(s, hash, row.rev, at, rt, view)
+    return result
   }
   return { error: 'The squad is busy. Try opening it again.', errorCode: 'conflict' }
 }
@@ -299,7 +362,7 @@ async function verifySetup(rt: Runtime, setup?: string) {
   return rt.operator ? null : hash
 }
 
-async function notificationKeys(subject: string): Promise<Keys> {
+export async function notificationKeys(subject: string): Promise<Keys> {
   // Keep the Web Push signing key independent of both the setup code and draw receipts.
   const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
     'sign',
@@ -313,6 +376,17 @@ async function notificationKeys(subject: string): Promise<Keys> {
 
 async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }>, at: number) {
   const bootstrap = await verifySetup(rt, a.data.setup)
+  if (rt.publicBeta) a.data.settings.capacity = 0
+  else requireOK(a.data.settings.capacity >= 4, 'Choose a squad size.')
+  if (rt.publicBeta) {
+    // New clubs allocate long-lived storage. A crowded club Wi-Fi network may
+    // share an address, and some hosting providers omit addresses entirely.
+    const hour = Math.floor(at / HOUR)
+    const key = await digest('new-squad:' + (rt.ip ?? 'shared') + ':' + hour)
+    const count = await rt.store.limit(key, at + HOUR, at)
+    if (count > (rt.ip ? 12 : 180))
+      return json({ error: 'Lots of new squads. Try again in an hour.' }, 429)
+  }
   const key = secret(),
     session = await sessionHash(rt, key),
     me = uid(),
@@ -330,14 +404,21 @@ async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }
     devices: [{ id: uid(), label: label(req), created: at, player: me, hash: session }],
     requests: [],
     notificationKeys:
-      rt.singleInstall && !rt.keys ? await notificationKeys(new URL(req.url).origin) : undefined,
+      (rt.singleInstall || rt.publicBeta) && !rt.keys
+        ? await (rt.originKeys?.() ?? notificationKeys(new URL(req.url).origin))
+        : undefined,
     privateKey: await crypto.subtle.exportKey('jwk', pair.privateKey),
     recovery: await digest(recovery),
   }
+  if (a.shareUsage && rt.reportUsage && !rt.publicBeta) s.reporting = { token: secret(), sentAt: 0 }
+  if (rt.publicBeta || s.reporting)
+    record(s, at, rt.nativePlatform, req.headers.get('Accept-Language'), 'create')
+  const report = prepareCounts(s, rt, id, 1, at, true)
   requireOK(
     await rt.store.insert(id, encode(s), bootstrap),
     'This setup link was already used. Try a device or recovery link.',
   )
+  await report?.()
   return json(
     { ...snapshot(s, session, 1, at, rt), token: { kind: 'recovery', value: recovery } },
     201,
@@ -357,14 +438,52 @@ async function signNew(s: State) {
   for (const r of unsigned)
     r.signature = b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, proofData(r)))
 }
-async function pushNotices(s: State, oldest: string | undefined, keys: Keys) {
+async function pushNotices(
+  s: State,
+  oldest: string | undefined,
+  keys: Keys | undefined,
+  alerts?: Runtime['alerts'],
+) {
   const list = s.group.notices
   const index = list.findIndex((n) => n.id === oldest)
   for (const n of list.slice(0, index < 0 ? list.length : index)) {
-    const jobs = s.devices.filter((d) => d.sub && (!n.audience || n.audience.includes(d.player)))
+    const jobs = s.devices.filter(
+      (d) => (d.sub || d.native) && (!n.audience || n.audience.includes(d.player)),
+    )
     for (let i = 0; i < jobs.length; i += 4)
-      await Promise.allSettled(jobs.slice(i, i + 4).map((d) => sendPush(d.sub!, n, s.group.id, keys)))
+      await Promise.allSettled(
+        jobs.slice(i, i + 4).map(async (d) => {
+          if (d.native && alerts?.available(d.native.platform))
+            return alerts.send(d.native, n, s.group.id)
+          if (d.sub && keys) return sendPush(d.sub, n, s.group.id, keys)
+          return false
+        }),
+      )
   }
+}
+// Keep IDs referenced by shared scores, cups and signed draw records, with no
+// profile or credential attached. No impersonation of the organiser is needed.
+function erasePlayer(g: Group, me: ID, nick: string, at: number) {
+  for (const m of g.games) {
+    if (!m.score && !m.cancelled && m.answers[me]) withdraw(g, m, me, at, false)
+    delete m.answers[me]
+    delete m.reactions[me]
+    delete m.predictions[me]
+    if (m.picked) m.picked = m.picked.filter((x) => x !== me)
+    if (m.messages) m.messages = m.messages.filter((x) => x.by !== me)
+    if (m.seen) {
+      const ids = new Set(m.messages?.map((x) => x.id))
+      for (const [id, post] of Object.entries(m.seen)) if (id === me || !ids.has(post)) delete m.seen[id]
+    }
+  }
+  g.order = g.order.filter((x) => x !== me)
+  g.players = g.players.map((p) => (p.id === me ? { id: me, name: 'Former player', retired: true } : p))
+  // Don't let a stale alert re-identify the departing player.
+  g.notices = g.notices.filter((n) => {
+    n.read = n.read.filter((id) => id !== me)
+    if (n.audience) n.audience = n.audience.filter((id) => id !== me)
+    return n.audience?.length !== 0 && !n.title.includes(nick) && !n.body.includes(nick)
+  })
 }
 async function update(
   req: Request,
@@ -383,12 +502,15 @@ async function update(
     const s = read(row.body),
       g = s.group
     requireOK(g, ACCESS)
+    if (rt.publicBeta) g.settings.capacity = 0
+    const capacity = g.settings.capacity || Infinity
     let initialBytes = s.archive && archiveSize(s.archive.space)
     const keys = s.notificationKeys || rt.keys
     const before = g.notices[0]?.id
     s.requests = s.requests.filter((r) => r.until > at)
     const d = device(s, hash)
     let reply: Reply = {}
+    let forget: string | undefined
     let collect = track(s)
     if (a.op === 'join' || a.op === 'device' || a.op === 'recover') {
       const proof = await digest(a.token)
@@ -404,7 +526,7 @@ async function update(
           allowed(s.invite, proof, at),
           'This invitation has expired or been revoked. Ask for a new link.',
         )
-        requireOK(active(g).length < g.settings.capacity, 'This squad is full.')
+        requireOK(active(g).length < capacity, 'This squad is full.')
         requireOK(
           !s.requests.some((r) => r.session === current),
           'You already have a request awaiting approval.',
@@ -475,6 +597,10 @@ async function update(
       const owner = () => requireOK(g.owner === me, 'Only the organiser can do that.')
       switch (a.op) {
         case 'action': {
+          if (a.action.type === 'prefs') {
+            if (rt.publicBeta) a.action.settings.capacity = 0
+            else requireOK(a.action.settings.capacity >= 4, 'Choose a squad size.')
+          }
           if (
             [
               'lock',
@@ -508,7 +634,31 @@ async function update(
           }
           const turns = s.archive ? await loadForChange(rt.store, g, a.action, at) : undefined
           collect = track(s, a.action)
-          const result = change(g, me, a.action, at, turns)
+          const action = a.action
+          const result = change(g, me, action, at, turns)
+          if (rt.covered && (action.type === 'score' || action.type === 'history')) {
+            // The in-memory change above checks authorisation, kickoff and the locked
+            // line-up first. Refusing here writes no score, archive, vote or notification.
+            const players =
+              action.type === 'score'
+                ? g.games.find((m) => m.id === action.game)!.slots
+                : [...new Set(action.rows.flatMap((r) => r.slots))]
+            const passes = await rt.covered(id, players, true)
+            if (players.length < 4 || !players.every((player) => passes.has(player))) {
+              const missingMine = players.includes(me) && !passes.has(me)
+              return json(
+                {
+                  error: missingMine
+                    ? 'Activate your player pass in the app to record this result.'
+                    : action.type === 'history'
+                      ? 'Every player in the import needs an active pass. No results were saved.'
+                      : 'All four players need a pass before this score can be saved.',
+                  errorCode: 'membership',
+                },
+                402,
+              )
+            }
+          }
           reply.game = result.game
           reply.importBatch = result.importBatch
           reply.drawId = result.draw?.id
@@ -521,7 +671,21 @@ async function update(
           await signNew(s)
           break
         }
+        case 'reporting': {
+          owner()
+          requireOK(rt.reportUsage && !rt.publicBeta, ACCESS)
+          if (a.enabled) s.reporting ??= { token: secret(), sentAt: 0 }
+          else {
+            forget = s.reporting?.token
+            delete s.reporting
+            delete s.usage
+          }
+          break
+        }
         case 'issue': {
+          if (a.kind === 'invite') {
+            owner()
+          }
           const key = secret()
           const digestKey = await digest(key)
           if (a.kind === 'recovery') {
@@ -560,7 +724,7 @@ async function update(
           requireOK(r, 'That request has expired.')
           if (a.accept) {
             requireOK(
-              active(g).length < g.settings.capacity && freeName(g, r.name),
+              active(g).length < capacity && freeName(g, r.name),
               'No place available for this player.',
             )
             if (g.styleAt && g.settings.photos) {
@@ -622,6 +786,28 @@ async function update(
           notify(g, 'New organiser', message('{0} took over from {1}.', name(g, me), name(g, old)), at)
           break
         }
+        case 'nativeAlerts': {
+          const platform = rt.nativePlatform
+          requireOK(rt.publicBeta && platform, ACCESS)
+          if (a.token === null) {
+            delete d.native
+            break
+          }
+          requireOK(rt.alerts?.available(platform), 'Native notifications are unavailable on this host.')
+          requireOK(
+            platform === 'iOS'
+              ? /^[0-9a-f]{64,200}$/.test(a.token)
+              : /^[a-zA-Z0-9_-]{22}$/.test(a.token),
+            'Choose a valid notification device.',
+          )
+          if (d.native?.token === a.token && d.native.platform === platform) return json({})
+          for (const other of s.devices)
+            if (other.native?.platform === platform && other.native.token === a.token)
+              delete other.native
+          delete d.sub
+          d.native = { platform, token: a.token }
+          break
+        }
         case 'push': {
           if (!a.subscription) {
             delete d.sub
@@ -630,6 +816,7 @@ async function update(
           requireOK(keys, 'Push delivery is not configured for this host.')
           for (const other of s.devices)
             if (other.sub?.endpoint === a.subscription.endpoint) delete other.sub
+          delete d.native
           d.sub = a.subscription as PushSubscription
           break
         }
@@ -643,6 +830,29 @@ async function update(
               keys,
             ).catch(() => false),
           })
+        case 'preview': {
+          requireOK(rt.publicBeta || rt.nativePlatform, ACCESS)
+          // Read only. No Playtomic login, network fetch, roster or RSVP changes.
+          const draft = shareBooking(a.text, localTime(at, g.settings.timeZone).day)
+          return json({ preview: draft })
+        }
+        case 'eraseProfile': {
+          requireOK(rt.publicBeta || rt.nativePlatform, ACCESS)
+          const p = player(g, me)
+          requireOK(p && !p.retired, ACCESS)
+          requireOK(me !== g.owner, 'Transfer ownership or delete the squad first.')
+          requireOK(a.confirm === p.name, 'Enter your exact nickname to confirm.')
+          if (s.archive) await loadDeparture(rt.store, g, me)
+          collect = track(s, { type: 'retire', player: me })
+          erasePlayer(g, me, p.name, at)
+          s.devices = s.devices.filter((x) => x.player !== me)
+          if (s.handover?.to === me) delete s.handover
+          if (s.links) delete s.links[me]
+          await signNew(s)
+          set = cookie(id, '', rt)
+          reply.signedOut = true
+          break
+        }
         case 'delete':
           owner()
           requireOK(a.confirm === g.name, 'Enter the exact squad name to confirm.')
@@ -650,21 +860,78 @@ async function update(
             await rt.store.save(id, row.rev, JSON.stringify({ deleted: true }), {
               ...changes(),
               destroy: true,
+              unlink: rt.publicBeta ? 'squad' : undefined,
             })
-          )
+          ) {
+            if (s.reporting) await prepareCounts(s, rt, id, row.rev + 1, at, true, s.reporting.token)?.()
             return json({ signedOut: true }, 200, cookie(id, '', rt))
+          }
           return json({ error: 'Squad changed. Check again before deleting.' }, 409)
       }
     }
     const delta = collect(row.rev + 1)
+    if (rt.publicBeta) {
+      if (a.op === 'eraseProfile' && d) delta.unlink = { player: d.player }
+      else if (a.op === 'action' && a.action.type === 'retire')
+        delta.unlink = { player: a.action.player }
+    }
     // Older installed clients expect the entire squad in the response.
     // Prompt them to reload before committing a change they cannot read.
     if (!paged && !reply.signedOut) checkLegacySize(s.archive!.space)
     if (a.op === 'action' && initialBytes !== undefined)
       reserveSpace(rt.archiveBudget, initialBytes, s.archive!.space, a.action)
+    if (rt.publicBeta || (rt.reportUsage && s.reporting)) {
+      const feature: Category | undefined =
+        a.op === 'action'
+          ? a.action.type === 'read' ||
+            a.action.type === 'seen' ||
+            a.action.type === 'erase' ||
+            a.action.type === 'order' ||
+            a.action.type === 'edit' ||
+            a.action.type === 'remove'
+            ? undefined
+            : a.action.type
+          : a.op === 'issue' && a.kind === 'invite'
+            ? 'invite'
+            : a.op === 'decide'
+              ? a.accept
+                ? 'approveJoin'
+                : 'rejectJoin'
+              : a.op === 'join' || a.op === 'device' || a.op === 'recover'
+                ? a.op
+                : a.op === 'accept'
+                  ? 'transfer'
+                  : a.op === 'eraseProfile'
+                    ? 'retire'
+                    : (a.op === 'push' && a.subscription) || (a.op === 'nativeAlerts' && a.token)
+                      ? 'alerts'
+                      : undefined
+      record(
+        s,
+        at,
+        rt.nativePlatform,
+        req.headers.get('Accept-Language'),
+        feature,
+        a.op === 'action' && a.action.type === 'book' && !!a.action.booking.link,
+      )
+    }
+    const report = prepareCounts(
+      s,
+      rt,
+      id,
+      row.rev + 1,
+      at,
+      a.op === 'reporting' ||
+        a.op === 'decide' ||
+        a.op === 'eraseProfile' ||
+        (a.op === 'action' &&
+          ['retire', 'score', 'history', 'approve', 'cup', 'closeCup'].includes(a.action.type)),
+      forget,
+    )
     if (!(await rt.store.save(id, row.rev, encode(s), delta))) continue
-    if (keys && before !== g.notices[0]?.id) {
-      const p = pushNotices(s, before, keys)
+    await report?.()
+    if (a.op !== 'eraseProfile' && (keys || rt.alerts) && before !== g.notices[0]?.id) {
+      const p = pushNotices(s, before, keys, rt.alerts)
       if (rt.defer) rt.defer(p)
       else await p
     }
@@ -728,7 +995,17 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
               ? 'ready'
               : 'missing'
           : undefined
-        return json({ lobby: { operator: !!rt.operator, groups, installation } })
+        return json({
+          lobby: {
+            operator: !!rt.operator,
+            groups,
+            installation,
+            canReport:
+              rt.reportUsage && !rt.publicBeta && (!rt.singleInstall || installation === 'ready')
+                ? true
+                : undefined,
+          },
+        })
       }
       const id = u.searchParams.get('group')!,
         key = all.get(id)
@@ -755,10 +1032,13 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
           if (req.signal.aborted) return json({ unchanged: true })
           await new Promise((r) => setTimeout(r, 850))
           if ((await rt.store.revision(id)) !== row.rev) break
-          if (i === 11) return json({ unchanged: true })
+          // Passes can change without a match edit. Refresh an open match at
+          // the end of its long poll, including after a purchase on another device.
+          if (i === 11 && !(rt.covered && u.searchParams.get('focus'))) return json({ unchanged: true })
         }
       }
       const result = await currentView(rt, u, id, hash, now())
+      if (rt.renderNative && result.board) return rt.renderNative(result.board)
       return json(result, result.error ? 409 : 200, undefined, rt.gzip)
     }
     if (req.method !== 'POST') return json({ error: 'Use GET or POST.' }, 405)

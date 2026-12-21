@@ -313,12 +313,14 @@ function Preview({ kit }: { kit: SquadKit }) {
         <strong>{hello(sample, me, seed)}</strong>
         <p>
           {quip(sample, me, seed) ||
-            tr(
-              '{0} · {1} of {2} players',
-              sample.name,
-              g.players.filter((p) => !p.retired).length,
-              g.settings.capacity,
-            )}
+            (!g.settings.capacity
+              ? sample.name + ' · ' + tr('{0} players', g.players.filter((p) => !p.retired).length)
+              : tr(
+                  '{0} · {1} of {2} players',
+                  sample.name,
+                  g.players.filter((p) => !p.retired).length,
+                  g.settings.capacity,
+                ))}
         </p>
       </div>
       <div className="kit-court">

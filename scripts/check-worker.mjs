@@ -117,7 +117,7 @@ try {
   }
   await start(state, { RIOT_SETUP_HASH: second.config.RIOT_SETUP_HASH })
   const initial = await api(undefined, 200)
-  assert.deepEqual(initial.json.lobby, { operator: false, groups: [] })
+  assert.deepEqual(initial.json.lobby, { operator: false, groups: [], canReport: true })
   const payload = {
     op: 'create',
     data: {

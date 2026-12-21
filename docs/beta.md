@@ -17,7 +17,7 @@ After the owner chooses who can take part, start with three different groups. In
 | After play        | Approve one result, challenge a second practice score and agree a correction                  | Do the table and Cup reflect only confirmed results?                                     |
 | Week two          | Replay the closest rivalry, check form and compare partners                                   | Which screen did the group share without prompting?                                      |
 
-Use fictional practice fixtures in the demo or a disposable test squad. Keep live league data clean. Ask for counts, device type and feedback with permission. The app includes no third-party analytics.
+Use fictional practice fixtures in the demo or a disposable test squad. Keep live league data clean. Ask for counts, device type and feedback with permission. There is no third-party analytics SDK. Self-hosted organisers can [opt in to first-party counts](usage-counts.md).
 
 ## Release checks
 

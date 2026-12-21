@@ -63,8 +63,12 @@ test('the public website keeps the demo local and opens the right project and in
   await nav.getByRole('link', { name: 'Hosting' }).click()
   await expect(page).toHaveURL(website + '#hosting')
   const choices = page.locator('#hosting')
-  await expect(choices.getByText('Coming soon')).toBeInViewport()
-  await expect(choices.locator('.host-future a,.host-future button,.host-future input')).toHaveCount(0)
+  await expect(choices.getByText('Free beta', { exact: true })).toBeVisible()
+  await expect(choices.getByText(/£1.49 per player per month/)).toBeVisible()
+  await expect(choices.locator('.host-future a')).toHaveAttribute(
+    'href',
+    'https://padel-riot-cloud.pete-cheyne.workers.dev/#create',
+  )
   await expect(choices.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', upstream)
   const community = choices.getByRole('link', { name: 'Join the discussion' })
   await expect(community).toHaveAttribute('href', upstream + '/discussions/5')

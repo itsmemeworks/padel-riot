@@ -42,8 +42,9 @@ import { deepUrl } from './api'
 import { Avatar, FormDots, Select, Share, Toggle, download, isReduced } from './ui.js'
 import { Page } from './Club'
 import { InvitesStep } from './Setup'
+import { ShareUsage, CloudTerms, stepView } from './Plan'
 import { SettingsFields } from './SettingsFields'
-import { liveEntry, standalone, sourceUrl } from './edition'
+import { cloud, liveEntry, standalone, sourceUrl } from './edition'
 import { RotationBox } from './Home'
 import { CupForm } from './Cups'
 import { thumbnail } from './thumbnail'
@@ -59,7 +60,11 @@ export function Squad() {
   return (
     <Page
       title={g.name}
-      subtitle={tr('{0} of {1} · Organised by {2}', list.length, g.settings.capacity, name(g, g.owner))}
+      subtitle={
+        !g.settings.capacity
+          ? tr('{0} players', list.length) + ' · ' + tr('{0} · Organiser', name(g, g.owner))
+          : tr('{0} of {1} · Organised by {2}', list.length, g.settings.capacity, name(g, g.owner))
+      }
       back={false}
       action={
         admin ? (
@@ -169,7 +174,7 @@ function LinkBox({ invite }: { invite: boolean }) {
   const available = !!until && until > now
   const url = key ? deepUrl(g.id, key.kind, key.value) : ''
   const kind = invite ? 'invite' : 'link'
-  const full = active(g).length >= g.settings.capacity
+  const full = !!g.settings.capacity && active(g).length >= g.settings.capacity
   const message = invite
     ? tr(
         '🎾 You’re invited to {0} on Padel Riot.\n\nOpen the link on the device you’ll play from. Pick your nickname, then send me your four-digit code privately so I can let you in.\n\n{1}',
@@ -583,6 +588,17 @@ export function Organiser() {
               <FlaskConical /> {tr('Try organiser setup')}
             </a>
           )}
+          {!demo && cloud && (
+            <section className="card stack">
+              <h2>Padel Riot Cloud</h2>
+              <p>
+                <CloudTerms />
+              </p>
+              <a className="btn soft" href="/about.html" onClick={() => stepView('price')}>
+                {tr('About the beta')}
+              </a>
+            </section>
+          )}
           <StyleLink />
           <form className="card stack" onSubmit={submit}>
             <h2>
@@ -593,7 +609,7 @@ export function Organiser() {
               {tr('Squad name')}
               <input required maxLength={42} value={title} onChange={(e) => setTitle(e.target.value)} />
             </label>
-            <SettingsFields settings={s} update={update} />
+            <SettingsFields settings={s} update={update} limit={cloud && !demo ? 0 : 16} />
             <Toggle on={s.history} onChange={(history) => update({ ...s, history })}>
               {tr('Let everyone add past results')}
               <small>
@@ -606,6 +622,17 @@ export function Organiser() {
               {tr('Save settings')}
             </button>
           </form>
+          {!demo && !cloud && board.usageSharing !== undefined && (
+            <section className="card stack">
+              <ShareUsage
+                enabled={board.usageSharing}
+                disabled={busy}
+                change={(enabled) => {
+                  void send({ op: 'reporting', enabled }, tr('Squad settings saved'))
+                }}
+              />
+            </section>
+          )}
           <section className="card stack">
             <h2>
               <Download />
@@ -784,7 +811,8 @@ export function Organiser() {
   )
 }
 export function Account() {
-  const { g, admin, go, me, demo, move, pref, dark, quiet, sound, busy, toast } = useClub()
+  const { g, admin, go, me, demo, move, pref, dark, quiet, sound, busy, toast, send } = useClub()
+  const [confirmName, setConfirmName] = useState('')
   const p = player(g, me)!
   const [nick, nameIt] = useState(p.name),
     [alias, setAlias] = useState(p.alias || ''),
@@ -931,6 +959,11 @@ export function Account() {
               <BookOpen />
               {tr('About Padel Riot')}
             </a>
+            {cloud && (
+              <a href="/about.html" target="_blank" rel="noopener noreferrer">
+                {tr('About the beta')}
+              </a>
+            )}
             {sourceUrl && (
               <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
                 <Link2 />
@@ -938,6 +971,36 @@ export function Account() {
               </a>
             )}
           </section>
+          {cloud && !demo && !admin && (
+            <details className="card danger-zone">
+              <summary>{tr('Delete my profile')}</summary>
+              <div className="stack">
+                <p>
+                  {tr(
+                    'This removes your profile, photo, messages and access on every device for this squad. Past results stay under “Former player”.',
+                  )}
+                </p>
+                <label>
+                  {phrase('Type “{0}” to confirm', p.name)}
+                  <input
+                    autoComplete="off"
+                    value={confirmName}
+                    onChange={(e) => setConfirmName(e.target.value)}
+                  />
+                </label>
+                <button
+                  className="btn negative"
+                  disabled={busy || confirmName !== p.name}
+                  onClick={() => {
+                    if (confirm(tr('Permanently delete your profile from {0}?', g.name)))
+                      void send({ op: 'eraseProfile', confirm: confirmName })
+                  }}
+                >
+                  {tr('Delete my profile')}
+                </button>
+              </div>
+            </details>
+          )}
           {demo ? (
             <section className="card stack">
               <h2>

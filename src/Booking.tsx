@@ -401,7 +401,7 @@ export function ScoreEditor({
   )
 }
 export function HistoryPage() {
-  const { g, go, move, busy, now, toast } = useClub()
+  const { g, go, move, busy, now, toast, board } = useClub()
   const [tab, setTab] = useState('csv'),
     [rows, preview] = useState<HistoryEntry[]>([]),
     [error, warn] = useState('')
@@ -437,6 +437,12 @@ export function HistoryPage() {
       title={tr('Past results')}
       subtitle={tr('Check the teams and final scores against the original booking.')}
     >
+      {board.passes && (
+        <div className="hint">
+          <ShieldCheck />
+          {tr('All four players need a pass before this score can be saved.')}
+        </div>
+      )}
       {active(g).length < 4 ? (
         <div className="hint">
           <ShieldCheck />

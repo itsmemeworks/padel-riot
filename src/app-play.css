@@ -412,3 +412,45 @@
     gap: 5px;
   }
 }
+
+.pass-ready {
+  display: grid;
+  gap: 12px;
+}
+.pass-read-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.pass-read-row h2 {
+  margin: 0;
+}
+.pass-read-row b {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.pass-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.pass-bars i {
+  height: 6px;
+  background: var(--edge);
+  border-radius: 8px;
+}
+.pass-bars .paid {
+  background: var(--accent);
+}
+.pass-ready p {
+  margin: 0;
+}
+.pass-ready small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+.pass-ready .btn {
+  justify-self: start;
+}

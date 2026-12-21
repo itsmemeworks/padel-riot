@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { gzipSync } from 'node:zlib'
 import { make } from './host.js'
+import { mobile, type view } from '../server/mobile.js'
 import { readFileSync, readdirSync, cpSync } from 'node:fs'
 import { d1Store } from '../server/store.js'
 import { getPlatformProxy } from 'wrangler'
@@ -131,6 +132,43 @@ try {
   assert.equal(new Set(games.map((m) => m.id)).size, fixtures)
   assert.ok(games.every((m) => m.messageCount === 60 && !m.messages && !m.records.length))
   const stats = leaderboard(g.players, games)
+  // A mobile player gets exactly one results page, all-time form and only
+  // the focused thread, even when that game is on a different page.
+  const lastPage = Math.ceil(fixtures / 24) - 1
+  const nativeStart = performance.now()
+  const compact = await mobile(
+    new Request(
+      'https://squad.example/api/mobile?group=' + group + '&page=999&stats=1&focus=' + games[0].id,
+      {
+        headers: { 'X-Riot-Native': 'Android', 'X-Riot-Devices': admin.mobileHeader(group) },
+      },
+    ),
+    rt,
+  )
+  assert.equal(compact.status, 200)
+  const mobileBytes = await compact.text()
+  const sheet = (JSON.parse(mobileBytes) as { club: ReturnType<typeof view> }).club
+  const projectedMs = Math.round(performance.now() - nativeStart)
+  assert.equal(sheet.page, lastPage)
+  assert.equal(sheet.stats?.rivals.length, 120)
+  assert.equal(sheet.stats?.badges.length, 22)
+  assert.ok(Buffer.byteLength(mobileBytes) < 1_000_000)
+  assert.equal(sheet.historyCount, fixtures)
+  assert.equal(sheet.matches.length, fixtures - lastPage * 24 + 1)
+  assert.equal(
+    sheet.matches.reduce((n, m) => n + m.messages.length, 0),
+    60,
+  )
+  assert.equal(sheet.matches.at(-1)?.id, games[0].id)
+  assert.equal(sheet.matches.at(-1)?.draws.length, 2)
+  assert.deepEqual(
+    sheet.standings.map((p) => [p.id, p.total, p.wins, p.rate, p.form]),
+    stats.map((p) => [p.id, p.total, p.wins, p.rate, p.form]),
+  )
+  console.log('Mobile · all-time standings, last results page and a single focused chat', {
+    projectedMs,
+    bytes: Buffer.byteLength(mobileBytes),
+  })
   assert.equal(
     stats.reduce((n, p) => n + p.total, 0),
     4 * fixtures,

@@ -1,0 +1,348 @@
+import { handle, type Runtime } from './api.js'
+import {
+  active,
+  available,
+  confirmed,
+  hasFour,
+  history,
+  name,
+  names,
+  pretty,
+  responded,
+  scoreLine,
+  type Board,
+} from '../shared/model.js'
+import { boardFor, change, round } from '../shared/play.js'
+import { rotation, currentCup, cupLength } from '../shared/rotation.js'
+import { leaderboard, duos } from '../shared/stats.js'
+import type { Reply } from '../shared/protocol.js'
+import { smallFrame } from '../shared/identity.js'
+import { makeDemo, simulateCup } from '../shared/demo.js'
+import { insights } from './insights.js'
+
+export const respond = (value: unknown, status = 200) =>
+  Response.json(value, {
+    status,
+    headers: {
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+    },
+  })
+// Self-hosting keeps the existing operator / single-use setup gate. This endpoint
+// advertises transport compatibility only. No player information or credentials
+// are needed to check a host, and a private host can never enable store checkout.
+export async function localAPI(req: Request, rt: Runtime): Promise<Response> {
+  const u = new URL(req.url)
+  switch (u.pathname) {
+    case '/api/riot':
+      return handle(req, rt)
+    case '/api/mobile':
+      return mobile(req, rt)
+    case '/api/demo':
+      if (req.method === 'GET') return respond(demo(Date.now(), u.searchParams))
+      break
+    case '/api/config':
+      if (req.method === 'GET')
+        return respond({
+          edition: 'self-hosted',
+          api: 1,
+          billing: 'none',
+          purchaseEnabled: false,
+          registration:
+            rt.singleInstall && (await rt.store.occupied())
+              ? 'claimed'
+              : rt.operator
+                ? 'open'
+                : rt.setupHash
+                  ? 'setup'
+                  : 'missing',
+        })
+      break
+    default:
+      return respond({ error: 'Unknown route.' }, 404)
+  }
+  return respond({ error: 'Use GET.' }, 405)
+}
+
+export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
+  const { group: g, me, now, revision, pending, devices, latestDraw } = board
+  const who = (id: string) => name(g, id)
+  const cue = (r: NonNullable<Board['latestDraw']>) => ({
+    id: r.id,
+    game: r.game,
+    kind: r.kind,
+    by: who(r.actor),
+    at: r.at,
+    players: names(g, r.four, ', '),
+    four: r.four,
+    queue: r.queue,
+    eligible: r.eligible,
+  })
+  const done = history(g, now),
+    people = active(g)
+  const rows = leaderboard(people, done)
+  const pairs = duos(people, done)
+  const photos = new Map(
+    people.map((p) => [p.id, g.settings.photos && p.photo && smallFrame(p.photo) ? p.photo : undefined]),
+  )
+  const turns = rotation(g, now)
+  const liveCup = currentCup(g, now)
+  const open = g.games
+    .filter((m) => !m.cancelled && !confirmed(m, now))
+    .sort((a, b) => a.starts - b.starts)
+  const focus = board.detail && g.games.find((m) => m.id === board.detail && !m.cancelled)
+  // The native demo downloads its fictional season once. Real squads load
+  // pages of summaries and one private thread at a time.
+  page = Math.min(page, Math.max(0, Math.ceil(done.length / pageSize) - 1))
+  const list = [...open, ...done.slice(page * pageSize, (page + 1) * pageSize)]
+  if (focus && !list.includes(focus)) list.push(focus)
+  const matches = list.map((m) => {
+    const accepted = confirmed(m, now),
+      played = m.slots.includes(me),
+      admin = g.owner === me,
+      scored = !!m.score
+    const canPick = admin || m.by === me
+    return {
+      id: m.id,
+      starts: m.starts,
+      date: pretty(m.day),
+      day: m.day,
+      cupName: m.cup ? g.cups.find((c) => c.id === m.cup)?.title : undefined,
+      cupOption:
+        liveCup && m.starts >= liveCup.at && !m.slots.length && !scored ? liveCup.title : undefined,
+      time: m.time,
+      minutes: m.minutes,
+      venue: m.venue,
+      link: m.link,
+      court: m.court,
+      sampleCourt: g.id === 'sample' && /^Court [1-4]$/.test(m.court) ? m.court.slice(-1) : undefined,
+      zone: m.timeZone,
+      status: accepted
+        ? 'Confirmed'
+        : scored
+          ? m.review?.change
+            ? 'Correction'
+            : 'In review'
+          : m.paired
+            ? m.starts <= now
+              ? 'Awaiting score'
+              : 'Teams locked'
+            : hasFour(m)
+              ? 'Four locked'
+              : m.starts <= now
+                ? 'Started'
+                : 'Taking replies',
+      reply: m.answers[me],
+      available: available(g, m).length,
+      replied: responded(g, m),
+      answers: m.answers,
+      paired: m.paired,
+      slots: m.slots,
+      waiting: m.waiting,
+      teamA: names(g, m.slots.slice(0, 2)),
+      teamB: names(g, m.slots.slice(2)),
+      bench: names(g, m.waiting, ', '),
+      canAnswer: !scored && (m.starts > now || (!m.paired && now < m.starts + m.minutes * 60000)),
+      canLock:
+        !scored && !m.slots.length && available(g, m).length >= 4 && (canPick || m.answers[me] === true),
+      canPair: !scored && hasFour(m) && !m.paired && (canPick || played),
+      canPredict: !scored && hasFour(m) && m.paired && m.starts > now,
+      prediction: m.predictions[me]?.sets,
+      canScore: !scored && hasFour(m) && played && m.paired && m.starts <= now,
+      canReview: scored && !accepted && played && !!m.review,
+      round: round(m),
+      score: m.score ? scoreLine(m.score) : '',
+      sets: m.score?.sets,
+      timed: m.score?.timed,
+      tiebreak: m.score?.tiebreak,
+      corrected: m.review?.change ? scoreLine(m.review.change.score) : '',
+      approved: m.review?.approved.includes(me) ?? false,
+      agreed: m.review?.change?.approved.includes(me) ?? false,
+      confirmed: accepted,
+      messages: (m.messages ?? []).map((v) => ({
+        ...v,
+        author: who(v.by),
+        seenBy: people.filter((p) => p.id !== v.by && m.seen?.[p.id] === v.id).map((p) => p.id),
+      })),
+      lastSeen: m.seen?.[me],
+      messageCount: m.messageCount ?? m.messages?.length ?? 0,
+      reactions: Object.values(m.reactions),
+      reaction: m.reactions[me],
+      draws: m.records.map(cue),
+    }
+  })
+  return {
+    id: g.id,
+    name: g.name,
+    me,
+    nickname: who(me),
+    admin: g.owner === me,
+    owner: g.owner,
+    now,
+    revision,
+    capacity: g.settings.capacity,
+    usageSharing: board.usageSharing,
+    passes: board.passes,
+    timeZone: g.settings.timeZone ?? 'Europe/London',
+    venue: g.settings.venue,
+    hasChat: g.settings.chat,
+    allowPhotos: g.settings.photos,
+    pending,
+    devices,
+    handover: board.handover,
+    historyCount: done.length,
+    page,
+    matches,
+    latestDraw: latestDraw?.id,
+    // Clients on the home screen have not fetched the match's private thread.
+    // Send just the signed selection's public fields for the simultaneous reveal.
+    reveal: latestDraw && now - latestDraw.at < 8000 ? cue(latestDraw) : undefined,
+    standings: rows.map(
+      ({
+        id,
+        wins,
+        losses,
+        draws,
+        total,
+        rate,
+        streak,
+        peak,
+        form,
+        setsFor,
+        setsAgainst,
+        gamesFor,
+        gamesAgainst,
+      }) => ({
+        id,
+        name: who(id),
+        photo: photos.get(id),
+        alias: people.find((p) => p.id === id)?.alias,
+        wins,
+        losses,
+        draws,
+        total,
+        rate,
+        streak,
+        peak,
+        form,
+        setsFor,
+        setsAgainst,
+        gamesFor,
+        gamesAgainst,
+        run: turns.find((t) => t.id === id)?.run ?? 0,
+      }),
+    ),
+    stats: withStats ? insights(board, done, rows, pairs) : undefined,
+    pairs: pairs.map(({ id, partner, wins, total, rate }) => ({
+      id,
+      partner,
+      name: names(g, [id, partner]),
+      wins,
+      total,
+      rate,
+    })),
+    notices: g.notices.slice(0, 30).map((n) => ({
+      id: n.id,
+      at: n.at,
+      game: n.game,
+      title: n.title,
+      body: n.body,
+      copy: n.copy,
+      read: n.read.includes(me),
+    })),
+  }
+}
+export function demo(at = Date.now(), query?: URLSearchParams) {
+  const sample = makeDemo(at, 6)
+  const format = query?.get('cup')
+  if (format === 'mini' || format === 'full') {
+    change(
+      sample.group,
+      sample.me,
+      { type: 'cup', format, title: format === 'mini' ? 'The Thursday Sprint' : 'The Thursday Cup' },
+      at,
+    )
+    const length = cupLength(sample.group.cups[0])
+    const count = Math.max(0, Math.min(length, parseInt(query?.get('rounds') ?? '0', 10) || 0))
+    // Replay the same deterministic rounds as the sample advances. No storage.
+    for (let i = 0; i < count; i++) simulateCup(sample.group, at)
+  }
+  sample.group = boardFor(sample.group, sample.me, at)
+  return { club: view(sample, 0, 120, true), demo: true }
+}
+const session = /^[a-f0-9-]{36}\.[a-zA-Z0-9_-]{43}$/
+export function nativeRequest(req: Request, rt: Runtime) {
+  // Only the explicit native credential is accepted. Cookies sent by browsers
+  // are never forwarded to an endpoint which returns a device credential.
+  const u = new URL(req.url),
+    platform = req.headers.get('X-Riot-Native')
+  if (
+    !['iOS', 'Android'].includes(platform ?? '') ||
+    req.headers.get('Sec-Fetch-Site') === 'cross-site' ||
+    (req.headers.has('Origin') && req.headers.get('Origin') !== u.origin)
+  )
+    return
+  const keys = (req.headers.get('X-Riot-Devices') || '')
+    .split(',')
+    .map((v) => v.trim())
+    .filter(Boolean)
+  if (keys.length > 16 || !keys.every((s) => session.test(s))) return
+  const prefix = rt.secure ? '__Host-riot-' : 'riot-'
+  const headers = new Headers({
+    Origin: u.origin,
+    'User-Agent': 'RiotNative/' + platform,
+    'Accept-Language': (req.headers.get('Accept-Language') || '').slice(0, 2),
+    'X-Riot': '1',
+    Cookie: keys.map((k) => prefix + k.replace('.', '=')).join('; '),
+  })
+  if (req.method === 'POST') {
+    if (req.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return
+    headers.set('content-type', 'application/json')
+  }
+  return headers
+}
+
+export async function mobile(req: Request, rt: Runtime) {
+  if (!['POST', 'GET'].includes(req.method)) return respond({ error: 'Use GET or POST.' }, 405)
+  const url = new URL(req.url),
+    headers = nativeRequest(req, rt)
+  if (!headers) return respond({ error: 'Reopen the Padel Riot app.' }, 403)
+  const platform = req.headers.get('X-Riot-Native') === 'iOS' ? 'iOS' : 'Android'
+  rt = { ...rt, nativePlatform: platform }
+  const u = new URL('/api/riot', url)
+  u.searchParams.set('sync', '2')
+  if (req.method === 'POST') {
+    const res = await handle(
+      new Request(u, {
+        method: 'POST',
+        headers,
+        body: req.body,
+        signal: req.signal,
+        ...{ duplex: 'half' },
+      }),
+      rt,
+    )
+    const v = (await res.json()) as Reply
+    const key = res.headers.get('Set-Cookie')?.match(/^(?:__Host-)?riot-([a-f0-9-]{36})=([\w-]{43});/)
+    // The full board is fetched via GET after mutations, including activation.
+    const { board, ...rest } = v
+    return respond(
+      { ...rest, device: key ? key[1] + '.' + key[2] : undefined, group: key?.[1] ?? board?.group.id },
+      res.status,
+    )
+  }
+  for (const param of ['group', 'focus', 'wait', 'rev'])
+    if (url.searchParams.has(param)) u.searchParams.set(param, url.searchParams.get(param)!)
+  const page = Math.max(0, Math.min(999, parseInt(url.searchParams.get('page') ?? '0', 10) || 0))
+  return handle(new Request(u, { headers, signal: req.signal }), {
+    ...rt,
+    renderNative: (board) =>
+      respond({
+        club: {
+          nativeAlerts: !!rt.alerts?.available(platform),
+          ...view(board, page, 24, url.searchParams.get('stats') === '1'),
+        },
+      }),
+  })
+}

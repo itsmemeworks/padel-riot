@@ -1,4 +1,4 @@
-import type { Board, ID } from './model.js'
+import type { Board, Booking, ID } from './model.js'
 export type InstallStatus =
   | 'ready'
   | 'claimed'
@@ -8,12 +8,14 @@ export type InstallStatus =
   | 'unavailable'
 export type Lobby = {
   installation?: InstallStatus
+  canReport?: boolean
   operator: boolean
   groups: { id: ID; name: string; pending: boolean }[]
 }
 export type KeyResult = { kind: 'invite' | 'link' | 'recovery'; value: string; until?: number }
 export type Reply = {
   board?: Board
+  preview?: Partial<Booking>
   audio?: string[]
   sync?: {
     after: number

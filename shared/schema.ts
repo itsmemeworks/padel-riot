@@ -42,7 +42,7 @@ export const settings = z
     history: z.boolean(),
     chat: z.boolean(),
     photos: z.boolean(),
-    capacity: z.number().int().min(4).max(MAX_PLAYERS),
+    capacity: z.union([z.literal(0), z.number().int().min(4).max(MAX_PLAYERS)]),
     venue: opt(80),
   })
   .strict()
@@ -87,7 +87,7 @@ export const move = z.discriminatedUnion('type', [
     })
     .strict(),
   z.object({ type: z.literal('prefs'), name: groupName, settings }).strict(),
-  z.object({ type: z.literal('order'), order: z.array(id).min(1).max(MAX_PLAYERS) }).strict(),
+  z.object({ type: z.literal('order'), order: z.array(id).min(1) }).strict(),
   z
     .object({
       type: z.literal('profile'),

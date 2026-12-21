@@ -97,6 +97,7 @@ export type Preferences = {
   chat: boolean
   photos: boolean
   venue: string
+  // Zero denotes a Cloud roster that grows with approved requests.
   capacity: number
 }
 export type Group = {
@@ -126,7 +127,10 @@ export type Space = {
 }
 export const archiveSize = (s: Space) =>
   s.gameBytes + s.chatBytes + s.photoBytes + s.receiptBytes + (s.styleBytes ?? 0)
+export type Passes = { mine: boolean; ready: Record<ID, number> }
 export type Board = {
+  passes?: Passes
+  usageSharing?: boolean
   space?: Space
   archiveBudget?: number
   latestDraw?: RecordOfDraw

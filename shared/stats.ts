@@ -155,13 +155,17 @@ export function carry(games: Game[], a: ID, b: ID) {
   const pair = record(games, a, b),
     apartA = record(games, a, b, 'without'),
     apartB = record(games, b, a, 'without')
+  return { pair, apartA, apartB, ...comparePair(pair, apartA, apartB) }
+}
+
+// Using only the totals lets mobile reuse the exact same verdict without
+// recomputing a full playing history for every combination of partners.
+type RecordSummary = Pick<Stats, 'id' | 'total' | 'rate'>
+export function comparePair(pair: RecordSummary, apartA: RecordSummary, apartB: RecordSummary) {
   const liftA = pair.rate - apartA.rate,
     liftB = pair.rate - apartB.rate
   const enough = Math.min(pair.total, apartA.total, apartB.total) >= 3
   return {
-    pair,
-    apartA,
-    apartB,
     liftA,
     liftB,
     enough,
@@ -169,8 +173,8 @@ export function carry(games: Game[], a: ID, b: ID) {
       !enough || Math.max(liftA, liftB) < 10 || Math.abs(liftA - liftB) < 10
         ? null
         : liftA > liftB
-          ? b
-          : a,
+          ? apartB.id
+          : apartA.id,
   }
 }
 export function predictPoints(m: Game, pick?: Prediction) {

@@ -1,3 +1,4 @@
+import { stepView } from './Plan'
 import { useLanguage, problemText, locale, LanguagePicker, tr, phrase } from './language'
 import { useEffect, useState, useRef, useCallback, type FormEvent, type ReactNode } from 'react'
 import { Clock3, KeyRound, LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-react'
@@ -16,6 +17,9 @@ import type { Run } from './context'
 
 export default function App({ route }: { route: string }) {
   const [kind, id] = route.split('/')
+  useEffect(() => {
+    if (kind === 'demo') stepView('demo')
+  }, [kind])
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return
     const receive = (e: MessageEvent) => {
@@ -61,6 +65,8 @@ function Launcher({ route }: { route: string }) {
   const fresh = (route === 'create' || route === 'start') && (single === 'ready' || single === 'missing')
   useEffect(() => {
     window.scrollTo(0, 0)
+    if (route === 'create') stepView('start')
+    if (route.startsWith('join/')) stepView('join')
     if (route.includes('/')) historyReplace('#access')
     const ctl = new AbortController()
     request(undefined, '', ctl.signal)
@@ -94,7 +100,9 @@ function Launcher({ route }: { route: string }) {
           '?sync=2',
         )
         if (r.token) sensitive = { id: deep.group, url: deepUrl(deep.group, 'recovery', r.token.value) }
-        goto('s/' + deep.group + (r.token ? '/welcome' : deep.kind === 'join' ? '/start' : ''))
+        if (deep.kind === 'join') stepView('sent')
+        // A returning organiser needs the replacement key, not another setup or invite.
+        replaceRoute('s/' + deep.group + (deep.kind === 'join' ? '/start' : ''))
       } else setError(tr('Paste the entire invite, setup or device link.'))
     } catch (e) {
       setError(problemText((e as Error).message))
@@ -159,6 +167,7 @@ function Launcher({ route }: { route: string }) {
       <CreateSquad
         initialCode={setup}
         missing={single === 'missing'}
+        canReport={lobby.canReport}
         check={
           single
             ? async (setup) => {
@@ -167,8 +176,8 @@ function Launcher({ route }: { route: string }) {
               }
             : undefined
         }
-        onCreate={async (club, code) => {
-          const r = await request({ op: 'create', data: { ...club, setup: code } })
+        onCreate={async (club, code, shareUsage) => {
+          const r = await request({ op: 'create', data: { ...club, setup: code }, shareUsage })
           const id = r.board!.group.id
           sensitive = { id, url: deepUrl(id, 'recovery', r.token!.value) }
           replaceRoute('s/' + id + '/welcome')

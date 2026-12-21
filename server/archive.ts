@@ -98,6 +98,16 @@ async function attach(store: Store, g: Group, part: 'draws' | 'chats', game?: st
     else Object.assign(m, body)
   }
 }
+// A player can erase their own messages from completed games. Only an
+// outstanding booking with them in the line-up needs its signed draw history.
+export async function loadDeparture(store: Store, g: Group, id: string) {
+  g.games = await allMatches(store, g.id)
+  await photos(store, g)
+  await attach(store, g, 'chats')
+  for (const m of g.games)
+    if (!m.score && !m.cancelled && m.answers[id] && m.slots.length)
+      await attach(store, g, 'draws', m.id)
+}
 const isThread = (a: Action) => ['post', 'erase', 'seen'].includes(a.type)
 const isDraw = (a: Action) => ['answer', 'lock', 'pair'].includes(a.type)
 // No scans of finished seasons for booking, import, score or Cup changes.
@@ -282,6 +292,27 @@ export function incremental(u: URL) {
 export type Projection = {
   sync?: Reply['sync']
   detail?: string
+}
+// Native clients need the all-time table plus a short page of results.
+// Load compact match summaries in bounded SQL batches, without paying for
+// a full request/session cycle per web sync page. A single revision check
+// in currentView protects the entire read, including the focused thread.
+export async function loadForNative(store: Store, g: Group, u: URL, at: number): Promise<Projection> {
+  const focus = u.searchParams.get('focus')
+  const detail = focus && /^[\da-f-]{36}$/.test(focus) ? focus : undefined
+  g.games = await allMatches(store, g.id)
+  await photos(store, g)
+  if (detail) {
+    await Promise.all([attach(store, g, 'draws', detail), attach(store, g, 'chats', detail)])
+  }
+  for (const m of g.games) {
+    if (m.id !== detail && confirmed(m, at)) {
+      m.answers = {}
+      m.waiting = []
+      m.reactions = {}
+    }
+  }
+  return { detail }
 }
 // Every page is authorised against the current session. A write moves its
 // fixture forward in (revision, id) order. The client merges by id so a

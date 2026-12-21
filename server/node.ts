@@ -1,7 +1,9 @@
 import { createServer } from 'node:http'
 import { existsSync, readFileSync, mkdirSync, statSync } from 'node:fs'
 import { resolve, join, extname, sep } from 'node:path'
-import { handle, type Runtime, bodyLimit } from './api.js'
+import { type Runtime, bodyLimit } from './api.js'
+import { sendCounts } from './usage.js'
+import { localAPI } from './mobile.js'
 import { archiveBudget } from './archive.js'
 import { sqliteStore } from './local.js'
 const dev = process.argv.includes('--dev')
@@ -83,7 +85,7 @@ const server = createServer(async (req, res) => {
     res.setHeader('X-Frame-Options', 'DENY')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Permissions-Policy', 'microphone=(),camera=(),geolocation=()')
-    if (url.pathname === '/api/riot') {
+    if (url.pathname.startsWith('/api/')) {
       const ctl = new AbortController()
       res.once('close', () => ctl.abort())
       const parts: Buffer[] = []
@@ -100,6 +102,7 @@ const server = createServer(async (req, res) => {
       const runtime: Runtime = {
         store,
         operator: dev,
+        reportUsage: process.env.RIOT_USAGE === 'off' ? undefined : sendCounts(),
         archiveBudget: budget,
         gzip: req.headers['accept-encoding']
           ?.split(',')
@@ -115,7 +118,7 @@ const server = createServer(async (req, res) => {
           void p.catch(() => console.error('Could not send an alert'))
         },
       }
-      const result = await handle(
+      const result = await localAPI(
         new Request(url, {
           method: req.method,
           headers,

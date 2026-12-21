@@ -126,7 +126,10 @@ export function change(
       return {}
     case 'prefs':
       organiser()
-      requireOK(a.settings.capacity >= active(g).length, 'You already have more players than that.')
+      requireOK(
+        !a.settings.capacity || a.settings.capacity >= active(g).length,
+        'You already have more players than that.',
+      )
       if (!a.settings.photos) for (const p of g.players) delete p.photo
       if (!a.settings.chat)
         for (const m of g.games) {
@@ -437,10 +440,12 @@ export function change(
         const no = a.change ? r.approved : r.change?.approved
         if (no?.includes(me)) no.splice(no.indexOf(me), 1)
         if (!yes.includes(me)) yes.push(me)
-        if (yes.length === 4) {
+        // A voluntarily deleted profile can no longer respond. Other players
+        // must still reach unanimous agreement on a disputed result.
+        if (m.slots.every((id) => yes.includes(id) || player(g, id)?.retired)) {
           if (a.change) m.score = r.change!.score
           r.acceptedAt = at
-          r.approved = [...m.slots]
+          r.approved = [...yes]
           delete r.change
           notify(g, 'Score confirmed', message('{0} · {1} · {2}', ...when, scoreLine(m.score)), at, m)
         }

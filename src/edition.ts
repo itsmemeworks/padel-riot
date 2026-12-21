@@ -1,4 +1,6 @@
 declare const __RIOT_STANDALONE__: boolean
+declare const __RIOT_CLOUD__: boolean
+export const cloud = typeof __RIOT_CLOUD__ !== 'undefined' && __RIOT_CLOUD__
 declare const __RIOT_SOURCE_URL__: string
 export const standalone = typeof __RIOT_STANDALONE__ !== 'undefined' && __RIOT_STANDALONE__
 export const sourceUrl = typeof __RIOT_SOURCE_URL__ !== 'undefined' ? __RIOT_SOURCE_URL__ : ''

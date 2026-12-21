@@ -1630,6 +1630,26 @@
   gap: 12px;
   flex-wrap: wrap;
 }
+.launch-terms {
+  font-size: 0.91rem;
+  line-height: 1.48;
+  color: #c2ccda;
+  max-width: 38rem;
+  margin-top: 16px;
+}
+.launch-terms a {
+  display: inline-block;
+  color: var(--lime);
+  font-weight: 700;
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+.host-future strong {
+  color: white;
+}
+.host-future a.btn {
+  margin-top: 14px;
+}
 .host-future h3 {
   font-size: 1.38rem;
 }

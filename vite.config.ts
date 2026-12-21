@@ -18,6 +18,7 @@ export default defineConfig(({ mode }) => {
     define: {
       __RIOT_SOURCE_URL__: JSON.stringify(sourceForBuild(env.VITE_RIOT_SOURCE_URL)),
       __RIOT_DEPLOY_URL__: JSON.stringify(deployForBuild(env.VITE_RIOT_DEPLOY_REPO)),
+      __RIOT_CLOUD__: 'false',
       __RIOT_STANDALONE__: 'false',
     },
     build: { target: 'es2022', chunkSizeWarningLimit: 530 },

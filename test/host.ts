@@ -54,7 +54,8 @@ export const make = (file = ':memory:', capacity = 8) => {
         '',
         status,
       )
-    return { get, hit, post, act, create, write }
+    const mobileHeader = (group: string) => group + '.' + cookies.get('__Host-riot-' + group)
+    return { get, hit, post, act, create, write, mobileHeader }
   }
   async function squad(n = 5) {
     const admin = client()

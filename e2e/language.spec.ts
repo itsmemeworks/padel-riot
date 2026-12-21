@@ -44,6 +44,11 @@ test('the offline website, setup and demo share a language without losing the se
   await expect(page.getByText('Todo listo para el sorteo')).toBeVisible()
   await page.evaluate(() => (location.hash = 'top'))
   await expect(page.locator('h1').first()).toContainText('Tan amigos.')
+  await expect(page.locator('.host-future a')).toHaveAttribute(
+    'href',
+    'https://padel-riot-cloud.pete-cheyne.workers.dev/?lang=es#create',
+  )
+  await expect(page.locator('.host-future')).toContainText('1,49 £')
   expect(errors).toEqual([])
   expect(requests).toHaveLength(1)
 })

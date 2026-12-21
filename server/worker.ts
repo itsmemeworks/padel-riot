@@ -1,5 +1,7 @@
 import { archiveBudget } from './archive.js'
-import { digest, handle } from './api.js'
+import { digest } from './api.js'
+import { sendCounts } from './usage.js'
+import { localAPI } from './mobile.js'
 import { usableCode } from '../shared/install.js'
 import { d1Store } from './store.js'
 import type { Keys } from './push.js'
@@ -12,13 +14,14 @@ export interface Env {
   RIOT_INSTALL?: string
   RIOT_ARCHIVE_MB?: string
   RIOT_VAPID?: string
+  RIOT_USAGE?: string
 }
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url)
     // Existing multi-squad installations keep using their operator-managed links.
     const singleInstall = env.RIOT_INSTALL === 'single' && !env.RIOT_SETUP_HASH
-    if (url.pathname === '/api/riot') {
+    if (url.pathname.startsWith('/api/')) {
       const code = env.RIOT_SETUP_CODE?.trim() || ''
       const setupHash = singleInstall
         ? code
@@ -28,8 +31,9 @@ export default {
           : env.RIOT_INSTALL_HASH
         : env.RIOT_SETUP_HASH
       const keys: Keys | undefined = env.RIOT_VAPID ? JSON.parse(env.RIOT_VAPID) : undefined
-      return handle(request, {
+      return localAPI(request, {
         store: d1Store(env.DB),
+        reportUsage: env.RIOT_USAGE === 'off' ? undefined : sendCounts(),
         archiveBudget: archiveBudget(env.RIOT_ARCHIVE_MB),
         secure: url.protocol === 'https:',
         origin: url.origin,

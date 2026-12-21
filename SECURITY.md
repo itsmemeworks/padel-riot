@@ -30,6 +30,12 @@ An organiser may enable a [squad style](docs/squad-style.md) with a name, badge,
 
 The browser stores the local demo and display preferences. Avoid pasting real exports into a shared browser. Live API responses use `no-store`. The alert service worker does not cache squad data. Opted-in push subscriptions use the browser’s push service and alerts may appear on the lock screen. Notifications are best effort. Opening the squad fetches current state.
 
+## Optional reporting
+
+Self-hosted installations send no usage counts by default. An organiser can opt in to server-to-server counts. This includes current roster and match totals, daily feature counters, alert coverage, language and platform. The collector receives a random reporting credential and sees the server’s network address. See [the payload, retention and host controls](docs/usage-counts.md). Treat a backup containing that credential as private.
+
+Compatible native apps use separate credentials per HTTPS origin and store them on the device. They send the selected squad's credential for a match operation. Sign out or revoke a missing device from a trusted one. A self-hosted server cannot enable mobile purchases.
+
 ## Operator checklist
 
 - Use a dedicated HTTPS origin, one deployment per environment and a private durable data directory. Keep secrets and snapshots outside the web root and source checkout.

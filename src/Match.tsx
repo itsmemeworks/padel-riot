@@ -423,6 +423,50 @@ function Tip({ m }: { m: Game }) {
   )
 }
 
+function PassReady({ m }: { m: Game }) {
+  const { board, me, go } = useClub()
+  if (!board.passes || m.score || m.slots.length !== 4) return null
+  const n = board.passes.ready[m.id]
+  if (n === undefined) return null
+  const mine = m.slots.includes(me) && !board.passes.mine
+  return (
+    <section className="card pass-ready" aria-live="polite">
+      <div className="pass-read-row">
+        <h2>
+          <ShieldCheck />
+          {tr('Player passes')}
+        </h2>
+        <b>{n} / 4</b>
+      </div>
+      <div className="pass-bars" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <i key={i} className={i < n ? 'paid' : ''} />
+        ))}
+      </div>
+      <p>
+        {n === 4
+          ? tr('All four players are ready to record the score.')
+          : mine
+            ? tr(
+                'In the iOS or Android app, open My account → Padel Riot Cloud. Activate your pass or link one you already have.',
+              )
+            : !m.slots.includes(me)
+              ? tr('No player pass needed to sit out.')
+              : tr('All four players need a pass before this score can be saved.')}
+      </p>
+      {mine && (
+        <>
+          <small>
+            {tr('£1.49 per player per month.')} {tr('One pass covers all your linked Cloud squads.')}
+          </small>
+          <button className="btn soft compact" onClick={() => go('devices')}>
+            {tr('Link my phone')}
+          </button>
+        </>
+      )}
+    </section>
+  )
+}
 function Review({ m }: { m: Game }) {
   const { g, now, me, move, demo, busy } = useClub(),
     r = m.review
@@ -667,6 +711,7 @@ export function Match({ m }: { m: Game; tab?: string }) {
             <Pair m={m} />
           ) : (
             <>
+              <PassReady m={m} />
               {(m.score || m.starts <= now) && <Review m={m} />}
               <Teams m={m} />
               {!m.imported && <Tip m={m} />}

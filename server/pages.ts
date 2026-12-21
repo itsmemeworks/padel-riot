@@ -54,7 +54,10 @@ async function prepare(db: D1Database) {
 }
 
 function setupNeeded(request: Request, installation: 'database' | 'wrong-database' | 'unavailable') {
-  const lobby = request.method === 'GET' && !new URL(request.url).searchParams.has('group')
+  const lobby =
+    new URL(request.url).pathname === '/api/riot' &&
+    request.method === 'GET' &&
+    !new URL(request.url).searchParams.has('group')
   return Response.json(
     lobby
       ? { lobby: { installation, groups: [], operator: false } }
@@ -70,7 +73,7 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url)
     if (url.pathname.startsWith('/_worker.js')) return new Response(null, { status: 404 })
-    if (url.pathname === '/api/riot') {
+    if (url.pathname.startsWith('/api/')) {
       if (!env.DB) return setupNeeded(request, 'database')
       try {
         if (!(await prepare(env.DB))) return setupNeeded(request, 'wrong-database')

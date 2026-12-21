@@ -30,7 +30,9 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 **[Give it your squad’s voice](docs/squad-style.md).** Add a badge, choose your colours and trim your mate’s “Leave it!” for the team draw. The app can’t promise they’ll leave it. Everyone chooses whether to hear the clips. Keep your private pack when you update or change hosts. [Try the editor](https://itsmemeworks.github.io/padel-riot/#demo/style).
 
-**Padel Riot Cloud is coming soon.** For now, you can self-host or play with the fictional squad in your browser.
+**Prefer to skip hosting?** [Create a squad on Padel Riot Cloud](https://padel-riot-cloud.pete-cheyne.workers.dev/#create). Cloud is free during the beta. There’s no card, no automatic charge and no squad size limit. After beta we plan to charge **£1.49 per player per month**. Set up your squad, invite friends, book courts and draw teams for free. Only the four who played will need passes to record a result. One pass covers your linked Cloud squads. Self-hosting stays free.
+
+**Keeping your own clubhouse?** This open-source edition supports up to 16 players with no Padel Riot subscription. Your host may charge for infrastructure. [Optional usage counts](docs/usage-counts.md) start off. Only your organiser can opt in.
 
 [Cloudflare walkthrough](docs/cloudflare.md#public-template) · [Prefer a desktop installer?](docs/cloudflare.md#automatic-setup) · [Already have the organiser kit?](docs/cloudflare.md#browser-setup)
 
