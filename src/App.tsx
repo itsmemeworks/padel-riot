@@ -6,7 +6,9 @@ import { type Board } from './display.js'
 import { type Lobby, type Reply, parseSecret } from '../shared/protocol.js'
 import { Demo } from './Demo'
 import { InstallGuide } from './InstallGuide'
-import { CreateSquad, RecoveryStep } from './Setup'
+import { BetaIntro, CreateSquad, RecoveryStep } from './Setup'
+import { FeatureTour } from './Highlights'
+import { cloud } from './edition'
 import { name } from './display.js'
 import { Brand, Share } from './ui.js'
 import { deepUrl, Problem, request } from './api'
@@ -263,6 +265,7 @@ function Launcher({ route }: { route: string }) {
                 />
               </label>
             )}
+            {deep?.kind === 'join' && cloud && <BetaIntro />}
             {(deep || link) && (
               <button className="btn primary" disabled={busy}>
                 {busy
@@ -288,6 +291,7 @@ function Launcher({ route }: { route: string }) {
               </a>
             )}
           </form>
+          {deep?.kind === 'join' && <FeatureTour />}
         </>
       )}
       {error && (
@@ -528,6 +532,7 @@ function Live({ id, path }: { id: string; path: string }) {
               )}
             </p>
             <strong className="big-code">{waiting.code}</strong>
+            <Share copy label={tr('Copy code')} text={waiting.code} />
             <small>{phrase('Valid until {0}', new Date(waiting.until).toLocaleString(locale()))}</small>
             <button
               className="btn soft"
@@ -535,6 +540,7 @@ function Live({ id, path }: { id: string; path: string }) {
             >
               {tr('Withdraw request')}
             </button>
+            <FeatureTour start={1} />
           </>
         ) : (
           <div className="stack" role="status">

@@ -23,11 +23,11 @@ execFileSync(process.execPath, ['--import', 'tsx', 'scripts/build-demo.ts', '--w
 const html = readFileSync('build/website/index.html', 'utf8')
 for (const expected of [
   website + 'padel-riot-source.zip',
-  'https://beta.padelriot.app/',
   'https://cloud.padelriot.app/',
   "connect-src 'none'",
 ])
   assert.ok(html.includes(expected), expected)
+assert.ok(!html.includes('https://beta.padelriot.app/'), 'Use the Cloud address for every new sign-up')
 assert.ok(!html.includes('.workers.dev') && !html.includes('/api/riot'))
 clean()
 assert.equal(git('rev-parse', 'HEAD'), head)

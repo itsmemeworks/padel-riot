@@ -18,9 +18,13 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 ## Get your squad online
 
+**Choose how to self-host.** [Take the code from GitHub](https://github.com/itsmemeworks/padel-riot) and [run it yourself](docs/cloudflare.md), or use the [one-click Cloudflare installer](https://padelriot.app/#install). Your organiser runs one squad of 4–16 players, installs new releases and looks after backups. Everyone gets the same draws, predictions, score reviews, player stats, Cups and Wrapped.
+
+[Compare hosting and match features](https://padelriot.app/#hosting) if you’d prefer us to handle upgrades, backups and private support.
+
 **[Practise the setup](https://padelriot.app/#install/practice)** with the Thursday Club. No account, no real invites. Choose **Back to setup** when you finish. When you’re ready, one organiser needs a Cloudflare account and a GitHub or GitLab account. Everyone else just needs an invite.
 
-**[Get a setup code and launch Cloudflare](https://padelriot.app/#install)** from your browser. Keep that tab open. Already have a code? Go straight to the template below.
+**[Get a setup code and launch Cloudflare](https://padelriot.app/#install)** from your browser. Keep that tab open. The installer takes you to Cloudflare to approve your private copy. Already have a code? Go straight to the template below.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot)
 

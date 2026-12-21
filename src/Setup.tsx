@@ -1,5 +1,6 @@
-import { CloudTerms, ShareUsage, stepView } from './Plan'
+import { useMode, CloudTerms, ShareUsage, stepView } from './Plan'
 import { cloud } from './edition'
+import { FeatureTour } from './Highlights'
 import { shortLabel, problemText, LanguagePicker, tr, phrase } from './language'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import {
@@ -27,6 +28,7 @@ import { MAX_PLAYERS, type Preferences } from './display.js'
 import { ZoneField } from './TimeZone'
 import { defaults } from './SettingsFields'
 import { SetupCode } from './SetupCode'
+import { invitation } from './InviteTools'
 import { Brand, Share, Toggle, Burst, download, counted } from './ui'
 
 type ClubCard = { name: string; admin: string; settings: Preferences }
@@ -142,7 +144,10 @@ function SetupFrame({
             {children}
           </div>
         </div>
-        <ClubPass club={club} ready={step > 3 && !demo} />
+        <div className="setup-preview">
+          <ClubPass club={club} ready={step > 3 && !demo} />
+          {step > 0 && <FeatureTour key={step} start={step - 1} />}
+        </div>
       </div>
     </main>
   )
@@ -152,6 +157,21 @@ function Intro({ title, children }: { title: string; children: ReactNode }) {
     <div className="setup-intro">
       <h1 tabIndex={-1}>{title}</h1>
       <p>{children}</p>
+    </div>
+  )
+}
+
+export function BetaIntro() {
+  const mode = useMode()
+  return (
+    <div className="setup-pricing">
+      <span>
+        <Check aria-hidden="true" size={16} />
+        {mode === 'beta' ? tr('Free beta') : 'Padel Riot Cloud'}
+      </span>{' '}
+      {mode === 'beta'
+        ? tr('After the beta, £1.49 per player per month.')
+        : tr('£1.49 per player per month.')}
     </div>
   )
 }
@@ -333,6 +353,7 @@ export function CreateSquad({
                 'The group chat name will do. You’ll be the organiser and the first name on the leaderboard.',
               )}
             </Intro>
+            {cloud && !demo && <BetaIntro />}
             <label>
               {tr('Squad name')}
               <input
@@ -697,12 +718,7 @@ export function SetupDemo({ exit }: { exit?: '#install' }) {
           <MessageCircle size={18} />
           {tr('WhatsApp preview')}
         </span>
-        <p>
-          {phrase(
-            '🎾 You’re invited to {0} on Padel Riot. Pick a nickname, then send me your four-digit code privately so I can let you in.',
-            club.name,
-          )}
-        </p>
+        <p>{invitation(club.name)}</p>
         {!sample ? (
           <button className="btn soft" onClick={() => send(true)}>
             <Link2 />

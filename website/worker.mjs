@@ -31,6 +31,7 @@ const websitePaths = new Map([
   ['/install', 'install'],
   ['/self-host', 'install'],
   ['/hosting', 'hosting'],
+  ['/pricing', 'hosting'],
 ])
 export default {
   async fetch(req, env) {

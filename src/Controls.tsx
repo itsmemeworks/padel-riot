@@ -41,7 +41,9 @@ import { useClub } from './context'
 import { deepUrl } from './api'
 import { Avatar, FormDots, Select, Share, Toggle, download, isReduced } from './ui.js'
 import { Page } from './Club'
+import { InviteTools } from './InviteTools'
 import { InvitesStep } from './Setup'
+import { highlights } from './Highlights'
 import { ShareUsage, CloudTerms, stepView } from './Plan'
 import { SettingsFields } from './SettingsFields'
 import { cloud, liveEntry, standalone, sourceUrl } from './edition'
@@ -175,13 +177,6 @@ function LinkBox({ invite }: { invite: boolean }) {
   const url = key ? deepUrl(g.id, key.kind, key.value) : ''
   const kind = invite ? 'invite' : 'link'
   const full = !!g.settings.capacity && active(g).length >= g.settings.capacity
-  const message = invite
-    ? tr(
-        '🎾 You’re invited to {0} on Padel Riot.\n\nOpen the link on the device you’ll play from. Pick your nickname, then send me your four-digit code privately so I can let you in.\n\n{1}',
-        g.name,
-        url,
-      )
-    : url
   return (
     <section className="card stack">
       <h2>
@@ -190,9 +185,7 @@ function LinkBox({ invite }: { invite: boolean }) {
       </h2>
       <p>
         {invite
-          ? tr(
-              'Create a link for the squad chat. It lasts 48 hours. Every player still needs your approval.',
-            )
+          ? tr('Share a private link with your group. Only approve people whose code you’ve checked.')
           : tr(
               'Open the link in the new browser within ten minutes. It works once. Anyone holding it can use your profile.',
             )}
@@ -218,17 +211,23 @@ function LinkBox({ invite }: { invite: boolean }) {
                 {invite ? tr('Invite link') : tr('Keep private')}
                 <input type="text" readOnly value={url} onFocus={(e) => e.target.select()} />
               </label>
-              <div className="button-row">
-                <Share copy text={message} label={invite ? tr('Copy for WhatsApp') : tr('Copy link')} />
-                {invite && <Share text={message} label={tr('Share invite')} />}
-              </div>
+              {invite ? (
+                <InviteTools key={url} name={g.name} url={url} />
+              ) : (
+                <Share copy text={url} label={tr('Copy link')} />
+              )}
+              {invite && (
+                <small>
+                  {tr('This invite lasts 48 hours. Anyone with the link can request to join.')}
+                </small>
+              )}
             </>
           )}
           {available && (
             <small>{phrase('Expires {0}. A new link replaces this one.', when(until!))}</small>
           )}
           <button
-            className="btn primary"
+            className={invite && key && available ? 'plain' : 'btn primary'}
             disabled={busy || (invite && full)}
             onClick={async () => {
               if (
@@ -1196,6 +1195,7 @@ export function Welcome() {
   const { g, go, me, quiet } = useClub()
   const [at, set] = useState(0),
     [pause, toggle] = useState(quiet || isReduced())
+  const tour = highlights()
   const scenes = [
     [
       Users,
@@ -1216,11 +1216,9 @@ export function Welcome() {
         'Lock your prediction before kick-off. A perfect call earns five points, even if you’re on the bench.',
       ),
     ],
-    [
-      Trophy,
-      tr('Play for the Cup'),
-      tr('Check your form, chase badges and help your squad finish a full season.'),
-    ],
+    ...(g.settings.chat ? [tour[2]] : []),
+    tour[3],
+    tour[4],
     [
       Bell,
       tr('Stay in the loop'),

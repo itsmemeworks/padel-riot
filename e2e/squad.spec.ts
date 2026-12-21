@@ -27,6 +27,17 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
   const ctx = owner.context()
   const others: BrowserContext[] = []
   try {
+    // Never put an invitation on a developer's clipboard or invoke a real share target.
+    await owner.addInitScript((mobile: boolean) => {
+      const capture = (kind: string, text: string) => Reflect.set(window, kind, text)
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (text: string) => capture('copied', text) },
+      })
+      Object.defineProperty(navigator, 'canShare', { value: () => mobile })
+      Object.defineProperty(navigator, 'share', {
+        value: mobile ? async ({ text }: { text: string }) => capture('shared', text) : undefined,
+      })
+    }, test.info().project.name === 'mobile')
     await owner.goto('/#create')
     await owner.getByLabel('Squad name').fill('Test Rallies')
     await owner.getByLabel('Your nickname').fill('Em')
@@ -38,17 +49,45 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
     await button(owner, 'Continue to invites').click()
     await button(owner, 'Create invite').click()
     const link = await owner.getByLabel('Invite link').inputValue()
+    const share = owner.locator('.invite-tools')
+    await share.getByRole('button', { name: 'Copy link', exact: true }).click()
+    expect(await owner.evaluate(() => Reflect.get(window, 'copied'))).toEqual(link)
+    await share.getByRole('button', { name: 'Copy message', exact: true }).click()
+    const invitation = (await owner.evaluate(() => Reflect.get(window, 'copied'))) as string
+    expect(invitation.endsWith(link)).toBe(true)
+    expect(invitation).toContain('Test Rallies')
+    expect(invitation).toContain('four-digit code privately')
+    await button(owner, 'Share invite').click()
+    if (test.info().project.name === 'mobile') {
+      expect(await owner.evaluate(() => Reflect.get(window, 'shared'))).toBe(invitation)
+    } else {
+      await expect(share.getByLabel('Text to share')).toHaveValue(invitation)
+      const email = await share.getByRole('link', { name: 'Email invite' }).getAttribute('href')
+      expect(new URL(email!).searchParams.get('body')).toBe(invitation)
+      await button(owner, 'Share invite').click()
+    }
     const [, group, token] = link.split('#join/').join('/').split('/').slice(-3)
     expect(group).toHaveLength(36)
     expect(token).toHaveLength(43)
     const partner = await browser.newContext()
     others.push(partner)
     const member = await partner.newPage()
-    await member.goto(link)
+    await member.addInitScript(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (text: string) => Reflect.set(window, 'copiedCode', text) },
+      }),
+    )
+    if (test.info().project.name === 'mobile') await member.goto(link)
+    else {
+      await member.goto('/#app')
+      await member.getByLabel('Private link').fill(invitation)
+    }
     await member.getByLabel('Your nickname').fill('Sky')
     expect(member.url()).not.toContain(token)
     await button(member, 'Request to join').click()
     const code = (await member.locator('.big-code').innerText()).trim()
+    await button(member, 'Copy code').click()
+    expect(await member.evaluate(() => Reflect.get(window, 'copiedCode'))).toEqual(code)
     await expect(owner.locator('.confirm-code')).toHaveText(code)
     await button(owner, 'Approve').click()
     await expect(member.getByRole('button', { name: 'Go home' })).toBeVisible()

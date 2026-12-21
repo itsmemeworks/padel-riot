@@ -2,7 +2,7 @@ import { stepView, useMode } from './Plan'
 import { LanguagePicker, tr, phrase, language } from './language'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { cloud, standalone, sourceUrl, deployment, showcase } from './edition'
-import { upstream, website, cloudSite, betaSite } from '../shared/source'
+import { upstream, website, cloudSite } from '../shared/source'
 import { GitHubMark } from './GitHubMark'
 import {
   ChevronRight,
@@ -116,13 +116,9 @@ function CTA({ secondary = true }: { secondary?: boolean }) {
       {secondary && (
         <a
           className="btn ghost tall"
-          href={showcase ? '#install' : standalone ? '#demo/admin' : '#create'}
+          href={showcase ? '#hosting' : standalone ? '#demo/admin' : '#create'}
         >
-          {showcase
-            ? tr('Self-host on Cloudflare')
-            : standalone
-              ? tr('Try admin')
-              : tr('Create a squad')}
+          {showcase ? tr('Compare plans') : standalone ? tr('Try admin') : tr('Create a squad')}
         </a>
       )}
     </div>
@@ -389,7 +385,7 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
               <a href="#numbers">{tr('Rivalries')}</a>
               <a href="#replay">{tr('Replay')}</a>
               <a href="#cup">{tr('The Cup')}</a>
-              {showcase && <a href="#hosting">{tr('Hosting')}</a>}
+              {showcase && <a href="#hosting">{tr('Pricing')}</a>}
               <a href="#faq">{tr('FAQs')}</a>
             </nav>
             <LanguagePicker />
@@ -406,9 +402,12 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
                   <GitHubMark />
                   <span>GitHub</span>
                 </a>
-                <a className="btn top-open" href="#install">
-                  <Cloud size={19} />
-                  {tr('Self-host')}
+                <a
+                  className="btn top-open app-link"
+                  href={hostedLink(cloudSite, 'app')}
+                  rel="noreferrer"
+                >
+                  {tr('Open app')}
                 </a>
               </div>
             ) : (
@@ -454,8 +453,12 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
                   )}
                 </p>
                 <div className="cta">
-                  {cloud ? (
-                    <a className="btn primary tall" href="#create">
+                  {cloud || showcase ? (
+                    <a
+                      className="btn primary tall new-squad"
+                      href={showcase ? hostedLink(cloudSite, 'create') : '#create'}
+                      rel="noreferrer"
+                    >
                       <Users />
                       {tr('Create a squad')}
                     </a>
@@ -469,15 +472,18 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
                     </button>
                   )}
                   <a className="btn ghost tall" href="#demo">
+                    {showcase && <Play size={17} fill="currentColor" />}
                     {tr('Try the demo')}
                   </a>
                 </div>
-                <div className="micro">
-                  <Users size={18} />
-                  {cloud || showcase ? tr('No squad size limit') : tr('4–16 players')} <i />{' '}
-                  {showcase || (cloud && mode === 'beta') ? tr('No card needed') : tr('One court')} <i />{' '}
-                  {tr('No download')}
-                </div>
+                {!showcase && (
+                  <div className="micro">
+                    <Users size={18} />
+                    {cloud ? tr('No squad size limit') : tr('4–16 players')} <i />{' '}
+                    {cloud && mode === 'beta' ? tr('No card needed') : tr('One court')} <i />{' '}
+                    {tr('No download')}
+                  </div>
+                )}
                 {cloud && (
                   <div className="launch-terms">
                     <b>
@@ -491,18 +497,7 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
                           'Set up and book for free. Only the four on court need a pass to record a score.',
                         )}{' '}
                     <a href={hostedLink(website, 'hosting')} rel="noreferrer">
-                      {tr('Free self-hosting')}
-                    </a>
-                  </div>
-                )}
-                {showcase && (
-                  <div className="cloud-launch">
-                    <a className="beta-link" href={hostedLink(betaSite, 'create')} rel="noreferrer">
-                      <span>{tr('Free beta')}</span>
-                      {tr('Create a squad')} <ChevronRight size={17} aria-hidden="true" />
-                    </a>
-                    <a className="app-link" href={hostedLink(cloudSite, 'app')} rel="noreferrer">
-                      {tr('Open app')}
+                      {tr('Compare plans')}
                     </a>
                   </div>
                 )}
@@ -558,10 +553,11 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
             <span>{standalone && !showcase ? tr('Offline demo') : tr('Open source')}</span>
           )}
           <a href="#faq">{tr('FAQs')}</a>
+          {showcase && <a href="#hosting">{tr('Pricing')}</a>}
           {standalone && !showcase ? (
             <a href="#demo/setup">{tr('Try setup')}</a>
           ) : (
-            <a href="#install">{tr('Self-host')}</a>
+            <a href={cloud ? hostedLink(website, 'hosting') : '#install'}>{tr('Self-host')}</a>
           )}
           <a href="#demo">{tr('Demo')}</a>
           {standalone ? (
@@ -1204,68 +1200,219 @@ const faqs = () => [
           ),
   ],
 ]
-function Hosting() {
+function PlanComparison() {
+  const [gameplay, setGame] = useState(false)
+  const hosting = [
+    [tr('Squad size'), tr('No squad size limit'), tr('4–16 players')],
+    [tr('Membership'), tr('Play in multiple squads'), tr('One squad per installation')],
+    [tr('Hosting'), tr('We run it for you'), tr('Your Cloudflare account')],
+    [tr('Upgrades'), tr('Unlimited, installed automatically'), tr('You install each release')],
+    [tr('Backups'), tr('Managed by Padel Riot'), tr('You manage and restore them')],
+    [tr('Support'), tr('Private support and replies in the app'), 'GitHub Discussions'],
+    [
+      tr('After the beta'),
+      tr('£1.49 a month per player across linked squads'),
+      tr('No Padel Riot subscription.'),
+    ],
+  ] as const
+  const features = [
+    tr('Playtomic imports, bookings and availability'),
+    tr('Sit-out rotation and live team draws'),
+    tr('Match chat, reactions and predictions'),
+    tr('Score approval and corrections'),
+    tr('Partner stats, form and head-to-head'),
+    tr('Cups, achievements and Wrapped'),
+    tr('Device linking and match alerts'),
+    tr('Squad colours, logo and sounds'),
+    tr('Match history and CSV export'),
+  ]
   return (
-    <section className="frame hosting arrive" id="hosting" aria-labelledby="hosting-heading">
-      <div className="sell">
-        <div className="label">
-          <Server /> {tr('Hosting')}
-        </div>
-        <h2 id="hosting-heading">
-          {tr('Your squad.')}
-          <br />
-          <em>{tr('Your call.')}</em>
-        </h2>
-        <p>
-          {tr(
-            'One of you sets it up. Everyone else taps an invite. Even the one who only replies with a thumbs up.',
-          )}
-        </p>
-        <div className="project-links">
-          <a className="project-link" href={upstream} target="_blank" rel="noreferrer">
-            <GitHubMark /> {tr('View on GitHub')}
-          </a>
-          <a
-            className="project-link"
-            href={upstream + '/discussions/5'}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <MessagesSquare size={20} aria-hidden="true" /> {tr('Join the discussion')}
-          </a>
+    <section className="plan-comparison" aria-labelledby="compare-title">
+      <div className="comparison-top">
+        <h3 id="compare-title">{tr('Compare plans')}</h3>
+        <div role="group" aria-label={tr('Compare plans')}>
+          <button type="button" aria-pressed={!gameplay} onClick={() => setGame(false)}>
+            {tr('Hosting')}
+          </button>
+          <button type="button" aria-pressed={gameplay} onClick={() => setGame(true)}>
+            {tr('Match features')}
+          </button>
         </div>
       </div>
-      <div className="host-choices">
-        <div className="self-choice">
-          <Cloud size={34} aria-hidden="true" />
-          <h3>{tr('Free self-hosting')}</h3>
-          <p>
-            {tr(
-              'Get a setup code, deploy your copy and invite your mates. Your league stays in your Cloudflare account.',
-            )}
-          </p>
-          <a className="btn primary tall" href="#install">
-            {tr('Start Cloudflare setup')}
-          </a>
-          <a className="host-rehearsal" href="#install/practice">
-            {tr('Practise first')}
-          </a>
+      <table aria-label={gameplay ? tr('Match features') : tr('Hosting')}>
+        <thead>
+          <tr>
+            <th scope="col">{gameplay ? tr('Match features') : tr('Hosting')}</th>
+            <th scope="col">
+              <Cloud size={18} aria-hidden="true" /> Cloud
+            </th>
+            <th scope="col">
+              <Server size={18} aria-hidden="true" /> {tr('Self-host')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {gameplay
+            ? features.map((label) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  {['cloud', 'own'].map((type) => (
+                    <td key={type}>
+                      <Check role="img" aria-label={tr('Included in both')} size={20} />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            : hosting.map(([label, managed, own]) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  <td>{managed}</td>
+                  <td>{own}</td>
+                </tr>
+              ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+function Hosting() {
+  const included = [
+    [Shuffle, tr('Fair rotation'), '#draw'],
+    [Users, tr('Team draws'), '#draw'],
+    [ChartNoAxesColumn, tr('Head-to-head'), '#numbers'],
+    [Zap, tr('Prediction league'), '#picks'],
+    [Trophy, tr('Season cups'), '#cup'],
+    [Flame, tr('Wrapped'), '#cup'],
+  ] as const
+  return (
+    <section className="frame hosting arrive" id="hosting" aria-labelledby="hosting-heading">
+      <div className="plan-heading">
+        <div className="label">
+          <Server /> {tr('Hosting & pricing')}
         </div>
-        <div className="host-future">
-          <div>
+        <h2 id="hosting-heading">
+          {tr('Your squad.')} <em>{tr('Your call.')}</em>
+        </h2>
+        <p>{tr('We can run it for you, or you can host it yourself. Your mates just tap an invite.')}</p>
+      </div>
+      <div className="host-choices">
+        <article className="host-future">
+          <header>
+            <Cloud aria-hidden="true" />
             <h3>Padel Riot Cloud</h3>
             <span>{tr('Free beta')}</span>
+          </header>
+          <div className="host-price">
+            <strong>{tr('£0')}</strong>
+            <p>
+              {tr('Free beta. No automatic charges.')}
+              <br />
+              {tr('No card needed')}
+            </p>
           </div>
-          <p>
-            <strong>{tr('Free beta. No automatic charges.')}</strong>{' '}
-            {tr('After the beta, £1.49 per player per month.')}{' '}
-            {tr('Set up and book for free. Only the four on court need a pass to record a score.')}
-          </p>
-          <a className="btn primary tall" href={hostedLink(cloudSite, 'create')} rel="noreferrer">
-            {tr('Create a squad')}
-            <ChevronRight size={18} />
-          </a>
+          <ul>
+            <li>
+              <Check />
+              {tr('We host your squad and handle updates. No Cloudflare account needed.')}
+            </li>
+            <li>
+              <Check />
+              {tr('No squad size limit')}
+            </li>
+            <li>
+              <Check />
+              {tr('Private support and replies in the app')}
+            </li>
+          </ul>
+          <div className="host-terms-box">
+            <strong>{tr('After the beta, £1.49 per player per month.')}</strong>
+            <p>
+              {tr(
+                'Setup and bookings stay free. Each of the four on court needs their own pass to record results. One pass covers the whole month.',
+              )}
+            </p>
+          </div>
+          <div className="plan-links">
+            <a className="btn primary tall" href={hostedLink(cloudSite, 'create')} rel="noreferrer">
+              {tr('Create a squad')} <ChevronRight size={18} />
+            </a>
+          </div>
+        </article>
+        <article className="self-choice">
+          <header>
+            <Server aria-hidden="true" />
+            <h3>{tr('Free self-hosting')}</h3>
+            <span>{tr('Open source')}</span>
+          </header>
+          <div className="host-price">
+            <strong>{tr('£0')}</strong>
+            <p>
+              {tr('No Padel Riot subscription.')}
+              <br />
+              {tr('4–16 players')}
+            </p>
+          </div>
+          <ul>
+            <li>
+              <Check />
+              {tr('Deploy one squad in your Cloudflare account. Your data stays there.')}
+            </li>
+            <li>
+              <Check />
+              {tr('You manage updates and backups.')}
+            </li>
+            <li>
+              <Check /> {tr('Community help on GitHub')}
+            </li>
+          </ul>
+          <div className="host-terms-box">
+            <strong>{tr('One-click Cloudflare install')}</strong>
+            <p>
+              {tr(
+                'Use the code on GitHub or start the one-click Cloudflare installer. You’ll confirm your account and enter a private setup code.',
+              )}
+            </p>
+            <p>
+              {tr('The software is free. Your provider’s usage limits and charges apply.')}{' '}
+              <a
+                href="https://developers.cloudflare.com/workers/platform/pricing/"
+                rel="noreferrer"
+                target="_blank"
+              >
+                {tr('Cloudflare usage limits')}
+              </a>
+            </p>
+          </div>
+          <div className="plan-links install-routes">
+            <a className="btn tall" href={upstream} target="_blank" rel="noreferrer">
+              <GitHubMark /> {tr('View on GitHub')}
+            </a>
+            <a className="btn tall setup-cloudflare" href="#install">
+              <Cloud size={19} />
+              {tr('Deploy to Cloudflare')}
+            </a>
+          </div>
+        </article>
+      </div>
+      <div className="plan-included">
+        <strong>{tr('Included in both')}</strong>
+        <div>
+          {included.map(([Icon, label, url]) => (
+            <a key={label} href={url}>
+              <Icon size={17} />
+              {label}
+            </a>
+          ))}
         </div>
+      </div>
+      <PlanComparison />
+      <div className="project-links">
+        <a className="project-link host-rehearsal" href="#install/practice">
+          <Play size={18} /> {tr('Practise first')}
+        </a>
+        <a className="project-link" href={upstream + '/discussions/5'} target="_blank" rel="noreferrer">
+          <MessagesSquare size={20} aria-hidden="true" /> {tr('Join the discussion')}
+        </a>
       </div>
     </section>
   )
