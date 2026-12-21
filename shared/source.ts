@@ -15,7 +15,9 @@ export function sourceForBuild(input?: string) {
 }
 
 export const upstream = 'https://github.com/itsmemeworks/padel-riot'
-export const website = 'https://itsmemeworks.github.io/padel-riot/'
+export const website = 'https://padelriot.app/'
+export const cloudSite = 'https://cloud.padelriot.app/'
+export const betaSite = 'https://beta.padelriot.app/'
 
 // Use the public template unless the host chooses another project or explicitly disables it.
 export function deployForBuild(input: string = upstream) {

@@ -5,7 +5,7 @@
   "description": "A private padel clubhouse for friends. One court, an open roster and a whole season of bragging rights.",
   "type": "module",
   "license": "AGPL-3.0-only",
-  "homepage": "https://itsmemeworks.github.io/padel-riot/",
+  "homepage": "https://padelriot.app/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/itsmemeworks/padel-riot.git"
@@ -37,6 +37,7 @@
     "build:kit": "npm run build && tsx scripts/build-kit.ts",
     "build:demo": "tsx scripts/build-demo.ts",
     "build:website": "tsx scripts/build-demo.ts --website",
+    "build:front": "node website/build.mjs",
     "start": "node build/server/node.js",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts",

@@ -4,7 +4,7 @@ Choose **Squad → Admin → Squad style**. You can also open **Squad style** fr
 
 A badge, a familiar greeting and an exceptionally confident “Mine!” go a long way. The signed-in squad gets its own header and colours. Padel Riot still identifies the app on the home screen, on the public website, under the squad name and on shared stats.
 
-[Try the editor with the fictional squad](https://itsmemeworks.github.io/padel-riot/#demo/style). Choose the organiser in the player switcher. Demo changes are saved in this browser. Use made-up material on a shared device.
+[Try the editor with the fictional squad](https://padelriot.app/#demo/style). Choose the organiser in the player switcher. Demo changes are saved in this browser. Use made-up material on a shared device.
 
 ## First five minutes
 

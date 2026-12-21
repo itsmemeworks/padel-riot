@@ -10,7 +10,18 @@
 
 ### Public website
 
-The browser job builds and tests `build/website`, containing only `index.html` and `cover.png`. After every check passes on the official main branch, a separate GitHub Pages job publishes that same directory to [the website](https://itsmemeworks.github.io/padel-riot/). Only the deployment job can publish Pages. It has no checkout, database or Cloudflare credentials. Pull requests and copied repositories skip both packaging and deployment.
+[padelriot.app](https://padelriot.app/) serves the public demo, the setup guide and the source for the deployed version. [Beta](https://beta.padelriot.app/) redirects to [Cloud](https://cloud.padelriot.app/) so every player signs into the same service. The public Worker has no database, accounts or checkout.
+
+The following steps are for maintainers of the official site. Self-hosters use [the squad guide](cloudflare.md).
+
+1. In a clean checkout of the reviewed public commit, run `npm ci`, `npm run check`, `npm run test:e2e` and `node website/build.mjs`. The script checks the release, builds the showcase and adds the exact tracked source to `build/front`. Review the archive before publishing.
+2. Check `npx --no-install wrangler deploy --config website/wrangler.jsonc --dry-run`. Verify the Worker name and all three hostnames. The configuration is separate from the squad installer.
+3. With access to the official zone, deploy that same configuration without the dry run flag. Verify the demo, the setup rehearsal, both beta and existing-player links, and a language switch. Check a fresh browser can open Cloud without supplying payment details.
+4. Keep earlier application addresses available for installed apps. Cookies, saved home screen shortcuts and alert permissions belong to the address used when they were set up.
+
+### GitHub Pages mirror
+
+The browser job builds and tests `build/website`, containing only `index.html` and `cover.png`. After every check passes on the official main branch, a separate GitHub Pages job publishes that same directory to [the mirror](https://itsmemeworks.github.io/padel-riot/). Only the deployment job can publish Pages. It has no checkout, database or Cloudflare credentials. Pull requests and copied repositories skip both packaging and deployment.
 
 To preview it locally, run `npm run build:website` and serve `build/website` on its own origin. Check the draw, the hosting choices and the setup rehearsal on a phone-sized screen. Confirm that the deploy link contains only the public template address. `npm run build:demo` still makes the offline version without the deployment link.
 

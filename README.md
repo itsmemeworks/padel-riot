@@ -2,35 +2,35 @@
 
 **A self-hosted padel league for 4–16 mates.** Book one court, rotate the four, draw the pairs and keep score. The bench gets a prediction league of its own.
 
-> **Maya** · [That smash of yours](https://itsmemeworks.github.io/padel-riot/#numbers/rivals/maya/finn) won us about six points tonight.<br />
+> **Maya** · [That smash of yours](https://padelriot.app/#numbers/rivals/maya/finn) won us about six points tonight.<br />
 > **Finn** · I was playing against you.<br />
 > **Maya** · I know.
 
-**[Visit the website](https://itsmemeworks.github.io/padel-riot/)** · **[Try the demo](https://itsmemeworks.github.io/padel-riot/#demo)** · **[Self-host on Cloudflare](https://itsmemeworks.github.io/padel-riot/#install)** · **[Meet the community](https://github.com/itsmemeworks/padel-riot/discussions/5)** · **[Make a first contribution](CONTRIBUTING.md#your-first-contribution)**
+**[Visit the website](https://padelriot.app/)** · **[Try the demo](https://padelriot.app/#demo)** · **[Self-host on Cloudflare](https://padelriot.app/#install)** · **[Meet the community](https://github.com/itsmemeworks/padel-riot/discussions/5)** · **[Make a first contribution](CONTRIBUTING.md#your-first-contribution)**
 
 ![Good mates. Bad losers. The animated Padel Riot website showing two pairs in the team reveal.](docs/screens/cover.png)
 
-**[Pruébalo en español](https://itsmemeworks.github.io/padel-riot/?lang=es#demo)** · [Sortea las parejas](https://itsmemeworks.github.io/padel-riot/?lang=es#draw) · [Configura tu grupo](https://itsmemeworks.github.io/padel-riot/?lang=es#install/practice)
+**[Pruébalo en español](https://padelriot.app/?lang=es#demo)** · [Sortea las parejas](https://padelriot.app/?lang=es#draw) · [Configura tu grupo](https://padelriot.app/?lang=es#install/practice)
 
-[English](https://itsmemeworks.github.io/padel-riot/?lang=en) · [Español](https://itsmemeworks.github.io/padel-riot/?lang=es) · [Italiano](https://itsmemeworks.github.io/padel-riot/?lang=it) · [Français](https://itsmemeworks.github.io/padel-riot/?lang=fr) · [Português](https://itsmemeworks.github.io/padel-riot/?lang=pt) · [Nederlands](https://itsmemeworks.github.io/padel-riot/?lang=nl) · [Deutsch](https://itsmemeworks.github.io/padel-riot/?lang=de) · [Svenska](https://itsmemeworks.github.io/padel-riot/?lang=sv) · [Dansk](https://itsmemeworks.github.io/padel-riot/?lang=da) · [Suomi](https://itsmemeworks.github.io/padel-riot/?lang=fi)
+[English](https://padelriot.app/?lang=en) · [Español](https://padelriot.app/?lang=es) · [Italiano](https://padelriot.app/?lang=it) · [Français](https://padelriot.app/?lang=fr) · [Português](https://padelriot.app/?lang=pt) · [Nederlands](https://padelriot.app/?lang=nl) · [Deutsch](https://padelriot.app/?lang=de) · [Svenska](https://padelriot.app/?lang=sv) · [Dansk](https://padelriot.app/?lang=da) · [Suomi](https://padelriot.app/?lang=fi)
 
 The website, demo and app follow your browser language. Use the globe to change it on this device. Play in Spanish, reply in Swedish and let everyone see the same draw. Names and chat messages stay as you wrote them. Set your home time zone once. Book a court abroad and everyone sees the court time plus their own if it differs.
 
 ## Get your squad online
 
-**[Practise the setup](https://itsmemeworks.github.io/padel-riot/#install/practice)** with the Thursday Club. No account, no real invites. Choose **Back to setup** when you finish. When you’re ready, one organiser needs a Cloudflare account and a GitHub or GitLab account. Everyone else just needs an invite.
+**[Practise the setup](https://padelriot.app/#install/practice)** with the Thursday Club. No account, no real invites. Choose **Back to setup** when you finish. When you’re ready, one organiser needs a Cloudflare account and a GitHub or GitLab account. Everyone else just needs an invite.
 
-**[Get a setup code and launch Cloudflare](https://itsmemeworks.github.io/padel-riot/#install)** from your browser. Keep that tab open. Already have a code? Go straight to the template below.
+**[Get a setup code and launch Cloudflare](https://padelriot.app/#install)** from your browser. Keep that tab open. Already have a code? Go straight to the template below.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot)
 
 1. **Make a private copy.** Connect GitHub or GitLab. Tick **Create private Git repository**, choose **+ Create new** for D1 (your database) and turn off **Enable Preview builds**.
-2. **Paste your code** into `RIOT_SETUP_CODE`. Get it from the [setup page](https://itsmemeworks.github.io/padel-riot/#install) or generate 24 random letters and numbers in a password manager. Keep this code to yourself.
+2. **Paste your code** into `RIOT_SETUP_CODE`. Get it from the [setup page](https://padelriot.app/#install) or generate 24 random letters and numbers in a password manager. Keep this code to yourself.
 3. **Deploy and visit.** Enter the same code on your new site. The wizard takes you through your squad, house rules, recovery link and invitations. Send the group invite to your mates. The recovery link stays with you.
 
-**[Give it your squad’s voice](docs/squad-style.md).** Add a badge, choose your colours and trim your mate’s “Leave it!” for the team draw. The app can’t promise they’ll leave it. Everyone chooses whether to hear the clips. Keep your private pack when you update or change hosts. [Try the editor](https://itsmemeworks.github.io/padel-riot/#demo/style).
+**[Give it your squad’s voice](docs/squad-style.md).** Add a badge, choose your colours and trim your mate’s “Leave it!” for the team draw. The app can’t promise they’ll leave it. Everyone chooses whether to hear the clips. Keep your private pack when you update or change hosts. [Try the editor](https://padelriot.app/#demo/style).
 
-**Prefer to skip hosting?** [Create a squad on Padel Riot Cloud](https://padel-riot-cloud.pete-cheyne.workers.dev/#create). Cloud is free during the beta. There’s no card, no automatic charge and no squad size limit. After beta we plan to charge **£1.49 per player per month**. Set up your squad, invite friends, book courts and draw teams for free. Only the four who played will need passes to record a result. One pass covers your linked Cloud squads. Self-hosting stays free.
+**Prefer to skip hosting?** [Create a squad on Padel Riot Cloud](https://cloud.padelriot.app/#create). Cloud is free during the beta. There’s no card, no automatic charge and no squad size limit. After beta we plan to charge **£1.49 per player per month**. Set up your squad, invite friends, book courts and draw teams for free. Only the four who played will need passes to record a result. One pass covers your linked Cloud squads. Self-hosting stays free.
 
 **Keeping your own clubhouse?** This open-source edition supports up to 16 players with no Padel Riot subscription. Your host may charge for infrastructure. [Optional usage counts](docs/usage-counts.md) start off. Only your organiser can opt in.
 
@@ -42,7 +42,7 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 Eight fictional players. Ninety-six matches. One ongoing disagreement about whether it hit the glass or the floor first.
 
-Open [the website](https://itsmemeworks.github.io/padel-riot/) and press **Play the draw**. Turn the sound on for the countdown, pick the final score and watch the sets. You can **Replay** the draw if you missed it. If you’re on your third replay, yes, those really are the teams.
+Open [the website](https://padelriot.app/) and press **Play the draw**. Turn the sound on for the countdown, pick the final score and watch the sets. You can **Replay** the draw if you missed it. If you’re on your third replay, yes, those really are the teams.
 
 <p align="center">
   <img width="31%" src="docs/screens/draw.jpg" alt="The five players orbit the draw as the four places fill up.">
@@ -54,14 +54,14 @@ Open [the website](https://itsmemeworks.github.io/padel-riot/) and press **Play 
 
 Maya leads Jay **11–9**. Jay has a different way of adding it up.
 
-[Pick any two players](https://itsmemeworks.github.io/padel-riot/#numbers) and see what they’ve got to say for themselves. Press **Replay** to watch the lead change. Switch to **Partners** and suddenly Maya and Jay are all for playing together. They’ve won **11 of 14**.
+[Pick any two players](https://padelriot.app/#numbers) and see what they’ve got to say for themselves. Press **Replay** to watch the lead change. Switch to **Partners** and suddenly Maya and Jay are all for playing together. They’ve won **11 of 14**.
 
 ![Maya leads Jay 11–9 on the rivalry grid. Jay calls it ten each, give or take. Maya suggests giving her one and taking one off him.](docs/screens/rivals.png)
 
 <details>
 <summary><strong>What about Ruby and Jay? They’ve played together seven times.</strong></summary>
 
-[One win](https://itsmemeworks.github.io/padel-riot/#numbers/partners/ruby/jay). They’ve had a word about the formation.
+[One win](https://padelriot.app/#numbers/partners/ruby/jay). They’ve had a word about the formation.
 
 ![Ruby proposes a new formation. Jay suggests opposite sides of the net.](docs/screens/partners.png)
 
@@ -69,18 +69,18 @@ Maya leads Jay **11–9**. Jay has a different way of adding it up.
 
 ### From the group chat
 
-- [Liv and Finn](https://itsmemeworks.github.io/padel-riot/#numbers/partners/liv/finn) called every ball down the middle. Unfortunately, they both called “yours”.
-- [Maya and Zoe](https://itsmemeworks.github.io/padel-riot/#numbers/partners/maya/zoe) kept the errors down. Easy enough when the other pair stick you in the fridge and you barely touch a ball.
-- [Liv and Ruby](https://itsmemeworks.github.io/padel-riot/#numbers/rivals/liv/ruby) are still deciding how many lobs count as taking the mick.
+- [Liv and Finn](https://padelriot.app/#numbers/partners/liv/finn) called every ball down the middle. Unfortunately, they both called “yours”.
+- [Maya and Zoe](https://padelriot.app/#numbers/partners/maya/zoe) kept the errors down. Easy enough when the other pair stick you in the fridge and you barely touch a ball.
+- [Liv and Ruby](https://padelriot.app/#numbers/rivals/liv/ruby) are still deciding how many lobs count as taking the mick.
 
 Pick any two faces on the grid and swap **Rivals** for **Partners**. There are 56 little conversations, all fictional. Tap **Share pair** to send that exact comparison to a mate.
 
 ### A few things to try before Thursday
 
-- **[Race through 96 results](https://itsmemeworks.github.io/padel-riot/#replay).** Follow a player up the table. If you’re sharing a screenshot, you can stop the replay whenever you like.
-- **[Make a prediction](https://itsmemeworks.github.io/padel-riot/#picks).** Three points for the winner, five for the exact score in sets. The reserves get their own table. It’s possible to win something in your slippers.
-- **[Play a season](https://itsmemeworks.github.io/padel-riot/#demo/cups).** Four appearances each in the Mini Cup, twelve in the Full Cup. Collect badges, finish the season and share a monthly or yearly Wrapped.
-- **[Run the whole demo](https://itsmemeworks.github.io/padel-riot/#demo).** Switch players and try approvals, corrections, chat, rotation and imports. Change the demo size under **My account**.
+- **[Race through 96 results](https://padelriot.app/#replay).** Follow a player up the table. If you’re sharing a screenshot, you can stop the replay whenever you like.
+- **[Make a prediction](https://padelriot.app/#picks).** Three points for the winner, five for the exact score in sets. The reserves get their own table. It’s possible to win something in your slippers.
+- **[Play a season](https://padelriot.app/#demo/cups).** Four appearances each in the Mini Cup, twelve in the Full Cup. Collect badges, finish the season and share a monthly or yearly Wrapped.
+- **[Run the whole demo](https://padelriot.app/#demo).** Switch players and try approvals, corrections, chat, rotation and imports. Change the demo size under **My account**.
 
 ## Run it on your computer
 

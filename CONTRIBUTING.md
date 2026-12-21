@@ -6,8 +6,8 @@ If the draw puts you with the same person three Thursdays running, that’s poss
 
 You can help in five minutes, even if you’ve never written code. Start in [Discussions](https://github.com/itsmemeworks/padel-riot/discussions/5). Sign in to GitHub, open a conversation and add a comment. We’d love to hear [how your group handles the fifth player](https://github.com/itsmemeworks/padel-riot/discussions/1) or [what you’d change](https://github.com/itsmemeworks/padel-riot/discussions/new?category=ideas). If you need help, [ask the community](https://github.com/itsmemeworks/padel-riot/discussions/new?category=q-a).
 
-- **Try a match.** [Open the demo](https://itsmemeworks.github.io/padel-riot/#demo) on your phone. Can you find out who’s sitting out and make a prediction? If you get stuck, [tell us where](https://github.com/itsmemeworks/padel-riot/issues/new?template=bug.md). A short description is enough.
-- **Try organising.** [Practise setting up a squad](https://itsmemeworks.github.io/padel-riot/#demo/setup). If a step is confusing, suggest the words you’d like to see or edit the [organiser guide](docs/organiser.md).
+- **Try a match.** [Open the demo](https://padelriot.app/#demo) on your phone. Can you find out who’s sitting out and make a prediction? If you get stuck, [tell us where](https://github.com/itsmemeworks/padel-riot/issues/new?template=bug.md). A short description is enough.
+- **Try organising.** [Practise setting up a squad](https://padelriot.app/#demo/setup). If a step is confusing, suggest the words you’d like to see or edit the [organiser guide](docs/organiser.md).
 - **Suggest a specific change.** [Open an issue](https://github.com/itsmemeworks/padel-riot/issues/new?template=idea.md) about something your group does every week. An issue is a public conversation about a problem or an idea. [Check existing issues](https://github.com/itsmemeworks/padel-riot/issues) first in case someone has already started one.
 
 Please use invented names and bookings. Public posts, screenshots and files must leave out real contact details, invitations, scores from private squads, recordings, recovery links and device subscriptions. If you think someone’s data or access is at risk, [report it privately](SECURITY.md).
@@ -22,7 +22,7 @@ Please use invented names and bookings. Public posts, screenshots and files must
 
 ### Help with a translation
 
-Do your mates actually say it like that? [Play a match in Spanish](https://itsmemeworks.github.io/padel-riot/?lang=es#demo) or change language with the globe. Tell us the page, the current line and what your group would say in [Discussions](https://github.com/itsmemeworks/padel-riot/discussions/5). Feel free to write in the language you play in.
+Do your mates actually say it like that? [Play a match in Spanish](https://padelriot.app/?lang=es#demo) or change language with the globe. Tell us the page, the current line and what your group would say in [Discussions](https://github.com/itsmemeworks/padel-riot/discussions/5). Feel free to write in the language you play in.
 
 You can also [edit a translation](https://github.com/itsmemeworks/padel-riot/tree/main/src/locales) using the pencil steps above. The English text on the left identifies the line. Edit the words on the right. Keep each numbered placeholder such as `{0}` exactly once for each time it appears in English. You can move it to where a name or number fits. Keep line breaks in share messages. The short labels have to fit a 320px phone.
 
@@ -30,7 +30,7 @@ Developers can run `npm test` to check the dictionaries and `npm run test:e2e` t
 
 ### Small code changes
 
-Want to write a better return for a smash? [Try the rivalries grid](https://itsmemeworks.github.io/padel-riot/#numbers), pick two players, then switch to **Partners**. Their two-line exchanges live in [ThursdayChat.tsx](src/ThursdayChat.tsx). Pick one pair, keep the score accurate and check their conversation in both modes.
+Want to write a better return for a smash? [Try the rivalries grid](https://padelriot.app/#numbers), pick two players, then switch to **Partners**. Their two-line exchanges live in [ThursdayChat.tsx](src/ThursdayChat.tsx). Pick one pair, keep the score accurate and check their conversation in both modes.
 
 For bigger changes, talk through the idea in an issue first so we can help work out what to test.
 

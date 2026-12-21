@@ -112,7 +112,7 @@ const title = publicPage
   ? 'Padel Riot · A padel league for your mates'
   : 'Padel Riot · Play the offline demo'
 const description =
-  'Draw the teams, rotate the bench and settle the score. Try 96 matches with the Thursday Club or self-host your own padel league for 4–16 friends.'
+  'Draw teams, rotate the bench and settle the score. Join the free Cloud beta, host your own padel league or try 96 matches with the Thursday Club.'
 const metadata = publicPage
   ? `
 <link rel="canonical" href="${website}">

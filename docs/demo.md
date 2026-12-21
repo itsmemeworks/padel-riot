@@ -2,7 +2,7 @@
 
 The fictional Thursday Club starts with eight players and 96 results. You can finish a Cup in minutes, switch sides and see who wants a recount. All sample players, results and chat are fictional.
 
-**[Open the demo](https://itsmemeworks.github.io/padel-riot/#demo)** or [practise setting up a squad](https://itsmemeworks.github.io/padel-riot/#demo/setup) in your browser. You can also [play the draw](https://itsmemeworks.github.io/padel-riot/#draw), [compare two players](https://itsmemeworks.github.io/padel-riot/#numbers) or [skip to the Cup](https://itsmemeworks.github.io/padel-riot/#cup). No account or download needed.
+**[Open the demo](https://padelriot.app/#demo)** or [practise setting up a squad](https://padelriot.app/#demo/setup) in your browser. You can also [play the draw](https://padelriot.app/#draw), [compare two players](https://padelriot.app/#numbers) or [skip to the Cup](https://padelriot.app/#cup). No account or download needed.
 
 ## Open the standalone demo
 

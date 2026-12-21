@@ -38,6 +38,14 @@ test('the public website keeps the demo local and opens the right project and in
   const host = nav.getByRole('link', { name: 'Self-host', exact: true })
   await expect(github).toHaveAttribute('href', upstream)
   await expect(host).toHaveAttribute('href', '#install')
+  await expect(page.locator('.lead .beta-link')).toHaveAttribute(
+    'href',
+    'https://beta.padelriot.app/#create',
+  )
+  await expect(page.locator('.lead .app-link')).toHaveAttribute(
+    'href',
+    'https://cloud.padelriot.app/#app',
+  )
   const start = page.viewportSize()!
   for (const width of [320, 360, 390, 740, 741, 820, 1024, 1152, 1440]) {
     await page.setViewportSize({ width, height: 840 })
@@ -47,7 +55,7 @@ test('the public website keeps the demo local and opens the right project and in
       await document.fonts.ready
       return Array.from(
         document.querySelectorAll<HTMLElement>(
-          'html, .public-nav, .site-launch, .hosting, .host-choices, .host-future, .self-choice, .site-foot',
+          'html, .public-nav, .site-launch, .cloud-launch, .micro, .hosting, .host-choices, .host-future, .self-choice, .site-foot',
         ),
       )
         .filter((el) => el.scrollWidth > el.clientWidth + 1)
@@ -67,7 +75,7 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(choices.getByText(/£1.49 per player per month/)).toBeVisible()
   await expect(choices.locator('.host-future a')).toHaveAttribute(
     'href',
-    'https://padel-riot-cloud.pete-cheyne.workers.dev/#create',
+    'https://cloud.padelriot.app/#create',
   )
   await expect(choices.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', upstream)
   const community = choices.getByRole('link', { name: 'Join the discussion' })

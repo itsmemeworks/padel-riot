@@ -1630,6 +1630,61 @@
   gap: 12px;
   flex-wrap: wrap;
 }
+.cloud-launch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin-top: 14px;
+  color: #e2e8fa;
+  font-size: 0.94rem;
+  font-weight: 720;
+  animation: inUp 0.5s 0.32s both;
+}
+.cloud-launch a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.cloud-launch .beta-link span {
+  background: #d9ff401a;
+  color: var(--lime);
+  border: 1px solid #d9ff4038;
+  padding: 4px 9px;
+  border-radius: 2rem;
+  font-size: 0.79rem;
+  line-height: 1.25;
+  margin-right: 5px;
+}
+.cloud-launch .app-link {
+  text-decoration: underline;
+  color: #c2ccda;
+}
+@media (hover: hover) {
+  .cloud-launch a:hover {
+    color: var(--lime);
+  }
+}
+.cloud-launch a:active {
+  color: white;
+}
+.lead:has(.cloud-launch) .micro {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+@media (max-width: 450px) {
+  .cloud-launch {
+    column-gap: 14px;
+    font-size: 0.875rem;
+  }
+  .cloud-launch .beta-link span {
+    padding: 4px 7px;
+    margin-right: 2px;
+  }
+}
 .launch-terms {
   font-size: 0.91rem;
   line-height: 1.48;

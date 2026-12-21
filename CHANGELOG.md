@@ -2,13 +2,13 @@
 
 ## On main
 
-- Keep the free open-source edition on your own server or [try the hosted beta](https://padel-riot-cloud.pete-cheyne.workers.dev/). The two installations have separate squads and sign-ins.
+- Keep the free open-source edition on your own server or [try the hosted beta](https://cloud.padelriot.app/). The two installations have separate squads and sign-ins.
 - Use a compatible mobile client with your own HTTPS server. The same organiser approvals, single-use links, locked draws and score reviews apply across devices.
 - [Share usage counts](docs/usage-counts.md) if your group wants to help us improve Padel Riot. The organiser can opt in at setup or in Admin. The default is off.
 
 - [Make the clubhouse yours](docs/squad-style.md) with a badge, colours, starter photos, greetings, quick reactions and opt-in sound clips. Save a private squad pack and preview it on another host. **Existing Worker hosts must apply migration `0004_squad_style.sql` before deploying.**
 
-- Choose English, Spanish, Italian, French, Portuguese, Dutch, German, Swedish, Danish or Finnish on the website and in the app. Use the globe to switch without losing the score you’re entering. [Try the Spanish demo](https://itsmemeworks.github.io/padel-riot/?lang=es#demo). Booking shares recognise more date and court formats.
+- Choose English, Spanish, Italian, French, Portuguese, Dutch, German, Swedish, Danish or Finnish on the website and in the app. Use the globe to switch without losing the score you’re entering. [Try the Spanish demo](https://padelriot.app/?lang=es#demo). Booking shares recognise more date and court formats.
 - Set a squad time zone or play away with a different clock on a single booking. Calendar imports, shared start times, score reviews and history exports all keep the court time. [Set the clock](docs/organiser.md#set-the-clock).
 - After a host update, open devices can reload from Home when the new interface is available. The prompt leaves score entry and team draws alone.
 - The team draw rolls through the player portraits and lands on the recorded pair. The moving strip pauses when you scroll on a phone.
@@ -16,7 +16,7 @@
 
 ## 0.1.0-beta.3 · Open-source beta
 
-- [Play the website](https://itsmemeworks.github.io/padel-riot/) with the Thursday Club. Pair up two players or put them on opposite sides of the net to see their record and their version of events.
+- [Play the website](https://padelriot.app/) with the Thursday Club. Pair up two players or put them on opposite sides of the net to see their record and their version of events.
 - [First time contributing?](CONTRIBUTING.md#your-first-contribution) Try a browser edit, report a confusing step or run the app on your computer.
 - Setup codes now wrap on narrow screens and support manual copying if clipboard access is blocked. Exit the organiser rehearsal to return to the same masked code in that tab.
 - Set up your own squad from [the public template](docs/cloudflare.md#public-template). The organiser saves one code, chooses a new database and runs the wizard on their own address.

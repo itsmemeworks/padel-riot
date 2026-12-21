@@ -4,7 +4,7 @@ import type { Store } from './store.js'
 
 // The self-host collector has exactly one destination. An organiser cannot
 // supply a URL, and this module never sees browser cookies or invite links.
-export const collector = 'https://padel-riot-cloud.pete-cheyne.workers.dev/api/counts'
+export const collector = 'https://cloud.padelriot.app/api/counts'
 export const dayMs = 86400000
 export const epochDay = (at: number) => Math.floor(at / dayMs)
 export const categories = [

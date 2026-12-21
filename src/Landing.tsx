@@ -2,7 +2,7 @@ import { stepView, useMode } from './Plan'
 import { LanguagePicker, tr, phrase, language } from './language'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { cloud, standalone, sourceUrl, deployment, showcase } from './edition'
-import { upstream } from '../shared/source'
+import { upstream, website, cloudSite, betaSite } from '../shared/source'
 import { GitHubMark } from './GitHubMark'
 import {
   ChevronRight,
@@ -41,6 +41,10 @@ import { GoldCup, MedalArt } from './Prizes'
 import { Replay } from './Replay'
 import { RivalryGrid, type Versus } from './Rivalries'
 import { beat, enableSound } from './sound'
+// Carry only the selected language. Private links and setup codes stay in their original tab.
+function hostedLink(site: string, page: 'app' | 'create' | 'hosting') {
+  return site + (language() === 'en' ? '' : '?lang=' + language()) + '#' + page
+}
 const club = sampleHistory(1797508800000)
 const table = leaderboard(club.players, club.games)
 const recent = club.games[0]
@@ -470,8 +474,8 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
                 </div>
                 <div className="micro">
                   <Users size={18} />
-                  {cloud ? tr('No squad size limit') : tr('4–16 players')} <i />{' '}
-                  {cloud && mode === 'beta' ? tr('No card needed') : tr('One court')} <i />{' '}
+                  {cloud || showcase ? tr('No squad size limit') : tr('4–16 players')} <i />{' '}
+                  {showcase || (cloud && mode === 'beta') ? tr('No card needed') : tr('One court')} <i />{' '}
                   {tr('No download')}
                 </div>
                 {cloud && (
@@ -486,21 +490,20 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
                       : tr(
                           'Set up and book for free. Only the four on court need a pass to record a score.',
                         )}{' '}
-                    <a
-                      href={
-                        'https://itsmemeworks.github.io/padel-riot/' +
-                        (language() === 'en' ? '' : '?lang=' + language()) +
-                        '#hosting'
-                      }
-                      rel="noreferrer"
-                    >
+                    <a href={hostedLink(website, 'hosting')} rel="noreferrer">
                       {tr('Free self-hosting')}
                     </a>
                   </div>
                 )}
                 {showcase && (
-                  <div className="launch-terms">
-                    <a href="#hosting">{tr('Free self-hosting')} / Padel Riot Cloud →</a>
+                  <div className="cloud-launch">
+                    <a className="beta-link" href={hostedLink(betaSite, 'create')} rel="noreferrer">
+                      <span>{tr('Free beta')}</span>
+                      {tr('Create a squad')} <ChevronRight size={17} aria-hidden="true" />
+                    </a>
+                    <a className="app-link" href={hostedLink(cloudSite, 'app')} rel="noreferrer">
+                      {tr('Open app')}
+                    </a>
                   </div>
                 )}
               </div>
@@ -1258,15 +1261,7 @@ function Hosting() {
             {tr('After the beta, £1.49 per player per month.')}{' '}
             {tr('Set up and book for free. Only the four on court need a pass to record a score.')}
           </p>
-          <a
-            className="btn primary tall"
-            href={
-              'https://padel-riot-cloud.pete-cheyne.workers.dev/' +
-              (language() === 'en' ? '' : '?lang=' + language()) +
-              '#create'
-            }
-            rel="noreferrer"
-          >
+          <a className="btn primary tall" href={hostedLink(cloudSite, 'create')} rel="noreferrer">
             {tr('Create a squad')}
             <ChevronRight size={18} />
           </a>

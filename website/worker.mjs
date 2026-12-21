@@ -1,0 +1,99 @@
+// Public showcase only. There is no session, API proxy or database on this Worker.
+const site = 'padelriot.app'
+const cloud = 'cloud.' + site
+const assets = new Set(['/', '/cover.png', '/padel-riot-source.zip', '/touch.png', '/logo.svg'])
+const headers = {
+  'Cache-Control': 'no-store',
+  'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+}
+function redirect(host, url, path = url.pathname, fragment = '', status = 307) {
+  // Never resolve the path as a base URL. A double slash must not change hosts.
+  const target = new URL('https://' + host)
+  target.pathname = path
+  target.search = url.search
+  // With no explicit fragment the browser carries its own fragment across.
+  // An invite/device secret is never a query parameter or sent to this Worker.
+  if (fragment) target.hash = fragment
+  return new Response(null, { status, headers: { ...headers, Location: target.href } })
+}
+function text(req, value, type = 'text/plain', status = 200, extra = {}) {
+  return new Response(req.method === 'HEAD' ? null : value, {
+    status,
+    headers: { ...headers, 'Content-Type': type + '; charset=utf-8', ...extra },
+  })
+}
+const websitePaths = new Map([
+  ['/demo', 'demo'],
+  ['/install', 'install'],
+  ['/self-host', 'install'],
+  ['/hosting', 'hosting'],
+])
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url)
+    const { hostname, pathname } = url
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return text(req, 'Method not allowed', 'text/plain', 405, { Allow: 'GET, HEAD' })
+    }
+    if (hostname === 'www.' + site) return redirect(site, url, pathname, '', 308)
+    if (hostname === 'beta.' + site) return redirect(cloud, url)
+    if (hostname !== site) return text(req, 'Not found', 'text/plain', 404)
+    if (url.protocol !== 'https:' || pathname === '/index.html')
+      return redirect(site, url, pathname === '/index.html' ? '/' : pathname, '', 308)
+    if (pathname === '/open' || pathname === '/insights' || pathname === '/about.html') {
+      return redirect(cloud, url)
+    }
+    if (pathname === '/about' || pathname === '/privacy') return redirect(cloud, url, '/about.html')
+    if (pathname === '/beta' || pathname === '/cloud') return redirect(cloud, url, '/')
+    if (pathname === '/app' || pathname === '/create')
+      return redirect(cloud, url, '/', pathname.slice(1))
+    if (websitePaths.has(pathname)) return redirect(site, url, '/', websitePaths.get(pathname))
+    if (pathname === '/robots.txt') {
+      return text(req, 'User-agent: *\nAllow: /\nSitemap: https://' + site + '/sitemap.xml\n')
+    }
+    if (pathname === '/sitemap.xml') {
+      return text(
+        req,
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://' +
+          site +
+          '/</loc></url></urlset>\n',
+        'application/xml',
+      )
+    }
+    if (pathname === '/favicon.ico') return redirect(site, url, '/logo.svg')
+    if (pathname === '/apple-touch-icon.png') return redirect(site, url, '/touch.png')
+    if (!assets.has(pathname)) {
+      return text(
+        req,
+        '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Padel Riot · 404</title><body style="background:#090b10;color:white;padding:8vw;font:1.25rem system-ui"><h1>Just out.</h1><p>That page isn’t here.</p><a style="color:#dbff46" href="/">Back to Padel Riot</a></body></html>',
+        'text/html',
+        404,
+      )
+    }
+    // Always serve the same public bytes, independent of the browser's cookies or query.
+    const request = new Request('https://' + site + pathname, { method: req.method })
+    for (const h of ['if-none-match', 'if-modified-since', 'range']) {
+      if (req.headers.has(h)) request.headers.set(h, req.headers.get(h))
+    }
+    const res = await env.ASSETS.fetch(request)
+    const out = new Response(res.body, res)
+    for (const [name, value] of Object.entries(headers)) out.headers.set(name, value)
+    out.headers.set(
+      'Cache-Control',
+      pathname === '/' || pathname.endsWith('.zip')
+        ? 'public, max-age=0, must-revalidate'
+        : 'public, max-age=3600',
+    )
+    if (pathname === '/padel-riot-source.zip') {
+      out.headers.set('Content-Type', 'application/zip')
+      out.headers.set('Content-Disposition', 'attachment; filename="padel-riot-source.zip"')
+      out.headers.set('X-Robots-Tag', 'noindex')
+    }
+    if (pathname === '/') out.headers.set('Link', '<https://padelriot.app/>; rel="canonical"')
+    return out
+  },
+}
