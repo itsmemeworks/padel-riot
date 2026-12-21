@@ -315,3 +315,39 @@ test('opening private links in an existing tab keeps the correct screen and clea
     await expect(page.getByRole('heading', { name: 'Your clubhouses' })).toBeVisible()
   }
 })
+
+test('a cold invitation opens directly and masks the link before the first frame', async ({ page }) => {
+  const key = randomBytes(32).toString('base64url')
+  const path = '/#join/12345678-1010-4010-8010-123456781010/' + key
+  let leaked = false
+  page.on('request', (request) => {
+    if (
+      JSON.stringify([request.url().split('#')[0], request.headers(), request.postData()]).includes(key)
+    )
+      leaked = true
+  })
+  await page.addInitScript(() => {
+    function observe() {
+      if (document.querySelector('.lead')) document.documentElement.dataset.marketing = 'shown'
+      if (document.querySelector('.app-loader, .entry-card')) {
+        document.documentElement.dataset.privateEntry =
+          location.hash === '#access' ? 'masked' : 'visible'
+        return
+      }
+      requestAnimationFrame(observe)
+    }
+    requestAnimationFrame(observe)
+  })
+  await page.goto(path)
+  await expect(page.getByRole('heading', { name: 'Join the squad' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('data-private-entry', 'masked')
+  await expect(page.locator('html')).not.toHaveAttribute('data-marketing', 'shown')
+  expect(leaked).toBe(false)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Join the squad' })).toHaveCount(0)
+  expect(
+    await page.evaluate(() =>
+      JSON.stringify([location.href, history.state, localStorage, sessionStorage]),
+    ),
+  ).not.toContain(key)
+})

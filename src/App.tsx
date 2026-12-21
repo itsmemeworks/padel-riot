@@ -69,7 +69,6 @@ function Launcher({ route }: { route: string }) {
     window.scrollTo(0, 0)
     if (route === 'create') stepView('start')
     if (route.startsWith('join/')) stepView('join')
-    if (route.includes('/')) historyReplace('#access')
     const ctl = new AbortController()
     request(undefined, '', ctl.signal)
       .then((r) => {
@@ -322,9 +321,6 @@ function Launcher({ route }: { route: string }) {
       )}
     </Gateway>
   )
-}
-function historyReplace(hash: string) {
-  window.history.replaceState({}, '', location.pathname + hash)
 }
 function Live({ id, path }: { id: string; path: string }) {
   const [board, setBoard] = useState<Board>(),

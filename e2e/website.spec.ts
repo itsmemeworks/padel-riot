@@ -39,14 +39,14 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(page.locator('.splash')).not.toContainText(/£|Self-host|Cloudflare|Free beta/)
   await expect(page.locator('.splash .cta a')).toHaveCount(2)
   await expect(github).toHaveAttribute('href', upstream)
-  await expect(host).toHaveAttribute('href', 'https://cloud.padelriot.app/#app')
+  await expect(host).toHaveAttribute('href', 'https://cloud.padelriot.app/')
   await expect(page.locator('.lead .new-squad')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/#create',
   )
   await expect(page.locator('.public-nav .app-link')).toHaveAttribute(
     'href',
-    'https://cloud.padelriot.app/#app',
+    'https://cloud.padelriot.app/',
   )
   const start = page.viewportSize()!
   for (const width of [320, 360, 390, 740, 741, 820, 1024, 1152, 1440]) {

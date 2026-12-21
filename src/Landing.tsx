@@ -43,7 +43,7 @@ import { RivalryGrid, type Versus } from './Rivalries'
 import { beat, enableSound } from './sound'
 // Carry only the selected language. Private links and setup codes stay in their original tab.
 function hostedLink(site: string, page: 'app' | 'create' | 'hosting') {
-  return site + (language() === 'en' ? '' : '?lang=' + language()) + '#' + page
+  return site + (language() === 'en' ? '' : '?lang=' + language()) + (page === 'app' ? '' : '#' + page)
 }
 const club = sampleHistory(1797508800000)
 const table = leaderboard(club.players, club.games)

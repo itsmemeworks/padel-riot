@@ -49,9 +49,9 @@ export default {
       return redirect(cloud, url)
     }
     if (pathname === '/about' || pathname === '/privacy') return redirect(cloud, url, '/about.html')
-    if (pathname === '/beta' || pathname === '/cloud') return redirect(cloud, url, '/')
-    if (pathname === '/app' || pathname === '/create')
-      return redirect(cloud, url, '/', pathname.slice(1))
+    if (pathname === '/beta' || pathname === '/cloud' || pathname === '/app')
+      return redirect(cloud, url, '/')
+    if (pathname === '/create') return redirect(cloud, url, '/', 'create')
     if (websitePaths.has(pathname)) return redirect(site, url, '/', websitePaths.get(pathname))
     if (pathname === '/robots.txt') {
       return text(req, 'User-agent: *\nAllow: /\nSitemap: https://' + site + '/sitemap.xml\n')
