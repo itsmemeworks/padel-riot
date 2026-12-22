@@ -218,6 +218,7 @@
   padding-bottom: max(70px, env(safe-area-inset-bottom));
 }
 .app-section {
+  --section-gap: 22px;
   animation: inUp 0.25s cubic-bezier(0.2, 0.65, 0.35, 1) both;
 }
 .page-title {
@@ -279,7 +280,7 @@
 .list-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 22px;
+  gap: var(--section-gap, 22px);
 }
 .split {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
@@ -624,6 +625,10 @@
 .app .pending {
   font-weight: 700;
 }
+.app-section > .pending,
+.app-section > .proposals {
+  margin-block-end: var(--section-gap);
+}
 .app .hint svg {
   width: 20px;
   height: 20px;
@@ -685,19 +690,17 @@
       0 0 0 2px var(--bg),
       0 0 0 4px var(--pop);
   }
-  .touch,
-  .link-row {
-    transition:
-      background 0.17s,
-      color 0.17s,
-      border-color 0.17s;
-  }
-  .touch:not(.card):hover,
-  .notice:is(button):hover,
-  .options > :hover,
-  .link-row:not(.card):hover {
+  .app
+    :is(
+      .touch:not(.card, .pair-choice),
+      button.notice,
+      .options > :is(a, button),
+      .link-row:not(.card)
+    ):hover {
     background-color: var(--panel);
-    border-radius: 12px;
+  }
+  .app .pair-choice:not([aria-pressed='true']):hover {
+    border-color: var(--pop);
   }
   .touch.card:hover,
   .link-row.card:hover,

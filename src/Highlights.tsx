@@ -11,7 +11,7 @@ export function highlights() {
     [
       CalendarCheck,
       tr('Fair rotation'),
-      tr('Paste a Playtomic booking. Everyone taps in or out and you can see who’s due a rest.'),
+      tr('Find a time or paste a Playtomic booking. Tap in or out and see who’s due a rest.'),
     ],
     [
       Shuffle,
@@ -23,7 +23,7 @@ export function highlights() {
     [
       MessageCircle,
       tr('Match chat'),
-      tr('React in match chat. All four players can approve the score or suggest a correction.'),
+      tr('Chat as soon as a match is booked. Afterwards, all four can approve or correct the score.'),
     ],
     [
       ChartNoAxesCombined,

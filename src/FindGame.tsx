@@ -9,11 +9,8 @@ import {
   ChevronDown,
   Clock3,
   FlaskConical,
-  Moon,
   Plus,
   Send,
-  Sun,
-  Sunrise,
   Users,
   X,
   ArrowUpRight,
@@ -28,7 +25,6 @@ import {
   timeSlots,
   windowResults,
   type GameSlot,
-  type Part,
 } from '../shared/windows'
 import { tr, locale, languageQuery } from './language'
 import { useClub } from './context'
@@ -37,10 +33,7 @@ import { Stack, Share, Tabs } from './ui'
 import { PlayerLink } from './PlayerLink'
 import './find-game.css'
 
-const symbol = { am: Sunrise, pm: Sun, eve: Moon }
-const hours = { am: '< 12:00', pm: '12–17', eve: '17:00 +' }
-export const periodLabel = (v: Part) =>
-  v === 'am' ? tr('Morning') : v === 'pm' ? tr('Afternoon') : tr('Evening')
+import { symbol, hours, periodLabel } from './period'
 export const slotTitle = (s: GameSlot) => pretty(s.day) + ' · ' + periodLabel(s.part)
 function format(day: string, style: Intl.DateTimeFormatOptions) {
   return new Date(day + 'T12:00:00Z').toLocaleDateString(locale(), { ...style, timeZone: 'UTC' })

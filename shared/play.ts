@@ -176,6 +176,11 @@ export function change(
       }
       g.styleAt = (g.styleAt ?? 0) + 1
       return {}
+    case 'enableChat':
+      organiser()
+      if (g.settings.chat) return { unchanged: true }
+      g.settings = { ...g.settings, chat: true }
+      return {}
     case 'prefs':
       organiser()
       requireOK(

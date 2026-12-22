@@ -813,8 +813,52 @@ body:has(.app.day) {
   max-width: 85%;
   margin: 0;
 }
-button.rot-row {
-  width: 100%;
+/* Keep the text aligned with the card heading. The hit area and colour
+   continue into the card gutter, leaving every separator straight. */
+.app
+  :is(
+    .rot-row,
+    .person-row,
+    .form-line,
+    .rank-row,
+    .result,
+    .notice,
+    .options > :is(button, a),
+    .link-row:not(.card),
+    .profile-upcoming button,
+    .fixture
+  ) {
+  --row-pad: clamp(9px, 1vw, 14px);
+  width: calc(100% + 2 * var(--row-pad));
+  margin-inline: calc(-1 * var(--row-pad));
+  padding-inline: var(--row-pad);
+  border-radius: 0;
+}
+.app .fixture {
+  padding-block: 12px;
+  margin-block: -12px 0;
+}
+.app
+  :is(
+    .touch:not(.card, .pair-choice),
+    button.notice,
+    .options > :is(a, button),
+    .link-row:not(.card)
+  ):is(:active, :focus-visible),
+.app .linked-match:has(.match-target:is(:focus-visible, :active)) {
+  transform: none;
+  background-color: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.app
+  :is(
+    .touch:not(.card, .pair-choice),
+    button.notice,
+    .options > :is(a, button),
+    .link-row:not(.card)
+  ):focus-visible,
+.app .linked-match .match-target:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 .linked-match {
   position: relative;
@@ -830,22 +874,14 @@ button.rot-row {
   min-height: 27px;
   width: 100%;
 }
-.linked-match:has(.match-target:active) {
-  background: var(--surface);
-}
 .linked-match .match-target::after {
   content: '';
   inset: 0;
   position: absolute;
   z-index: 0;
-  border-radius: 10px;
 }
 .linked-match .match-target:focus-visible {
   outline: none;
-}
-.linked-match .match-target:focus-visible::after {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
 }
 .linked-match .person-link {
   position: relative;

@@ -1,3 +1,4 @@
+import { ChatButton, MatchConversation } from './ChatEntry'
 import { PlayerLink, PlayerNames } from './PlayerLink'
 import { courtLabel } from './display.js'
 import { locale, tr, phrase } from './language'
@@ -6,7 +7,6 @@ import {
   CalendarDays,
   Clock3,
   Lock,
-  MessageCircle,
   PenLine,
   Play,
   Send,
@@ -880,16 +880,7 @@ export function Match({ m }: { m: Game; tab?: string }) {
           <YourTime b={m} />
         </>
       }
-      action={
-        g.settings.chat ? (
-          <button className="btn soft" onClick={() => go('chat/' + m.id)}>
-            <MessageCircle />
-            {phrase('Chat{0}', m.messages?.length ? ' · ' + m.messages.length : '')}
-          </button>
-        ) : (
-          <span className="flag">{statusOf(g, m, me, now)}</span>
-        )
-      }
+      action={<ChatButton m={m} />}
     >
       <div className="split">
         <div className="stack">
@@ -947,13 +938,8 @@ export function Match({ m }: { m: Game; tab?: string }) {
             </button>
           )}
           {!m.imported && !m.score && <People m={m} />}
+          <MatchConversation m={m} />
           <ReactionBar m={m} />
-          {g.settings.chat && (
-            <button className="link-row card" onClick={() => go('chat/' + m.id)}>
-              <MessageCircle />
-              {tr('Match chat')} <span className="flag">{m.messages?.length || 0}</span>
-            </button>
-          )}
           {!m.score && !full && <RotationBox m={m} />}
           <section className="card stack">
             <h2>
@@ -1118,6 +1104,26 @@ function Post({ m, post }: { m: Game; post: NonNullable<Game['messages']>[number
   )
 }
 export function MatchChat({ m, review }: { m: Game; review?: string }) {
+  const { g, go } = useClub()
+  if (!g.settings.chat)
+    return (
+      <Page
+        title={pretty(m.day)}
+        subtitle={startLabel(m)}
+        action={
+          <button className="btn soft compact" onClick={() => go('match/' + m.id)}>
+            {tr('View match')}
+          </button>
+        }
+      >
+        <div className="narrow">
+          <MatchConversation m={m} />
+        </div>
+      </Page>
+    )
+  return <Thread m={m} review={review} />
+}
+function Thread({ m, review }: { m: Game; review?: string }) {
   const { me, g, move, busy, go } = useClub()
   const [text, set] = useState('')
   const list = m.messages || [],

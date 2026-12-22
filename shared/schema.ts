@@ -151,6 +151,7 @@ export const move = z.discriminatedUnion('type', [
       original: groupName,
     })
     .strict(),
+  z.object({ type: z.literal('enableChat') }).strict(),
   z.object({ type: z.literal('prefs'), name: groupName, settings }).strict(),
   z.object({ type: z.literal('order'), order: z.array(id).min(1) }).strict(),
   z

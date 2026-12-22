@@ -1,4 +1,5 @@
 import { build } from 'vite'
+import { version } from '../shared/release.js'
 import { sourceForBuild } from '../shared/source.js'
 import { buildSite } from './riot-site.js'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
@@ -117,6 +118,7 @@ if (process.argv.includes('--website')) {
   const html = `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
+<meta name="padel-riot-version" content="${version}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 ${metadata}

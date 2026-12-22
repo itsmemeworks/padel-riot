@@ -56,7 +56,7 @@ test('landing examples run independently of a live clubhouse', async ({ page }) 
   // be settling, so exercise the instant keyboard skip while it is on screen.
   await btn(page, 'Skip to result').press('Enter')
   const locked = await page.locator('.end-score span').textContent()
-  await btn(page, 'Reset').click()
+  await btn(page.locator('#picks'), 'Reset').click()
   await btn(page, '1–2').click()
   await btn(page, 'Reveal the result').click()
   await expect(page.locator('.end-score span')).toHaveText(locked!)
@@ -117,7 +117,9 @@ test('landing examples run independently of a live clubhouse', async ({ page }) 
   await expect(page.locator('.star-line b')).toHaveText('Jay')
   await btn(page, '2–1').click()
   await btn(page, 'Reveal the result').click()
-  await expect(page.getByRole('status')).toContainText('Bang on! +5 pts')
+  await expect(page.getByRole('group', { name: 'Prediction result' }).getByRole('status')).toContainText(
+    'Bang on! +5 pts',
+  )
   await btn(page, 'Wrapped').click()
   await expect(page.locator('.end-poster')).toContainText('Maya & Jay')
   await page.getByText('What happens if eleven people say yes?').click()
@@ -322,7 +324,7 @@ test('the sample bench remembers a reset, and four-player games never invent a f
   await expect(reply).toHaveText('Burning the evidence?')
   await btn(page, 'Fire').click()
   await expect(reply).toContainText('delete that')
-  await btn(page, 'Reset').click()
+  await btn(page.locator('#picks'), 'Reset').click()
   await btn(page, '2–1').click()
   await btn(page, 'Reveal the result').click()
   await expect(reply).toHaveText('Knowing the score does help.')
@@ -353,7 +355,7 @@ test('each prediction pays the advertised number of points and supports a reacti
     await expect(page.locator('.result-flare')).toContainText('+' + pts + ' pts')
     await btn(page, 'Fire').click()
     await expect(btn(page, 'Fire')).toHaveAttribute('aria-pressed', 'true')
-    await btn(page, 'Reset').click()
+    await btn(page.locator('#picks'), 'Reset').click()
   }
 })
 

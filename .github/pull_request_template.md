@@ -7,3 +7,7 @@
 <!-- A guide edit might just need a preview and a link check. For an app change, mention the devices, group sizes or tests you tried. Say where you’d like help. -->
 
 <!-- Please use fictional examples. Leave out private links, codes and real player details. For interface changes, try a narrow screen and a keyboard. For stored data changes, describe the upgrade, restore and rollback checks. -->
+
+## Can players try it?
+
+<!-- For a new player feature, link to the updated website example and demo route. Mention any changes to onboarding, translations or the feature comparison. For other changes you can remove this section. -->

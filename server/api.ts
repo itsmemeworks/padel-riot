@@ -208,6 +208,7 @@ function json(data: Reply, status = 200, cookie?: string, gzip = false) {
   const headers = new Headers({
     'Content-Type': 'application/json',
     'Cache-Control': 'private, no-store',
+    'X-Riot-Version': version,
     'X-Content-Type-Options': 'nosniff',
     Vary: 'Cookie',
   })
@@ -737,6 +738,7 @@ async function update(
               'restrict',
               'remove',
               'edit',
+              'enableChat',
               'prefs',
               'style',
               'history',
@@ -1158,7 +1160,9 @@ async function update(
                 ? 'vote'
                 : a.action.type === 'starter'
                   ? 'profile'
-                  : a.action.type
+                  : a.action.type === 'enableChat'
+                    ? 'prefs'
+                    : a.action.type
           : a.op === 'issue' && a.kind === 'invite'
             ? 'invite'
             : a.op === 'decide'

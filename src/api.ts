@@ -1,4 +1,5 @@
 import { cloud } from './edition'
+import { version } from '../shared/release.js'
 import { language, languageQuery, tr } from './language'
 import type { Reply } from '../shared/protocol.js'
 export class Problem extends Error {
@@ -28,6 +29,11 @@ export async function request(body?: object, query = '', signal?: AbortSignal) {
     })
     if (!r.headers.get('Content-Type')?.includes('application/json'))
       throw new Problem(tr('The app couldn’t reach your squad. Reopen the private site and try again.'))
+    // This includes unchanged live reads. The header only prompts a check
+    // of this host's bundle, never a forced reload or an upstream lookup.
+    const release = r.headers.get('X-Riot-Version')
+    if (release && release !== version && typeof window !== 'undefined')
+      window.dispatchEvent(new Event('riot:release'))
     const reply = (await r.json()) as Reply
     if (reply.error) throw new Problem(reply.error, reply.errorCode)
     if (!r.ok) throw new Problem(tr('The server couldn’t save that change.'))

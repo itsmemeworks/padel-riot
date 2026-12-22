@@ -150,6 +150,9 @@
   }
 }
 @media (max-width: 740px) {
+  .app-section {
+    --section-gap: 14px;
+  }
   .app {
     --r: 19px;
   }
@@ -255,7 +258,7 @@
   .app .badge-grid,
   .app .wrapped-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: var(--section-gap, 14px);
   }
   .app .stack {
     gap: 15px;
@@ -392,18 +395,13 @@
     font-size: 0.88rem;
   }
   .app .poster-link {
-    min-height: 115px;
+    min-height: 116px;
     gap: 14px;
-  }
-  .poster-link > svg {
-    width: 37px;
-    height: 37px;
   }
   .poster-link b {
     font-size: 1.13rem;
   }
-  .card .poster-link p,
-  .poster-link.card p {
+  .poster-link .moment-copy > span {
     font-size: 0.94rem;
   }
   .person-row,

@@ -1,0 +1,92 @@
+import { useRef, useState, useEffect } from 'react'
+import { CalendarCheck, CheckCheck, ChevronRight, MessageCircle, Repeat, Send } from 'lucide-react'
+import type { Group, Game } from '../shared/model'
+import { Toggle } from './ui'
+import { useVisible } from './Theatre'
+import { tr } from './language'
+import { useResultArt } from './useCardArt'
+
+export function MatchDay({ g, m }: { g: Group; m: Game }) {
+  const [personal, toggle] = useState(true)
+  const preview = useRef<HTMLDivElement>(null)
+  const visible = useVisible(preview)
+  const [seen, reveal] = useState(false)
+  useEffect(() => {
+    if (visible) reveal(true)
+  }, [visible])
+  const { art, text } = useResultArt(g, m, personal, seen)
+  const share = '#demo/match/' + m.id + (personal ? '/share' : '/share-anon')
+  const links = [
+    [
+      CalendarCheck,
+      'Playtomic',
+      tr('Paste the full share message or read the time from a screenshot.'),
+      '#demo/book',
+    ],
+    [
+      MessageCircle,
+      tr('Match chat'),
+      tr('Sort lifts, find a fourth and see who’s read the plan.'),
+      '#demo/chat/next',
+    ],
+    [
+      CheckCheck,
+      tr('Final score'),
+      tr('All four can approve or correct it. No objections in 12 hours? It counts.'),
+      '#demo/match/review',
+    ],
+    [
+      Repeat,
+      tr('Same time next week?'),
+      tr('Reuse the details and get fresh replies.'),
+      '#demo/rematch/' + m.id,
+    ],
+  ] as const
+  return (
+    <section className="match-proof" id="match-day" aria-labelledby="proof-head">
+      <div className="frame feature arrive">
+        <div className="sell">
+          <div className="label">
+            <Send aria-hidden="true" />
+            {tr('WhatsApp preview')}
+          </div>
+          <h2 id="proof-head">
+            {tr('Won the decider?')} <em>{tr('Send proof.')}</em>
+          </h2>
+          <p>
+            {tr('Only the card is shared. The court, time, chat and private links stay in your squad.')}
+          </p>
+          <div className="match-steps">
+            {links.map(([Icon, title, body, link]) => (
+              <a key={link} href={link}>
+                <Icon aria-hidden="true" />
+                <span>
+                  <b>{title}</b>
+                  <small>{body}</small>
+                </span>
+                <ChevronRight aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
+        <div className="match-print" ref={preview}>
+          <a className="paper-card" href={share} aria-busy={seen && !art}>
+            {art?.url ? (
+              <img src={art.url} width={1080} height={1080} alt={text} />
+            ) : (
+              <span>{text}</span>
+            )}
+          </a>
+          <div className="paper-options">
+            <Toggle on={personal} onChange={toggle}>
+              {tr('Names and avatars')}
+            </Toggle>
+            <a className="btn primary compact" href={share}>
+              {tr('Share card')} <ChevronRight aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

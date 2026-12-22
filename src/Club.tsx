@@ -232,11 +232,12 @@ function Content() {
     case 'matches':
       return <Matches />
     case 'match':
-      if (m && sub === 'share') return <MatchCard key={m.id} m={m} />
+      if (m && (sub === 'share' || (demo && sub === 'share-anon')))
+        return <MatchCard key={m.id + sub} m={m} anonymous={sub === 'share-anon'} />
       if (m) return <Match m={m} tab={sub} />
       break
     case 'chat':
-      if (m && g.settings.chat) return <MatchChat m={m} review={sub} />
+      if (m) return <MatchChat key={m.id} m={m} review={sub} />
       break
     case 'receipts':
       if (m) return <AuditTrail m={m} />

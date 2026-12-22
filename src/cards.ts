@@ -174,11 +174,7 @@ export async function resultImage(faces: Face[], score: Score) {
   const draw = await portraits(faces)
   p.fillStyle = ink
   p.fillRect(0, 0, 1080, 1080)
-  const glow = p.createRadialGradient(988, 20, 8, 955, 90, 850)
-  glow.addColorStop(0, '#335cff')
-  glow.addColorStop(0.55, '#1736a9')
-  glow.addColorStop(1, '#101531')
-  p.fillStyle = glow
+  p.fillStyle = '#183fda'
   p.fillRect(0, 0, 1080, 910)
   p.lineWidth = 3
   p.strokeStyle = '#ffffff20'

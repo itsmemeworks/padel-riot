@@ -71,6 +71,8 @@ Change the shared rules and enforce permissions on the server. Add tests for all
 
 ## Checks before review
 
+**Adding something players can use?** Show it on [the website](https://padelriot.app/). Give someone new a way to try it with fictional data, link to the right demo screen and update the comparison if needed. Try a phone and a keyboard, check the other languages and add a browser test. Mention the change in your pull request. If the change only affects the server, a short explanation is enough.
+
 For a guide edit, preview it and follow any links you changed. For code, start with `npm run check` and try the affected screen. Let us know what you tried and where you could use help. Here’s how to run the full set locally.
 
 ```sh

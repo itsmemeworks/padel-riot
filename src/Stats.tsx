@@ -4,7 +4,8 @@ import { PlayerLink } from './PlayerLink'
 import { locale, tr, phrase } from './language'
 import { useMemo, useState } from 'react'
 import { face, fit, png, portraits, type Face } from './cards'
-import { ImageActions, useArt } from './ScoreCard'
+import { ImageActions } from './ScoreCard'
+import { useArt } from './useCardArt'
 import {
   Activity,
   Award,

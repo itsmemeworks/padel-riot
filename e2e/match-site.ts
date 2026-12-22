@@ -10,6 +10,14 @@ export async function staticSite(page: Page) {
   await page.route('**/*', (r) => {
     const req = r.request()
     const url = new URL(req.url())
+    // WebKit routes local object URLs, including in-memory scorecard PNGs.
+    if (
+      url.protocol === 'blob:' &&
+      url.origin + '/' === website &&
+      req.resourceType() === 'image' &&
+      req.method() === 'GET'
+    )
+      return r.continue()
     const document = url.pathname === '/' || url.pathname === '/es/'
     if (
       url.origin + '/' !== website ||

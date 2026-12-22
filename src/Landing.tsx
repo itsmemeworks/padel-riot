@@ -10,6 +10,10 @@ import {
   Server,
   Bell,
   CalendarDays,
+  Gauge,
+  Medal,
+  Palette,
+  Share2,
   ChartNoAxesColumn,
   Check,
   CircleCheck,
@@ -35,6 +39,8 @@ import { leaderboard, duos, predictPoints, record } from '../shared/stats.js'
 import { shuffle } from '../shared/rotation.js'
 import { Avatar, Ball, Brand, Burst, FormDots, Stack, useReducedMotion } from './ui.js'
 import { PhoneShow, Theatre, ShowStage, useLoop, useVisible } from './Theatre'
+import { MatchDay } from './MatchDay'
+import { TimeSample } from './TimeSample'
 import { SetReplay } from './SetReplay'
 import { ThursdayChat, sampleLink } from './ThursdayChat'
 import { GoldCup, MedalArt } from './Prizes'
@@ -50,6 +56,7 @@ const table = leaderboard(club.players, club.games)
 const recent = club.games[0]
 const duets = duos(club.players, club.games)
 const quick = () => [
+  tr('Find a time'),
   tr('Fair rotation'),
   tr('Team draws'),
   tr('Match chat'),
@@ -273,7 +280,7 @@ function Exhibition({ paused }: { paused: boolean }) {
     </div>
   )
 }
-export function Landing({ linkedPair }: { linkedPair?: Versus }) {
+export function Landing({ linkedPair, draw }: { linkedPair?: Versus; draw?: 'teams' | 'bench' }) {
   const [paused, setPaused] = useState(false),
     [menu, setMenu] = useState(false)
   const mode = useMode()
@@ -382,6 +389,7 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
               onClick={() => setMenu(false)}
             >
               <a href="#draw">{tr('The draws')}</a>
+              <a href="#find-time">{tr('Find a time')}</a>
               <a href="#numbers">{tr('Rivalries')}</a>
               <a href="#replay">{tr('Replay')}</a>
               <a href="#cup">{tr('The Cup')}</a>
@@ -514,6 +522,7 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
           </section>
           <Highlights />
           <DrawSample
+            linked={draw}
             group={clubNow}
             start={start}
             resize={resize}
@@ -521,6 +530,7 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
             order={order}
             paused={frozen}
           />
+          <TimeSample paused={frozen} />
           <Rivals duel={duel} set={choosePair} paused={frozen} />
           <Numbers paused={frozen} />
           <Predictions
@@ -532,6 +542,7 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
             compare={compare}
             paused={paused}
           />
+          <MatchDay g={club} m={recent} />
           <Season paused={frozen} />
           {showcase && <Hosting />}
           <FAQ />
@@ -611,6 +622,7 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
 }
 
 function DrawSample({
+  linked,
   group: g,
   start,
   resize,
@@ -619,6 +631,7 @@ function DrawSample({
   paused,
 }: {
   group: Group
+  linked?: 'teams' | 'bench'
   start: (s: 'teams' | 'bench') => void
   resize: (s: number) => void
   played: string[]
@@ -626,7 +639,10 @@ function DrawSample({
   paused: boolean
 }) {
   const size = g.order.length
-  const [choice, choose] = useState<'bench' | 'teams'>('bench')
+  const [choice, choose] = useState<'bench' | 'teams'>(linked ?? 'bench')
+  useEffect(() => {
+    if (linked) choose(linked)
+  }, [linked])
   const mode = size === 4 ? 'teams' : choice,
     team = mode === 'teams'
   const hasRun = !!order.length
@@ -676,7 +692,7 @@ function DrawSample({
           <button disabled={size === 4} aria-pressed={!team} onClick={() => choose('bench')}>
             {tr('Who sits out?')}
           </button>
-          <button aria-pressed={team} onClick={() => choose('teams')}>
+          <button id="teams" aria-pressed={team} onClick={() => choose('teams')}>
             {tr('Who plays with who?')}
           </button>
         </div>
@@ -1222,10 +1238,14 @@ function PlanComparison() {
     ],
   ] as const
   const features = [
+    tr('Find a time'),
     tr('Playtomic imports, bookings and availability'),
     tr('Sit-out rotation and live team draws'),
+    tr('Two courts, reserves and standby'),
+    tr('Balanced pairs and Social eight'),
     tr('Match chat, reactions and predictions'),
     tr('Score approval and corrections'),
+    tr('WhatsApp scorecards and rematches'),
     tr('Partner stats, form and head-to-head'),
     tr('Cups, achievements and Wrapped'),
     tr('Device linking and match alerts'),
@@ -1283,12 +1303,18 @@ function PlanComparison() {
 }
 function Hosting() {
   const included = [
+    [CalendarDays, tr('Find a time'), '#find-time'],
     [Shuffle, tr('Fair rotation'), '#draw'],
-    [Users, tr('Team draws'), '#draw'],
+    [Users, tr('Team draws'), '#teams'],
     [ChartNoAxesColumn, tr('Head-to-head'), '#numbers'],
     [Zap, tr('Prediction league'), '#picks'],
+    [MessagesSquare, tr('Match chat'), '#demo/chat/next'],
+    [Share2, tr('WhatsApp preview'), '#match-day'],
+    [Gauge, tr('Ranking replay'), '#replay'],
     [Trophy, tr('Season cups'), '#cup'],
-    [Flame, tr('Wrapped'), '#cup'],
+    [Medal, tr('Achievements'), '#demo/achievements/p0'],
+    [Flame, tr('Wrapped'), '#demo/wrapped'],
+    [Palette, tr('Squad style'), '#demo/style'],
   ] as const
   return (
     <section className="frame hosting arrive" id="hosting" aria-labelledby="hosting-heading">

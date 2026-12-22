@@ -1,0 +1,52 @@
+import { useEffect, useState } from 'react'
+import { type Game, type Group, player, scoreLine } from '../shared/model.js'
+import { resultMoment } from '../shared/moments.js'
+import { face, caption, resultImage } from './cards'
+import { locale, tr } from './language'
+
+// Render before the tap. Mobile browsers require the share sheet to open
+// during the original user gesture. Never keep a URL for a stale preview.
+export function useArt(key: string, render: () => Promise<File>) {
+  const [ready, set] = useState<{ key: string; file?: File; url?: string; failed?: boolean }>()
+  useEffect(() => {
+    let active = true,
+      href = ''
+    if (key)
+      void render()
+        .then((file) => {
+          if (!active) return
+          href = URL.createObjectURL(file)
+          set({ key, file, url: href })
+        })
+        .catch(() => {
+          if (active) set({ key, failed: true })
+        })
+    return () => {
+      active = false
+      if (href) URL.revokeObjectURL(href)
+    }
+  }, [key])
+  return ready?.key === key ? ready : undefined
+}
+export function cardFaces(g: Group, m: Game, personal: boolean) {
+  return m.slots.map((id, i) =>
+    personal ? face(player(g, id)) : { name: (i < 2 ? 'A' : 'B') + ((i % 2) + 1) },
+  )
+}
+export function useResultArt(g: Group, m: Game, personal: boolean, ready: boolean) {
+  const faces = cardFaces(g, m, personal)
+  const key = ready && m.score ? JSON.stringify([locale(), m.id, m.score, faces, personal]) : ''
+  const art = useArt(key, () => resultImage(faces, m.score!))
+  if (!m.score) return { art, text: '' }
+  const team = (i: number) =>
+    faces
+      .slice(i, i + 2)
+      .map((p) => p.name)
+      .join(' & ')
+  const text = [
+    tr('{0} vs {1}', team(0), team(2)),
+    scoreLine(m.score!),
+    caption(resultMoment(m.score!)),
+  ].join('\n')
+  return { art, text }
+}

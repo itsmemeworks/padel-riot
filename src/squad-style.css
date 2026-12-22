@@ -48,7 +48,7 @@
 }
 .club[data-palette] :is(.hero-card, .onboard, .cup-banner, .booking-sample),
 .kit-court {
-  background: linear-gradient(123deg, var(--kit-face), var(--kit-deep));
+  background: var(--kit-face);
   --ring: var(--kit-deep);
   --pop: var(--kit-light);
   --muted: #f4f7ff;
@@ -179,11 +179,7 @@ a.squad-mark:hover b {
   width: 100%;
   text-align: left;
   border-color: color-mix(in srgb, var(--accent) 40%, var(--edge));
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, var(--accent) 9%, var(--surface)),
-    var(--surface)
-  );
+  background: var(--surface);
 }
 .style-link:hover {
   border-color: var(--accent);

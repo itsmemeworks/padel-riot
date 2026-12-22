@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { staticSite } from './match-site'
+import { version } from '../shared/release'
 import { readFile, readdir } from 'node:fs/promises'
 import { deployForBuild, upstream, website } from '../shared/source'
 
@@ -23,6 +24,7 @@ test('the public website keeps the demo local and opens the right project and in
   ])
   const body = await readFile(html, 'utf8')
   expect(body).toContain("connect-src 'none'")
+  expect(body).toContain(`<meta name="padel-riot-version" content="${version}">`)
   expect(body).not.toContain('/api/riot')
   const errors: string[] = []
   const requests = await staticSite(page)
@@ -87,14 +89,22 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(choices.locator('.host-future')).toContainText('four on court')
   await expect(choices.locator('.self-choice')).toContainText('4–16 players')
   await expect(choices.locator('.self-choice')).toContainText('You manage updates and backups.')
-  await expect(choices.locator('.plan-included a')).toHaveCount(6)
+  const examples = choices.locator('.plan-included a')
+  await expect(examples).toHaveCount(12)
+  for (const link of await examples.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')!))) {
+    if (!link.startsWith('#demo/')) await expect(page.locator(link)).toHaveCount(1)
+  }
+  await examples.filter({ hasText: 'Team draws' }).click()
+  await expect(page.locator('.draw-switch #teams')).toHaveAttribute('aria-pressed', 'true')
+  await examples.filter({ hasText: 'Fair rotation' }).click()
+  await expect(page.locator('.draw-switch #teams')).toHaveAttribute('aria-pressed', 'false')
   const comparison = choices.locator('.plan-comparison')
   await expect(comparison.locator('tbody tr')).toHaveCount(7)
   await expect(comparison).toContainText('Private support and replies in the app')
   await expect(comparison).toContainText('One squad per installation')
   await expect(comparison).toContainText('across linked squads')
   await comparison.getByRole('button', { name: 'Match features' }).click()
-  await expect(comparison.locator('tbody tr')).toHaveCount(9)
+  await expect(comparison.locator('tbody tr')).toHaveCount(13)
   await expect(comparison).toContainText('Partner stats, form and head-to-head')
   await expect(comparison.getByRole('button', { name: 'Match features' })).toHaveAttribute(
     'aria-pressed',
@@ -291,5 +301,117 @@ test('Spanish previews work without JavaScript and the playable demo only loads 
   await page.locator('.lead a[href="#demo"]').click()
   await expect(page.getByRole('heading', { name: /Jugamos, Maya/ })).toBeVisible()
   expect(modules.some((v) => v.includes('/Demo-'))).toBe(true)
+  expect(errors).toEqual([])
+})
+
+test('the homepage lets a visitor make four before opening the full poll', async ({ page }) => {
+  const errors = await staticSite(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(website)
+  const nav = page.locator('.site-nav')
+  if (await nav.locator('.hamburger').isVisible()) await nav.locator('.hamburger').click()
+  await nav.locator('a[href="#find-time"]').click()
+  const poll = page.locator('#find-time')
+  await expect(poll).toBeInViewport()
+  const cells = poll.locator('.weekend-grid button')
+  await expect(cells).toHaveCount(9)
+  const fri = cells.nth(2)
+  await expect(fri).toHaveAccessibleName('Friday · Evening · 3 available')
+  await expect(fri).toHaveAttribute('aria-pressed', 'false')
+  await fri.focus()
+  await page.keyboard.press('Space')
+  await expect(fri).toHaveAttribute('aria-pressed', 'true')
+  await expect(fri).toHaveAccessibleName('Friday · Evening · 4 available')
+  const result = poll.getByRole('status')
+  await expect(result).toContainText('Finn, Jay, Ruby, You')
+  await expect(result.locator('.avatar')).toHaveCount(4)
+  await expect(result.locator('.burst')).toHaveCount(0)
+  await cells.nth(8).click()
+  await expect(result).toContainText('1 available')
+  await expect(result.locator('.avatar')).toHaveCount(1)
+  await expect(fri).toHaveAttribute('aria-pressed', 'true')
+  await cells.nth(8).click()
+  await expect(result).toContainText('0 available')
+  await poll.getByRole('button', { name: 'Reset poll' }).click()
+  await expect(result.locator('.avatar')).toHaveCount(3)
+  await expect(fri).toHaveAttribute('aria-pressed', 'false')
+  await poll.locator('a[href="#demo/find"]').click()
+  await expect(page.getByRole('heading', { name: 'Find a game', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start poll' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('the homepage uses the real scorecard and keeps the privacy choice on the way into the demo', async ({
+  page,
+}) => {
+  const errors = await staticSite(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(website + '#match-day')
+  const day = page.locator('#match-day')
+  const card = day.locator('.paper-card img')
+  await expect(card).toBeVisible()
+  await expect(card).toHaveAttribute('alt', /Maya & Ruby vs Zoe & Liv/)
+  await expect.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1080)
+  await day.getByRole('switch', { name: 'Names and avatars' }).click()
+  await expect(card).toHaveAttribute('alt', /A1 & A2 vs B1 & B2/)
+  await day.getByRole('link', { name: 'Share card' }).click()
+  await expect(page.locator('.card-art img')).toHaveAttribute('alt', /A1 & A2 vs B1 & B2/)
+  await expect(page.getByRole('switch', { name: 'Names and avatars' })).not.toBeChecked()
+  await page.getByRole('switch', { name: 'Names and avatars' }).click()
+  await expect(page.locator('.card-art img')).toHaveAttribute('alt', /Maya & Ruby vs Zoe & Liv/)
+  expect(errors).toEqual([])
+})
+
+test('match-day links open working local examples, including early chat and a fresh rematch', async ({
+  page,
+}) => {
+  const errors = await staticSite(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const routes = [
+    ['book', '.import-steps'],
+    ['chat/next', '.compose'],
+    ['match/review', '.conversation'],
+    ['rematch/demo-95', '.booking-page'],
+  ] as const
+  for (const [link, target] of routes) {
+    await page.goto(website + '#match-day')
+    await page.locator('#match-day a[href="#demo/' + link + '"]').click()
+    await expect(page.locator(target).first()).toBeVisible()
+    await expect(page).toHaveURL(website + '#demo/' + link)
+  }
+  expect(errors).toEqual([])
+})
+
+test('new samples fit in every supported language with the demo and live APIs idle', async ({
+  page,
+}, info) => {
+  const errors = await staticSite(page)
+  test.setTimeout(125000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const js: string[] = []
+  page.on('request', (r) => {
+    if (r.resourceType() === 'script') js.push(r.url())
+  })
+  for (const lang of ['en', 'es', 'fr', 'de', 'it', 'nl', 'pt', 'sv', 'da', 'fi']) {
+    await page.goto(website + '?lang=' + lang + '#find-time')
+    await page.locator('#find-time .weekend-grid button').nth(2).click()
+    await expect(page.locator('.weekend-result')).toHaveAttribute('data-ready', 'true')
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of info.project.name === 'mobile' ? [320, 375, 430] : [743, 955, 1215, 1440]) {
+      await page.setViewportSize({ width, height: 850 })
+      const issues = await page.evaluate(() => {
+        const check =
+          '.site-nav, .site-header, .time-sample, .time-sample .sell, .weekend, .weekend-grid, .weekend-grid button, .match-proof, .match-print, .match-steps, .paper-options'
+        return [...document.querySelectorAll<HTMLElement>(check)]
+          .filter(
+            (el) =>
+              el.scrollWidth > el.clientWidth + 2 || el.getBoundingClientRect().right > innerWidth + 1,
+          )
+          .map((el) => el.className)
+      })
+      expect(issues, lang + ' · ' + width).toEqual([])
+    }
+  }
+  expect(js.some((url) => url.includes('/Demo-'))).toBe(false)
   expect(errors).toEqual([])
 })

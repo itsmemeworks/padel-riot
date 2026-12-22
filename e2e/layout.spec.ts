@@ -161,3 +161,80 @@ test('spoken names include the visible labels on both draws and in every compact
     await expect(dialog).toHaveCount(0)
   }
 })
+
+test('list highlights leave breathing room on both sides and line up with dividers', async ({
+  page,
+}, info) => {
+  const desktop = info.project.name === 'desktop'
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const theme of ['0', '1']) {
+    await page.addInitScript((value) => localStorage.setItem('riot:dark', value), theme)
+    await page.goto('/')
+    await open(page, 'demo/squad')
+    const row = page.locator('button.person-row').first()
+    await expect(row).toBeVisible()
+    const metrics = await row.evaluate((el) => {
+      const rect = el.getBoundingClientRect(),
+        avatar = el.querySelector('.avatar')!.getBoundingClientRect()
+      const css = getComputedStyle(el)
+      const next = el.nextElementSibling!.getBoundingClientRect()
+      return {
+        left: avatar.left - rect.left,
+        right: parseFloat(css.paddingRight),
+        radius: css.borderRadius,
+        align: rect.left - next.left,
+        room: rect.height - avatar.height,
+      }
+    })
+    expect(metrics.left).toBeGreaterThanOrEqual(8)
+    expect(metrics.right).toBeGreaterThanOrEqual(8)
+    expect(metrics.radius).toBe('0px')
+    expect(metrics.align).toBe(0)
+    expect(metrics.room).toBeGreaterThanOrEqual(16)
+    if (desktop) {
+      const colour = await row.evaluate((el) => getComputedStyle(el).backgroundColor)
+      await row.hover()
+      await expect(row).not.toHaveCSS('background-color', colour)
+      await page.mouse.move(1, 1)
+      await row.focus()
+      await page.keyboard.press('Tab')
+      const other = page.locator('button.person-row').nth(1)
+      await expect(other).toBeFocused()
+      await expect(other).toHaveCSS('outline-style', 'solid')
+      await expect(other).toHaveCSS('border-radius', '0px')
+    }
+    for (const variant of ['wrapped', 'badges']) {
+      const card = page.locator('.poster-link:has(.art-' + variant + ')')
+      await expect(card).toBeVisible()
+      await expect(card).toHaveCSS('background-image', 'none')
+      if (desktop) await card.hover()
+      await expect(card.locator('.glint').first()).toHaveCSS('transform', 'none')
+    }
+    if (!desktop) {
+      await row.tap()
+      await expect(page).toHaveURL(/#demo\/player\//)
+    }
+    await open(page, 'demo/settings')
+    const links = page.locator('.options > a')
+    await expect(links.first()).toBeVisible()
+    expect(
+      await links.evaluateAll((rows) =>
+        rows.every((r) => {
+          const icon = r.querySelector('svg')?.getBoundingClientRect()
+          return (
+            !!icon &&
+            icon.left - r.getBoundingClientRect().left >= 8 &&
+            getComputedStyle(r).borderRadius === '0px'
+          )
+        }),
+      ),
+    ).toBeTruthy()
+  }
+  if (desktop) {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await open(page, 'demo/squad')
+    const deck = page.locator('.poster-link:has(.art-wrapped)')
+    await deck.hover()
+    await expect(deck.locator('.story-cover')).not.toHaveCSS('transform', 'none')
+  }
+})

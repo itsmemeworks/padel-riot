@@ -1,4 +1,5 @@
 import { build } from 'vite'
+import { version } from '../shared/release.js'
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync, rmSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -130,6 +131,7 @@ export async function buildSite() {
     const html = `<!doctype html>
 <html lang="${lang}">
 <head>
+<meta name="padel-riot-version" content="${version}">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">

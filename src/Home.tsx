@@ -1,3 +1,5 @@
+import { MomentLink } from './MomentLink'
+import { ChatButton } from './ChatEntry'
 import { PlayerNames } from './PlayerLink'
 import { useState } from 'react'
 import { hello, quip } from './SquadStyle'
@@ -22,7 +24,6 @@ import {
   Users,
   Zap,
   X,
-  MessageCircle,
 } from 'lucide-react'
 import {
   type Game,
@@ -236,15 +237,7 @@ export function Next({ m }: { m: Game }) {
             tr('View match')
           )}
         </button>
-        {g.settings.chat && (
-          <button className="btn ghost" onClick={() => go('chat/' + m.id)}>
-            <MessageCircle />
-            {phrase(
-              'Chat{0}',
-              m.messages?.length || m.messageCount ? ' · ' + (m.messages?.length || m.messageCount) : '',
-            )}
-          </button>
-        )}
+        <ChatButton m={m} hero />
       </div>
     </section>
   )
@@ -512,21 +505,20 @@ export function Home() {
             )}
           </section>
           {!!games.length && <OnForm rows={rows} />}
-          <button className="card poster-link touch" onClick={() => go('cups')}>
-            <Trophy />
-            <div>
-              <b>{c ? c.title : tr('Play for the Cup')}</b>
-              <p>
-                {c
-                  ? tr(
-                      '{0} / {1} matches confirmed',
-                      cupGames(g, c).filter((m) => confirmed(m, now)).length,
-                      cupLength(c),
-                    )
-                  : tr('Equal appearances. One champion.')}
-              </p>
-            </div>
-          </button>
+          <MomentLink
+            scene="cup"
+            title={c ? c.title : tr('Play for the Cup')}
+            detail={
+              c
+                ? tr(
+                    '{0} / {1} matches confirmed',
+                    cupGames(g, c).filter((m) => confirmed(m, now)).length,
+                    cupLength(c),
+                  )
+                : tr('Equal appearances. One champion.')
+            }
+            to="cups"
+          />
         </div>
       </Page>
     </>
@@ -750,12 +742,7 @@ export function Matches() {
                   <button className="btn soft" onClick={() => go('match/' + m.id)}>
                     {tr('View match')}
                   </button>
-                  {g.settings.chat && (
-                    <button className="btn soft" onClick={() => go('chat/' + m.id)}>
-                      <MessageCircle />
-                      {tr('Chat')}
-                    </button>
-                  )}
+                  <ChatButton m={m} count={false} />
                 </div>
               </section>
             ),

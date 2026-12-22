@@ -1,3 +1,4 @@
+import { players } from './match-players'
 import { test, expect, type Request } from '@playwright/test'
 
 test('a host deployment can be dismissed or reloaded from Home without interrupting a draft', async ({
@@ -91,4 +92,54 @@ test('a host deployment can be dismissed or reloaded from Home without interrupt
   await expect(page.getByRole('heading', { name: 'Ready, Lou?' })).toBeVisible()
   await expect(banner).toHaveCount(0)
   expect(new URL(page.url()).hash).toBe('#s/' + id)
+})
+
+test('a live read signals a deployment on the match page, without reloading or discarding a chat draft', async ({
+  page,
+  browser,
+}) => {
+  const s = await players(browser, page, 2)
+  try {
+    const game = (await s.act(0, { type: 'book', booking: s.booking })).game!
+    const match = s.paths + 'match/' + game
+    const origin = new URL(match).origin
+    const banner = page.locator('.host-update')
+    let probes = 0
+    await page.route(origin + '/', async (route) => {
+      if (route.request().isNavigationRequest()) return route.continue()
+      probes++
+      return route.fulfill({
+        contentType: 'text/html',
+        body: '<script type="module" src="/assets/index-nextVersion.js"></script>',
+      })
+    })
+    let release = false
+    await page.route(origin + '/api/riot**', async (route) => {
+      if (!release) return route.continue()
+      const response = await route.fetch()
+      expect(response.headers()['x-riot-version']).toBeTruthy()
+      await route.fulfill({ response, headers: { ...response.headers(), 'x-riot-version': '0.99.0' } })
+    })
+    await s.via(0, 'match/' + game)
+    const chat = page.getByRole('button', { name: 'Chat', exact: true })
+    await expect(chat).toBeVisible()
+    await expect(banner).toHaveCount(0)
+    release = true
+    await page.evaluate(() => window.dispatchEvent(new Event('online')))
+    await expect(banner).toBeVisible({ timeout: 18000 })
+    await expect(page).toHaveURL(match)
+    await chat.click()
+    const message = page.getByLabel('Message', { exact: true })
+    await message.fill('This is still a draft.')
+    await expect(banner).toHaveCount(0)
+    await expect(message).toHaveValue('This is still a draft.')
+    expect(probes).toBe(1)
+    await page.getByRole('button', { name: 'View match', exact: true }).click()
+    await expect(banner).toBeVisible()
+    await banner.getByRole('button', { name: 'Close' }).click()
+    await expect(banner).toHaveCount(0)
+  } finally {
+    await page.unrouteAll({ behavior: 'ignoreErrors' })
+    await s.cleanup()
+  }
 })

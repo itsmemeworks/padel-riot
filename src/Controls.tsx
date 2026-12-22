@@ -1,7 +1,6 @@
 import { language, problemText, locale, LanguagePicker, tr, phrase } from './language'
 import { useEffect, useState, useRef, type FormEvent } from 'react'
 import {
-  Award,
   Bell,
   BookOpen,
   Check,
@@ -12,6 +11,7 @@ import {
   CalendarRange,
   Download,
   FlaskConical,
+  Info,
   KeyRound,
   Link2,
   LogOut,
@@ -27,7 +27,6 @@ import {
   Shuffle,
   Smartphone,
   Sun,
-  Trophy,
   Upload,
   UserPlus,
   Users,
@@ -35,7 +34,8 @@ import {
 } from 'lucide-react'
 import { active, player, name, ids, archiveSize, upcoming, pretty, startLabel } from './display.js'
 import { currentCup } from '../shared/rotation.js'
-import { record } from '../shared/stats.js'
+import { MomentLink } from './MomentLink'
+import { record, targets } from '../shared/stats.js'
 import { exportCSV } from '../shared/csv.js'
 import type { StoragePreview } from '../shared/protocol'
 import { HostRelease } from './HostUpdate'
@@ -61,8 +61,9 @@ import type { KeyResult } from '../shared/protocol.js'
 const when = (at: number) =>
   new Date(at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
 export function Squad() {
-  const { g, go, admin, me, games } = useClub()
+  const { g, go, admin, me, games, now } = useClub()
   const list = active(g)
+  const badges = targets(g, me, now)
   return (
     <Page
       title={g.name}
@@ -112,20 +113,22 @@ export function Squad() {
           ))}
         </section>
         <RotationBox full />
-        <button className="card poster-link touch" onClick={() => go('wrapped')}>
-          <Zap />
-          <div>
-            <b>{tr('Squad Wrapped')}</b>
-            <p>{tr('Share the month or the year')}</p>
-          </div>
-        </button>
-        <button className="card poster-link lilac touch" onClick={() => go('achievements/' + me)}>
-          <Award />
-          <div>
-            <b>{tr('Achievements')}</b>
-            <p>{tr('Track your personal goals')}</p>
-          </div>
-        </button>
+        <MomentLink
+          scene="wrapped"
+          title={tr('Squad Wrapped')}
+          detail={tr('Share the month or the year')}
+          to="wrapped"
+        />
+        <MomentLink
+          scene="badges"
+          title={tr('Achievements')}
+          detail={
+            games.length
+              ? tr('{0} / {1} badges', badges.filter((t) => t.earned).length, badges.length)
+              : tr('Track your personal goals')
+          }
+          to={'achievements/' + me}
+        />
       </div>
     </Page>
   )
@@ -814,13 +817,7 @@ export function Organiser() {
         </div>
         <aside className="stack">
           {c ? (
-            <button className="card poster-link touch" onClick={() => go('cups')}>
-              <Trophy />
-              <div>
-                <b>{c.title}</b>
-                <p>{tr('View or manage season')}</p>
-              </div>
-            </button>
+            <MomentLink scene="cup" title={c.title} detail={tr('View or manage season')} to="cups" />
           ) : (
             <CupForm />
           )}
@@ -1101,6 +1098,7 @@ export function Account() {
             </a>
             {cloud && (
               <a href="/about.html" target="_blank" rel="noopener noreferrer">
+                <Info aria-hidden="true" />
                 {tr('About the beta')}
               </a>
             )}

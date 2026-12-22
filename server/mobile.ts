@@ -248,6 +248,7 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
     timeZone: g.settings.timeZone ?? 'Europe/London',
     venue: g.settings.venue,
     hasChat: g.settings.chat,
+    canEnableChat: g.owner === me && !g.settings.chat,
     muted: people.find((p) => p.id === me)?.muteChat ?? false,
     concerns: g.concerns,
     allowPhotos: g.settings.photos,

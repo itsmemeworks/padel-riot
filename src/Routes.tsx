@@ -9,7 +9,7 @@ function publicRoute(path: string) {
   return (
     !!samplePair(path) ||
     (showcase && ['hosting', 'install', 'install/practice'].includes(path)) ||
-    /^(top|draw|numbers|replay|picks|cup|faq|demo(?:\/.*)?)?$/.test(path)
+    /^(top|draw|teams|find-time|numbers|replay|picks|match-day|cup|faq|demo(?:\/.*)?)?$/.test(path)
   )
 }
 
@@ -26,9 +26,12 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
       '',
       'top',
       'draw',
+      'teams',
+      'find-time',
       'numbers',
       'replay',
       'picks',
+      'match-day',
       'cup',
       'faq',
       ...(showcase ? ['hosting'] : []),
@@ -41,13 +44,19 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
             .querySelector('#numbers .face-card')
             ?.scrollIntoView({ block: 'start', behavior: 'instant' })
         } else {
-          document.getElementById(route || 'top')?.scrollIntoView()
+          document.getElementById(route === 'teams' ? 'draw' : route || 'top')?.scrollIntoView()
         }
       })
       return () => cancelAnimationFrame(frame)
     }
   }, [route, landing, pair])
   if (route === 'opening') return <div className="app-loader">{tr('Opening your clubhouse…')}</div>
-  if (landing) return <Landing linkedPair={pair} />
+  if (landing)
+    return (
+      <Landing
+        linkedPair={pair}
+        draw={route === 'teams' ? 'teams' : route === 'draw' ? 'bench' : undefined}
+      />
+    )
   return children(route)
 }

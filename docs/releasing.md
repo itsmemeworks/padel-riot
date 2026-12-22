@@ -10,6 +10,8 @@
 
 ### Public website
 
+For each new player feature, follow the route from the homepage into a working example with fictional data. Check the copy in the setup tour, feature comparison, README and release notes. Verify all supported languages, mobile widths, keyboard focus, reduced motion and the links back into Cloud and self-host setup. Cover the route in `e2e/website.spec.ts`. Keep the demo isolated from real accounts.
+
 [padelriot.app](https://padelriot.app/) serves the public demo, the setup guide and the source for the deployed version. [Beta](https://beta.padelriot.app/) redirects to [Cloud](https://cloud.padelriot.app/) so every player signs into the same service. The public Worker has no database, accounts or checkout.
 
 The following steps are for maintainers of the official site. Self-hosters use [the squad guide](cloudflare.md).

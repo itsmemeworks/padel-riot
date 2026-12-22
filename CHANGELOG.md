@@ -1,5 +1,16 @@
 # Release notes
 
+## 0.2.0-beta.2 · Who’s bringing the balls?
+
+[Try the availability poll](https://padelriot.app/#find-time) · [Preview a WhatsApp card](https://padelriot.app/#match-day) · [Update your squad](docs/upgrade.md)
+
+- Open **Chat** from a booking, even before the first reply. When chat is off, the match shows who can enable it. Only the organiser can switch it on for the squad. Existing preferences are preserved.
+- The account and player lists have more room around icons, clear keyboard focus and aligned highlights. Wrapped and Achievements have new artwork with motion that respects your settings.
+- The website lets you vote on a weekend, inspect a real scorecard with or without names and try the steps from booking to rematch. The examples contain fictional players and stay on your device.
+- Open apps check the host’s release on normal squad updates. Tap the reload prompt when you’re ready. The app waits while you’re editing.
+
+**For hosts** · Client protocol 1. No new migration since 0.2.0-beta.1. Keep your [backup and previous build](docs/archives.md) and check that migrations through `0005_indexed_limits.sql` are applied. Test chat with an empty line-up after upgrading. Older clients can still use the squad settings on the web.
+
 ## 0.2.0-beta.1 · Game night
 
 [Update an existing host](docs/upgrade.md) · [Keep a backup](docs/archives.md) · [See the Spanish preview](https://padelriot.app/es/)

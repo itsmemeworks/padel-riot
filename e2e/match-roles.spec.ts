@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { players, fits } from './match-players'
+import { version } from '../shared/release'
 
 test('one booking opens two distinct courts and the player can leave from the other page', async ({
   page,
@@ -127,6 +128,70 @@ test('before four are in, a player can report and block a poster and the organis
     await expect
       .poll(async () => (await s.get()).group.players.find((p) => p.id === s.roster[2])?.name)
       .toBe('Former player')
+  } finally {
+    await s.cleanup()
+  }
+})
+
+test('a two-player booking explains disabled chat, then opens it for both without any RSVPs', async ({
+  page,
+  browser,
+}) => {
+  const s = await players(browser, page, 2)
+  try {
+    const { settings, name } = (await s.get()).group
+    await s.act(0, { type: 'prefs', name, settings: { ...settings, chat: false } })
+    const game = (await s.act(0, { type: 'book', booking: s.booking })).game!
+    const guest = await s.via(1, 'match/' + game)
+    await expect(guest.locator('meta[name="padel-riot-version"]')).toHaveAttribute('content', version)
+    const turnOn = 'Enable chat for all matches'
+    await expect(guest.locator('.chat-off')).toContainText('Maya can turn it on')
+    await expect(guest.getByRole('button', { name: turnOn })).toHaveCount(0)
+    await guest.getByRole('button', { name: 'Chat', exact: true }).click()
+    await expect(guest).toHaveURL(s.paths + 'chat/' + game)
+    await expect(guest.getByLabel('Message', { exact: true })).toHaveCount(0)
+    await fits(guest)
+    await s.via(0, 'match/' + game)
+    await page.getByRole('button', { name: turnOn }).click()
+    await expect(page.locator('.conversation')).toContainText('Match chat')
+    await page.getByRole('button', { name: 'Chat', exact: true }).click()
+    const message = guest.getByLabel('Message', { exact: true })
+    await expect(message).toBeVisible({ timeout: 18000 })
+    await message.fill('Can we find two more?')
+    await guest.getByRole('button', { name: 'Send message' }).click()
+    await expect(page.locator('.bubble')).toHaveText('Can we find two more?', { timeout: 18000 })
+    await page.getByLabel('Message', { exact: true }).fill('I’ll ask.')
+    await page.getByRole('button', { name: 'Send message' }).click()
+    await expect(guest.locator('.bubble').last()).toHaveText('I’ll ask.', { timeout: 18000 })
+    const latest = (await s.get()).group
+    expect(latest.settings).toEqual({ ...settings, chat: true })
+    expect(latest.games[0].slots).toEqual([])
+    expect(latest.games[0].answers).toEqual({})
+    await guest.goto(s.paths + 'match/' + game)
+    await expect(guest.locator('.conversation .flag')).toHaveText('2')
+    await guest.goto(s.paths)
+    await expect(guest.locator('.hero-card')).toBeVisible()
+    await expect(guest.locator('.app-section > .pending')).toBeVisible()
+    const space = await guest.evaluate(() => {
+      const hint = document.querySelector('.app-section > .pending')!.getBoundingClientRect()
+      const hero = document.querySelector('.hero-card')!.getBoundingClientRect()
+      return hero.top - hint.bottom
+    })
+    expect(space).toBeGreaterThanOrEqual(13)
+    await fits(guest)
+    await guest.locator('.hero-card').getByRole('button', { name: /Chat/ }).click()
+    await expect(guest.locator('.bubble')).toHaveCount(2)
+    if (test.info().config.metadata.workerFixture === 'cloud') {
+      await guest.goto(s.paths + 'settings')
+      const beta = guest.locator('.options > a[href="/about.html"]')
+      await expect(beta).toHaveText('About the beta')
+      await expect(beta.locator('svg')).toBeVisible()
+      const columns = await guest
+        .locator('.options > a > svg:first-child')
+        .evaluateAll((svg) => svg.map((el) => Math.round(el.getBoundingClientRect().left)))
+      expect(columns.length).toBeGreaterThanOrEqual(3)
+      expect(new Set(columns).size).toBe(1)
+    }
   } finally {
     await s.cleanup()
   }

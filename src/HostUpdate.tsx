@@ -3,16 +3,26 @@ import { RefreshCw, X } from 'lucide-react'
 import { tr } from './language'
 import { useClub } from './context'
 
-// Compare the content-addressed entry on this host. No release service,
-// upstream repository checks, background polling or service worker handoff.
-// With no interactive entry (e.g. a dev server), there is nothing to compare.
+// Compare the content-addressed entry on this host. The normal squad
+// response signals an upgrade. A visible tab also checks for rebuilds.
+// An interactive development server has no deployed entry to compare.
 const entry = /^\/assets\/index-[\w-]+\.js$/
-const interval = 15 * 60_000
-const foreground = 5 * 60_000
+// Also catch a host rebuilding the same release, or rolling back the frontend.
+const interval = 2 * 60_000
+const foreground = 20_000
 export function HostUpdate() {
   const { path, busy, status } = useClub()
   const [next, ready] = useState('')
   const [later, dismiss] = useState('')
+  const [editing, setEditing] = useState(false)
+  useEffect(() => {
+    setEditing(false)
+    function edit(e: Event) {
+      if (e.target instanceof Element && e.target.closest('.app-section')) setEditing(true)
+    }
+    document.addEventListener('input', edit, true)
+    return () => document.removeEventListener('input', edit, true)
+  }, [path])
   useEffect(() => {
     const current = Array.from(document.scripts, (s) => s.getAttribute('src') || '').find((s) =>
       entry.test(s),
@@ -20,6 +30,7 @@ export function HostUpdate() {
     if (!current) return
     let active = true
     let checked = Date.now()
+    let lastHint = 0
     let probe: AbortController | undefined
     async function check(restored = false) {
       if (document.hidden || probe || (!restored && Date.now() - checked < foreground)) return
@@ -47,22 +58,36 @@ export function HostUpdate() {
       }
     }
     const visible = () => void check()
+    // Long polls may complete together. Verify the entry exactly once
+    // and back off if the matching assets haven't reached this edge yet.
+    const signalled = () => {
+      if (document.hidden || probe || Date.now() - lastHint < 60_000) return
+      lastHint = Date.now()
+      void check(true)
+    }
     const show = (e: PageTransitionEvent) => {
       if (e.persisted) void check(true)
     }
     const timer = setInterval(visible, interval)
     document.addEventListener('visibilitychange', visible)
     window.addEventListener('pageshow', show)
+    window.addEventListener('riot:release', signalled)
+    window.addEventListener('online', visible)
     return () => {
       active = false
       probe?.abort()
       clearInterval(timer)
       document.removeEventListener('visibilitychange', visible)
       window.removeEventListener('pageshow', show)
+      window.removeEventListener('riot:release', signalled)
+      window.removeEventListener('online', visible)
     }
   }, [])
-  // Home has no score or booking draft to lose. A draw makes its background inert.
-  if (path || busy || status !== 'live' || !next || later === next) return null
+  // Keep the prompt off editors. A draft in chat or the match view defers
+  // it until navigation. Never replace the running app without a tap.
+  const reading =
+    !path || /^(matches|match|chat|stats|squad|player|achievements|wrapped|inbox)(\/|$)/.test(path)
+  if (!reading || editing || busy || status !== 'live' || !next || later === next) return null
   return (
     <div className="hint host-update" role="status">
       <span>{tr('A Padel Riot update is ready.')}</span>
