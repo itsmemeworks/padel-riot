@@ -7,6 +7,7 @@
 **Host instructions** — Client protocol 1. Keep a full backup, the previous build and configuration. Apply migrations through `0005_indexed_limits.sql` before switching the Worker. The new index covers expired rate limits. Node and the Pages installer run their own migrations. See the [restore and rollback steps](docs/archives.md#roll-back-safely).
 
 - Set an avatar as you join. Organisers can choose a starter photo until you take over. Switch light and dark themes during setup, see how long each story lasts and keep Next in the same place.
+- Open **Matches → Find a game** to poll a date range before booking. Vote for mornings, afternoons or evenings, see who’s free together and turn a slot into a booking with fresh replies. [Try the poll](https://padelriot.app/#demo/find) and let the demo squad answer.
 - Plan a rematch, ask about a proposed start, chat before the four are confirmed and volunteer as a reserve. Add a second court to an eligible friendly when eight or more want to play.
 - Choose a social draw or a closer game, see the reason for each draw and replay the signed result. Form distinguishes a small sample from an established run.
 - See how your prediction did and how your result moved the table. Share a card with names and avatars or hide the players before sharing. The shared picture leaves out private access links.

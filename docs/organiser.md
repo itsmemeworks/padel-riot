@@ -73,7 +73,13 @@ On Cloud, open **My account → Cloud support** to send a private message and re
 
 The useful question to settle before the warm-up is whether this one counts for the Cup. You’ll get four different answers afterwards.
 
-**Check before you book.** For an unconfirmed time, open **Add a match → Ask who’s free**. Check the venue and time, send the question, then share it with your group. Yeses help you decide whether to book. Nobody takes a turn out. When you’ve secured the court, choose **Add booking**, check the actual time and ask for fresh replies.
+**“Any day except Sunday.”** Open **Matches → Find a game** and choose one day or a range of up to 31 days. You can add your own times now or send the poll first. Try **Any time**, then tap Sunday to clear that row. Tap **Evening** for every evening across all weeks. Change individual squares and save, or choose **No times work** so everyone knows you’ve replied.
+
+**Best times** shows who can make each slot, most players first. A tie goes to the earlier slot. Morning means before noon, afternoon runs from noon to 17:00 and evening starts at 17:00, all in the squad’s time zone. The poll creator gets a heads-up the first time four people agree. Use **Share** to post the poll link in the group chat. It opens for squad members and grants no access on its own. The poll disappears when the last slot passes. The next squad update clears the expired replies from the saved squad.
+
+Once you’ve booked the court, the poll creator or organiser can choose **Add booking** on a slot with four or more replies in favour. Paste your booking or enter the actual start time within that slot. Confirm the details to close the poll and ask for fresh replies. Voting never changes the rotation or signs anyone up to play. To try it privately, [start a demo poll](https://padelriot.app/#demo/find) and tap **Simulate replies**.
+
+**Already have a time in mind?** For an unconfirmed time, open **Add a match → Ask who’s free**. Check the venue and time, send the question, then share it with your group. Yeses help you decide whether to book. Nobody takes a turn out. When you’ve secured the court, choose **Add booking**, check the actual time and ask for fresh replies.
 
 **Bring in a booking.** Open the match in Playtomic. Tap **Share → Share externally → Copy** and paste the whole message into **Add a match**. Look for the club heading and the 📅 line with the date, time and duration. If **Copy link** includes those lines, it works too.
 

@@ -37,6 +37,7 @@ import {
   companion,
 } from './rotation.js'
 import { assignStarters, callOptions } from './identity.js'
+import { ballot, fitsSlot, newWindow, openWindows, removeFromPolls, windowResults } from './windows.js'
 import { openPolls } from './schedule.js'
 import { blocked, privateView, flag, activeConcerns, safePost } from './safety.js'
 import type { Action } from './schema.js'
@@ -57,6 +58,7 @@ export function notify(
   at: number,
   m?: Game,
   audience?: ID[],
+  windowId?: ID,
 ) {
   const copy =
     typeof title === 'string' && typeof body === 'string'
@@ -72,6 +74,7 @@ export function notify(
     copy,
     at,
     game: m?.id,
+    ...(windowId ? { windowId } : {}),
     read: [],
     audience,
   })
@@ -126,7 +129,7 @@ export function change(
   a: Action,
   at = Date.now(),
   turns?: Turn[],
-): { game?: string; draw?: RecordOfDraw; importBatch?: string; unchanged?: boolean } {
+): { game?: string; windowId?: string; draw?: RecordOfDraw; importBatch?: string; unchanged?: boolean } {
   const admin = me === g.owner,
     person = player(g, me)
   requireOK(person && !person.retired, 'Rejoin the squad to continue.')
@@ -302,8 +305,7 @@ export function change(
       p.retired = true
       delete p.photo
       delete p.alias
-      if (g.polls) g.polls = g.polls.filter((x) => x.by !== p.id)
-      for (const x of g.polls ?? []) delete x.votes[p.id]
+      removeFromPolls(g, p.id)
       g.order = g.order.filter((i) => i !== p.id)
       notify(
         g,
@@ -341,6 +343,53 @@ export function change(
       )
       return {}
     }
+    case 'findGame': {
+      const p = newWindow(g, me, at, a.from, a.to, a.choices)
+      notify(
+        g,
+        'Availability check',
+        p.from === p.to
+          ? message('{0} is looking for a game on {1}. When are you free?', who, { day: p.from })
+          : message(
+              '{0} is looking for a game from {1} to {2}. When are you free?',
+              who,
+              { day: p.from },
+              { day: p.to },
+            ),
+        at,
+        undefined,
+        undefined,
+        p.id,
+      )
+      return { windowId: p.id }
+    }
+    case 'windowVote': {
+      const open = openWindows(g, at)
+      const p = open.find((p) => p.id === a.poll)
+      requireOK(p, 'This poll is closed.')
+      const choices = ballot(p, at, a.choices)
+      const last = p.votes[me] ?? null
+      if (JSON.stringify(last) === JSON.stringify(choices)) return { unchanged: true }
+      requireOK(
+        JSON.stringify(last) === JSON.stringify(a.previous),
+        'Your reply changed on another device. Check your times and try again.',
+      )
+      p.votes[me] = choices
+      g.windows = open
+      if (!p.ready && (windowResults(g, p, at).best[0]?.players.length ?? 0) >= 4) {
+        p.ready = true
+        notify(
+          g,
+          'Availability check',
+          'Four players can make the same slot. Check the poll before you book.',
+          at,
+          undefined,
+          [p.by],
+          p.id,
+        )
+      }
+      return {}
+    }
     case 'ask': {
       const b = courtBooking(a.booking, g.settings.timeZone)
       const starts = kickoff(b)
@@ -367,6 +416,15 @@ export function change(
     }
     case 'vote':
     case 'closePoll': {
+      if (a.type === 'closePoll') {
+        const windows = openWindows(g, at)
+        const w = windows.find((x) => x.id === a.poll)
+        if (w) {
+          requireOK(admin || w.by === me, 'Only the organiser or booker can edit this match.')
+          g.windows = windows.filter((x) => x !== w)
+          return {}
+        }
+      }
       const open = openPolls(g, at),
         p = open.find((x) => x.id === a.poll)
       requireOK(p, 'Choose a future time.')
@@ -395,9 +453,22 @@ export function change(
         )
         m.secondCourt = a.secondCourt
       }
-      if (g.polls || a.poll) {
+      if (a.slot) {
+        const windows = openWindows(g, at)
+        const p = windows.find((x) => x.id === a.poll)
+        requireOK(p, 'This poll is closed.')
+        requireOK(admin || p.by === me, 'Only the organiser or booker can edit this match.')
+        requireOK(fitsSlot(m, p, a.slot), 'Check the date and time against the selected slot.')
+        const selected = windowResults(g, p, at).slots.find((s) => s.key === a.slot)
+        requireOK(
+          selected && selected.players.length >= 4,
+          'Fewer than four players are free. Check the poll again.',
+        )
+        g.windows = windows.filter((x) => x !== p)
+      }
+      if (g.polls || (a.poll && !a.slot)) {
         const polls = openPolls(g, at)
-        if (a.poll)
+        if (a.poll && !a.slot)
           requireOK(
             polls.some((p) => p.id === a.poll && (admin || p.by === me)),
             'Only the organiser or booker can edit this match.',
@@ -809,6 +880,7 @@ export function change(
 export function boardFor(g: Group, me: ID, at: number) {
   const copy = structuredClone(g)
   if (copy.polls) copy.polls = openPolls(copy, at)
+  if (copy.windows) copy.windows = openWindows(copy, at)
   if (copy.style && me !== g.owner) copy.style.starters = []
   copy.notices = copy.notices.filter((n) => !n.audience || n.audience.includes(me))
   for (const m of copy.games) {

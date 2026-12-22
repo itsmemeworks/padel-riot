@@ -35,6 +35,7 @@ export type Reply = {
   error?: string
   errorCode?: string
   game?: ID
+  windowId?: ID
   importBatch?: ID
   drawId?: string
   token?: KeyResult

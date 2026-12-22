@@ -1,7 +1,7 @@
 import { tr } from './language'
 import { useEffect, useState, useRef } from 'react'
 import { type Board, localTime, active, deviceZone, wallAt } from './display.js'
-import { makeDemo, simulateCup, addDecade } from '../shared/demo.js'
+import { simulateReplies, makeDemo, simulateCup, addDecade } from '../shared/demo.js'
 import { move } from '../shared/schema.js'
 import { change, boardFor } from '../shared/play.js'
 import { stash } from './ui.js'
@@ -47,7 +47,12 @@ export function Demo({ path }: { path: string }) {
     const result = change(next.group, next.me, action.data)
     next.revision++
     save(next)
-    return { game: result.game, drawId: result.draw?.id, importBatch: result.importBatch }
+    return {
+      game: result.game,
+      windowId: result.windowId,
+      drawId: result.draw?.id,
+      importBatch: result.importBatch,
+    }
   }
   const demo: DemoTool = (cmd, id) => {
     const next = structuredClone(b.current),
@@ -60,6 +65,7 @@ export function Demo({ path }: { path: string }) {
       goto('demo')
       return
     }
+    if (cmd === 'replies' && id) simulateReplies(g, next.me, id, Date.now())
     if (cmd === 'decade') addDecade(g)
     if (cmd === 'cup' || cmd === 'round') simulateCup(g, Date.now(), cmd === 'cup')
     const m = g.games.find((m) => m.id === id)

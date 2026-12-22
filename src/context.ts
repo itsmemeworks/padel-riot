@@ -5,7 +5,7 @@ import type { Board, Group, ID, Game, RecordOfDraw } from '../shared/model'
 import type { Reply } from '../shared/protocol'
 export type Run = (body: Record<string, unknown> & { op: string }) => Promise<Reply>
 export type DemoTool = (
-  command: 'reset' | 'decade' | 'switch' | 'cup' | 'round' | 'play' | 'approve' | 'rsvp',
+  command: 'reset' | 'decade' | 'switch' | 'cup' | 'round' | 'play' | 'approve' | 'rsvp' | 'replies',
   id?: string,
 ) => void
 export interface ClubProps {

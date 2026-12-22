@@ -1,0 +1,551 @@
+/* The same three columns stay in place across long names and narrow phones. */
+.find-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.07fr) minmax(0, 0.93fr);
+  gap: 20px;
+  align-items: start;
+}
+.find-layout > * {
+  min-width: 0;
+}
+.find-layout .card h2 {
+  margin: 0;
+}
+.find-layout .card p,
+.find-preview small,
+.find-handoff p {
+  font-size: 0.94rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.find-layout .card p[role='alert'] {
+  color: var(--red);
+}
+.find-dates .button-row {
+  gap: 8px;
+}
+.find-dates button[aria-pressed='true'],
+.find-grid button:not(.find-cell)[aria-pressed='true'] {
+  background: var(--panel);
+  border-color: var(--pop);
+  color: var(--pop);
+}
+.find-intro,
+.find-disclaimer,
+.find-head,
+.find-host,
+.find-toolbar,
+.find-preview,
+.find-handoff,
+.find-bar,
+.find-save,
+.find-leading,
+.find-faces,
+.find-people > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.find-intro {
+  align-items: flex-start;
+  gap: 16px;
+}
+.find-intro > svg,
+.find-preview > svg {
+  width: 50px;
+  height: 50px;
+  padding: 12px;
+  background: var(--panel);
+  color: var(--pop);
+  border-radius: 16px;
+  flex: none;
+}
+.find-intro p,
+.find-picks h2 + p {
+  margin-top: 6px;
+}
+.find-dates .fields input {
+  width: 100%;
+  min-width: 0;
+}
+.find-disclaimer {
+  border-top: 1px solid var(--edge);
+  padding-top: 15px;
+}
+.find-preview,
+.find-head,
+.find-handoff {
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+}
+.proposals .find-preview {
+  margin: 0;
+}
+.find-preview > div:first-of-type {
+  flex: 1;
+}
+.find-preview h2,
+.find-head h2 {
+  margin: 2px 0 5px;
+  line-height: 1.16;
+}
+.find-leading {
+  padding: 8px 12px;
+  background: var(--panel);
+  border-radius: 14px;
+  font-size: 0.86rem;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.find-leading b {
+  color: var(--pop);
+  display: block;
+}
+.find-head {
+  justify-content: space-between;
+}
+.find-host {
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--muted);
+}
+.find-preview .flag {
+  display: inline-flex;
+  margin-bottom: 4px;
+}
+.find-host .person-link {
+  color: var(--fg);
+}
+.find-handoff p {
+  width: 100%;
+}
+.find-handoff .plain {
+  margin-left: auto;
+}
+.find-toolbar {
+  margin: 9px 0 4px;
+  gap: 0 14px;
+  flex-wrap: wrap;
+}
+.find-toolbar small {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.find-toolbar .plain {
+  min-height: 44px;
+}
+@media (max-width: 430px) {
+  .find-toolbar small {
+    flex-basis: 100%;
+  }
+  .find-toolbar .plain:last-child {
+    margin-left: auto;
+  }
+}
+.find-grid {
+  display: grid;
+  grid-template-columns: minmax(72px, 0.73fr) repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: stretch;
+  font-variant-numeric: tabular-nums;
+}
+.find-line {
+  display: contents;
+}
+.find-grid button,
+.find-grid > span,
+.find-past {
+  min-width: 0;
+  border-radius: 13px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  min-height: 47px;
+  padding: 5px;
+  font-weight: 760;
+  font-size: 0.94rem;
+  line-height: 1.16;
+}
+.find-grid button {
+  border: 1px solid transparent;
+}
+.find-grid > span.find-day-head {
+  justify-content: center;
+  font-size: 0.82rem;
+}
+.find-day-head,
+.find-day span,
+.find-past {
+  color: var(--muted);
+}
+.find-grid .find-day,
+.find-grid .find-col {
+  flex-direction: column;
+}
+.find-grid .find-day {
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.find-day b {
+  text-transform: capitalize;
+}
+.find-day span {
+  font-weight: 550;
+  font-size: 0.85rem;
+}
+.find-grid .find-col {
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 5px 2px;
+}
+.find-col svg {
+  width: 21px;
+  height: 21px;
+}
+.find-col.am svg {
+  color: #ffae79;
+}
+.find-col.pm svg {
+  color: #ffdf70;
+}
+.find-col.eve svg {
+  color: #bdaaff;
+}
+.day .find-col.am svg {
+  color: #a84c13;
+}
+.day .find-col.pm svg {
+  color: #83550c;
+}
+.day .find-col.eve svg {
+  color: #7642db;
+}
+.app .find-col small {
+  font-size: 0.74rem;
+}
+.find-cell {
+  color: var(--muted);
+  background: var(--panel);
+}
+.find-cell span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.find-cell > svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2;
+}
+.find-cell[data-ready='true']:not([aria-pressed='true']) {
+  color: var(--positive);
+  background: color-mix(in srgb, var(--positive) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--positive) 32%, var(--surface));
+}
+.find-cell[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--pop) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--pop) 60%, var(--surface));
+  color: var(--pop);
+}
+.find-cell[aria-pressed='true'] svg {
+  stroke-width: 3;
+  animation: find-check 0.27s ease-out both;
+}
+@keyframes find-check {
+  from {
+    transform: scale(0.45) rotate(-16deg);
+  }
+  65% {
+    transform: scale(1.18);
+  }
+}
+.find-layout .card .find-help {
+  font-size: 0.83rem;
+  margin-top: 12px;
+}
+.find-save {
+  padding-top: 15px;
+  margin-top: 16px;
+  border-top: 1px solid var(--edge);
+  background: var(--surface);
+}
+.find-save .btn {
+  flex: 1;
+  min-height: 48px;
+}
+.find-save .btn:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+.find-save small {
+  max-width: 38%;
+  text-align: center;
+}
+.find-results .side-by {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.find-quorum,
+.find-bar span {
+  display: inline-flex;
+  background: var(--panel);
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  color: var(--positive);
+  border-radius: 99px;
+  font-size: 0.84rem;
+  font-weight: 750;
+}
+.find-bar span {
+  color: var(--muted);
+  margin-left: auto;
+  font-weight: 850;
+  font-size: 0.93rem;
+}
+.find-quorum svg,
+.find-bar span svg {
+  width: 16px;
+  height: 16px;
+}
+.find-bar > svg {
+  color: var(--muted);
+  flex: none;
+  width: 20px;
+}
+.find-ranks {
+  display: grid;
+  gap: 10px;
+}
+.find-result {
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--edge);
+  display: grid;
+  gap: 10px;
+}
+.find-result.ready[data-best='true'] {
+  border-color: color-mix(in srgb, var(--positive) 40%, var(--surface));
+  background: color-mix(in srgb, var(--positive) 6%, var(--surface));
+}
+.find-result.ready .find-bar span {
+  background: var(--lime);
+  color: var(--ink);
+}
+.find-result.ready .find-bar > svg {
+  color: var(--positive);
+}
+.find-ranks .plain[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.find-people {
+  display: grid;
+  gap: 8px;
+}
+.find-people > div,
+.find-faces {
+  gap: 6px 16px;
+  flex-wrap: wrap;
+}
+.find-people .person-link,
+.find-faces .person-link {
+  font-size: 0.88rem;
+  min-height: 34px;
+}
+.find-book-help,
+.find-people,
+.find-close {
+  border-top: 1px solid var(--edge);
+  padding-top: 14px;
+}
+.find-results .find-close {
+  border-radius: 0;
+  color: var(--muted);
+}
+@media (hover: hover) {
+  .find-grid button:not(:disabled):hover,
+  .find-dates .btn:hover {
+    box-shadow: inset 0 0 0 1px var(--pop);
+  }
+  .find-cell[aria-pressed='true']:hover {
+    filter: brightness(0.95);
+  }
+  .find-results .find-close:hover {
+    color: var(--red);
+  }
+}
+@media (max-width: 900px) {
+  .find-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .find-preview {
+    gap: 12px;
+  }
+  .find-preview .find-leading {
+    order: 2;
+    width: 100%;
+  }
+  .find-create .stack,
+  .find-create .card {
+    gap: 12px;
+  }
+}
+@media (max-width: 620px) {
+  .app .find-layout .card,
+  .app .find-preview,
+  .app .find-handoff {
+    padding: 16px;
+  }
+  .find-head {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .find-host {
+    font-size: 0.81rem;
+  }
+  .app .find-dates input[type='date'] {
+    padding: 9px 5px;
+    font-size: 1rem;
+  }
+  .find-dates .fields.two {
+    gap: 9px;
+  }
+  .find-dates .btn.compact {
+    padding: 8px 10px;
+  }
+  .find-layout .card p {
+    font-size: 0.88rem;
+  }
+  .find-grid {
+    gap: 5px;
+    grid-template-columns: minmax(58px, 0.83fr) repeat(3, minmax(0, 1fr));
+  }
+  .find-grid button {
+    padding: 3px;
+    min-height: 44px;
+  }
+  .find-grid .find-col {
+    font-size: 0.76rem;
+    padding: 5px 0;
+  }
+  .app .find-col small {
+    font-size: 0.72rem;
+  }
+  .find-grid .find-day {
+    font-size: 0.85rem;
+  }
+  .find-day span {
+    font-size: 0.76rem;
+  }
+  .find-grid > span.find-day-head {
+    padding: 3px;
+    font-size: 0.78rem;
+  }
+  .find-intro > svg {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    padding: 9px;
+  }
+  .find-intro {
+    gap: 12px;
+  }
+  .find-preview > svg {
+    display: none;
+  }
+  .find-preview > div:first-of-type {
+    flex-basis: 100%;
+  }
+  .find-preview .find-leading {
+    order: 0;
+  }
+  .find-preview > .btn,
+  .toolbar > .find-launch {
+    width: 100%;
+  }
+  .find-save {
+    gap: 9px;
+  }
+  .find-save .btn {
+    font-size: 0.89rem;
+    padding-inline: 9px;
+  }
+  .find-layout .find-save small {
+    font-size: 0.78rem;
+  }
+  .find-bar {
+    gap: 8px;
+  }
+  .find-bar strong {
+    font-size: 0.91rem;
+  }
+  .find-cell span {
+    gap: 3px;
+  }
+}
+@media (max-width: 360px) {
+  .app .find-layout .card {
+    padding: 12px;
+  }
+  .app .find-dates .fields.two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .find-grid .find-col {
+    font-size: 0.7rem;
+  }
+  .find-grid .find-cell span svg {
+    display: none;
+  }
+}
+
+.find-weeks {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  font-weight: 750;
+  padding: 10px 0;
+}
+.find-weeks small {
+  grid-column: 1/-1;
+}
+.find-mobile-tabs {
+  display: none;
+}
+@media (max-width: 900px) {
+  .find-mobile-tabs {
+    display: block;
+    margin-bottom: 12px;
+  }
+  .find-mobile-tabs .seg {
+    width: 100%;
+  }
+  .find-mobile-tabs .seg button {
+    flex: 1;
+    min-height: 44px;
+  }
+  .find-layout[data-tab='mine'] .find-results,
+  .find-layout[data-tab='best'] .find-picks,
+  .find-layout[data-tab] .find-picks > h2,
+  .find-layout[data-tab] .find-results h2 {
+    display: none;
+  }
+  .find-results .side-by:not(:has(.find-quorum)) {
+    display: none;
+  }
+  .find-layout .find-picks > p {
+    margin-top: 0;
+  }
+}
+.find-grid button {
+  scroll-margin-block: 92px calc(95px + env(safe-area-inset-bottom));
+}

@@ -46,6 +46,8 @@ import { type Stats, leaderboard, targets } from '../shared/stats.js'
 import { useClub } from './context'
 import { Avatar, Ball, Stack, FormDots, Meter, Tabs, Select } from './ui.js'
 import { Page } from './Club'
+import { StartPoll } from './FindGame'
+import { openWindows } from '../shared/windows'
 import { Availability } from './Availability'
 import { openPolls } from '../shared/schedule'
 
@@ -401,7 +403,7 @@ export function Home() {
         <div className="dashboard">
           {next ? (
             <Next m={next} />
-          ) : openPolls(g, now).length ? (
+          ) : openPolls(g, now).length || openWindows(g, now).length ? (
             <Availability first />
           ) : (
             <section className="hero-card empty-hero">
@@ -699,11 +701,14 @@ export function Matches() {
           value={tab}
           onChange={(t) => go('matches/' + t)}
         />
-        {(admin || g.settings.history) && (
-          <button className="plain" onClick={() => go('history')}>
-            {tr('Add past results')}
-          </button>
-        )}
+        <div className="button-row">
+          <StartPoll />
+          {(admin || g.settings.history) && (
+            <button className="plain" onClick={() => go('history')}>
+              {tr('Add past results')}
+            </button>
+          )}
+        </div>
       </div>
       {tab === 'next' && <Availability />}
       {tab === 'results' ? (

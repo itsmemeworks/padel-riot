@@ -60,6 +60,7 @@ export async function sendPush(sub: PushSubscription, notice: Notice, group: str
         title: 'Padel Riot',
         body: notificationLabel(notice),
         game: notice.game || '',
+        ...(notice.windowId ? { windowId: notice.windowId } : {}),
         id: notice.id,
         group,
       },

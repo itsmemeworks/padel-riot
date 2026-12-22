@@ -1152,6 +1152,12 @@ const faqs = () => [
     ),
   ],
   [
+    tr('What if nobody can do Thursday?'),
+    tr(
+      'Open Matches → Find a game. Pick a week and let everyone tap their free mornings, afternoons and evenings. You’ll see which times work for four and who’s still to reply. Once you book a court, everyone confirms the exact time.',
+    ),
+  ],
+  [
     tr('How do we book a court?'),
     tr(
       'Book as usual. In Playtomic, choose Share → Share externally and copy the whole message. A private link alone can leave out the time and score. You can also use a calendar file, read the time from a screenshot or enter it yourself. Nothing syncs back to Playtomic.',

@@ -1,3 +1,5 @@
+import { PollPreview } from './FindGame'
+import { openWindows } from '../shared/windows'
 import { PlayerLink } from './PlayerLink'
 import { CalendarCheck, CalendarDays, Check, X } from 'lucide-react'
 import { useClub } from './context'
@@ -81,14 +83,17 @@ function Proposal({ p }: { p: Poll }) {
   )
 }
 export function Availability({ first = false }: { first?: boolean }) {
-  const { g, now, go } = useClub()
-  const list = openPolls(g, now)
+  const { g, now, go, me } = useClub()
+  const list = [
+    ...openWindows(g, now).sort((a, b) => Number(!!a.votes[me]) - Number(!!b.votes[me])),
+    ...openPolls(g, now),
+  ]
   if (!list.length) return null
   return (
     <div className="stack proposals">
-      {(first ? list.slice(0, 1) : list).map((p) => (
-        <Proposal key={p.id} p={p} />
-      ))}
+      {(first ? list.slice(0, 1) : list).map((p) =>
+        'from' in p ? <PollPreview key={p.id} p={p} /> : <Proposal key={p.id} p={p} />,
+      )}
       {first && list.length > 1 && (
         <button className="plain" onClick={() => go('matches')}>
           {tr('View all')}

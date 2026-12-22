@@ -21,11 +21,14 @@ const score = z
   .strict()
 const opt = (n: number) => z.union([z.literal(''), clean(n)])
 const timeZone = z.string().max(64).refine(validZone).optional()
+const calendarDay = z.string().regex(/^20\d\d-[01]\d-[0-3]\d$/)
+const windowSlot = z.string().regex(/^20\d\d-[01]\d-[0-3]\d-(am|pm|eve)$/)
+const times = z.array(windowSlot).max(93)
 const booking = z
   .object({
     timeZone,
     later: z.boolean().optional(),
-    day: z.string().regex(/^20\d\d-[01]\d-[0-3]\d$/),
+    day: calendarDay,
     time: z.string().regex(/^[0-2]\d:[0-5]\d$/),
     minutes: z.number().int().min(15).max(300),
     venue: clean(80),
@@ -60,7 +63,24 @@ const mode = z.enum(['rotation', 'lottery', 'mix'])
 const game = { game: id }
 export const move = z.discriminatedUnion('type', [
   z
-    .object({ type: z.literal('book'), booking, poll: id.optional(), secondCourt: clean(30).optional() })
+    .object({
+      type: z.literal('book'),
+      booking,
+      poll: id.optional(),
+      slot: windowSlot.optional(),
+      secondCourt: clean(30).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('findGame'),
+      from: calendarDay,
+      to: calendarDay,
+      choices: times.optional(),
+    })
+    .strict(),
+  z
+    .object({ type: z.literal('windowVote'), poll: id, choices: times, previous: times.nullable() })
     .strict(),
   z.object({ type: z.literal('ask'), booking }).strict(),
   z.object({ type: z.literal('vote'), poll: id, yes: z.boolean() }).strict(),

@@ -1,3 +1,5 @@
+import { NewPoll, PollPage, PollClosed } from './FindGame'
+import { openWindows, windowResults } from '../shared/windows'
 import { ThemeSwitch, useTheme, changeTheme } from './Theme'
 import { cloudSite } from '../shared/source'
 import { showcase } from './edition'
@@ -69,6 +71,7 @@ function TabBar({ section }: { section: string }) {
     'score',
     'rematch',
     'poll',
+    'find',
     'ask',
   ].includes(section)
     ? 'matches'
@@ -155,13 +158,15 @@ function Inbox() {
           const game = g.games.find((m) => m.id === n.game && !m.cancelled)
           const to = game
             ? (n.title.includes('match chat') && g.settings.chat ? 'chat/' : 'match/') + game.id
-            : n.title === 'Availability check'
-              ? 'matches'
-              : n.title === 'Join request' && admin
-                ? 'admin'
-                : n.title === 'Admin handover'
-                  ? 'settings'
-                  : null
+            : n.windowId
+              ? 'find/' + n.windowId
+              : n.title === 'Availability check'
+                ? 'matches'
+                : n.title === 'Join request' && admin
+                  ? 'admin'
+                  : n.title === 'Admin handover'
+                    ? 'settings'
+                    : null
           const contents = (
             <>
               <b>
@@ -242,6 +247,15 @@ function Content() {
     case 'rematch':
       if (m && confirmed(m, board.now)) return <BookingPage key={'again-' + id} again={m} />
       break
+    case 'find': {
+      if (!id) return <NewPoll />
+      const p = openWindows(g, board.now).find((x) => x.id === id)
+      if (!p) return <PollClosed />
+      const slot = sub && windowResults(g, p, board.now).slots.find((s) => s.key === sub)
+      if (slot && (admin || p.by === board.me))
+        return <BookingPage key={id + sub} poll={id} windowChoice={{ p, slot }} />
+      return <PollPage key={id} p={p} />
+    }
     case 'poll':
       if (g.polls?.some((x) => x.id === id && (admin || x.by === board.me) && x.starts > board.now))
         return <BookingPage key={'poll-' + id} poll={id} />

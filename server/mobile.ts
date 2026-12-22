@@ -18,6 +18,7 @@ import { boardFor, change, round } from '../shared/play.js'
 import { rotation, currentCup, cupLength } from '../shared/rotation.js'
 import { leaderboard, duos } from '../shared/stats.js'
 import type { Reply } from '../shared/protocol.js'
+import { openWindows, windowResults, pollRange } from '../shared/windows.js'
 import { openPolls, rematch } from '../shared/schedule.js'
 import { canSwap, closes, pendingSwap, windowFor, windowMs } from '../shared/standby.js'
 import { localTime } from '../shared/time.js'
@@ -237,6 +238,11 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
     archiveBudget: board.archiveBudget,
     retainDays: g.retainDays,
     polls: openPolls(g, now),
+    pollRange: pollRange(now, g.settings.timeZone),
+    windows: openWindows(g, now).map((p) => {
+      const { slots, unavailable, pending } = windowResults(g, p, now)
+      return { ...p, slots, unavailable, pending }
+    }),
     usageSharing: board.usageSharing,
     passes: board.passes,
     timeZone: g.settings.timeZone ?? 'Europe/London',
@@ -311,6 +317,7 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
       id: n.id,
       at: n.at,
       game: n.game,
+      windowId: n.windowId,
       title: n.title,
       body: n.body,
       copy: n.copy,

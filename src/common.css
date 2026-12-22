@@ -455,13 +455,14 @@ small {
 .spin {
   animation: roll 1.3s linear infinite;
 }
+/* Even a tiny transition on every element delays inherited text colours at each level in WebKit. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-delay: 0s !important;
     animation-duration: 0.001ms !important;
-    transition-duration: 0.001ms !important;
+    transition: none !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
@@ -474,7 +475,7 @@ small {
 .reduced *:before {
   animation-delay: 0s !important;
   animation-duration: 0.001ms !important;
-  transition-duration: 0.001ms !important;
+  transition: none !important;
   animation-iteration-count: 1 !important;
   scroll-behavior: auto !important;
 }

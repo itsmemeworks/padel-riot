@@ -1,3 +1,6 @@
+import { StartPoll, slotTitle } from './FindGame'
+import { fitsSlot, windowBooking, type GameSlot } from '../shared/windows'
+import type { AvailabilityPoll } from '../shared/model'
 import { draft, saveDraft } from './scoreDraft'
 import { problemText, tr, phrase } from './language'
 import { standalone } from './edition'
@@ -137,19 +140,26 @@ export function BookingPage({
   m,
   again,
   poll,
+  windowChoice,
   ask = false,
 }: {
   m?: Game
   again?: Game
   poll?: string
+  windowChoice?: { p: AvailabilityPoll; slot: GameSlot }
   ask?: boolean
 }) {
   const { g, admin, move, busy, go, toast, now } = useClub()
   const [asking, askFirst] = useState(ask)
   const [base] = useState(
     () =>
-      (again ? rematch(again, now) : poll ? availability(g, now, poll) : undefined) ??
-      initialBooking(g.settings.venue, now, g.settings.timeZone, m),
+      (windowChoice
+        ? windowBooking(g, windowChoice.p, windowChoice.slot)
+        : again
+          ? rematch(again, now)
+          : poll
+            ? availability(g, now, poll)
+            : undefined) ?? initialBooking(g.settings.venue, now, g.settings.timeZone, m),
   )
   const [b, set] = useState(base)
   const [two, both] = useState(!!m?.secondCourt)
@@ -166,6 +176,13 @@ export function BookingPage({
   const [review, needsReview] = useState(false)
   const [checked, check] = useState(false)
   const [pending, unapplied] = useState(false)
+  const pollProblem = windowChoice
+    ? windowChoice.slot.players.length < 4
+      ? tr('Fewer than four players are free. Check the poll again.')
+      : !fitsSlot(b, windowChoice.p, windowChoice.slot.key)
+        ? tr('Check the date and time against the selected slot.')
+        : ''
+    : ''
   const confirmTime = review || possibleStarts(b).length === 2 || (!asking && (!!again || !!poll))
   const existing = conflict(g, asking ? { ...b, link: '' } : b, m?.id)
   function edit(next: Booking) {
@@ -223,7 +240,8 @@ export function BookingPage({
   }
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (reading || pending || (confirmTime && !checked) || existing || invalidCourts) return
+    if (pollProblem || reading || pending || (confirmTime && !checked) || existing || invalidCourts)
+      return
     try {
       if (!b.venue.trim()) throw Error(tr('Enter a venue.'))
       if (kickoff(b) <= now) throw Error(tr('Choose a future start time.'))
@@ -248,7 +266,7 @@ export function BookingPage({
       const r = await move(
         m
           ? { type: 'edit', game: m.id, booking: b, secondCourt }
-          : { type: 'book', booking: b, poll, secondCourt },
+          : { type: 'book', booking: b, poll, slot: windowChoice?.slot.key, secondCourt },
         m ? tr('Booking updated') : tr('Squad notified'),
       )
       if (r?.game) go('match/' + r.game)
@@ -288,7 +306,25 @@ export function BookingPage({
               }
             }}
           />
+          <StartPoll />
         </div>
+      )}
+      {windowChoice && (
+        <section className="card find-handoff">
+          <div>
+            <small>{tr('Find a game')}</small>
+            <h2>{slotTitle(windowChoice.slot)}</h2>
+          </div>
+          <Stack profiles list={windowChoice.slot.players} g={g} />
+          <button className="plain" onClick={() => go('find/' + poll)}>
+            {tr('View poll')}
+          </button>
+          <p>
+            {tr(
+              'Book a court first, then add the booking here. Everyone confirms the exact time separately.',
+            )}
+          </p>
+        </section>
       )}
       <div className="split booking-page">
         <aside className="stack">
@@ -313,7 +349,7 @@ export function BookingPage({
             </section>
           ) : (
             <section className="card stack">
-              {(again || poll) && (
+              {!windowChoice && (again || poll) && (
                 <p className="hint">
                   {tr('Book the court first. Old links, players and replies won’t carry over.')}
                 </p>
@@ -479,6 +515,11 @@ export function BookingPage({
               )}
             </>
           )}
+          {pollProblem && (
+            <p className="hint" role="alert">
+              {pollProblem}
+            </p>
+          )}
           {existing && (
             <div className="hint stack">
               {tr('This booking is already in the calendar.')}
@@ -512,7 +553,13 @@ export function BookingPage({
           <button
             className="btn primary"
             disabled={
-              busy || reading || invalidCourts || !!existing || pending || (confirmTime && !checked)
+              busy ||
+              !!pollProblem ||
+              reading ||
+              invalidCourts ||
+              !!existing ||
+              pending ||
+              (confirmTime && !checked)
             }
           >
             {m

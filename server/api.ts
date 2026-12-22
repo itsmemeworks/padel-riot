@@ -40,6 +40,7 @@ import {
   type RequestInfo,
 } from '../shared/model.js'
 import { proofData, respond as withdraw } from '../shared/rotation.js'
+import { openWindows, removeFromPolls } from '../shared/windows.js'
 import { activeConcerns } from '../shared/safety.js'
 import { assignStarters, maxKitBytes, jpeg, smallFrame } from '../shared/identity.js'
 import { change, dropPost, notify, message, boardFor, freeName } from '../shared/play.js'
@@ -542,8 +543,7 @@ function erasePlayer(g: Group, me: ID, nick: string, at: number) {
       for (const [id, post] of Object.entries(m.seen)) if (id === me || !ids.has(post)) delete m.seen[id]
     }
   }
-  if (g.polls) g.polls = g.polls.filter((p) => p.by !== me)
-  for (const poll of g.polls ?? []) delete poll.votes[me]
+  removeFromPolls(g, me)
   g.order = g.order.filter((x) => x !== me)
   g.concerns = g.concerns?.filter((c) => c.player !== me && c.from !== me)
   for (const p of g.players) if (p.blocked) p.blocked = p.blocked.filter((id) => id !== me)
@@ -840,6 +840,7 @@ async function update(
             }
           }
           reply.game = result.game
+          reply.windowId = result.windowId
           reply.importBatch = result.importBatch
           reply.drawId = result.draw?.id
           if (a.action.type === 'retire') {
@@ -1070,6 +1071,10 @@ async function update(
           return json({ error: 'Squad changed. Check again before deleting.' }, 409)
       }
     }
+    // Keep no history of players’ free time. Expired polls disappear
+    // from reads immediately and from storage on the next squad write.
+    if (g.windows?.length) g.windows = openWindows(g, at)
+    if (g.polls?.length) g.polls = g.polls.filter((p) => p.starts > at)
     // Recheck real changes to line-ups, portraits and permissions. A
     // receipt, emoji or private block can't alter those preconditions.
     const social =
@@ -1082,6 +1087,7 @@ async function update(
         'react',
         'predict',
         'vote',
+        'windowVote',
         'block',
         'muteChat',
         'reportPost',
@@ -1146,9 +1152,13 @@ async function update(
             a.action.type === 'edit' ||
             a.action.type === 'remove'
             ? undefined
-            : a.action.type === 'starter'
-              ? 'profile'
-              : a.action.type
+            : a.action.type === 'findGame'
+              ? 'ask'
+              : a.action.type === 'windowVote'
+                ? 'vote'
+                : a.action.type === 'starter'
+                  ? 'profile'
+                  : a.action.type
           : a.op === 'issue' && a.kind === 'invite'
             ? 'invite'
             : a.op === 'decide'

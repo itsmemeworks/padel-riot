@@ -94,6 +94,7 @@ Pick any two faces on the grid and swap **Rivals** for **Partners**. There are 5
 
 ### A few things to try before Thursday
 
+- **[Find a game](https://padelriot.app/#demo/find).** “Any day except Thursday” is a useful answer now. Pick a week, tap **Any time**, clear Thursday and start the poll. Try **Simulate replies** to see which evenings have four players.
 - **[Race through 96 results](https://padelriot.app/#replay).** Follow a player up the table. If you’re sharing a screenshot, you can stop the replay whenever you like.
 - **[Make a prediction](https://padelriot.app/#picks).** Three points for the winner, five for the exact score in sets. The reserves get their own table. It’s possible to win something in your slippers.
 - **[Play a season](https://padelriot.app/#demo/cups).** Four appearances each in the Mini Cup, twelve in the Full Cup. Collect badges, finish the season and share a monthly or yearly Wrapped.

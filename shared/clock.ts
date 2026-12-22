@@ -1,4 +1,5 @@
 import { confirmed, due, type Group } from './model.js'
+import { nextWindow, openWindows } from './windows.js'
 import { closes, pendingSwap, windowFor } from './standby.js'
 
 // Some views change at a deadline without a write. Derive one wake-up
@@ -9,6 +10,8 @@ export function nextChange(g: Group, after: number) {
     if (time && time > after && time < next) next = time
   }
   for (const poll of g.polls ?? []) consider(poll.starts)
+  for (const zone of new Set(openWindows(g, after).map((p) => p.timeZone)))
+    consider(nextWindow(after, zone))
   for (const m of g.games) {
     if (m.cancelled || confirmed(m, after)) continue
     if (m.score) {

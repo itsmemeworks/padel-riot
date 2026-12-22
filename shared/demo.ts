@@ -16,7 +16,8 @@ import {
   type ID,
 } from './model.js'
 import { audit, shuffle, assign, lock, cupLength, cupGames, currentCup, splits } from './rotation.js'
-import { notify, message } from './play.js'
+import { timeSlots, openWindows } from './windows.js'
+import { change, notify, message } from './play.js'
 
 export const examples: Player[] = [
   'Maya',
@@ -255,4 +256,27 @@ export function addDecade(g: Group, at = Date.now()) {
     extra.push(m)
   }
   g.games.push(...extra)
+}
+
+// Only fictional members who have not answered yet. Keep edited replies in
+// place when switching players to walk through a vote.
+export function simulateReplies(g: Group, me: string, poll: string, now: number) {
+  if (g.id !== 'sample') return
+  const p = openWindows(g, now).find((p) => p.id === poll)
+  if (!p) return
+  const slots = timeSlots(p, now)
+  const others = g.players.filter((x) => x.id !== me && !x.retired && !p.votes[x.id])
+  const popular =
+    slots.find((s) => p.votes[me]?.includes(s.key)) ?? slots.find((s) => s.part === 'eve') ?? slots[0]
+  others.forEach(({ id }, i) => {
+    const choices =
+      i === 4
+        ? []
+        : slots
+            .filter((s, k) =>
+              s === popular ? i < 4 : k === (i + 1) % slots.length || k === (i + 3) % slots.length,
+            )
+            .map((s) => s.key)
+    change(g, id, { type: 'windowVote', poll, choices, previous: null }, now)
+  })
 }

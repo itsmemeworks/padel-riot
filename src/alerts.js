@@ -28,7 +28,7 @@ self.addEventListener('push', (e) => {
   e.waitUntil(
     self.registration.showNotification('Padel Riot', {
       body: headline(n),
-      data: { group: n.group, game: n.game },
+      data: { group: n.group, game: n.game, windowId: n.windowId },
       tag: 'riot-' + n.id,
       icon: '/icon-192.png',
       badge: '/icon-192.png',
@@ -37,9 +37,15 @@ self.addEventListener('push', (e) => {
 })
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
-  const { group, game } = e.notification.data
+  const { group, game, windowId } = e.notification.data
   const url = new URL(
-    '/#s/' + group + (game ? '/match/' + encodeURIComponent(game) : '/inbox'),
+    '/#s/' +
+      group +
+      (game
+        ? '/match/' + encodeURIComponent(game)
+        : windowId
+          ? '/find/' + encodeURIComponent(windowId)
+          : '/inbox'),
     self.location.origin,
   )
   e.waitUntil(

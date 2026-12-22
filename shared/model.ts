@@ -137,6 +137,7 @@ export type Notice = {
   title: string
   body: string
   game?: ID
+  windowId?: ID
   chatBy?: ID
   audience?: ID[]
   read: ID[]
@@ -151,9 +152,20 @@ export type Preferences = {
   capacity: number
 }
 export type Poll = Booking & { id: ID; by: ID; starts: number; votes: Record<ID, boolean> }
+export type AvailabilityPoll = {
+  id: ID
+  by: ID
+  from: string
+  to: string
+  timeZone: string
+  // No key means no reply. An empty list means none of the times work.
+  votes: Record<ID, string[]>
+  ready?: boolean
+}
 export type Group = {
   concerns?: Concern[]
   polls?: Poll[]
+  windows?: AvailabilityPoll[]
   retainDays?: 90 | 365
   id: ID
   name: string
