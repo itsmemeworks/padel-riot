@@ -575,7 +575,6 @@
   "A private padel league for your mates. Draw teams, track scores and find your best partner. Ideally someone who’ll talk you out of that smash.": "Una lega privata di padel tra amici. Sorteggia le coppie, segna i risultati e trova il compagno ideale. Magari uno che ti fermi prima di quello smash.",
   "Play the draw": "Via al sorteggio",
   "4–16 players": "4–16 giocatori",
-  "One court": "Un campo",
   "No download": "Niente download",
   "Play page animations": "Avvia animazioni della pagina",
   "Pause page animations": "Pausa animazioni della pagina",
@@ -673,9 +672,7 @@
   "Do we all need to install the app?": "Dobbiamo tutti installare l’app?",
   "No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.": "No. Apri l’invito sul telefono o sul computer e scegli un soprannome. Chi organizza verifica il codice e ti fa entrare. Puoi aggiungere Padel Riot alla schermata Home per aprirlo al volo.",
   "How do we book a court?": "Come prenotiamo il campo?",
-  "Keep using your usual booking app. Paste a Playtomic share message, import a calendar event or type the details. Check the date and venue, then ask the squad who can play. Bookings and scores don’t sync back to Playtomic.": "Continua a prenotare con la solita app. Incolla il messaggio di Playtomic, importa un evento o inserisci i dettagli. Controlla data e circolo e chiedi chi può giocare. Prenotazioni e risultati non vengono inviati a Playtomic.",
   "What happens if eleven people say yes?": "E se dicono sì in undici?",
-  "Check you’ve put the right date in. Four play and seven go on the reserve list. Pick a fair rotation or draw at random. Anyone who can’t make it skips the draw. There’s one court per booking.": "Controlla la data, per sicurezza. Quattro giocano e sette vanno in riserva. Scegli la rotazione o il sorteggio. Chi non può giocare non partecipa all’estrazione. Un campo per prenotazione.",
   "Can we draw the teams again?": "Possiamo rifare il sorteggio?",
   "You can watch it again. You’ll still be playing with Finn. If someone actually drops out, the next reserve takes their place and the other three keep theirs.": "Puoi riguardarlo. Giocherai sempre con Finn. Se qualcuno si ritira davvero, entra la prima riserva e gli altri tre tengono il posto.",
   "Can we argue about the score?": "Possiamo discutere del risultato?",
@@ -1890,5 +1887,8 @@
   "Backup and upgrade guide": "Guida a backup e aggiornamenti",
   "Only available on a self-hosted server.": "Solo su un server autonomo.",
   "Wait a minute before checking again.": "Attendi un minuto prima di riprovare.",
-  "Could not reach GitHub. Try again later.": "GitHub non è raggiungibile. Riprova più tardi."
+  "Could not reach GitHub. Try again later.": "GitHub non è raggiungibile. Riprova più tardi.",
+  "1–2 courts": "1–2 campi",
+  "Check you’ve got the right date. On one court, four play and seven are reserves. Book two courts for a friendly and eight play, with three on standby. Choose rotation or a random draw.": "Controlla di aver messo la data giusta. Su un campo giocano in quattro e sette restano di riserva. Con due campi per un’amichevole giocano in otto con tre riserve. Scegliete tra rotazione e sorteggio.",
+  "Book as usual. In Playtomic, choose Share → Share externally and copy the whole message. A private link alone can leave out the time and score. You can also use a calendar file, read the time from a screenshot or enter it yourself. Nothing syncs back to Playtomic.": "Prenota come sempre. In Playtomic scegli Condividi → Condividi esternamente e copia tutto il messaggio. Un link privato potrebbe nascondere l’orario e il punteggio. Puoi anche importare un file di calendario, leggere l’orario da uno screenshot o inserirlo a mano. Non inviamo dati a Playtomic."
 }

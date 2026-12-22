@@ -575,7 +575,6 @@
   "A private padel league for your mates. Draw teams, track scores and find your best partner. Ideally someone who’ll talk you out of that smash.": "Eure private Padelliga im Freundeskreis. Lost Teams aus, tragt Ergebnisse ein und findet heraus, mit wem ihr am besten spielt. Am besten mit jemandem, der euch den Smash ausredet.",
   "Play the draw": "Auslosen",
   "4–16 players": "4–16 Personen",
-  "One court": "Ein Platz",
   "No download": "Ohne Download",
   "Play page animations": "Seitenanimationen abspielen",
   "Pause page animations": "Seitenanimationen anhalten",
@@ -673,9 +672,7 @@
   "Do we all need to install the app?": "Müssen wir alle die App installieren?",
   "No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.": "Nein. Öffne die Einladung auf dem Handy oder Laptop und wähle einen Spitznamen. Die Gruppenleitung prüft deinen Code und lässt dich rein. Für den schnellen Zugriff kannst du Padel Riot zum Startbildschirm hinzufügen.",
   "How do we book a court?": "Wie buchen wir einen Platz?",
-  "Keep using your usual booking app. Paste a Playtomic share message, import a calendar event or type the details. Check the date and venue, then ask the squad who can play. Bookings and scores don’t sync back to Playtomic.": "Nutzt eure gewohnte Buchungsapp. Fügt eine geteilte Playtomic-Nachricht ein, importiert einen Kalendereintrag oder tippt die Daten ein. Prüft Datum und Ort und fragt die Gruppe, wer mitspielt. Buchungen und Ergebnisse werden nicht an Playtomic zurückgesendet.",
   "What happens if eleven people say yes?": "Was, wenn elf Leute zusagen?",
-  "Check you’ve put the right date in. Four play and seven go on the reserve list. Pick a fair rotation or draw at random. Anyone who can’t make it skips the draw. There’s one court per booking.": "Prüft noch mal das Datum. Vier spielen, sieben kommen auf die Ersatzliste. Ihr könnt fair rotieren oder auslosen. Wer keine Zeit hat, nimmt nicht an der Ziehung teil. Pro Buchung gibt es einen Platz.",
   "Can we draw the teams again?": "Können wir die Teams neu auslosen?",
   "You can watch it again. You’ll still be playing with Finn. If someone actually drops out, the next reserve takes their place and the other three keep theirs.": "Ihr könnt es euch noch mal ansehen. Du spielst immer noch mit Finn. Sagt tatsächlich jemand ab, rückt die nächste Reserve nach und die anderen drei behalten ihren Platz.",
   "Can we argue about the score?": "Dürfen wir übers Ergebnis streiten?",
@@ -1890,5 +1887,8 @@
   "Backup and upgrade guide": "Anleitung für Sicherung und Update",
   "Only available on a self-hosted server.": "Nur auf selbst gehosteten Servern.",
   "Wait a minute before checking again.": "Warte eine Minute, bevor du erneut prüfst.",
-  "Could not reach GitHub. Try again later.": "GitHub ist nicht erreichbar. Versuche es später erneut."
+  "Could not reach GitHub. Try again later.": "GitHub ist nicht erreichbar. Versuche es später erneut.",
+  "1–2 courts": "1–2 Plätze",
+  "Check you’ve got the right date. On one court, four play and seven are reserves. Book two courts for a friendly and eight play, with three on standby. Choose rotation or a random draw.": "Stimmt das Datum wirklich? Auf einem Platz spielen vier, sieben warten auf der Bank. Bucht für ein Freundschaftsspiel zwei Plätze, dann spielen acht und drei sind auf der Ersatzbank. Wählt zwischen Rotation und Losentscheid.",
+  "Book as usual. In Playtomic, choose Share → Share externally and copy the whole message. A private link alone can leave out the time and score. You can also use a calendar file, read the time from a screenshot or enter it yourself. Nothing syncs back to Playtomic.": "Buche wie gewohnt. Wähle in Playtomic Teilen → Extern teilen und kopiere die ganze Nachricht. Bei einem privaten Link können Uhrzeit und Ergebnis fehlen. Du kannst auch eine Kalenderdatei importieren, die Uhrzeit aus einem Screenshot lesen lassen oder sie selbst eintragen. Es werden keine Daten an Playtomic gesendet."
 }

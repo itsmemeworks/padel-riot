@@ -127,12 +127,14 @@ Open the one-use link printed by setup, save your organiser recovery link and cr
 | What the group needs                                                                          | Where it happens               |
 | --------------------------------------------------------------------------------------------- | ------------------------------ |
 | A venue, optional match chat and photos, member approvals, history permissions and a handover | **Squad → Admin**              |
-| A Playtomic share, calendar event or manual booking                                           | **Add a match**                |
+| A Playtomic share, screenshot, calendar event or manual booking                               | **Add a match**                |
 | Rotation, reserve order, locked draws and receipts                                            | **Matches → select a booking** |
 | Four-player score review and a 12-hour timer for unchallenged results                         | **Matches → select a result**  |
 | A personal device link, sign-out or notification preferences                                  | **My account**                 |
 
-Each squad has its own roster, results and access. The beta handles **one court per booking** with a **time zone for each court**. Playtomic stays in charge of the booking. Padel Riot reads what you paste or import and never asks for your Playtomic credentials.
+Book one court for four or two for eight. For a two-court friendly, collect one set of replies, pick eight different players and enter each court’s score separately. Both games share a start time, time zone and reserve list.
+
+**Using Playtomic?** Book there, then choose **Share → Share externally** and copy the whole message. Include the club heading and calendar line. A bare link to a private match can leave the time and score hidden. Use a screenshot to read the start and finish times on your device, or import a calendar event. [Bring previous scores into the table](docs/organiser.md#bring-past-results-over) with the organiser’s CSV template. Padel Riot never asks for your Playtomic password.
 
 ## Build and verify
 

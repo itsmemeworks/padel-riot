@@ -575,7 +575,6 @@
   "A private padel league for your mates. Draw teams, track scores and find your best partner. Ideally someone who’ll talk you out of that smash.": "Een eigen padelcompetitie met je vrienden. Loot teams, houd de stand bij en ontdek met wie je het beste speelt. Liefst iemand die je die smash uit je hoofd praat.",
   "Play the draw": "Start loting",
   "4–16 players": "4–16 spelers",
-  "One court": "Eén baan",
   "No download": "Geen download",
   "Play page animations": "Animaties op de pagina afspelen",
   "Pause page animations": "Animaties op de pagina pauzeren",
@@ -673,9 +672,7 @@
   "Do we all need to install the app?": "Moeten we allemaal de app installeren?",
   "No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.": "Nee. Open de uitnodiging op je telefoon of laptop en kies een bijnaam. De organisator controleert je code en laat je toe. Je kunt Padel Riot op je beginscherm zetten voor snelle toegang.",
   "How do we book a court?": "Hoe boeken we een baan?",
-  "Keep using your usual booking app. Paste a Playtomic share message, import a calendar event or type the details. Check the date and venue, then ask the squad who can play. Bookings and scores don’t sync back to Playtomic.": "Gebruik je vaste boekingsapp. Plak een deelbericht van Playtomic, importeer een agenda-afspraak of vul de gegevens in. Controleer datum en locatie en vraag wie er kan. Boekingen en uitslagen gaan niet terug naar Playtomic.",
   "What happens if eleven people say yes?": "Wat als elf mensen ja zeggen?",
-  "Check you’ve put the right date in. Four play and seven go on the reserve list. Pick a fair rotation or draw at random. Anyone who can’t make it skips the draw. There’s one court per booking.": "Controleer de datum nog eens. Vier spelen, zeven staan reserve. Kies een eerlijke roulatie of laat het lot beslissen. Wie niet kan, loot niet mee. Elke boeking is voor één baan.",
   "Can we draw the teams again?": "Kunnen we opnieuw loten?",
   "You can watch it again. You’ll still be playing with Finn. If someone actually drops out, the next reserve takes their place and the other three keep theirs.": "Je kunt het terugkijken. Je speelt nog steeds met Finn. Valt er echt iemand uit, dan neemt de eerste reserve die plek in. De andere drie houden hun plek.",
   "Can we argue about the score?": "Mogen we ruziën over de uitslag?",
@@ -1890,5 +1887,8 @@
   "Backup and upgrade guide": "Handleiding voor back-ups en updates",
   "Only available on a self-hosted server.": "Alleen op eigen servers.",
   "Wait a minute before checking again.": "Wacht een minuut en probeer opnieuw.",
-  "Could not reach GitHub. Try again later.": "GitHub is niet bereikbaar. Probeer het later opnieuw."
+  "Could not reach GitHub. Try again later.": "GitHub is niet bereikbaar. Probeer het later opnieuw.",
+  "1–2 courts": "1–2 banen",
+  "Check you’ve got the right date. On one court, four play and seven are reserves. Book two courts for a friendly and eight play, with three on standby. Choose rotation or a random draw.": "Check voor de zekerheid de datum. Op één baan spelen er vier en staan er zeven reserve. Boek twee banen voor een oefenwedstrijd en er spelen er acht, met drie reserves. Kies voor rouleren of loten.",
+  "Book as usual. In Playtomic, choose Share → Share externally and copy the whole message. A private link alone can leave out the time and score. You can also use a calendar file, read the time from a screenshot or enter it yourself. Nothing syncs back to Playtomic.": "Boek zoals je gewend bent. Kies in Playtomic voor Delen → Extern delen en kopieer het hele bericht. Bij een privélink ontbreken soms de tijd en de score. Je kunt ook een agendabestand importeren, de tijden uit een screenshot halen of ze zelf invoeren. Er wordt niets teruggestuurd naar Playtomic."
 }

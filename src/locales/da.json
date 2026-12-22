@@ -575,7 +575,6 @@
   "A private padel league for your mates. Draw teams, track scores and find your best partner. Ideally someone who’ll talk you out of that smash.": "En privat padelliga til vennerne. Træk lod om holdene, hold styr på resultaterne, og find din bedste makker. Helst en, der kan tale dig fra at smashe den der.",
   "Play the draw": "Træk lod",
   "4–16 players": "4–16 spillere",
-  "One court": "Én bane",
   "No download": "Ingen download",
   "Play page animations": "Afspil sidens animationer",
   "Pause page animations": "Sæt sidens animationer på pause",
@@ -673,9 +672,7 @@
   "Do we all need to install the app?": "Skal alle installere appen?",
   "No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.": "Nej. Åbn invitationen på mobilen eller computeren, og vælg et kaldenavn. Arrangøren tjekker din kode og lukker dig ind. Du kan tilføje Padel Riot til hjemmeskærmen for hurtig adgang.",
   "How do we book a court?": "Hvordan booker vi en bane?",
-  "Keep using your usual booking app. Paste a Playtomic share message, import a calendar event or type the details. Check the date and venue, then ask the squad who can play. Bookings and scores don’t sync back to Playtomic.": "Brug jeres sædvanlige bookingapp. Indsæt en delt Playtomic-besked, importér en kalenderaftale, eller skriv detaljerne selv. Tjek dato og sted, og spørg gruppen, hvem der kan. Bookinger og resultater sendes ikke tilbage til Playtomic.",
   "What happens if eleven people say yes?": "Hvad hvis elleve siger ja?",
-  "Check you’ve put the right date in. Four play and seven go on the reserve list. Pick a fair rotation or draw at random. Anyone who can’t make it skips the draw. There’s one court per booking.": "Tjek lige datoen igen. Fire spiller, og syv kommer på reservelisten. Vælg fair rotation, eller træk lod. Man er ikke med i lodtrækningen, hvis man ikke kan spille. Én bane pr. booking.",
   "Can we draw the teams again?": "Kan vi trække holdene om?",
   "You can watch it again. You’ll still be playing with Finn. If someone actually drops out, the next reserve takes their place and the other three keep theirs.": "I kan se det igen. Du spiller stadig med Finn. Hvis nogen faktisk melder fra, træder den næste reserve til. De andre tre beholder deres pladser.",
   "Can we argue about the score?": "Må vi skændes om resultatet?",
@@ -1890,5 +1887,8 @@
   "Backup and upgrade guide": "Guide til sikkerhedskopi og opdatering",
   "Only available on a self-hosted server.": "Kun på egen server.",
   "Wait a minute before checking again.": "Vent et minut, og prøv igen.",
-  "Could not reach GitHub. Try again later.": "Kunne ikke kontakte GitHub. Prøv igen senere."
+  "Could not reach GitHub. Try again later.": "Kunne ikke kontakte GitHub. Prøv igen senere.",
+  "1–2 courts": "1–2 baner",
+  "Check you’ve got the right date. On one court, four play and seven are reserves. Book two courts for a friendly and eight play, with three on standby. Choose rotation or a random draw.": "Tjek lige datoen. På én bane spiller fire, og syv er reserver. Book to baner til en venskabskamp, så spiller otte med tre reserver. Vælg rotation eller lodtrækning.",
+  "Book as usual. In Playtomic, choose Share → Share externally and copy the whole message. A private link alone can leave out the time and score. You can also use a calendar file, read the time from a screenshot or enter it yourself. Nothing syncs back to Playtomic.": "Book som du plejer. Vælg Del → Del eksternt i Playtomic, og kopiér hele beskeden. Et privat link kan mangle tid og resultat. Du kan også importere en kalenderfil, aflæse tiden fra et skærmbillede eller taste den selv. Der sendes intet tilbage til Playtomic."
 }

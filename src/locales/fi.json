@@ -575,7 +575,6 @@
   "A private padel league for your mates. Draw teams, track scores and find your best partner. Ideally someone who’ll talk you out of that smash.": "Kaveriporukan oma padelliiga. Arpokaa parit, kirjatkaa tulokset ja katsokaa, kenen kanssa peli kulkee. Mieluiten sellaisen, joka saa sinut luopumaan siitä iskulyönnistä.",
   "Play the draw": "Arvo nyt",
   "4–16 players": "4–16 pelaajaa",
-  "One court": "Yksi kenttä",
   "No download": "Ei latausta",
   "Play page animations": "Toista sivun animaatiot",
   "Pause page animations": "Keskeytä sivun animaatiot",
@@ -673,9 +672,7 @@
   "Do we all need to install the app?": "Pitääkö kaikkien asentaa sovellus?",
   "No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.": "Ei. Avaa kutsu puhelimella tai tietokoneella ja valitse nimimerkki. Järjestäjä tarkistaa koodin ja päästää sinut mukaan. Voit lisätä Padel Riotin aloitusnäytölle, niin pääset sinne nopeammin.",
   "How do we book a court?": "Miten varaamme kentän?",
-  "Keep using your usual booking app. Paste a Playtomic share message, import a calendar event or type the details. Check the date and venue, then ask the squad who can play. Bookings and scores don’t sync back to Playtomic.": "Käyttäkää tuttua varauspalveluanne. Liittäkää Playtomic-jakoviesti, tuokaa kalenteritapahtuma tai kirjoittakaa tiedot itse. Tarkistakaa päivä ja paikka ja kysykää, kuka pääsee. Varauksia ja tuloksia ei lähetetä takaisin Playtomiciin.",
   "What happens if eleven people say yes?": "Mitä jos yksitoista ilmoittautuu?",
-  "Check you’ve put the right date in. Four play and seven go on the reserve list. Pick a fair rotation or draw at random. Anyone who can’t make it skips the draw. There’s one court per booking.": "Tarkistakaa ensin päivämäärä. Neljä pelaa ja seitsemän menee varasijoille. Valitkaa reilu kierto tai arvonta. Poissaolijat jäävät arvonnasta pois. Kutakin varausta kohti on yksi kenttä.",
   "Can we draw the teams again?": "Voimmeko arpoa parit uudelleen?",
   "You can watch it again. You’ll still be playing with Finn. If someone actually drops out, the next reserve takes their place and the other three keep theirs.": "Voitte katsoa uusinnan. Pelaat edelleen Finnin kanssa. Jos joku oikeasti peruu, seuraava varapelaaja tulee tilalle ja muut kolme pitävät paikkansa.",
   "Can we argue about the score?": "Saako tuloksesta riidellä?",
@@ -1890,5 +1887,8 @@
   "Backup and upgrade guide": "Varmuuskopiointi ja päivitys",
   "Only available on a self-hosted server.": "Vain omalla palvelimella.",
   "Wait a minute before checking again.": "Odota minuutti ja tarkista uudelleen.",
-  "Could not reach GitHub. Try again later.": "Yhteyttä GitHubiin ei saatu. Yritä myöhemmin."
+  "Could not reach GitHub. Try again later.": "Yhteyttä GitHubiin ei saatu. Yritä myöhemmin.",
+  "1–2 courts": "1–2 kenttää",
+  "Check you’ve got the right date. On one court, four play and seven are reserves. Book two courts for a friendly and eight play, with three on standby. Choose rotation or a random draw.": "Tarkista vielä päivämäärä. Yhdellä kentällä pelaa neljä ja varalla on seitsemän. Varaa ystävyysotteluun kaksi kenttää, niin kahdeksan pelaa ja kolme on varalla. Valitse kierto tai arvonta.",
+  "Book as usual. In Playtomic, choose Share → Share externally and copy the whole message. A private link alone can leave out the time and score. You can also use a calendar file, read the time from a screenshot or enter it yourself. Nothing syncs back to Playtomic.": "Varaa kuten tavallisesti. Valitse Playtomicissa Jaa → Jaa ulkoisesti ja kopioi koko viesti. Pelkästä yksityisestä linkistä voivat puuttua kellonaika ja tulos. Voit myös tuoda kalenteritiedoston, lukea ajat kuvakaappauksesta tai syöttää ne itse. Tietoja ei lähetetä takaisin Playtomiciin."
 }

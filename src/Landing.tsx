@@ -480,7 +480,7 @@ export function Landing({ linkedPair }: { linkedPair?: Versus }) {
                   <div className="micro">
                     <Users size={18} />
                     {cloud ? tr('No squad size limit') : tr('4–16 players')} <i />{' '}
-                    {cloud && mode === 'beta' ? tr('No card needed') : tr('One court')} <i />{' '}
+                    {cloud && mode === 'beta' ? tr('No card needed') : tr('1–2 courts')} <i />{' '}
                     {tr('No download')}
                   </div>
                 )}
@@ -1154,13 +1154,13 @@ const faqs = () => [
   [
     tr('How do we book a court?'),
     tr(
-      'Keep using your usual booking app. Paste a Playtomic share message, import a calendar event or type the details. Check the date and venue, then ask the squad who can play. Bookings and scores don’t sync back to Playtomic.',
+      'Book as usual. In Playtomic, choose Share → Share externally and copy the whole message. A private link alone can leave out the time and score. You can also use a calendar file, read the time from a screenshot or enter it yourself. Nothing syncs back to Playtomic.',
     ),
   ],
   [
     tr('What happens if eleven people say yes?'),
     tr(
-      'Check you’ve put the right date in. Four play and seven go on the reserve list. Pick a fair rotation or draw at random. Anyone who can’t make it skips the draw. There’s one court per booking.',
+      'Check you’ve got the right date. On one court, four play and seven are reserves. Book two courts for a friendly and eight play, with three on standby. Choose rotation or a random draw.',
     ),
   ],
   [

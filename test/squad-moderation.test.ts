@@ -109,6 +109,12 @@ test('push headings avoid names and addresses, unsafe posts and private invite l
   assert.equal(notificationLabel({ ...n, chatBy: 'member' }), 'Match chat')
   assert.equal(notificationLabel({ ...n, title: 'Score posted' }), 'Score posted')
   assert.equal(safePost('We’re on for 7!'), true)
+  assert.equal(safePost('https://app.playtomic.com/matches/00000000-0000-4000-8000-000000000000'), true)
+  for (const start of ['a', '-', '_']) {
+    const example = start + 'b'.repeat(42)
+    assert.equal(safePost('My link is ' + example + '.'), false)
+    assert.equal(safePost('My link is ' + example.slice(0, 20) + '\u200B' + example.slice(20)), false)
+  }
   assert.equal(safePost('I’ll kill you'), false)
   assert.equal(safePost('https://example.invalid/#join/abc123'), false)
 })

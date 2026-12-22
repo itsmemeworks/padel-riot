@@ -1,16 +1,12 @@
+import { privateLink, plainText } from './private-link.js'
 import { type Group, type ID, type Concern, player, uid, requireOK } from './model.js'
 
 // Keep private credentials out of group chat. Banter is welcome, direct
 // threats and encouragement of self-harm are not. Reports still matter.
 export function safePost(text: string) {
-  const s = text
-    .normalize('NFKC')
-    .replace(/[\u200b-\u200f\u2060\ufeff]/g, '')
-    .toLowerCase()
+  const s = plainText(text).toLowerCase()
   return (
-    !/(?:[?#&](?:invite|join|device|link|setup|approve|claim|pass|key|recover)[=/]|\b[a-z0-9_-]{43,}\b)/.test(
-      s,
-    ) &&
+    !privateLink(text) &&
     !/\b(kill yourself|i(?:'|’)?ll kill you|go kill yourself|te voy a matar|ti ammazzo|je vais te tuer|vou matar-te|ich bringe dich um|ik vermoord je|jag ska döda dig|jeg slår dig ihjel|tapan sinut)\b/u.test(
       s,
     )
