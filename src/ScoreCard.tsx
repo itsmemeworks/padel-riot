@@ -67,7 +67,7 @@ export function ImageActions({
       {(share || copy) && (
         <button
           type="button"
-          className={'btn primary' + (compact ? ' compact' : '')}
+          className={'btn primary card-export' + (compact ? ' compact' : '')}
           onClick={send}
           disabled={!art?.file}
         >
@@ -76,7 +76,9 @@ export function ImageActions({
         </button>
       )}
       <button
-        className={'btn ' + (share || copy ? 'soft' : 'primary') + (compact ? ' compact' : '')}
+        className={
+          'btn card-export ' + (share || copy ? 'soft' : 'primary') + (compact ? ' compact' : '')
+        }
         type="button"
         disabled={!art?.url}
         onClick={() => {

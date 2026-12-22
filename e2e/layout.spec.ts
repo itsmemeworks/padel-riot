@@ -89,6 +89,9 @@ test('keyboard names, contrast and semantic checks', async ({ page }) => {
   const hits: string[] = []
   for (const path of paths) {
     await open(page, path)
+    // Wait for both the canvas and the enabled controls before sampling contrast.
+    if (path === 'demo/wrapped')
+      await expect(page.getByRole('button', { name: 'Save card' })).toBeEnabled()
     if (!(await page.evaluate(() => !!(window as any).axe)))
       await page
         .addScriptTag({
@@ -109,7 +112,9 @@ test('keyboard names, contrast and semantic checks', async ({ page }) => {
           values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
         },
       })
-      return result.violations.map((v: any) => v.id + ' · ' + v.nodes[0].target.join())
+      return result.violations.flatMap((v: any) =>
+        v.nodes.map((n: any) => [v.id, n.target.join(), n.failureSummary].join(' · ')),
+      )
     })
     hits.push(...found.map((hit: string) => path + ' · ' + hit))
   }
