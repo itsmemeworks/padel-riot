@@ -40,7 +40,7 @@ import { shuffle } from '../shared/rotation.js'
 import { Avatar, Ball, Brand, Burst, FormDots, Stack, useReducedMotion } from './ui.js'
 import { PhoneShow, Theatre, ShowStage, useLoop, useVisible } from './Theatre'
 import { MatchDay } from './MatchDay'
-import { TimeSample } from './TimeSample'
+import { TimeSample, type EarlyPoll } from './TimeSample'
 import { SetReplay } from './SetReplay'
 import { ThursdayChat, sampleLink } from './ThursdayChat'
 import { GoldCup, MedalArt } from './Prizes'
@@ -280,7 +280,15 @@ function Exhibition({ paused }: { paused: boolean }) {
     </div>
   )
 }
-export function Landing({ linkedPair, draw }: { linkedPair?: Versus; draw?: 'teams' | 'bench' }) {
+export function Landing({
+  linkedPair,
+  draw,
+  early,
+}: {
+  linkedPair?: Versus
+  draw?: 'teams' | 'bench'
+  early?: EarlyPoll
+}) {
   const [paused, setPaused] = useState(false),
     [menu, setMenu] = useState(false)
   const mode = useMode()
@@ -530,7 +538,7 @@ export function Landing({ linkedPair, draw }: { linkedPair?: Versus; draw?: 'tea
             order={order}
             paused={frozen}
           />
-          <TimeSample paused={frozen} />
+          <TimeSample paused={frozen} early={early} />
           <Rivals duel={duel} set={choosePair} paused={frozen} />
           <Numbers paused={frozen} />
           <Predictions

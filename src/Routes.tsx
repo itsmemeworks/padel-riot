@@ -1,9 +1,10 @@
 import { tr } from './language'
-import { useEffect, useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Landing } from './Landing'
 import { samplePair } from './ThursdayChat'
 import { standalone, showcase } from './edition'
 import { useRoute } from './useRoute'
+import { readEarlyPoll } from './TimeSample'
 
 function publicRoute(path: string) {
   return (
@@ -19,6 +20,14 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
       ? 'start'
       : ''
   const route = useRoute(initial, standalone ? publicRoute : undefined)
+  // Capture the static poll before React replaces it, including on a direct
+  // #find-time visit where useRoute renders the opening screen first.
+  const [early, clear] = useState(() =>
+    showcase && typeof document !== 'undefined' ? readEarlyPoll() : undefined,
+  )
+  useEffect(() => {
+    if (route !== 'opening' && early) clear(undefined)
+  }, [route, early])
   const pair = useMemo(() => samplePair(route), [route])
   const landing =
     !!pair ||
@@ -39,7 +48,14 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
   useEffect(() => {
     if (landing) {
       const frame = requestAnimationFrame(() => {
-        if (pair) {
+        if (early?.visible) {
+          const grid = document.querySelector('.weekend-grid')
+          grid?.scrollIntoView({ block: 'center', behavior: 'instant' })
+          if (early.focused)
+            grid
+              ?.querySelector<HTMLButtonElement>('[data-current="true"]')
+              ?.focus({ preventScroll: true })
+        } else if (pair) {
           document
             .querySelector('#numbers .face-card')
             ?.scrollIntoView({ block: 'start', behavior: 'instant' })
@@ -55,6 +71,7 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
     return (
       <Landing
         linkedPair={pair}
+        early={early}
         draw={route === 'teams' ? 'teams' : route === 'draw' ? 'bench' : undefined}
       />
     )

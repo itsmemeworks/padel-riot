@@ -78,7 +78,7 @@ export function MatchDay({ g, m }: { g: Group; m: Game }) {
             )}
           </a>
           <div className="paper-options">
-            <Toggle on={personal} onChange={toggle}>
+            <Toggle on={personal} onChange={toggle} disabled={typeof document === 'undefined'}>
               {tr('Names and avatars')}
             </Toggle>
             <a className="btn primary compact" href={share}>

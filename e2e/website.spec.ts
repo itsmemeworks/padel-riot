@@ -304,6 +304,51 @@ test('Spanish previews work without JavaScript and the playable demo only loads 
   expect(errors).toEqual([])
 })
 
+test('early poll taps survive a slow Spanish download without duplicating votes', async ({ page }) => {
+  const errors = await staticSite(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  let resume!: () => void
+  const delayed = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route('**/assets/es-*.js', async (request) => {
+    await delayed
+    await request.fallback()
+  })
+  const grid = page.locator('.weekend-grid')
+  try {
+    await page.goto(website + 'es/#find-time', { waitUntil: 'commit' })
+    const inputs = grid.getByRole('checkbox')
+    await expect(inputs).toHaveCount(9)
+    await expect(page.locator('.paper-options [role=switch]')).toBeDisabled()
+    await inputs.nth(8).check()
+    await inputs.nth(1).check()
+    await inputs.nth(1).uncheck()
+    await inputs.nth(2).focus()
+    await page.keyboard.press('Space')
+    const friday = grid.locator('.early-slot').nth(2)
+    await expect(friday.locator('span:visible')).toHaveText('4')
+    await expect(grid.locator('input:checked')).toHaveCount(2)
+    expect(await grid.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+  } finally {
+    resume()
+  }
+  const cells = grid.getByRole('button')
+  await expect(cells).toHaveCount(9)
+  await expect(grid.locator('[aria-pressed=true]')).toHaveCount(2)
+  await expect(cells.nth(8)).toHaveAttribute('aria-pressed', 'true')
+  await expect(cells.nth(2)).toBeFocused()
+  await expect(cells.nth(2)).toBeInViewport()
+  await expect(cells.nth(2)).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.weekend-result')).toHaveAttribute('data-ready', 'true')
+  await expect(page.locator('.paper-options [role=switch]')).toBeEnabled()
+  await cells.nth(2).click()
+  await expect(cells.nth(2)).toHaveText('3')
+  await page.locator('.weekend-reset').click()
+  await expect(grid.locator('[aria-pressed=true]')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
 test('the homepage lets a visitor make four before opening the full poll', async ({ page }) => {
   const errors = await staticSite(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })

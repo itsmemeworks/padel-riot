@@ -2313,7 +2313,7 @@
   display: none;
   text-decoration: none;
 }
-.weekend-grid button {
+.weekend-grid :is(button, .early-slot) {
   min-height: 56px;
   display: flex;
   align-items: center;
@@ -2327,23 +2327,51 @@
   font-size: 1.1rem;
   font-variant-numeric: tabular-nums;
 }
-.weekend-grid button svg {
+.weekend-grid :is(button, .early-slot) svg {
   width: 17px;
   height: 17px;
 }
-.weekend-grid button[data-people='3'] {
+.weekend-grid :is(button, .early-slot)[data-people='3'] {
   background: #263a73;
   border-color: #698dff;
   color: #fff;
 }
-.weekend-grid button[data-current='true'] {
+.weekend-grid :is(button, .early-slot)[data-current='true'] {
   box-shadow: inset 0 0 0 2px #adc6ff;
 }
+.weekend-grid .early-slot {
+  position: relative;
+}
+.early-slot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.early-slot:has(:focus-visible) {
+  outline: 3px solid var(--lime);
+  outline-offset: 2px;
+}
+.early-slot span {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  pointer-events: none;
+}
+.early-slot input:not(:checked) ~ span:last-child,
+.early-slot input:checked + span {
+  display: none;
+}
+.weekend-grid .early-slot:has(:checked),
 .weekend-grid button[aria-pressed='true'] {
   background: #3257de;
   color: #fff;
   border-color: #a6c2ff;
 }
+.weekend-grid .early-slot[data-people='3']:has(:checked),
 .weekend-grid button[data-people='4'] {
   background: var(--lime);
   border-color: var(--lime);
@@ -2427,7 +2455,7 @@
   }
 }
 @media (hover: hover) {
-  .weekend-grid button:hover {
+  .weekend-grid :is(button, .early-slot):hover {
     border-color: var(--lime);
     box-shadow: inset 0 0 0 1px var(--lime);
   }
@@ -2458,7 +2486,7 @@
   .weekend-grid > span {
     font-size: 0.77rem;
   }
-  .weekend-grid button {
+  .weekend-grid :is(button, .early-slot) {
     min-height: 48px;
     gap: 4px;
     font-size: 1rem;
@@ -2466,7 +2494,7 @@
   .weekend-grid > b {
     font-size: 0.86rem;
   }
-  .weekend-grid button svg {
+  .weekend-grid :is(button, .early-slot) svg {
     width: 15px;
     height: 15px;
   }

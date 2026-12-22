@@ -70,11 +70,21 @@ test('the offline installer makes a unique ZIP, boots on Pages and protects the 
     )
     await expect
       .poll(
-        () =>
-          fetch(root)
-            .then((r) => r.ok)
-            .catch(() => false),
-        { timeout: 18000 },
+        async () => {
+          if (dev?.exitCode != null || dev?.signalCode) {
+            throw Error(
+              'Local Pages stopped before serving the installer (' +
+                (dev.exitCode ?? dev.signalCode) +
+                ')',
+            )
+          }
+          // Give a cold CI runner time to start workerd. Bound each attempt
+          // so one stalled connection never consumes the whole readiness check.
+          const reply = await fetch(root, { signal: AbortSignal.timeout(2500) }).catch(() => null)
+          await reply?.body?.cancel()
+          return reply?.ok ?? false
+        },
+        { timeout: 30000, message: 'Waiting for the local Pages installer to serve its first page' },
       )
       .toBe(true)
     return root
