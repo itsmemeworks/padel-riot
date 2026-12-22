@@ -55,7 +55,8 @@
     "package:organiser": "node scripts/package-source.mjs --organiser",
     "test:years": "tsx test/years.ts && tsx test/years.ts --worker",
     "test:host": "node scripts/check-host.mjs",
-    "test:worker": "node scripts/check-worker.mjs"
+    "test:worker": "node scripts/check-worker.mjs",
+    "test:matches": "playwright test --config e2e/match-worker.config.ts"
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "2.0.0",

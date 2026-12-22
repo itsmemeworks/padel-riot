@@ -1,4 +1,4 @@
-import { type APIRequestContext, expect, request, type Page, type Browser } from '@playwright/test'
+import { type APIRequestContext, expect, request, test, type Page, type Browser } from '@playwright/test'
 import { fork } from 'node:child_process'
 import { once } from 'node:events'
 import type { Reply } from '../shared/protocol'
@@ -10,14 +10,19 @@ import type { Action } from '../shared/schema'
 export async function players(browser: Browser, owner: Page, size: number) {
   // Each enrolment counts towards the same per-IP rate limit. Keep that
   // guard live, even for the busiest scenes, with a fresh per-test database.
-  const host = fork('build/server/node.js', ['--dev', '--test'], {
-    env: { ...process.env, PORT: '0', RIOT_USAGE: 'off' },
-    stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
-  })
+  const worker = test.info().config.metadata.workerFixture
+  const host = fork(
+    worker ? 'scripts/riot-fixture.mjs' : 'build/server/node.js',
+    worker ? [worker] : ['--dev', '--test'],
+    {
+      env: { ...process.env, PORT: '0', RIOT_USAGE: 'off' },
+      stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+    },
+  )
   try {
-    const [{ origin }] = (await once(host, 'message', { signal: AbortSignal.timeout(15000) })) as [
-      { origin: string },
-    ]
+    const [{ origin, setup }] = (await once(host, 'message', {
+      signal: AbortSignal.timeout(worker ? 50000 : 15000),
+    })) as [{ origin: string; setup?: string }]
     if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error('Disposable host required')
     const actors: APIRequestContext[] = [owner.request]
     const opened: Page[] = []
@@ -33,6 +38,7 @@ export async function players(browser: Browser, owner: Page, size: number) {
     const first = await send(0, {
       op: 'create',
       data: {
+        ...(setup ? { setup } : {}),
         name: 'Nine Lobs',
         admin: 'Maya',
         settings: {

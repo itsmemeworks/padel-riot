@@ -79,6 +79,7 @@ jobs:
       - run: npm ci
       - run: npx --no-install playwright install --with-deps chromium webkit
       - run: npm run test:e2e
+      - run: npm run test:matches
       - run: npm run build:website -- --pages && node scripts/riot-pages.mjs
       - name: Package the tested website
         if: github.repository == 'itsmemeworks/padel-riot' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
