@@ -38,7 +38,7 @@ If you host your own squad, [sharing usage counts](usage-counts.md) is optional.
 
 ### Set the clock
 
-Choose the time zone where you usually play. Setup suggests your device’s zone. Search by city if you’re away. Change it later in **Squad → Admin → Squad settings**. That choice affects new bookings. Matches already saved keep their original start, including older matches recorded in London time.
+Choose the time zone where you usually play. Setup suggests your device’s zone. Search by city if you’re away. Change it later in **Squad → Admin → Squad settings**. That choice affects new bookings. Matches already saved keep their original start, including older matches saved in UK time. UK time switches between GMT and BST automatically.
 
 For an away game, change **Court time zone** on that booking. Playtomic share text uses the clock at the venue. Calendar files with a zone or UTC time convert to the selected court time. Files without a zone use the selected clock. If the clocks go back and a time occurs twice, pick the right offset. Times skipped in spring cannot be booked.
 
@@ -61,7 +61,9 @@ A code helps you recognise a request. It cannot sign someone in by itself.
 
 From the signed-in device, open **My account → My devices → Create device link**. Send it privately to your own device. Open it or paste it into **Private link** there. For Cloud, use [Join or sign in](https://cloud.padelriot.app/#app). Confirm **Link this device**. It works once within ten minutes. A replacement link invalidates the previous one.
 
-Keep a second device linked if you can. You can review and revoke other sessions in **My devices**. Each player can have up to eight. If a non-organiser loses every device, contact the organiser before joining under a different nickname. This beta does not automatically merge player records.
+Keep a second device linked if you can. You can review and revoke other sessions in **My devices**. Each player can have up to eight. Players can also create a **Personal recovery link** in **My devices**. Save it privately before you lose your phone. Using it restores the same player and stats, signs out your old devices and gives you a replacement link. Save the new one.
+
+A nickname or a fresh invite cannot prove someone owns an old profile. If you lose every device and have no recovery link, ask for help privately before creating another player.
 
 ### Get help
 
@@ -71,15 +73,29 @@ On Cloud, open **My account → Cloud support** to send a private message and re
 
 The useful question to settle before the warm-up is whether this one counts for the Cup. You’ll get four different answers afterwards.
 
-**Book first.** Paste a Playtomic share, select an .ics event or fill in the booking. A short link on its own may need the date and venue. Check the court’s local time, time zone and duration. A list of names on the booking does not answer for anyone. **Add match & ask the squad** sends the availability request.
+**Check before you book.** For an unconfirmed time, open **Add a match → Ask who’s free**. Check the venue and time, send the question, then share it with your group. Yeses help you decide whether to book. Nobody takes a turn out. When you’ve secured the court, choose **Add booking**, check the actual time and ask for fresh replies.
+
+**Bring in a booking.** Open the match in Playtomic. Tap **Share → Share externally → Copy** and paste the whole message into **Add a match**. Look for the club heading and the 📅 line with the date, time and duration. If **Copy link** includes those lines, it works too.
+
+A URL on its own is a reference. If that’s all you have, paste the full message instead, use the calendar file (.ics), or select a screenshot showing the date and both times. Screenshot reading runs on the device and only fills the schedule. You can also enter the details by hand.
+
+Check the year, venue, local time and duration before tapping **Add match & ask the squad**. Only then does the squad get an availability request. People listed by Playtomic still need to reply in Padel Riot.
 
 **Pick four.** Wait for replies before locking. With four yeses all four play. With more, choose rotation or a random draw. Rotation rests players with the longest runs first. A “can’t play” neither adds to that run nor uses a rest. Earlier locked bookings also reserve turns. Set the initial tie-break in **Squad → Admin → Starting order**.
 
-**Draw the pairs.** Pick the teams yourself or draw them. The booker, organiser or an eligible player can lock a selection. The result has an actor, time and receipt. Watching again keeps the same result. If someone genuinely drops out, the next eligible reserve fills the vacancy. A change of line-up clears old predictions.
+**Draw the pairs.** Pick the teams yourself or draw them. The booker, organiser or an eligible player can lock a selection. The result has an actor, time and receipt. Watching again keeps the same result. A change of line-up clears old predictions.
+
+- **Close game** uses up to ten recent results per person. With fewer than five for anyone, it favours partners who have played together less. The sit-out order stays the same.
+- **Social eight** is for eight friends sharing one court over a run of friendlies. With everyone available throughout the 14 games, you’ll partner each of the other seven once and face them twice. If a date falls through, the missing game can come up again.
+- **Two courts** is for two simultaneous friendly games. Add both court names to one booking. Once at least eight people can play, choose **Lock both courts**. Everyone replies once, the two games share a reserve list and each court gets its own result.
+- **Reserve rules → Ask reserves first** lets people join standby. If a place opens, each willing reserve has up to five minutes to accept before the next person gets a turn. Set when offers stop before locking the four. With this option off, the next eligible reserve fills the place automatically.
+- **Request substitution** covers a no-show once play starts. The named reserve confirms before anyone posts a score. The original draw remains in the record.
 
 **Call the score.** Everyone can predict before play. Picks stay hidden from other players until the start. Score three points for the right winner and two more for the exact score in sets. Check the reserve table if you sat out.
 
 **Review together.** A player submits the sets. The other players can approve or suggest a correction. All four agreeing confirms the result immediately. Without a challenge it counts after 12 hours, even if some people have not replied. A proposed correction suspends the timer until all four agree on one version. Only confirmed results feed the standings.
+
+**Send the result to the group.** Share a scorecard with both pairs’ names and avatars, or turn personalisation off before sharing. The image leaves out private links, match chat and court details. For the next game, **Same time next week?** opens a fresh draft with the local time and venue. Book the court separately and check the new date before sending.
 
 ### Start a Cup
 

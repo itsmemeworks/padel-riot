@@ -1,7 +1,7 @@
 {
   "name": "padel-riot",
   "private": true,
-  "version": "0.1.0-beta.3",
+  "version": "0.2.0-beta.1",
   "description": "A private padel clubhouse for friends. One court, an open roster and a whole season of bragging rights.",
   "type": "module",
   "license": "AGPL-3.0-only",
@@ -59,10 +59,12 @@
   },
   "dependencies": {
     "@block65/webcrypto-web-push": "2.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
     "lucide-react": "1.31.0",
     "papaparse": "5.7.2",
     "react": "19.2.6",
     "react-dom": "19.2.6",
+    "tesseract.js-core": "6.1.2",
     "zod": "4.6.7"
   },
   "devDependencies": {

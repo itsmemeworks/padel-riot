@@ -1,3 +1,4 @@
+import { nextChange } from '../shared/clock.js'
 import { tr } from './language'
 import type { Board, Game } from '../shared/model.js'
 import type { Reply } from '../shared/protocol.js'
@@ -21,9 +22,14 @@ export async function readClub(
   if (wait && after) {
     args.set('wait', '1')
     args.set('rev', String(after))
+    const wake = previous && nextChange(previous.group, previous.now)
+    if (wake) args.set('wake', String(wake))
   }
+  // Include fixtures crossing kick-off during this request. The server
+  // redacts other players' predictions right up to the actual start.
+  const until = serverNow + (wait ? 23_000 : 0)
   for (const m of previous?.group.games ?? [])
-    if (m.picked && m.starts <= serverNow) args.append('reveal', m.id)
+    if (m.picked && m.starts <= until) args.append('reveal', m.id)
   const updates = new Map<string, Game>()
   let viewer = previous?.me
   for (;;) {

@@ -23,8 +23,22 @@ import {
   scoreLine,
   player,
 } from './model.js'
-import { type Turn, currentCup, lock, assign, respond, audit, unique } from './rotation.js'
+import { volunteer, proposeSwap, pendingSwap, windowFor } from './standby.js'
+import {
+  type Turn,
+  currentCup,
+  lock,
+  assign,
+  respond,
+  audit,
+  unique,
+  confirmSwap,
+  acceptOffer,
+  companion,
+} from './rotation.js'
 import { assignStarters, callOptions } from './identity.js'
+import { openPolls } from './schedule.js'
+import { blocked, privateView, flag, activeConcerns, safePost } from './safety.js'
 import type { Action } from './schema.js'
 export function message(key: string, ...values: NoticeText['values']): NoticeText {
   return { key, values }
@@ -90,18 +104,53 @@ export const isEmoji = (v: string) =>
   (/(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3)/u.test(v) &&
     Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(v)).length === 1)
 export const round = (m: Game) => m.review?.change?.at ?? m.review?.at ?? 0
+// Remove the visible marker with its message, while ignoring late
+// acknowledgements for messages earlier in the same conversation.
+export function dropPost(m: Game, id: ID) {
+  const index = m.messages?.findIndex((p) => p.id === id) ?? -1
+  if (index < 0 || !m.messages) return
+  const previous = m.messages[index - 1]?.id
+  for (const receipts of [m.seenFloor, m.seen]) {
+    if (!receipts) continue
+    for (const [reader, message] of Object.entries(receipts)) {
+      if (message !== id) continue
+      delete receipts[reader]
+      if (previous) (m.seenFloor ??= {})[reader] = previous
+    }
+  }
+  m.messages.splice(index, 1)
+}
 export function change(
   g: Group,
   me: ID,
   a: Action,
   at = Date.now(),
   turns?: Turn[],
-): { game?: string; draw?: RecordOfDraw; importBatch?: string } {
+): { game?: string; draw?: RecordOfDraw; importBatch?: string; unchanged?: boolean } {
   const admin = me === g.owner,
     person = player(g, me)
   requireOK(person && !person.retired, 'Rejoin the squad to continue.')
   const organiser = () => requireOK(admin, 'Only the organiser can do that.')
   const who = person.name
+  if (
+    person.limited &&
+    (a.type === 'post' ||
+      a.type === 'style' ||
+      a.type === 'starter' ||
+      (a.type === 'profile' && (a.photo || a.alias || a.name !== person.name)) ||
+      (a.type === 'react' && a.emoji))
+  )
+    requireOK(false, 'Posting is paused for this profile.')
+  const member = (id: ID) => {
+    const p = player(g, id)
+    requireOK(p && id !== me, 'Choose another player.')
+    return p
+  }
+  const sent = (id: ID, kind: 'message' | 'profile' | 'photo', game?: ID, post?: ID) => {
+    if (!flag(g, me, id, at, kind, game, post)) return { unchanged: true }
+    notify(g, 'Report for review', 'Open squad settings to review.', at, undefined, [g.owner])
+    return {}
+  }
   switch (a.type) {
     case 'style':
       organiser()
@@ -140,7 +189,30 @@ export function change(
       g.name = a.name
       g.settings = { ...a.settings, timeZone: a.settings.timeZone ?? g.settings.timeZone ?? zone }
       return {}
+    case 'starter': {
+      organiser()
+      requireOK(g.settings.photos, 'The organiser has turned off profile uploads.')
+      const target = player(g, a.player)
+      requireOK(
+        target && target.id !== me && !target.retired && !target.chosePhoto && !target.photo,
+        'This player already chose a photo or initials.',
+      )
+      target.photo = a.photo
+      notify(
+        g,
+        'Profile photos',
+        message('{0} added a starter photo. You can replace it or use initials.', who),
+        at,
+        undefined,
+        [target.id],
+      )
+      return {}
+    }
     case 'profile':
+      requireOK(
+        safePost(a.name) && safePost(a.alias),
+        'Check your message for private links or abusive language.',
+      )
       requireOK(freeName(g, a.name, me), 'Someone already uses that nickname.')
       person.name = a.name
       person.alias = a.alias
@@ -150,6 +222,54 @@ export function change(
         person.chosePhoto = true
       }
       return {}
+    case 'muteChat':
+      person.muteChat = a.muted
+      return {}
+    case 'block': {
+      member(a.player)
+      const others = new Set(person.blocked)
+      if (a.blocked) others.add(a.player)
+      else others.delete(a.player)
+      person.blocked = [...others]
+      return {}
+    }
+    case 'reportMember':
+      return sent(a.player, a.kind)
+    case 'resolveReport': {
+      organiser()
+      const report = g.concerns?.find((r) => r.id === a.id)
+      requireOK(report, 'Report no longer available.')
+      g.concerns = activeConcerns(g, at).filter((r) => r.id !== a.id)
+      notify(g, 'Report reviewed', 'Your organiser reviewed your report.', at, undefined, [report.from])
+      return {}
+    }
+    case 'hidePhoto': {
+      organiser()
+      const p = member(a.player)
+      requireOK(p.photo, 'This photo is no longer available.')
+      delete p.photo
+      p.chosePhoto = true
+      return {}
+    }
+    case 'restrict': {
+      organiser()
+      const p = member(a.player)
+      p.limited = a.limited
+      if (a.limited) {
+        delete p.photo
+        p.chosePhoto = true
+        delete p.alias
+      }
+      notify(
+        g,
+        'Posting permissions',
+        a.limited ? 'Posting is paused for this profile.' : 'You can post again.',
+        at,
+        undefined,
+        [p.id],
+      )
+      return {}
+    }
     case 'order':
       organiser()
       requireOK(
@@ -172,13 +292,18 @@ export function change(
         !g.games.some((m) => m.score && !confirmed(m, at) && m.slots.includes(p.id)),
         'Resolve outstanding scores first.',
       )
-      for (const m of g.games.filter((m) => !m.score && !m.cancelled && m.answers[p.id])) {
+      for (const m of g.games) {
+        // Replies on linked courts change together. Check at the point of
+        // use, since the previous iteration may already have replaced them.
+        if (m.score || m.cancelled || !m.answers[p.id]) continue
         const d = respond(g, m, p.id, at, false)
         if (d) d.actor = me
       }
       p.retired = true
       delete p.photo
       delete p.alias
+      if (g.polls) g.polls = g.polls.filter((x) => x.by !== p.id)
+      for (const x of g.polls ?? []) delete x.votes[p.id]
       g.order = g.order.filter((i) => i !== p.id)
       notify(
         g,
@@ -216,10 +341,69 @@ export function change(
       )
       return {}
     }
+    case 'ask': {
+      const b = courtBooking(a.booking, g.settings.timeZone)
+      const starts = kickoff(b)
+      requireOK(starts > at, 'Choose a future time.')
+      const open = openPolls(g, at)
+      requireOK(
+        !open.some((p) => p.starts === starts) && !duplicate(g, { ...b, starts }),
+        'This booking is already in the calendar.',
+      )
+      // A proposal cannot hold a Playtomic reference, place or draw.
+      g.polls = [...open, { ...b, link: '', court: '', id: uid(), starts, by: me, votes: {} }]
+      notify(
+        g,
+        'Availability check',
+        message(
+          '{0} is asking about {1} · {2}. No court booked yet.',
+          who,
+          { day: b.day },
+          startLabel(b),
+        ),
+        at,
+      )
+      return {}
+    }
+    case 'vote':
+    case 'closePoll': {
+      const open = openPolls(g, at),
+        p = open.find((x) => x.id === a.poll)
+      requireOK(p, 'Choose a future time.')
+      if (a.type === 'closePoll') {
+        requireOK(admin || p.by === me, 'Only the organiser or booker can edit this match.')
+        g.polls = open.filter((x) => x !== p)
+      } else {
+        if (p.votes[me] === a.yes) return { unchanged: true }
+        p.votes[me] = a.yes
+        g.polls = open
+      }
+      return {}
+    }
     case 'book': {
       const m = booking(uid(), courtBooking(a.booking, g.settings.timeZone), me)
       requireOK(m.starts > at, 'Use Add past result for a match that already started.')
       requireOK(!duplicate(g, m), 'This booking is already in the calendar.')
+      if (a.secondCourt) {
+        requireOK(
+          m.court.trim() && m.court.trim().toLowerCase() !== a.secondCourt.trim().toLowerCase(),
+          'Give each court a different name.',
+        )
+        requireOK(
+          !g.settings.capacity || g.settings.capacity >= 8,
+          'Eight players need to be in for two courts.',
+        )
+        m.secondCourt = a.secondCourt
+      }
+      if (g.polls || a.poll) {
+        const polls = openPolls(g, at)
+        if (a.poll)
+          requireOK(
+            polls.some((p) => p.id === a.poll && (admin || p.by === me)),
+            'Only the organiser or booker can edit this match.',
+          )
+        g.polls = polls.filter((p) => p.id !== a.poll && p.starts !== m.starts)
+      }
       g.games.unshift(m)
       notify(
         g,
@@ -281,7 +465,21 @@ export function change(
     case 'edit': {
       open()
       requireOK(admin || me === m.by, 'Only the organiser or booker can edit this match.')
+      requireOK(!m.session, 'A locked match cannot be rescheduled. Cancel it if the booking changed.')
       const next = editedBooking(a.booking, m)
+      if (a.secondCourt !== undefined) {
+        requireOK(!m.slots.length, 'The four are already locked. Replay the pick instead.')
+        requireOK(
+          !a.secondCourt || !g.settings.capacity || g.settings.capacity >= 8,
+          'Eight players need to be in for two courts.',
+        )
+        m.secondCourt = a.secondCourt || undefined
+      }
+      if (m.secondCourt)
+        requireOK(
+          next.court.trim() && next.court.trim().toLowerCase() !== m.secondCourt.trim().toLowerCase(),
+          'Give each court a different name.',
+        )
       const starts = kickoff(next)
       requireOK(starts > at && m.starts > at, 'Choose a future time.')
       requireOK(!duplicate(g, { ...next, starts }, m.id), 'This booking is already in the calendar.')
@@ -308,6 +506,17 @@ export function change(
         'Only the organiser can remove a locked match.',
       )
       requireOK(!m.cup, 'A Cup fixture cannot be removed once it is reserved. Close the season first.')
+      if (m.session) {
+        const other = companion(g, m)
+        requireOK(other, 'This match is no longer available.')
+        // The remaining court retains the reference and its own result.
+        if (m.session.lead && !other.link) other.link = m.link
+        other.rested = [...new Set([...m.rested, ...other.rested])]
+        for (const id of m.slots)
+          if (id && other.answers[id] && !other.waiting.includes(id)) other.waiting.push(id)
+        delete other.session
+        delete m.session
+      }
       m.cancelled = true
       notify(
         g,
@@ -322,26 +531,119 @@ export function change(
         at < m.starts || (!m.paired && at < m.starts + m.minutes * 60000),
         'This match has already started.',
       )
+      const other = companion(g, m)
+      if (other)
+        requireOK(
+          at < m.starts || (!m.paired && !other.paired && !other.score),
+          'This match has already started.',
+        )
       draw = respond(g, m, me, at, a.yes)
+      const changed = other?.id === draw?.game && other ? other : m
+      if (draw && m.reserve?.offer)
+        notify(g, 'Reserve place open', 'Check your five-minute window in the match.', at, m, [
+          ...m.reserve.offer.queue,
+        ])
       notify(
         g,
         draw ? 'Line-up changed' : message(a.yes ? '{0} is in' : '{0} can’t play', who),
         draw
-          ? hasFour(m)
-            ? message('{0} New predictions needed.', names(g, m.slots, ', '))
+          ? hasFour(changed)
+            ? message('{0} New predictions needed.', names(g, changed.slots, ', '))
             : 'Waiting for a replacement. New predictions needed.'
           : message('{0} · {1}', ...when),
+        at,
+        changed,
+      )
+      break
+    case 'standby': {
+      open()
+      const before = windowFor(m, at)?.id
+      if (!a.willing && !m.reserve?.willing.includes(me)) return { game: m.id, unchanged: true }
+      if (a.willing && m.reserve?.willing.includes(me) && !m.reserve.offer)
+        return { game: m.id, unchanged: true }
+      volunteer(m, me, at, a.willing)
+      const holder = windowFor(m, at)?.id
+      if (holder && before !== holder && holder !== me)
+        notify(g, 'Reserve place open', 'Check your five-minute window in the match.', at, m, [holder])
+      break
+    }
+    case 'acceptReserve':
+      open()
+      draw = acceptOffer(g, m, me, at, a.offer)
+      notify(
+        g,
+        'Line-up changed',
+        message('{0} New predictions needed.', names(g, m.slots, ', ')),
         at,
         m,
       )
       break
+    case 'swap': {
+      open()
+      const s = proposeSwap(g, m, me, at, a.seat, a.to, a.reason)
+      notify(
+        g,
+        'Confirm substitution',
+        message('{0} asked you to replace {1}.', who, names(g, [s.from])),
+        at,
+        m,
+        [a.to],
+      )
+      break
+    }
+    case 'confirmSwap':
+      open()
+      draw = confirmSwap(g, m, me, at, a.request, a.accept)
+      if (draw)
+        notify(g, 'Line-up changed', 'Substitution confirmed. Previous predictions are void.', at, m)
+      break
     case 'lock':
       open()
+      if (m.secondCourt)
+        requireOK(a.cutoff === undefined && a.friendly, 'Two courts are for friendlies only.')
+      if (a.cutoff !== undefined) {
+        requireOK(m.starts - a.cutoff * 60_000 > at, 'The reserve list is closed.')
+      }
       requireOK(
         admin || m.by === me || m.answers[me] === true,
         'Reply first or ask the organiser to lock the four.',
       )
       draw = lock(g, m, me, at, a.mode, a.friendly, turns)
+      if (a.cutoff !== undefined) {
+        m.reserve = { cutoff: a.cutoff, willing: [] }
+        if (m.waiting.length)
+          notify(
+            g,
+            'Still available as reserve?',
+            'Opt in for a five-minute offer if a place opens.',
+            at,
+            m,
+            [...m.waiting],
+          )
+      }
+      if (m.session) {
+        notify(
+          g,
+          'Both courts locked',
+          message('{0} and {1} · {2}', m.court, m.session.label, startLabel(m)),
+          at,
+          m,
+        )
+        break
+      }
+      if (a.mode === 'mix') {
+        notify(g, 'Teams are locked', message('Watch the team draw for {0} · {1}.', ...when), at, m)
+        if (m.starts > at)
+          notify(
+            g,
+            'Your call',
+            message('On the bench? Predict the score before {0}.', startLabel(m)),
+            at,
+            m,
+            m.waiting,
+          )
+        break
+      }
       notify(
         g,
         'The four are locked',
@@ -358,7 +660,7 @@ export function change(
         admin || m.slots.includes(me) || m.by === me,
         'Ask a player or the organiser to set the pairs.',
       )
-      draw = assign(g, m, me, at, a.partner)
+      draw = assign(g, m, me, at, a.partner, a.mode, turns)
       notify(
         g,
         'Teams are locked',
@@ -396,8 +698,13 @@ export function change(
         m.paired && m.starts <= at,
         'Lock the teams and wait for the start before submitting a score.',
       )
+      requireOK(
+        !a.slots || m.slots.every((p, i) => a.slots![i] === p),
+        'Someone made a change. Check the updated details and try again.',
+      )
       const error = scoreError(a.score)
       requireOK(!error, error)
+      if (!m.swap?.confirmedBy) delete m.swap
       m.score = a.score
       m.review = { by: me, at, approved: [me] }
       notify(
@@ -457,40 +764,51 @@ export function change(
       if (a.emoji) m.reactions[me] = a.emoji
       else delete m.reactions[me]
       break
+    case 'reportPost': {
+      const p = m.messages?.find((p) => p.id === a.message)
+      requireOK(p, 'This message is no longer available.')
+      return { ...sent(p.by, 'message', m.id, p.id), game: m.id }
+    }
     case 'post':
+      requireOK(safePost(a.text), 'Check your message for private links or abusive language.')
       requireOK(g.settings.chat, 'Chat is turned off.')
       m.messages ??= []
       m.messages.push({ id: uid(), at, by: me, text: a.text })
-      m.messages = m.messages.slice(-60)
+      while (m.messages.length > 60) dropPost(m, m.messages[0].id)
       notify(
         g,
         message('{0} in match chat', who),
         message('New message for {0} · {1}.', ...when),
         at,
         m,
-        ids(g).filter((i) => i !== me),
+        ids(g).filter((i) => i !== me && !blocked(g, i, me)),
       )
+      g.notices[0].chatBy = me
       break
     case 'erase':
       requireOK(
         admin || m.messages?.find((p) => p.id === a.message)?.by === me,
         'Only the author or organiser can remove that message.',
       )
-      m.messages = m.messages?.filter((p) => p.id !== a.message)
+      dropPost(m, a.message)
       break
     case 'seen':
-      requireOK(
-        m.messages?.some((p) => p.id === a.message),
-        'Message unavailable.',
-      )
-      m.seen ??= {}
-      m.seen[me] = a.message
+      if (!m.messages?.some((p) => p.id === a.message && !blocked(g, p.by, me)))
+        return { game: m.id, unchanged: true }
+      // Linked devices can deliver acknowledgements out of order, even in the
+      // same millisecond. Thread order survives ties and a trimmed history.
+      const position = (id?: ID) => m.messages!.findIndex((p) => p.id === id)
+      if (position(a.message) <= Math.max(position(m.seen?.[me]), position(m.seenFloor?.[me])))
+        return { game: m.id, unchanged: true }
+      ;(m.seen ??= {})[me] = a.message
+      if (m.seenFloor) delete m.seenFloor[me]
       break
   }
   return { game: m.id, draw }
 }
 export function boardFor(g: Group, me: ID, at: number) {
   const copy = structuredClone(g)
+  if (copy.polls) copy.polls = openPolls(copy, at)
   if (copy.style && me !== g.owner) copy.style.starters = []
   copy.notices = copy.notices.filter((n) => !n.audience || n.audience.includes(me))
   for (const m of copy.games) {
@@ -498,10 +816,13 @@ export function boardFor(g: Group, me: ID, at: number) {
       m.picked = Object.keys(m.predictions)
       m.predictions = m.predictions[me] ? { [me]: m.predictions[me] } : {}
     }
+    if (!pendingSwap(m, at) && !m.swap?.confirmedBy) delete m.swap
+    delete m.seenFloor
     if (!g.settings.chat) {
       delete m.messages
       delete m.seen
     }
   }
+  privateView(copy, me, at)
   return copy
 }

@@ -12,11 +12,18 @@ import {
   scoreLine,
   type Board,
 } from '../shared/model.js'
+import { version, protocol } from '../shared/release.js'
+import { nextChange } from '../shared/clock.js'
 import { boardFor, change, round } from '../shared/play.js'
 import { rotation, currentCup, cupLength } from '../shared/rotation.js'
 import { leaderboard, duos } from '../shared/stats.js'
 import type { Reply } from '../shared/protocol.js'
+import { openPolls, rematch } from '../shared/schedule.js'
+import { canSwap, closes, pendingSwap, windowFor, windowMs } from '../shared/standby.js'
+import { localTime } from '../shared/time.js'
+import { resultMoment } from '../shared/moments.js'
 import { smallFrame } from '../shared/identity.js'
+import { seriesFor, recap, comparison } from '../shared/match-story.js'
 import { makeDemo, simulateCup } from '../shared/demo.js'
 import { insights } from './insights.js'
 
@@ -46,7 +53,8 @@ export async function localAPI(req: Request, rt: Runtime): Promise<Response> {
       if (req.method === 'GET')
         return respond({
           edition: 'self-hosted',
-          api: 1,
+          api: protocol,
+          version,
           billing: 'none',
           purchaseEnabled: false,
           registration:
@@ -78,6 +86,8 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
     four: r.four,
     queue: r.queue,
     eligible: r.eligible,
+    mixRound: r.mix ? (r.mix.serial % 14) + 1 : undefined,
+    basis: r.basis,
   })
   const done = history(g, now),
     people = active(g)
@@ -103,14 +113,24 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
       admin = g.owner === me,
       scored = !!m.score
     const canPick = admin || m.by === me
+    const reserve = m.reserve
+    const offer = windowFor(m, now)
+    const rank = reserve?.offer?.queue.indexOf(me) ?? -1
+    const start = rank >= 0 ? reserve!.offer!.at + rank * windowMs : undefined
+    const pendingSub = pendingSwap(m, now)
     return {
       id: m.id,
+      secondCourt: m.secondCourt,
+      related: m.session?.other,
+      otherLabel: m.session?.label,
       starts: m.starts,
       date: pretty(m.day),
       day: m.day,
       cupName: m.cup ? g.cups.find((c) => c.id === m.cup)?.title : undefined,
       cupOption:
-        liveCup && m.starts >= liveCup.at && !m.slots.length && !scored ? liveCup.title : undefined,
+        liveCup && !m.secondCourt && m.starts >= liveCup.at && !m.slots.length && !scored
+          ? liveCup.title
+          : undefined,
       time: m.time,
       minutes: m.minutes,
       venue: m.venue,
@@ -140,19 +160,47 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
       paired: m.paired,
       slots: m.slots,
       waiting: m.waiting,
+      standby:
+        !scored && reserve && now < closes(m) && m.waiting.includes(me)
+          ? {
+              willing: reserve.willing.includes(me),
+              missed: !!reserve.passed?.includes(me) || !!(start && start + windowMs <= now),
+              key: offer?.id === me ? offer.key : undefined,
+              until: offer?.id === me ? localTime(offer.until, m.timeZone).time : undefined,
+              next:
+                start && start > now && start < closes(m)
+                  ? localTime(start, m.timeZone).time
+                  : undefined,
+              refresh:
+                Math.min(closes(m), (start && start > now ? start : offer?.until) ?? closes(m)) - now,
+            }
+          : undefined,
+      swap: pendingSub ?? (m.swap?.confirmedBy ? m.swap : undefined),
+      canSwap: canSwap(m, now) && !pendingSub && (admin || played) && m.waiting.some((id) => id !== me),
       teamA: names(g, m.slots.slice(0, 2)),
       teamB: names(g, m.slots.slice(2)),
       bench: names(g, m.waiting, ', '),
       canAnswer: !scored && (m.starts > now || (!m.paired && now < m.starts + m.minutes * 60000)),
       canLock:
-        !scored && !m.slots.length && available(g, m).length >= 4 && (canPick || m.answers[me] === true),
+        !scored &&
+        !m.slots.length &&
+        available(g, m).length >= (m.secondCourt ? 8 : 4) &&
+        (canPick || m.answers[me] === true),
       canPair: !scored && hasFour(m) && !m.paired && (canPick || played),
       canPredict: !scored && hasFour(m) && m.paired && m.starts > now,
       prediction: m.predictions[me]?.sets,
+      calls:
+        m === focus && m.paired && !m.cancelled && !accepted
+          ? (m.picked ?? Object.keys(m.predictions)).map((id) => ({ id, sets: m.predictions[id]?.sets }))
+          : undefined,
+      series: m === focus || g.id === 'sample' ? seriesFor(m, done, now) : undefined,
+      recap: m === focus || g.id === 'sample' ? recap(m, done, g.players, now) : undefined,
       canScore: !scored && hasFour(m) && played && m.paired && m.starts <= now,
       canReview: scored && !accepted && played && !!m.review,
       round: round(m),
       score: m.score ? scoreLine(m.score) : '',
+      rematch: accepted ? rematch(m, now).day : undefined,
+      moment: accepted && m.score ? resultMoment(m.score) : undefined,
       sets: m.score?.sets,
       timed: m.score?.timed,
       tiebreak: m.score?.tiebreak,
@@ -177,16 +225,25 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
     name: g.name,
     me,
     nickname: who(me),
+    wake: nextChange(g, now),
     admin: g.owner === me,
     owner: g.owner,
     now,
     revision,
     capacity: g.settings.capacity,
+    hasBackup: board.hasBackup,
+    host: board.host,
+    space: board.space,
+    archiveBudget: board.archiveBudget,
+    retainDays: g.retainDays,
+    polls: openPolls(g, now),
     usageSharing: board.usageSharing,
     passes: board.passes,
     timeZone: g.settings.timeZone ?? 'Europe/London',
     venue: g.settings.venue,
     hasChat: g.settings.chat,
+    muted: people.find((p) => p.id === me)?.muteChat ?? false,
+    concerns: g.concerns,
     allowPhotos: g.settings.photos,
     pending,
     devices,
@@ -199,24 +256,32 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
     // Send just the signed selection's public fields for the simultaneous reveal.
     reveal: latestDraw && now - latestDraw.at < 8000 ? cue(latestDraw) : undefined,
     standings: rows.map(
-      ({
-        id,
-        wins,
-        losses,
-        draws,
-        total,
-        rate,
-        streak,
-        peak,
-        form,
-        setsFor,
-        setsAgainst,
-        gamesFor,
-        gamesAgainst,
-      }) => ({
+      (
+        {
+          id,
+          wins,
+          losses,
+          draws,
+          total,
+          rate,
+          streak,
+          peak,
+          form,
+          setsFor,
+          setsAgainst,
+          gamesFor,
+          gamesAgainst,
+        },
+        i,
+      ) => ({
         id,
         name: who(id),
         photo: photos.get(id),
+        blocked: people.find((p) => p.id === me)?.blocked?.includes(id) ?? false,
+        limited: people.find((p) => p.id === id)?.limited,
+        recentRate: comparison(rows[i]).recent,
+        chosePhoto: people.find((p) => p.id === id)?.chosePhoto ?? false,
+        avatar: g.id === 'sample' ? people.find((p) => p.id === id)?.avatar : undefined,
         alias: people.find((p) => p.id === id)?.alias,
         wins,
         losses,
@@ -332,7 +397,7 @@ export async function mobile(req: Request, rt: Runtime) {
       res.status,
     )
   }
-  for (const param of ['group', 'focus', 'wait', 'rev'])
+  for (const param of ['group', 'focus', 'wait', 'rev', 'wake'])
     if (url.searchParams.has(param)) u.searchParams.set(param, url.searchParams.get(param)!)
   const page = Math.max(0, Math.min(999, parseInt(url.searchParams.get('page') ?? '0', 10) || 0))
   return handle(new Request(u, { headers, signal: req.signal }), {

@@ -1,5 +1,6 @@
 import {
   type Group,
+  booking,
   type Game,
   type ID,
   type Cup,
@@ -12,6 +13,8 @@ import {
   uid,
   hasFour,
 } from './model.js'
+import { updateWindows, windowFor, pendingSwap } from './standby.js'
+import { closerTeams, socialRound } from './draw-options.js'
 export const cupLength = (c: Cup) => c.roster.length * (c.format === 'mini' ? 1 : 3)
 export const cupQuota = (c: Cup) => (cupLength(c) * 4) / c.roster.length
 export function cupGames(g: Group, c: Cup) {
@@ -28,7 +31,7 @@ export function currentCup(g: Group, now = Date.now()) {
 // Only matches a person could take part in affect their run. An absence
 // leaves it unchanged. Earlier locked fixtures also reserve a turn so two
 // advance bookings cannot accidentally bench the same group in succession.
-export type Turn = Pick<Game, 'starts' | 'slots' | 'rested' | 'cancelled'>
+export type Turn = Pick<Game, 'starts' | 'slots' | 'rested' | 'cancelled' | 'mix' | 'score'>
 export function rotation(g: Group, until = Infinity, turns: Turn[] = g.games) {
   const prior = turns
     .filter((m) => m.starts < until && !m.cancelled && hasFour(m))
@@ -157,30 +160,129 @@ export function lock(
   m: Game,
   me: ID,
   at: number,
-  mode: 'rotation' | 'lottery',
+  mode: 'rotation' | 'lottery' | 'mix',
   friendly = false,
   turns?: Turn[],
 ) {
   requireOK(!m.slots.length, 'The four are already locked. Replay the pick instead.')
   const { four, queue, cup, reason } = lineup(g, m, mode === 'lottery', friendly, at, undefined, turns)
   requireOK(!reason, reason + ' Choose a friendly.')
+  if (m.secondCourt) {
+    requireOK(!cup && mode !== 'mix', 'Two courts are for friendlies only.')
+    requireOK(queue.length >= 4, 'Eight players need to be in for two courts.')
+    const peer = booking(
+      uid(),
+      {
+        day: m.day,
+        time: m.time,
+        timeZone: m.timeZone,
+        later: m.later,
+        venue: m.venue,
+        court: m.secondCourt,
+        minutes: m.minutes,
+        link: '',
+      },
+      m.by,
+    )
+    peer.answers = { ...m.answers }
+    peer.session = { other: m.id, label: m.court, lead: false }
+    m.session = { other: peer.id, label: peer.court, lead: true }
+    delete m.secondCourt
+    g.games.push(peer)
+    m.slots = four
+    peer.slots = queue.slice(0, 4)
+    m.waiting = queue.slice(4)
+    peer.waiting = [...m.waiting]
+    m.rested = [...m.waiting]
+    const draw = audit(g, m, mode, me, at)
+    const other = audit(g, peer, mode, me, at)
+    draw.companion = { id: peer.id, four: [...peer.slots] }
+    other.companion = { id: m.id, four: [...m.slots] }
+    return draw
+  }
+  if (mode === 'mix') {
+    requireOK(!cup, 'Switch off the Cup to use the social rotation.')
+    const selected = socialRound([...four, ...queue], turns ?? g.games)
+    m.slots = selected.four
+    m.waiting = selected.queue
+    m.rested = [...m.waiting]
+    m.mix = selected.mix
+    m.paired = true
+    const draw = audit(g, m, mode, me, at)
+    draw.mix = structuredClone(m.mix)
+    return draw
+  }
   m.slots = four
   m.waiting = queue
   m.rested = [...queue]
   m.cup = cup
   return audit(g, m, mode, me, at)
 }
-export function assign(g: Group, m: Game, me: ID, at: number, partner?: ID) {
+export function assign(
+  g: Group,
+  m: Game,
+  me: ID,
+  at: number,
+  partner?: ID,
+  mode?: 'closer',
+  turns?: Turn[],
+) {
   requireOK(hasFour(m), 'Lock the four first.')
   requireOK(!m.paired, 'Teams are locked. Replay the draw instead.')
   const options = pairs(m.slots)
+  if (mode === 'closer') {
+    requireOK(!partner, 'Choose just one pairing mode.')
+    const earlier = turns ?? g.games.filter((x) => confirmed(x, at))
+    const chosen = closerTeams(
+      options,
+      earlier.filter((x) => x.starts < Math.min(m.starts, at)),
+    )
+    m.slots = chosen.four
+    m.paired = true
+    const draw = audit(g, m, mode, me, at)
+    draw.basis = chosen.basis
+    return draw
+  }
   const pick = partner ? options.find((o) => o[1] === partner) : options[secureInt(3)]
   requireOK(pick, 'Choose a valid partner.')
   m.slots = pick
   m.paired = true
   return audit(g, m, partner ? 'manual' : 'shuffle', me, at)
 }
+export function companion(g: Group, m: Game) {
+  return m.session
+    ? g.games.find((x) => x.id === m.session!.other && x.session?.other === m.id && !x.cancelled)
+    : undefined
+}
+// Two courts have one RSVP and one queue. Keep the single sit-out credit
+// on a full court, even if the original court loses a player or closes.
+function shareQueue(m: Game, peer: Game) {
+  const resting = [...new Set([...m.rested, ...peer.rested])].filter((id) => m.waiting.includes(id))
+  peer.answers = { ...m.answers }
+  peer.waiting = [...m.waiting]
+  const first = hasFour(m) && (m.session?.lead || !hasFour(peer))
+  m.rested = first ? resting : []
+  peer.rested = first ? [] : resting
+  if (peer.swap && !peer.swap.confirmedBy && !peer.waiting.includes(peer.swap.to)) delete peer.swap
+  requireOK(
+    unique([...m.slots, ...peer.slots, ...m.waiting].filter(Boolean)),
+    'Someone made a change. Check the updated details and try again.',
+  )
+}
 export function respond(g: Group, m: Game, me: ID, at: number, yes: boolean) {
+  const peer = companion(g, m)
+  if (!peer) return respondOnCourt(g, m, me, at, yes)
+  // A player can reply from either page. A late joiner fills a vacancy
+  // before being put on standby. Only that court loses its predictions.
+  const target =
+    peer.slots.includes(me) || (!m.slots.includes(me) && hasFour(m) && !hasFour(peer)) ? peer : m
+  if (target.score) return
+  requireOK(at < target.starts || !target.paired || !yes, 'This match has already started.')
+  const draw = respondOnCourt(g, target, me, at, yes)
+  shareQueue(target, target === m ? peer : m)
+  return draw
+}
+function respondOnCourt(g: Group, m: Game, me: ID, at: number, yes: boolean) {
   requireOK(m.answers[me] !== yes, 'Your reply is already saved.')
   const was = m.slots.indexOf(me)
   m.answers[me] = yes
@@ -190,31 +292,85 @@ export function respond(g: Group, m: Game, me: ID, at: number, yes: boolean) {
     m.rested = m.rested.filter((i) => i !== me)
     if (was !== -1) m.slots[was] = ''
   } else if (was === -1 && !m.waiting.includes(me)) m.waiting.push(me)
-  if (was === -1 && hasFour(m)) return
+  if (was === -1 && hasFour(m)) {
+    updateWindows(m, at)
+    return
+  }
   // Promote in locked order. A player returning after withdrawing goes
   // to the back of the queue. Existing partnerships cannot be rerolled.
-  while (m.slots.includes('') && m.waiting.length) {
+  if (m.reserve) updateWindows(m, at)
+  while (!m.reserve && m.slots.includes('') && m.waiting.length) {
     const step = m.waiting.shift()!
     m.slots[m.slots.indexOf('')] = step
     m.rested = m.rested.filter((i) => i !== step)
   }
   if (was === -1 && !m.slots.includes(me)) return
   m.predictions = {}
+  if (!m.swap?.confirmedBy) delete m.swap
+  if (m.cup && !validCupSlots(g, m, m.slots)) m.cup = undefined
+  return audit(g, m, 'replacement', me, at)
+}
+export function validCupSlots(g: Group, m: Game, slots: ID[]) {
   if (m.cup) {
-    const c = g.cups.find((s) => s.id === m.cup)!
+    const c = g.cups.find((s) => s.id === m.cup)
+    if (!c) return false
     const others = cupGames(g, c).filter((x) => x.id !== m.id)
     const left = cupLength(c) - others.length - 1
     if (
-      m.slots.some((i) => i && !c.roster.includes(i)) ||
+      slots.some((i) => i && !c.roster.includes(i)) ||
       c.roster.some((i) => {
         const r =
-          cupQuota(c) - others.filter((x) => x.slots.includes(i)).length - Number(m.slots.includes(i))
-        return r < 0 || r > left + (hasFour(m) ? 0 : 1)
+          cupQuota(c) - others.filter((x) => x.slots.includes(i)).length - Number(slots.includes(i))
+        return r < 0 || r > left + slots.filter((x) => !x).length
       })
     )
-      m.cup = undefined
+      return false
   }
-  return audit(g, m, 'replacement', me, at)
+  return true
+}
+function fillSeat(g: Group, m: Game, seat: number, to: ID, actor: ID, at: number) {
+  const next = [...m.slots]
+  next[seat] = to
+  requireOK(
+    m.waiting.includes(to) && m.answers[to] && unique(next.filter(Boolean)),
+    'Choose a reserve who said yes.',
+  )
+  requireOK(validCupSlots(g, m, next), 'This four would make equal Cup appearances impossible.')
+  const from = m.slots[seat]
+  if (from) m.answers[from] = false
+  m.slots = next
+  m.waiting = m.waiting.filter((id) => id !== to)
+  m.rested = m.rested.filter((id) => id !== to)
+  m.predictions = {}
+  updateWindows(m, at)
+  return audit(g, m, 'replacement', actor, at)
+}
+export function acceptOffer(g: Group, m: Game, me: ID, at: number, offer: ID) {
+  const open = windowFor(m, at)
+  requireOK(open?.id === me && open.key === offer, 'Your reserve window has closed.')
+  return fillSeat(g, m, m.slots.indexOf(''), me, me, at)
+}
+export function confirmSwap(g: Group, m: Game, me: ID, at: number, request: ID, accept: boolean) {
+  const s = pendingSwap(m, at)
+  requireOK(s && s.id === request, 'A substitution is unavailable.')
+  if (!accept) {
+    requireOK(
+      s.by === me || s.to === me || g.owner === me || m.slots.includes(me),
+      'Ask another player on court or the organiser.',
+    )
+    delete m.swap
+    return
+  }
+  requireOK(
+    s.to === me && me !== s.by && (!m.slots[s.seat] || m.slots[s.seat] === s.from),
+    'Only the named reserve can confirm.',
+  )
+  const draw = fillSeat(g, m, s.seat, s.to, s.by, at)
+  const peer = companion(g, m)
+  if (peer) shareQueue(m, peer)
+  s.confirmedBy = me
+  draw.swap = { ...s }
+  return draw
 }
 export function proofData(r: RecordOfDraw) {
   return new TextEncoder().encode(
@@ -230,6 +386,24 @@ export function proofData(r: RecordOfDraw) {
       r.four,
       r.queue,
       r.previous,
+      ...(r.companion ? [['court', r.companion.id, r.companion.four]] : []),
+      ...(r.swap
+        ? [
+            [
+              'swap',
+              r.swap.id,
+              r.swap.from,
+              r.swap.to,
+              r.swap.seat,
+              r.swap.by,
+              r.swap.at,
+              r.swap.reason,
+              r.swap.confirmedBy,
+            ],
+          ]
+        : []),
+      ...(r.mix ? [['mix', r.mix.serial, r.mix.roster]] : []),
+      ...(r.basis ? [['closer', r.basis.samples, r.basis.together, r.basis.variety]] : []),
     ]),
   )
 }

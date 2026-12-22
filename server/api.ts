@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import type { PushSubscription } from '@block65/webcrypto-web-push'
+import { version, protocol } from '../shared/release.js'
+import { releaseCheck } from './release.js'
 import { changes, type Store } from './store.js'
 import {
   decode,
@@ -7,6 +9,7 @@ import {
   emptyArchive,
   checkLegacySize,
   reserveSpace,
+  allowance,
   incremental,
   loadForChange,
   loadDeparture,
@@ -29,6 +32,7 @@ import {
   name,
   player,
   localTime,
+  validZone,
   type Group,
   type ID,
   type Board,
@@ -36,10 +40,11 @@ import {
   type RequestInfo,
 } from '../shared/model.js'
 import { proofData, respond as withdraw } from '../shared/rotation.js'
-import { assignStarters, maxKitBytes } from '../shared/identity.js'
-import { change, notify, message, boardFor, freeName } from '../shared/play.js'
+import { activeConcerns } from '../shared/safety.js'
+import { assignStarters, maxKitBytes, jpeg, smallFrame } from '../shared/identity.js'
+import { change, dropPost, notify, message, boardFor, freeName } from '../shared/play.js'
 import { nickname, createInput, move, id } from '../shared/schema.js'
-import { shareBooking } from '../shared/import.js'
+import { shareBooking, verifyBookingDate } from '../shared/import.js'
 import { record, prepareCounts, type Sample, type Sender, type Category } from './usage.js'
 import type { Reply } from '../shared/protocol.js'
 
@@ -58,11 +63,14 @@ type Credential = { hash: string; until: number; player?: ID }
 type State = Sample & {
   archive?: Archive
   group: Group
+  // Highest revision that could invalidate a pending gameplay decision.
+  gameplayRev?: number
   devices: Device[]
   requests: Pending[]
   invite?: Credential
   links?: Record<ID, Credential>
   recovery?: string
+  memberKeys?: Record<ID, string>
   notificationKeys?: Keys
   privateKey: JsonWebKey
   handover?: { to: ID; until: number }
@@ -70,6 +78,7 @@ type State = Sample & {
 export type Runtime = {
   store: Store
   archiveBudget?: number
+  releaseLookup?: typeof fetch
   gzip?: boolean
   operator?: boolean
   publicBeta?: boolean
@@ -96,9 +105,28 @@ export type Runtime = {
 const uuid = z.string().uuid()
 const token = z.string().regex(/^[a-zA-Z0-9_-]{43}$/)
 const base = { group: uuid }
+const keepThreads = (g: Group, at: number) =>
+  activeConcerns(g, at).flatMap((c) => (c.game ? [c.game] : []))
 const input = z.discriminatedUnion('op', [
   z.object({ op: z.literal('verifySetup'), setup: z.string().min(1).max(180) }).strict(),
   z.object({ op: z.literal('create'), data: createInput, shareUsage: z.boolean().optional() }).strict(),
+  z.object({ op: z.literal('checkRelease'), ...base }).strict(),
+  z
+    .object({
+      op: z.literal('storage'),
+      ...base,
+      days: z.union([z.literal(0), z.literal(90), z.literal(365)]),
+      apply: z
+        .object({
+          revision: z.number().int().positive(),
+          cutoff: z.number().int(),
+          count: z.number().int().nonnegative(),
+          bytes: z.number().int().nonnegative(),
+        })
+        .strict()
+        .optional(),
+    })
+    .strict(),
   z.object({ op: z.literal('reporting'), ...base, enabled: z.boolean() }).strict(),
   z.object({ op: z.literal('join'), ...base, token, name: nickname }).strict(),
   z.object({ op: z.literal('device'), ...base, token }).strict(),
@@ -106,9 +134,19 @@ const input = z.discriminatedUnion('op', [
   z
     .object({ op: z.literal('action'), ...base, action: move, revision: z.number().int().positive() })
     .strict(),
-  z.object({ op: z.literal('issue'), ...base, kind: z.enum(['invite', 'link', 'recovery']) }).strict(),
+  z
+    .object({ op: z.literal('issue'), ...base, kind: z.enum(['invite', 'link', 'recovery', 'backup']) })
+    .strict(),
   z.object({ op: z.literal('cancel'), ...base, kind: z.enum(['invite', 'link', 'handover']) }).strict(),
-  z.object({ op: z.literal('decide'), ...base, id: uuid, accept: z.boolean() }).strict(),
+  z
+    .object({
+      op: z.literal('decide'),
+      ...base,
+      id: uuid,
+      accept: z.boolean(),
+      photo: jpeg.refine(smallFrame).optional(),
+    })
+    .strict(),
   z.object({ op: z.literal('revoke'), ...base, id: uuid }).strict(),
   z.object({ op: z.literal('leave'), ...base }).strict(),
   z.object({ op: z.literal('transfer'), ...base, player: id }).strict(),
@@ -131,7 +169,14 @@ const input = z.discriminatedUnion('op', [
     .strict(),
   z.object({ op: z.literal('nativeAlerts'), ...base, token: z.string().max(1024).nullable() }).strict(),
   z.object({ op: z.literal('testPush'), ...base }).strict(),
-  z.object({ op: z.literal('preview'), ...base, text: z.string().min(1).max(8000) }).strict(),
+  z
+    .object({
+      op: z.literal('preview'),
+      ...base,
+      timeZone: z.string().max(64).refine(validZone).optional(),
+      text: z.string().min(1).max(8000),
+    })
+    .strict(),
   z.object({ op: z.literal('eraseProfile'), ...base, confirm: nickname }).strict(),
   z.object({ op: z.literal('delete'), ...base, confirm: z.string().max(42) }).strict(),
 ])
@@ -271,9 +316,11 @@ function snapshot(
     me: d.player,
     now,
     revision: rev,
+    hasBackup: !owner && !!s.memberKeys?.[d.player],
     usageSharing: owner && rt.reportUsage && !rt.publicBeta ? !!s.reporting : undefined,
     space: owner ? s.archive?.space : undefined,
-    archiveBudget: owner ? rt.archiveBudget : undefined,
+    host: owner && !rt.publicBeta ? { version, api: protocol } : undefined,
+    archiveBudget: owner ? allowance(rt, s.archive) : undefined,
     latestDraw:
       s.archive?.latestDraw && now - s.archive.latestDraw.at < 9000 ? s.archive.latestDraw : undefined,
     detail: view.detail,
@@ -410,12 +457,27 @@ async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }
     privateKey: await crypto.subtle.exportKey('jwk', pair.privateKey),
     recovery: await digest(recovery),
   }
+  const portrait = a.data.photo
+  if (portrait) {
+    requireOK(g.settings.photos, 'The organiser has turned off profile uploads.')
+    g.players[0].photo = portrait
+    g.players[0].chosePhoto = true
+    s.archive!.photosAt = 1
+    s.archive!.space.photoBytes = portrait.length
+    reserveSpace(rt.archiveBudget, 0, s.archive!.space, {
+      type: 'profile',
+      name: g.players[0].name,
+      alias: '',
+      photo: portrait,
+    })
+  }
   if (a.shareUsage && rt.reportUsage && !rt.publicBeta) s.reporting = { token: secret(), sentAt: 0 }
   if (rt.publicBeta || s.reporting)
     record(s, at, rt.nativePlatform, req.headers.get('Accept-Language'), 'create')
+  if (rt.publicBeta && req.headers.get('X-Riot-Source') === 'demo' && s.usage) s.usage.fromDemo = true
   const report = prepareCounts(s, rt, id, 1, at, true)
   requireOK(
-    await rt.store.insert(id, encode(s), bootstrap),
+    await rt.store.insert(id, encode(s), bootstrap, portrait ? [me, portrait] : undefined),
     'This setup link was already used. Try a device or recovery link.',
   )
   await report?.()
@@ -448,7 +510,10 @@ async function pushNotices(
   const index = list.findIndex((n) => n.id === oldest)
   for (const n of list.slice(0, index < 0 ? list.length : index)) {
     const jobs = s.devices.filter(
-      (d) => (d.sub || d.native) && (!n.audience || n.audience.includes(d.player)),
+      (d) =>
+        (d.sub || d.native) &&
+        (!n.chatBy || !s.group.players.find((p) => p.id === d.player)?.muteChat) &&
+        (!n.audience || n.audience.includes(d.player)),
     )
     for (let i = 0; i < jobs.length; i += 4)
       await Promise.allSettled(
@@ -470,13 +535,18 @@ function erasePlayer(g: Group, me: ID, nick: string, at: number) {
     delete m.reactions[me]
     delete m.predictions[me]
     if (m.picked) m.picked = m.picked.filter((x) => x !== me)
-    if (m.messages) m.messages = m.messages.filter((x) => x.by !== me)
+    if (m.messages) for (const post of m.messages.filter((x) => x.by === me)) dropPost(m, post.id)
+    if (m.seenFloor) delete m.seenFloor[me]
     if (m.seen) {
       const ids = new Set(m.messages?.map((x) => x.id))
       for (const [id, post] of Object.entries(m.seen)) if (id === me || !ids.has(post)) delete m.seen[id]
     }
   }
+  if (g.polls) g.polls = g.polls.filter((p) => p.by !== me)
+  for (const poll of g.polls ?? []) delete poll.votes[me]
   g.order = g.order.filter((x) => x !== me)
+  g.concerns = g.concerns?.filter((c) => c.player !== me && c.from !== me)
+  for (const p of g.players) if (p.blocked) p.blocked = p.blocked.filter((id) => id !== me)
   g.players = g.players.map((p) => (p.id === me ? { id: me, name: 'Former player', retired: true } : p))
   // Don't let a stale alert re-identify the departing player.
   g.notices = g.notices.filter((n) => {
@@ -557,17 +627,28 @@ async function update(
       } else {
         const recovery = a.op === 'recover'
         const linked = Object.values(s.links || {}).find((l) => allowed(l, proof, at))?.player
-        requireOK(recovery ? compare(s.recovery, proof) : linked, ACCESS)
-        const me = recovery ? g.owner : linked!
-        requireOK(player(g, me) && !player(g, me)?.retired, ACCESS)
+        const recoverId =
+          recovery &&
+          (compare(s.recovery, proof)
+            ? g.owner
+            : Object.entries(s.memberKeys ?? {}).find(
+                ([pid, key]) => pid !== g.owner && compare(key, proof),
+              )?.[0])
+        const me = recovery ? recoverId : linked
+        requireOK(me && (!d || d.player === me) && player(g, me) && !player(g, me)?.retired, ACCESS)
         if (recovery) {
-          s.devices = s.devices.filter((other) => other.player !== g.owner)
+          s.devices = s.devices.filter((other) => other.player !== me)
           const k = secret()
-          s.recovery = await digest(k)
+          if (me === g.owner) {
+            s.recovery = await digest(k)
+            delete s.handover
+            delete s.invite
+            s.requests = []
+          } else {
+            s.memberKeys![me] = await digest(k)
+            if (s.handover?.to === me) delete s.handover
+          }
           reply.token = { kind: 'recovery', value: k }
-          delete s.handover
-          delete s.invite
-          s.requests = []
         }
         requireOK(
           s.devices.filter((other) => other.player === me).length < 8,
@@ -596,6 +677,51 @@ async function update(
       const me = d.player
       const owner = () => requireOK(g.owner === me, 'Only the organiser can do that.')
       switch (a.op) {
+        case 'checkRelease': {
+          owner()
+          requireOK(!rt.publicBeta, 'Only available on a self-hosted server.')
+          if ((await rt.store.limit('update:' + id + ':' + Math.floor(at / 60000), at + 60000, at)) > 2)
+            return json({ error: 'Wait a minute before checking again.' }, 429)
+          try {
+            const update = await releaseCheck(rt.releaseLookup)
+            if ((await rt.store.revision(id)) !== row.rev)
+              return json({ error: 'The squad is busy. Try opening it again.' }, 409)
+            return json({ update })
+          } catch {
+            return json({ error: 'Could not reach GitHub. Try again later.' }, 503)
+          }
+        }
+        case 'storage': {
+          owner()
+          requireOK(s.archive && g.settings.chat, 'Turn on match chat first.')
+          const day = 24 * HOUR
+          const before = at - day * a.days
+          if (!a.apply) {
+            const summary = a.days
+              ? await rt.store.expired(id, { before, excluding: keepThreads(g, at) })
+              : { count: 0, bytes: 0 }
+            if ((await rt.store.revision(id)) !== row.rev)
+              return json(
+                { error: 'The squad is busy. Try opening it again.', errorCode: 'conflict' },
+                409,
+              )
+            return json({ storage: { revision: row.rev, cutoff: before, ...summary } })
+          }
+          // A preview is bound to the squad revision and chosen period.
+          // No last-second reply or second administrator can race deletion.
+          if (
+            a.apply.revision !== row.rev ||
+            a.apply.cutoff > before ||
+            a.apply.cutoff < before - 5 * 60_000
+          )
+            return json({ error: 'Review the storage changes again.', errorCode: 'conflict' }, 409)
+          if (a.days) g.retainDays = a.days
+          else {
+            delete g.retainDays
+            delete s.archive.sweptAt
+          }
+          break
+        }
         case 'action': {
           if (a.action.type === 'prefs') {
             if (rt.publicBeta) a.action.settings.capacity = 0
@@ -607,6 +733,8 @@ async function update(
               'pair',
               'score',
               'order',
+              'hidePhoto',
+              'restrict',
               'remove',
               'edit',
               'prefs',
@@ -616,7 +744,13 @@ async function update(
               'cup',
               'closeCup',
             ].includes(a.action.type) &&
-            a.revision !== row.rev
+            a.revision !== row.rev &&
+            !(a.action.type === 'score' && a.action.slots && a.revision < row.rev) &&
+            !(
+              a.revision < row.rev &&
+              a.revision >= (s.gameplayRev ?? row.rev) &&
+              ['score', 'pair', 'lock', 'restrict', 'hidePhoto'].includes(a.action.type)
+            )
           )
             return json(
               {
@@ -635,7 +769,53 @@ async function update(
           const turns = s.archive ? await loadForChange(rt.store, g, a.action, at) : undefined
           collect = track(s, a.action)
           const action = a.action
+          // A locked game cannot move in time. The game ID, four ordered
+          // players and empty score form the precondition for a submission.
+          // Re-reading this inside the CAS loop handles a lost response too.
+          if (action.type === 'score' && action.slots) {
+            const m = g.games.find((item) => item.id === action.game)
+            const same =
+              m &&
+              !m.cancelled &&
+              m.paired &&
+              m.slots.length === 4 &&
+              m.slots.every((id, i) => id === action.slots![i])
+            if (
+              same &&
+              m.score &&
+              m.review?.by === me &&
+              !m.review.change &&
+              JSON.stringify(m.score.sets) === JSON.stringify(action.score.sets) &&
+              m.score.timed === action.score.timed &&
+              m.score.tiebreak === action.score.tiebreak
+            ) {
+              return json(
+                { ...(paged ? {} : await currentView(rt, new URL(req.url), id, hash, at)), game: m.id },
+                200,
+                undefined,
+                rt.gzip,
+              )
+            }
+            if (!same || m?.score)
+              return json(
+                {
+                  error: 'Someone made a change. Check the updated details and try again.',
+                  errorCode: 'conflict',
+                },
+                409,
+              )
+          }
           const result = change(g, me, action, at, turns)
+          if (result.unchanged)
+            return json(
+              {
+                ...(paged ? {} : await currentView(rt, new URL(req.url), id, hash, at)),
+                game: result.game,
+              },
+              200,
+              undefined,
+              rt.gzip,
+            )
           if (rt.covered && (action.type === 'score' || action.type === 'history')) {
             // The in-memory change above checks authorisation, kickoff and the locked
             // line-up first. Refusing here writes no score, archive, vote or notification.
@@ -667,6 +847,7 @@ async function update(
             s.devices = s.devices.filter((d) => d.player !== retired)
             if (s.handover?.to === retired) delete s.handover
             if (s.links) delete s.links[retired]
+            if (s.memberKeys) delete s.memberKeys[retired]
           }
           await signNew(s)
           break
@@ -688,6 +869,21 @@ async function update(
           }
           const key = secret()
           const digestKey = await digest(key)
+          if (a.kind === 'backup') {
+            requireOK(me !== g.owner, ACCESS)
+            s.memberKeys ??= {}
+            s.memberKeys[me] = digestKey
+            reply.token = { kind: 'recovery', value: key }
+            notify(
+              g,
+              'Personal recovery link',
+              message('A new recovery link was created for {0}.', name(g, me)),
+              at,
+              undefined,
+              [me],
+            )
+            break
+          }
           if (a.kind === 'recovery') {
             owner()
             s.recovery = digestKey
@@ -732,7 +928,8 @@ async function update(
               collect = track(s)
             }
             const p = uid()
-            g.players.push({ id: p, name: r.name })
+            if (a.photo) requireOK(g.settings.photos, 'The organiser has turned off profile uploads.')
+            g.players.push({ id: p, name: r.name, photo: a.photo })
             assignStarters(g, p)
             g.order.push(p)
             s.devices.push({ id: uid(), player: p, label: r.label, created: at, hash: r.session })
@@ -774,6 +971,8 @@ async function update(
         case 'accept': {
           requireOK(s.handover?.to === me && s.handover.until > at, 'This offer is no longer active.')
           const old = g.owner
+          // A former member's backup must never grant organiser privileges.
+          if (s.memberKeys) delete s.memberKeys[me]
           g.owner = me
           if (g.styleAt) g.styleAt = row.rev + 1
           delete s.handover
@@ -833,11 +1032,12 @@ async function update(
         case 'preview': {
           requireOK(rt.publicBeta || rt.nativePlatform, ACCESS)
           // Read only. No Playtomic login, network fetch, roster or RSVP changes.
-          const draft = shareBooking(a.text, localTime(at, g.settings.timeZone).day)
-          return json({ preview: draft })
+          const draft = shareBooking(a.text, localTime(at, a.timeZone ?? g.settings.timeZone).day)
+          return json({ preview: draft, checkBooking: verifyBookingDate(a.text, draft) })
         }
         case 'eraseProfile': {
-          requireOK(rt.publicBeta || rt.nativePlatform, ACCESS)
+          // Any signed-in member may erase only their own profile. Keep the
+          // same proof and ownership rules on the web and in both apps.
           const p = player(g, me)
           requireOK(p && !p.retired, ACCESS)
           requireOK(me !== g.owner, 'Transfer ownership or delete the squad first.')
@@ -845,6 +1045,7 @@ async function update(
           if (s.archive) await loadDeparture(rt.store, g, me)
           collect = track(s, { type: 'retire', player: me })
           erasePlayer(g, me, p.name, at)
+          if (s.memberKeys) delete s.memberKeys[me]
           s.devices = s.devices.filter((x) => x.player !== me)
           if (s.handover?.to === me) delete s.handover
           if (s.links) delete s.links[me]
@@ -869,7 +1070,48 @@ async function update(
           return json({ error: 'Squad changed. Check again before deleting.' }, 409)
       }
     }
+    // Recheck real changes to line-ups, portraits and permissions. A
+    // receipt, emoji or private block can't alter those preconditions.
+    const social =
+      a.op === 'action' &&
+      [
+        'post',
+        'erase',
+        'seen',
+        'read',
+        'react',
+        'predict',
+        'vote',
+        'block',
+        'muteChat',
+        'reportPost',
+        'reportMember',
+        'resolveReport',
+      ].includes(a.action.type)
+    s.gameplayRev = social ? (s.gameplayRev ?? row.rev) : row.rev + 1
     const delta = collect(row.rev + 1)
+    if (
+      g.retainDays &&
+      s.archive &&
+      g.settings.chat &&
+      (a.op === 'storage' ||
+        (a.op === 'action' && a.action.type === 'post' && at - (s.archive.sweptAt ?? 0) >= 24 * HOUR))
+    ) {
+      const cutoff = a.op === 'storage' ? a.apply!.cutoff : at - g.retainDays * 24 * HOUR
+      const protectedGames = keepThreads(g, at)
+      if (a.op === 'action' && a.action.type === 'post') protectedGames.push(a.action.game)
+      const rule = { before: cutoff, excluding: protectedGames }
+      const expired = await rt.store.expired(id, rule)
+      if (a.op === 'storage' && (expired.count !== a.apply!.count || expired.bytes !== a.apply!.bytes))
+        return json({ error: 'Review the storage changes again.', errorCode: 'conflict' }, 409)
+      s.archive.sweptAt = at
+      if (expired.count) {
+        delta.prune = rule
+        s.archive.space.chatBytes = Math.max(0, s.archive.space.chatBytes - expired.bytes)
+        // Rehydrate summaries, including non-expired thread counts.
+        s.archive.socialAt = row.rev + 1
+      }
+    }
     if (rt.publicBeta) {
       if (a.op === 'eraseProfile' && d) delta.unlink = { player: d.player }
       else if (a.op === 'action' && a.action.type === 'retire')
@@ -878,19 +1120,35 @@ async function update(
     // Older installed clients expect the entire squad in the response.
     // Prompt them to reload before committing a change they cannot read.
     if (!paged && !reply.signedOut) checkLegacySize(s.archive!.space)
+    if (a.op === 'decide' && a.photo && initialBytes !== undefined)
+      reserveSpace(allowance(rt, s.archive), initialBytes, s.archive!.space, {
+        type: 'starter',
+        player: a.id,
+        photo: a.photo,
+      })
     if (a.op === 'action' && initialBytes !== undefined)
-      reserveSpace(rt.archiveBudget, initialBytes, s.archive!.space, a.action)
+      reserveSpace(allowance(rt, s.archive), initialBytes, s.archive!.space, a.action)
     if (rt.publicBeta || (rt.reportUsage && s.reporting)) {
       const feature: Category | undefined =
         a.op === 'action'
           ? a.action.type === 'read' ||
+            a.action.type === 'block' ||
+            a.action.type === 'restrict' ||
+            a.action.type === 'reportMember' ||
+            a.action.type === 'reportPost' ||
+            a.action.type === 'resolveReport' ||
+            a.action.type === 'hidePhoto' ||
+            a.action.type === 'muteChat' ||
             a.action.type === 'seen' ||
             a.action.type === 'erase' ||
+            a.action.type === 'closePoll' ||
             a.action.type === 'order' ||
             a.action.type === 'edit' ||
             a.action.type === 'remove'
             ? undefined
-            : a.action.type
+            : a.action.type === 'starter'
+              ? 'profile'
+              : a.action.type
           : a.op === 'issue' && a.kind === 'invite'
             ? 'invite'
             : a.op === 'decide'
@@ -1027,14 +1285,23 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       }
       if (u.searchParams.get('wait') === '1' && row.rev === Number(u.searchParams.get('rev'))) {
         requireOK(device(s, hash), ACCESS)
-        // One short GET per connected device. Pause on the client while hidden.
-        for (let i = 0; i < 12; i++) {
+        // A wake-up hint can only shorten the wait. currentView still checks
+        // server time, the active device, and the revision on every response.
+        const hint = Number(u.searchParams.get('wake'))
+        const wake = Number.isSafeInteger(hint) && hint > 0 ? hint : Infinity
+        const end = Date.now() + 16_000
+        for (let i = 0; i < 15; i++) {
           if (req.signal.aborted) return json({ unchanged: true })
-          await new Promise((r) => setTimeout(r, 850))
-          if ((await rt.store.revision(id)) !== row.rev) break
-          // Passes can change without a match edit. Refresh an open match at
-          // the end of its long poll, including after a purchase on another device.
-          if (i === 11 && !(rt.covered && u.searchParams.get('focus'))) return json({ unchanged: true })
+          const left = wake - now()
+          if (left <= 0) break
+          await new Promise((r) => setTimeout(r, Math.min(1050, left)))
+          if (req.signal.aborted) return json({ unchanged: true })
+          if (now() >= wake || (await rt.store.revision(id)) !== row.rev) break
+          // A pass can be restored on another device without a match edit.
+          if (i === 14 || Date.now() >= end) {
+            if (!(rt.covered && u.searchParams.get('focus'))) return json({ unchanged: true })
+            break
+          }
         }
       }
       const result = await currentView(rt, u, id, hash, now())

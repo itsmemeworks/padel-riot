@@ -1,6 +1,6 @@
 import { Fragment, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Globe2 } from 'lucide-react'
-import { standalone, showcase } from './edition'
+import { standalone, showcase, sitePrefix } from './edition'
 
 // Labels are endonyms so a player can always find the way back.
 export const languages = {
@@ -47,7 +47,7 @@ export const useLanguage = () =>
   useSyncExternalStore(
     subscribe,
     () => current,
-    () => 'en' as const,
+    () => current,
   )
 function supported(tag?: string | null): Language | undefined {
   const base = tag?.toLowerCase().split(/[-_]/)[0]
@@ -55,7 +55,7 @@ function supported(tag?: string | null): Language | undefined {
 }
 function initialLanguage(): Language {
   const link = supported(new URLSearchParams(location.search).get('lang'))
-  let chosen = link
+  let chosen = link || (showcase && location.pathname === sitePrefix + '/es/' ? 'es' : undefined)
   if (!chosen) {
     try {
       chosen = supported(localStorage.getItem(preference))
@@ -102,7 +102,12 @@ async function changeLanguage(next: Language, remember = true) {
     }
     try {
       const url = new URL(location.href)
-      if (url.searchParams.has('lang')) {
+      if (showcase && (url.pathname === sitePrefix + '/' || url.pathname === sitePrefix + '/es/')) {
+        url.pathname = sitePrefix + (next === 'es' ? '/es/' : '/')
+        if (next === 'es') url.searchParams.delete('lang')
+        else url.searchParams.set('lang', next)
+        history.replaceState(history.state, '', url)
+      } else if (url.searchParams.has('lang')) {
         url.searchParams.set('lang', next)
         history.replaceState(history.state, '', url)
       }
@@ -111,6 +116,15 @@ async function changeLanguage(next: Language, remember = true) {
     }
   }
   for (const render of subscribers) render()
+}
+// Called sequentially in a short-lived build process. The two indexable
+// pages use the same translations and components as the interactive site.
+export function previewLanguage(lang: 'en' | 'es', copy: Words) {
+  if (typeof document !== 'undefined') throw Error('Only used during prerendering')
+  words = copy
+  current = lang
+  format = lang === 'en' ? 'en-GB' : 'es'
+  explicitChoice = lang !== 'en'
 }
 export async function prepareLanguage() {
   try {

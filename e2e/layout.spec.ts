@@ -115,3 +115,44 @@ test('keyboard names, contrast and semantic checks', async ({ page }) => {
   }
   expect(hits).toEqual([])
 })
+
+test('spoken names include the visible labels on both draws and in every compact language', async ({
+  page,
+}) => {
+  test.setTimeout(130000)
+  await page.setViewportSize({ width: 320, height: 710 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const axe = local('node:fs').readFileSync(local.resolve('axe-core/axe.min.js'), 'utf8')
+  async function audit(label: string) {
+    if (!(await page.evaluate(() => !!(window as any).axe))) await page.evaluate(axe)
+    const bad = await page.evaluate(async () =>
+      (
+        await (window as any).axe.run(document, {
+          runOnly: { type: 'rule', values: ['label-content-name-mismatch'] },
+        })
+      ).violations.flatMap((v: any) => v.nodes.map((n: any) => n.target.join())),
+    )
+    expect(bad, label).toEqual([])
+  }
+  for (const code of ['en', 'es', 'it', 'pt', 'fr', 'nl', 'de', 'sv', 'da', 'fi']) {
+    await page.goto('/?lang=' + code + '#demo')
+    await expect(page.locator('.tab-bar:visible button')).toHaveCount(5)
+    await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + code, 'i'))
+    await audit(code)
+  }
+  await page.goto('/?lang=en#draw')
+  for (const [pick, title] of [
+    ['Draw sit-out', 'Line-up draw'],
+    ['Draw teams', 'Team draw'],
+  ]) {
+    if (pick === 'Draw teams')
+      await page.getByRole('button', { name: 'Who plays with who?', exact: true }).click()
+    else await page.getByRole('button', { name: 'Play the draw', exact: true }).click()
+    if (pick === 'Draw teams') await page.getByRole('button', { name: pick, exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: title })
+    await expect(dialog).toBeVisible()
+    await audit(title)
+    await dialog.getByRole('button', { name: 'Close draw' }).click()
+    await expect(dialog).toHaveCount(0)
+  }
+})

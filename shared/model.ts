@@ -12,7 +12,19 @@ export type Booking = CourtTime & {
   court: string
   link: string
 }
+export type Concern = {
+  id: ID
+  from: ID
+  player: ID
+  at: number
+  kind: 'message' | 'profile' | 'photo'
+  game?: ID
+  post?: ID
+}
 export type Player = {
+  blocked?: ID[]
+  muteChat?: boolean
+  limited?: boolean
   id: ID
   name: string
   avatar?: number
@@ -31,7 +43,33 @@ export type Review = {
   acceptedAt?: number
 }
 export type Prediction = { winner: 0 | 1 | 2; sets: [number, number] }
-export type PickKind = 'rotation' | 'lottery' | 'manual' | 'shuffle' | 'replacement' | 'import'
+export type PickKind =
+  | 'rotation'
+  | 'lottery'
+  | 'manual'
+  | 'shuffle'
+  | 'replacement'
+  | 'import'
+  | 'mix'
+  | 'closer'
+export type SocialRound = { roster: ID[]; serial: number }
+export type DrawBasis = { samples: number[]; together: number[]; variety: boolean }
+export type ReservePlan = {
+  cutoff: number
+  willing: ID[]
+  passed?: ID[]
+  offer?: { key: ID; at: number; queue: ID[] }
+}
+export type Substitution = {
+  id: ID
+  by: ID
+  at: number
+  from: ID
+  to: ID
+  seat: number
+  reason: 'absent' | 'injury' | 'delay'
+  confirmedBy?: ID
+}
 export type RecordOfDraw = {
   id: ID
   group: ID
@@ -44,6 +82,10 @@ export type RecordOfDraw = {
   queue: ID[]
   previous: string
   signature: string
+  mix?: SocialRound
+  basis?: DrawBasis
+  swap?: Substitution
+  companion?: { id: ID; four: ID[] }
 }
 export type Game = Booking & {
   id: ID
@@ -54,8 +96,13 @@ export type Game = Booking & {
   slots: ID[]
   waiting: ID[]
   rested: ID[]
+  secondCourt?: string
+  session?: { other: ID; label: string; lead: boolean }
+  reserve?: ReservePlan
+  swap?: Substitution
   paired: boolean
   records: RecordOfDraw[]
+  mix?: SocialRound
   score?: Score
   review?: Review
   predictions: Record<ID, Prediction>
@@ -69,6 +116,8 @@ export type Game = Booking & {
   messageCount?: number
   messages?: { id: string; at: number; by: ID; text: string }[]
   seen?: Record<ID, string>
+  // Server-only read boundary after the actual post has been erased.
+  seenFloor?: Record<ID, string>
 }
 export type Cup = {
   id: ID
@@ -88,6 +137,7 @@ export type Notice = {
   title: string
   body: string
   game?: ID
+  chatBy?: ID
   audience?: ID[]
   read: ID[]
 }
@@ -100,7 +150,11 @@ export type Preferences = {
   // Zero denotes a Cloud roster that grows with approved requests.
   capacity: number
 }
+export type Poll = Booking & { id: ID; by: ID; starts: number; votes: Record<ID, boolean> }
 export type Group = {
+  concerns?: Concern[]
+  polls?: Poll[]
+  retainDays?: 90 | 365
   id: ID
   name: string
   owner: ID
@@ -129,10 +183,12 @@ export const archiveSize = (s: Space) =>
   s.gameBytes + s.chatBytes + s.photoBytes + s.receiptBytes + (s.styleBytes ?? 0)
 export type Passes = { mine: boolean; ready: Record<ID, number> }
 export type Board = {
+  hasBackup?: boolean
   passes?: Passes
   usageSharing?: boolean
   space?: Space
   archiveBudget?: number
+  host?: import('./release.js').Release
   latestDraw?: RecordOfDraw
   detail?: ID
   group: Group

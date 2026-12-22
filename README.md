@@ -10,9 +10,11 @@
 
 [![The live Padel Riot website with Create a squad, Try the demo and two pairs in the team reveal.](docs/screens/cover.png)](https://padelriot.app/)
 
-**[Crea tu grupo gratis durante la beta](https://cloud.padelriot.app/?lang=es#create)** · [Prueba la demo](https://padelriot.app/?lang=es#demo) · [Sortea las parejas](https://padelriot.app/?lang=es#draw) · [Instálalo en Cloudflare](https://padelriot.app/?lang=es#install)
+**[Crea tu grupo gratis durante la beta](https://cloud.padelriot.app/?lang=es#create)** · [Prueba la demo](https://padelriot.app/es/#demo) · [Sortea las parejas](https://padelriot.app/es/#draw) · [Instálalo en Cloudflare](https://padelriot.app/es/#install)
 
-[English](https://padelriot.app/?lang=en) · [Español](https://padelriot.app/?lang=es) · [Italiano](https://padelriot.app/?lang=it) · [Français](https://padelriot.app/?lang=fr) · [Português](https://padelriot.app/?lang=pt) · [Nederlands](https://padelriot.app/?lang=nl) · [Deutsch](https://padelriot.app/?lang=de) · [Svenska](https://padelriot.app/?lang=sv) · [Dansk](https://padelriot.app/?lang=da) · [Suomi](https://padelriot.app/?lang=fi)
+[English](https://padelriot.app/?lang=en) · [Español](https://padelriot.app/es/) · [Italiano](https://padelriot.app/?lang=it) · [Français](https://padelriot.app/?lang=fr) · [Português](https://padelriot.app/?lang=pt) · [Nederlands](https://padelriot.app/?lang=nl) · [Deutsch](https://padelriot.app/?lang=de) · [Svenska](https://padelriot.app/?lang=sv) · [Dansk](https://padelriot.app/?lang=da) · [Suomi](https://padelriot.app/?lang=fi)
+
+**Already running a squad?** [Read the changes](CHANGELOG.md) · [Upgrade and roll back](docs/upgrade.md) · [Safety and reporting](docs/conduct.md)
 
 The website, demo and app follow your browser language. Use the globe to change it on this device. Play in Spanish, reply in Swedish and let everyone see the same draw. Names and chat messages stay as you wrote them. Set your home time zone once. Book a court abroad and everyone sees the court time plus their own if it differs.
 

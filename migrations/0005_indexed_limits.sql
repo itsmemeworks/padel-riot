@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS `riot_limit_expiry` ON `riot_limits` (`until`);

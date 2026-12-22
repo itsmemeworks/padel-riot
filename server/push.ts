@@ -23,14 +23,42 @@ export function validPush(value: string) {
     return false
   }
 }
+// Never forward a canonical title or translation parameters to a lock
+// screen. These may contain private nicknames, court times or scorelines.
+const headings = new Set([
+  'Roster changed',
+  'Season closed',
+  'History added',
+  'Availability check',
+  'Booking updated',
+  'Result removed',
+  'Match cancelled',
+  'Line-up changed',
+  'The four are locked',
+  'Teams are locked',
+  'Your call',
+  'Score posted',
+  'Score challenged',
+  'Score confirmed',
+  'Join request',
+  'A new device joined',
+  'Admin handover',
+  'New organiser',
+  'Your test alert arrived',
+])
+export function notificationLabel(notice: Notice) {
+  const title = notice.copy?.title?.key ?? notice.title
+  if (notice.chatBy || title === '{0} in match chat') return 'Match chat'
+  if (title === '{0} is in' || title === '{0} can’t play') return 'Line-up changed'
+  return headings.has(title) ? title : 'Your squad has an update'
+}
 export async function sendPush(sub: PushSubscription, notice: Notice, group: string, keys: Keys) {
   if (!validPush(sub.endpoint)) return false
   const packet = await buildPushPayload(
     {
       data: {
         title: 'Padel Riot',
-        body: notice.title,
-        copy: notice.copy?.title ?? null,
+        body: notificationLabel(notice),
         game: notice.game || '',
         id: notice.id,
         group,

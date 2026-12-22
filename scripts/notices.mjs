@@ -7,9 +7,14 @@ const entries = Object.entries(JSON.parse(read('package-lock.json')).packages)
   .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
 const section = entries.map(([dir, meta]) => {
   const file = readdirSync(dir).find((file) => /^licen[sc]e(\.(md|txt))?$/i.test(file))
-  if (!file) throw Error('Review the licence for ' + dir)
+  // The npm package ships only data. Include the original upstream data licence.
+  const fallback =
+    dir === 'node_modules/@tesseract.js-data/eng' && meta.version === '1.0.0'
+      ? 'artwork/tessdata-LICENSE.txt'
+      : undefined
+  if (!file && !fallback) throw Error('Review the licence for ' + dir)
   const name = JSON.parse(read(join(dir, 'package.json'))).name
-  const body = read(join(dir, file))
+  const body = read(fallback ?? join(dir, file))
     .trim()
     .replace(/\r\n/g, '\n')
     .replace(/[ \t]+$/gm, '')

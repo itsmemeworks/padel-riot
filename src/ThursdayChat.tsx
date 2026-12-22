@@ -1,4 +1,4 @@
-import { tr } from './language'
+import { tr, language } from './language'
 import { MessageCircle } from 'lucide-react'
 import { type Player } from './display.js'
 import { Avatar, Share } from './ui.js'
@@ -171,7 +171,7 @@ export function ThursdayChat({ a, b, partners }: { a: Player; b: Player; partner
             {tr('Sample chat')}
             <Share
               key={a.id + b.id + partners}
-              text={website + sampleLink(a, b, partners)}
+              text={website + (language() === 'es' ? 'es/' : '') + sampleLink(a, b, partners)}
               label={tr('Share pair')}
             />
           </>

@@ -1,6 +1,21 @@
 # Release notes
 
-## On main
+## 0.2.0-beta.1 · Game night
+
+[Update an existing host](docs/upgrade.md) · [Keep a backup](docs/archives.md) · [See the Spanish preview](https://padelriot.app/es/)
+
+**Host instructions** — Client protocol 1. Keep a full backup, the previous build and configuration. Apply migrations through `0005_indexed_limits.sql` before switching the Worker. The new index covers expired rate limits. Node and the Pages installer run their own migrations. See the [restore and rollback steps](docs/archives.md#roll-back-safely).
+
+- Set an avatar as you join. Organisers can choose a starter photo until you take over. Switch light and dark themes during setup, see how long each story lasts and keep Next in the same place.
+- Plan a rematch, ask about a proposed start, chat before the four are confirmed and volunteer as a reserve. Add a second court to an eligible friendly when eight or more want to play.
+- Choose a social draw or a closer game, see the reason for each draw and replay the signed result. Form distinguishes a small sample from an established run.
+- See how your prediction did and how your result moved the table. Share a card with names and avatars or hide the players before sharing. The shared picture leaves out private access links.
+- Paste the whole Playtomic share, import a calendar event or read the time from a screenshot on your device. Check the details before saving. The players named on a provisional booking can still change.
+- Keep an unfinished score through a connection problem, avoid duplicate bookings and keep read receipts moving forward. A third set counts as a decider only when it starts level.
+- Use [player safety controls](docs/conduct.md), save a recovery link and check the installed host version from Admin. Existing squads keep their feature choices.
+- The public demo loads on demand. The downloadable practice copy works offline, including all ten languages.
+
+### Also in this release
 
 - [Start a free Cloud squad](https://cloud.padelriot.app/#create) directly from the website. Already invited? [Join or sign in](https://cloud.padelriot.app/#app). Open **My account → Cloud support** for private help.
 - [Compare Cloud and self-hosting](https://padelriot.app/#hosting), see match features during setup and practise organising before inviting anyone.

@@ -1,7 +1,7 @@
 import { stepView, useMode } from './Plan'
 import { LanguagePicker, tr, phrase, languageQuery } from './language'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { cloud, standalone, sourceUrl, deployment, showcase } from './edition'
+import { cloud, standalone, sourceUrl, deployment, showcase, sitePrefix } from './edition'
 import { upstream, website, cloudSite } from '../shared/source'
 import { GitHubMark } from './GitHubMark'
 import {
@@ -143,7 +143,7 @@ function Phone({ paused }: { paused: boolean }) {
           </div>
           <div className="phone-top">
             <span>
-              <img src="/logo.svg" alt="" />
+              <img src={sitePrefix + '/logo.svg'} alt="" />
               PADEL RIOT
             </span>
             <Bell size={19} />

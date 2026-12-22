@@ -64,7 +64,7 @@ export function CupForm() {
         </div>
       </div>
       <div className="flex">
-        <Stack g={g} list={active(g).map((p) => p.id)} />
+        <Stack profiles g={g} list={active(g).map((p) => p.id)} />
       </div>
       <p>
         {tr(
@@ -123,7 +123,7 @@ export function Cups({ id }: { id?: string }) {
                   <GoldCup />
                   <Burst />
                   <div className="champ">
-                    <Stack g={g} list={top} size={44} />
+                    <Stack profiles g={g} list={top} size={44} />
                     <b>
                       {phrase(
                         top.length === 1 ? '{0} wins the Cup!' : '{0} share the Cup!',
@@ -216,12 +216,14 @@ export function Cups({ id }: { id?: string }) {
                 m.score ? (
                   <Result key={m.id} m={m} />
                 ) : (
-                  <button key={m.id} className="person-row touch" onClick={() => go('match/' + m.id)}>
-                    <Stack g={g} list={m.slots} size={27} />
-                    <b>
-                      {pretty(m.day)} · {startLabel(m)}
-                    </b>
-                  </button>
+                  <div key={m.id} className="person-row touch linked-match">
+                    <Stack profiles g={g} list={m.slots} size={27} />
+                    <button type="button" className="match-target" onClick={() => go('match/' + m.id)}>
+                      <b>
+                        {pretty(m.day)} · {startLabel(m)}
+                      </b>
+                    </button>
+                  </div>
                 ),
               )}
             </section>

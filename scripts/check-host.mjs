@@ -5,10 +5,15 @@ import { once } from 'node:events'
 import { DatabaseSync } from 'node:sqlite'
 import { mkdtempSync, rmSync, statSync, copyFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { execFileSync, spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { setTimeout as delay } from 'node:timers/promises'
+// Optional trusted previous checkout. Create and save data with its actual
+// executable, then open that snapshot on this revision and test a rollback.
+const previous =
+  process.argv[2] === '--previous' && process.argv[3] ? resolve(process.argv[3]) : undefined
+let release = previous ?? process.cwd()
 const tmp = mkdtempSync(join(tmpdir(), 'riot-host-'))
 const dir = join(tmp, 'first'),
   recover = join(tmp, 'restored'),
@@ -30,13 +35,18 @@ const vars = (data) => ({
 })
 function run(data, script, ...args) {
   return execFileSync(process.execPath, ['scripts/' + script + '.mjs', ...args], {
+    cwd: release,
     env: vars(data),
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   })
 }
 async function start(data) {
-  child = spawn(process.execPath, ['build/server/node.js'], { env: vars(data), stdio: 'ignore' })
+  child = spawn(process.execPath, ['build/server/node.js'], {
+    cwd: release,
+    env: vars(data),
+    stdio: 'ignore',
+  })
   for (let i = 0; i < 100; i++) {
     if (child.exitCode != null) throw Error('Host stopped. Build the app before running the smoke test.')
     try {
@@ -170,6 +180,7 @@ try {
   assert.throws(() => run(dir, 'snapshot', 'backup', file))
   if (process.platform !== 'win32') assert.equal(statSync(file).mode & 0o077, 0)
   await stop()
+  release = process.cwd()
   const missing = join(tmp, 'missing.sqlite')
   copyFileSync(file, missing)
   const broken = new DatabaseSync(missing)
@@ -186,6 +197,9 @@ try {
   assert.throws(() => run(recover, 'snapshot', 'restore', file))
   copyFileSync(join(dir, 'host.json'), join(recover, 'host.json'))
   await start(recover)
+  const cfg = await (await fetch(url + '/api/config')).json()
+  assert.equal(cfg.version, JSON.parse(readFileSync('package.json', 'utf8')).version)
+  assert.equal(cfg.api, 1)
   const restored = await api(200)
   assert.deepEqual(restored.lobby.groups.map((g) => g.name).sort(), ['Fridays', 'Wednesdays'])
   assert.equal((await api(200, undefined, '?group=' + id)).board.me, one.board.me)
@@ -202,6 +216,20 @@ try {
   assert.equal(media.audio.length, 1)
   assert.equal(media.audio[0] === kit.audio[0], true)
   await api(400, create('Reused after restore', second))
+  if (previous) {
+    await stop()
+    release = previous
+    const rollback = join(tmp, 'rollback')
+    run(rollback, 'snapshot', 'restore', file)
+    copyFileSync(join(dir, 'host.json'), join(rollback, 'host.json'))
+    await start(rollback)
+    const prior = await api(200, undefined, historyQuery, 'gzip', true)
+    assert.deepEqual(prior.board.group.games, active.board.group.games)
+    assert.deepEqual(prior.board.group.style, kit.style)
+    assert.equal(prior.board.me, one.board.me)
+    assert.deepEqual((await api(200)).lobby.groups.map((g) => g.name).sort(), ['Fridays', 'Wednesdays'])
+    console.log('Previous release → upgrade → rollback verified on isolated host copies.')
+  }
   cookie.clear()
   await api(403, undefined, '?group=' + id)
   console.log(

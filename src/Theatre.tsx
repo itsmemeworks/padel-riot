@@ -600,7 +600,8 @@ export function Theatre({
         <div>
           <button
             className="show-action"
-            aria-label={sound ? tr('Mute draw') : tr('Enable draw sound')}
+            aria-label={sound ? tr('Sound on') : tr('Sound off')}
+            title={sound ? tr('Mute draw') : tr('Enable draw sound')}
             aria-pressed={sound}
             onClick={() => {
               if (!sound) {

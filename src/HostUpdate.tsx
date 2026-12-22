@@ -76,3 +76,84 @@ export function HostUpdate() {
     </div>
   )
 }
+
+import { upstream } from '../shared/source.js'
+import { version, type Update } from '../shared/release.js'
+import { phrase } from './language'
+export function HostRelease() {
+  const { board, send, busy } = useClub()
+  const [update, show] = useState<Update>()
+  const [checking, set] = useState(false)
+  const host = board.host
+  if (!host) return null
+  const check = async () => {
+    set(true)
+    try {
+      show((await send({ op: 'checkRelease' }))?.update)
+    } finally {
+      set(false)
+    }
+  }
+  const next = update?.latest
+  return (
+    <section className="card stack host-release">
+      <div className="card-head">
+        <h2>
+          <RefreshCw />
+          {tr('Server updates')}
+        </h2>
+        <b>v{host.version}</b>
+      </div>
+      <small>
+        {phrase('Client protocol {0}', host.api)} · {phrase('Browser version {0}', version)}
+      </small>
+      <p>
+        {tr(
+          'Refreshing loads what your host has installed. The host installs server updates after a backup.',
+        )}
+      </p>
+      {host.version !== version && (
+        <p className="hint">{tr('Refresh to load the installed version.')}</p>
+      )}
+      <button className="btn soft" disabled={checking || busy} onClick={check}>
+        {checking ? tr('Checking…') : tr('Check for updates')}
+      </button>
+      <small>{tr('Only this check contacts GitHub from your server. No squad details are sent.')}</small>
+      {update && (
+        <div className="stack release-result" role="status">
+          <b>
+            {!next
+              ? tr('No published release found.')
+              : update.newer
+                ? phrase('Version {0} available', next.version)
+                : tr('No newer release found.')}
+          </b>
+          {next && (
+            <>
+              <span>{phrase('Client protocol {0}', next.api)}</span>
+              {next.api !== host.api && (
+                <span>{tr('Check client compatibility before upgrading.')}</span>
+              )}
+              <a
+                className="plain"
+                target="_blank"
+                rel="noopener noreferrer"
+                href={upstream + '/releases/tag/v' + next.version}
+              >
+                {tr('Release notes')}
+              </a>
+            </>
+          )}
+        </div>
+      )}
+      <a
+        className="plain align-start"
+        target="_blank"
+        rel="noopener noreferrer"
+        href={upstream + '/blob/main/docs/upgrade.md'}
+      >
+        {tr('Backup and upgrade guide')}
+      </a>
+    </section>
+  )
+}

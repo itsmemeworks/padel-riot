@@ -44,7 +44,7 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
     expect(data.board.usageSharing).toBe(hosted ? undefined : false)
     expect(data.board.group.players).toHaveLength(1)
     await signed.goto(recovery)
-    await expect(signed.getByRole('heading', { name: 'Recover organiser access' })).toBeVisible()
+    await expect(signed.getByRole('heading', { name: 'Recover access' })).toBeVisible()
     expect(
       await signed.evaluate(() =>
         JSON.stringify([history.state, sessionStorage, localStorage, location.href]),

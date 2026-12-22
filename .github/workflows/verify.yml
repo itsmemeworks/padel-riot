@@ -67,7 +67,7 @@ jobs:
   browser:
     name: Browser journeys
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -79,11 +79,12 @@ jobs:
       - run: npm ci
       - run: npx --no-install playwright install --with-deps chromium webkit
       - run: npm run test:e2e
+      - run: npm run build:website -- --pages && node scripts/riot-pages.mjs
       - name: Package the tested website
         if: github.repository == 'itsmemeworks/padel-riot' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
-          path: build/website
+          path: build/pages
 
   website:
     name: Publish the website

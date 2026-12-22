@@ -9,3 +9,7 @@ declare const __RIOT_DEPLOY_URL__: string
 export const deployment = typeof __RIOT_DEPLOY_URL__ !== 'undefined' ? __RIOT_DEPLOY_URL__ : ''
 // Only the published demo has a Cloudflare link. The downloaded demo stays offline.
 export const showcase = standalone && Boolean(deployment)
+// The GitHub Pages mirror is served below /padel-riot. No other edition
+// changes its URL base, including standalone file downloads.
+declare const __RIOT_MOUNT__: string
+export const sitePrefix = typeof __RIOT_MOUNT__ !== 'undefined' ? __RIOT_MOUNT__ : ''

@@ -26,6 +26,7 @@ export type Changes = {
   removePhotos: string[]
   style?: { body: string; audio?: string } | null
   clearChat?: boolean
+  prune?: ChatExpiry
   clearPhotos?: boolean
   destroy?: boolean
   // Only cloud deployments use the membership tables.
@@ -35,6 +36,23 @@ export function changes(): Changes {
   return { matches: [], chats: [], draws: [], photos: [], removePhotos: [] }
 }
 const query = (sql: string, ...args: Value[]): Query => ({ sql, args })
+export type ChatExpiry = { before: number; excluding?: string[] }
+// Remove complete threads only. A new post protects the entire conversation,
+// even if the match was played years ago. Ignore ongoing and disputed games.
+const olderThreads = `squad=? AND game NOT IN (SELECT value FROM json_each(?)) AND game IN (
+ SELECT game FROM riot_matches WHERE squad=? AND starts<? AND
+ (resolves IS NULL OR resolves<=?) AND json_type(body,'$.score')='object'
+) AND NOT EXISTS(SELECT 1 FROM json_each(riot_chats.body,'$.messages')
+  WHERE coalesce(json_extract(value,'$.at'),?)>=?)`
+const expiryArgs = (id: string, { before, excluding }: ChatExpiry): Value[] => [
+  id,
+  JSON.stringify(excluding ?? []),
+  id,
+  before,
+  before,
+  before,
+  before,
+]
 // Guard every write with the same old revision. The header update runs
 // last. No other writer can interleave inside a SQLite transaction / D1 batch.
 function commit(id: string, rev: number, body: string, delta: Changes) {
@@ -60,6 +78,7 @@ function commit(id: string, rev: number, body: string, delta: Changes) {
         rev,
       ),
       query('DELETE FROM cloud_members WHERE ' + filter + ' AND ' + guard, ...params, id, rev),
+      query('DELETE FROM cloud_support WHERE ' + filter + ' AND ' + guard, ...params, id, rev),
     )
   }
   if (delta.destroy) {
@@ -83,6 +102,15 @@ function commit(id: string, rev: number, body: string, delta: Changes) {
       )
     }
     if (delta.clearChat) clear('riot_chats')
+    else if (delta.prune)
+      jobs.push(
+        query(
+          'DELETE FROM riot_chats WHERE ' + olderThreads + ' AND ' + guard,
+          ...expiryArgs(id, delta.prune),
+          id,
+          rev,
+        ),
+      )
     if (delta.clearPhotos) clear('riot_photos')
     for (const p of delta.removePhotos)
       jobs.push(query('DELETE FROM riot_photos WHERE squad=? AND player=? AND ' + guard, id, p, id, rev))
@@ -130,16 +158,29 @@ export function groupStore(driver: Driver) {
   const one = async <T>(q: Query): Promise<T | undefined> => (await driver.all<T>(q))[0]
   return {
     // Tombstones count too. Changing a secret or deleting a club must never reopen the installer.
+    expired: async (id: string, policy: ChatExpiry) =>
+      (await one<{ count: number; bytes: number }>(
+        query(
+          'SELECT count(*) AS count, coalesce(sum(length(CAST(body AS BLOB))),0) AS bytes FROM riot_chats WHERE ' +
+            olderThreads,
+          ...expiryArgs(id, policy),
+        ),
+      ))!,
     occupied: async () => !!(await one(query('SELECT 1 FROM riot_groups LIMIT 1'))),
     // Read the most recent committed counters and totals in one snapshot.
     // Revocation or switching to a new sharing key invalidates queued work.
     usage: (id: string, at: number, key: string) =>
-      one<{ matches: number; confirmed: number; rev: number; counts: string }>(
+      one<{ matches: number; confirmed: number; visits: number; rev: number; counts: string }>(
         query(
           `SELECT g.rev,json_extract(g.body,'$.usage') AS counts,
         (SELECT count(*) FROM riot_matches m WHERE m.squad=g.id AND m.starts IS NOT NULL) AS matches,
-        (SELECT count(*) FROM riot_matches m WHERE m.squad=g.id AND m.starts IS NOT NULL AND (m.resolves IS NULL OR m.resolves<=?)) AS confirmed
+        (SELECT count(*) FROM riot_matches m WHERE m.squad=g.id AND m.starts IS NOT NULL AND (m.resolves IS NULL OR m.resolves<=?)) AS confirmed,
+        (SELECT min(2,count(DISTINCT json_extract(m.body,'$.day'))) FROM riot_matches m
+          WHERE m.squad=g.id AND m.starts IS NOT NULL AND (m.resolves IS NULL OR m.resolves<=?)
+            AND coalesce(json_extract(m.body,'$.imported'),0)=0
+            AND json_type(m.body,'$.score')='object') AS visits
        FROM riot_groups g WHERE g.id=? AND json_extract(g.body,'$.reporting.token')=?`,
+          at,
           at,
           id,
           key,
@@ -148,7 +189,7 @@ export function groupStore(driver: Driver) {
     read: (id: string) => one<Row>(query('SELECT id,rev,body FROM riot_groups WHERE id=?', id)),
     revision: async (id: string) =>
       (await one<{ rev: number }>(query('SELECT rev FROM riot_groups WHERE id=?', id)))?.rev,
-    insert: async (id: string, body: string, key: string | null) =>
+    insert: async (id: string, body: string, key: string | null, portrait?: [string, string]) =>
       (await driver.batch([
         query(
           'INSERT OR IGNORE INTO riot_groups(id,rev,body,bootstrap) VALUES (?,1,?,?)',
@@ -156,6 +197,19 @@ export function groupStore(driver: Driver) {
           body,
           key,
         ),
+        // Both writes share a transaction. A consumed installation code
+        // cannot leave a photo behind when the header insert is ignored.
+        ...(portrait
+          ? [
+              query(
+                'INSERT INTO riot_photos(squad,player,body) SELECT id,?,? FROM riot_groups WHERE id=? AND rev=1 AND body=?',
+                portrait[0],
+                portrait[1],
+                id,
+                body,
+              ),
+            ]
+          : []),
       ])) === 1,
     save: async (id: string, rev: number, body: string, delta = changes()) =>
       (await driver.batch(commit(id, rev, body, delta))) === 1,
@@ -217,12 +271,25 @@ export function groupStore(driver: Driver) {
         ),
       )
     },
+    // Only structural fields for recent form. Avoid loading links,
+    // chats, unconfirmed predictions, or years of previous match data.
+    recentResults: (id: string, before: number, now: number) =>
+      driver.all<{ starts: number; slots: string; score: string }>(
+        query(
+          `SELECT starts,json_extract(body,'$.slots') AS slots,json_extract(body,'$.score') AS score
+         FROM riot_matches WHERE squad=? AND starts<? AND (resolves IS NULL OR resolves<=?)
+         ORDER BY starts DESC,game LIMIT 120`,
+          id,
+          before,
+          now,
+        ),
+      ),
     // Rotation only requires the four on court and the players who took
     // a turn out. Don't pull old predictions, links, scores or messages.
     turns: (id: string, before: number, after: string, limit: number) =>
-      driver.all<{ game: string; starts: number; slots: string; rested: string }>(
+      driver.all<{ game: string; starts: number; slots: string; rested: string; mix: string | null }>(
         query(
-          `SELECT game,starts,json_extract(body,'$.slots') AS slots,json_extract(body,'$.rested') AS rested
+          `SELECT game,starts,json_extract(body,'$.slots') AS slots,json_extract(body,'$.rested') AS rested,json_extract(body,'$.mix') AS mix
         FROM riot_matches WHERE squad=? AND game>? AND starts<? ORDER BY game LIMIT ?`,
           id,
           after,
@@ -265,14 +332,17 @@ export function groupStore(driver: Driver) {
   }
 }
 export type Store = ReturnType<typeof groupStore>
-export function d1Store(db: D1Database): Store {
+export function d1Store(db: D1Database, measure?: (meta: D1Result['meta']) => void): Store {
   const prepare = ({ sql, args }: Query) => db.prepare(sql).bind(...args)
   return groupStore({
     async all<T>(stmt: Query) {
-      return (await prepare(stmt).all<T>()).results
+      const result = await prepare(stmt).all<T>()
+      measure?.(result.meta)
+      return result.results
     },
     async batch(stmts) {
       const result = await db.batch(stmts.map(prepare))
+      if (measure) for (const row of result) measure(row.meta)
       return result.at(-1)!.meta.changes
     },
   })

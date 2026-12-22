@@ -1,3 +1,4 @@
+import { PlayerNames } from './PlayerLink'
 import { useState } from 'react'
 import { hello, quip } from './SquadStyle'
 import { YourTime, courtHours } from './TimeZone'
@@ -33,7 +34,6 @@ import {
   counts,
   hasFour,
   name,
-  names,
   player,
   pretty,
   responded,
@@ -46,6 +46,8 @@ import { type Stats, leaderboard, targets } from '../shared/stats.js'
 import { useClub } from './context'
 import { Avatar, Ball, Stack, FormDots, Meter, Tabs, Select } from './ui.js'
 import { Page } from './Club'
+import { Availability } from './Availability'
+import { openPolls } from '../shared/schedule'
 
 export function statusOf(g: Group, m: Game, me: ID, now: number) {
   if (confirmed(m, now)) return tr('Confirmed')
@@ -54,18 +56,19 @@ export function statusOf(g: Group, m: Game, me: ID, now: number) {
   if (m.paired && m.starts <= now) return tr('Needs a score')
   if (m.paired) return m.predictions[me] ? tr('Prediction saved') : tr('Predict the score')
   if (hasFour(m)) return tr('Choose teams')
-  if (available(g, m).length >= 4) return tr('Draw ready')
+  if (available(g, m).length >= (m.secondCourt ? 8 : 4)) return tr('Draw ready')
   return tr('{0} / {1} replies', responded(g, m), active(g).length)
 }
 export function RSVP({ m }: { m: Game }) {
-  const { me, move, now, busy } = useClub()
+  const { me, move, now, busy, g } = useClub()
+  const other = m.session && g.games.find((x) => x.id === m.session?.other)
   const ans = m.answers[me]
   if (m.score || (m.starts <= now && (m.paired || m.starts + m.minutes * 60000 <= now))) return null
   async function vote(yes: boolean) {
     if (ans === yes) return
     if (
       !yes &&
-      m.slots.includes(me) &&
+      (m.slots.includes(me) || other?.slots.includes(me)) &&
       !confirm(
         tr(
           'Give up your place? The next reserve will step in. Rejoining puts you at the back of the queue.',
@@ -104,8 +107,8 @@ export function Result({ m }: { m: Game }) {
   const summary = counts(m.score)
   const ok = confirmed(m, now)
   return (
-    <button className="result touch" onClick={() => go('match/' + m.id)}>
-      <div className="side-by">
+    <article className="result touch linked-match">
+      <button type="button" className="side-by match-target" onClick={() => go('match/' + m.id)}>
         <small>
           {pretty(m.day)} · {m.day.slice(0, 4)}
         </small>
@@ -118,11 +121,13 @@ export function Result({ m }: { m: Game }) {
         ) : (
           <CheckCircle2 size={16} className="good" />
         )}
-      </div>
+      </button>
       {[0, 1].map((i) => (
         <div key={i} className={'score-row ' + (summary.winner === i ? 'win' : '')}>
-          <Stack g={g} list={m.slots.slice(i * 2, i * 2 + 2)} size={25} />
-          <b>{names(g, m.slots.slice(i * 2, i * 2 + 2))}</b>
+          <Stack profiles g={g} list={m.slots.slice(i * 2, i * 2 + 2)} size={25} />
+          <b>
+            <PlayerNames ids={m.slots.slice(i * 2, i * 2 + 2)} />
+          </b>
           {m.score!.sets.map((s, j) => (
             <span key={j} className={s[i] > s[1 - i] ? 'better' : ''}>
               {s[i]}
@@ -130,7 +135,7 @@ export function Result({ m }: { m: Game }) {
           ))}
         </div>
       ))}
-    </button>
+    </article>
   )
 }
 export function Table({
@@ -171,10 +176,13 @@ export function Table({
           <span>{s.total}</span>
           <span>{s.wins}</span>
           <span className="extra">{points ? s.setDiff : s.losses}</span>
-          <b>{points ? s.points : s.total ? s.rate + '%' : '—'}</b>
+          <b>{points ? s.points : s.total ? s.rate + '%' + (s.total < 5 ? '*' : '') : '—'}</b>
           <FormDots values={s.form} />
         </button>
       ))}
+      {!points && rows.some((r) => r.total > 0 && r.total < 5) && (
+        <small className="sample-note">* {tr('Provisional · Fewer than 5 matches')}</small>
+      )}
     </div>
   )
 }
@@ -202,21 +210,23 @@ export function Next({ m }: { m: Game }) {
           <MapPin />
           {[m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}
         </span>
-        <span className="hero-who">
-          {!!list.length && <Stack g={g} list={list} size={32} limit={5} />}
-          <b>{locked ? statusOf(g, m, me, now) : tr('{0} of {1} in', yes.length, active(g).length)}</b>
-        </span>
       </button>
+      <span className="hero-who">
+        {!!list.length && <Stack profiles g={g} list={list} size={32} limit={5} />}
+        <b>{locked ? statusOf(g, m, me, now) : tr('{0} of {1} in', yes.length, active(g).length)}</b>
+      </span>
       <div className="button-row">
         {m.answers[me] === undefined && m.starts > now ? <RSVP m={m} /> : null}
         <button
           className={'btn ' + (m.answers[me] !== undefined ? 'primary' : 'ghost')}
           onClick={() => go('match/' + m.id)}
         >
-          {!locked && yes.length >= 4 && (m.answers[me] || m.by === me || me === g.owner) ? (
+          {!locked &&
+          yes.length >= (m.secondCourt ? 8 : 4) &&
+          (m.answers[me] || m.by === me || me === g.owner) ? (
             <>
               <Shuffle />
-              {tr('Draw the four')}
+              {m.secondCourt ? tr('Lock both courts') : tr('Draw the four')}
             </>
           ) : locked && m.paired && m.starts > now && !m.predictions[me] ? (
             tr('Make a prediction')
@@ -224,7 +234,7 @@ export function Next({ m }: { m: Game }) {
             tr('View match')
           )}
         </button>
-        {g.settings.chat && m.answers[me] !== undefined && (
+        {g.settings.chat && (
           <button className="btn ghost" onClick={() => go('chat/' + m.id)}>
             <MessageCircle />
             {phrase(
@@ -258,12 +268,12 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
         {phrase('Matches played since the last turn out{0}.', m ? ' ' + tr('before this booking') : '')}
       </p>
       {order.slice(0, full ? undefined : 5).map((r) => (
-        <div className="rot-row" key={r.id}>
+        <button type="button" className="rot-row touch" key={r.id} onClick={() => go('player/' + r.id)}>
           <Avatar p={player(g, r.id)} size={30} />
           <b>{name(g, r.id)}</b>
           <Meter value={r.run / scale} />
           <strong>{r.run}</strong>
-        </div>
+        </button>
       ))}
       {full && (
         <p className="explain">
@@ -318,7 +328,7 @@ function OnForm({ rows }: { rows: Stats[] }) {
   )
 }
 export function Home() {
-  const { g, games, now, me, go, admin } = useClub()
+  const { g, games, now, me, go, admin, board, demo } = useClub()
   const [seed, shuffleGreeting] = useState(() => Math.floor(Math.random() * 99999))
   const joke = quip(g, me, seed)
   const list = upcoming(g),
@@ -381,9 +391,18 @@ export function Home() {
             )}
           </button>
         )}
+        {!admin && !demo && !board.hasBackup && !games.length && (
+          <button className="hint pending" onClick={() => go('devices')}>
+            <ShieldCheck />
+            {tr('Keep access if you lose your phone')}
+          </button>
+        )}
+        {!!next && <Availability first />}
         <div className="dashboard">
           {next ? (
             <Next m={next} />
+          ) : openPolls(g, now).length ? (
+            <Availability first />
           ) : (
             <section className="hero-card empty-hero">
               <div className="match-lines" />
@@ -392,11 +411,27 @@ export function Home() {
                 <CalendarDays />
                 {tr('Next match')}
               </span>
-              <h2>{tr('Get a date in.')}</h2>
-              <p>{tr('Paste a booking or add the details yourself.')}</p>
-              <button className="btn primary" onClick={() => go('book')}>
-                {tr('Add a match')}
-              </button>
+              <h2>{games.length ? tr('Same time next week?') : tr('Get a date in.')}</h2>
+              <span className="hero-who">
+                <Stack profiles g={g} list={active(g).map((p) => p.id)} size={32} limit={5} />
+                {tr('{0} players', count)}
+              </span>
+              <p>
+                {games.length
+                  ? tr('Book the court first. Old links, players and replies won’t carry over.')
+                  : tr('Paste a booking or add the details yourself.')}
+              </p>
+              <div className="button-row">
+                <button
+                  className="btn primary"
+                  onClick={() => go(games.length ? 'rematch/' + games[0].id : 'book')}
+                >
+                  {games.length ? tr('Plan a rematch') : tr('Add a match')}
+                </button>
+                <button className="btn ghost" onClick={() => go('ask')}>
+                  {tr('Ask who’s free')}
+                </button>
+              </div>
             </section>
           )}
           <RotationBox m={next} />
@@ -670,6 +705,7 @@ export function Matches() {
           </button>
         )}
       </div>
+      {tab === 'next' && <Availability />}
       {tab === 'results' ? (
         <ResultArchive />
       ) : (
@@ -681,21 +717,30 @@ export function Matches() {
               </div>
             ) : (
               <section className="card stack" key={m.id}>
-                <button className="stack touch fixture" onClick={() => go('match/' + m.id)}>
-                  <div className="side-by">
+                <div className="stack touch fixture linked-match">
+                  <button
+                    type="button"
+                    className="side-by match-target"
+                    onClick={() => go('match/' + m.id)}
+                  >
                     <b>
                       {pretty(m.day)} · {startLabel(m)}
                     </b>
                     <span className="flag">{statusOf(g, m, me, now)}</span>
-                  </div>
+                  </button>
                   <p>{[m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}</p>
                   <div className="flex">
-                    <Stack g={g} list={m.slots.length ? m.slots : available(g, m)} />
-                    {m.paired
-                      ? tr('{0} vs {1}', names(g, m.slots.slice(0, 2)), names(g, m.slots.slice(2)))
-                      : tr('{0} available', available(g, m).length)}
+                    <Stack profiles g={g} list={m.slots.length ? m.slots : available(g, m)} />
+                    {m.paired ? (
+                      <b>
+                        <PlayerNames ids={m.slots.slice(0, 2)} /> <span>vs</span>{' '}
+                        <PlayerNames ids={m.slots.slice(2)} />
+                      </b>
+                    ) : (
+                      tr('{0} available', available(g, m).length)
+                    )}
                   </div>
-                </button>
+                </div>
                 <div className="button-row">
                   <button className="btn soft" onClick={() => go('match/' + m.id)}>
                     {tr('View match')}

@@ -1,3 +1,5 @@
+import { Conduct } from './Safety'
+import { ThemeSwitch, useTheme } from './Theme'
 import { stepView } from './Plan'
 import { useLanguage, problemText, locale, LanguagePicker, tr, phrase } from './language'
 import { useEffect, useState, useRef, useCallback, type FormEvent, type ReactNode } from 'react'
@@ -36,11 +38,12 @@ export default function App({ route }: { route: string }) {
     return <Live key={id} id={id} path={route.split('/').slice(2).join('/')} />
   return <Launcher key={route} route={route} />
 }
-function Gateway({ children }: { children: ReactNode }) {
+export function Gateway({ children }: { children: ReactNode }) {
   return (
-    <main className="entry app">
+    <main className={useTheme() ? 'entry app' : 'entry app day'}>
       <header>
         <Brand />
+        <ThemeSwitch />
         <LanguagePicker />
         <a className="btn soft compact" href="#demo">
           <Play />
@@ -190,7 +193,7 @@ function Launcher({ route }: { route: string }) {
     ? {
         join: tr('Join the squad'),
         device: tr('Link this device'),
-        recover: tr('Recover organiser access'),
+        recover: tr('Recover access'),
       }[deep.kind]
     : route === 'create'
       ? single === 'claimed'
@@ -224,7 +227,7 @@ function Launcher({ route }: { route: string }) {
                       )
                     : route === 'create'
                       ? tr('Use the setup link from your host to start a squad, or try a practice run.')
-                      : tr('Open an existing squad, paste your invite or sign in with a device link.')}
+                      : tr('Paste your invitation, device link or private recovery link.')}
                 </p>
                 <label>
                   {tr('Private link')}
@@ -236,6 +239,24 @@ function Launcher({ route }: { route: string }) {
                     onChange={(e) => setLink(e.target.value)}
                   />
                 </label>
+                <details className="returning">
+                  <summary>{tr('I’ve played here before')}</summary>
+                  <p>
+                    {tr(
+                      'On a device where you’re signed in, open My devices and choose Link another device. Paste that link above.',
+                    )}
+                  </p>
+                  <p>
+                    {tr(
+                      'Lost every device? Paste your private recovery link. An invite or a nickname can’t unlock an existing profile.',
+                    )}
+                  </p>
+                </details>
+                {cloud && (
+                  <a className="plain align-start" href="#help">
+                    {tr('Help without signing in')}
+                  </a>
+                )}
               </>
             ) : (
               <div className="hint">
@@ -247,7 +268,7 @@ function Launcher({ route }: { route: string }) {
                         'Only link a device you trust. This signs you in to your existing player profile.',
                       )
                     : tr(
-                        'This signs the organiser out on all other devices and replaces the recovery link. Continue only if you own this squad.',
+                        'Recovery signs you out everywhere else and replaces your private link. Continue only for your own profile.',
                       )}
               </div>
             )}
@@ -265,6 +286,7 @@ function Launcher({ route }: { route: string }) {
               </label>
             )}
             {deep?.kind === 'join' && cloud && <BetaIntro />}
+            {deep?.kind === 'join' && <Conduct />}
             {(deep || link) && (
               <button className="btn primary" disabled={busy}>
                 {busy
@@ -586,13 +608,18 @@ function Live({ id, path }: { id: string; path: string }) {
     return (
       <Gateway>
         <div className="label">
-          <KeyRound /> {tr('Organiser recovery')}
+          <KeyRound />{' '}
+          {board.me === board.group.owner ? tr('Organiser recovery') : tr('Personal recovery link')}
         </div>
         <h1>{tr('Save your private link.')}</h1>
         <p>
-          {tr(
-            'If you lose your last device, this is how you get back in. Anyone with this link can become the organiser. Save it in your password manager and keep it out of the group chat.',
-          )}
+          {board.me !== board.group.owner
+            ? tr(
+                'Save this in your password manager. If you lose every device, it restores your profile and signs out the old devices. Never share it.',
+              )
+            : tr(
+                'If you lose your last device, this is how you get back in. Anyone with this link can become the organiser. Save it in your password manager and keep it out of the group chat.',
+              )}
         </p>
         <Share copy text={recovery} label={tr('Copy recovery link')} />
         <button

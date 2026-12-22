@@ -1,3 +1,4 @@
+import { PlayerLink, PlayerNames } from './PlayerLink'
 import { courtLabel } from './display.js'
 import { locale, tr, phrase } from './language'
 import { useEffect, useState, useRef } from 'react'
@@ -12,6 +13,7 @@ import {
   ShieldCheck,
   Shuffle,
   SmilePlus,
+  Share2,
   ThumbsUp,
   Trash2,
   Users,
@@ -29,7 +31,6 @@ import {
   player,
   pretty,
   responded,
-  scoreLine,
   startLabel,
   city,
   utcLabel,
@@ -41,13 +42,16 @@ import {
 import { currentCup, lineup, splits, verifyRecords } from '../shared/rotation.js'
 import { callOptions } from '../shared/identity.js'
 import { isEmoji, round } from '../shared/play.js'
-import { predictPoints, record } from '../shared/stats.js'
+import { PostFlag } from './Safety'
+import { seriesFor, recap } from '../shared/match-story.js'
+import { record } from '../shared/stats.js'
 import { Page } from './Club'
 import { RSVP, statusOf, RotationBox } from './Home'
 import { courtHours, YourTime } from './TimeZone'
+import { draft, draftKey, saveDraft } from './scoreDraft'
 import { ScoreEditor } from './Booking'
 import { useClub } from './context'
-import { Avatar, Stack, Toggle, Share, Tabs, FormDots, download, counted } from './ui.js'
+import { Avatar, Stack, Toggle, Tabs, FormDots, download, counted } from './ui.js'
 const date = (at: number, timeZone = zone) =>
   new Date(at).toLocaleString(locale(), { timeZone, dateStyle: 'medium', timeStyle: 'medium' }) +
   ' · ' +
@@ -56,7 +60,11 @@ const date = (at: number, timeZone = zone) =>
   utcLabel(at, timeZone) +
   ')'
 type Kind = RecordOfDraw['kind']
+import { Reserves, SwapLabel } from './Reserve'
+import { roundOf } from '../shared/draw-options.js'
 const verbs = (): Record<Kind, string> => ({
+  mix: tr('Social eight'),
+  closer: tr('Close game'),
   manual: tr('Set the pairs'),
   shuffle: tr('Random team draw'),
   rotation: tr('Rotation'),
@@ -105,25 +113,34 @@ function People({ m }: { m: Game }) {
 }
 function LockFour({ m }: { m: Game }) {
   const { g, me, now, move, busy, admin } = useClub()
-  const [mode, setMode] = useState<'rotation' | 'lottery'>('rotation')
+  const [pick, setMode] = useState<'rotation' | 'lottery' | 'mix'>('rotation')
   const [friendly, setFriendly] = useState(false)
+  const [cutoff, deadline] = useState<undefined | 0 | 30 | 60>()
   const yes = available(g, m),
     missing = active(g).length - responded(g, m)
   const cup = currentCup(g, now),
-    countsCup = cup && m.starts >= cup.at
-  const option = yes.length >= 4 ? lineup(g, m, false, friendly, now) : undefined
+    countsCup = !m.secondCourt && cup && m.starts >= cup.at
+  const places = m.secondCourt ? 8 : 4
+  const canMix = !m.secondCourt && yes.length === 8 && (!countsCup || friendly)
+  const mode = pick === 'mix' && !canMix ? 'rotation' : pick
+  const option = yes.length >= places ? lineup(g, m, false, !!m.secondCourt || friendly, now) : undefined
   return (
     <section className="card stack">
       <h2>
         <Shuffle />
-        {tr('Pick the four')}
+        {m.secondCourt ? tr('Two courts') : tr('Pick the four')}
       </h2>
+      {m.secondCourt && (
+        <small>
+          {tr('One reply, eight players and a shared reserve list. Separate scores. Friendlies only.')}
+        </small>
+      )}
       {!option ? (
         <p>
           {phrase(
             '{0} more {1} needed. {2}',
-            4 - yes.length,
-            yes.length === 3 ? tr('player') : tr('players'),
+            places - yes.length,
+            yes.length === places - 1 ? tr('player') : tr('players'),
             missing > 0 ? tr('{0} yet to reply.', missing) : tr('Check who can make it.'),
           )}
         </p>
@@ -147,6 +164,7 @@ function LockFour({ m }: { m: Game }) {
               options={[
                 ['rotation', tr('Rotation')],
                 ['lottery', tr('Random')],
+                ...(canMix ? [['mix', tr('Social eight')] as const] : []),
               ]}
             />
           )}
@@ -160,11 +178,42 @@ function LockFour({ m }: { m: Game }) {
             <p className="error">
               {phrase('{0} Switch off the Cup for a friendly.', tr(option.reason))}
             </p>
+          ) : m.secondCourt ? (
+            <div className="choice-block stack">
+              {mode === 'rotation' && (
+                <>
+                  <b>
+                    {m.court} · <PlayerNames ids={option.four} separator=", " />
+                  </b>
+                  <b>
+                    {m.secondCourt} · <PlayerNames ids={option.queue.slice(0, 4)} separator=", " />
+                  </b>
+                  {option.queue.length > 4 && (
+                    <small>
+                      {phrase('Reserves in order · {0}', names(g, option.queue.slice(4), ', '))}
+                    </small>
+                  )}
+                </>
+              )}
+              {mode === 'lottery' && (
+                <b>
+                  {tr('Random')} · {m.court} + {m.secondCourt}
+                </b>
+              )}
+            </div>
+          ) : mode === 'mix' ? (
+            <p className="hint">
+              {tr(
+                'Same eight for 14 games. Play seven, partner everyone once and face each player twice. You may sit out two in a row. Locks the teams too.',
+              )}
+            </p>
           ) : mode === 'rotation' || yes.length === 4 ? (
             <div className="choice-block stack">
               <div className="flex">
-                <Stack g={g} list={option.four} size={37} />
-                <b>{names(g, option.four, ', ')}</b>
+                <Stack profiles g={g} list={option.four} size={37} />
+                <b>
+                  <PlayerNames ids={option.four} separator=", " />
+                </b>
               </div>
               {!!option.queue.length && (
                 <small>{phrase('Reserves in order · {0}', names(g, option.queue, ', '))}</small>
@@ -178,21 +227,63 @@ function LockFour({ m }: { m: Game }) {
               )}
             </p>
           )}
+          {!m.secondCourt && m.starts > now && (
+            <details className="reserve-rules">
+              <summary>{tr('Reserve rules')}</summary>
+              <div className="stack">
+                <Toggle on={cutoff !== undefined} onChange={(val) => deadline(val ? 0 : undefined)}>
+                  {tr('Ask reserves first')}
+                  <small>{tr('Opt in for a five-minute offer if a place opens.')}</small>
+                </Toggle>
+                {cutoff !== undefined && (
+                  <label>
+                    {tr('Stop offers')}
+                    <select
+                      value={cutoff}
+                      onChange={(e) => deadline(Number(e.target.value) as 0 | 30 | 60)}
+                    >
+                      <option value={0}>{tr('At the start')}</option>
+                      {([30, 60] as const).map((n) => (
+                        <option key={n} value={n} disabled={m.starts - n * 60000 <= now}>
+                          {tr('{0} min before', n)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+            </details>
+          )}
           <small>
-            <Lock size={15} /> {tr('One pick only. A withdrawal gives the place to the first reserve.')}
+            <Lock size={15} />{' '}
+            {cutoff === undefined
+              ? tr('One pick only. A withdrawal gives the place to the first reserve.')
+              : tr('Ask reserves first')}
           </small>
           <button
             className="btn primary"
             disabled={busy || !!option.reason}
             onClick={() =>
               move(
-                { type: 'lock', game: m.id, mode: yes.length === 4 ? 'rotation' : mode, friendly },
+                {
+                  type: 'lock',
+                  game: m.id,
+                  mode: yes.length === 4 ? 'rotation' : mode,
+                  friendly: !!m.secondCourt || friendly,
+                  cutoff: m.secondCourt ? undefined : cutoff,
+                },
                 mode === 'rotation' ? tr('Line-up locked') : undefined,
               )
             }
           >
             <Lock />
-            {mode === 'lottery' && yes.length > 4 ? tr('Draw & lock four') : tr('Lock the four')}
+            {m.secondCourt
+              ? tr('Lock both courts')
+              : mode === 'mix'
+                ? tr('Draw & lock teams')
+                : mode === 'lottery' && yes.length > 4
+                  ? tr('Draw & lock four')
+                  : tr('Lock the four')}
           </button>
         </>
       )}
@@ -201,14 +292,19 @@ function LockFour({ m }: { m: Game }) {
 }
 function Pair({ m }: { m: Game }) {
   const { g, me, admin, busy, move } = useClub()
-  const [manual, choose] = useState(false),
+  const [pick, choose] = useState<'manual' | 'draw' | 'closer'>('draw'),
+    manual = pick === 'manual',
     [partner, setPartner] = useState('')
   const options = splits(g, m.slots, m)
   if (!hasFour(m))
     return (
       <section className="card stack">
         <h2>{tr('Replacement needed')}</h2>
-        <p>{tr('Someone dropped out. The next available player takes their place.')}</p>
+        <p>
+          {m.reserve
+            ? tr('Check your five-minute window in the match.')
+            : tr('Someone dropped out. The next available player takes their place.')}
+        </p>
       </section>
     )
   return (
@@ -218,8 +314,10 @@ function Pair({ m }: { m: Game }) {
         {tr('Four locked')}
       </h2>
       <div className="flex">
-        <Stack g={g} list={m.slots} />
-        <b>{names(g, m.slots, ', ')}</b>
+        <Stack profiles g={g} list={m.slots} />
+        <b>
+          <PlayerNames ids={m.slots} separator=", " />
+        </b>
       </div>
       {m.slots.includes(me) || admin || m.by === me ? (
         <>
@@ -230,13 +328,21 @@ function Pair({ m }: { m: Game }) {
           </p>
           <Tabs
             label={tr('Pairing mode')}
-            value={manual ? 'manual' : 'draw'}
+            value={pick}
             options={[
               ['draw', tr('Random draw')],
               ['manual', tr('Choose pairs')],
+              ['closer', tr('Close game')],
             ]}
-            onChange={(v) => choose(v === 'manual')}
+            onChange={choose}
           />
+          {pick === 'closer' && (
+            <p className="hint">
+              {tr(
+                'Uses up to 10 recent results each to aim for an even game. If anyone has fewer than five, it favours new pairings.',
+              )}
+            </p>
+          )}
           {manual &&
             options.map((o) => (
               <button
@@ -267,7 +373,12 @@ function Pair({ m }: { m: Game }) {
             disabled={busy || (manual && !options.some((o) => o.four[1] === partner))}
             onClick={() =>
               move(
-                { type: 'pair', game: m.id, partner: manual ? partner : undefined },
+                {
+                  type: 'pair',
+                  game: m.id,
+                  partner: manual ? partner : undefined,
+                  mode: pick === 'closer' ? 'closer' : undefined,
+                },
                 manual ? tr('Teams locked') : undefined,
               )
             }
@@ -284,7 +395,7 @@ function Pair({ m }: { m: Game }) {
 }
 function pairGoal(stats: ReturnType<typeof record>) {
   const { streak, peak, worst, wins, total } = stats
-  if (!total) return tr('First outing together')
+  if (!total) return tr('First win together?')
   if (streak > 0 && streak === peak) return tr('A win sets a new best of {0} in a row', streak + 1)
   if (streak === 1) return tr('Can they make it two in a row?')
   if (streak > 1) return tr('{0} wins in a row', streak)
@@ -293,8 +404,24 @@ function pairGoal(stats: ReturnType<typeof record>) {
   if (streak < 0) return tr('Time to bounce back')
   return tr('Chasing win number {0}', wins + 1)
 }
+function DrawReason({ r }: { r?: RecordOfDraw }) {
+  const { g } = useClub()
+  if (r?.mix) return <b className="hint">{phrase('Social eight · Game {0} of 14', roundOf(r.mix))}</b>
+  if (!r?.basis) return null
+  const { variety, samples, together } = r.basis
+  return (
+    <div className="stack hint draw-why">
+      <strong>{variety ? tr('New partners first') : tr('Recent form and partner variety')}</strong>
+      <small>
+        {tr('Recent games') + ' · ' + r.four.map((id, i) => name(g, id) + ' ' + samples[i]).join(' · ')}
+      </small>
+      <small>{phrase('Previous games together · A {0} · B {1}', together[0], together[1])}</small>
+    </div>
+  )
+}
 function Teams({ m }: { m: Game }) {
-  const { g, games, go } = useClub()
+  const { g, games, go, now } = useClub()
+  const series = seriesFor(m, games, now)
   const before = games.filter((x) => x.starts < m.starts)
   return (
     <section className="card stack">
@@ -309,14 +436,17 @@ function Teams({ m }: { m: Game }) {
           </button>
         )}
       </div>
+      <DrawReason r={m.records.at(-1)} />
       {[0, 1].map((i) => {
         const ids = m.slots.slice(i * 2, i * 2 + 2),
           stats = record(before, ids[0], ids[1])
         return (
           <div className="pair-info" key={i}>
             <div className="flex">
-              <Stack g={g} list={ids} size={40} />
-              <strong>{names(g, ids)}</strong>
+              <Stack profiles g={g} list={ids} size={40} />
+              <strong>
+                <PlayerNames ids={ids} />
+              </strong>
               <span className="flag">{i ? 'B' : 'A'}</span>
             </div>
             {!!stats.total && (
@@ -336,17 +466,36 @@ function Teams({ m }: { m: Game }) {
           </div>
         )
       })}
+      {series && (
+        <div className="series-call">
+          <strong>
+            {phrase('These teams · A {0}–{1} B', series.a, series.b)}
+            {series.draws > 0 && phrase(' · {0} drawn', series.draws)}
+          </strong>
+          {series.chaser && (
+            <span>{phrase('A win for team {0} levels the series.', series.chaser)}</span>
+          )}
+        </div>
+      )}
       {m.waiting.length > 0 && (
         <div>
           <b>{tr('Reserve order')}</b>
-          <p>{m.waiting.map((id, n) => n + 1 + '. ' + name(g, id)).join(' · ')}</p>
+          <p>
+            {m.waiting.map((id, n) => (
+              <span key={id}>
+                {n ? ' · ' : ''}
+                {n + 1}. <PlayerLink id={id} />
+              </span>
+            ))}
+          </p>
         </div>
       )}
     </section>
   )
 }
 function Tip({ m }: { m: Game }) {
-  const { me, now, g, move, go } = useClub()
+  const { me, now, g, move, go, games } = useClub()
+  const picks = recap(m, games, g.players, now)
   const open = m.starts > now && !m.score,
     p = m.predictions[me]
   const choices: [number, number][] = [
@@ -405,16 +554,45 @@ function Tip({ m }: { m: Game }) {
             <small>{phrase('{0} · Hidden until start', counted(list.length, 'pick'))}</small>
           </div>
         </>
+      ) : picks ? (
+        <div className="picks-finish">
+          <small>{tr('League places after this match · All time')}</small>
+          {picks.map((pick) => (
+            <div key={pick.id} className="person-row">
+              <PlayerLink id={pick.id} size={32} faceOnly />
+              <b>
+                <PlayerLink id={pick.id} />{' '}
+                {pick.best && <Zap size={14} className="pop" aria-label={tr('Best prediction')} />}
+                <small>
+                  {pick.after && (
+                    <>
+                      {pick.before ? '#' + pick.before + ' → ' : ''}#{pick.after} ·{' '}
+                    </>
+                  )}
+                  {pick.points === 5
+                    ? tr('Bang on!')
+                    : pick.points === 3
+                      ? tr('Right result')
+                      : tr('Unlucky!')}
+                </small>
+              </b>
+              <span>{pick.sets.join('–')}</span>
+              <span className={'flag' + (pick.best ? ' ok' : '')}>
+                {phrase('+{0} pts', pick.points)}
+              </span>
+            </div>
+          ))}
+          <small>{tr('3 points for the outcome, plus 2 for the exact score in sets.')}</small>
+        </div>
       ) : (
         <div>
           {list.map((id) => (
             <div className="person-row" key={id}>
-              <Avatar p={player(g, id)} size={29} />
-              <b>{name(g, id)}</b>
+              <PlayerLink id={id} size={29} faceOnly />
+              <b>
+                <PlayerLink id={id} />
+              </b>
               <span>{m.predictions[id]?.sets.join('–') || tr('Sealed')}</span>
-              {confirmed(m, now) && (
-                <span className="flag">{phrase('+{0} pts', predictPoints(m, m.predictions[id]))}</span>
-              )}
             </div>
           ))}
         </div>
@@ -468,9 +646,10 @@ function PassReady({ m }: { m: Game }) {
   )
 }
 function Review({ m }: { m: Game }) {
-  const { g, now, me, move, demo, busy } = useClub(),
+  const { g, now, me, go, move, demo, busy } = useClub(),
     r = m.review
-  const [edit, set] = useState(false)
+  const storage = demo ? undefined : draftKey(g.id, me, m)
+  const [edit, set] = useState(() => !!m.score && !!draft(storage))
   const playing = m.slots.includes(me),
     final = confirmed(m, now)
   const [current, correction] = [m.score, r?.change?.score]
@@ -498,20 +677,23 @@ function Review({ m }: { m: Game }) {
           {tr('Enter the score')}
         </h2>
         <ScoreEditor
+          key={storage}
+          storage={storage}
           slots={m.slots}
           label={tr('Send for approval')}
-          onSubmit={(score) =>
-            move({ type: 'score', game: m.id, score }, tr('Score sent to the four players'))
-          }
+          onSubmit={async (score) => {
+            if (
+              await move(
+                { type: 'score', game: m.id, slots: m.slots, score },
+                tr('Score sent to the four players'),
+              )
+            )
+              saveDraft(storage)
+          }}
         />
       </section>
     )
   }
-  const text = [
-    g.name + ' · ' + pretty(m.day),
-    tr('{0} vs {1}', names(g, m.slots.slice(0, 2)), names(g, m.slots.slice(2))),
-    scoreLine(current),
-  ].join('\n')
   return (
     <section className="card stack">
       <div className="card-head">
@@ -519,7 +701,16 @@ function Review({ m }: { m: Game }) {
           <ShieldCheck />
           {final ? tr('Final score') : correction ? tr('Pick the right score') : tr('Review the score')}
         </h2>
-        {final && <Share credit text={text} />}
+        {final && (
+          <button
+            type="button"
+            className="btn soft compact"
+            onClick={() => go('match/' + m.id + '/share')}
+          >
+            <Share2 />
+            {tr('Share result')}
+          </button>
+        )}
       </div>
       {!final && r && (
         <p>
@@ -539,13 +730,15 @@ function Review({ m }: { m: Game }) {
             {by && (
               <small>
                 {j ? tr('Suggestion by') + ' ' : tr('Posted by') + ' '}
-                {name(g, by)}
+                <PlayerLink id={by} />
               </small>
             )}
             {[0, 1].map((i) => (
               <div key={i} className="score-row">
-                <Stack g={g} list={m.slots.slice(i * 2, i * 2 + 2)} size={28} />
-                <b>{names(g, m.slots.slice(i * 2, i * 2 + 2))}</b>
+                <Stack profiles g={g} list={m.slots.slice(i * 2, i * 2 + 2)} size={28} />
+                <b>
+                  <PlayerNames ids={m.slots.slice(i * 2, i * 2 + 2)} />
+                </b>
                 {s.sets.map((set, k) => (
                   <strong key={k} className={set[i] > set[1 - i] ? 'pop' : ''}>
                     {set[i]}
@@ -556,7 +749,7 @@ function Review({ m }: { m: Game }) {
             {s.timed && <small>{tr('Timed finish')}</small>}
             {!final && approved && (
               <div className="flex">
-                <Stack g={g} list={approved} size={26} />
+                <Stack profiles g={g} list={approved} size={26} />
                 <small>{phrase('{0} of 4 approved', approved.length)}</small>
               </div>
             )}
@@ -586,14 +779,18 @@ function Review({ m }: { m: Game }) {
       )}
       {edit && !final && playing && (
         <ScoreEditor
+          key={storage}
+          storage={storage}
           initial={correction || current}
           slots={m.slots}
           label={tr('Send correction')}
           onSubmit={async (score) => {
             if (
               await move({ type: 'suggest', game: m.id, score, round: round(m) }, tr('Correction sent'))
-            )
+            ) {
+              saveDraft(storage)
               set(false)
+            }
           }}
         />
       )}
@@ -672,8 +869,8 @@ function ReactionBar({ m }: { m: Game }) {
 export function Match({ m }: { m: Game; tab?: string }) {
   const { g, me, admin, go, move, now, replay } = useClub()
   const full = hasFour(m),
-    canEdit = !m.score && m.starts > now && (admin || me === m.by)
-  const random = m.records.filter((r) => r.kind === 'lottery' || r.kind === 'shuffle')
+    canEdit = !m.score && !m.session && m.starts > now && (admin || me === m.by)
+  const random = m.records.filter((r) => ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind))
   return (
     <Page
       title={pretty(m.day, true)}
@@ -705,6 +902,12 @@ export function Match({ m }: { m: Game; tab?: string }) {
               <RSVP m={m} />
             </section>
           )}
+          {m.session && (
+            <button className="btn soft" onClick={() => go('match/' + m.session!.other)}>
+              {tr('View match')} · {m.session.label}
+            </button>
+          )}
+          <Reserves m={m} />
           {!m.slots.length ? (
             <LockFour m={m} />
           ) : !full || !m.paired ? (
@@ -737,6 +940,12 @@ export function Match({ m }: { m: Game; tab?: string }) {
           )}
         </div>
         <div className="stack">
+          {confirmed(m, now) && (
+            <button className="btn primary" onClick={() => go('rematch/' + m.id)}>
+              <CalendarDays />
+              {tr('Same time next week?')}
+            </button>
+          )}
           {!m.imported && !m.score && <People m={m} />}
           <ReactionBar m={m} />
           {g.settings.chat && (
@@ -819,15 +1028,22 @@ export function AuditTrail({ m }: { m: Game }) {
             <b>{phrase('{0} · {1}', name(g, r.actor), date(r.at, m.timeZone))}</b>
             <p>{phrase('Available · {0}', names(g, r.eligible, ', '))}</p>
             <div className="flex">
-              <Stack g={g} list={r.four} />
+              <Stack profiles g={g} list={r.four} />
               <b>
-                {['manual', 'shuffle', 'import'].includes(r.kind)
+                {['manual', 'shuffle', 'import', 'mix', 'closer'].includes(r.kind)
                   ? tr('{0} vs {1}', names(g, r.four.slice(0, 2)), names(g, r.four.slice(2)))
                   : names(g, r.four, ', ')}
               </b>
             </div>
+            {r.companion && (
+              <small>
+                {tr('Second court')} · <PlayerNames ids={r.companion.four} separator=", " />
+              </small>
+            )}
+            {r.swap && <SwapLabel change={r.swap} />}
+            <DrawReason r={r} />
             {r.queue.length > 0 && <p>{phrase('Reserve order · {0}', names(g, r.queue, ', '))}</p>}
-            {['lottery', 'shuffle'].includes(r.kind) && (
+            {['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind) && (
               <button className="btn soft" onClick={() => replay(r)}>
                 <Play />
                 {tr('Replay draw')}
@@ -871,13 +1087,16 @@ function Post({ m, post }: { m: Game; post: NonNullable<Game['messages']>[number
       </button>
       <div>
         <div className="chat-author">
-          <b>{name(g, post.by)}</b>
+          <b>
+            <PlayerLink id={post.by} />
+          </b>
           <small title={date(post.at, m.timeZone)}>{clockLabel(post.at, m.timeZone)}</small>
           {!!readers.length && (
             <span title={tr('Seen by {0}', names(g, readers, ', '))}>
-              <Stack g={g} size={19} list={readers} />
+              <Stack profiles g={g} size={24} list={readers} />
             </span>
           )}
+          <PostFlag by={post.by} id={post.id} m={m} />
           {(admin || post.by === me) && (
             <button
               aria-label={tr('Remove message')}
@@ -898,7 +1117,7 @@ function Post({ m, post }: { m: Game; post: NonNullable<Game['messages']>[number
     </article>
   )
 }
-export function MatchChat({ m }: { m: Game }) {
+export function MatchChat({ m, review }: { m: Game; review?: string }) {
   const { me, g, move, busy, go } = useClub()
   const [text, set] = useState('')
   const list = m.messages || [],
@@ -908,8 +1127,10 @@ export function MatchChat({ m }: { m: Game }) {
   useEffect(() => {
     const box = listEl.current
     if (!box || !last) return
-    if (scrollDown.current || last.by === me) box.scrollTop = box.scrollHeight
-  }, [last?.id])
+    const target = review && box.querySelector('.reported')
+    if (target) target.scrollIntoView({ block: 'center' })
+    else if (scrollDown.current || last.by === me) box.scrollTop = box.scrollHeight
+  }, [last?.id, review])
   useEffect(() => {
     const box = listEl.current
     if (!box || !last || m.seen?.[me] === last.id) return
@@ -960,8 +1181,11 @@ export function MatchChat({ m }: { m: Game }) {
             }}
           >
             {!list.length && <p>{tr('Who’s bringing the balls?')}</p>}
+            {review && !list.some((p) => p.id === review) && (
+              <p>{tr('This message is no longer available.')}</p>
+            )}
             {list.map((post, i) => (
-              <div key={post.id}>
+              <div key={post.id} className={post.id === review ? 'reported' : ''}>
                 {(!i ||
                   localTime(post.at, m.timeZone).day !== localTime(list[i - 1].at, m.timeZone).day) && (
                   <div className="chat-day">{pretty(localTime(post.at, m.timeZone).day)}</div>

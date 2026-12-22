@@ -65,6 +65,8 @@ const types: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.webmanifest': 'application/manifest+json',
   '.txt': 'text/plain; charset=utf-8',
+  '.wasm': 'application/wasm',
+  '.bin': 'application/octet-stream',
 }
 const server = createServer(async (req, res) => {
   const fail = (code = 404) => {
@@ -149,7 +151,9 @@ const server = createServer(async (req, res) => {
       return fail()
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+      url.pathname === '/reader/read.js'
+        ? "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
+        : "default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
     )
     res.setHeader('Content-Type', types[extname(file)])
     res.setHeader(
@@ -162,14 +166,23 @@ const server = createServer(async (req, res) => {
   }
 })
 server.requestTimeout = 20_000
-server.listen(port, host, () =>
+server.listen(port, host, () => {
+  // Let parallel, in-memory test squads bind separate loopback ports.
+  if (dev && port === 0) {
+    const address = server.address()
+    if (!address || typeof address === 'string') throw Error('No loopback port available')
+    origin.port = String(address.port)
+    process.send?.({ origin: origin.origin })
+  }
   console.log(
     'Padel Riot ' +
       (dev ? '· demo host · in-memory · ' : '') +
       origin.origin +
       (dev || existsSync(config) ? '' : ' · Run npm run setup to create your private link.'),
-  ),
-)
+  )
+})
+if (dev && port === 0 && process.connected)
+  process.once('disconnect', () => process.kill(process.pid, 'SIGTERM'))
 for (const signal of ['SIGTERM', 'SIGINT'])
   process.once(signal, () => {
     void vite?.close()

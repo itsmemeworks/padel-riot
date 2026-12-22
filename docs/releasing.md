@@ -21,7 +21,7 @@ The following steps are for maintainers of the official site. Self-hosters use [
 
 ### GitHub Pages mirror
 
-The browser job builds and tests `build/website`, containing only `index.html` and `cover.png`. After every check passes on the official main branch, a separate GitHub Pages job publishes that same directory to [the mirror](https://itsmemeworks.github.io/padel-riot/). Only the deployment job can publish Pages. It has no checkout, database or Cloudflare credentials. Pull requests and copied repositories skip both packaging and deployment.
+The browser job tests the root and Spanish HTML, their local assets and on-demand demo. It then builds `build/pages` with the repository path prefix and verifies the mounted site in Chromium and WebKit. After every check passes on the official main branch, a separate GitHub Pages job publishes that same directory to [the mirror](https://itsmemeworks.github.io/padel-riot/). Only the deployment job can publish Pages. It has no checkout, database or Cloudflare credentials. Pull requests and copied repositories skip both packaging and deployment.
 
 To preview it locally, run `npm run build:website` and serve `build/website` on its own origin. Check the draw, the hosting choices and the setup rehearsal on a phone-sized screen. Confirm that the deploy link contains only the public template address. `npm run build:demo` still makes the offline version without the deployment link.
 
@@ -62,3 +62,10 @@ The [native template](cloudflare.md#public-template) is a separate launch check.
 Keep development and production squads private. Verify [the reporting instructions](../SECURITY.md) and [private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository). Review branch protection and the required checks for merges. Publishing a release tag and inviting live groups are separate decisions.
 
 For a public release, use the reviewed commit and the signed-off release notes. Verify a fresh download, checksum and source offer. Hosted sign-ups have a [separate pilot checklist](beta.md).
+
+## Publish the reviewed beta
+
+- Compare the release tag, package and lockfile versions, and the client protocol in `shared/release.ts`. Check a real previous checkout with `npm run test:host -- --previous /path/to/built-previous-checkout`. The test uses temporary data for the old release, upgrade and rollback.
+- Build the two ZIPs from the same verified commit. Publish them and their checksum files under the matching tag as a prerelease. Include the [migration and rollback guide](upgrade.md) and point to the previous version. Preserve the tag and assets once published.
+- Include the hidden protocol marker `<!-- riot-api=1 -->` in the GitHub release body for protocol 1. The opt-in server check ignores drafts, unrecognised versions and entries without a protocol marker. It shows a warning when the API differs.
+- Verify the public tag, checksum downloads and version check from a disposable host. Rehearse a fresh install, snapshot, restore and a complete first game before inviting a new group.

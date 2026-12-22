@@ -3,21 +3,14 @@ import { readFile } from 'node:fs/promises'
 import { website } from '../shared/source'
 import { languages } from '../src/language'
 
-const publicSite = new URL('../build/website/index.html', import.meta.url)
+import { staticSite } from './match-site'
 const selector = '.language-control select'
-test('the offline website, setup and demo share a language without losing the setup code or drafts', async ({
+test('the public website, setup and demo share a language without losing the setup code or drafts', async ({
   page,
 }) => {
-  const body = await readFile(publicSite, 'utf8')
-  const requests: string[] = []
+  const requests = await staticSite(page)
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
-  await page.route('**/*', (r) => {
-    requests.push(r.request().url())
-    return r.request().url().startsWith(website)
-      ? r.fulfill({ body, contentType: 'text/html; charset=utf-8' })
-      : r.abort()
-  })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(website + '?lang=es-MX#install')
   const language = page.locator(selector).first()
@@ -67,7 +60,7 @@ test('the offline website, setup and demo share a language without losing the se
     'https://cloud.padelriot.app/?lang=en#create',
   )
   expect(errors).toEqual([])
-  expect(requests).toHaveLength(1)
+  expect(requests).toEqual([])
 })
 
 test('a live build recognises Spanish, imports the share, and preserves unsaved booking data', async ({
@@ -80,7 +73,7 @@ test('a live build recognises Spanish, imports the share, and preserves unsaved 
     const language = page.locator(selector).first()
     await expect(language).toHaveValue('es')
     await page
-      .getByPlaceholder('Pega el mensaje o el enlace…')
+      .getByRole('textbox', { name: 'Mensaje de Playtomic', exact: true })
       .fill(
         '*PARTIDO EN PÁDEL NORTE*\n📅 23 de diciembre de 2032, 15:30 (90min)\n📍 Madrid\nPista 3\n✅ Luca (3.7)',
       )
@@ -112,15 +105,8 @@ test('a live build recognises Spanish, imports the share, and preserves unsaved 
   }
 })
 
-test('every language fits a phone, tablet and desktop without an extra network request in the standalone build', async ({
-  page,
-}) => {
-  const body = await readFile(publicSite, 'utf8')
-  const requests: string[] = []
-  await page.route('**/*', (r) => {
-    requests.push(r.request().url())
-    return r.fulfill({ body, contentType: 'text/html; charset=utf-8' })
-  })
+test('every language fits a phone, tablet and desktop using only local web assets', async ({ page }) => {
+  const requests = await staticSite(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(website)
   const language = page.locator(selector).first()
@@ -159,13 +145,12 @@ test('every language fits a phone, tablet and desktop without an extra network r
       }
     }
   }
-  expect(requests).toHaveLength(1)
+  expect(requests).toEqual([])
 })
 
 test('translated replay notes clear both teams and actions on short phones', async ({ page }) => {
   test.slow()
-  const body = await readFile(publicSite, 'utf8')
-  await page.route('**/*', (r) => r.fulfill({ body, contentType: 'text/html; charset=utf-8' }))
+  await staticSite(page)
   await page.setViewportSize({ width: 320, height: 585 })
   await page.goto(website + '?lang=es#draw')
   await page.locator('.draw-switch button').last().click()

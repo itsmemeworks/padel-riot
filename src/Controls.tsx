@@ -1,5 +1,5 @@
 import { language, problemText, locale, LanguagePicker, tr, phrase } from './language'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, useRef, type FormEvent } from 'react'
 import {
   Award,
   Bell,
@@ -33,22 +33,26 @@ import {
   Users,
   Zap,
 } from 'lucide-react'
-import { active, player, name, ids, archiveSize } from './display.js'
+import { active, player, name, ids, archiveSize, upcoming, pretty, startLabel } from './display.js'
 import { currentCup } from '../shared/rotation.js'
 import { record } from '../shared/stats.js'
 import { exportCSV } from '../shared/csv.js'
+import type { StoragePreview } from '../shared/protocol'
+import { HostRelease } from './HostUpdate'
 import { useClub } from './context'
 import { deepUrl } from './api'
 import { Avatar, FormDots, Select, Share, Toggle, download, isReduced } from './ui.js'
 import { Page } from './Club'
 import { InviteTools } from './InviteTools'
 import { InvitesStep } from './Setup'
-import { highlights } from './Highlights'
+import { PlayerLink, PlayerNames } from './PlayerLink'
+import { highlights, StoryArt } from './Highlights'
 import { ShareUsage, CloudTerms, stepView } from './Plan'
 import { SettingsFields } from './SettingsFields'
 import { cloud, liveEntry, standalone, sourceUrl } from './edition'
-import { RotationBox } from './Home'
+import { RotationBox, RSVP } from './Home'
 import { CupForm } from './Cups'
+import { IntroPhoto, PhotoChoice } from './Photo'
 import { thumbnail } from './thumbnail'
 import { VoiceSettings } from './VoiceEditor'
 import { ping, enableSound } from './Draw'
@@ -127,7 +131,9 @@ export function Squad() {
   )
 }
 function ConfirmRequests() {
-  const { board, send, busy } = useClub()
+  const { board, send, busy, g } = useClub()
+  const [chosen, put] = useState<Record<string, string>>({})
+  const [processing, reading] = useState<Record<string, boolean>>({})
   if (!board.pending.length) return null
   return (
     <section className="card stack">
@@ -147,11 +153,31 @@ function ConfirmRequests() {
             <strong className="confirm-code">{p.code}</strong>
           </div>
           <small>{phrase('Expires {0}', when(p.until))}</small>
+          {g.settings.photos && (
+            <PhotoChoice
+              person={{ id: p.id, name: p.name }}
+              starter
+              photo={chosen[p.id]}
+              disabled={busy}
+              change={(v) => put((a) => ({ ...a, [p.id]: v }))}
+              loading={(v) => reading((a) => ({ ...a, [p.id]: v }))}
+            />
+          )}
           <div className="button-row">
             <button
-              disabled={busy}
+              disabled={busy || processing[p.id]}
               className="btn primary"
-              onClick={() => send({ op: 'decide', id: p.id, accept: true }, tr('Approved {0}', p.name))}
+              onClick={() =>
+                send(
+                  {
+                    op: 'decide',
+                    id: p.id,
+                    accept: true,
+                    photo: g.settings.photos ? chosen[p.id] || undefined : undefined,
+                  },
+                  tr('Approved {0}', p.name),
+                )
+              }
             >
               <Check />
               {tr('Approve')}
@@ -335,7 +361,35 @@ export function Devices() {
   return (
     <Page title={tr('My devices')}>
       <div className="split">
-        <LinkBox invite={false} />
+        <div className="stack">
+          <LinkBox invite={false} />
+          {!demo && board.me !== board.group.owner && (
+            <section className="card stack">
+              <h2>
+                <KeyRound />
+                {tr('Personal recovery link')}
+              </h2>
+              <p>
+                {tr(
+                  'Save this in your password manager. If you lose every device, it restores your profile and signs out the old devices. Never share it.',
+                )}
+              </p>
+              <button
+                className="btn soft"
+                disabled={busy}
+                onClick={() => {
+                  if (
+                    !board.hasBackup ||
+                    confirm(tr('Replace the old recovery link? This cannot be undone.'))
+                  )
+                    void send({ op: 'issue', kind: 'backup' })
+                }}
+              >
+                {board.hasBackup ? tr('Replace recovery link') : tr('New recovery link')}
+              </button>
+            </section>
+          )}
+        </div>
         <section className="card stack">
           <h2>
             <Monitor />
@@ -412,8 +466,10 @@ function Order() {
         {order.map((id, i) => (
           <div key={id} className="person-row sort-row">
             <small>{i + 1}</small>
-            <Avatar p={player(g, id)} size={30} />
-            <b>{name(g, id)}</b>
+            <PlayerLink id={id} size={30} faceOnly />
+            <b>
+              <PlayerLink id={id} />
+            </b>
             <button
               className="icon-btn"
               disabled={i === 0}
@@ -455,8 +511,84 @@ function fileSize(amount: number) {
     ? Math.round(amount / 1000).toLocaleString(locale()) + ' KB'
     : (amount / 1000000).toLocaleString(locale(), { maximumFractionDigits: 1 }) + ' MB'
 }
+function Retention() {
+  const { g, board, send, busy } = useClub()
+  const current = g.retainDays ?? 0
+  const [days, setDays] = useState(String(current))
+  const [summary, show] = useState<StoragePreview>()
+  const options: [string, string][] = [
+    ['0', tr('Keep all chats')],
+    ['365', tr('Keep one year')],
+    ['90', tr('Keep 90 days')],
+  ]
+  const pending =
+    !!summary &&
+    summary.revision === board.revision &&
+    board.now <= summary.cutoff + Number(days) * 86400000 + 300000
+  const prepare = async () => {
+    const result = await send({ op: 'storage', days: Number(days) })
+    show(result?.storage)
+  }
+  const apply = async () => {
+    if (!pending) return
+    await send({ op: 'storage', days: Number(days), apply: summary }, tr('Chat settings saved'))
+    show(undefined)
+  }
+  return (
+    <details>
+      <summary>
+        {tr('Chat retention')} · {options.find((o) => o[0] === String(current))?.[1]}
+      </summary>
+      <div className="stack retention-settings">
+        <Select
+          label={tr('Chat retention')}
+          value={days}
+          onChange={(x) => {
+            setDays(x)
+            show(undefined)
+          }}
+          options={options}
+        />
+        <small>
+          {days === '0'
+            ? tr('Keeps all remaining chats. Deleted chats cannot be restored.')
+            : tr(
+                'Removes entire chats for confirmed matches after this period without a new message. Checked now and daily when someone posts. Scores and draw records stay.',
+              )}
+        </small>
+        {pending ? (
+          <div className="stack hint warn">
+            <b>
+              {phrase('Chats marked for deletion · {0} ({1})', summary.count, fileSize(summary.bytes))}
+            </b>
+            {days !== '0' && <span>{tr('This permanently deletes the chats for everyone.')}</span>}
+            <button
+              className={days === '0' ? 'btn primary' : 'btn danger'}
+              onClick={apply}
+              disabled={busy}
+            >
+              {tr('Confirm chat settings')}
+            </button>
+            <button className="btn soft" disabled={busy} onClick={() => show(undefined)}>
+              {tr('Cancel')}
+            </button>
+          </div>
+        ) : (
+          Number(days) !== current && (
+            <>
+              {summary && <small>{tr('Review the storage changes again.')}</small>}
+              <button className="btn soft" onClick={prepare} disabled={busy}>
+                {tr('Review changes')}
+              </button>
+            </>
+          )
+        )}
+      </div>
+    </details>
+  )
+}
 function Storage() {
-  const { board } = useClub()
+  const { board, g, go } = useClub()
   const cost = board.space
   if (!cost) return null
   const parts = [
@@ -515,6 +647,12 @@ function Storage() {
           'Sizes show saved data across every season. Your host’s database also stores account details and indexes. A CSV or backup leaves storage unchanged.',
         )}
       </small>
+      {g.settings.chat && <Retention key={g.id + '-' + g.retainDays} />}
+      {cloud && (
+        <button className="btn soft" onClick={() => go('support/storage')}>
+          {tr('Request more storage')}
+        </button>
+      )}
       <details>
         <summary>{tr('How can I make more room?')}</summary>
         <p>
@@ -548,6 +686,7 @@ function Decade() {
     </section>
   )
 }
+import { Reports } from './Safety'
 export function Organiser() {
   const { board, g, me, now, go, busy, demo, send, move, games } = useClub()
   const [s, update] = useState(g.settings),
@@ -582,6 +721,7 @@ export function Organiser() {
       <div className="split">
         <div className="stack">
           <ConfirmRequests />
+          <Reports />
           {demo && (
             <a href="#demo/setup" className="btn soft">
               <FlaskConical /> {tr('Try organiser setup')}
@@ -669,6 +809,7 @@ export function Organiser() {
             </div>
           </section>
           {demo ? <Decade /> : <Storage />}
+          {!cloud && !demo && <HostRelease />}
           <Order key={g.order.join()} />
         </div>
         <aside className="stack">
@@ -970,7 +1111,7 @@ export function Account() {
               </a>
             )}
           </section>
-          {cloud && !demo && !admin && (
+          {!demo && !admin && (
             <details className="card danger-zone">
               <summary>{tr('Delete my profile')}</summary>
               <div className="stack">
@@ -1042,7 +1183,7 @@ export function Account() {
   )
 }
 export function Alerts() {
-  const { status, demo, board, send, busy, toast } = useClub()
+  const { status, demo, board, send, busy, toast, g, me, move } = useClub()
   const apple =
     /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
@@ -1102,6 +1243,16 @@ export function Alerts() {
               : tr('While this page is open, the squad updates automatically.')}
         </div>
         <section className="card stack">
+          {g.settings.chat && (
+            <Toggle
+              on={!!g.players.find((p) => p.id === me)?.muteChat}
+              disabled={busy}
+              onChange={(muted) => move({ type: 'muteChat', muted })}
+            >
+              {tr('Mute chat alerts')}
+              <small>{tr('Keep team changes and score reviews on all your devices.')}</small>
+            </Toggle>
+          )}
           <h2>{phrase('{0}{1} alerts', mobile ? <Smartphone /> : <Monitor />, kind)}</h2>
           <p>
             {tr(
@@ -1192,7 +1343,9 @@ export function Alerts() {
   )
 }
 export function Welcome() {
-  const { g, go, me, quiet } = useClub()
+  const { g, go, me, quiet, now, admin, board, demo } = useClub()
+  const next = upcoming(g).find((m) => m.starts > now && m.answers[me] === undefined)
+  const replied = upcoming(g).some((m) => m.starts > now && m.answers[me] !== undefined)
   const [at, set] = useState(0),
     [pause, toggle] = useState(quiet || isReduced())
   const tour = highlights()
@@ -1227,50 +1380,140 @@ export function Welcome() {
       ),
     ],
   ] as const
-  const [Icon, title, body] = scenes[at]
+  const [hidden, suspend] = useState(document.hidden)
+  const stories = useRef<HTMLElement>(null)
+  const [inView, seen] = useState(false)
   useEffect(() => {
-    if (pause || at === scenes.length - 1) return
-    const t = setTimeout(() => set((v) => v + 1), 6800)
-    return () => clearTimeout(t)
-  }, [at, pause])
+    if (!stories.current || !('IntersectionObserver' in window)) {
+      seen(true)
+      return
+    }
+    const io = new IntersectionObserver(([view]) => seen(view.intersectionRatio >= 0.45), {
+      threshold: [0, 0.45],
+    })
+    io.observe(stories.current)
+    return () => io.disconnect()
+  }, [])
+  const person = player(g, me)
+  useEffect(() => {
+    const onVisibility = () => suspend(document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+  const step = Math.min(at, scenes.length - 1)
+  const art = ['squad', 'draw', 'call', ...(g.settings.chat ? ['chat'] : []), 'stats', 'cup', 'alert'][
+    step
+  ]
+  const last = step === scenes.length - 1
+  const people = [...active(g)].sort((a, b) => Number(b.id === me) - Number(a.id === me))
+  const advance = () => set((v) => Math.min(v + 1, scenes.length - 1))
   return (
-    <section className="onboard narrow stack">
-      <div className="side-by">
-        <div className="label">{g.name}</div>
-        <button
-          className="icon-btn"
-          aria-label={pause ? tr('Play stories') : tr('Pause stories')}
-          onClick={() => toggle(!pause)}
-        >
-          {pause ? <Play /> : <Pause />}
-        </button>
-      </div>
-      <div className="progress-pips">
-        {scenes.map((_, i) => (
-          <i key={i} className={i <= at ? 'filled' : ''} />
-        ))}
-      </div>
-      <div key={at} className="welcome-story" aria-live="polite">
-        <Icon />
-        <h1>{title}</h1>
-        <p>{body}</p>
-      </div>
-      <div className="button-row">
-        {at > 0 && (
-          <button className="btn ghost" onClick={() => set(at - 1)}>
-            {tr('Previous')}
+    <div className="narrow stack welcome-page">
+      {!demo && (
+        <section className="card stack first-step">
+          {person && g.settings.photos && <IntroPhoto p={person} />}
+          {next ? (
+            <>
+              <h2>{tr('Can you play?')}</h2>
+              <b>
+                {pretty(next.day, true)} · {startLabel(next)}
+              </b>
+              <p>{next.venue}</p>
+              <div className="button-row">
+                <RSVP m={next} />
+                {g.settings.chat && (
+                  <button className="btn soft" onClick={() => go('chat/' + next.id)}>
+                    {tr('Match chat')}
+                  </button>
+                )}
+              </div>
+            </>
+          ) : replied ? (
+            <button className="btn primary" onClick={() => go('alerts')}>
+              <Bell />
+              {tr('Alert settings')}
+            </button>
+          ) : (
+            <>
+              <b>
+                {tr('{0} players', active(g).length)} ·{' '}
+                <PlayerNames
+                  ids={active(g)
+                    .slice(0, 6)
+                    .map((p) => p.id)}
+                  separator=", "
+                />
+              </b>
+              <button className="btn primary" onClick={() => go('ask')}>
+                {tr('Ask who’s free')}
+              </button>
+            </>
+          )}
+          {!admin && !board.hasBackup && (
+            <button className="plain" onClick={() => go('devices')}>
+              <ShieldCheck />
+              {tr('Keep access if you lose your phone')}
+            </button>
+          )}
+        </section>
+      )}
+      <section ref={stories} className="onboard stack" aria-label={tr('Inside Padel Riot')}>
+        <div className="side-by">
+          <div className="label">{g.name}</div>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={last ? tr('Replay') : pause ? tr('Play stories') : tr('Pause stories')}
+            onClick={() => (last ? set(0) : toggle(!pause))}
+          >
+            {last || pause ? <Play /> : <Pause />}
           </button>
-        )}
-        <button
-          className="btn primary"
-          onClick={() => (at === scenes.length - 1 ? go('alerts') : set(at + 1))}
-        >
-          {at === scenes.length - 1 ? tr('Alert settings') : tr('Next')}
+        </div>
+        <div className="progress-pips" aria-hidden="true">
+          {scenes.map((_, i) => (
+            <i
+              key={i}
+              className={i < step || (last && i === step) ? 'filled' : i === step ? 'current' : ''}
+            >
+              {i === step && !last && (
+                <span
+                  key={i}
+                  style={{ animationPlayState: pause || hidden || !inView ? 'paused' : 'running' }}
+                  onAnimationEnd={(e) => {
+                    if (e.animationName === 'story-time' && !pause && !hidden && inView) advance()
+                  }}
+                />
+              )}
+            </i>
+          ))}
+        </div>
+        <StoryArt scene={art} key={art} people={people} />
+        <div className="story-words" aria-live={pause ? 'polite' : 'off'}>
+          {scenes.map(([, title, body], i) => (
+            <div key={i} className="welcome-story" aria-hidden={i !== step}>
+              <h1>{title}</h1>
+              <p>{body}</p>
+            </div>
+          ))}
+        </div>
+        <div className="story-actions">
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => (last ? go('alerts') : advance())}
+          >
+            {last ? tr('Alert settings') : tr('Next')}
+          </button>
+          {step > 0 && (
+            <button className="btn ghost" type="button" onClick={() => set(step - 1)}>
+              {tr('Previous')}
+            </button>
+          )}
+        </div>
+        <button className="plain" onClick={() => go()}>
+          {tr('Go home')}
         </button>
-      </div>
-      <button className="plain" onClick={() => go()}>
-        {tr('Go home')}
-      </button>
-    </section>
+      </section>
+    </div>
   )
 }

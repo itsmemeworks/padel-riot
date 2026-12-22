@@ -254,6 +254,47 @@ export function calendarBooking(raw: string, timeZone = zone): ImportResult {
   }
   return { ...fields, ...wallAt(from, timeZone) }
 }
+// Date inference is useful for forwards, but the sender's weekday can
+// indicate last year's match. Never silently certify an inferred date.
+export function verifyBookingDate(raw: string, b: Partial<Booking>) {
+  if (!b.day || !b.time || !b.venue || !b.minutes) return true
+  const clean = (s: string) =>
+    s
+      .normalize('NFD')
+      .replace(/\p{M}+/gu, '')
+      .toLowerCase()
+  const words = clean(raw.replace(/https?:\/\/\S+/gi, '')).split('\n')
+  const line = words.find((s) => s.includes('📅')) ?? words.find((s) => s.includes(b.time!)) ?? ''
+  if (!line.includes(b.day.slice(0, 4))) return true
+  const date = new Date(b.day + 'T12:00:00Z')
+  const weekday = [
+    'sunday domingo domenica dimanche zondag sonntag sondag sunnuntai',
+    'monday lunes lunedi lundi segunda maandag montag mandag maanantai',
+    'tuesday martes martedi mardi terca dinsdag dienstag tisdag tirsdag tiistai',
+    'wednesday miercoles mercoledi mercredi quarta woensdag mittwoch onsdag keskiviikko',
+    'thursday jueves giovedi jeudi quinta donderdag donnerstag torsdag torstai',
+    'friday viernes venerdi vendredi sexta vrijdag freitag fredag perjantai',
+    'saturday sabado sabato samedi zaterdag samstag lordag lauantai',
+  ]
+  const tokens = line.split(/[^\p{L}]+/u)
+  return weekday.some(
+    (days, i) => i !== date.getUTCDay() && days.split(' ').some((s) => tokens.includes(s)),
+  )
+}
+
+// Start each import from the user's edits and the original defaults.
+// The previous paste, its date and its reference never become defaults.
+export function replaceShare(base: Booking, manual: Partial<Booking>, data: Partial<Booking>): Booking {
+  return {
+    ...base,
+    link: '',
+    court: '',
+    ...manual,
+    ...data,
+    later: data.later ?? (data.day || data.time ? false : (manual.later ?? base.later)),
+  }
+}
+
 export function foundDetails(fields: ImportResult) {
   const labels = {
     day: 'date',
@@ -266,4 +307,50 @@ export function foundDetails(fields: ImportResult) {
   return (Object.keys(labels) as (keyof typeof labels)[])
     .filter((k) => fields[k] !== undefined)
     .map((key) => labels[key])
+}
+
+// Phone status bars, chat headers and player levels must never be imported
+// as booking details. Only use a full time interval next to a calendar day.
+// The reader assumes nothing about the venue or court from other lines.
+export function screenSchedule(raw: string, today: string): ImportResult | undefined {
+  const lines = raw
+    .slice(0, 12000)
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[\u00a0\u202f]/g, ' ')
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+  const candidates: ImportResult[] = []
+  for (const [i, s] of lines.entries()) {
+    const range = s.match(
+      /\b([012]?\d[:.][0-5]\d)\s*([ap]m)?\s*[-–—−]\s*([012]?\d[:.][0-5]\d)\s*([ap]m)?\b/i,
+    )
+    if (!range) continue
+    const time = range[0].replaceAll('.', ':').replace(/−/g, '-')
+    const part = shareBooking(time, today)
+    if (!part.time || !part.minutes) continue
+    const before = s.slice(0, range.index)
+    const dayText = (before.trim() || lines[i - 1] || '').slice(-80)
+    let day = dateIn(dayText, today)
+    if (!day) {
+      const match = dayText.match(/\b([0-3]?\d)\.?\s+(?:de\s+)?([a-z]{5,})\b(?:[,\s]+(20\d\d))?/i)
+      if (match) {
+        // A partly obscured month is usable only with one possible prefix.
+        const token = match[2].toLowerCase().slice(0, 5)
+        const options = calendarMonths
+          .map((m, j) =>
+            [monthNames[j], ...m.split(' ')].some((word) => word.startsWith(token)) ? j + 1 : 0,
+          )
+          .filter(Boolean)
+        if (options.length === 1)
+          day = dateIn(
+            match[1] + ' ' + monthNames[options[0] - 1] + (match[3] ? ' ' + match[3] : ''),
+            today,
+          )
+      }
+    }
+    if (day) candidates.push({ day, time: part.time, minutes: part.minutes })
+  }
+  return candidates.length === 1 ? candidates[0] : undefined
 }

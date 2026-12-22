@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { linkIsPlaytomic, MAX_PLAYERS, validZone } from './model.js'
-import { clean, groupName, nickname, jpeg, kitRule } from './identity.js'
+import { clean, groupName, nickname, jpeg, smallFrame, kitRule } from './identity.js'
 export { groupName, nickname } from './identity.js'
 export const id = z
   .string()
@@ -47,18 +47,56 @@ export const settings = z
   })
   .strict()
 export const createInput = z
-  .object({ name: groupName, admin: nickname, settings, setup: z.string().max(180).optional() })
+  .object({
+    name: groupName,
+    admin: nickname,
+    settings,
+    photo: jpeg.refine(smallFrame).optional(),
+    setup: z.string().max(180).optional(),
+  })
   .strict()
 const historyEntry = z.object({ booking, slots: team, score }).strict()
-const mode = z.enum(['rotation', 'lottery'])
+const mode = z.enum(['rotation', 'lottery', 'mix'])
 const game = { game: id }
 export const move = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('book'), booking }).strict(),
-  z.object({ type: z.literal('edit'), ...game, booking }).strict(),
+  z
+    .object({ type: z.literal('book'), booking, poll: id.optional(), secondCourt: clean(30).optional() })
+    .strict(),
+  z.object({ type: z.literal('ask'), booking }).strict(),
+  z.object({ type: z.literal('vote'), poll: id, yes: z.boolean() }).strict(),
+  z.object({ type: z.literal('closePoll'), poll: id }).strict(),
+  z.object({ type: z.literal('edit'), ...game, booking, secondCourt: opt(30).optional() }).strict(),
   z.object({ type: z.literal('remove'), ...game }).strict(),
   z.object({ type: z.literal('answer'), ...game, yes: z.boolean() }).strict(),
-  z.object({ type: z.literal('lock'), ...game, mode, friendly: z.boolean() }).strict(),
-  z.object({ type: z.literal('pair'), ...game, partner: id.optional() }).strict(),
+  z
+    .object({
+      type: z.literal('lock'),
+      ...game,
+      mode,
+      friendly: z.boolean(),
+      cutoff: z.union([z.literal(0), z.literal(30), z.literal(60)]).optional(),
+    })
+    .strict(),
+  z.object({ type: z.literal('standby'), ...game, willing: z.boolean() }).strict(),
+  z.object({ type: z.literal('acceptReserve'), ...game, offer: id }).strict(),
+  z
+    .object({
+      type: z.literal('swap'),
+      ...game,
+      seat: z.number().int().min(0).max(3),
+      to: id,
+      reason: z.enum(['absent', 'injury', 'delay']),
+    })
+    .strict(),
+  z.object({ type: z.literal('confirmSwap'), ...game, request: id, accept: z.boolean() }).strict(),
+  z
+    .object({
+      type: z.literal('pair'),
+      ...game,
+      mode: z.literal('closer').optional(),
+      partner: id.optional(),
+    })
+    .strict(),
   z
     .object({
       type: z.literal('predict'),
@@ -66,7 +104,7 @@ export const move = z.discriminatedUnion('type', [
       sets: z.tuple([z.number().int().min(0).max(3), z.number().int().min(0).max(3)]),
     })
     .strict(),
-  z.object({ type: z.literal('score'), ...game, score }).strict(),
+  z.object({ type: z.literal('score'), ...game, score, slots: team.optional() }).strict(),
   z.object({ type: z.literal('suggest'), ...game, score, round: z.number().int() }).strict(),
   z
     .object({ type: z.literal('approve'), ...game, change: z.boolean(), round: z.number().int() })
@@ -74,6 +112,13 @@ export const move = z.discriminatedUnion('type', [
   z.object({ type: z.literal('react'), ...game, emoji: z.string().max(24) }).strict(),
   z.object({ type: z.literal('post'), ...game, text: clean(300) }).strict(),
   z.object({ type: z.literal('erase'), ...game, message: id }).strict(),
+  z.object({ type: z.literal('block'), player: id, blocked: z.boolean() }).strict(),
+  z.object({ type: z.literal('muteChat'), muted: z.boolean() }).strict(),
+  z.object({ type: z.literal('reportMember'), player: id, kind: z.enum(['photo', 'profile']) }).strict(),
+  z.object({ type: z.literal('reportPost'), ...game, message: id }).strict(),
+  z.object({ type: z.literal('restrict'), player: id, limited: z.boolean() }).strict(),
+  z.object({ type: z.literal('hidePhoto'), player: id }).strict(),
+  z.object({ type: z.literal('resolveReport'), id }).strict(),
   z.object({ type: z.literal('seen'), ...game, message: id }).strict(),
   z.object({ type: z.literal('history'), rows: z.array(historyEntry).min(1).max(100) }).strict(),
   z.object({ type: z.literal('cup'), title: groupName, format: z.enum(['mini', 'full']) }).strict(),
@@ -96,6 +141,7 @@ export const move = z.discriminatedUnion('type', [
       photo: jpeg.or(z.literal('')).optional(),
     })
     .strict(),
+  z.object({ type: z.literal('starter'), player: id, photo: jpeg.refine(smallFrame) }).strict(),
   z.object({ type: z.literal('retire'), player: id }).strict(),
   z.object({ type: z.literal('read') }).strict(),
 ])

@@ -1,0 +1,171 @@
+import { build } from 'vite'
+import { readFileSync, writeFileSync, copyFileSync, mkdirSync, rmSync } from 'node:fs'
+import { resolve, dirname } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { website, sourceForBuild, deployForBuild, upstream } from '../shared/source.js'
+
+const prefix = process.argv.includes('--pages') ? '/padel-riot' : ''
+const definitions = {
+  __RIOT_MOUNT__: JSON.stringify(prefix),
+  __RIOT_STANDALONE__: 'true',
+  __RIOT_CLOUD__: 'false',
+  __RIOT_FREE_BETA__: 'true',
+  __RIOT_SOURCE_URL__: JSON.stringify(sourceForBuild(process.env.VITE_RIOT_SOURCE_URL) || upstream),
+  __RIOT_DEPLOY_URL__: JSON.stringify(deployForBuild()),
+  'process.env.NODE_ENV': '"production"',
+}
+const options = {
+  configFile: false as const,
+  envFile: false as const,
+  publicDir: false as const,
+  logLevel: 'error' as const,
+  define: definitions,
+}
+const copy = {
+  en: {
+    lang: 'en-GB',
+    region: 'en_GB',
+    path: '',
+    title: 'Padel Riot · A padel league for your mates',
+    description:
+      'Draw teams, rotate who sits out and see who plays best together. Start your own private padel league or try 96 matches with the Thursday Club.',
+    alt: 'Padel Riot draws Maya and Jay against Finn and Liv.',
+  },
+  es: {
+    lang: 'es',
+    region: 'es_ES',
+    path: 'es/',
+    title: 'Padel Riot · Una liga de pádel entre amigos',
+    description:
+      'Sortea las parejas, reparte los descansos y descubre con quién ganas más. Crea tu liga privada de pádel o prueba la demo con 96 partidos.',
+    alt: 'Sorteo de parejas en Padel Riot. Maya y Jay contra Finn y Liv.',
+  },
+}
+export async function buildSite() {
+  const root = resolve(prefix ? 'build/pages' : 'build/website')
+  const tmp = resolve('build/riot-render')
+  // Public pages are build-time snapshots. Nothing on the server renders a
+  // visitor's state, handles a session or has access to a real squad.
+  await build({
+    ...options,
+    build: { ssr: resolve('scripts/riot-home.tsx'), outDir: tmp, emptyOutDir: true },
+  })
+  const { render } = await import(pathToFileURL(resolve(tmp, 'riot-home.js')).href)
+  const content = { en: render('en'), es: render('es') }
+  rmSync(tmp, { recursive: true, force: true })
+  const result = await build({
+    ...options,
+    build: {
+      outDir: root,
+      emptyOutDir: true,
+      cssCodeSplit: false,
+      modulePreload: false,
+      rolldownOptions: {
+        input: resolve('src/showcase.tsx'),
+        output: {
+          entryFileNames: 'assets/site-[hash].js',
+          chunkFileNames: 'assets/[name]-[hash].js',
+          assetFileNames: 'assets/site-[hash][extname]',
+        },
+      },
+    },
+  })
+  if (Array.isArray(result) || !('output' in result)) throw Error('Expected a single web build')
+  const files = result.output
+  const entry = files.find((f) => f.type === 'chunk' && f.isEntry)
+  const style = files.find((f) => f.fileName.endsWith('.css'))
+  if (
+    !entry ||
+    !style ||
+    !files.some((f) => f.type === 'chunk' && f.isDynamicEntry && f.name === 'Demo')
+  )
+    throw Error('Expected an on-demand demo')
+  for (const f of files) {
+    if (f.type !== 'chunk') continue
+    for (const key of [
+      '/api/riot',
+      '/alerts.js',
+      'requestPermission(',
+      'setupHash',
+      'sourceMappingURL=',
+    ]) {
+      if (f.code.includes(key)) throw Error('Unexpected live capability in ' + f.fileName + ' ' + key)
+    }
+  }
+  for (const file of [
+    'logo.svg',
+    'ball.webp',
+    'club.webp',
+    'fonts/variable-dm-sans.woff2',
+    'fonts/anton.woff2',
+  ]) {
+    const output = resolve(root, file)
+    mkdirSync(dirname(output), { recursive: true })
+    copyFileSync(file === 'club.webp' ? 'docs/screens/portraits.webp' : 'public/' + file, output)
+  }
+  copyFileSync('docs/screens/cover.png', resolve(root, 'cover.png'))
+  const css = readFileSync(resolve(root, style.fileName), 'utf8').replaceAll(
+    'url(/',
+    'url(' + prefix + '/',
+  )
+  // The extracted CSS is small after compression. Inlining it lets browsers
+  // show the first heading while the interactive code is still in flight.
+  rmSync(resolve(root, style.fileName))
+  if (/<\/style/i.test(css)) throw Error('Unexpected inline style boundary')
+  const notes = [
+    'LICENSE',
+    'public/notices.txt',
+    'public/fonts/anton-OFL.txt',
+    'public/fonts/variable-dm-sans-OFL.txt',
+  ]
+    .map((file) => readFileSync(file, 'utf8'))
+    .join('\n\n')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+  for (const locale of ['en', 'es'] as const) {
+    const { path, lang, region, title, description, alt } = copy[locale]
+    const address = website + path
+    const cover = 'share-' + locale + '.jpg'
+    copyFileSync('docs/screens/' + cover, resolve(root, cover))
+    const html = `<!doctype html>
+<html lang="${lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'self'; img-src 'self' data: blob:; media-src blob:; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>${title}</title>
+<meta name="description" content="${description}">
+<link rel="canonical" href="${address}">
+<link rel="alternate" hreflang="en" href="${website}">
+<link rel="alternate" hreflang="es" href="${website}es/">
+<link rel="alternate" hreflang="x-default" href="${website}">
+<meta property="og:title" content="${title}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Padel Riot">
+<meta property="og:locale" content="${region}">
+<meta property="og:description" content="${description}">
+<meta property="og:url" content="${address}">
+<meta property="og:image" content="${website}${cover}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${website}${cover}">
+<meta name="theme-color" content="#0a0c10">
+<link rel="icon" href="${prefix}/logo.svg">
+<link rel="preload" as="font" href="${prefix}/fonts/anton.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="${prefix}/fonts/variable-dm-sans.woff2" type="font/woff2" crossorigin>
+<script type="module" src="${prefix}/${entry.fileName}"></script>
+<style>${css}</style>
+</head>
+<body>
+<div id="root">${content[locale]}</div>
+<template id="notices"><pre>${notes}</pre></template>
+</body></html>`
+    mkdirSync(resolve(root, path), { recursive: true })
+    writeFileSync(resolve(root, path, 'index.html'), html)
+    console.log(address, Buffer.byteLength(html), 'bytes')
+  }
+}

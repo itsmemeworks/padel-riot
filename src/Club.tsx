@@ -1,4 +1,16 @@
-import { shortLabel, problemText, locale, resetTitle, LanguagePicker, tr, phrase } from './language'
+import { ThemeSwitch, useTheme, changeTheme } from './Theme'
+import { cloudSite } from '../shared/source'
+import { showcase } from './edition'
+import {
+  language,
+  shortLabel,
+  problemText,
+  locale,
+  resetTitle,
+  LanguagePicker,
+  tr,
+  phrase,
+} from './language'
 import { useCallback, useLayoutEffect, useState, useEffect, useRef, type ReactNode } from 'react'
 import {
   Bell,
@@ -17,7 +29,7 @@ import {
   CheckCheck,
   MailPlus,
 } from 'lucide-react'
-import { noticeText, active, player, history, type RecordOfDraw } from './display.js'
+import { noticeText, active, player, history, confirmed, type RecordOfDraw } from './display.js'
 import { Session, useClub, type AppState, type ClubProps } from './context'
 import { SquadMark, SquadStyle } from './SquadStyle'
 import { Avatar, Select, stash } from './ui.js'
@@ -27,11 +39,13 @@ import type { Action } from '../shared/schema.js'
 import { goto } from './navigation'
 import { Home, Matches } from './Home'
 import { BookingPage, HistoryPage } from './Booking'
+import { MatchCard } from './ScoreCard'
 import { Match, MatchChat, AuditTrail } from './Match'
 import { Stats, Achievements, Wrapped } from './Stats'
 import { Cups } from './Cups'
 import { liveEntry, standalone } from './edition'
 import { HostUpdate } from './HostUpdate'
+import { pruneDrafts } from './scoreDraft'
 import { Squad, Account, Devices, Organiser, Invite, Alerts, Welcome, Kickoff } from './Controls'
 
 const nav = () =>
@@ -45,7 +59,18 @@ const nav = () =>
 const roots = ['', 'matches', 'stats', 'cups', 'squad']
 function TabBar({ section }: { section: string }) {
   const { go } = useClub()
-  const selected = ['book', 'history', 'match', 'chat', 'receipts', 'edit', 'score'].includes(section)
+  const selected = [
+    'book',
+    'history',
+    'match',
+    'chat',
+    'receipts',
+    'edit',
+    'score',
+    'rematch',
+    'poll',
+    'ask',
+  ].includes(section)
     ? 'matches'
     : ['compare', 'achievements', 'wrapped', 'player'].includes(section)
       ? 'stats'
@@ -57,7 +82,6 @@ function TabBar({ section }: { section: string }) {
       {nav().map(([path, title, Icon, short]) => (
         <button
           key={path}
-          aria-label={title}
           aria-current={path === selected ? 'page' : undefined}
           onClick={() => go(path)}
         >
@@ -131,11 +155,13 @@ function Inbox() {
           const game = g.games.find((m) => m.id === n.game && !m.cancelled)
           const to = game
             ? (n.title.includes('match chat') && g.settings.chat ? 'chat/' : 'match/') + game.id
-            : n.title === 'Join request' && admin
-              ? 'admin'
-              : n.title === 'Admin handover'
-                ? 'settings'
-                : null
+            : n.title === 'Availability check'
+              ? 'matches'
+              : n.title === 'Join request' && admin
+                ? 'admin'
+                : n.title === 'Admin handover'
+                  ? 'settings'
+                  : null
           const contents = (
             <>
               <b>
@@ -162,6 +188,27 @@ function Inbox() {
     </Page>
   )
 }
+function DemoInvitation({ show }: { show: boolean }) {
+  const [hidden, hide] = useState(false)
+  if (!showcase || !show || hidden) return null
+  return (
+    <div className="demo-invitation">
+      <a
+        className="btn primary compact"
+        rel="noreferrer"
+        href={cloudSite + '?lang=' + language() + '&from=demo#create'}
+      >
+        {tr('Start my squad · free beta')}
+      </a>
+      <a className="plain" href="#install">
+        {tr('Self-host')}
+      </a>
+      <button className="plain" onClick={() => hide(true)}>
+        {tr('Play on')}
+      </button>
+    </div>
+  )
+}
 function Content() {
   const { path, g, admin, go, board, demo, status } = useClub()
   const [section, id, sub] = path.split('/')
@@ -180,10 +227,11 @@ function Content() {
     case 'matches':
       return <Matches />
     case 'match':
+      if (m && sub === 'share') return <MatchCard key={m.id} m={m} />
       if (m) return <Match m={m} tab={sub} />
       break
     case 'chat':
-      if (m && g.settings.chat) return <MatchChat m={m} />
+      if (m && g.settings.chat) return <MatchChat m={m} review={sub} />
       break
     case 'receipts':
       if (m) return <AuditTrail m={m} />
@@ -191,6 +239,15 @@ function Content() {
     case 'edit':
       if (m) return <BookingPage m={m} />
       break
+    case 'rematch':
+      if (m && confirmed(m, board.now)) return <BookingPage key={'again-' + id} again={m} />
+      break
+    case 'poll':
+      if (g.polls?.some((x) => x.id === id && (admin || x.by === board.me) && x.starts > board.now))
+        return <BookingPage key={'poll-' + id} poll={id} />
+      break
+    case 'ask':
+      return <BookingPage ask />
     case 'book':
       return <BookingPage />
     case 'history':
@@ -244,13 +301,14 @@ export default function Club(props: ClubProps) {
   const { board, path, run, status } = props,
     { group: g, me, now } = board,
     admin = g.owner === me
+  const dark = useTheme()
+  const [revealed, didReveal] = useState(false)
   const [busy, setBusy] = useState(false),
     saving = useRef(false)
   const [flying, setDraw] = useState<{ r: RecordOfDraw; offset: number }>()
   const [msg, setMsg] = useState<{ s: string; bad: boolean }>(),
     timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [preferences, prefs] = useState(() => ({
-    dark: stash('dark') !== '0',
     quiet: stash('quiet') === '1',
     sound: stash('sound') === '1',
   }))
@@ -294,6 +352,9 @@ export default function Club(props: ClubProps) {
       resetTitle()
     }
   }, [path, g.name])
+  useEffect(() => {
+    if (!props.demo) pruneDrafts(g.id, me, g.games, now)
+  }, [g, me, now, !!props.demo])
   const back = () => go(trail.current.at(-1)?.path || '')
   const toast = (s: string, bad = false) => {
     clearTimeout(timer.current)
@@ -315,6 +376,7 @@ export default function Club(props: ClubProps) {
     if (preferences.sound) enableSound()
     try {
       const reply = await run(body)
+      if (reply.signedOut && !props.demo) pruneDrafts(g.id)
       const action = body.op === 'action' ? (body.action as Action) : undefined
       const cue = action && actionCue(action)
       const voiced =
@@ -345,6 +407,10 @@ export default function Club(props: ClubProps) {
       }
     : undefined
   const pref: AppState['pref'] = (key, value) => {
+    if (key === 'dark') {
+      changeTheme(value)
+      return
+    }
     stash(key, value ? '1' : '0')
     prefs((prev) => ({ ...prev, [key]: value }))
     if (key === 'sound' && value) {
@@ -361,7 +427,7 @@ export default function Club(props: ClubProps) {
       : g.games
           .filter((m) => !m.cancelled)
           .flatMap((m) => m.records)
-          .filter((r) => ['lottery', 'shuffle'].includes(r.kind))
+          .filter((r) => ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind))
           .sort((a, b) => b.at - a.at)
     const r = records.find((x) => played.current && !played.current.has(x.id))
     played.current = new Set(records.map((x) => x.id))
@@ -371,6 +437,7 @@ export default function Club(props: ClubProps) {
   const ctx: AppState = {
     ...props,
     ...preferences,
+    dark,
     voices,
     demo,
     pref,
@@ -396,7 +463,7 @@ export default function Club(props: ClubProps) {
     <Session.Provider value={ctx}>
       <div
         data-palette={g.style?.palette}
-        className={'app club ' + (preferences.dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
+        className={'app club ' + (dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
       >
         {section === 'kickoff' && admin && !demo ? (
           <Kickoff />
@@ -407,6 +474,7 @@ export default function Club(props: ClubProps) {
                 <SquadMark label={g.name} style={g.style} href={'#' + base} />
                 <TabBar section={section} />
                 <div className="head-tools">
+                  <ThemeSwitch />
                   <LanguagePicker />
                   {demo && (
                     <a href={liveEntry} className="live-pill demo">
@@ -446,6 +514,9 @@ export default function Club(props: ClubProps) {
                     <b>{tr('Demo')}</b>
                     <span className="wide-only"> {tr('· Only on this device')}</span>
                   </span>
+                  <a href={liveEntry} className="demo-back">
+                    {tr('Exit demo')}
+                  </a>
                   <Select
                     label={tr('Demo player')}
                     value={me}
@@ -468,6 +539,16 @@ export default function Club(props: ClubProps) {
                     {tr('Back to site')}
                   </a>
                 </div>
+              )}
+              {demo && (
+                <DemoInvitation
+                  show={
+                    revealed ||
+                    section === 'wrapped' ||
+                    (section === 'match' &&
+                      g.games.some((m) => m.id === path.split('/')[1] && confirmed(m, now)))
+                  }
+                />
               )}
               {status === 'offline' && (
                 <div className="hint warn">
@@ -514,7 +595,10 @@ export default function Club(props: ClubProps) {
             key={flying.r.id}
             record={flying.r}
             offset={flying.offset}
-            close={() => setDraw(undefined)}
+            close={() => {
+              didReveal(true)
+              setDraw(undefined)
+            }}
           />
         )}
       </div>

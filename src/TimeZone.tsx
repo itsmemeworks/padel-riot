@@ -3,6 +3,7 @@ import { Check, ChevronDown, Globe2 } from 'lucide-react'
 import { tr } from './language'
 import {
   city,
+  ukZone,
   deviceZone,
   localTime,
   possibleStarts,
@@ -20,7 +21,7 @@ const fold = (s: string) =>
     .normalize('NFD')
     .replace(/\p{Mark}/gu, '')
     .replaceAll('_', ' ')
-const place = (s: string) => s.replaceAll('_', ' ').replaceAll('/', ' / ')
+const place = (s: string) => (ukZone(s) ? tr('UK time') : s.replaceAll('_', ' ').replaceAll('/', ' / '))
 function places(selected: string) {
   const list = Intl.supportedValuesOf?.('timeZone') ?? [
     'Europe/Madrid',
@@ -58,7 +59,11 @@ export function ZoneField({
   const id = useId()
   const choices = useMemo(() => places(value), [value])
   const q = query.trim()
-  const matching = open ? choices.filter((s) => fold(s).includes(fold(q))) : []
+  const matching = open
+    ? choices.filter((s) =>
+        fold(s + ' ' + place(s) + (ukZone(s) ? ' UK GMT BST United Kingdom' : '')).includes(fold(q)),
+      )
+    : []
   if (q && !matching.length && validZone(q)) matching.push(q)
   function close(next?: string) {
     if (next) onChange(next)

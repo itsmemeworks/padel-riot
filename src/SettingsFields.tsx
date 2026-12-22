@@ -5,8 +5,8 @@ import { Select, Toggle } from './ui.js'
 export const defaults: Preferences = {
   timeZone: deviceZone(),
   history: false,
-  photos: false,
-  chat: false,
+  photos: true,
+  chat: true,
   capacity: 8,
   venue: '',
 }

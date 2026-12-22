@@ -59,7 +59,7 @@ test('public content can be cached without forwarding cookies or accepting arbit
       {
         ASSETS: {
           async fetch(req: Request) {
-            assert.equal(req.url, root + path)
+            assert.equal(req.url, root + (path === '/' ? '/es/' : path))
             assert.equal(req.headers.get('cookie'), null)
             assert.equal(req.headers.get('if-none-match'), '"asset"')
             return new Response('static')
@@ -71,4 +71,50 @@ test('public content can be cached without forwarding cookies or accepting arbit
     assert.equal(r.headers.get('X-Frame-Options'), 'DENY')
     if (path.endsWith('.zip')) assert.equal(r.headers.get('Content-Type'), 'application/zip')
   }
+})
+
+test('both public previews work without a client and all other paths stay closed', async () => {
+  const assets: string[] = []
+  const env = {
+    ASSETS: {
+      async fetch(req: Request) {
+        assets.push(req.url)
+        return new Response('public')
+      },
+    },
+  }
+  for (const [entry, dest] of [
+    ['/', '/'],
+    ['/?lang=es-MX', '/es/'],
+    ['/es/', '/es/'],
+    ['/?lang=fr', '/'],
+  ]) {
+    const r = await front.fetch(new Request(root + entry), env)
+    assert.equal(assets.at(-1), root + dest)
+    assert.equal(r.headers.get('Link'), '<' + root + dest + '>; rel="canonical"')
+    assert.match(r.headers.get('Cache-Control'), /must-revalidate/)
+  }
+  assert.equal((await request(root + '/es')).headers.get('location'), root + '/es/')
+  assert.ok((await (await request(root + '/sitemap.xml')).text()).includes(root + '/es/'))
+  for (const file of [
+    '/assets/site-ad1hu_0-.js',
+    '/assets/Demo-283dq4ta.js',
+    '/fonts/anton.woff2',
+    '/club.webp',
+    '/share-es.jpg',
+  ]) {
+    const r = await front.fetch(new Request(root + file + '?query=never-forward'), env)
+    assert.equal(assets.at(-1), root + file)
+    assert.equal(r.status, 200)
+    if (file.endsWith('.js')) assert.match(r.headers.get('Cache-Control'), /immutable/)
+  }
+  for (const file of [
+    '/assets/private.js',
+    '/assets/test-abcdefgh.js.map',
+    '/app.js',
+    '/es/personal',
+    '/assets/%2Ffoo-aaaaaaaa.js',
+    '/.env',
+  ])
+    assert.equal((await request(root + file)).status, 404)
 })

@@ -6,10 +6,12 @@ import type { Plugin } from 'vite'
 export const headings = [
   'Your squad has an update',
   'Roster changed',
+  'Match chat',
   '{0} is on!',
   'Season closed',
   '{0} · {1}',
   'History added',
+  'Availability check',
   'Booking updated',
   'Result removed',
   'Match cancelled',

@@ -454,3 +454,37 @@
 .pass-ready .btn {
   justify-self: start;
 }
+
+.member-safety summary {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  cursor: pointer;
+  min-height: 44px;
+  color: var(--low);
+  font-weight: 650;
+  font-size: 0.92rem;
+}
+.member-safety[open] summary,
+.member-safety summary:hover {
+  color: var(--pop);
+}
+.member-safety .stack,
+.safety-report {
+  padding-block: 0.7rem;
+  border-block: 1px solid var(--line);
+}
+.chat-author .chat-erase {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  min-width: 34px;
+}
+.reported .bubble {
+  box-shadow: 0 0 0 2px var(--pop);
+}
+.conduct {
+  display: block;
+  padding: 6px 0;
+  line-height: 1.5;
+}

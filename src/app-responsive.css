@@ -624,3 +624,18 @@
     font-size: 0.82rem;
   }
 }
+.app .draw-why.hint {
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.app .draw-why.hint small {
+  color: inherit;
+}
+.app .stack > .seg:has(> :nth-child(3)):not(:has(> :nth-child(4))) button {
+  white-space: normal;
+  line-height: 1.2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-block: 10px;
+}

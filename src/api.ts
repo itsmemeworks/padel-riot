@@ -1,5 +1,5 @@
 import { cloud } from './edition'
-import { language, tr } from './language'
+import { language, languageQuery, tr } from './language'
 import type { Reply } from '../shared/protocol.js'
 export class Problem extends Error {
   constructor(
@@ -42,7 +42,9 @@ export async function request(body?: object, query = '', signal?: AbortSignal) {
 }
 export const deepUrl = (group: string, kind: string, key: string) =>
   location.origin +
-  (cloud ? '/open#' : '/#') +
+  (cloud ? '/open' : '/') +
+  (kind === 'invite' ? languageQuery() : '') +
+  '#' +
   (kind === 'invite' ? 'join' : kind === 'link' ? 'device' : 'recover') +
   '/' +
   group +

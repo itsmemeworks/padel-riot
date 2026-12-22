@@ -13,9 +13,13 @@ export type Lobby = {
   groups: { id: ID; name: string; pending: boolean }[]
 }
 export type KeyResult = { kind: 'invite' | 'link' | 'recovery'; value: string; until?: number }
+export type StoragePreview = { revision: number; cutoff: number; count: number; bytes: number }
 export type Reply = {
+  update?: import('./release.js').Update
+  storage?: StoragePreview
   board?: Board
   preview?: Partial<Booking>
+  checkBooking?: boolean
   audio?: string[]
   sync?: {
     after: number

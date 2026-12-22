@@ -1,3 +1,4 @@
+import { ThemeSwitch, useTheme } from './Theme'
 import { LanguagePicker, tr, phrase } from './language'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -72,6 +73,7 @@ export function InstallGuide({ practice = false }: { practice?: boolean }) {
   // Keep this code for a trip through the rehearsal. Leaving the installer
   // or reloading it discards it. The demo never receives the code.
   const [code] = useState(() => (template ? newInstallCode() : ''))
+  const dark = useTheme()
   if (practice) return <SetupDemo exit="#install" />
   const steps = template
     ? ([
@@ -150,9 +152,10 @@ export function InstallGuide({ practice = false }: { practice?: boolean }) {
           ],
         ] as const)
   return (
-    <main className="app organiser install-page">
+    <main className={dark ? 'app organiser install-page' : 'app organiser install-page day'}>
       <header className="setup-mast">
         <Brand />
+        <ThemeSwitch />
         <LanguagePicker />
         <span className="setup-safe">
           <LockKeyhole size={16} /> {tr('Your own account')}

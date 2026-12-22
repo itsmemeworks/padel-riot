@@ -837,3 +837,17 @@
     gap: 6px;
   }
 }
+.entry-card details.returning {
+  font-size: 0.92rem;
+}
+.entry-card .returning summary {
+  padding: 12px 0;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 700;
+}
+.entry-card .returning p {
+  margin: 8px 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

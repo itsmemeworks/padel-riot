@@ -43,3 +43,17 @@ A representative SQLite snapshot was about **45 MB**. It used short example mess
 Stop writes. Preserve a private copy of the newer database for reconciliation. Restore the **pre-upgrade** snapshot and matching old build and configuration together in a separate location. Old code cannot read an upgraded squad. Rolling back the application alone can strand it.
 
 For SQLite, use the [empty-directory restore](self-hosting.md#backup-and-restore). For D1, rehearse your provider’s recovery procedure on an isolated database. Check access and known scores before switching traffic. Changes since the snapshot need reconciliation, including revoked sessions, removed profiles, new scores and links. Rotate stale access before letting the group back in.
+
+## Repair a missing match or draw on an isolated copy
+
+Use this narrow recovery step only when a complete, trusted SQLite snapshot still has the same squad revision and archive header as the newer snapshot. This can happen after losing rows for one squad while another squad has kept playing. For ordinary upgrades or a changed revision, use the full restore above.
+
+With the service stopped and two private, consistent snapshots, work in an isolated folder. Supply the internal squad UUID and a new destination filename.
+
+```sh
+node --import tsx scripts/riot-restore.ts healthy.sqlite newer.sqlite SQUAD_UUID checked-copy.sqlite
+```
+
+The tool verifies the healthy archive’s byte totals, fixture references and draw signatures. It refuses to overwrite any existing file, merge changed rows or repair a deleted squad. Only missing rows are added to a new copy of the newer database. It runs an integrity check and never deploys the copy. Treat any refusal as a signal to investigate with the full backups.
+
+Before using the copy, verify a known signed draw, the results CSV, revocations and deletion requests for the recovered squad. Confirm an unaffected squad’s newest change is still there. The tool runs offline on SQLite. For D1, use the provider’s isolated recovery tools and a reviewed restore plan.

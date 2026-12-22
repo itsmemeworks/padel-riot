@@ -1,7 +1,21 @@
 // Public showcase only. There is no session, API proxy or database on this Worker.
 const site = 'padelriot.app'
 const cloud = 'cloud.' + site
-const assets = new Set(['/', '/cover.png', '/padel-riot-source.zip', '/touch.png', '/logo.svg'])
+const assets = new Set([
+  '/',
+  '/es/',
+  '/cover.png',
+  '/share-es.jpg',
+  '/share-en.jpg',
+  '/ball.webp',
+  '/club.webp',
+  '/fonts/anton.woff2',
+  '/fonts/variable-dm-sans.woff2',
+  '/padel-riot-source.zip',
+  '/touch.png',
+  '/logo.svg',
+])
+const script = /^\/assets\/[a-zA-Z]+-[a-zA-Z0-9_-]{8,32}\.js$/
 const headers = {
   'Cache-Control': 'no-store',
   'Referrer-Policy': 'no-referrer',
@@ -53,6 +67,7 @@ export default {
       return redirect(cloud, url, '/')
     if (pathname === '/create') return redirect(cloud, url, '/', 'create')
     if (websitePaths.has(pathname)) return redirect(site, url, '/', websitePaths.get(pathname))
+    if (pathname === '/es' || pathname === '/es/index.html') return redirect(site, url, '/es/', '', 308)
     if (pathname === '/robots.txt') {
       return text(req, 'User-agent: *\nAllow: /\nSitemap: https://' + site + '/sitemap.xml\n')
     }
@@ -61,13 +76,15 @@ export default {
         req,
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://' +
           site +
-          '/</loc></url></urlset>\n',
+          '/</loc></url><url><loc>https://' +
+          site +
+          '/es/</loc></url></urlset>\n',
         'application/xml',
       )
     }
     if (pathname === '/favicon.ico') return redirect(site, url, '/logo.svg')
     if (pathname === '/apple-touch-icon.png') return redirect(site, url, '/touch.png')
-    if (!assets.has(pathname)) {
+    if (!assets.has(pathname) && !script.test(pathname)) {
       return text(
         req,
         '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Padel Riot · 404</title><body style="background:#090b10;color:white;padding:8vw;font:1.25rem system-ui"><h1>Just out.</h1><p>That page isn’t here.</p><a style="color:#dbff46" href="/">Back to Padel Riot</a></body></html>',
@@ -75,8 +92,12 @@ export default {
         404,
       )
     }
-    // Always serve the same public bytes, independent of the browser's cookies or query.
-    const request = new Request('https://' + site + pathname, { method: req.method })
+    // Old ?lang=es links get the Spanish preview too. Never pass a query,
+    // cookie, invite fragment or other personalised input to asset storage.
+    const file =
+      pathname === '/' && /^es(?:[-_]|$)/i.test(url.searchParams.get('lang') || '') ? '/es/' : pathname
+    const page = file === '/' || file === '/es/'
+    const request = new Request('https://' + site + file, { method: req.method })
     for (const h of ['if-none-match', 'if-modified-since', 'range']) {
       if (req.headers.has(h)) request.headers.set(h, req.headers.get(h))
     }
@@ -85,16 +106,18 @@ export default {
     for (const [name, value] of Object.entries(headers)) out.headers.set(name, value)
     out.headers.set(
       'Cache-Control',
-      pathname === '/' || pathname.endsWith('.zip')
+      page || pathname.endsWith('.zip')
         ? 'public, max-age=0, must-revalidate'
-        : 'public, max-age=3600',
+        : script.test(file) && res.ok
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=3600',
     )
     if (pathname === '/padel-riot-source.zip') {
       out.headers.set('Content-Type', 'application/zip')
       out.headers.set('Content-Disposition', 'attachment; filename="padel-riot-source.zip"')
       out.headers.set('X-Robots-Tag', 'noindex')
     }
-    if (pathname === '/') out.headers.set('Link', '<https://padelriot.app/>; rel="canonical"')
+    if (page) out.headers.set('Link', '<https://padelriot.app' + file + '>; rel="canonical"')
     return out
   },
 }

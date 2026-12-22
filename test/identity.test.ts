@@ -203,3 +203,49 @@ test('a registered call or a player catchphrase works like an emoji, arbitrary s
   assert.throws(() => react('Anything'))
   assert.throws(() => change(g, 'p1', save(null, 1, g.name)))
 })
+
+test('the organiser’s photo survives setup and approval photos never overwrite a member’s own choice', async () => {
+  const { client, db, rt } = make()
+  try {
+    const admin = client(),
+      member = client(),
+      other = client()
+    const settings = { ...data.settings, photos: true }
+    await admin.hit({ op: 'create', data: { ...data, photo: pic } }, '', 400)
+    const created = await admin.hit({ op: 'create', data: { ...data, settings, photo: pic } }, '', 201)
+    const group = created.board!.group.id
+    const first = (await admin.get()).board!
+    assert.equal(first.group.players[0].photo, pic)
+    assert.equal(first.group.players[0].chosePhoto, true)
+    assert.equal(first.space?.photoBytes, pic.length)
+    assert.equal((await rt.store.photos(group)).length, 1)
+    const token = (await admin.post({ op: 'issue', kind: 'invite' })).token!.value
+    await member.post({ op: 'join', group, name: 'Sam', token })
+    const [pending] = (await admin.get()).board!.pending
+    assert.equal((await rt.store.photos(group)).length, 1)
+    await admin.post({ op: 'decide', id: pending.id, accept: true, photo: pic })
+    const sam = (await member.get(group)).board!
+    const samId = sam.group.players[1].id
+    assert.equal(sam.group.players[1].photo, pic)
+    assert.equal((await rt.store.photos(group)).length, 2)
+    assert.equal((await admin.get()).board!.space?.photoBytes, pic.length * 2)
+    await member.act({ type: 'profile', name: 'Sam', alias: '', photo: '' })
+    await admin.act({ type: 'starter', player: samId, photo: pic }, 400)
+    assert.equal((await member.get()).board!.group.players[1].photo, undefined)
+    await other.post({ op: 'join', group, name: 'Other', token })
+    const [later] = (await admin.get()).board!.pending
+    await admin.post({ op: 'decide', id: later.id, accept: true })
+    const otherId = (await other.get(group)).board!.group.players[2].id
+    const image = { type: 'starter' as const, player: otherId, photo: pic }
+    await member.act(image, 400)
+    await admin.act(image)
+    assert.equal((await other.get()).board!.group.players[2].photo, pic)
+    await admin.act(image, 400)
+    await other.act({ type: 'profile', name: 'Other', alias: '', photo: pic })
+    await admin.act(image, 400)
+    await admin.act({ type: 'prefs', name: data.name, settings: data.settings })
+    assert.equal((await rt.store.photos(group)).length, 0)
+  } finally {
+    db.close()
+  }
+})

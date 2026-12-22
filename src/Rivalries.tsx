@@ -1,3 +1,4 @@
+import { PlayerLink } from './PlayerLink'
 import { tr, phrase } from './language'
 import {
   useId,
@@ -20,10 +21,10 @@ import {
   Play,
   SkipForward,
 } from 'lucide-react'
-import { name, player, pretty, type Game, type Group, type Player } from './display.js'
+import { name, pretty, type Game, type Group, type Player } from './display.js'
 import { carry, record, outcome, type Stats } from '../shared/stats.js'
 import { useVisible } from './Theatre'
-import { Avatar, Tabs } from './ui.js'
+import { Tabs } from './ui.js'
 
 export type Versus = { a: string; b: string; partners: boolean }
 type GridProps = {
@@ -280,8 +281,10 @@ function FaceCard({
         <div className="fight-pair">
           {[a, b].map((pid, i) => (
             <div key={i + pid} className="fight-person">
-              <Avatar p={player(g, pid)} size={118} decorative />
-              <b>{name(g, pid)}</b>
+              <PlayerLink group={g} id={pid} size={118} faceOnly />
+              <b>
+                <PlayerLink group={g} id={pid} />
+              </b>
               {!partners && <strong key={i ? two : one}>{i ? two : one}</strong>}
             </div>
           ))}
@@ -491,7 +494,7 @@ export function RivalryGrid({
               </th>
               {cols.map((q) => (
                 <th key={q.id} scope="col" className={q.id === hovered.b ? 'aim-col' : ''}>
-                  <Avatar p={q} size={33} />
+                  <PlayerLink group={g} id={q.id} size={33} faceOnly />
                 </th>
               ))}
             </tr>
@@ -501,8 +504,10 @@ export function RivalryGrid({
               <tr key={p.id}>
                 <th scope="row" className={p.id === hovered.a ? 'aim-row' : ''}>
                   <div>
-                    <Avatar p={p} size={33} />
-                    <b>{p.name}</b>
+                    <PlayerLink group={g} id={p.id} size={33} faceOnly />
+                    <b>
+                      <PlayerLink group={g} id={p.id} />
+                    </b>
                   </div>
                 </th>
                 {cols.map((q, j) => {

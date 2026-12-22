@@ -14,7 +14,7 @@ export function Draw({
 }) {
   const { g, quiet, sound, pref, go, voices } = useClub()
   const timeZone = g.games.find((m) => m.id === r.game)?.timeZone
-  const teams = r.kind === 'shuffle' || r.kind === 'manual'
+  const teams = ['shuffle', 'manual', 'mix', 'closer'].includes(r.kind)
   return (
     <Theatre
       g={g}

@@ -19,8 +19,14 @@ export const categories = [
   'retire',
   'transfer',
   'book',
+  'ask',
+  'vote',
   'playtomic',
   'answer',
+  'standby',
+  'acceptReserve',
+  'swap',
+  'confirmSwap',
   'lock',
   'pair',
   'predict',
@@ -64,10 +70,13 @@ export const reportSchema = z
   .object({
     version: z.literal(1),
     revision: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
-    data: map.extend({ matches: number, confirmed: number }).strict().nullable(),
+    data: map
+      .extend({ matches: number, confirmed: number, visits: z.number().int().min(0).max(2).optional() })
+      .strict()
+      .nullable(),
   })
   .strict()
-export type Usage = z.infer<typeof map>
+export type Usage = z.infer<typeof map> & { fromDemo?: true }
 export type Report = z.infer<typeof reportSchema>
 export type Sender = (token: string, report: Report) => Promise<void>
 export type Sample = { usage?: Usage; reporting?: { token: string; sentAt: number } }
@@ -163,7 +172,7 @@ export function prepareCounts(
       return send(key, {
         version: 1,
         revision: total.rev,
-        data: { ...latest, matches: total.matches, confirmed: total.confirmed },
+        data: { ...latest, matches: total.matches, confirmed: total.confirmed, visits: total.visits },
       })
     })().catch(() => {})
     if (rt.defer) rt.defer(job)

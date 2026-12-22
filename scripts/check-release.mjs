@@ -99,7 +99,8 @@ for (const file of files) {
     const name = relative('.', resolve(dirname(file), decodeURIComponent(href.split('#')[0])))
       .split(sep)
       .join('/')
-    assert.ok(files.has(name), file + ' references missing file ' + name)
+    const shipped = files.has(name) || paths.some((item) => item.startsWith(name + '/'))
+    assert.ok(shipped, file + ' references missing file ' + name)
     links++
   }
 }

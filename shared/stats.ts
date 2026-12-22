@@ -88,7 +88,14 @@ export function record(
       peak = Math.max(peak, streak)
       if (score.sets[0][a] < score.sets[0][b]) comebacks++
       if (!summary.sets[b] && score.sets.length >= 2) clean++
-      if (score.sets.length === 3) deciders++
+      // Extra court time after 2–0 is often used for a spare set.
+      if (
+        score.sets.length === 3 &&
+        summary.sets[0] + summary.sets[1] === 3 &&
+        summary.sets[a] === 2 &&
+        score.sets[2][a] > score.sets[2][b]
+      )
+        deciders++
     } else if (r === 'L') {
       losses++
       streak = Math.min(streak, 0) - 1

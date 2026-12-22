@@ -76,7 +76,9 @@ export function utcLabel(at: number, timeZone = zone) {
     'UTC' + (mins ? (mins > 0 ? '+' : '−') + hh + (mm ? ':' + String(mm).padStart(2, '0') : '') : '')
   )
 }
-export const city = (timeZone = zone) => timeZone.split('/').at(-1)!.replaceAll('_', ' ')
+export const ukZone = (s: string) => /^(Europe\/London|Europe\/Belfast|GB|GB-Eire)$/.test(s)
+export const city = (timeZone = zone) =>
+  ukZone(timeZone) ? 'UK time' : timeZone.split('/').at(-1)!.replaceAll('_', ' ')
 export function startLabel(b: CourtTime & { starts?: number }) {
   const repeated = possibleStarts(b)
   const start = b.starts ?? repeated[b.later ? 1 : 0]

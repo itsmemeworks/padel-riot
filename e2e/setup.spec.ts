@@ -59,7 +59,11 @@ test('an organiser rehearses every step with long names, back navigation and no 
   await fits(page)
   await press(page, 'Continue')
   await expect(page.getByRole('switch', { name: /past results/ })).not.toBeChecked()
-  await page.getByRole('switch', { name: /Match chat/ }).click()
+  const chat = page.getByRole('switch', { name: /Match chat/ })
+  await expect(chat).toBeChecked()
+  await chat.click()
+  await expect(chat).not.toBeChecked()
+  await chat.click()
   await fits(page)
   await press(page, 'Back')
   await expect(size).toHaveValue('16')
@@ -302,7 +306,7 @@ test('opening private links in an existing tab keeps the correct screen and clea
   for (const [type, heading] of [
     ['join', 'Join the squad'],
     ['device', 'Link this device'],
-    ['recover', 'Recover organiser access'],
+    ['recover', 'Recover access'],
     ['setup', 'Name your squad.'],
   ]) {
     await page.goto('/#' + type + '/' + (type === 'setup' ? '' : group + '/') + key)

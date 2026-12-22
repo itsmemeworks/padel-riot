@@ -1,5 +1,14 @@
+import { sitePrefix } from './edition'
 import { locale, tr } from './language'
-import { useEffect, useState, useSyncExternalStore, type ReactNode, type CSSProperties } from 'react'
+import { Session } from './context'
+import {
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+  type CSSProperties,
+} from 'react'
 import { Check, ChevronDown, Copy, Share2 } from 'lucide-react'
 import { type Group, type Player, type ID, player } from './display.js'
 import type { Result } from '../shared/stats.js'
@@ -8,12 +17,12 @@ export function counted(n: number, label: string, plural = label + 's') {
 }
 // The offline app embeds the artwork once, however many places use the ball.
 export function Ball({ size, className }: { size?: number; className?: string }) {
-  return <img src="/ball.webp" width={size} height={size} className={className} alt="" />
+  return <img src={sitePrefix + '/ball.webp'} width={size} height={size} className={className} alt="" />
 }
 export function Brand({ href = '#top' }: { href?: string }) {
   return (
     <a className="brand" href={href} aria-label={tr('Padel Riot home')}>
-      <img src="/logo.svg" width="35" height="35" alt="" />
+      <img src={sitePrefix + '/logo.svg'} width="35" height="35" alt="" />
       <span>
         PADEL <i>RIOT</i>
       </span>
@@ -63,17 +72,34 @@ export function Stack({
   list,
   size = 33,
   limit = 6,
+  profiles = false,
 }: {
+  profiles?: boolean
   g: Group
   list: ID[]
   size?: number
   limit?: number
 }) {
+  const session = useContext(Session)
   return (
     <span className="avatar-stack" style={{ '--gap': -size * 0.245 + 'px' } as CSSProperties}>
-      {list.slice(0, limit).map((id, i) => (
-        <Avatar key={id + i} size={size} p={player(g, id)} />
-      ))}
+      {list.slice(0, limit).map((id, i) => {
+        const p = player(g, id)
+        return profiles && session && p ? (
+          <button
+            key={id + i}
+            type="button"
+            className="person-link face-link"
+            title={p.name}
+            aria-label={p.name}
+            onClick={() => session.go('player/' + id)}
+          >
+            <Avatar size={size} p={p} decorative />
+          </button>
+        ) : (
+          <Avatar key={id + i} size={size} p={p} />
+        )
+      })}
       {list.length > limit && (
         <span className="avatar extras" style={{ height: size, width: size }}>
           +{list.length - limit}

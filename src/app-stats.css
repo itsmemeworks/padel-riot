@@ -425,3 +425,42 @@
     gap: 4px;
   }
 }
+
+.series-call,
+.rate-duel {
+  padding: 14px;
+  background: var(--panel2, var(--soft));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  display: grid;
+  gap: 6px;
+}
+.series-call strong {
+  color: var(--pop);
+}
+.rate-duel > div {
+  display: grid;
+  grid-template-columns: minmax(4rem, 35%) 1fr 3em;
+  align-items: center;
+  gap: 0.6rem;
+}
+.rate-duel b {
+  text-align: right;
+}
+.rate-duel span,
+.picks-finish small {
+  font-size: 0.86rem;
+}
+.sample-note,
+.picks-finish small {
+  display: block;
+  padding-block: 6px;
+}
+.picks-finish .person-row small {
+  padding: 1px 0;
+  font-weight: 500;
+}
+.picks-finish .person-row > b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

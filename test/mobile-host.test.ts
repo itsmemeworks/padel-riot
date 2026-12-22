@@ -1,3 +1,4 @@
+import { version } from '../shared/release.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { make, data } from './host.js'
@@ -34,6 +35,7 @@ for (const singleInstall of [true, false]) {
         assert.deepEqual(config.value, {
           edition: 'self-hosted',
           api: 1,
+          version,
           registration: 'setup',
           billing: 'none',
           purchaseEnabled: false,

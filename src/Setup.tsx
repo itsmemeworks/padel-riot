@@ -1,3 +1,5 @@
+import { PhotoChoice } from './Photo'
+import { ThemeSwitch, useTheme } from './Theme'
 import { useMode, CloudTerms, ShareUsage, stepView } from './Plan'
 import { cloud } from './edition'
 import { FeatureTour } from './Highlights'
@@ -31,7 +33,7 @@ import { SetupCode } from './SetupCode'
 import { invitation } from './InviteTools'
 import { Brand, Share, Toggle, Burst, download, counted } from './ui'
 
-type ClubCard = { name: string; admin: string; settings: Preferences }
+type ClubCard = { name: string; admin: string; settings: Preferences; photo?: string }
 type PracticeProps = { demo?: boolean; demoExit?: '#install' }
 type StepProps = PracticeProps & { club: ClubCard }
 const stages = () => [tr('Squad'), tr('Court'), tr('Rules'), shortLabel('Recovery'), tr('Invite')]
@@ -70,7 +72,13 @@ function ClubPass({ club, ready }: StepProps & { ready: boolean }) {
         </svg>
         {Array.from({ length: 4 }, (_, i) => (
           <span key={i} className={'pass-player spot-' + i}>
-            {i ? <Plus size={20} /> : Array.from(admin.trim())[0]?.toUpperCase() || '1'}
+            {i ? (
+              <Plus size={20} />
+            ) : club.photo ? (
+              <img src={club.photo} alt="" />
+            ) : (
+              Array.from(admin.trim())[0]?.toUpperCase() || '1'
+            )}
           </span>
         ))}
         <i className="pass-ball" />
@@ -104,9 +112,10 @@ function SetupFrame({
     main.current?.querySelector('h1')?.focus({ preventScroll: true })
   }, [step, demo])
   return (
-    <main className="app organiser">
+    <main className={useTheme() ? 'app organiser' : 'app organiser day'}>
       <header className="setup-mast">
         <Brand href={exit || '#top'} />
+        <ThemeSwitch />
         <LanguagePicker />
         {demo ? (
           <span className="setup-test">
@@ -176,6 +185,7 @@ export function BetaIntro() {
   )
 }
 
+import { Conduct } from './Safety'
 export function CreateSquad({
   initialCode,
   check,
@@ -210,11 +220,16 @@ export function CreateSquad({
     typeof document !== 'undefined' ? document.documentElement.dataset.riotUpload : undefined
   const zip = upload && /^Padel-Riot-[0-9a-f]{6}\.zip$/.test(upload) ? upload : undefined
   const change = (prefs: Partial<Preferences>) =>
-    setClub({ ...club, settings: { ...settings, ...prefs } })
+    setClub({
+      ...club,
+      ...(prefs.photos === false ? { photo: undefined } : {}),
+      settings: { ...settings, ...prefs },
+    })
   const [sharing, share] = useState(false)
   const max = MAX_PLAYERS
   const capacity = settings.capacity,
     extra = capacity - 4
+  const [reading, read] = useState(false)
   const lock = useRef(false)
   const mounted = useRef(true)
   useEffect(() => {
@@ -229,7 +244,7 @@ export function CreateSquad({
   }
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (lock.current || missing) return
+    if (lock.current || missing || reading) return
     if (step === 1) {
       if (!groupName.safeParse(name).success || !nickname.safeParse(admin).success)
         return fail(tr('Enter a squad name and your nickname. Use plain text on one line.'))
@@ -376,6 +391,14 @@ export function CreateSquad({
                 onChange={(e) => setClub({ ...club, admin: e.target.value })}
               />
             </label>
+            {settings.photos && (
+              <PhotoChoice
+                person={{ id: 'me', name: admin.trim() || tr('You') }}
+                photo={club.photo}
+                change={(photo) => setClub((prev) => ({ ...prev, photo: photo || undefined }))}
+                loading={read}
+              />
+            )}
             {demo && (
               <p className="setup-note">
                 <FlaskConical size={18} />
@@ -500,6 +523,7 @@ export function CreateSquad({
                 </span>
               </p>
             )}
+            {!demo && <Conduct />}
             <p className="setup-note">
               <ClipboardCheck size={18} />
               {!capacity
@@ -520,12 +544,7 @@ export function CreateSquad({
         )}
         {!missing && (
           <div className="setup-actions">
-            {step > 1 && (
-              <button className="btn soft" disabled={busy} onClick={() => go(step - 1)} type="button">
-                {tr('Back')}
-              </button>
-            )}
-            <button className="btn primary" disabled={busy}>
+            <button className="btn primary" disabled={busy || reading}>
               {busy
                 ? step
                   ? tr('Creating…')
@@ -538,6 +557,11 @@ export function CreateSquad({
                       : tr('Create squad')
                     : tr('Continue')}
             </button>
+            {step > 1 && (
+              <button className="btn soft" disabled={busy} onClick={() => go(step - 1)} type="button">
+                {tr('Back')}
+              </button>
+            )}
           </div>
         )}
         {step === 0 && (

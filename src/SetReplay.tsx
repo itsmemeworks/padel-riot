@@ -1,7 +1,8 @@
+import { PlayerNames } from './PlayerLink'
 import { tr } from './language'
 import { useEffect, useRef, useState } from 'react'
 import { SkipForward } from 'lucide-react'
-import { names, type Game, type Group } from './display.js'
+import { type Game, type Group } from './display.js'
 import { Ball, Stack } from './ui'
 import { beat } from './sound'
 
@@ -63,8 +64,10 @@ export function SetReplay({
           const team = game.slots.slice(i * 2, i * 2 + 2)
           return (
             <div key={i}>
-              <Stack g={g} list={team} size={34} />
-              <b>{names(g, team)}</b>
+              <Stack profiles g={g} list={team} size={34} />
+              <b>
+                <PlayerNames group={g} ids={team} />
+              </b>
               {sets.map((set, j) =>
                 j >= shown ? (
                   <span key={j}>–</span>

@@ -19,6 +19,9 @@ import { changes, PAGE, type StoredGame, type Cursor, type Store } from './store
 
 export type Archive = {
   space: Space
+  socialAt?: number
+  allowance?: number
+  sweptAt?: number
   photosAt: number
   clearedAt: number
   latestDraw?: RecordOfDraw
@@ -55,11 +58,20 @@ const unpack = (row: StoredGame): Game => ({
   messageCount: row.messages,
 })
 const gameBody = (m: Game) => {
-  const { messages: _chat, seen: _seen, records: _records, messageCount: _count, ...game } = m
+  const {
+    messages: _chat,
+    seen: _seen,
+    seenFloor: _floor,
+    records: _records,
+    messageCount: _count,
+    ...game
+  } = m
   return JSON.stringify(game)
 }
 const chatBody = (m: Game) =>
-  m.messages || m.seen ? JSON.stringify({ messages: m.messages, seen: m.seen }) : undefined
+  m.messages || m.seen || m.seenFloor
+    ? JSON.stringify({ messages: m.messages, seen: m.seen, seenFloor: m.seenFloor })
+    : undefined
 const newest = (a: Game, b: Game) => b.starts - a.starts || a.id.localeCompare(b.id)
 const start: Cursor = { rev: 0, game: '' }
 
@@ -108,8 +120,9 @@ export async function loadDeparture(store: Store, g: Group, id: string) {
     if (!m.score && !m.cancelled && m.answers[id] && m.slots.length)
       await attach(store, g, 'draws', m.id)
 }
-const isThread = (a: Action) => ['post', 'erase', 'seen'].includes(a.type)
-const isDraw = (a: Action) => ['answer', 'lock', 'pair'].includes(a.type)
+const isThread = (a: Action) => ['post', 'erase', 'seen', 'reportPost'].includes(a.type)
+const isDraw = (a: Action) =>
+  ['answer', 'lock', 'pair', 'acceptReserve', 'confirmSwap', 'swap'].includes(a.type)
 // No scans of finished seasons for booking, import, score or Cup changes.
 // Reuse the normal rules with just the possible conflicts and current Cup.
 export async function loadForChange(store: Store, g: Group, a: Action, at: number) {
@@ -117,6 +130,10 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
     await loadStyle(store, g)
   if (
     (a.type === 'profile' && a.photo !== undefined) ||
+    a.type === 'starter' ||
+    a.type === 'hidePhoto' ||
+    a.type === 'restrict' ||
+    a.type === 'reportMember' ||
     a.type === 'retire' ||
     (a.type === 'style' && a.kit?.style.starters.length)
   )
@@ -127,10 +144,20 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
   const bookings =
     a.type === 'history'
       ? a.rows.map((r) => r.booking)
-      : a.type === 'book' || a.type === 'edit'
+      : a.type === 'book' || a.type === 'edit' || a.type === 'ask'
         ? [a.booking]
         : []
-  const season = ['cup', 'closeCup', 'retire', 'lock', 'answer'].includes(a.type) ? g.cups[0] : undefined
+  const season = [
+    'cup',
+    'closeCup',
+    'retire',
+    'lock',
+    'answer',
+    'acceptReserve',
+    'confirmSwap',
+  ].includes(a.type)
+    ? g.cups[0]
+    : undefined
   const rows = await store.lookup(g.id, {
     game,
     times: bookings.map((b) =>
@@ -141,6 +168,18 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
     unresolvedAt: a.type === 'retire' ? at : undefined,
   })
   g.games = rows.map(unpack)
+  // A linked session changes both court summaries in one CAS transaction.
+  if ('game' in a && ['answer', 'confirmSwap', 'remove'].includes(a.type)) {
+    const other = g.games.find((m) => m.id === a.game)?.session?.other
+    if (other) {
+      if (!g.games.some((m) => m.id === other)) {
+        const linked = await store.game(g.id, other)
+        requireOK(linked, 'This match is no longer available.')
+        g.games.push(unpack(linked))
+      }
+      if (isDraw(a)) await attach(store, g, 'draws', other)
+    }
+  }
   if (a.type === 'retire') {
     // Only active fixtures can need a signed replacement.
     for (const m of g.games)
@@ -150,15 +189,39 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
     if (isThread(a)) await attach(store, g, 'chats', a.game)
     if (isDraw(a)) await attach(store, g, 'draws', a.game)
   }
+  if (a.type === 'pair' && a.mode === 'closer') {
+    const target = g.games.find((m) => m.id === a.game)
+    if (!target) return
+    const past = await store.recentResults(g.id, Math.min(at, target.starts), at)
+    return past.map(
+      (row) =>
+        ({
+          starts: row.starts,
+          slots: JSON.parse(row.slots),
+          score: JSON.parse(row.score),
+          rested: [],
+        }) as Turn,
+    )
+  }
   if (a.type !== 'lock') return
   const target = g.games.find((m) => m.id === a.game)
   if (!target) return
   const turns: Turn[] = []
   let key = ''
   for (;;) {
-    const batch = await store.turns(g.id, target.starts, key, 512)
+    const batch = await store.turns(
+      g.id,
+      a.mode === 'mix' ? Number.MAX_SAFE_INTEGER : target.starts,
+      key,
+      512,
+    )
     for (const row of batch)
-      turns.push({ starts: row.starts, slots: JSON.parse(row.slots), rested: JSON.parse(row.rested) })
+      turns.push({
+        starts: row.starts,
+        slots: JSON.parse(row.slots),
+        rested: JSON.parse(row.rested),
+        mix: row.mix ? JSON.parse(row.mix) : undefined,
+      })
     if (batch.length < 512) return turns
     key = batch.at(-1)!.game
   }
@@ -168,7 +231,11 @@ export function track(s: Room, a?: Action) {
   const g = s.group
   const legacy = !s.archive
   const modified = (m: Game) =>
-    legacy || (!!a && (a.type === 'retire' || a.type === 'closeCup' || ('game' in a && a.game === m.id)))
+    legacy ||
+    (!!a &&
+      (a.type === 'retire' ||
+        a.type === 'closeCup' ||
+        ('game' in a && (a.game === m.id || m.session?.other === a.game))))
   const initial = new Set(legacy ? [] : g.games.map((m) => m.id))
   const prior = new Map(
     legacy
@@ -199,6 +266,10 @@ export function track(s: Room, a?: Action) {
         g.styleAt = rev
       }
     }
+    if (a?.type === 'block') {
+      arc.photosAt = rev
+      arc.socialAt = rev
+    }
     if (!g.settings.chat && prefs.chat) {
       delta.clearChat = true
       usage.chatBytes = 0
@@ -220,7 +291,9 @@ export function track(s: Room, a?: Action) {
     }
     for (const m of g.games) {
       const fresh = !initial.has(m.id)
-      if (!fresh && !modified(m)) continue
+      // A cancellation can remove the link between two courts. Remember
+      // which rows were loaded for this edit before applying it.
+      if (!fresh && !prior.has(m.id)) continue
       const was = prior.get(m.id)
       const core = gameBody(m)
       const chat = chatBody(m)
@@ -254,7 +327,7 @@ export function track(s: Room, a?: Action) {
         delta.draws.push([m.id, body, (was?.draws ?? 0) + i])
         usage.receiptBytes += bytes(body)
         if (
-          (r.kind === 'lottery' || r.kind === 'shuffle') &&
+          ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind) &&
           (!arc.latestDraw || arc.latestDraw.at <= r.at)
         )
           arc.latestDraw = r
@@ -271,11 +344,16 @@ export function archiveBudget(value?: string) {
     throw Error('RIOT_ARCHIVE_MB must be a positive whole number of MB.')
   return Number(value) * 1_000_000
 }
+export function allowance(rt: { archiveBudget?: number; publicBeta?: boolean }, arc?: Archive) {
+  return rt.publicBeta && arc?.allowance
+    ? Math.max(arc.allowance, rt.archiveBudget ?? 0)
+    : rt.archiveBudget
+}
 // Optional host policy. This is a soft allocation for saved content, not
 // a prediction of the underlying disk quota. Never reject a score, review,
 // fixture, device or recovery operation on account of this setting.
 export function reserveSpace(budget: number | undefined, before: number, space: Space, a: Action) {
-  if (!budget || !['profile', 'post', 'history', 'style'].includes(a.type)) return
+  if (!budget || !['profile', 'starter', 'post', 'history', 'style'].includes(a.type)) return
   const next = archiveSize(space)
   if (next <= before || next <= budget * 0.9) return
   requireOK(
@@ -342,7 +420,10 @@ export async function loadView(
   }
   const p = u.searchParams
   const version = Number(p.get('after') || 0)
-  const after = Number.isSafeInteger(version) && version > 0 && version <= rev ? version : 0
+  const after =
+    Number.isSafeInteger(version) && version >= (arc.socialAt ?? 0) && version > 0 && version <= rev
+      ? version
+      : 0
   const continuation = p.get('cursor')
   const from = continuation?.match(/^(\d+):([\da-f-]{36})$/)
   requireOK(!continuation || from, 'Invalid match page.')

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { staticSite } from './match-site'
 import { readFile, readdir } from 'node:fs/promises'
 import { deployForBuild, upstream, website } from '../shared/source'
 
@@ -8,21 +9,26 @@ const html = new URL('index.html', folder)
 test('the public website keeps the demo local and opens the right project and installer', async ({
   page,
 }) => {
-  expect((await readdir(folder)).sort()).toEqual(['cover.png', 'index.html'])
+  expect((await readdir(folder)).sort()).toEqual([
+    'assets',
+    'ball.webp',
+    'club.webp',
+    'cover.png',
+    'es',
+    'fonts',
+    'index.html',
+    'logo.svg',
+    'share-en.jpg',
+    'share-es.jpg',
+  ])
   const body = await readFile(html, 'utf8')
   expect(body).toContain("connect-src 'none'")
   expect(body).not.toContain('/api/riot')
   const errors: string[] = []
-  const requests: string[] = []
+  const requests = await staticSite(page)
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (e) => {
     if (e.type() === 'error') errors.push(e.text().slice(0, 100))
-  })
-  await page.route('**/*', (r) => {
-    if (r.request().url() === website)
-      return r.fulfill({ body, contentType: 'text/html; charset=utf-8' })
-    requests.push(r.request().url())
-    return r.abort()
   })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(website + '#join/private')
@@ -30,7 +36,7 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', website)
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     'content',
-    website + 'cover.png',
+    website + 'share-en.jpg',
   )
   await expect(page.locator('a[href="#app"],a[href="#create"]')).toHaveCount(0)
   const nav = page.locator('.public-nav')
@@ -173,12 +179,7 @@ test('the public website keeps the demo local and opens the right project and in
 test('links in the README open the exact two players and share only their public comparison', async ({
   page,
 }) => {
-  const body = await readFile(html, 'utf8')
-  await page.route('**/*', (r) =>
-    r.request().url().startsWith(website)
-      ? r.fulfill({ body, contentType: 'text/html; charset=utf-8' })
-      : r.abort(),
-  )
+  await staticSite(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', { value: undefined })
@@ -218,12 +219,7 @@ test('links in the README open the exact two players and share only their public
 test('the hosting comparison opens a local rehearsal and every highlight preserves the form', async ({
   page,
 }) => {
-  const body = await readFile(html, 'utf8')
-  const requests: string[] = []
-  await page.route('**/*', (r) => {
-    requests.push(r.request().url())
-    return r.fulfill({ body, contentType: 'text/html; charset=utf-8' })
-  })
+  const requests = await staticSite(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 320, height: 660 })
   await page.goto(website)
@@ -263,5 +259,37 @@ test('the hosting comparison opens a local rehearsal and every highlight preserv
   await page.getByRole('button', { name: 'Try saving the link' }).click()
   await page.getByRole('button', { name: 'Continue to invites' }).click()
   await expect(tour.locator('strong')).toHaveText('Season cups')
-  expect(requests).toEqual([website])
+  expect(requests).toEqual([])
+})
+
+test('Spanish previews work without JavaScript and the playable demo only loads when opened', async ({
+  page,
+}) => {
+  const raw = await readFile(new URL('es/index.html', folder), 'utf8')
+  expect(raw).toContain('<html lang="es">')
+  expect(raw).toContain('<title>Padel Riot · Una liga de pádel entre amigos</title>')
+  expect(raw).toContain('property="og:description" content="Sortea las parejas')
+  expect(raw).toContain('property="og:image" content="' + website + 'share-es.jpg"')
+  expect(raw).toContain('hreflang="en" href="' + website + '"')
+  expect(raw).toContain('Tan amigos.')
+  expect(raw).toContain('https://cloud.padelriot.app/?lang=es#create')
+  const errors = await staticSite(page)
+  const modules: string[] = []
+  page.on('request', (req) => {
+    if (req.resourceType() === 'script') modules.push(new URL(req.url()).pathname)
+  })
+  await page.goto(website + 'es/')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', website + 'es/')
+  await expect(page.locator('.lead .new-squad')).toHaveAttribute(
+    'href',
+    'https://cloud.padelriot.app/?lang=es#create',
+  )
+  await expect(page.locator('h1').first()).toContainText('Tan amigos.')
+  expect(modules.some((v) => v.includes('/Demo-'))).toBe(false)
+  expect(modules.some((v) => v.includes('/es-'))).toBe(true)
+  expect(modules.some((v) => /\/(?:fr|de|it|pt|da|sv|nl|fi)-/.test(v))).toBe(false)
+  await page.locator('.lead a[href="#demo"]').click()
+  await expect(page.getByRole('heading', { name: /Jugamos, Maya/ })).toBeVisible()
+  expect(modules.some((v) => v.includes('/Demo-'))).toBe(true)
+  expect(errors).toEqual([])
 })
