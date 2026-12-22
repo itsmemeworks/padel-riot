@@ -64,6 +64,9 @@ function meetings(r: Stats) {
   ]
 }
 function FightChart({
+  g,
+  a,
+  b,
   r,
   left,
   right,
@@ -73,6 +76,9 @@ function FightChart({
   playing,
   toggle,
 }: {
+  g: Group
+  a: string
+  b: string
   r: Stats
   left: string
   right: string
@@ -202,11 +208,11 @@ function FightChart({
         <span>{pretty(m.day)}</span>
         <b>
           <i />
-          {left} {path[at].a}
+          <PlayerLink group={g} id={a} /> {path[at].a}
         </b>
         <b>
           <i />
-          {right} {path[at].b}
+          <PlayerLink group={g} id={b} /> {path[at].b}
         </b>
       </div>
     </div>
@@ -264,15 +270,24 @@ function FaceCard({
     if (one === two) return tr('All square')
     if (back) {
       const before = path[at - 1]
-      const name = one > two ? left : right
       return (
-        name +
-        (before.a === before.b ? ' ' + tr('takes the lead') : tr(' leads by {0}', Math.abs(one - two)))
+        <>
+          <PlayerLink group={g} id={one > two ? a : b} />
+          {before.a === before.b ? ' ' + tr('takes the lead') : tr(' leads by {0}', Math.abs(one - two))}
+        </>
       )
     }
     if (Math.abs(r.streak) >= 3)
-      return tr('{0} on a {1}-win run', name(g, r.streak > 0 ? a : b), Math.abs(r.streak))
-    return tr('{0} leads by {1}', r.wins > r.losses ? left : right, Math.abs(r.wins - r.losses))
+      return phrase(
+        '{0} on a {1}-win run',
+        <PlayerLink group={g} id={r.streak > 0 ? a : b} />,
+        Math.abs(r.streak),
+      )
+    return phrase(
+      '{0} leads by {1}',
+      <PlayerLink group={g} id={r.wins > r.losses ? a : b} />,
+      Math.abs(r.wins - r.losses),
+    )
   }
   return (
     <div ref={ref} className={'face-card' + (partners ? ' mates' : '')}>
@@ -319,14 +334,18 @@ function FaceCard({
                 {!results.enough
                   ? tr('Too early to call')
                   : results.carrier
-                    ? tr('{0} takes it!', name(g, results.carrier))
+                    ? phrase('{0} takes it!', <PlayerLink group={g} id={results.carrier} />)
                     : tr('A team effort')}
               </span>
             </div>
             <div className="lift-bars">
               {[r, results.apartA, results.apartB].map((s, i) => (
                 <div key={i}>
-                  <span>{[tr('Together'), tr('{0} apart', left), tr('{0} apart', right)][i]}</span>
+                  <span>
+                    {i === 0
+                      ? tr('Together')
+                      : phrase('{0} apart', <PlayerLink group={g} id={i === 1 ? a : b} />)}
+                  </span>
                   <div>
                     <i style={{ width: s.rate + '%' }} />
                   </div>
@@ -339,6 +358,9 @@ function FaceCard({
         ) : (
           <FightChart
             r={r}
+            g={g}
+            a={a}
+            b={b}
             left={left}
             right={right}
             path={path}

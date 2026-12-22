@@ -2,7 +2,7 @@ import { Flag, ShieldCheck, ShieldOff } from 'lucide-react'
 import { useClub } from './context'
 import { tr } from './language'
 import { cloud } from './edition'
-import { player, name, type Player, type Game } from './display'
+import { player, type Player, type Game } from './display'
 import { PlayerLink } from './PlayerLink'
 import { Toggle } from './ui'
 
@@ -144,7 +144,7 @@ export function Reports() {
         return (
           <article className="stack safety-report" key={r.id}>
             <small>
-              {name(g, r.from)} ·{' '}
+              <PlayerLink id={r.from} /> ·{' '}
               {r.kind === 'message'
                 ? tr('Report message')
                 : r.kind === 'photo'

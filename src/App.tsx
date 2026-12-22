@@ -354,7 +354,11 @@ function Live({ id, path }: { id: string; path: string }) {
   const [recovery, setRecovery] = useState(() => (sensitive?.id === id ? sensitive.url : ''))
   const ref = useRef<Board | undefined>(undefined),
     delta = useRef(0)
-  const focus = /^(?:match|chat|receipts|edit)\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
+  // Opening a profile from a fixture keeps the underlying match and any unsent draft
+  // available. A direct profile link never requests a match.
+  const focus = path.startsWith('player/')
+    ? board?.detail
+    : /^(?:match|chat|receipts|edit)\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
   const currentFocus = useRef(focus)
   currentFocus.current = focus
   const [loading, loaded] = useState<[number, number]>()

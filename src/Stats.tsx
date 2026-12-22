@@ -1,8 +1,8 @@
 import { MemberSafety } from './Safety'
 import { comparison, place } from '../shared/match-story.js'
-import { PlayerLink } from './PlayerLink'
+import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
 import { locale, tr, phrase } from './language'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { face, fit, png, portraits, type Face } from './cards'
 import { ImageActions } from './ScoreCard'
 import { useArt } from './useCardArt'
@@ -10,6 +10,7 @@ import {
   Activity,
   Award,
   ChartNoAxesColumn,
+  ChevronRight,
   Download,
   Flame,
   HeartHandshake,
@@ -349,11 +350,11 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
                 <div className="metrics">
                   <div>
                     <strong>{r.wins}</strong>
-                    <small>{friends ? tr('Won') : tr('{0} wins', name(g, a))}</small>
+                    <small>{friends ? tr('Won') : phrase('{0} wins', <PlayerLink id={a} />)}</small>
                   </div>
                   <div>
                     <strong>{r.losses}</strong>
-                    <small>{friends ? tr('Lost') : tr('{0} wins', name(g, b))}</small>
+                    <small>{friends ? tr('Lost') : phrase('{0} wins', <PlayerLink id={b} />)}</small>
                   </div>
                   <div>
                     <strong>{r.draws}</strong>
@@ -365,7 +366,7 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
                   </div>
                 </div>
                 <div className="side-by">
-                  <b>{friends ? tr('Pair form') : tr('{0}’s form', name(g, a))}</b>
+                  <b>{friends ? tr('Pair form') : phrase('{0}’s form', <PlayerLink id={a} />)}</b>
                   <FormDots values={r.form} />
                 </div>
                 <p>
@@ -409,17 +410,21 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
                 <>
                   <div className="hint">
                     <Zap />
-                    {results.carrier
-                      ? tr('{0} gets the bragging rights.', name(g, results.carrier))
-                      : tr('Too close to call.')}
+                    {results.carrier ? (
+                      <span>
+                        {phrase('{0} gets the bragging rights.', <PlayerLink id={results.carrier} />)}
+                      </span>
+                    ) : (
+                      tr('Too close to call.')
+                    )}
                   </div>
                   <p>
                     {phrase(
                       '{0}% together. Without this partnership, {1} wins {2}% and {3} wins {4}%.',
                       r.rate,
-                      name(g, a),
+                      <PlayerLink id={a} />,
                       results.apartA.rate,
-                      name(g, b),
+                      <PlayerLink id={b} />,
                       results.apartB.rate,
                     )}
                   </p>
@@ -453,22 +458,38 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
           </h2>
           <small className="help">{tr('Most wins together. Select any pair to compare.')}</small>
           {all.map((p) => (
-            <button
-              className="person-row touch"
-              key={p.id + p.partner}
-              onClick={() => {
-                setA(p.id)
-                setB(p.partner)
-                choose('partners')
-                window.scrollTo(0, 0)
-              }}
-            >
-              <Stack g={g} list={[p.id, p.partner]} size={30} />
-              <b>{names(g, [p.id, p.partner])}</b>
-              <span>
-                {p.wins}/{p.total} · {p.rate}%{p.total < 5 && <small>{tr('Provisional')}</small>}
-              </span>
-            </button>
+            <div className="person-row touch linked-match pair-compare" key={p.id + p.partner}>
+              <Stack profiles g={g} list={[p.id, p.partner]} size={30} />
+              <b>
+                <PlayerNames ids={[p.id, p.partner]} />
+              </b>
+              <button
+                type="button"
+                className="match-target"
+                aria-label={
+                  tr('Compare {0} and {1}', name(g, p.id), name(g, p.partner)) +
+                  ' · ' +
+                  p.wins +
+                  '/' +
+                  p.total +
+                  ' · ' +
+                  p.rate +
+                  '%' +
+                  (p.total < 5 ? ' ' + tr('Provisional') : '')
+                }
+                onClick={() => {
+                  setA(p.id)
+                  setB(p.partner)
+                  choose('partners')
+                  window.scrollTo(0, 0)
+                }}
+              >
+                <span>
+                  {p.wins}/{p.total} · {p.rate}%{p.total < 5 && <small>{tr('Provisional')}</small>}
+                </span>
+                <ChevronRight size={16} />
+              </button>
+            </div>
           ))}
         </section>
       </div>
@@ -538,6 +559,7 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
               <Avatar p={player(g, s.id)} />
               <b>
                 {name(g, s.id)}
+                <AdminMark id={s.id} />
                 <small>
                   {phrase('Best {0}W · Worst {1}L', s.peak, s.worst)} ·{' '}
                   {counted(s.total, 'match', 'matches')}
@@ -665,8 +687,15 @@ function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
         <div className="player-title">
           <Avatar p={player(g, id)} size={76} />
           <div>
-            <h2>{name(g, id)}</h2>
-            <p>{person?.alias || tr('Squad member')}</p>
+            <h2>
+              {name(g, id)}
+              <AdminMark id={id} />
+            </h2>
+            <p>
+              {id === g.owner
+                ? tr('Squad admin') + (person?.alias ? ' · ' + person.alias : '')
+                : person?.alias || tr('Squad member')}
+            </p>
           </div>
         </div>
         {person && <MemberSafety person={person} />}
@@ -966,7 +995,7 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
   return (
     <Page
       title={tr('Achievements')}
-      subtitle={tr('{0} · All confirmed matches', name(g, who))}
+      subtitle={phrase('{0} · All confirmed matches', <PlayerLink id={who} />)}
       action={
         <span className="flag">
           {earned} / {goals.length}
@@ -1013,7 +1042,14 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
     </Page>
   )
 }
-type Highlight = { label: string; figure: string; note: string; people: ID[]; color: string }
+type Highlight = {
+  displayNote?: () => ReactNode
+  label: string
+  figure: string
+  note: string
+  people: ID[]
+  color: string
+}
 async function cardImage(slide: Highlight, subtitle: string, squad: string, faces: Face[]) {
   const draw = await portraits(faces)
   const c = document.createElement('canvas')
@@ -1105,6 +1141,7 @@ export function Wrapped() {
       label: scope === 'group' ? tr('Most wins') : tr('Your wins'),
       figure: String(leader.wins),
       note: tr('{0} · {1}% win rate', name(g, leader.id), leader.rate),
+      displayNote: () => phrase('{0} · {1}% win rate', <PlayerLink id={leader.id} />, leader.rate),
       people: [leader.id],
       color: '#5624c6',
     })
@@ -1113,6 +1150,7 @@ export function Wrapped() {
       label: tr('Longest hot streak'),
       figure: r.longest.peak + tr('W'),
       note: tr('{0} · consecutive wins', name(g, r.longest.id)),
+      displayNote: () => phrase('{0} · consecutive wins', <PlayerLink id={r.longest!.id} />),
       people: [r.longest.id],
       color: '#bb3128',
     })
@@ -1121,6 +1159,7 @@ export function Wrapped() {
       label: tr('Power pair'),
       figure: r.pair.wins + tr('W'),
       note: names(g, [r.pair.id, r.pair.partner]),
+      displayNote: () => <PlayerNames ids={[r.pair!.id, r.pair!.partner]} />,
       people: [r.pair.id, r.pair.partner],
       color: '#6c25bb',
     })
@@ -1129,6 +1168,11 @@ export function Wrapped() {
       label: tr('Crystal ball'),
       figure: tr('{0} pts', r.best.points),
       note: name(g, r.best.id) + ' · ' + counted(r.best.exact, 'exact score'),
+      displayNote: () => (
+        <>
+          <PlayerLink id={r.best!.id} /> · {counted(r.best!.exact, 'exact score')}
+        </>
+      ),
       people: [r.best.id],
       color: '#1245dd',
     })
@@ -1232,7 +1276,7 @@ export function Wrapped() {
               <Stack profiles g={g} list={slide.people} size={61} limit={4} />
               <b>{slide.label}</b>
               <strong>{slide.figure}</strong>
-              <span>{slide.note}</span>
+              <span>{slide.displayNote ? slide.displayNote() : slide.note}</span>
               <small>{phrase('{0} · WRAPPED', g.name)}</small>
             </article>
             <div className="side-by">

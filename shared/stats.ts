@@ -208,7 +208,7 @@ export function tips(members: Player[], games: Game[], reserve = false) {
     })
     .sort((a, b) => b.points - a.points || b.exact - a.exact || a.total - b.total)
 }
-export function cupRows(g: Group, c: Cup, at: number) {
+export function cupRows(g: Pick<Group, 'games'>, c: Cup, at: number) {
   const matches = cupGames(g, c).filter((m) => confirmed(m, at))
   return c.roster
     .map((id) => record(matches, id))

@@ -137,7 +137,19 @@
   padding: 16px;
   --ring: var(--panel);
 }
-.pair-choice[aria-pressed='true'] {
+.app .pair-choice .match-target {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 38px;
+  color: var(--muted);
+}
+.pair-choice .match-target[aria-pressed='true'] svg {
+  color: var(--accent);
+}
+.pair-choice:has(.match-target[aria-pressed='true']) {
   border-color: var(--pop);
   box-shadow: 0 0 0 1px var(--pop);
 }

@@ -31,6 +31,16 @@ test('one booking opens two distinct courts and the player can leave from the ot
     const west = (await s.get()).group.games.find((m) => m.id === game)!
     const east = (await s.get()).group.games.find((m) => m.id === west.session?.other)!
     expect(new Set([...west.slots, ...east.slots]).size).toBe(8)
+    // A name opens form. The separate choice stays selected on return and is never locked by this tap.
+    await page.getByRole('button', { name: 'Choose pairs', exact: true }).click()
+    const option = page.locator('.pair-choice:visible').nth(1)
+    await option.locator('.match-target').click()
+    await expect(option.locator('.match-target')).toHaveAttribute('aria-pressed', 'true')
+    await option.locator('b .person-link').first().click()
+    await expect(page.locator('.player-title')).toBeVisible()
+    await page.getByRole('button', { name: 'Back', exact: true }).click()
+    await expect(option.locator('.match-target')).toHaveAttribute('aria-pressed', 'true')
+    expect((await s.get()).group.games.find((m) => m.id === game)!.paired).toBeFalsy()
     await page.getByRole('button', { name: 'Close game', exact: true }).click()
     await page.getByRole('button', { name: 'Draw & lock teams' }).click()
     await page.locator('.arena-overlay').getByRole('button', { name: 'View match' }).click()

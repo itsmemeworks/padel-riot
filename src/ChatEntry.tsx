@@ -1,6 +1,7 @@
 import { MessageCircle, MessageCircleOff, ChevronRight } from 'lucide-react'
 import { useClub } from './context'
-import { name, type Game } from './display'
+import { type Game } from './display'
+import { PlayerLink } from './PlayerLink'
 import { phrase, tr } from './language'
 
 // Chat belongs to the booking. A missing reply, a turn out or an incomplete
@@ -45,7 +46,7 @@ export function MatchConversation({ m }: { m: Game }) {
           {tr('Chat is turned off.')}{' '}
           {admin
             ? tr('All members can read the latest 60 messages per match.')
-            : tr('{0} can turn it on in Squad settings.', name(g, g.owner))}
+            : phrase('{0} can turn it on in Squad settings.', <PlayerLink id={g.owner} />)}
         </p>
         {admin && (
           <button

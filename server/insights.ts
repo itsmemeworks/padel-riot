@@ -92,14 +92,16 @@ export function insights(
   const c = g.cups[0]
   const tableRows = c ? cupRows(g, c, now) : []
   const played = c ? cupGames(g, c).filter((m) => confirmed(m, now)).length : 0
+  const championIds =
+    c && !c.endedEarly && played === cupLength(c) ? podium(tableRows).map((r) => r.id) : []
   const cup = c
     ? {
         title: c.title,
         format: c.format,
         rounds: cupLength(c),
         played,
-        champions:
-          !c.endedEarly && played === cupLength(c) ? podium(tableRows).map((p) => name(g, p.id)) : [],
+        champions: championIds.map((id) => name(g, id)),
+        championIds,
         endedEarly: !!c.endedEarly,
         rows: tableRows.map(({ id, total, points, wins }) => ({
           id,

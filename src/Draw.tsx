@@ -1,4 +1,5 @@
-import { tr } from './language'
+import { tr, phrase } from './language'
+import { AdminMark } from './PlayerLink'
 import { type RecordOfDraw, name, clockLabel, city } from './display.js'
 import { useClub } from './context'
 import { Theatre } from './Theatre'
@@ -30,11 +31,25 @@ export function Draw({
         go('match/' + r.game)
       }}
       nextText={tr('View match')}
-      byline={tr(
-        'Locked by {0} · {1}',
-        name(g, r.actor),
-        clockLabel(r.at, timeZone) + ' · ' + city(timeZone),
-      )}
+      byline={
+        <span>
+          {phrase(
+            'Locked by {0} · {1}',
+            <button
+              className="draw-organiser"
+              type="button"
+              onClick={() => {
+                close()
+                go('player/' + r.actor)
+              }}
+            >
+              {name(g, r.actor)}
+              <AdminMark id={r.actor} />
+            </button>,
+            clockLabel(r.at, timeZone) + ' · ' + city(timeZone),
+          )}
+        </span>
+      }
     />
   )
 }

@@ -1,6 +1,6 @@
 import { MomentLink } from './MomentLink'
 import { ChatButton } from './ChatEntry'
-import { PlayerNames } from './PlayerLink'
+import { PlayerNames, AdminMark } from './PlayerLink'
 import { useState } from 'react'
 import { hello, quip } from './SquadStyle'
 import { YourTime, courtHours } from './TimeZone'
@@ -173,7 +173,10 @@ export function Table({
           <span>{i + 1}</span>
           <span className="person">
             <Avatar p={player(g, s.id)} size={32} form={s.form} />
-            <b>{name(g, s.id)}</b>
+            <b>
+              {name(g, s.id)}
+              <AdminMark id={s.id} />
+            </b>
             {i === 0 && !!s.wins && <Trophy size={15} />}
           </span>
           <span>{s.total}</span>
@@ -265,7 +268,10 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
       {order.slice(0, full ? undefined : 5).map((r) => (
         <button type="button" className="rot-row touch" key={r.id} onClick={() => go('player/' + r.id)}>
           <Avatar p={player(g, r.id)} size={30} />
-          <b>{name(g, r.id)}</b>
+          <b>
+            {name(g, r.id)}
+            <AdminMark id={r.id} />
+          </b>
           <Meter value={r.run / scale} />
           <strong>{r.run}</strong>
         </button>
@@ -303,7 +309,8 @@ function OnForm({ rows }: { rows: Stats[] }) {
             <Avatar p={player(g, s.id)} size={38} />
             <div>
               <b>
-                {name(g, s.id)} · {Math.abs(s.streak)} {s.streak > 0 ? tr('won') : tr('lost')}
+                {name(g, s.id)}
+                <AdminMark id={s.id} /> · {Math.abs(s.streak)} {s.streak > 0 ? tr('won') : tr('lost')}
               </b>
               <small>
                 {s.streak > 0

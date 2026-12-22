@@ -831,6 +831,16 @@ html:has(.arena-overlay) {
   height: 100%;
   border-radius: 5px;
 }
+.draw-organiser {
+  color: inherit;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px;
+}
+.draw-organiser:is(:hover, :focus-visible) {
+  color: var(--lime);
+}
 .locked-by {
   font-size: 0.86rem;
   font-weight: 650;

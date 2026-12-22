@@ -1,13 +1,15 @@
 import { tr, phrase } from './language'
 import { GoldCup } from './Prizes'
 import { useState } from 'react'
-import { Medal, Play, Plus, Trophy } from 'lucide-react'
-import { active, confirmed, name, names, pretty, startLabel } from './display.js'
+import { CalendarDays, Medal, Play, Plus, Trophy, Users, UserPlus } from 'lucide-react'
+import { active, confirmed, name, pretty, startLabel } from './display.js'
 import { cupGames, cupLength, cupQuota, currentCup } from '../shared/rotation.js'
 import { cupRows, podium } from '../shared/stats.js'
 import { Page } from './Club'
 import { Table, Result } from './Home'
 import { useClub } from './context'
+import { PlayerNames } from './PlayerLink'
+import { CupOrganiser, CupPreview } from './CupPreview'
 import { Burst, Meter, Select, Share, Stack, Tabs } from './ui.js'
 
 export function CupForm() {
@@ -71,11 +73,22 @@ export function CupForm() {
           'All current players enter. New members can play friendlies and join the next season. Only future line-ups can reserve Cup places.',
         )}
       </p>
-      {n < 4 && <div className="hint">{tr('Invite at least four players to start.')}</div>}
-      <button className="btn primary" disabled={n < 4 || busy}>
-        <Play />
-        {phrase('Start {0} Cup', mode === 'mini' ? tr('Mini') : tr('Full'))}
-      </button>
+      {n < 4 ? (
+        <>
+          <div className="hint">
+            {n === 3 ? tr('1 more player needed') : tr('{0} more players needed', 4 - n)}
+          </div>
+          <button type="button" className="btn primary" onClick={() => go('invite')}>
+            <UserPlus />
+            {tr('Invite players')}
+          </button>
+        </>
+      ) : (
+        <button className="btn primary" disabled={busy}>
+          <Play />
+          {phrase('Start {0} Cup', mode === 'mini' ? tr('Mini') : tr('Full'))}
+        </button>
+      )}
     </form>
   )
 }
@@ -127,7 +140,7 @@ export function Cups({ id }: { id?: string }) {
                     <b>
                       {phrase(
                         top.length === 1 ? '{0} wins the Cup!' : '{0} share the Cup!',
-                        names(g, top, ', '),
+                        <PlayerNames ids={top} separator=", " />,
                       )}
                     </b>
                   </div>
@@ -178,6 +191,7 @@ export function Cups({ id }: { id?: string }) {
             )}
           </div>
           <aside className="stack">
+            <CupOrganiser />
             {demo && activeCup === c && (
               <section className="card stack">
                 <div className="label">{tr('Demo controls')}</div>
@@ -230,47 +244,51 @@ export function Cups({ id }: { id?: string }) {
           </aside>
         </div>
       ) : (
-        <div className="split">
-          <div className="stack">
-            <section className="cup-banner">
-              <div className="label">
-                <Trophy />
-                {tr('Season mode')}
+        <div className={'cup-launch' + (admin && active(g).length >= 4 ? ' ready' : '')}>
+          <div className="cup-intro stack">
+            <section className="cup-banner cup-first">
+              <div>
+                <div className="label">
+                  <Trophy />
+                  {tr('Season mode')}
+                </div>
+                <h2>{tr('Who takes the crown?')}</h2>
               </div>
               <GoldCup />
-              <h2>{tr('Who takes the crown?')}</h2>
-              <p>
-                {tr(
-                  'Every player gets four or twelve appearances. Win three points, draw for one. The best individual record takes the title.',
-                )}
-              </p>
+              <p>{tr('Change partners. Keep your points. The best individual record wins the Cup.')}</p>
             </section>
-            <section className="card stack">
-              <h2>{tr('How to compete')}</h2>
-              <p>
-                {tr(
-                  'Start a Cup before locking your next four. Remaining appearances take priority on Cup nights, even in a random draw.',
-                )}
-              </p>
-              <p>
-                {tr(
-                  'If the line-up can’t keep the schedule fair, play a friendly instead. Only confirmed scores count.',
-                )}
-              </p>
+            <CupOrganiser launch />
+          </div>
+          <CupPreview />
+          <div className="cup-details stack">
+            {admin && active(g).length >= 4 && <CupForm />}
+            <section className="card cup-guide">
+              <h2>
+                <Medal />
+                {tr('How to compete')}
+              </h2>
+              <div>
+                <Users />
+                <p>{tr('Everyone plays four times in a Mini Cup or twelve in a Full Cup.')}</p>
+              </div>
+              <div>
+                <CalendarDays />
+                <p>
+                  {tr(
+                    'Start a Cup before locking your next four. Remaining appearances take priority on Cup nights, even in a random draw.',
+                  )}
+                </p>
+              </div>
+              <div>
+                <Trophy />
+                <p>
+                  {tr(
+                    'If the line-up can’t keep the schedule fair, play a friendly instead. Only confirmed scores count.',
+                  )}
+                </p>
+              </div>
             </section>
           </div>
-          {admin ? (
-            <CupForm />
-          ) : (
-            <div className="card stack">
-              <p>{phrase('{0} can launch the next season.', name(g, g.owner))}</p>
-              {demo && (
-                <button className="btn primary" onClick={() => demo('switch', g.owner)}>
-                  {tr('Try as organiser')}
-                </button>
-              )}
-            </div>
-          )}
         </div>
       )}
     </Page>

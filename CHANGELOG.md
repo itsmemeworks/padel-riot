@@ -1,5 +1,15 @@
 # Release notes
 
+## 0.2.0-beta.3 · Just a friendly, apparently
+
+[Try the Cup](https://padelriot.app/#demo/cups) · [Explore the formats](https://padelriot.app/#cup) · [Update your squad](docs/upgrade.md)
+
+- Try a Mini Cup or a Full Cup with your own squad before starting a season. Step through example results, see how the table moves and skip to the title decider. The preview works with open spots and never touches your real record.
+- A shield marks your squad admin. The Cup explains who can start a season and how many players you still need. Organisers can invite them straight from there.
+- Open a player’s stats from the Cup, team pairings and match details. Come back to the same example match or unfinished season setup.
+
+**For hosts** · Client protocol 1. No database migration since 0.2.0-beta.2. The insights response adds an optional `championIds` list so older clients still work. Keep a [backup and the previous build](docs/archives.md). After upgrading, try the Cup preview as a squad member.
+
 ## 0.2.0-beta.2 · Who’s bringing the balls?
 
 [Try the availability poll](https://padelriot.app/#find-time) · [Preview a WhatsApp card](https://padelriot.app/#match-day) · [Update your squad](docs/upgrade.md)

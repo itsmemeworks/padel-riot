@@ -1,10 +1,12 @@
 import { ChatButton, MatchConversation } from './ChatEntry'
-import { PlayerLink, PlayerNames } from './PlayerLink'
+import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
 import { courtLabel } from './display.js'
 import { locale, tr, phrase } from './language'
 import { useEffect, useState, useRef } from 'react'
 import {
   CalendarDays,
+  Circle,
+  CircleCheck,
   Clock3,
   Lock,
   PenLine,
@@ -26,7 +28,6 @@ import {
   confirmed,
   due,
   hasFour,
-  name,
   names,
   player,
   pretty,
@@ -98,7 +99,10 @@ function People({ m }: { m: Game }) {
         return (
           <button className="person-row touch" key={p.id} onClick={() => go('player/' + p.id)}>
             <Avatar p={p} />
-            <b>{p.name}</b>
+            <b>
+              {p.name}
+              <AdminMark id={p.id} />
+            </b>
             <span className={'flag ' + (m.answers[p.id] ? 'ok' : 'sub')}>{status}</span>
           </button>
         )
@@ -190,7 +194,10 @@ function LockFour({ m }: { m: Game }) {
                   </b>
                   {option.queue.length > 4 && (
                     <small>
-                      {phrase('Reserves in order · {0}', names(g, option.queue.slice(4), ', '))}
+                      {phrase(
+                        'Reserves in order · {0}',
+                        <PlayerNames ids={option.queue.slice(4)} separator=", " />,
+                      )}
                     </small>
                   )}
                 </>
@@ -216,7 +223,9 @@ function LockFour({ m }: { m: Game }) {
                 </b>
               </div>
               {!!option.queue.length && (
-                <small>{phrase('Reserves in order · {0}', names(g, option.queue, ', '))}</small>
+                <small>
+                  {phrase('Reserves in order · {0}', <PlayerNames ids={option.queue} separator=", " />)}
+                </small>
               )}
             </div>
           ) : (
@@ -345,28 +354,40 @@ function Pair({ m }: { m: Game }) {
           )}
           {manual &&
             options.map((o) => (
-              <button
-                key={o.four[1]}
-                className="pair-choice stack touch"
-                aria-pressed={partner === o.four[1]}
-                onClick={() => setPartner(o.four[1])}
-              >
-                <div className="flex">
-                  <Stack g={g} list={o.four.slice(0, 2)} size={29} />
-                  <b>{names(g, o.four.slice(0, 2))}</b>
-                </div>
-                <div className="flex">
-                  <Stack g={g} list={o.four.slice(2)} size={29} />
-                  <b>{names(g, o.four.slice(2))}</b>
-                </div>
-                <small>
-                  {phrase(
-                    '{0} combined prior appearances as pairs{1}',
-                    o.together,
-                    m.cup ? ' ' + tr('this Cup') : '',
+              <div key={o.four[1]} className="pair-choice linked-match stack">
+                {[o.four.slice(0, 2), o.four.slice(2)].map((ids) => (
+                  <div className="flex" key={ids[0]}>
+                    <Stack profiles g={g} list={ids} size={29} />
+                    <b>
+                      <PlayerNames ids={ids} />
+                    </b>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className="match-target"
+                  aria-label={
+                    tr('Choose pairs') +
+                    ' · ' +
+                    tr('{0} vs {1}', names(g, o.four.slice(0, 2)), names(g, o.four.slice(2)))
+                  }
+                  aria-pressed={partner === o.four[1]}
+                  onClick={() => setPartner(o.four[1])}
+                >
+                  <small>
+                    {phrase(
+                      '{0} combined prior appearances as pairs{1}',
+                      o.together,
+                      m.cup ? ' ' + tr('this Cup') : '',
+                    )}
+                  </small>
+                  {partner === o.four[1] ? (
+                    <CircleCheck aria-hidden="true" />
+                  ) : (
+                    <Circle aria-hidden="true" />
                   )}
-                </small>
-              </button>
+                </button>
+              </div>
             ))}
           <button
             className="btn primary"
@@ -405,7 +426,6 @@ function pairGoal(stats: ReturnType<typeof record>) {
   return tr('Chasing win number {0}', wins + 1)
 }
 function DrawReason({ r }: { r?: RecordOfDraw }) {
-  const { g } = useClub()
   if (r?.mix) return <b className="hint">{phrase('Social eight · Game {0} of 14', roundOf(r.mix))}</b>
   if (!r?.basis) return null
   const { variety, samples, together } = r.basis
@@ -413,7 +433,13 @@ function DrawReason({ r }: { r?: RecordOfDraw }) {
     <div className="stack hint draw-why">
       <strong>{variety ? tr('New partners first') : tr('Recent form and partner variety')}</strong>
       <small>
-        {tr('Recent games') + ' · ' + r.four.map((id, i) => name(g, id) + ' ' + samples[i]).join(' · ')}
+        {tr('Recent games')}
+        {r.four.map((id, i) => (
+          <span key={id}>
+            {' '}
+            · <PlayerLink id={id} /> {samples[i]}
+          </span>
+        ))}
       </small>
       <small>{phrase('Previous games together · A {0} · B {1}', together[0], together[1])}</small>
     </div>
@@ -532,8 +558,8 @@ function Tip({ m }: { m: Game }) {
             )}
           </p>
           <div className="side-by">
-            <b>{phrase('A · {0}', names(g, m.slots.slice(0, 2)))}</b>
-            <b>{phrase('B · {0}', names(g, m.slots.slice(2)))}</b>
+            <b>{phrase('A · {0}', <PlayerNames ids={m.slots.slice(0, 2)} />)}</b>
+            <b>{phrase('B · {0}', <PlayerNames ids={m.slots.slice(2)} />)}</b>
           </div>
           <div className="tip-options">
             {choices.slice(0, more ? 9 : 4).map((sets) => (
@@ -951,7 +977,7 @@ export function Match({ m }: { m: Game; tab?: string }) {
               <br />
               {phrase('{0} · {1}', m.day, courtHours(m))}
               <br />
-              {phrase('{0} min · Added by {1}', m.minutes, name(g, m.by))}
+              {phrase('{0} min · Added by {1}', m.minutes, <PlayerLink id={m.by} />)}
             </p>
             {m.link && (
               <a href={m.link} className="btn soft" rel="noopener noreferrer" target="_blank">
@@ -1011,14 +1037,20 @@ export function AuditTrail({ m }: { m: Game }) {
         {m.records.map((r) => (
           <section className="card stack" key={r.id}>
             <h2>{verbs()[r.kind]}</h2>
-            <b>{phrase('{0} · {1}', name(g, r.actor), date(r.at, m.timeZone))}</b>
-            <p>{phrase('Available · {0}', names(g, r.eligible, ', '))}</p>
+            <b>{phrase('{0} · {1}', <PlayerLink id={r.actor} />, date(r.at, m.timeZone))}</b>
+            <p>{phrase('Available · {0}', <PlayerNames ids={r.eligible} separator=", " />)}</p>
             <div className="flex">
               <Stack profiles g={g} list={r.four} />
               <b>
-                {['manual', 'shuffle', 'import', 'mix', 'closer'].includes(r.kind)
-                  ? tr('{0} vs {1}', names(g, r.four.slice(0, 2)), names(g, r.four.slice(2)))
-                  : names(g, r.four, ', ')}
+                {['manual', 'shuffle', 'import', 'mix', 'closer'].includes(r.kind) ? (
+                  phrase(
+                    '{0} vs {1}',
+                    <PlayerNames ids={r.four.slice(0, 2)} />,
+                    <PlayerNames ids={r.four.slice(2)} />,
+                  )
+                ) : (
+                  <PlayerNames ids={r.four} separator=", " />
+                )}
               </b>
             </div>
             {r.companion && (
@@ -1028,7 +1060,9 @@ export function AuditTrail({ m }: { m: Game }) {
             )}
             {r.swap && <SwapLabel change={r.swap} />}
             <DrawReason r={r} />
-            {r.queue.length > 0 && <p>{phrase('Reserve order · {0}', names(g, r.queue, ', '))}</p>}
+            {r.queue.length > 0 && (
+              <p>{phrase('Reserve order · {0}', <PlayerNames ids={r.queue} separator=", " />)}</p>
+            )}
             {['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind) && (
               <button className="btn soft" onClick={() => replay(r)}>
                 <Play />

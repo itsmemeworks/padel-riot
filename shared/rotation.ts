@@ -17,7 +17,7 @@ import { updateWindows, windowFor, pendingSwap } from './standby.js'
 import { closerTeams, socialRound } from './draw-options.js'
 export const cupLength = (c: Cup) => c.roster.length * (c.format === 'mini' ? 1 : 3)
 export const cupQuota = (c: Cup) => (cupLength(c) * 4) / c.roster.length
-export function cupGames(g: Group, c: Cup) {
+export function cupGames(g: Pick<Group, 'games'>, c: Cup) {
   return g.games.filter((m) => m.cup === c.id && !m.cancelled)
 }
 export function currentCup(g: Group, now = Date.now()) {

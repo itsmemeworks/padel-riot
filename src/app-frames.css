@@ -699,7 +699,7 @@
     ):hover {
     background-color: var(--panel);
   }
-  .app .pair-choice:not([aria-pressed='true']):hover {
+  .app .pair-choice:has(.match-target[aria-pressed='false']:hover) {
     border-color: var(--pop);
   }
   .touch.card:hover,

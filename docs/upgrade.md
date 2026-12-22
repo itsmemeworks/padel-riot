@@ -8,13 +8,13 @@ In a self-hosted squad, open **Squad → Admin → Server updates**. The server 
 
 **Check for updates** asks your server to read the [public releases](https://github.com/itsmemeworks/padel-riot/releases). GitHub sees the host’s request. No player, squad, device or private link is included. It runs when you tap, and installs nothing. Beta installations can see beta releases. Stable installations ignore previews. If the check is unavailable, open the release list yourself.
 
-**0.2.0-beta.2** uses client protocol **1**. Update the host before asking players to use newer features. If a later update changes the protocol, check the release notes for compatible clients first. Keep the current build and database together until you have verified the new pair.
+**0.2.0-beta.3** uses client protocol **1**. Update the host before asking players to use newer features. If a later update changes the protocol, check the release notes for compatible clients first. Keep the current build and database together until you have verified the new pair.
 
 ## Before anyone updates
 
 1. Have the organiser export the results CSV. Note the oldest score, the latest standings and the next fixture. Finish any edits and arrange a quiet window with the squad.
 2. Keep a protected copy of the current deployment, settings and secrets. Pause writes and take a **full backup**. Include the original `host.json` for Node. For D1, record the database ID, provider recovery point and Worker or Pages deployment. [Test a restore](archives.md#upgrade-an-existing-host) in isolation. A CSV alone leaves behind accounts, chat, photos and receipts.
-3. Get the matching source or organiser kit from the [release](https://github.com/itsmemeworks/padel-riot/releases). Check its companion checksum in the download folder, for example `shasum -a 256 -c padel-riot-0.2.0-beta.2.zip.sha256`. Confirm the file name matches. Keep the original address, signing keys and data. Skip the new squad wizard.
+3. Get the matching source or organiser kit from the [release](https://github.com/itsmemeworks/padel-riot/releases). Check its companion checksum in the download folder, for example `shasum -a 256 -c padel-riot-0.2.0-beta.3.zip.sha256`. Confirm the file name matches. Keep the original address, signing keys and data. Skip the new squad wizard.
 
 ## Choose the route you originally used
 

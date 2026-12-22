@@ -1,5 +1,13 @@
 import { tr, phrase } from './language'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import {
   Check,
   Pause,
@@ -460,7 +468,7 @@ type FullProps = {
   close: () => void
   next: () => void
   nextText: string
-  byline?: string
+  byline?: ReactNode
   voice?: (point: 'start' | 'finish') => void
 }
 export function Theatre({

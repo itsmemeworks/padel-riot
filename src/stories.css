@@ -951,7 +951,9 @@ body:has(.app.day) {
 @media (max-width: 440px) {
   .demo-bar .demo-back {
     display: flex;
-    min-height: 40px;
+    flex: none;
+    white-space: nowrap;
+    min-height: 44px;
     align-items: center;
     padding: 6px 4px;
     font-weight: 700;

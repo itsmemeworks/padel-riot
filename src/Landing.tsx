@@ -1090,7 +1090,7 @@ function Season({ paused }: { paused: boolean }) {
           </h2>
           <p>
             {tr(
-              'Four matches each in a Mini Cup. Twelve in a Full Cup. By week two, the one who “isn’t bothered” knows everyone’s set difference.',
+              'Try a season before you start one. Four matches each in a Mini Cup, twelve in a Full Cup. Watch who checks the table first after claiming they’re “not bothered”.',
             )}
           </p>
           <p>
@@ -1099,7 +1099,7 @@ function Season({ paused }: { paused: boolean }) {
             )}
           </p>
           <a className="match-demo" href="#demo/cups">
-            {tr('Play a season in the demo')} <ChevronRight size={18} />
+            {tr('Preview the table and play a season')} <ChevronRight size={18} />
           </a>
         </div>
         <div className={'showcase' + (visible ? '' : ' awaiting')} ref={ref}>

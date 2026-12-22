@@ -45,7 +45,7 @@ import { Avatar, FormDots, Select, Share, Toggle, download, isReduced } from './
 import { Page } from './Club'
 import { InviteTools } from './InviteTools'
 import { InvitesStep } from './Setup'
-import { PlayerLink, PlayerNames } from './PlayerLink'
+import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
 import { highlights, StoryArt } from './Highlights'
 import { ShareUsage, CloudTerms, stepView } from './Plan'
 import { SettingsFields } from './SettingsFields'
@@ -68,9 +68,18 @@ export function Squad() {
     <Page
       title={g.name}
       subtitle={
-        !g.settings.capacity
-          ? tr('{0} players', list.length) + ' · ' + tr('{0} · Organiser', name(g, g.owner))
-          : tr('{0} of {1} · Organised by {2}', list.length, g.settings.capacity, name(g, g.owner))
+        !g.settings.capacity ? (
+          <>
+            {tr('{0} players', list.length)} · {phrase('{0} · Organiser', <PlayerLink id={g.owner} />)}
+          </>
+        ) : (
+          phrase(
+            '{0} of {1} · Organised by {2}',
+            list.length,
+            g.settings.capacity,
+            <PlayerLink id={g.owner} />,
+          )
+        )
       }
       back={false}
       action={
@@ -105,6 +114,7 @@ export function Squad() {
               <Avatar p={p} size={41} />
               <b>
                 {p.name}
+                <AdminMark id={p.id} />
                 {p.id === me ? ' ' + tr('· You') : ''}
                 <small>{p.id === g.owner ? tr('Organiser') : p.alias || tr('Player')}</small>
               </b>
@@ -840,7 +850,7 @@ export function Organiser() {
                       <p>
                         {phrase(
                           '{0} can accept the organiser role until {1}.',
-                          name(g, board.handover.to),
+                          <PlayerLink id={board.handover.to} />,
                           when(board.handover.until),
                         )}
                       </p>
@@ -969,7 +979,9 @@ export function Account() {
             <div className="player-title">
               <Avatar p={{ ...p, photo: photo ?? p.photo }} size={72} />
               <div>
-                <h2>{p.name}</h2>
+                <h2>
+                  <PlayerLink id={p.id} />
+                </h2>
                 <p>
                   {admin ? tr('Organiser') : tr('Player')} · {g.name}
                 </p>

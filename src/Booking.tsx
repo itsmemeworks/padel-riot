@@ -1,3 +1,4 @@
+import { PlayerNames } from './PlayerLink'
 import { StartPoll, slotTitle } from './FindGame'
 import { fitsSlot, windowBooking, type GameSlot } from '../shared/windows'
 import type { AvailabilityPoll } from '../shared/model'
@@ -25,7 +26,6 @@ import {
   localTime,
   shift,
   active,
-  names,
   linkIsPlaytomic,
   scoreError,
   scoreLine,
@@ -657,8 +657,8 @@ export function ScoreEditor({
       <div className="teams">
         {[0, 1].map((t) => (
           <div key={t}>
-            <Stack g={g} list={slots.slice(t * 2, t * 2 + 2)} size={36} />
-            <b>{names(g, slots.slice(t * 2, t * 2 + 2))}</b>
+            <Stack profiles g={g} list={slots.slice(t * 2, t * 2 + 2)} size={36} />
+            <b>{<PlayerNames ids={slots.slice(t * 2, t * 2 + 2)} />}</b>
           </div>
         ))}
       </div>
@@ -830,7 +830,13 @@ export function HistoryPage() {
                 {r.booking.day} · {startLabel(r.booking)}
               </b>{' '}
               · {r.booking.venue}
-              <p>{phrase('{0} vs {1}', names(g, r.slots.slice(0, 2)), names(g, r.slots.slice(2)))}</p>
+              <p>
+                {phrase(
+                  '{0} vs {1}',
+                  <PlayerNames ids={r.slots.slice(0, 2)} />,
+                  <PlayerNames ids={r.slots.slice(2)} />,
+                )}
+              </p>
               <strong>{scoreLine(r.score)}</strong>
             </div>
           ))}

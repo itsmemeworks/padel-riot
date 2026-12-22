@@ -14,17 +14,8 @@ import {
   SkipForward,
   TrendingUp,
 } from 'lucide-react'
-import {
-  type Game,
-  type Group,
-  type Player,
-  counts,
-  name,
-  names,
-  player,
-  pretty,
-  scoreLine,
-} from './display.js'
+import { type Game, type Group, type Player, counts, name, pretty, scoreLine } from './display.js'
+import { PlayerLink, PlayerNames } from './PlayerLink'
 import { leaderboard, outcome, percent, type Stats } from '../shared/stats.js'
 import { useVisible } from './Theatre'
 import { Avatar, FormDots, useReducedMotion } from './ui.js'
@@ -79,9 +70,11 @@ function Spotlight({
   return (
     <div className="spotlight">
       <div className="star-line">
-        <Avatar p={player(g, who)} size={64} />
+        <PlayerLink group={g} id={who} size={64} faceOnly />
         <div>
-          <b>{name(g, who)}</b>
+          <b>
+            <PlayerLink id={who} group={g} />
+          </b>
           <small>{phrase('{0} played · {1} won', row.total, row.wins)}</small>
         </div>
         <span className="spot-rank">{row.total ? '#' + rank : '–'}</span>
@@ -365,27 +358,32 @@ export function Replay({
             const r = standings[j],
               delta = i === 1 ? 0 : previous.findIndex((e) => e.id === p.id) - j
             return (
-              <button
-                type="button"
+              <div
                 className={'sprint-row' + (j === 0 && r.total ? ' ahead' : '')}
                 key={p.id}
-                aria-pressed={r.id === row.id}
-                onClick={() => {
-                  setTouched(true)
-                  setFollow(p.id)
-                }}
                 style={{ '--position': j, '--percent': r.rate + '%' } as CSSProperties}
-                aria-description={tr(
-                  'Rank {0}, {1}',
-                  j + 1,
-                  r.total ? tr('{0}% win rate', winPercent(r)) : tr('no matches'),
-                )}
               >
-                <small>{j + 1}</small>
+                <small>
+                  <button
+                    type="button"
+                    className="sprint-follow"
+                    aria-pressed={r.id === row.id}
+                    aria-label={tr('Follow') + ' ' + p.name}
+                    aria-description={tr(
+                      'Rank {0}, {1}',
+                      j + 1,
+                      r.total ? tr('{0}% win rate', winPercent(r)) : tr('no matches'),
+                    )}
+                    onClick={() => {
+                      setTouched(true)
+                      setFollow(p.id)
+                    }}
+                  />
+                  {j + 1}
+                </small>
                 <Avatar p={p} decorative size={34} />
                 <b>
-                  <span className="sr">{tr('Follow')} </span>
-                  {p.name}
+                  <PlayerLink id={p.id} group={g} />
                 </b>
                 <span className={'rank-change' + (delta > 0 ? ' rise' : delta < 0 ? ' drop' : '')}>
                   {delta ? (
@@ -403,7 +401,7 @@ export function Replay({
                   <span />
                 </i>
                 <b>{r.total ? winPercent(r) + '%' : '–'}</b>
-              </button>
+              </div>
             )
           })}
         </div>
@@ -411,9 +409,13 @@ export function Replay({
           result(m)
         ) : (
           <div className="race-foot">
-            <b className={winner === 0 ? 'won' : ''}>{names(g, m.slots.slice(0, 2))}</b>
+            <b className={winner === 0 ? 'won' : ''}>
+              <PlayerNames group={g} ids={m.slots.slice(0, 2)} />
+            </b>
             <span>{scoreLine(m.score!)}</span>
-            <b className={winner === 1 ? 'won' : ''}>{names(g, m.slots.slice(2))}</b>
+            <b className={winner === 1 ? 'won' : ''}>
+              <PlayerNames group={g} ids={m.slots.slice(2)} />
+            </b>
           </div>
         )}
       </div>

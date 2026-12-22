@@ -1,0 +1,513 @@
+.app .admin-mark {
+  display: inline-flex;
+  color: var(--pop);
+  vertical-align: -0.16em;
+  margin-inline-start: 0.32em;
+  flex: none;
+}
+.app .admin-mark svg {
+  display: block;
+  color: inherit;
+  stroke-width: 2.35;
+}
+.person-link > .admin-mark {
+  margin-inline-start: -3px;
+}
+.person-link .player-label {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.cup-launch {
+  display: grid;
+  gap: var(--section-gap, 22px);
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+}
+.cup-launch > * {
+  min-width: 0;
+}
+.cup-intro {
+  gap: inherit;
+}
+.cup-banner.cup-first {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  align-items: center;
+  gap: 15px;
+  padding: clamp(22px, 2.25vw, 36px);
+}
+.cup-first .label {
+  color: var(--pop);
+}
+.cup-first h2 {
+  margin-top: 14px;
+  font-size: clamp(2.55rem, 3.8vw, 4.5rem);
+  text-wrap: balance;
+}
+.cup-banner.cup-first > .prize-cup {
+  width: 100%;
+  margin: 0;
+}
+.cup-first p {
+  grid-column: 1/-1;
+  max-width: 43ch;
+  text-wrap: pretty;
+}
+.cup-official {
+  display: grid;
+  gap: 12px;
+}
+.cup-official-name .person-link {
+  text-align: left;
+  gap: 12px;
+  min-width: 0;
+}
+.cup-official-name .person-link > span:not(.avatar, .admin-mark) {
+  min-width: 0;
+}
+.cup-official-name b,
+.cup-official-name small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.cup-official-name b {
+  font-size: 1.1rem;
+}
+.cup-official-name .admin-mark {
+  vertical-align: -0.17em;
+  margin-inline-start: 0.35em;
+}
+.cup-official-name .admin-mark svg {
+  width: 17px;
+  height: 17px;
+}
+.cup-spaces,
+.cup-guide > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding-block-start: 15px;
+  border-block-start: 1px solid var(--edge);
+}
+.cup-spaces small {
+  display: block;
+  margin-top: 3px;
+}
+.cup-guide > div {
+  margin-top: 14px;
+}
+.cup-guide p,
+.cup-official p {
+  color: var(--muted);
+  line-height: 1.56;
+}
+.cup-spaces svg,
+.cup-guide > div > svg {
+  color: var(--pop);
+  width: 19px;
+  height: 19px;
+  margin-top: 3px;
+  flex: none;
+}
+.cup-preview {
+  grid-area: 1 / 2 / 3 / 3;
+  container-type: inline-size;
+  position: relative;
+}
+.cup-preview-head,
+.cup-progress,
+.cup-score > div,
+.cup-score .cup-sets,
+.cup-space,
+.cup-chart td:last-child > span {
+  display: flex;
+  align-items: center;
+}
+.cup-preview-head,
+.cup-progress,
+.cup-score > div {
+  gap: 10px;
+  justify-content: space-between;
+}
+.cup-preview-head {
+  flex-wrap: wrap;
+}
+.cup-preview-head .seg button {
+  flex: 1 1 auto;
+  min-width: 86px;
+  padding: 8px 14px;
+}
+.cup-preview .explain {
+  margin-top: 8px;
+}
+.cup-progress {
+  flex-wrap: wrap;
+  margin: 21px 0 15px;
+  font-variant-numeric: tabular-nums;
+}
+.cup-progress > span:not(.meter) {
+  font-weight: 650;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.cup-progress .meter {
+  width: 100%;
+  flex-basis: 100%;
+  height: 6px;
+}
+.cup-score {
+  border-radius: 15px;
+  padding: 11px 16px;
+  background: var(--panel);
+  font-variant-numeric: tabular-nums;
+}
+.cup-score > div {
+  min-height: 36px;
+  color: var(--muted);
+}
+.cup-score .winner {
+  color: var(--fg);
+}
+.cup-score > div + div {
+  margin-top: 4px;
+}
+.cup-score b {
+  font-weight: 620;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  line-height: 1.6;
+}
+.cup-score .person-link {
+  min-height: 32px;
+}
+.cup-score .cup-space {
+  display: inline;
+  font-weight: 530;
+}
+.cup-score .cup-sets {
+  gap: 5px;
+  font-weight: 700;
+  flex: none;
+  animation: cup-roll-in 0.26s ease-out both;
+}
+.cup-score .cup-sets span {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  background: var(--surface);
+}
+.cup-score .cup-sets .won {
+  background: color-mix(in srgb, var(--pop) 12%, var(--panel));
+  color: var(--pop);
+}
+.cup-actions {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 9px;
+  margin: 14px 0 21px;
+  align-items: center;
+}
+.cup-actions .icon-btn {
+  width: 46px;
+  height: 46px;
+}
+.cup-actions .btn {
+  min-height: 46px;
+  height: 100%;
+  min-width: 0;
+  font-size: 0.94rem;
+  padding-inline: 10px;
+  overflow-wrap: anywhere;
+}
+.cup-actions .btn svg {
+  width: 17px;
+  height: 17px;
+}
+.cup-chart {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.cup-chart .burst {
+  top: 26%;
+}
+.cup-chart table {
+  border-spacing: 0;
+  width: 100%;
+  text-align: center;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.cup-chart caption {
+  text-align: start;
+  font-size: 1.12rem;
+  font-weight: 800;
+  padding-bottom: 8px;
+}
+.cup-chart :is(td, th) {
+  padding: 0;
+  font-size: 0.94rem;
+  width: 9%;
+}
+.cup-chart :is(td, th):first-child {
+  width: 6%;
+}
+.cup-chart :is(td, th):nth-child(2) {
+  width: auto;
+  text-align: left;
+  padding-left: 10px;
+  overflow-wrap: anywhere;
+}
+.cup-chart :is(td, th):last-child {
+  width: 16%;
+  text-align: right;
+}
+.cup-chart thead th {
+  padding-bottom: 9px;
+  font-size: 0.81rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+.cup-chart tbody :is(th, td) {
+  height: 51px;
+  border-top: 1px solid var(--edge);
+}
+.cup-chart tbody th {
+  font-weight: 700;
+}
+.cup-chart tbody td {
+  font-weight: 580;
+}
+.cup-chart .leading td:first-child svg {
+  color: #f3a51d;
+  vertical-align: middle;
+}
+.cup-chart .leading b {
+  color: var(--pop);
+}
+.cup-chart .person-link,
+.cup-space {
+  min-height: 43px;
+  max-width: 100%;
+  gap: 8px;
+  line-height: 1.28;
+  padding-block: 4px;
+}
+.cup-space {
+  color: var(--muted);
+  font-weight: 560;
+}
+.cup-space > span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px dashed var(--low);
+  border-radius: 50%;
+  flex: none;
+}
+.cup-chart td:last-child > span {
+  justify-content: flex-end;
+  gap: 4px;
+}
+.cup-chart td:last-child b {
+  min-width: 2.2ch;
+}
+.cup-chart td small {
+  color: var(--positive);
+  font-size: 0.79rem;
+  font-weight: 750;
+  animation: cup-roll-in 0.32s ease-out both;
+}
+.cup-preview .cup-note {
+  display: block;
+  border-top: 1px solid var(--edge);
+  padding-top: 14px;
+  line-height: 1.55;
+}
+.app .pair-compare .avatar-stack {
+  --gap: 3px !important;
+}
+.app .pair-compare .match-target {
+  width: auto;
+  display: flex;
+  align-items: center;
+  text-align: right;
+  font-weight: 650;
+  gap: 4px;
+  justify-content: flex-end;
+  min-height: 42px;
+}
+.pair-compare .match-target svg {
+  color: var(--pop);
+  flex: none;
+}
+.app .pair-compare .person-link:not(.face-link) {
+  display: inline;
+  font-weight: 700;
+}
+.cup-celebration {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+  background: color-mix(in srgb, var(--pop) 9%, var(--surface));
+  border-radius: 15px;
+  padding: 14px 16px;
+  animation: cup-roll-in 0.33s ease both;
+}
+.cup-celebration > svg {
+  color: #eba11e;
+  flex: none;
+}
+.cup-celebration .cup-space {
+  display: inline;
+  color: inherit;
+}
+@media (min-width: 901px) {
+  .cup-launch.ready .cup-details {
+    display: contents;
+  }
+  .cup-launch.ready .cup-guide {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 32px;
+  }
+  .cup-launch.ready .cup-guide h2 {
+    grid-column: 1 / -1;
+  }
+  .cup-launch.ready .cup-guide > div {
+    margin-top: 0;
+  }
+}
+@keyframes cup-roll-in {
+  from {
+    opacity: 0.35;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 900px) {
+  .cup-launch {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: stretch;
+  }
+  .cup-intro {
+    display: contents;
+  }
+  .cup-first h2 {
+    font-size: clamp(2.32rem, 7.2vw, 3.8rem);
+  }
+  .cup-banner.cup-first {
+    gap: 12px;
+  }
+  .cup-banner.cup-first > .prize-cup {
+    max-width: 145px;
+    justify-self: center;
+  }
+}
+@container (max-width:440px) {
+  .cup-preview-head .seg {
+    flex-basis: 100%;
+  }
+  .cup-preview-head .seg button {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 6px;
+  }
+  .cup-chart :is(td, th) {
+    width: 8%;
+    font-size: 0.85rem;
+  }
+  .cup-chart :is(td, th):last-child {
+    width: 17%;
+  }
+  .cup-chart .person-link,
+  .cup-chart .cup-space {
+    gap: 6px;
+  }
+  .cup-chart .person-link > .admin-mark {
+    margin-left: -2px;
+  }
+  .cup-chart :is(td, th):nth-child(2) {
+    padding-inline: 6px;
+  }
+  .cup-score {
+    padding: 9px 11px;
+    font-size: 0.9rem;
+  }
+  .cup-score .cup-sets {
+    gap: 3px;
+  }
+  .cup-score .cup-sets span {
+    width: 23px;
+    height: 25px;
+  }
+  .cup-actions {
+    gap: 6px;
+    grid-template-columns: 44px minmax(0, 1.18fr) minmax(0, 1fr);
+  }
+  .cup-actions .btn {
+    font-size: 0.88rem;
+    padding-inline: 6px;
+  }
+  .cup-actions .btn svg {
+    display: none;
+  }
+  .cup-actions .icon-btn {
+    width: 44px;
+  }
+}
+@container (max-width:300px) {
+  .cup-chart :is(td, th):nth-child(5) {
+    display: none;
+  }
+  .cup-chart :is(td, th) {
+    width: 10%;
+  }
+  .cup-chart td:last-child small {
+    font-size: 0.72rem;
+  }
+  .cup-chart .person-link > .avatar,
+  .cup-chart .cup-space > span {
+    max-width: 24px;
+    max-height: 24px;
+  }
+  .cup-chart .admin-mark svg {
+    width: 13px;
+  }
+  .cup-score {
+    font-size: 0.84rem;
+  }
+  .cup-actions .btn {
+    font-size: 0.81rem;
+  }
+}
+@media (max-width: 400px) {
+  .cup-banner.cup-first {
+    padding: 19px;
+  }
+  .cup-first .label {
+    letter-spacing: 0.065em;
+    font-size: 0.73rem;
+  }
+  .cup-first h2 {
+    font-size: clamp(1.85rem, 9.2vw, 2.3rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cup-chart td small,
+  .cup-score .cup-sets,
+  .cup-celebration {
+    animation: none;
+  }
+}

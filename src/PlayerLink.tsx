@@ -4,11 +4,24 @@ import { Session } from './context'
 import { Avatar } from './ui'
 import { record } from '../shared/stats'
 import { tr } from './language'
+import { ShieldCheck } from 'lucide-react'
+
+// Used inside existing buttons too. Keep the whole name and shield one tap target.
+export function AdminMark({ id }: { id: ID }) {
+  const session = useContext(Session)
+  if (!session || session.g.owner !== id) return null
+  return (
+    <span className="admin-mark" title={tr('Squad admin')} role="img" aria-label={tr('Squad admin')}>
+      <ShieldCheck size={15} aria-hidden="true" />
+    </span>
+  )
+}
 
 export function PlayerLink({
   id,
   group,
   children,
+  caption,
   size = 0,
   faceOnly = false,
   className = '',
@@ -17,6 +30,7 @@ export function PlayerLink({
   id: ID
   group?: Group
   children?: ReactNode
+  caption?: string
   size?: number
   faceOnly?: boolean
   className?: string
@@ -43,11 +57,24 @@ export function PlayerLink({
       type="button"
       className={'person-link ' + (faceOnly ? 'face-link ' : '') + className}
       aria-label={faceOnly ? label : undefined}
-      title={label}
+      title={id === g.owner ? label + ' · ' + tr('Squad admin') : label}
       onClick={() => session.go('player/' + id)}
     >
       {size > 0 && <Avatar size={size} p={p} decorative form={form} />}
-      {children ?? (!faceOnly && p.name)}
+      {caption ? (
+        <span className="player-label">
+          <small>{caption}</small>
+          <b>
+            {p.name}
+            <AdminMark id={id} />
+          </b>
+        </span>
+      ) : (
+        <>
+          {children ?? (!faceOnly && <span className="player-label">{p.name}</span>)}
+          {!faceOnly && <AdminMark id={id} />}
+        </>
+      )}
     </button>
   )
 }

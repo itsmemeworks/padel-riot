@@ -13,7 +13,15 @@ import {
   tr,
   phrase,
 } from './language'
-import { useCallback, useLayoutEffect, useState, useEffect, useRef, type ReactNode } from 'react'
+import {
+  Activity,
+  useCallback,
+  useLayoutEffect,
+  useState,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from 'react'
 import {
   Bell,
   ChartNoAxesColumn,
@@ -312,6 +320,38 @@ function Content() {
     </Page>
   )
 }
+// An in-page player link should not throw away an unsaved form, a comparison or
+// the current Cup preview. Keep one source page for this member only. Hidden
+// Activity content stops effects and can't be focused or read by assistive tech.
+function ClubPage() {
+  const session = useClub()
+  const { path } = session
+  const profile = path.startsWith('player/')
+  const [source, setSource] = useState(path)
+  if (!profile && source !== path) setSource(path)
+  const keepSource =
+    profile &&
+    /^(cups|book|rematch|edit|history|settings|admin|stats|find|style|wrapped|achievements|ask|poll|matches|match|chat|receipts|squad)(\/|$)/.test(
+      source,
+    )
+  const primary = keepSource ? source : path
+  return (
+    <>
+      <Activity key={primary} mode={keepSource ? 'hidden' : 'visible'}>
+        <Session.Provider value={keepSource ? { ...session, path: primary } : session}>
+          <div className="app-section">
+            <Content />
+          </div>
+        </Session.Provider>
+      </Activity>
+      {keepSource && (
+        <div className="app-section" key={path}>
+          <Content />
+        </div>
+      )}
+    </>
+  )
+}
 export default function Club(props: ClubProps) {
   const { board, path, run, status } = props,
     { group: g, me, now } = board,
@@ -585,9 +625,7 @@ export default function Club(props: ClubProps) {
                   </button>
                 </div>
               )}
-              <div key={me + path} className="app-section">
-                <Content />
-              </div>
+              <ClubPage key={g.id + ':' + me} />
             </main>
           </div>
         )}
