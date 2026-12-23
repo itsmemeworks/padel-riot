@@ -59,7 +59,7 @@ try {
         directory: resolve(cloud ? 'dist/client' : 'dist'),
         binding: 'ASSETS',
         run_worker_first: cloud
-          ? ['/api/*', '/.well-known/*', '/open', '/help', '/delete-account']
+          ? ['/', '/api/*', '/.well-known/*', '/open', '/help', '/delete-account']
           : ['/', '/api/*'],
       },
       d1_databases: [
