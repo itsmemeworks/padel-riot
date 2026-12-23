@@ -100,9 +100,17 @@ function Launcher({ route }: { route: string }) {
     [disconnected, disconnect] = useState(false)
   useEffect(() => {
     if (!disconnected) return
-    const again = () => retry((x) => x + 1)
+    const again = () => {
+      if (!document.hidden) retry((x) => x + 1)
+    }
     window.addEventListener('online', again)
-    return () => window.removeEventListener('online', again)
+    window.addEventListener('pageshow', again)
+    document.addEventListener('visibilitychange', again)
+    return () => {
+      window.removeEventListener('online', again)
+      window.removeEventListener('pageshow', again)
+      document.removeEventListener('visibilitychange', again)
+    }
   }, [disconnected])
   const deep = parseSecret(link)
   const setup = link.match(/#setup\/([A-Za-z0-9_-]{43})/)?.[1]
@@ -112,10 +120,12 @@ function Launcher({ route }: { route: string }) {
     window.scrollTo(0, 0)
     if (route === 'create') stepView('start')
     const ctl = new AbortController()
+    let backoff: number | undefined
     request(undefined, '', ctl.signal)
       .then((r) => {
         if (ctl.signal.aborted) return
         disconnect(false)
+        if (tries) setError('')
         const saved = lastSchedule()
         if (saved && r.lobby && !r.lobby.groups.some((g) => !g.pending && g.id === saved.id))
           forgetSchedule(saved.id)
@@ -127,10 +137,24 @@ function Launcher({ route }: { route: string }) {
       })
       .catch((e) => {
         if (ctl.signal.aborted) return
-        disconnect(e instanceof Problem && e.code === 'network')
+        const offline = e instanceof Problem && e.code === 'network'
+        disconnect(offline)
         setError(problemText(e.message))
+        // An online event can arrive before this host is reachable, or before
+        // the event listener mounts. Only retry the read, never a submission.
+        if (offline && (route === 'app' || route === 'start')) {
+          backoff = window.setTimeout(
+            () => {
+              if (!document.hidden) retry((x) => x + 1)
+            },
+            Math.min(30000, 1000 * 2 ** Math.min(tries, 5)),
+          )
+        }
       })
-    return () => ctl.abort()
+    return () => {
+      ctl.abort()
+      window.clearTimeout(backoff)
+    }
   }, [route, tries])
   async function submit(e: FormEvent) {
     e.preventDefault()
