@@ -1,22 +1,23 @@
 .entry.join-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: env(safe-area-inset-top) clamp(16px, 5%, 72px) max(22px, env(safe-area-inset-bottom));
+  gap: var(--space-lg);
+  padding: env(safe-area-inset-top) clamp(var(--space-lg), 5%, calc(var(--space-xs) * 18))
+    max(var(--space-panel), env(safe-area-inset-bottom));
   background: var(--blue);
-  color: white;
+  color: var(--color-white);
 }
 .join-page header {
   width: min(100%, 1220px);
   min-height: 68px;
   margin: 0 auto;
-  gap: 12px;
+  gap: var(--space-block);
 }
 
 .join-preferences {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 .join-preferences :is(button, select) {
   color: var(--fg);
@@ -25,16 +26,16 @@
 .join-grid {
   display: grid;
   align-items: center;
-  gap: clamp(22px, 4svh, 44px);
+  gap: clamp(var(--space-panel), 4svh, calc(var(--space-xs) * 11));
   width: min(100%, 1040px);
   margin: auto;
-  padding-bottom: clamp(4px, 3svh, 50px);
+  padding-bottom: clamp(var(--space-xs), 3svh, calc(var(--space-xs) * 12.5));
 }
 .join-identity {
   text-align: center;
   display: grid;
   justify-items: center;
-  gap: 16px;
+  gap: var(--space-lg);
 }
 .join-page .join-symbol {
   width: clamp(52px, 11svh, 106px);
@@ -44,22 +45,23 @@
 }
 .join-identity h1 {
   max-width: 100%;
-  font: 400 clamp(2.4rem, min(13vw, 6.7svh), 4.8rem)/1.09 var(--title);
+  font: 400 clamp(calc(var(--type-body) * 2.4), min(13vw, 6.7svh), calc(var(--type-body) * 4.8))/1.09
+    var(--title);
   letter-spacing: -0.018em;
   text-wrap: balance;
 }
 .join-identity h1 span {
   display: block;
-  margin-bottom: 12px;
-  font: 600 clamp(1.1rem, 2vw, 1.42rem)/1.25 var(--font);
+  margin-bottom: var(--space-block);
+  font: 600 clamp(calc(var(--type-body) * 1.1), 2vw, calc(var(--type-body) * 1.42))/1.25 var(--font);
 }
 .app .join-identity p {
   color: inherit;
   font-weight: 600;
-  font-size: 1.02rem;
+  font-size: calc(var(--type-body) * 1.02);
 }
 .join-panel {
-  padding: clamp(20px, 4vw, 38px);
+  padding: clamp(var(--space-section), 4vw, calc(var(--space-xs) * 9.5));
   background: var(--surface);
   color: var(--fg);
   border-radius: var(--r);
@@ -72,17 +74,17 @@
 .join-panel form,
 .join-check {
   display: grid;
-  gap: 16px;
+  gap: var(--space-lg);
 }
 .app .join-panel label {
   display: grid;
-  gap: 10px;
+  gap: var(--space-inline);
   font-weight: 750;
-  font-size: 1rem;
+  font-size: var(--type-body);
   color: var(--fg);
 }
 .app .join-panel input[autocomplete='nickname'] {
-  font-size: 1.2rem;
+  font-size: calc(var(--type-body) * 1.2);
   font-weight: 650;
   min-height: 54px;
   color: var(--fg);
@@ -99,7 +101,7 @@
 .join-panel .btn.primary {
   background: var(--lime);
   color: var(--ink);
-  font-size: 1.06rem;
+  font-size: calc(var(--type-body) * 1.06);
 }
 .join-panel form p {
   text-align: center;
@@ -107,23 +109,26 @@
 .app .join-panel p.join-error {
   color: var(--red);
   text-align: left;
-  border-radius: 8px;
+  border-radius: var(--radius-field);
   font-weight: 650;
   scroll-margin-block: 20px;
 }
 .join-panel .conduct {
-  font-size: 0.84rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.84));
   line-height: 1.46;
-  padding-top: 12px;
+  padding-top: var(--space-block);
   border-top: 1px solid var(--edge);
 }
 @media (min-width: 830px) {
   .join-grid {
     grid-template-columns: minmax(0, 1fr) minmax(360px, 460px);
-    gap: clamp(35px, 6vw, 100px);
+    gap: clamp(calc(var(--space-xs) * 8.75), 6vw, calc(var(--space-xs) * 25));
   }
   .join-identity h1 {
-    font-size: clamp(3.5rem, 5.5vw, 5.4rem);
+    font-size: max(
+      var(--type-floor),
+      clamp(calc(var(--type-body) * 3.5), 5.5vw, calc(var(--type-body) * 5.4))
+    );
   }
 }
 @media (max-height: 700px) and (max-width: 829px) {
@@ -131,7 +136,7 @@
     display: none;
   }
   .join-identity {
-    gap: 8px;
+    gap: var(--space-md);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -147,7 +152,7 @@
   justify-content: center;
   flex-wrap: wrap;
   max-width: 100%;
-  padding-left: 12px;
+  padding-left: var(--space-block);
 }
 .join-faces img,
 .join-faces button {
@@ -156,9 +161,9 @@
   height: clamp(44px, 13vw, 58px);
   border: 3px solid var(--blue);
   background: var(--ink);
-  color: white;
-  border-radius: 50%;
-  margin-left: -12px;
+  color: var(--color-white);
+  border-radius: var(--radius-round);
+  margin-left: calc(var(--space-xs) * -3);
   padding: 0;
   font-weight: 750;
   font-variant-numeric: tabular-nums;

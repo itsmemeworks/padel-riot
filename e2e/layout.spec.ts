@@ -1,3 +1,4 @@
+import { minimumText, paint } from '../src/design'
 import { test, expect, type Page } from '@playwright/test'
 import { createRequire } from 'node:module'
 const local = createRequire(import.meta.url)
@@ -30,6 +31,15 @@ const paths = [
   'app',
   'top',
 ]
+test('installed apps use the same launch colour as the page', async ({ request }) => {
+  const response = await request.get('/riot.webmanifest')
+  expect(response.ok()).toBe(true)
+  expect(await response.json()).toMatchObject({
+    theme_color: paint.launch,
+    background_color: paint.launch,
+  })
+})
+
 async function open(page: Page, path: string) {
   await page.goto('/#' + path)
   await page
@@ -62,7 +72,7 @@ test('compact and split screens stay within the viewport, including long nicknam
     const widths = info.project.name === 'mobile' ? [320, 390, 430] : [743, 835, 920, 1072, 1440]
     for (const width of widths) {
       await page.setViewportSize({ width, height: 800 })
-      const result = await page.evaluate(async () => {
+      const result = await page.evaluate(async (minimum) => {
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
         const rects = [
           ...document.querySelectorAll<HTMLElement>(
@@ -74,10 +84,23 @@ test('compact and split screens stay within the viewport, including long nicknam
           .map((el) =>
             [el.className, el.innerText.slice(0, 20), el.clientWidth, el.scrollWidth].join('|'),
           )
+        for (const el of document.body.querySelectorAll<HTMLElement>('*')) {
+          const text = Array.from(el.childNodes).some(
+            (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
+          )
+          if (!text || !el.offsetWidth || !el.offsetHeight || el.closest('svg,[hidden]')) continue
+          const css = getComputedStyle(el)
+          if (
+            css.visibility === 'visible' &&
+            css.opacity !== '0' &&
+            Number.parseFloat(css.fontSize) < minimum
+          )
+            bad.push(el.tagName + ' ' + el.className + ' at ' + css.fontSize)
+        }
         const size = document.documentElement.scrollWidth
         if (size > innerWidth + 1) bad.unshift('page ' + size)
         return bad
-      })
+      }, minimumText)
       if (result.length) issues.push(path + ' @' + width + ' ' + result.slice(0, 5).join(' + '))
     }
   }

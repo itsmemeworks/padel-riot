@@ -2,22 +2,28 @@
   margin-right: auto;
 }
 .pack .setup-stage {
-  padding-block: 34px;
-  gap: clamp(26px, 6.5vw, 86px);
+  padding-block: calc(var(--space-xs) * 8.5);
+  gap: clamp(calc(var(--space-xs) * 6.5), 6.5vw, calc(var(--space-xs) * 21.5));
 }
 .pack .setup-intro h1 {
-  font-size: clamp(2.5rem, 4.3vw, 4.3rem);
+  font-size: max(
+    var(--type-floor),
+    clamp(calc(var(--type-body) * 2.5), 4.3vw, calc(var(--type-body) * 4.3))
+  );
 }
 .kit-file,
 .kit-line,
 .kit-once,
 .kit-repeat {
   display: flex;
-  gap: 14px;
+  gap: var(--space-row);
   align-items: center;
 }
 .kit-file strong {
-  font-size: clamp(1.1rem, 2vw, 1.62rem);
+  font-size: max(
+    var(--type-floor),
+    clamp(calc(var(--type-body) * 1.1), 2vw, calc(var(--type-body) * 1.62))
+  );
   letter-spacing: -0.036em;
 }
 .kit-file > svg {
@@ -31,39 +37,39 @@
 .kit-line > svg,
 .kit-once > svg {
   color: var(--lime);
-  margin-top: 4px;
+  margin-top: var(--space-xs);
 }
 .kit-once p,
 .kit-file p,
 .kit-key p {
-  color: white;
-  font-size: 0.92rem;
+  color: var(--color-white);
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.92));
 }
 .kit-line p {
-  font-size: 0.98rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.98));
 }
 .kit-repeat {
-  color: white;
-  font-size: 0.94rem;
+  color: var(--color-white);
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.94));
   font-weight: 680;
-  gap: 8px;
+  gap: var(--space-md);
 }
 .kit-pass {
-  gap: 21px;
+  gap: calc(var(--space-xs) * 5.25);
   min-height: 480px;
 }
 .kit-key {
   background: var(--bg);
-  font-size: 0.94rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.94));
   display: grid;
-  gap: 15px;
-  border-radius: 18px;
-  padding: 20px;
+  gap: calc(var(--space-xs) * 3.75);
+  border-radius: var(--radius-tile);
+  padding: var(--space-section);
   grid-template-columns: minmax(0, 1fr);
 }
 .kit-key .setup-code input:not([type='range'], [type='file']) {
-  font-size: 1rem;
-  padding-right: 49px;
+  font-size: var(--type-body);
+  padding-right: calc(var(--space-xs) * 12.25);
   border-color: var(--edge);
   background: var(--surface);
 }
@@ -72,7 +78,7 @@
 }
 .pack label.kit-saved:not(.file) {
   display: flex;
-  gap: 12px;
+  gap: var(--space-block);
   align-items: center;
   min-height: 44px;
   cursor: pointer;
@@ -89,7 +95,7 @@
 .kit-steps {
   margin: 0;
   display: grid;
-  gap: 16px;
+  gap: var(--space-lg);
   list-style: none;
   counter-reset: step;
   padding: 0;
@@ -98,7 +104,7 @@
 .kit-steps li {
   counter-increment: step;
   position: relative;
-  padding-left: 44px;
+  padding-left: calc(var(--space-xs) * 11);
   line-height: 1.5;
 }
 .kit-steps li:before {
@@ -110,7 +116,7 @@
   font-weight: 760;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   position: absolute;
   left: 0;
   top: 0;
@@ -121,8 +127,8 @@
 .kit-steps strong {
   color: var(--lime);
   background: var(--tint);
-  padding: 1px 6px;
-  border-radius: 5px;
+  padding: var(--space-hair) var(--space-sm);
+  border-radius: calc(var(--radius-xs) * 1.25);
 }
 .pack a[aria-disabled='true'] {
   pointer-events: none;
@@ -135,14 +141,14 @@ footer a {
 }
 .pack footer {
   text-align: center;
-  padding-top: 18px;
+  padding-top: calc(var(--space-xs) * 4.5);
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));
 }
 #notices {
   display: none;
-  margin: 32px auto;
-  padding: 0 22px;
+  margin: var(--space-xxl) auto;
+  padding: 0 var(--space-panel);
   width: min(100%, 800px);
   color: var(--muted);
   white-space: pre-wrap;
@@ -153,15 +159,15 @@ footer a {
 }
 @media (max-width: 850px) {
   .pack .setup-stage {
-    padding: 12px 0 25px;
+    padding: var(--space-block) 0 calc(var(--space-xs) * 6.25);
   }
   .kit-pass {
     display: flex;
     align-items: stretch;
     width: 100%;
     min-height: 0;
-    padding: 18px;
-    gap: 14px;
+    padding: calc(var(--space-xs) * 4.5);
+    gap: var(--space-row);
   }
   .kit-file svg {
     width: 37px;
@@ -169,23 +175,23 @@ footer a {
   }
   .kit-file p,
   .kit-once p {
-    font-size: 0.84rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.84));
   }
   .kit-key {
-    padding: 14px;
-    gap: 10px;
+    padding: var(--space-row);
+    gap: var(--space-inline);
   }
   .pack .setup-work {
     width: 100%;
   }
   .kit-key .setup-code input:not([type='range'], [type='file']) {
-    padding-left: 10px;
+    padding-left: var(--space-inline);
   }
   .pack .setup-intro {
-    margin-bottom: -6px;
+    margin-bottom: calc(var(--space-xs) * -1.5);
   }
   .pack .setup-actions .btn {
-    font-size: 0.9rem;
+    font-size: max(var(--type-floor), var(--type-label));
   }
   .pack .setup-mast .setup-safe {
     display: flex;
@@ -210,23 +216,23 @@ footer a {
 
 .pack .kit-resume {
   justify-self: center;
-  padding: 10px 4px;
-  margin-top: -10px;
+  padding: var(--space-inline) var(--space-xs);
+  margin-top: calc(var(--space-xs) * -2.5);
   color: var(--lilac);
-  font-size: 0.95rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.95));
   font-weight: 680;
 }
 .pack .kit-hint {
   display: block;
-  margin-top: 4px;
+  margin-top: var(--space-xs);
   color: var(--lime);
-  font-size: 0.87rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.87));
 }
 .kit-key > svg {
   color: var(--lime);
 }
 .kit-key > strong {
-  font-size: 1.3rem;
+  font-size: calc(var(--type-body) * 1.3);
 }
 .kit-repeat,
 .kit-resume {

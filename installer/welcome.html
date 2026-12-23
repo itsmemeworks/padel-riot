@@ -11,6 +11,8 @@
     <title>Start here · Padel Riot</title>
     <link rel="icon" href="%%LOGO%%" />
     <style>
+      /* %%DESIGN%% */
+
       @font-face {
         font-family: DM;
         src: url(%%DM%%) format('woff2');
@@ -24,14 +26,14 @@
       }
       :root {
         color-scheme: dark;
-        --lime: #d1ff36;
-        --ink: #0a0c11;
-        --muted: #b5bdd1;
-        --edge: #303542;
-        --blue: #204cf8;
+        --lime: var(--color-ball);
+        --ink: var(--color-night);
+        --muted: var(--guide-root-muted);
+        --edge: var(--color-edge);
+        --blue: var(--guide-root-blue);
         font-family: DM, Arial, sans-serif;
         background: var(--ink);
-        color: #f7f8fa;
+        color: var(--color-text);
         letter-spacing: -0.018em;
         line-height: 1.5;
       }
@@ -58,8 +60,8 @@
       header,
       footer {
         justify-content: space-between;
-        gap: 16px;
-        padding: 28px 0;
+        gap: var(--space-lg);
+        padding: calc(var(--space-xs) * 7) 0;
       }
       .brand img {
         width: 148px;
@@ -67,8 +69,8 @@
       }
       .tag {
         color: var(--muted);
-        font-size: 0.93rem;
-        gap: 7px;
+        font-size: max(var(--type-floor), calc(var(--type-body) * 0.93));
+        gap: calc(var(--space-xs) * 1.75);
         font-weight: 700;
       }
       .tag svg {
@@ -78,22 +80,22 @@
       }
       main {
         margin: auto 0;
-        padding: 36px 0 25px;
+        padding: calc(var(--space-xs) * 9) 0 calc(var(--space-xs) * 6.25);
       }
       .intro {
         display: grid;
         grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
         align-items: center;
-        gap: clamp(30px, 6vw, 78px);
+        gap: clamp(calc(var(--space-xs) * 7.5), 6vw, calc(var(--space-xs) * 19.5));
       }
       .kicker {
-        font-size: 0.84rem;
+        font-size: max(var(--type-floor), calc(var(--type-body) * 0.84));
         font-weight: 820;
         color: var(--lime);
         letter-spacing: 0.15em;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: var(--space-inline);
         text-transform: uppercase;
       }
       .kicker:before {
@@ -101,7 +103,7 @@
         width: 28px;
         height: 3px;
         background: var(--lime);
-        border-radius: 4px;
+        border-radius: var(--radius-xs);
       }
       h1,
       h2,
@@ -110,12 +112,12 @@
       }
       h1 {
         font:
-          400 clamp(3.6rem, 6.75vw, 5.95rem)/1.045 Anton,
+          400 clamp(calc(var(--type-body) * 3.6), 6.75vw, calc(var(--type-body) * 5.95))/1.045 Anton,
           Impact,
           sans-serif;
         text-transform: uppercase;
         letter-spacing: -0.008em;
-        margin: 22px 0 20px;
+        margin: var(--space-panel) 0 var(--space-section);
       }
       h1 span {
         color: var(--lime);
@@ -124,15 +126,18 @@
         color: var(--muted);
       }
       .hero p {
-        font-size: clamp(1rem, 1.36vw, 1.16rem);
+        font-size: max(
+          var(--type-floor),
+          clamp(var(--type-body), 1.36vw, calc(var(--type-body) * 1.16))
+        );
         max-width: 475px;
       }
       strong {
-        color: #fff;
+        color: var(--color-white);
       }
       .actions {
-        gap: 11px;
-        margin-top: 27px;
+        gap: calc(var(--space-xs) * 2.75);
+        margin-top: calc(var(--space-xs) * 6.75);
         flex-wrap: wrap;
       }
       a {
@@ -142,9 +147,9 @@
       .cta {
         justify-content: center;
         text-decoration: none;
-        gap: 10px;
-        padding: 14px 20px;
-        border-radius: 13px;
+        gap: var(--space-inline);
+        padding: var(--space-row) var(--space-section);
+        border-radius: calc(var(--radius-xs) * 3.25);
         font-weight: 810;
         transition:
           transform 0.16s ease,
@@ -161,7 +166,7 @@
         color: var(--ink);
       }
       .try {
-        background: #1d2230;
+        background: var(--guide-try-fill);
       }
       a:focus-visible,
       summary:focus-visible {
@@ -170,10 +175,10 @@
       }
       @media (hover: hover) {
         .start:hover {
-          background: #e0ff77;
+          background: var(--guide-start-hover-fill);
         }
         .try:hover {
-          background: #303749;
+          background: var(--guide-try-hover-fill);
         }
         .cta:hover {
           transform: translateY(-2px);
@@ -187,20 +192,25 @@
       }
       .hero small {
         display: block;
-        color: #a6aec3;
-        margin-top: 16px;
-        font-size: 0.9rem;
+        color: var(--guide-hero-text);
+        margin-top: var(--space-lg);
+        font-size: max(var(--type-floor), var(--type-label));
       }
       .visual {
         position: relative;
         isolation: isolate;
-        border-radius: 32px;
+        border-radius: var(--radius-xxl);
         overflow: hidden;
-        background: linear-gradient(145deg, #365eff 10%, #2045ee 54%, #172fc9);
+        background: linear-gradient(
+          145deg,
+          var(--guide-visual-fill) 10%,
+          var(--guide-visual-fill2) 54%,
+          var(--guide-visual-fill3)
+        );
         display: grid;
         place-items: center;
         aspect-ratio: 1.12;
-        box-shadow: inset 0 0 0 1px #ffffff29;
+        box-shadow: var(--shadow-inner) var(--color-white-a41);
       }
       .visual > svg {
         position: absolute;
@@ -213,13 +223,13 @@
         pointer-events: none;
         position: absolute;
         inset: 0;
-        background: linear-gradient(transparent 68%, #102890db 100%);
+        background: linear-gradient(transparent 68%, var(--guide-visual-fill4-a219) 100%);
       }
       .visual .ball {
         z-index: 1;
         width: 46%;
         height: auto;
-        filter: drop-shadow(17px 31px 5px #09194066);
+        filter: drop-shadow(17px 31px 5px var(--guide-ball-filter-a102));
         animation: bounce 0.87s cubic-bezier(0.35, 0, 0.64, 0.35) 4 alternate;
       }
       .badge {
@@ -231,21 +241,21 @@
         align-items: center;
         display: flex;
         justify-content: space-between;
-        gap: 12px;
+        gap: var(--space-block);
         font-weight: 760;
-        font-size: 0.87rem;
+        font-size: max(var(--type-floor), calc(var(--type-body) * 0.87));
         letter-spacing: 0.06em;
       }
       .badge span {
-        text-shadow: 0 1px 4px #0c2793;
+        text-shadow: 0 1px 4px var(--guide-badge-glow);
       }
       .badge i {
         display: inline-block;
-        margin-right: 9px;
+        margin-right: calc(var(--space-xs) * 2.25);
         background: var(--lime);
         width: 10px;
         height: 10px;
-        border-radius: 50%;
+        border-radius: var(--radius-round);
       }
       @keyframes bounce {
         0% {
@@ -256,7 +266,7 @@
         }
       }
       .help {
-        margin-top: clamp(28px, 6vw, 66px);
+        margin-top: clamp(calc(var(--space-xs) * 7), 6vw, calc(var(--space-xs) * 16.5));
       }
       details {
         border-top: 1px solid var(--edge);
@@ -268,10 +278,10 @@
         list-style: none;
         justify-content: space-between;
         font-weight: 740;
-        gap: 12px;
-        padding: 18px 0;
+        gap: var(--space-block);
+        padding: calc(var(--space-xs) * 4.5) 0;
         cursor: pointer;
-        font-size: 1.02rem;
+        font-size: calc(var(--type-body) * 1.02);
       }
       summary::-webkit-details-marker {
         display: none;
@@ -279,7 +289,7 @@
       summary:after {
         content: '+';
         color: var(--lime);
-        font-size: 1.4rem;
+        font-size: calc(var(--type-body) * 1.4);
         font-weight: 600;
         line-height: 1;
       }
@@ -288,17 +298,17 @@
       }
       details p {
         max-width: 810px;
-        padding-bottom: 18px;
+        padding-bottom: calc(var(--space-xs) * 4.5);
       }
       footer {
-        font-size: 0.88rem;
+        font-size: max(var(--type-floor), calc(var(--type-body) * 0.88));
         color: var(--muted);
-        padding-top: 12px;
+        padding-top: var(--space-block);
         flex-wrap: wrap;
       }
       footer div {
         display: flex;
-        gap: 17px;
+        gap: calc(var(--space-xs) * 4.25);
         flex-wrap: wrap;
       }
       @media (max-width: 815px) {
@@ -306,42 +316,45 @@
           width: min(89%, 535px);
         }
         header {
-          padding: 24px 0;
+          padding: var(--space-xl) 0;
         }
         .brand img {
           width: 114px;
         }
         .tag {
-          font-size: 0.8rem;
+          font-size: max(var(--type-floor), calc(var(--type-body) * 0.8));
         }
         .intro {
           grid-template-columns: 1fr;
-          gap: 24px;
+          gap: var(--space-xl);
         }
         .visual {
           aspect-ratio: 2.45;
-          border-radius: 21px;
+          border-radius: calc(var(--radius-xs) * 5.25);
         }
         .visual .ball {
           width: 29%;
         }
         .badge {
           inset: auto 18px 15px;
-          font-size: 0.72rem;
+          font-size: max(var(--type-floor), calc(var(--type-body) * 0.72));
         }
         .actions {
-          gap: 9px;
-          margin-top: 22px;
+          gap: calc(var(--space-xs) * 2.25);
+          margin-top: var(--space-panel);
         }
         .cta {
-          padding-inline: 12px;
+          padding-inline: var(--space-block);
           flex: 1 0 auto;
         }
         h1 {
-          font-size: clamp(3.35rem, 12.5vw, 5.5rem);
+          font-size: max(
+            var(--type-floor),
+            clamp(calc(var(--type-body) * 3.35), 12.5vw, calc(var(--type-body) * 5.5))
+          );
         }
         main {
-          padding-top: 22px;
+          padding-top: var(--space-panel);
         }
       }
       @media (max-width: 470px) {
@@ -352,13 +365,13 @@
           width: 100%;
         }
         header {
-          gap: 6px;
+          gap: var(--space-sm);
         }
         .hero small {
-          font-size: 0.86rem;
+          font-size: max(var(--type-floor), calc(var(--type-body) * 0.86));
         }
         .tag {
-          font-size: 0.76rem;
+          font-size: max(var(--type-floor), calc(var(--type-body) * 0.76));
         }
         .badge span + span {
           display: none;
@@ -432,7 +445,7 @@
               stroke-width="3"
               d="M0 58H520M0 282H520M74 58V282M446 58V282M64 170H458"
             />
-            <path d="M291 0V340" stroke="#142484" stroke-width="12" />
+            <path d="M291 0V340" stroke="var(--guide-net)" stroke-width="12" />
             <path d="M286 0V340" stroke="white" stroke-width="3" />
             <path d="M292 0V340" stroke="white" stroke-width="6" stroke-dasharray="1 4" />
           </svg>

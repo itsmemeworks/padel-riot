@@ -1,3 +1,4 @@
+import { cover } from '../src/design.ts'
 // Run after npm run build:website. Capture a settled, fictional team draw
 // directly from the site. No live squad, cookies or external assets are used.
 import { chromium } from 'playwright'
@@ -37,7 +38,7 @@ try {
  .splash .front{min-height:630px;height:630px}
  .splash .lead{padding:70px 0 0}
  .splash .lead h1 {font-size:105px;margin:0 0 37px}
- .splash .lead p {font-size:29px;line-height:1.3;color:#e6e9f5;max-width:470px;font-weight:550}
+ .splash .lead p {font-size:29px;line-height:1.3;color:${cover.summary};max-width:470px;font-weight:550}
  .splash .front .exhibit{--scope:.86}
  .splash .flight{bottom:10%;left:16%}
  .splash .flight img{width:162px;height:162px}

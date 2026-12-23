@@ -1,3 +1,4 @@
+import { paint } from '../src/design.ts'
 // Public showcase only. There is no session, API proxy or database on this Worker.
 const site = 'padelriot.app'
 const cloud = 'cloud.' + site
@@ -92,7 +93,7 @@ export default {
     if (!assets.has(pathname) && !script.test(pathname)) {
       return text(
         req,
-        '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Padel Riot · 404</title><body style="background:#090b10;color:white;padding:8vw;font:1.25rem system-ui"><h1>Just out.</h1><p>That page isn’t here.</p><a style="color:#dbff46" href="/">Back to Padel Riot</a></body></html>',
+        `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Padel Riot · 404</title><body style="background:${paint.website};color:${paint.white};padding:8vw;font:1.25rem system-ui"><h1>Just out.</h1><p>That page isn’t here.</p><a style="color:${paint.returnLink}" href="/">Back to Padel Riot</a></body></html>`,
         'text/html',
         404,
       )

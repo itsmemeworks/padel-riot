@@ -3,46 +3,46 @@
     width: 94%;
   }
   .club-header .tab-bar button {
-    font-size: 0.9rem;
-    padding: 12px;
-    gap: 7px !important;
+    font-size: max(var(--type-floor), var(--type-label));
+    padding: var(--space-block);
+    gap: calc(var(--space-xs) * 1.75) !important;
   }
   .club-header .tab-bar {
-    gap: 1px;
+    gap: var(--space-hair);
   }
   .head-tools {
-    gap: 6px;
+    gap: var(--space-sm);
   }
 
   .hero-card {
-    padding: 26px;
+    padding: calc(var(--space-xs) * 6.5);
   }
   .split,
   .dashboard,
   .list-grid {
-    gap: 15px;
+    gap: calc(var(--space-xs) * 3.75);
   }
   .hero-open strong {
-    font-size: 2.35rem;
+    font-size: calc(var(--type-body) * 2.35);
     max-width: 70%;
   }
   .app .card {
-    padding: 20px;
+    padding: var(--space-section);
   }
   .form-line .form-dots {
-    gap: 2px;
+    gap: var(--space-tight);
   }
   .form-line .form-dots span {
     width: 16px;
   }
   .toolbar .seg button {
-    padding-inline: 14px;
+    padding-inline: var(--space-row);
   }
   .hero-card .button-row {
-    gap: 8px;
+    gap: var(--space-md);
   }
   .hero-card .btn {
-    padding-inline: 14px;
+    padding-inline: var(--space-row);
   }
 }
 @media (max-width: 900px) {
@@ -54,10 +54,11 @@
     right: 0;
     justify-content: space-evenly;
     border-top: 1px solid var(--edge);
-    padding: 7px max(6px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom))
-      max(6px, env(safe-area-inset-left));
+    padding: calc(var(--space-xs) * 1.75) max(var(--space-sm), env(safe-area-inset-right))
+      calc(calc(var(--space-xs) * 1.75) + env(safe-area-inset-bottom))
+      max(var(--space-sm), env(safe-area-inset-left));
     background: var(--bg);
-    gap: 3px;
+    gap: calc(var(--space-xs) * 0.75);
   }
   .tab-bar button {
     flex: 1;
@@ -68,10 +69,10 @@
   }
   .club-header .tab-bar button {
     min-height: 57px;
-    font-size: 0.835rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.835));
     line-height: 1.18;
-    gap: 4px !important;
-    padding: 6px 1px 5px;
+    gap: var(--space-xs) !important;
+    padding: var(--space-sm) var(--space-hair) calc(var(--space-xs) * 1.25);
   }
   .tab-bar button svg {
     height: 22px;
@@ -81,7 +82,7 @@
     height: 64px;
   }
   .app .main-body {
-    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+    padding-bottom: calc(calc(var(--space-xs) * 25) + env(safe-area-inset-bottom));
   }
   .app .toast {
     bottom: calc(86px + env(safe-area-inset-bottom));
@@ -93,25 +94,25 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .page-title {
-    margin: 24px 0 20px;
+    margin: var(--space-xl) 0 var(--space-section);
   }
   .app h2 {
-    font-size: 1.15rem;
-    gap: 7px;
+    font-size: calc(var(--type-body) * 1.15);
+    gap: calc(var(--space-xs) * 1.75);
   }
   .app .card-head {
-    gap: 7px;
+    gap: calc(var(--space-xs) * 1.75);
   }
   .hero-card {
-    padding: 23px;
-    gap: 17px;
+    padding: calc(var(--space-xs) * 5.75);
+    gap: calc(var(--space-xs) * 4.25);
   }
   .hero-open {
-    font-size: 0.97rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.97));
   }
   .hero-open .hero-who {
-    font-size: 0.875rem;
-    gap: 10px;
+    font-size: max(var(--type-floor), var(--type-detail));
+    gap: var(--space-inline);
   }
   .hero-open .avatar {
     max-width: 27px;
@@ -122,33 +123,33 @@
     width: 29%;
   }
   .rot-row {
-    padding: 7px 0;
+    padding: calc(var(--space-xs) * 1.75) 0;
   }
   .app .hero-card h2 {
-    font-size: 2rem;
+    font-size: var(--type-display);
   }
   .app .card {
-    padding: 18px;
+    padding: calc(var(--space-xs) * 4.5);
   }
   .card-head .sel {
     max-width: min(130px, 52%);
   }
   .app .fields.two {
-    gap: 10px;
+    gap: var(--space-inline);
   }
   .form-line {
-    gap: 8px;
+    gap: var(--space-md);
   }
   .form-line small {
-    font-size: 0.79rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.79));
   }
 }
 @media (max-width: 740px) {
   .app-section {
-    --section-gap: 14px;
+    --section-gap: var(--space-row);
   }
   .app {
-    --r: 19px;
+    --r: calc(var(--radius-xs) * 4.75);
   }
   .bounds {
     width: min(92%, 620px);
@@ -158,11 +159,11 @@
   }
 
   .head-tools .live-pill {
-    font-size: 0.78rem;
-    padding: 6px 9px;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.78));
+    padding: var(--space-sm) calc(var(--space-xs) * 2.25);
   }
   .head-tools {
-    gap: 6px;
+    gap: var(--space-sm);
   }
   .head-tools .avatar,
   .account-btn {
@@ -170,21 +171,22 @@
     height: 33px !important;
   }
   .club-header > .bounds {
-    gap: 10px;
+    gap: var(--space-inline);
   }
   .demo-bar {
-    gap: 8px;
-    font-size: 0.81rem;
+    gap: var(--space-md);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.81));
     min-height: 40px;
-    margin: 8px 0;
+    margin: var(--space-md) 0;
   }
   .demo-bar > span {
-    gap: 5px;
+    gap: calc(var(--space-xs) * 1.25);
   }
   .demo-bar .sel select {
-    font-size: 0.84rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.84));
     min-height: 38px;
-    padding: 5px 30px 5px 10px;
+    padding: calc(var(--space-xs) * 1.25) calc(var(--space-xs) * 7.5) calc(var(--space-xs) * 1.25)
+      var(--space-inline);
   }
   .demo-bar .sel {
     max-width: 50%;
@@ -193,23 +195,23 @@
     right: 9px;
   }
   .demo-bar .plain {
-    font-size: 0.8125rem;
-    gap: 5px;
-    padding-inline: 4px;
+    font-size: max(var(--type-floor), var(--type-note));
+    gap: calc(var(--space-xs) * 1.25);
+    padding-inline: var(--space-xs);
   }
   .demo-bar .plain svg {
     width: 15px;
   }
   .app h1 {
-    font-size: 1.8rem;
+    font-size: calc(var(--type-body) * 1.8);
   }
   .page-title {
-    margin: 20px 0 18px;
-    gap: 10px;
+    margin: var(--space-section) 0 calc(var(--space-xs) * 4.5);
+    gap: var(--space-inline);
     align-items: center;
   }
   .demo-bar + .app-section .page-title {
-    margin-top: 16px;
+    margin-top: var(--space-lg);
   }
   .page-title .return {
     width: 37px;
@@ -217,18 +219,18 @@
     height: 37px;
   }
   .page-title p {
-    font-size: 0.87rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.87));
     line-height: 1.38;
   }
   .page-title .btn,
   .page-title .sel select {
-    padding: 11px 14px;
-    font-size: 0.88rem;
-    gap: 6px;
+    padding: calc(var(--space-xs) * 2.75) var(--space-row);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.88));
+    gap: var(--space-sm);
     min-height: 43px;
   }
   .page-title .sel select {
-    padding-right: 34px;
+    padding-right: calc(var(--space-xs) * 8.5);
   }
   .page-title .btn svg {
     height: 17px;
@@ -243,72 +245,75 @@
   .app .badge-grid,
   .app .wrapped-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--section-gap, 14px);
+    gap: var(--section-gap, var(--space-row));
   }
   .app .stack {
-    gap: 15px;
+    gap: calc(var(--space-xs) * 3.75);
   }
   .main-body > .hint {
-    margin-top: 11px;
+    margin-top: calc(var(--space-xs) * 2.75);
   }
   .card .explain,
   .app .explain {
-    font-size: 0.9rem;
+    font-size: max(var(--type-floor), var(--type-label));
   }
   .app .card {
-    padding: 18px;
+    padding: calc(var(--space-xs) * 4.5);
   }
   .app .card-head {
-    margin-bottom: 12px;
-    gap: 9px;
+    margin-bottom: var(--space-block);
+    gap: calc(var(--space-xs) * 2.25);
   }
   .app .stack > .card-head {
     margin-bottom: 0;
   }
   .app .card-head h2 {
-    font-size: 1.15rem;
+    font-size: calc(var(--type-body) * 1.15);
   }
   .app .card-head .plain {
-    font-size: 0.865rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.865));
   }
   .app .card-head .seg {
     max-width: 100%;
   }
   .card-head .seg button {
-    font-size: 0.85rem;
-    padding: 8px;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));
+    padding: var(--space-md);
   }
   .toolbar {
-    margin-bottom: 16px;
-    gap: 9px;
+    margin-bottom: var(--space-lg);
+    gap: calc(var(--space-xs) * 2.25);
   }
   .toolbar .seg {
     width: 100%;
   }
   .toolbar .seg button {
-    padding: 8px 4px;
-    font-size: 0.88rem;
+    padding: var(--space-md) var(--space-xs);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.88));
   }
   .toolbar > .button-row {
     width: 100%;
     justify-content: space-between;
-    gap: 4px;
+    gap: var(--space-xs);
   }
   .app .toolbar .plain {
-    font-size: 0.86rem;
-    gap: 6px;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.86));
+    gap: var(--space-sm);
   }
   .app .hero-card {
     min-height: 272px;
-    padding: 24px;
-    gap: 18px;
+    padding: var(--space-xl);
+    gap: calc(var(--space-xs) * 4.5);
   }
   .hero-open .label {
-    font-size: 0.75rem;
+    font-size: max(var(--type-floor), var(--type-caption));
   }
   .hero-open strong {
-    font-size: clamp(1.96rem, 7.8vw, 2.76rem);
-    margin-block: 6px;
+    font-size: max(
+      var(--type-floor),
+      clamp(calc(var(--type-body) * 1.96), 7.8vw, calc(var(--type-body) * 2.76))
+    );
+    margin-block: var(--space-sm);
     max-width: 85%;
   }
   .hero-open > span {
@@ -319,7 +324,7 @@
     height: 17px;
   }
   .hero-open .hero-who {
-    margin-top: 7px;
+    margin-top: calc(var(--space-xs) * 1.75);
     max-width: 100%;
   }
   .hero-ball {
@@ -330,22 +335,22 @@
   }
   .hero-card .btn {
     min-width: 0;
-    font-size: 0.9rem;
-    padding: 11px 13px;
-    gap: 7px;
+    font-size: max(var(--type-floor), var(--type-label));
+    padding: calc(var(--space-xs) * 2.75) calc(var(--space-xs) * 3.25);
+    gap: calc(var(--space-xs) * 1.75);
     min-height: 44px;
   }
   .hero-card .button-row {
     flex-wrap: wrap;
   }
   .hero-card .rsvp {
-    gap: 8px;
+    gap: var(--space-md);
   }
   .app .target-strip {
     display: grid;
     grid-template-columns: 39px 1fr auto;
-    gap: 12px;
-    padding: 17px;
+    gap: var(--space-block);
+    padding: calc(var(--space-xs) * 4.25);
   }
   .mini-medal {
     width: 39px;
@@ -357,37 +362,37 @@
   .target-strip > .goal-progress {
     grid-column: 1/3;
     width: 100%;
-    gap: 6px;
+    gap: var(--space-sm);
   }
   .target-strip > .pop {
     grid-column: 3/4;
     grid-row: 2;
-    font-size: 0.82rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.82));
     align-self: end;
   }
   .target-strip small,
   .target-strip b {
-    font-size: 0.85rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));
   }
   .target-strip > div > b {
-    font-size: 1rem;
+    font-size: var(--type-body);
   }
   .inline-tasks {
-    gap: 8px;
+    gap: var(--space-md);
   }
   .inline-tasks .hint {
-    padding: 12px 14px;
-    font-size: 0.88rem;
+    padding: var(--space-block) var(--space-row);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.88));
   }
   .app .poster-link {
     min-height: 116px;
-    gap: 14px;
+    gap: var(--space-row);
   }
   .poster-link b {
-    font-size: 1.13rem;
+    font-size: calc(var(--type-body) * 1.13);
   }
   .poster-link .moment-copy > span {
-    font-size: 0.94rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.94));
   }
   .person-row,
   .rank-row,
@@ -396,14 +401,14 @@
   .form-line,
   .options > a,
   .options > button {
-    gap: 9px;
+    gap: calc(var(--space-xs) * 2.25);
   }
   .rank-row {
-    gap: 5px;
+    gap: calc(var(--space-xs) * 1.25);
   }
   .score-row {
-    gap: 7px;
-    font-size: 0.91rem;
+    gap: calc(var(--space-xs) * 1.75);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.91));
   }
   .score-row > span:not(.avatar-stack),
   .score-row > strong {
@@ -413,11 +418,11 @@
     max-width: 100%;
   }
   .app .entry-card h1 {
-    font-size: 1.8rem;
+    font-size: calc(var(--type-body) * 1.8);
   }
 
   .app .person-row .form-dots {
-    gap: 2px;
+    gap: var(--space-tight);
   }
   .app .person-row .form-dots span {
     width: 17px;
@@ -427,17 +432,17 @@
     max-height: 32px;
   }
   .person-row.sort-row {
-    gap: 8px;
+    gap: var(--space-md);
   }
   .app .seg button {
     min-height: 41px;
   }
   .app .flag {
-    font-size: 0.78rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.78));
   }
   .app input[type='date'],
   .app input[type='time'] {
-    padding-inline: 8px !important;
+    padding-inline: var(--space-md) !important;
   }
   .app input[type='date']::-webkit-date-and-time-value,
   .app input[type='time']::-webkit-date-and-time-value {
@@ -454,7 +459,7 @@
     flex: auto;
   }
   .app .options {
-    padding-block: 11px;
+    padding-block: calc(var(--space-xs) * 2.75);
   }
   .app .options > * {
     min-height: 55px;
@@ -462,11 +467,11 @@
 }
 @media (max-width: 374px) {
   .app {
-    --r: 16px;
+    --r: var(--radius-block);
   }
 
   .club-header > .bounds {
-    gap: 4px;
+    gap: var(--space-xs);
   }
   .app .account-btn,
   .app .account-btn .avatar {
@@ -477,83 +482,83 @@
     width: 36px;
   }
   .head-tools {
-    gap: 4px;
+    gap: var(--space-xs);
   }
   .head-tools .live-pill {
-    font-size: 0.76rem;
-    padding-inline: 7px;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.76));
+    padding-inline: calc(var(--space-xs) * 1.75);
   }
   .club-header .tab-bar button {
-    font-size: 0.76rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.76));
   }
   .app .card {
-    padding: 15px;
+    padding: calc(var(--space-xs) * 3.75);
   }
   .app .page-title .btn {
-    padding-inline: 10px;
-    font-size: 0.84rem;
+    padding-inline: var(--space-inline);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.84));
   }
   .app .page-title h1 {
-    font-size: 1.55rem;
+    font-size: calc(var(--type-body) * 1.55);
   }
   .app .page-title {
-    gap: 8px;
+    gap: var(--space-md);
   }
   .page-title p {
-    font-size: 0.81rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.81));
   }
   .app .hero-card {
-    padding: 19px;
+    padding: calc(var(--space-xs) * 4.75);
   }
   .app .hero-open strong {
-    font-size: 1.79rem;
+    font-size: calc(var(--type-body) * 1.79);
   }
   .app .hero-open {
-    font-size: 0.9rem;
+    font-size: max(var(--type-floor), var(--type-label));
   }
   .hero-open .hero-who {
-    gap: 9px;
+    gap: calc(var(--space-xs) * 2.25);
   }
   .app .hero-card .btn {
-    padding-inline: 10px;
-    font-size: 0.85rem;
+    padding-inline: var(--space-inline);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));
   }
   .app .toolbar .seg button {
-    font-size: 0.8125rem;
-    padding-inline: 3px;
+    font-size: max(var(--type-floor), var(--type-note));
+    padding-inline: calc(var(--space-xs) * 0.75);
   }
   .app .card-head h2,
   .app h2 {
-    font-size: 1.07rem;
+    font-size: calc(var(--type-body) * 1.07);
   }
   .app .form-line {
-    font-size: 0.845rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.845));
   }
   .app .form-line .form-dots {
-    gap: 1px;
+    gap: var(--space-hair);
   }
   .app .form-line .form-dots span {
     width: 15px;
   }
   .app .form-line small {
-    font-size: 0.77rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.77));
   }
   .app .sort-row .icon-btn {
     width: 37px;
   }
   .app .demo-bar {
-    gap: 5px;
+    gap: calc(var(--space-xs) * 1.25);
   }
   .score-row {
-    gap: 5px;
-    font-size: 0.85rem;
+    gap: calc(var(--space-xs) * 1.25);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));
   }
   .score-row > span:not(.avatar-stack),
   .score-row > strong {
     width: 16px;
   }
   .app .stack .btn {
-    padding-inline: 13px;
+    padding-inline: calc(var(--space-xs) * 3.25);
   }
 }
 
@@ -571,19 +576,19 @@
     width: 100%;
   }
   .app .page-title:has(.return) h1 {
-    font-size: 1.5rem;
+    font-size: var(--type-title);
   }
   .app .page-title:has(.return) {
     align-items: flex-start;
   }
   .app .page-title .return {
-    margin-top: -3px;
+    margin-top: calc(var(--space-xs) * -0.75);
   }
   .app .page-title:has(.return) .page-action {
     max-width: 39%;
   }
   .app .page-title:has(.return) .page-action .btn {
-    padding-inline: 11px;
+    padding-inline: calc(var(--space-xs) * 2.75);
   }
   .app .page-title h1 {
     text-wrap: balance;
@@ -600,12 +605,12 @@
 }
 @media (max-width: 360px) {
   .app .totals-head .seg button {
-    font-size: 0.82rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.82));
   }
 }
 .app .draw-why.hint {
   display: grid;
-  gap: 6px;
+  gap: var(--space-sm);
   overflow-wrap: anywhere;
 }
 .app .draw-why.hint small {
@@ -616,5 +621,5 @@
   line-height: 1.2;
   min-width: 0;
   overflow-wrap: anywhere;
-  padding-block: 10px;
+  padding-block: var(--space-inline);
 }

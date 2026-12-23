@@ -1,3 +1,4 @@
+import { paint, stat } from './design'
 import { NightWordmark } from './BrandArt'
 import { highlights } from '../shared/highlights.js'
 import { StatCard, StatsScope } from './StatCard'
@@ -1375,14 +1376,14 @@ async function cardImage(
   const pen = c.getContext('2d')!
   pen.fillStyle = slide.color
   pen.fillRect(0, 0, 1080, 1600)
-  pen.strokeStyle = '#ffffff24'
+  pen.strokeStyle = stat.rule
   pen.lineWidth = 5
   for (let i = 0; i < 9; i++) {
     pen.beginPath()
     pen.arc(800, 800, 235 + i * 110, 0, Math.PI * 2)
     pen.stroke()
   }
-  pen.fillStyle = '#ffffff'
+  pen.fillStyle = paint.white
   pen.textAlign = 'center'
   function label(s: string, y: number, size: number, font = 'DM', bold = true) {
     const fitted = (px: number) => {
@@ -1401,17 +1402,17 @@ async function cardImage(
   const names =
     faces.map((f) => f.name).join(' · ') +
     (slide.people.length > draw.length ? '  +' + (slide.people.length - draw.length) : '')
-  fit(pen, names, 540, 554, 42, 940, '#ffffff', 'center')
+  fit(pen, names, 540, 554, 42, 940, paint.white, 'center')
   pen.textBaseline = 'alphabetic'
   pen.fillStyle = bright
   label(slide.label.toUpperCase(), 703, 74, 'Anton', false)
-  pen.fillStyle = '#fff'
+  pen.fillStyle = paint.white
   label(slide.figure.toUpperCase(), 1080, 330, 'Anton', false)
   label(slide.note, 1220, 62)
   if (line) {
     pen.fillStyle = bright
     label(line, 1336, 51)
-    pen.fillStyle = '#fff'
+    pen.fillStyle = paint.white
   }
   label(squad, 1450, 55)
   label(tr('WRAPPED'), 1520, 36)

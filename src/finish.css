@@ -10,8 +10,10 @@ html:has(.result-night[open]) {
   max-height: 100dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
-    max(22px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  padding: max(var(--space-row), env(safe-area-inset-top))
+    max(calc(var(--space-xs) * 4.5), env(safe-area-inset-right))
+    max(var(--space-panel), env(safe-area-inset-bottom))
+    max(calc(var(--space-xs) * 4.5), env(safe-area-inset-left));
   color: var(--fg);
   background: var(--bg);
   font-family: var(--font);
@@ -27,7 +29,7 @@ html:has(.result-night[open]) {
     100svh - max(14px, env(safe-area-inset-top)) - max(22px, env(safe-area-inset-bottom))
   );
   grid-template-rows: auto 1fr;
-  gap: 16px;
+  gap: var(--space-lg);
 }
 .result-stage > header {
   position: sticky;
@@ -41,17 +43,17 @@ html:has(.result-night[open]) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-block);
 }
 .result-stage .label {
   color: var(--pop);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-md);
 }
 .result-grid {
   display: grid;
-  gap: clamp(20px, 4.4vw, 64px);
+  gap: clamp(var(--space-section), 4.4vw, calc(var(--space-xs) * 16));
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
   align-content: center;
   align-items: center;
@@ -60,7 +62,7 @@ html:has(.result-night[open]) {
   isolation: isolate;
   position: relative;
   background: var(--blue);
-  color: white;
+  color: var(--color-white);
   border-radius: var(--r);
   overflow: hidden;
   display: grid;
@@ -73,7 +75,7 @@ html:has(.result-night[open]) {
   height: 184%;
   transform: rotate(32deg);
   border-inline: 3px solid currentColor;
-  color: rgb(255 255 255 / 21%);
+  color: color-mix(in srgb, var(--color-white) 21%, transparent);
   pointer-events: none;
   z-index: -1;
 }
@@ -94,38 +96,38 @@ html:has(.result-night[open]) {
   display: grid;
   width: 100%;
   justify-items: center;
-  padding: clamp(20px, 3vw, 38px) 16px;
-  gap: clamp(15px, 2.5vw, 32px);
+  padding: clamp(var(--space-section), 3vw, calc(var(--space-xs) * 9.5)) var(--space-lg);
+  gap: clamp(calc(var(--space-xs) * 3.75), 2.5vw, var(--space-xxl));
 }
 .result-ribbon {
   display: flex;
   align-items: center;
-  padding: 6px 14px;
-  gap: 7px;
-  font-size: 0.8rem;
+  padding: var(--space-sm) var(--space-row);
+  gap: calc(var(--space-xs) * 1.75);
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.8));
   font-weight: 850;
   letter-spacing: 0.065em;
   text-transform: uppercase;
   background: var(--lime);
   color: var(--ink);
-  border-radius: 40px;
+  border-radius: calc(var(--radius-xs) * 10);
 }
 .result-team {
   display: grid;
   width: 100%;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--space-md);
 }
 .result-team .person-link {
   position: relative;
   justify-content: flex-start;
   flex-direction: column;
-  color: white;
-  gap: 7px;
+  color: var(--color-white);
+  gap: calc(var(--space-xs) * 1.75);
   text-align: center;
-  font-size: 1rem;
+  font-size: var(--type-body);
   font-weight: 800;
-  padding: 0 4px;
+  padding: 0 var(--space-xs);
   width: 100%;
   overflow-wrap: anywhere;
 }
@@ -138,17 +140,17 @@ html:has(.result-night[open]) {
 }
 .result-team .avatar {
   box-shadow:
-    0 0 0 3px var(--surface),
+    var(--shadow-ring-wide) var(--surface),
     0 4px 15px var(--ink);
 }
 .result-sets {
-  font: normal clamp(2.1rem, 4.7vw, 4.5rem)/1.12 var(--title);
+  font: normal clamp(calc(var(--type-body) * 2.1), 4.7vw, calc(var(--type-body) * 4.5))/1.12 var(--title);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.34em;
   flex-wrap: wrap;
-  color: white;
+  color: var(--color-white);
   font-variant-numeric: tabular-nums;
 }
 .result-sets b {
@@ -156,33 +158,33 @@ html:has(.result-night[open]) {
 }
 .result-tale {
   display: grid;
-  gap: 14px;
+  gap: var(--space-row);
 }
 .app .result-tale h1 {
-  font: normal clamp(2.8rem, 5.2vw, 5.6rem)/1.09 var(--title);
+  font: normal clamp(calc(var(--type-body) * 2.8), 5.2vw, calc(var(--type-body) * 5.6))/1.09 var(--title);
   text-transform: uppercase;
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
 .result-tale p {
   color: var(--muted);
-  font-size: 1.05rem;
+  font-size: calc(var(--type-body) * 1.05);
 }
 .result-facts {
   display: grid;
-  padding-block: 10px;
+  padding-block: var(--space-inline);
 }
 .result-facts h2 {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-block);
 }
 .result-facts > div,
 .result-facts > button {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-inline);
   min-width: 0;
   min-height: 50px;
-  padding: 9px 0;
+  padding: calc(var(--space-xs) * 2.25) 0;
   border-top: 1px solid var(--edge);
   line-height: 1.25;
   text-align: left;
@@ -193,7 +195,7 @@ html:has(.result-night[open]) {
 .result-facts > div > span {
   margin-left: auto;
   text-align: end;
-  font-size: 0.9rem;
+  font-size: max(var(--type-floor), var(--type-label));
 }
 .result-facts > div > svg {
   color: var(--pop);
@@ -202,7 +204,7 @@ html:has(.result-night[open]) {
 .result-facts small {
   color: var(--muted);
   display: block;
-  font-size: 0.92rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.92));
 }
 .result-facts > button > svg {
   margin-left: auto;
@@ -221,19 +223,19 @@ html:has(.result-night[open]) {
     min-height: 0;
   }
   .result-tale {
-    gap: 8px;
+    gap: var(--space-md);
   }
   .result-sets {
-    font-size: clamp(1.9rem, 10.3vw, 3rem);
+    font-size: max(var(--type-floor), clamp(calc(var(--type-body) * 1.9), 10.3vw, var(--type-hero)));
   }
   .result-tale p {
-    font-size: 0.97rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.97));
   }
   .result-facts {
-    padding-block: 6px;
+    padding-block: var(--space-sm);
   }
   .result-facts h2 {
-    font-size: 1.05rem;
+    font-size: calc(var(--type-body) * 1.05);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

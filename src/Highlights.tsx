@@ -1,3 +1,4 @@
+import { trend } from './design'
 import { useState } from 'react'
 import { CalendarCheck, ChartNoAxesCombined, MessageCircle, Shuffle, Trophy } from 'lucide-react'
 import { Avatar, Ball } from './ui'
@@ -159,7 +160,7 @@ export function StoryArt({
           <>
             <div className="story-board">
               <svg viewBox="0 0 264 109" fill="none">
-                <path d="M0 30H264M0 58H264M0 86H264" stroke="#ffffff47" strokeDasharray="4 5" />
+                <path d="M0 30H264M0 58H264M0 86H264" stroke={trend.rule} strokeDasharray="4 5" />
                 <path
                   className="story-line"
                   d="M2 87L37 75L72 80L112 46L154 58L193 34L208 39L240 15"

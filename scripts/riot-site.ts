@@ -1,3 +1,4 @@
+import { paint } from '../src/design'
 import { build } from 'vite'
 import { version } from '../shared/release.js'
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync, rmSync } from 'node:fs'
@@ -160,7 +161,7 @@ export async function buildSite() {
 <meta property="og:image:alt" content="${alt}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${website}${cover}">
-<meta name="theme-color" content="#0a0c10">
+<meta name="theme-color" content="${paint.launch}">
 <link rel="icon" href="${prefix}/logo.svg">
 <link rel="preload" as="font" href="${prefix}/fonts/anton.woff2" type="font/woff2" crossorigin>
 <link rel="preload" as="font" href="${prefix}/fonts/variable-dm-sans.woff2" type="font/woff2" crossorigin>

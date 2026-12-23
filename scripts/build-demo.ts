@@ -1,3 +1,4 @@
+import { paint } from '../src/design'
 import { build } from 'vite'
 import { version } from '../shared/release.js'
 import { sourceForBuild } from '../shared/source.js'
@@ -129,7 +130,7 @@ if (process.argv.includes('--website')) {
 ${metadata}
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-${hash}'; img-src data: blob:; media-src blob:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#0a0c10">
+<meta name="theme-color" content="${paint.launch}">
 <title>${title}</title>
 <link rel="icon" href="${files['/logo.svg']}">
 <style>${css}</style>

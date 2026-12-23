@@ -1,26 +1,26 @@
 .cup-if,
 .ceremony {
   display: grid;
-  gap: 14px;
+  gap: var(--space-row);
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 .app :is(.cup-if, .ceremony, .race) > .card-head {
   margin-bottom: 0;
   flex-wrap: wrap;
-  row-gap: 8px;
+  row-gap: var(--space-md);
 }
 .cup-if.inside {
-  padding-top: 18px;
+  padding-top: calc(var(--space-xs) * 4.5);
   border-top: 1px solid var(--edge);
 }
 .if-draw {
   display: grid;
-  gap: 8px;
+  gap: var(--space-md);
 }
 .if-draw > div {
   display: flex;
-  gap: 12px;
+  gap: var(--space-block);
   align-items: center;
 }
 .if-draw > div > b {
@@ -34,19 +34,19 @@
 }
 .app .cup-if .seg button {
   min-height: 42px;
-  padding: 6px;
+  padding: var(--space-sm);
   overflow-wrap: anywhere;
   white-space: normal;
 }
 .if-live {
-  border-radius: 16px;
+  border-radius: var(--radius-block);
   overflow: hidden;
   background: var(--panel);
 }
 .if-board {
-  padding: 15px;
+  padding: calc(var(--space-xs) * 3.75);
   display: grid;
-  gap: 8px;
+  gap: var(--space-md);
   min-height: 105px;
   font-variant-numeric: tabular-nums;
 }
@@ -54,11 +54,11 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-md);
   line-height: 1.35;
 }
 .if-board > div:first-child {
-  font-size: 0.86rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.86));
   color: var(--muted);
 }
 .if-board strong {
@@ -66,7 +66,7 @@
   color: var(--fg);
 }
 .if-top {
-  font-size: 1.18rem;
+  font-size: calc(var(--type-body) * 1.18);
   font-weight: 750;
   min-width: 0;
 }
@@ -85,12 +85,12 @@
   margin: 0;
 }
 .race > p {
-  margin: 10px 0 12px;
+  margin: var(--space-inline) 0 var(--space-block);
 }
 .race-line {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(30px, 0.9fr) 2em 2.5em;
-  gap: 9px;
+  gap: calc(var(--space-xs) * 2.25);
   align-items: center;
   min-height: 48px;
   font-variant-numeric: tabular-nums;
@@ -98,7 +98,7 @@
 }
 .race-line.key {
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.82));
   min-height: 36px;
 }
 .race-line.key b {
@@ -111,7 +111,7 @@
   text-align: right;
 }
 .race-line > div:first-child {
-  padding: 6px 0;
+  padding: var(--space-sm) 0;
   line-height: 1.26;
   min-width: 0;
 }
@@ -120,8 +120,8 @@
 }
 .race-line small {
   display: block;
-  margin-top: 4px;
-  font-size: 0.79rem;
+  margin-top: var(--space-xs);
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.79));
 }
 .race-line:not(.key) > b:last-child {
   color: var(--pop);
@@ -137,7 +137,7 @@
   position: absolute;
   inset: 0 auto 0 0;
   background: color-mix(in srgb, var(--pop) 23%, var(--panel));
-  border-radius: 7px;
+  border-radius: calc(var(--radius-xs) * 1.75);
 }
 .race-track > i + i {
   background: var(--pop);
@@ -152,15 +152,15 @@
 }
 .reel-dashes {
   display: flex;
-  gap: 4px;
+  gap: var(--space-xs);
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: calc(var(--radius-xs) * 0.75);
 }
 .reel-dashes i {
   height: 4px;
   background: var(--edge);
   flex: 1;
-  border-radius: 3px;
+  border-radius: calc(var(--radius-xs) * 0.75);
   position: relative;
   overflow: hidden;
 }
@@ -179,12 +179,12 @@
   isolation: isolate;
   position: relative;
   overflow: hidden;
-  border-radius: 17px;
+  border-radius: calc(var(--radius-xs) * 4.25);
   display: grid;
   place-items: center;
   min-height: 294px;
   background: var(--panel);
-  padding: 20px 12px;
+  padding: var(--space-section) var(--space-block);
   --ring: var(--panel);
 }
 .cup-stage:before,
@@ -194,7 +194,7 @@
   content: '';
   width: 72%;
   min-width: 278px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1px solid color-mix(in srgb, var(--pop) 15%, transparent);
   aspect-ratio: 1;
   top: 85px;
@@ -209,7 +209,7 @@
 .award-page {
   display: grid;
   justify-items: center;
-  gap: 9px;
+  gap: calc(var(--space-xs) * 2.25);
   min-width: 0;
   text-align: center;
 }
@@ -217,7 +217,7 @@
   width: 110px;
 }
 .award-page h3 {
-  font: 400 clamp(1.85rem, 2.5vw, 2.5rem)/1.16 var(--title);
+  font: 400 clamp(calc(var(--type-body) * 1.85), 2.5vw, calc(var(--type-body) * 2.5))/1.16 var(--title);
   text-transform: uppercase;
   letter-spacing: 0.01em;
   margin: 0;
@@ -228,7 +228,7 @@
 .award-page > div:not(.burst, .medal-art) {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px 12px;
+  gap: calc(var(--space-xs) * 1.25) var(--space-block);
   justify-content: center;
   min-width: 0;
   color: var(--pop);
@@ -241,27 +241,27 @@
   display: grid;
   align-items: center;
   grid-template-columns: 44px minmax(0, 1fr) 44px;
-  gap: 10px;
+  gap: var(--space-inline);
 }
 .ceremony-keys .icon-btn {
   width: 44px;
   height: 44px;
 }
 .ceremony-keys .btn {
-  padding-inline: 8px;
+  padding-inline: var(--space-md);
   min-height: 44px;
   flex-wrap: wrap;
 }
 .ceremony-keys .btn span {
-  font-size: 0.84em;
+  font-size: max(var(--type-floor), 0.84em);
   font-variant-numeric: tabular-nums;
 }
 .award-list > div {
   display: flex;
-  gap: 14px;
+  gap: var(--space-row);
   align-items: center;
   border-top: 1px solid var(--edge);
-  padding: 12px 0;
+  padding: var(--space-block) 0;
 }
 .award-list > div > div {
   min-width: 0;
@@ -270,11 +270,11 @@
   flex: none;
   width: 48px;
   min-height: 48px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 .award-badge[aria-pressed='true'] {
   background: var(--panel);
-  box-shadow: 0 0 0 2px var(--pop);
+  box-shadow: var(--shadow-ring-strong) var(--pop);
 }
 @keyframes award-in {
   from {
@@ -313,26 +313,26 @@
 @media (max-width: 470px) {
   .race-line {
     grid-template-columns: minmax(0, 1.7fr) minmax(24px, 1fr) 1.8em 2.2em;
-    gap: 6px;
-    font-size: 0.91rem;
+    gap: var(--space-sm);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.91));
   }
   .race-line .person-link {
-    gap: 6px;
+    gap: var(--space-sm);
   }
   .if-board {
-    padding: 12px;
+    padding: var(--space-block);
   }
   .if-top {
-    font-size: 1rem;
+    font-size: var(--type-body);
   }
   .if-draw > div {
-    gap: 9px;
+    gap: calc(var(--space-xs) * 2.25);
   }
   .if-board > div {
     flex-wrap: wrap;
   }
   .award-page h3 {
-    font-size: 1.98rem;
+    font-size: calc(var(--type-body) * 1.98);
   }
 }
 
@@ -345,11 +345,11 @@
 }
 .cup-board .seg {
   width: 100%;
-  margin-bottom: 10px;
+  margin-bottom: var(--space-inline);
 }
 .cup-board .rank-row {
   grid-template-columns: 17px minmax(0, 1fr) repeat(4, minmax(22px, 6%)) minmax(34px, 9%) 106px;
-  gap: clamp(3px, 1.1cqw, 10px);
+  gap: clamp(calc(var(--space-xs) * 0.75), 1.1cqw, var(--space-inline));
   font-variant-numeric: tabular-nums;
 }
 .cup-board.margins .rank-row {
@@ -359,7 +359,7 @@
 }
 .cup-board .rank-row.legend {
   overflow-wrap: anywhere;
-  font-size: 0.8rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.8));
 }
 .cup-board .rank-row > b {
   color: var(--pop);
@@ -383,15 +383,15 @@
     display: none;
   }
   .cup-board .rank-row.legend {
-    font-size: 0.75rem;
+    font-size: max(var(--type-floor), var(--type-caption));
   }
 }
 @container (max-width:295px) {
   .cup-board .rank-row {
-    font-size: 0.81rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.81));
   }
   .cup-board .rank-row .person {
-    gap: 4px;
+    gap: var(--space-xs);
   }
   .cup-board .rank-row .avatar {
     max-width: 22px;

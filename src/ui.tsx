@@ -1,3 +1,4 @@
+import { minimumText, avatarTint } from './design'
 import { BrandArt } from './BrandArt'
 import { sitePrefix } from './edition'
 import { locale, tr } from './language'
@@ -40,12 +41,15 @@ export function Avatar({
 }) {
   const n = p?.avatar,
     tag = p?.name || tr('Open spot')
-  const style: CSSProperties = { width: size, height: size, fontSize: Math.max(12, size * 0.39) }
+  const style: CSSProperties = {
+    width: size,
+    height: size,
+    fontSize: Math.max(minimumText, size * 0.39),
+  }
   const portrait = n !== undefined && !p?.photo
   if (portrait) style.backgroundPosition = (n % 3) * 50 + '% ' + Math.floor(n / 3) * 50 + '%'
   else if (p)
-    style.backgroundColor =
-      'hsl(' + ([...p.id].reduce((s, c) => s + c.charCodeAt(0) * 23, 0) % 360) + ' 55% 39%)'
+    style.backgroundColor = avatarTint([...p.id].reduce((s, c) => s + c.charCodeAt(0) * 23, 0) % 360)
   const alt =
     tag + (form?.length ? tr(' · Last {0} · {1}', form.length, form.map((r) => tr(r)).join(' ')) : '')
   return (

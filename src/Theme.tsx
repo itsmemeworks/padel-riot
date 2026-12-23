@@ -1,3 +1,4 @@
+import { paint } from './design'
 import { Moon, Sun } from 'lucide-react'
 import { useSyncExternalStore, useEffect } from 'react'
 import { stash } from './ui'
@@ -30,7 +31,7 @@ export function useTheme() {
   useEffect(() => {
     const el = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     const before = el?.content
-    if (el) el.content = dark ? '#0a0c11' : '#f2f4fa'
+    if (el) el.content = dark ? paint.night : paint.chalk
     return () => {
       if (el && before !== undefined) el.content = before
     }

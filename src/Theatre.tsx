@@ -1,3 +1,4 @@
+import { paint, reveal } from './design'
 import { NightWordmark } from './BrandArt'
 import { tr, phrase } from './language'
 import {
@@ -113,8 +114,8 @@ function CountIn({ t }: { t: number }) {
   return (
     <div key={n} className="count-new">
       <svg viewBox="-104 -104 208 208" role="img" aria-label={String(3 - n)}>
-        <circle r="98" fill="none" stroke="#adcbff" strokeWidth="1" strokeDasharray="1 7" />
-        <circle r="88" fill="#050a3880" stroke="#ffffff25" strokeWidth="5" />
+        <circle r="98" fill="none" stroke={reveal.accent} strokeWidth="1" strokeDasharray="1 7" />
+        <circle r="88" fill={reveal.shade} stroke={reveal.line} strokeWidth="5" />
         <circle
           r="88"
           fill="none"
@@ -126,7 +127,7 @@ function CountIn({ t }: { t: number }) {
           strokeDasharray="1"
           strokeDashoffset={progress}
         />
-        <path d={numbers[n]} fill="white" transform="skewX(-8)" />
+        <path d={numbers[n]} fill={paint.white} transform="skewX(-8)" />
       </svg>
     </div>
   )
@@ -146,9 +147,9 @@ function SafeOrbit({ g, plan, elapsed: t }: { g: Group; plan: DrawPlan; elapsed:
       <div className="radar-container">
         <div className="radar-echo" />
         <svg className="radar-edge" viewBox="-100 -100 200 200" aria-hidden="true">
-          <circle r="94" fill="none" stroke="#bcd7ff80" strokeWidth="2" strokeDasharray="1 5" />
-          <circle r="83" fill="#090f482f" stroke="#8cb7ff75" strokeWidth=".5" />
-          <circle r="54" fill="none" stroke="#c9e9ff40" strokeWidth="1" />
+          <circle r="94" fill="none" stroke={reveal.light} strokeWidth="2" strokeDasharray="1 5" />
+          <circle r="83" fill={reveal.shadow} stroke={reveal.wash} strokeWidth=".5" />
+          <circle r="54" fill="none" stroke={reveal.seam} strokeWidth="1" />
         </svg>
         <div className="radar-text" key={safe}>
           <strong>{4 - safe}</strong>
