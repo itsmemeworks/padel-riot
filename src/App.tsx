@@ -1,4 +1,4 @@
-import { Conduct } from './Safety'
+import { Invitation } from './Joining'
 import { ThemeSwitch, useTheme } from './Theme'
 import { stepView } from './Plan'
 import { useLanguage, problemText, locale, LanguagePicker, tr, phrase } from './language'
@@ -8,7 +8,7 @@ import { type Board } from './display.js'
 import { type Lobby, type Reply, parseSecret } from '../shared/protocol.js'
 import { Demo } from './Demo'
 import { InstallGuide } from './InstallGuide'
-import { BetaIntro, CreateSquad, RecoveryStep } from './Setup'
+import { CreateSquad, RecoveryStep } from './Setup'
 import { FeatureTour } from './Highlights'
 import { cloud } from './edition'
 import { name } from './display.js'
@@ -32,6 +32,7 @@ export default function App({ route }: { route: string }) {
     navigator.serviceWorker.addEventListener('message', receive)
     return () => navigator.serviceWorker.removeEventListener('message', receive)
   }, [])
+  if (kind === 'join') return <Invitation key={route} route={route} />
   if (kind === 'install') return <InstallGuide practice={route === 'install/practice'} />
   if (kind === 'demo') return <Demo path={route.slice(5)} />
   if (kind === 's' && /^[a-f0-9-]{36}$/.test(id || ''))
@@ -60,7 +61,6 @@ function Launcher({ route }: { route: string }) {
     [link, setLink] = useState(
       route.startsWith('setup/') ? '#' + route : parseSecret('#' + route) ? '#' + route : '',
     ),
-    [admin, setName] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [tries, retry] = useState(0)
@@ -71,7 +71,6 @@ function Launcher({ route }: { route: string }) {
   useEffect(() => {
     window.scrollTo(0, 0)
     if (route === 'create') stepView('start')
-    if (route.startsWith('join/')) stepView('join')
     const ctl = new AbortController()
     request(undefined, '', ctl.signal)
       .then((r) => {
@@ -99,14 +98,12 @@ function Launcher({ route }: { route: string }) {
             op: deep.kind,
             group: deep.group,
             token: deep.token,
-            name: deep.kind === 'join' ? admin : undefined,
           },
           '?sync=2',
         )
         if (r.token) sensitive = { id: deep.group, url: deepUrl(deep.group, 'recovery', r.token.value) }
-        if (deep.kind === 'join') stepView('sent')
         // A returning organiser needs the replacement key, not another setup or invite.
-        replaceRoute('s/' + deep.group + (deep.kind === 'join' ? '/start' : ''))
+        replaceRoute('s/' + deep.group)
       } else setError(tr('Paste the entire invite, setup or device link.'))
     } catch (e) {
       setError(problemText((e as Error).message))
@@ -236,7 +233,13 @@ function Launcher({ route }: { route: string }) {
                     rows={2}
                     placeholder={tr('Paste the full link or invite message')}
                     value={link}
-                    onChange={(e) => setLink(e.target.value)}
+                    onChange={(e) => {
+                      const value = e.target.value
+                      const parsed = parseSecret(value)
+                      if (parsed?.kind === 'join')
+                        replaceRoute('join/' + parsed.group + '/' + parsed.token)
+                      else setLink(value)
+                    }}
                   />
                 </label>
                 <details className="returning">
@@ -261,32 +264,15 @@ function Launcher({ route }: { route: string }) {
             ) : (
               <div className="hint">
                 <ShieldCheck />
-                {deep.kind === 'join'
-                  ? tr('Pick a nickname and send your request. Your organiser will check your code.')
-                  : deep.kind === 'device'
-                    ? tr(
-                        'Only link a device you trust. This signs you in to your existing player profile.',
-                      )
-                    : tr(
-                        'Recovery signs you out everywhere else and replaces your private link. Continue only for your own profile.',
-                      )}
+                {deep.kind === 'device'
+                  ? tr(
+                      'Only link a device you trust. This signs you in to your existing player profile.',
+                    )
+                  : tr(
+                      'Recovery signs you out everywhere else and replaces your private link. Continue only for your own profile.',
+                    )}
               </div>
             )}
-            {deep?.kind === 'join' && (
-              <label>
-                {tr('Your nickname')}
-                <input
-                  autoComplete="nickname"
-                  required
-                  maxLength={22}
-                  value={admin}
-                  placeholder={tr('Name on the leaderboard')}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </label>
-            )}
-            {deep?.kind === 'join' && cloud && <BetaIntro />}
-            {deep?.kind === 'join' && <Conduct />}
             {(deep || link) && (
               <button className="btn primary" disabled={busy}>
                 {busy
@@ -295,9 +281,7 @@ function Launcher({ route }: { route: string }) {
                     ? tr('Recover access')
                     : deep?.kind === 'device'
                       ? tr('Link this device')
-                      : deep?.kind === 'join'
-                        ? tr('Request to join')
-                        : tr('Check link')}
+                      : tr('Check link')}
               </button>
             )}
             {!deep && !link && (lobby.operator || single === 'ready' || single === 'missing') && (
@@ -312,7 +296,6 @@ function Launcher({ route }: { route: string }) {
               </a>
             )}
           </form>
-          {deep?.kind === 'join' && <FeatureTour />}
         </>
       )}
       {error && (
@@ -345,6 +328,7 @@ function Launcher({ route }: { route: string }) {
   )
 }
 function Live({ id, path }: { id: string; path: string }) {
+  const [returning] = useState(path === 'rejoin')
   const [board, setBoard] = useState<Board>(),
     [waiting, setWait] = useState<Reply['waiting']>(),
     [bad, denied] = useState(false)
@@ -525,6 +509,9 @@ function Live({ id, path }: { id: string; path: string }) {
       throw e
     }
   }
+  useEffect(() => {
+    if (path === 'rejoin' && (waiting || board)) replaceRoute('s/' + id + (waiting ? '/start' : ''))
+  }, [id, path, waiting, board])
   if (bad)
     return (
       <Gateway>
@@ -548,6 +535,7 @@ function Live({ id, path }: { id: string; path: string }) {
               <Clock3 /> {tr('Waiting for approval')}
             </div>
             <h1>{phrase('Almost in, {0}.', waiting.name)}</h1>
+            {returning && <p role="status">{tr('You already have a request awaiting approval.')}</p>}
             <p>
               {tr(
                 'Tell the organiser this code over a channel you both trust. This screen will update when they approve you.',
@@ -638,6 +626,7 @@ function Live({ id, path }: { id: string; path: string }) {
     )
   return (
     <Club
+      alreadyJoined={returning && !waiting && path !== 'start'}
       board={{ ...board, now: Date.now() + delta.current }}
       path={path}
       run={run}

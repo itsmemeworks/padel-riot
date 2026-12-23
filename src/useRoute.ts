@@ -21,9 +21,9 @@ export function useRoute(defaultRoute: string, allow?: (path: string) => boolean
         history.replaceState({}, '', location.pathname + '#top')
         set('top')
       } else {
-        // Erase private fragments before the first paint, even on a slow app
-        // download. The original route lives only in this tab’s React state.
-        if (!allow && /^(join|device|recover|setup)\//.test(path)) {
+        // Only an invite may survive a reload until the request is accepted.
+        // Secrets that grant access immediately must never remain in history.
+        if (!allow && /^(device|recover|setup)\//.test(path)) {
           history.replaceState({}, '', location.pathname + '#access')
         }
         set(path)

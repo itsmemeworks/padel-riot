@@ -186,6 +186,17 @@ export function groupStore(driver: Driver) {
           key,
         ),
       ),
+    // Cancelled bookings have no indexed start. Read just one number, even for a long history.
+    nextStart: async (id: string, at: number) =>
+      (
+        await one<{ starts: number }>(
+          query(
+            'SELECT starts FROM riot_matches WHERE squad=? AND starts>=? ORDER BY starts LIMIT 1',
+            id,
+            at,
+          ),
+        )
+      )?.starts,
     read: (id: string) => one<Row>(query('SELECT id,rev,body FROM riot_groups WHERE id=?', id)),
     revision: async (id: string) =>
       (await one<{ rev: number }>(query('SELECT rev FROM riot_groups WHERE id=?', id)))?.rev,

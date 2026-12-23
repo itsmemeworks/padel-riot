@@ -1,0 +1,105 @@
+import { expect, test, type Page, type BrowserContext } from '@playwright/test'
+import type { Reply } from '../shared/protocol.js'
+
+async function send(ctx: BrowserContext, body: object) {
+  const base = test.info().project.use.baseURL!
+  const r = await ctx.request.post(base + '/api/riot', {
+    data: body,
+    headers: { 'X-Riot': '1', origin: base },
+  })
+  const json = (await r.json()) as Reply
+  expect(r.ok(), json.error).toBe(true)
+  return json
+}
+async function invite(ctx: BrowserContext) {
+  const group = (
+    await send(ctx, {
+      op: 'create',
+      data: {
+        name: 'Tuesday Smashers',
+        admin: 'Jules',
+        settings: { capacity: 6, chat: true, history: false, photos: true, venue: 'Secret court' },
+      },
+    })
+  ).board!.group.id
+  const token = (await send(ctx, { op: 'issue', kind: 'invite', group })).token!.value
+  return { group, token, link: '/#join/' + group + '/' + token }
+}
+async function notice(page: Page, text: RegExp) {
+  const msg = page.getByText(text).first()
+  await expect(msg).toBeVisible()
+  await expect(msg).toBeInViewport({ ratio: 1 })
+}
+
+test('invite survives reload, a taken nickname gets help in view and a waiting friend skips the form', async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const host = await browser.newContext()
+  try {
+    const { link, token } = await invite(host)
+    await page.goto(link)
+    await expect(
+      page.getByRole('heading', { name: /Jules wants you in Tuesday Smashers/ }),
+    ).toBeVisible()
+    await expect(page.locator('body')).not.toContainText('Secret court')
+    expect(page.url()).toContain(token)
+    await page.reload()
+    const input = page.locator('input[autocomplete=nickname]')
+    await expect(input).toBeVisible()
+    const submit = page.getByRole('button', { name: 'Join Tuesday Smashers', exact: true })
+    await expect(submit).toBeInViewport({ ratio: 1 })
+    await input.fill('Jules')
+    await submit.click()
+    await notice(page, /Choose another nickname/)
+    await expect(page.getByRole('alert')).toBeFocused()
+    expect(page.url()).toContain(token)
+    await input.fill('Sky')
+    await submit.click()
+    await expect(page.locator('.big-code')).toBeVisible()
+    expect(page.url()).not.toContain(token)
+    await page.goto(link)
+    await notice(page, /You already have a request awaiting approval/)
+    await expect(input).toHaveCount(0)
+    await expect(page.locator('.big-code')).toBeVisible()
+    expect(page.url()).not.toContain(token)
+  } finally {
+    await host.close()
+  }
+})
+
+test('a returning member goes straight to their squad without flashing the form', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const { link, token, group } = await invite(page.context())
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      if (document.querySelector('input[autocomplete=nickname]'))
+        document.documentElement.dataset.flashed = 'yes'
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.goto(link)
+  await notice(page, /You’re already in Tuesday Smashers/)
+  await expect(page).toHaveURL(new RegExp('#s/' + group + '$'))
+  expect(page.url()).not.toContain(token)
+  await expect(page.locator('html')).not.toHaveAttribute('data-flashed', 'yes')
+})
+
+test('a replaced invitation gives the next step in view without squad details', async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const host = await browser.newContext()
+  try {
+    const { group, link } = await invite(host)
+    await send(host, { op: 'issue', kind: 'invite', group })
+    await page.goto(link)
+    await notice(page, /This invitation has expired or been revoked. Ask for a new link./)
+    await expect(page.getByRole('alert')).toBeFocused()
+    await expect(page.locator('body')).not.toContainText(/Jules|Tuesday Smashers|Secret court/)
+    await expect(page.locator('input[autocomplete=nickname]')).toHaveCount(0)
+  } finally {
+    await host.close()
+  }
+})

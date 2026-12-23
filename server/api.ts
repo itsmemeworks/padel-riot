@@ -54,7 +54,7 @@ import { change, dropPost, notify, message, boardFor, freeName } from '../shared
 import { nickname, createInput, move, id } from '../shared/schema.js'
 import { shareBooking, verifyBookingDate } from '../shared/import.js'
 import { record, prepareCounts, type Sample, type Sender, type Category } from './usage.js'
-import type { Reply } from '../shared/protocol.js'
+import { previewTag, type Reply } from '../shared/protocol.js'
 
 export type NativeSubscription = { platform: 'iOS' | 'Android'; token: string }
 type Device = {
@@ -136,6 +136,9 @@ const input = z.discriminatedUnion('op', [
     })
     .strict(),
   z.object({ op: z.literal('reporting'), ...base, enabled: z.boolean() }).strict(),
+  z
+    .object({ op: z.literal('previewInvite'), ...base, proof: z.string().regex(/^[A-Za-z0-9+/]{43}=$/) })
+    .strict(),
   z.object({ op: z.literal('join'), ...base, token, name: nickname }).strict(),
   z.object({ op: z.literal('device'), ...base, token }).strict(),
   z.object({ op: z.literal('recover'), ...base, token }).strict(),
@@ -569,7 +572,7 @@ function erasePlayer(g: Group, me: ID, nick: string, at: number) {
 async function update(
   req: Request,
   rt: Runtime,
-  a: Exclude<Op, { op: 'create' | 'verifySetup' }>,
+  a: Exclude<Op, { op: 'create' | 'verifySetup' | 'previewInvite' }>,
   current: string,
   at: number,
 ) {
@@ -1381,7 +1384,15 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       at = now()
     if (kit !== null)
       requireOK(a.op === 'action' && a.action.type === 'style' && a.group === kit, 'Invalid request.')
-    const gate = ['verifySetup', 'create', 'join', 'device', 'recover', 'testPush'].includes(a.op)
+    const gate = [
+      'verifySetup',
+      'create',
+      'previewInvite',
+      'join',
+      'device',
+      'recover',
+      'testPush',
+    ].includes(a.op)
     const bucket = await digest(
       [gate ? 'access' : 'write', rt.ip || 'local', Math.floor(at / 60000)].join(':'),
     )
@@ -1391,6 +1402,26 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       requireOK(rt.singleInstall, 'Use a private setup link on this host.')
       await verifySetup(rt, a.setup)
       return json({ verified: true })
+    }
+    if (a.op === 'previewInvite') {
+      const row = await rt.store.read(a.group)
+      const state = row && read(row.body)
+      const g = state?.group
+      const invite = state?.invite
+      const proof = await digest(previewTag + (invite?.hash ?? ''))
+      requireOK(
+        g && invite && invite.until > at && compare(proof, a.proof),
+        'This invitation has expired or been revoked. Ask for a new link.',
+      )
+      const next = state.archive
+        ? await rt.store.nextStart(g.id, at)
+        : g.games.filter((m) => !m.cancelled && m.starts >= at).sort((a, b) => a.starts - b.starts)[0]
+            ?.starts
+      const nextDay =
+        next === undefined ? undefined : new Date(localTime(next, g.settings.timeZone).day).getUTCDay()
+      return json({
+        invitation: { squad: g.name, organiser: name(g, g.owner), players: active(g).length, nextDay },
+      })
     }
     if (a.op === 'create') return await create(req, rt, a, at)
     const key = all.get(a.group)

@@ -282,8 +282,8 @@ test('fresh Cloudflare installation, recovery after refresh, first booking and p
       await expect(guest.getByText('Extra time', { exact: true })).toHaveCount(0)
       await expect(guest.getByRole('button', { name: 'Unlock setup' })).toHaveCount(0)
       await guest.goto(invite)
-      await guest.getByLabel('Your nickname').fill('Kim')
-      await press(guest, 'Request to join')
+      await guest.getByLabel('What do they call you?').fill('Kim')
+      await press(guest, 'Join Extra time')
       await expect(guest.locator('.big-code')).toBeVisible()
     } finally {
       await guest.close()
@@ -304,7 +304,6 @@ test('opening private links in an existing tab keeps the correct screen and clea
   const [key, group] = [randomBytes(32).toString('base64url'), '12345678-1010-4010-8010-123456781010']
   await page.goto('/#app')
   for (const [type, heading] of [
-    ['join', 'Join the squad'],
     ['device', 'Link this device'],
     ['recover', 'Recover access'],
     ['setup', 'Name your squad.'],
@@ -320,7 +319,7 @@ test('opening private links in an existing tab keeps the correct screen and clea
   }
 })
 
-test('a cold invitation opens directly and masks the link before the first frame', async ({ page }) => {
+test('a join fragment survives reload without being stored or sent to the server', async ({ page }) => {
   const key = randomBytes(32).toString('base64url')
   const path = '/#join/12345678-1010-4010-8010-123456781010/' + key
   let leaked = false
@@ -344,14 +343,14 @@ test('a cold invitation opens directly and masks the link before the first frame
   })
   await page.goto(path)
   await expect(page.getByRole('heading', { name: 'Join the squad' })).toBeVisible()
-  await expect(page.locator('html')).toHaveAttribute('data-private-entry', 'masked')
+  await expect(page.locator('html')).toHaveAttribute('data-private-entry', 'visible')
   await expect(page.locator('html')).not.toHaveAttribute('data-marketing', 'shown')
   expect(leaked).toBe(false)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Join the squad' })).toHaveCount(0)
+  await expect(page.getByRole('alert')).toContainText('Ask for a new link.')
+  expect(page.url()).toContain(key)
+  expect(leaked).toBe(false)
   expect(
-    await page.evaluate(() =>
-      JSON.stringify([location.href, history.state, localStorage, sessionStorage]),
-    ),
+    await page.evaluate(() => JSON.stringify([history.state, localStorage, sessionStorage])),
   ).not.toContain(key)
 })

@@ -444,6 +444,7 @@ export default function Club(props: ClubProps) {
     timer.current = setTimeout(() => setMsg(undefined), bad ? 6800 : 3150)
   }
   useEffect(() => {
+    if (props.alreadyJoined) toast(tr('You’re already in {0}.', g.name))
     const original = window.history.scrollRestoration
     window.history.scrollRestoration = 'manual'
     return () => {

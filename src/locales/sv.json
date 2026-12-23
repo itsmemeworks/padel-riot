@@ -2294,5 +2294,12 @@
   "Win the first meeting": "Vinn första mötet",
   "Close the gap to {0}–{1}": "Knappa in till {0}–{1}",
   "Stretch the lead to {0}–{1}": "Utöka ledningen till {0}–{1}",
-  "Share Cup table": "Dela cuptabellen"
+  "Share Cup table": "Dela cuptabellen",
+  "{0} wants you in": "{0} vill ha med dig i",
+  "1 player": "1 spelare",
+  "Next match {0}": "Nästa match på {0}",
+  "What do they call you?": "Vad kallar de dig?",
+  "Join {0}": "Gå med i {0}",
+  "{0} gets a ping and lets you in.": "{0} får en notis och släpper in dig.",
+  "You’re already in {0}.": "Du är redan med i {0}."
 }

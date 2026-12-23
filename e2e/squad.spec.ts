@@ -82,9 +82,11 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
       await member.goto('/#app')
       await member.getByLabel('Private link').fill(invitation)
     }
-    await member.getByLabel('Your nickname').fill('Sky')
+    await member.getByLabel('What do they call you?').fill('Sky')
+    expect(member.url()).toContain(token)
+    await button(member, 'Join Test Rallies').click()
+    await expect(member).toHaveURL(/\/start$/)
     expect(member.url()).not.toContain(token)
-    await button(member, 'Request to join').click()
     const code = (await member.locator('.big-code').innerText()).trim()
     await button(member, 'Copy code').click()
     expect(await member.evaluate(() => Reflect.get(window, 'copiedCode'))).toEqual(code)

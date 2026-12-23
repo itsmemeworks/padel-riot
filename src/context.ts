@@ -9,6 +9,7 @@ export type DemoTool = (
   id?: string,
 ) => void
 export interface ClubProps {
+  alreadyJoined?: boolean
   board: Board
   loadAudio?: (stamp: number, signal: AbortSignal) => Promise<string[] | undefined>
   path: string
