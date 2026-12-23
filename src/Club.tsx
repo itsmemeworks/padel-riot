@@ -1,3 +1,5 @@
+import { Unlock } from './Unlock'
+import { FormHint } from './FormHint'
 import { NewPoll, PollPage, PollClosed } from './FindGame'
 import { openWindows, windowResults } from '../shared/windows'
 import { ThemeSwitch, useTheme, changeTheme } from './Theme'
@@ -62,8 +64,8 @@ const nav = () =>
   [
     ['', tr('Home'), House],
     ['matches', tr('Matches'), CalendarDays, shortLabel('Matches')],
-    ['stats', tr('Stats'), ChartNoAxesColumn, shortLabel('Stats')],
     ['cups', tr('Cup'), Trophy],
+    ['stats', tr('Stats'), ChartNoAxesColumn, shortLabel('Stats')],
     ['squad', tr('Squad'), Users],
   ] as const
 const roots = ['', 'matches', 'stats', 'cups', 'squad']
@@ -112,12 +114,14 @@ function TabBar({ section }: { section: string }) {
 }
 export function Page({
   title,
+  eyebrow,
   children,
   action,
   subtitle,
   back = true,
 }: {
   title: string
+  eyebrow?: string
   children: ReactNode
   action?: ReactNode
   subtitle?: ReactNode
@@ -133,6 +137,7 @@ export function Page({
           </button>
         )}
         <div>
+          {eyebrow && <small className="club-intro">{eyebrow}</small>}
           <h1>{title}</h1>
           {subtitle && <p>{subtitle}</p>}
         </div>
@@ -337,7 +342,10 @@ function ClubPage() {
   const primary = keepSource ? source : path
   return (
     <>
-      <Activity key={primary} mode={keepSource ? 'hidden' : 'visible'}>
+      <Activity
+        key={primary.split('/')[0] === 'stats' ? 'stats' : primary}
+        mode={keepSource ? 'hidden' : 'visible'}
+      >
         <Session.Provider value={keepSource ? { ...session, path: primary } : session}>
           <div className="app-section">
             <Content />
@@ -629,6 +637,15 @@ export default function Club(props: ClubProps) {
             </main>
           </div>
         )}
+        {!flying && <FormHint />}
+        <Unlock
+          key={g.id + ':' + me}
+          paused={
+            !!flying ||
+            !!msg ||
+            ['book', 'chat', 'edit', 'wrapped', 'style', 'history'].includes(section)
+          }
+        />
         {msg && (
           <div role={msg.bad ? 'alert' : 'status'}>
             <button

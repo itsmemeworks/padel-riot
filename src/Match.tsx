@@ -1,3 +1,4 @@
+import { RunWatch } from './RunWatch'
 import { ChatButton, MatchConversation } from './ChatEntry'
 import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
 import { courtLabel } from './display.js'
@@ -29,7 +30,6 @@ import {
   due,
   hasFour,
   names,
-  player,
   pretty,
   responded,
   startLabel,
@@ -414,17 +414,6 @@ function Pair({ m }: { m: Game }) {
     </section>
   )
 }
-function pairGoal(stats: ReturnType<typeof record>) {
-  const { streak, peak, worst, wins, total } = stats
-  if (!total) return tr('First win together?')
-  if (streak > 0 && streak === peak) return tr('A win sets a new best of {0} in a row', streak + 1)
-  if (streak === 1) return tr('Can they make it two in a row?')
-  if (streak > 1) return tr('{0} wins in a row', streak)
-  if (streak < -1 && -streak === worst) return tr('A win breaks a {0}-match losing streak', -streak)
-  if (!wins) return tr('Playing for a first win')
-  if (streak < 0) return tr('Time to bounce back')
-  return tr('Chasing win number {0}', wins + 1)
-}
 function DrawReason({ r }: { r?: RecordOfDraw }) {
   if (r?.mix) return <b className="hint">{phrase('Social eight · Game {0} of 14', roundOf(r.mix))}</b>
   if (!r?.basis) return null
@@ -481,12 +470,6 @@ function Teams({ m }: { m: Game }) {
                   {phrase('{0} from {1} · {2}%', counted(stats.wins, 'win'), stats.total, stats.rate)}
                 </small>
                 <FormDots values={stats.form} />
-              </div>
-            )}
-            {!m.score && (
-              <div className="stake">
-                <Zap size={16} />
-                {pairGoal(stats)}
               </div>
             )}
           </div>
@@ -934,6 +917,7 @@ export function Match({ m }: { m: Game; tab?: string }) {
               <PassReady m={m} />
               {(m.score || m.starts <= now) && <Review m={m} />}
               <Teams m={m} />
+              <RunWatch match={m} />
               {!m.imported && <Tip m={m} />}
               {!m.score && m.starts > now && <Review m={m} />}
             </>
@@ -1094,17 +1078,11 @@ export function AuditTrail({ m }: { m: Game }) {
 }
 
 function Post({ m, post }: { m: Game; post: NonNullable<Game['messages']>[number] }) {
-  const { me, admin, g, games, move, go } = useClub()
+  const { me, admin, g, move } = useClub()
   const readers = Object.keys(m.seen || {}).filter((id) => id !== me && m.seen![id] === post.id)
-  const stats = record(games, post.by)
   return (
     <article className={'post ' + (post.by === me ? 'my-post' : '')}>
-      <button className="chat-avatar" onClick={() => go('player/' + post.by)}>
-        <Avatar p={player(g, post.by)} size={35} form={stats.form} />
-        <span role="tooltip">
-          {stats.form.length ? <FormDots values={stats.form} /> : tr('No results')}
-        </span>
-      </button>
+      <PlayerLink className="chat-avatar" id={post.by} size={35} faceOnly />
       <div>
         <div className="chat-author">
           <b>

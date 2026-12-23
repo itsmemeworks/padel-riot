@@ -24,7 +24,7 @@ type Pen = CanvasRenderingContext2D
 const lime = '#d1ff36'
 const white = '#ffffff'
 const ink = '#0b1020'
-export type Face = Pick<Player, 'name' | 'photo' | 'avatar'>
+export type Face = Pick<Player, 'name' | 'photo' | 'avatar'> & { number?: number }
 export function face(p?: Player): Face {
   return { name: p?.name || tr('Former player'), photo: p?.photo, avatar: p?.avatar }
 }
@@ -85,13 +85,15 @@ export async function portraits(faces: Face[]) {
           pen.fillRect(x - r, y - r, 2 * r, 2 * r)
           fit(
             pen,
-            p.name
-              .trim()
-              .split(/\s+/)
-              .slice(0, 2)
-              .map((w) => Array.from(w)[0] || '')
-              .join('')
-              .toUpperCase(),
+            p.number
+              ? String(p.number)
+              : p.name
+                  .trim()
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((w) => Array.from(w)[0] || '')
+                  .join('')
+                  .toUpperCase(),
             x,
             y + 1,
             r * 0.94,
@@ -147,7 +149,7 @@ export function png(c: HTMLCanvasElement, name: string) {
     ),
   )
 }
-function riotMark(p: Pen, x: number, y: number) {
+export function riotMark(p: Pen, x: number, y: number) {
   p.save()
   p.translate(x, y)
   p.rotate(-0.32)

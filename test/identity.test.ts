@@ -1,3 +1,4 @@
+import { mobile } from '../server/mobile.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { data, make } from './host.js'
@@ -245,6 +246,83 @@ test('the organiser’s photo survives setup and approval photos never overwrite
     await admin.act(image, 400)
     await admin.act({ type: 'prefs', name: data.name, settings: data.settings })
     assert.equal((await rt.store.photos(group)).length, 0)
+  } finally {
+    db.close()
+  }
+})
+
+test('Only explicit organiser editing can fetch the complete native kit. Revisions protect photos and recordings.', async () => {
+  const { db, rt, squad } = make()
+  try {
+    const {
+      group,
+      admin,
+      members: [, member],
+    } = await squad(2)
+    const another = await squad()
+    const fetchKit = async (key: string, q: string, body?: unknown) => {
+      const req = new Request('https://squad.example/api/mobile?' + q, {
+        method: body ? 'POST' : 'GET',
+        headers: {
+          'X-Riot-Native': body ? 'Android' : 'iOS',
+          'X-Riot-Devices': key,
+          'Content-Type': 'application/json',
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      })
+      return mobile(req, rt)
+    }
+    const read = (stamp: number, key = admin.mobileHeader(group)) =>
+      fetchKit(key, 'group=' + group + '&kitAt=' + stamp)
+    assert.equal((await read(0, '')).status, 403)
+    assert.equal((await read(0, member.mobileHeader(group))).status, 403)
+    assert.equal((await read(0, another.admin.mobileHeader(another.group))).status, 403)
+    assert.deepEqual(await (await read(0)).json(), { editingKit: squadKit(data.name, blankStyle(), []) })
+    const post = async (
+      action: ReturnType<typeof save>,
+      revision: number,
+      key = admin.mobileHeader(group),
+    ) => fetchKit(key, 'kit=' + group, { op: 'action', action, group, revision })
+    const initial = (
+      await admin.act({ type: 'prefs', name: data.name, settings: { ...data.settings, photos: true } })
+    ).board!
+    const original = kit()
+    original.style.starters = [{ name: 'Nina', photo: pic }]
+    original.style.clips = Array(3).fill(original.style.clips[0])
+    original.audio = Array(3).fill('A'.repeat(128000))
+    assert.equal((await post(save(original), initial.revision, member.mobileHeader(group))).status, 403)
+    assert.equal((await post(save(original), initial.revision)).status, 200)
+    const edited = (await admin.get()).board!
+    assert.equal((await read(0)).status, 400)
+    const stamp = edited.group.styleAt!
+    assert.equal((await read(stamp, member.mobileHeader(group))).status, 403)
+    const payload = (await (await read(stamp)).json()) as { editingKit: SquadKit }
+    assert.deepEqual(payload.editingKit, original)
+    for (const p of [admin, member]) {
+      const snapshot = await (await fetchKit(p.mobileHeader(group), 'group=' + group + '&lens=1')).text()
+      const { club } = JSON.parse(snapshot)
+      assert.equal(club.editStamp, p === admin ? stamp : undefined)
+      assert(
+        !snapshot.includes('Nina') &&
+          !snapshot.includes(original.audio[0]) &&
+          !snapshot.includes('editingKit'),
+      )
+    }
+    payload.editingKit.style.lines = ['Return of the lob']
+    const a = save(payload.editingKit, stamp, edited.group.name)
+    assert.equal((await post(a, edited.revision)).status, 200)
+    assert.equal((await post(a, edited.revision)).status, 409)
+    const saved = (await admin.get()).board!
+    assert.equal((await post(a, saved.revision)).status, 400)
+    assert.deepEqual(await (await read(saved.group.styleAt!)).json(), payload)
+    assert.equal(
+      (await post(save(null, saved.group.styleAt!, saved.group.name), saved.revision)).status,
+      200,
+    )
+    const cleared = (await admin.get()).board!
+    assert.deepEqual(await (await read(cleared.group.styleAt!)).json(), {
+      editingKit: squadKit(saved.group.name, blankStyle(), []),
+    })
   } finally {
     db.close()
   }

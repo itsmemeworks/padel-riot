@@ -1,3 +1,4 @@
+import { badgeProgress } from './badges.js'
 import {
   type ID,
   type Game,
@@ -14,17 +15,22 @@ import {
 } from './model.js'
 import { side, cupGames, cupLength } from './rotation.js'
 export type Period = 'all' | 'year' | '90' | '30' | `20${number}`
-export function selectPeriod(g: Group, period: Period = 'all', now = Date.now()) {
+export function selectPeriod(g: Group, period: Period = 'all', now = Date.now(), withReviews = false) {
+  const games = withReviews
+    ? g.games
+        .filter((m) => m.score && !m.cancelled && m.starts <= now)
+        .sort((a, b) => b.starts - a.starts)
+    : history(g, now)
   const today = localTime(now, g.settings.timeZone).day
   if (/^20\d{2}$/.test(period))
-    return history(g, now).filter((m) => m.day.startsWith(period + '-') && m.starts <= now)
+    return games.filter((m) => m.day.startsWith(period + '-') && m.starts <= now)
   const since =
     period === 'all'
       ? ''
       : period === 'year'
         ? today.slice(0, 4) + '-01-01'
         : shift(today, 1 - Number(period))
-  return history(g, now).filter(
+  return games.filter(
     (m) =>
       m.day >= since &&
       m.starts <= now &&
@@ -69,6 +75,9 @@ export function record(
     tiebreaks = 0,
     clean = 0,
     bagels = 0,
+    bagelsAgainst = 0,
+    openers = 0,
+    conversions = 0,
     deciders = 0,
     minutes = 0
   const results = played.map((m) => {
@@ -82,6 +91,10 @@ export function record(
     gamesAgainst += summary.games[b]
     setsFor += summary.sets[a]
     setsAgainst += summary.sets[b]
+    if (score.sets[0][a] > score.sets[0][b]) {
+      openers++
+      if (r === 'W') conversions++
+    }
     if (r === 'W') {
       wins++
       streak = Math.max(0, streak) + 1
@@ -106,6 +119,7 @@ export function record(
     }
     for (const [i, set] of score.sets.entries()) {
       if (set[a] === 6 && set[b] === 0) bagels++
+      if (set[b] === 6 && set[a] === 0) bagelsAgainst++
       if (set[a] > set[b] && ((set[a] === 7 && set[b] === 6) || (score.tiebreak && i === 2))) tiebreaks++
     }
     return r
@@ -129,6 +143,9 @@ export function record(
     tiebreaks,
     clean,
     bagels,
+    bagelsAgainst,
+    openers,
+    conversions,
     deciders,
     minutes,
     form: results.slice(-5),
@@ -221,80 +238,25 @@ export function podium(rows: Stats[]) {
   )
 }
 export function targets(g: Group, p: ID, now = Date.now()) {
-  const games = history(g, now),
-    m = record(games, p),
-    played = m.played
-  const spreads = (partner: boolean) =>
-    active(g)
-      .filter((q) => q.id !== p)
-      .map((q) => record(played, p, q.id, partner ? 'with' : 'against'))
-  const partners = spreads(true),
-    rivals = spreads(false),
-    pick = tips([{ id: p, name: '' }], games)[0]
-  const wonCups = g.cups.filter(
-    (c) =>
-      c.roster.includes(p) &&
-      !c.endedEarly &&
-      cupGames(g, c).filter((x) => confirmed(x, now)).length === cupLength(c) &&
-      podium(cupRows(g, c, now)).some((r) => r.id === p),
-  ).length
-  const goals: [string, string, number, number, string][] = [
-    ['First serve', 'Play your first match', m.total, 1, 'ball'],
-    ['Off the mark', 'Win a match', m.wins, 1, 'trophy'],
-    ['Never say die', 'Win from a set down', m.comebacks, 1, 'bolt'],
-    ['Hot hands', 'Win three in a row', m.peak, 3, 'flame'],
-    ['The regular', 'Play ten matches', m.total, 10, 'ball'],
-    ['Crystal ball', 'Nail the exact set score', pick.exact, 1, 'star'],
-    [
-      'Full house',
-      'Win with three different partners',
-      partners.filter((x) => x.wins).length,
-      3,
-      'group',
-    ],
-    ['No crumbs', 'Win a set 6–0', m.bagels, 1, 'star'],
-    [
-      'Weekend warrior',
-      'Play five weekend matches',
-      played.filter((x) => [0, 6].includes(new Date(x.day).getUTCDay())).length,
-      5,
-      'bolt',
-    ],
-    ['Nerves of steel', 'Win five tie-breaks', m.tiebreaks, 5, 'bolt'],
-    [
-      'Night shift',
-      'Play ten matches from 8pm',
-      played.filter((x) => x.time >= '20:00').length,
-      10,
-      'star',
-    ],
-    [
-      'Power pair',
-      'Win ten times with one partner',
-      Math.max(0, ...partners.map((x) => x.wins)),
-      10,
-      'group',
-    ],
-    ['Quick work', 'Win ten in straight sets', m.clean, 10, 'bolt'],
-    ['Hat trick', 'Predict three exact scores', pick.exact, 3, 'star'],
-    ['Cup royalty', 'Win a Cup', wonCups, 1, 'trophy'],
-    ['Unstoppable', 'Win six in a row', m.peak, 6, 'flame'],
-    ['Rent free', 'Beat one rival 15 times', Math.max(0, ...rivals.map((x) => x.wins)), 15, 'trophy'],
-    ['Pressure player', 'Win ten deciding sets', m.deciders, 10, 'bolt'],
-    ['Century club', 'Win 100 sets', m.setsFor, 100, 'trophy'],
-    ['Frequent flyer', 'Play 50 matches', m.total, 50, 'ball'],
-    ['Court resident', 'Spend 100 hours on court', Math.floor(m.minutes / 60), 100, 'ball'],
-    ['Legend', 'Win 100 matches', m.wins, 100, 'trophy'],
-  ]
-  return goals.map(([title, desc, count, target, icon]) => ({
-    title,
-    desc,
-    count,
-    target,
-    icon,
-    earned: count >= target,
-    fraction: Math.min(count / target, 1),
-  }))
+  const games = history(g, now)
+    .filter((m) => m.starts <= now)
+    .reverse()
+  const wins = new Set<ID>()
+  for (const c of g.cups) {
+    if (c.endedEarly || !c.roster.includes(p)) continue
+    const rounds = cupGames(g, c)
+      .filter((x) => confirmed(x, now))
+      .sort((a, b) => a.starts - b.starts)
+    if (rounds.length === cupLength(c) && podium(cupRows(g, c, now)).some((r) => r.id === p))
+      wins.add(rounds[rounds.length - 1].id)
+  }
+  return badgeProgress(
+    p,
+    active(g).map((x) => x.id),
+    games,
+    (m) => predictPoints(m, m.predictions[p]) === 5,
+    wins,
+  )
 }
 export function recap(g: Group, period: string, person: string | undefined, now: number) {
   const games = history(g, now).filter(

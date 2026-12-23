@@ -1,0 +1,69 @@
+import { storyIndex } from '../shared/highlights.js'
+import { active, confirmed, localTime, name, type Board } from '../shared/model.js'
+import { attendance } from '../shared/season.js'
+import { predictPoints, targets, selectPeriod, type Period } from '../shared/stats.js'
+import type { Badge } from '../shared/badges.js'
+
+// This is the detailed Stats response, requested separately from the paged
+// match list. Indexing the roster once avoids repeating UUIDs in every frame
+// of a long season. Use only the already filtered, signed-in player's board.
+export function season({ group: g, now, me }: Board, goals: Badge[]) {
+  const history = g.games
+    .filter((m) => m.score && !m.cancelled && m.starts <= now && m.slots.length === 4)
+    .sort((a, b) => a.starts - b.starts)
+  const playing = active(g)
+  const past = new Set(history.flatMap((m) => m.slots))
+  const roster = g.players
+    .filter((p) => !p.retired || past.has(p.id))
+    .map((p) => ({ id: p.id, name: name(g, p.id) }))
+  const index = new Map(roster.map((p, i) => [p.id, i]))
+  const fixture = new Map(history.map((m, i) => [m.id, i]))
+  const results = history.map((m) => {
+    const pending = !confirmed(m, now)
+    // Only release the outcome of an already public prediction, never a
+    // private choice, pending correction, chat, venue, booking or reply.
+    const predictions = !pending
+      ? Object.entries(m.predictions).flatMap(([p, pick]) => {
+          const i = index.get(p)
+          if (i == null) return []
+          return [[i, predictPoints(m, pick), Number(m.rested.includes(p))]]
+        })
+      : []
+    return {
+      id: m.id,
+      day: m.day,
+      minutes: m.minutes,
+      four: m.slots.map((id) => index.get(id) ?? -1),
+      sets: m.score!.sets,
+      breaker: m.score!.tiebreak || undefined,
+      pending: pending || undefined,
+      tips: predictions.length ? predictions : undefined,
+    }
+  })
+  // The catalogue arrives once in stats.badges. Per-person progress is a
+  // tuple of count, personal best and result index (-1 means still chasing).
+  const progress = Object.fromEntries(
+    playing.map((p) => [
+      p.id,
+      (p.id === me ? goals : targets(g, p.id, now)).map((t) => [
+        t.count,
+        t.best,
+        t.game ? (fixture.get(t.game) ?? -1) : -1,
+      ]),
+    ]),
+  )
+  // Attendance is needed only in the confirmed player profile. Return
+  // period totals, not individual booking replies, including for past seasons.
+  const today = localTime(now, g.settings.timeZone).day
+  const years = Array.from(new Set(history.map((m) => m.day.slice(0, 4)))).filter(
+    (y) => y < today.slice(0, 4),
+  )
+  const ranges: Period[] = ['all', 'year', '90', '30', ...(years as Period[])]
+  const visits = Object.fromEntries(
+    ranges.map((range) => {
+      const games = selectPeriod(g, range, now)
+      return [range, roster.map((p) => attendance(games, p.id))]
+    }),
+  )
+  return { today, roster, results, progress, visits, stories: storyIndex(g, now, me, goals, index) }
+}

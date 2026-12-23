@@ -59,9 +59,17 @@ test('the pair draw rolls complete faces into the window and stops on the record
     )
   expect(progress).toBeGreaterThan(0.5)
   expect(progress).toBeLessThan(1)
-  const expected = await film
-    .locator('.jersey')
-    .evaluateAll((els) => els.map((e) => e.querySelector<HTMLElement>('.avatar')!.title))
+  // The spinning faces are decorative. Compare the actual portraits against
+  // the first tile in each reel, which is where that reel must land.
+  const portraits = () =>
+    film
+      .locator('.jersey')
+      .evaluateAll((els) =>
+        els.map((e) => e.querySelector<HTMLElement>('.avatar')!.style.backgroundPosition),
+      )
+  const expectedPortraits = await portraits()
+  expect(expectedPortraits).toHaveLength(4)
+  expect(new Set(expectedPortraits).size).toBe(4)
   const snapshot = await film
     .locator('.reel-window')
     .first()
@@ -94,10 +102,18 @@ test('the pair draw rolls complete faces into the window and stops on the record
   }
   expect(snapshot.samples.at(-1)![0].center).toBeCloseTo(0.5, 2)
   await film.getByLabel('Resume draw').click()
-  await expect(film.locator('.jersey.latched b')).toHaveText(expected)
+  const landed = film.locator('.jersey.latched b')
+  await expect(landed).toHaveCount(4)
+  expect(await portraits()).toEqual(expectedPortraits)
+  const expected = await film
+    .locator('.jersey.latched .avatar')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') || ''))
+  expect(expected.every(Boolean)).toBeTruthy()
+  await expect(landed).toHaveText(expected)
   await film.getByRole('button', { name: 'Replay' }).click()
   await film.getByRole('button', { name: 'Skip animation' }).click()
   await expect(film.locator('.jersey.latched b')).toHaveText(expected)
+  expect(await portraits()).toEqual(expectedPortraits)
 })
 
 test('the phone banner holds its place while the page scrolls and respects manual pause', async ({

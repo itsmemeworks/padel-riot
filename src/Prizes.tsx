@@ -1,6 +1,77 @@
 import { useId } from 'react'
-import { Flame } from 'lucide-react'
-function Gem({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+import {
+  Activity,
+  Album,
+  Armchair,
+  ArrowLeftRight,
+  Bird,
+  Bomb,
+  BrainCircuit,
+  CalendarCheck,
+  Castle,
+  ChefHat,
+  Clock3,
+  Coffee,
+  Copy,
+  Croissant,
+  Crosshair,
+  Crown,
+  Dice6,
+  Dices,
+  Donut,
+  Drama,
+  Droplets,
+  Eye,
+  Flag,
+  Flame,
+  Footprints,
+  Gauge,
+  Gem,
+  Glasses,
+  Globe,
+  Hand,
+  HandHelping,
+  Handshake,
+  HatGlasses,
+  HeartHandshake,
+  HeartPulse,
+  Hexagon,
+  History,
+  House,
+  KeyRound,
+  Layers,
+  Link,
+  ListChecks,
+  Medal,
+  MicVocal,
+  MoonStar,
+  Mountain,
+  Orbit,
+  PanelsTopLeft,
+  Plane,
+  Repeat2,
+  Rocket,
+  ShieldCheck,
+  ShieldHalf,
+  Shuffle,
+  Snowflake,
+  Sparkles,
+  Star,
+  SunDim,
+  Swords,
+  TicketCheck,
+  Timer,
+  TimerReset,
+  TrainFront,
+  Trophy,
+  Undo2,
+  UserRoundCheck,
+  Users,
+  Waypoints,
+  Wind,
+  Zap,
+} from 'lucide-react'
+function Glint({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
     <g transform={'translate(' + x + ' ' + y + ') scale(' + s + ')'}>
       <path
@@ -123,13 +194,13 @@ export function GoldCup() {
           <g clipPath={'url(#' + id + '-mask)'}>
             <path d="M0 20H25L-64 190H-89Z" fill="white" opacity=".52" className="shine-sweep" />
           </g>
-          <Gem x={58} y={50} s={1.4} />
-          <Gem x={174} y={127} />
-          <Gem x={153} y={208} s={0.76} />
+          <Glint x={58} y={50} s={1.4} />
+          <Glint x={174} y={127} />
+          <Glint x={153} y={208} s={0.76} />
         </g>
-        <Gem x={19} y={155} s={0.8} />
-        <Gem x={217} y={182} />
-        <Gem x={157} y={19} s={0.82} />
+        <Glint x={19} y={155} s={0.8} />
+        <Glint x={217} y={182} />
+        <Glint x={157} y={19} s={0.82} />
       </svg>
     </div>
   )
@@ -142,7 +213,9 @@ export function MedalArt({ icon: Icon = Flame, tier = 0 }: { icon?: typeof Flame
     ['#e8f4ff', '#98dcff', '#4564fd', '#2a24c4', '#2b1878'],
     ['#fffad7', '#ffee75', '#fdad09', '#b45505', '#7b3712'],
     ['#f4e5ff', '#ddadff', '#a84dff', '#6329da', '#241275'],
-  ][tier % 4]
+    ['#e7fff7', '#93fad7', '#02b194', '#046b79', '#0f3566'],
+    ['#fff4f7', '#ffaec9', '#f74e87', '#be225c', '#691852'],
+  ][tier % 6]
   return (
     <div className="medal-art" aria-hidden="true">
       <svg viewBox="0 0 222 240">
@@ -180,15 +253,101 @@ export function MedalArt({ icon: Icon = Flame, tier = 0 }: { icon?: typeof Flame
           fill="none"
           strokeLinecap="round"
         />
-        <Gem x={36} y={71} />
-        <Gem x={180} y={147} s={0.7} />
+        <Glint x={36} y={71} />
+        <Glint x={180} y={147} s={0.7} />
+        <Icon
+          x={58}
+          y={61}
+          width={106}
+          height={106}
+          style={{ filter: 'drop-shadow(0 4px 0 ' + a[4] + '66)' }}
+          fill={Icon === Flame ? '#ff6427' : 'none'}
+          color={a[0]}
+          strokeWidth={2.1}
+        />
       </svg>
-      <Icon
-        className="prize-icon"
-        fill={tier === 0 ? '#ff6427' : 'transparent'}
-        color={a[0]}
-        strokeWidth={2.1}
-      />
     </div>
   )
+}
+
+// Stable catalogue positions are also used by deep links and the native icon sheet.
+const artwork = [
+  TicketCheck,
+  Trophy,
+  HeartPulse,
+  Flame,
+  CalendarCheck,
+  Orbit,
+  House,
+  Donut,
+  Swords,
+  ShieldCheck,
+  MoonStar,
+  Handshake,
+  Timer,
+  HatGlasses,
+  Crown,
+  Zap,
+  Eye,
+  Gauge,
+  Layers,
+  Plane,
+  Clock3,
+  Star,
+  Coffee,
+  Medal,
+  Armchair,
+  TimerReset,
+  Sparkles,
+  Album,
+  Copy,
+  ChefHat,
+  Footprints,
+  PanelsTopLeft,
+  Gem,
+  Dice6,
+  Rocket,
+  Hand,
+  Wind,
+  Snowflake,
+  MicVocal,
+  Waypoints,
+  Globe,
+  ShieldHalf,
+  Crosshair,
+  Flag,
+  SunDim,
+  Activity,
+  Dices,
+  History,
+  Drama,
+  Undo2,
+  Bird,
+  HeartHandshake,
+  Users,
+  BrainCircuit,
+  Droplets,
+  TrainFront,
+  Mountain,
+  Croissant,
+  HandHelping,
+  Link,
+  ListChecks,
+  Bomb,
+  ArrowLeftRight,
+  Repeat2,
+  Hexagon,
+  UserRoundCheck,
+  Shuffle,
+  Glasses,
+  KeyRound,
+  Castle,
+]
+const finishes = [
+  1, 2, 5, 0, 4, 3, 1, 5, 0, 1, 3, 4, 0, 3, 2, 0, 3, 1, 2, 1, 4, 2, 0, 4, 2, 3, 4, 1, 3, 2, 1, 4, 2, 0,
+  5, 2, 0, 1, 3, 4, 3, 2, 4, 5, 0, 1, 3, 3, 5, 1, 4, 5, 1, 3, 4, 1, 2, 0, 5, 2, 1, 0, 3, 4, 5, 4, 3, 1,
+  2, 2,
+]
+export function BadgeArt({ index }: { index: number }) {
+  return <MedalArt icon={artwork[index] ?? Trophy} tier={finishes[index] ?? 2} />
 }

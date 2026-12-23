@@ -74,14 +74,6 @@
   width: 100%;
   aspect-ratio: 222/240;
 }
-.medal-art .prize-icon {
-  position: absolute;
-  top: 24%;
-  left: 25%;
-  height: 47%;
-  width: 50%;
-  filter: drop-shadow(0 4px 0 #83282365);
-}
 .badge-emblem {
   flex: none;
   width: 60px;
@@ -126,7 +118,8 @@
   filter: drop-shadow(0 10px 14px #260a3699);
   animation: medal-spin 0.85s cubic-bezier(0.24, 0.8, 0.27, 1.11) both;
 }
-.poster .medal-art .prize-icon {
+.poster .medal-art .lucide-flame {
+  transform-box: fill-box;
   transform-origin: bottom;
   animation: flame-wiggle 1.5s 0.7s ease-in-out infinite alternate;
 }

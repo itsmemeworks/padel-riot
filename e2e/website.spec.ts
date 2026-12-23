@@ -90,7 +90,7 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(choices.locator('.self-choice')).toContainText('4–16 players')
   await expect(choices.locator('.self-choice')).toContainText('You manage updates and backups.')
   const examples = choices.locator('.plan-included a')
-  await expect(examples).toHaveCount(12)
+  await expect(examples).toHaveCount(16)
   for (const link of await examples.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')!))) {
     if (!link.startsWith('#demo/')) await expect(page.locator(link)).toHaveCount(1)
   }
@@ -446,7 +446,7 @@ test('new samples fit in every supported language with the demo and live APIs id
       await page.setViewportSize({ width, height: 850 })
       const issues = await page.evaluate(() => {
         const check =
-          '.site-nav, .site-header, .time-sample, .time-sample .sell, .weekend, .weekend-grid, .weekend-grid button, .match-proof, .match-print, .match-steps, .paper-options'
+          '.site-nav, .site-header, .time-sample, .time-sample .sell, .weekend, .weekend-grid, .weekend-grid button, .match-proof, .match-print, .match-steps, .paper-options, .badge-challenge, .challenge-worthy, .challenge-vote button, .stats-trail a, .challenge-caption'
         return [...document.querySelectorAll<HTMLElement>(check)]
           .filter(
             (el) =>
@@ -458,5 +458,30 @@ test('new samples fit in every supported language with the demo and live APIs id
     }
   }
   expect(js.some((url) => url.includes('/Demo-'))).toBe(false)
+  expect(errors).toEqual([])
+})
+
+test('the website lets visitors try both outcomes and go straight to all the real badges', async ({
+  page,
+}) => {
+  const errors = await staticSite(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(website)
+  const card = page.locator('.badge-challenge')
+  await expect(card.locator('.challenge-count')).toContainText('14 / 15')
+  await card.getByRole('button', { name: 'Liv', exact: true }).click()
+  await expect(card.getByRole('status')).toContainText('Liv wins')
+  await expect(card.locator('.challenge-count')).toContainText('14 / 15')
+  await card.getByRole('button', { name: 'Maya', exact: true }).click()
+  await expect(card.getByRole('status')).toContainText('Badge unlocked')
+  await expect(card.locator('.challenge-count')).toContainText('15 / 15')
+  await card.getByRole('link', { name: 'Explore all 70 badges' }).click()
+  await expect(page.locator('.badge-box')).toHaveCount(70)
+  // A website prediction must never mutate the example's source matches.
+  const next = page
+    .locator('.badge-box')
+    .filter({ hasText: 'Rent free' })
+    .filter({ hasNotText: 'Still' })
+  await expect(next).toContainText(/14\s*\/\s*15/)
   expect(errors).toEqual([])
 })

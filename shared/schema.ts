@@ -1,3 +1,4 @@
+import { validPin } from './badges.js'
 import { z } from 'zod'
 import { linkIsPlaytomic, MAX_PLAYERS, validZone } from './model.js'
 import { clean, groupName, nickname, jpeg, smallFrame, kitRule } from './identity.js'
@@ -62,6 +63,15 @@ const historyEntry = z.object({ booking, slots: team, score }).strict()
 const mode = z.enum(['rotation', 'lottery', 'mix'])
 const game = { game: id }
 export const move = z.discriminatedUnion('type', [
+  z
+    .object({
+      type: z.literal('pinBadge'),
+      key: z
+        .string()
+        .max(34)
+        .refine((k) => k === '' || validPin(k)),
+    })
+    .strict(),
   z
     .object({
       type: z.literal('book'),

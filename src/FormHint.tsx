@@ -1,0 +1,145 @@
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Session } from './context'
+import { player } from './display'
+import { tr } from './language'
+import { record } from '../shared/stats'
+import { Avatar, FormDots } from './ui'
+import { AdminMark } from './PlayerLink'
+
+// Only the player under the pointer or keyboard focus needs a lookup. One
+// listener also covers a long match history and newly arrived chat posts.
+export function FormHint() {
+  const club = useContext(Session)!
+  const [anchor, show] = useState<HTMLElement>()
+  const hint = useRef<HTMLDivElement>(null)
+  const id = anchor?.dataset.formPlayer
+  const person = id ? player(club.g, id) : undefined
+  useEffect(() => {
+    let current: HTMLElement | undefined
+    let timer: ReturnType<typeof setTimeout> | undefined
+    function clear() {
+      clearTimeout(timer)
+      timer = undefined
+      if (current?.getAttribute('aria-describedby') === 'riot-form-hint')
+        current.removeAttribute('aria-describedby')
+      current = undefined
+      show(undefined)
+    }
+    function find(el: EventTarget | null) {
+      return el instanceof Element ? el.closest<HTMLElement>('.club [data-form-player]') : null
+    }
+    function enter(el: HTMLElement | null, event?: PointerEvent) {
+      if (el === current) return
+      clear()
+      if (!el) return
+      current = el
+      const display = () => {
+        timer = undefined
+        // Browsers can deliver the final scroll event just after pointerover.
+        // Check where the pointer actually landed before opening a pending hint.
+        if (event && find(document.elementFromPoint(event.clientX, event.clientY)) !== el) {
+          clear()
+          return
+        }
+        if (el.isConnected && el === current) {
+          if (!el.hasAttribute('aria-describedby')) el.setAttribute('aria-describedby', 'riot-form-hint')
+          show(el)
+        }
+      }
+      if (!event) display()
+      else timer = setTimeout(display, 280)
+    }
+    function hover(e: PointerEvent) {
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen') enter(find(e.target), e)
+    }
+    function scroll() {
+      if (timer === undefined) clear()
+    }
+    function exit(e: PointerEvent) {
+      if (find(e.relatedTarget) !== current) clear()
+    }
+    function focus(e: FocusEvent) {
+      const el = find(e.target)
+      if (el?.matches(':focus-visible')) enter(el)
+    }
+    function key(e: KeyboardEvent) {
+      if (e.key === 'Escape') clear()
+    }
+    document.addEventListener('pointerover', hover)
+    document.addEventListener('pointerout', exit)
+    document.addEventListener('pointerdown', clear, true)
+    document.addEventListener('focusin', focus)
+    document.addEventListener('focusout', clear)
+    document.addEventListener('keydown', key)
+    window.addEventListener('scroll', scroll, true)
+    window.addEventListener('resize', clear)
+    window.addEventListener('blur', clear)
+    return () => {
+      clear()
+      document.removeEventListener('pointerover', hover)
+      document.removeEventListener('pointerout', exit)
+      document.removeEventListener('pointerdown', clear, true)
+      document.removeEventListener('focusin', focus)
+      document.removeEventListener('focusout', clear)
+      document.removeEventListener('keydown', key)
+      window.removeEventListener('scroll', scroll, true)
+      window.removeEventListener('resize', clear)
+      window.removeEventListener('blur', clear)
+    }
+  }, [club.path])
+  useLayoutEffect(() => {
+    const box = hint.current
+    if (!box || !anchor) return
+    if (!anchor.isConnected) {
+      show(undefined)
+      return
+    }
+    const a = anchor.getBoundingClientRect()
+    const { width, height } = box.getBoundingClientRect()
+    // Large buttons span some tables. Keep the card next to the face.
+    const face = anchor.querySelector('.avatar')?.getBoundingClientRect() ?? a
+    const top = a.top > height + 16 ? a.top - height - 9 : a.bottom + 9
+    box.style.left =
+      Math.max(8, Math.min(innerWidth - width - 8, face.left + (face.width - width) / 2)) + 'px'
+    box.style.top = Math.max(8, Math.min(innerHeight - height - 8, top)) + 'px'
+  })
+  if (!person || !anchor) return null
+  const line = record(club.games, person.id)
+  return (
+    <div ref={hint} className="form-hint" role="tooltip" id="riot-form-hint">
+      <div>
+        <Avatar p={person} size={36} decorative />
+        <b>
+          {person.name}
+          <AdminMark id={person.id} />
+        </b>
+        {!!line.total && <strong>{line.rate}%</strong>}
+      </div>
+      {line.total ? (
+        <>
+          <small>
+            {tr('All time')} · {line.total} {tr('Played').toLocaleLowerCase()} · {line.wins}
+            {tr('W')} {line.draws}
+            {tr('D')} {line.losses}
+            {tr('L')}
+          </small>
+          <small>
+            {tr(
+              'Sets {0}–{1} · Games {2}–{3}',
+              line.setsFor,
+              line.setsAgainst,
+              line.gamesFor,
+              line.gamesAgainst,
+            )}
+          </small>
+          <div>
+            <span>{tr('Recent form')}</span>
+            <FormDots values={line.form} />
+          </div>
+        </>
+      ) : (
+        <small>{tr('No results yet for this player.')}</small>
+      )}
+    </div>
+  )
+}

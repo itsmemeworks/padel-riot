@@ -138,7 +138,10 @@ try {
   const nativeStart = performance.now()
   const compact = await mobile(
     new Request(
-      'https://squad.example/api/mobile?group=' + group + '&page=999&stats=1&focus=' + games[0].id,
+      'https://squad.example/api/mobile?group=' +
+        group +
+        '&page=999&stats=1&lens=1&focus=' +
+        games[0].id,
       {
         headers: { 'X-Riot-Native': 'Android', 'X-Riot-Devices': admin.mobileHeader(group) },
       },
@@ -151,7 +154,10 @@ try {
   const projectedMs = Math.round(performance.now() - nativeStart)
   assert.equal(sheet.page, lastPage)
   assert.equal(sheet.stats?.rivals.length, 120)
-  assert.equal(sheet.stats?.badges.length, 22)
+  assert.equal(sheet.stats?.badges.length, 70)
+  assert.equal(sheet.season?.results.length, fixtures)
+  assert.equal(Object.keys(sheet.season?.progress ?? {}).length, g.players.length)
+  assert.ok(sheet.formWatch?.length)
   assert.ok(Buffer.byteLength(mobileBytes) < 1_000_000)
   assert.equal(sheet.historyCount, fixtures)
   assert.equal(sheet.matches.length, fixtures - lastPage * 24 + 1)

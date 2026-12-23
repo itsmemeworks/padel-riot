@@ -41,13 +41,21 @@ test('UI copy, achievements, alerts and system templates have translations', () 
   const labels = new Set(headings)
   const { group } = makeDemo()
   for (const t of targets(group, group.owner)) {
+    labels.add(t.family)
     labels.add(t.title)
     labels.add(t.desc)
   }
   const files = readdirSync('src')
     .filter((f) => /\.tsx?$/.test(f))
     .map((f) => 'src/' + f)
-  for (const file of [...files, 'shared/play.ts', 'shared/demo.ts', 'server/api.ts']) {
+  for (const file of [
+    ...files,
+    'shared/play.ts',
+    'shared/runs.ts',
+    'shared/highlights.ts',
+    'shared/demo.ts',
+    'server/api.ts',
+  ]) {
     const root = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
     function visit(node: ts.Node) {
       if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
@@ -62,6 +70,11 @@ test('UI copy, achievements, alerts and system templates have translations', () 
           }
         }
         if (['tr', 'phrase', 'message', 'shortLabel'].includes(fn)) collect(args[0])
+        if (fn === 'add' && file === 'shared/highlights.ts') {
+          collect(args[0])
+          collect(args[2])
+        }
+        if (fn === 'text' && file === 'shared/runs.ts') collect(args[0])
         if (fn === 'notify') {
           collect(args[1])
           collect(args[2])

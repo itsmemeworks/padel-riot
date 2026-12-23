@@ -243,22 +243,7 @@
   position: relative;
   border-radius: 50%;
 }
-.chat-avatar [role='tooltip'] {
-  position: absolute;
-  top: calc(100% + 5px);
-  left: 0;
-  display: none;
-  z-index: 3;
-  padding: 7px;
-  border-radius: 10px;
-  box-shadow: 0 4px 14px #0002;
-  background: var(--tint);
-  width: max-content;
-  font-size: 0.825rem;
-}
-.chat-avatar:focus-visible [role='tooltip'] {
-  display: block;
-}
+
 .chat-author {
   display: flex;
   align-items: center;
@@ -297,10 +282,7 @@
   color: white;
   border-radius: 16px 5px 16px 16px;
 }
-.my-post .chat-avatar [role='tooltip'] {
-  left: auto;
-  right: 0;
-}
+
 .compose {
   display: flex;
   gap: 10px;
@@ -357,9 +339,6 @@
   background: var(--lime);
 }
 @media (hover: hover) {
-  .chat-avatar:hover [role='tooltip'] {
-    display: block;
-  }
   .reacts button:hover,
   .quick-sets button:hover,
   .score-inputs button:hover,

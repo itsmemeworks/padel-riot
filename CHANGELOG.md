@@ -1,5 +1,18 @@
 # Release notes
 
+## 0.2.0-beta.4 · Apparently it’s the partner
+
+[Find your best pair](https://padelriot.app/#demo/stats/pairs) · [Follow a rivalry](https://padelriot.app/#demo/stats/teams) · [Pick a target](https://padelriot.app/#demo/achievements/p0) · [Update your squad](docs/upgrade.md)
+
+- Open **Stats → Pairs**. Each square shows a win percentage and how many matches it’s based on. Tap two mates to see their record together. Filter by the opposing pair to settle exactly which four have the closest games.
+- Follow two teams through matches, sets and games. Check form before the next fixture, compare months, see who turns a first set into a win and separate rotation turns from nights off.
+- Explore 70 personal badges. Pin one to Home and open an earned badge to see the result that unlocked it. First visits are quiet. New awards appear on your own device.
+- Share a card with names and avatars or switch them off. The optional preview includes scores under review and labels the card and CSV. Only confirmed results count towards records on Home, the Cup and badges.
+- [Play Wrapped](https://padelriot.app/#demo/wrapped) for yourself or the squad. Flip between monthly and yearly stories, pause on a comeback or a Cup win, then share a favourite chapter with or without names and photos.
+- Organisers can edit squad colours, greetings, starter portraits and short sound clips from compatible apps. Recordings stay private to the approved squad. Each player chooses whether to hear them.
+
+**For hosts** · Client protocol 1. No database migration from beta 3. An optional player pin saves a badge key. Clients can ask for a compact season history and aggregate attendance without downloading old chats. Keep a [backup and the previous build](docs/archives.md). After updating, check one pair’s match count and try a pin from the demo.
+
 ## 0.2.0-beta.3 · Just a friendly, apparently
 
 [Try the Cup](https://padelriot.app/#demo/cups) · [Explore the formats](https://padelriot.app/#cup) · [Update your squad](docs/upgrade.md)

@@ -1,0 +1,215 @@
+import { test, expect, type Page, type Locator } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+
+function btn(p: Page | Locator, name: string | RegExp) {
+  return p.getByRole('button', { name, exact: typeof name === 'string' })
+}
+function section(p: Page, name: string) {
+  return p.getByRole('group', { name, exact: true })
+}
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+})
+test('follow a partner or opponent through the avatar matrix and compare two exact teams', async ({
+  page,
+}) => {
+  await page.goto('/#demo/stats')
+  await expect(page.locator('.tab-bar button[aria-current=page]')).toContainText('Stats')
+  await btn(section(page, 'Stats view'), 'Pairs').click()
+  const table = page.locator('.heat-table')
+  await expect(table.locator('tbody tr')).toHaveCount(8)
+  await expect(table.locator('th .avatar').first()).toBeVisible()
+  const cell = btn(table, /^Maya with Jay,/)
+  await expect(cell.locator('span')).toHaveText(/^\d+%$/)
+  await expect(cell.locator('small')).toHaveText(/^\d+$/)
+  await cell.click()
+  await expect(cell).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.fight-person b')).toHaveText(['Maya', 'Jay'])
+  const opponents = page.locator('.pair-history').getByLabel('Opposition')
+  await opponents.selectOption({ index: 1 })
+  await expect(page.locator('.pair-history .duo-team-scores')).toBeVisible()
+  await expect(page.locator('.pair-history .series-breakdown')).toContainText('Comeback wins')
+  await btn(section(page, 'Grid mode'), 'Rivals').click()
+  await btn(table, /^Jay against Maya,/).click()
+  await expect(page.locator('.fight-person b')).toHaveText(['Jay', 'Maya'])
+  await expect(page.locator('.fight-person strong')).toHaveCount(2)
+  if ((page.viewportSize()?.width ?? 0) < 600) {
+    await btn(page, 'Next columns').click()
+    await expect(btn(table, /^Maya against Max,/)).toBeVisible()
+    await btn(page, 'Previous columns').click()
+  }
+  await btn(section(page, 'Stats view'), 'Head-to-head').click()
+  await btn(section(page, 'Head-to-head'), 'Teams').click()
+  await expect(page.getByRole('heading', { name: 'Team matchups' })).toBeVisible()
+  const picker = page.getByLabel('Teams', { exact: true })
+  await picker.selectOption({ index: 1 })
+  const matchup = await picker.locator('option:checked').innerText()
+  const sides = page.locator('.duo-team-scores strong')
+  const values = await sides.allTextContents()
+  await btn(page, 'Swap teams').click()
+  await expect(picker.locator('option:checked')).toHaveText(matchup.split(' vs ').reverse().join(' vs '))
+  await expect(sides).toHaveText([...values].reverse())
+  await expect(page.locator('.duo-choice.chosen .match-target')).toHaveAttribute(
+    'aria-label',
+    matchup.split(' vs ').reverse().join(' vs '),
+  )
+  await btn(section(page, 'Scoring unit'), 'Games').click()
+  await expect(btn(section(page, 'Scoring unit'), 'Games')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.stat-share').first()).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+test('review preview is labelled in the share preview and CSV, with anonymised card option', async ({
+  page,
+}) => {
+  await page.goto('/#demo/stats')
+  const totals = page.locator('.season-summary')
+  await expect(totals).toContainText('96')
+  await page.locator('.verified-filter').click()
+  await expect(totals).toContainText('97')
+  await expect(page.locator('.season-note')).toContainText('1 under review')
+  const csv = page.waitForEvent('download')
+  await btn(page, 'Export CSV').click()
+  const book = await csv
+  expect(book.suggestedFilename()).toContain('-preview.csv')
+  expect(
+    (await readFile(await book.path(), 'utf8')).trim().split(/\r?\n/).length,
+  ).toBeGreaterThanOrEqual(98)
+  const panel = page.locator('.stat-share').first()
+  await btn(panel, 'Share card').click()
+  const preview = panel.locator('.poster-image img')
+  await expect(preview).toHaveAttribute('alt', /Including reviews/)
+  await expect(preview).toHaveAttribute('alt', /Jay|Maya|Finn/)
+  await expect
+    .poll(() => preview.evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight]))
+    .toEqual([1080, 1350])
+  await panel.getByRole('switch', { name: 'Names and avatars' }).click()
+  await expect(preview).toHaveAttribute('alt', /Player 1/)
+  await expect(preview).not.toHaveAttribute('alt', /Jay|Maya|Finn|Ruby|Liv|Nico|Max|Zoe/)
+  await expect(btn(panel, 'Save card')).toBeEnabled()
+  await page.locator('.verified-filter').click()
+  await expect(totals).toContainText('96')
+  await expect(preview).not.toHaveAttribute('alt', /Including reviews/)
+  await page.getByLabel('Monthly measure').selectOption('wins')
+  await expect(page.locator('.month-ledger')).toContainText('By month')
+  await btn(section(page, 'Stats view'), 'Records').click()
+  await expect(page.locator('.match-records')).toBeVisible()
+  await expect(page.locator('.spotlight-games')).toBeVisible()
+})
+test('a pin follows its player, with a direct route to the goal and a separate full gallery', async ({
+  page,
+}) => {
+  await page.goto('/#demo/achievements/p0')
+  await expect(page.locator('.badge-box .medal-art')).toHaveCount(70)
+  await expect(page.locator('.unlock-note')).toHaveCount(0)
+  await btn(section(page, 'Show badges'), 'Chasing').click()
+  await page.locator('.badge-box').last().click()
+  const name = await page.locator('.badge-hero h2').innerText()
+  await btn(page, 'Pin to Home').click()
+  await expect(btn(page, 'Unpin')).toBeVisible()
+  await btn(page.locator('.tab-bar'), 'Home').click()
+  const strip = page.locator('.target-strip')
+  await expect(strip).toContainText('Pinned')
+  await expect(strip).toContainText(name)
+  await btn(strip, name).click()
+  await expect(page.locator('.badge-hero h2')).toHaveText(name)
+  await btn(page, 'Unpin').click()
+  await expect(btn(page, 'Pin to Home')).toBeVisible()
+  await btn(page.locator('.tab-bar'), 'Home').click()
+  await btn(strip, 'Achievements').click()
+  await expect(page.locator('.badge-box').first()).toBeVisible()
+})
+test('match stakes lead to real profiles and desktop form hints can be dismissed', async ({
+  page,
+}, info) => {
+  await page.goto('/#demo/match/predict')
+  const rider = page.locator('.run-watch [data-form-player]').first()
+  await expect(rider).toBeVisible()
+  await rider.click()
+  await expect(page.locator('.player-splits')).toBeVisible()
+  if (info.project.name === 'desktop') {
+    await btn(page.locator('.tab-bar'), 'Home').click()
+    await page.locator('.leader .rank-row[data-form-player=p0]').hover()
+    const hint = page.locator('.form-hint')
+    await expect(hint).toContainText('Recent form')
+    await page.keyboard.press('Escape')
+    await expect(hint).toBeHidden()
+  }
+})
+test('a first visit is quiet and one or more new awards show once on this browser', async ({ page }) => {
+  await page.goto('/#demo')
+  await expect(page.locator('.target-strip')).toBeVisible()
+  const key = await page.evaluate(() =>
+    Object.keys(localStorage).find((k) => k.startsWith('riot:earned:')),
+  )
+  expect(key).toBeTruthy()
+  await expect(page.locator('.unlock-note')).toHaveCount(0)
+  // Recreate the local baseline from before the latest award, leaving all game data alone.
+  await page.evaluate(
+    (k) => localStorage.setItem(k!, localStorage.getItem(k!)!.split(',').slice(1).join(',')),
+    key,
+  )
+  await page.reload()
+  await expect(page.locator('.unlock-note')).toContainText('Badge unlocked')
+  await page.locator('.see-unlock').click()
+  await expect(page.locator('.badge-hero h2')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('.badge-hero h2')).toBeVisible()
+  await expect(page.locator('.unlock-note')).toHaveCount(0)
+})
+
+test('Wrapped privacy covers the image and recap text. Explicit story playback pauses and returns to the same slide', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true })
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          ;(window as any).clip = text
+        },
+      },
+    })
+  })
+  await page.goto('/#demo/wrapped')
+  await btn(page, 'Yearly').click()
+  const chapter = page.getByRole('combobox', { name: 'Choose your highlights' })
+  if ((page.viewportSize()?.width ?? 0) <= 740) {
+    await expect(page.locator('.wrapped-list')).toBeHidden()
+    await chapter.selectOption('1')
+  } else {
+    await expect(chapter).toBeHidden()
+    await page.locator('.wrapped-list button').nth(1).click()
+  }
+  await expect(page.locator('.story-sheet b').first()).toHaveText('Most wins')
+  const identity = page.getByRole('switch', { name: 'Names and avatars' })
+  await expect(identity).toHaveAttribute('aria-checked', 'true')
+  await identity.click()
+  await expect(page.locator('.story-sheet .face-link')).toHaveCount(0)
+  await btn(page, 'Share recap').click()
+  const text = await page.evaluate(() => (window as any).clip)
+  expect(text).toContain('Player 1')
+  expect(text).not.toMatch(/Maya|Finn|Ruby|Jay|Nico|Max|Zoe|Liv|Thursday Club/)
+  await btn(page, 'Play Wrapped').click()
+  const dialog = page.getByRole('dialog', { name: 'Play Wrapped' })
+  await expect(dialog).toBeVisible()
+  await btn(dialog, 'Play').click()
+  await expect(btn(dialog, 'Pause')).toBeVisible()
+  await btn(dialog, 'Pause').click()
+  await btn(dialog, 'Next').click()
+  const title = await dialog.locator('h2').innerText()
+  await expect(dialog).toContainText('Player 1')
+  await expect(dialog.locator('.face-link')).toHaveCount(0)
+  await btn(dialog, 'Close').click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.story-sheet b').first()).toHaveText(title)
+  await identity.click()
+  await btn(page, 'Play Wrapped').click()
+  await btn(dialog, 'Play').click()
+  await expect(dialog.locator('h2')).toHaveText(title, { timeout: 11000 })
+  await btn(dialog, 'Pause').click()
+  await expect(dialog.locator('.face-link').first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.story-sheet b').first()).toHaveText(title)
+})

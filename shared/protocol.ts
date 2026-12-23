@@ -20,6 +20,7 @@ export type Reply = {
   board?: Board
   preview?: Partial<Booking>
   checkBooking?: boolean
+  editingKit?: import('./identity.js').SquadKit
   audio?: string[]
   sync?: {
     after: number

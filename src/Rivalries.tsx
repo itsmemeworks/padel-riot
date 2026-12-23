@@ -35,6 +35,7 @@ type GridProps = {
   select: (value: Versus) => void
   afterComparison?: (pair: Versus) => ReactNode
   paused?: boolean
+  inApp?: boolean
 }
 
 function lineLabel(a: string, b: string, r: Stats, partners: boolean) {
@@ -394,7 +395,6 @@ const bands = (r: Stats) =>
                     : 6
       ]
     : ''
-const pageSize = 8
 export function RivalryGrid({
   g,
   games,
@@ -403,6 +403,7 @@ export function RivalryGrid({
   select,
   afterComparison,
   paused = false,
+  inApp = false,
 }: GridProps) {
   const { a, b, partners } = value
   const [preview, previewPair] = useState<Versus>()
@@ -415,17 +416,34 @@ export function RivalryGrid({
   }
   useEffect(() => () => clearTimeout(pending.current), [])
   const hovered = preview && preview.partners === partners ? preview : value
+  const [pageSize, resize] = useState(8)
   const [page, setPage] = useState(() =>
     Math.max(0, Math.floor(members.findIndex((m) => m.id === b) / pageSize)),
   )
   const pages = Math.ceil(members.length / pageSize)
   useEffect(() => {
     // Player selectors and the top-pairs list can pick an opponent on another page.
-    setPage(Math.max(0, Math.floor(members.findIndex((p) => p.id === b) / pageSize)))
-  }, [b])
-  const offset = Math.min(page, pages - 1) * pageSize
+    const index = members.findIndex((p) => p.id === b)
+    setPage((previous) => {
+      const start = Math.max(0, Math.min(previous * pageSize, members.length - pageSize))
+      return previous < pages && index >= start && index < start + pageSize
+        ? previous
+        : Math.max(0, Math.floor(index / pageSize))
+    })
+  }, [b, pageSize, members.length, pages])
+  const offset = Math.min(Math.max(0, members.length - pageSize), Math.min(page, pages - 1) * pageSize)
   const cols = members.slice(offset, offset + pageSize)
   const focusRef = useRef<HTMLTableElement>(null)
+  useEffect(() => {
+    const table = focusRef.current
+    if (!inApp || !table || !window.ResizeObserver) return
+    const observe = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width
+      if (width) resize(width >= 460 ? 8 : width >= 317 ? 6 : 5)
+    })
+    observe.observe(table)
+    return () => observe.disconnect()
+  }, [inApp])
   const values = useMemo(
     () =>
       members.map((p) =>
@@ -449,6 +467,7 @@ export function RivalryGrid({
       x += dr
       y += dc
     }
+    if (x < 0 || y < 0 || x >= members.length || y >= cols.length) return
     const next = t.rows[x + 1]?.cells[y + 1]?.querySelector('button')
     if (next) {
       next.focus()
@@ -456,8 +475,14 @@ export function RivalryGrid({
     }
   }
   return (
-    <div className="duel-layout">
-      <div className="duel-table">
+    <div className={'duel-layout' + (inApp ? ' detailed-matrix' : '')}>
+      <div className={'duel-table' + (inApp ? ' card' : '')}>
+        {inApp && (
+          <h2>
+            <Grid3x3 />
+            {tr('Win rates')}
+          </h2>
+        )}
         <div className="grid-switch">
           <Tabs
             label={tr('Grid mode')}
@@ -473,7 +498,7 @@ export function RivalryGrid({
           />
           <div>
             <Grid3x3 size={17} />
-            {partners ? tr('Pair wins') : tr('Head-to-head')}
+            {tr('Win % · Matches')}
           </div>
         </div>
         {pages > 1 && (
@@ -517,6 +542,11 @@ export function RivalryGrid({
               {cols.map((q) => (
                 <th key={q.id} scope="col" className={q.id === hovered.b ? 'aim-col' : ''}>
                   <PlayerLink group={g} id={q.id} size={33} faceOnly />
+                  {inApp && (
+                    <b>
+                      <PlayerLink group={g} id={q.id} />
+                    </b>
+                  )}
                 </th>
               ))}
             </tr>
@@ -537,7 +567,7 @@ export function RivalryGrid({
                   if (!r)
                     return (
                       <td key={q.id}>
-                        <div className="no-pair">/</div>
+                        <div className="no-pair">·</div>
                       </td>
                     )
                   const hot = p.id === hovered.a && q.id === hovered.b
@@ -549,10 +579,14 @@ export function RivalryGrid({
                       <button
                         type="button"
                         tabIndex={p.id === row && q.id === first ? 0 : -1}
-                        aria-label={lineLabel(p.name, q.name, r, partners)}
+                        aria-label={
+                          lineLabel(p.name, q.name, r, partners) +
+                          (r.total ? ' · ' + r.rate + '% · ' + tr('{0} matches', r.total) : '')
+                        }
                         aria-pressed={pinned}
                         className={r.total ? 'heat-cell' : 'heat-cell empty'}
                         style={{ '--cell': bands(r), '--n': i + j } as CSSProperties}
+                        data-band={r.total ? Math.min(5, Math.floor(r.rate / 17)) : undefined}
                         onKeyDown={(e) => keyMove(e, i, j)}
                         onPointerMove={(e) => {
                           // Scrolling the grid under a stationary cursor fires pointerenter.
@@ -580,7 +614,14 @@ export function RivalryGrid({
                           select(pick)
                         }}
                       >
-                        {r.total ? r.wins : '–'}
+                        {r.total ? (
+                          <>
+                            <span>{r.rate}%</span>
+                            <small>{r.total}</small>
+                          </>
+                        ) : (
+                          '–'
+                        )}
                       </button>
                     </td>
                   )
@@ -590,10 +631,18 @@ export function RivalryGrid({
           </tbody>
         </table>
         <div className="matrix-note">
-          <span>{partners ? tr('Wins together') : tr('Row wins vs column')}</span>
+          <span>{partners ? tr('As partners') : tr('Row wins vs column')}</span>
           <span aria-label={tr('Colour shows win rate')}>
             <b>0%</b>
-            <i />
+            {inApp ? (
+              <span className="heat-legend">
+                {[0, 1, 2, 3, 4, 5].map((n) => (
+                  <i key={n} data-band={n} />
+                ))}
+              </span>
+            ) : (
+              <i />
+            )}
             <b>100%</b>
           </span>
         </div>

@@ -57,7 +57,7 @@ export function PlayerLink({
       type="button"
       className={'person-link ' + (faceOnly ? 'face-link ' : '') + className}
       aria-label={faceOnly ? label : undefined}
-      title={id === g.owner ? label + ' · ' + tr('Squad admin') : label}
+      data-form-player={id}
       onClick={() => session.go('player/' + id)}
     >
       {size > 0 && <Avatar size={size} p={p} decorative form={form} />}

@@ -1,3 +1,6 @@
+import { RunWatch } from './RunWatch'
+import { nextTarget } from '../shared/badges.js'
+import { BadgeArt } from './Prizes'
 import { MomentLink } from './MomentLink'
 import { ChatButton } from './ChatEntry'
 import { PlayerNames, AdminMark } from './PlayerLink'
@@ -8,13 +11,11 @@ import { courtLabel } from './display.js'
 import { locale, tr, phrase } from './language'
 import {
   Activity,
-  Award,
   CalendarCheck,
   CalendarDays,
   Check,
   CheckCircle2,
   Clock,
-  Flame,
   MapPin,
   Plus,
   RefreshCw,
@@ -167,12 +168,13 @@ export function Table({
       {rows.map((s, i) => (
         <button
           key={s.id}
+          data-form-player={s.id}
           className={'rank-row touch ' + (s.id === me ? 'mine' : '')}
           onClick={() => (click ? click(s.id) : go('player/' + s.id))}
         >
           <span>{i + 1}</span>
           <span className="person">
-            <Avatar p={player(g, s.id)} size={32} form={s.form} />
+            <Avatar p={player(g, s.id)} size={32} decorative />
             <b>
               {name(g, s.id)}
               <AdminMark id={s.id} />
@@ -266,7 +268,13 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
         {phrase('Matches played since the last turn out{0}.', m ? ' ' + tr('before this booking') : '')}
       </p>
       {order.slice(0, full ? undefined : 5).map((r) => (
-        <button type="button" className="rot-row touch" key={r.id} onClick={() => go('player/' + r.id)}>
+        <button
+          type="button"
+          className="rot-row touch"
+          data-form-player={r.id}
+          key={r.id}
+          onClick={() => go('player/' + r.id)}
+        >
           <Avatar p={player(g, r.id)} size={30} />
           <b>
             {name(g, r.id)}
@@ -286,53 +294,16 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
     </section>
   )
 }
-function OnForm({ rows }: { rows: Stats[] }) {
-  const { g, go } = useClub()
-  const top = [...rows].sort((a, b) => b.streak - a.streak || b.peak - a.peak)[0]
-  const cold = [...rows].sort((a, b) => a.streak - b.streak)[0]
-  if (!top) return null
-  return (
-    <section className="card form-card">
-      <div className="card-head">
-        <h2>
-          <Flame />
-          {tr('Form watch')}
-        </h2>
-        <button className="plain" onClick={() => go('stats/records')}>
-          {tr('Records')}
-        </button>
-      </div>
-      {[top, cold]
-        .filter((s, i) => (i === 0 ? s.streak > 0 : s.streak < 0))
-        .map((s) => (
-          <button className="form-line touch" key={s.id} onClick={() => go('player/' + s.id)}>
-            <Avatar p={player(g, s.id)} size={38} />
-            <div>
-              <b>
-                {name(g, s.id)}
-                <AdminMark id={s.id} /> · {Math.abs(s.streak)} {s.streak > 0 ? tr('won') : tr('lost')}
-              </b>
-              <small>
-                {s.streak > 0
-                  ? s.streak === s.peak
-                    ? tr('One more for a new best')
-                    : tr('Best run · {0}', s.peak)
-                  : s.streak === -s.worst
-                    ? tr('Time to break the streak')
-                    : tr('Longest skid · {0}', s.worst)}
-              </small>
-            </div>
-            <FormDots values={s.form} />
-          </button>
-        ))}
-      {!top.streak && !cold.streak && <p>{tr('All even after the last matches.')}</p>}
-    </section>
-  )
-}
 export function Home() {
   const { g, games, now, me, go, admin, board, demo } = useClub()
   const [seed, shuffleGreeting] = useState(() => Math.floor(Math.random() * 99999))
-  const joke = quip(g, me, seed)
+  const lines = [
+    tr('One more lob. Then you can smash it.'),
+    tr('That was going out. Probably.'),
+    tr('The glass is on your side. Usually.'),
+    tr('Last one in brings the balls.'),
+  ]
+  const joke = quip(g, me, seed) || lines[seed % lines.length]
   const list = upcoming(g),
     next = list.find((m) => m.starts >= now) || list.at(-1)
   const pending = g.games.filter(
@@ -344,36 +315,34 @@ export function Home() {
   )
   const rows = leaderboard(active(g), games)
   const badges = targets(g, me, now)
-  const target = badges.filter((t) => !t.earned).sort((a, b) => b.fraction - a.fraction)[0]
+  const target = nextTarget(badges, g.players.find((p) => p.id === me)?.pin)
   const c = currentCup(g, now)
   const count = active(g).length
   return (
     <>
       <Page
         title={hello(g, me, seed)}
+        eyebrow={
+          !g.settings.capacity
+            ? g.name + ' · ' + tr('{0} players', count)
+            : tr('{0} · {1} of {2} players', g.name, count, g.settings.capacity)
+        }
         subtitle={
-          joke || g.style?.greetings.length ? (
-            <span className="club-line">
-              {joke ||
-                (!g.settings.capacity
-                  ? g.name + ' · ' + tr('{0} players', count)
-                  : tr('{0} · {1} of {2} players', g.name, count, g.settings.capacity))}
-              {((g.style?.lines.length ?? 0) > 1 || (g.style?.greetings.length ?? 0) > 1) && (
-                <button
-                  type="button"
-                  className="shuffle-line"
-                  aria-label={tr('Shuffle greeting')}
-                  onClick={() => shuffleGreeting(seed + 1)}
-                >
-                  <Shuffle size={16} />
-                </button>
-              )}
+          <span className="club-line">
+            <span key={seed} aria-live="polite">
+              {joke}
             </span>
-          ) : !g.settings.capacity ? (
-            g.name + ' · ' + tr('{0} players', count)
-          ) : (
-            tr('{0} · {1} of {2} players', g.name, count, g.settings.capacity)
-          )
+            {(g.style?.lines.length !== 1 || (g.style?.greetings.length ?? 0) > 1) && (
+              <button
+                type="button"
+                className="shuffle-line"
+                aria-label={tr('Shuffle greeting')}
+                onClick={() => shuffleGreeting(seed + 1)}
+              >
+                <Shuffle size={16} />
+              </button>
+            )}
+          </span>
         }
         action={
           <button className="btn primary" onClick={() => go('book')}>
@@ -451,28 +420,38 @@ export function Home() {
             </section>
           )}
           {target && (
-            <button
-              className="card target-strip span-all touch"
-              onClick={() => go('achievements/' + me)}
-            >
+            <div className="card target-strip span-all touch">
               <div className="mini-medal">
-                <Award />
+                <BadgeArt index={target.art} />
               </div>
               <div>
-                <b>{tr(target.title)}</b>
-                <small>{tr(target.desc)}</small>
+                <b>
+                  <button
+                    className="open-goal"
+                    onClick={() => go('achievements/' + me + '/' + target.art)}
+                  >
+                    {tr(target.title)}
+                  </button>
+                </b>
+                <small>{tr(target.desc, target.target)}</small>
               </div>
               <div className="goal-progress">
                 <div className="side-by">
-                  <small>{tr('Next badge')}</small>
+                  <small>
+                    {g.players.find((p) => p.id === me)?.pin === target.key
+                      ? tr('Pinned')
+                      : tr('Next badge')}
+                  </small>
                   <b>
                     {target.count} / {target.target}
                   </b>
                 </div>
                 <Meter value={target.fraction} />
               </div>
-              <b className="pop">{tr('Achievements')}</b>
-            </button>
+              <button className="pop" onClick={() => go('achievements/' + me)}>
+                {tr('Achievements')}
+              </button>
+            </div>
           )}
           <section className="card">
             <div className="card-head">
@@ -511,7 +490,7 @@ export function Home() {
               <p>{tr('Your results will appear here after the first score is confirmed.')}</p>
             )}
           </section>
-          {!!games.length && <OnForm rows={rows} />}
+          {!!games.length && <RunWatch />}
           <MomentLink
             scene="cup"
             title={c ? c.title : tr('Play for the Cup')}

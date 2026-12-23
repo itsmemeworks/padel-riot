@@ -35,7 +35,7 @@ import {
 } from 'lucide-react'
 import { exampleGroup, examples, sampleHistory } from '../shared/demo.js'
 import { counts, player, name, names, type Group, type Game } from './display.js'
-import { leaderboard, duos, predictPoints, record } from '../shared/stats.js'
+import { leaderboard, duos, predictPoints, record, targets } from '../shared/stats.js'
 import { shuffle } from '../shared/rotation.js'
 import { Avatar, Ball, Brand, Burst, FormDots, Stack, useReducedMotion } from './ui.js'
 import { PhoneShow, Theatre, ShowStage, useLoop, useVisible } from './Theatre'
@@ -43,7 +43,7 @@ import { MatchDay } from './MatchDay'
 import { TimeSample, type EarlyPoll } from './TimeSample'
 import { SetReplay } from './SetReplay'
 import { ThursdayChat, sampleLink } from './ThursdayChat'
-import { GoldCup, MedalArt } from './Prizes'
+import { BadgeArt, GoldCup } from './Prizes'
 import { Replay } from './Replay'
 import { RivalryGrid, type Versus } from './Rivalries'
 import { beat, enableSound } from './sound'
@@ -51,7 +51,8 @@ import { beat, enableSound } from './sound'
 function hostedLink(site: string, page: 'app' | 'create' | 'hosting') {
   return site + languageQuery() + (page === 'app' ? '' : '#' + page)
 }
-const club = sampleHistory(1797508800000)
+const demoTime = 1797508800000
+const club = sampleHistory(demoTime)
 const table = leaderboard(club.players, club.games)
 const recent = club.games[0]
 const duets = duos(club.players, club.games)
@@ -552,6 +553,7 @@ export function Landing({
           />
           <MatchDay g={club} m={recent} />
           <Season paused={frozen} />
+          <BadgeChallenge sound={sound} paused={frozen} />
           {showcase && <Hosting />}
           <FAQ />
           <section className="close-out">
@@ -808,6 +810,22 @@ function Numbers({ paused }: { paused: boolean }) {
           </p>
         </div>
         <Replay g={club} games={club.games} members={club.players} auto paused={paused} focus="p0" />
+        <div className="stats-trail">
+          {(
+            [
+              [ChartNoAxesColumn, tr('By month'), '#demo/stats'],
+              [Users, tr('Team matchups'), '#demo/stats/teams'],
+              [Gauge, tr('Who’s carrying who?'), '#demo/stats/carry'],
+              [Flame, tr('Squad records'), '#demo/stats/records'],
+            ] as const
+          ).map(([Icon, title, href]) => (
+            <a href={href} key={href}>
+              <Icon aria-hidden size={19} />
+              <b>{title}</b>
+              <ChevronRight aria-hidden size={16} />
+            </a>
+          ))}
+        </div>
       </div>
     </section>
   )
@@ -1119,7 +1137,7 @@ function Season({ paused }: { paused: boolean }) {
             ) : page === 1 ? (
               <div className="poster streak-poster" key="s">
                 <small>{tr('PERSONAL BEST · MAYA')}</small>
-                <MedalArt />
+                <BadgeArt index={3} />
                 <Burst />
                 <span>{tr('HOT HANDS')}</span>
                 <b>
@@ -1323,6 +1341,10 @@ function Hosting() {
     [Medal, tr('Achievements'), '#demo/achievements/p0'],
     [Flame, tr('Wrapped'), '#demo/wrapped'],
     [Palette, tr('Squad style'), '#demo/style'],
+    [ChartNoAxesColumn, tr('Overall scores'), '#demo/stats'],
+    [Users, tr('Team matchups'), '#demo/stats/teams'],
+    [Gauge, tr('Who’s carrying who?'), '#demo/stats/carry'],
+    [Medal, tr('Squad records'), '#demo/stats/records'],
   ] as const
   return (
     <section className="frame hosting arrive" id="hosting" aria-labelledby="hosting-heading">
@@ -1484,6 +1506,95 @@ function FAQ() {
             </p>
           </details>
         ))}
+      </div>
+    </section>
+  )
+}
+
+// A local what-if based on the same confirmed matches and targets as the
+// interactive demo. It never writes to a squad or awards a badge.
+function BadgeChallenge({ sound, paused }: { sound: boolean; paused: boolean }) {
+  const goals = useMemo(() => targets(club, club.owner, demoTime), [])
+  const goal = goals.find((b) => b.key === 'nemesis-15')!
+  const [winner, pick] = useState('')
+  const reduced = useReducedMotion()
+  const hero = player(club, club.owner)!,
+    opponent = player(club, goal.partner!)!
+  const won = winner === hero.id
+  const n = won ? goal.target : goal.count
+  function choose(id: string) {
+    pick(id)
+    if (sound && !paused) beat(id === hero.id ? 'payoff' : 'land')
+  }
+  return (
+    <section className="badge-challenge frame arrive" id="targets" aria-labelledby="next-badge">
+      <div className="challenge-copy">
+        <div className="label">
+          <Medal />
+          {tr('Personal bests')}
+        </div>
+        <h2 id="next-badge">{tr('One win away.')}</h2>
+        <p>
+          {tr(
+            'Maya has beaten Liv {0} times. One more win earns her a badge. Who wins the next match?',
+            goal.count,
+          )}
+        </p>
+        <a href="#demo/achievements/p0" className="match-demo">
+          {tr('Explore all {0} badges', goals.length)}
+          <ChevronRight aria-hidden size={18} />
+        </a>
+      </div>
+      <div className="challenge-play" data-state={won ? 'win' : winner ? 'miss' : 'ready'}>
+        <div className="challenge-worthy">
+          <div className="challenge-award" key={winner}>
+            <BadgeArt index={goal.art} />
+            {won && !paused && !reduced && <Burst count={22} />}
+          </div>
+          <div>
+            <small>{tr(goal.family)}</small>
+            <h3>{tr(goal.title)}</h3>
+            <div className="challenge-count">
+              <span aria-hidden>
+                {Array.from({ length: goal.target }, (_, i) => (
+                  <i key={i} className={i < n ? 'on' : ''} />
+                ))}
+              </span>
+              <b>
+                {n} / {goal.target}
+              </b>
+            </div>
+            <div className="challenge-caption" role="status">
+              {won ? (
+                <>
+                  <Check size={18} />
+                  {tr('Badge unlocked')}
+                </>
+              ) : winner ? (
+                tr('Liv wins. The badge can wait.')
+              ) : (
+                tr(goal.desc, goal.target)
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="challenge-vote">
+          {[hero, opponent].map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={winner === p.id}
+              onClick={() => (winner === p.id ? pick('') : choose(p.id))}
+            >
+              <Avatar p={p} decorative size={35} />
+              {p.name}
+              {winner === p.id && <Check aria-hidden size={17} />}
+            </button>
+          ))}
+          <button type="button" aria-label={tr('Reset')} disabled={!winner} onClick={() => pick('')}>
+            <RotateCcw size={18} />
+          </button>
+        </div>
       </div>
     </section>
   )

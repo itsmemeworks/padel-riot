@@ -1,27 +1,37 @@
+import { highlights } from '../shared/highlights.js'
+import { StatCard, StatsScope } from './StatCard'
+import { frequencies, ledger, type Unit } from '../shared/season.js'
 import { MemberSafety } from './Safety'
 import { comparison, place } from '../shared/match-story.js'
 import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
 import { locale, tr, phrase } from './language'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useMemo, useState, type ReactNode } from 'react'
 import { face, fit, png, portraits, type Face } from './cards'
 import { ImageActions } from './ScoreCard'
 import { useArt } from './useCardArt'
 import {
+  Play,
+  Pause,
+  X,
+  ChevronLeft,
+  RotateCcw,
   Activity,
   Award,
   ChartNoAxesColumn,
   ChevronRight,
   Download,
-  Flame,
   HeartHandshake,
+  Pin,
+  PinOff,
+  BadgeCheck,
+  CalendarRange,
   Medal,
-  Star,
-  Target,
   Trophy,
   Users,
   Zap,
 } from 'lucide-react'
 import {
+  confirmed,
   upcoming,
   startLabel,
   localTime,
@@ -45,10 +55,18 @@ import {
   carry,
   duos,
   targets,
-  recap,
 } from '../shared/stats.js'
 import { exportCSV } from '../shared/csv.js'
-import { MedalArt } from './Prizes'
+import { BadgeArt } from './Prizes'
+import {
+  PairHistory,
+  Monthly,
+  TeamBattles,
+  PlayerBreakdown,
+  DuoRuns,
+  MatchRecords,
+  CarryLeague,
+} from './Season'
 import { Replay } from './Replay'
 import { RivalryGrid } from './Rivalries'
 import { Page } from './Club'
@@ -56,6 +74,8 @@ import { Table, Result } from './Home'
 import { IntroPhoto } from './Photo'
 import { useClub } from './context'
 import {
+  Toggle,
+  useReducedMotion,
   Avatar,
   FormDots,
   Stack,
@@ -84,7 +104,12 @@ function Overview({ rows, games }: { rows: Line[]; games: Game[] }) {
       </div>
       <div>
         <strong>{Math.round(games.reduce((n, m) => n + m.minutes, 0) / 60)}</strong>
-        <small>{tr('Hours booked')}</small>
+        <small>
+          <span className="full-stat">{tr('Hours booked')}</span>
+          <span className="compact-stat" title={tr('Hours booked')}>
+            {tr('Hours')}
+          </span>
+        </small>
       </div>
       <div>
         {top?.streak > 0 ? (
@@ -94,7 +119,10 @@ function Overview({ rows, games }: { rows: Line[]; games: Game[] }) {
               {phrase('{0}W', top.streak)}
             </strong>
             <small>
-              <PlayerLink id={top.id}>{phrase('{0} on form', name(g, top.id))}</PlayerLink>
+              <PlayerLink id={top.id}>
+                <span className="full-stat">{phrase('{0} on form', name(g, top.id))}</span>
+                <span className="compact-stat">{tr('Streak')}</span>
+              </PlayerLink>
             </small>
           </>
         ) : (
@@ -205,15 +233,9 @@ function RankHistory({ games, members }: { games: Game[]; members: Player[] }) {
 function ResultsGrid({ games, members, rows }: { games: Game[]; members: Player[]; rows: Line[] }) {
   const { me } = useClub()
   const [selected, select] = useState(me),
-    [units, set] = useState('matches')
+    [units, set] = useState<Unit>('matches')
   const entry = record(games, selected)
-  const totals = rows
-    .map((r) => ({
-      id: r.id,
-      won: units === 'matches' ? r.wins : units === 'sets' ? r.setsFor : r.gamesFor,
-      lost: units === 'matches' ? r.losses : units === 'sets' ? r.setsAgainst : r.gamesAgainst,
-    }))
-    .sort((a, b) => b.won - a.won)
+  const totals = rows.map((r) => ledger(r, units)).sort((a, b) => b.won - a.won)
   return (
     <>
       <div className="dashboard">
@@ -225,6 +247,13 @@ function ResultsGrid({ games, members, rows }: { games: Game[]; members: Player[
             </h2>
           </div>
           <Table rows={rows} />
+          <StatCard
+            subject={tr('Leaderboard')}
+            ids={rows.filter((r) => r.total).map((r) => r.id)}
+            scores={rows.filter((r) => r.total).map((r) => r.rate + '%')}
+            figure=""
+            detail={tr('Win rate') + ' · ' + counted(games.length, 'match', 'matches')}
+          />
           <small className="help">
             {tr('Ranked by win rate, then wins, set difference and game difference.')}
           </small>
@@ -261,31 +290,36 @@ function ResultsGrid({ games, members, rows }: { games: Game[]; members: Player[
               ]}
             />
           </div>
-          <div className="numbers-row legend">
+          <div className="numbers-row overall legend">
             <span>{tr('Player')}</span>
+            <b>{tr('Played')}</b>
             <b>{tr('Won')}</b>
             <b>{tr('Lost')}</b>
             <b>±</b>
+            <b>%</b>
           </div>
           {totals.map((t) => (
-            <div key={t.id} className="numbers-row">
-              <PlayerLink id={t.id} className="person" size={29} />
+            <div key={t.id} className="numbers-row overall">
+              <PlayerLink id={t.id} className="person" size={29} showForm />
+              <b>{t.total}</b>
               <b>{t.won}</b>
               <b>{t.lost}</b>
-              <b>{px(t.won - t.lost)}</b>
+              <b>{px(t.diff)}</b>
+              <b>{t.total ? t.rate + '%' : '–'}</b>
             </div>
           ))}
           {units === 'games' && <small>{tr('Match tie-break points are excluded.')}</small>}
         </section>
+        <Monthly games={games} members={members} />
       </div>
     </>
   )
 }
-function Compare({ members, games }: { members: Player[]; games: Game[] }) {
+function Compare({ members, games, partners }: { members: Player[]; games: Game[]; partners: boolean }) {
   const { g, me } = useClub()
   const [a, setA] = useState(me),
     [b, setB] = useState(members.find((p) => p.id !== me)?.id || '')
-  const [mode, choose] = useState('foes')
+  const [mode, choose] = useState(partners ? 'partners' : 'foes')
   if (!b || members.length < 2) return <p>{tr('Invite a second player to compare.')}</p>
   const results = carry(games, a, b)
   const friends = mode === 'partners'
@@ -296,6 +330,7 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
   return (
     <>
       <RivalryGrid
+        inApp
         key={members.map((p) => p.id).join(',')}
         g={g}
         games={games}
@@ -378,8 +413,22 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
                     r.gamesAgainst,
                   )}
                 </p>
-                <Share
-                  credit
+                <StatCard
+                  ids={[a, b]}
+                  subject={friends ? tr('Partnership') : tr('Head-to-head')}
+                  duel={!friends}
+                  figure={friends ? tr('{0}% together', r.rate) : r.wins + ' – ' + r.losses}
+                  detail={
+                    counted(r.total, 'match', 'matches') +
+                    ' · ' +
+                    tr(
+                      'Sets {0}–{1} · Games {2}–{3}',
+                      r.setsFor,
+                      r.setsAgainst,
+                      r.gamesFor,
+                      r.gamesAgainst,
+                    )
+                  }
                   text={
                     g.name +
                     '\n' +
@@ -440,15 +489,13 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
             </section>
           )}
           {!!r.total && (
-            <section className="card">
-              <h2>{tr('Recent meetings')}</h2>
-              {r.played
-                .slice(-5)
-                .reverse()
-                .map((m) => (
-                  <Result m={m} key={m.id} />
-                ))}
-            </section>
+            <PairHistory
+              key={a + '|' + b + '|' + friends}
+              games={r.played}
+              a={a}
+              b={b}
+              friends={friends}
+            />
           )}
         </div>
         <section className="card">
@@ -493,6 +540,7 @@ function Compare({ members, games }: { members: Player[]; games: Game[] }) {
           ))}
         </section>
       </div>
+      <DuoRuns games={games} members={members} />
     </>
   )
 }
@@ -500,6 +548,7 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
   const { g, go } = useClub()
   const keys = [
     'peak',
+    'streak',
     'worst',
     'comebacks',
     'deciders',
@@ -510,6 +559,7 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
   ] as const
   const titles = [
     tr('Longest winning run'),
+    tr('Current winning run'),
     tr('Longest losing run'),
     tr('Comeback wins'),
     tr('Deciding sets won'),
@@ -518,14 +568,7 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
     tr('6–0 sets won'),
     tr('Minutes booked'),
   ]
-  const hist = new Map<string, number>()
-  for (const m of games)
-    for (const [i, set] of m.score!.sets.entries()) {
-      if (i === 2 && m.score!.tiebreak) continue
-      const label = Math.max(...set) + '–' + Math.min(...set)
-      hist.set(label, (hist.get(label) || 0) + 1)
-    }
-  const all = [...hist.entries()].sort((a, b) => b[1] - a[1]),
+  const all = frequencies(games),
     total = all.reduce((s, r) => s + r[1], 0)
   return (
     <div className="dashboard">
@@ -592,6 +635,7 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
           </div>
         ))}
       </section>
+      <MatchRecords games={games} />
     </div>
   )
 }
@@ -639,8 +683,12 @@ function Picks({ members, games }: { members: Player[]; games: Game[] }) {
           </div>
         ))}
       </div>
-      <Share
-        credit
+      <StatCard
+        subject={tab === 'bench' ? tr('From the bench') : tr('Prediction league')}
+        ids={rows.filter((r) => r.total).map((r) => r.id)}
+        scores={rows.filter((r) => r.total).map((r) => r.points + ' ' + tr('Pts'))}
+        figure=""
+        detail={tr('Prediction league') + ' · ' + counted(games.length, 'match', 'matches')}
         text={
           g.name +
           ' · ' +
@@ -673,7 +721,7 @@ function PersonalResults({ matches }: { matches: Game[] }) {
     </>
   )
 }
-function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
+function PlayerPage({ id, entry: r, games }: { id: string; entry: Line; games: Game[] }) {
   const { g, now, go, admin, me, demo } = useClub()
   const person = player(g, id)
   const sample = comparison(r)
@@ -777,8 +825,13 @@ function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
           <Award />
           {phrase('{0} / {1} badges', goals.filter((t) => t.earned).length, goals.length)}
         </button>
-        <Share
-          credit
+        <StatCard
+          ids={[id]}
+          subject={tr('Player stats')}
+          figure={tr('{0}% win rate', r.rate)}
+          detail={
+            counted(r.total, 'match', 'matches') + ' · ' + tr('Best {0}W · Worst {1}L', r.peak, r.worst)
+          }
           text={tr(
             '{0}\n{1} · {2} from {3}\n{4}% win rate · Best streak of {5}',
             g.name,
@@ -813,6 +866,7 @@ function PlayerPage({ id, entry: r }: { id: string; entry: Line }) {
             ))}
           </div>
         )}
+        {games.length > 0 && <PlayerBreakdown games={games} who={id} />}
         <h2>{tr('Results')}</h2>
         {r.total ? (
           <PersonalResults key={id + '-' + r.total} matches={r.played} />
@@ -837,95 +891,172 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
     .sort()
     .reverse()
   const chosen = period.length === 4 && period !== 'year' && !years.includes(period) ? 'all' : period
-  const games = selectPeriod(g, chosen, now)
+  const [preview, toggle] = useState(false)
+  const canPreview = !id && tab !== 'picks'
+  const scope =
+    chosen === 'all'
+      ? tr('All time')
+      : chosen === 'year'
+        ? tr('This year')
+        : chosen === '30'
+          ? tr('30 days')
+          : chosen === '90'
+            ? tr('90 days')
+            : chosen
+  const games = selectPeriod(g, chosen, now, canPreview && preview)
+  const show = tab === 'teams' ? 'rivals' : tab === 'carry' ? 'pairs' : tab
+  const reviews = games.filter((m) => !confirmed(m, now)).length
   const members = g.players.filter((p) => !p.retired || games.some((m) => m.slots.includes(p.id)))
   const rows = leaderboard(members, games)
   return (
-    <Page
-      back={!!id}
-      title={id ? tr('Player stats') : tr('Stats')}
-      action={
-        <Select
-          label={tr('Stats period')}
-          value={chosen}
-          options={[
-            ['all', tr('All time')],
-            ['year', tr('This year')],
-            ['90', tr('90 days')],
-            ['30', tr('30 days')],
-            ...years.map((y) => [y as Period, y] as const),
-          ]}
-          onChange={(n) => {
-            select(n)
-            try {
-              sessionStorage.setItem('period:' + g.id, n)
-            } catch {}
-          }}
-        />
-      }
-    >
-      {!id ? (
-        <>
-          <Overview rows={rows} games={games} />
-          <div className="toolbar">
-            <Tabs
-              label={tr('Stats view')}
-              options={[
-                ['players', tr('Players')],
-                ['pairs', tr('Compare')],
-                ['picks', tr('Picks')],
-                ['records', tr('Records')],
-              ]}
-              value={tab}
-              onChange={(t) => go('stats/' + t)}
-            />
-            <div className="button-row">
-              <button className="plain" onClick={() => go('achievements/' + me)}>
-                <Award />
-                {tr('Badges')}
-              </button>
-              <button className="plain" onClick={() => go('wrapped')}>
-                <Zap />
-                {tr('Wrapped')}
-              </button>
-              <button
-                className="plain"
-                disabled={!games.length}
-                onClick={() =>
-                  download(exportCSV(g, games), 'padel-riot-' + chosen + '.csv', 'text/csv')
-                }
-              >
-                <Download />
-                CSV
-              </button>
+    <StatsScope.Provider value={canPreview && preview ? tr('Including reviews') + ' · ' + scope : scope}>
+      <Page
+        back={!!id}
+        title={id ? tr('Player stats') : tr('Stats')}
+        action={
+          <Select
+            label={tr('Stats period')}
+            value={chosen}
+            options={[
+              ['all', tr('All time')],
+              ['year', tr('This year')],
+              ['90', tr('90 days')],
+              ['30', tr('30 days')],
+              ...years.map((y) => [y as Period, y] as const),
+            ]}
+            onChange={(n) => {
+              select(n)
+              try {
+                sessionStorage.setItem('period:' + g.id, n)
+              } catch {}
+            }}
+          />
+        }
+      >
+        {!id ? (
+          <>
+            {tab === 'players' && (
+              <div className="season-summary">
+                <Overview rows={rows} games={games} />
+              </div>
+            )}
+            <div className="stat-launch">
+              {(
+                [
+                  ['stats/picks', Zap, tr('Predictions')],
+                  ['stats/carry', HeartHandshake, tr('Who’s carrying who?')],
+                  ['wrapped', CalendarRange, tr('Wrapped')],
+                  ['achievements/' + me, Award, tr('Badges')],
+                ] as const
+              ).map(([dest, Icon, label]) => (
+                <button
+                  type="button"
+                  key={dest}
+                  className="touch"
+                  aria-pressed={dest === 'stats/' + tab}
+                  onClick={() => go(dest)}
+                >
+                  <span>
+                    <Icon aria-hidden size={19} />
+                  </span>
+                  {label}
+                </button>
+              ))}
             </div>
-          </div>
-          {!games.length ? (
-            <section className="card">
-              <p>
-                {tr(
-                  'No confirmed matches in this period yet. Try a longer period or play a match to get started.',
+            <div className="toolbar season-tools">
+              <Tabs
+                label={tr('Stats view')}
+                options={[
+                  ['players', tr('Players')],
+                  ['pairs', tr('Pairs')],
+                  ['rivals', tr('Head-to-head')],
+                  ['records', tr('Records')],
+                ]}
+                value={show}
+                onChange={(t) => go('stats/' + t)}
+              />
+              <div className="button-row">
+                {canPreview ? (
+                  <button
+                    type="button"
+                    className="verified-filter"
+                    aria-pressed={!preview}
+                    onClick={() => toggle(!preview)}
+                  >
+                    <BadgeCheck size={16} />
+                    {preview ? tr('Including reviews') : tr('Confirmed only')}
+                  </button>
+                ) : (
+                  <span className="verified-filter">
+                    <BadgeCheck size={16} />
+                    {tr('Confirmed only')}
+                  </span>
                 )}
+                <button
+                  className="plain"
+                  disabled={!games.length}
+                  onClick={() =>
+                    download(
+                      exportCSV(g, games),
+                      'padel-riot-' + chosen + (preview && canPreview ? '-preview' : '') + '.csv',
+                      'text/csv',
+                    )
+                  }
+                >
+                  <Download />
+                  {tr('Export CSV')}
+                </button>
+              </div>
+            </div>
+            {canPreview && preview && (
+              <p className="hint season-note" role="status">
+                {tr('{0} under review. Official standings and badges stay unchanged.', reviews)}
               </p>
-            </section>
-          ) : tab === 'pairs' ? (
-            <Compare members={members} games={games} />
-          ) : tab === 'records' ? (
-            <Records rows={rows} games={games} />
-          ) : tab === 'picks' ? (
-            <Picks games={games} members={members} />
-          ) : (
-            <ResultsGrid games={games} members={members} rows={rows} />
-          )}
-        </>
-      ) : (
-        <PlayerPage id={id} entry={record(games, id)} />
-      )}
-    </Page>
+            )}
+            {show === 'rivals' && (
+              <div className="season-mode">
+                <Tabs
+                  label={tr('Head-to-head')}
+                  value={tab}
+                  options={[
+                    ['rivals', tr('Players')],
+                    ['teams', tr('Teams')],
+                  ]}
+                  onChange={(t) => go('stats/' + t)}
+                />
+              </div>
+            )}
+            {!games.length ? (
+              <section className="card">
+                <p>
+                  {tr(
+                    'No confirmed matches in this period yet. Try a longer period or play a match to get started.',
+                  )}
+                </p>
+              </section>
+            ) : tab === 'teams' ? (
+              <TeamBattles games={games} />
+            ) : tab === 'carry' ? (
+              <CarryLeague games={games} members={members} />
+            ) : tab === 'pairs' || tab === 'rivals' ? (
+              <Compare key={tab} members={members} games={games} partners={tab === 'pairs'} />
+            ) : tab === 'records' ? (
+              <Records rows={rows} games={games} />
+            ) : tab === 'picks' ? (
+              <Picks games={games} members={members} />
+            ) : (
+              <ResultsGrid games={games} members={members} rows={rows} />
+            )}
+          </>
+        ) : (
+          <PlayerPage id={id} games={games} entry={record(games, id)} />
+        )}
+      </Page>
+    </StatsScope.Provider>
   )
 }
 export function Achievements({ id, badge }: { id: string; badge?: string }) {
-  const { g, me, go, now } = useClub()
+  const { g, me, go, now, move, busy } = useClub()
   const who = player(g, id) ? id : me
   const key = 'badges:' + g.id + ':' + who
   const [tab, setTab] = useState(() => {
@@ -943,30 +1074,39 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
   }
   const goals = targets(g, who, now),
     earned = goals.filter((t) => t.earned).length
+  const [category, filter] = useState(() => {
+    try {
+      return sessionStorage.getItem(key + ':category') || ''
+    } catch {
+      return ''
+    }
+  })
   const display = goals
     .map((item, i) => ({ ...item, i }))
-    .filter((t) => tab === 'all' || (tab === 'earned' ? t.earned : !t.earned))
+    .filter(
+      (t) =>
+        (!category || t.family === category) &&
+        (tab === 'all' || (tab === 'earned' ? t.earned : !t.earned)),
+    )
+    .sort((a, b) =>
+      tab === 'earned'
+        ? (b.day ?? '').localeCompare(a.day ?? '')
+        : Number(a.earned) - Number(b.earned) ||
+          Number(b.key === player(g, who)?.pin) - Number(a.key === player(g, who)?.pin),
+    )
   const item = goals[Number(badge)]
-  const icons: Record<string, typeof Star> = {
-    ball: Target,
-    star: Star,
-    trophy: Trophy,
-    flame: Flame,
-    bolt: Zap,
-    group: Users,
-  }
   if (item) {
-    const Icon = icons[item.icon]
+    const pinned = player(g, who)?.pin === item.key
     const holders = g.players.filter((p) => targets(g, p.id, now)[Number(badge)].earned).map((p) => p.id)
     return (
       <Page title={tr('Badge details')}>
         <section className="card stack narrow">
           <div className="badge-hero">
             <div className={'badge-emblem ' + (item.earned ? 'earned' : '')}>
-              <MedalArt icon={Icon} tier={item.icon === 'flame' ? 0 : 1 + (Number(badge) % 3)} />
+              <BadgeArt index={item.art} />
             </div>
             <h2>{tr(item.title)}</h2>
-            <p>{tr(item.desc)}</p>
+            <p>{tr(item.desc, item.target)}</p>
             {item.earned && <Burst />}
           </div>
           <div className="side-by">
@@ -974,18 +1114,66 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
               <PlayerLink id={who} />
             </b>
             <span>
-              {item.count} / {item.target}
+              {Math.min(item.count, item.target)} / {item.target}
             </span>
           </div>
           <Meter value={item.fraction} />
+          {!item.earned && who === me && (
+            <button
+              className="btn primary"
+              disabled={busy}
+              onClick={() =>
+                move(
+                  { type: 'pinBadge', key: pinned ? '' : item.key },
+                  pinned ? tr('Unpinned') : tr('Pinned'),
+                )
+              }
+            >
+              {pinned ? <PinOff /> : <Pin />}
+              {pinned ? tr('Unpin') : tr('Pin to Home')}
+            </button>
+          )}
+          {item.game && (
+            <button type="button" className="btn soft" onClick={() => go('match/' + item.game)}>
+              <Medal />
+              {tr('Earned')} · {pretty(item.day!)}
+              <ChevronRight />
+            </button>
+          )}
+          {item.partner && (
+            <div className="side-by">
+              <small>{tr('Best so far')}</small>
+              <PlayerLink id={item.partner} size={28} />
+            </div>
+          )}
+          {!!item.remaining?.length && (
+            <div className="side-by">
+              <small>{tr('Still to go')}</small>
+              <Stack profiles g={g} list={item.remaining} />
+            </div>
+          )}
+          {item.best > item.count && !item.earned && (
+            <p>
+              {tr('Best so far')} · {item.best}
+            </p>
+          )}
           <div className="side-by">
             <b>{holders.length ? tr('Earned by') : tr('No one’s earned this yet.')}</b>
             <Stack profiles g={g} list={holders} />
           </div>
           {item.earned && (
-            <Share
-              credit
-              text={tr('{0} · {1} earned {2}! {3}', g.name, name(g, who), tr(item.title), tr(item.desc))}
+            <StatCard
+              ids={[who]}
+              subject={tr('Achievements')}
+              figure={tr(item.title)}
+              detail={tr(item.desc, item.target)}
+              text={tr(
+                '{0} · {1} earned {2}! {3}',
+                g.name,
+                name(g, who),
+                tr(item.title),
+                tr(item.desc, item.target),
+              )}
             />
           )}
         </section>
@@ -1002,6 +1190,21 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
         </span>
       }
     >
+      <div className="badge-people">
+        {g.players
+          .filter((p) => !p.retired)
+          .map((p) => (
+            <button
+              type="button"
+              key={p.id}
+              aria-pressed={who === p.id}
+              onClick={() => go('achievements/' + p.id)}
+            >
+              <Avatar p={p} size={36} />
+              <span>{p.name}</span>
+            </button>
+          ))}
+      </div>
       <div className="toolbar">
         <Tabs
           label={tr('Show badges')}
@@ -1013,10 +1216,23 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
           value={tab}
           onChange={set}
         />
+        <Select
+          label={tr('Category')}
+          value={category}
+          options={[
+            ['', tr('All categories')],
+            ...[...new Set(goals.map((b) => b.family))].map((s) => [s, tr(s)] as const),
+          ]}
+          onChange={(v) => {
+            filter(v)
+            try {
+              sessionStorage.setItem(key + ':category', v)
+            } catch {}
+          }}
+        />
       </div>
       <div className="badge-grid">
         {display.map((t) => {
-          const Icon = icons[t.icon]
           return (
             <button
               key={t.i}
@@ -1024,11 +1240,16 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
               className="card badge-box touch"
             >
               <div className={'badge-emblem ' + (t.earned ? 'earned' : '')}>
-                <MedalArt icon={Icon} tier={t.icon === 'flame' ? 0 : 1 + (t.i % 3)} />
+                <BadgeArt index={t.art} />
               </div>
               <div>
-                <b>{tr(t.title)}</b>
-                <p>{tr(t.desc)}</p>
+                <b>
+                  {!t.earned && player(g, who)?.pin === t.key && (
+                    <Pin size={16} aria-label={tr('Pinned')} />
+                  )}{' '}
+                  {tr(t.title)}
+                </b>
+                <p>{tr(t.desc, t.target)}</p>
                 <div className="flex">
                   <Meter value={t.fraction} />
                   <small>{t.earned ? tr('Earned') : t.count + ' / ' + t.target}</small>
@@ -1044,6 +1265,7 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
 }
 type Highlight = {
   displayNote?: () => ReactNode
+  masked?: (who: (id: ID) => string) => string
   label: string
   figure: string
   note: string
@@ -1095,8 +1317,184 @@ async function cardImage(slide: Highlight, subtitle: string, squad: string, face
   label(tr('WRAPPED'), 1520, 36)
   return png(c, 'Padel-Riot-Wrapped')
 }
+function RecapShow({
+  slides,
+  sub,
+  page,
+  pick,
+  close,
+  anonymous,
+  alias,
+}: {
+  slides: Highlight[]
+  sub: string
+  page: number
+  pick: (n: number) => void
+  close: () => void
+  anonymous: boolean
+  alias: (id: ID) => string
+}) {
+  const { g, quiet } = useClub()
+  const system = useReducedMotion()
+  const reduced = system || quiet
+  const dialog = useRef<HTMLDialogElement>(null)
+  const fill = useRef<HTMLSpanElement>(null)
+  const elapsed = useRef(0)
+  const [playing, play] = useState(!reduced)
+  const [ended, finish] = useState(false)
+  const [hidden, hide] = useState(document.hidden)
+  const [round, restart] = useState(0)
+  const advance = useRef(pick)
+  advance.current = pick
+  const slide = slides[page]
+  const steps = slides.length
+  useEffect(() => {
+    const el = dialog.current!
+    el.showModal()
+    el.querySelector<HTMLElement>('.cinema-frame')?.focus({ preventScroll: true })
+    const changed = () => hide(document.hidden)
+    document.addEventListener('visibilitychange', changed)
+    return () => {
+      document.removeEventListener('visibilitychange', changed)
+      el.close()
+    }
+  }, [])
+  useEffect(() => {
+    if (reduced) play(false)
+  }, [reduced])
+  useEffect(() => {
+    elapsed.current = 0
+    if (fill.current) fill.current.style.transform = 'scaleX(0)'
+    dialog.current?.querySelector('.cinema-centre')?.scrollTo(0, 0)
+  }, [page, round])
+  useEffect(() => {
+    if (!playing || hidden) return
+    let last = performance.now(),
+      frame = 0
+    function tick(now: number) {
+      elapsed.current += Math.max(0, Math.min(125, now - last))
+      last = now
+      const pct = Math.min(1, elapsed.current / 6000)
+      if (fill.current) fill.current.style.transform = 'scaleX(' + pct + ')'
+      if (pct < 1) frame = requestAnimationFrame(tick)
+      else if (page + 1 < steps) advance.current(page + 1)
+      else {
+        finish(true)
+        play(false)
+      }
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [playing, hidden, steps, page, round])
+  const move = (next: number) => {
+    if (next < 0 || next >= steps) return
+    if (ended) play(false)
+    finish(false)
+    pick(next)
+  }
+  const toggle = () => {
+    if (ended) {
+      move(0)
+      restart((k) => k + 1)
+      play(true)
+    } else play((p) => !p)
+  }
+  const controls = ended ? tr('Replay') : playing ? tr('Pause') : tr('Play')
+  return (
+    <dialog
+      className={'wrap-cinema' + (reduced ? ' still' : '')}
+      ref={dialog}
+      aria-label={tr('Play Wrapped')}
+      onCancel={(e) => {
+        e.preventDefault()
+        close()
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault()
+          move(page + (e.key === 'ArrowRight' ? 1 : -1))
+        }
+      }}
+      style={{ backgroundColor: slide.color }}
+    >
+      <svg
+        viewBox="0 0 400 780"
+        preserveAspectRatio="xMidYMid slice"
+        className="cinema-orbits"
+        aria-hidden="true"
+      >
+        {Array.from({ length: 10 }, (_, idx) => (
+          <circle key={idx} cx="288" cy="335" r={72 + idx * 50} />
+        ))}
+      </svg>
+      <div className="cinema-frame" tabIndex={-1}>
+        <div className="cinema-bars" aria-hidden="true">
+          {slides.map((_, j) => (
+            <i key={j} className={j < page ? 'was' : ''}>
+              {page === j && <span ref={fill} />}
+            </i>
+          ))}
+        </div>
+        <div className="cinema-top">
+          <div>
+            <b>PADEL RIOT</b>
+            <span>{tr('WRAPPED')}</span>
+          </div>
+          <button type="button" onClick={close} aria-label={tr('Close')}>
+            <X />
+          </button>
+        </div>
+        <div className="cinema-centre" aria-live={playing ? 'off' : 'polite'}>
+          <article key={page + '-' + round}>
+            <small>{sub}</small>
+            <h2>{slide.label}</h2>
+            <strong>{slide.figure}</strong>
+            {anonymous ? (
+              <div className="anonymous-faces">
+                {slide.people.slice(0, 4).map((id) => (
+                  <i key={id}>{alias(id).match(/\d+/)?.[0]}</i>
+                ))}
+              </div>
+            ) : (
+              <Stack profiles g={g} list={slide.people} limit={4} size={60} />
+            )}
+            <div className="cinema-note">
+              {anonymous ? (slide.masked?.(alias) ?? slide.note) : (slide.displayNote?.() ?? slide.note)}
+            </div>
+          </article>
+        </div>
+        <div className="cinema-controls">
+          <button
+            type="button"
+            aria-label={tr('Previous')}
+            disabled={!page}
+            onClick={() => move(page - 1)}
+          >
+            <ChevronLeft />
+          </button>
+          <button type="button" aria-label={controls} className="cinema-play" onClick={toggle}>
+            {ended ? <RotateCcw /> : playing ? <Pause /> : <Play />}
+          </button>
+          <button
+            type="button"
+            aria-label={tr('Next')}
+            disabled={page === steps - 1}
+            onClick={() => move(page + 1)}
+          >
+            <ChevronRight />
+          </button>
+        </div>
+        <small>
+          {anonymous ? tr('Wrapped') : g.name} · {page + 1} / {steps}
+        </small>
+      </div>
+    </dialog>
+  )
+}
 export function Wrapped() {
   const { me, g, now, games } = useClub()
+  const [show, screen] = useState(false),
+    [personal, identify] = useState(true)
   const [scope, setScope] = useState('group'),
     [frequency, change] = useState('month'),
     [n, set] = useState(0),
@@ -1113,7 +1511,10 @@ export function Wrapped() {
     : intervals.find((v) =>
         games.some((m) => m.day.startsWith(v) && (scope === 'group' || m.slots.includes(me))),
       ) || intervals[0]
-  const r = recap(g, key, scope === 'group' ? undefined : me, now)
+  const reel = useMemo(
+    () => highlights(g, key, scope === 'group' ? undefined : me, now),
+    [g, key, scope, me, now],
+  )
   const sub =
     key.length === 4
       ? key
@@ -1122,65 +1523,44 @@ export function Wrapped() {
           year: 'numeric',
           timeZone: 'UTC',
         })
-  const slides: Highlight[] = [
-    {
-      label: scope === 'group' ? tr('Squad matches') : tr('Your matches'),
-      figure: String(r.games.length),
-      note: tr(
-        '{0} on court · {1}',
-        counted(Math.round(r.minutes / 6) / 10, 'hour'),
-        counted(r.sets, 'set'),
-      ),
-      people: scope === 'group' ? r.scorers.map((p) => p.id) : [me],
-      color: '#1542e9',
-    },
-  ]
-  const leader = r.scorers[0]
-  if (leader && (leader.wins || scope === 'me'))
-    slides.push({
-      label: scope === 'group' ? tr('Most wins') : tr('Your wins'),
-      figure: String(leader.wins),
-      note: tr('{0} · {1}% win rate', name(g, leader.id), leader.rate),
-      displayNote: () => phrase('{0} · {1}% win rate', <PlayerLink id={leader.id} />, leader.rate),
-      people: [leader.id],
-      color: '#5624c6',
-    })
-  if (r.longest)
-    slides.push({
-      label: tr('Longest hot streak'),
-      figure: r.longest.peak + tr('W'),
-      note: tr('{0} · consecutive wins', name(g, r.longest.id)),
-      displayNote: () => phrase('{0} · consecutive wins', <PlayerLink id={r.longest!.id} />),
-      people: [r.longest.id],
-      color: '#bb3128',
-    })
-  if (r.pair)
-    slides.push({
-      label: tr('Power pair'),
-      figure: r.pair.wins + tr('W'),
-      note: names(g, [r.pair.id, r.pair.partner]),
-      displayNote: () => <PlayerNames ids={[r.pair!.id, r.pair!.partner]} />,
-      people: [r.pair.id, r.pair.partner],
-      color: '#6c25bb',
-    })
-  if (r.best?.points)
-    slides.push({
-      label: tr('Crystal ball'),
-      figure: tr('{0} pts', r.best.points),
-      note: name(g, r.best.id) + ' · ' + counted(r.best.exact, 'exact score'),
+  const slides: Highlight[] = reel.map((frame) => {
+    const people = frame.people
+    const caption = frame.awards?.map((b) => tr(b)).join(' · ') ?? tr(frame.note, ...frame.values)
+    const named = people.length <= 2
+    const note = (who: (id: ID) => string) =>
+      [named ? people.map(who).join(' & ') : '', caption].filter(Boolean).join(' · ')
+    return {
+      label: tr(frame.title),
+      figure: frame.figure,
+      people,
+      note: caption,
+      masked: note,
       displayNote: () => (
         <>
-          <PlayerLink id={r.best!.id} /> · {counted(r.best!.exact, 'exact score')}
+          {named && (
+            <>
+              <PlayerNames ids={people} /> ·{' '}
+            </>
+          )}
+          {caption}
         </>
       ),
-      people: [r.best.id],
-      color: '#1245dd',
-    })
-  const i = n % slides.length,
-    slide = slides[i]
-  const faces = slide.people.slice(0, 6).map((id) => face(player(g, id)))
-  const art = useArt(r.games.length ? JSON.stringify([slide, sub, g.name, faces]) : '', () =>
-    cardImage(slide, sub, g.name, faces),
+      color: '#' + frame.color.toString(16).padStart(6, '0'),
+    }
+  })
+  const i = n % Math.max(1, slides.length),
+    slide = slides[i] ?? ({ label: '', figure: '', note: '', people: [], color: '' } as Highlight)
+  const order = Array.from(new Set(slides.flatMap((s) => s.people)))
+  const number = (id: ID) => order.indexOf(id) + 1
+  const alias = (id: ID) => tr('Player {0}', number(id))
+  const safe = (s: Highlight) => s.masked?.(personal ? (id) => name(g, id) : alias) ?? s.note
+  const squad = personal ? g.name : 'Padel Riot'
+  const faces = slide.people
+    .slice(0, 6)
+    .map((id) => (personal ? face(player(g, id)) : { name: alias(id), number: number(id) }))
+  const card = slide
+  const art = useArt(slides.length ? JSON.stringify([card, sub, squad, faces, personal]) : '', () =>
+    cardImage(card, sub, squad, faces),
   )
   return (
     <Page title={tr('Wrapped')}>
@@ -1230,8 +1610,22 @@ export function Wrapped() {
                   }),
             ])}
           />
-          {!!r.games.length && (
+          {!!slides.length && (
             <>
+              <button
+                type="button"
+                className="btn primary"
+                onClick={() => {
+                  set(0)
+                  screen(true)
+                }}
+              >
+                <Play size={18} />
+                {tr('Play Wrapped')}
+              </button>
+              <Toggle on={personal} onChange={identify}>
+                {tr('Names and avatars')}
+              </Toggle>
               <div className="wrapped-list">
                 {slides.map((s, k) => (
                   <button className="side-by" aria-pressed={i === k} key={k} onClick={() => set(k)}>
@@ -1240,27 +1634,33 @@ export function Wrapped() {
                   </button>
                 ))}
               </div>
-              <div className="button-row">
-                <Share
-                  credit
-                  label={tr('Share recap')}
-                  text={
-                    g.name +
-                    ' · ' +
-                    sub +
-                    '\n' +
-                    slides.map((s) => s.label + ' · ' + s.figure + ' · ' + s.note).join('\n')
-                  }
-                />
-                <ImageActions compact art={art} filename={'Wrapped-' + key + '-' + (i + 1) + '.png'} />
-              </div>
             </>
           )}
         </div>
-        {!r.games.length ? (
+        {!slides.length ? (
           <p>{tr('No confirmed matches for this period.')}</p>
         ) : (
           <div className="wrapped-stage">
+            <div className="wrapped-picker">
+              <Select
+                label={tr('Choose your highlights')}
+                value={String(i)}
+                options={slides.map((s, k) => [String(k), s.label + ' · ' + s.figure])}
+                onChange={(v) => set(Number(v))}
+              />
+            </div>
+            {show && (
+              <RecapShow
+                slides={slides}
+                sub={sub}
+                page={i}
+                pick={set}
+                close={() => screen(false)}
+                anonymous={!personal}
+                alias={alias}
+              />
+            )}
+
             <article
               key={i + key}
               className="story-sheet"
@@ -1273,11 +1673,19 @@ export function Wrapped() {
                 ))}
               </div>
               <small>{phrase('PADEL RIOT · {0}', sub.toUpperCase())}</small>
-              <Stack profiles g={g} list={slide.people} size={61} limit={4} />
+              {personal ? (
+                <Stack profiles g={g} list={slide.people} size={61} limit={4} />
+              ) : (
+                <div className="anonymous-faces">
+                  {slide.people.slice(0, 4).map((id) => (
+                    <i key={id}>{number(id)}</i>
+                  ))}
+                </div>
+              )}
               <b>{slide.label}</b>
               <strong>{slide.figure}</strong>
-              <span>{slide.displayNote ? slide.displayNote() : slide.note}</span>
-              <small>{phrase('{0} · WRAPPED', g.name)}</small>
+              <span>{personal && slide.displayNote ? slide.displayNote() : safe(slide)}</span>
+              <small>{phrase('{0} · WRAPPED', squad)}</small>
             </article>
             <div className="side-by">
               <button
@@ -1292,6 +1700,21 @@ export function Wrapped() {
               <button className="btn soft compact" onClick={() => set((i + 1) % slides.length)}>
                 {tr('Next')}
               </button>
+            </div>
+            <div className="button-row wrapped-sharing">
+              <Share
+                key={String(personal)}
+                credit
+                label={tr('Share recap')}
+                text={
+                  squad +
+                  ' · ' +
+                  sub +
+                  '\n' +
+                  slides.map((s) => s.label + ' · ' + s.figure + ' · ' + safe(s)).join('\n')
+                }
+              />
+              <ImageActions compact art={art} filename={'Wrapped-' + key + '-' + (i + 1) + '.png'} />
             </div>
           </div>
         )}

@@ -57,7 +57,7 @@ export function Avatar({
       role={decorative ? undefined : 'img'}
       aria-hidden={decorative || undefined}
       aria-label={decorative ? undefined : alt}
-      title={alt}
+      title={decorative ? undefined : alt}
     >
       {p?.photo ? (
         <img alt="" src={p.photo} />
@@ -81,8 +81,11 @@ export function Stack({
   limit?: number
 }) {
   const session = useContext(Session)
+  // Tappable faces must each leave at least 24px unobscured by the next face.
+  const overlap =
+    profiles && session ? Math.max(0, Math.min(size - 25, Math.floor(size * 0.245))) : size * 0.245
   return (
-    <span className="avatar-stack" style={{ '--gap': -size * 0.245 + 'px' } as CSSProperties}>
+    <span className="avatar-stack" style={{ '--gap': -overlap + 'px' } as CSSProperties}>
       {list.slice(0, limit).map((id, i) => {
         const p = player(g, id)
         return profiles && session && p ? (
@@ -90,7 +93,7 @@ export function Stack({
             key={id + i}
             type="button"
             className="person-link face-link"
-            title={p.name}
+            data-form-player={id}
             aria-label={p.name}
             onClick={() => session.go('player/' + id)}
           >

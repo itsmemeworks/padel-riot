@@ -31,6 +31,7 @@ export type Player = {
   photo?: string
   chosePhoto?: boolean
   retired?: boolean
+  pin?: string
   alias?: string
 }
 export type Score = { sets: [number, number][]; tiebreak: boolean; timed: boolean }

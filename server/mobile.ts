@@ -1,3 +1,7 @@
+import { runBook } from '../shared/runs.js'
+import { season } from './season.js'
+import { nextTarget } from '../shared/badges.js'
+import { targets } from '../shared/stats.js'
 import { handle, type Runtime } from './api.js'
 import {
   active,
@@ -74,7 +78,7 @@ export async function localAPI(req: Request, rt: Runtime): Promise<Response> {
   return respond({ error: 'Use GET.' }, 405)
 }
 
-export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
+export function view(board: Board, page = 0, pageSize = 24, withStats = false, rich = false) {
   const { group: g, me, now, revision, pending, devices, latestDraw } = board
   const who = (id: string) => name(g, id)
   const cue = (r: NonNullable<Board['latestDraw']>) => ({
@@ -108,6 +112,13 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
   page = Math.min(page, Math.max(0, Math.ceil(done.length / pageSize) - 1))
   const list = [...open, ...done.slice(page * pageSize, (page + 1) * pageSize)]
   if (focus && !list.includes(focus)) list.push(focus)
+  const form = rich
+    ? runBook(
+        done,
+        g.id === 'sample' ? list : focus ? [focus] : [],
+        people.map((p) => p.id),
+      )
+    : undefined
   const matches = list.map((m) => {
     const accepted = confirmed(m, now),
       played = m.slots.includes(me),
@@ -194,6 +205,7 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
         m === focus && m.paired && !m.cancelled && !accepted
           ? (m.picked ?? Object.keys(m.predictions)).map((id) => ({ id, sets: m.predictions[id]?.sets }))
           : undefined,
+      runs: form?.byGame.get(m.id),
       series: m === focus || g.id === 'sample' ? seriesFor(m, done, now) : undefined,
       recap: m === focus || g.id === 'sample' ? recap(m, done, g.players, now) : undefined,
       canScore: !scored && hasFour(m) && played && m.paired && m.starts <= now,
@@ -221,8 +233,29 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
       draws: m.records.map(cue),
     }
   })
+  const stats = withStats ? insights(board, done, rows, pairs) : undefined
+  const goals = rich ? (stats?.badges ?? targets(g, me, now)) : undefined
+  const pin = people.find((p) => p.id === me)?.pin
+  const style = g.style
   return {
     id: g.id,
+    editStamp: rich && g.owner === me ? (g.styleAt ?? 0) : undefined,
+    look: style
+      ? {
+          palette: style.palette,
+          badge: style.badge,
+          lines: style.lines,
+          greetings: style.greetings,
+          calls: style.calls,
+          clips: style.clips,
+          soundName: style.soundName,
+          stamp: g.styleAt,
+        }
+      : undefined,
+    formWatch: form?.home,
+    goal: goals ? nextTarget(goals, pin) : undefined,
+    unlocks: goals?.filter((b) => b.earned).map(({ key, art, title }) => ({ key, art, title })),
+    season: rich && stats ? season(board, stats.badges) : undefined,
     name: g.name,
     me,
     nickname: who(me),
@@ -289,6 +322,7 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
         recentRate: comparison(rows[i]).recent,
         chosePhoto: people.find((p) => p.id === id)?.chosePhoto ?? false,
         avatar: g.id === 'sample' ? people.find((p) => p.id === id)?.avatar : undefined,
+        pin: people.find((p) => p.id === id)?.pin,
         alias: people.find((p) => p.id === id)?.alias,
         wins,
         losses,
@@ -305,7 +339,7 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false) {
         run: turns.find((t) => t.id === id)?.run ?? 0,
       }),
     ),
-    stats: withStats ? insights(board, done, rows, pairs) : undefined,
+    stats,
     pairs: pairs.map(({ id, partner, wins, total, rate }) => ({
       id,
       partner,
@@ -342,7 +376,7 @@ export function demo(at = Date.now(), query?: URLSearchParams) {
     for (let i = 0; i < count; i++) simulateCup(sample.group, at)
   }
   sample.group = boardFor(sample.group, sample.me, at)
-  return { club: view(sample, 0, 120, true), demo: true }
+  return { club: view(sample, 0, 120, true, true), demo: true }
 }
 const session = /^[a-f0-9-]{36}\.[a-zA-Z0-9_-]{43}$/
 export function nativeRequest(req: Request, rt: Runtime) {
@@ -386,6 +420,7 @@ export async function mobile(req: Request, rt: Runtime) {
   const u = new URL('/api/riot', url)
   u.searchParams.set('sync', '2')
   if (req.method === 'POST') {
+    if (url.searchParams.has('kit')) u.searchParams.set('kit', url.searchParams.get('kit')!)
     const res = await handle(
       new Request(u, {
         method: 'POST',
@@ -405,6 +440,16 @@ export async function mobile(req: Request, rt: Runtime) {
       res.status,
     )
   }
+  if (url.searchParams.has('kitAt')) {
+    u.searchParams.set('group', url.searchParams.get('group') ?? '')
+    u.searchParams.set('kitAt', url.searchParams.get('kitAt')!)
+    return handle(new Request(u, { headers, signal: req.signal }), rt)
+  }
+  if (url.searchParams.has('audio')) {
+    u.searchParams.set('group', url.searchParams.get('group') ?? '')
+    u.searchParams.set('audio', url.searchParams.get('audio')!)
+    return handle(new Request(u, { headers, signal: req.signal }), rt)
+  }
   for (const param of ['group', 'focus', 'wait', 'rev', 'wake'])
     if (url.searchParams.has(param)) u.searchParams.set(param, url.searchParams.get(param)!)
   const page = Math.max(0, Math.min(999, parseInt(url.searchParams.get('page') ?? '0', 10) || 0))
@@ -414,7 +459,13 @@ export async function mobile(req: Request, rt: Runtime) {
       respond({
         club: {
           nativeAlerts: !!rt.alerts?.available(platform),
-          ...view(board, page, 24, url.searchParams.get('stats') === '1'),
+          ...view(
+            board,
+            page,
+            24,
+            url.searchParams.get('stats') === '1',
+            url.searchParams.get('lens') === '1',
+          ),
         },
       }),
   })

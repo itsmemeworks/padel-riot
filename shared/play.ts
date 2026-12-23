@@ -1,3 +1,4 @@
+import { validPin } from './badges.js'
 import {
   type Group,
   type Game,
@@ -155,6 +156,11 @@ export function change(
     return {}
   }
   switch (a.type) {
+    case 'pinBadge':
+      requireOK(!a.key || validPin(a.key), 'Invalid request.')
+      if (a.key) person.pin = a.key
+      else delete person.pin
+      return {}
     case 'style':
       organiser()
       requireOK(

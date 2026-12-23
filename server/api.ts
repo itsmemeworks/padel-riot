@@ -42,7 +42,14 @@ import {
 import { proofData, respond as withdraw } from '../shared/rotation.js'
 import { openWindows, removeFromPolls } from '../shared/windows.js'
 import { activeConcerns } from '../shared/safety.js'
-import { assignStarters, maxKitBytes, jpeg, smallFrame } from '../shared/identity.js'
+import {
+  blankStyle,
+  squadKit,
+  assignStarters,
+  maxKitBytes,
+  jpeg,
+  smallFrame,
+} from '../shared/identity.js'
 import { change, dropPost, notify, message, boardFor, freeName } from '../shared/play.js'
 import { nickname, createInput, move, id } from '../shared/schema.js'
 import { shareBooking, verifyBookingDate } from '../shared/import.js'
@@ -1140,6 +1147,7 @@ async function update(
       const feature: Category | undefined =
         a.op === 'action'
           ? a.action.type === 'read' ||
+            a.action.type === 'pinBadge' ||
             a.action.type === 'block' ||
             a.action.type === 'restrict' ||
             a.action.type === 'reportMember' ||
@@ -1287,6 +1295,29 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       requireOK(row, ACCESS)
       const s = read(row.body)
       requireOK(s.group, ACCESS)
+      // Explicit organiser request only. A normal club snapshot must never
+      // expose unclaimed portraits or download the private audio bank.
+      if (u.searchParams.has('kitAt')) {
+        const g = s.group
+        requireOK(device(s, hash)?.player === g.owner, ACCESS)
+        requireOK(
+          String(g.styleAt ?? 0) === u.searchParams.get('kitAt'),
+          'Squad style changed. Reopen this page before saving.',
+        )
+        if (s.archive) await loadStyle(rt.store, g)
+        const bank = s.archive && g.style?.clips.length ? await rt.store.audio(id) : undefined
+        const audio = bank ? JSON.parse(bank.audio) : (g.audio ?? [])
+        requireOK(
+          (await rt.store.revision(id)) === row.rev && audio.length === (g.style?.clips.length ?? 0),
+          'The squad is busy. Try opening it again.',
+        )
+        return json(
+          { editingKit: squadKit(g.name, g.style ?? blankStyle(), audio) },
+          200,
+          undefined,
+          rt.gzip,
+        )
+      }
       if (u.searchParams.has('audio')) {
         requireOK(device(s, hash), ACCESS)
         requireOK(

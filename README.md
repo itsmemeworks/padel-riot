@@ -20,6 +20,8 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 **“Any night works for me.”** [Tap a few times in the weekend poll](https://padelriot.app/#find-time) and see how quickly that turns into Friday evening. [Chat before you have four](https://padelriot.app/#demo/chat/next), then [send the score to WhatsApp](https://padelriot.app/#match-day) with names and avatars or keep it anonymous.
 
+**“I’m better on the left.”** [Pick your partner](https://padelriot.app/#demo/stats/pairs) and compare your win rates together and apart. Now [swap the opposition](https://padelriot.app/#demo/stats/teams) and replay the rivalry, one match at a time. [Pin a personal target](https://padelriot.app/#demo/achievements/p0) if you fancy chasing something other than that lob.
+
 ## Get your squad online
 
 **Organising the next game?** [Create a squad on Cloud](https://cloud.padelriot.app/#create) in your browser. Name the squad, choose your court time zone and save your organiser recovery link privately. Send **only the squad invite** to your mates. Match each nickname and four-digit code before approving. [See the first-match guide](docs/organiser.md).
@@ -99,7 +101,8 @@ Pick any two faces on the grid and swap **Rivals** for **Partners**. There are 5
 - **[Find a game](https://padelriot.app/#demo/find).** “Any day except Thursday” is a useful answer now. Pick a week, tap **Any time**, clear Thursday and start the poll. Try **Simulate replies** to see which evenings have four players.
 - **[Race through 96 results](https://padelriot.app/#replay).** Follow a player up the table. If you’re sharing a screenshot, you can stop the replay whenever you like.
 - **[Make a prediction](https://padelriot.app/#picks).** Three points for the winner, five for the exact score in sets. The reserves get their own table. It’s possible to win something in your slippers.
-- **[Try a Cup](https://padelriot.app/#demo/cups).** Step through sample matches with your squad before you commit. Four appearances each in the Mini Cup, twelve in the Full Cup. The shield shows who can start one. Collect badges and share a monthly or yearly Wrapped.
+- **[Try a Cup](https://padelriot.app/#demo/cups).** Step through sample matches with your squad before you commit. Four appearances each in the Mini Cup, twelve in the Full Cup. The shield shows who can start one. See which of the [70 badges](https://padelriot.app/#demo/achievements/p0) you’d be chasing.
+- **[Play Wrapped](https://padelriot.app/#demo/wrapped).** Monthly or yearly, the whole squad or just you. Pause on your best comeback and share the card. If the comeback was against you, there’s a handy switch for hiding names and faces.
 - **[Run the whole demo](https://padelriot.app/#demo).** Switch players and try approvals, corrections, chat, rotation and imports. Change the demo size under **My account**.
 
 ## Run it on your computer
