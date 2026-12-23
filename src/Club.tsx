@@ -633,10 +633,7 @@ export default function Club(props: ClubProps) {
         className={'app club ' + (dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
       >
         {section === 'kickoff' && admin && !demo ? (
-          <>
-            <div className="setup-feedback">{feedback}</div>
-            <Kickoff />
-          </>
+          <Kickoff feedback={feedback} />
         ) : (
           <div inert={!!flying}>
             <header className="club-header">
