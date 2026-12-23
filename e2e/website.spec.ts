@@ -150,14 +150,10 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(code).toHaveAttribute('type', 'password')
   await expect(code).toHaveValue(original)
   await practice.click()
-  for (const name of [
-    'Continue',
-    'Continue',
-    'Preview squad',
-    'Try saving the link',
-    'Continue to invites',
-  ])
+  for (const name of ['Preview squad', 'Try saving the link', 'Continue to invites'])
     await page.getByRole('button', { name, exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Simulate an invite' })).toBeVisible()
+  await expect(page.getByText('Finish setting up', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Exit', exact: true })).toHaveAttribute('href', '#install')
   await page.getByRole('link', { name: 'Back to setup', exact: true }).click()
   await expect(code).toHaveValue(original)
