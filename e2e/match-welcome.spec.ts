@@ -1,3 +1,4 @@
+import { it } from './intercepted'
 import { test, expect } from '@playwright/test'
 import { make, data } from '../test/host'
 import { HOUR, localTime } from '../shared/model'
@@ -62,7 +63,7 @@ test('stories wait when the device prefers reduced motion', async ({ page }) => 
   await page.getByRole('button', { name: 'Next', exact: true }).click()
   await expect(page.locator('.onboard .art-draw')).toBeVisible()
 })
-test('two members can chat about a booking before either RSVPs and choose a profile photo during welcome', async ({
+it('two members can chat about a booking before either RSVPs and choose a profile photo during welcome', async ({
   page,
 }) => {
   const h = make()

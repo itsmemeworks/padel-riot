@@ -1,3 +1,4 @@
+import { it } from './intercepted'
 import { expect, test, type Page, type BrowserContext } from '@playwright/test'
 import type { Reply } from '../shared/protocol.js'
 
@@ -104,7 +105,7 @@ test('a replaced invitation gives the next step in view without squad details', 
   }
 })
 
-test('large squad photo stacks expand without revealing player names or overflowing on a phone', async ({
+it('large squad photo stacks expand without revealing player names or overflowing on a phone', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
