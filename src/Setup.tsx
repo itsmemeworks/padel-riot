@@ -1,3 +1,4 @@
+import { paint, installation } from './design'
 import { PhotoChoice } from './Photo'
 import { ThemeSwitch, useTheme } from './Theme'
 import { useMode, CloudTerms, ShareUsage, stepView } from './Plan'
@@ -77,8 +78,8 @@ function ClubPass({ club, ready }: StepProps & { ready: boolean }) {
         <svg viewBox="0 0 360 184" fill="none">
           <rect x="3" y="3" width="354" height="178" rx="5" stroke="currentColor" strokeWidth="3" />
           <path d="M55 3V181M305 3V181M50 92H310" stroke="currentColor" strokeWidth="2.6" />
-          <path d="M180 0V184" stroke="#131831" strokeWidth="6" />
-          <path d="M180 0V184" stroke="white" strokeWidth="2" strokeDasharray="2 2" />
+          <path d="M180 0V184" stroke={installation.net} strokeWidth="6" />
+          <path d="M180 0V184" stroke={paint.white} strokeWidth="2" strokeDasharray="2 2" />
         </svg>
         {Array.from({ length: 4 }, (_, i) => (
           <span key={i} className={'pass-player spot-' + i}>

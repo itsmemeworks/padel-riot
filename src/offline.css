@@ -1,7 +1,8 @@
 .offline-wrap {
   width: min(100% - 40px, 760px);
   margin: 0 auto;
-  padding: calc(16px + env(safe-area-inset-top)) 0 calc(32px + env(safe-area-inset-bottom));
+  padding: calc(var(--space-lg) + env(safe-area-inset-top)) 0
+    calc(var(--space-xxl) + env(safe-area-inset-bottom));
 }
 .offline-wrap header,
 .offline-info {
@@ -9,8 +10,8 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 26px;
+  gap: var(--space-block);
+  margin-bottom: calc(var(--space-xs) * 6.5);
 }
 .offline-wrap header .brand {
   width: 144px;
@@ -18,7 +19,7 @@
 .offline-info,
 .offline-wrap p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--type-detail-fixed);
   line-height: 1.55;
 }
 .offline-wrap .offline-info .label {
@@ -26,34 +27,37 @@
   margin: 0;
 }
 .offline-wrap h1 {
-  margin: 0 0 20px;
-  font-size: clamp(28px, 5vw, 42px);
+  margin: 0 0 var(--space-section);
+  font-size: max(
+    var(--type-floor),
+    clamp(var(--type-score-fixed), 5vw, calc(var(--type-input) * 2.625))
+  );
   letter-spacing: -0.045em;
 }
 .offline-fixtures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-  gap: 16px;
+  gap: var(--space-lg);
 }
 .offline-fixtures .card {
-  padding: 22px;
+  padding: var(--space-panel);
   display: grid;
   align-content: start;
-  gap: 12px;
+  gap: var(--space-block);
 }
 .offline-fixtures h2,
 .offline-fixtures article > div {
   display: flex;
-  gap: 10px;
+  gap: var(--space-inline);
   align-items: center;
   line-height: 1.45;
   margin: 0;
 }
 .offline-fixtures article > div {
-  font-size: 15px;
+  font-size: var(--type-label-fixed);
 }
 .offline-fixtures h2 {
-  font-size: 20px;
+  font-size: var(--type-title-fixed);
   letter-spacing: -0.025em;
 }
 .offline-fixtures svg {
@@ -64,15 +68,15 @@
 }
 .offline-fixtures section {
   display: grid;
-  gap: 8px;
+  gap: var(--space-md);
   background: var(--panel);
-  border-radius: 14px;
-  padding: 15px;
-  margin-top: 6px;
+  border-radius: var(--radius-button);
+  padding: calc(var(--space-xs) * 3.75);
+  margin-top: var(--space-sm);
   line-height: 1.5;
 }
 .offline-wrap p {
-  margin: 20px 0;
+  margin: var(--space-section) 0;
 }
 .offline-wrap > .btn {
   min-height: 48px;

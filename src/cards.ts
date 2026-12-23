@@ -1,3 +1,4 @@
+import { paint, court, scorecard } from './design'
 import { sitePrefix } from './edition'
 import { tr } from './language'
 import type { Player, Score } from '../shared/model.js'
@@ -22,9 +23,9 @@ export function caption({ reason }: Moment) {
   }
 }
 type Pen = CanvasRenderingContext2D
-const lime = '#d1ff36'
-const white = '#ffffff'
-const ink = '#0b1020'
+const lime = paint.ball
+const white = paint.white
+const ink = paint.shareInk
 export type Face = Pick<Player, 'name' | 'photo' | 'avatar'> & { number?: number }
 export function face(p?: Player): Face {
   return { name: p?.name || tr('Former player'), photo: p?.photo, avatar: p?.avatar }
@@ -80,7 +81,7 @@ export async function portraits(faces: Face[]) {
             2 * r,
           )
         } else {
-          pen.fillStyle = ['#1248e6', '#6230be', '#0a6a65', '#a42b5b'][
+          pen.fillStyle = [scorecard.blue, scorecard.purple, scorecard.green, scorecard.red][
             Array.from(p.name).reduce((a, c) => a + c.charCodeAt(0), 0) % 4
           ]
           pen.fillRect(x - r, y - r, 2 * r, 2 * r)
@@ -160,12 +161,12 @@ export async function cardWordmark(p: Pen, x: number, top: number, width: number
 export function cardInk(palette?: string, night = false) {
   const [club, bright] = (
     {
-      mint: ['#055648', '#77f5cf'],
-      electric: ['#1535ce', '#caff42'],
-      clay: ['#922e15', '#ffb881'],
-      violet: ['#53249d', '#d6bcff'],
+      mint: [court.mintDeep, court.mintLight],
+      electric: [court.electricDeep, court.electricLight],
+      clay: [court.clayDeep, court.clayLight],
+      violet: [court.violetDeep, court.violetLight],
     } as Record<string, string[]>
-  )[palette || ''] || ['#1638df', lime]
+  )[palette || ''] || [court.baseDeep, lime]
   return { deep: night ? ink : club, bright, club }
 }
 
@@ -187,7 +188,7 @@ export async function resultImage(
   p.fillStyle = deep
   p.fillRect(0, 0, 1080, 910)
   p.lineWidth = 3
-  p.strokeStyle = '#ffffff20'
+  p.strokeStyle = scorecard.rule
   for (let n = 0; n < 8; n++) {
     p.beginPath()
     p.arc(1100, -125, 340 + n * 58, 0, Math.PI * 2)
@@ -222,20 +223,20 @@ export async function resultImage(
   for (let team = 0; team < 2; team++) {
     const top = 245 + 287 * team
     const win = team === d.winner
-    section(p, 60, top, 960, 264, 38, win ? '#f5f7ff' : '#171f3b')
+    section(p, 60, top, 960, 264, 38, win ? scorecard.won : scorecard.lost)
     const color = win ? ink : white
     if (win) section(p, 60, top + 54, 12, 156, 6, lime)
     for (let j = 0; j < 2; j++) {
       const i = team * 2 + j,
         y = top + 75 + 114 * j
-      draw[i](p, 150, y, 44, win ? '#d7dff9' : '#344465')
+      draw[i](p, 150, y, 44, win ? scorecard.wonEdge : scorecard.lostEdge)
       fit(p, faces[i].name, 222, y, 53, cols[0] - 306, color)
     }
     cols.forEach((x, i) => {
       const set = score.sets[i],
         v = set[team],
         won = v > set[1 - team]
-      if (won) section(p, x - 59, top + 43, 118, 178, 24, win ? '#e0e7ff' : '#243774')
+      if (won) section(p, x - 59, top + 43, 118, 178, 24, win ? scorecard.wonSet : scorecard.lostSet)
       fit(
         p,
         String(v),
@@ -243,7 +244,7 @@ export async function resultImage(
         top + 132,
         105,
         96,
-        won ? (win ? club : lime) : win ? '#454f72' : '#bec9e7',
+        won ? (win ? club : lime) : win ? scorecard.winDetail : scorecard.loseDetail,
         'center',
         true,
       )

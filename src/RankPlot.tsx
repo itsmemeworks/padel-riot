@@ -1,10 +1,11 @@
+import { rankPlot, rankColors } from './design'
 import { useId, useMemo, type CSSProperties } from 'react'
 import { tr } from './language'
 import type { RankRow } from '../shared/stats'
 import type { Player } from '../shared/model'
 import { Avatar } from './ui'
 
-const colors = ['#78e7ff', '#ffc378', '#ecabff', '#8cffa8', '#ff9bba', '#b7c9ff', '#ffea95', '#7dffeb']
+const colors = rankColors
 type Props = {
   members: Player[]
   frames: RankRow[][]
@@ -77,7 +78,12 @@ export function RankPlot({ members, frames, index, selected, onSelect, onSeek }:
             </clipPath>
           </defs>
           {members.map((p, j) => (
-            <path d={'M0 ' + y(j + 1) + 'H400'} key={p.id} stroke="#ffffff42" strokeDasharray="4 5" />
+            <path
+              d={'M0 ' + y(j + 1) + 'H400'}
+              key={p.id}
+              stroke={rankPlot.line}
+              strokeDasharray="4 5"
+            />
           ))}
           <g clipPath={'url(#' + clip + ')'} fill="none">
             {tracks
@@ -99,7 +105,7 @@ export function RankPlot({ members, frames, index, selected, onSelect, onSeek }:
                 )
               })}
           </g>
-          <path d={'M' + x + ' 0V' + height} stroke="#ffffffa8" strokeDasharray="3 3" />
+          <path d={'M' + x + ' 0V' + height} stroke={rankPlot.marker} strokeDasharray="3 3" />
           {tracks.map(({ id, color }) => {
             const rank = order.get(id)!
             return (
@@ -110,7 +116,7 @@ export function RankPlot({ members, frames, index, selected, onSelect, onSeek }:
                   cy={y(rank)}
                   r={id === selected.id ? 5.5 : 4}
                   fill={id === selected.id ? 'var(--lime)' : color}
-                  stroke="#152d93"
+                  stroke={rankPlot.ring}
                   strokeWidth="1.4"
                 />
               )

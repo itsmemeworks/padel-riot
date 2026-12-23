@@ -1,3 +1,4 @@
+import { paint } from '../src/design'
 import { build } from 'vite'
 import { zipSync, strToU8 } from 'fflate'
 import { createHash } from 'node:crypto'
@@ -153,7 +154,7 @@ const html = `<!doctype html>
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
-  <meta name="theme-color" content="#0a0c11">
+  <meta name="theme-color" content="${paint.night}">
   <link rel="icon" href="${inline['/logo.svg']}">
   <title>Install Padel Riot · Cloudflare</title>
   <style>${kit.css}</style>

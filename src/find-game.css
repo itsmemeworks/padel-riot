@@ -2,7 +2,7 @@
 .find-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.07fr) minmax(0, 0.93fr);
-  gap: 20px;
+  gap: var(--space-section);
   align-items: start;
 }
 .find-layout > * {
@@ -14,7 +14,7 @@
 .find-layout .card p,
 .find-preview small,
 .find-handoff p {
-  font-size: 0.94rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.94));
   color: var(--muted);
   line-height: 1.5;
 }
@@ -22,7 +22,7 @@
   color: var(--red);
 }
 .find-dates .button-row {
-  gap: 8px;
+  gap: var(--space-md);
 }
 .find-dates button[aria-pressed='true'],
 .find-grid button:not(.find-cell)[aria-pressed='true'] {
@@ -43,26 +43,26 @@
 .find-faces,
 .find-people > div {
   display: flex;
-  gap: 12px;
+  gap: var(--space-block);
   align-items: center;
 }
 .find-intro {
   align-items: flex-start;
-  gap: 16px;
+  gap: var(--space-lg);
 }
 .find-intro > svg,
 .find-preview > svg {
   width: 50px;
   height: 50px;
-  padding: 12px;
+  padding: var(--space-block);
   background: var(--panel);
   color: var(--pop);
-  border-radius: 16px;
+  border-radius: var(--radius-block);
   flex: none;
 }
 .find-intro p,
 .find-picks h2 + p {
-  margin-top: 6px;
+  margin-top: var(--space-sm);
 }
 .find-dates .fields input {
   width: 100%;
@@ -70,14 +70,14 @@
 }
 .find-disclaimer {
   border-top: 1px solid var(--edge);
-  padding-top: 15px;
+  padding-top: calc(var(--space-xs) * 3.75);
 }
 .find-preview,
 .find-head,
 .find-handoff {
-  margin-bottom: 20px;
+  margin-bottom: var(--space-section);
   flex-wrap: wrap;
-  gap: 14px 22px;
+  gap: var(--space-row) var(--space-panel);
 }
 .proposals .find-preview {
   margin: 0;
@@ -87,16 +87,16 @@
 }
 .find-preview h2,
 .find-head h2 {
-  margin: 2px 0 5px;
+  margin: var(--space-tight) 0 calc(var(--space-xs) * 1.25);
   line-height: 1.16;
 }
 .find-leading {
-  padding: 8px 12px;
+  padding: var(--space-md) var(--space-block);
   background: var(--panel);
-  border-radius: 14px;
-  font-size: 0.86rem;
+  border-radius: var(--radius-button);
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.86));
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: var(--space-md) var(--space-block);
 }
 .find-leading b {
   color: var(--pop);
@@ -106,14 +106,14 @@
   justify-content: space-between;
 }
 .find-host {
-  font-size: 0.9rem;
+  font-size: max(var(--type-floor), var(--type-label));
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-sm);
   color: var(--muted);
 }
 .find-preview .flag {
   display: inline-flex;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-xs);
 }
 .find-host .person-link {
   color: var(--fg);
@@ -125,15 +125,15 @@
   margin-left: auto;
 }
 .find-toolbar {
-  margin: 9px 0 4px;
-  gap: 0 14px;
+  margin: calc(var(--space-xs) * 2.25) 0 var(--space-xs);
+  gap: 0 var(--space-row);
   flex-wrap: wrap;
 }
 .find-toolbar small {
   margin-right: auto;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 .find-toolbar .plain {
   min-height: 44px;
@@ -149,7 +149,7 @@
 .find-grid {
   display: grid;
   grid-template-columns: minmax(72px, 0.73fr) repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--space-sm);
   align-items: stretch;
   font-variant-numeric: tabular-nums;
 }
@@ -160,16 +160,16 @@
 .find-grid > span,
 .find-past {
   min-width: 0;
-  border-radius: 13px;
+  border-radius: calc(var(--radius-xs) * 3.25);
   display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;
-  gap: 4px;
+  gap: var(--space-xs);
   min-height: 47px;
-  padding: 5px;
+  padding: calc(var(--space-xs) * 1.25);
   font-weight: 760;
-  font-size: 0.94rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.94));
   line-height: 1.16;
 }
 .find-grid button {
@@ -177,7 +177,7 @@
 }
 .find-grid > span.find-day-head {
   justify-content: center;
-  font-size: 0.82rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.82));
 }
 .find-day-head,
 .find-day span,
@@ -191,44 +191,44 @@
 .find-grid .find-day {
   align-items: center;
   text-align: center;
-  gap: 2px;
+  gap: var(--space-tight);
 }
 .find-day b {
   text-transform: capitalize;
 }
 .find-day span {
   font-weight: 550;
-  font-size: 0.85rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));
 }
 .find-grid .find-col {
-  font-size: 0.85rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));
   font-weight: 700;
-  padding: 5px 2px;
+  padding: calc(var(--space-xs) * 1.25) var(--space-tight);
 }
 .find-col svg {
   width: 21px;
   height: 21px;
 }
 .find-col.am svg {
-  color: #ffae79;
+  color: var(--poll-am-text);
 }
 .find-col.pm svg {
-  color: #ffdf70;
+  color: var(--poll-pm-text);
 }
 .find-col.eve svg {
-  color: #bdaaff;
+  color: var(--poll-eve-text);
 }
 .day .find-col.am svg {
-  color: #a84c13;
+  color: var(--poll-am-day-text);
 }
 .day .find-col.pm svg {
-  color: #83550c;
+  color: var(--poll-pm-day-text);
 }
 .day .find-col.eve svg {
-  color: #7642db;
+  color: var(--poll-eve-day-text);
 }
 .app .find-col small {
-  font-size: 0.74rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.74));
 }
 .find-cell {
   color: var(--muted);
@@ -237,7 +237,7 @@
 .find-cell span {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: calc(var(--space-xs) * 1.25);
 }
 .find-cell > svg {
   width: 19px;
@@ -267,12 +267,12 @@
   }
 }
 .find-layout .card .find-help {
-  font-size: 0.83rem;
-  margin-top: 12px;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.83));
+  margin-top: var(--space-block);
 }
 .find-save {
-  padding-top: 15px;
-  margin-top: 16px;
+  padding-top: calc(var(--space-xs) * 3.75);
+  margin-top: var(--space-lg);
   border-top: 1px solid var(--edge);
   background: var(--surface);
 }
@@ -290,25 +290,25 @@
 }
 .find-results .side-by {
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-inline);
 }
 .find-quorum,
 .find-bar span {
   display: inline-flex;
   background: var(--panel);
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-inline);
   color: var(--positive);
-  border-radius: 99px;
-  font-size: 0.84rem;
+  border-radius: var(--radius-capsule);
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.84));
   font-weight: 750;
 }
 .find-bar span {
   color: var(--muted);
   margin-left: auto;
   font-weight: 850;
-  font-size: 0.93rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.93));
 }
 .find-quorum svg,
 .find-bar span svg {
@@ -322,14 +322,14 @@
 }
 .find-ranks {
   display: grid;
-  gap: 10px;
+  gap: var(--space-inline);
 }
 .find-result {
-  padding: 14px;
-  border-radius: 16px;
+  padding: var(--space-row);
+  border-radius: var(--radius-block);
   border: 1px solid var(--edge);
   display: grid;
-  gap: 10px;
+  gap: var(--space-inline);
 }
 .find-result.ready[data-best='true'] {
   border-color: color-mix(in srgb, var(--positive) 40%, var(--surface));
@@ -347,23 +347,23 @@
 }
 .find-people {
   display: grid;
-  gap: 8px;
+  gap: var(--space-md);
 }
 .find-people > div,
 .find-faces {
-  gap: 6px 16px;
+  gap: var(--space-sm) var(--space-lg);
   flex-wrap: wrap;
 }
 .find-people .person-link,
 .find-faces .person-link {
-  font-size: 0.88rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.88));
   min-height: 34px;
 }
 .find-book-help,
 .find-people,
 .find-close {
   border-top: 1px solid var(--edge);
-  padding-top: 14px;
+  padding-top: var(--space-row);
 }
 .find-results .find-close {
   border-radius: 0;
@@ -372,7 +372,7 @@
 @media (hover: hover) {
   .find-grid button:not(:disabled):hover,
   .find-dates .btn:hover {
-    box-shadow: inset 0 0 0 1px var(--pop);
+    box-shadow: var(--shadow-inner) var(--pop);
   }
   .find-cell[aria-pressed='true']:hover {
     filter: brightness(0.95);
@@ -384,10 +384,10 @@
 @media (max-width: 900px) {
   .find-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--space-lg);
   }
   .find-preview {
-    gap: 12px;
+    gap: var(--space-block);
   }
   .find-preview .find-leading {
     order: 2;
@@ -395,68 +395,68 @@
   }
   .find-create .stack,
   .find-create .card {
-    gap: 12px;
+    gap: var(--space-block);
   }
 }
 @media (max-width: 620px) {
   .app .find-layout .card,
   .app .find-preview,
   .app .find-handoff {
-    padding: 16px;
+    padding: var(--space-lg);
   }
   .find-head {
-    gap: 8px;
-    margin-bottom: 14px;
+    gap: var(--space-md);
+    margin-bottom: var(--space-row);
   }
   .find-host {
-    font-size: 0.81rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.81));
   }
   .app .find-dates input[type='date'] {
-    padding: 9px 5px;
-    font-size: 1rem;
+    padding: calc(var(--space-xs) * 2.25) calc(var(--space-xs) * 1.25);
+    font-size: var(--type-body);
   }
   .find-dates .fields.two {
-    gap: 9px;
+    gap: calc(var(--space-xs) * 2.25);
   }
   .find-dates .btn.compact {
-    padding: 8px 10px;
+    padding: var(--space-md) var(--space-inline);
   }
   .find-layout .card p {
-    font-size: 0.88rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.88));
   }
   .find-grid {
-    gap: 5px;
+    gap: calc(var(--space-xs) * 1.25);
     grid-template-columns: minmax(58px, 0.83fr) repeat(3, minmax(0, 1fr));
   }
   .find-grid button {
-    padding: 3px;
+    padding: calc(var(--space-xs) * 0.75);
     min-height: 44px;
   }
   .find-grid .find-col {
-    font-size: 0.76rem;
-    padding: 5px 0;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.76));
+    padding: calc(var(--space-xs) * 1.25) 0;
   }
   .app .find-col small {
-    font-size: 0.72rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.72));
   }
   .find-grid .find-day {
-    font-size: 0.85rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));
   }
   .find-day span {
-    font-size: 0.76rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.76));
   }
   .find-grid > span.find-day-head {
-    padding: 3px;
-    font-size: 0.78rem;
+    padding: calc(var(--space-xs) * 0.75);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.78));
   }
   .find-intro > svg {
     width: 40px;
     height: 40px;
-    border-radius: 12px;
-    padding: 9px;
+    border-radius: var(--radius-control);
+    padding: calc(var(--space-xs) * 2.25);
   }
   .find-intro {
-    gap: 12px;
+    gap: var(--space-block);
   }
   .find-preview > svg {
     display: none;
@@ -472,34 +472,34 @@
     width: 100%;
   }
   .find-save {
-    gap: 9px;
+    gap: calc(var(--space-xs) * 2.25);
   }
   .find-save .btn {
-    font-size: 0.89rem;
-    padding-inline: 9px;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.89));
+    padding-inline: calc(var(--space-xs) * 2.25);
   }
   .find-layout .find-save small {
-    font-size: 0.78rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.78));
   }
   .find-bar {
-    gap: 8px;
+    gap: var(--space-md);
   }
   .find-bar strong {
-    font-size: 0.91rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.91));
   }
   .find-cell span {
-    gap: 3px;
+    gap: calc(var(--space-xs) * 0.75);
   }
 }
 @media (max-width: 360px) {
   .app .find-layout .card {
-    padding: 12px;
+    padding: var(--space-block);
   }
   .app .find-dates .fields.two {
     grid-template-columns: minmax(0, 1fr);
   }
   .find-grid .find-col {
-    font-size: 0.7rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.7));
   }
   .find-grid .find-cell span svg {
     display: none;
@@ -510,10 +510,10 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-md);
   text-align: center;
   font-weight: 750;
-  padding: 10px 0;
+  padding: var(--space-inline) 0;
 }
 .find-weeks small {
   grid-column: 1/-1;
@@ -524,7 +524,7 @@
 @media (max-width: 900px) {
   .find-mobile-tabs {
     display: block;
-    margin-bottom: 12px;
+    margin-bottom: var(--space-block);
   }
   .find-mobile-tabs .seg {
     width: 100%;

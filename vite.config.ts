@@ -1,4 +1,5 @@
-import { readdirSync } from 'node:fs'
+import { paint } from './src/design.ts'
+import { readdirSync, readFileSync } from 'node:fs'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { version } from './shared/release.ts'
@@ -19,6 +20,24 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
+      {
+        name: 'riot-launch-colour',
+        transformIndexHtml: (html) => html.replaceAll('__RIOT_LAUNCH__', paint.launch),
+        generateBundle() {
+          const fileName = 'riot.webmanifest'
+          const manifest = JSON.parse(readFileSync('public/' + fileName, 'utf8'))
+          this.emitFile({
+            type: 'asset',
+            fileName,
+            source:
+              JSON.stringify(
+                { ...manifest, background_color: paint.launch, theme_color: paint.launch },
+                null,
+                2,
+              ) + '\n',
+          })
+        },
+      },
       alertWorker(),
       loadScreen(),
       readerAssets(),

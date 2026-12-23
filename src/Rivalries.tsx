@@ -1,3 +1,4 @@
+import { matchup, heatColors } from './design'
 import { PlayerLink } from './PlayerLink'
 import { tr, phrase } from './language'
 import {
@@ -141,7 +142,7 @@ function FightChart({
             <path
               key={h}
               d={'M6 ' + h + 'H394'}
-              stroke="#ffffff30"
+              stroke={matchup.grid}
               strokeDasharray="3 5"
               strokeWidth="1"
             />
@@ -169,13 +170,18 @@ function FightChart({
                   cx={x(at)}
                   cy={y(path[at][k])}
                   r={k === 'b' ? 6.9 : 5}
-                  stroke="#111420"
+                  stroke={matchup.outline}
                   strokeWidth="2"
                 />
               </g>
             )
           })}
-          <path d={'M' + x(at) + ' 3 V98'} stroke="#ffffff86" strokeWidth="1.1" strokeDasharray="3 4" />
+          <path
+            d={'M' + x(at) + ' 3 V98'}
+            stroke={matchup.marker}
+            strokeWidth="1.1"
+            strokeDasharray="3 4"
+          />
         </svg>
         <input
           type="range"
@@ -377,7 +383,7 @@ function FaceCard({
   )
 }
 
-const palette = ['#ff885f', '#ffa578', '#ffcb9d', '#e7dbc8', '#b9e6b4', '#a8f897', '#d1ff36']
+const palette = heatColors
 const bands = (r: Stats) =>
   r.total
     ? palette[

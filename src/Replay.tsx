@@ -1,3 +1,4 @@
+import { paint, timeline } from './design'
 import { tr, phrase, locale } from './language'
 import { useEffect, useId, useRef, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import {
@@ -156,7 +157,7 @@ function Spotlight({
                 <path
                   key={h}
                   d={'M0 ' + h + 'H400'}
-                  stroke="#ffffff6a"
+                  stroke={timeline.rail}
                   strokeDasharray="4 5"
                   strokeWidth="1.25"
                 />
@@ -178,13 +179,20 @@ function Spotlight({
                     y1="4"
                     x2={x}
                     y2="140"
-                    stroke="white"
+                    stroke={paint.white}
                     strokeDasharray="4 4"
                     strokeWidth="1.3"
                     opacity=".65"
                   />
                   <circle cx={x} cy={y} r="12" fill="var(--lime)" opacity=".25" />
-                  <circle cx={x} cy={y} r="6.5" fill="var(--lime)" stroke="#16299b" strokeWidth="2.6" />
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r="6.5"
+                    fill="var(--lime)"
+                    stroke={timeline.ring}
+                    strokeWidth="2.6"
+                  />
                 </>
               )}
             </svg>

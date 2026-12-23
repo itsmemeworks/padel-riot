@@ -5,20 +5,20 @@ html:has(.arena-overlay) {
 }
 .arena-overlay,
 .theatre {
-  --pop: #d1ff36;
-  --edge: #ffffff55;
-  --muted: #d0d9ff;
-  --ink: #0a0a10;
-  --fg: white;
-  --ring: #1c235a;
-  color: white;
+  --pop: var(--color-ball);
+  --edge: var(--color-white-a85);
+  --muted: var(--draw-arena-overlay-muted);
+  --ink: var(--draw-arena-overlay-ink);
+  --fg: var(--color-white);
+  --ring: var(--draw-arena-overlay-ring);
+  color: var(--color-white);
 }
 .arena-overlay {
   position: fixed;
   inset: 0;
   isolation: isolate;
   z-index: 200;
-  background: #070b28;
+  background: var(--draw-arena-overlay-fill);
   overflow: hidden;
   overscroll-behavior: contain;
   outline: 0 !important;
@@ -36,22 +36,28 @@ html:has(.arena-overlay) {
   overflow: hidden;
   background: radial-gradient(
     ellipse 65% 86% at 50% 45%,
-    #2953fa 0%,
-    #14228c 43%,
-    #070d3d 74%,
-    #040820 100%
+    var(--draw-theatre-fill) 0%,
+    var(--draw-theatre-fill2) 43%,
+    var(--draw-theatre-fill3) 74%,
+    var(--draw-theatre-fill4) 100%
   );
   text-align: center;
   display: grid;
   place-items: center;
-  --spot: #c7e0ff;
-  --shadow: #0c1b64;
-  --hot: #ff784e;
+  --spot: var(--draw-theatre-spot);
+  --shadow: var(--draw-theatre-shadow);
+  --hot: var(--draw-theatre-hot);
 }
 .theatre.orange-corner {
-  background: radial-gradient(ellipse 70% 97% at 50% 52%, #7534dc, #331775 45%, #120d3b 74%, #0a0726);
-  --spot: #ecdeff;
-  --shadow: #35166b;
+  background: radial-gradient(
+    ellipse 70% 97% at 50% 52%,
+    var(--draw-orange-corner-fill),
+    var(--draw-orange-corner-fill2) 45%,
+    var(--draw-orange-corner-fill3) 74%,
+    var(--draw-orange-corner-fill4)
+  );
+  --spot: var(--draw-orange-corner-spot);
+  --shadow: var(--draw-orange-corner-shadow);
 }
 .theatre.frozen *,
 .theatre.frozen *:before,
@@ -68,8 +74,8 @@ html:has(.arena-overlay) {
 }
 .theatre-lights {
   background:
-    radial-gradient(ellipse at 80% 10%, #578cff42, transparent 38%),
-    radial-gradient(ellipse at 17% 82%, #cc73ff35, transparent 35%);
+    radial-gradient(ellipse at 80% 10%, var(--draw-theatre-lights-fill-a66), transparent 38%),
+    radial-gradient(ellipse at 17% 82%, var(--draw-theatre-lights-fill2-a53), transparent 35%);
 }
 .theatre-lights:after {
   content: '';
@@ -78,7 +84,7 @@ html:has(.arena-overlay) {
   background: repeating-conic-gradient(
     from 18deg,
     transparent 0 9deg,
-    #c0caff0c 9deg 12deg,
+    var(--draw-theatre-lights-fill3-a12) 9deg 12deg,
     transparent 13deg 24deg
   );
   animation: roll 24s linear infinite;
@@ -88,7 +94,7 @@ html:has(.arena-overlay) {
     circle at center,
     transparent 0,
     transparent calc(11cqmin - 1px),
-    #c7dcff23 11cqmin,
+    var(--draw-theatre-lines-fill-a35) 11cqmin,
     transparent calc(11cqmin + 1px)
   );
   animation: lightRing 3s ease-in-out infinite alternate;
@@ -101,11 +107,11 @@ html:has(.arena-overlay) {
 .theatre-speed {
   opacity: 0.55;
   inset: -40%;
-  mask-image: radial-gradient(circle at center, transparent 26cqmin, #000 85cqmin);
+  mask-image: radial-gradient(circle at center, transparent 26cqmin, var(--color-black) 85cqmin);
   background: repeating-conic-gradient(
-    #e0eeff48 0 0.32deg,
+    var(--draw-theatre-speed-fill-a72) 0 0.32deg,
     transparent 0.55deg 9deg,
-    #ffffff23 9deg 9.6deg,
+    var(--color-white-a35) 9deg 9.6deg,
     transparent 9.8deg 15deg
   );
   transform-origin: center;
@@ -125,7 +131,7 @@ html:has(.arena-overlay) {
   color: var(--lime);
   text-transform: uppercase;
   font-weight: 820;
-  font-size: min(4.3cqw, 1.96cqh);
+  font-size: max(var(--type-floor), min(4.3cqw, 1.96cqh));
   line-height: 1.2;
   letter-spacing: 0.15em;
 }
@@ -145,7 +151,7 @@ html:has(.arena-overlay) {
   width: min(69cqw, 54cqh);
   aspect-ratio: 1;
   animation: countImpact 0.77s cubic-bezier(0.2, 0.74, 0.36, 1) both;
-  filter: drop-shadow(0 0 2.7cqmin #aafffa30);
+  filter: drop-shadow(0 0 2.7cqmin var(--draw-count-new-filter-a48));
 }
 .count-new svg {
   width: 100%;
@@ -153,7 +159,7 @@ html:has(.arena-overlay) {
   overflow: visible;
 }
 .count-new svg > circle:last-of-type {
-  filter: drop-shadow(0 0 3px #cfff5560);
+  filter: drop-shadow(0 0 3px var(--draw-count-new-filter2-a96));
 }
 @keyframes countImpact {
   0% {
@@ -181,22 +187,22 @@ html:has(.arena-overlay) {
 .bench-stamp,
 .kit-label,
 .vs-seal {
-  font: normal min(12cqw, 9cqh)/1.11 var(--title);
+  font: normal max(var(--type-floor), min(12cqw, 9cqh))/1.11 var(--title);
   letter-spacing: -0.01em;
   display: block;
   text-transform: uppercase;
   transform: skew(-7deg);
-  text-shadow: 0 0.06em 0.01em #130b4194;
+  text-shadow: 0 0.06em 0.01em var(--draw-cinema-title-glow-a148);
 }
 .show-field .avatar {
   width: 100% !important;
   height: 100% !important;
   position: relative;
   box-shadow:
-    0 0 0 0.36cqmin #fff,
-    0 0.75cqmin 1.35cqmin #05062099;
+    0 0 0 0.36cqmin var(--color-white),
+    0 0.75cqmin 1.35cqmin var(--draw-avatar-shadow-a153);
   overflow: hidden;
-  font-size: min(6cqw, 5cqh) !important;
+  font-size: max(var(--type-floor), min(6cqw, 5cqh)) !important;
 }
 .show-field .avatar-stack .avatar {
   width: min(10cqw, 7cqh) !important;
@@ -225,8 +231,8 @@ html:has(.arena-overlay) {
   animation: roll 13s linear infinite;
 }
 .radar-echo {
-  mask-image: radial-gradient(#000 15%, transparent 72%);
-  background: conic-gradient(transparent 67%, #bbd2ff45);
+  mask-image: radial-gradient(var(--color-black) 15%, transparent 72%);
+  background: conic-gradient(transparent 67%, var(--draw-radar-echo-fill-a69));
   animation-duration: 1.52s;
 }
 .radar-text {
@@ -236,7 +242,7 @@ html:has(.arena-overlay) {
   animation: popIn 0.31s cubic-bezier(0.2, 0.82, 0.3, 1.5);
 }
 .radar-text strong {
-  font-size: min(16cqw, 11cqh);
+  font-size: max(var(--type-floor), min(16cqw, 11cqh));
 }
 .radar-text b,
 .winner-tick {
@@ -245,7 +251,7 @@ html:has(.arena-overlay) {
   color: var(--lime);
 }
 .radar-text b {
-  font-size: min(2.7cqw, 1.47cqh);
+  font-size: max(var(--type-floor), min(2.7cqw, 1.47cqh));
   letter-spacing: 0.1em;
 }
 .runner {
@@ -267,7 +273,7 @@ html:has(.arena-overlay) {
 .runner.saved .avatar {
   box-shadow:
     0 0 0 0.7cqmin var(--lime),
-    0 0 4cqmin #d4ff58a1;
+    0 0 4cqmin var(--draw-avatar-shadow2-a161);
 }
 .runner.saved {
   filter: none;
@@ -279,12 +285,12 @@ html:has(.arena-overlay) {
   top: 92%;
   left: 50%;
   translate: -50% 0;
-  font-size: min(2.8cqw, 1.53cqh);
+  font-size: max(var(--type-floor), min(2.8cqw, 1.53cqh));
   font-weight: 730;
   padding: 0.28em 0.7em;
   border-radius: 1em;
-  color: white;
-  background: #110f41;
+  color: var(--color-white);
+  background: var(--draw-bib-fill);
   max-width: 175%;
   white-space: nowrap;
   overflow: hidden;
@@ -305,8 +311,8 @@ html:has(.arena-overlay) {
   aspect-ratio: 1;
   background: var(--lime);
   color: var(--ink);
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--shadow);
+  border-radius: var(--radius-round);
+  box-shadow: var(--shadow-ring-strong) var(--shadow);
 }
 .winner-tick svg {
   width: 65%;
@@ -347,7 +353,7 @@ html:has(.arena-overlay) {
   left: 50%;
   translate: -50% 0;
   max-width: 125%;
-  font-size: min(5.8cqw, 3.4cqh);
+  font-size: max(var(--type-floor), min(5.8cqw, 3.4cqh));
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -363,14 +369,14 @@ html:has(.arena-overlay) {
   margin-bottom: 2.2cqh;
 }
 .last-few .duel-heads b {
-  font-size: min(2.8cqw, 1.6cqh);
+  font-size: max(var(--type-floor), min(2.8cqw, 1.6cqh));
   max-width: 124%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .final-question {
-  font-size: min(5.5cqw, 3.6cqh);
+  font-size: max(var(--type-floor), min(5.5cqw, 3.6cqh));
   font-weight: 700;
   letter-spacing: -0.04em;
   color: var(--lime);
@@ -382,7 +388,7 @@ html:has(.arena-overlay) {
   position: relative;
   display: grid;
   place-items: center;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   width: min(33cqw, 18cqh);
   height: min(33cqw, 18cqh);
   margin-bottom: 1cqh;
@@ -390,33 +396,33 @@ html:has(.arena-overlay) {
 }
 .bench-photo .avatar {
   box-shadow:
-    0 0 0 0.7cqmin #ff9255,
-    0 0 6cqmin #ff5d268a;
+    0 0 0 0.7cqmin var(--draw-avatar-shadow3),
+    0 0 6cqmin var(--draw-avatar-shadow4-a138);
 }
 .bench-stamp {
   white-space: nowrap;
   position: absolute;
   z-index: 2;
   bottom: -0.4em;
-  font-size: min(4.8cqw, 2.5cqh);
-  color: #151024;
-  background: #ff9056;
+  font-size: max(var(--type-floor), min(4.8cqw, 2.5cqh));
+  color: var(--draw-bench-stamp-text);
+  background: var(--draw-bench-stamp-fill);
   padding: 0.27em 0.65em;
   border-radius: 0.2em;
   transform: rotate(-7deg);
   text-shadow: none;
-  box-shadow: 0 0.22em 0 #200c46;
+  box-shadow: 0 0.22em 0 var(--draw-bench-stamp-shadow);
   animation: latched 0.42s 0.18s both;
 }
 .bench-payoff .cinema-title {
-  font-size: min(10cqw, 7.4cqh);
+  font-size: max(var(--type-floor), min(10cqw, 7.4cqh));
   max-width: 90%;
   text-wrap: balance;
   animation: latched 0.5s 0.17s both;
 }
 .bench-payoff p {
-  font-size: min(3.69cqw, 2.2cqh);
-  color: #e7eaff;
+  font-size: max(var(--type-floor), min(3.69cqw, 2.2cqh));
+  color: var(--draw-bench-payoff-text);
   line-height: 1.3;
   padding-inline: 4cqw;
 }
@@ -458,7 +464,7 @@ html:has(.arena-overlay) {
   display: block;
   line-height: 1.08;
   margin-top: 0.95cqh;
-  font-size: min(3.6cqw, 1.96cqh);
+  font-size: max(var(--type-floor), min(3.6cqw, 1.96cqh));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -501,17 +507,27 @@ html:has(.arena-overlay) {
   justify-content: center;
   position: relative;
   isolation: isolate;
-  border: 1px solid #ffffff44;
+  border: 1px solid var(--color-white-a68);
   box-shadow:
-    0 2cqh 4cqh #04072343,
-    inset 0 0 0 1px #fff2;
-  background: linear-gradient(120deg, #3987ff, #1747f5 62%, #0929b9);
+    0 2cqh 4cqh var(--draw-team-block-shadow-a67),
+    inset 0 0 0 1px var(--color-white-a34);
+  background: linear-gradient(
+    120deg,
+    var(--draw-team-block-fill),
+    var(--draw-team-block-fill2) 62%,
+    var(--draw-team-block-fill3)
+  );
   padding: min(2.9cqw, 4.4cqh) 1cqw;
   overflow: hidden;
   animation: halfIn 0.47s both;
 }
 .team-block-1 {
-  background: linear-gradient(120deg, #ae72ff, #7d3af6 56%, #4a1dc7);
+  background: linear-gradient(
+    120deg,
+    var(--draw-team-block1-fill),
+    var(--draw-team-block1-fill2) 56%,
+    var(--draw-team-block1-fill3)
+  );
   animation-name: halfBack;
 }
 .team-block:before {
@@ -522,10 +538,10 @@ html:has(.arena-overlay) {
     -55deg,
     transparent 0,
     transparent 11cqmin,
-    #ffffff1a 11cqmin,
-    #ffffff1a calc(11cqmin + 2px),
-    #ffffff0a calc(11cqmin + 2px),
-    #ffffff0a 14cqmin
+    var(--color-white-a26) 11cqmin,
+    var(--color-white-a26) calc(11cqmin + 2px),
+    var(--color-white-a10) calc(11cqmin + 2px),
+    var(--color-white-a10) 14cqmin
   );
   z-index: -1;
 }
@@ -542,7 +558,7 @@ html:has(.arena-overlay) {
   }
 }
 .kit-label {
-  font-size: min(2.5cqw, 4.2cqh);
+  font-size: max(var(--type-floor), min(2.5cqw, 4.2cqh));
   letter-spacing: 0.025em;
   display: flex;
   align-items: center;
@@ -569,7 +585,7 @@ html:has(.arena-overlay) {
   gap: 1.8cqh;
 }
 .jersey > b {
-  font: 750 min(2cqw, 3cqh)/1.1 var(--font);
+  font: 750 max(var(--type-floor), min(2cqw, 3cqh))/1.1 var(--font);
   letter-spacing: -0.024em;
   text-align: center;
   width: 128%;
@@ -587,9 +603,9 @@ html:has(.arena-overlay) {
   width: 100%;
   height: 100%;
   position: relative;
-  border-radius: 50%;
-  box-shadow: 0 0 0 0.4cqmin #ffffff45;
-  background: #0409474f;
+  border-radius: var(--radius-round);
+  box-shadow: 0 0 0 0.4cqmin var(--color-white-a69);
+  background: var(--draw-sealed-fill-a79);
   display: grid;
   place-items: center;
   isolation: isolate;
@@ -605,7 +621,7 @@ html:has(.arena-overlay) {
   animation: roll 3s linear infinite;
 }
 .sealed span {
-  font: normal min(7cqw, 9cqh)/1 var(--title);
+  font: normal max(var(--type-floor), min(7cqw, 9cqh))/1 var(--title);
 }
 .reel-window,
 .reel-drum,
@@ -615,13 +631,13 @@ html:has(.arena-overlay) {
 }
 .reel-window {
   contain: layout paint;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   overflow: hidden;
   isolation: isolate;
-  background: #08103f;
+  background: var(--draw-reel-window-fill);
   box-shadow:
-    0 0 0 0.38cqmin #ffffffaa,
-    0 0.75cqmin 1.35cqmin #05062066;
+    0 0 0 0.38cqmin var(--color-white-a170),
+    0 0.75cqmin 1.35cqmin var(--draw-avatar-shadow-a102);
 }
 .reel-tile .avatar {
   display: flex;
@@ -633,7 +649,11 @@ html:has(.arena-overlay) {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(#060a42b0, transparent 32% 68%, #060a42b0);
+  background: linear-gradient(
+    var(--draw-reel-window-fill2-a176),
+    transparent 32% 68%,
+    var(--draw-reel-window-fill2-a176)
+  );
 }
 @keyframes reel-lock {
   0%,
@@ -648,14 +668,14 @@ html:has(.arena-overlay) {
   animation: reel-lock 0.32s both;
   box-shadow:
     0 0 0 0.42cqmin var(--lime),
-    0 0.9cqmin 2.3cqmin #1006665c;
+    0 0.9cqmin 2.3cqmin var(--draw-avatar-shadow5-a92);
 }
 .team-block small {
-  color: white;
-  font-size: min(1.4cqw, 2.2cqh);
+  color: var(--color-white);
+  font-size: max(var(--type-floor), min(1.4cqw, 2.2cqh));
   font-weight: 640;
-  background: #0b095740;
-  border-radius: 40px;
+  background: var(--draw-team-block-fill4-a64);
+  border-radius: calc(var(--radius-xs) * 10);
   padding: 0.38em 1em;
 }
 .vs-seal {
@@ -664,7 +684,7 @@ html:has(.arena-overlay) {
   place-items: center;
   align-self: center;
   isolation: isolate;
-  font-size: min(5cqw, 7cqh);
+  font-size: max(var(--type-floor), min(5cqw, 7cqh));
   line-height: 1.2;
   color: var(--ink);
   text-shadow: none;
@@ -725,25 +745,25 @@ html:has(.arena-overlay) {
     padding: 2.3cqh 4cqw;
   }
   .kit-label {
-    font-size: 2.7cqh;
+    font-size: max(var(--type-floor), 2.7cqh);
   }
   .jersey {
     width: min(22cqw, 10.55cqh);
     gap: 1.1cqh;
   }
   .jersey > b {
-    font-size: min(4.6cqw, 2.4cqh);
+    font-size: max(var(--type-floor), min(4.6cqw, 2.4cqh));
   }
   .team-block small {
-    font-size: min(3.2cqw, 1.7cqh);
+    font-size: max(var(--type-floor), min(3.2cqw, 1.7cqh));
   }
   .vs-seal {
-    font-size: 4.3cqh;
+    font-size: max(var(--type-floor), 4.3cqh);
     top: 50%;
     translate: 0 -50%;
   }
   .sealed span {
-    font-size: min(9cqw, 5.8cqh);
+    font-size: max(var(--type-floor), min(9cqw, 5.8cqh));
   }
   .team-block-0 {
     padding-bottom: 2.8cqh;
@@ -777,27 +797,27 @@ html:has(.arena-overlay) {
 .show-actions > div,
 .show-controls > div {
   display: flex;
-  gap: 12px;
+  gap: var(--space-block);
   align-items: center;
 }
 .show-action {
-  background: #080e4b78;
-  border: 1px solid #ffffff4f;
+  background: var(--draw-show-action-fill-a120);
+  border: 1px solid var(--color-white-a79);
   backdrop-filter: blur(15px);
   display: flex;
   justify-content: center;
   align-items: center;
   height: 46px;
   min-width: 46px;
-  padding: 0 10px;
-  color: white;
-  gap: 8px;
+  padding: 0 var(--space-inline);
+  color: var(--color-white);
+  gap: var(--space-md);
   font-weight: 690;
-  font-size: 0.9rem;
-  border-radius: 30px;
+  font-size: max(var(--type-floor), var(--type-label));
+  border-radius: calc(var(--radius-xs) * 7.5);
 }
 .show-action:has(span) {
-  padding: 0 18px;
+  padding: 0 calc(var(--space-xs) * 4.5);
 }
 .show-action svg {
   width: 21px;
@@ -805,12 +825,12 @@ html:has(.arena-overlay) {
 }
 .show-action:hover,
 .show-controls .btn.ghost:hover {
-  background: #ffffff21 !important;
+  background: var(--color-white-a33) !important;
 }
 .show-controls {
   justify-content: center;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-row);
   bottom: max(4.6dvh, env(safe-area-inset-bottom));
 }
 .show-controls .btn {
@@ -819,34 +839,34 @@ html:has(.arena-overlay) {
 .show-progress {
   width: 155px;
   height: 4px;
-  border-radius: 5px;
-  background: #ffffff20;
+  border-radius: calc(var(--radius-xs) * 1.25);
+  background: var(--color-white-a32);
   overflow: hidden;
 }
 .show-progress i {
   display: block;
   width: 100%;
   transform-origin: left center;
-  background: white;
+  background: var(--color-white);
   height: 100%;
-  border-radius: 5px;
+  border-radius: calc(var(--radius-xs) * 1.25);
 }
 .draw-organiser {
   color: inherit;
   font-weight: 750;
   text-decoration: underline;
   text-underline-offset: 3px;
-  padding: 4px;
+  padding: var(--space-xs);
 }
 .draw-organiser:is(:hover, :focus-visible) {
   color: var(--lime);
 }
 .locked-by {
-  font-size: 0.86rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.86));
   font-weight: 650;
-  color: #ebedff;
+  color: var(--draw-locked-by-text);
   display: flex;
-  gap: 7px;
+  gap: calc(var(--space-xs) * 1.75);
   align-items: center;
   line-height: 1.2;
   text-align: center;
@@ -869,17 +889,17 @@ html:has(.arena-overlay) {
   animation: fly var(--drop) var(--wait) forwards cubic-bezier(0.15, 0.55, 0.36, 1);
 }
 .shower i:nth-child(2n) {
-  background: #f7d660;
+  background: var(--draw-shower-fill);
 }
 .shower i:nth-child(3n) {
-  background: white;
+  background: var(--color-white);
 }
 .shower i:nth-child(5n) {
-  background: #ff8457;
+  background: var(--draw-shower-fill2);
 }
 .shower i:nth-child(7n) {
-  border-radius: 50%;
-  background: #88bbff;
+  border-radius: var(--radius-round);
+  background: var(--draw-shower-fill3);
 }
 @keyframes fly {
   0% {
@@ -936,22 +956,22 @@ html:has(.arena-overlay) {
   transform: translateX(-50%);
 }
 .phone-loop .theatre .cinema-row {
-  font-size: 0.82rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.82));
 }
 .phone-loop .theatre .kit-label {
-  font-size: 1.23rem;
+  font-size: calc(var(--type-body) * 1.23);
 }
 .phone-loop .theatre .team-block small {
-  font-size: 0.77rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.77));
 }
 .phone-loop .theatre .jersey b {
-  font-size: 1rem;
+  font-size: var(--type-body);
 }
 .phone-loop .theatre .runner .bib {
-  font-size: 0.8rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.8));
 }
 .phone-loop .theatre .court-strip b {
-  font-size: 0.86rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.86));
 }
 /* Rotating a masked layer several screens wide under blurred controls can
    starve the portrait reels on a phone. Keep the rays in the frame and
@@ -964,7 +984,7 @@ html:has(.arena-overlay) {
   }
   .show-action {
     backdrop-filter: none;
-    background: #080e4ba6;
+    background: var(--draw-show-action-fill-a166);
   }
   .sealed img {
     mix-blend-mode: normal;
@@ -974,10 +994,10 @@ html:has(.arena-overlay) {
     filter: none;
   }
   .count-new {
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     box-shadow:
-      0 0 6cqmin #aafffa1a,
-      inset 0 0 5cqmin #cfff551c;
+      0 0 6cqmin var(--draw-count-new-filter-a26),
+      inset 0 0 5cqmin var(--draw-count-new-filter2-a28);
   }
 }
 @media (max-width: 500px) {
@@ -989,37 +1009,37 @@ html:has(.arena-overlay) {
   }
   .show-controls .btn {
     min-width: auto;
-    padding: 13px 19px;
-    font-size: 0.95rem;
+    padding: calc(var(--space-xs) * 3.25) calc(var(--space-xs) * 4.75);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.95));
   }
   .show-controls > div {
-    gap: 9px;
+    gap: calc(var(--space-xs) * 2.25);
   }
   .show-action {
     height: 43px;
     min-width: 43px;
   }
   .show-action:has(span) {
-    padding: 0 13px;
-    font-size: 0.84rem;
+    padding: 0 calc(var(--space-xs) * 3.25);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.84));
   }
 }
 @media (max-height: 570px) {
   .show-controls {
     bottom: max(9px, env(safe-area-inset-bottom));
-    gap: 6px;
+    gap: var(--space-sm);
   }
   .show-actions {
     top: max(12px, env(safe-area-inset-top));
   }
   .show-controls .locked-by {
-    font-size: 0.78rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.78));
   }
   .show-controls .btn,
   .show-action {
     min-height: 36px;
     height: 37px;
-    padding: 6px 14px;
+    padding: var(--space-sm) var(--space-row);
   }
 }
 @media (max-height: 440px) {
@@ -1032,17 +1052,17 @@ html:has(.arena-overlay) {
   }
   .cinema-row {
     top: 10cqh;
-    font-size: 3.4cqh;
+    font-size: max(var(--type-floor), 3.4cqh);
   }
 }
 .preview-film.draw-court {
-  background: #080a23;
+  background: var(--draw-draw-court-fill);
   width: 100%;
   height: clamp(365px, 30vw, 441px);
   padding: 0;
   display: block;
-  margin: 17px 0 22px;
-  border: 1px solid #685cb156;
+  margin: calc(var(--space-xs) * 4.25) 0 var(--space-panel);
+  border: 1px solid var(--draw-draw-court-line-a86);
 }
 .preview-film .cinema-row {
   top: 6cqh;
@@ -1051,43 +1071,43 @@ html:has(.arena-overlay) {
   width: min(94cqw, 76cqh);
 }
 .preview-film .radar-text strong {
-  font-size: min(19cqw, 14cqh);
+  font-size: max(var(--type-floor), min(19cqw, 14cqh));
 }
 .preview-film .radar-text b,
 .preview-film .runner .bib {
-  font-size: min(4cqw, 3cqh);
+  font-size: max(var(--type-floor), min(4cqw, 3cqh));
 }
 .draw-switch {
   display: flex;
-  gap: 7px;
-  margin-top: 19px;
-  background: #090d15;
-  border-radius: 15px;
-  padding: 5px;
+  gap: calc(var(--space-xs) * 1.75);
+  margin-top: calc(var(--space-xs) * 4.75);
+  background: var(--draw-draw-switch-fill);
+  border-radius: calc(var(--radius-xs) * 3.75);
+  padding: calc(var(--space-xs) * 1.25);
 }
 .draw-switch button {
   flex: auto;
   line-height: 1.3;
-  padding: 12px 8px;
+  padding: var(--space-block) var(--space-md);
   text-align: center;
-  font-size: 0.93rem;
-  border-radius: 10px;
-  color: #bfc3d5;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.93));
+  border-radius: var(--radius-inline);
+  color: var(--draw-draw-switch-text);
   font-weight: 670;
 }
 .draw-switch button[aria-pressed='true'] {
-  color: white;
-  background: #2c3343;
+  color: var(--color-white);
+  background: var(--draw-draw-switch-fill2);
 }
 .draw-switch button:hover {
-  color: white;
+  color: var(--color-white);
 }
 .one-shot {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 23px;
-  font-size: 0.95rem;
+  gap: var(--space-md);
+  margin-top: calc(var(--space-xs) * 5.75);
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.95));
   color: var(--lime);
   font-weight: 650;
 }
@@ -1096,38 +1116,53 @@ html:has(.arena-overlay) {
     height: min(103vw, 425px);
   }
   .draw-switch button {
-    font-size: 0.85rem;
-    padding: 10px 5px;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));
+    padding: var(--space-inline) calc(var(--space-xs) * 1.25);
   }
   .one-shot {
-    font-size: 0.88rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.88));
   }
 }
 
 .preview-film .cinema-row {
-  font-size: clamp(0.72rem, 3.28cqh, 1.08rem);
+  font-size: max(
+    var(--type-floor),
+    clamp(calc(var(--type-body) * 0.72), 3.28cqh, calc(var(--type-body) * 1.08))
+  );
 }
 .preview-film .kit-label {
-  font-size: clamp(0.9rem, 4.7cqh, 1.45rem);
+  font-size: max(var(--type-floor), clamp(var(--type-label), 4.7cqh, calc(var(--type-body) * 1.45)));
 }
 .preview-film .team-block small {
-  font-size: clamp(0.68rem, 3.2cqh, 0.93rem);
+  font-size: max(
+    var(--type-floor),
+    clamp(calc(var(--type-body) * 0.68), 3.2cqh, calc(var(--type-body) * 0.93))
+  );
 }
 .preview-film .jersey b {
-  font-size: clamp(0.78rem, 3.8cqh, 1rem);
+  font-size: max(var(--type-floor), clamp(calc(var(--type-body) * 0.78), 3.8cqh, var(--type-body)));
 }
 .preview-film .runner .bib {
-  font-size: clamp(0.68rem, 3.3cqh, 0.97rem);
+  font-size: max(
+    var(--type-floor),
+    clamp(calc(var(--type-body) * 0.68), 3.3cqh, calc(var(--type-body) * 0.97))
+  );
 }
 .preview-film .court-strip b {
   margin-inline: -1.45cqw;
-  font-size: clamp(0.68rem, 2.75cqh, 0.86rem);
+  font-size: max(
+    var(--type-floor),
+    clamp(calc(var(--type-body) * 0.68), 2.75cqh, calc(var(--type-body) * 0.86))
+  );
 }
 .preview-film .bench-payoff p {
-  font-size: clamp(0.79rem, 3.4cqh, 1.02rem);
+  font-size: max(
+    var(--type-floor),
+    clamp(calc(var(--type-body) * 0.79), 3.4cqh, calc(var(--type-body) * 1.02))
+  );
 }
 .show-field .cinema-title.wide-name {
-  font-size: min(7.4cqw, 5.8cqh);
+  font-size: max(var(--type-floor), min(7.4cqw, 5.8cqh));
   max-width: 90cqw;
   overflow-wrap: anywhere;
   line-height: 1.17;
@@ -1140,18 +1175,18 @@ html:has(.arena-overlay) {
   display: flex;
   justify-content: end;
   align-items: end;
-  padding: 12px;
+  padding: var(--space-block);
   border-radius: inherit;
 }
 .film-watch span {
-  background: #101133b8;
-  color: white;
+  background: var(--draw-film-watch-fill-a184);
+  color: var(--color-white);
   display: grid;
   place-items: center;
-  border: 1px solid #ffffff78;
+  border: 1px solid var(--color-white-a120);
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   transition:
     transform 0.2s,
     background 0.2s;
@@ -1161,8 +1196,8 @@ html:has(.arena-overlay) {
 }
 @media (hover: hover) {
   .film-watch:hover span {
-    background: #e0ff39;
-    color: #0e1020;
+    background: var(--draw-film-watch-hover-fill);
+    color: var(--draw-film-watch-hover-text);
     transform: scale(1.13);
   }
 }
@@ -1189,16 +1224,25 @@ html:has(.arena-overlay) {
   }
   .arena-overlay .theatre .court-strip b,
   .arena-overlay .bench-payoff p {
-    font-size: clamp(0.71rem, 3.1cqh, 0.93rem);
+    font-size: max(
+      var(--type-floor),
+      clamp(calc(var(--type-body) * 0.71), 3.1cqh, calc(var(--type-body) * 0.93))
+    );
   }
   .arena-overlay .show-field .avatar-stack .avatar {
-    font-size: 3.9cqh !important;
+    font-size: max(var(--type-floor), 3.9cqh) !important;
   }
   .arena-overlay .theatre .team-block small {
-    font-size: clamp(0.71rem, 3cqh, 0.91rem);
+    font-size: max(
+      var(--type-floor),
+      clamp(calc(var(--type-body) * 0.71), 3cqh, calc(var(--type-body) * 0.91))
+    );
   }
   .arena-overlay .jersey > b {
-    font-size: clamp(0.74rem, 3.5cqh, 0.97rem);
+    font-size: max(
+      var(--type-floor),
+      clamp(calc(var(--type-body) * 0.74), 3.5cqh, calc(var(--type-body) * 0.97))
+    );
   }
   .arena-overlay .last-few .duel-heads {
     width: 90cqw;
@@ -1210,23 +1254,26 @@ html:has(.arena-overlay) {
     margin-bottom: 3.5cqh;
   }
   .arena-overlay .last-few .duel-heads b {
-    font-size: clamp(0.67rem, 2.65cqh, 0.9rem);
+    font-size: max(var(--type-floor), clamp(calc(var(--type-body) * 0.67), 2.65cqh, var(--type-label)));
     top: 103%;
   }
   .arena-overlay .radar-text b,
   .arena-overlay .runner .bib {
-    font-size: 2.5cqh;
+    font-size: max(var(--type-floor), 2.5cqh);
   }
   .arena-overlay .radar-container {
     width: 58cqh;
   }
   .arena-overlay .cinema-row {
-    font-size: 3.14cqh;
+    font-size: max(var(--type-floor), 3.14cqh);
   }
 }
 @container (max-width: 390px) {
   .last-few .duel-heads b {
-    font-size: clamp(0.65rem, 3.1cqw, 0.82rem);
+    font-size: max(
+      var(--type-floor),
+      clamp(calc(var(--type-body) * 0.65), 3.1cqw, calc(var(--type-body) * 0.82))
+    );
   }
   .arena-overlay .last-few .duel-heads {
     gap: 4.6cqw;
@@ -1236,26 +1283,29 @@ html:has(.arena-overlay) {
   }
   .arena-overlay .runner .bib,
   .arena-overlay .radar-text b {
-    font-size: clamp(0.68rem, 3.2cqw, 0.88rem);
+    font-size: max(
+      var(--type-floor),
+      clamp(calc(var(--type-body) * 0.68), 3.2cqw, calc(var(--type-body) * 0.88))
+    );
   }
 }
 /* A translated draw note and a two-line action need their own space below
    the second team on short phones. Keep a full-height tap target. */
 @media (orientation: portrait) and (max-height: 720px) {
   .show-controls {
-    gap: 8px;
+    gap: var(--space-md);
     bottom: max(12px, env(safe-area-inset-bottom));
   }
   .show-controls .locked-by {
-    font-size: 0.79rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.79));
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
   .show-controls .btn {
     height: auto;
     min-height: 44px;
-    padding: 9px 12px;
-    font-size: 0.87rem;
+    padding: calc(var(--space-xs) * 2.25) var(--space-block);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.87));
   }
   .arena-overlay .team-block {
     gap: 1.15cqh;

@@ -11,7 +11,7 @@
   stroke-width: 2.35;
 }
 .person-link > .admin-mark {
-  margin-inline-start: -3px;
+  margin-inline-start: calc(var(--space-xs) * -0.75);
 }
 .person-link .player-label {
   overflow-wrap: anywhere;
@@ -19,7 +19,7 @@
 }
 .cup-launch {
   display: grid;
-  gap: var(--section-gap, 22px);
+  gap: var(--section-gap, var(--space-panel));
   grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
   grid-template-rows: auto 1fr;
   align-items: start;
@@ -34,15 +34,18 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 30%;
   align-items: center;
-  gap: 15px;
-  padding: clamp(22px, 2.25vw, 36px);
+  gap: calc(var(--space-xs) * 3.75);
+  padding: clamp(var(--space-panel), 2.25vw, calc(var(--space-xs) * 9));
 }
 .cup-first .label {
   color: var(--pop);
 }
 .cup-first h2 {
-  margin-top: 14px;
-  font-size: clamp(2.55rem, 3.8vw, 4.5rem);
+  margin-top: var(--space-row);
+  font-size: max(
+    var(--type-floor),
+    clamp(calc(var(--type-body) * 2.55), 3.8vw, calc(var(--type-body) * 4.5))
+  );
   text-wrap: balance;
 }
 .cup-banner.cup-first > .prize-cup {
@@ -56,11 +59,11 @@
 }
 .cup-official {
   display: grid;
-  gap: 12px;
+  gap: var(--space-block);
 }
 .cup-official-name .person-link {
   text-align: left;
-  gap: 12px;
+  gap: var(--space-block);
   min-width: 0;
 }
 .cup-official-name .person-link > span:not(.avatar, .admin-mark) {
@@ -72,7 +75,7 @@
   overflow-wrap: anywhere;
 }
 .cup-official-name b {
-  font-size: 1.1rem;
+  font-size: calc(var(--type-body) * 1.1);
 }
 .cup-official-name .admin-mark {
   vertical-align: -0.17em;
@@ -86,16 +89,16 @@
 .cup-guide > div {
   display: flex;
   align-items: flex-start;
-  gap: 13px;
-  padding-block-start: 15px;
+  gap: calc(var(--space-xs) * 3.25);
+  padding-block-start: calc(var(--space-xs) * 3.75);
   border-block-start: 1px solid var(--edge);
 }
 .cup-spaces small {
   display: block;
-  margin-top: 3px;
+  margin-top: calc(var(--space-xs) * 0.75);
 }
 .cup-guide > div {
-  margin-top: 14px;
+  margin-top: var(--space-row);
 }
 .cup-guide p,
 .cup-official p {
@@ -107,7 +110,7 @@
   color: var(--pop);
   width: 19px;
   height: 19px;
-  margin-top: 3px;
+  margin-top: calc(var(--space-xs) * 0.75);
   flex: none;
 }
 .cup-preview {
@@ -127,7 +130,7 @@
 .cup-preview-head,
 .cup-progress,
 .cup-score > div {
-  gap: 10px;
+  gap: var(--space-inline);
   justify-content: space-between;
 }
 .cup-preview-head {
@@ -136,20 +139,20 @@
 .cup-preview-head .seg button {
   flex: 1 1 auto;
   min-width: 86px;
-  padding: 8px 14px;
+  padding: var(--space-md) var(--space-row);
 }
 .cup-preview .explain {
-  margin-top: 8px;
+  margin-top: var(--space-md);
 }
 .cup-progress {
   flex-wrap: wrap;
-  margin: 21px 0 15px;
+  margin: calc(var(--space-xs) * 5.25) 0 calc(var(--space-xs) * 3.75);
   font-variant-numeric: tabular-nums;
 }
 .cup-progress > span:not(.meter) {
   font-weight: 650;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: max(var(--type-floor), var(--type-label));
 }
 .cup-progress .meter {
   width: 100%;
@@ -157,8 +160,8 @@
   height: 6px;
 }
 .cup-score {
-  border-radius: 15px;
-  padding: 11px 16px;
+  border-radius: calc(var(--radius-xs) * 3.75);
+  padding: calc(var(--space-xs) * 2.75) var(--space-lg);
   background: var(--panel);
   font-variant-numeric: tabular-nums;
 }
@@ -170,7 +173,7 @@
   color: var(--fg);
 }
 .cup-score > div + div {
-  margin-top: 4px;
+  margin-top: var(--space-xs);
 }
 .cup-score b {
   font-weight: 620;
@@ -186,7 +189,7 @@
   font-weight: 530;
 }
 .cup-score .cup-sets {
-  gap: 5px;
+  gap: calc(var(--space-xs) * 1.25);
   font-weight: 700;
   flex: none;
   animation: cup-roll-in 0.26s ease-out both;
@@ -194,7 +197,7 @@
 .cup-score .cup-sets span {
   display: grid;
   place-items: center;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   width: 28px;
   height: 28px;
   background: var(--surface);
@@ -206,8 +209,8 @@
 .cup-actions {
   display: grid;
   grid-template-columns: 46px minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 9px;
-  margin: 14px 0 21px;
+  gap: calc(var(--space-xs) * 2.25);
+  margin: var(--space-row) 0 calc(var(--space-xs) * 5.25);
   align-items: center;
 }
 .cup-actions .icon-btn {
@@ -218,8 +221,8 @@
   min-height: 46px;
   height: 100%;
   min-width: 0;
-  font-size: 0.94rem;
-  padding-inline: 10px;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.94));
+  padding-inline: var(--space-inline);
   overflow-wrap: anywhere;
 }
 .cup-actions .btn svg {
@@ -243,13 +246,13 @@
 }
 .cup-chart caption {
   text-align: start;
-  font-size: 1.12rem;
+  font-size: calc(var(--type-body) * 1.12);
   font-weight: 800;
-  padding-bottom: 8px;
+  padding-bottom: var(--space-md);
 }
 .cup-chart :is(td, th) {
   padding: 0;
-  font-size: 0.94rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.94));
   width: 9%;
 }
 .cup-chart :is(td, th):first-child {
@@ -258,7 +261,7 @@
 .cup-chart :is(td, th):nth-child(2) {
   width: auto;
   text-align: left;
-  padding-left: 10px;
+  padding-left: var(--space-inline);
   overflow-wrap: anywhere;
 }
 .cup-chart :is(td, th):last-child {
@@ -266,8 +269,8 @@
   text-align: right;
 }
 .cup-chart thead th {
-  padding-bottom: 9px;
-  font-size: 0.81rem;
+  padding-bottom: calc(var(--space-xs) * 2.25);
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.81));
   font-weight: 650;
   color: var(--muted);
 }
@@ -282,7 +285,7 @@
   font-weight: 580;
 }
 .cup-chart .leading td:first-child svg {
-  color: #f3a51d;
+  color: var(--cup-leading-text);
   vertical-align: middle;
 }
 .cup-chart .leading b {
@@ -292,9 +295,9 @@
 .cup-space {
   min-height: 43px;
   max-width: 100%;
-  gap: 8px;
+  gap: var(--space-md);
   line-height: 1.28;
-  padding-block: 4px;
+  padding-block: var(--space-xs);
 }
 .cup-space {
   color: var(--muted);
@@ -306,30 +309,30 @@
   width: 30px;
   height: 30px;
   border: 1px dashed var(--low);
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   flex: none;
 }
 .cup-chart td:last-child > span {
   justify-content: flex-end;
-  gap: 4px;
+  gap: var(--space-xs);
 }
 .cup-chart td:last-child b {
   min-width: 2.2ch;
 }
 .cup-chart td small {
   color: var(--positive);
-  font-size: 0.79rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.79));
   font-weight: 750;
   animation: cup-roll-in 0.32s ease-out both;
 }
 .cup-preview .cup-note {
   display: block;
   border-top: 1px solid var(--edge);
-  padding-top: 14px;
+  padding-top: var(--space-row);
   line-height: 1.55;
 }
 .app .pair-compare .avatar-stack {
-  --gap: 3px !important;
+  --gap: calc(var(--space-xs) * 0.75) !important;
 }
 .app .pair-compare .match-target {
   width: auto;
@@ -337,7 +340,7 @@
   align-items: center;
   text-align: right;
   font-weight: 650;
-  gap: 4px;
+  gap: var(--space-xs);
   justify-content: flex-end;
   min-height: 42px;
 }
@@ -352,15 +355,15 @@
 .cup-celebration {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 17px;
+  gap: var(--space-block);
+  margin-bottom: calc(var(--space-xs) * 4.25);
   background: color-mix(in srgb, var(--pop) 9%, var(--surface));
-  border-radius: 15px;
-  padding: 14px 16px;
+  border-radius: calc(var(--radius-xs) * 3.75);
+  padding: var(--space-row) var(--space-lg);
   animation: cup-roll-in 0.33s ease both;
 }
 .cup-celebration > svg {
-  color: #eba11e;
+  color: var(--cup-cup-celebration-text);
   flex: none;
 }
 .cup-celebration .cup-space {
@@ -375,7 +378,7 @@
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 32px;
+    column-gap: var(--space-xxl);
   }
   .cup-launch.ready .cup-guide h2 {
     grid-column: 1 / -1;
@@ -398,17 +401,20 @@
   .cup-launch {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: calc(var(--space-xs) * 3.75);
     align-items: stretch;
   }
   .cup-intro {
     display: contents;
   }
   .cup-first h2 {
-    font-size: clamp(2.32rem, 7.2vw, 3.8rem);
+    font-size: max(
+      var(--type-floor),
+      clamp(calc(var(--type-body) * 2.32), 7.2vw, calc(var(--type-body) * 3.8))
+    );
   }
   .cup-banner.cup-first {
-    gap: 12px;
+    gap: var(--space-block);
   }
   .cup-banner.cup-first > .prize-cup {
     max-width: 145px;
@@ -422,43 +428,43 @@
   .cup-preview-head .seg button {
     flex: 1;
     min-width: 0;
-    padding-inline: 6px;
+    padding-inline: var(--space-sm);
   }
   .cup-chart :is(td, th) {
     width: 8%;
-    font-size: 0.85rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));
   }
   .cup-chart :is(td, th):last-child {
     width: 17%;
   }
   .cup-chart .person-link,
   .cup-chart .cup-space {
-    gap: 6px;
+    gap: var(--space-sm);
   }
   .cup-chart .person-link > .admin-mark {
-    margin-left: -2px;
+    margin-left: calc(var(--space-xs) * -0.5);
   }
   .cup-chart :is(td, th):nth-child(2) {
-    padding-inline: 6px;
+    padding-inline: var(--space-sm);
   }
   .cup-score {
-    padding: 9px 11px;
-    font-size: 0.9rem;
+    padding: calc(var(--space-xs) * 2.25) calc(var(--space-xs) * 2.75);
+    font-size: max(var(--type-floor), var(--type-label));
   }
   .cup-score .cup-sets {
-    gap: 3px;
+    gap: calc(var(--space-xs) * 0.75);
   }
   .cup-score .cup-sets span {
     width: 23px;
     height: 25px;
   }
   .cup-actions {
-    gap: 6px;
+    gap: var(--space-sm);
     grid-template-columns: 44px minmax(0, 1.18fr) minmax(0, 1fr);
   }
   .cup-actions .btn {
-    font-size: 0.88rem;
-    padding-inline: 6px;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.88));
+    padding-inline: var(--space-sm);
   }
   .cup-actions .btn svg {
     display: none;
@@ -475,7 +481,7 @@
     width: 10%;
   }
   .cup-chart td:last-child small {
-    font-size: 0.72rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.72));
   }
   .cup-chart .person-link > .avatar,
   .cup-chart .cup-space > span {
@@ -486,22 +492,25 @@
     width: 13px;
   }
   .cup-score {
-    font-size: 0.84rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.84));
   }
   .cup-actions .btn {
-    font-size: 0.81rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.81));
   }
 }
 @media (max-width: 400px) {
   .cup-banner.cup-first {
-    padding: 19px;
+    padding: calc(var(--space-xs) * 4.75);
   }
   .cup-first .label {
     letter-spacing: 0.065em;
-    font-size: 0.73rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.73));
   }
   .cup-first h2 {
-    font-size: clamp(1.85rem, 9.2vw, 2.3rem);
+    font-size: max(
+      var(--type-floor),
+      clamp(calc(var(--type-body) * 1.85), 9.2vw, calc(var(--type-body) * 2.3))
+    );
   }
 }
 @media (prefers-reduced-motion: reduce) {

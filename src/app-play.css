@@ -3,13 +3,16 @@
 }
 .booking-sample,
 .cup-banner {
-  padding: 32px;
-  gap: 6px;
+  padding: var(--space-xxl);
+  gap: var(--space-sm);
 }
 .booking-sample h2,
 .cup-banner h2,
 .onboard h1 {
-  font-size: clamp(2.3rem, 3.4vw, 3.5rem);
+  font-size: max(
+    var(--type-floor),
+    clamp(calc(var(--type-body) * 2.3), 3.4vw, calc(var(--type-body) * 3.5))
+  );
   max-width: 100%;
   overflow-wrap: anywhere;
 }
@@ -21,20 +24,20 @@
   position: absolute;
   height: 176%;
   width: 48%;
-  border: 2px solid #ffffff30;
+  border: 2px solid var(--color-white-a48);
   top: -22%;
   right: -19%;
-  background: #ffffff08;
+  background: var(--color-white-a8);
   transform: rotate(32deg);
   z-index: -1;
 }
 .booking-sample p,
 .cup-banner p {
   font-weight: 550;
-  color: white;
+  color: var(--color-white);
 }
 .preview-row {
-  padding-top: 15px;
+  padding-top: calc(var(--space-xs) * 3.75);
 }
 .teams,
 .score-inputs,
@@ -42,39 +45,39 @@
 .tip-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--space-block);
 }
 .teams > div {
   display: grid;
   justify-items: center;
   text-align: center;
-  gap: 9px;
+  gap: calc(var(--space-xs) * 2.25);
 }
 .set-edit {
-  padding-top: 15px;
+  padding-top: calc(var(--space-xs) * 3.75);
   border-top: 1px solid var(--edge);
 }
 .set-edit > .side-by {
-  margin-bottom: 13px;
+  margin-bottom: calc(var(--space-xs) * 3.25);
 }
 .set-edit > .side-by .plain {
-  margin-block: -8px;
+  margin-block: calc(var(--space-xs) * -2);
   color: var(--muted);
 }
 .score-inputs > div {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-xs);
   background: var(--bg);
-  border-radius: 14px;
-  padding: 4px;
+  border-radius: var(--radius-button);
+  padding: var(--space-xs);
   justify-content: center;
 }
 .score-inputs input:not([type='range'], [type='file']) {
   min-width: 28px;
   max-width: 96px;
   flex: 1;
-  font-size: 1.4rem;
+  font-size: calc(var(--type-body) * 1.4);
   font-weight: 790;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
@@ -82,7 +85,7 @@
   min-height: 46px;
   line-height: 1.2;
   border: none;
-  padding: 5px;
+  padding: calc(var(--space-xs) * 1.25);
 }
 .score-inputs button,
 .quick-sets button,
@@ -94,22 +97,22 @@
   min-height: 44px;
   line-height: 1;
   font-weight: 730;
-  border-radius: 11px;
+  border-radius: calc(var(--radius-xs) * 2.75);
   background: var(--tint);
   font-variant-numeric: tabular-nums;
 }
 .score-inputs button {
   min-width: 43px;
-  font-size: 1.35rem;
+  font-size: calc(var(--type-body) * 1.35);
 }
 .quick-sets {
   grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-  margin-top: 9px;
+  gap: var(--space-sm);
+  margin-top: calc(var(--space-xs) * 2.25);
 }
 .quick-sets button {
   min-height: 41px;
-  font-size: 0.965rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.965));
 }
 .quick-sets button[aria-pressed='true'],
 .tip-options button[aria-pressed='true'] {
@@ -118,10 +121,10 @@
 }
 .tip-options {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 9px;
+  gap: calc(var(--space-xs) * 2.25);
 }
 .tip-options button {
-  font-size: 1.14rem;
+  font-size: calc(var(--type-body) * 1.14);
   line-height: 1.35;
   min-height: 49px;
 }
@@ -132,9 +135,9 @@
 .pair-info,
 .pair-choice {
   border: 1px solid var(--edge);
-  border-radius: 16px;
+  border-radius: var(--radius-block);
   background: var(--panel);
-  padding: 16px;
+  padding: var(--space-lg);
   --ring: var(--panel);
 }
 .app .pair-choice .match-target {
@@ -142,7 +145,7 @@
   align-items: center;
   text-align: left;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-block);
   min-height: 38px;
   color: var(--muted);
 }
@@ -151,33 +154,33 @@
 }
 .pair-choice:has(.match-target[aria-pressed='true']) {
   border-color: var(--pop);
-  box-shadow: 0 0 0 1px var(--pop);
+  box-shadow: var(--shadow-ring) var(--pop);
 }
 .pair-info {
   display: grid;
-  gap: 12px;
+  gap: var(--space-block);
   min-width: 0;
 }
 .pair-info strong {
   flex: 1;
-  font-size: 1.05rem;
+  font-size: calc(var(--type-body) * 1.05);
 }
 .pair-info .stake {
   color: var(--pop);
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 0.92rem;
+  gap: calc(var(--space-xs) * 1.75);
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.92));
   font-weight: 720;
 }
 .reacts {
-  gap: 7px;
+  gap: calc(var(--space-xs) * 1.75);
 }
 .reacts button {
-  font-size: 1.2rem;
-  padding: 6px 11px;
+  font-size: calc(var(--type-body) * 1.2);
+  padding: var(--space-sm) calc(var(--space-xs) * 2.75);
   min-width: 45px;
-  gap: 6px;
+  gap: var(--space-sm);
   background: var(--panel);
   border: 1px solid var(--edge);
 }
@@ -187,7 +190,7 @@
 }
 .reacts + form input:not([type='file'], [type='range']) {
   min-height: 44px;
-  padding-block: 9px;
+  padding-block: calc(var(--space-xs) * 2.25);
 }
 .reacts + form .btn {
   flex: none;
@@ -202,10 +205,10 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 4px 0 15px;
+  padding: var(--space-xs) 0 calc(var(--space-xs) * 3.75);
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: calc(var(--space-xs) * 3.75);
 }
 .convo > p {
   margin: auto;
@@ -214,11 +217,11 @@
 .chat-day {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-md);
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.82));
   font-weight: 650;
-  padding: 4px 0 14px;
+  padding: var(--space-xs) 0 var(--space-row);
 }
 .chat-day:before,
 .chat-day:after {
@@ -230,7 +233,7 @@
 .post {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-block);
 }
 .post > div {
   max-width: 83%;
@@ -241,32 +244,32 @@
 }
 .chat-avatar {
   position: relative;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 
 .chat-author {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: calc(var(--space-xs) * 2.25);
   flex-wrap: wrap;
   line-height: 1.2;
   min-height: 30px;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-xs);
 }
 .chat-author b {
-  font-size: 0.926rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.926));
 }
 .chat-author small {
-  font-size: 0.78rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.78));
 }
 .chat-erase {
   color: var(--low);
-  padding: 6px;
+  padding: var(--space-sm);
 }
 .bubble {
   background: var(--panel);
-  border-radius: 5px 16px 16px;
-  padding: 11px 14px;
+  border-radius: calc(var(--radius-xs) * 1.25) var(--radius-block) var(--radius-block);
+  padding: calc(var(--space-xs) * 2.75) var(--space-row);
   overflow-wrap: anywhere;
   max-width: 100%;
   white-space: pre-wrap;
@@ -279,15 +282,16 @@
 }
 .my-post .bubble {
   background: var(--blue);
-  color: white;
-  border-radius: 16px 5px 16px 16px;
+  color: var(--color-white);
+  border-radius: var(--radius-block) calc(var(--radius-xs) * 1.25) var(--radius-block)
+    var(--radius-block);
 }
 
 .compose {
   display: flex;
-  gap: 10px;
+  gap: var(--space-inline);
   align-items: center;
-  padding-top: 14px;
+  padding-top: var(--space-row);
   border-top: 1px solid var(--edge);
 }
 .compose button {
@@ -295,15 +299,15 @@
   color: var(--ink);
 }
 .onboard {
-  margin-top: 30px;
+  margin-top: calc(var(--space-xs) * 7.5);
   display: grid;
   align-items: stretch;
-  background: linear-gradient(141deg, #1e54f6, #301bb6);
-  padding: 34px;
-  gap: 22px;
+  background: linear-gradient(141deg, var(--play-onboard-fill), var(--play-onboard-fill2));
+  padding: calc(var(--space-xs) * 8.5);
+  gap: var(--space-panel);
 }
 .onboard .icon-btn {
-  background: #ffffff21;
+  background: var(--color-white-a33);
 }
 .welcome-story {
   animation: inUp 0.28s both;
@@ -314,26 +318,26 @@
   width: 67px;
   height: 67px;
   color: var(--lime);
-  margin-bottom: 24px;
+  margin-bottom: var(--space-xl);
 }
 .welcome-story p {
-  font-size: 1.11rem;
-  color: #f1f3ff;
+  font-size: calc(var(--type-body) * 1.11);
+  color: var(--play-welcome-story-text);
   max-width: 500px;
 }
 .onboard .progress-pips {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-block);
 }
 .progress-pips {
   display: flex;
   width: 100%;
-  gap: 5px;
+  gap: calc(var(--space-xs) * 1.25);
 }
 .progress-pips i {
   height: 4px;
   flex: 1;
-  background: #fff4;
-  border-radius: 4px;
+  background: var(--color-white-a68);
+  border-radius: var(--radius-xs);
 }
 .progress-pips i.filled {
   background: var(--lime);
@@ -343,7 +347,7 @@
   .quick-sets button:hover,
   .score-inputs button:hover,
   .tip-options button:hover {
-    box-shadow: 0 0 0 1px var(--accent);
+    box-shadow: var(--shadow-ring) var(--accent);
   }
   .chat-erase:hover {
     color: var(--red);
@@ -354,39 +358,39 @@
     height: calc(100dvh - 286px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
   }
   .chat-author {
-    gap: 6px;
+    gap: var(--space-sm);
   }
   .onboard {
-    padding: 24px;
+    padding: var(--space-xl);
   }
   .welcome-story {
     min-height: 0;
   }
   .booking-sample,
   .cup-banner {
-    padding: 25px;
+    padding: calc(var(--space-xs) * 6.25);
   }
   .score-inputs,
   .teams {
-    gap: 9px;
+    gap: calc(var(--space-xs) * 2.25);
   }
   .score-inputs > div {
-    gap: 1px;
+    gap: var(--space-hair);
   }
   .score-inputs button {
     min-width: 36px;
     min-height: 41px;
   }
   .quick-sets {
-    gap: 5px;
+    gap: calc(var(--space-xs) * 1.25);
   }
   .quick-sets button {
-    font-size: 0.89rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.89));
   }
   .choice-block,
   .pair-info,
   .pair-choice {
-    padding: 14px;
+    padding: var(--space-row);
   }
 }
 @media (max-width: 350px) {
@@ -394,23 +398,23 @@
     min-width: 32px;
   }
   .score-inputs > div {
-    padding: 3px;
+    padding: calc(var(--space-xs) * 0.75);
   }
   .quick-sets button {
-    font-size: 0.8rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.8));
   }
   .chat-author {
-    gap: 5px;
+    gap: calc(var(--space-xs) * 1.25);
   }
 }
 
 .pass-ready {
   display: grid;
-  gap: 12px;
+  gap: var(--space-block);
 }
 .pass-read-row {
   display: flex;
-  gap: 10px;
+  gap: var(--space-inline);
   align-items: center;
   justify-content: space-between;
 }
@@ -425,12 +429,12 @@
 .pass-bars {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: var(--space-sm);
 }
 .pass-bars i {
   height: 6px;
   background: var(--edge);
-  border-radius: 8px;
+  border-radius: var(--radius-field);
 }
 .pass-bars .paid {
   background: var(--accent);
@@ -448,13 +452,13 @@
 
 .member-safety summary {
   display: flex;
-  gap: 0.55rem;
+  gap: calc(var(--space-unit) * 0.55);
   align-items: center;
   cursor: pointer;
   min-height: 44px;
   color: var(--low);
   font-weight: 650;
-  font-size: 0.92rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.92));
 }
 .member-safety[open] summary,
 .member-safety summary:hover {
@@ -462,7 +466,7 @@
 }
 .member-safety .stack,
 .safety-report {
-  padding-block: 0.7rem;
+  padding-block: calc(var(--space-unit) * 0.7);
   border-block: 1px solid var(--line);
 }
 .chat-author .chat-erase {
@@ -472,22 +476,22 @@
   min-width: 34px;
 }
 .reported .bubble {
-  box-shadow: 0 0 0 2px var(--pop);
+  box-shadow: var(--shadow-ring-strong) var(--pop);
 }
 .conduct {
   display: block;
-  padding: 6px 0;
+  padding: var(--space-sm) 0;
   line-height: 1.5;
 }
 
 .player-sayings {
   display: grid;
-  gap: 9px;
+  gap: calc(var(--space-xs) * 2.25);
 }
 .saying-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-md);
 }
 .saying-row input {
   min-width: 0;
@@ -498,7 +502,7 @@
 .player-sayings .plain {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: calc(var(--space-xs) * 1.25);
   min-height: 38px;
 }
 .player-sayings small {
@@ -506,7 +510,7 @@
 }
 .sayings-error {
   color: var(--red);
-  font-size: 0.91rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.91));
   line-height: 1.45;
 }
 .post-tools,
@@ -519,10 +523,10 @@
 }
 .post-tools {
   display: flex;
-  gap: 3px;
+  gap: calc(var(--space-xs) * 0.75);
   align-items: center;
   flex-wrap: wrap;
-  padding-top: 3px;
+  padding-top: calc(var(--space-xs) * 0.75);
 }
 .my-post .post-tools {
   justify-content: flex-end;
@@ -539,26 +543,26 @@
   min-width: 36px;
   color: var(--muted);
   background: transparent;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   transition:
     color 0.15s,
     background 0.15s;
 }
 .post-tools .message-vote,
 .quick-calls button {
-  gap: 5px;
-  padding: 5px 10px;
+  gap: calc(var(--space-xs) * 1.25);
+  padding: calc(var(--space-xs) * 1.25) var(--space-inline);
   line-height: 1.15;
   min-height: 34px;
   font-weight: 680;
-  font-size: 0.9rem;
+  font-size: max(var(--type-floor), var(--type-label));
   overflow-wrap: anywhere;
   background: var(--panel);
   color: var(--fg);
-  box-shadow: inset 0 0 0 1px var(--edge);
+  box-shadow: var(--shadow-inner) var(--edge);
 }
 .post-tools .message-vote small {
-  font-size: 0.78rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.78));
   color: inherit;
   font-weight: 720;
 }
@@ -569,18 +573,18 @@
 .app .compose .compose-tools[aria-expanded='true'] {
   background: color-mix(in srgb, var(--pop) 13%, var(--surface));
   color: var(--pop);
-  box-shadow: inset 0 0 0 1px currentColor;
+  box-shadow: var(--shadow-inner) currentColor;
 }
 .post-palette {
-  padding: 9px;
-  margin: 4px 0;
+  padding: calc(var(--space-xs) * 2.25);
+  margin: var(--space-xs) 0;
   display: grid;
-  gap: 9px;
+  gap: calc(var(--space-xs) * 2.25);
   width: min(325px, 100%);
   border: 1px solid var(--edge);
-  border-radius: 16px;
+  border-radius: var(--radius-block);
   background: var(--surface);
-  box-shadow: 0 8px 22px #101a3a0c;
+  box-shadow: 0 8px 22px var(--play-post-palette-shadow-a12);
   scroll-margin-block: 12px;
 }
 .post > div:has(.post-palette) {
@@ -588,36 +592,36 @@
 }
 .post-palette form {
   display: flex;
-  gap: 5px;
+  gap: calc(var(--space-xs) * 1.25);
   align-items: center;
   min-width: 0;
 }
 .app .post-palette form input:not([type='file'], [type='range']) {
-  padding: 10px;
+  padding: var(--space-inline);
   min-width: 0;
 }
 .post-palette form button {
   flex: none;
   max-width: 52%;
-  padding-inline: 12px;
+  padding-inline: var(--space-block);
   white-space: normal;
 }
 .quick-icons {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(37px, 1fr));
-  gap: 3px;
+  gap: calc(var(--space-xs) * 0.75);
 }
 .quick-icons button {
-  font-size: 1.3rem;
+  font-size: calc(var(--type-body) * 1.3);
   min-height: 40px;
 }
 .quick-calls {
   display: flex;
-  gap: 6px;
+  gap: var(--space-sm);
   flex-wrap: wrap;
   max-height: 116px;
   overflow-y: auto;
-  padding: 3px;
+  padding: calc(var(--space-xs) * 0.75);
 }
 .quick-calls button {
   min-height: 38px;
@@ -626,22 +630,22 @@
 .thread-quote {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-md);
   background: var(--surface);
-  border-radius: 11px;
+  border-radius: calc(var(--radius-xs) * 2.75);
   color: var(--pop);
-  font-size: 0.86rem;
-  padding: 8px 11px;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.86));
+  padding: var(--space-md) calc(var(--space-xs) * 2.75);
   line-height: 1.35;
   white-space: normal;
-  margin-bottom: 7px;
+  margin-bottom: calc(var(--space-xs) * 1.75);
 }
 .thread-quote > div {
   min-width: 0;
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
+  gap: var(--space-tight);
 }
 .thread-quote > svg {
   flex: none;
@@ -668,15 +672,15 @@
   overflow-wrap: anywhere;
 }
 .my-post .bubble .thread-quote {
-  background: #111c3266;
-  color: white;
+  background: var(--play-thread-quote-fill-a102);
+  color: var(--color-white);
 }
 .my-post .bubble .quoted-text {
-  color: #fff;
+  color: var(--color-white);
 }
 .app .compose {
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 .app .compose > input {
   min-width: 0;
@@ -689,7 +693,7 @@
 }
 .app .compose .thread-quote {
   background: var(--panel);
-  padding: 7px 10px;
+  padding: calc(var(--space-xs) * 1.75) var(--space-inline);
 }
 .app .compose .thread-quote .person-link {
   background: none;
@@ -733,15 +737,15 @@
 }
 @media (max-width: 480px) {
   .post {
-    gap: 8px;
+    gap: var(--space-md);
   }
   .post > div {
     max-width: calc(100% - 45px);
   }
   .post-palette {
-    padding: 6px;
+    padding: var(--space-sm);
   }
   .bubble {
-    padding: 10px 12px;
+    padding: var(--space-inline) var(--space-block);
   }
 }

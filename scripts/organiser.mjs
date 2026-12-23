@@ -1,3 +1,4 @@
+import { designVariables } from '../src/design.ts'
 // Keep the tester hand-off offline. Only the browser installer may personalise a ZIP.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -7,7 +8,9 @@ const data = (name, type) =>
   'data:' + type + ';base64,' + readFileSync('public/' + name).toString('base64')
 export function welcome(version) {
   assert.match(version, /^[0-9][a-zA-Z0-9.-]*$/)
-  const html = readFileSync('installer/welcome.html', 'utf8')
+  const template = readFileSync('installer/welcome.html', 'utf8')
+  const html = template
+    .replace('/* %%DESIGN%% */', designVariables(template))
     .replaceAll('%%LOGO%%', data('logo.svg', 'image/svg+xml'))
     .replace('%%WORDMARK%%', data('wordmark-line-on-dark.svg', 'image/svg+xml'))
     .replace('%%BALL%%', data('ball.webp', 'image/webp'))

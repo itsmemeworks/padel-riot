@@ -1,3 +1,4 @@
+import { paint, social } from './design'
 import { createContext, useContext, useId, useRef, useState } from 'react'
 import { ChevronDown, Share2 } from 'lucide-react'
 import { cardInk, face, fit, png, portraits, cardWordmark, section, type Face } from './cards'
@@ -44,17 +45,17 @@ async function render(
   c.height = 1350
   const pen = c.getContext('2d')!
   const { deep, bright } = cardInk(accent, night)
-  const ink = '#0b1020'
+  const ink = paint.shareInk
   pen.fillStyle = deep
   pen.fillRect(0, 0, c.width, c.height)
-  pen.strokeStyle = '#ffffff23'
+  pen.strokeStyle = social.rule
   pen.lineWidth = 4
   for (let i = 0; i < 10; i++) {
     pen.beginPath()
     pen.arc(838, 461, 92 + i * 104, 0, Math.PI * 2)
     pen.stroke()
   }
-  pen.fillStyle = '#00000013'
+  pen.fillStyle = social.shadow
   pen.beginPath()
   pen.moveTo(0, 0)
   pen.lineTo(508, 0)
@@ -62,7 +63,7 @@ async function render(
   pen.fill()
   await cardWordmark(pen, 68, 39, 232)
   if (scope) fit(pen, scope, 1010, line ? 74 : 101, 33, 510, bright, 'right')
-  if (line) fit(pen, line, 1010, scope ? 131 : 101, 43, 511, '#fff', 'right')
+  if (line) fit(pen, line, 1010, scope ? 131 : 101, 43, 511, paint.white, 'right')
   fit(pen, subject.toLocaleUpperCase(locale()), 540, 246, 53, 946, bright, 'center')
   const count = faces.length
   if (scores || count > 5) {
@@ -78,7 +79,7 @@ async function render(
         left = split ? 54 + 496 * Math.floor(i / lines) : 66
       const place = places?.[i] ?? i + 1
       const leading = scores && place === 1
-      const color = leading ? ink : '#fff'
+      const color = leading ? ink : paint.white
       const photo = left + (scores ? (split ? 88 : 165) : split ? 56 : 82)
       const start = photo + (split ? 48 : 83)
       section(
@@ -88,7 +89,7 @@ async function render(
         width,
         row * 0.88,
         Math.min(row * 0.19, 28),
-        leading ? bright : '#101536c4',
+        leading ? bright : social.plaque,
       )
       if (scores)
         fit(
@@ -102,7 +103,7 @@ async function render(
           'center',
           true,
         )
-      draw[i](pen, photo, y, faceSize, leading ? deep : '#ffffff96')
+      draw[i](pen, photo, y, faceSize, leading ? deep : social.edge)
       const pointsLabel = split ? 125 : 239
       fit(
         pen,
@@ -126,7 +127,8 @@ async function render(
           true,
         )
     })
-    if (figure) fit(pen, figure.toLocaleUpperCase(locale()), 540, 1048, 76, 950, '#fff', 'center', true)
+    if (figure)
+      fit(pen, figure.toLocaleUpperCase(locale()), 540, 1048, 76, 950, paint.white, 'center', true)
   } else {
     const radius = count === 1 ? 165 : count === 2 ? 144 : count === 3 ? 124 : count === 5 ? 78 : 91
     const x =
@@ -143,7 +145,7 @@ async function render(
       fit(pen, label, 540, 535, 61, 90, ink, 'center', true)
     }
     faces.forEach((p, i) => {
-      draw[i](pen, x[i], 535, radius, !duel || i < count / 2 ? bright : '#fff')
+      draw[i](pen, x[i], 535, radius, !duel || i < count / 2 ? bright : paint.white)
       fit(
         pen,
         p.name,
@@ -151,11 +153,11 @@ async function render(
         535 + radius + 70,
         count >= 4 ? 38 : 62,
         count === 1 ? 960 : count === 2 ? 435 : duel ? 200 : 976 / count - 15,
-        '#fff',
+        paint.white,
         'center',
       )
     })
-    fit(pen, figure.toLocaleUpperCase(locale()), 540, 969, 174, 956, '#fff', 'center', true)
+    fit(pen, figure.toLocaleUpperCase(locale()), 540, 969, 174, 956, paint.white, 'center', true)
   }
   pen.fillStyle = bright
   pen.fillRect(0, 1130, 1080, 220)

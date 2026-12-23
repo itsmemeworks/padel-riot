@@ -1,3 +1,4 @@
+import { paint } from './design'
 import { tr } from './language'
 import { screenSchedule } from '../shared/import.js'
 
@@ -15,7 +16,7 @@ export async function readScreen(file: File, today: string, signal: AbortSignal)
     c.width = Math.floor(img.width * scale)
     c.height = Math.floor(img.height * scale)
     const ctx = c.getContext('2d')!
-    ctx.fillStyle = '#fff'
+    ctx.fillStyle = paint.white
     ctx.fillRect(0, 0, c.width, c.height)
     ctx.drawImage(img, 0, 0, c.width, c.height)
   } finally {

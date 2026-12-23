@@ -1,3 +1,4 @@
+import { paint, backdrop } from './design'
 import { NightWordmark } from './BrandArt'
 import { stepView, useMode } from './Plan'
 import { LanguagePicker, tr, phrase, languageQuery } from './language'
@@ -251,29 +252,29 @@ function Exhibition({ paused }: { paused: boolean }) {
         <svg viewBox="0 0 1100 1000" preserveAspectRatio="xMidYMid slice">
           <defs>
             <linearGradient id="courtFill" x1="0" y1="1" x2="1" y2="0">
-              <stop stopColor="#091364" />
-              <stop offset=".42" stopColor="#1143f7" />
-              <stop offset=".75" stopColor="#285dff" />
-              <stop offset="1" stopColor="#688dff" />
+              <stop stopColor={backdrop.edge} />
+              <stop offset=".42" stopColor={backdrop.inside} />
+              <stop offset=".75" stopColor={backdrop.paint} />
+              <stop offset="1" stopColor={backdrop.gleam} />
             </linearGradient>
             <pattern id="fineNet" width="8" height="8" patternUnits="userSpaceOnUse">
-              <path d="M8 0H0V8" stroke="#8bb2ff" fill="none" />
+              <path d="M8 0H0V8" stroke={backdrop.grid} fill="none" />
             </pattern>
           </defs>
           <g transform="rotate(25 570 500)">
             <path d="M139-150 H935 V1400 H139Z" fill="url(#courtFill)" />
             <path
               d="M182 -320V1500 M899 -200V1500 M186 100H899 M186 826H899 M540 58V876"
-              stroke="#bacfff"
+              stroke={backdrop.net}
               opacity=".76"
               strokeWidth="4"
               fill="none"
             />
-            <path fill="#010442" d="M137 470H940V555H137Z" opacity=".45" />
-            <path fill="#08158e" d="M137 403H940V475H137Z" />
+            <path fill={backdrop.shadow} d="M137 470H940V555H137Z" opacity=".45" />
+            <path fill={backdrop.lip} d="M137 403H940V475H137Z" />
             <path d="M137 403H940V475H137Z" fill="url(#fineNet)" />
-            <path d="M137 403H940" stroke="#fff" strokeWidth="6" />
-            <path d="M139-150V1250M934-150V1250" stroke="#3164ff" strokeWidth="9" />
+            <path d="M137 403H940" stroke={paint.white} strokeWidth="6" />
+            <path d="M139-150V1250M934-150V1250" stroke={backdrop.accent} strokeWidth="9" />
           </g>
         </svg>
       </div>

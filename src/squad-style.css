@@ -1,39 +1,39 @@
 /* Club colours always come in light/dark pairs. Each palette keeps a
    bright solid action colour, dark text and a deep court for white type. */
 [data-palette] {
-  --kit-light: #d1ff36;
-  --kit-deep: #1638df;
-  --kit-face: #234efb;
-  --kit-focus: #91adff;
-  --kit-seam: #7298ff;
+  --kit-light: var(--color-ball);
+  --kit-deep: var(--kit-base-deep);
+  --kit-face: var(--kit-base-face);
+  --kit-focus: var(--color-accent);
+  --kit-seam: var(--kit-base-seam);
 }
 [data-palette='electric'] {
-  --kit-light: #caff42;
-  --kit-deep: #1535ce;
-  --kit-face: #315aff;
-  --kit-focus: #a1b8ff;
-  --kit-seam: #7195ff;
+  --kit-light: var(--kit-electric-light);
+  --kit-deep: var(--kit-electric-deep);
+  --kit-face: var(--kit-electric-face);
+  --kit-focus: var(--kit-electric-focus);
+  --kit-seam: var(--kit-electric-seam);
 }
 [data-palette='mint'] {
-  --kit-light: #77f5cf;
-  --kit-deep: #055648;
-  --kit-face: #02725d;
-  --kit-focus: #7fe9ca;
-  --kit-seam: #42bba3;
+  --kit-light: var(--kit-mint-light);
+  --kit-deep: var(--kit-mint-deep);
+  --kit-face: var(--kit-mint-face);
+  --kit-focus: var(--kit-mint-focus);
+  --kit-seam: var(--kit-mint-seam);
 }
 [data-palette='clay'] {
-  --kit-light: #ffb881;
-  --kit-deep: #922e15;
-  --kit-face: #b34121;
-  --kit-focus: #ffb58a;
-  --kit-seam: #ff936f;
+  --kit-light: var(--kit-clay-light);
+  --kit-deep: var(--kit-clay-deep);
+  --kit-face: var(--kit-clay-face);
+  --kit-focus: var(--kit-clay-focus);
+  --kit-seam: var(--kit-clay-seam);
 }
 [data-palette='violet'] {
-  --kit-light: #d6bcff;
-  --kit-deep: #53249d;
-  --kit-face: #713dcc;
-  --kit-focus: #c6aaff;
-  --kit-seam: #af82ff;
+  --kit-light: var(--kit-violet-light);
+  --kit-deep: var(--kit-violet-deep);
+  --kit-face: var(--kit-violet-face);
+  --kit-focus: var(--kit-violet-focus);
+  --kit-seam: var(--kit-violet-seam);
 }
 .club[data-palette],
 .kit-preview[data-palette] {
@@ -51,7 +51,7 @@
   background: var(--kit-face);
   --ring: var(--kit-deep);
   --pop: var(--kit-light);
-  --muted: #f4f7ff;
+  --muted: var(--chart-rank-scale-text);
 }
 .club[data-palette] .match-lines,
 .kit-court .match-lines {
@@ -60,37 +60,38 @@
 .club[data-palette] .match-lines:after,
 .kit-court .match-lines:after {
   background:
-    repeating-linear-gradient(to right, #fff3 1px, transparent 1px, transparent 8px),
-    repeating-linear-gradient(to bottom, #fff3 1px, transparent 1px, transparent 7px), var(--kit-deep);
-  border-top-color: #fff9;
-  box-shadow: 0 18px #0002;
+    repeating-linear-gradient(to right, var(--color-white-a51) 1px, transparent 1px, transparent 8px),
+    repeating-linear-gradient(to bottom, var(--color-white-a51) 1px, transparent 1px, transparent 7px),
+    var(--kit-deep);
+  border-top-color: var(--color-white-a153);
+  box-shadow: 0 18px var(--color-black-a34);
 }
 .club[data-palette] .hero-card .btn.ghost {
-  background: #00112344;
+  background: var(--squad-ghost-fill-a68);
 }
 .club[data-palette] .hero-card .btn.ghost:hover {
-  background: #00112377;
+  background: var(--squad-ghost-fill-a119);
 }
 .club[data-palette='electric'] .tab-bar button[aria-current='page'] {
-  background: #234eff;
-  color: #fff;
+  background: var(--squad-tab-bar-fill);
+  color: var(--color-white);
 }
 .club[data-palette='electric'] .tab-bar button[aria-current='page'] svg {
   color: var(--lime);
 }
 .app[data-palette='electric'] {
-  --bg: #0c1019;
-  --surface: #161d2a;
-  --panel: #202b3d;
-  --edge: #303b50;
+  --bg: var(--squad-detail-bg);
+  --surface: var(--squad-detail-surface);
+  --panel: var(--squad-detail-panel);
+  --edge: var(--squad-detail-edge);
   --pop: var(--kit-focus);
 }
 .app.day[data-palette='electric'] {
-  --bg: #f4f6fb;
-  --surface: #fff;
-  --panel: #eef2fb;
-  --edge: #dfe4ef;
-  --pop: #1942d6;
+  --bg: var(--squad-detail-day-bg);
+  --surface: var(--color-white);
+  --panel: var(--squad-detail-day-panel);
+  --edge: var(--color-edge-day);
+  --pop: var(--squad-detail-day-pop);
 }
 .app[data-palette='electric']
   .btn.primary:not(
@@ -100,12 +101,12 @@
     .booking-sample .btn,
     .badge-hero .btn
   ) {
-  background: #234eff;
-  color: #fff;
+  background: var(--squad-tab-bar-fill);
+  color: var(--color-white);
 }
 .squad-mark {
   display: inline-flex;
-  gap: 10px;
+  gap: var(--space-inline);
   align-items: center;
   min-width: 0;
   max-width: 20%;
@@ -113,7 +114,7 @@
 }
 .squad-mark img,
 .squad-mark > span:first-child {
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   flex: none;
   width: 39px;
   height: 39px;
@@ -122,17 +123,17 @@
   display: grid;
   place-items: center;
   font-weight: 1000;
-  font-size: 1.5rem;
+  font-size: var(--type-title);
   background: var(--kit-light);
-  color: #10121a;
+  color: var(--squad-squad-mark-text);
 }
 .squad-mark > span:last-child {
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: calc(var(--space-xs) * 0.75);
 }
 .squad-mark b {
-  font-size: 1.18rem;
+  font-size: calc(var(--type-body) * 1.18);
   letter-spacing: -0.045em;
   font-weight: 850;
   white-space: nowrap;
@@ -141,7 +142,7 @@
 }
 .app .squad-mark small {
   color: var(--accent);
-  font-size: 0.62rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.62));
   line-height: 1;
   letter-spacing: 0.13em;
   font-weight: 900;
@@ -158,9 +159,9 @@ a.squad-mark:hover b {
   place-items: center;
   width: 36px;
   height: 36px;
-  margin: -8px 0 -8px 2px;
+  margin: calc(var(--space-xs) * -2) 0 calc(var(--space-xs) * -2) var(--space-tight);
   vertical-align: middle;
-  border-radius: 99px;
+  border-radius: var(--radius-capsule);
 }
 .shuffle-line:hover {
   background: var(--tint);
@@ -172,7 +173,7 @@ a.squad-mark:hover b {
 .badge-upload {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-row);
   min-width: 0;
 }
 .style-link {
@@ -192,12 +193,12 @@ a.squad-mark:hover b {
   height: 46px;
   background: var(--panel);
   color: var(--accent);
-  border-radius: 14px;
+  border-radius: var(--radius-button);
   flex: none;
 }
 .style-link b {
   display: block;
-  font-size: 1.1rem;
+  font-size: calc(var(--type-body) * 1.1);
   letter-spacing: -0.025em;
 }
 .style-link > svg {
@@ -210,7 +211,7 @@ a.squad-mark:hover b {
 .studio {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: clamp(16px, 3vw, 40px);
+  gap: clamp(var(--space-lg), 3vw, var(--space-page));
   max-width: 1160px;
   margin-inline: auto;
   align-items: start;
@@ -224,33 +225,33 @@ a.squad-mark:hover b {
 }
 .studio .side-by {
   display: flex;
-  gap: 9px;
+  gap: calc(var(--space-xs) * 2.25);
   align-items: center;
   justify-content: space-between;
 }
 .style-tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
+  gap: var(--space-xs);
   background: var(--surface);
   border: 1px solid var(--edge);
-  border-radius: 18px;
-  padding: 5px;
+  border-radius: var(--radius-tile);
+  padding: calc(var(--space-xs) * 1.25);
 }
 .style-tabs button {
-  border-radius: 13px;
+  border-radius: calc(var(--radius-xs) * 3.25);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: calc(var(--space-xs) * 1.75);
   color: var(--muted);
   text-align: center;
-  font-size: 0.85rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));
   font-weight: 710;
   line-height: 1.17;
   min-height: 68px;
-  padding: 8px;
+  padding: var(--space-md);
 }
 .style-tabs button svg {
   width: 20px;
@@ -267,19 +268,19 @@ a.squad-mark:hover b {
 .palette-picks {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--space-md);
 }
 .palette-picks button {
   display: grid;
-  gap: 9px;
+  gap: calc(var(--space-xs) * 2.25);
   min-width: 0;
   text-align: center;
-  padding: 5px 5px 8px;
+  padding: calc(var(--space-xs) * 1.25) calc(var(--space-xs) * 1.25) var(--space-md);
   color: var(--muted);
   border: 2px solid transparent;
-  border-radius: 15px;
+  border-radius: calc(var(--radius-xs) * 3.75);
   align-content: start;
-  font-size: 0.81rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.81));
   font-weight: 680;
   line-height: 1.18;
 }
@@ -292,7 +293,7 @@ a.squad-mark:hover b {
 }
 .palette-picks i {
   height: 61px;
-  border-radius: 10px;
+  border-radius: var(--radius-inline);
   display: grid;
   place-items: center;
   background: linear-gradient(
@@ -301,26 +302,31 @@ a.squad-mark:hover b {
     var(--kit-face) 29% 71%,
     var(--kit-light) 71%
   );
-  color: white;
+  color: var(--color-white);
 }
 .palette-picks [data-palette='riot'] i {
-  background: linear-gradient(124deg, #1737da 0 29%, #171c27 29% 71%, #d1ff36 71%);
+  background: linear-gradient(
+    124deg,
+    var(--squad-palette-picks-fill) 0 29%,
+    var(--squad-palette-picks-fill2) 29% 71%,
+    var(--color-ball) 71%
+  );
 }
 .badge-upload > img,
 .badge-upload > span {
   width: 72px;
   height: 72px;
   flex: none;
-  border-radius: 18px;
+  border-radius: var(--radius-tile);
 }
 .badge-upload > div {
   display: flex;
-  gap: 7px;
+  gap: calc(var(--space-xs) * 1.75);
   align-items: flex-start;
   flex-direction: column;
 }
 .badge-upload .plain {
-  padding: 4px 0;
+  padding: var(--space-xs) 0;
   min-height: 32px;
 }
 .kit-actions .button-row {
@@ -340,7 +346,7 @@ a.squad-mark:hover b {
   max-width: 100%;
 }
 .kit-preview .side-by {
-  margin: -8px 0;
+  margin: calc(var(--space-xs) * -2) 0;
 }
 .kit-preview .side-by .icon-btn {
   min-height: 34px;
@@ -349,16 +355,19 @@ a.squad-mark:hover b {
 }
 .preview-top {
   border-bottom: 1px solid var(--edge);
-  padding-bottom: 18px;
+  padding-bottom: calc(var(--space-xs) * 4.5);
 }
 .kit-preview div > strong {
-  font-size: clamp(1.65rem, 2.4vw, 2.1rem);
+  font-size: max(
+    var(--type-floor),
+    clamp(calc(var(--type-body) * 1.65), 2.4vw, calc(var(--type-body) * 2.1))
+  );
   line-height: 1.17;
   font-weight: 840;
   letter-spacing: -0.05em;
 }
 .kit-preview p {
-  margin-top: 6px;
+  margin-top: var(--space-sm);
   color: var(--muted);
 }
 .kit-court {
@@ -370,10 +379,10 @@ a.squad-mark:hover b {
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  padding: 23px;
-  border-radius: 18px;
-  color: white;
-  gap: 6px;
+  padding: calc(var(--space-xs) * 5.75);
+  border-radius: var(--radius-tile);
+  color: var(--color-white);
+  gap: var(--space-sm);
 }
 .kit-court .hero-ball {
   width: 26%;
@@ -386,7 +395,7 @@ a.squad-mark:hover b {
   font-family: var(--title);
   font-weight: 400;
   letter-spacing: 0;
-  font-size: 2.35rem;
+  font-size: calc(var(--type-body) * 2.35);
 }
 .kit-court > span:last-child {
   max-width: 62%;
@@ -400,50 +409,50 @@ a.squad-mark:hover b {
 .event-list button {
   font-weight: 710;
   background: var(--panel);
-  border-radius: 14px;
+  border-radius: var(--radius-button);
   border: 1px solid var(--edge);
-  font-size: 0.91rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.91));
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 13px;
+  gap: calc(var(--space-xs) * 1.75);
+  padding: calc(var(--space-xs) * 2.25) calc(var(--space-xs) * 3.25);
 }
 .app .reacts button:not(:disabled) {
   min-height: 43px;
 }
 .app .reacts .call-reaction {
-  font-size: 0.91rem;
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.91));
 }
 .kit-lines small {
   display: block;
-  margin-top: 5px;
+  margin-top: calc(var(--space-xs) * 1.25);
 }
 .starter-photos summary {
   font-weight: 735;
 }
 .starter-photos div.stack {
-  margin-top: 17px;
+  margin-top: calc(var(--space-xs) * 4.25);
 }
 .starter-photos img {
-  border-radius: 50%;
+  border-radius: var(--radius-round);
 }
 .starter-photos .flex button {
   margin-left: auto;
 }
 .clip-trim {
   border: 1px solid var(--edge);
-  padding: 14px;
-  border-radius: 16px;
+  padding: var(--space-row);
+  border-radius: var(--radius-block);
   background: var(--bg);
 }
 .event-list,
 .sound-board {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: calc(var(--space-xs) * 1.75);
 }
 .event-list {
-  margin-top: 10px;
+  margin-top: var(--space-inline);
 }
 .sound-board button,
 .event-list button {
@@ -464,7 +473,7 @@ a.squad-mark:hover b {
   border-top: 1px solid var(--edge);
 }
 .clip-view {
-  gap: 12px;
+  gap: var(--space-block);
 }
 .clips .clip-view {
   min-height: 69px;
@@ -481,7 +490,7 @@ a.squad-mark:hover b {
 }
 .clip-title {
   flex: 1;
-  gap: 10px;
+  gap: var(--space-inline);
   text-align: left;
   align-self: stretch;
 }
@@ -506,20 +515,20 @@ a.squad-mark:hover b {
   color: var(--accent);
 }
 .clips .stack {
-  padding: 10px 0 20px;
+  padding: var(--space-inline) 0 var(--space-section);
 }
 .wave {
   display: flex;
   align-items: center;
   height: 56px;
-  gap: 2px;
+  gap: var(--space-tight);
   min-width: 0;
   flex: 1;
 }
 .wave i {
   flex: 1;
   background: var(--tint);
-  border-radius: 8px;
+  border-radius: var(--radius-field);
 }
 .wave i[data-in='true'] {
   background: var(--pop);
@@ -528,21 +537,21 @@ a.squad-mark:hover b {
   color: var(--red);
 }
 .compact-gap {
-  gap: 8px;
+  gap: var(--space-md);
 }
 @media (max-width: 1100px) {
   .squad-mark {
-    gap: 7px;
+    gap: calc(var(--space-xs) * 1.75);
     max-width: 17%;
   }
   .squad-mark b {
-    font-size: 1.06rem;
+    font-size: calc(var(--type-body) * 1.06);
   }
   .squad-mark img,
   .squad-mark > span:first-child {
     width: 32px;
     height: 32px;
-    border-radius: 10px;
+    border-radius: var(--radius-inline);
   }
 }
 @media (max-width: 900px) {
@@ -565,52 +574,52 @@ a.squad-mark:hover b {
 }
 @media (max-width: 540px) {
   .style-tabs button {
-    font-size: 0.76rem;
-    padding: 8px 3px;
-    gap: 5px;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.76));
+    padding: var(--space-md) calc(var(--space-xs) * 0.75);
+    gap: calc(var(--space-xs) * 1.25);
   }
   .style-tabs .label {
-    font-size: 0.7rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.7));
   }
   .palette-picks {
-    gap: 2px;
+    gap: var(--space-tight);
   }
   .palette-picks button {
-    padding: 3px 3px 6px;
-    font-size: 0.73rem;
+    padding: calc(var(--space-xs) * 0.75) calc(var(--space-xs) * 0.75) var(--space-sm);
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.73));
   }
   .palette-picks i {
     height: 49px;
   }
   .app .squad-mark small {
-    font-size: 0.54rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.54));
     letter-spacing: 0.08em;
   }
   .kit-actions .btn {
-    padding-inline: 12px;
+    padding-inline: var(--space-block);
   }
   .wave {
-    gap: 1px;
+    gap: var(--space-hair);
   }
   .clip-title {
-    gap: 6px;
+    gap: var(--space-sm);
   }
   .clip-view {
-    gap: 8px;
+    gap: var(--space-md);
   }
   .clip-title > small {
-    font-size: 0.73rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.73));
   }
   .app .kit-preview {
-    gap: 13px;
+    gap: calc(var(--space-xs) * 3.25);
   }
   .kit-preview .kit-court {
-    padding: 18px;
+    padding: calc(var(--space-xs) * 4.5);
   }
 }
 @media (max-width: 365px) {
   .squad-mark b {
-    font-size: 0.92rem;
+    font-size: max(var(--type-floor), calc(var(--type-body) * 0.92));
   }
   .squad-mark img,
   .squad-mark > span:first-child {
@@ -618,7 +627,7 @@ a.squad-mark:hover b {
     height: 27px;
   }
   .squad-mark {
-    gap: 5px;
+    gap: calc(var(--space-xs) * 1.25);
   }
   .clip-title > small {
     display: none;
@@ -634,8 +643,8 @@ a.squad-mark:hover b {
   bottom: 12px;
   background: var(--bg);
   box-shadow: 0 -8px 15px var(--bg);
-  padding: 9px 0;
-  border-radius: 14px;
+  padding: calc(var(--space-xs) * 2.25) 0;
+  border-radius: var(--radius-button);
 }
 @media (max-width: 900px) {
   .kit-actions[data-changed='true'] {
@@ -655,5 +664,5 @@ a.squad-mark:hover b {
   display: flex;
   min-height: 40px;
   align-items: center;
-  margin-top: 4px;
+  margin-top: var(--space-xs);
 }
