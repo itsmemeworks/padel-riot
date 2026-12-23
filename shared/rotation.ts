@@ -22,7 +22,7 @@ export function cupGames(g: Pick<Group, 'games'>, c: Cup) {
 }
 export function currentCup(g: Group, now = Date.now()) {
   // Creating a Cup requires the preceding one to have finished or
-  // closed. Confirmed Cup results cannot be removed or reopened.
+  // closed. Voiding a result from a finished season also marks it closed.
   const c = g.cups[0]
   return c && !c.closed && cupGames(g, c).filter((m) => confirmed(m, now)).length < cupLength(c)
     ? c

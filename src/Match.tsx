@@ -1,4 +1,5 @@
 import { MessageTools, Quote, QuickCalls, messageText } from './ThreadTools'
+import { CupResult } from './CupDecisions'
 import { RunWatch } from './RunWatch'
 import { ChatButton, MatchConversation } from './ChatEntry'
 import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
@@ -923,6 +924,9 @@ export function Match({ m }: { m: Game; tab?: string }) {
             <>
               <PassReady m={m} />
               {(m.score || m.starts <= now) && <Review m={m} />}
+              {m.cup && m.score && (
+                <CupResult m={m} key={m.id + ':' + round(m) + ':' + m.review?.acceptedAt} />
+              )}
               <Teams m={m} />
               <RunWatch match={m} />
               {!m.imported && <Tip m={m} />}

@@ -145,6 +145,9 @@ export const move = z.discriminatedUnion('type', [
     })
     .strict(),
   z.object({ type: z.literal('score'), ...game, score, slots: team.optional() }).strict(),
+  z
+    .object({ type: z.literal('resolveCup'), ...game, score: score.nullable(), round: z.number().int() })
+    .strict(),
   z.object({ type: z.literal('suggest'), ...game, score, round: z.number().int() }).strict(),
   z
     .object({ type: z.literal('approve'), ...game, change: z.boolean(), round: z.number().int() })

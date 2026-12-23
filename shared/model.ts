@@ -132,7 +132,19 @@ export type Game = Booking & {
   // Server-only read boundary after the actual post has been erased.
   seenFloor?: Record<ID, string>
 }
+// Keep the reason for a changed table with the season, even when a void
+// releases the fixture and it disappears from match history.
+export type CupDecision = {
+  game: ID
+  day: string
+  at: number
+  by: ID
+  before: string
+  challenge?: string
+  after?: string
+}
 export type Cup = {
+  decisions?: CupDecision[]
   id: ID
   title: string
   format: 'mini' | 'full'

@@ -758,6 +758,7 @@ async function update(
               'retire',
               'cup',
               'closeCup',
+              'resolveCup',
             ].includes(a.action.type) &&
             a.revision !== row.rev &&
             !(a.action.type === 'score' && a.action.slots && a.revision < row.rev) &&
@@ -784,7 +785,7 @@ async function update(
           const turns = s.archive ? await loadForChange(rt.store, g, a.action, at) : undefined
           collect = track(s, a.action)
           const action = a.action
-          // A locked game cannot move in time. The game ID, four ordered
+          // For an offline score submission the game ID, four ordered
           // players and empty score form the precondition for a submission.
           // Re-reading this inside the CAS loop handles a lost response too.
           if (action.type === 'score' && action.slots) {
@@ -1166,7 +1167,8 @@ async function update(
             a.action.type === 'closePoll' ||
             a.action.type === 'order' ||
             a.action.type === 'edit' ||
-            a.action.type === 'remove'
+            a.action.type === 'remove' ||
+            a.action.type === 'resolveCup'
             ? undefined
             : a.action.type === 'findGame'
               ? 'ask'

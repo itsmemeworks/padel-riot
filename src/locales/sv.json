@@ -1419,7 +1419,6 @@
   "A locked match cannot be rescheduled. Cancel it if the booking changed.": "En låst match kan inte flyttas. Ställ in den om bokningen ändrats.",
   "{0} · {1} at {2}": "{0} · {1} kl. {2}",
   "Only the organiser can remove a locked match.": "Bara arrangören kan ta bort en låst match.",
-  "A Cup fixture cannot be removed once it is reserved. Close the season first.": "En reserverad cupmatch kan inte tas bort. Avsluta säsongen först.",
   "Result removed": "Resultat borttaget",
   "Match cancelled": "Match inställd",
   "{0} removed {1} · {2}.": "{0} tog bort {1} · {2}.",
@@ -2306,5 +2305,17 @@
   "Anyone with a valid squad invite can see player photos.": "Alla med en giltig gruppinbjudan kan se spelarnas foton.",
   "Cancel Cup booking": "Avboka cupmatchen",
   "Return this match to the Cup and notify the squad? Your court reservation won’t change.": "Ska vi lägga tillbaka matchen bland ospelade cupmatcher och meddela gänget? Din banbokning ändras inte.",
-  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Flytta datumet och behåll lottningen och svaren. Vi meddelar gänget så att alla kan kolla om de fortfarande kan spela."
+  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Flytta datumet och behåll lottningen och svaren. Vi meddelar gänget så att alla kan kolla om de fortfarande kan spela.",
+  "Cup decision": "Cupbeslut",
+  "Cup decisions": "Cupbeslut",
+  "{0} set the score to {1}.": "{0} satte resultatet till {1}.",
+  "{0} voided {1} on {2}.": "{0} strök resultatet {1} från {2}.",
+  "Previously {0}": "Tidigare {0}",
+  "Suggested score · {0}": "Föreslaget resultat · {0}",
+  "Settle Cup score": "Avgör cupresultatet",
+  "Your decision updates the standings straight away. Everyone can see who changed the result.": "Tabellen uppdateras direkt. Alla kan se vem som ändrade resultatet.",
+  "Void Cup result": "Stryk cupresultatet",
+  "This permanently removes the match from the standings. A finished Cup will stay closed and lose its title.": "Matchen stryks för gott ur tabellen. En avslutad cup förblir stängd och titeln dras tillbaka.",
+  "Confirm new score": "Bekräfta nytt resultat",
+  "Confirm void": "Bekräfta strykning"
 }

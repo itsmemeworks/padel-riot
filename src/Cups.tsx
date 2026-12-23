@@ -1,4 +1,5 @@
 import { tr, phrase } from './language'
+import { CupDecisions } from './CupDecisions'
 import { GoldCup } from './Prizes'
 import { useState } from 'react'
 import { CalendarDays, Medal, Play, Plus, Trophy, Users, UserPlus } from 'lucide-react'
@@ -240,6 +241,7 @@ export function Cups({ id }: { id?: string }) {
               <WhatIf key={c.id + story.preview.teams.join()} preview={story.preview} />
             )}
             {story?.awards && <Ceremony key={c.id} awards={story.awards} season={c.title} />}
+            <CupDecisions cup={c} />
             <CupOrganiser />
             {demo && activeCup === c && (
               <section className="card stack">

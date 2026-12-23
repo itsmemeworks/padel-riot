@@ -323,7 +323,7 @@ export function change(
         'Finish or close the active Cup before changing its roster.',
       )
       requireOK(
-        !g.games.some((m) => m.score && !confirmed(m, at) && m.slots.includes(p.id)),
+        !g.games.some((m) => !m.cancelled && m.score && !confirmed(m, at) && m.slots.includes(p.id)),
         'Resolve outstanding scores first.',
       )
       for (const m of g.games) {
@@ -833,6 +833,38 @@ export function change(
         m,
         m.slots,
       )
+      break
+    }
+    case 'resolveCup': {
+      organiser()
+      const c = g.cups.find((season) => season.id === m.cup)
+      requireOK(c && m.score && hasFour(m), 'This match is no longer available.')
+      requireOK(a.round === round(m), 'A newer review is open. Check the latest score.')
+      const before = scoreLine(m.score)
+      const challenge = m.review?.change && scoreLine(m.review.change.score)
+      const after = a.score ? scoreLine(a.score) : undefined
+      const decision = { game: m.id, day: m.day, by: me, at, before, challenge, after }
+      if (a.score) {
+        const error = scoreError(a.score)
+        requireOK(!error, error)
+        requireOK(
+          !!challenge || before !== after || a.score.timed !== m.score.timed,
+          'That score is already on the table.',
+        )
+        m.score = a.score
+        // The organiser settled this. Do not mark the four as having approved it.
+        m.review = { by: me, at: Math.max(at, round(m) + 1), approved: [], acceptedAt: at }
+        notify(g, 'Cup decision', message('{0} set the score to {1}.', who, scoreLine(a.score)), at, m)
+      } else {
+        // Leave a free place in a running Cup, but never restart a completed one.
+        if (!c.closed && currentCup(g, at) !== c) {
+          c.closed = at
+          c.endedEarly = true
+        }
+        m.cancelled = true
+        notify(g, 'Cup decision', message('{0} voided {1} on {2}.', who, before, { day: m.day }), at)
+      }
+      ;(c.decisions ??= []).push(decision)
       break
     }
     case 'suggest':

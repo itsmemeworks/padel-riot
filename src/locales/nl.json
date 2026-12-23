@@ -1419,7 +1419,6 @@
   "A locked match cannot be rescheduled. Cancel it if the booking changed.": "Je kunt een vastgelegde wedstrijd niet verplaatsen. Annuleer hem als de boeking is gewijzigd.",
   "{0} · {1} at {2}": "{0} · {1} om {2}",
   "Only the organiser can remove a locked match.": "Alleen de organisator kan een vastgelegde wedstrijd verwijderen.",
-  "A Cup fixture cannot be removed once it is reserved. Close the season first.": "Een gereserveerde bekerwedstrijd kun je niet verwijderen. Sluit eerst het seizoen af.",
   "Result removed": "Uitslag verwijderd",
   "Match cancelled": "Wedstrijd geannuleerd",
   "{0} removed {1} · {2}.": "{0} heeft {1} · {2} verwijderd.",
@@ -2306,5 +2305,17 @@
   "Anyone with a valid squad invite can see player photos.": "Iedereen met een geldige uitnodiging voor de groep kan spelersfoto’s zien.",
   "Cancel Cup booking": "Bekerboeking annuleren",
   "Return this match to the Cup and notify the squad? Your court reservation won’t change.": "Deze bekerwedstrijd weer openzetten en de groep inlichten? Je baanreservering blijft staan.",
-  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Verplaats de wedstrijd en behoud de loting en reacties. We laten het de groep weten zodat iedereen kan kijken of het nog past."
+  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Verplaats de wedstrijd en behoud de loting en reacties. We laten het de groep weten zodat iedereen kan kijken of het nog past.",
+  "Cup decision": "Bekerbesluit",
+  "Cup decisions": "Bekerbesluiten",
+  "{0} set the score to {1}.": "{0} heeft de uitslag op {1} gezet.",
+  "{0} voided {1} on {2}.": "{0} heeft de {1} van {2} geschrapt.",
+  "Previously {0}": "Eerst {0}",
+  "Suggested score · {0}": "Voorgestelde uitslag · {0}",
+  "Settle Cup score": "Bekeruitslag vastleggen",
+  "Your decision updates the standings straight away. Everyone can see who changed the result.": "De stand wordt meteen bijgewerkt. Iedereen ziet wie de uitslag heeft aangepast.",
+  "Void Cup result": "Bekeruitslag schrappen",
+  "This permanently removes the match from the standings. A finished Cup will stay closed and lose its title.": "De wedstrijd verdwijnt voorgoed uit de stand. Een afgelopen beker blijft gesloten en krijgt geen winnaar.",
+  "Confirm new score": "Nieuwe uitslag bevestigen",
+  "Confirm void": "Schrappen bevestigen"
 }
