@@ -181,6 +181,18 @@ test('concurrent responses, signed single draw, hidden picks, score and review c
   const round = rt.now!()
   advance(12 * HOUR)
   await ordered[1].act({ type: 'approve', game, change: false, round }, 400)
+  const reveal = { type: 'revealResult' as const, game, round }
+  await off.act(reveal, 400)
+  for (const member of ordered) {
+    const view = (await member.get()).board!
+    assert.deepEqual(view.group.games[0].review!.reveal, [view.me])
+    const attempts = await Promise.all([
+      member.write(reveal, view.revision),
+      member.write(reveal, view.revision),
+    ])
+    assert.equal(attempts.filter((r) => r.game === game).length, 1)
+    assert.equal((await member.get()).board!.group.games[0].review!.reveal, undefined)
+  }
   db.close()
 })
 test('hosted browser sessions remain bound to the same authenticated account', async () => {

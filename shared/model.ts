@@ -45,6 +45,8 @@ export type Review = {
   change?: { by: ID; at: number; score: Score; approved: ID[] }
   acceptedAt?: number
   settledByOrganiser?: true
+  // Removed when each player opens their result. Only their own ID goes to that player.
+  reveal?: ID[]
 }
 export type Prediction = { winner: 0 | 1 | 2; sets: [number, number] }
 export type PickKind =

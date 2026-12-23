@@ -2324,5 +2324,17 @@
   "{0} is back on a new device.": "{0} is terug op een nieuw apparaat.",
   "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Nergens meer ingelogd? Plak je privéherstelsleutel of vraag de organisator om een eenmalige link.",
   "Padel Riot couldn’t open.": "Padel Riot kon niet openen.",
-  "Check your connection and try again. You can stay on this link.": "Controleer je verbinding en probeer het opnieuw. Je kunt dezelfde link gebruiken."
+  "Check your connection and try again. You can stay on this link.": "Controleer je verbinding en probeer het opnieuw. Je kunt dezelfde link gebruiken.",
+  "You win.": "Gewonnen!",
+  "Best of three?": "Best of drie?",
+  "That lob was definitely on purpose.": "Die lob was absoluut de bedoeling.",
+  "Straight back on the group chat, then.": "Dan maar weer de groepsapp in.",
+  "Both sides will remember winning.": "Beide teams zullen zich herinneren dat ze wonnen.",
+  "Send it to the group chat": "Naar de groepsapp",
+  "Winners": "Winnaars",
+  "What changed": "Wat er is veranderd",
+  "No change in the standings.": "Geen verandering in de stand.",
+  "Winning run ends at {0}": "Winstreeks stopt bij {0}",
+  "Losing run ends at {0}": "Verliesreeks stopt bij {0}",
+  "Up from #{0} to #{1}": "Stijgt van plek {0} naar {1}"
 }

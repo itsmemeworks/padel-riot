@@ -809,6 +809,15 @@ export function change(
       m.predictions[me] = { sets: a.sets, winner: x === y ? 2 : x > y ? 0 : 1 }
       break
     }
+    case 'revealResult': {
+      playing()
+      const review = m.review
+      if (!confirmed(m, at) || !review?.reveal?.includes(me) || review.at !== a.round)
+        return { unchanged: true }
+      review.reveal = review.reveal.filter((id) => id !== me)
+      if (!review.reveal.length) delete review.reveal
+      break
+    }
     case 'score': {
       open()
       playing()
@@ -824,7 +833,7 @@ export function change(
       requireOK(!error, error)
       if (!m.swap?.confirmedBy) delete m.swap
       m.score = a.score
-      m.review = { by: me, at, approved: [me] }
+      m.review = { by: me, at, approved: [me], reveal: [...m.slots] }
       notify(
         g,
         'Score posted',
@@ -859,6 +868,8 @@ export function change(
           approved: [],
           acceptedAt: at,
           settledByOrganiser: true,
+          // A decision can settle a challenge but must not replay a finished season.
+          reveal: m.review?.reveal ?? (challenge ? [...m.slots] : undefined),
         }
         notify(g, 'Cup decision', message('{0} set the score to {1}.', who, scoreLine(a.score)), at, m)
       } else {
@@ -908,6 +919,7 @@ export function change(
         if (m.slots.every((id) => yes.includes(id) || player(g, id)?.retired)) {
           if (a.change) m.score = r.change!.score
           r.acceptedAt = at
+          r.reveal = [...m.slots]
           r.approved = [...yes]
           delete r.change
           notify(g, 'Score confirmed', message('{0} · {1} · {2}', ...when, scoreLine(m.score)), at, m)
@@ -996,6 +1008,10 @@ export function boardFor(g: Group, me: ID, at: number) {
     }
     if (!pendingSwap(m, at) && !m.swap?.confirmedBy) delete m.swap
     delete m.seenFloor
+    if (m.review?.reveal) {
+      if (m.review.reveal.includes(me)) m.review.reveal = [me]
+      else delete m.review.reveal
+    }
     if (!g.settings.chat) {
       delete m.messages
       delete m.seen

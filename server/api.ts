@@ -1185,6 +1185,7 @@ async function update(
         'erase',
         'seen',
         'read',
+        'revealResult',
         'react',
         'predict',
         'vote',
@@ -1239,6 +1240,7 @@ async function update(
       const feature: Category | undefined =
         a.op === 'action'
           ? a.action.type === 'read' ||
+            a.action.type === 'revealResult' ||
             a.action.type === 'pinBadge' ||
             a.action.type === 'block' ||
             a.action.type === 'restrict' ||

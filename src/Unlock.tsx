@@ -9,7 +9,7 @@ import { stash } from './ui'
 
 // The baseline is local to this player on this browser. Opening a squad for the
 // first time, or opening a demo full of old results, should always be quiet.
-export function Unlock({ paused }: { paused: boolean }) {
+export function Unlock({ paused, result }: { paused: boolean; result?: string }) {
   const { g, me, now, voices, go } = useClub()
   const earned = useMemo(() => targets(g, me, now).filter((b) => b.earned), [g, me, now])
   const [fresh, show] = useState<Badge[]>([])
@@ -20,9 +20,15 @@ export function Unlock({ paused }: { paused: boolean }) {
     return () => document.removeEventListener('visibilitychange', sync)
   }, [])
   useEffect(() => {
-    if (paused || !visible) return
+    if (!visible) return
     const key = 'earned:' + g.id + ':' + me
     const before = stash(key)
+    if (result && before !== null) {
+      // The full-screen result already shows these awards.
+      const shown = earned.filter((b) => b.game === result).map((b) => b.key)
+      if (shown.length) stash(key, [...new Set([...before.split(','), ...shown])].join(','))
+    }
+    if (paused) return
     const next = earned.map((b) => b.key).join(',')
     if (before === next) return
     stash(key, next)
@@ -30,7 +36,7 @@ export function Unlock({ paused }: { paused: boolean }) {
     const seen = new Set(before.split(','))
     const incoming = earned.filter((b) => !seen.has(b.key))
     if (incoming.length) show(incoming)
-  }, [earned, g.id, me, paused, visible])
+  }, [earned, g.id, me, paused, visible, result])
   useEffect(() => {
     if (!fresh.length || paused || !visible) return
     const timer = window.setTimeout(() => show([]), 6500)
