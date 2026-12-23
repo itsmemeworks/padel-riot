@@ -1,4 +1,4 @@
-import { createContext, useContext, useId, useState } from 'react'
+import { createContext, useContext, useId, useRef, useState } from 'react'
 import { ChevronDown, Share2 } from 'lucide-react'
 import { cardInk, face, fit, png, portraits, riotMark, section, type Face } from './cards'
 import { useArt } from './useCardArt'
@@ -6,7 +6,7 @@ import { useClub } from './context'
 import { tr, locale } from './language'
 import { player } from './display'
 import { ImageActions } from './ScoreCard'
-import { Share } from './ui'
+import { Share, useReducedMotion } from './ui'
 import { CardStyle, useCardStyle } from './CardStyle'
 
 export const StatsScope = createContext('')
@@ -170,7 +170,22 @@ async function render(
 
 export function StatCard(props: Card) {
   const { ids, subject, figure, detail, scores, duel, places } = props
-  const { g } = useClub()
+  const { g, quiet } = useClub()
+  const systemQuiet = useReducedMotion()
+  const preview = useRef<HTMLDivElement>(null)
+  function toggleCard() {
+    set(!open)
+    // Only reveal on the opening tap. Rendering a new palette, hiding names or
+    // receiving a score update should leave the controls under the user's finger.
+    if (!open)
+      requestAnimationFrame(() => {
+        preview.current?.scrollIntoView({
+          block: 'nearest',
+          inline: 'nearest',
+          behavior: quiet || systemQuiet ? 'instant' : 'smooth',
+        })
+      })
+  }
   const scope = useContext(StatsScope)
   const [open, set] = useState(false)
   const style = useCardStyle()
@@ -231,7 +246,7 @@ export function StatCard(props: Card) {
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => set(!open)}
+        onClick={toggleCard}
       >
         <Share2 size={17} />
         {props.action ?? tr('Share card')}
@@ -240,7 +255,12 @@ export function StatCard(props: Card) {
       <div id={id} hidden={!open}>
         {open && (
           <div className="poster-tools">
-            <div className="poster-image" aria-busy={!art} aria-label={tr('WhatsApp preview')}>
+            <div
+              ref={preview}
+              className="poster-image"
+              aria-busy={!art}
+              aria-label={tr('WhatsApp preview')}
+            >
               {art?.url ? (
                 <img alt={text} width={1080} height={1350} src={art.url} />
               ) : (

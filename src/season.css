@@ -992,6 +992,7 @@
   white-space: normal;
 }
 .poster-image {
+  scroll-margin-block: calc(80px + env(safe-area-inset-top)) calc(155px + env(safe-area-inset-bottom));
   width: min(100%, 315px);
   margin: auto;
   border-radius: 18px;

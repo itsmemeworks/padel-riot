@@ -98,8 +98,41 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
   await expect(page.locator('.cup-banner')).toContainText('16 of 16 matches')
   const board = page.locator('.cup-board button.rank-row')
   await expect(board).toHaveCount(16)
-  await btn('Share Cup table').click()
+  const share = btn('Share Cup table')
+  await page.evaluate(() => document.fonts.ready)
+  await share.evaluate((button) => {
+    window.scrollBy({
+      top: button.getBoundingClientRect().bottom - (innerHeight - 120),
+      behavior: 'instant',
+    })
+  })
+  const box = (await share.boundingBox())!
+  const y = box.y + box.height / 2
+  const x = box.x + box.width / 2
+  expect(y).toBeGreaterThan(page.viewportSize()!.height - 160)
+  if (info.project.name === 'mobile') await page.touchscreen.tap(x, y)
+  else await page.mouse.click(x, y)
   const preview = page.locator('.stat-share .poster-image img')
+  await expect(preview).toBeVisible()
+  // The preview must appear above the fixed navigation even if the action was
+  // near the bottom of the screen. Changing the palette should not move it.
+  await expect
+    .poll(() =>
+      preview.evaluate((img) => {
+        const r = img.getBoundingClientRect()
+        const nav = document.querySelector('.club-header .tab-bar')!.getBoundingClientRect()
+        const head = document.querySelector('.club-header')!.getBoundingClientRect()
+        const end = nav.top > head.bottom ? nav.top : innerHeight
+        return r.top >= head.bottom - 1 && r.bottom <= end + 1
+      }),
+    )
+    .toBe(true)
+  const night = page.getByRole('button', { name: 'Night', exact: true })
+  await night.scrollIntoViewIfNeeded()
+  await night.click()
+  const position = await page.evaluate(() => scrollY)
+  await expect.poll(async () => Math.max(...(await cardData(page)).ink)).toBeLessThan(50)
+  expect(Math.abs((await page.evaluate(() => scrollY)) - position)).toBeLessThan(2)
   const toggle = page.getByRole('switch', { name: 'Names and avatars' })
   for (const personal of [true, false]) {
     if (!personal) await toggle.click()
