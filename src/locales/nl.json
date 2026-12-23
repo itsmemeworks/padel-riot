@@ -2378,5 +2378,6 @@
   "Choose a different player for each place.": "Kies voor elke plek een andere speler.",
   "{0} recorded who played on {1} at {2}.": "{0} heeft ingevuld wie er op {1} om {2} speelden.",
   "The organiser can confirm who played. Then one of the players can enter the score.": "De organisator kan bevestigen wie er speelden. Daarna kan een van de spelers de score invullen.",
-  "A player is already in another match at this time.": "Iemand speelt op dit tijdstip al een andere wedstrijd."
+  "A player is already in another match at this time.": "Iemand speelt op dit tijdstip al een andere wedstrijd.",
+  "Usage preference saved": "Voorkeur voor gebruiksgegevens opgeslagen"
 }

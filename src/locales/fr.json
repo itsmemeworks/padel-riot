@@ -2378,5 +2378,6 @@
   "Choose a different player for each place.": "Choisis une personne différente pour chaque place.",
   "{0} recorded who played on {1} at {2}.": "{0} a indiqué qui a joué le {1} à {2}.",
   "The organiser can confirm who played. Then one of the players can enter the score.": "L’organisateur peut confirmer qui a joué. L’un des joueurs pourra ensuite saisir le score.",
-  "A player is already in another match at this time.": "Quelqu’un joue déjà un autre match à cette heure-là."
+  "A player is already in another match at this time.": "Quelqu’un joue déjà un autre match à cette heure-là.",
+  "Usage preference saved": "Préférence de partage enregistrée"
 }
