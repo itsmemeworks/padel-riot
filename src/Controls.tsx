@@ -1423,11 +1423,11 @@ export function Welcome() {
   const tour = highlights()
   const scenes = [
     demo
-      ? [
+      ? ([
           Users,
           greeting,
           tr('Open a match and reply. You’re in the running once you confirm you can play.'),
-        ]
+        ] as const)
       : tour[0],
     [
       Shuffle,
