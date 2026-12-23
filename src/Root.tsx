@@ -1,15 +1,17 @@
 import { tr } from './language'
 import { lazy, Suspense } from 'react'
-import { Routes } from './Routes'
+import { useRoute } from './useRoute'
+import { landingSection } from './navigation'
+
 const App = lazy(() => import('./App'))
+const Landing = lazy(async () => ({ default: (await import('./Routes')).Destination }))
+
 export function Root() {
+  const route = useRoute(document.documentElement.dataset.install === 'single' ? 'start' : '')
+  if (route === 'opening') return <div className="app-loader">{tr('Opening your clubhouse…')}</div>
   return (
-    <Routes>
-      {(route) => (
-        <Suspense fallback={<div className="app-loader">{tr('Opening Padel Riot…')}</div>}>
-          <App route={route} />
-        </Suspense>
-      )}
-    </Routes>
+    <Suspense fallback={<div className="app-loader">{tr('Opening Padel Riot…')}</div>}>
+      {landingSection(route) ? <Landing route={route} /> : <App route={route} />}
+    </Suspense>
   )
 }

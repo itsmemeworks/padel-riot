@@ -25,9 +25,13 @@ const dictionaries: Record<string, () => Promise<Words>> =
   typeof document === 'undefined' || typeof __RIOT_COPY__ !== 'undefined'
     ? {}
     : import.meta.glob<Words>('./locales/*.json', { import: 'default' })
-function loadWords(code: Language): Words | Promise<Words> {
+const joinDictionaries: Record<string, () => Promise<Words>> =
+  typeof document === 'undefined' || typeof __RIOT_COPY__ !== 'undefined' || standalone
+    ? {}
+    : import.meta.glob<Words>('./locales/*.json', { query: '?invite', import: 'default' })
+function loadWords(code: Language, brief = false): Words | Promise<Words> {
   if (code === 'en') return {}
-  if (!bundled) return dictionaries['./locales/' + code + '.json']()
+  if (!bundled) return (brief ? joinDictionaries : dictionaries)['./locales/' + code + '.json']()
   const column = bundled.columns[code]
   return Object.fromEntries(bundled.keys.map((key, i) => [key, column[i]]))
 }
@@ -82,12 +86,27 @@ const defaultTitle = () =>
 export function resetTitle() {
   document.title = defaultTitle()
 }
-async function changeLanguage(next: Language, remember = true) {
+let limited = false
+export const needsDictionary = () => limited
+
+// The first route after an invitation waits for its own copy. A language
+// chosen while the download is in flight always takes precedence.
+export async function completeLanguage() {
+  if (!limited) return
+  const lang = current
+  const all = await loadWords(lang)
+  if (lang === current) {
+    words = all
+    limited = false
+  }
+}
+async function changeLanguage(next: Language, remember = true, brief = false) {
   const token = ++revision
-  const nextWords = await loadWords(next)
+  const nextWords = await loadWords(next, brief)
   if (token !== revision) return
   const prevTitle = defaultTitle()
   current = next
+  limited = brief && next !== 'en'
   words = nextWords
   const localTag = navigator.languages?.find((tag) => supported(tag) === next)
   format = next === 'en' ? 'en-GB' : localTag || next
@@ -128,7 +147,7 @@ export function previewLanguage(lang: 'en' | 'es', copy: Words) {
 }
 export async function prepareLanguage() {
   try {
-    await changeLanguage(initialLanguage(), false)
+    await changeLanguage(initialLanguage(), false, !standalone && location.hash.startsWith('#join/'))
   } catch {
     await changeLanguage('en', false)
   }

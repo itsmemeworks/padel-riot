@@ -36,7 +36,7 @@ const shell = [
   '/logo.svg',
   '/riot.webmanifest',
   ...files.filter((path) => {
-    const locale = /^\/assets\/([a-z]{2})-/.exec(path)?.[1]
+    const locale = /^\/assets\/(?:_riot-invite-)?([a-z]{2})-/.exec(path)?.[1]
     return !locale || locale === language
   }),
 ]

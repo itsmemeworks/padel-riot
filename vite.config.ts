@@ -1,3 +1,4 @@
+import { inviteCopy } from './scripts/invite-copy.ts'
 import { paint } from './src/design.ts'
 import { readdirSync, readFileSync } from 'node:fs'
 import { defineConfig, loadEnv } from 'vite'
@@ -20,6 +21,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
+      inviteCopy(),
       {
         name: 'riot-launch-colour',
         transformIndexHtml: (html) => html.replaceAll('__RIOT_LAUNCH__', paint.launch),

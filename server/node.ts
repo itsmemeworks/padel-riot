@@ -1,3 +1,4 @@
+import { serveStatic } from './static.js'
 import { inviteMeta } from './invite-card.js'
 import { createServer } from 'node:http'
 import { visitorAddress } from './proxy.js'
@@ -163,7 +164,6 @@ const server = createServer(async (req, res) => {
       'Cache-Control',
       url.pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
     )
-    if (req.method === 'HEAD') return res.end()
     if (url.pathname === '/' || url.pathname === '/index.html') {
       const meta = inviteMeta(url)
       const page = readFileSync(file, 'utf8').replace(
@@ -175,9 +175,10 @@ const server = createServer(async (req, res) => {
             : original
         },
       )
-      return res.end(page)
+      await serveStatic(req, res, Buffer.from(page))
+      return
     }
-    res.end(readFileSync(file))
+    await serveStatic(req, res, readFileSync(file))
   } catch {
     fail(500)
   }
