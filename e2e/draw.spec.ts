@@ -140,6 +140,15 @@ test('the phone banner holds its place while the page scrolls and respects manua
   await expect
     .poll(() => bar.evaluate((e) => e.firstElementChild!.getBoundingClientRect().left))
     .toBeLessThan(info.last - 1)
+  // A player may hold a finger down to read, even when scrolling has stopped.
+  await bar.dispatchEvent('touchstart', { touches: [{ identifier: 1, clientX: 17, clientY: 10 }] })
+  await expect(bar).toHaveAttribute('data-scrolling')
+  const offset = () => bar.evaluate((e) => e.firstElementChild!.getBoundingClientRect().left)
+  const anchor = await offset()
+  await page.waitForTimeout(330)
+  expect(await offset()).toBe(anchor)
+  await bar.dispatchEvent('touchcancel', { touches: [] })
+  await expect.poll(offset).toBeLessThan(anchor - 1)
   await page.getByLabel('Pause page animations').evaluate((e: HTMLButtonElement) => e.click())
   await expect
     .poll(() => bar.evaluate((e) => e.firstElementChild!.getAnimations()[0].playState))

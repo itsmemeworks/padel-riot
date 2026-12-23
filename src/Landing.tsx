@@ -1,6 +1,6 @@
 import { stepView, useMode } from './Plan'
 import { LanguagePicker, tr, phrase, languageQuery } from './language'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { cloud, standalone, sourceUrl, deployment, showcase, sitePrefix } from './edition'
 import { upstream, website, cloudSite } from '../shared/source'
 import { GitHubMark } from './GitHubMark'
@@ -71,7 +71,7 @@ const quick = () => [
 ]
 function Highlights() {
   const tape = useRef<HTMLDivElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const bar = tape.current!
     const group = bar.firstElementChild!
     const small = matchMedia('(max-width: 820px), (pointer: coarse)')
@@ -83,19 +83,46 @@ function Highlights() {
     const observer = new ResizeObserver(measure)
     observer.observe(group)
     let release = 0
-    const rest = () => {
-      if (!small.matches) return
-      if (!bar.hasAttribute('data-scrolling')) bar.setAttribute('data-scrolling', '')
+    let resumeFrame = 0
+    let touching = false
+    const cancelResume = () => {
       clearTimeout(release)
-      release = window.setTimeout(() => bar.removeAttribute('data-scrolling'), 165)
+      cancelAnimationFrame(resumeFrame)
     }
+    const rest = () => {
+      if (!small.matches && !bar.hasAttribute('data-scrolling')) return
+      cancelResume()
+      if (!bar.hasAttribute('data-scrolling')) {
+        // WebKit can paint a few more compositor frames after a CSS pause.
+        // Hold both copies at the same physical pixel until scrolling settles.
+        const scale = devicePixelRatio || 1
+        const offset = group.getBoundingClientRect().left - bar.getBoundingClientRect().left
+        bar.style.setProperty('--hold-x', Math.round(offset * scale) / scale + 'px')
+        bar.setAttribute('data-scrolling', '')
+      }
+      if (touching) return
+      release = window.setTimeout(() => {
+        // A pending scroll event runs before the next frame and cancels this.
+        resumeFrame = requestAnimationFrame(() => {
+          bar.removeAttribute('data-scrolling')
+          bar.style.removeProperty('--hold-x')
+        })
+      }, 185)
+    }
+    const touch = (e: TouchEvent) => {
+      touching = e.touches.length > 0
+      rest()
+    }
+    const events = ['touchstart', 'touchend', 'touchcancel'] as const
     window.addEventListener('scroll', rest, { passive: true })
     window.addEventListener('touchmove', rest, { passive: true })
+    for (const event of events) window.addEventListener(event, touch, { passive: true })
     return () => {
       observer.disconnect()
       window.removeEventListener('scroll', rest)
       window.removeEventListener('touchmove', rest)
-      clearTimeout(release)
+      for (const event of events) window.removeEventListener(event, touch)
+      cancelResume()
     }
   }, [])
   return (
