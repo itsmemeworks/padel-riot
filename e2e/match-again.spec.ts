@@ -72,7 +72,14 @@ it('organiser and invited player see a useful action from one through six member
         await page.goto(home + '/start')
         await page.reload()
         await expect(page.locator('.first-step')).toContainText('A1')
-        await expect(page.locator('.first-step')).toContainText('Keep access if you lose your phone')
+        const reminder = page.getByRole('button', { name: 'Keep access if you lose your phone' })
+        await expect(reminder).toHaveCount(0)
+        await page.getByRole('button', { name: 'Go home' }).click()
+        await expect(page).toHaveURL(home)
+        await expect(reminder).toHaveCount(0)
+        await page.reload()
+        await expect(reminder).toBeVisible()
+        await page.goto(home + '/start')
         await expect(page.locator('.first-step')).toContainText('Ask who’s free')
       }
       const booking = {

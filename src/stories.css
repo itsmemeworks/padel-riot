@@ -5,6 +5,104 @@
   grid-template-columns: minmax(0, 1fr);
   padding: clamp(19px, 4.2vw, 32px);
 }
+.arrival {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(22px, 4vw, 32px);
+  border-radius: var(--r);
+  color: white;
+  background: var(--kit-deep, var(--blue));
+}
+.arrival::before,
+.arrival::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  height: 230%;
+  width: 30%;
+  inset: -60% auto auto 79%;
+  border: 2px solid #ffffff38;
+  transform: rotate(30deg);
+}
+.arrival::after {
+  inset: -66% auto auto 90%;
+  height: 140%;
+  background: #ffffff10;
+}
+.arrival .burst {
+  left: 76%;
+  top: 54%;
+  z-index: 0;
+}
+.arrival .burst i {
+  animation-name: welcome-burst;
+}
+@keyframes welcome-burst {
+  from {
+    transform: translate(0, 0) rotate(0deg) scale(0.65);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--x), var(--y)) rotate(var(--rot)) scale(0.9);
+    opacity: 0;
+  }
+}
+.arrival h1,
+.arrival .arrival-squad {
+  position: relative;
+  z-index: 1;
+}
+.arrival h1 {
+  color: inherit;
+  font-size: clamp(32px, 6vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  margin: 0 0 17px;
+}
+.arrival-squad {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  font-size: 16px;
+}
+.arrival .avatar-stack {
+  --ring: var(--kit-deep, var(--blue));
+}
+.arrival .face-link:focus-visible {
+  outline-color: white;
+}
+.welcome-page .first-step .button-row {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.welcome-page .first-step .rsvp {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+.welcome-page .first-step .rsvp .btn {
+  flex: auto;
+}
+.welcome-page .first-step .button-row > .btn {
+  flex: 1 1 auto;
+}
+.welcome-page .first-step p {
+  margin: 0;
+}
+.welcome-page .story-words h2 {
+  color: inherit;
+  display: block;
+  font-family: var(--title);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
 .welcome-page .first-step {
   margin-bottom: 0;
 }
@@ -59,7 +157,7 @@
   pointer-events: none;
   animation: none;
 }
-.story-words .welcome-story h1 {
+.story-words .welcome-story :is(h1, h2) {
   max-width: none;
   font-size: clamp(1.85rem, 6vw, 2.8rem);
   margin: 0 0 0.26em;

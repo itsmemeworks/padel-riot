@@ -359,7 +359,7 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
   )
 }
 export function Home() {
-  const { g, games, now, me, go, admin, board, demo } = useClub()
+  const { g, games, now, me, go, admin, board, demo, arriving } = useClub()
   const [seed, shuffleGreeting] = useState(() => Math.floor(Math.random() * 99999))
   const lines = [
     tr('One more lob. Then you can smash it.'),
@@ -432,7 +432,7 @@ export function Home() {
             {tr('Save your private link')}
           </button>
         )}
-        {!admin && !demo && !board.hasBackup && !games.length && (
+        {!admin && !demo && !arriving && !board.hasBackup && (
           <button className="hint pending" onClick={() => go('devices')}>
             <ShieldCheck />
             {tr('Keep access if you lose your phone')}

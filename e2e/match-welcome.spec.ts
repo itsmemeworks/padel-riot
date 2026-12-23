@@ -97,6 +97,28 @@ it('two members can chat about a booking before either RSVPs and choose a profil
     })
     const home = '/#s/' + group
     await page.goto(home + '/start')
+    await expect(page.getByRole('heading', { level: 1, name: 'You’re in, A1!' })).toHaveCount(1)
+    const welcome = page.locator('.welcome-page')
+    await expect(welcome.locator('h1').first()).toBeInViewport({ ratio: 1 })
+    await expect(welcome.locator('.arrival .face-link')).toHaveCount(2)
+    const pieces = await welcome.locator('.arrival .burst i').evaluateAll(
+      (nodes) =>
+        nodes.filter((el) => {
+          for (const effect of el.getAnimations()) {
+            effect.pause()
+            effect.currentTime = 280
+          }
+          const box = el.getBoundingClientRect()
+          return box.width >= 5 && box.height >= 5 && Number(getComputedStyle(el).opacity) > 0.3
+        }).length,
+    )
+    expect(pieces).toBeGreaterThan(14)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(welcome.locator('.burst i').first()).toBeHidden()
+    await expect(welcome.getByRole('button', { name: 'I’m in', exact: true })).toBeInViewport({
+      ratio: 1,
+    })
+    await expect(welcome.getByText('Keep access if you lose your phone')).toHaveCount(0)
     await page.locator('.photo-choice input').setInputFiles('public/ball.webp')
     await expect(page.locator('.photo-choice img')).toHaveAttribute('src', /^data:image\/jpeg/)
     await page.getByRole('button', { name: 'Save photo' }).click()
