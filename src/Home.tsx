@@ -294,9 +294,14 @@ export function Next({ m }: { m: Game }) {
           className={'btn ' + (m.answers[me] !== undefined ? 'primary' : 'ghost')}
           onClick={() => go('match/' + m.id)}
         >
-          {!locked &&
-          yes.length >= (m.secondCourt ? 8 : 4) &&
-          (m.answers[me] || m.by === me || me === g.owner) ? (
+          {me === g.owner && needsLineup(g, m, now) ? (
+            <>
+              <CalendarCheck />
+              {tr('Who played?')}
+            </>
+          ) : !locked &&
+            yes.length >= (m.secondCourt ? 8 : 4) &&
+            (m.answers[me] || m.by === me || me === g.owner) ? (
             <>
               <Shuffle />
               {m.secondCourt ? tr('Lock both courts') : tr('Draw the four')}
@@ -374,9 +379,10 @@ export function Home() {
   const pending = g.games.filter(
     (m) =>
       !m.cancelled &&
-      m.slots.includes(me) &&
-      ((m.score && !confirmed(m, now) && !m.review?.approved.includes(me)) ||
-        (!m.score && m.starts < now && m.paired)),
+      ((admin && m.id !== next?.id && needsLineup(g, m, now)) ||
+        (m.slots.includes(me) &&
+          ((m.score && !confirmed(m, now) && !m.review?.approved.includes(me)) ||
+            (!m.score && m.starts < now && m.paired)))),
   )
   const rows = leaderboard(active(g), games)
   const badges = targets(g, me, now)
@@ -483,8 +489,14 @@ export function Home() {
                 <button key={m.id} className="hint pending" onClick={() => go('match/' + m.id)}>
                   {m.score ? <ShieldCheck /> : <CalendarCheck />}
                   <span>
-                    <b>{m.score ? tr('Review {0}', scoreLine(m.score)) : tr('Add the score')}</b> ·{' '}
-                    {pretty(m.day)}
+                    <b>
+                      {m.score
+                        ? tr('Review {0}', scoreLine(m.score))
+                        : m.paired
+                          ? tr('Add the score')
+                          : tr('Who played?')}
+                    </b>{' '}
+                    · {pretty(m.day)}
                   </span>
                 </button>
               ))}

@@ -50,7 +50,23 @@ for (const courts of [1, 2]) {
         await expect(card.getByRole('combobox')).toHaveCount(0)
         await page.goto('about:blank')
         actor = admin
-        await page.goto(entry)
+        if (courts === 2)
+          await admin.act({
+            type: 'book',
+            booking: {
+              day: '2026-11-12',
+              time: '14:00',
+              minutes: 90,
+              venue: 'Harbour Padel',
+              court: 'South',
+              link: '',
+            },
+          })
+        await page.goto('/#s/' + group)
+        const open = page.getByRole('button', { name: /^Who played\?/ })
+        await expect(open).toHaveCount(1)
+        await open.click()
+        await expect(page).toHaveURL(new RegExp('/match/' + game + '$'))
         const lock = card.getByRole('button', { name: 'Lock these pairs' })
         await expect(lock).toBeDisabled()
         const selects = card.getByRole('combobox')
