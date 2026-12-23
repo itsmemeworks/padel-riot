@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { readClub } from '../src/history.js'
 import assert from 'node:assert/strict'
 import { make, data } from './host.js'
 import { digest, secret } from '../server/api.js'
@@ -185,13 +186,22 @@ test('concurrent responses, signed single draw, hidden picks, score and review c
   await off.act(reveal, 400)
   for (const member of ordered) {
     const view = (await member.get()).board!
-    assert.deepEqual(view.group.games[0].review!.reveal, [view.me])
+    assert.equal(view.group.games[0].review!.reveal, undefined)
+    assert.deepEqual(view.group.pendingResults, [game])
+    const refreshed = async () =>
+      (
+        await readClub(view.group.id, view, undefined, false, undefined, rt.now!(), (q) =>
+          member.hit(undefined, q),
+        )
+      ).board!
+    assert.deepEqual((await refreshed()).group.pendingResults, [game])
     const attempts = await Promise.all([
       member.write(reveal, view.revision),
       member.write(reveal, view.revision),
     ])
     assert.equal(attempts.filter((r) => r.game === game).length, 1)
-    assert.equal((await member.get()).board!.group.games[0].review!.reveal, undefined)
+    assert.equal((await member.get()).board!.group.pendingResults, undefined)
+    assert.equal((await refreshed()).group.pendingResults, undefined)
   }
   db.close()
 })

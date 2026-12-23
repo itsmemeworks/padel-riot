@@ -45,7 +45,7 @@ export type Review = {
   change?: { by: ID; at: number; score: Score; approved: ID[] }
   acceptedAt?: number
   settledByOrganiser?: true
-  // Removed when each player opens their result. Only their own ID goes to that player.
+  // Storage only. Never return the list of people who have not opened the result.
   reveal?: ID[]
 }
 export type Prediction = { winner: 0 | 1 | 2; sets: [number, number] }
@@ -191,6 +191,8 @@ export type AvailabilityPoll = {
   ready?: boolean
 }
 export type Group = {
+  // Viewer-only match IDs, outside the result data used for stats and exports.
+  pendingResults?: ID[]
   concerns?: Concern[]
   polls?: Poll[]
   windows?: AvailabilityPoll[]

@@ -31,6 +31,7 @@ export async function readClub(
   for (const m of previous?.group.games ?? [])
     if (m.picked && m.starts <= until) args.append('reveal', m.id)
   const updates = new Map<string, Game>()
+  const pending = new Set<string>()
   let viewer = previous?.me
   for (;;) {
     if (signal?.aborted) throw new Problem(tr('Stopped loading.'), 'cancelled')
@@ -40,7 +41,13 @@ export async function readClub(
     if (board.group.id !== group || (viewer && viewer !== board.me))
       throw new Problem(tr('Your active profile changed. Reopen the squad.'), 'access')
     viewer = board.me
-    for (const m of board.group.games) updates.set(m.id, m)
+    // A match can come back on a later page after another device has
+    // already opened it. The latest page owns its presentation flag too.
+    for (const m of board.group.games) {
+      updates.set(m.id, m)
+      pending.delete(m.id)
+    }
+    for (const id of board.group.pendingResults ?? []) pending.add(id)
     if (sync.cursor) {
       const cursor = sync.cursor.rev + ':' + sync.cursor.game
       if (cursor === args.get('cursor'))
@@ -57,6 +64,7 @@ export async function readClub(
         const media = new Map(previous.group.players.map((p) => [p.id, p.photo]))
         for (const p of board.group.players) p.photo = media.get(p.id)
       }
+      for (const id of previous.group.pendingResults ?? []) if (!updates.has(id)) pending.add(id)
       for (const m of previous.group.games) {
         if (updates.has(m.id)) continue
         if (m.id !== previous.detail && !sync.resetChat) updates.set(m.id, m)
@@ -66,6 +74,8 @@ export async function readClub(
         }
       }
     }
+    if (pending.size) board.group.pendingResults = Array.from(pending)
+    else delete board.group.pendingResults
     if (updates.size !== sync.count)
       throw new Problem(tr('Could not verify all the results. Retrying the history.'), 'history')
     board.group.games = [...updates.values()].sort(

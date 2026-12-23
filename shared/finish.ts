@@ -13,9 +13,16 @@ import { leaderboard, outcome, targets } from './stats.js'
 
 export function nextFinish(g: Group, me: ID, at: number) {
   // An imported result or a fresh install with past results has no pending reveal.
+  const pending = new Set(g.pendingResults)
   let latest: Game | undefined
   for (const m of g.games) {
-    if (!m.review?.reveal?.includes(me) || !hasFour(m) || !m.slots.includes(me) || !confirmed(m, at))
+    if (
+      !m.review ||
+      (!pending.has(m.id) && !m.review.reveal?.includes(me)) ||
+      !hasFour(m) ||
+      !m.slots.includes(me) ||
+      !confirmed(m, at)
+    )
       continue
     if (!latest || (latest.review!.acceptedAt ?? due(latest)) < (m.review.acceptedAt ?? due(m)))
       latest = m

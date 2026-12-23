@@ -997,6 +997,7 @@ export function change(
 }
 export function boardFor(g: Group, me: ID, at: number) {
   const copy = structuredClone(g)
+  delete copy.pendingResults
   if (copy.polls) copy.polls = openPolls(copy, at)
   if (copy.windows) copy.windows = openWindows(copy, at)
   if (copy.style && me !== g.owner) copy.style.starters = []
@@ -1009,8 +1010,8 @@ export function boardFor(g: Group, me: ID, at: number) {
     if (!pendingSwap(m, at) && !m.swap?.confirmedBy) delete m.swap
     delete m.seenFloor
     if (m.review?.reveal) {
-      if (m.review.reveal.includes(me)) m.review.reveal = [me]
-      else delete m.review.reveal
+      if (m.review.reveal.includes(me)) (copy.pendingResults ??= []).push(m.id)
+      delete m.review.reveal
     }
     if (!g.settings.chat) {
       delete m.messages

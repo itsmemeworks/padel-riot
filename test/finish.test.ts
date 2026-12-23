@@ -34,7 +34,9 @@ test('a confirmed score belongs once to each of the four even with two devices',
     const view = boardFor(g, p, at + 5)
     const game = nextFinish(view, p, at + 5)!
     assert.equal(game.id, m.id)
-    assert.deepEqual(game.review?.reveal, [p])
+    assert.equal(game.review?.reveal, undefined)
+    assert.deepEqual(view.pendingResults, [m.id])
+    assert.equal(boardFor(g, 'p4', at + 5).pendingResults, undefined)
     assert.equal(change(g, p, { ...reveal, round: at - 1 }, at + 5).unchanged, true)
     assert.equal(change(g, p, reveal, at + 5).game, m.id)
     assert.equal(change(g, p, reveal, at + 5).game, undefined)
