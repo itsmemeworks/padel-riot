@@ -72,7 +72,7 @@ test('independent courts at 19:00 get separate replies, scores, IDs and a CSV ro
     const csv = exportCSV(g, g.games)
     const target = await prepare(fresh)
     fresh.advance(23 * HOUR)
-    const rows = parseCSV(csv, await target.group(), fresh.rt.now())
+    const rows = parseCSV(csv, await target.group(), fresh.rt.now!())
     assert.equal(rows.length, 2)
     await target.admin.act({ type: 'history', rows })
     const out = await target.group()
@@ -82,7 +82,7 @@ test('independent courts at 19:00 get separate replies, scores, IDs and a CSV ro
       exportCSV(out, out.games).trim().split(/\r?\n/).sort(),
       csv.trim().split(/\r?\n/).sort(),
     )
-    assert.throws(() => parseCSV(csv, out, fresh.rt.now()), /Duplicate match/)
+    assert.throws(() => parseCSV(csv, out, fresh.rt.now!()), /Duplicate match/)
   } finally {
     h.db.close()
     fresh.db.close()
@@ -117,7 +117,7 @@ test('same source, same court, linked court and overlapping histories remain blo
       { ...g.games[0], ...west, slots: rows[0].slots, score },
       { ...g.games[0], ...east, slots: rows[1].slots, score },
     ])
-    assert.throws(() => parseCSV(csv, { ...g, games: [] }, h.rt.now()), /Duplicate match/)
+    assert.throws(() => parseCSV(csv, { ...g, games: [] }, h.rt.now!()), /Duplicate match/)
     await admin.act({ type: 'history', rows: [rows[0]] })
     await admin.act({ type: 'history', rows: [rows[1]] }, 400)
     await admin.act({ type: 'history', rows: [{ ...rows[1], slots: ids.slice(4) }] })
