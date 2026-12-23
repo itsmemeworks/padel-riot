@@ -566,6 +566,20 @@ export default function Club(props: ClubProps) {
     if (finish.game) setMsg((previous) => (previous?.bad ? previous : undefined))
   }, [finish.game?.id])
   const unseen = g.notices.filter((n) => !n.read.includes(me)).length
+  const feedback = msg && !finish.game && (
+    <div role={msg.bad ? 'alert' : 'status'}>
+      <button
+        type="button"
+        className={'toast' + (msg.bad ? ' bad' : '')}
+        onClick={() => setMsg(undefined)}
+        aria-label={msg.s + ' · ' + tr('Close')}
+      >
+        {msg.bad ? <CircleAlert aria-hidden="true" /> : <Check aria-hidden="true" />}
+        {msg.s}
+        <X size={16} aria-hidden="true" />
+      </button>
+    </div>
+  )
   return (
     <Session.Provider value={ctx}>
       <div
@@ -573,7 +587,10 @@ export default function Club(props: ClubProps) {
         className={'app club ' + (dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
       >
         {section === 'kickoff' && admin && !demo ? (
-          <Kickoff />
+          <>
+            <div className="setup-feedback">{feedback}</div>
+            <Kickoff />
+          </>
         ) : (
           <div inert={!!flying}>
             <header className="club-header">
@@ -611,6 +628,7 @@ export default function Club(props: ClubProps) {
                   </button>
                 </div>
               </div>
+              {feedback}
             </header>
             <main className="bounds main-body">
               {!standalone && !demo && <HostUpdate />}
@@ -693,20 +711,6 @@ export default function Club(props: ClubProps) {
             ['book', 'chat', 'edit', 'wrapped', 'style', 'history'].includes(section)
           }
         />
-        {msg && !finish.game && (
-          <div role={msg.bad ? 'alert' : 'status'}>
-            <button
-              type="button"
-              className={'toast' + (msg.bad ? ' bad' : '')}
-              onClick={() => setMsg(undefined)}
-              aria-label={msg.s + ' · ' + tr('Close')}
-            >
-              {msg.bad ? <CircleAlert aria-hidden="true" /> : <Check aria-hidden="true" />}
-              {msg.s}
-              <X size={16} aria-hidden="true" />
-            </button>
-          </div>
-        )}
         {flying && (
           <Draw
             key={flying.r.id}

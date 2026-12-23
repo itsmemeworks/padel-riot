@@ -1,3 +1,4 @@
+import { FirstMatch, RivalrySample } from './FirstMatch'
 import { ReplyStep, useFirstReply } from './AfterReply'
 import { RunWatch } from './RunWatch'
 import { nextTarget } from '../shared/badges.js'
@@ -93,7 +94,7 @@ export function RSVP({ m }: { m: Game }) {
   return (
     <div className="rsvp">
       <button
-        className={'btn ' + (ans ? 'primary' : 'ghost')}
+        className={'btn ' + (ans === undefined ? 'primary' : 'ghost')}
         aria-pressed={ans === true}
         disabled={busy}
         onClick={() => vote(true)}
@@ -102,7 +103,7 @@ export function RSVP({ m }: { m: Game }) {
         {ans ? tr('You’re in') : tr('I’m in')}
       </button>
       <button
-        className={'btn ' + (ans === false ? 'negative' : 'ghost')}
+        className="btn ghost"
         aria-pressed={ans === false}
         disabled={busy}
         onClick={() => vote(false)}
@@ -294,9 +295,14 @@ export function Next({ m }: { m: Game }) {
         <b>{locked ? statusOf(g, m, me, now) : tr('{0} of {1} in', yes.length, active(g).length)}</b>
       </span>
       <div className="button-row">
-        {m.answers[me] === undefined && m.starts > now ? <RSVP m={m} /> : null}
+        {m.starts > now && <RSVP m={m} />}
         <button
-          className={'btn ' + (m.answers[me] !== undefined ? 'primary' : 'ghost')}
+          className={
+            'btn ' +
+            (m.answers[me] !== undefined && (locked || yes.length >= (m.secondCourt ? 8 : 4))
+              ? 'primary'
+              : 'ghost')
+          }
           onClick={() => go('match/' + m.id)}
         >
           {me === g.owner && needsLineup(g, m, now) ? (
@@ -394,6 +400,9 @@ export function Home() {
   const target = nextTarget(badges, g.players.find((p) => p.id === me)?.pin)
   const c = currentCup(g, now)
   const count = active(g).length
+  const empty =
+    !g.games.some((m) => !m.cancelled) && !openPolls(g, now).length && !openWindows(g, now).length
+  const choose = !empty || count < 4
   return (
     <>
       <Page
@@ -421,14 +430,16 @@ export function Home() {
           </span>
         }
         action={
-          <button className="btn primary" onClick={() => go('book')}>
-            <Plus />
-            {tr('Add match')}
-          </button>
+          choose && (
+            <button className={empty ? 'plain' : 'btn primary'} onClick={() => go('book')}>
+              <Plus />
+              {tr('Add match')}
+            </button>
+          )
         }
         back={false}
       >
-        {admin && count < 4 && (
+        {!empty && admin && count < 4 && (
           <button className="hint pending" onClick={() => go('invite')}>
             <Users />
             {phrase(
@@ -451,151 +462,147 @@ export function Home() {
           </button>
         )}
         {!!next && <Availability first />}
-        <div className="dashboard">
-          {next ? (
-            <ReplyStep>
-              <Next m={next} />
-            </ReplyStep>
-          ) : openPolls(g, now).length || openWindows(g, now).length ? (
-            <Availability first />
-          ) : (
-            <section className="hero-card empty-hero">
-              <div className="match-lines" />
-              <Ball className="hero-ball" />
-              <span className="label">
-                <CalendarDays />
-                {tr('Next match')}
-              </span>
-              <h2>{games.length ? tr('Same time next week?') : tr('Get a date in.')}</h2>
-              <span className="hero-who">
-                <Stack profiles g={g} list={active(g).map((p) => p.id)} size={32} limit={5} />
-                {tr('{0} players', count)}
-              </span>
-              <p>
-                {games.length
-                  ? tr('Book the court first. Old links, players and replies won’t carry over.')
-                  : tr('Paste a booking or add the details yourself.')}
-              </p>
-              <div className="button-row">
-                <button
-                  className="btn primary"
-                  onClick={() => go(games.length ? 'rematch/' + games[0].id : 'book')}
-                >
-                  {games.length ? tr('Plan a rematch') : tr('Add a match')}
-                </button>
-                <button className="btn ghost" onClick={() => go('ask')}>
-                  {tr('Ask who’s free')}
-                </button>
-              </div>
-            </section>
-          )}
-          <RotationBox m={next} />
-          {!!pending.length && (
-            <section className="span-all inline-tasks">
-              {pending.slice(0, 3).map((m) => (
-                <button key={m.id} className="hint pending" onClick={() => go('match/' + m.id)}>
-                  {m.score ? <ShieldCheck /> : <CalendarCheck />}
-                  <span>
-                    <b>
-                      {m.score
-                        ? tr('Review {0}', scoreLine(m.score))
-                        : m.paired
-                          ? tr('Add the score')
-                          : tr('Who played?')}
-                    </b>{' '}
-                    · {pretty(m.day)}
-                  </span>
-                </button>
-              ))}
-            </section>
-          )}
-          {target && (
-            <div className="card target-strip span-all touch">
-              <div className="mini-medal">
-                <BadgeArt index={target.art} />
-              </div>
-              <div>
-                <b>
+        {empty && <FirstMatch />}
+        {!empty && (
+          <div className="dashboard">
+            {next ? (
+              <ReplyStep>
+                <Next m={next} />
+              </ReplyStep>
+            ) : openPolls(g, now).length || openWindows(g, now).length ? (
+              <Availability first />
+            ) : (
+              <section className="hero-card empty-hero">
+                <div className="match-lines" />
+                <Ball className="hero-ball" />
+                <span className="label">
+                  <CalendarDays />
+                  {tr('Next match')}
+                </span>
+                <h2>{games.length ? tr('Same time next week?') : tr('Get a date in.')}</h2>
+                <span className="hero-who">
+                  <Stack profiles g={g} list={active(g).map((p) => p.id)} size={32} limit={5} />
+                  {tr('{0} players', count)}
+                </span>
+                <p>
+                  {games.length
+                    ? tr('Book the court first. Old links, players and replies won’t carry over.')
+                    : tr('Paste a booking or add the details yourself.')}
+                </p>
+                <div className="button-row">
                   <button
-                    className="open-goal"
-                    onClick={() => go('achievements/' + me + '/' + target.art)}
+                    className="btn primary"
+                    onClick={() => go(games.length ? 'rematch/' + games[0].id : 'book')}
                   >
-                    {tr(target.title)}
+                    {games.length ? tr('Plan a rematch') : tr('Add a match')}
                   </button>
-                </b>
-                <small>{tr(target.desc, target.target)}</small>
-              </div>
-              <div className="goal-progress">
-                <div className="side-by">
-                  <small>
-                    {g.players.find((p) => p.id === me)?.pin === target.key
-                      ? tr('Pinned')
-                      : tr('Next badge')}
-                  </small>
-                  <b>
-                    {target.count} / {target.target}
-                  </b>
+                  <button className="btn ghost" onClick={() => go('ask')}>
+                    {tr('Ask who’s free')}
+                  </button>
                 </div>
-                <Meter value={target.fraction} />
+              </section>
+            )}
+            {games.length ? <RotationBox m={next} /> : <RivalrySample />}
+            {!!pending.length && (
+              <section className="span-all inline-tasks">
+                {pending.slice(0, 3).map((m) => (
+                  <button key={m.id} className="hint pending" onClick={() => go('match/' + m.id)}>
+                    {m.score ? <ShieldCheck /> : <CalendarCheck />}
+                    <span>
+                      <b>
+                        {m.score
+                          ? tr('Review {0}', scoreLine(m.score))
+                          : m.paired
+                            ? tr('Add the score')
+                            : tr('Who played?')}
+                      </b>{' '}
+                      · {pretty(m.day)}
+                    </span>
+                  </button>
+                ))}
+              </section>
+            )}
+            {!!games.length && target && (
+              <div className="card target-strip span-all touch">
+                <div className="mini-medal">
+                  <BadgeArt index={target.art} />
+                </div>
+                <div>
+                  <b>
+                    <button
+                      className="open-goal"
+                      onClick={() => go('achievements/' + me + '/' + target.art)}
+                    >
+                      {tr(target.title)}
+                    </button>
+                  </b>
+                  <small>{tr(target.desc, target.target)}</small>
+                </div>
+                <div className="goal-progress">
+                  <div className="side-by">
+                    <small>
+                      {g.players.find((p) => p.id === me)?.pin === target.key
+                        ? tr('Pinned')
+                        : tr('Next badge')}
+                    </small>
+                    <b>
+                      {target.count} / {target.target}
+                    </b>
+                  </div>
+                  <Meter value={target.fraction} />
+                </div>
+                <button className="pop" onClick={() => go('achievements/' + me)}>
+                  {tr('Achievements')}
+                </button>
               </div>
-              <button className="pop" onClick={() => go('achievements/' + me)}>
-                {tr('Achievements')}
-              </button>
-            </div>
-          )}
-          <section className="card">
-            <div className="card-head">
-              <h2>
-                <Trophy />
-                {tr('Leaderboard')}
-              </h2>
-              <button className="plain" onClick={() => go('stats')}>
-                {tr('All stats')}
-              </button>
-            </div>
-            {games.length ? (
-              <Table rows={rows.slice(0, 8)} compact />
-            ) : (
-              <p>
-                {phrase(
-                  'Confirmed matches will build the leaderboard. {0}',
-                  admin ? tr('Add past results to bring your history with you.') : '',
-                )}
-              </p>
             )}
-          </section>
-          <section className="card">
-            <div className="card-head">
-              <h2>
-                <Activity />
-                {tr('Recent results')}
-              </h2>
-              <button className="plain" onClick={() => go('matches/results')}>
-                {tr('View all')}
-              </button>
-            </div>
-            {games.length ? (
-              games.slice(0, 3).map((m) => <Result m={m} key={m.id} />)
-            ) : (
-              <p>{tr('Your results will appear here after the first score is confirmed.')}</p>
+            {!!games.length && (
+              <>
+                <section className="card">
+                  <div className="card-head">
+                    <h2>
+                      <Trophy />
+                      {tr('Leaderboard')}
+                    </h2>
+                    <button className="plain" onClick={() => go('stats')}>
+                      {tr('All stats')}
+                    </button>
+                  </div>
+                  <Table rows={rows.slice(0, 8)} compact />
+                </section>
+                <section className="card">
+                  <div className="card-head">
+                    <h2>
+                      <Activity />
+                      {tr('Recent results')}
+                    </h2>
+                    <button className="plain" onClick={() => go('matches/results')}>
+                      {tr('View all')}
+                    </button>
+                  </div>
+                  {games.slice(0, 3).map((m) => (
+                    <Result m={m} key={m.id} />
+                  ))}
+                </section>
+                <RunWatch />
+              </>
             )}
-          </section>
-          {!!games.length && <RunWatch />}
-          <MomentLink
-            scene="cup"
-            title={c ? c.title : tr('Play for the Cup')}
-            detail={
-              c
-                ? tr(
-                    '{0} / {1} matches confirmed',
-                    cupGames(g, c).filter((m) => confirmed(m, now)).length,
-                    cupLength(c),
-                  )
-                : tr('Equal appearances. One champion.')
-            }
-            to="cups"
-          />
-        </div>
+            <MomentLink
+              scene="cup"
+              title={c ? c.title : tr('Play for the Cup')}
+              detail={
+                c
+                  ? tr(
+                      '{0} / {1} matches confirmed',
+                      cupGames(g, c).filter((m) => confirmed(m, now)).length,
+                      cupLength(c),
+                    )
+                  : tr('Equal appearances. One champion.')
+              }
+              to="cups"
+            />
+          </div>
+        )}
       </Page>
     </>
   )
@@ -823,6 +830,23 @@ function ResultArchive({ archive }: { archive: ArchiveSearch }) {
 export function Matches({ archive }: { archive: ArchiveSearch }) {
   const { path, go, g, me, now, admin } = useClub()
   const tab = path.split('/')[1] || 'next'
+  if (!g.games.some((m) => !m.cancelled) && !openPolls(g, now).length && !openWindows(g, now).length)
+    return (
+      <Page
+        back={false}
+        title={tr('Matches')}
+        action={
+          active(g).length < 4 && (
+            <button className="plain" onClick={() => go('book')}>
+              <Plus />
+              {tr('Add match')}
+            </button>
+          )
+        }
+      >
+        <FirstMatch history />
+      </Page>
+    )
   const next = upcoming(g)
   const review = g.games.filter((m) => !m.cancelled && m.score && !confirmed(m, now))
   return (

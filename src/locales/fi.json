@@ -2392,5 +2392,11 @@
   "My point!": "Mun piste!",
   "{0} in, {1} out": "{0} mukana, {1} pois",
   "New match": "Uusi ottelu",
-  "Get alerts for bookings, team draws and scores to check. Replies stay in your inbox. Alerts may appear on your lock screen.": "Saat ilmoituksia varauksista, parien arvonnoista ja tarkistettavista tuloksista. Vastaukset jäävät saapuneisiin. Ilmoitukset voivat näkyä lukitusnäytöllä."
+  "Get alerts for bookings, team draws and scores to check. Replies stay in your inbox. Alerts may appear on your lock screen.": "Saat ilmoituksia varauksista, parien arvonnoista ja tarkistettavista tuloksista. Vastaukset jäävät saapuneisiin. Ilmoitukset voivat näkyä lukitusnäytöllä.",
+  "Yours starts after one match.": "Oma taulukkosi näkyy ensimmäisen ottelun jälkeen.",
+  "Get four on court.": "Neljä pelaajaa kentälle!",
+  "{0} can invite the rest.": "{0} voi kutsua loput.",
+  "Your first match": "Ensimmäinen ottelusi",
+  "Invite {0} more": "Kutsu vielä {0}",
+  "Invite one more": "Kutsu vielä yksi"
 }

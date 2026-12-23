@@ -84,9 +84,6 @@
   .app .main-body {
     padding-bottom: calc(calc(var(--space-xs) * 25) + env(safe-area-inset-bottom));
   }
-  .app .toast {
-    bottom: calc(86px + env(safe-area-inset-bottom));
-  }
   .dashboard {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

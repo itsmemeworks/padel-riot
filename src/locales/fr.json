@@ -2392,5 +2392,11 @@
   "My point!": "Bien joué!",
   "{0} in, {1} out": "{0} oui, {1} non",
   "New match": "Nouveau match",
-  "Get alerts for bookings, team draws and scores to check. Replies stay in your inbox. Alerts may appear on your lock screen.": "Reçois les alertes pour les réservations, les tirages des équipes et les scores à vérifier. Les réponses restent dans ta boîte de réception. Les alertes peuvent s’afficher sur l’écran verrouillé."
+  "Get alerts for bookings, team draws and scores to check. Replies stay in your inbox. Alerts may appear on your lock screen.": "Reçois les alertes pour les réservations, les tirages des équipes et les scores à vérifier. Les réponses restent dans ta boîte de réception. Les alertes peuvent s’afficher sur l’écran verrouillé.",
+  "Yours starts after one match.": "Le tien commence après le premier match.",
+  "Get four on court.": "À quatre sur la piste !",
+  "{0} can invite the rest.": "{0} peut inviter les autres.",
+  "Your first match": "Ton premier match",
+  "Invite {0} more": "Invite encore {0} personnes",
+  "Invite one more": "Invite encore une personne"
 }

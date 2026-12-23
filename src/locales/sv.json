@@ -2392,5 +2392,11 @@
   "My point!": "Min poäng!",
   "{0} in, {1} out": "{0} kan, {1} kan inte",
   "New match": "Ny match",
-  "Get alerts for bookings, team draws and scores to check. Replies stay in your inbox. Alerts may appear on your lock screen.": "Få notiser om bokningar, laglottningar och resultat att granska. Svaren stannar i inkorgen. Notiser kan visas på låsskärmen."
+  "Get alerts for bookings, team draws and scores to check. Replies stay in your inbox. Alerts may appear on your lock screen.": "Få notiser om bokningar, laglottningar och resultat att granska. Svaren stannar i inkorgen. Notiser kan visas på låsskärmen.",
+  "Yours starts after one match.": "Din visas efter första matchen.",
+  "Get four on court.": "Fyra på banan!",
+  "{0} can invite the rest.": "{0} kan bjuda in resten.",
+  "Your first match": "Din första match",
+  "Invite {0} more": "Bjud in {0} till",
+  "Invite one more": "Bjud in en till"
 }

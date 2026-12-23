@@ -1,0 +1,80 @@
+.first-court {
+  align-self: stretch;
+  min-width: 0;
+  gap: var(--space-panel);
+}
+.first-court h2 {
+  font-size: clamp(2.1rem, 5vw, 4.6rem);
+  line-height: 1.03;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.first-court p {
+  color: inherit;
+  margin: 0;
+}
+.first-faces {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+.first-faces > span[aria-hidden] {
+  display: grid;
+  place-items: center;
+  border: 1px dashed currentColor;
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  opacity: 0.8;
+}
+.rivalry-sample {
+  display: grid;
+  align-content: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+.rivalry-sample :is(.card-head, p) {
+  margin: 0;
+}
+.sample-grid {
+  display: grid;
+  grid-template-columns: 1.5rem repeat(4, minmax(0, 1fr));
+  gap: var(--space-xs);
+  align-items: center;
+  text-align: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.sample-grid > div {
+  display: contents;
+}
+.sample-grid :is(span, strong) {
+  display: grid;
+  place-items: center;
+}
+.sample-grid > div > :is(span, strong) {
+  min-height: clamp(36px, 4vw, 49px);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.sample-grid strong {
+  color: var(--ink);
+}
+.app .hero-card .btn.ghost:not(:hover) {
+  background: transparent;
+  border-color: color-mix(in srgb, currentColor 50%, transparent);
+}
+.app .rsvp .btn[aria-pressed='true'] {
+  color: var(--pop);
+  border-color: currentColor;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.app .rsvp .btn[aria-pressed='true']:last-child {
+  color: var(--fg);
+}
+.app .rsvp .btn[aria-pressed='true'] svg {
+  stroke-width: 3;
+}

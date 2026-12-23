@@ -43,7 +43,8 @@ test('organiser and travelling player see one match on different days', async ({
       data: { op: 'join', group, token, name: 'Luz' },
       headers: { 'X-Riot': '1', origin: baseURL! },
     })
-    expect(r.ok()).toBeTruthy()
+    // Report the status without printing the private link or response.
+    expect(r.status(), 'HTTP status when the travelling player joins').toBe(200)
     await button(page, 'Approve').waitFor()
     expect(Math.abs((await position()) - before)).toBeLessThanOrEqual(1)
     await button(page, 'Approve').click()
