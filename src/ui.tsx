@@ -1,4 +1,4 @@
-import { minimumText, avatarTint } from './design'
+import { minimumText, avatarTint, avatarInk } from './design'
 import { BrandArt } from './BrandArt'
 import { sitePrefix } from './edition'
 import { locale, tr } from './language'
@@ -48,8 +48,10 @@ export function Avatar({
   }
   const portrait = n !== undefined && !p?.photo
   if (portrait) style.backgroundPosition = (n % 3) * 50 + '% ' + Math.floor(n / 3) * 50 + '%'
-  else if (p)
-    style.backgroundColor = avatarTint([...p.id].reduce((s, c) => s + c.charCodeAt(0) * 23, 0) % 360)
+  else if (!p?.photo) {
+    style.backgroundColor = avatarTint(p?.colour)
+    style.color = avatarInk
+  }
   const alt =
     tag + (form?.length ? tr(' · Last {0} · {1}', form.length, form.map((r) => tr(r)).join(' ')) : '')
   return (

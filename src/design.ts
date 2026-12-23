@@ -1,8 +1,12 @@
 // One palette for the browser, the installer and exported images. CSS uses
 // semantic aliases on the app or squad. The static values below never
 // depend on the current DOM, so the same colours work on a canvas.
+import { playerColours } from '../shared/avatars.ts'
+
 export const minimumText = 12
-export const avatarTint = (hue: number) => 'hsl(' + hue + ' 55% 39%)'
+export const avatarInk = '#0c1240'
+export const avatarSwatches = playerColours.map((rgb) => '#' + rgb.toString(16).padStart(6, '0'))
+export const avatarTint = (slot?: number) => avatarSwatches[slot ?? 0] ?? avatarSwatches[0]
 
 // Small scales for ordinary controls. Fluid headings scale from one rem.
 const type = {

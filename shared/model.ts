@@ -28,6 +28,7 @@ export type Player = {
   id: ID
   name: string
   avatar?: number
+  colour?: number
   photo?: string
   chosePhoto?: boolean
   retired?: boolean
@@ -294,7 +295,7 @@ export function initial(id: ID, title: string, admin: Player, settings: Preferen
     id,
     name: title,
     owner: admin.id,
-    players: [admin],
+    players: [{ ...admin, colour: 0 }],
     settings: { ...settings, timeZone: settings.timeZone ?? zone },
     order: [admin.id],
     games: [],

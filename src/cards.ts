@@ -1,4 +1,4 @@
-import { paint, court, scorecard } from './design'
+import { paint, court, scorecard, avatarTint, avatarInk } from './design'
 import { sitePrefix } from './edition'
 import { tr } from './language'
 import type { Player, Score } from '../shared/model.js'
@@ -26,9 +26,9 @@ type Pen = CanvasRenderingContext2D
 const lime = paint.ball
 const white = paint.white
 const ink = paint.shareInk
-export type Face = Pick<Player, 'name' | 'photo' | 'avatar'> & { number?: number }
+export type Face = Pick<Player, 'name' | 'photo' | 'avatar' | 'colour'> & { number?: number }
 export function face(p?: Player): Face {
-  return { name: p?.name || tr('Former player'), photo: p?.photo, avatar: p?.avatar }
+  return { name: p?.name || tr('Former player'), photo: p?.photo, avatar: p?.avatar, colour: p?.colour }
 }
 function picture(src: string) {
   return new Promise<HTMLImageElement | undefined>((resolve) => {
@@ -81,9 +81,7 @@ export async function portraits(faces: Face[]) {
             2 * r,
           )
         } else {
-          pen.fillStyle = [scorecard.blue, scorecard.purple, scorecard.green, scorecard.red][
-            Array.from(p.name).reduce((a, c) => a + c.charCodeAt(0), 0) % 4
-          ]
+          pen.fillStyle = avatarTint(p.number ? p.number - 1 : p.colour)
           pen.fillRect(x - r, y - r, 2 * r, 2 * r)
           fit(
             pen,
@@ -100,7 +98,7 @@ export async function portraits(faces: Face[]) {
             y + 1,
             r * 0.94,
             r * 1.62,
-            white,
+            avatarInk,
             'center',
           )
         }
