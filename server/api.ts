@@ -62,6 +62,7 @@ type Device = {
   label: string
   hash: string
   created: number
+  refreshed?: number
   player: ID
   sub?: PushSubscription
   native?: NativeSubscription
@@ -213,7 +214,17 @@ function compare(a: string | undefined, b: string) {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
   return !diff
 }
-const read = (raw: string) => decode<State>(raw)
+const dayMs = 24 * HOUR
+const sessionLifetime = 180 * dayMs
+const lastUse = (d: Device) => d.refreshed ?? d.created
+const renewalDue = (d: Device, at: number) => at - lastUse(d) >= dayMs
+function read(raw: string, at: number) {
+  const s = decode<State>(raw)
+  // Also applies to native access, private routes and push recipients. Drop
+  // idle devices on every read, then persist that cleanup on the next write.
+  if (s.devices) s.devices = s.devices.filter((d) => at - lastUse(d) < sessionLifetime)
+  return s
+}
 function json(data: Reply, status = 200, cookie?: string, gzip = false) {
   const headers = new Headers({
     'Content-Type': 'application/json',
@@ -246,7 +257,7 @@ function cookie(id: ID, key: string, rt: Runtime) {
     '=' +
     key +
     '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' +
-    (key ? 60 * 60 * 24 * 180 : 0) +
+    (key ? sessionLifetime / 1000 : 0) +
     (rt.secure ? '; Secure' : '')
   )
 }
@@ -268,7 +279,7 @@ export async function signedInPlayer(request: Request, rt: Runtime, group: strin
   if (!key) return
   const row = await rt.store.read(group)
   if (!row) return
-  const s = read(row.body)
+  const s = read(row.body, (rt.now || Date.now)())
   const current = s.group && device(s, await sessionHash(rt, key))
   if (!current) return
   return { player: current.player, admin: s.group.owner === current.player, device: current.id }
@@ -360,18 +371,34 @@ function snapshot(
   return { board, sync: view.sync }
 }
 
-async function currentView(rt: Runtime, u: URL, id: string, hash: string, at: number): Promise<Reply> {
+async function currentView(
+  rt: Runtime,
+  u: URL,
+  id: string,
+  hash: string,
+  at: number,
+  onRenew?: () => void,
+): Promise<Reply> {
   for (let tries = 0; tries < 6; tries++) {
     const row = await rt.store.read(id)
     requireOK(row, ACCESS)
-    const s = read(row.body)
+    const s = read(row.body, at)
     requireOK(s.group, ACCESS)
-    if (!device(s, hash)) return snapshot(s, hash, row.rev, at, rt)
+    const d = device(s, hash)
+    if (!d) return snapshot(s, hash, row.rev, at, rt)
     if (!s.archive) {
       // Lazy, lossless upgrade only after membership is verified. A race
       // leaves either the intact old state or exactly one archived copy.
       const delta = track(s)(row.rev + 1)
       await rt.store.save(id, row.rev, encode(s), delta)
+      continue
+    }
+    if (onRenew && renewalDue(d, at)) {
+      // Recheck the credential after any concurrent revocation. Only the
+      // request that wins the write may refresh this browser's cookie.
+      d.refreshed = at
+      s.gameplayRev ??= row.rev
+      if (await rt.store.save(id, row.rev, encode(s))) onRenew()
       continue
     }
     const view = rt.renderNative
@@ -583,7 +610,7 @@ async function update(
     requireOK(row, ACCESS)
     let hash = current,
       set: string | undefined
-    const s = read(row.body),
+    const s = read(row.body, at),
       g = s.group
     requireOK(g, ACCESS)
     if (rt.publicBeta) g.settings.capacity = 0
@@ -682,7 +709,7 @@ async function update(
     } else if (a.op === 'leave') {
       s.devices = s.devices.filter((x) => x.hash !== hash)
       s.requests = s.requests.filter((x) => x.session !== hash)
-      if (!d && s.requests.length === read(row.body).requests.length)
+      if (!d && s.requests.length === read(row.body, at).requests.length)
         return json({ signedOut: true }, 200, cookie(id, '', rt))
       set = cookie(id, '', rt)
       reply.signedOut = true
@@ -1269,7 +1296,7 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
         for (const [id, key] of all) {
           const row = await rt.store.read(id)
           if (!row) continue
-          const s = read(row.body)
+          const s = read(row.body, now())
           if (!s.group) continue
           const hash = await sessionHash(rt, key),
             pending = !device(s, hash)
@@ -1301,7 +1328,7 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       const hash = await sessionHash(rt, key)
       const row = await rt.store.read(id)
       requireOK(row, ACCESS)
-      const s = read(row.body)
+      const s = read(row.body, now())
       requireOK(s.group, ACCESS)
       // Explicit organiser request only. A normal club snapshot must never
       // expose unclaimed portraits or download the private audio bank.
@@ -1336,8 +1363,13 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
         requireOK((await rt.store.revision(id)) === row.rev, 'The squad is busy. Try opening it again.')
         return json({ audio: bank ? JSON.parse(bank.audio) : [] }, 200, undefined, rt.gzip)
       }
-      if (u.searchParams.get('wait') === '1' && row.rev === Number(u.searchParams.get('rev'))) {
-        requireOK(device(s, hash), ACCESS)
+      const current = device(s, hash)
+      if (
+        u.searchParams.get('wait') === '1' &&
+        row.rev === Number(u.searchParams.get('rev')) &&
+        !(current && renewalDue(current, now()))
+      ) {
+        requireOK(current, ACCESS)
         // A wake-up hint can only shorten the wait. currentView still checks
         // server time, the active device, and the revision on every response.
         const hint = Number(u.searchParams.get('wake'))
@@ -1357,9 +1389,17 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
           }
         }
       }
-      const result = await currentView(rt, u, id, hash, now())
+      let refreshed = false
+      const result = await currentView(rt, u, id, hash, now(), () => {
+        refreshed = true
+      })
       if (rt.renderNative && result.board) return rt.renderNative(result.board)
-      return json(result, result.error ? 409 : 200, undefined, rt.gzip)
+      return json(
+        result,
+        result.error ? 409 : 200,
+        refreshed && result.board ? cookie(id, key, rt) : undefined,
+        rt.gzip,
+      )
     }
     if (req.method !== 'POST') return json({ error: 'Use GET or POST.' }, 405)
     const origin = req.headers.get('Origin')
@@ -1376,7 +1416,7 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       requireOK(key, ACCESS)
       const row = await rt.store.read(kit)
       requireOK(row, ACCESS)
-      const s = read(row.body)
+      const s = read(row.body, now())
       requireOK(s.group && device(s, await sessionHash(rt, key))?.player === s.group.owner, ACCESS)
     }
     const data = await parse(req, bodyLimit(u))
@@ -1407,7 +1447,7 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
     }
     if (a.op === 'previewInvite') {
       const row = await rt.store.read(a.group)
-      const state = row && read(row.body)
+      const state = row && read(row.body, at)
       const g = state?.group
       const invite = state?.invite
       const proof = await digest(previewTag + (invite?.hash ?? ''))
