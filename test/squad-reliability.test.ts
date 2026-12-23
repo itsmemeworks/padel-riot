@@ -215,8 +215,8 @@ test('Reading the chat while a player submits a score must not reject a valid re
     )
     await members[2].act({ type: 'score', game, score: parseScore('4-6 4-6') }, 409, revision)
     assert.equal(
-      (await admin.get()).board!.group.notices.filter(
-        (n) => n.game === game && n.title === savedBoard.group.notices[0].title,
+      (await members[1].get()).board!.group.notices.filter(
+        (n) => n.game === game && n.title === 'Score posted',
       ).length,
       1,
     )

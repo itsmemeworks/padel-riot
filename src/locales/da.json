@@ -2389,5 +2389,8 @@
   "In Safari, tap Share, then Add to Home Screen. Tap More if needed.": "Tryk på Del i Safari og derefter på Føj til hjemmeskærm. Tryk på Mere, hvis det er nødvendigt.",
   "Turn on Open as Web App if shown, then tap Add.": "Slå Åbn som webapp til, hvis det vises, og tryk på Tilføj.",
   "Open the new icon. If asked, paste your link and tap Link this device.": "Åbn det nye ikon. Indsæt dit link, hvis du bliver bedt om det, og tryk på Tilknyt denne enhed.",
-  "My point!": "Mit point!"
+  "My point!": "Mit point!",
+  "{0} in, {1} out": "{0} kan, {1} kan ikke",
+  "New match": "Ny kamp",
+  "Get alerts for bookings, team draws and scores to check. Replies stay in your inbox. Alerts may appear on your lock screen.": "Få besked om bookinger, lodtrækning af hold og resultater, du skal tjekke. Svar bliver i din indbakke. Beskeder kan vises på låseskærmen."
 }

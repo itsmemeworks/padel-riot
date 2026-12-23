@@ -21,7 +21,7 @@ import {
   type Archive,
   type Projection,
 } from './archive.js'
-import { type Keys, sendPush, validPush } from './push.js'
+import { type Keys, needsAlert, sendPush, validPush } from './push.js'
 import {
   initial,
   uid,
@@ -110,7 +110,12 @@ export type Runtime = {
   renderNative?: (board: Board) => Response
   alerts?: {
     available: (platform: NativeSubscription['platform']) => boolean
-    send: (subscription: NativeSubscription, notice: Notice, group: string) => Promise<boolean>
+    send: (
+      subscription: NativeSubscription,
+      notice: Notice,
+      group: string,
+      receipt?: (status: number, category: string) => void,
+    ) => Promise<boolean>
   }
   // Only present for a paid Cloud service. It gates a new result, never the organiser.
   covered?: (squad: string, players: string[], refresh?: boolean) => Promise<Set<string>>
@@ -626,31 +631,72 @@ async function signNew(s: State) {
   for (const r of unsigned)
     r.signature = b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k, proofData(r)))
 }
-async function pushNotices(
-  s: State,
-  oldest: string | undefined,
-  keys: Keys | undefined,
-  alerts?: Runtime['alerts'],
-) {
-  const list = s.group.notices
-  const index = list.findIndex((n) => n.id === oldest)
-  for (const n of list.slice(0, index < 0 ? list.length : index)) {
+// A provider can reject a registration after its owner has already
+// replaced it. Re-read before saving and never clear a different endpoint.
+async function forgetExpired(rt: Runtime, id: string, expired: Map<string, Device>) {
+  if (!expired.size) return
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const row = await rt.store.read(id)
+    if (!row) return
+    const current = decode<State>(row.body)
+    if (!current.archive) return
+    let changed = false
+    for (const d of current.devices) {
+      const old = expired.get(d.id)
+      if (!old) continue
+      if (
+        d.native &&
+        old.native &&
+        d.native.platform === old.native.platform &&
+        d.native.token === old.native.token
+      ) {
+        delete d.native
+        changed = true
+      }
+      if (
+        d.sub &&
+        old.sub &&
+        d.sub.endpoint === old.sub.endpoint &&
+        d.sub.keys.auth === old.sub.keys.auth &&
+        d.sub.keys.p256dh === old.sub.keys.p256dh
+      ) {
+        delete d.sub
+        changed = true
+      }
+    }
+    if (!changed || (await rt.store.save(id, row.rev, encode(current), changes()))) return
+  }
+}
+
+function unregistered(platform: NativeSubscription['platform'], status: number, category: string) {
+  return platform === 'iOS'
+    ? status === 410 && category === 'Unregistered'
+    : status === 404 && category === 'UNREGISTERED'
+}
+
+async function pushNotices(s: State, fresh: Notice[], keys: Keys | undefined, rt: Runtime) {
+  const expired = new Map<string, Device>()
+  for (const n of fresh) {
     const jobs = s.devices.filter(
-      (d) =>
-        (d.sub || d.native) &&
-        (!n.chatBy || !s.group.players.find((p) => p.id === d.player)?.muteChat) &&
-        (!n.audience || n.audience.includes(d.player)),
+      (d) => (d.sub || d.native) && !expired.has(d.id) && needsAlert(s.group, n, d.player),
     )
     for (let i = 0; i < jobs.length; i += 4)
       await Promise.allSettled(
         jobs.slice(i, i + 4).map(async (d) => {
-          if (d.native && alerts?.available(d.native.platform))
-            return alerts.send(d.native, n, s.group.id)
-          if (d.sub && keys) return sendPush(d.sub, n, s.group.id, keys)
+          const gone = () => {
+            expired.set(d.id, d)
+          }
+          const sub = d.native
+          if (sub && rt.alerts?.available(sub.platform))
+            return rt.alerts.send(sub, n, s.group.id, (status, category) => {
+              if (unregistered(sub.platform, status, category)) gone()
+            })
+          if (d.sub && keys) return sendPush(d.sub, n, s.group.id, keys, gone)
           return false
         }),
       )
   }
+  await forgetExpired(rt, s.group.id, expired)
 }
 // Keep IDs referenced by shared scores, cups and signed draw records, with no
 // profile or credential attached. No impersonation of the organiser is needed.
@@ -712,7 +758,7 @@ async function update(
     const capacity = g.settings.capacity || Infinity
     let initialBytes = s.archive && archiveSize(s.archive.space)
     const keys = s.notificationKeys || rt.keys
-    const before = g.notices[0]?.id
+    const before = new Set(g.notices.map((n) => n.id))
     s.requests = s.requests.filter((r) => r.until > at)
     const d = device(s, hash)
     let reply: Reply = {}
@@ -1248,16 +1294,21 @@ async function update(
           d.sub = a.subscription as PushSubscription
           break
         }
-        case 'testPush':
+        case 'testPush': {
+          let remove = false
           requireOK(d.sub && keys, 'Enable alerts first.')
-          return json({
-            sent: await sendPush(
-              d.sub,
-              { title: 'Your test alert arrived', body: '', at, id: uid(), read: [] },
-              id,
-              keys,
-            ).catch(() => false),
-          })
+          const sent = await sendPush(
+            d.sub,
+            { title: 'Your test alert arrived', body: '', at, id: uid(), read: [] },
+            id,
+            keys,
+            () => {
+              remove = true
+            },
+          ).catch(() => false)
+          if (remove) await forgetExpired(rt, id, new Map([[d.id, d]]))
+          return json({ sent })
+        }
         case 'preview': {
           requireOK(rt.publicBeta || rt.nativePlatform, ACCESS)
           // Read only. No Playtomic login, network fetch, roster or RSVP changes.
@@ -1434,6 +1485,8 @@ async function update(
           ['retire', 'score', 'history', 'approve', 'cup', 'closeCup'].includes(a.action.type)),
       forget,
     )
+    const fresh = g.notices.filter((n) => !before.has(n.id))
+    if (d) for (const notice of fresh) notice.skip = d.player
     if (!(await rt.store.save(id, row.rev, encode(s), delta))) continue
     // Only the winning save sends the one-off alert. The new device does
     // not inherit a subscription for matches or any other notifications.
@@ -1449,8 +1502,8 @@ async function update(
       else await delivery
     }
     await report?.()
-    if (a.op !== 'eraseProfile' && (keys || rt.alerts) && before !== g.notices[0]?.id) {
-      const p = pushNotices(s, before, keys, rt.alerts)
+    if (a.op !== 'eraseProfile' && (keys || rt.alerts) && fresh.length) {
+      const p = pushNotices(s, fresh, keys, rt).catch(() => {})
       if (rt.defer) rt.defer(p)
       else await p
     }

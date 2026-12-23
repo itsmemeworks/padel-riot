@@ -134,7 +134,8 @@ test('the 27th is out, Monday works. Private quorum alert once, even if a player
   assert.throws(() => act('bb', book), /Fewer/)
   assert.equal(g.games.length, 0)
   vote('aa', [mon])
-  assert.equal(boardFor(g, 'bb', at).notices.filter((n) => n.windowId === poll).length, 2)
+  // The creator sees the quorum, never their own invitation.
+  assert.equal(boardFor(g, 'bb', at).notices.filter((n) => n.windowId === poll).length, 1)
   assert.equal(boardFor(g, 'cc', at).notices.filter((n) => n.windowId === poll).length, 1)
   assert.throws(() => act('dd', book), /organiser/)
   assert.throws(() => act('aa', { ...book, slot: undefined }))

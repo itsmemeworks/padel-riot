@@ -1159,7 +1159,7 @@ export function Alerts() {
           <h2>{phrase('{0}{1} alerts', mobile ? <Smartphone /> : <Monitor />, kind)}</h2>
           <p>
             {tr(
-              'Get notified of bookings, replies, draws and scores on this device. Notifications may show match details on your lock screen.',
+              'Get alerts for bookings, team draws and scores to check. Replies stay in your inbox. Alerts may appear on your lock screen.',
             )}
           </p>
           {apple && !installed && (

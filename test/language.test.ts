@@ -85,7 +85,7 @@ test('UI copy, achievements, alerts and system templates have translations', () 
           collect(args[2])
         }
         if (fn === 'text' && file === 'shared/runs.ts') collect(args[0])
-        if (fn === 'notify') {
+        if (fn === 'notify' || fn === 'announce') {
           collect(args[1])
           collect(args[2])
         }
