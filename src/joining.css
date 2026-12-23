@@ -217,3 +217,39 @@
 .join-inbox {
   margin-block-end: var(--space-panel);
 }
+
+.entry .waiting-for b {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.waiting-alert,
+.waiting-profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+.waiting-alert small {
+  text-align: center;
+}
+.waiting-profile {
+  padding: var(--space-row);
+  border-radius: var(--radius-group);
+  background: var(--panel);
+  border: 1px solid var(--edge);
+}
+.waiting-profile .photo-choice {
+  margin: var(--space-sm) 0;
+}
+.waiting-profile label {
+  display: grid;
+  gap: var(--space-xs);
+  font-weight: 650;
+}
+.entry .plain.withdraw-invite {
+  color: var(--muted);
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.87));
+  justify-self: start;
+  align-self: flex-start;
+  min-height: 44px;
+  padding-inline: var(--space-sm);
+}

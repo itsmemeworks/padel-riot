@@ -158,6 +158,7 @@ export type Cup = {
 }
 export type NoticeText = { key: string; values: (string | number | { day: string })[] }
 export type Notice = {
+  welcome?: boolean
   // Older readers and archived notices use the canonical title and body.
   copy?: { title?: NoticeText; body?: NoticeText }
   id: ID
@@ -211,7 +212,14 @@ export type Group = {
   notices: Notice[]
   publicKey?: JsonWebKey
 }
-export type RequestInfo = { id: ID; noticeId?: ID; name: string; code: string; until: number }
+export type RequestInfo = {
+  id: ID
+  noticeId?: ID
+  name: string
+  code: string
+  until: number
+  hasPhoto?: boolean
+}
 export type DeviceInfo = { id: string; label: string; created: number; current: boolean; push: boolean }
 export type Space = {
   matches: number

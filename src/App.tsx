@@ -3,13 +3,13 @@ import { ThemeSwitch, useTheme } from './Theme'
 import { stepView } from './Plan'
 import { useLanguage, problemText, locale, LanguagePicker, tr, phrase } from './language'
 import { useEffect, useState, useRef, useCallback, type FormEvent, type ReactNode } from 'react'
-import { Clock3, KeyRound, LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-react'
+import { KeyRound, LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-react'
 import { type Board } from './display.js'
 import { type Lobby, type Reply, parseSecret } from '../shared/protocol.js'
 import { Demo } from './Demo'
 import { InstallGuide } from './InstallGuide'
 import { CreateSquad, RecoveryStep } from './Setup'
-import { FeatureTour } from './Highlights'
+import { Waiting } from './Waiting'
 import { cloud, standalone } from './edition'
 import { OfflineSchedule } from './OfflineSchedule'
 import { forgetSchedule, lastSchedule, saveSchedule, scheduleKey } from './offline'
@@ -598,28 +598,7 @@ function Live({ id, path }: { id: string; path: string }) {
     return (
       <Gateway>
         {waiting ? (
-          <>
-            <div className="label">
-              <Clock3 /> {tr('Waiting for approval')}
-            </div>
-            <h1>{phrase('Almost in, {0}.', waiting.name)}</h1>
-            {returning && <p role="status">{tr('You already have a request awaiting approval.')}</p>}
-            <p>{tr('The squad opens automatically once you’re approved.')}</p>
-            <details className="join-check-code">
-              <summary>{tr('Show my code')}</summary>
-              <p>{tr('Send this code privately to the organiser. Never put it in the group chat.')}</p>
-              <strong className="big-code">{waiting.code}</strong>
-              <Share copy label={tr('Copy code')} text={waiting.code} />
-            </details>
-            <small>{phrase('Valid until {0}', new Date(waiting.until).toLocaleString(locale()))}</small>
-            <button
-              className="btn soft"
-              onClick={() => run({ op: 'leave' }).catch(() => connection(false))}
-            >
-              {tr('Withdraw request')}
-            </button>
-            <FeatureTour start={1} />
-          </>
+          <Waiting waiting={waiting} run={run} returning={!!returning} />
         ) : (
           <div className="stack" role="status">
             {loading ? (

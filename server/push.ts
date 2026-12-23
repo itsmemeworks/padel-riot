@@ -41,6 +41,7 @@ const headings = new Set([
   'Score challenged',
   'Score confirmed',
   'Join request',
+  'You’re in!',
   'A new device joined',
   'Admin handover',
   'New organiser',
@@ -59,6 +60,7 @@ export async function sendPush(sub: PushSubscription, notice: Notice, group: str
       data: {
         title: 'Padel Riot',
         body: notificationLabel(notice),
+        ...(notice.welcome ? { welcome: true } : {}),
         game: notice.game || '',
         ...(notice.windowId ? { windowId: notice.windowId } : {}),
         id: notice.id,

@@ -224,3 +224,30 @@ test('a join alert approves the right friend in one tap with an optional private
     await later.close()
   }
 })
+
+test('the waiting friend personalises their profile and enters the right squad on approval', async ({
+  page,
+  browser,
+}) => {
+  const admin = await browser.newContext()
+  try {
+    const { group, link } = await invite(admin)
+    await page.goto(link)
+    await page.getByLabel('What do they call you?').fill('Zoe')
+    await page.getByRole('button', { name: 'Join Tuesday Smashers' }).click()
+    await expect(page.getByText('Jules got your request to join Tuesday Smashers.')).toBeVisible()
+    await expect(page.locator('body')).not.toContainText('Secret court')
+    await page.getByLabel('Catchphrase').fill('Vamos')
+    await page.getByRole('button', { name: 'Save profile' }).click()
+    await expect(page.getByText('Profile saved', { exact: true })).toBeVisible()
+    await page.reload()
+    await expect(page.getByLabel('Catchphrase')).toHaveValue('Vamos')
+    const read = async () =>
+      ((await (await admin.request.get('/api/riot?group=' + group)).json()) as Reply).board!
+    await send(admin, { op: 'decide', group, accept: true, id: (await read()).pending[0].id })
+    await expect(page.getByRole('heading', { name: /You’re in, Zoe/ })).toBeVisible({ timeout: 10000 })
+    expect((await read()).group.players.find((p) => p.name === 'Zoe')?.alias).toBe('Vamos')
+  } finally {
+    await admin.close()
+  }
+})

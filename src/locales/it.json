@@ -2362,5 +2362,11 @@
   "Show my code": "Mostra il mio codice",
   "Share the invite in your group chat. Approve friends here or in Notifications.": "Condividi l’invito nella chat di gruppo. Approva gli amici qui o in Notifiche.",
   "Pick a nickname and I’ll let you in.": "Scegli un soprannome e ti faccio entrare.",
-  "Hide": "Nascondi"
+  "Hide": "Nascondi",
+  "{0} got your request to join {1}.": "{0} ha ricevuto la tua richiesta per entrare in {1}.",
+  "Player photo ready": "Foto del profilo pronta",
+  "While you wait": "Mentre aspetti",
+  "Tell me when I’m in": "Avvisami quando mi accettano",
+  "Approval alert on · Turn off": "Avviso attivo · Disattiva",
+  "One alert on this device. Match alerts stay off.": "Un avviso su questo dispositivo. Le notifiche delle partite restano disattivate."
 }

@@ -1,5 +1,6 @@
 import { useCatchphrases } from './Catchphrases'
-import { language, problemText, locale, LanguagePicker, tr, phrase } from './language'
+import { browserSubscription, alertSupport } from './browserAlerts'
+import { problemText, locale, LanguagePicker, tr, phrase } from './language'
 import { useEffect, useState, useRef, type FormEvent } from 'react'
 import {
   Bell,
@@ -177,7 +178,8 @@ export function ConfirmRequests() {
             <p>{tr('Ask them for their four digits in a private chat. Only approve if they match.')}</p>
             <strong className="confirm-code">{p.code}</strong>
           </details>
-          {g.settings.photos && (
+          {p.hasPhoto && <small>{tr('Player photo ready')}</small>}
+          {g.settings.photos && !p.hasPhoto && (
             <PhotoChoice
               person={{ id: p.id, name: p.name }}
               starter
@@ -1265,19 +1267,12 @@ export function Account() {
 }
 export function Alerts() {
   const { status, demo, board, send, busy, toast, g, me, move } = useClub()
-  const apple =
-    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  const mobile = apple || /Android|Mobile/.test(navigator.userAgent)
-  const installed =
-    matchMedia('(display-mode: standalone)').matches ||
-    !!(navigator as Navigator & { standalone?: boolean }).standalone
+  const { apple, mobile, installed, capable } = alertSupport()
   const [permission, access] = useState(
     typeof Notification === 'undefined' ? 'unavailable' : Notification.permission,
   )
   const [trying, wait] = useState(false)
   const enabled = board.devices.find((d) => d.current)?.push
-  const capable = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window
   async function enable() {
     if (standalone || !board.vapid || !capable) return
     wait(true)
@@ -1288,16 +1283,7 @@ export function Alerts() {
         toast(tr('Allow notifications in your browser to continue.'), true)
         return
       }
-      await navigator.serviceWorker.register('/alerts.js?lang=' + language())
-      const sw = await Promise.race([
-        navigator.serviceWorker.ready,
-        new Promise<never>((_, r) =>
-          setTimeout(() => r(Error(tr('Notification setup timed out.'))), 9000),
-        ),
-      ])
-      const sub =
-        (await sw.pushManager.getSubscription()) ||
-        (await sw.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: board.vapid }))
+      const sub = await browserSubscription(board.vapid)
       await send({ op: 'push', subscription: sub.toJSON() }, tr('Alerts ready'))
     } catch {
       toast(tr('Alerts could not be enabled. Check browser permissions and try again.'), true)
