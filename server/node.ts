@@ -1,5 +1,6 @@
 import { inviteMeta } from './invite-card.js'
 import { createServer } from 'node:http'
+import { visitorAddress } from './proxy.js'
 import { existsSync, readFileSync, mkdirSync, statSync } from 'node:fs'
 import { resolve, join, extname, sep } from 'node:path'
 import { type Runtime, bodyLimit } from './api.js'
@@ -9,6 +10,7 @@ import { archiveBudget } from './archive.js'
 import { sqliteStore } from './local.js'
 const dev = process.argv.includes('--dev')
 const budget = archiveBudget(process.env.RIOT_ARCHIVE_MB)
+const clientAddress = visitorAddress(process.env.RIOT_TRUSTED_PROXIES)
 const port = Number(process.env.PORT || 5198)
 const host = dev ? '127.0.0.1' : process.env.HOST || '127.0.0.1'
 const origin = new URL(
@@ -112,7 +114,7 @@ const server = createServer(async (req, res) => {
           .some((token) =>
             /^\s*gzip(?:\s*;\s*q=(?:1(?:\.0{0,3})?|0\.\d{0,2}[1-9]\d{0,2}))?\s*$/i.test(token),
           ),
-        ip: req.socket.remoteAddress,
+        ip: clientAddress(req.socket.remoteAddress, headers.get('x-forwarded-for')),
         origin: origin.origin,
         secure: origin.protocol === 'https:',
         setupHash: secrets.setupHash,
