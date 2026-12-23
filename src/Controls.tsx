@@ -42,7 +42,7 @@ import type { StoragePreview } from '../shared/protocol'
 import { HostRelease } from './HostUpdate'
 import { useClub } from './context'
 import { deepUrl } from './api'
-import { Avatar, FormDots, Select, Share, Toggle, download, isReduced } from './ui.js'
+import { Avatar, Burst, Stack, FormDots, Select, Share, Toggle, download, isReduced } from './ui.js'
 import { Page } from './Club'
 import { InviteTools } from './InviteTools'
 import { InvitesStep } from './Setup'
@@ -1414,18 +1414,21 @@ export function Alerts() {
   )
 }
 export function Welcome() {
-  const { g, go, me, quiet, now, admin, board, demo } = useClub()
+  const { g, go, me, quiet, now, demo } = useClub()
+  const greeting = tr('You’re in, {0}!', name(g, me))
   const next = upcoming(g).find((m) => m.starts > now && m.answers[me] === undefined)
   const replied = upcoming(g).some((m) => m.starts > now && m.answers[me] !== undefined)
   const [at, set] = useState(0),
     [pause, toggle] = useState(quiet || isReduced())
   const tour = highlights()
   const scenes = [
-    [
-      Users,
-      tr('You’re in, {0}!', name(g, me)),
-      tr('Open a match and reply. You’re in the running once you confirm you can play.'),
-    ],
+    demo
+      ? [
+          Users,
+          greeting,
+          tr('Open a match and reply. You’re in the running once you confirm you can play.'),
+        ]
+      : tour[0],
     [
       Shuffle,
       tr('The draw is final'),
@@ -1481,52 +1484,60 @@ export function Welcome() {
   return (
     <div className="narrow stack welcome-page">
       {!demo && (
-        <section className="card stack first-step">
-          {person && g.settings.photos && <IntroPhoto p={person} />}
-          {next ? (
-            <>
-              <h2>{tr('Can you play?')}</h2>
-              <b>
-                {pretty(next.day, true)} · {startLabel(next)}
-              </b>
-              <p>{next.venue}</p>
-              <div className="button-row">
-                <RSVP m={next} />
-                {g.settings.chat && (
-                  <button className="btn soft" onClick={() => go('chat/' + next.id)}>
-                    {tr('Match chat')}
-                  </button>
-                )}
-              </div>
-            </>
-          ) : replied ? (
-            <button className="btn primary" onClick={() => go('alerts')}>
-              <Bell />
-              {tr('Alert settings')}
-            </button>
-          ) : (
-            <>
-              <b>
-                {tr('{0} players', active(g).length)} ·{' '}
-                <PlayerNames
-                  ids={active(g)
-                    .slice(0, 6)
-                    .map((p) => p.id)}
-                  separator=", "
-                />
-              </b>
-              <button className="btn primary" onClick={() => go('ask')}>
-                {tr('Ask who’s free')}
+        <>
+          <section className="arrival">
+            {!quiet && !isReduced() && <Burst count={26} />}
+            <h1>{greeting}</h1>
+            <div className="arrival-squad">
+              <Stack profiles g={g} list={people.map((p) => p.id)} size={43} />
+              <strong>{g.name}</strong>
+            </div>
+          </section>
+          <section className="card stack first-step">
+            {next ? (
+              <>
+                <h2>{tr('Can you play?')}</h2>
+                <b>
+                  {pretty(next.day, true)} · {startLabel(next)}
+                </b>
+                <p>{[next.venue, next.court].filter(Boolean).join(' · ')}</p>
+                <div className="button-row">
+                  <RSVP m={next} />
+                  {g.settings.chat && (
+                    <button className="btn soft" onClick={() => go('chat/' + next.id)}>
+                      {tr('Match chat')}
+                    </button>
+                  )}
+                </div>
+              </>
+            ) : replied ? (
+              <button className="btn primary" onClick={() => go('alerts')}>
+                <Bell />
+                {tr('Alert settings')}
               </button>
-            </>
+            ) : (
+              <>
+                <b>
+                  {tr('{0} players', active(g).length)} ·{' '}
+                  <PlayerNames
+                    ids={active(g)
+                      .slice(0, 6)
+                      .map((p) => p.id)}
+                    separator=", "
+                  />
+                </b>
+                <button className="btn primary" onClick={() => go('ask')}>
+                  {tr('Ask who’s free')}
+                </button>
+              </>
+            )}
+          </section>
+          {person && g.settings.photos && (
+            <section className="card welcome-photo">
+              <IntroPhoto p={person} />
+            </section>
           )}
-          {!admin && !board.hasBackup && (
-            <button className="plain" onClick={() => go('devices')}>
-              <ShieldCheck />
-              {tr('Keep access if you lose your phone')}
-            </button>
-          )}
-        </section>
+        </>
       )}
       <section ref={stories} className="onboard stack" aria-label={tr('Inside Padel Riot')}>
         <div className="side-by">
@@ -1562,7 +1573,7 @@ export function Welcome() {
         <div className="story-words" aria-live={pause ? 'polite' : 'off'}>
           {scenes.map(([, title, body], i) => (
             <div key={i} className="welcome-story" aria-hidden={i !== step}>
-              <h1>{title}</h1>
+              {demo ? <h1>{title}</h1> : <h2>{title}</h2>}
               <p>{body}</p>
             </div>
           ))}

@@ -385,6 +385,9 @@ export default function Club(props: ClubProps) {
     { group: g, me, now } = board,
     admin = g.owner === me
   const dark = useTheme()
+  // Keep the recovery reminder off the entire first visit, including the
+  // first trip Home after a reply. A new page load starts the next visit.
+  const [arriving] = useState(path === 'start')
   const [revealed, didReveal] = useState(false)
   const [busy, setBusy] = useState(false),
     saving = useRef(false)
@@ -528,6 +531,7 @@ export default function Club(props: ClubProps) {
     base,
     g,
     admin,
+    arriving,
     me,
     now,
     games: history(g, now),

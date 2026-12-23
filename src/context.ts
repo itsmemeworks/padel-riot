@@ -18,6 +18,7 @@ export interface ClubProps {
   status: 'demo' | 'live' | 'offline'
 }
 export interface AppState extends ClubProps {
+  arriving: boolean
   me: ID
   g: Group
   admin: boolean
