@@ -1,7 +1,7 @@
 import { useCatchphrases } from './Catchphrases'
 import { browserSubscription, alertSupport } from './browserAlerts'
 import { problemText, locale, LanguagePicker, tr, phrase } from './language'
-import { useEffect, useState, useRef, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import {
   Bell,
   BookOpen,
@@ -16,25 +16,21 @@ import {
   Info,
   KeyRound,
   Link2,
-  LogOut,
   MailPlus,
   Monitor,
-  Pause,
   Palette,
   Play,
   RefreshCw,
   Settings2,
   Share2,
   ShieldCheck,
-  Shuffle,
   Smartphone,
   Sun,
   Upload,
   UserPlus,
   Users,
-  Zap,
 } from 'lucide-react'
-import { active, player, name, ids, archiveSize, upcoming, pretty, startLabel } from './display.js'
+import { active, player, name, ids, archiveSize } from './display.js'
 import { currentCup } from '../shared/rotation.js'
 import { MomentLink } from './MomentLink'
 import { record, targets } from '../shared/stats.js'
@@ -43,36 +39,20 @@ import type { StoragePreview } from '../shared/protocol'
 import { HostRelease } from './HostUpdate'
 import { useClub } from './context'
 import { deepUrl } from './api'
-import {
-  Avatar,
-  Burst,
-  Stack,
-  FormDots,
-  Select,
-  Share,
-  Toggle,
-  download,
-  isReduced,
-  useReducedMotion,
-} from './ui.js'
+import { Avatar, FormDots, Select, Share, Toggle, download, isReduced } from './ui.js'
 import { Page } from './Club'
-import { InviteTools } from './InviteTools'
 import { FinishSetup, InvitesStep } from './Setup'
-import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
-import { highlights, StoryArt } from './Highlights'
+import { AdminMark, PlayerLink } from './PlayerLink'
 import { ShareUsage, CloudTerms, stepView } from './Plan'
 import { SettingsFields } from './SettingsFields'
 import { cloud, liveEntry, standalone, sourceUrl } from './edition'
-import { RotationBox, RSVP } from './Home'
+import { RotationBox } from './Home'
 import { CupForm } from './Cups'
-import { IntroPhoto, PhotoChoice } from './Photo'
+import { PhotoChoice } from './Photo'
 import { thumbnail } from './thumbnail'
 import { VoiceSettings } from './VoiceEditor'
 import { ping, enableSound } from './Draw'
-import type { KeyResult } from '../shared/protocol.js'
-
-const when = (at: number) =>
-  new Date(at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
+import { LinkBox, when } from './Devices'
 export function Squad() {
   const { g, go, admin, me, games, now } = useClub()
   const list = active(g)
@@ -221,96 +201,6 @@ export function ConfirmRequests() {
     </section>
   )
 }
-function LinkBox({ invite }: { invite: boolean }) {
-  const { board, g, demo, busy, send, now } = useClub()
-  const [key, show] = useState<KeyResult>()
-  const until = key?.until || (invite ? board.inviteUntil : undefined)
-  const available = !!until && until > now
-  const url = key ? deepUrl(g.id, key.kind, key.value) : ''
-  const kind = invite ? 'invite' : 'link'
-  const full = !!g.settings.capacity && active(g).length >= g.settings.capacity
-  return (
-    <section className="card stack">
-      <h2>
-        {invite ? <UserPlus /> : <Smartphone />}
-        {invite ? tr('Private squad invite') : tr('Add a device')}
-      </h2>
-      <p>
-        {invite
-          ? tr('Send the link to your group. Only approve people you recognise.')
-          : tr(
-              'Open the link in the new browser within ten minutes. It works once. Anyone holding it can use your profile.',
-            )}
-      </p>
-      {demo ? (
-        <div className="hint">
-          <FlaskConical />
-          {phrase(
-            'In demo mode, switch players using the demo bar. {0} are only available inside a live squad.',
-            invite ? tr('Real invites') : tr('Device links'),
-          )}
-        </div>
-      ) : (
-        <>
-          {invite && full && (
-            <div className="hint warn">
-              {tr('The roster is full. Increase the size in Admin first.')}
-            </div>
-          )}
-          {key && available && (
-            <>
-              <label>
-                {invite ? tr('Invite link') : tr('Keep private')}
-                <input type="text" readOnly value={url} onFocus={(e) => e.target.select()} />
-              </label>
-              {invite ? (
-                <InviteTools key={url} name={g.name} url={url} />
-              ) : (
-                <Share copy text={url} label={tr('Copy link')} />
-              )}
-              {invite && (
-                <small>
-                  {tr('This invite lasts 48 hours. Anyone with the link can request to join.')}
-                </small>
-              )}
-            </>
-          )}
-          {available && (
-            <small>{phrase('Expires {0}. A new link replaces this one.', when(until!))}</small>
-          )}
-          <button
-            className={invite && key && available ? 'plain' : 'btn primary'}
-            disabled={busy || (invite && full)}
-            onClick={async () => {
-              if (
-                available &&
-                !confirm(tr('Replace the current link? The previous one will stop working.'))
-              )
-                return
-              const r = await send({ op: 'issue', kind })
-              if (r?.token) show(r.token)
-            }}
-          >
-            <Link2 />
-            {available ? tr('Replace link') : invite ? tr('Create invite') : tr('Create device link')}
-          </button>
-          {available && (
-            <button
-              className="plain danger"
-              onClick={async () => {
-                if (invite && !confirm(tr('Stop new requests and remove all unapproved requests?')))
-                  return
-                if (await send({ op: 'cancel', kind }, tr('Link cancelled'))) show(undefined)
-              }}
-            >
-              {tr('Cancel link')}
-            </button>
-          )}
-        </>
-      )}
-    </section>
-  )
-}
 function StyleLink({ setup = false }: { setup?: boolean }) {
   const { go } = useClub()
   return (
@@ -411,93 +301,6 @@ export function Invite() {
             {tr('My devices')}
           </button>
         </aside>
-      </div>
-    </Page>
-  )
-}
-export function Devices() {
-  const { board, send, demo, busy } = useClub()
-  return (
-    <Page title={tr('My devices')}>
-      <div className="split">
-        <div className="stack">
-          <LinkBox invite={false} />
-          {!demo && board.me !== board.group.owner && (
-            <section className="card stack">
-              <h2>
-                <KeyRound />
-                {tr('Personal recovery link')}
-              </h2>
-              <p>
-                {tr(
-                  'Save this in your password manager. If you lose every device, it restores your profile and signs out the old devices. Never share it.',
-                )}
-              </p>
-              <button
-                className="btn soft"
-                disabled={busy}
-                onClick={() => {
-                  if (
-                    !board.hasBackup ||
-                    confirm(tr('Replace the old recovery link? This cannot be undone.'))
-                  )
-                    void send({ op: 'issue', kind: 'backup' })
-                }}
-              >
-                {board.hasBackup ? tr('Replace recovery link') : tr('New recovery link')}
-              </button>
-            </section>
-          )}
-        </div>
-        <section className="card stack">
-          <h2>
-            <Monitor />
-            {tr('Signed in here')}
-          </h2>
-          {board.devices.map((d) => (
-            <div className="choice-block stack" key={d.id}>
-              <b>
-                {d.label}
-                {d.current ? ' ' + tr('· This device') : ''}
-              </b>
-              <small>
-                {phrase('Connected {0} · Alerts {1}', when(d.created), d.push ? tr('on') : tr('off'))}
-              </small>
-              {!d.current && (
-                <button
-                  className="plain danger"
-                  onClick={() => {
-                    if (confirm(tr('Sign this other device out?')))
-                      void send({ op: 'revoke', id: d.id }, tr('Device signed out'))
-                  }}
-                >
-                  {tr('Sign out this device')}
-                </button>
-              )}
-            </div>
-          ))}
-          {!demo ? (
-            <button
-              className="btn soft"
-              disabled={busy}
-              onClick={() => {
-                if (
-                  confirm(
-                    tr('Sign out here? Make sure you have access on another device or a recovery link.'),
-                  )
-                )
-                  void send({ op: 'leave' })
-              }}
-            >
-              <LogOut />
-              {tr('Sign out here')}
-            </button>
-          ) : (
-            <a className="btn soft" href={liveEntry}>
-              {standalone ? tr('Back to website') : tr('Open a live squad')}
-            </a>
-          )}
-        </section>
       </div>
     </Page>
   )
@@ -1440,192 +1243,5 @@ export function Alerts() {
         )}
       </div>
     </Page>
-  )
-}
-export function Welcome() {
-  const { g, go, me, quiet, now, demo } = useClub()
-  const reduceMotion = useReducedMotion()
-  const greeting = tr('You’re in, {0}!', name(g, me))
-  const next = upcoming(g).find((m) => m.starts > now && m.answers[me] === undefined)
-  const replied = upcoming(g).some((m) => m.starts > now && m.answers[me] !== undefined)
-  const [at, set] = useState(0),
-    [pause, toggle] = useState(quiet || isReduced())
-  const tour = highlights()
-  const scenes = [
-    demo
-      ? ([
-          Users,
-          greeting,
-          tr('Open a match and reply. You’re in the running once you confirm you can play.'),
-        ] as const)
-      : tour[0],
-    [
-      Shuffle,
-      tr('The draw is final'),
-      tr(
-        'See the four take shape live. Miss it? Replay it. If a player drops out, the next reserve steps up.',
-      ),
-    ],
-    [
-      Zap,
-      tr('Call the score'),
-      tr(
-        'Lock your prediction before kick-off. A perfect call earns five points, even if you’re on the bench.',
-      ),
-    ],
-    ...(g.settings.chat ? [tour[2]] : []),
-    tour[3],
-    tour[4],
-    [
-      Bell,
-      tr('Stay in the loop'),
-      tr(
-        'Choose alerts for bookings, draws and score reviews on this device. You can change this in My account.',
-      ),
-    ],
-  ] as const
-  const [hidden, suspend] = useState(document.hidden)
-  const stories = useRef<HTMLElement>(null)
-  const [inView, seen] = useState(false)
-  useEffect(() => {
-    if (!stories.current || !('IntersectionObserver' in window)) {
-      seen(true)
-      return
-    }
-    const io = new IntersectionObserver(([view]) => seen(view.intersectionRatio >= 0.45), {
-      threshold: [0, 0.45],
-    })
-    io.observe(stories.current)
-    return () => io.disconnect()
-  }, [])
-  const person = player(g, me)
-  useEffect(() => {
-    const onVisibility = () => suspend(document.hidden)
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [])
-  const step = Math.min(at, scenes.length - 1)
-  const art = ['squad', 'draw', 'call', ...(g.settings.chat ? ['chat'] : []), 'stats', 'cup', 'alert'][
-    step
-  ]
-  const last = step === scenes.length - 1
-  const people = [...active(g)].sort((a, b) => Number(b.id === me) - Number(a.id === me))
-  const advance = () => set((v) => Math.min(v + 1, scenes.length - 1))
-  return (
-    <div className="narrow stack welcome-page">
-      {!demo && (
-        <>
-          <section className="arrival">
-            {!quiet && !reduceMotion && <Burst count={26} />}
-            <h1>{greeting}</h1>
-            <div className="arrival-squad">
-              <Stack profiles g={g} list={people.map((p) => p.id)} size={43} />
-              <strong>{g.name}</strong>
-            </div>
-          </section>
-          <section className="card stack first-step">
-            {next ? (
-              <>
-                <h2>{tr('Can you play?')}</h2>
-                <b>
-                  {pretty(next.day, true)} · {startLabel(next)}
-                </b>
-                <p>{[next.venue, next.court].filter(Boolean).join(' · ')}</p>
-                <div className="button-row">
-                  <RSVP m={next} />
-                  {g.settings.chat && (
-                    <button className="btn soft" onClick={() => go('chat/' + next.id)}>
-                      {tr('Match chat')}
-                    </button>
-                  )}
-                </div>
-              </>
-            ) : replied ? (
-              <button className="btn primary" onClick={() => go('alerts')}>
-                <Bell />
-                {tr('Alert settings')}
-              </button>
-            ) : (
-              <>
-                <b>
-                  {tr('{0} players', active(g).length)} ·{' '}
-                  <PlayerNames
-                    ids={active(g)
-                      .slice(0, 6)
-                      .map((p) => p.id)}
-                    separator=", "
-                  />
-                </b>
-                <button className="btn primary" onClick={() => go('ask')}>
-                  {tr('Ask who’s free')}
-                </button>
-              </>
-            )}
-          </section>
-          {person && g.settings.photos && (
-            <section className="card welcome-photo">
-              <IntroPhoto p={person} />
-            </section>
-          )}
-        </>
-      )}
-      <section ref={stories} className="onboard stack" aria-label={tr('Inside Padel Riot')}>
-        <div className="side-by">
-          <div className="label">{g.name}</div>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label={last ? tr('Replay') : pause ? tr('Play stories') : tr('Pause stories')}
-            onClick={() => (last ? set(0) : toggle(!pause))}
-          >
-            {last || pause ? <Play /> : <Pause />}
-          </button>
-        </div>
-        <div className="progress-pips" aria-hidden="true">
-          {scenes.map((_, i) => (
-            <i
-              key={i}
-              className={i < step || (last && i === step) ? 'filled' : i === step ? 'current' : ''}
-            >
-              {i === step && !last && (
-                <span
-                  key={i}
-                  style={{ animationPlayState: pause || hidden || !inView ? 'paused' : 'running' }}
-                  onAnimationEnd={(e) => {
-                    if (e.animationName === 'story-time' && !pause && !hidden && inView) advance()
-                  }}
-                />
-              )}
-            </i>
-          ))}
-        </div>
-        <StoryArt scene={art} key={art} people={people} />
-        <div className="story-words" aria-live={pause ? 'polite' : 'off'}>
-          {scenes.map(([, title, body], i) => (
-            <div key={i} className="welcome-story" aria-hidden={i !== step}>
-              {demo ? <h1>{title}</h1> : <h2>{title}</h2>}
-              <p>{body}</p>
-            </div>
-          ))}
-        </div>
-        <div className="story-actions">
-          <button
-            type="button"
-            className="btn primary"
-            onClick={() => (last ? go('alerts') : advance())}
-          >
-            {last ? tr('Alert settings') : tr('Next')}
-          </button>
-          {step > 0 && (
-            <button className="btn ghost" type="button" onClick={() => set(step - 1)}>
-              {tr('Previous')}
-            </button>
-          )}
-        </div>
-        <button className="plain" onClick={() => go()}>
-          {tr('Go home')}
-        </button>
-      </section>
-    </div>
   )
 }

@@ -2378,5 +2378,16 @@
   "Choose a different player for each place.": "Choisis une personne différente pour chaque place.",
   "{0} recorded who played on {1} at {2}.": "{0} a indiqué qui a joué le {1} à {2}.",
   "The organiser can confirm who played. Then one of the players can enter the score.": "L’organisateur peut confirmer qui a joué. L’un des joueurs pourra ensuite saisir le score.",
-  "A player is already in another match at this time.": "Quelqu’un joue déjà un autre match à cette heure-là."
+  "A player is already in another match at this time.": "Quelqu’un joue déjà un autre match à cette heure-là.",
+  "What do you shout when you win?": "Tu cries quoi quand tu gagnes ?",
+  "Skip": "Passer",
+  "Your squad will see it at the next draw.": "Ton groupe le verra au prochain tirage.",
+  "Vamos!": "Allez !",
+  "Off glass!": "La vitre!",
+  "Add to your phone": "Ajouter au téléphone",
+  "Copy a private link first. It replaces your last device link, works once and expires in ten minutes. Never share it.": "Copie d’abord un lien privé. Il remplace ton dernier lien d’appareil. Il est à usage unique et expire dans dix minutes. Garde-le pour toi.",
+  "In Safari, tap Share, then Add to Home Screen. Tap More if needed.": "Dans Safari, touche Partager, puis Sur l’écran d’accueil. Si besoin, touche Plus.",
+  "Turn on Open as Web App if shown, then tap Add.": "Si l’option Ouvrir comme app web s’affiche, active-la, puis touche Ajouter.",
+  "Open the new icon. If asked, paste your link and tap Link this device.": "Touche la nouvelle icône. Si on te le demande, colle ton lien et touche Associer cet appareil.",
+  "My point!": "Bien joué!"
 }

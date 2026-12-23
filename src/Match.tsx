@@ -1,3 +1,4 @@
+import { ReplyStep } from './AfterReply'
 import { MessageTools, Quote, QuickCalls, messageText } from './ThreadTools'
 import { CupResult } from './CupDecisions'
 import { RunWatch } from './RunWatch'
@@ -977,13 +978,15 @@ export function Match({ m }: { m: Game; tab?: string }) {
       <div className="split">
         <div className="stack">
           {!m.score && m.starts > now && (
-            <section className="card stack">
-              <div className="card-head">
-                <h2>{tr('Can you play?')}</h2>
-                <span className="flag">{statusOf(g, m, me, now)}</span>
-              </div>
-              <RSVP m={m} />
-            </section>
+            <ReplyStep>
+              <section className="card stack">
+                <div className="card-head">
+                  <h2>{tr('Can you play?')}</h2>
+                  <span className="flag">{statusOf(g, m, me, now)}</span>
+                </div>
+                <RSVP m={m} />
+              </section>
+            </ReplyStep>
           )}
           {m.session && (
             <button className="btn soft" onClick={() => go('match/' + m.session!.other)}>

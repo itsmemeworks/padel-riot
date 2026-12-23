@@ -1,0 +1,62 @@
+.reply-shout .card-head {
+  align-items: start;
+}
+.reply-shout .plain,
+.install-tap {
+  min-height: 44px;
+  flex: none;
+}
+.shout-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.shout-picks button {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+.app .phone-install {
+  gap: var(--space-sm);
+}
+.app .phone-install:not(:has(ol, p)) {
+  padding-block: var(--space-sm);
+}
+.phone-install .card-head {
+  margin: 0;
+}
+.phone-install ol {
+  padding-inline-start: var(--space-section);
+  display: grid;
+  gap: var(--space-sm);
+  line-height: 1.45;
+}
+.phone-install li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+.dashboard > :is(.reply-shout, .phone-install) {
+  grid-column: 1/-1;
+}
+@media (min-width: 741px) {
+  .dashboard:has(> .reply-shout, > .phone-install) > .rotation-panel {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+.draw-call {
+  display: block;
+  min-width: 0;
+  width: max-content;
+  max-width: 126%;
+  margin-inline: auto;
+  font: 700 max(var(--type-floor), min(1.8cqw, 2.3cqh))/1.12 var(--font);
+  color: var(--lime);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.court-strip .draw-call {
+  width: 138%;
+  max-width: none;
+  margin: 0.42cqh -19% 0;
+  font-size: max(var(--type-floor), min(2.9cqw, 1.65cqh));
+}

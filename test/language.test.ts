@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
 import { languages } from '../src/language.js'
+import { call, distinctPhrases } from '../shared/identity.js'
 import { alertScript, headings } from '../scripts/alert-worker.js'
 import { makeDemo } from '../shared/demo.js'
 import { targets } from '../shared/stats.js'
@@ -12,6 +13,15 @@ import { message, notify } from '../shared/play.js'
 const codes = Object.keys(languages).filter((k) => k !== 'en')
 const read = (code: string): Record<string, string> =>
   JSON.parse(readFileSync('src/locales/' + code + '.json', 'utf8'))
+test('the three suggested shouts fit the two-word limit in every language', () => {
+  for (const code of ['en', ...codes]) {
+    const rows = code === 'en' ? null : read(code)
+    const choices = ['Vamos!', 'My point!', 'Off glass!'].map((s) => (rows ? rows[s] : s))
+    assert.ok(distinctPhrases(choices), code)
+    for (const text of choices) assert.ok(call.safeParse(text).success, code + ' ' + text)
+  }
+})
+
 const slots = (word: string) => (word.match(/\{\d+\}/g) || []).sort()
 
 test('all selectable languages have matching labels, placeholders and spacing', () => {
