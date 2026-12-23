@@ -1,5 +1,5 @@
 import { tr, phrase } from './language'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Check, ChevronDown, Palette, ShieldCheck, UserPlus } from 'lucide-react'
 import { name } from './display.js'
 import { useClub } from './context'
@@ -90,7 +90,7 @@ export function StyleLink({ setup = false }: { setup?: boolean }) {
     </button>
   )
 }
-export function Kickoff() {
+export function Kickoff({ feedback }: { feedback: ReactNode }) {
   const { g, me, base, status, board, move, busy, send } = useClub()
   const club = { name: g.name, admin: name(g, me), settings: g.settings }
   return (
@@ -100,7 +100,7 @@ export function Kickoff() {
       base={'#' + base}
       more={
         <>
-          {' '}
+          {feedback}
           <ConfirmRequests />
           <FinishSetup
             club={club}

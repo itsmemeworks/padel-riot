@@ -677,11 +677,6 @@
 .pop {
   color: var(--pop);
 }
-.setup-feedback {
-  position: sticky;
-  top: env(safe-area-inset-top);
-  z-index: 60;
-}
 .club:has(.toast) {
   overflow-anchor: none;
 }
