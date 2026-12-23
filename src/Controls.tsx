@@ -701,6 +701,67 @@ function Decade() {
   )
 }
 import { Reports } from './Safety'
+
+function Reconnect({ id }: { id: string }) {
+  const { board, g, send, busy, now } = useClub()
+  const [open, show] = useState(false)
+  const [issued, keep] = useState<{ value: string; until: number }>()
+  const until = board.reconnectUntil?.[id]
+  const active = until && until > now ? until : undefined
+  const url = active && issued?.until === active ? deepUrl(g.id, 'recovery', issued.value) : undefined
+  const person = name(g, id)
+  async function issue(cancel = false) {
+    const result = await send(
+      { op: 'reconnect', player: id, cancel },
+      cancel ? tr('Link cancelled') : undefined,
+    )
+    if (result) {
+      keep(result.reconnect)
+      show(false)
+    }
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="btn soft"
+        aria-expanded={open || !!active}
+        disabled={busy || !!active}
+        onClick={() => show(!open)}
+      >
+        <KeyRound />
+        {tr('Reconnect {0}', person)}
+      </button>
+      {(open || active) && (
+        <div className="stack">
+          <p>
+            {phrase(
+              'Send this only to {0}. It works once for 24 hours. Using it signs out their other devices and keeps their stats.',
+              <PlayerLink id={id} />,
+            )}
+          </p>
+          {active && <small>{phrase('Expires {0}. A new link replaces this one.', when(active))}</small>}
+          {url ? (
+            <Share key={url} copy text={url} label={tr('Copy link')} />
+          ) : (
+            <button type="button" className="btn primary" disabled={busy} onClick={() => issue()}>
+              {tr('Create private link')}
+            </button>
+          )}
+          {active ? (
+            <button type="button" className="plain danger" disabled={busy} onClick={() => issue(true)}>
+              {tr('Cancel link')}
+            </button>
+          ) : (
+            <button type="button" className="plain" disabled={busy} onClick={() => show(false)}>
+              {tr('Cancel')}
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  )
+}
 export function Organiser() {
   const { board, g, me, now, go, busy, demo, send, move, games } = useClub()
   const [s, update] = useState(g.settings),
@@ -845,6 +906,7 @@ export function Organiser() {
                   onChange={pick}
                   options={others.map((p) => [p.id, p.name])}
                 />
+                {!demo && <Reconnect key={current.id} id={current.id} />}
                 {!demo &&
                   (board.handover ? (
                     <div className="stack">

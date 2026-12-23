@@ -251,7 +251,7 @@ function Launcher({ route }: { route: string }) {
                   </p>
                   <p>
                     {tr(
-                      'Lost every device? Paste your private recovery link. An invite or a nickname can’t unlock an existing profile.',
+                      'Lost every device? Paste your private recovery link or ask your organiser for a one-time link.',
                     )}
                   </p>
                 </details>

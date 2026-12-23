@@ -45,6 +45,7 @@
     "notices": "node scripts/notices.mjs",
     "check": "npm run typecheck && npm test && node scripts/notices.mjs --check && npm run build",
     "backup": "node scripts/snapshot.mjs backup",
+    "reconnect:organiser": "node scripts/reconnect.mjs",
     "restore": "node scripts/snapshot.mjs restore",
     "preview:worker": "wrangler dev",
     "db:local": "wrangler d1 migrations apply DB --local",

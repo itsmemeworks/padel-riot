@@ -79,6 +79,8 @@ type State = Sample & {
   invite?: Credential
   links?: Record<ID, Credential>
   recovery?: string
+  reconnect?: Record<ID, Credential>
+  organiserReset?: Credential
   memberKeys?: Record<ID, string>
   notificationKeys?: Keys
   privateKey: JsonWebKey
@@ -143,6 +145,7 @@ const input = z.discriminatedUnion('op', [
   z.object({ op: z.literal('join'), ...base, token, name: nickname }).strict(),
   z.object({ op: z.literal('device'), ...base, token }).strict(),
   z.object({ op: z.literal('recover'), ...base, token }).strict(),
+  z.object({ op: z.literal('reconnect'), ...base, player: id, cancel: z.boolean().optional() }).strict(),
   z
     .object({ op: z.literal('action'), ...base, action: move, revision: z.number().int().positive() })
     .strict(),
@@ -362,6 +365,14 @@ function snapshot(
         push: !!(sub || native),
       })),
     inviteUntil: owner ? s.invite?.until : undefined,
+    reconnectUntil:
+      owner && s.reconnect
+        ? Object.fromEntries(
+            Object.entries(s.reconnect)
+              .filter(([, r]) => r.until > now)
+              .map(([id, r]) => [id, r.until]),
+          )
+        : undefined,
     vapid: (s.notificationKeys || rt.keys)?.publicKey,
     handover:
       s.handover && s.handover.until > now && (owner || d.player === s.handover.to)
@@ -668,25 +679,38 @@ async function update(
       } else {
         const recovery = a.op === 'recover'
         const linked = Object.values(s.links || {}).find((l) => allowed(l, proof, at))?.player
-        const recoverId =
+        // A host-issued link is tied to the current owner. A member link
+        // cannot become an organiser credential after a role change.
+        const reconnect =
           recovery &&
-          (compare(s.recovery, proof)
+          (!rt.publicBeta && s.organiserReset?.player === g.owner && allowed(s.organiserReset, proof, at)
             ? g.owner
-            : Object.entries(s.memberKeys ?? {}).find(
-                ([pid, key]) => pid !== g.owner && compare(key, proof),
+            : Object.entries(s.reconnect ?? {}).find(
+                ([id, link]) => id !== g.owner && allowed(link, proof, at),
               )?.[0])
+        const recoverId =
+          reconnect ||
+          (recovery &&
+            (compare(s.recovery, proof)
+              ? g.owner
+              : Object.entries(s.memberKeys ?? {}).find(
+                  ([pid, key]) => pid !== g.owner && compare(key, proof),
+                )?.[0]))
         const me = recovery ? recoverId : linked
         requireOK(me && (!d || d.player === me) && player(g, me) && !player(g, me)?.retired, ACCESS)
         if (recovery) {
           s.devices = s.devices.filter((other) => other.player !== me)
           const k = secret()
+          if (s.reconnect) delete s.reconnect[me]
           if (me === g.owner) {
+            delete s.organiserReset
             s.recovery = await digest(k)
             delete s.handover
             delete s.invite
             s.requests = []
           } else {
-            s.memberKeys![me] = await digest(k)
+            s.memberKeys ??= {}
+            s.memberKeys[me] = await digest(k)
             if (s.handover?.to === me) delete s.handover
           }
           reply.token = { kind: 'recovery', value: k }
@@ -697,14 +721,17 @@ async function update(
         )
         if (s.links) delete s.links[me]
         s.devices.push({ id: uid(), label: label(req), created: at, hash, player: me })
-        notify(
-          g,
-          'A new device joined',
-          message('{0} is linked to your profile.', label(req)),
-          at,
-          undefined,
-          [me],
-        )
+        if (reconnect)
+          notify(g, 'Member reconnected', message('{0} is back on a new device.', name(g, me)), at)
+        else
+          notify(
+            g,
+            'A new device joined',
+            message('{0} is linked to your profile.', label(req)),
+            at,
+            undefined,
+            [me],
+          )
       }
     } else if (a.op === 'leave') {
       s.devices = s.devices.filter((x) => x.hash !== hash)
@@ -892,6 +919,7 @@ async function update(
             if (s.handover?.to === retired) delete s.handover
             if (s.links) delete s.links[retired]
             if (s.memberKeys) delete s.memberKeys[retired]
+            if (s.reconnect) delete s.reconnect[retired]
           }
           await signNew(s)
           break
@@ -907,6 +935,31 @@ async function update(
           }
           break
         }
+        case 'reconnect': {
+          owner()
+          requireOK(
+            a.player !== me && active(g).some((p) => p.id === a.player),
+            'Choose another current player.',
+          )
+          if (a.cancel) {
+            if (s.reconnect) delete s.reconnect[a.player]
+            break
+          }
+          const value = secret()
+          const until = at + dayMs
+          s.reconnect ??= {}
+          s.reconnect[a.player] = { hash: await digest(value), until }
+          reply.reconnect = { value, until }
+          notify(
+            g,
+            'Personal recovery link',
+            message('A new recovery link was created for {0}.', name(g, a.player)),
+            at,
+            undefined,
+            [a.player],
+          )
+          break
+        }
         case 'issue': {
           if (a.kind === 'invite') {
             owner()
@@ -916,6 +969,7 @@ async function update(
           if (a.kind === 'backup') {
             requireOK(me !== g.owner, ACCESS)
             s.memberKeys ??= {}
+            if (s.reconnect) delete s.reconnect[me]
             s.memberKeys[me] = digestKey
             reply.token = { kind: 'recovery', value: key }
             notify(
@@ -930,6 +984,7 @@ async function update(
           }
           if (a.kind === 'recovery') {
             owner()
+            delete s.organiserReset
             s.recovery = digestKey
             reply.token = { kind: 'recovery', value: key }
             break
@@ -1022,6 +1077,8 @@ async function update(
           delete s.handover
           delete s.invite
           delete s.links
+          delete s.reconnect
+          delete s.organiserReset
           s.requests = []
           const k = secret()
           s.recovery = await digest(k)
@@ -1089,6 +1146,7 @@ async function update(
           if (s.archive) await loadDeparture(rt.store, g, me)
           collect = track(s, { type: 'retire', player: me })
           erasePlayer(g, me, p.name, at)
+          if (s.reconnect) delete s.reconnect[me]
           if (s.memberKeys) delete s.memberKeys[me]
           s.devices = s.devices.filter((x) => x.player !== me)
           if (s.handover?.to === me) delete s.handover

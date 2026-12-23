@@ -73,6 +73,30 @@ Use the original environment. This replaces any unused setup URL and authorises 
 
 Follow the [archive upgrade and rollback guide](archives.md#upgrade-an-existing-host) before updating. Keep the old build and a tested snapshot together. SQLite applies numbered migrations at startup. Reuse the original environment and skip setup.
 
+## Get an existing profile back
+
+If a player has lost their last signed-in device and their recovery link, the organiser can open **Admin → Manage members**, choose the player and select **Reconnect**. Confirm their identity separately, then copy the new link into a private chat with them. The link works once within 24 hours. Issuing another one replaces it. Use **Cancel link** to withdraw it before use.
+
+Opening the page is safe. Confirming recovery signs out the old devices, keeps the same player, history and stats, and prints a replacement personal link for the player to save. The squad sees a note when they return.
+
+### Lost organiser access
+
+If every organiser device and the original private link have gone, the person who controls the database can issue a temporary link from a trusted computer. There is no public reset endpoint. Use the same checkout, database and site origin. Run the command in the original Node environment with its existing `RIOT_DATA` directory.
+
+```sh
+npm run reconnect:organiser -- --origin https://squad.example.org
+```
+
+For a Cloudflare installation, sign in with Wrangler, check that the D1 binding in your configuration points to the intended database, then supply that configuration. For local testing use `--local` in place of `--remote`.
+
+```sh
+npm run reconnect:organiser -- --origin https://squad.example.org --d1 DB --config wrangler.private.jsonc --remote
+```
+
+If the host has several squads, add `--squad` followed by the ID after `#s/` in the squad address. The command prints the filename of a new private text file under `data/`. You can choose an unused path with `--output`. Keep the file out of shared folders. Give the link only to the verified organiser. It expires in 24 hours, works once, and replaces any unused temporary link. The regular recovery link and devices keep working until someone confirms recovery.
+
+On confirmation, the usual organiser recovery rules apply. The previous sessions, recovery link, device link, squad invitation, pending requests and handover are cleared. Save the new recovery link privately and delete the temporary file.
+
 ## Backup and restore
 
 ```sh

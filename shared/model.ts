@@ -235,6 +235,7 @@ export type Board = {
   pending: RequestInfo[]
   devices: DeviceInfo[]
   inviteUntil?: number
+  reconnectUntil?: Record<ID, number>
   handover?: { to: ID; until: number }
   now: number
   vapid?: string

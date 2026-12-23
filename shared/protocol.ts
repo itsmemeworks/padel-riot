@@ -49,6 +49,7 @@ export type Reply = {
   importBatch?: ID
   drawId?: string
   token?: KeyResult
+  reconnect?: { value: string; until: number }
   unchanged?: boolean
   signedOut?: boolean
   sent?: boolean

@@ -1698,7 +1698,6 @@
   "Draft saved on this device": "Kladden er gemt på denne enhed",
   "I’ve played here before": "Jeg har spillet her før",
   "On a device where you’re signed in, open My devices and choose Link another device. Paste that link above.": "Åbn Mine enheder på en enhed, hvor du er logget ind, og vælg Tilknyt en anden enhed. Indsæt linket ovenfor.",
-  "Lost every device? Paste your private recovery link. An invite or a nickname can’t unlock an existing profile.": "Har du mistet alle enheder? Indsæt dit private gendannelseslink. En invitation eller et kaldenavn giver ikke adgang til en eksisterende profil.",
   "Share result": "Del resultat",
   "Save the card and attach it in WhatsApp.": "Gem kortet, og vedhæft det i WhatsApp.",
   "Image unavailable. You can still copy the text.": "Billedet er ikke tilgængeligt. Du kan kopiere teksten.",
@@ -2317,5 +2316,11 @@
   "Void Cup result": "Annuller pokalresultat",
   "This permanently removes the match from the standings. A finished Cup will stay closed and lose its title.": "Kampen fjernes permanent fra stillingen. En afsluttet pokalturnering forbliver lukket, og titlen trækkes tilbage.",
   "Confirm new score": "Bekræft nyt resultat",
-  "Confirm void": "Bekræft annullering"
+  "Confirm void": "Bekræft annullering",
+  "Reconnect {0}": "Tilslut {0} igen",
+  "Send this only to {0}. It works once for 24 hours. Using it signs out their other devices and keeps their stats.": "Send det kun til {0}. Linket virker én gang inden for 24 timer. Andre enheder logges ud, og statistikken bevares.",
+  "Create private link": "Opret privat link",
+  "Member reconnected": "Spiller tilsluttet igen",
+  "{0} is back on a new device.": "{0} er tilbage på en ny enhed.",
+  "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Ingen enheder tilbage? Indsæt dit private gendannelseslink, eller bed arrangøren om et engangslink."
 }
