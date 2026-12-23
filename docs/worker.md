@@ -10,7 +10,7 @@ npm run check
 npm run test:worker
 ```
 
-The last command runs a disposable local Workers and D1 emulator. It generates two test setup links in a temporary directory, checks key rotation, applies migrations, loads the website, creates a squad and tests invite approval and access restrictions. It does not publish a Worker or require a cloud account.
+The last command runs a disposable local Workers and D1 emulator. It generates two test setup links in a temporary directory, checks key rotation, applies migrations, loads the website, creates a squad, tests invite approval and access restrictions, then restores an export in a fresh local database and checks both members, their match, chat and sound clips. It does not publish a Worker or require a cloud account.
 
 For a local demo with persistent emulator storage, run `npm run db:local` and `npm run preview:worker -- --local`. Use the printed URL for the demo. The ordinary preview has no setup secret, so squad creation remains closed.
 
@@ -61,6 +61,6 @@ For an existing database, follow the [upgrade and rollback instructions](archive
 - Open your one-use link and save the recovery link. Approve a second test browser. Confirm a third browser cannot read the squad just by knowing its ID.
 - Submit a reply and confirm the other browser sees it. The long poll checks the revision roughly every 850 ms while a squad is open. Watch request and D1 read volume before adding groups.
 - Enable **My account → Alerts** on a supported test device and use **Send test alert**. Validate foreground and background alerts separately.
-- Test database recovery on a separate instance using the provider’s backup tools. The SQLite snapshot commands only operate on a local Node data directory.
+- [Export and restore D1 in a separate database](cloudflare.md#back-up-your-squad). The SQLite snapshot commands only operate on a local Node data directory.
 
 The private hosted preview can use a separate access adapter managed by its platform. It is isolated from this Worker, and its access policy does not carry over.
