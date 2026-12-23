@@ -84,8 +84,14 @@ test('Chat retention needs a current organiser preview and protects recent, open
     assert.equal(games.find((m) => m.id === game)!.messageCount, 1)
     assert.equal(games.find((m) => m.id === old[1].id)!.messageCount, 2)
     assert.ok(!games.find((m) => m.id === old[3].id)!.messageCount)
-    // The next post protects its own thread even after a whole year away.
-    advance(400 * day)
+    // Leave the chat idle for 400 days while both devices still open
+    // their squad. Each visit stays within the 180-day session lifetime.
+    for (let visit = 0; visit < 4; visit++) {
+      advance(100 * day)
+      await admin.get()
+      await user.get()
+    }
+    assert.equal(count(), 3)
     await post(1, 'New season?')
     assert.equal(count(), 2)
     assert.equal((await admin.get()).board!.space?.chatBytes, total())
