@@ -28,11 +28,8 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
     await page.goto('/#create')
     await page.getByLabel('Squad name').fill(name)
     await page.getByLabel('Your nickname').fill('Mina')
-    await next()
-    if (!hosted) await page.locator('#setup-size').selectOption('10')
-    await next()
     if (hosted) await expect(plan(page)).toContainText('Free beta. No automatic charges.')
-    else await expect(reports(page)).toHaveAttribute('aria-checked', 'false')
+    else await expect(reports(page)).toHaveCount(0)
     await next()
     await expect(page.getByText('Squad created', { exact: true })).toBeVisible()
     const recovery = await saveLink(page)
@@ -40,7 +37,7 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
     const id = recovery.split('#recover/')[1].split('/')[0]
     const old = page.context().request
     const data = await (await old.get(baseURL + '/api/riot?group=' + id)).json()
-    expect(data.board.group.settings.capacity).toBe(hosted ? 0 : 10)
+    expect(data.board.group.settings.capacity).toBe(hosted ? 0 : 8)
     expect(data.board.usageSharing).toBe(hosted ? undefined : false)
     expect(data.board.group.players).toHaveLength(1)
     await signed.goto(recovery)

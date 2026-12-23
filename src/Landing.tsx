@@ -1356,7 +1356,7 @@ const faqs = () => [
     tr('Can I run my own version?'),
     standalone && !showcase
       ? tr(
-          'Yes. One organiser sets up the squad and the rest join by invite. You can try all five steps with sample players here.',
+          'Yes. One organiser names the squad and the rest join by invite. Try it here with sample players.',
         )
       : deployment
         ? tr(

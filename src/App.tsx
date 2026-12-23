@@ -221,7 +221,6 @@ function Launcher({ route }: { route: string }) {
       <CreateSquad
         initialCode={setup}
         missing={single === 'missing'}
-        canReport={lobby.canReport}
         check={
           single
             ? async (setup) => {
@@ -230,8 +229,8 @@ function Launcher({ route }: { route: string }) {
               }
             : undefined
         }
-        onCreate={async (club, code, shareUsage) => {
-          const r = await request({ op: 'create', data: { ...club, setup: code }, shareUsage })
+        onCreate={async (club, code) => {
+          const r = await request({ op: 'create', data: { ...club, setup: code } })
           const id = r.board!.group.id
           sensitive = { id, reminder: r.token!.reminder, url: deepUrl(id, 'recovery', r.token!.value) }
           replaceRoute('s/' + id + '/welcome')

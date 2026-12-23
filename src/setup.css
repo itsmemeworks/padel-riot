@@ -896,7 +896,7 @@ p.setup-note,
   line-height: 1.4;
   color: var(--muted);
 }
-.setup-pricing span {
+.setup-pricing:not(.setup-note) span {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
@@ -1053,5 +1053,44 @@ p.setup-note,
   }
   .setup-fields .setup-intro + .setup-pricing {
     margin-top: calc(var(--space-xs) * -1.5);
+  }
+}
+
+.finish-setup > summary {
+  display: flex;
+  gap: var(--space-md);
+  align-items: center;
+  cursor: pointer;
+  min-height: 44px;
+  list-style: none;
+}
+.finish-setup > summary::-webkit-details-marker {
+  display: none;
+}
+.finish-setup > summary > span {
+  display: grid;
+  flex: 1;
+  gap: var(--space-xs);
+}
+.finish-setup > summary svg {
+  color: var(--lime);
+  flex: none;
+}
+.finish-setup > summary svg:last-child {
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+.finish-setup[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.finish-setup > form,
+.finish-setup > .toggle {
+  padding-top: var(--space-xl);
+  margin-top: var(--space-lg);
+  border-top: 1px solid var(--edge);
+}
+@media (prefers-reduced-motion: reduce) {
+  .finish-setup > summary svg:last-child {
+    transition: none;
   }
 }

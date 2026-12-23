@@ -13,7 +13,7 @@ async function create(page: Page) {
   await page.goto('/#create')
   await page.getByLabel('Squad name').fill('The Lobs')
   await page.getByLabel('Your nickname').fill('Mo')
-  for (const label of ['Continue', 'Continue', 'Create squad']) await button(page, label).click()
+  await button(page, 'Create squad').click()
   await expect(button(page, 'Copy recovery link')).toBeVisible()
 }
 test('skipping the private link leaves a reminder through reload until a save works', async ({

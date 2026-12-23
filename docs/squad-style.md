@@ -1,6 +1,6 @@
 # Make it yours
 
-Choose **Squad → Admin → Squad style**. You can also open **Squad style** from the last step of setup, just before you invite people. Only the organiser sees the editor.
+Choose **Squad → Admin → Squad style**. You can also open **Squad style** below your invite during setup. Only the organiser sees the editor.
 
 A badge, a familiar greeting and an exceptionally confident “Mine!” go a long way. The signed-in squad gets its own header and colours. Padel Riot still identifies the app on the home screen, on the public website, under the squad name and on shared stats.
 
@@ -18,7 +18,7 @@ Only use photos, voices and artwork the group has permission to share. The host 
 
 ### Starter photos
 
-Turn on **Profile photos** in the house rules with the group’s agreement. In **Club colours**, pair a photo with the exact nickname the player will use. Anyone can type a nickname. If unsure, check the four digits privately before approval.
+Check that your group is happy with **Profile photos**. This starts on. In **Club colours**, pair a photo with the exact nickname the player will use. Anyone can type a nickname. If unsure, check the four digits privately before approval.
 
 - A matching approved player receives the photo once. Existing photos and a player’s decision to remove a photo take priority. Names ignore letter case.
 - Until a matching approval, only the organiser sees that starter photo in the app. Remove unused ones from the editor.
@@ -41,7 +41,7 @@ The editor trims audio on your device. Only the selected clips are saved. If the
 **Squad pack → Export pack** downloads a private `.squad.json` file with the name, colours, badge, greetings, one-liners, quick reactions, recordings, sound triggers and unused starter photos. The file is readable by anyone who has it. Keep it out of Git, public site folders and group chats. Export after saving to capture the current style.
 
 1. Keep the existing squad online. Make a [verified backup](archives.md#upgrade-an-existing-host) and keep the original installation details.
-2. Create a fresh squad on the other host. Choose the time zone and house rules there. Store the new recovery link privately.
+2. Create a fresh squad on the other host. Store the new recovery link privately, then check the time zone and house rules in **Finish setting up**.
 3. Open **Squad style → Squad pack → Import pack**, select the file and check the preview. If it has starter photos, review them and either enable profile photos with consent or remove the photos. Save and check both the organiser and a regular member.
 4. For a fresh start, send new invitations when the group is ready. Each player approves alerts and sounds on their devices. Add each future booking once, then collect fresh replies. Choose one host for all new results.
 5. If you already have history, [export confirmed scores](organiser.md#bring-past-results-over) separately. Check player names, court times, results and totals on the new host before switching. Keep the old host or its complete backup for anything the CSV leaves behind.

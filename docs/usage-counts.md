@@ -6,7 +6,7 @@ How many people have actually got four players together and finished a match? An
 
 ## Your controls
 
-- During real setup, leave **Share usage counts** off or turn it on when you review the squad rules.
+- **Share usage counts** starts off. Open **Finish setting up** below the invite to opt in.
 - To change your mind, open **Squad → Admin → Share usage counts**. Only the current organiser can change this. Compatible mobile clients also offer the control under **My account**.
 - To switch reporting off for a whole server, set the environment variable `RIOT_USAGE=off`. On Cloudflare, set `RIOT_USAGE` to `off` in the Worker variables and redeploy. On Node, restart the server with that variable. If you already share and want the receiver to delete a previous report immediately, turn the squad switch off while the server is online **before** disabling the sender. The host setting pauses the sender and hides the switch. Re-enabling the sender restores the squad’s previous choice.
 

@@ -28,7 +28,7 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 ## Get your squad online
 
-**Organising the next game?** [Create a squad on Cloud](https://cloud.padelriot.app/#create) in your browser. Name the squad, choose your court time zone and save your organiser recovery link privately. Send **only the squad invite** to your mates. Approve friends in **Notifications**. Unsure who it is? Check their four digits privately first. [See the first-match guide](docs/organiser.md).
+**Organising the next game?** [Create a squad on Cloud](https://cloud.padelriot.app/#create) in your browser. Name the squad, add your nickname and save your organiser recovery link privately. Send **only the squad invite** to your mates. Approve friends in **Notifications**. Unsure who it is? Check their four digits privately first. [See the first-match guide](docs/organiser.md).
 
 **Invited by a mate?** Open their private link or [paste their message](https://cloud.padelriot.app/#app) for a Cloud squad. If they host their own copy, use the address they sent you. Already signed in? [Open Cloud](https://cloud.padelriot.app/).
 
@@ -55,13 +55,13 @@ This repository is the open-source edition. [Start with the one-click Cloudflare
 
 1. **Make a private copy.** Connect GitHub or GitLab. Tick **Create private Git repository**, choose **+ Create new** for D1 (your database) and turn off **Enable Preview builds**.
 2. **Paste your code** into `RIOT_SETUP_CODE`. Get it from the [setup page](https://padelriot.app/#install) or generate 24 random letters and numbers in a password manager. Keep this code to yourself.
-3. **Deploy and visit.** Enter the same code on your new site. The wizard takes you through your squad, house rules, recovery link and invitations. Send the group invite to your mates. The recovery link stays with you.
+3. **Deploy and visit.** Enter the same code on your new site. Enter two names, keep your recovery link safe and create the group invite. Open **Finish setting up** to adjust the defaults. Send the group invite to your mates. The recovery link stays with you.
 
 **[Give it your squad’s voice](docs/squad-style.md).** Add a badge, choose your colours and trim your mate’s “Leave it!” for the team draw. The app can’t promise they’ll leave it. Everyone chooses whether to hear the clips. Keep your private pack when you update or change hosts. [Try the editor](https://padelriot.app/#demo/style).
 
 [Cloudflare walkthrough](docs/cloudflare.md#public-template) · [Prefer a desktop installer?](docs/cloudflare.md#automatic-setup) · [Already have the organiser kit?](docs/cloudflare.md#browser-setup)
 
-![The organiser adjusts the number of players in a new squad, with a live preview of the club pass.](docs/screens/setup.png)
+![The organiser’s invite screen with a sample squad and optional settings.](docs/screens/setup.png)
 
 ## Meet the Thursday Club
 

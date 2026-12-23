@@ -2368,5 +2368,9 @@
   "While you wait": "Odotellessa",
   "Tell me when I’m in": "Ilmoita, kun pääsen mukaan",
   "Approval alert on · Turn off": "Ilmoitus päällä · Poista käytöstä",
-  "One alert on this device. Match alerts stay off.": "Saat yhden ilmoituksen tähän laitteeseen. Otteluilmoitukset pysyvät poissa käytöstä."
+  "One alert on this device. Match alerts stay off.": "Saat yhden ilmoituksen tähän laitteeseen. Otteluilmoitukset pysyvät poissa käytöstä.",
+  "Finish setting up": "Viimeistele asetukset",
+  "Squad size, court time and house rules": "Ryhmän koko, kentän aika ja pelisäännöt",
+  "Open your new address and enter the code. Name your squad, save your private link and invite your mates.": "Avaa uusi osoite ja syötä koodi. Nimeä porukka, tallenna yksityinen linkkisi ja kutsu kaverit.",
+  "Yes. One organiser names the squad and the rest join by invite. Try it here with sample players.": "Kyllä. Järjestäjä nimeää porukan ja muut liittyvät kutsulla. Kokeile täällä esimerkkipelaajilla."
 }

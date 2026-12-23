@@ -266,10 +266,6 @@ test('the hosting comparison opens a local rehearsal and every highlight preserv
     ).toBeLessThanOrEqual(1)
   }
   await form.locator('.setup-actions .primary').click()
-  await expect(tour.locator('strong')).toHaveText('Team draws')
-  await form.locator('.setup-actions .primary').click()
-  await expect(tour.locator('strong')).toHaveText('Match chat')
-  await form.locator('.setup-actions .primary').click()
   await expect(tour.locator('strong')).toHaveText('Live stats')
   await page.getByRole('button', { name: 'Try saving the link' }).click()
   await page.getByRole('button', { name: 'Continue to invites' }).click()
