@@ -1698,7 +1698,6 @@
   "Draft saved on this device": "Utkastet har sparats på den här enheten",
   "I’ve played here before": "Jag har spelat här förut",
   "On a device where you’re signed in, open My devices and choose Link another device. Paste that link above.": "Öppna Mina enheter på en enhet där du är inloggad och välj Länka en annan enhet. Klistra in länken ovan.",
-  "Lost every device? Paste your private recovery link. An invite or a nickname can’t unlock an existing profile.": "Har du förlorat alla enheter? Klistra in din privata återställningslänk. En inbjudan eller ett smeknamn ger ingen åtkomst till en befintlig profil.",
   "Share result": "Dela resultat",
   "Save the card and attach it in WhatsApp.": "Spara kortet och bifoga det i WhatsApp.",
   "Image unavailable. You can still copy the text.": "Bilden saknas. Du kan kopiera texten.",
@@ -2317,5 +2316,11 @@
   "Void Cup result": "Stryk cupresultatet",
   "This permanently removes the match from the standings. A finished Cup will stay closed and lose its title.": "Matchen stryks för gott ur tabellen. En avslutad cup förblir stängd och titeln dras tillbaka.",
   "Confirm new score": "Bekräfta nytt resultat",
-  "Confirm void": "Bekräfta strykning"
+  "Confirm void": "Bekräfta strykning",
+  "Reconnect {0}": "Återanslut {0}",
+  "Send this only to {0}. It works once for 24 hours. Using it signs out their other devices and keeps their stats.": "Skicka bara till {0}. Länken gäller en gång i 24 timmar. När den används loggas övriga enheter ut och statistiken finns kvar.",
+  "Create private link": "Skapa privat länk",
+  "Member reconnected": "Spelare återansluten",
+  "{0} is back on a new device.": "{0} är tillbaka på en ny enhet.",
+  "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Ingen enhet kvar? Klistra in din privata återställningslänk eller be arrangören om en engångslänk."
 }

@@ -1698,7 +1698,6 @@
   "Draft saved on this device": "Concept opgeslagen op dit apparaat",
   "I’ve played here before": "Ik heb hier eerder gespeeld",
   "On a device where you’re signed in, open My devices and choose Link another device. Paste that link above.": "Open op een aangemeld apparaat Mijn apparaten en kies Nog een apparaat koppelen. Plak de link hierboven.",
-  "Lost every device? Paste your private recovery link. An invite or a nickname can’t unlock an existing profile.": "Alle apparaten kwijt? Plak je privélink voor herstel. Met een uitnodiging of bijnaam krijg je geen toegang tot een bestaand profiel.",
   "Share result": "Resultaat delen",
   "Save the card and attach it in WhatsApp.": "Sla de kaart op en voeg die toe in WhatsApp.",
   "Image unavailable. You can still copy the text.": "Afbeelding niet beschikbaar. Je kunt de tekst kopiëren.",
@@ -2317,5 +2316,11 @@
   "Void Cup result": "Bekeruitslag schrappen",
   "This permanently removes the match from the standings. A finished Cup will stay closed and lose its title.": "De wedstrijd verdwijnt voorgoed uit de stand. Een afgelopen beker blijft gesloten en krijgt geen winnaar.",
   "Confirm new score": "Nieuwe uitslag bevestigen",
-  "Confirm void": "Schrappen bevestigen"
+  "Confirm void": "Schrappen bevestigen",
+  "Reconnect {0}": "{0} opnieuw verbinden",
+  "Send this only to {0}. It works once for 24 hours. Using it signs out their other devices and keeps their stats.": "Stuur dit alleen naar {0}. De link werkt één keer binnen 24 uur. Andere apparaten worden afgemeld en de statistieken blijven bewaard.",
+  "Create private link": "Privélink maken",
+  "Member reconnected": "Speler weer verbonden",
+  "{0} is back on a new device.": "{0} is terug op een nieuw apparaat.",
+  "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Nergens meer ingelogd? Plak je privéherstelsleutel of vraag de organisator om een eenmalige link."
 }

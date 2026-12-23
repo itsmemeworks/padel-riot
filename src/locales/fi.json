@@ -1698,7 +1698,6 @@
   "Draft saved on this device": "Luonnos tallennettu tälle laitteelle",
   "I’ve played here before": "Olen pelannut täällä ennenkin",
   "On a device where you’re signed in, open My devices and choose Link another device. Paste that link above.": "Avaa Omat laitteet laitteella, johon olet kirjautunut, ja valitse Liitä toinen laite. Liitä linkki yllä olevaan kenttään.",
-  "Lost every device? Paste your private recovery link. An invite or a nickname can’t unlock an existing profile.": "Menetitkö kaikki laitteesi? Liitä yksityinen palautuslinkkisi. Pelkkä kutsu tai nimimerkki ei avaa olemassa olevaa profiilia.",
   "Share result": "Jaa tulos",
   "Save the card and attach it in WhatsApp.": "Tallenna kortti ja liitä se WhatsAppiin.",
   "Image unavailable. You can still copy the text.": "Kuvaa ei ole saatavilla. Voit silti kopioida tekstin.",
@@ -2317,5 +2316,11 @@
   "Void Cup result": "Mitätöi cup-tulos",
   "This permanently removes the match from the standings. A finished Cup will stay closed and lose its title.": "Ottelu poistetaan taulukosta pysyvästi. Päättynyt cup pysyy suljettuna ja mestaruus perutaan.",
   "Confirm new score": "Vahvista uusi tulos",
-  "Confirm void": "Vahvista mitätöinti"
+  "Confirm void": "Vahvista mitätöinti",
+  "Reconnect {0}": "Yhdistä {0} uudelleen",
+  "Send this only to {0}. It works once for 24 hours. Using it signs out their other devices and keeps their stats.": "Lähetä linkki vain pelaajalle {0}. Sen voi käyttää kerran 24 tunnin kuluessa. Muut laitteet kirjataan ulos ja tilastot säilyvät.",
+  "Create private link": "Luo yksityinen linkki",
+  "Member reconnected": "Jäsen yhdistetty uudelleen",
+  "{0} is back on a new device.": "{0} on taas mukana uudella laitteella.",
+  "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Etkö pääse millekään laitteelle? Liitä oma palautuslinkkisi tai pyydä järjestäjältä kertakäyttölinkki."
 }

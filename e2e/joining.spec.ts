@@ -141,3 +141,47 @@ test('large squad photo stacks expand without revealing player names or overflow
   await toggle.click()
   await expect(portraits).toHaveCount(5)
 })
+
+test('an organiser sends one private reconnect link that works in a fresh browser', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const old = await browser.newContext({ baseURL })
+  const spare = await browser.newContext({ baseURL })
+  try {
+    const { group, token } = await invite(page.context())
+    await send(old, { op: 'join', name: 'Zoe', token, group })
+    const pending = await page.context().request.get('/api/riot?group=' + group)
+    const board = ((await pending.json()) as Reply).board!
+    const id = board.pending[0].id
+    await send(page.context(), { op: 'decide', group, id, accept: true })
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }),
+    )
+    await page.goto('/#s/' + group + '/admin')
+    const btn = (name: string) => page.getByRole('button', { name, exact: true })
+    await btn('Reconnect Zoe').click()
+    await btn('Create private link').click()
+    await btn('Copy link').click()
+    const link = await page.getByLabel('Text to share').inputValue()
+    expect(
+      link.startsWith(baseURL + '/#recover/' + group + '/') ||
+        link.startsWith(baseURL + '/open#recover/' + group + '/'),
+    ).toEqual(true)
+    const fresh = await spare.newPage()
+    await fresh.goto(link)
+    await expect(fresh.getByRole('heading', { name: 'Recover access' })).toBeVisible()
+    fresh.on('dialog', (d) => d.accept())
+    await fresh.locator('form button.primary').first().click()
+    await expect(
+      fresh.getByRole('heading', { name: 'Save your private link.', exact: true }),
+    ).toBeVisible()
+    await expect(fresh.getByText('Personal recovery link', { exact: true })).toBeVisible()
+    await expect.poll(async () => (await old.request.get('/api/riot?group=' + group)).status()).toBe(403)
+    await expect(btn('Reconnect Zoe')).toBeVisible()
+  } finally {
+    await old.close()
+    await spare.close()
+  }
+})

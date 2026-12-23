@@ -1698,7 +1698,6 @@
   "Draft saved on this device": "Brouillon enregistré sur cet appareil",
   "I’ve played here before": "J’ai déjà joué ici",
   "On a device where you’re signed in, open My devices and choose Link another device. Paste that link above.": "Sur un appareil connecté, ouvre Mes appareils puis choisis Associer un autre appareil. Colle le lien ci-dessus.",
-  "Lost every device? Paste your private recovery link. An invite or a nickname can’t unlock an existing profile.": "Tu as perdu tous tes appareils ? Colle ton lien privé de récupération. Une invitation ou un pseudo ne donne pas accès à un profil existant.",
   "Share result": "Partager le résultat",
   "Save the card and attach it in WhatsApp.": "Enregistre la carte et joins-la sur WhatsApp.",
   "Image unavailable. You can still copy the text.": "Image indisponible. Tu peux copier le texte.",
@@ -2317,5 +2316,11 @@
   "Void Cup result": "Annuler le résultat de Coupe",
   "This permanently removes the match from the standings. A finished Cup will stay closed and lose its title.": "Le match sera retiré définitivement du classement. Si la Coupe est finie, elle restera close et sans vainqueur.",
   "Confirm new score": "Confirmer le nouveau score",
-  "Confirm void": "Confirmer l’annulation"
+  "Confirm void": "Confirmer l’annulation",
+  "Reconnect {0}": "Reconnecter {0}",
+  "Send this only to {0}. It works once for 24 hours. Using it signs out their other devices and keeps their stats.": "Envoie-le uniquement à {0}. Il est valable 24 h et ne sert qu’une fois. Les autres appareils seront déconnectés et les stats conservées.",
+  "Create private link": "Créer un lien privé",
+  "Member reconnected": "Membre reconnecté",
+  "{0} is back on a new device.": "{0} est de retour sur un nouvel appareil.",
+  "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Plus d’appareil connecté ? Colle ton lien privé de récupération ou demande un lien à usage unique à la personne qui organise."
 }
