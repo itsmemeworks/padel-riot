@@ -4,7 +4,8 @@ import { type Game, confirmed } from '../shared/model.js'
 import { useArt, useResultArt } from './useCardArt'
 import { useClub } from './context'
 import { Page } from './Club'
-import { Share, Toggle } from './ui'
+import { Share } from './ui'
+import { CardStyle, useCardStyle } from './CardStyle'
 import { tr } from './language'
 import './scorecard.css'
 
@@ -74,11 +75,19 @@ export function ImageActions({
   )
 }
 
-export function MatchCard({ m, anonymous = false }: { m: Game; anonymous?: boolean }) {
+export function MatchCard({
+  m,
+  anonymous = false,
+  night = false,
+}: {
+  m: Game
+  anonymous?: boolean
+  night?: boolean
+}) {
   const { g, now, go } = useClub()
-  const [personal, toggle] = useState(!anonymous)
+  const style = useCardStyle(!anonymous, night)
   const ready = confirmed(m, now) && m.slots.length === 4
-  const { art, text } = useResultArt(g, m, personal, ready)
+  const { art, text } = useResultArt(g, m, style.personal, ready, style.night, style.caption)
   if (!ready)
     return (
       <Page title={tr('Final score')}>
@@ -105,11 +114,9 @@ export function MatchCard({ m, anonymous = false }: { m: Game; anonymous?: boole
           <p>
             {tr('Only the card is shared. The court, time, chat and private links stay in your squad.')}
           </p>
-          <Toggle on={personal} onChange={toggle}>
-            {tr('Names and avatars')}
-          </Toggle>
+          <CardStyle style={style} />
           <ImageActions art={art} />
-          <Share text={text} credit copy label={tr('Copy for WhatsApp')} />
+          <Share key={text} text={text} credit copy label={tr('Copy for WhatsApp')} />
         </section>
       </div>
     </Page>

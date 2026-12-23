@@ -15,7 +15,8 @@ import {
 } from 'lucide-react'
 import { type Game, type Group, type Player, counts, name, pretty, scoreLine } from './display.js'
 import { PlayerLink, PlayerNames } from './PlayerLink'
-import { leaderboard, outcome, percent, type Stats } from '../shared/stats.js'
+import { rankFrames, record, outcome, percent, type RankRow, type Stats } from '../shared/stats.js'
+import { RankPlot } from './RankPlot'
 import { useVisible } from './Theatre'
 import { Avatar, FormDots, useReducedMotion } from './ui.js'
 
@@ -27,6 +28,9 @@ function Spotlight({
   row,
   rank,
   profile,
+  chart,
+  ranking,
+  switchChart,
 }: {
   g: Group
   games: Game[]
@@ -35,6 +39,9 @@ function Spotlight({
   row: Stats
   rank: number
   profile: ReactNode
+  chart: ReactNode
+  ranking: boolean
+  switchChart: (v: boolean) => void
 }) {
   const lineId = useId().replaceAll(':', '')
   const rates = useMemo(() => {
@@ -111,79 +118,93 @@ function Spotlight({
           )}
         </div>
       </div>
-      <div className="spot-chart">
-        <div>
-          <TrendingUp size={18} />
-          <b>{phrase('Form · Last {0}', Math.min(row.total || 10, 10))}</b>
-          <b>{rate != null ? rate + '%' : '—'}</b>
-        </div>
-        <svg
-          viewBox="0 0 400 152"
-          role="img"
-          aria-label={tr(
-            '{0} rolling win rate {1}',
-            name(g, who),
-            rate == null ? tr('before first match') : rate + '%',
-          )}
-          preserveAspectRatio="none"
-        >
-          <defs>
-            <linearGradient id={lineId} x2="0" y2="1">
-              <stop stopColor="var(--lime)" stopOpacity=".48" />
-              <stop offset="1" stopColor="var(--lime)" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {[10, 72, 135].map((h) => (
-            <path
-              key={h}
-              d={'M0 ' + h + 'H400'}
-              stroke="#ffffff6a"
-              strokeDasharray="4 5"
-              strokeWidth="1.25"
-            />
-          ))}
-          {!!points.length && (
-            <>
-              <path d={d + 'L' + x + ',142H' + points[0][0] + 'Z'} fill={'url(#' + lineId + ')'} />
-              <path
-                d={d}
-                stroke="var(--lime)"
-                strokeWidth="3.4"
-                fill="none"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-              <line
-                x1={x}
-                y1="4"
-                x2={x}
-                y2="140"
-                stroke="white"
-                strokeDasharray="4 4"
-                strokeWidth="1.3"
-                opacity=".65"
-              />
-              <circle cx={x} cy={y} r="12" fill="var(--lime)" opacity=".25" />
-              <circle cx={x} cy={y} r="6.5" fill="var(--lime)" stroke="#16299b" strokeWidth="2.6" />
-            </>
-          )}
-        </svg>
+      <div className="rank-switch">
+        <button type="button" aria-pressed={ranking} onClick={() => switchChart(true)}>
+          {tr('Ranking history')}
+        </button>
+        <button type="button" aria-pressed={!ranking} onClick={() => switchChart(false)}>
+          {tr('Form')}
+        </button>
       </div>
-      <div className="spot-numbers">
-        <div>
-          <b>{row.peak}</b>
-          {tr('Best run')}
-        </div>
-        <div>
-          <b>{row.comebacks}</b>
-          {tr('Comebacks')}
-        </div>
-        <div>
-          <b>{row.clean}</b>
-          {tr('Straight sets')}
-        </div>
-      </div>
+      {ranking ? (
+        chart
+      ) : (
+        <>
+          <div className="spot-chart">
+            <div>
+              <TrendingUp size={18} />
+              <b>{phrase('Form · Last {0}', Math.min(row.total || 10, 10))}</b>
+              <b>{rate != null ? rate + '%' : '—'}</b>
+            </div>
+            <svg
+              viewBox="0 0 400 152"
+              role="img"
+              aria-label={tr(
+                '{0} rolling win rate {1}',
+                name(g, who),
+                rate == null ? tr('before first match') : rate + '%',
+              )}
+              preserveAspectRatio="none"
+            >
+              <defs>
+                <linearGradient id={lineId} x2="0" y2="1">
+                  <stop stopColor="var(--lime)" stopOpacity=".48" />
+                  <stop offset="1" stopColor="var(--lime)" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {[10, 72, 135].map((h) => (
+                <path
+                  key={h}
+                  d={'M0 ' + h + 'H400'}
+                  stroke="#ffffff6a"
+                  strokeDasharray="4 5"
+                  strokeWidth="1.25"
+                />
+              ))}
+              {!!points.length && (
+                <>
+                  <path d={d + 'L' + x + ',142H' + points[0][0] + 'Z'} fill={'url(#' + lineId + ')'} />
+                  <path
+                    d={d}
+                    stroke="var(--lime)"
+                    strokeWidth="3.4"
+                    fill="none"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <line
+                    x1={x}
+                    y1="4"
+                    x2={x}
+                    y2="140"
+                    stroke="white"
+                    strokeDasharray="4 4"
+                    strokeWidth="1.3"
+                    opacity=".65"
+                  />
+                  <circle cx={x} cy={y} r="12" fill="var(--lime)" opacity=".25" />
+                  <circle cx={x} cy={y} r="6.5" fill="var(--lime)" stroke="#16299b" strokeWidth="2.6" />
+                </>
+              )}
+            </svg>
+          </div>
+          <div className="spot-numbers">
+            <div>
+              <b>{row.peak}</b>
+              {tr('Best run')}
+            </div>
+            <div>
+              <b>{row.comebacks}</b>
+              {tr('Comebacks')}
+            </div>
+            <div>
+              <b>{row.clean}</b>
+              {tr('Straight sets')}
+            </div>
+          </div>
+        </>
+      )}
       {profile}
     </div>
   )
@@ -232,6 +253,7 @@ type RaceProps = {
   paused?: boolean
   profile: (row: Stats) => ReactNode
   result?: (m: Game) => ReactNode
+  share?: (r: RankRow, index: number) => ReactNode
 }
 export function Replay({
   g,
@@ -243,6 +265,7 @@ export function Replay({
   early,
   profile,
   result,
+  share,
 }: RaceProps) {
   const ref = useRef<HTMLDivElement>(null),
     onScreen = useVisible(ref, 0.002),
@@ -255,12 +278,12 @@ export function Replay({
     [playing, run] = useState(false)
   const [touched, setTouched] = useState(!!early)
   const i = Math.max(1, Math.min(pos, games.length))
-  const [standings, previous] = useMemo(() => {
-    const prefix = games.slice(-i)
-    return [leaderboard(members, prefix), leaderboard(members, prefix.slice(1))]
-  }, [members, games, i])
+  const [ranking, showRanks] = useState(!auto)
+  const frames = useMemo(() => rankFrames(members, games), [members, games])
+  const standings = frames[i - 1]
   const m = games[games.length - i]
-  const row = standings.find((r) => r.id === follow) || standings[0]
+  const selected = standings.find((r) => r.id === follow) ?? standings[0]
+  const row = useMemo(() => record(games.slice(-i), selected.id), [games, i, selected.id])
   const currentLeader = standings[0]
   const active = onScreen && !paused
   // Fit a long history into about half a minute. The slider still lets
@@ -301,7 +324,7 @@ export function Replay({
     } else run(!playing)
   }
   const winner = counts(m.score!).winner
-  function winPercent(s: Stats) {
+  function winPercent(s: RankRow) {
     const same = standings.some(
       (q) => q.total && q.rate === s.rate && q.wins * s.total !== s.wins * q.total,
     )
@@ -313,168 +336,192 @@ export function Replay({
   }
   const speed = duration < 400 ? duration * 0.89 : 345
   return (
-    <div className="sprint" ref={ref}>
-      <Spotlight
-        g={g}
-        games={games}
-        who={row.id}
-        row={row}
-        i={i}
-        rank={standings.indexOf(row) + 1}
-        key={row.id}
-        profile={profile(row)}
-      />
-      <div className="race-board">
-        <div className="race-top">
-          <b>
-            <Activity />
-            {tr('Ranking replay')}
-          </b>
-          <button
-            type="button"
-            className="race-toggle"
-            onClick={toggle}
-            disabled={typeof document === 'undefined' || games.length === 1 || paused}
-          >
-            {playing ? (
-              <>
-                <Pause fill="currentColor" />
-                {tr('Pause')}
-              </>
-            ) : i === games.length ? (
-              <>
-                <RotateCcw />
-                {tr('Replay')}
-              </>
-            ) : (
-              <>
-                <Play fill="currentColor" />
-                {tr('Play')}
-              </>
-            )}
-          </button>
-        </div>
-        <div className="race-meta">
-          <span>{pretty(m.day)}</span>
-          <span>{phrase('Match {0} of {1}', <b>{i}</b>, games.length)}</span>
-        </div>
-        <div className="race-track">
-          <button
-            aria-label={tr('Go to first match')}
-            disabled={typeof document === 'undefined' || i === 1}
-            onClick={() => jump(1)}
-          >
-            <SkipBack />
-          </button>
-          <input
-            aria-label={tr('Rankings after match')}
-            type="range"
-            autoComplete="off"
-            min="1"
-            max={games.length}
-            value={i}
-            onPointerDown={() => jump(i)}
-            aria-valuetext={tr(
-              'Match {0} of {1}. {2} leads.',
-              i,
-              games.length,
-              name(g, currentLeader.id),
-            )}
-            style={{ '--p': ((i - 1) / Math.max(1, games.length - 1)) * 100 + '%' } as CSSProperties}
-            onChange={(e) => jump(Number(e.target.value))}
-          />
-          <button
-            aria-label={tr('Go to latest match')}
-            disabled={i === games.length}
-            onClick={() => jump(games.length)}
-          >
-            <SkipForward />
-          </button>
-        </div>
-        <div
-          className="race-lines"
-          style={{ '--runners': members.length, '--pace': speed + 'ms' } as CSSProperties}
-        >
-          {members.map((p) => {
-            const j = standings.findIndex((entry) => entry.id === p.id)
-            const r = standings[j],
-              delta = i === 1 ? 0 : previous.findIndex((e) => e.id === p.id) - j
-            const followProps = {
-              className: 'sprint-follow',
-              'aria-label': tr('Follow') + ' ' + p.name,
-              'aria-description': tr(
-                'Rank {0}, {1}',
-                j + 1,
-                r.total ? tr('{0}% win rate', winPercent(r)) : tr('no matches'),
-              ),
-            }
-            return (
-              <div
-                className={'sprint-row' + (j === 0 && r.total ? ' ahead' : '')}
-                key={p.id}
-                style={{ '--position': j, '--percent': r.rate + '%' } as CSSProperties}
-              >
-                <small>
-                  {typeof document === 'undefined' ? (
-                    <input
-                      {...followProps}
-                      type="radio"
-                      name="follow"
-                      value={p.id}
-                      defaultChecked={r.id === row.id}
-                      autoComplete="off"
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      {...followProps}
-                      aria-pressed={r.id === row.id}
-                      onClick={() => {
-                        setTouched(true)
-                        setFollow(p.id)
-                      }}
-                    />
-                  )}
-                  {j + 1}
-                </small>
-                <Avatar p={p} decorative size={34} />
-                <b>
-                  <PlayerLink id={p.id} group={g} />
-                </b>
-                <span className={'rank-change' + (delta > 0 ? ' rise' : delta < 0 ? ' drop' : '')}>
-                  {delta ? (
-                    <>
-                      {delta > 0 ? <ArrowUp /> : <ArrowDown />}
-                      {Math.abs(delta)}
-                    </>
-                  ) : j === 0 && r.total ? (
-                    <Crown size={16} fill="currentColor" />
-                  ) : (
-                    '–'
-                  )}
-                </span>
-                <i>
-                  <span />
-                </i>
-                <b>{r.total ? winPercent(r) + '%' : '–'}</b>
-              </div>
+    <>
+      <div className="sprint" ref={ref}>
+        <Spotlight
+          g={g}
+          games={games}
+          who={row.id}
+          row={row}
+          i={i}
+          rank={selected.rank}
+          ranking={ranking}
+          switchChart={(v) => {
+            setTouched(true)
+            showRanks(v)
+          }}
+          chart={
+            ranking && (
+              <RankPlot
+                members={members}
+                frames={frames}
+                index={i}
+                selected={selected}
+                onSelect={(id) => {
+                  setTouched(true)
+                  setFollow(id)
+                }}
+                onSeek={jump}
+              />
             )
-          })}
-        </div>
-        {result ? (
-          result(m)
-        ) : (
-          <div className="race-foot">
-            <b className={winner === 0 ? 'won' : ''}>
-              <PlayerNames group={g} ids={m.slots.slice(0, 2)} />
+          }
+          profile={profile(row)}
+        />
+        <div className="race-board">
+          <div className="race-top">
+            <b>
+              <Activity />
+              {tr('Ranking replay')}
             </b>
-            <span>{scoreLine(m.score!)}</span>
-            <b className={winner === 1 ? 'won' : ''}>
-              <PlayerNames group={g} ids={m.slots.slice(2)} />
-            </b>
+            <button
+              type="button"
+              className="race-toggle"
+              onClick={toggle}
+              disabled={typeof document === 'undefined' || games.length === 1 || paused}
+            >
+              {playing ? (
+                <>
+                  <Pause fill="currentColor" />
+                  {tr('Pause')}
+                </>
+              ) : i === games.length ? (
+                <>
+                  <RotateCcw />
+                  {tr('Replay')}
+                </>
+              ) : (
+                <>
+                  <Play fill="currentColor" />
+                  {tr('Play')}
+                </>
+              )}
+            </button>
           </div>
-        )}
+          <div className="race-meta">
+            <span>{pretty(m.day)}</span>
+            <span>{phrase('Match {0} of {1}', <b>{i}</b>, games.length)}</span>
+          </div>
+          <div className="race-track">
+            <button
+              aria-label={tr('Go to first match')}
+              disabled={typeof document === 'undefined' || i === 1}
+              onClick={() => jump(1)}
+            >
+              <SkipBack />
+            </button>
+            <input
+              aria-label={tr('Rankings after match')}
+              type="range"
+              autoComplete="off"
+              min="1"
+              max={games.length}
+              value={i}
+              onPointerDown={() => jump(i)}
+              aria-valuetext={tr(
+                'Match {0} of {1}. {2} leads.',
+                i,
+                games.length,
+                name(g, currentLeader.id),
+              )}
+              style={{ '--p': ((i - 1) / Math.max(1, games.length - 1)) * 100 + '%' } as CSSProperties}
+              onChange={(e) => jump(Number(e.target.value))}
+            />
+            <button
+              aria-label={tr('Go to latest match')}
+              disabled={i === games.length}
+              onClick={() => jump(games.length)}
+            >
+              <SkipForward />
+            </button>
+          </div>
+          <div
+            className="race-lines"
+            style={{ '--runners': members.length, '--pace': speed + 'ms' } as CSSProperties}
+          >
+            {members.map((p) => {
+              const j = standings.findIndex((entry) => entry.id === p.id)
+              const r = standings[j],
+                delta = r.move
+              const followProps = {
+                className: 'sprint-follow',
+                'aria-label': tr('Follow') + ' ' + p.name,
+                'aria-description': !r.total
+                  ? tr('before first match')
+                  : tr(
+                      'Rank {0}, {1}',
+                      j + 1,
+                      r.total ? tr('{0}% win rate', winPercent(r)) : tr('no matches'),
+                    ),
+              }
+              return (
+                <div
+                  className={'sprint-row' + (j === 0 && r.total ? ' ahead' : '')}
+                  key={p.id}
+                  style={{ '--position': j, '--percent': r.rate + '%' } as CSSProperties}
+                >
+                  <small>
+                    {typeof document === 'undefined' ? (
+                      <input
+                        {...followProps}
+                        type="radio"
+                        name="follow"
+                        value={p.id}
+                        defaultChecked={r.id === row.id}
+                        autoComplete="off"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        {...followProps}
+                        aria-pressed={r.id === row.id}
+                        onClick={() => {
+                          setTouched(true)
+                          setFollow(p.id)
+                        }}
+                      />
+                    )}
+                    {r.rank || '–'}
+                  </small>
+                  <Avatar p={p} decorative size={34} />
+                  <b>
+                    <PlayerLink id={p.id} group={g} />
+                  </b>
+                  <span className={'rank-change' + (delta > 0 ? ' rise' : delta < 0 ? ' drop' : '')}>
+                    {delta ? (
+                      <>
+                        {delta > 0 ? <ArrowUp /> : <ArrowDown />}
+                        {Math.abs(delta)}
+                      </>
+                    ) : j === 0 && r.total ? (
+                      <Crown size={16} fill="currentColor" />
+                    ) : (
+                      '–'
+                    )}
+                  </span>
+                  <i>
+                    <span />
+                  </i>
+                  <b>{r.total ? winPercent(r) + '%' : '–'}</b>
+                </div>
+              )
+            })}
+          </div>
+          {result ? (
+            result(m)
+          ) : (
+            <div className="race-foot">
+              <b className={winner === 0 ? 'won' : ''}>
+                <PlayerNames group={g} ids={m.slots.slice(0, 2)} />
+              </b>
+              <span>{scoreLine(m.score!)}</span>
+              <b className={winner === 1 ? 'won' : ''}>
+                <PlayerNames group={g} ids={m.slots.slice(2)} />
+              </b>
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+      {selected.rank > 0 && share?.(selected, i)}
+    </>
   )
 }

@@ -1,3 +1,4 @@
+import { resultIndex } from '../shared/results.js'
 import { runBook } from '../shared/runs.js'
 import { season } from './season.js'
 import { nextTarget } from '../shared/badges.js'
@@ -78,7 +79,14 @@ export async function localAPI(req: Request, rt: Runtime): Promise<Response> {
   return respond({ error: 'Use GET.' }, 405)
 }
 
-export function view(board: Board, page = 0, pageSize = 24, withStats = false, rich = false) {
+export function view(
+  board: Board,
+  page = 0,
+  pageSize = 24,
+  withStats = false,
+  rich = false,
+  withResults = false,
+) {
   const { group: g, me, now, revision, pending, devices, latestDraw } = board
   const who = (id: string) => name(g, id)
   const cue = (r: NonNullable<Board['latestDraw']>) => ({
@@ -256,6 +264,8 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false, r
     formWatch: form?.home,
     goal: goals ? nextTarget(goals, pin) : undefined,
     unlocks: goals?.filter((b) => b.earned).map(({ key, art, title }) => ({ key, art, title })),
+    resultSearch: rich ? 1 : undefined,
+    results: rich && withResults ? resultIndex(g, now) : undefined,
     season: rich && stats ? season(board, stats.badges) : undefined,
     name: g.name,
     me,
@@ -363,7 +373,10 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false, r
   }
 }
 export function demo(at = Date.now(), query?: URLSearchParams) {
-  const sample = makeDemo(at, 6)
+  const requested = query?.get('players') ?? ''
+  // A six-person demo remains the default for clients without the size picker.
+  const size = /^(?:[4-9]|1[0-6])$/.test(requested) ? Number(requested) : 6
+  const sample = makeDemo(at, size)
   const format = query?.get('cup')
   if (format === 'mini' || format === 'full') {
     change(
@@ -378,7 +391,8 @@ export function demo(at = Date.now(), query?: URLSearchParams) {
     for (let i = 0; i < count; i++) simulateCup(sample.group, at)
   }
   sample.group = boardFor(sample.group, sample.me, at)
-  return { club: view(sample, 0, 120, true, true), demo: true }
+  // Include all 96 previous results plus up to 48 Cup matches in a 16-player Full Cup.
+  return { club: { ...view(sample, 0, 144, true, true, true), demoSizes: true }, demo: true }
 }
 const session = /^[a-f0-9-]{36}\.[a-zA-Z0-9_-]{43}$/
 export function nativeRequest(req: Request, rt: Runtime) {
@@ -467,6 +481,7 @@ export async function mobile(req: Request, rt: Runtime) {
             24,
             url.searchParams.get('stats') === '1',
             url.searchParams.get('lens') === '1',
+            url.searchParams.get('results') === '1',
           ),
         },
       }),

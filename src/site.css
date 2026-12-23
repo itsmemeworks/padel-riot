@@ -2632,6 +2632,14 @@
   gap: 8px 16px;
   padding-top: 26px;
 }
+.paper-options .card-colours {
+  flex: 1 1 100%;
+  --panel: #232837;
+  --surface: #f6f8ff;
+  --muted: #ced6eb;
+  --accent: #112266;
+  margin-bottom: 4px;
+}
 .paper-options .toggle {
   font-size: 0.95rem;
   display: flex;

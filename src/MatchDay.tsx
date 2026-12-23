@@ -1,21 +1,32 @@
 import { useRef, useState, useEffect } from 'react'
-import { CalendarCheck, CheckCheck, ChevronRight, MessageCircle, Repeat, Send } from 'lucide-react'
+import {
+  CalendarCheck,
+  CheckCheck,
+  ChevronRight,
+  MessageCircle,
+  Repeat,
+  Search,
+  Send,
+} from 'lucide-react'
 import type { Group, Game } from '../shared/model'
 import { Toggle } from './ui'
+import { CardColours } from './CardStyle'
+import './scorecard.css'
 import { useVisible } from './Theatre'
 import { tr } from './language'
 import { useResultArt } from './useCardArt'
 
 export function MatchDay({ g, m }: { g: Group; m: Game }) {
   const [personal, toggle] = useState(true)
+  const [night, setNight] = useState(false)
   const preview = useRef<HTMLDivElement>(null)
   const visible = useVisible(preview)
   const [seen, reveal] = useState(false)
   useEffect(() => {
     if (visible) reveal(true)
   }, [visible])
-  const { art, text } = useResultArt(g, m, personal, seen)
-  const share = '#demo/match/' + m.id + (personal ? '/share' : '/share-anon')
+  const { art, text } = useResultArt(g, m, personal, seen, night)
+  const share = '#demo/match/' + m.id + (personal ? '/share' : '/share-anon') + (night ? '-night' : '')
   const links = [
     [
       CalendarCheck,
@@ -36,6 +47,12 @@ export function MatchDay({ g, m }: { g: Group; m: Game }) {
       '#demo/match/review',
     ],
     [
+      Search,
+      tr('Find that 7–6'),
+      tr('Search by player, club, date or score. Settle it before the rematch.'),
+      '#demo/matches/results',
+    ],
+    [
       Repeat,
       tr('Same time next week?'),
       tr('Reuse the details and get fresh replies.'),
@@ -54,7 +71,9 @@ export function MatchDay({ g, m }: { g: Group; m: Game }) {
             {tr('Won the decider?')} <em>{tr('Send proof.')}</em>
           </h2>
           <p>
-            {tr('Only the card is shared. The court, time, chat and private links stay in your squad.')}
+            {tr(
+              'Pick a colour, add your catchphrase and send the score. Chats and booking links stay private.',
+            )}
           </p>
           <div className="match-steps">
             {links.map(([Icon, title, body, link]) => (
@@ -78,6 +97,7 @@ export function MatchDay({ g, m }: { g: Group; m: Game }) {
             )}
           </a>
           <div className="paper-options">
+            <CardColours night={night} setNight={setNight} />
             <Toggle on={personal} onChange={toggle} disabled={typeof document === 'undefined'}>
               {tr('Names and avatars')}
             </Toggle>

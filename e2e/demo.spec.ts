@@ -155,6 +155,23 @@ test('score correction pauses approval, all four agree, standings and recap upda
   expect(png.readUInt32BE(16)).toBe(1080)
   expect(png.readUInt32BE(20)).toBe(1600)
 })
+test('starting a different sample squad never announces historical badges', async ({ page }) => {
+  await page.goto('/#demo/settings')
+  await page.getByLabel('Demo squad size').selectOption('5')
+  const key = 'riot:earned:sample:p0'
+  await expect.poll(() => page.evaluate((k) => localStorage.getItem(k), key)).toMatch(/^[^,]+,/)
+  await page.evaluate((k) => {
+    localStorage.setItem(k, 'one-previous-badge')
+    localStorage.setItem('riot:earned:live:p0', 'separate')
+  }, key)
+  page.once('dialog', (d) => d.accept())
+  await btn(page, 'Start fresh demo').click()
+  await expect(page.getByText(/5 of 16 players/)).toBeVisible()
+  await expect.poll(() => page.evaluate((k) => localStorage.getItem(k), key)).toMatch(/^[^,]+,/)
+  await expect(page.locator('.unlock-note')).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('riot:earned:live:p0'))).toBe('separate')
+})
+
 test('demo organiser completes both Cup formats with sixteen people and can switch roles', async ({
   page,
 }) => {

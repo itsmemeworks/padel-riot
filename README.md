@@ -24,6 +24,8 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 **“I never lose a tie-break.”** [Watch Maya in the ranking replay](https://padelriot.app/#replay), then open [her scorelines](https://padelriot.app/#demo/player/p0). Tap a percentage to see every match behind it. Including the one nobody mentions.
 
+**“It was 7–6. I remember the lob.”** [Search the scorebook](https://padelriot.app/#demo/matches/results) for `Maya 7–6`. Find the match, check who actually won, then [try a Night scorecard](https://padelriot.app/#match-day). Save your best line for the caption.
+
 ## Get your squad online
 
 **Organising the next game?** [Create a squad on Cloud](https://cloud.padelriot.app/#create) in your browser. Name the squad, choose your court time zone and save your organiser recovery link privately. Send **only the squad invite** to your mates. Match each nickname and four-digit code before approving. [See the first-match guide](docs/organiser.md).

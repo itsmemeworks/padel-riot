@@ -6,8 +6,9 @@ import { comparison, place } from '../shared/match-story.js'
 import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
 import { locale, tr, phrase } from './language'
 import { useEffect, useId, useRef, useMemo, useState, type ReactNode } from 'react'
-import { face, fit, png, portraits, type Face } from './cards'
+import { cardInk, face, fit, png, portraits, type Face } from './cards'
 import { ImageActions } from './ScoreCard'
+import { CardStyle, useCardStyle } from './CardStyle'
 import { useArt } from './useCardArt'
 import {
   Play,
@@ -74,7 +75,6 @@ import { Table, Result } from './Home'
 import { IntroPhoto } from './Photo'
 import { useClub } from './context'
 import {
-  Toggle,
   useReducedMotion,
   Avatar,
   FormDots,
@@ -316,6 +316,18 @@ function RankHistory({ games, members }: { games: Game[]; members: Player[] }) {
           </button>
         )}
         result={(m) => <Result m={m} />}
+        share={(r, i) => (
+          <StatCard
+            ids={[r.id]}
+            subject={tr('Ranking history')}
+            figure={'#' + r.rank}
+            detail={
+              tr('Best #{0} · Led after {1} of {2}', r.best, r.leads, i) +
+              ' · ' +
+              tr('Match {0} of {1}', i, games.length)
+            }
+          />
+        )}
       />
     </section>
   )
@@ -1411,7 +1423,14 @@ type Highlight = {
   people: ID[]
   color: string
 }
-async function cardImage(slide: Highlight, subtitle: string, squad: string, faces: Face[]) {
+async function cardImage(
+  slide: Highlight,
+  subtitle: string,
+  squad: string,
+  faces: Face[],
+  line: string,
+  bright: string,
+) {
   const draw = await portraits(faces)
   const c = document.createElement('canvas')
   c.width = 1080
@@ -1438,7 +1457,7 @@ async function cardImage(slide: Highlight, subtitle: string, squad: string, face
   }
   label('PADEL RIOT', 172, 90, 'Anton', false)
   label(subtitle, 267, 48)
-  pen.fillStyle = '#d1ff36'
+  pen.fillStyle = bright
   const xgap = Math.min(190, 860 / Math.max(1, draw.length - 1))
   const size = Math.min(75, xgap * 0.42)
   draw.forEach((portrait, j) => portrait(pen, 540 + (j - (draw.length - 1) / 2) * xgap, 420, size))
@@ -1447,11 +1466,16 @@ async function cardImage(slide: Highlight, subtitle: string, squad: string, face
     (slide.people.length > draw.length ? '  +' + (slide.people.length - draw.length) : '')
   fit(pen, names, 540, 554, 42, 940, '#ffffff', 'center')
   pen.textBaseline = 'alphabetic'
-  pen.fillStyle = '#d1ff36'
+  pen.fillStyle = bright
   label(slide.label.toUpperCase(), 703, 74, 'Anton', false)
   pen.fillStyle = '#fff'
   label(slide.figure.toUpperCase(), 1080, 330, 'Anton', false)
   label(slide.note, 1220, 62)
+  if (line) {
+    pen.fillStyle = bright
+    label(line, 1336, 51)
+    pen.fillStyle = '#fff'
+  }
   label(squad, 1450, 55)
   label(tr('WRAPPED'), 1520, 36)
   return png(c, 'Padel-Riot-Wrapped')
@@ -1632,8 +1656,9 @@ function RecapShow({
 }
 export function Wrapped() {
   const { me, g, now, games } = useClub()
-  const [show, screen] = useState(false),
-    [personal, identify] = useState(true)
+  const [show, screen] = useState(false)
+  const style = useCardStyle()
+  const { personal, night, caption } = style
   const [scope, setScope] = useState('group'),
     [frequency, change] = useState('month'),
     [n, set] = useState(0),
@@ -1697,9 +1722,11 @@ export function Wrapped() {
   const faces = slide.people
     .slice(0, 6)
     .map((id) => (personal ? face(player(g, id)) : { name: alias(id), number: number(id) }))
-  const card = slide
-  const art = useArt(slides.length ? JSON.stringify([card, sub, squad, faces, personal]) : '', () =>
-    cardImage(card, sub, squad, faces),
+  const { deep, bright } = cardInk(g.style?.palette, night)
+  const card = night || (g.style && g.style.palette !== 'riot') ? { ...slide, color: deep } : slide
+  const art = useArt(
+    slides.length ? JSON.stringify([locale(), card, sub, squad, faces, personal, caption, bright]) : '',
+    () => cardImage(card, sub, squad, faces, caption, bright),
   )
   return (
     <Page title={tr('Wrapped')}>
@@ -1762,9 +1789,7 @@ export function Wrapped() {
                 <Play size={18} />
                 {tr('Play Wrapped')}
               </button>
-              <Toggle on={personal} onChange={identify}>
-                {tr('Names and avatars')}
-              </Toggle>
+              <CardStyle style={style} />
               <div className="wrapped-list">
                 {slides.map((s, k) => (
                   <button className="side-by" aria-pressed={i === k} key={k} onClick={() => set(k)}>
@@ -1803,7 +1828,7 @@ export function Wrapped() {
             <article
               key={i + key}
               className="story-sheet"
-              style={{ backgroundColor: slide.color }}
+              style={{ backgroundColor: card.color }}
               aria-live="polite"
             >
               <div className="progress-pips">
@@ -1824,6 +1849,7 @@ export function Wrapped() {
               <b>{slide.label}</b>
               <strong>{slide.figure}</strong>
               <span>{personal && slide.displayNote ? slide.displayNote() : safe(slide)}</span>
+              {caption && <small style={{ color: bright }}>{caption}</small>}
               <small>{phrase('{0} · WRAPPED', squad)}</small>
             </article>
             <div className="side-by">
@@ -1842,7 +1868,7 @@ export function Wrapped() {
             </div>
             <div className="button-row wrapped-sharing">
               <Share
-                key={String(personal)}
+                key={String(personal) + caption}
                 credit
                 label={tr('Share recap')}
                 text={
@@ -1850,7 +1876,9 @@ export function Wrapped() {
                   ' · ' +
                   sub +
                   '\n' +
-                  slides.map((s) => s.label + ' · ' + s.figure + ' · ' + safe(s)).join('\n')
+                  [...slides.map((s) => s.label + ' · ' + s.figure + ' · ' + safe(s)), caption]
+                    .filter(Boolean)
+                    .join('\n')
                 }
               />
               <ImageActions compact art={art} filename={'Wrapped-' + key + '-' + (i + 1) + '.png'} />

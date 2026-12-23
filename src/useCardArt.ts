@@ -33,10 +33,20 @@ export function cardFaces(g: Group, m: Game, personal: boolean) {
     personal ? face(player(g, id)) : { name: (i < 2 ? 'A' : 'B') + ((i % 2) + 1) },
   )
 }
-export function useResultArt(g: Group, m: Game, personal: boolean, ready: boolean) {
+export function useResultArt(
+  g: Group,
+  m: Game,
+  personal: boolean,
+  ready: boolean,
+  night = false,
+  line = '',
+) {
   const faces = cardFaces(g, m, personal)
-  const key = ready && m.score ? JSON.stringify([locale(), m.id, m.score, faces, personal]) : ''
-  const art = useArt(key, () => resultImage(faces, m.score!))
+  const key =
+    ready && m.score
+      ? JSON.stringify([locale(), m.id, m.score, faces, personal, g.style?.palette, night, line])
+      : ''
+  const art = useArt(key, () => resultImage(faces, m.score!, g.style?.palette, night, line))
   if (!m.score) return { art, text: '' }
   const team = (i: number) =>
     faces
@@ -47,6 +57,9 @@ export function useResultArt(g: Group, m: Game, personal: boolean, ready: boolea
     tr('{0} vs {1}', team(0), team(2)),
     scoreLine(m.score!),
     caption(resultMoment(m.score!)),
-  ].join('\n')
+    line,
+  ]
+    .filter(Boolean)
+    .join('\n')
   return { art, text }
 }

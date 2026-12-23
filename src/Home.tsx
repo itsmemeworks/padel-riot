@@ -4,7 +4,8 @@ import { BadgeArt } from './Prizes'
 import { MomentLink } from './MomentLink'
 import { ChatButton } from './ChatEntry'
 import { PlayerNames, AdminMark } from './PlayerLink'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
+import { findScores, resultText, scoredGames, type ScoreView, type ScoreOrder } from '../shared/results'
 import { hello, quip } from './SquadStyle'
 import { YourTime, courtHours } from './TimeZone'
 import { courtLabel } from './display.js'
@@ -19,6 +20,7 @@ import {
   MapPin,
   Plus,
   RefreshCw,
+  Search,
   ShieldCheck,
   Shuffle,
   Trophy,
@@ -105,7 +107,7 @@ export function RSVP({ m }: { m: Game }) {
     </div>
   )
 }
-export function Result({ m }: { m: Game }) {
+export function Result({ m, location = false }: { m: Game; location?: boolean }) {
   const { g, go, me, now } = useClub()
   if (!m.score) return null
   const summary = counts(m.score)
@@ -126,6 +128,12 @@ export function Result({ m }: { m: Game }) {
           <CheckCircle2 size={16} className="good" />
         )}
       </button>
+      {location && (
+        <small className="archive-place">
+          <MapPin aria-hidden size={14} />
+          {[m.venue, courtLabel(g, m), m.time].filter(Boolean).join(' · ')}
+        </small>
+      )}
       {[0, 1].map((i) => (
         <div key={i} className={'score-row ' + (summary.winner === i ? 'win' : '')}>
           <Stack profiles g={g} list={m.slots.slice(i * 2, i * 2 + 2)} size={25} />
@@ -511,19 +519,42 @@ export function Home() {
   )
 }
 const perPage = 24
-function ResultArchive() {
-  const { g, games, go, path } = useClub()
+type ArchiveInput = { query: string; view: ScoreView; batch?: string }
+export type ArchiveSearch = [ArchiveInput, (filter: ArchiveInput) => void]
+function ResultArchive({ archive }: { archive: ArchiveSearch }) {
+  const { g, now, go, path } = useClub()
+  const [last, save] = archive
+  const language = locale()
   const [, , yearChoice, personChoice, direction, pageChoice, batchChoice] = path.split('/')
   const batch = /^[a-f0-9-]{36}$/.test(batchChoice) ? batchChoice : undefined
-  const source = batch ? games.filter((m) => m.importBatch === batch) : games
+  const { query, view } = last.batch === batch ? last : { query: '', view: 'confirmed' as const }
+  const games = useMemo(() => scoredGames(g), [g.games])
+  const source = useMemo(
+    () => (batch ? games.filter((m) => m.importBatch === batch) : games),
+    [batch, games],
+  )
+  const searching = !!query.trim()
+  const index = useMemo(() => {
+    const text = new Map<string, string>()
+    if (!searching) return text
+    const format = new Intl.DateTimeFormat(language, { dateStyle: 'full', timeZone: 'UTC' })
+    const short = new Intl.DateTimeFormat(language, {
+      month: 'short',
+      weekday: 'short',
+      timeZone: 'UTC',
+    })
+    for (const m of source) {
+      const date = new Date(m.day + 'T12:00:00Z')
+      text.set(m.id, resultText(g, m, format.format(date) + ' ' + short.format(date), courtLabel(g, m)))
+    }
+    return text
+  }, [searching, source, language, g.players])
   const years = Array.from(new Set(source.map((m) => m.day.slice(0, 4))))
   const year = years.includes(yearChoice) ? yearChoice : 'all'
   const who = g.players.some((p) => p.id === personChoice) ? personChoice : 'all'
-  const order = direction === 'oldest' ? 'oldest' : 'newest'
-  const list = source.filter(
-    (m) => (year === 'all' || m.day.startsWith(year + '-')) && (who === 'all' || m.slots.includes(who)),
-  )
-  if (order === 'oldest') list.reverse()
+  const order: ScoreOrder =
+    direction === 'oldest' || direction === 'most' || direction === 'closest' ? direction : 'newest'
+  const list = findScores(source, now, { year, who, order, view, query }, index)
   const pages = Math.ceil(list.length / perPage)
   const page = Math.max(1, Math.min(pages, Number.parseInt(pageChoice) || 1))
   const skip = (page - 1) * perPage
@@ -533,6 +564,15 @@ function ResultArchive() {
     Math.min((n + 1) * perPage, list.length).toLocaleString(locale())
   const show = (y: string, p: string, d: string, n = 1) =>
     go(['matches/results', y, p, d, n].join('/') + (batch ? '/' + batch : ''))
+  const update = (query: string, view: ScoreView) => {
+    save({ query, view, batch })
+    if (pageChoice && pageChoice !== '1') show(year, who, order)
+  }
+  function reset() {
+    save({ query: '', view: 'confirmed', batch })
+    if (batch && source.length) show('all', 'all', 'newest')
+    else if (path !== 'matches/results') go('matches/results')
+  }
   if (!games.length)
     return (
       <section className="card">
@@ -557,6 +597,41 @@ function ResultArchive() {
         </div>
       )}
       <div className="archive-bar">
+        <div className="archive-search">
+          <div className="archive-field">
+            <Search aria-hidden size={19} />
+            <input
+              type="search"
+              aria-label={tr('Search results')}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="search"
+              maxLength={100}
+              value={query}
+              placeholder={tr('Players, club, date or score')}
+              onChange={(e) => update(e.target.value, view)}
+            />
+            {query && (
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={tr('Clear search')}
+                onClick={(e) => {
+                  update('', view)
+                  e.currentTarget.parentElement?.querySelector('input')?.focus()
+                }}
+              >
+                <X size={18} />
+              </button>
+            )}
+          </div>
+          {(view !== 'confirmed' || year !== 'all' || order !== 'newest' || who !== 'all') && (
+            <button type="button" className="plain" onClick={reset}>
+              {tr('Clear filters')}
+            </button>
+          )}
+        </div>
         <div className="archive-filters">
           <Select
             label={tr('Results year')}
@@ -571,11 +646,25 @@ function ResultArchive() {
             onChange={(p) => show(year, p, order)}
           />
           <Select
+            label={tr('Score status')}
+            value={view}
+            options={[
+              ['confirmed', tr('Confirmed')],
+              ['all', tr('All scores')],
+              ['review', tr('In review')],
+              ['correction', tr('Corrections')],
+              ['imported', tr('Imported')],
+            ]}
+            onChange={(v) => update(query, v as ScoreView)}
+          />
+          <Select
             label={tr('Result order')}
             value={order}
             options={[
               ['newest', tr('Newest first')],
               ['oldest', tr('Oldest first')],
+              ['closest', tr('Closest scores')],
+              ['most', tr('Most games')],
             ]}
             onChange={(d) => show(year, who, d)}
           />
@@ -605,21 +694,18 @@ function ResultArchive() {
       <section className="list-grid">
         {list.slice(skip, skip + perPage).map((m) => (
           <div className="card" key={m.id}>
-            <Result m={m} />
+            <Result m={m} location />
           </div>
         ))}
       </section>
       {!list.length && (
         <div className="card stack">
           <p>{tr('Nothing in the book for this selection.')}</p>
-          <button
-            className="plain"
-            onClick={() =>
-              batch && source.length ? show('all', 'all', 'newest') : go('matches/results')
-            }
-          >
-            {tr('Clear filters')}
-          </button>
+          {batch && !source.length && (
+            <button className="plain" onClick={reset}>
+              {tr('Clear filters')}
+            </button>
+          )}
         </div>
       )}
       {pages > 1 && (
@@ -652,7 +738,7 @@ function ResultArchive() {
     </>
   )
 }
-export function Matches() {
+export function Matches({ archive }: { archive: ArchiveSearch }) {
   const { path, go, g, me, now, admin } = useClub()
   const tab = path.split('/')[1] || 'next'
   const next = upcoming(g)
@@ -690,7 +776,7 @@ export function Matches() {
       </div>
       {tab === 'next' && <Availability />}
       {tab === 'results' ? (
-        <ResultArchive />
+        <ResultArchive archive={archive} />
       ) : (
         <section className="list-grid">
           {(tab === 'review' ? review : next).map((m) =>

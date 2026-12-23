@@ -156,16 +156,82 @@ export function record(
   }
 }
 export type Stats = ReturnType<typeof record>
+type TableRow = Pick<Stats, 'id' | 'wins' | 'total' | 'rate' | 'setDiff' | 'gameDiff'>
+
+function rankOrder(a: TableRow, b: TableRow) {
+  return (
+    Number(!a.total) - Number(!b.total) ||
+    b.wins * a.total - a.wins * b.total ||
+    b.wins - a.wins ||
+    b.setDiff - a.setDiff ||
+    b.gameDiff - a.gameDiff
+  )
+}
 export function leaderboard(members: Player[], games: Game[]) {
-  return members
-    .map((p) => record(games, p.id))
-    .sort(
-      (a, b) =>
-        b.wins / (b.total || 1) - a.wins / (a.total || 1) ||
-        b.wins - a.wins ||
-        b.setDiff - a.setDiff ||
-        b.gameDiff - a.gameDiff,
-    )
+  return members.map((p) => record(games, p.id)).sort(rankOrder)
+}
+
+export type RankRow = TableRow & {
+  rank: number
+  move: number
+  best: number
+  leads: number
+  held: number
+}
+
+// Games arrive newest first. Each frame uses the same full-precision tie
+// breaks and stable roster order as the table. Keep a player's place blank
+// until their first match, and measure runs in squad matches, including rests.
+export function rankFrames(members: Player[], games: Game[]) {
+  const state = members.map(
+    ({ id }): RankRow => ({
+      id,
+      total: 0,
+      wins: 0,
+      rate: 0,
+      setDiff: 0,
+      gameDiff: 0,
+      rank: 0,
+      move: 0,
+      best: 0,
+      leads: 0,
+      held: 0,
+    }),
+  )
+  const byId = new Map(state.map((p) => [p.id, p]))
+  return games
+    .slice()
+    .reverse()
+    .map((m) => {
+      if (m.score && !m.cancelled) {
+        const { sets, games: points, winner } = counts(m.score)
+        m.slots.forEach((id, k) => {
+          const p = byId.get(id)
+          if (!p) return
+          const a = k < 2 ? 0 : 1,
+            b = 1 - a
+          p.total++
+          if (winner === a) p.wins++
+          p.rate = percent(p.wins, p.total)
+          p.setDiff += sets[a] - sets[b]
+          p.gameDiff += points[a] - points[b]
+        })
+      }
+      return state
+        .slice()
+        .sort(rankOrder)
+        .map((p, index) => {
+          if (p.total) {
+            const rank = index + 1
+            p.move = p.rank ? p.rank - rank : 0
+            p.held = p.rank === rank ? p.held + 1 : 1
+            p.rank = rank
+            p.best = p.best ? Math.min(p.best, rank) : rank
+            if (rank === 1) p.leads++
+          }
+          return { ...p }
+        })
+    })
 }
 export function duos(members: Player[], games: Game[]) {
   return members

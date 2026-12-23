@@ -1,12 +1,13 @@
 import { createContext, useContext, useId, useState } from 'react'
 import { ChevronDown, Share2 } from 'lucide-react'
-import { face, fit, png, portraits, riotMark, section, type Face } from './cards'
+import { cardInk, face, fit, png, portraits, riotMark, section, type Face } from './cards'
 import { useArt } from './useCardArt'
 import { useClub } from './context'
 import { tr, locale } from './language'
 import { player } from './display'
 import { ImageActions } from './ScoreCard'
-import { Share, Toggle } from './ui'
+import { Share } from './ui'
+import { CardStyle, useCardStyle } from './CardStyle'
 
 export const StatsScope = createContext('')
 
@@ -31,20 +32,15 @@ async function render(
   scores?: string[],
   duel = false,
   accent?: string,
+  night = false,
+  line = '',
 ) {
   const draw = await portraits(faces)
   const c = document.createElement('canvas')
   c.width = 1080
   c.height = 1350
   const pen = c.getContext('2d')!
-  const [deep, bright] = (
-    {
-      mint: ['#055648', '#77f5cf'],
-      electric: ['#1535ce', '#caff42'],
-      clay: ['#922e15', '#ffb881'],
-      violet: ['#53249d', '#d6bcff'],
-    } as Record<string, string[]>
-  )[accent || ''] || ['#1638df', '#d1ff36']
+  const { deep, bright } = cardInk(accent, night)
   const ink = '#0b1020'
   pen.fillStyle = deep
   pen.fillRect(0, 0, c.width, c.height)
@@ -63,7 +59,8 @@ async function render(
   pen.fill()
   riotMark(pen, 106, 101)
   fit(pen, 'PADEL RIOT', 170, 100, 53, 272, '#fff', 'left', true)
-  if (scope) fit(pen, scope, 1010, 101, 33, 510, bright, 'right')
+  if (scope) fit(pen, scope, 1010, line ? 74 : 101, 33, 510, bright, 'right')
+  if (line) fit(pen, line, 1010, scope ? 131 : 101, 43, 511, '#fff', 'right')
   fit(pen, subject.toLocaleUpperCase(locale()), 540, 246, 53, 946, bright, 'center')
   const count = faces.length
   if (scores) {
@@ -117,7 +114,8 @@ export function StatCard(props: Card) {
   const { g } = useClub()
   const scope = useContext(StatsScope)
   const [open, set] = useState(false)
-  const [personal, toggle] = useState(true)
+  const style = useCardStyle()
+  const { personal, caption, night } = style
   const id = useId()
   const palette = g.style?.palette
   const faces = open
@@ -128,9 +126,24 @@ export function StatCard(props: Card) {
         )
     : []
   const key = open
-    ? JSON.stringify([locale(), subject, figure, detail, scores, scope, duel, faces, palette, personal])
+    ? JSON.stringify([
+        locale(),
+        subject,
+        figure,
+        detail,
+        scores,
+        scope,
+        duel,
+        faces,
+        palette,
+        personal,
+        night,
+        caption,
+      ])
     : ''
-  const art = useArt(key, () => render(faces, subject, figure, detail, scope, scores, duel, palette))
+  const art = useArt(key, () =>
+    render(faces, subject, figure, detail, scope, scores, duel, palette, night, caption),
+  )
   if (!ids.length) return null
   const title = [subject, scope].filter(Boolean).join(' · ')
   const group = faces.map((p, i) => p.name + (scores ? ' · ' + scores[i] : ''))
@@ -145,6 +158,7 @@ export function StatCard(props: Card) {
       : group.join(scores ? '\n' : ' & '),
     figure,
     detail,
+    caption,
   ]
     .filter(Boolean)
     .join('\n')
@@ -172,9 +186,7 @@ export function StatCard(props: Card) {
               )}
             </div>
             <div className="stack">
-              <Toggle on={personal} onChange={toggle}>
-                {tr('Names and avatars')}
-              </Toggle>
+              <CardStyle style={style} />
               <small>
                 {tr(
                   'Only the card is shared. The court, time, chat and private links stay in your squad.',
@@ -182,8 +194,10 @@ export function StatCard(props: Card) {
               </small>
               <ImageActions art={art} compact />
               <Share
-                key={String(personal)}
-                text={personal && props.text ? [props.text, scope].filter(Boolean).join('\n') : text}
+                key={text}
+                text={
+                  personal && props.text ? [props.text, scope, caption].filter(Boolean).join('\n') : text
+                }
                 credit
                 copy
                 label={tr('Copy for WhatsApp')}

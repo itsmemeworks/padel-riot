@@ -168,7 +168,26 @@ export function riotMark(p: Pen, x: number, y: number) {
   p.fill(bolt)
   p.restore()
 }
-export async function resultImage(faces: Face[], score: Score) {
+export function cardInk(palette?: string, night = false) {
+  const [club, bright] = (
+    {
+      mint: ['#055648', '#77f5cf'],
+      electric: ['#1535ce', '#caff42'],
+      clay: ['#922e15', '#ffb881'],
+      violet: ['#53249d', '#d6bcff'],
+    } as Record<string, string[]>
+  )[palette || ''] || ['#1638df', lime]
+  return { deep: night ? ink : club, bright, club }
+}
+
+export async function resultImage(
+  faces: Face[],
+  score: Score,
+  palette?: string,
+  night = false,
+  line = '',
+) {
+  const { deep, bright: lime, club } = cardInk(palette, night)
   const d = resultMoment(score)
   const c = document.createElement('canvas')
   c.width = c.height = 1080
@@ -176,7 +195,7 @@ export async function resultImage(faces: Face[], score: Score) {
   const draw = await portraits(faces)
   p.fillStyle = ink
   p.fillRect(0, 0, 1080, 1080)
-  p.fillStyle = '#183fda'
+  p.fillStyle = deep
   p.fillRect(0, 0, 1080, 910)
   p.lineWidth = 3
   p.strokeStyle = '#ffffff20'
@@ -198,6 +217,7 @@ export async function resultImage(faces: Face[], score: Score) {
     ink,
     'center',
   )
+  if (line) fit(p, line, 74, 209, 41, 455, lime, 'left')
   const cols = score.sets.map((_, i) => 921 - (score.sets.length - 1 - i) * 138)
   cols.forEach((x, i) =>
     fit(
@@ -235,7 +255,7 @@ export async function resultImage(faces: Face[], score: Score) {
         top + 132,
         105,
         96,
-        won ? (win ? '#1947ef' : lime) : win ? '#454f72' : '#bec9e7',
+        won ? (win ? club : lime) : win ? '#454f72' : '#bec9e7',
         'center',
         true,
       )

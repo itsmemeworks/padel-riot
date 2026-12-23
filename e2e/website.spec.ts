@@ -397,10 +397,16 @@ test('the homepage uses the real scorecard and keeps the privacy choice on the w
   await expect(card).toBeVisible()
   await expect(card).toHaveAttribute('alt', /Maya & Ruby vs Zoe & Liv/)
   await expect.poll(() => card.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1080)
+  await day.getByRole('button', { name: 'Night', exact: true }).click()
+  await expect(card).toBeVisible()
   await day.getByRole('switch', { name: 'Names and avatars' }).click()
   await expect(card).toHaveAttribute('alt', /A1 & A2 vs B1 & B2/)
   await day.getByRole('link', { name: 'Share card' }).click()
   await expect(page.locator('.card-art img')).toHaveAttribute('alt', /A1 & A2 vs B1 & B2/)
+  await expect(page.getByRole('button', { name: 'Night', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await expect(page.getByRole('switch', { name: 'Names and avatars' })).not.toBeChecked()
   await page.getByRole('switch', { name: 'Names and avatars' }).click()
   await expect(page.locator('.card-art img')).toHaveAttribute('alt', /Maya & Ruby vs Zoe & Liv/)
@@ -416,6 +422,7 @@ test('match-day links open working local examples, including early chat and a fr
     ['book', '.import-steps'],
     ['chat/next', '.compose'],
     ['match/review', '.conversation'],
+    ['matches/results', '.archive-field'],
     ['rematch/demo-95', '.booking-page'],
   ] as const
   for (const [link, target] of routes) {

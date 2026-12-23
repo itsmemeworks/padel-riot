@@ -49,7 +49,7 @@ import { Draw, enableSound, ping } from './Draw'
 import { actionCue, useVoices } from './useVoices'
 import type { Action } from '../shared/schema.js'
 import { goto } from './navigation'
-import { Home, Matches } from './Home'
+import { Home, Matches, type ArchiveSearch } from './Home'
 import { BookingPage, HistoryPage } from './Booking'
 import { MatchCard } from './ScoreCard'
 import { Match, MatchChat, AuditTrail } from './Match'
@@ -227,7 +227,7 @@ function DemoInvitation({ show }: { show: boolean }) {
     </div>
   )
 }
-function Content() {
+function Content({ archive }: { archive: ArchiveSearch }) {
   const { path, g, admin, go, board, demo, status } = useClub()
   const [section, id, sub] = path.split('/')
   const m = g.games.find((x) => x.id === id && !x.cancelled)
@@ -243,10 +243,20 @@ function Content() {
     case '':
       return <Home />
     case 'matches':
-      return <Matches />
+      return <Matches archive={archive} />
     case 'match':
-      if (m && (sub === 'share' || (demo && sub === 'share-anon')))
-        return <MatchCard key={m.id + sub} m={m} anonymous={sub === 'share-anon'} />
+      if (
+        m &&
+        (sub === 'share' || (demo && ['share-anon', 'share-night', 'share-anon-night'].includes(sub)))
+      )
+        return (
+          <MatchCard
+            key={m.id + sub}
+            m={m}
+            anonymous={sub.startsWith('share-anon')}
+            night={sub.endsWith('-night')}
+          />
+        )
       if (m) return <Match m={m} tab={sub} />
       break
     case 'chat':
@@ -332,6 +342,9 @@ function ClubPage() {
   const session = useClub()
   const { path } = session
   const profile = path.startsWith('player/')
+  // Keep typed results searches in this player's in-memory view. Opening a
+  // match and going back should not lose the filters or expose them in a URL.
+  const archive = useState<ArchiveSearch[0]>({ query: '', view: 'confirmed' })
   const [source, setSource] = useState(path)
   if (!profile && source !== path) setSource(path)
   const keepSource =
@@ -343,18 +356,24 @@ function ClubPage() {
   return (
     <>
       <Activity
-        key={primary.split('/')[0] === 'stats' ? 'stats' : primary}
+        key={
+          primary.startsWith('matches/results')
+            ? 'matches/results'
+            : primary.split('/')[0] === 'stats'
+              ? 'stats'
+              : primary
+        }
         mode={keepSource ? 'hidden' : 'visible'}
       >
         <Session.Provider value={keepSource ? { ...session, path: primary } : session}>
           <div className="app-section">
-            <Content />
+            <Content archive={archive} />
           </div>
         </Session.Provider>
       </Activity>
       {keepSource && (
         <div className="app-section" key={path}>
-          <Content />
+          <Content archive={archive} />
         </div>
       )}
     </>

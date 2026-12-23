@@ -25,6 +25,7 @@ const demoLoad = () => {
 export function Demo({ path }: { path: string }) {
   const [board, setBoard] = useState(demoLoad),
     [now, setNow] = useState(Date.now)
+  const [generation, reset] = useState(0)
   const b = useRef(board)
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 15000)
@@ -61,7 +62,11 @@ export function Demo({ path }: { path: string }) {
       if (g.players.some((p) => p.id === id && !p.retired)) next.me = id!
     }
     if (cmd === 'reset') {
-      save(makeDemo(Date.now(), Number(id) || 8, deviceZone()))
+      const fresh = makeDemo(Date.now(), Number(id) || 8, deviceZone())
+      // The sample matches have changed. No one earned a badge for resizing the demo.
+      for (const player of fresh.group.players) stash('earned:sample:' + player.id, null)
+      reset((n) => n + 1)
+      save(fresh)
       goto('demo')
       return
     }
@@ -93,5 +98,5 @@ export function Demo({ path }: { path: string }) {
   }
   if (path === 'setup') return <SetupDemo />
   const view = { ...board, group: boardFor(board.group, board.me, now), now }
-  return <Club board={view} path={path} run={run} demo={demo} status="demo" />
+  return <Club key={generation} board={view} path={path} run={run} demo={demo} status="demo" />
 }

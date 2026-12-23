@@ -300,9 +300,10 @@ function observeMotion(change: () => void) {
   return () => media.removeEventListener('change', change)
 }
 export const useReducedMotion = () => useSyncExternalStore(observeMotion, isReduced, () => false)
-export const stash = (key: string, value?: string) => {
+export const stash = (key: string, value?: string | null) => {
   try {
-    if (value !== undefined) localStorage.setItem('riot:' + key, value)
+    if (value === null) localStorage.removeItem('riot:' + key)
+    else if (value !== undefined) localStorage.setItem('riot:' + key, value)
     return localStorage.getItem('riot:' + key)
   } catch {
     return null

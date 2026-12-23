@@ -9,6 +9,33 @@ import { make } from './host.js'
 import { mobile } from '../server/mobile.js'
 
 const at = Date.parse('2026-12-21T12:30:00Z')
+
+test('native demo can rehearse a whole Cup with the same size as the weekly group', () => {
+  for (const size of [4, 5, 6, 8, 16]) {
+    const params = new URLSearchParams({ players: String(size) })
+    const original = demo(at, params).club
+    assert.equal(original.demoSizes, true)
+    assert.equal(original.standings.length, size)
+    assert.equal(original.stats?.rivals.length, (size * (size - 1)) / 2)
+    assert.equal(original.historyCount, 96)
+    for (const cup of ['mini', 'full']) {
+      params.set('cup', cup)
+      params.set('rounds', '999')
+      const last = demo(at, params).club
+      const rounds = (cup === 'full' ? 3 : 1) * size
+      assert.equal(last.historyCount, 96 + rounds)
+      assert.equal(last.stats?.cup?.played, rounds)
+      assert.equal(last.stats?.cup?.rows.length, size)
+      assert.ok(last.stats?.cup?.rows.every((r) => r.total === (cup === 'full' ? 12 : 4)))
+      assert.equal(last.matches.filter((m) => m.confirmed).length, last.historyCount)
+      assert.equal(last.results?.rows.filter((r) => !r.pending).length, last.historyCount)
+    }
+  }
+  for (const players of ['', '3', '17', '5.5', '5x', '04', 'Infinity']) {
+    assert.equal(demo(at, new URLSearchParams({ players })).club.standings.length, 6)
+  }
+})
+
 test('Mobile rivalry cards reproduce partnership lift and opponent form for 4 to 16 players', () => {
   for (const size of [4, 6, 16]) {
     const board = makeDemo(at, size)
