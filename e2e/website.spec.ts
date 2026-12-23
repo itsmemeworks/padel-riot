@@ -455,6 +455,28 @@ test('new samples fit in every supported language with the demo and live APIs id
           .map((el) => el.className)
       })
       expect(issues, lang + ' · ' + width).toEqual([])
+      if (width === 320) {
+        // A slower first load may show a wider fallback face until Anton arrives.
+        const wide = await page.addStyleTag({
+          content:
+            '.site-nav .brand span { font-family: Arial, sans-serif !important } .site-nav .top-open { letter-spacing: .035em }',
+        })
+        const crowded = await page.locator('.public-nav').evaluate((nav) => {
+          const tools = [
+            ...nav.querySelectorAll('.brand,.language-control,.site-git,.top-open,.hamburger'),
+          ]
+          return tools.some((el, i) => {
+            const b = el.getBoundingClientRect()
+            return (
+              b.left < 0 ||
+              b.right > innerWidth + 1 ||
+              (i > 0 && tools[i - 1].getBoundingClientRect().right > b.left + 1)
+            )
+          })
+        })
+        await wide.evaluate((el) => el.remove())
+        expect(crowded, lang + ' · compact navigation with fallback fonts').toBe(false)
+      }
     }
   }
   expect(js.some((url) => url.includes('/Demo-'))).toBe(false)

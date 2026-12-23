@@ -186,15 +186,33 @@
   .site-nav .hamburger {
     width: 34px;
   }
+  /* Give narrow screens a stacked wordmark while fonts load. The icon,
+     name, language picker, repository and app link all stay within reach. */
   .site .site-nav.public-nav .brand span {
-    font-size: 1.04rem;
+    font-size: 1rem;
+    line-height: 1.08;
+  }
+  .site .site-nav.public-nav .brand span i {
+    display: block;
+    letter-spacing: 0.08em;
   }
   .site-nav.public-nav .brand {
-    gap: 4px;
+    gap: 6px;
+    min-height: 44px;
   }
   .site .site-nav.public-nav .brand img {
-    width: 22px;
-    height: 22px;
+    width: 29px;
+    height: 29px;
+  }
+  .site-nav.public-nav .site-launch {
+    min-width: 0;
+  }
+  .site .site-nav.public-nav .top-open {
+    min-width: 0;
+    flex-shrink: 1;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.13;
   }
   .club-header .brand img,
   .setup-mast .brand img {
