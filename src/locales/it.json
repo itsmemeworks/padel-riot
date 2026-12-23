@@ -2322,5 +2322,7 @@
   "Create private link": "Crea link privato",
   "Member reconnected": "Giocatore ricollegato",
   "{0} is back on a new device.": "{0} è di nuovo qui con un nuovo dispositivo.",
-  "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Non hai più accesso ai tuoi dispositivi? Incolla il tuo link privato di recupero o chiedi a chi organizza un link monouso."
+  "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Non hai più accesso ai tuoi dispositivi? Incolla il tuo link privato di recupero o chiedi a chi organizza un link monouso.",
+  "Padel Riot couldn’t open.": "Non è stato possibile aprire Padel Riot.",
+  "Check your connection and try again. You can stay on this link.": "Controlla la connessione e riprova. Puoi usare lo stesso link."
 }

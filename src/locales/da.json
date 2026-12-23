@@ -2322,5 +2322,7 @@
   "Create private link": "Opret privat link",
   "Member reconnected": "Spiller tilsluttet igen",
   "{0} is back on a new device.": "{0} er tilbage på en ny enhed.",
-  "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Ingen enheder tilbage? Indsæt dit private gendannelseslink, eller bed arrangøren om et engangslink."
+  "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Ingen enheder tilbage? Indsæt dit private gendannelseslink, eller bed arrangøren om et engangslink.",
+  "Padel Riot couldn’t open.": "Padel Riot kunne ikke åbne.",
+  "Check your connection and try again. You can stay on this link.": "Tjek forbindelsen, og prøv igen. Du kan bruge det samme link."
 }

@@ -2322,5 +2322,7 @@
   "Create private link": "Luo yksityinen linkki",
   "Member reconnected": "Jäsen yhdistetty uudelleen",
   "{0} is back on a new device.": "{0} on taas mukana uudella laitteella.",
-  "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Etkö pääse millekään laitteelle? Liitä oma palautuslinkkisi tai pyydä järjestäjältä kertakäyttölinkki."
+  "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Etkö pääse millekään laitteelle? Liitä oma palautuslinkkisi tai pyydä järjestäjältä kertakäyttölinkki.",
+  "Padel Riot couldn’t open.": "Padel Riot ei avautunut.",
+  "Check your connection and try again. You can stay on this link.": "Tarkista yhteys ja yritä uudelleen. Voit käyttää samaa linkkiä."
 }

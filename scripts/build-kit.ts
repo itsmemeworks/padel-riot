@@ -109,6 +109,7 @@ for (const f of [
   'touch.png',
   'riot.webmanifest',
   'alerts.js',
+  'boot.js',
   'notices.txt',
   'reader/read.js',
   'reader/tesseract-core-lstm.js',
