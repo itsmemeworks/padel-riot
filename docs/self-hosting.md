@@ -33,13 +33,14 @@ export PORT=5198
 
 Replace the examples with your own values. Run from the project root so the process can read `dist/` and `migrations/`.
 
-| Variable            | Default                                      | Purpose                                                                                                                               |
-| ------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `PORT`              | `5198`                                       | Internal Node listener                                                                                                                |
-| `HOST`              | `127.0.0.1`                                  | Bind address. Keep it on loopback behind a local reverse proxy.                                                                       |
-| `RIOT_ORIGIN`       | `http://127.0.0.1:5198` with the chosen port | Exact browser origin including any non-standard public port. No path, query or fragment. HTTPS is required away from loopback.        |
-| `RIOT_DATA`         | `./data`                                     | Private, persistent directory for `riot.sqlite`, SQLite sidecars and `host.json`. Put this outside the checkout for a shared install. |
-| `RIOT_PUSH_CONTACT` | The HTTPS origin when configured             | A `mailto:` address or HTTPS URL used when generating the push configuration. No push keys are created on plain loopback by default.  |
+| Variable               | Default                                      | Purpose                                                                                                                               |
+| ---------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `5198`                                       | Internal Node listener                                                                                                                |
+| `HOST`                 | `127.0.0.1`                                  | Bind address. Keep it on loopback behind a local reverse proxy.                                                                       |
+| `RIOT_ORIGIN`          | `http://127.0.0.1:5198` with the chosen port | Exact browser origin including any non-standard public port. No path, query or fragment. HTTPS is required away from loopback.        |
+| `RIOT_TRUSTED_PROXIES` | Empty                                        | Optional comma-separated list of the exact IPv4 or IPv6 addresses of your reverse proxies.                                            |
+| `RIOT_DATA`            | `./data`                                     | Private, persistent directory for `riot.sqlite`, SQLite sidecars and `host.json`. Put this outside the checkout for a shared install. |
+| `RIOT_PUSH_CONTACT`    | The HTTPS origin when configured             | A `mailto:` address or HTTPS URL used when generating the push configuration. No push keys are created on plain loopback by default.  |
 
 The optional `RIOT_ARCHIVE_MB` setting gives each squad its own [storage allowance](archives.md#set-an-optional-budget). Leave it unset to use the host’s available capacity.
 
@@ -49,7 +50,9 @@ The optional `RIOT_ARCHIVE_MB` setting gives each squad its own [storage allowan
 - A player can reopen the last squad offline after visiting it online. The browser keeps the public app files and a read-only list of up to four upcoming bookings, including the court, time and selected players’ names. Sign out on the device to clear its list. A device that is signed out remotely clears the list when it next connects. On shared devices, sign out before handing the device over. Private browsing, storage limits or a separate access gateway can prevent offline use.
 - Use a dedicated origin to isolate cookies and the root-scoped service worker. Keep `/api/riot` responses out of caches and allow read requests lasting at least 15 seconds.
 - Use any additional private access gate consistently for all players. The standalone landing page and sample demo are visible to anyone who can reach the host. Real setup, membership and device linking still require the relevant credentials.
-- The server uses the immediate connection address for rate limiting. With a single proxy, users share a limit of 30 entry operations and 350 other writes per minute. Scope this deployment to a small beta.
+- By default the server counts requests by connection address and ignores forwarded addresses. The limits are 30 entry operations and 350 other writes per address per minute. Behind one reverse proxy, all players would share those limits.
+- If your reverse proxy runs on the same machine and connects to Node over IPv4 loopback, set `RIOT_TRUSTED_PROXIES=127.0.0.1`. Add `,::1` only if it also uses IPv6 loopback. Keep the listener private and trust only hosts you control. Leave the setting empty if other users on that machine can reach Node directly.
+- Configure the outermost proxy to overwrite `X-Forwarded-For` with the connection address it sees. Each subsequent trusted proxy should append its immediate peer. Node [reads the list from the right](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Forwarded-For#selecting_an_ip_address) and stops at the first untrusted address. Missing or invalid hops fall back to the connection address. Names, wildcards and address ranges in the setting prevent startup.
 - Run one instance with local, durable disk. If using a process manager, set its working directory, environment and unprivileged service user explicitly.
 
 ## 3. Create the first squad
