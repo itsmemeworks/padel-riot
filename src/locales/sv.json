@@ -2324,5 +2324,17 @@
   "{0} is back on a new device.": "{0} är tillbaka på en ny enhet.",
   "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Ingen enhet kvar? Klistra in din privata återställningslänk eller be arrangören om en engångslänk.",
   "Padel Riot couldn’t open.": "Det gick inte att öppna Padel Riot.",
-  "Check your connection and try again. You can stay on this link.": "Kolla uppkopplingen och försök igen. Du kan använda samma länk."
+  "Check your connection and try again. You can stay on this link.": "Kolla uppkopplingen och försök igen. Du kan använda samma länk.",
+  "You win.": "Ni vann!",
+  "Best of three?": "Bäst av tre?",
+  "That lob was definitely on purpose.": "Den lobben var helt klart meningen.",
+  "Straight back on the group chat, then.": "Då var det dags för gruppchatten igen.",
+  "Both sides will remember winning.": "Båda lagen kommer att minnas att de vann.",
+  "Send it to the group chat": "Skicka till gruppchatten",
+  "Winners": "Vinnare",
+  "What changed": "Det här ändrades",
+  "No change in the standings.": "Oförändrad tabell.",
+  "Winning run ends at {0}": "Segersviten stannar på {0}",
+  "Losing run ends at {0}": "Förlustsviten stannar på {0}",
+  "Up from #{0} to #{1}": "Från plats {0} till {1}"
 }

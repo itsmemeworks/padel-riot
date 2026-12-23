@@ -2324,5 +2324,17 @@
   "{0} is back on a new device.": "{0} è di nuovo qui con un nuovo dispositivo.",
   "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Non hai più accesso ai tuoi dispositivi? Incolla il tuo link privato di recupero o chiedi a chi organizza un link monouso.",
   "Padel Riot couldn’t open.": "Non è stato possibile aprire Padel Riot.",
-  "Check your connection and try again. You can stay on this link.": "Controlla la connessione e riprova. Puoi usare lo stesso link."
+  "Check your connection and try again. You can stay on this link.": "Controlla la connessione e riprova. Puoi usare lo stesso link.",
+  "You win.": "Avete vinto.",
+  "Best of three?": "Al meglio delle tre?",
+  "That lob was definitely on purpose.": "Quel pallonetto era voluto. Sicuro.",
+  "Straight back on the group chat, then.": "Si torna subito nella chat di gruppo, allora.",
+  "Both sides will remember winning.": "Entrambe le coppie ricorderanno di aver vinto.",
+  "Send it to the group chat": "Invia alla chat di gruppo",
+  "Winners": "Vincitori",
+  "What changed": "Cos’è cambiato",
+  "No change in the standings.": "La classifica non cambia.",
+  "Winning run ends at {0}": "Si ferma a {0} la serie di vittorie",
+  "Losing run ends at {0}": "Si ferma a {0} la serie di sconfitte",
+  "Up from #{0} to #{1}": "Sale dal {0}º al {1}º posto"
 }

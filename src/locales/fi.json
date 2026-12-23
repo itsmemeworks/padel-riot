@@ -2324,5 +2324,17 @@
   "{0} is back on a new device.": "{0} on taas mukana uudella laitteella.",
   "Lost every device? Paste your private recovery link or ask your organiser for a one-time link.": "Etkö pääse millekään laitteelle? Liitä oma palautuslinkkisi tai pyydä järjestäjältä kertakäyttölinkki.",
   "Padel Riot couldn’t open.": "Padel Riot ei avautunut.",
-  "Check your connection and try again. You can stay on this link.": "Tarkista yhteys ja yritä uudelleen. Voit käyttää samaa linkkiä."
+  "Check your connection and try again. You can stay on this link.": "Tarkista yhteys ja yritä uudelleen. Voit käyttää samaa linkkiä.",
+  "You win.": "Voititte!",
+  "Best of three?": "Paras kolmesta?",
+  "That lob was definitely on purpose.": "Se lobbi oli aivan varmasti tarkoituksella.",
+  "Straight back on the group chat, then.": "Siispä takaisin ryhmäkeskusteluun.",
+  "Both sides will remember winning.": "Kumpikin pari muistaa voittaneensa.",
+  "Send it to the group chat": "Lähetä ryhmäkeskusteluun",
+  "Winners": "Voittajat",
+  "What changed": "Mikä muuttui",
+  "No change in the standings.": "Sijoitukset eivät muuttuneet.",
+  "Winning run ends at {0}": "Voittoputki päättyi {0} voittoon",
+  "Losing run ends at {0}": "Tappioputki päättyi {0} tappioon",
+  "Up from #{0} to #{1}": "Nousi sijalta {0} sijalle {1}"
 }

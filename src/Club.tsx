@@ -1,3 +1,4 @@
+import { Finish, useFinish } from './Finish'
 import { Unlock } from './Unlock'
 import { FormHint } from './FormHint'
 import { NewPoll, PollPage, PollClosed } from './FindGame'
@@ -541,6 +542,15 @@ export default function Club(props: ClubProps) {
       setDraw({ r, offset: 0 })
     },
   }
+  const finish = useFinish(
+    props,
+    !!flying ||
+      busy ||
+      ['kickoff', 'welcome', 'start', 'book', 'edit', 'style', 'history', 'wrapped'].includes(section),
+  )
+  useEffect(() => {
+    if (finish.game) setMsg((previous) => (previous?.bad ? previous : undefined))
+  }, [finish.game?.id])
   const unseen = g.notices.filter((n) => !n.read.includes(me)).length
   return (
     <Session.Provider value={ctx}>
@@ -657,16 +667,19 @@ export default function Club(props: ClubProps) {
             </main>
           </div>
         )}
-        {!flying && <FormHint />}
+        {finish.game && <Finish key={finish.game.id} game={finish.game} close={finish.close} />}
+        {!flying && !finish.game && <FormHint />}
         <Unlock
+          result={finish.game?.id}
           key={g.id + ':' + me}
           paused={
             !!flying ||
+            finish.holding ||
             !!msg ||
             ['book', 'chat', 'edit', 'wrapped', 'style', 'history'].includes(section)
           }
         />
-        {msg && (
+        {msg && !finish.game && (
           <div role={msg.bad ? 'alert' : 'status'}>
             <button
               type="button"
