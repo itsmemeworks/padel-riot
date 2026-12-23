@@ -1419,7 +1419,6 @@
   "A locked match cannot be rescheduled. Cancel it if the booking changed.": "Ein festgelegtes Spiel lässt sich nicht verschieben. Sag es ab, wenn sich die Buchung geändert hat.",
   "{0} · {1} at {2}": "{0} · {1} um {2}",
   "Only the organiser can remove a locked match.": "Nur die Gruppenleitung kann ein festgelegtes Spiel entfernen.",
-  "A Cup fixture cannot be removed once it is reserved. Close the season first.": "Ein reserviertes Pokalspiel kann nicht entfernt werden. Beende zuerst die Saison.",
   "Result removed": "Ergebnis entfernt",
   "Match cancelled": "Spiel abgesagt",
   "{0} removed {1} · {2}.": "{0} hat {1} · {2} entfernt.",
@@ -2306,5 +2305,17 @@
   "Anyone with a valid squad invite can see player photos.": "Wer eine gültige Gruppeneinladung hat, kann die Spielerfotos sehen.",
   "Cancel Cup booking": "Pokalbuchung absagen",
   "Return this match to the Cup and notify the squad? Your court reservation won’t change.": "Dieses Pokalspiel wieder freigeben und die Gruppe informieren? Deine Platzbuchung bleibt bestehen.",
-  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Verleg den Termin und behalte die Auslosung und Zusagen. Wir sagen der Gruppe Bescheid, damit alle prüfen können, ob sie noch dabei sind."
+  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Verleg den Termin und behalte die Auslosung und Zusagen. Wir sagen der Gruppe Bescheid, damit alle prüfen können, ob sie noch dabei sind.",
+  "Cup decision": "Pokalentscheidung",
+  "Cup decisions": "Pokalentscheidungen",
+  "{0} set the score to {1}.": "{0} hat das Ergebnis auf {1} gesetzt.",
+  "{0} voided {1} on {2}.": "{0} hat das {1} vom {2} gestrichen.",
+  "Previously {0}": "Vorher {0}",
+  "Suggested score · {0}": "Vorschlag · {0}",
+  "Settle Cup score": "Pokalergebnis festlegen",
+  "Your decision updates the standings straight away. Everyone can see who changed the result.": "Deine Entscheidung aktualisiert die Tabelle sofort. Alle sehen, wer das Ergebnis geändert hat.",
+  "Void Cup result": "Pokalergebnis streichen",
+  "This permanently removes the match from the standings. A finished Cup will stay closed and lose its title.": "Das Spiel wird endgültig aus der Tabelle gestrichen. Ein beendeter Pokal bleibt geschlossen und verliert seinen Sieger.",
+  "Confirm new score": "Neues Ergebnis bestätigen",
+  "Confirm void": "Streichung bestätigen"
 }

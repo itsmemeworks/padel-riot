@@ -151,6 +151,7 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
   const season = [
     'cup',
     'closeCup',
+    'resolveCup',
     'retire',
     'lock',
     'answer',

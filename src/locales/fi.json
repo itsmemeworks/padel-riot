@@ -1419,7 +1419,6 @@
   "A locked match cannot be rescheduled. Cancel it if the booking changed.": "Vahvistettua ottelua ei voi siirtää. Peru se, jos varaus muuttui.",
   "{0} · {1} at {2}": "{0} · {1} klo {2}",
   "Only the organiser can remove a locked match.": "Vain järjestäjä voi poistaa vahvistetun ottelun.",
-  "A Cup fixture cannot be removed once it is reserved. Close the season first.": "Varattua cup-ottelua ei voi poistaa. Päätä ensin kausi.",
   "Result removed": "Tulos poistettu",
   "Match cancelled": "Ottelu peruttu",
   "{0} removed {1} · {2}.": "{0} poisti ottelun {1} · {2}.",
@@ -2306,5 +2305,17 @@
   "Anyone with a valid squad invite can see player photos.": "Pelaajien kuvat näkyvät kaikille, joilla on voimassa oleva ryhmäkutsu.",
   "Cancel Cup booking": "Peru cup-varaus",
   "Return this match to the Cup and notify the squad? Your court reservation won’t change.": "Palautetaanko ottelu pelaamattomiin cup-peleihin ja ilmoitetaanko siitä porukalle? Kenttävarauksesi ei muutu.",
-  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Siirrä päivää, niin arvonta ja vastaukset säilyvät. Ilmoitamme porukalle, jotta kaikki voivat tarkistaa, pääsevätkö vielä mukaan."
+  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Siirrä päivää, niin arvonta ja vastaukset säilyvät. Ilmoitamme porukalle, jotta kaikki voivat tarkistaa, pääsevätkö vielä mukaan.",
+  "Cup decision": "Cup-päätös",
+  "Cup decisions": "Cup-päätökset",
+  "{0} set the score to {1}.": "{0} vahvisti tulokseksi {1}.",
+  "{0} voided {1} on {2}.": "{0} mitätöi tuloksen {1} pelipäivältä {2}.",
+  "Previously {0}": "Aiemmin {0}",
+  "Suggested score · {0}": "Ehdotettu tulos · {0}",
+  "Settle Cup score": "Ratkaise cup-tulos",
+  "Your decision updates the standings straight away. Everyone can see who changed the result.": "Sarjataulukko päivittyy heti. Kaikki näkevät, kuka muutti tuloksen.",
+  "Void Cup result": "Mitätöi cup-tulos",
+  "This permanently removes the match from the standings. A finished Cup will stay closed and lose its title.": "Ottelu poistetaan taulukosta pysyvästi. Päättynyt cup pysyy suljettuna ja mestaruus perutaan.",
+  "Confirm new score": "Vahvista uusi tulos",
+  "Confirm void": "Vahvista mitätöinti"
 }

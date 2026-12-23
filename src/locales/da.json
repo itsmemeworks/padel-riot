@@ -1419,7 +1419,6 @@
   "A locked match cannot be rescheduled. Cancel it if the booking changed.": "En låst kamp kan ikke flyttes. Aflys den, hvis bookingen er ændret.",
   "{0} · {1} at {2}": "{0} · {1} kl. {2}",
   "Only the organiser can remove a locked match.": "Kun arrangøren kan fjerne en låst kamp.",
-  "A Cup fixture cannot be removed once it is reserved. Close the season first.": "En reserveret pokalkamp kan ikke fjernes. Afslut sæsonen først.",
   "Result removed": "Resultat fjernet",
   "Match cancelled": "Kamp aflyst",
   "{0} removed {1} · {2}.": "{0} fjernede {1} · {2}.",
@@ -2306,5 +2305,17 @@
   "Anyone with a valid squad invite can see player photos.": "Alle med en gyldig invitation til gruppen kan se spillernes billeder.",
   "Cancel Cup booking": "Aflys pokalkampen",
   "Return this match to the Cup and notify the squad? Your court reservation won’t change.": "Skal kampen tilbage blandt de uspillede pokalkampe, og skal holdet have besked? Din banebooking ændres ikke.",
-  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Flyt datoen, og behold lodtrækningen og svarene. Vi giver holdet besked, så alle kan tjekke, om de stadig kan spille."
+  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Flyt datoen, og behold lodtrækningen og svarene. Vi giver holdet besked, så alle kan tjekke, om de stadig kan spille.",
+  "Cup decision": "Pokalafgørelse",
+  "Cup decisions": "Pokalafgørelser",
+  "{0} set the score to {1}.": "{0} har sat resultatet til {1}.",
+  "{0} voided {1} on {2}.": "{0} har annulleret resultatet {1} fra {2}.",
+  "Previously {0}": "Tidligere {0}",
+  "Suggested score · {0}": "Foreslået resultat · {0}",
+  "Settle Cup score": "Afgør pokalresultatet",
+  "Your decision updates the standings straight away. Everyone can see who changed the result.": "Stillingen opdateres med det samme. Alle kan se, hvem der ændrede resultatet.",
+  "Void Cup result": "Annuller pokalresultat",
+  "This permanently removes the match from the standings. A finished Cup will stay closed and lose its title.": "Kampen fjernes permanent fra stillingen. En afsluttet pokalturnering forbliver lukket, og titlen trækkes tilbage.",
+  "Confirm new score": "Bekræft nyt resultat",
+  "Confirm void": "Bekræft annullering"
 }

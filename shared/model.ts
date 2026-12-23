@@ -44,6 +44,7 @@ export type Review = {
   approved: ID[]
   change?: { by: ID; at: number; score: Score; approved: ID[] }
   acceptedAt?: number
+  settledByOrganiser?: true
 }
 export type Prediction = { winner: 0 | 1 | 2; sets: [number, number] }
 export type PickKind =
@@ -132,7 +133,19 @@ export type Game = Booking & {
   // Server-only read boundary after the actual post has been erased.
   seenFloor?: Record<ID, string>
 }
+// Keep the reason for a changed table with the season, even when a void
+// releases the fixture and it disappears from match history.
+export type CupDecision = {
+  game: ID
+  day: string
+  at: number
+  by: ID
+  before: string
+  challenge?: string
+  after?: string
+}
 export type Cup = {
+  decisions?: CupDecision[]
   id: ID
   title: string
   format: 'mini' | 'full'

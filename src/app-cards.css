@@ -964,3 +964,27 @@
   border-radius: 16px;
   gap: 6px;
 }
+
+.cup-resolution > button.plain {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 44px;
+}
+.cup-resolution > button svg:last-child {
+  margin-inline-start: auto;
+}
+.cup-resolution > button[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.cup-resolution .score-editor + button {
+  margin-top: 1rem;
+}
+.cup-decision {
+  display: grid;
+  gap: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.cup-decision + .cup-decision {
+  border-top: 1px solid var(--edge);
+  padding-top: 1rem;
+}

@@ -1419,7 +1419,6 @@
   "A locked match cannot be rescheduled. Cancel it if the booking changed.": "No se puede cambiar la fecha de un partido cerrado. Cancélalo si ha cambiado la reserva.",
   "{0} · {1} at {2}": "{0} · {1} en {2}",
   "Only the organiser can remove a locked match.": "Solo el organizador puede eliminar un partido cerrado.",
-  "A Cup fixture cannot be removed once it is reserved. Close the season first.": "No se puede eliminar una cita reservada para la Copa. Cierra primero la temporada.",
   "Result removed": "Resultado eliminado",
   "Match cancelled": "Partido cancelado",
   "{0} removed {1} · {2}.": "{0} ha eliminado el partido del {1} · {2}.",
@@ -2306,5 +2305,17 @@
   "Anyone with a valid squad invite can see player photos.": "Quien tenga una invitación válida al grupo puede ver las fotos de los jugadores.",
   "Cancel Cup booking": "Cancelar reserva de Copa",
   "Return this match to the Cup and notify the squad? Your court reservation won’t change.": "¿Devolvemos este partido a los pendientes de la Copa y avisamos al grupo? La reserva de la pista no cambiará.",
-  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Cambia la fecha sin perder el sorteo ni las respuestas. Avisaremos al grupo para que todos comprueben si siguen disponibles."
+  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Cambia la fecha sin perder el sorteo ni las respuestas. Avisaremos al grupo para que todos comprueben si siguen disponibles.",
+  "Cup decision": "Decisión de Copa",
+  "Cup decisions": "Decisiones de Copa",
+  "{0} set the score to {1}.": "{0} fijó el resultado en {1}.",
+  "{0} voided {1} on {2}.": "{0} anuló el {1} del {2}.",
+  "Previously {0}": "Antes, {0}",
+  "Suggested score · {0}": "Resultado propuesto · {0}",
+  "Settle Cup score": "Resolver resultado de Copa",
+  "Your decision updates the standings straight away. Everyone can see who changed the result.": "La clasificación se actualiza al instante. Todos verán quién cambió el resultado.",
+  "Void Cup result": "Anular resultado de Copa",
+  "This permanently removes the match from the standings. A finished Cup will stay closed and lose its title.": "El partido se retira para siempre de la clasificación. Si la Copa terminó, quedará cerrada y sin campeón.",
+  "Confirm new score": "Confirmar nuevo resultado",
+  "Confirm void": "Confirmar anulación"
 }

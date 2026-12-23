@@ -1419,7 +1419,6 @@
   "A locked match cannot be rescheduled. Cancel it if the booking changed.": "Não podes mudar a hora de um jogo fechado. Cancela-o se a reserva mudou.",
   "{0} · {1} at {2}": "{0} · {1} em {2}",
   "Only the organiser can remove a locked match.": "Só o organizador pode remover um jogo fechado.",
-  "A Cup fixture cannot be removed once it is reserved. Close the season first.": "Não podes remover um jogo da Taça já reservado. Encerra primeiro a época.",
   "Result removed": "Resultado removido",
   "Match cancelled": "Jogo cancelado",
   "{0} removed {1} · {2}.": "{0} removeu o jogo de {1} · {2}.",
@@ -2306,5 +2305,17 @@
   "Anyone with a valid squad invite can see player photos.": "Quem tiver um convite válido para o grupo pode ver as fotos dos jogadores.",
   "Cancel Cup booking": "Cancelar reserva da Taça",
   "Return this match to the Cup and notify the squad? Your court reservation won’t change.": "Voltar a pôr este jogo da Taça por disputar e avisar o grupo? A reserva do campo não muda.",
-  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Muda a data sem perder o sorteio e as respostas. Avisamos o grupo para todos verem se ainda podem jogar."
+  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Muda a data sem perder o sorteio e as respostas. Avisamos o grupo para todos verem se ainda podem jogar.",
+  "Cup decision": "Decisão da Taça",
+  "Cup decisions": "Decisões da Taça",
+  "{0} set the score to {1}.": "{0} fixou o resultado em {1}.",
+  "{0} voided {1} on {2}.": "{0} anulou o {1} de {2}.",
+  "Previously {0}": "Antes, {0}",
+  "Suggested score · {0}": "Resultado sugerido · {0}",
+  "Settle Cup score": "Decidir resultado da Taça",
+  "Your decision updates the standings straight away. Everyone can see who changed the result.": "A classificação muda de imediato. Todos vão ver quem alterou o resultado.",
+  "Void Cup result": "Anular resultado da Taça",
+  "This permanently removes the match from the standings. A finished Cup will stay closed and lose its title.": "O jogo sai de vez da classificação. Se a Taça já terminou, fica encerrada e sem vencedor.",
+  "Confirm new score": "Confirmar novo resultado",
+  "Confirm void": "Confirmar anulação"
 }
