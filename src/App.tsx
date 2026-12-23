@@ -11,7 +11,7 @@ import { InstallGuide } from './InstallGuide'
 import { CreateSquad, RecoveryStep } from './Setup'
 import { FeatureTour } from './Highlights'
 import { cloud } from './edition'
-import { name } from './display.js'
+import { active, name } from './display.js'
 import { Brand, Share } from './ui.js'
 import { deepUrl, Problem, request } from './api'
 import { goto, replaceRoute } from './navigation'
@@ -58,7 +58,7 @@ export function Gateway({ children }: { children: ReactNode }) {
     </main>
   )
 }
-let sensitive: { id: string; url: string } | undefined
+let sensitive: { id: string; url: string; reminder?: string } | undefined
 function Launcher({ route }: { route: string }) {
   const [lobby, setLobby] = useState<Lobby>(),
     [link, setLink] = useState(
@@ -104,7 +104,12 @@ function Launcher({ route }: { route: string }) {
           },
           '?sync=2',
         )
-        if (r.token) sensitive = { id: deep.group, url: deepUrl(deep.group, 'recovery', r.token.value) }
+        if (r.token)
+          sensitive = {
+            id: deep.group,
+            reminder: r.token.reminder,
+            url: deepUrl(deep.group, 'recovery', r.token.value),
+          }
         // A returning organiser needs the replacement key, not another setup or invite.
         replaceRoute('s/' + deep.group)
       } else setError(tr('Paste the entire invite, setup or device link.'))
@@ -183,7 +188,7 @@ function Launcher({ route }: { route: string }) {
         onCreate={async (club, code, shareUsage) => {
           const r = await request({ op: 'create', data: { ...club, setup: code }, shareUsage })
           const id = r.board!.group.id
-          sensitive = { id, url: deepUrl(id, 'recovery', r.token!.value) }
+          sensitive = { id, reminder: r.token!.reminder, url: deepUrl(id, 'recovery', r.token!.value) }
           replaceRoute('s/' + id + '/welcome')
         }}
       />
@@ -338,7 +343,7 @@ function Live({ id, path }: { id: string; path: string }) {
   const [online, connection] = useState(true),
     [retry, bump] = useState(0),
     [, setTick] = useState(0)
-  const [recovery, setRecovery] = useState(() => (sensitive?.id === id ? sensitive.url : ''))
+  const [recovery, setRecovery] = useState(() => (sensitive?.id === id ? sensitive : undefined))
   const ref = useRef<Board | undefined>(undefined),
     delta = useRef(0)
   // Opening a profile from a fixture keeps the underlying match and any unsent draft
@@ -504,7 +509,8 @@ function Live({ id, path }: { id: string; path: string }) {
           bump((x) => x + 1)
         }
       }
-      if (r.token?.kind === 'recovery') setRecovery(deepUrl(id, 'recovery', r.token.value))
+      if (r.token?.kind === 'recovery')
+        setRecovery({ id, reminder: r.token.reminder, url: deepUrl(id, 'recovery', r.token.value) })
       return r
     } catch (e) {
       if (e instanceof Problem && e.code === 'access') denied(true)
@@ -581,18 +587,27 @@ function Live({ id, path }: { id: string; path: string }) {
         )}
       </Gateway>
     )
-  if (path === 'welcome' && board.me === board.group.owner)
+  const revisit = path === 'save-link'
+  const saved = async () => {
+    if (recovery?.reminder) await run({ op: 'savedRecovery', stamp: recovery.reminder })
+  }
+  if ((path === 'welcome' || revisit) && board.me === board.group.owner)
     return (
       <RecoveryStep
         club={{
           name: board.group.name,
           admin: name(board.group, board.me),
+          memberCount: active(board.group).length,
           settings: board.group.settings,
         }}
-        link={recovery}
+        key={recovery?.reminder ?? 'empty'}
+        link={recovery?.url ?? ''}
+        revisit={revisit}
+        savedBefore={!board.recoveryReminder && !recovery}
+        onSaved={saved}
         next={() => {
-          setRecovery('')
-          replaceRoute('s/' + id + '/kickoff')
+          setRecovery(undefined)
+          replaceRoute('s/' + id + (revisit ? '' : '/kickoff'))
         }}
         refresh={async () => {
           await run({ op: 'issue', kind: 'recovery' })
@@ -616,11 +631,20 @@ function Live({ id, path }: { id: string; path: string }) {
                 'If you lose your last device, this is how you get back in. Anyone with this link can become the organiser. Save it in your password manager and keep it out of the group chat.',
               )}
         </p>
-        <Share copy text={recovery} label={tr('Copy recovery link')} />
+        <Share
+          copy
+          text={recovery.url}
+          label={tr('Copy recovery link')}
+          onSaved={() => {
+            void saved().catch(() => {
+              /* Home keeps the reminder until a save is confirmed. */
+            })
+          }}
+        />
         <button
           className="btn primary"
           onClick={() => {
-            setRecovery('')
+            setRecovery(undefined)
           }}
         >
           {tr('Continue')}

@@ -2336,5 +2336,8 @@
   "No change in the standings.": "Le classement ne bouge pas.",
   "Winning run ends at {0}": "Fin de la série de {0} victoires",
   "Losing run ends at {0}": "Fin de la série de {0} défaites",
-  "Up from #{0} to #{1}": "Passe de la place {0} à la place {1}"
+  "Up from #{0} to #{1}": "Passe de la place {0} à la place {1}",
+  "Back to Home": "Retour à l’accueil",
+  "Remind me on Home": "Me le rappeler à l’accueil",
+  "Save your private link": "Enregistre ton lien privé"
 }

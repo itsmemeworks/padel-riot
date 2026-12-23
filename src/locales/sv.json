@@ -2336,5 +2336,8 @@
   "No change in the standings.": "Oförändrad tabell.",
   "Winning run ends at {0}": "Segersviten stannar på {0}",
   "Losing run ends at {0}": "Förlustsviten stannar på {0}",
-  "Up from #{0} to #{1}": "Från plats {0} till {1}"
+  "Up from #{0} to #{1}": "Från plats {0} till {1}",
+  "Back to Home": "Tillbaka till start",
+  "Remind me on Home": "Påminn mig på startsidan",
+  "Save your private link": "Spara din privata länk"
 }

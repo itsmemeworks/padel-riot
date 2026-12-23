@@ -79,6 +79,8 @@ type State = Sample & {
   invite?: Credential
   links?: Record<ID, Credential>
   recovery?: string
+  // Identifies this particular reminder only. No part of the private link is echoed on reload.
+  recoveryReminder?: ID
   reconnect?: Record<ID, Credential>
   organiserReset?: Credential
   memberKeys?: Record<ID, string>
@@ -145,6 +147,7 @@ const input = z.discriminatedUnion('op', [
   z.object({ op: z.literal('join'), ...base, token, name: nickname }).strict(),
   z.object({ op: z.literal('device'), ...base, token }).strict(),
   z.object({ op: z.literal('recover'), ...base, token }).strict(),
+  z.object({ op: z.literal('savedRecovery'), ...base, stamp: uuid }).strict(),
   z.object({ op: z.literal('reconnect'), ...base, player: id, cancel: z.boolean().optional() }).strict(),
   z
     .object({ op: z.literal('action'), ...base, action: move, revision: z.number().int().positive() })
@@ -343,6 +346,7 @@ function snapshot(
     now,
     revision: rev,
     hasBackup: !owner && !!s.memberKeys?.[d.player],
+    recoveryReminder: owner ? s.recoveryReminder : undefined,
     usageSharing: owner && rt.reportUsage && !rt.publicBeta ? !!s.reporting : undefined,
     space: owner ? s.archive?.space : undefined,
     host: owner && !rt.publicBeta ? { version, api: protocol } : undefined,
@@ -506,6 +510,7 @@ async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }
         : undefined,
     privateKey: await crypto.subtle.exportKey('jwk', pair.privateKey),
     recovery: await digest(recovery),
+    recoveryReminder: uid(),
   }
   const portrait = a.data.photo
   if (portrait) {
@@ -532,7 +537,10 @@ async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }
   )
   await report?.()
   return json(
-    { ...snapshot(s, session, 1, at, rt), token: { kind: 'recovery', value: recovery } },
+    {
+      ...snapshot(s, session, 1, at, rt),
+      token: { kind: 'recovery', value: recovery, reminder: s.recoveryReminder },
+    },
     201,
     cookie(id, key, rt),
   )
@@ -705,6 +713,7 @@ async function update(
           if (me === g.owner) {
             delete s.organiserReset
             s.recovery = await digest(k)
+            s.recoveryReminder = uid()
             delete s.handover
             delete s.invite
             s.requests = []
@@ -713,7 +722,11 @@ async function update(
             s.memberKeys[me] = await digest(k)
             if (s.handover?.to === me) delete s.handover
           }
-          reply.token = { kind: 'recovery', value: k }
+          reply.token = {
+            kind: 'recovery',
+            value: k,
+            reminder: me === g.owner ? s.recoveryReminder : undefined,
+          }
         }
         requireOK(
           s.devices.filter((other) => other.player === me).length < 8,
@@ -960,6 +973,11 @@ async function update(
           )
           break
         }
+        case 'savedRecovery': {
+          owner()
+          if (s.recoveryReminder === a.stamp) delete s.recoveryReminder
+          break
+        }
         case 'issue': {
           if (a.kind === 'invite') {
             owner()
@@ -986,7 +1004,8 @@ async function update(
             owner()
             delete s.organiserReset
             s.recovery = digestKey
-            reply.token = { kind: 'recovery', value: key }
+            s.recoveryReminder = uid()
+            reply.token = { kind: 'recovery', value: key, reminder: s.recoveryReminder }
             break
           }
           const until = at + (a.kind === 'invite' ? 48 * HOUR : 10 * 60_000)
@@ -1082,7 +1101,12 @@ async function update(
           s.requests = []
           const k = secret()
           s.recovery = await digest(k)
-          reply.token = { kind: 'recovery', value: k }
+          s.recoveryReminder = uid()
+          reply.token = {
+            kind: 'recovery',
+            value: k,
+            reminder: me === g.owner ? s.recoveryReminder : undefined,
+          }
           notify(g, 'New organiser', message('{0} took over from {1}.', name(g, me), name(g, old)), at)
           break
         }

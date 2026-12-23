@@ -2336,5 +2336,8 @@
   "No change in the standings.": "Die Tabelle bleibt gleich.",
   "Winning run ends at {0}": "Siegesserie endet nach {0} Spielen",
   "Losing run ends at {0}": "Niederlagenserie endet nach {0} Spielen",
-  "Up from #{0} to #{1}": "Von Platz {0} auf Platz {1}"
+  "Up from #{0} to #{1}": "Von Platz {0} auf Platz {1}",
+  "Back to Home": "Zurück zur Startseite",
+  "Remind me on Home": "Auf der Startseite erinnern",
+  "Save your private link": "Speichere deinen privaten Link"
 }

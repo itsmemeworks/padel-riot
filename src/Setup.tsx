@@ -33,7 +33,13 @@ import { SetupCode } from './SetupCode'
 import { invitation } from './InviteTools'
 import { Brand, Share, Toggle, Burst, download, counted } from './ui'
 
-type ClubCard = { name: string; admin: string; settings: Preferences; photo?: string }
+type ClubCard = {
+  memberCount?: number
+  name: string
+  admin: string
+  settings: Preferences
+  photo?: string
+}
 type PracticeProps = { demo?: boolean; demoExit?: '#install' }
 type StepProps = PracticeProps & { club: ClubCard }
 const stages = () => [tr('Squad'), tr('Court'), tr('Rules'), shortLabel('Recovery'), tr('Invite')]
@@ -46,13 +52,17 @@ function ClubPass({ club, ready }: StepProps & { ready: boolean }) {
     settings: { venue, capacity },
   } = club
   return (
-    <aside className="setup-pass" aria-label={tr('Squad preview')}>
+    <aside className="setup-pass" aria-label={ready ? tr('Squad live') : tr('Squad preview')}>
       <div className="pass-banner">
         <span>
           <span className="pass-light" />
           {ready ? tr('Squad live') : tr('Squad preview')}
         </span>
-        <span>{capacity ? '01 / ' + String(capacity).padStart(2, '0') : tr('No squad size limit')}</span>
+        <span>
+          {capacity
+            ? String(club.memberCount ?? 1).padStart(2, '0') + ' / ' + String(capacity).padStart(2, '0')
+            : tr('No squad size limit')}
+        </span>
       </div>
       <div className="pass-title">
         <strong className={name.length > 24 ? 'long' : name.length > 13 ? 'medium' : ''}>
@@ -154,7 +164,7 @@ function SetupFrame({
           </div>
         </div>
         <div className="setup-preview">
-          <ClubPass club={club} ready={step > 3 && !demo} />
+          <ClubPass club={club} ready={(step > 3 || club.memberCount !== undefined) && !demo} />
           {step > 0 && <FeatureTour key={step} start={step - 1} />}
         </div>
       </div>
@@ -576,20 +586,44 @@ export function CreateSquad({
 export function RecoveryStep({
   club,
   link,
+  revisit = false,
+  savedBefore = false,
+  onSaved,
   refresh,
   next,
   demo = false,
   demoExit,
-}: StepProps & { link: string; next: () => void; refresh?: () => Promise<void> }) {
-  const [saved, mark] = useState(false),
+}: StepProps & {
+  link: string
+  revisit?: boolean
+  savedBefore?: boolean
+  onSaved?: () => Promise<void>
+  next: () => void
+  refresh?: () => Promise<void>
+}) {
+  const [saved, mark] = useState(savedBefore),
+    [downloaded, setDownloaded] = useState(false),
     [busy, wait] = useState(false),
     [error, fail] = useState('')
+  async function confirmSave() {
+    if (busy || saved) return
+    wait(true)
+    fail('')
+    try {
+      await onSaved?.()
+      mark(true)
+    } catch (e) {
+      fail(problemText((e as Error).message))
+    } finally {
+      wait(false)
+    }
+  }
   return (
-    <SetupFrame club={club} step={4} demo={demo} exit={demoExit}>
+    <SetupFrame club={club} step={revisit ? 0 : 4} demo={demo} exit={demoExit}>
       <div className="setup-fields">
         <div className="setup-eyebrow">
           <CircleCheck size={17} />
-          {demo ? tr('Practice squad ready') : tr('Squad created')}
+          {revisit ? tr('Organiser recovery') : demo ? tr('Practice squad ready') : tr('Squad created')}
         </div>
         <Intro title={tr('Save your private link.')}>
           {tr(
@@ -607,7 +641,11 @@ export function RecoveryStep({
                 ? tr(
                     'A live squad gives you a private recovery link here. This example won’t sign you in.',
                   )
-                : tr('Save it in a password manager or a secure file. The group invite comes next.')}
+                : revisit
+                  ? tr(
+                      'Keep your organiser recovery link in a password manager. You can replace a lost link here.',
+                    )
+                  : tr('Save it in a password manager or a secure file. The group invite comes next.')}
             </p>
             {demo ? (
               <button className="btn soft" onClick={() => mark(true)}>
@@ -615,7 +653,7 @@ export function RecoveryStep({
               </button>
             ) : (
               <div className="setup-vault-actions">
-                <Share copy label={tr('Copy recovery link')} text={link} />
+                <Share copy label={tr('Copy recovery link')} text={link} onSaved={confirmSave} />
                 <button
                   className="btn soft compact"
                   onClick={() => {
@@ -626,11 +664,12 @@ export function RecoveryStep({
                       ),
                       'Padel-Riot-Recovery.txt',
                     )
-                    mark(true)
+                    setDownloaded(true)
+                    void confirmSave()
                   }}
                 >
                   <Download />
-                  {saved ? tr('Download again') : tr('Download')}
+                  {downloaded ? tr('Download again') : tr('Download')}
                 </button>
               </div>
             )}
@@ -669,9 +708,15 @@ export function RecoveryStep({
             {error}
           </p>
         )}
-        <button className="btn primary" disabled={busy} onClick={next}>
-          {tr('Continue to invites')}
-        </button>
+        {saved || demo ? (
+          <button className="btn primary" disabled={busy} onClick={next}>
+            {revisit ? tr('Back to Home') : tr('Continue to invites')}
+          </button>
+        ) : (
+          <button className="btn soft" disabled={busy} onClick={next}>
+            {revisit ? tr('Back to Home') : tr('Remind me on Home')}
+          </button>
+        )}
         <small>{tr('You can replace this link later in Admin.')}</small>
       </div>
     </SetupFrame>

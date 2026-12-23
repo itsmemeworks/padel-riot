@@ -265,7 +265,7 @@ test('fresh Cloudflare installation, recovery after refresh, first booking and p
     await expect(page.getByText('Did you save it?')).toBeVisible()
     await press(page, 'Replace recovery link')
     await expect(page.getByRole('button', { name: 'Copy recovery link' })).toBeVisible()
-    await press(page, 'Continue to invites')
+    await press(page, 'Remind me on Home')
     await press(page, 'Create invite')
     const invite = await page.getByLabel('Invite link').inputValue()
     expect(invite).toContain('/#join/')

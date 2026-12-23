@@ -2336,5 +2336,8 @@
   "No change in the standings.": "Stillingen er uændret.",
   "Winning run ends at {0}": "Sejrsstimen stopper ved {0}",
   "Losing run ends at {0}": "Nederlagsstimen stopper ved {0}",
-  "Up from #{0} to #{1}": "Fra plads {0} til {1}"
+  "Up from #{0} to #{1}": "Fra plads {0} til {1}",
+  "Back to Home": "Tilbage til start",
+  "Remind me on Home": "Mind mig om det på startsiden",
+  "Save your private link": "Gem dit private link"
 }

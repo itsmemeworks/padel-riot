@@ -12,7 +12,12 @@ export type Lobby = {
   operator: boolean
   groups: { id: ID; name: string; pending: boolean }[]
 }
-export type KeyResult = { kind: 'invite' | 'link' | 'recovery'; value: string; until?: number }
+export type KeyResult = {
+  kind: 'invite' | 'link' | 'recovery'
+  value: string
+  until?: number
+  reminder?: ID
+}
 export type StoragePreview = { revision: number; cutoff: number; count: number; bytes: number }
 export type InvitePreview = {
   photos?: string[]

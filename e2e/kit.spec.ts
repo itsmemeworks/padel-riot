@@ -175,7 +175,7 @@ test('the offline installer makes a unique ZIP, boots on Pages and protects the 
     await next.click()
     await page.getByRole('button', { name: 'Create squad' }).click()
     await expect(page.getByRole('button', { name: 'Copy recovery link' })).toBeVisible()
-    await page.getByRole('button', { name: 'Continue to invites' }).click()
+    await page.getByRole('button', { name: 'Remind me on Home' }).click()
     await expect(page.getByRole('button', { name: 'Create invite' })).toBeVisible()
     await page.goto('about:blank')
     const another = await makeServer(true)

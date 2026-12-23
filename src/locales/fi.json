@@ -2336,5 +2336,8 @@
   "No change in the standings.": "Sijoitukset eivät muuttuneet.",
   "Winning run ends at {0}": "Voittoputki päättyi {0} voittoon",
   "Losing run ends at {0}": "Tappioputki päättyi {0} tappioon",
-  "Up from #{0} to #{1}": "Nousi sijalta {0} sijalle {1}"
+  "Up from #{0} to #{1}": "Nousi sijalta {0} sijalle {1}",
+  "Back to Home": "Takaisin etusivulle",
+  "Remind me on Home": "Muistuta etusivulla",
+  "Save your private link": "Tallenna yksityinen linkkisi"
 }

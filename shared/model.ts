@@ -226,6 +226,7 @@ export const archiveSize = (s: Space) =>
 export type Passes = { mine: boolean; ready: Record<ID, number> }
 export type Board = {
   hasBackup?: boolean
+  recoveryReminder?: ID
   passes?: Passes
   usageSharing?: boolean
   space?: Space
