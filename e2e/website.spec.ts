@@ -444,17 +444,27 @@ test('new samples fit in every supported language with the demo and live APIs id
     await page.evaluate(() => document.fonts.ready)
     for (const width of info.project.name === 'mobile' ? [320, 375, 430] : [743, 955, 1215, 1440]) {
       await page.setViewportSize({ width, height: 850 })
-      const issues = await page.evaluate(() => {
+      // WebKit can report the old inner width during the first layout. As in
+      // the hero check, measure after paint and assert the requested size too.
+      const issues = await page.evaluate(async (width) => {
+        await document.fonts.ready
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
         const check =
           '.site-nav, .site-header, .time-sample, .time-sample .sell, .weekend, .weekend-grid, .weekend-grid button, .match-proof, .match-print, .match-steps, .paper-options, .badge-challenge, .challenge-worthy, .challenge-vote button, .stats-trail a, .challenge-caption'
-        return [...document.querySelectorAll<HTMLElement>(check)]
-          .filter(
-            (el) =>
-              el.scrollWidth > el.clientWidth + 2 || el.getBoundingClientRect().right > innerWidth + 1,
-          )
-          .map((el) => el.className)
+        const viewport = { inner: innerWidth, document: document.documentElement.clientWidth }
+        const overflow = [...document.querySelectorAll<HTMLElement>(check)]
+          .map((el) => ({
+            name: el.className,
+            right: el.getBoundingClientRect().right,
+            extra: el.scrollWidth - el.clientWidth,
+          }))
+          .filter((el) => el.extra > 2 || el.right > Math.min(width, innerWidth) + 1)
+        return { viewport, overflow }
+      }, width)
+      expect(issues, lang + ' · ' + width).toEqual({
+        viewport: { inner: width, document: width },
+        overflow: [],
       })
-      expect(issues, lang + ' · ' + width).toEqual([])
       if (width === 320) {
         // A slower first load may show a wider fallback face until Anton arrives.
         const wide = await page.addStyleTag({
