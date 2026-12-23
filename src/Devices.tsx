@@ -17,6 +17,7 @@ export const when = (at: number) =>
 export function LinkBox({ invite }: { invite: boolean }) {
   const { board, g, demo, busy, send, now } = useClub()
   const [key, show] = useState<KeyResult>()
+  const [issuing, setIssuing] = useState(false)
   const until = key?.until || (invite ? board.inviteUntil : undefined)
   const available = !!until && until > now
   const url = key ? deepUrl(g.id, key.kind, key.value) : ''
@@ -80,12 +81,23 @@ export function LinkBox({ invite }: { invite: boolean }) {
                 !confirm(tr('Replace the current link? The previous one will stop working.'))
               )
                 return
-              const r = await send({ op: 'issue', kind })
-              if (r?.token) show(r.token)
+              setIssuing(true)
+              try {
+                const r = await send({ op: 'issue', kind })
+                if (r?.token) show(r.token)
+              } finally {
+                setIssuing(false)
+              }
             }}
           >
             <Link2 />
-            {available ? tr('Replace link') : invite ? tr('Create invite') : tr('Create device link')}
+            {issuing
+              ? tr('Creating…')
+              : available
+                ? tr('Replace link')
+                : invite
+                  ? tr('Create invite')
+                  : tr('Create device link')}
           </button>
           {available && (
             <button
