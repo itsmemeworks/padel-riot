@@ -1064,6 +1064,9 @@ p.setup-note,
   min-height: 44px;
   list-style: none;
 }
+.finish-setup > summary[inert] {
+  color: var(--muted);
+}
 .finish-setup > summary::-webkit-details-marker {
   display: none;
 }
