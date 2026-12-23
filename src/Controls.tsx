@@ -1,7 +1,7 @@
 import { useCatchphrases } from './Catchphrases'
 import { browserSubscription, alertSupport } from './browserAlerts'
 import { problemText, locale, LanguagePicker, tr, phrase } from './language'
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import {
   Bell,
   BookOpen,
@@ -216,7 +216,7 @@ function StyleLink({ setup = false }: { setup?: boolean }) {
     </button>
   )
 }
-export function Kickoff() {
+export function Kickoff({ feedback }: { feedback: ReactNode }) {
   const { g, me, base, status, board, move, busy, send } = useClub()
   const club = { name: g.name, admin: name(g, me), settings: g.settings }
   return (
@@ -226,7 +226,7 @@ export function Kickoff() {
       base={'#' + base}
       more={
         <>
-          {' '}
+          {feedback}
           <ConfirmRequests />
           <FinishSetup
             club={club}

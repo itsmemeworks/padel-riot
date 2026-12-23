@@ -38,6 +38,8 @@ test('organiser and travelling player see one match on different days', async ({
     const [group, token] = link.split('#join/')[1].split('/')
     const home = page.getByRole('link', { name: 'Go to squad' })
     const position = () => home.evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY))
+    // Measure the resting position, then again with the approval visible.
+    await expect(page.locator('.toast')).toHaveCount(0, { timeout: 8000 })
     const before = await position()
     const r = await partner.request.post(baseURL + '/api/riot', {
       data: { op: 'join', group, token, name: 'Luz' },
@@ -49,6 +51,7 @@ test('organiser and travelling player see one match on different days', async ({
     expect(Math.abs((await position()) - before)).toBeLessThanOrEqual(1)
     await button(page, 'Approve').click()
     await expect(page.getByTestId('join-request')).toHaveCount(0)
+    await expect(page.getByRole('status').filter({ hasText: 'Luz' })).toBeVisible()
     expect(Math.abs((await position()) - before)).toBeLessThanOrEqual(1)
     await home.click()
     await button(page, 'Add match').first().click()
