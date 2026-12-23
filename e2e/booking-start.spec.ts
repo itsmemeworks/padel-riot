@@ -52,3 +52,37 @@ it('a slow settings save cannot lose the venue when the organiser opens their fi
     h.db.close()
   }
 })
+
+it('setup cannot move under a finger while the invite is being created', async ({ page }) => {
+  const h = make()
+  const { group, admin } = await h.squad(1)
+  let release!: () => void
+  const created = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  try {
+    await page.route('**/api/riot**', async (route) => {
+      const req = route.request(),
+        url = new URL(req.url())
+      if (url.searchParams.has('wait')) return route.fulfill({ json: { unchanged: true } })
+      const body = req.method() === 'POST' ? req.postDataJSON() : undefined
+      if (body?.op === 'issue') await created
+      await route.fulfill({ json: await admin.hit(body, url.search) })
+    })
+    await page.goto('/#s/' + group + '/kickoff')
+    const issue = page.getByRole('button', { name: /Create invite|Replace link/ })
+    page.on('dialog', (d) => void d.accept())
+    await issue.click()
+    const finish = page.locator('.finish-setup summary')
+    await expect(finish).toHaveJSProperty('inert', true, { timeout: 3000 })
+    await expect(page.getByRole('button', { name: 'Creating…' })).toBeDisabled()
+    release()
+    await finish.click()
+    await expect(page.getByLabel('Invite link')).toBeVisible()
+    await expect(page.locator('.zone-current')).toBeVisible()
+  } finally {
+    release()
+    await page.unrouteAll({ behavior: 'wait' })
+    h.db.close()
+  }
+})
