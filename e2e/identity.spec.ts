@@ -95,7 +95,10 @@ test('style travels between installations while members and permission choices s
     await btn(page, 'Add clip').click()
     await expect(page.locator('.clip-entry')).toContainText('1.25 s')
     await btn(page, 'Save style').click()
+    // The live header can update before the editor returns to the admin page.
     await expect(header(page)).toHaveText('Lob Club')
+    await expect(page).toHaveURL('/#s/' + first + '/admin')
+    await expect(page.locator('.archive-storage')).toBeVisible()
     await page.reload()
     await expect(header(page)).toHaveText('Lob Club')
     await expect(
