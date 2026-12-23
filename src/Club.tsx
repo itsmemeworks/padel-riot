@@ -61,7 +61,8 @@ import { HostUpdate } from './HostUpdate'
 import { Devices } from './Devices'
 import { Welcome } from './Welcome'
 import { pruneDrafts } from './scoreDraft'
-import { Squad, Account, Organiser, Invite, Alerts, Kickoff, ConfirmRequests } from './Controls'
+import { Squad, Account, Organiser, Alerts } from './Controls'
+import { Invite, Kickoff, ConfirmRequests } from './SquadAccess'
 
 const nav = () =>
   [
