@@ -308,14 +308,31 @@ export function Replay({
     return () => clearTimeout(id)
   }, [auto, touched, active, ready, reduced, games.length])
   useEffect(() => {
-    if (!playing || !active) return
+    if (!playing || paused) return
     if (i >= games.length) {
       run(false)
       return
     }
-    const timer = setTimeout(() => setPos(Math.min(games.length, i + stride)), i === 1 ? 700 : duration)
-    return () => clearTimeout(timer)
-  }, [active, playing, i, games.length, duration, stride])
+    // Play can be tapped before WebKit sends its first intersection report.
+    // Check the actual panel on demand. Keep off-screen and hidden replays still.
+    let timer: number | undefined
+    const schedule = () => {
+      window.clearTimeout(timer)
+      if (document.hidden) return
+      const bounds = ref.current?.getBoundingClientRect()
+      if (!bounds || bounds.bottom <= 0 || bounds.top >= window.innerHeight) return
+      timer = window.setTimeout(
+        () => setPos(Math.min(games.length, i + stride)),
+        i === 1 ? 700 : duration,
+      )
+    }
+    schedule()
+    document.addEventListener('visibilitychange', schedule)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', schedule)
+    }
+  }, [onScreen, paused, playing, i, games.length, duration, stride])
   useEffect(() => {
     if (reduced) run(false)
   }, [reduced])
