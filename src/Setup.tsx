@@ -33,7 +33,13 @@ import { SetupCode } from './SetupCode'
 import { invitation } from './InviteTools'
 import { Brand, Share, Toggle, Burst, download, counted } from './ui'
 
-type ClubCard = { name: string; admin: string; settings: Preferences; photo?: string }
+type ClubCard = {
+  memberCount?: number
+  name: string
+  admin: string
+  settings: Preferences
+  photo?: string
+}
 type PracticeProps = { demo?: boolean; demoExit?: '#install' }
 type StepProps = PracticeProps & { club: ClubCard }
 const stages = () => [tr('Squad'), tr('Court'), tr('Rules'), shortLabel('Recovery'), tr('Invite')]
@@ -46,13 +52,17 @@ function ClubPass({ club, ready }: StepProps & { ready: boolean }) {
     settings: { venue, capacity },
   } = club
   return (
-    <aside className="setup-pass" aria-label={tr('Squad preview')}>
+    <aside className="setup-pass" aria-label={ready ? tr('Squad live') : tr('Squad preview')}>
       <div className="pass-banner">
         <span>
           <span className="pass-light" />
           {ready ? tr('Squad live') : tr('Squad preview')}
         </span>
-        <span>{capacity ? '01 / ' + String(capacity).padStart(2, '0') : tr('No squad size limit')}</span>
+        <span>
+          {capacity
+            ? String(club.memberCount ?? 1).padStart(2, '0') + ' / ' + String(capacity).padStart(2, '0')
+            : tr('No squad size limit')}
+        </span>
       </div>
       <div className="pass-title">
         <strong className={name.length > 24 ? 'long' : name.length > 13 ? 'medium' : ''}>
@@ -154,7 +164,7 @@ function SetupFrame({
           </div>
         </div>
         <div className="setup-preview">
-          <ClubPass club={club} ready={step > 3 && !demo} />
+          <ClubPass club={club} ready={(step > 3 || club.memberCount !== undefined) && !demo} />
           {step > 0 && <FeatureTour key={step} start={step - 1} />}
         </div>
       </div>
@@ -592,6 +602,7 @@ export function RecoveryStep({
   refresh?: () => Promise<void>
 }) {
   const [saved, mark] = useState(savedBefore),
+    [downloaded, setDownloaded] = useState(false),
     [busy, wait] = useState(false),
     [error, fail] = useState('')
   async function confirmSave() {
@@ -653,11 +664,12 @@ export function RecoveryStep({
                       ),
                       'Padel-Riot-Recovery.txt',
                     )
+                    setDownloaded(true)
                     void confirmSave()
                   }}
                 >
                   <Download />
-                  {saved ? tr('Download again') : tr('Download')}
+                  {downloaded ? tr('Download again') : tr('Download')}
                 </button>
               </div>
             )}

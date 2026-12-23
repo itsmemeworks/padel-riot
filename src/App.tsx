@@ -11,7 +11,7 @@ import { InstallGuide } from './InstallGuide'
 import { CreateSquad, RecoveryStep } from './Setup'
 import { FeatureTour } from './Highlights'
 import { cloud } from './edition'
-import { name } from './display.js'
+import { active, name } from './display.js'
 import { Brand, Share } from './ui.js'
 import { deepUrl, Problem, request } from './api'
 import { goto, replaceRoute } from './navigation'
@@ -597,6 +597,7 @@ function Live({ id, path }: { id: string; path: string }) {
         club={{
           name: board.group.name,
           admin: name(board.group, board.me),
+          memberCount: active(board.group).length,
           settings: board.group.settings,
         }}
         key={recovery?.reminder ?? 'empty'}
