@@ -42,7 +42,18 @@ import type { StoragePreview } from '../shared/protocol'
 import { HostRelease } from './HostUpdate'
 import { useClub } from './context'
 import { deepUrl } from './api'
-import { Avatar, Burst, Stack, FormDots, Select, Share, Toggle, download, isReduced } from './ui.js'
+import {
+  Avatar,
+  Burst,
+  Stack,
+  FormDots,
+  Select,
+  Share,
+  Toggle,
+  download,
+  isReduced,
+  useReducedMotion,
+} from './ui.js'
 import { Page } from './Club'
 import { InviteTools } from './InviteTools'
 import { InvitesStep } from './Setup'
@@ -1415,6 +1426,7 @@ export function Alerts() {
 }
 export function Welcome() {
   const { g, go, me, quiet, now, demo } = useClub()
+  const reduceMotion = useReducedMotion()
   const greeting = tr('You’re in, {0}!', name(g, me))
   const next = upcoming(g).find((m) => m.starts > now && m.answers[me] === undefined)
   const replied = upcoming(g).some((m) => m.starts > now && m.answers[me] !== undefined)
@@ -1486,7 +1498,7 @@ export function Welcome() {
       {!demo && (
         <>
           <section className="arrival">
-            {!quiet && !isReduced() && <Burst count={26} />}
+            {!quiet && !reduceMotion && <Burst count={26} />}
             <h1>{greeting}</h1>
             <div className="arrival-squad">
               <Stack profiles g={g} list={people.map((p) => p.id)} size={43} />
