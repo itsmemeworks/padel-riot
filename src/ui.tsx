@@ -1,3 +1,4 @@
+import { BrandArt } from './BrandArt'
 import { sitePrefix } from './edition'
 import { locale, tr } from './language'
 import { Session } from './context'
@@ -22,10 +23,7 @@ export function Ball({ size, className }: { size?: number; className?: string })
 export function Brand({ href = '#top' }: { href?: string }) {
   return (
     <a className="brand" href={href} aria-label={tr('Padel Riot home')}>
-      <img src={sitePrefix + '/logo.svg'} width="35" height="35" alt="" />
-      <span>
-        PADEL <i>RIOT</i>
-      </span>
+      <BrandArt />
     </a>
   )
 }

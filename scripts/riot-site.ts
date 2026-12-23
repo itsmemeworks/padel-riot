@@ -95,6 +95,11 @@ export async function buildSite() {
   }
   for (const file of [
     'logo.svg',
+    'racket-on-dark.svg',
+    'racket-on-light.svg',
+    'wordmark-line-on-dark.svg',
+    'wordmark-line-on-light.svg',
+    'wordmark-stacked-on-dark.svg',
     'ball.webp',
     'club.webp',
     'fonts/variable-dm-sans.woff2',

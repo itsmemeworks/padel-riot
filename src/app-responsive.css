@@ -13,13 +13,7 @@
   .head-tools {
     gap: 6px;
   }
-  .club-header .brand span {
-    font-size: 1.39rem;
-  }
-  .club-header .brand img {
-    width: 29px;
-    height: 29px;
-  }
+
   .hero-card {
     padding: 26px;
   }
@@ -162,16 +156,7 @@
   .wide-only {
     display: none !important;
   }
-  .club-header .brand {
-    gap: 6px;
-  }
-  .club-header .brand span {
-    font-size: 1.3rem;
-  }
-  .club-header .brand img {
-    width: 27px;
-    height: 27px;
-  }
+
   .head-tools .live-pill {
     font-size: 0.78rem;
     padding: 6px 9px;
@@ -430,9 +415,7 @@
   .app .entry-card h1 {
     font-size: 1.8rem;
   }
-  .entry .brand span {
-    font-size: 1.3rem;
-  }
+
   .app .person-row .form-dots {
     gap: 2px;
   }
@@ -481,9 +464,7 @@
   .app {
     --r: 16px;
   }
-  .club-header .brand span {
-    font-size: 1.12rem;
-  }
+
   .club-header > .bounds {
     gap: 4px;
   }

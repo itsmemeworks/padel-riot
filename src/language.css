@@ -186,24 +186,7 @@
   .site-nav .hamburger {
     width: 34px;
   }
-  /* Give narrow screens a stacked wordmark while fonts load. The icon,
-     name, language picker, repository and app link all stay within reach. */
-  .site .site-nav.public-nav .brand span {
-    font-size: 1rem;
-    line-height: 1.08;
-  }
-  .site .site-nav.public-nav .brand span i {
-    display: block;
-    letter-spacing: 0.08em;
-  }
-  .site-nav.public-nav .brand {
-    gap: 6px;
-    min-height: 44px;
-  }
-  .site .site-nav.public-nav .brand img {
-    width: 29px;
-    height: 29px;
-  }
+
   .site-nav.public-nav .site-launch {
     min-width: 0;
   }
@@ -214,16 +197,10 @@
     text-align: center;
     line-height: 1.13;
   }
-  .club-header .brand img,
-  .setup-mast .brand img {
-    display: none;
-  }
+
   .setup-mast .language-control {
     min-width: 34px;
   }
-}
-.brand {
-  direction: ltr;
 }
 
 .tab-bar .tab-short,
@@ -341,9 +318,6 @@
   }
   .club-header .head-tools {
     gap: 4px;
-  }
-  .club-header .brand span {
-    font-size: 1.35rem;
   }
 }
 @media (min-width: 901px) and (max-width: 1050px) {

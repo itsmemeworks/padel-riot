@@ -149,29 +149,82 @@ small {
   overflow: hidden;
   white-space: nowrap;
 }
+/* Keep the natural aspect ratio. A narrow header swaps the whole
+   wordmark for the standalone racket, including with a long translated CTA. */
 .brand {
-  color: var(--fg);
+  --brand-night: block;
+  --brand-day: none;
+  container: riot-logo / inline-size;
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  flex: none;
+  justify-content: flex-start;
+  flex: 0 1 auto;
+  width: 148px;
+  min-width: 44px;
+  min-height: 44px;
+  direction: ltr;
 }
-.brand span {
-  font: normal 1.72rem/1 var(--title);
-  transform: skew(-9deg);
-  letter-spacing: -0.02em;
-  display: block;
-  padding-right: 3px;
+.day:not(.join-page) .brand {
+  --brand-night: none;
+  --brand-day: block;
 }
+.brand .wordmark {
+  display: var(--brand-night);
+  width: 100%;
+  height: auto;
+}
+.brand .on-light {
+  display: var(--brand-day);
+}
+.brand .small-mark {
+  display: none;
+  width: 30px;
+}
+@container riot-logo (width < 110px) {
+  .brand .line {
+    display: none;
+  }
+  .brand .small-mark {
+    display: var(--brand-night);
+  }
+  .brand .small-mark.on-light {
+    display: var(--brand-day);
+  }
+}
+@media (max-width: 820px) {
+  .brand {
+    width: 126px;
+  }
+}
+@media (max-width: 540px) {
+  .brand {
+    width: 112px;
+  }
+  .site .site-nav.public-nav .brand {
+    flex-shrink: 1;
+  }
+}
+@media (max-width: 369px) {
+  .app .club-header .brand,
+  .site .site-nav .brand {
+    width: 44px;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a.brand {
+    transition: translate 0.18s ease-out;
+  }
+  a.brand:hover {
+    translate: 0 -2px;
+  }
+}
+
 .brand i {
   color: var(--pop);
   font-style: normal;
   margin-left: 0;
 }
-.brand img {
-  transform: rotate(-7deg);
-  transition: transform 0.35s cubic-bezier(0.2, 1.7, 0.4, 1);
-}
+
 .btn,
 .icon-btn,
 .plain {
@@ -237,9 +290,6 @@ small {
   height: 21px;
 }
 @media (hover: hover) {
-  .brand:hover img {
-    transform: rotate(10deg) scale(1.08);
-  }
   .btn:not(:disabled):hover {
     transform: translateY(-2px);
   }

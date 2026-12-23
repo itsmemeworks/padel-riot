@@ -14,6 +14,11 @@ const assets = new Set([
   '/padel-riot-source.zip',
   '/touch.png',
   '/logo.svg',
+  '/racket-on-dark.svg',
+  '/racket-on-light.svg',
+  '/wordmark-line-on-dark.svg',
+  '/wordmark-line-on-light.svg',
+  '/wordmark-stacked-on-dark.svg',
 ])
 const script = /^\/assets\/[a-zA-Z]+-[a-zA-Z0-9_-]{8,32}\.js$/
 const headers = {

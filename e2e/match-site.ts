@@ -23,7 +23,7 @@ export async function staticSite(page: Page) {
       url.origin + '/' !== website ||
       req.method() !== 'GET' ||
       (!document &&
-        !/^\/(?:assets\/[\w.-]+\.js|fonts\/[\w.-]+\.woff2|(?:club|ball)\.webp|logo\.svg|share-(?:en|es)\.jpg)$/.test(
+        !/^\/(?:assets\/[\w.-]+\.js|fonts\/[\w.-]+\.woff2|(?:club|ball)\.webp|(?:logo|racket-on-(?:light|dark)|wordmark-line-on-(?:light|dark)|wordmark-stacked-on-dark)\.svg|share-(?:en|es)\.jpg)$/.test(
           url.pathname,
         )) ||
       (!document && url.search)

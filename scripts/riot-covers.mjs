@@ -17,7 +17,7 @@ try {
         const url = new URL(r.request().url())
         if (
           url.origin + '/' !== site ||
-          !/^\/(?:es\/|(?:assets|fonts)\/[\w.-]+|[a-z]+\.(?:webp|svg))?$/.test(url.pathname)
+          !/^\/(?:es\/|(?:assets|fonts)\/[\w.-]+|[a-z-]+\.(?:webp|svg))?$/.test(url.pathname)
         )
           return r.abort()
         return r.fulfill({
@@ -33,8 +33,7 @@ try {
  .site .site-header {position:absolute;top:62px;left:5%;background:none;border:0;width:auto}
  .site .site-header .frame{width:100%;height:auto}
  .site .site-header .frame>:not(.brand),.lead .cta,.site .hero-label,.motion-control{display:none}
- .site .site-header .brand span{font-size:38px}
- .site .site-header .brand img{width:50px;height:50px}
+ .site .site-header .brand{width:202px}
  .splash .front{min-height:630px;height:630px}
  .splash .lead{padding:70px 0 0}
  .splash .lead h1 {font-size:105px;margin:0 0 37px}

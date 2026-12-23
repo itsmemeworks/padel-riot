@@ -1,3 +1,4 @@
+import { BrandArt } from '../src/BrandArt'
 // This file runs offline. All browser packaging and hashing happens on this device.
 import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
@@ -115,11 +116,8 @@ function Kit() {
   return (
     <main className="app organiser pack" data-phase={phase}>
       <header className="setup-mast">
-        <div className="brand">
-          <img src="/logo.svg" width="35" height="35" alt="" />
-          <span>
-            PADEL <i>RIOT</i>
-          </span>
+        <div className="brand" role="img" aria-label="Padel Riot">
+          <BrandArt />
         </div>
         <span className="setup-safe">
           <LockKeyhole size={15} /> Private installer

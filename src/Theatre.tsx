@@ -1,3 +1,4 @@
+import { NightWordmark } from './BrandArt'
 import { tr, phrase } from './language'
 import {
   useEffect,
@@ -708,7 +709,7 @@ export function PhoneShow({ g, paused }: { g: Group; paused: boolean }) {
       {!reduced && (teams || bench) && (
         <div key={teams ? 'pairs' : 'bench'} className="film">
           <ShowStage g={g} plan={plan} paused={paused || !on} time={teams ? t - 3500 : t - 13700} />
-          <span className="screen-footer">PADEL RIOT</span>
+          <NightWordmark className="screen-footer" />
         </div>
       )}
     </div>

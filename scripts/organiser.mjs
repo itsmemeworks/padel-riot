@@ -9,6 +9,7 @@ export function welcome(version) {
   assert.match(version, /^[0-9][a-zA-Z0-9.-]*$/)
   const html = readFileSync('installer/welcome.html', 'utf8')
     .replaceAll('%%LOGO%%', data('logo.svg', 'image/svg+xml'))
+    .replace('%%WORDMARK%%', data('wordmark-line-on-dark.svg', 'image/svg+xml'))
     .replace('%%BALL%%', data('ball.webp', 'image/webp'))
     .replace('%%DM%%', data('fonts/variable-dm-sans.woff2', 'font/woff2'))
     .replace('%%ANTON%%', data('fonts/anton.woff2', 'font/woff2'))

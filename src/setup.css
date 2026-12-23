@@ -563,13 +563,7 @@ p.setup-note,
     min-height: 72px;
     gap: 16px;
   }
-  .setup-mast .brand img {
-    width: 29px;
-    height: 29px;
-  }
-  .setup-mast .brand span {
-    font-size: 1.43rem;
-  }
+
   .setup-safe,
   .setup-test,
   .setup-leave {
@@ -723,9 +717,7 @@ p.setup-note,
   .setup-mast {
     gap: 8px;
   }
-  .setup-mast .brand span {
-    font-size: 1.25rem;
-  }
+
   .setup-test svg {
     display: none;
   }

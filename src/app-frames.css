@@ -103,13 +103,7 @@
   height: 76px;
   justify-content: space-between;
 }
-.club-header .brand span {
-  font-size: 1.55rem;
-}
-.club-header .brand img {
-  width: 32px;
-  height: 32px;
-}
+
 .club-header .tab-bar {
   gap: 4px;
 }

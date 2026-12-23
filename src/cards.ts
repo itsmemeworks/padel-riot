@@ -1,3 +1,4 @@
+import { sitePrefix } from './edition'
 import { tr } from './language'
 import type { Player, Score } from '../shared/model.js'
 import { resultMoment, type Moment } from '../shared/moments.js'
@@ -149,24 +150,12 @@ export function png(c: HTMLCanvasElement, name: string) {
     ),
   )
 }
-export function riotMark(p: Pen, x: number, y: number) {
-  p.save()
-  p.translate(x, y)
-  p.rotate(-0.32)
-  p.fillStyle = lime
-  p.beginPath()
-  p.arc(0, 0, 40, 0, 2 * Math.PI)
-  p.fill()
-  p.clip()
-  p.lineWidth = 6
-  p.strokeStyle = ink
-  p.stroke(new Path2D('M-45 -33 Q-22 8 30 18L56 18M-35 -14Q-16 13 -3 49M-3 -50Q-1 -13 45 3'))
-  const bolt = new Path2D('M8 -34L-21 7H-6L-13 32L22 -10H5Z')
-  p.strokeStyle = lime
-  p.stroke(bolt)
-  p.fillStyle = ink
-  p.fill(bolt)
-  p.restore()
+// Keep the vector's original aspect ratio. The same source is embedded in
+// offline copies, so exported cards still have a mark without a connection.
+export async function cardWordmark(p: Pen, x: number, top: number, width: number) {
+  const art = await picture(sitePrefix + '/wordmark-stacked-on-dark.svg')
+  if (!art) throw new Error('PNG')
+  p.drawImage(art, x, top, width, (width * 235.2) / 448.9)
 }
 export function cardInk(palette?: string, night = false) {
   const [club, bright] = (
@@ -204,8 +193,7 @@ export async function resultImage(
     p.arc(1100, -125, 340 + n * 58, 0, Math.PI * 2)
     p.stroke()
   }
-  riotMark(p, 108, 105)
-  fit(p, 'PADEL RIOT', 169, 104, 63, 380, white, 'left', true)
+  await cardWordmark(p, 69, 39, 230)
   section(p, 659, 66, 355, 76, 38, lime)
   fit(
     p,

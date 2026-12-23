@@ -27,6 +27,10 @@ const migrations = readdirSync('migrations')
 const marker = 'PADelRiOT_BROWSER_DIGEST_PLACEHOLDER'
 const inline: Record<string, string> = {
   '/logo.svg': data('public/logo.svg', 'image/svg+xml'),
+  '/racket-on-dark.svg': data('public/racket-on-dark.svg', 'image/svg+xml'),
+  '/racket-on-light.svg': data('public/racket-on-light.svg', 'image/svg+xml'),
+  '/wordmark-line-on-dark.svg': data('public/wordmark-line-on-dark.svg', 'image/svg+xml'),
+  '/wordmark-line-on-light.svg': data('public/wordmark-line-on-light.svg', 'image/svg+xml'),
   '/fonts/variable-dm-sans.woff2': data('public/fonts/variable-dm-sans.woff2', 'font/woff2'),
   '/fonts/anton.woff2': data('public/fonts/anton.woff2', 'font/woff2'),
 }
@@ -91,6 +95,13 @@ for (const f of [
   'index.html',
   'invite-preview.png',
   'logo.svg',
+  'racket-on-dark.svg',
+  'racket-on-light.svg',
+  'wordmark-line-on-dark.svg',
+  'wordmark-line-on-light.svg',
+  'wordmark-stacked-on-dark.svg',
+  'icon-maskable-512.png',
+  'badge-96.png',
   'club.webp',
   'ball.webp',
   'icon-192.png',
@@ -117,8 +128,8 @@ files['_worker.js'] = strToU8(worker.js)
 files['_routes.json'] = strToU8(JSON.stringify({ version: 1, include: ['/', '/api/*'], exclude: [] }))
 const archive = Buffer.from(zipSync(files, { level: 7 })).toString('base64')
 const kit = await bundle('installer/kit.tsx')
-const js = kit.js
-  .replaceAll('/logo.svg', inline['/logo.svg'])
+const js = Object.entries(inline)
+  .reduce((code, [path, content]) => code.replaceAll(path, content), kit.js)
   .replace(/<\/script/gi, '<\\/script')
   .replaceAll('\r\n', '\n')
 const hash = createHash('sha256').update(js).digest('base64')
