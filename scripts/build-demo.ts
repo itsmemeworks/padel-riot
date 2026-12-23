@@ -1,3 +1,4 @@
+import { inviteCopy } from './invite-copy.js'
 import { paint } from '../src/design'
 import { build } from 'vite'
 import { version } from '../shared/release.js'
@@ -72,7 +73,7 @@ if (process.argv.includes('--website')) {
       __RIOT_DEPLOY_URL__: JSON.stringify(''),
       'process.env.NODE_ENV': '"production"',
     },
-    plugins: [plugin],
+    plugins: [inviteCopy(), plugin],
     build: {
       write: false,
       cssCodeSplit: false,
