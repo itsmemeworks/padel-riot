@@ -913,7 +913,7 @@
     width: 100%;
     min-width: 0;
   }
-  .main-body .demo-bar > span {
+  .main-body .demo-bar > span:not(.sel) {
     display: none;
   }
 }

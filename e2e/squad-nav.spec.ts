@@ -77,3 +77,15 @@ it('changing squads updates the label and title even on the same tab', async ({ 
     h.db.close()
   }
 })
+
+it('demo player, exit and preferences remain reachable across phone widths', async ({ page }) => {
+  await page.goto('/#demo')
+  for (const width of [320, 390, 440, 460, 520, 768, 920]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect(page.getByLabel('Demo player')).toBeVisible({ timeout: 2400 })
+    await expect(page.locator('.demo-bar .language-control select')).toBeVisible()
+    await expect(page.locator('.demo-bar .theme-switch')).toBeVisible()
+    await expect(page.locator('a:visible').filter({ hasText: 'Exit demo' }).first()).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})
