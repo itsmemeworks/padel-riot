@@ -2362,5 +2362,11 @@
   "Show my code": "Visa min kod",
   "Share the invite in your group chat. Approve friends here or in Notifications.": "Dela inbjudan i gruppchatten. Godkänn vänner här eller i Notiser.",
   "Pick a nickname and I’ll let you in.": "Välj ett smeknamn så släpper jag in dig.",
-  "Hide": "Dölj"
+  "Hide": "Dölj",
+  "{0} got your request to join {1}.": "{0} har fått din förfrågan om att gå med i {1}.",
+  "Player photo ready": "Profilbild klar",
+  "While you wait": "Medan du väntar",
+  "Tell me when I’m in": "Säg till när jag är med",
+  "Approval alert on · Turn off": "Notis på · Stäng av",
+  "One alert on this device. Match alerts stay off.": "En notis på den här enheten. Matchnotiserna är fortfarande avstängda."
 }

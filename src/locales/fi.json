@@ -2362,5 +2362,11 @@
   "Show my code": "Näytä koodini",
   "Share the invite in your group chat. Approve friends here or in Notifications.": "Jaa kutsu ryhmäkeskustelussa. Hyväksy kaverit tässä tai Ilmoituksissa.",
   "Pick a nickname and I’ll let you in.": "Valitse lempinimi, niin päästän sinut mukaan.",
-  "Hide": "Piilota"
+  "Hide": "Piilota",
+  "{0} got your request to join {1}.": "{0} sai pyyntösi liittyä ryhmään {1}.",
+  "Player photo ready": "Profiilikuva on valmis",
+  "While you wait": "Odotellessa",
+  "Tell me when I’m in": "Ilmoita, kun pääsen mukaan",
+  "Approval alert on · Turn off": "Ilmoitus päällä · Poista käytöstä",
+  "One alert on this device. Match alerts stay off.": "Saat yhden ilmoituksen tähän laitteeseen. Otteluilmoitukset pysyvät poissa käytöstä."
 }

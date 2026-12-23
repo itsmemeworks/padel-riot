@@ -2362,5 +2362,11 @@
   "Show my code": "Mijn code tonen",
   "Share the invite in your group chat. Approve friends here or in Notifications.": "Deel de uitnodiging in de groepschat. Laat vrienden hier of via Meldingen toe.",
   "Pick a nickname and I’ll let you in.": "Kies een bijnaam en ik laat je binnen.",
-  "Hide": "Verbergen"
+  "Hide": "Verbergen",
+  "{0} got your request to join {1}.": "{0} heeft je verzoek om bij {1} te komen ontvangen.",
+  "Player photo ready": "Profielfoto staat klaar",
+  "While you wait": "Terwijl je wacht",
+  "Tell me when I’m in": "Laat weten als ik erbij ben",
+  "Approval alert on · Turn off": "Melding aan · Uitzetten",
+  "One alert on this device. Match alerts stay off.": "Eén melding op dit apparaat. Wedstrijdmeldingen blijven uit."
 }

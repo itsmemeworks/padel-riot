@@ -138,3 +138,39 @@ test('one notice can be read on different devices and the push worker keeps play
     assert.deepEqual(result, [expected])
   }
 })
+
+test('a closed app opens its own welcome from a localised one-off alert', async () => {
+  const js = alertScript(),
+    group = '12345678-1010-4010-8010-123456781010'
+  for (const code of ['en', ...codes]) {
+    const handlers: Record<string, (e: unknown) => void> = {}
+    const opened: string[] = []
+    const self = {
+      location: new URL('https://example.org/alerts.js?lang=' + code),
+      clients: { matchAll: async () => [], openWindow: async (url: string) => opened.push(url) },
+      registration: {
+        showNotification: async (_: string, n: { body: string; data: unknown }) => {
+          assert.equal(n.body, code === 'en' ? 'You’re in!' : read(code)['You’re in!'])
+          assert.ok(!JSON.stringify(n).includes('Secret court'))
+          handlers.notificationclick({
+            notification: { close: () => {}, data: n.data },
+            waitUntil: (p: Promise<unknown>) => work.push(p),
+          })
+        },
+      },
+      addEventListener: (key: string, fn: (e: unknown) => void) => {
+        handlers[key] = fn
+      },
+    }
+    const work: Promise<unknown>[] = []
+    runInNewContext(js, { self, URL })
+    handlers.push({
+      data: {
+        json: () => ({ group, body: 'You’re in!', other: 'Secret court', welcome: true, id: 'n' }),
+      },
+      waitUntil: (p: Promise<unknown>) => work.push(p),
+    })
+    await Promise.all(work)
+    assert.deepEqual(opened, ['https://example.org/#s/' + group + '/start'])
+  }
+})

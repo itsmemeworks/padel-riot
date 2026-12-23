@@ -27,6 +27,7 @@ export const headings = [
   'Score confirmed',
   '{0} in match chat',
   'Join request',
+  'You’re in!',
   'A new device joined',
   '{0} joined',
   'Admin handover',

@@ -2362,5 +2362,11 @@
   "Show my code": "Vis min kode",
   "Share the invite in your group chat. Approve friends here or in Notifications.": "Del invitationen i gruppechatten. Godkend venner her eller i Notifikationer.",
   "Pick a nickname and I’ll let you in.": "Vælg et kaldenavn, så lukker jeg dig ind.",
-  "Hide": "Skjul"
+  "Hide": "Skjul",
+  "{0} got your request to join {1}.": "{0} har fået din anmodning om at være med i {1}.",
+  "Player photo ready": "Profilbilledet er klar",
+  "While you wait": "Mens du venter",
+  "Tell me when I’m in": "Giv besked, når jeg er med",
+  "Approval alert on · Turn off": "Besked slået til · Slå fra",
+  "One alert on this device. Match alerts stay off.": "Én besked på denne enhed. Kampnotifikationer forbliver slået fra."
 }

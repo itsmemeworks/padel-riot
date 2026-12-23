@@ -41,8 +41,9 @@ import {
 } from '../shared/model.js'
 import { proofData, respond as withdraw } from '../shared/rotation.js'
 import { openWindows, removeFromPolls } from '../shared/windows.js'
-import { activeConcerns } from '../shared/safety.js'
+import { activeConcerns, safePost } from '../shared/safety.js'
 import {
+  call,
   blankStyle,
   squadKit,
   assignStarters,
@@ -56,7 +57,7 @@ import { shareBooking, verifyBookingDate } from '../shared/import.js'
 import { record, prepareCounts, type Sample, type Sender, type Category } from './usage.js'
 import { previewTag, type Reply } from '../shared/protocol.js'
 
-export type NativeSubscription = { platform: 'iOS' | 'Android'; token: string }
+export type NativeSubscription = { platform: 'iOS' | 'Android'; token: string; language?: string }
 type Device = {
   id: ID
   label: string
@@ -67,7 +68,14 @@ type Device = {
   sub?: PushSubscription
   native?: NativeSubscription
 }
-type Pending = RequestInfo & { session: string; label: string }
+type ApprovalAlert = { native: NativeSubscription } | { sub: PushSubscription }
+type Pending = RequestInfo & {
+  session: string
+  label: string
+  photo?: string
+  alias?: string
+  alert?: ApprovalAlert
+}
 type Credential = { hash: string; until: number; player?: ID }
 type State = Sample & {
   archive?: Archive
@@ -120,7 +128,53 @@ const token = z.string().regex(/^[a-zA-Z0-9_-]{43}$/)
 const base = { group: uuid }
 const keepThreads = (g: Group, at: number) =>
   activeConcerns(g, at).flatMap((c) => (c.game ? [c.game] : []))
+const browserSubscription = z.object({
+  endpoint: z.string().max(1500).refine(validPush),
+  expirationTime: z.number().nullable().optional(),
+  keys: z.object({
+    auth: z.string().regex(/^[\w-]{22}={0,2}$/),
+    p256dh: z.string().regex(/^[\w-]{87}=?$/),
+  }),
+})
+const nativeToken = z.string().max(1024)
+function nativeRecipient(rt: Runtime, token: string, language?: string): NativeSubscription {
+  const platform = rt.nativePlatform
+  requireOK(
+    rt.publicBeta && platform && rt.alerts?.available(platform),
+    'Native notifications are unavailable on this host.',
+  )
+  requireOK(
+    platform === 'iOS' ? /^[0-9a-f]{64,200}$/.test(token) : /^[a-zA-Z0-9_-]{22}$/.test(token),
+    'Choose a valid notification device.',
+  )
+  return { platform, token, language }
+}
 const input = z.discriminatedUnion('op', [
+  z
+    .object({
+      op: z.literal('approvalAlert'),
+      ...base,
+      delivery: z
+        .union([
+          z.object({ subscription: browserSubscription }).strict(),
+          z
+            .object({
+              token: nativeToken,
+              language: z.enum(['en', 'es', 'it', 'fr', 'pt', 'nl', 'de', 'sv', 'da', 'fi']).optional(),
+            })
+            .strict(),
+        ])
+        .nullable(),
+    })
+    .strict(),
+  z
+    .object({
+      op: z.literal('waitingProfile'),
+      ...base,
+      alias: call.or(z.literal('')).optional(),
+      photo: jpeg.refine(smallFrame).nullable().optional(),
+    })
+    .strict(),
   z.object({ op: z.literal('verifySetup'), setup: z.string().min(1).max(180) }).strict(),
   z.object({ op: z.literal('create'), data: createInput, shareUsage: z.boolean().optional() }).strict(),
   z.object({ op: z.literal('checkRelease'), ...base }).strict(),
@@ -173,19 +227,10 @@ const input = z.discriminatedUnion('op', [
     .object({
       op: z.literal('push'),
       ...base,
-      subscription: z
-        .object({
-          endpoint: z.string().max(1500).refine(validPush),
-          expirationTime: z.number().nullable().optional(),
-          keys: z.object({
-            auth: z.string().regex(/^[\w-]{22}={0,2}$/),
-            p256dh: z.string().regex(/^[\w-]{87}=?$/),
-          }),
-        })
-        .nullable(),
+      subscription: browserSubscription.nullable(),
     })
     .strict(),
-  z.object({ op: z.literal('nativeAlerts'), ...base, token: z.string().max(1024).nullable() }).strict(),
+  z.object({ op: z.literal('nativeAlerts'), ...base, token: nativeToken.nullable() }).strict(),
   z.object({ op: z.literal('testPush'), ...base }).strict(),
   z
     .object({
@@ -337,7 +382,22 @@ function snapshot(
   if (!d) {
     const request = s.requests.find((r) => r.session === hash && r.until > now)
     requireOK(request, ACCESS)
-    return { waiting: { name: request.name, until: request.until, code: request.code } }
+    // A waiting session can only read its own draft and the invitation context.
+    return {
+      waiting: {
+        name: request.name,
+        until: request.until,
+        code: request.code,
+        squad: s.group.name,
+        organiser: name(s.group, s.group.owner),
+        photos: s.group.settings.photos,
+        hasPhoto: s.group.settings.photos && !!request.photo,
+        alias: request.alias,
+        alert: !!request.alert,
+        vapid: rt.nativePlatform ? undefined : (s.notificationKeys || rt.keys)?.publicKey,
+        nativeAlerts: !!(rt.publicBeta && rt.nativePlatform && rt.alerts?.available(rt.nativePlatform)),
+      },
+    }
   }
   const owner = d.player === s.group.owner
   const board: Board = {
@@ -357,7 +417,14 @@ function snapshot(
     pending: owner
       ? s.requests
           .filter((r) => r.until > now)
-          .map(({ id, name, code, until, noticeId }) => ({ id, name, code, until, noticeId }))
+          .map(({ id, name, code, until, noticeId, photo }) => ({
+            id,
+            name,
+            code,
+            until,
+            noticeId,
+            hasPhoto: !!(s.group.settings.photos && photo),
+          }))
       : [],
     devices: s.devices
       .filter((other) => other.player === d.player)
@@ -641,6 +708,7 @@ async function update(
     const d = device(s, hash)
     let reply: Reply = {}
     let forget: string | undefined
+    let approved: ApprovalAlert | undefined, portrait: string | undefined
     let collect = track(s)
     if (a.op === 'join' || a.op === 'device' || a.op === 'recover') {
       const proof = await digest(a.token)
@@ -747,6 +815,25 @@ async function update(
             [me],
           )
       }
+    } else if (a.op === 'approvalAlert' || a.op === 'waitingProfile') {
+      // Never accept a request ID or another player's token as authorisation.
+      // Approval races leave an existing membership entirely unchanged.
+      const pending = s.requests.find((r) => r.session === hash)
+      requireOK(!d && pending, 'That request has expired.')
+      if (a.op === 'waitingProfile') {
+        if (a.alias !== undefined) {
+          requireOK(safePost(a.alias), 'Check your message for private links or abusive language.')
+          pending.alias = a.alias || undefined
+        }
+        if (a.photo !== undefined) {
+          requireOK(!a.photo || g.settings.photos, 'The organiser has turned off profile uploads.')
+          pending.photo = a.photo || undefined
+        }
+      } else if (!a.delivery) delete pending.alert
+      else if ('subscription' in a.delivery) {
+        requireOK(keys, 'Push delivery is not configured for this host.')
+        pending.alert = { sub: a.delivery.subscription as PushSubscription }
+      } else pending.alert = { native: nativeRecipient(rt, a.delivery.token, a.delivery.language) }
     } else if (a.op === 'leave') {
       s.devices = s.devices.filter((x) => x.hash !== hash)
       s.requests = s.requests.filter((x) => x.session !== hash)
@@ -1048,7 +1135,16 @@ async function update(
             }
             const p = uid()
             if (a.photo) requireOK(g.settings.photos, 'The organiser has turned off profile uploads.')
-            g.players.push({ id: p, name: r.name, photo: a.photo })
+            const chosen = g.settings.photos && !!r.photo
+            portrait = chosen ? r.photo : a.photo
+            g.players.push({
+              id: p,
+              name: r.name,
+              alias: r.alias,
+              photo: portrait,
+              chosePhoto: chosen || undefined,
+            })
+            approved = r.alert
             assignStarters(g, p)
             g.order.push(p)
             s.devices.push({ id: uid(), player: p, label: r.label, created: at, hash: r.session })
@@ -1120,19 +1216,13 @@ async function update(
             delete d.native
             break
           }
-          requireOK(rt.alerts?.available(platform), 'Native notifications are unavailable on this host.')
-          requireOK(
-            platform === 'iOS'
-              ? /^[0-9a-f]{64,200}$/.test(a.token)
-              : /^[a-zA-Z0-9_-]{22}$/.test(a.token),
-            'Choose a valid notification device.',
-          )
+          const recipient = nativeRecipient(rt, a.token)
           if (d.native?.token === a.token && d.native.platform === platform) return json({})
           for (const other of s.devices)
             if (other.native?.platform === platform && other.native.token === a.token)
               delete other.native
           delete d.sub
-          d.native = { platform, token: a.token }
+          d.native = recipient
           break
         }
         case 'push': {
@@ -1224,6 +1314,7 @@ async function update(
         'resolveReport',
       ].includes(a.action.type)
     s.gameplayRev = social ? (s.gameplayRev ?? row.rev) : row.rev + 1
+    if (!g.settings.photos) for (const r of s.requests) delete r.photo
     const delta = collect(row.rev + 1)
     if (
       g.retainDays &&
@@ -1255,11 +1346,11 @@ async function update(
     // Older installed clients expect the entire squad in the response.
     // Prompt them to reload before committing a change they cannot read.
     if (!paged && !reply.signedOut) checkLegacySize(s.archive!.space)
-    if (a.op === 'decide' && a.photo && initialBytes !== undefined)
+    if (a.op === 'decide' && portrait && initialBytes !== undefined)
       reserveSpace(allowance(rt, s.archive), initialBytes, s.archive!.space, {
         type: 'starter',
         player: a.id,
-        photo: a.photo,
+        photo: portrait,
       })
     if (a.op === 'action' && initialBytes !== undefined)
       reserveSpace(allowance(rt, s.archive), initialBytes, s.archive!.space, a.action)
@@ -1331,6 +1422,19 @@ async function update(
       forget,
     )
     if (!(await rt.store.save(id, row.rev, encode(s), delta))) continue
+    // Only the winning save sends the one-off alert. The new device does
+    // not inherit a subscription for matches or any other notifications.
+    if (approved) {
+      const note: Notice = { title: 'You’re in!', welcome: true, body: '', at, id: uid(), read: [] }
+      const delivery = Promise.resolve()
+        .then(() => {
+          if ('native' in approved) return rt.alerts?.send(approved.native, note, id)
+          if (keys) return sendPush(approved.sub, note, id, keys)
+        })
+        .catch(() => false)
+      if (rt.defer) rt.defer(delivery)
+      else await delivery
+    }
     await report?.()
     if (a.op !== 'eraseProfile' && (keys || rt.alerts) && before !== g.notices[0]?.id) {
       const p = pushNotices(s, before, keys, rt.alerts)

@@ -44,7 +44,19 @@ export type Reply = {
     resetChat: boolean
     count: number
   }
-  waiting?: { code: string; name: string; until: number }
+  waiting?: {
+    code: string
+    name: string
+    until: number
+    squad?: string
+    organiser?: string
+    photos?: boolean
+    hasPhoto?: boolean
+    alias?: string
+    alert?: boolean
+    vapid?: string
+    nativeAlerts?: boolean
+  }
   lobby?: Lobby
   verified?: boolean
   error?: string
