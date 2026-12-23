@@ -12,10 +12,7 @@
   margin: 0 auto;
   gap: 12px;
 }
-.join-page .brand {
-  --fg: white;
-  --pop: var(--lime);
-}
+
 .join-preferences {
   display: flex;
   align-items: center;

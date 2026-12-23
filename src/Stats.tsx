@@ -1,3 +1,4 @@
+import { NightWordmark } from './BrandArt'
 import { highlights } from '../shared/highlights.js'
 import { StatCard, StatsScope } from './StatCard'
 import { frequencies, ledger, type Unit } from '../shared/season.js'
@@ -7,7 +8,7 @@ import { comparison } from '../shared/match-story.js'
 import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
 import { locale, tr, phrase } from './language'
 import { useEffect, useId, useRef, useMemo, useState, type ReactNode } from 'react'
-import { cardInk, face, fit, png, portraits, type Face } from './cards'
+import { cardInk, face, fit, png, portraits, cardWordmark, type Face } from './cards'
 import { ImageActions } from './ScoreCard'
 import { CardStyle, useCardStyle } from './CardStyle'
 import { useArt } from './useCardArt'
@@ -1391,7 +1392,7 @@ async function cardImage(
     while (fitted(size) > 950 && size > 21) size -= 2
     pen.fillText(s, 540, y)
   }
-  label('PADEL RIOT', 172, 90, 'Anton', false)
+  await cardWordmark(pen, 406, 52, 268)
   label(subtitle, 267, 48)
   pen.fillStyle = bright
   const xgap = Math.min(190, 860 / Math.max(1, draw.length - 1))
@@ -1536,7 +1537,7 @@ function RecapShow({
         </div>
         <div className="cinema-top">
           <div>
-            <b>PADEL RIOT</b>
+            <NightWordmark />
             <span>{tr('WRAPPED')}</span>
           </div>
           <button type="button" onClick={close} aria-label={tr('Close')}>

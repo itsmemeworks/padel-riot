@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<rect x="0" width="128" height="128" rx="30" fill="#d1ff36"/>
-<g transform="translate(63,64) rotate(-19)">
-<circle r="44" fill="#101218"/><g fill="none" stroke="#d1ff36" stroke-width="6.8"><path d="M-42 -35Q-28 9 34 20L61 20M-39 -16 Q-16 17 -3 60M-3 -52Q-1 -14 47 3"/></g>
-<path d="m9-34-36 43h20l-9 31 41-48H4Z" fill="#d1ff36" stroke="#101218" stroke-width="5" stroke-linejoin="round"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="45" fill="#D8FF3E"/><g transform="translate(100 100) rotate(9) scale(0.76) translate(-104 -104)"><path d="M36 26Q36 14 48 14H106C147 14 176 41 176 80S147 146 106 146H82V182Q82 194 70 194H48Q36 194 36 182Z" fill="#0C1240"/><g fill="#D8FF3E"><circle cx="88" cy="46" r="11"/><circle cx="126" cy="46" r="11"/><circle cx="68" cy="80" r="11"/><circle cx="107" cy="80" r="11"/><circle cx="146" cy="80" r="11"/><circle cx="88" cy="114" r="11"/><circle cx="126" cy="114" r="11"/><path d="M36 164L82 152V161L36 173ZM36 183L82 171V180L41 191Q37 189 36 183Z"/></g></g></svg>

@@ -19,8 +19,13 @@ test('the public website keeps the demo local and opens the right project and in
     'fonts',
     'index.html',
     'logo.svg',
+    'racket-on-dark.svg',
+    'racket-on-light.svg',
     'share-en.jpg',
     'share-es.jpg',
+    'wordmark-line-on-dark.svg',
+    'wordmark-line-on-light.svg',
+    'wordmark-stacked-on-dark.svg',
   ])
   const body = await readFile(html, 'utf8')
   expect(body).toContain("connect-src 'none'")
@@ -568,8 +573,7 @@ test('new samples fit in every supported language with the demo and live APIs id
       if (width === 320) {
         // A slower first load may show a wider fallback face until Anton arrives.
         const wide = await page.addStyleTag({
-          content:
-            '.site-nav .brand span { font-family: Arial, sans-serif !important } .site-nav .top-open { letter-spacing: .035em }',
+          content: '.site-nav .top-open { letter-spacing: .035em }',
         })
         const crowded = await page.locator('.public-nav').evaluate((nav) => {
           const tools = [

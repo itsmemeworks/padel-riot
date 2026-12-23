@@ -747,9 +747,6 @@ body:has(.app.day) {
   }
 }
 @media (max-width: 440px) {
-  .club-header .brand span {
-    font-size: 1.27rem;
-  }
   .app .club-header .head-tools .live-pill {
     display: none;
   }
@@ -767,16 +764,6 @@ body:has(.app.day) {
   }
 }
 @media (max-width: 370px) {
-  .entry header > .brand span,
-  .app .setup-mast .brand span,
-  .app .club-header .brand span {
-    font-size: 1.11rem;
-  }
-  .entry header > .brand,
-  .app .setup-mast .brand,
-  .app .club-header .brand {
-    gap: 5px;
-  }
   .app .club-header .head-tools {
     gap: 0;
   }

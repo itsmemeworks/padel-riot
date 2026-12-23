@@ -19,6 +19,11 @@ if (process.argv.includes('--website')) {
     '/ball.webp': inline('ball.webp', 'image/webp'),
     '/club.webp': inline('club.webp', 'image/webp'),
     '/logo.svg': inline('logo.svg', 'image/svg+xml'),
+    '/racket-on-dark.svg': inline('racket-on-dark.svg', 'image/svg+xml'),
+    '/racket-on-light.svg': inline('racket-on-light.svg', 'image/svg+xml'),
+    '/wordmark-line-on-dark.svg': inline('wordmark-line-on-dark.svg', 'image/svg+xml'),
+    '/wordmark-line-on-light.svg': inline('wordmark-line-on-light.svg', 'image/svg+xml'),
+    '/wordmark-stacked-on-dark.svg': inline('wordmark-stacked-on-dark.svg', 'image/svg+xml'),
     '/fonts/anton.woff2': inline('fonts/anton.woff2', 'font/woff2'),
     '/fonts/variable-dm-sans.woff2': inline('fonts/variable-dm-sans.woff2', 'font/woff2'),
   }

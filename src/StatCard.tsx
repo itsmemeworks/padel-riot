@@ -1,6 +1,6 @@
 import { createContext, useContext, useId, useRef, useState } from 'react'
 import { ChevronDown, Share2 } from 'lucide-react'
-import { cardInk, face, fit, png, portraits, riotMark, section, type Face } from './cards'
+import { cardInk, face, fit, png, portraits, cardWordmark, section, type Face } from './cards'
 import { useArt } from './useCardArt'
 import { useClub } from './context'
 import { tr, locale } from './language'
@@ -60,8 +60,7 @@ async function render(
   pen.lineTo(508, 0)
   pen.lineTo(0, 720)
   pen.fill()
-  riotMark(pen, 106, 101)
-  fit(pen, 'PADEL RIOT', 170, 100, 53, 272, '#fff', 'left', true)
+  await cardWordmark(pen, 68, 39, 232)
   if (scope) fit(pen, scope, 1010, line ? 74 : 101, 33, 510, bright, 'right')
   if (line) fit(pen, line, 1010, scope ? 131 : 101, 43, 511, '#fff', 'right')
   fit(pen, subject.toLocaleUpperCase(locale()), 540, 246, 53, 946, bright, 'center')

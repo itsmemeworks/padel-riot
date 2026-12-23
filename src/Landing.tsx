@@ -1,7 +1,8 @@
+import { NightWordmark } from './BrandArt'
 import { stepView, useMode } from './Plan'
 import { LanguagePicker, tr, phrase, languageQuery } from './language'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { cloud, standalone, sourceUrl, deployment, showcase, sitePrefix } from './edition'
+import { cloud, standalone, sourceUrl, deployment, showcase } from './edition'
 import { upstream, website, cloudSite } from '../shared/source'
 import { GitHubMark } from './GitHubMark'
 import {
@@ -182,8 +183,7 @@ function Phone({ paused }: { paused: boolean }) {
           </div>
           <div className="phone-top">
             <span>
-              <img src={sitePrefix + '/logo.svg'} alt="" />
-              PADEL RIOT
+              <NightWordmark />
             </span>
             <Bell size={19} />
             <Avatar p={examples[0]} size={31} />

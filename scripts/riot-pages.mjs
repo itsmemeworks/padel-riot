@@ -46,7 +46,7 @@ for (const engine of [chromium, webkit]) {
       () => document.querySelector('.app-link')?.href === 'https://cloud.padelriot.app/?lang=en',
     )
     assert.deepEqual(unexpected, [])
-    for (const file of ['logo.svg', 'ball.webp', 'club.webp', 'fonts/anton.woff2'])
+    for (const file of ['wordmark-line-on-dark.svg', 'ball.webp', 'club.webp', 'fonts/anton.woff2'])
       assert.ok(files.includes(file), file)
     console.log(engine.name(), 'mirror draw, fonts, Spanish demo and Cloud handoff passed')
   } finally {

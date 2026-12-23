@@ -31,7 +31,7 @@ self.addEventListener('push', (e) => {
       data: { group: n.group, game: n.game, windowId: n.windowId },
       tag: 'riot-' + n.id,
       icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      badge: '/badge-96.png',
     }),
   )
 })
