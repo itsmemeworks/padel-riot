@@ -2379,5 +2379,16 @@
   "{0} recorded who played on {1} at {2}.": "{0} kirjasi ottelun {1} klo {2} pelaajat.",
   "The organiser can confirm who played. Then one of the players can enter the score.": "Järjestäjä voi vahvistaa, ketkä pelasivat. Sen jälkeen joku pelaajista voi kirjata tuloksen.",
   "A player is already in another match at this time.": "Joku pelaajista on jo toisessa ottelussa samaan aikaan.",
+  "What do you shout when you win?": "Mitä huudat, kun voitat?",
+  "Skip": "Ohita",
+  "Your squad will see it at the next draw.": "Porukkasi näkee sen seuraavassa arvonnassa.",
+  "Vamos!": "Mennään!",
+  "Off glass!": "Lasista!",
+  "Add to your phone": "Lisää puhelimeen",
+  "Copy a private link first. It replaces your last device link, works once and expires in ten minutes. Never share it.": "Kopioi ensin yksityinen linkki. Se korvaa viimeisimmän laitelinkkisi, toimii kerran ja vanhenee kymmenen minuutin kuluttua. Älä jaa linkkiä.",
+  "In Safari, tap Share, then Add to Home Screen. Tap More if needed.": "Napauta Safarissa Jaa ja sitten Lisää Koti-valikkoon. Napauta tarvittaessa Lisää.",
+  "Turn on Open as Web App if shown, then tap Add.": "Ota Avaa verkkosovelluksena käyttöön, jos valinta näkyy, ja napauta Lisää.",
+  "Open the new icon. If asked, paste your link and tap Link this device.": "Avaa uusi kuvake. Liitä linkkisi, jos sitä pyydetään, ja napauta Linkitä tämä laite.",
+  "My point!": "Mun piste!",
   "Usage preference saved": "Käyttötietojen jakoasetus tallennettu"
 }

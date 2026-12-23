@@ -1,3 +1,4 @@
+import { ReplyStep, useFirstReply } from './AfterReply'
 import { RunWatch } from './RunWatch'
 import { nextTarget } from '../shared/badges.js'
 import { BadgeArt } from './Prizes'
@@ -68,6 +69,7 @@ export function statusOf(g: Group, m: Game, me: ID, now: number) {
 }
 export function RSVP({ m }: { m: Game }) {
   const { me, move, now, busy, g } = useClub()
+  const responded = useFirstReply()
   const other = m.session && g.games.find((x) => x.id === m.session?.other)
   const ans = m.answers[me]
   if (m.score || (m.starts <= now && (m.paired || m.starts + m.minutes * 60000 <= now))) return null
@@ -83,7 +85,10 @@ export function RSVP({ m }: { m: Game }) {
       )
     )
       return
-    await move({ type: 'answer', game: m.id, yes }, yes ? tr('You’re in!') : tr('Marked unavailable'))
+    if (
+      await move({ type: 'answer', game: m.id, yes }, yes ? tr('You’re in!') : tr('Marked unavailable'))
+    )
+      responded(yes)
   }
   return (
     <div className="rsvp">
@@ -322,7 +327,7 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
   const order = rotation(g, m?.starts)
   const scale = Math.max(1, ...order.map((r) => r.run))
   return (
-    <section className="card">
+    <section className="card rotation-panel">
       <div className="card-head">
         <h2>
           <RefreshCw />
@@ -448,7 +453,9 @@ export function Home() {
         {!!next && <Availability first />}
         <div className="dashboard">
           {next ? (
-            <Next m={next} />
+            <ReplyStep>
+              <Next m={next} />
+            </ReplyStep>
           ) : openPolls(g, now).length || openWindows(g, now).length ? (
             <Availability first />
           ) : (

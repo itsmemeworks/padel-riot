@@ -2379,5 +2379,16 @@
   "{0} recorded who played on {1} at {2}.": "{0} ha registrado quién jugó el {1} a las {2}.",
   "The organiser can confirm who played. Then one of the players can enter the score.": "El organizador puede confirmar quién jugó. Después, uno de los jugadores podrá anotar el resultado.",
   "A player is already in another match at this time.": "Alguien ya está en otro partido a esa hora.",
+  "What do you shout when you win?": "¿Qué gritas al ganar?",
+  "Skip": "Saltar",
+  "Your squad will see it at the next draw.": "Tu grupo lo verá en el próximo sorteo.",
+  "Vamos!": "¡Vamos!",
+  "Off glass!": "¡Cristal!",
+  "Add to your phone": "Añadir al móvil",
+  "Copy a private link first. It replaces your last device link, works once and expires in ten minutes. Never share it.": "Primero copia un enlace privado. Sustituye al último enlace de dispositivo, sirve una vez y caduca en diez minutos. No lo compartas.",
+  "In Safari, tap Share, then Add to Home Screen. Tap More if needed.": "En Safari, toca Compartir y luego Añadir a pantalla de inicio. Si hace falta, toca Más.",
+  "Turn on Open as Web App if shown, then tap Add.": "Activa Abrir como app web si aparece y toca Añadir.",
+  "Open the new icon. If asked, paste your link and tap Link this device.": "Abre el nuevo icono. Si te lo pide, pega el enlace y toca Vincular este dispositivo.",
+  "My point!": "¡Puntazo!",
   "Usage preference saved": "Preferencia de uso guardada"
 }

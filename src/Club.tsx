@@ -58,18 +58,10 @@ import { Stats, Achievements, Wrapped } from './Stats'
 import { Cups } from './Cups'
 import { liveEntry, standalone } from './edition'
 import { HostUpdate } from './HostUpdate'
+import { Devices } from './Devices'
+import { Welcome } from './Welcome'
 import { pruneDrafts } from './scoreDraft'
-import {
-  Squad,
-  Account,
-  Devices,
-  Organiser,
-  Invite,
-  Alerts,
-  Welcome,
-  Kickoff,
-  ConfirmRequests,
-} from './Controls'
+import { Squad, Account, Organiser, Invite, Alerts, Kickoff, ConfirmRequests } from './Controls'
 
 const nav = () =>
   [

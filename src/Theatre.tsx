@@ -202,6 +202,14 @@ function FaceOff({ g, plan, t }: { g: Group; plan: DrawPlan; t: number }) {
     </div>
   )
 }
+function DrawCall({ g, id }: { g: Group; id: ID }) {
+  const alias = player(g, id)?.alias
+  return alias ? (
+    <small className="draw-call" dir="auto">
+      {alias}
+    </small>
+  ) : null
+}
 function Benched({ g, plan }: { g: Group; plan: DrawPlan }) {
   const { four, queue } = plan
   const one = queue.length === 1
@@ -217,6 +225,7 @@ function Benched({ g, plan }: { g: Group; plan: DrawPlan }) {
           <strong className={'cinema-title' + (name(g, queue[0]).length > 10 ? ' wide-name' : '')}>
             {phrase('{0} sits out!', name(g, queue[0]))}
           </strong>
+          <DrawCall g={g} id={queue[0]} />
           <p>{tr('Still five points to play for in predictions.')}</p>
         </>
       ) : (
@@ -233,6 +242,7 @@ function Benched({ g, plan }: { g: Group; plan: DrawPlan }) {
           <div className="draw-who landed" key={id}>
             <Avatar p={player(g, id)} size={66} />
             <b>{name(g, id)}</b>
+            <DrawCall g={g} id={id} />
           </div>
         ))}
       </div>
@@ -347,6 +357,7 @@ function Reel({ t, ...props }: ReelProps & { t: number }) {
         )}
       </div>
       <b title={done ? name(g, target) : undefined}>{done ? name(g, target) : hidden ? '?' : '•••'}</b>
+      {done && <DrawCall g={g} id={target} />}
     </div>
   )
 }

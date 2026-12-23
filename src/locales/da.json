@@ -2379,5 +2379,16 @@
   "{0} recorded who played on {1} at {2}.": "{0} har registreret, hvem der spillede {1} kl. {2}.",
   "The organiser can confirm who played. Then one of the players can enter the score.": "Arrangøren kan bekræfte, hvem der spillede. Derefter kan en af spillerne indtaste resultatet.",
   "A player is already in another match at this time.": "En spiller er allerede med i en anden kamp på det tidspunkt.",
+  "What do you shout when you win?": "Hvad råber du, når du vinder?",
+  "Skip": "Spring over",
+  "Your squad will see it at the next draw.": "Holdet ser det ved næste lodtrækning.",
+  "Vamos!": "Kom så!",
+  "Off glass!": "Via glas!",
+  "Add to your phone": "Føj til mobilen",
+  "Copy a private link first. It replaces your last device link, works once and expires in ten minutes. Never share it.": "Kopiér først et privat link. Det erstatter dit seneste enhedslink, virker én gang og udløber efter ti minutter. Del det aldrig.",
+  "In Safari, tap Share, then Add to Home Screen. Tap More if needed.": "Tryk på Del i Safari og derefter på Føj til hjemmeskærm. Tryk på Mere, hvis det er nødvendigt.",
+  "Turn on Open as Web App if shown, then tap Add.": "Slå Åbn som webapp til, hvis det vises, og tryk på Tilføj.",
+  "Open the new icon. If asked, paste your link and tap Link this device.": "Åbn det nye ikon. Indsæt dit link, hvis du bliver bedt om det, og tryk på Tilknyt denne enhed.",
+  "My point!": "Mit point!",
   "Usage preference saved": "Indstillingen for brugsdata er gemt"
 }
