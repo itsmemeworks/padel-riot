@@ -840,7 +840,7 @@ export function Matches({ archive }: { archive: ArchiveSearch }) {
           )
         }
       >
-        <FirstMatch history />
+        <FirstMatch matches />
       </Page>
     )
   const next = upcoming(g)
