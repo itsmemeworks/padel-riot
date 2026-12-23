@@ -66,11 +66,14 @@ test('Restore one signed result on a clean copy while keeping the second squadâ€
     const result = sqliteStore(out)
     h.rt.store = result.store
     try {
+      // Measure the repair before the first authenticated read renews a
+      // device that has now been away for 28 simulated hours.
+      assert.equal(await result.store.revision(one.group), first.revision + 1)
       const repaired = (await one.admin.get()).board!
       assert.deepEqual(table(repaired), table(first))
       assert.deepEqual(repaired.group.games[0].records, first.group.games[0].records)
       assert.ok(await verifyRecords(repaired.group.games[0].records, repaired.group.publicKey!))
-      assert.equal(repaired.revision, first.revision + 1)
+      assert.equal(repaired.revision, first.revision + 2)
       assert.equal(repaired.group.games[0].messages?.[0].text, 'What a match!')
       assert.deepEqual(
         result.db.prepare('SELECT * FROM riot_groups WHERE id=?').get(two.group),
