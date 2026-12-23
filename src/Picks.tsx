@@ -59,9 +59,18 @@ function Calls({ games, bench }: { games: Game[]; bench: boolean }) {
             className="call-line touch"
             type="button"
             onClick={() => go('match/' + game.id)}
-            aria-label={[
-              pretty(game.day),
-              game.slots.map((id) => name(g, id)).join(', '),
+            aria-description={[
+              tr(
+                '{0} vs {1}',
+                game.slots
+                  .slice(0, 2)
+                  .map((id) => name(g, id))
+                  .join(' & '),
+                game.slots
+                  .slice(2)
+                  .map((id) => name(g, id))
+                  .join(' & '),
+              ),
               tr('Your pick'),
               predicted.join('–'),
               tr('Result'),

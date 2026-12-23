@@ -238,3 +238,41 @@ test('list highlights leave breathing room on both sides and line up with divide
     await expect(deck.locator('.story-cover')).not.toHaveCSS('transform', 'none')
   }
 })
+
+test('Cup standings, forecasts, personal picks and awards have readable labels and contrast', async ({
+  page,
+}) => {
+  test.setTimeout(95000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const axe = local('node:fs').readFileSync(local.resolve('axe-core/axe.min.js'), 'utf8')
+  const hits: string[] = []
+  async function check(state: string) {
+    if (!(await page.evaluate(() => !!(window as any).axe))) await page.evaluate(axe)
+    const issues = await page.evaluate(async () => {
+      const r = await (window as any).axe.run(document, {
+        runOnly: {
+          type: 'tag',
+          values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
+        },
+      })
+      return r.violations.flatMap((v: any) =>
+        v.nodes.map((n: any) => [v.id, n.target.join(), n.failureSummary].join(' · ')),
+      )
+    })
+    hits.push(...issues.map((issue: string) => state + ' · ' + issue))
+  }
+  await open(page, 'demo/cups')
+  await page.getByRole('button', { name: 'Start Mini Cup' }).click()
+  await page.locator('.cup-if').getByRole('button', { name: 'Draw', exact: true }).click()
+  await page.locator('.cup-board').getByText('Tie-breaks', { exact: true }).click()
+  await check('First fixture')
+  await page.getByRole('button', { name: 'Finish season' }).click()
+  await page.locator('.ceremony .race-more').click()
+  await expect(page.locator('.predictions-table .call-line').nth(1)).toBeVisible()
+  await check('Final standings')
+  await page.evaluate(() => localStorage.setItem('riot:dark', '1'))
+  await page.reload()
+  await expect(page.locator('.ceremony')).toBeVisible()
+  await check('Final standings in dark mode')
+  expect(hits).toEqual([])
+})

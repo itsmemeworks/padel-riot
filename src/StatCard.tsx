@@ -18,6 +18,7 @@ type Card = {
   detail: string
   scores?: string[]
   places?: number[]
+  action?: string
   duel?: boolean
   text?: string
 }
@@ -65,20 +66,68 @@ async function render(
   if (line) fit(pen, line, 1010, scope ? 131 : 101, 43, 511, '#fff', 'right')
   fit(pen, subject.toLocaleUpperCase(locale()), 540, 246, 53, 946, bright, 'center')
   const count = faces.length
-  if (scores) {
-    const row = Math.min(148, 768 / count)
-    const first = 693 - ((count - 1) * row) / 2
+  if (scores || count > 5) {
+    const split = count > 8,
+      height = figure ? 654 : 774,
+      lines = split ? Math.ceil(count / 2) : count
+    const row = Math.min(148, height / lines),
+      width = split ? 476 : 948
+    const first = (figure ? 641 : 693) - ((lines - 1) * row) / 2
+    const faceSize = Math.min(split ? 32 : 44, row * 0.35)
     faces.forEach((p, i) => {
-      const y = first + i * row
-      const leading = places ? places[i] === 1 : i === 0
-      const bg = leading ? bright : '#101536c4',
-        color = leading ? ink : '#fff'
-      section(pen, 66, y - 65, 948, 130, 28, bg)
-      fit(pen, String(places?.[i] ?? i + 1), 123, y, 49, 76, color, 'center', true)
-      draw[i](pen, 231, y, 44, leading ? deep : '#ffffff96')
-      fit(pen, p.name, 314, y, 49, 439, color)
-      fit(pen, scores[i], 964, y, 58, 182, color, 'right', true)
+      const y = first + (i % lines) * row,
+        left = split ? 54 + 496 * Math.floor(i / lines) : 66
+      const place = places?.[i] ?? i + 1
+      const leading = scores && place === 1
+      const color = leading ? ink : '#fff'
+      const photo = left + (scores ? (split ? 88 : 165) : split ? 56 : 82)
+      const start = photo + (split ? 48 : 83)
+      section(
+        pen,
+        left,
+        y - row * 0.44,
+        width,
+        row * 0.88,
+        Math.min(row * 0.19, 28),
+        leading ? bright : '#101536c4',
+      )
+      if (scores)
+        fit(
+          pen,
+          String(place),
+          left + (split ? 30 : 57),
+          y,
+          split ? 32 : 49,
+          split ? 42 : 76,
+          color,
+          'center',
+          true,
+        )
+      draw[i](pen, photo, y, faceSize, leading ? deep : '#ffffff96')
+      const pointsLabel = split ? 125 : 239
+      fit(
+        pen,
+        p.name,
+        start,
+        y,
+        split ? 35 : 49,
+        left + width - start - (scores ? pointsLabel : 32),
+        color,
+      )
+      if (scores)
+        fit(
+          pen,
+          scores[i],
+          left + width - (split ? 17 : 50),
+          y,
+          split ? 35 : 53,
+          split ? 99 : 179,
+          color,
+          'right',
+          true,
+        )
     })
+    if (figure) fit(pen, figure.toLocaleUpperCase(locale()), 540, 1048, 76, 950, '#fff', 'center', true)
   } else {
     const radius = count === 1 ? 165 : count === 2 ? 144 : count === 3 ? 124 : count === 5 ? 78 : 91
     const x =
@@ -130,7 +179,7 @@ export function StatCard(props: Card) {
   const palette = g.style?.palette
   const faces = open
     ? ids
-        .slice(0, 5)
+        .slice(0, 16)
         .map((key, i) =>
           personal ? face(player(g, key)) : { number: i + 1, name: tr('Player {0}', i + 1) },
         )
@@ -185,7 +234,7 @@ export function StatCard(props: Card) {
         onClick={() => set(!open)}
       >
         <Share2 size={17} />
-        {tr('Share card')}
+        {props.action ?? tr('Share card')}
         <ChevronDown size={16} />
       </button>
       <div id={id} hidden={!open}>

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { makeDemo } from '../shared/demo'
+import { examples, makeDemo } from '../shared/demo'
 
 const first = makeDemo().group.games.find((m) => m.id.startsWith('demo-') && m.score)!
 async function cardData(page: Page) {
@@ -9,36 +9,40 @@ async function cardData(page: Page) {
   })
 }
 
+async function capturePoster(page: Page) {
+  await page.addInitScript(() => {
+    // Check what was drawn on the actual export canvas, not just the preview's alt text.
+    const written = new WeakMap<HTMLCanvasElement, string[]>()
+    const fn = CanvasRenderingContext2D.prototype.fillText
+    CanvasRenderingContext2D.prototype.fillText = function (...args: Parameters<typeof fn>) {
+      const words = written.get(this.canvas) ?? []
+      written.set(this.canvas, words)
+      words.push(args[0])
+      return fn.apply(this, args)
+    }
+    const blob = HTMLCanvasElement.prototype.toBlob
+    HTMLCanvasElement.prototype.toBlob = function (...args: Parameters<typeof blob>) {
+      if (this.width === 1080 && this.height >= 1080) {
+        Reflect.set(window, 'lastCard', {
+          ink: Array.from(this.getContext('2d')!.getImageData(3, 3, 1, 1).data.slice(0, 3)),
+          words: written.get(this) ?? [],
+        })
+      }
+      return blob.apply(this, args)
+    }
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => Reflect.set(window, 'cardCopy', text) },
+    })
+  })
+}
+
 for (const type of ['stats', 'match', 'wrapped']) {
   test(
     type + ' card uses the selected colours and removes personal captions and names from both exports',
     async ({ page }, info) => {
-      await page.addInitScript(() => {
-        // Check what was drawn on the actual export canvas, not just the preview's alt text.
-        const written = new WeakMap<HTMLCanvasElement, string[]>()
-        const fn = CanvasRenderingContext2D.prototype.fillText
-        CanvasRenderingContext2D.prototype.fillText = function (...args: Parameters<typeof fn>) {
-          const words = written.get(this.canvas) ?? []
-          written.set(this.canvas, words)
-          words.push(args[0])
-          return fn.apply(this, args)
-        }
-        const blob = HTMLCanvasElement.prototype.toBlob
-        HTMLCanvasElement.prototype.toBlob = function (...args: Parameters<typeof blob>) {
-          if (this.width === 1080 && this.height >= 1080) {
-            Reflect.set(window, 'lastCard', {
-              ink: Array.from(this.getContext('2d')!.getImageData(3, 3, 1, 1).data.slice(0, 3)),
-              words: written.get(this) ?? [],
-            })
-          }
-          return blob.apply(this, args)
-        }
-        Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })
-        Object.defineProperty(navigator, 'clipboard', {
-          configurable: true,
-          value: { writeText: async (text: string) => Reflect.set(window, 'cardCopy', text) },
-        })
-      })
+      await capturePoster(page)
       await page.goto('/?lang=en#demo/' + (type === 'match' ? 'match/' + first.id + '/share' : type))
       const btn = (label: string) => page.getByRole('button', { name: label, exact: true }).first()
       if (type === 'stats') await btn('Share card').click()
@@ -77,3 +81,47 @@ for (const type of ['stats', 'match', 'wrapped']) {
     },
   )
 }
+
+test('a sixteen-player Cup exports the full table, even when names and photos are hidden', async ({
+  page,
+}, info) => {
+  await capturePoster(page)
+  const btn = (name: string) => page.getByRole('button', { name, exact: true })
+  await page.goto('/?lang=en#demo/settings')
+  await page.getByLabel('Demo squad size').selectOption('16')
+  page.once('dialog', (d) => d.accept())
+  await btn('Start fresh demo').click()
+  await expect(page.getByText(/16 of 16 players/)).toBeVisible()
+  await btn('Cup').click()
+  await btn('Start Mini Cup').click()
+  await btn('Finish season').click()
+  await expect(page.locator('.cup-banner')).toContainText('16 of 16 matches')
+  const board = page.locator('.cup-board button.rank-row')
+  await expect(board).toHaveCount(16)
+  await btn('Share Cup table').click()
+  const preview = page.locator('.stat-share .poster-image img')
+  const toggle = page.getByRole('switch', { name: 'Names and avatars' })
+  for (const personal of [true, false]) {
+    if (!personal) await toggle.click()
+    const shown = personal ? examples.map((p) => p.name) : examples.map((_, i) => 'Player ' + (i + 1))
+    await expect.poll(async () => (await cardData(page))?.words).toContain(shown[15])
+    await expect(preview).toBeVisible()
+    const download = page.waitForEvent('download')
+    await btn('Save card').click()
+    await (await download).saveAs(info.outputPath(personal ? 'full-cup.png' : 'masked-cup.png'))
+    await btn('Copy for WhatsApp').click()
+    const copy = await page.evaluate(() => Reflect.get(window, 'cardCopy'))
+    const alt = await preview.getAttribute('alt')
+    for (const text of [copy, alt, (await cardData(page)).words]) {
+      for (const name of shown) expect(text).toContain(name)
+      if (!personal) {
+        for (const { name } of examples) expect(text).not.toContain(name)
+        expect(text).not.toMatch(/Thursday Club|https:|sample/)
+      }
+      expect(text?.match(/\d+ pts/g)).toHaveLength(16)
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(0)
+  }
+})

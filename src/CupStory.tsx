@@ -16,7 +16,7 @@ import type { Stats } from '../shared/stats'
 import { tr } from './language'
 import { useClub } from './context'
 import { PlayerLink, PlayerNames } from './PlayerLink'
-import { Burst, Share, Stack, Tabs, useReducedMotion } from './ui'
+import { Burst, Stack, Tabs, useReducedMotion } from './ui'
 import { name } from './display'
 import { CupMedal } from './Prizes'
 import './cup-story.css'
@@ -181,23 +181,6 @@ export function Ceremony({ awards, season }: { awards: Honour[]; season: string 
           <Award />
           {heading}
         </h2>
-        {prize.players.length > 5 && !playing && (
-          <Share
-            credit
-            text={
-              '🏆 ' +
-              g.name +
-              ' · ' +
-              season +
-              '\n' +
-              tr(prize.title) +
-              '\n' +
-              prize.players.map((id) => name(g, id)).join(' & ') +
-              ' · ' +
-              metric(prize)
-            }
-          />
-        )}
       </div>
       <div className="reel-dashes" key={index} aria-hidden="true">
         {awards.map((_, i) => (
@@ -259,11 +242,18 @@ export function Ceremony({ awards, season }: { awards: Honour[]; season: string 
           <ChevronRight />
         </button>
       </div>
-      {prize.players.length <= 5 && !playing && (
+      {!playing && (
         <StatCard
           key={index}
           ids={prize.players}
           subject={tr('Season awards')}
+          text={[
+            g.name,
+            season,
+            tr(prize.title),
+            prize.players.map((p) => name(g, p)).join(' & '),
+            metric(prize),
+          ].join('\n')}
           figure={tr(prize.title)}
           detail={metric(prize)}
         />

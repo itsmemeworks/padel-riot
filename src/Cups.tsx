@@ -14,7 +14,7 @@ import { Table, Result } from './Home'
 import { useClub } from './context'
 import { PlayerLink, PlayerNames } from './PlayerLink'
 import { CupOrganiser, CupPreview } from './CupPreview'
-import { Burst, Meter, Select, Share, Stack, Tabs } from './ui.js'
+import { Burst, Meter, Select, Stack, Tabs } from './ui.js'
 
 export function CupForm() {
   const { g, move, busy, go } = useClub()
@@ -164,8 +164,17 @@ export function Cups({ id }: { id?: string }) {
                   <Medal />
                   {tr('Standings')}
                 </h2>
-                <Share
-                  credit
+              </div>
+              <Table rows={rows} points compact />
+              <small className="help">
+                {tr(
+                  'Win 3 pts · Draw 1 pt. Ties use set difference, then game difference. Still level? Share the title.',
+                )}
+              </small>
+              {complete > 0 && (
+                <StatCard
+                  key={c.id}
+                  action={tr('Share Cup table')}
                   text={tr(
                     '{0} · {1}\n{2} / {3} matches\n{4}',
                     g.name,
@@ -178,16 +187,6 @@ export function Cups({ id }: { id?: string }) {
                       )
                       .join('\n'),
                   )}
-                />
-              </div>
-              <Table rows={rows} points compact />
-              <small className="help">
-                {tr(
-                  'Win 3 pts · Draw 1 pt. Ties use set difference, then game difference. Still level? Share the title.',
-                )}
-              </small>
-              {complete > 0 && (
-                <StatCard
                   subject={
                     (c.format === 'mini' ? tr('Mini Cup') : tr('Full Cup')) + ' · ' + tr('Standings')
                   }

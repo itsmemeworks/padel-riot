@@ -3024,7 +3024,8 @@
   font-variant-numeric: tabular-nums;
   white-space: pre;
 }
-.last-winner small {
+.site .last-winner small {
+  color: var(--ink);
   font-size: 0.85rem;
 }
 .last-buttons {
