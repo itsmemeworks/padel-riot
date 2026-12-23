@@ -2372,5 +2372,10 @@
   "Finish setting up": "Viimeistele asetukset",
   "Squad size, court time and house rules": "Ryhmän koko, kentän aika ja pelisäännöt",
   "Open your new address and enter the code. Name your squad, save your private link and invite your mates.": "Avaa uusi osoite ja syötä koodi. Nimeä porukka, tallenna yksityinen linkkisi ja kutsu kaverit.",
-  "Yes. One organiser names the squad and the rest join by invite. Try it here with sample players.": "Kyllä. Järjestäjä nimeää porukan ja muut liittyvät kutsulla. Kokeile täällä esimerkkipelaajilla."
+  "Yes. One organiser names the squad and the rest join by invite. Try it here with sample players.": "Kyllä. Järjestäjä nimeää porukan ja muut liittyvät kutsulla. Kokeile täällä esimerkkipelaajilla.",
+  "Who played?": "Ketkä pelasivat?",
+  "Choose the pairs that played. This locks the teams for a friendly. A player on court can then enter the score.": "Valitse pelanneet parit. Joukkueet lukitaan ystävyysotteluun. Sen jälkeen joku mukana olleista voi kirjata tuloksen.",
+  "Choose a different player for each place.": "Valitse jokaiselle paikalle eri pelaaja.",
+  "{0} recorded who played on {1} at {2}.": "{0} kirjasi ottelun {1} klo {2} pelaajat.",
+  "The organiser can confirm who played. Then one of the players can enter the score.": "Järjestäjä voi vahvistaa, ketkä pelasivat. Sen jälkeen joku pelaajista voi kirjata tuloksen."
 }

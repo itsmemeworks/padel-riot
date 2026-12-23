@@ -2372,5 +2372,10 @@
   "Finish setting up": "Gør opsætningen færdig",
   "Squad size, court time and house rules": "Gruppestørrelse, banetid og spilleregler",
   "Open your new address and enter the code. Name your squad, save your private link and invite your mates.": "Åbn den nye adresse, og indtast koden. Giv gruppen et navn, gem dit private link, og invitér vennerne.",
-  "Yes. One organiser names the squad and the rest join by invite. Try it here with sample players.": "Ja. Én giver gruppen et navn, og resten kommer med via en invitation. Prøv det her med fiktive spillere."
+  "Yes. One organiser names the squad and the rest join by invite. Try it here with sample players.": "Ja. Én giver gruppen et navn, og resten kommer med via en invitation. Prøv det her med fiktive spillere.",
+  "Who played?": "Hvem spillede?",
+  "Choose the pairs that played. This locks the teams for a friendly. A player on court can then enter the score.": "Vælg de par, der spillede. Så låses holdene til en venskabskamp. En af spillerne kan derefter indtaste resultatet.",
+  "Choose a different player for each place.": "Vælg en ny spiller til hver plads.",
+  "{0} recorded who played on {1} at {2}.": "{0} har registreret, hvem der spillede {1} kl. {2}.",
+  "The organiser can confirm who played. Then one of the players can enter the score.": "Arrangøren kan bekræfte, hvem der spillede. Derefter kan en af spillerne indtaste resultatet."
 }

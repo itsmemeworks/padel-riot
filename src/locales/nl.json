@@ -2372,5 +2372,10 @@
   "Finish setting up": "Instellen afronden",
   "Squad size, court time and house rules": "Groepsgrootte, baantijd en spelregels",
   "Open your new address and enter the code. Name your squad, save your private link and invite your mates.": "Open je nieuwe adres en vul de code in. Geef de groep een naam, bewaar je privélink en nodig je vrienden uit.",
-  "Yes. One organiser names the squad and the rest join by invite. Try it here with sample players.": "Ja. De organisator geeft de groep een naam en de rest sluit aan via een uitnodiging. Probeer het hier met fictieve spelers."
+  "Yes. One organiser names the squad and the rest join by invite. Try it here with sample players.": "Ja. De organisator geeft de groep een naam en de rest sluit aan via een uitnodiging. Probeer het hier met fictieve spelers.",
+  "Who played?": "Wie speelde er mee?",
+  "Choose the pairs that played. This locks the teams for a friendly. A player on court can then enter the score.": "Kies de duo’s die hebben gespeeld. De teams liggen dan vast voor een vriendschappelijke wedstrijd. Een van de spelers kan daarna de score invullen.",
+  "Choose a different player for each place.": "Kies voor elke plek een andere speler.",
+  "{0} recorded who played on {1} at {2}.": "{0} heeft ingevuld wie er op {1} om {2} speelden.",
+  "The organiser can confirm who played. Then one of the players can enter the score.": "De organisator kan bevestigen wie er speelden. Daarna kan een van de spelers de score invullen."
 }

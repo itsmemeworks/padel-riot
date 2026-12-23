@@ -21,7 +21,7 @@ import {
 import { version, protocol } from '../shared/release.js'
 import { nextChange } from '../shared/clock.js'
 import { boardFor, change, round } from '../shared/play.js'
-import { rotation, currentCup, cupLength } from '../shared/rotation.js'
+import { rotation, currentCup, cupLength, needsLineup } from '../shared/rotation.js'
 import { leaderboard, duos } from '../shared/stats.js'
 import type { Reply } from '../shared/protocol.js'
 import { openWindows, windowResults, pollRange } from '../shared/windows.js'
@@ -169,21 +169,24 @@ export function view(
       court: m.court,
       sampleCourt: g.id === 'sample' && /^Court [1-4]$/.test(m.court) ? m.court.slice(-1) : undefined,
       zone: m.timeZone,
-      status: accepted
-        ? 'Confirmed'
-        : scored
-          ? m.review?.change
-            ? 'Correction'
-            : 'In review'
-          : m.paired
-            ? m.starts <= now
-              ? 'Awaiting score'
-              : 'Teams locked'
-            : hasFour(m)
-              ? 'Four locked'
-              : m.starts <= now
-                ? 'Started'
-                : 'Taking replies',
+      status:
+        admin && needsLineup(g, m, now)
+          ? 'Who played?'
+          : accepted
+            ? 'Confirmed'
+            : scored
+              ? m.review?.change
+                ? 'Correction'
+                : 'In review'
+              : m.paired
+                ? m.starts <= now
+                  ? 'Awaiting score'
+                  : 'Teams locked'
+                : hasFour(m)
+                  ? 'Four locked'
+                  : m.starts <= now
+                    ? 'Started'
+                    : 'Taking replies',
       reply: m.answers[me],
       available: available(g, m).length,
       replied: responded(g, m),
@@ -211,7 +214,8 @@ export function view(
       teamA: names(g, m.slots.slice(0, 2)),
       teamB: names(g, m.slots.slice(2)),
       bench: names(g, m.waiting, ', '),
-      canAnswer: !scored && (m.starts > now || (!m.paired && now < m.starts + m.minutes * 60000)),
+      canAnswer: !scored && (m.starts > now || (!m.slots.length && now < m.starts + m.minutes * 60000)),
+      canRecordLineup: needsLineup(g, m, now) ? admin : undefined,
       canLock:
         !scored &&
         !m.slots.length &&

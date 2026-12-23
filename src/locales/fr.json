@@ -2372,5 +2372,10 @@
   "Finish setting up": "Terminer la configuration",
   "Squad size, court time and house rules": "Taille du groupe, heure du terrain et règles",
   "Open your new address and enter the code. Name your squad, save your private link and invite your mates.": "Ouvre ta nouvelle adresse et saisis le code. Donne un nom au groupe, garde ton lien privé et invite tes potes.",
-  "Yes. One organiser names the squad and the rest join by invite. Try it here with sample players.": "Oui. Une personne nomme le groupe et les autres le rejoignent sur invitation. Essaie ici avec des joueurs fictifs."
+  "Yes. One organiser names the squad and the rest join by invite. Try it here with sample players.": "Oui. Une personne nomme le groupe et les autres le rejoignent sur invitation. Essaie ici avec des joueurs fictifs.",
+  "Who played?": "Qui a joué ?",
+  "Choose the pairs that played. This locks the teams for a friendly. A player on court can then enter the score.": "Choisis les paires qui ont joué. Les équipes seront figées pour un match amical. L’un des joueurs pourra ensuite saisir le score.",
+  "Choose a different player for each place.": "Choisis une personne différente pour chaque place.",
+  "{0} recorded who played on {1} at {2}.": "{0} a indiqué qui a joué le {1} à {2}.",
+  "The organiser can confirm who played. Then one of the players can enter the score.": "L’organisateur peut confirmer qui a joué. L’un des joueurs pourra ensuite saisir le score."
 }

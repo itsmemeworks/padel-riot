@@ -45,7 +45,7 @@ import {
   startLabel,
   upcoming,
 } from './display.js'
-import { currentCup, cupGames, cupLength, rotation } from '../shared/rotation.js'
+import { currentCup, cupGames, cupLength, rotation, needsLineup } from '../shared/rotation.js'
 import { type Stats, cupPlace, leaderboard, targets } from '../shared/stats.js'
 import { useClub } from './context'
 import { Avatar, Ball, Stack, FormDots, Meter, Tabs, Select } from './ui.js'
@@ -60,6 +60,7 @@ export function statusOf(g: Group, m: Game, me: ID, now: number) {
   if (m.score) return m.review?.change ? tr('Correction') : tr('In review')
   if (m.slots.length && !hasFour(m)) return tr('Needs a reserve')
   if (m.paired && m.starts <= now) return tr('Needs a score')
+  if (me === g.owner && needsLineup(g, m, now)) return tr('Who played?')
   if (m.paired) return m.predictions[me] ? tr('Prediction saved') : tr('Predict the score')
   if (hasFour(m)) return tr('Choose teams')
   if (available(g, m).length >= (m.secondCourt ? 8 : 4)) return tr('Draw ready')

@@ -42,7 +42,7 @@ import {
   localTime,
   zone,
 } from './display.js'
-import { currentCup, lineup, splits, verifyRecords } from '../shared/rotation.js'
+import { currentCup, lineup, splits, verifyRecords, needsLineup } from '../shared/rotation.js'
 import { cupStory } from '../shared/cup-race'
 import { WhatIf } from './CupStory'
 import { callOptions } from '../shared/identity.js'
@@ -56,7 +56,7 @@ import { courtHours, YourTime } from './TimeZone'
 import { draft, draftKey, saveDraft } from './scoreDraft'
 import { ScoreEditor } from './Booking'
 import { useClub } from './context'
-import { Avatar, Stack, Toggle, Tabs, FormDots, download, counted } from './ui.js'
+import { Avatar, Stack, Toggle, Tabs, FormDots, download, counted, Select } from './ui.js'
 const date = (at: number, timeZone = zone) =>
   new Date(at).toLocaleString(locale(), { timeZone, dateStyle: 'medium', timeStyle: 'medium' }) +
   ' · ' +
@@ -115,6 +115,75 @@ function People({ m }: { m: Game }) {
         <button className="plain" onClick={() => demo('rsvp', m.id)}>
           {tr('Demo · Fill remaining replies')}
         </button>
+      )}
+    </section>
+  )
+}
+function Played({ m }: { m: Game }) {
+  const { g, move, busy, admin } = useClub()
+  const courts = m.secondCourt ? [m.court, m.secondCourt] : [m.court]
+  const players = active(g)
+  const [picked, setPicked] = useState<string[]>([])
+  const slots = Array.from({ length: courts.length * 4 }, (_, i) =>
+    players.some((p) => p.id === picked[i]) ? picked[i] : '',
+  )
+  const complete = slots.every(Boolean) && new Set(slots).size === slots.length
+  return (
+    <section className="card stack played-teams">
+      <h2>
+        <PenLine />
+        {tr('Who played?')}
+      </h2>
+      {admin ? (
+        <>
+          <p>
+            {tr(
+              'Choose the pairs that played. This locks the teams for a friendly. A player on court can then enter the score.',
+            )}
+          </p>
+          {courts.map((court, num) => (
+            <div key={num} className="played-court">
+              {courts.length > 1 && <h3>{court}</h3>}
+              {['A1', 'A2', 'B1', 'B2'].map((label, side) => {
+                const i = num * 4 + side
+                const id = slots[i]
+                const title = courts.length === 1 ? label : court + ' ' + label
+                return (
+                  <div className="played-seat" key={label}>
+                    <span className={'flag' + (side > 1 ? ' sub' : '')}>{label}</span>
+                    {id ? (
+                      <PlayerLink faceOnly size={32} id={id} />
+                    ) : (
+                      <Users aria-hidden="true" size={21} />
+                    )}
+                    <Select
+                      value={id}
+                      label={tr('Player {0}', title)}
+                      options={[
+                        ['', tr('Choose player')],
+                        ...players
+                          .filter((p) => p.id === id || !slots.includes(p.id))
+                          .map((p) => [p.id, p.name] as const),
+                      ]}
+                      disabled={busy}
+                      onChange={(value) => setPicked(slots.map((old, n) => (n === i ? value : old)))}
+                    />
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+          <button
+            className="btn primary"
+            disabled={busy || !complete}
+            onClick={() => move({ type: 'played', game: m.id, slots }, tr('Teams are locked'))}
+          >
+            <ShieldCheck />
+            {tr('Lock these pairs')}
+          </button>
+        </>
+      ) : (
+        <p>{tr('The organiser can confirm who played. Then one of the players can enter the score.')}</p>
       )}
     </section>
   )
@@ -923,7 +992,11 @@ export function Match({ m }: { m: Game; tab?: string }) {
           )}
           <Reserves m={m} />
           {!m.slots.length ? (
-            <LockFour m={m} />
+            needsLineup(g, m, now) ? (
+              <Played key={m.id} m={m} />
+            ) : (
+              <LockFour m={m} />
+            )
           ) : !full || !m.paired ? (
             <Pair m={m} />
           ) : (
