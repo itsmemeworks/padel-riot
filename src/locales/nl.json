@@ -2303,5 +2303,8 @@
   "{0} gets a ping and lets you in.": "{0} krijgt een seintje en laat je binnen.",
   "You’re already in {0}.": "Je zit al in {0}.",
   "Player photos": "Spelersfoto’s",
-  "Anyone with a valid squad invite can see player photos.": "Iedereen met een geldige uitnodiging voor de groep kan spelersfoto’s zien."
+  "Anyone with a valid squad invite can see player photos.": "Iedereen met een geldige uitnodiging voor de groep kan spelersfoto’s zien.",
+  "Cancel Cup booking": "Bekerboeking annuleren",
+  "Return this match to the Cup and notify the squad? Your court reservation won’t change.": "Deze bekerwedstrijd weer openzetten en de groep inlichten? Je baanreservering blijft staan.",
+  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Verplaats de wedstrijd en behoud de loting en reacties. We laten het de groep weten zodat iedereen kan kijken of het nog past."
 }

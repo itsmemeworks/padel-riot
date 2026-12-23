@@ -884,7 +884,8 @@ function ReactionBar({ m }: { m: Game }) {
 export function Match({ m }: { m: Game; tab?: string }) {
   const { g, me, admin, go, move, now, replay } = useClub()
   const full = hasFour(m),
-    canEdit = !m.score && !m.session && m.starts > now && (admin || me === m.by)
+    canMoveCup = admin && !!m.cup && !m.score,
+    canEdit = !m.score && !m.session && (canMoveCup || (m.starts > now && (admin || me === m.by)))
   const random = m.records.filter((r) => ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind))
   return (
     <Page
@@ -979,24 +980,28 @@ export function Match({ m }: { m: Game; tab?: string }) {
                 {tr('Edit booking')}
               </button>
             )}
-            {(admin || (me === m.by && !m.slots.length && !m.score)) && !m.cup && (
+            {(m.cup ? canMoveCup : admin || (me === m.by && !m.slots.length && !m.score)) && (
               <button
                 className="plain danger"
                 onClick={async () => {
                   if (
                     confirm(
-                      tr(
-                        '{0} and notify the squad? This won’t change your court reservation.',
-                        m.score
-                          ? tr('Remove this result from the stats')
-                          : tr('Cancel this booking in Padel Riot'),
-                      ),
+                      m.cup
+                        ? tr(
+                            'Return this match to the Cup and notify the squad? Your court reservation won’t change.',
+                          )
+                        : tr(
+                            '{0} and notify the squad? This won’t change your court reservation.',
+                            m.score
+                              ? tr('Remove this result from the stats')
+                              : tr('Cancel this booking in Padel Riot'),
+                          ),
                     )
                   )
                     if (await move({ type: 'remove', game: m.id }, tr('Removed'))) go('matches')
                 }}
               >
-                {m.score ? tr('Remove result') : tr('Cancel match')}
+                {m.cup ? tr('Cancel Cup booking') : m.score ? tr('Remove result') : tr('Cancel match')}
               </button>
             )}
           </section>

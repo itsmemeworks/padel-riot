@@ -24,7 +24,7 @@ import {
   scoreLine,
   player,
 } from './model.js'
-import { volunteer, proposeSwap, pendingSwap, windowFor } from './standby.js'
+import { volunteer, proposeSwap, pendingSwap, windowFor, updateWindows } from './standby.js'
 import {
   type Turn,
   currentCup,
@@ -584,9 +584,11 @@ export function change(
           'Give each court a different name.',
         )
       const starts = kickoff(next)
-      requireOK(starts > at && m.starts > at, 'Choose a future time.')
+      const rescheduleCup = admin && !!m.cup
+      requireOK(starts > at && (m.starts > at || rescheduleCup), 'Choose a future time.')
       requireOK(!duplicate(g, { ...next, starts }, m.id), 'This booking is already in the calendar.')
-      if (m.starts !== starts) {
+      const moving = m.starts !== starts
+      if (moving && !rescheduleCup) {
         requireOK(
           !m.slots.length,
           'A locked match cannot be rescheduled. Cancel it if the booking changed.',
@@ -594,6 +596,16 @@ export function change(
         m.answers = {}
       }
       Object.assign(m, next, { starts })
+      if (moving && rescheduleCup) {
+        // Preserve the signed draw, including any confirmed substitution. A request
+        // from the old date or an old reserve link cannot fill a place on the new date.
+        if (!m.swap?.confirmedBy) delete m.swap
+        if (m.reserve) {
+          delete m.reserve.offer
+          delete m.reserve.passed
+          updateWindows(m, at)
+        }
+      }
       notify(
         g,
         'Booking updated',
@@ -608,7 +620,10 @@ export function change(
         admin || (m.by === me && !m.slots.length && !m.score),
         'Only the organiser can remove a locked match.',
       )
-      requireOK(!m.cup, 'A Cup fixture cannot be removed once it is reserved. Close the season first.')
+      if (m.cup) {
+        requireOK(admin, 'Only the organiser can remove a locked match.')
+        open()
+      }
       if (m.session) {
         const other = companion(g, m)
         requireOK(other, 'This match is no longer available.')
