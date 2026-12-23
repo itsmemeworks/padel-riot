@@ -59,6 +59,11 @@ it('two players see a single invitation, a clearly labelled example and no empty
 })
 it('four players get one booking prompt and a real booking replaces it', async ({ page }) => {
   await fresh(page, 4, async ({ admin }, open) => {
+    await open('/matches')
+    const find = page.getByRole('button', { name: 'Find a game', exact: true })
+    await expect(find).toBeVisible({ timeout: 1700 })
+    await find.click()
+    await expect(page).toHaveURL(/\/find$/)
     await open('')
     const next = page.locator('main .btn.primary')
     await expect(next).toHaveCount(1, { timeout: 2500 })

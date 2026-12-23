@@ -70,7 +70,7 @@ export function RivalrySample() {
   )
 }
 
-export function FirstMatch({ match, history = false }: { match?: Game; history?: boolean }) {
+export function FirstMatch({ match, matches = false }: { match?: Game; matches?: boolean }) {
   const { g, go, admin } = useClub()
   const players = active(g)
   const need = 4 - players.length
@@ -123,15 +123,15 @@ export function FirstMatch({ match, history = false }: { match?: Game; history?:
                   {tr('Add match')}
                 </button>
               )}
-              <button className="btn ghost" onClick={() => go('ask')}>
-                {tr('Ask who’s free')}
+              <button className="btn ghost" onClick={() => go(matches ? 'find' : 'ask')}>
+                {matches ? tr('Find a game') : tr('Ask who’s free')}
               </button>
             </>
           )}
         </div>
       </section>
       <RivalrySample />
-      {history && (admin || g.settings.history) && (
+      {matches && (admin || g.settings.history) && (
         <button className="plain" onClick={() => go('history')}>
           {tr('Add past results')}
         </button>
