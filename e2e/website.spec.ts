@@ -474,7 +474,7 @@ test('new samples fit in every supported language with the demo and live APIs id
             )
           })
         })
-        await wide.evaluate((el) => el.remove())
+        await wide.evaluate((el) => el.parentNode?.removeChild(el))
         expect(crowded, lang + ' · compact navigation with fallback fonts').toBe(false)
       }
     }
