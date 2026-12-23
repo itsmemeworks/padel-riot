@@ -22,6 +22,9 @@ import type { Run } from './context'
 export default function App({ route }: { route: string }) {
   const [kind, id] = route.split('/')
   useEffect(() => {
+    window.dispatchEvent(new Event('riot:opened'))
+  }, [])
+  useEffect(() => {
     if (kind === 'demo') stepView('demo')
   }, [kind])
   useEffect(() => {
