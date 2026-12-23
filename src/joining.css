@@ -181,3 +181,39 @@
 .join-faces[data-expanded='true'] > * {
   margin: 0;
 }
+
+.app .join-check-code {
+  color: var(--muted);
+  font-size: max(var(--type-floor), calc(var(--type-body) * 0.93));
+}
+.app .join-check-code summary {
+  color: var(--pop);
+  cursor: pointer;
+  font-weight: 720;
+  padding: var(--space-sm) 0;
+}
+.app .join-check-code[open] {
+  padding: 0 var(--space-block) var(--space-block);
+  border-radius: var(--radius-group);
+  background: var(--panel);
+}
+.app .join-check-code strong {
+  display: block;
+  margin: var(--space-sm) 0;
+}
+.app .join-request .side-by {
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-sm);
+  overflow-wrap: anywhere;
+}
+.app .join-request .side-by b {
+  font-size: calc(var(--type-body) * 1.1);
+}
+.join-panel .setup-pricing {
+  justify-content: center;
+  text-align: center;
+}
+
+.join-inbox {
+  margin-block-end: var(--space-panel);
+}

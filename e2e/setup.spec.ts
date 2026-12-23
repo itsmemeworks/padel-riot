@@ -284,7 +284,7 @@ test('fresh Cloudflare installation, recovery after refresh, first booking and p
       await guest.goto(invite)
       await guest.getByLabel('What do they call you?').fill('Kim')
       await press(guest, 'Join Extra time')
-      await expect(guest.locator('.big-code')).toBeVisible()
+      await expect(guest.locator('.join-check-code')).toBeVisible()
     } finally {
       await guest.close()
     }

@@ -5,12 +5,25 @@ import { request, Problem } from './api'
 import { cloud } from './edition'
 import { LanguagePicker, locale, problemText, tr, useLanguage } from './language'
 import { replaceRoute } from './navigation'
-import { stepView } from './Plan'
+import { stepView, useMode } from './Plan'
 import { Conduct } from './Safety'
-import { BetaIntro } from './Setup'
 import { ThemeSwitch, useTheme } from './Theme'
 import { Brand } from './ui'
 import './joining.css'
+
+function JoinTerms() {
+  const mode = useMode()
+  return (
+    <div className="setup-pricing">
+      <span>{tr('Free to join')}</span>
+      {mode === 'beta'
+        ? tr(
+            'No automatic charges. After the beta, the four players on court each need a £1.49 monthly pass to record a score.',
+          )
+        : tr('The four players on court each need a £1.49 monthly pass to record a score.')}
+    </div>
+  )
+}
 
 function Faces({ photos }: { photos: string[] }) {
   const [expanded, toggle] = useState(false)
@@ -176,11 +189,11 @@ export function Invitation({ route }: { route: string }) {
                 />
               </label>
               {error && <JoinError message={error} />}
-              {cloud && <BetaIntro />}
               <button disabled={busy || !nickname.trim()} className="btn primary">
                 {busy ? tr('One moment…') : tr('Join {0}', preview.squad)}
               </button>
               <p>{tr('{0} gets a ping and lets you in.', preview.organiser)}</p>
+              {cloud && <JoinTerms />}
               <Conduct />
             </form>
           </section>

@@ -2348,5 +2348,19 @@
   "Retry connection": "Erneut verbinden",
   "Teams to be confirmed": "Teams noch offen",
   "No matches saved on this device. Connect to see the latest.": "Auf diesem Gerät sind keine Spiele gespeichert. Geh online, um den aktuellen Stand zu sehen.",
-  "Showing saved matches. Changes and replies will be available when you reconnect.": "Du siehst gespeicherte Spiele. Sobald du wieder online bist, kannst du Änderungen vornehmen und antworten."
+  "Showing saved matches. Changes and replies will be available when you reconnect.": "Du siehst gespeicherte Spiele. Sobald du wieder online bist, kannst du Änderungen vornehmen und antworten.",
+  "Free to join": "Kostenlos beitreten",
+  "No automatic charges. After the beta, the four players on court each need a £1.49 monthly pass to record a score.": "Keine automatische Abbuchung. Nach der Beta brauchen die vier auf dem Platz je einen Pass für 1,49 £ pro Monat, um das Ergebnis einzutragen.",
+  "The four players on court each need a £1.49 monthly pass to record a score.": "Um das Ergebnis einzutragen, brauchen die vier auf dem Platz je einen Pass für 1,49 £ pro Monat.",
+  "{0} asked to join.": "{0} hat eine Beitrittsanfrage gestellt.",
+  "{0} wants in": "{0} will mitspielen",
+  "Not sure it’s them?": "Unsicher, wer das ist?",
+  "Ask them for their four digits in a private chat. Only approve if they match.": "Frag privat nach den vier Ziffern. Stimme nur zu, wenn sie übereinstimmen.",
+  "Send the link to your group. Only approve people you recognise.": "Schick den Link an deine Gruppe. Lass nur Leute rein, die du erkennst.",
+  "Approve friends here or in Notifications. If you’re unsure, check their code privately first.": "Bestätige Freunde hier oder unter Benachrichtigungen. Im Zweifel prüfe zuerst privat den Code.",
+  "The squad opens automatically once you’re approved.": "Die Gruppe öffnet sich automatisch, sobald du dabei bist.",
+  "Show my code": "Meinen Code zeigen",
+  "Share the invite in your group chat. Approve friends here or in Notifications.": "Teile die Einladung im Gruppenchat. Bestätige Freunde hier oder unter Benachrichtigungen.",
+  "Pick a nickname and I’ll let you in.": "Such dir einen Spitznamen aus, dann lasse ich dich rein.",
+  "Hide": "Ausblenden"
 }

@@ -2348,5 +2348,19 @@
   "Retry connection": "Opnieuw verbinden",
   "Teams to be confirmed": "Teams nog te bevestigen",
   "No matches saved on this device. Connect to see the latest.": "Geen wedstrijden opgeslagen op dit apparaat. Maak verbinding om de laatste info te zien.",
-  "Showing saved matches. Changes and replies will be available when you reconnect.": "Je ziet de opgeslagen wedstrijden. Zodra je weer online bent, kun je reageren en wijzigingen aanbrengen."
+  "Showing saved matches. Changes and replies will be available when you reconnect.": "Je ziet de opgeslagen wedstrijden. Zodra je weer online bent, kun je reageren en wijzigingen aanbrengen.",
+  "Free to join": "Gratis meedoen",
+  "No automatic charges. After the beta, the four players on court each need a £1.49 monthly pass to record a score.": "Geen automatische afschrijvingen. Na de bèta hebben de vier spelers op de baan elk een pas van £ 1,49 per maand nodig om een score vast te leggen.",
+  "The four players on court each need a £1.49 monthly pass to record a score.": "Om een score vast te leggen hebben de vier spelers op de baan elk een pas van £ 1,49 per maand nodig.",
+  "{0} asked to join.": "{0} heeft gevraagd om mee te doen.",
+  "{0} wants in": "{0} wil meedoen",
+  "Not sure it’s them?": "Twijfel je wie het is?",
+  "Ask them for their four digits in a private chat. Only approve if they match.": "Vraag privé naar de vier cijfers. Keur alleen goed als ze overeenkomen.",
+  "Send the link to your group. Only approve people you recognise.": "Stuur de link naar je groep. Laat alleen mensen toe die je herkent.",
+  "Approve friends here or in Notifications. If you’re unsure, check their code privately first.": "Laat vrienden hier of via Meldingen toe. Controleer bij twijfel eerst privé hun code.",
+  "The squad opens automatically once you’re approved.": "De groep opent vanzelf zodra je bent toegelaten.",
+  "Show my code": "Mijn code tonen",
+  "Share the invite in your group chat. Approve friends here or in Notifications.": "Deel de uitnodiging in de groepschat. Laat vrienden hier of via Meldingen toe.",
+  "Pick a nickname and I’ll let you in.": "Kies een bijnaam en ik laat je binnen.",
+  "Hide": "Verbergen"
 }

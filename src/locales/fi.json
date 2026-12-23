@@ -2348,5 +2348,19 @@
   "Retry connection": "Yhdistä uudelleen",
   "Teams to be confirmed": "Parit vahvistetaan myöhemmin",
   "No matches saved on this device. Connect to see the latest.": "Tälle laitteelle ei ole tallennettu otteluita. Yhdistä verkkoon, niin näet uusimmat tiedot.",
-  "Showing saved matches. Changes and replies will be available when you reconnect.": "Näet tallennetut ottelut. Voit tehdä muutoksia ja vastata, kun olet taas verkossa."
+  "Showing saved matches. Changes and replies will be available when you reconnect.": "Näet tallennetut ottelut. Voit tehdä muutoksia ja vastata, kun olet taas verkossa.",
+  "Free to join": "Liity maksutta",
+  "No automatic charges. After the beta, the four players on court each need a £1.49 monthly pass to record a score.": "Ei automaattisia veloituksia. Betan jälkeen tuloksen kirjaamiseen tarvitaan jokaiselle neljälle kentällä olevalle pelaajalle oma 1,49 £:n kuukausipassi.",
+  "The four players on court each need a £1.49 monthly pass to record a score.": "Tuloksen kirjaamiseen jokainen neljästä pelaajasta tarvitsee oman 1,49 £:n kuukausipassin.",
+  "{0} asked to join.": "{0} pyysi päästä mukaan.",
+  "{0} wants in": "{0} haluaa mukaan",
+  "Not sure it’s them?": "Etkö ole varma, kuka se on?",
+  "Ask them for their four digits in a private chat. Only approve if they match.": "Pyydä neljä numeroa yksityisviestillä. Hyväksy vain, jos ne täsmäävät.",
+  "Send the link to your group. Only approve people you recognise.": "Lähetä linkki ryhmälle. Hyväksy vain henkilöt, jotka tunnistat.",
+  "Approve friends here or in Notifications. If you’re unsure, check their code privately first.": "Hyväksy kaverit tässä tai Ilmoituksissa. Jos epäröit, tarkista koodi ensin yksityisviestillä.",
+  "The squad opens automatically once you’re approved.": "Ryhmä avautuu automaattisesti, kun pyyntösi hyväksytään.",
+  "Show my code": "Näytä koodini",
+  "Share the invite in your group chat. Approve friends here or in Notifications.": "Jaa kutsu ryhmäkeskustelussa. Hyväksy kaverit tässä tai Ilmoituksissa.",
+  "Pick a nickname and I’ll let you in.": "Valitse lempinimi, niin päästän sinut mukaan.",
+  "Hide": "Piilota"
 }

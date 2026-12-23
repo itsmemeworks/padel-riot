@@ -734,9 +734,7 @@ export function InvitesStep({
     <SetupFrame club={club} step={5} demo={demo} exit={demoExit || base}>
       <div className="setup-fields setup-invites">
         <Intro title={tr('Get the group in.')}>
-          {tr(
-            'Send the invite to your group chat. Ask each player for their four digits privately, then approve them here or in Admin.',
-          )}
+          {tr('Share the invite in your group chat. Approve friends here or in Notifications.')}
         </Intro>
         {children}
         <div className="setup-actions">
@@ -802,7 +800,7 @@ export function SetupDemo({ exit }: { exit?: '#install' }) {
         ) : (
           <div className="setup-approval">
             <span>
-              <Users size={18} /> {phrase('Sam · {0}', <b>4826</b>)}
+              <Users size={18} /> {tr('{0} wants in', 'Sam')}
             </span>
             <button className="btn primary compact" onClick={() => accept(true)}>
               {tr('Approve')}

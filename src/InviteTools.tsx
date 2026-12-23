@@ -10,7 +10,7 @@ export function invitation(name: string) {
       name,
     ) +
     '\n\n' +
-    tr('Choose a nickname, then send me your four-digit code privately. I’ll let you in.')
+    tr('Pick a nickname and I’ll let you in.')
   )
 }
 

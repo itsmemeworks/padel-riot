@@ -260,3 +260,32 @@ test('the second of two stale permission changes cannot silently overwrite the f
     db.close()
   }
 })
+
+test('only the organiser sees actionable join alerts and can decide without a code', async () => {
+  const { squad, client, db } = make()
+  try {
+    const { admin, members, group, token } = await squad(2)
+    const member = members[1],
+      friend = client()
+    await friend.post({ op: 'join', group, token, name: 'Zoe' })
+    const owner = (await admin.get()).board!,
+      req = owner.pending[0]
+    const notice = owner.group.notices.find((n) => n.id === req.noticeId)
+    assert.ok(notice && notice.title === 'Join request')
+    assert.doesNotMatch(notice.body, /code/i)
+    assert.equal(notice.body.includes(req.code), false)
+    const other = (await member.get()).board!
+    assert.deepEqual(other.pending, [])
+    assert.ok(!other.group.notices.some((n) => n.id === notice.id))
+    await member.post({ op: 'decide', id: req.id, accept: true }, 400)
+    assert.equal((await friend.get(group)).waiting!.code, req.code)
+    await admin.post({ op: 'decide', id: req.id, accept: true })
+    const completed = (await admin.get()).board!
+    assert.equal(completed.pending.length, 0)
+    assert.ok(completed.group.notices.find((n) => n.id === notice.id)?.read.includes(owner.me))
+    assert.ok((await friend.get(group)).board)
+    await admin.post({ op: 'decide', id: req.id, accept: true }, 400)
+  } finally {
+    db.close()
+  }
+})

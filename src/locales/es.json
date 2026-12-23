@@ -2348,5 +2348,19 @@
   "Retry connection": "Volver a conectar",
   "Teams to be confirmed": "Parejas por confirmar",
   "No matches saved on this device. Connect to see the latest.": "No hay partidos guardados en este dispositivo. Conéctate para ver las novedades.",
-  "Showing saved matches. Changes and replies will be available when you reconnect.": "Estás viendo los partidos guardados. Cuando vuelvas a conectarte podrás hacer cambios y responder."
+  "Showing saved matches. Changes and replies will be available when you reconnect.": "Estás viendo los partidos guardados. Cuando vuelvas a conectarte podrás hacer cambios y responder.",
+  "Free to join": "Unirse es gratis",
+  "No automatic charges. After the beta, the four players on court each need a £1.49 monthly pass to record a score.": "Sin cobros automáticos. Tras la beta, para anotar el resultado, cada uno de los cuatro jugadores necesitará un pase de 1,49 £ al mes.",
+  "The four players on court each need a £1.49 monthly pass to record a score.": "Para anotar el resultado, cada uno de los cuatro jugadores en pista necesita un pase de 1,49 £ al mes.",
+  "{0} asked to join.": "{0} ha pedido unirse.",
+  "{0} wants in": "{0} quiere unirse",
+  "Not sure it’s them?": "¿Dudas de quién es?",
+  "Ask them for their four digits in a private chat. Only approve if they match.": "Pídele las cuatro cifras por privado. Acepta solo si coinciden.",
+  "Send the link to your group. Only approve people you recognise.": "Envía el enlace al grupo. Acepta solo a quien reconozcas.",
+  "Approve friends here or in Notifications. If you’re unsure, check their code privately first.": "Acepta a tus amigos aquí o en Notificaciones. Si tienes dudas, comprueba primero el código por privado.",
+  "The squad opens automatically once you’re approved.": "El grupo se abrirá automáticamente cuando te acepten.",
+  "Show my code": "Ver mi código",
+  "Share the invite in your group chat. Approve friends here or in Notifications.": "Comparte la invitación en el chat del grupo. Acepta a tus amigos aquí o en Notificaciones.",
+  "Pick a nickname and I’ll let you in.": "Elige un apodo y te dejo entrar.",
+  "Hide": "Ocultar"
 }

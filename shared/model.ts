@@ -211,7 +211,7 @@ export type Group = {
   notices: Notice[]
   publicKey?: JsonWebKey
 }
-export type RequestInfo = { id: ID; name: string; code: string; until: number }
+export type RequestInfo = { id: ID; noticeId?: ID; name: string; code: string; until: number }
 export type DeviceInfo = { id: string; label: string; created: number; current: boolean; push: boolean }
 export type Space = {
   matches: number
