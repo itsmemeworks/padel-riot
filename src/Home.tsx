@@ -426,6 +426,12 @@ export function Home() {
             )}
           </button>
         )}
+        {admin && !demo && board.recoveryReminder && (
+          <button className="hint pending" onClick={() => go('save-link')}>
+            <ShieldCheck />
+            {tr('Save your private link')}
+          </button>
+        )}
         {!admin && !demo && !board.hasBackup && !games.length && (
           <button className="hint pending" onClick={() => go('devices')}>
             <ShieldCheck />

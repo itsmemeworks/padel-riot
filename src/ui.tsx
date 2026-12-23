@@ -216,11 +216,13 @@ export function Share({
   credit = false,
   label = tr('Share'),
   copy = false,
+  onSaved,
 }: {
   text: string
   credit?: boolean
   label?: string
   copy?: boolean
+  onSaved?: () => void
 }) {
   const text = credit ? content + '\n🎾 Padel Riot' : content
   const [status, set] = useState('')
@@ -237,6 +239,7 @@ export function Share({
         await navigator.clipboard.writeText(text)
         set('Copied')
       }
+      onSaved?.()
     } catch (e) {
       if ((e as Error).name !== 'AbortError') set('Select to copy')
     }
@@ -252,6 +255,10 @@ export function Share({
           aria-label={tr('Text to share')}
           readOnly
           onFocus={(e) => e.target.select()}
+          onCopy={(e) => {
+            const el = e.currentTarget
+            if (el.selectionStart === 0 && el.selectionEnd === text.length) onSaved?.()
+          }}
           value={text}
         />
       )}

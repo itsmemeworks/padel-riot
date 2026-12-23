@@ -46,6 +46,7 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
     await expect(owner.getByRole('switch', { name: /Match chat/ })).toBeChecked()
     await button(owner, 'Create squad').click()
     await expect(owner.getByRole('heading', { name: 'Save your private link.' })).toBeVisible()
+    await button(owner, 'Copy recovery link').click()
     await button(owner, 'Continue to invites').click()
     await button(owner, 'Create invite').click()
     const link = await owner.getByLabel('Invite link').inputValue()

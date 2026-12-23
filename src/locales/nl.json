@@ -2336,5 +2336,8 @@
   "No change in the standings.": "Geen verandering in de stand.",
   "Winning run ends at {0}": "Winstreeks stopt bij {0}",
   "Losing run ends at {0}": "Verliesreeks stopt bij {0}",
-  "Up from #{0} to #{1}": "Stijgt van plek {0} naar {1}"
+  "Up from #{0} to #{1}": "Stijgt van plek {0} naar {1}",
+  "Back to Home": "Terug naar home",
+  "Remind me on Home": "Herinner me op de startpagina",
+  "Save your private link": "Bewaar je privélink"
 }

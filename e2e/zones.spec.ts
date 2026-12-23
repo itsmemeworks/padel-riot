@@ -31,7 +31,7 @@ test('organiser and travelling player see one match on different days', async ({
     await page.getByLabel('Usual venue').fill('Central')
     await button(page, 'Continue').click()
     await button(page, 'Create squad').click()
-    await button(page, 'Continue to invites').click()
+    await button(page, 'Remind me on Home').click()
     await button(page, 'Create invite').click()
     const link = await page.getByLabel('Invite link').inputValue()
     const [group, token] = link.split('#join/')[1].split('/')
