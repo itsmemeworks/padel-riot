@@ -2303,5 +2303,8 @@
   "{0} gets a ping and lets you in.": "{0} får en notis och släpper in dig.",
   "You’re already in {0}.": "Du är redan med i {0}.",
   "Player photos": "Spelarfoton",
-  "Anyone with a valid squad invite can see player photos.": "Alla med en giltig gruppinbjudan kan se spelarnas foton."
+  "Anyone with a valid squad invite can see player photos.": "Alla med en giltig gruppinbjudan kan se spelarnas foton.",
+  "Cancel Cup booking": "Avboka cupmatchen",
+  "Return this match to the Cup and notify the squad? Your court reservation won’t change.": "Ska vi lägga tillbaka matchen bland ospelade cupmatcher och meddela gänget? Din banbokning ändras inte.",
+  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Flytta datumet och behåll lottningen och svaren. Vi meddelar gänget så att alla kan kolla om de fortfarande kan spela."
 }

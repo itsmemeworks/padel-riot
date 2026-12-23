@@ -130,3 +130,110 @@ test('a no-show requires a named reserve and exact second confirmation. Receipt 
     h.db.close()
   }
 })
+
+test('an organiser can move a rained-off Cup night without drawing the four or teams again', async () => {
+  const h = make()
+  try {
+    const { game, admin, bench, get } = await prepare(h, true)
+    const prior = await get()
+    const edit = { type: 'edit' as const, game, booking: { ...date, day: '2026-11-12' } }
+    const next = { ...edit, booking: { ...date, day: '2026-11-19' } }
+    await bench[0].act(edit, 400)
+    await admin.act(edit)
+    h.advance(7 * 24 * HOUR + 5 * HOUR)
+    await admin.act(next)
+    const moved = await get()
+    assert.equal(moved.starts, kickoff(next.booking))
+    assert.ok(prior.cup)
+    for (const field of [
+      'cup',
+      'slots',
+      'answers',
+      'paired',
+      'waiting',
+      'predictions',
+      'records',
+    ] as const)
+      assert.deepEqual(moved[field], prior[field], field)
+    assert(await verifyRecords(moved.records, (await admin.get()).board!.group.publicKey!))
+    await admin.act({ type: 'pair', game }, 400)
+    await admin.act(edit, 400)
+    await admin.act({ type: 'lock', game, mode: 'lottery', friendly: false }, 400)
+  } finally {
+    h.db.close()
+  }
+})
+
+test('a new Cup date replaces stale reserve offers', async () => {
+  const h = make()
+  try {
+    const { game, admin, bench, slots, clients, get } = await prepare(h, true)
+    await bench[0].act({ type: 'standby', game, willing: true })
+    await clients[slots[0]].act({ type: 'answer', game, yes: false })
+    const old = windowFor(await get(), at)!
+    assert.ok(old)
+    await admin.act({ type: 'edit', game, booking: { ...date, day: '2026-11-12' } })
+    const fresh = windowFor(await get(), at)!
+    assert.ok(fresh)
+    assert.notEqual(fresh.key, old.key)
+    await bench[0].act({ type: 'acceptReserve', game, offer: old.key }, 400)
+    await bench[0].act({ type: 'acceptReserve', game, offer: fresh.key })
+    assert.equal((await get()).slots[0], fresh.id)
+  } finally {
+    h.db.close()
+  }
+})
+
+test('cancelling a locked Cup booking releases its place in the same season', async () => {
+  const h = make()
+  try {
+    const { game, admin, slots, clients, get, bench } = await prepare(h, true)
+    const season = (await get()).cup
+    for (const id of slots) await clients[id].act({ type: 'answer', game, yes: false })
+    await bench[0].act({ type: 'remove', game }, 400)
+    await admin.act({ type: 'remove', game })
+    const replacement = (await admin.act({ type: 'book', booking: date })).game!
+    for (const c of Object.values(clients)) await c.act({ type: 'answer', game: replacement, yes: true })
+    const g = (await admin.act({ type: 'lock', game: replacement, mode: 'rotation', friendly: false }))
+      .board!.group
+    assert.ok(season)
+    assert.equal(g.cups[0].id, season)
+    assert.equal(g.cups[0].closed, undefined)
+    assert.deepEqual(
+      g.games.filter((x) => x.cup === season && !x.cancelled).map((x) => x.id),
+      [replacement],
+    )
+  } finally {
+    h.db.close()
+  }
+})
+
+test('a locked friendly cannot be rescheduled and an existing Cup result cannot be deleted', async () => {
+  for (const cup of [false, true]) {
+    const h = make()
+    try {
+      const { game, admin, clients, slots } = await prepare(h, cup)
+      const edit = { type: 'edit' as const, game, booking: { ...date, day: '2026-11-12' } }
+      if (!cup) await admin.act(edit, 400)
+      else {
+        h.advance(5 * HOUR)
+        await clients[slots[0]].act({
+          type: 'score',
+          game,
+          score: {
+            sets: [
+              [6, 2],
+              [6, 4],
+            ],
+            timed: false,
+            tiebreak: false,
+          },
+        })
+        await admin.act(edit, 400)
+        await admin.act({ type: 'remove', game }, 400)
+      }
+    } finally {
+      h.db.close()
+    }
+  }
+})

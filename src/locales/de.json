@@ -2303,5 +2303,8 @@
   "{0} gets a ping and lets you in.": "{0} bekommt Bescheid und lässt dich rein.",
   "You’re already in {0}.": "Du bist schon bei {0} dabei.",
   "Player photos": "Spielerfotos",
-  "Anyone with a valid squad invite can see player photos.": "Wer eine gültige Gruppeneinladung hat, kann die Spielerfotos sehen."
+  "Anyone with a valid squad invite can see player photos.": "Wer eine gültige Gruppeneinladung hat, kann die Spielerfotos sehen.",
+  "Cancel Cup booking": "Pokalbuchung absagen",
+  "Return this match to the Cup and notify the squad? Your court reservation won’t change.": "Dieses Pokalspiel wieder freigeben und die Gruppe informieren? Deine Platzbuchung bleibt bestehen.",
+  "Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.": "Verleg den Termin und behalte die Auslosung und Zusagen. Wir sagen der Gruppe Bescheid, damit alle prüfen können, ob sie noch dabei sind."
 }

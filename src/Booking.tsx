@@ -258,6 +258,7 @@ export function BookingPage({
       if (b.link && !linkIsPlaytomic(b.link)) throw Error(tr('Check the Playtomic link.'))
       if (
         m &&
+        !m.cup &&
         m.starts !== kickoff(b) &&
         Object.keys(m.answers).length &&
         !confirm(tr('Changing the time clears existing replies. Ask everyone again?'))
@@ -479,6 +480,13 @@ export function BookingPage({
             <CalendarPlus />
             {tr('Booking details')}
           </h2>
+          {m?.cup && admin && (
+            <p className="hint">
+              {tr(
+                'Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.',
+              )}
+            </p>
+          )}
           <BookingFields b={b} onChange={edit} asking={asking} />
           {!asking && !m?.slots.length && (!g.settings.capacity || g.settings.capacity >= 8) && (
             <>
