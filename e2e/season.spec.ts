@@ -205,22 +205,25 @@ test('match stakes lead to real profiles and desktop form hints can be dismissed
 test('a first visit is quiet and one or more new awards show once on this browser', async ({ page }) => {
   await page.goto('/#demo')
   await expect(page.locator('.target-strip')).toBeVisible()
-  const key = await page.evaluate(() =>
-    Object.keys(localStorage).find((k) => k.startsWith('riot:earned:')),
-  )
-  expect(key).toBeTruthy()
+  // The target renders before the effect that records Maya’s first visit.
+  const key = 'riot:earned:sample:p0'
+  const readAwards = () => page.evaluate((k) => localStorage.getItem(k), key)
+  await expect.poll(readAwards).toMatch(/^[^,]+,/)
+  const earned = await readAwards()
   await expect(page.locator('.unlock-note')).toHaveCount(0)
   // Recreate the local baseline from before the latest award, leaving all game data alone.
   await page.evaluate(
-    (k) => localStorage.setItem(k!, localStorage.getItem(k!)!.split(',').slice(1).join(',')),
+    (k) => localStorage.setItem(k, localStorage.getItem(k)!.split(',').slice(1).join(',')),
     key,
   )
   await page.reload()
   await expect(page.locator('.unlock-note')).toContainText('Badge unlocked')
+  await expect.poll(readAwards).toBe(earned)
   await page.locator('.see-unlock').click()
   await expect(page.locator('.badge-hero h2')).toBeVisible()
   await page.reload()
   await expect(page.locator('.badge-hero h2')).toBeVisible()
+  await expect.poll(readAwards).toBe(earned)
   await expect(page.locator('.unlock-note')).toHaveCount(0)
 })
 
