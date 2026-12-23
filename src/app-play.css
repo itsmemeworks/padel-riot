@@ -749,3 +749,33 @@
     padding: var(--space-inline) var(--space-block);
   }
 }
+
+.played-court,
+.played-seat {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.played-court h3 {
+  overflow-wrap: anywhere;
+}
+.played-seat {
+  grid-template-columns: 42px 38px minmax(0, 1fr);
+  align-items: center;
+}
+.played-seat > svg {
+  justify-self: center;
+  color: var(--muted);
+}
+.played-seat > .face-link {
+  justify-self: center;
+  min-height: 40px;
+}
+.played-seat select {
+  min-width: 0;
+  width: 100%;
+}
+.played-seat:nth-last-child(2) {
+  border-top: 1px solid var(--edge);
+  padding-top: var(--space-sm);
+}

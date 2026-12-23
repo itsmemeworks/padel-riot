@@ -155,6 +155,73 @@ export function audit(g: Group, m: Game, kind: PickKind, actor: ID, at: number) 
   m.records.push(draw)
   return draw
 }
+function lockCourts(
+  g: Group,
+  m: Game,
+  me: ID,
+  at: number,
+  mode: 'rotation' | 'lottery' | 'manual',
+  four: ID[],
+  queue: ID[],
+) {
+  const peer = booking(
+    uid(),
+    {
+      day: m.day,
+      time: m.time,
+      timeZone: m.timeZone,
+      later: m.later,
+      venue: m.venue,
+      court: m.secondCourt!,
+      minutes: m.minutes,
+      link: '',
+    },
+    m.by,
+  )
+  peer.answers = { ...m.answers }
+  peer.session = { other: m.id, label: m.court, lead: false }
+  m.session = { other: peer.id, label: peer.court, lead: true }
+  delete m.secondCourt
+  g.games.push(peer)
+  m.slots = four
+  peer.slots = queue.slice(0, 4)
+  m.waiting = queue.slice(4)
+  peer.waiting = [...m.waiting]
+  m.rested = [...m.waiting]
+  if (mode === 'manual') m.paired = peer.paired = true
+  const draw = audit(g, m, mode, me, at)
+  const other = audit(g, peer, mode, me, at)
+  draw.companion = { id: peer.id, four: [...peer.slots] }
+  other.companion = { id: m.id, four: [...m.slots] }
+  return draw
+}
+
+// A missed check-in isn't an opportunity to reroll a locked draw. Recording
+// the actual pairs leaves the original replies and Cup schedule untouched.
+export function needsLineup(g: Group, m: Game, at: number) {
+  return (
+    m.starts <= at &&
+    !m.cancelled &&
+    !m.score &&
+    !m.slots.length &&
+    !m.records.length &&
+    !m.cup &&
+    !m.session &&
+    available(g, m).length < (m.secondCourt ? 8 : 4)
+  )
+}
+export function recordLineup(g: Group, m: Game, me: ID, at: number, slots: ID[]) {
+  requireOK(needsLineup(g, m, at), 'Someone made a change. Check the updated details and try again.')
+  const eligible = new Set(active(g).map((p) => p.id))
+  requireOK(
+    slots.length === (m.secondCourt ? 8 : 4) && unique(slots) && slots.every((id) => eligible.has(id)),
+    'Choose a different player for each place.',
+  )
+  if (m.secondCourt) return lockCourts(g, m, me, at, 'manual', slots.slice(0, 4), slots.slice(4))
+  m.slots = [...slots]
+  m.paired = true
+  return audit(g, m, 'manual', me, at)
+}
 export function lock(
   g: Group,
   m: Game,
@@ -170,35 +237,7 @@ export function lock(
   if (m.secondCourt) {
     requireOK(!cup && mode !== 'mix', 'Two courts are for friendlies only.')
     requireOK(queue.length >= 4, 'Eight players need to be in for two courts.')
-    const peer = booking(
-      uid(),
-      {
-        day: m.day,
-        time: m.time,
-        timeZone: m.timeZone,
-        later: m.later,
-        venue: m.venue,
-        court: m.secondCourt,
-        minutes: m.minutes,
-        link: '',
-      },
-      m.by,
-    )
-    peer.answers = { ...m.answers }
-    peer.session = { other: m.id, label: m.court, lead: false }
-    m.session = { other: peer.id, label: peer.court, lead: true }
-    delete m.secondCourt
-    g.games.push(peer)
-    m.slots = four
-    peer.slots = queue.slice(0, 4)
-    m.waiting = queue.slice(4)
-    peer.waiting = [...m.waiting]
-    m.rested = [...m.waiting]
-    const draw = audit(g, m, mode, me, at)
-    const other = audit(g, peer, mode, me, at)
-    draw.companion = { id: peer.id, four: [...peer.slots] }
-    other.companion = { id: m.id, four: [...m.slots] }
-    return draw
+    return lockCourts(g, m, me, at, mode, four, queue)
   }
   if (mode === 'mix') {
     requireOK(!cup, 'Switch off the Cup to use the social rotation.')

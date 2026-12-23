@@ -29,6 +29,7 @@ import {
   type Turn,
   currentCup,
   lock,
+  recordLineup,
   assign,
   respond,
   audit,
@@ -330,7 +331,7 @@ export function change(
       for (const m of g.games) {
         // Replies on linked courts change together. Check at the point of
         // use, since the previous iteration may already have replaced them.
-        if (m.score || m.cancelled || !m.answers[p.id]) continue
+        if (m.starts <= at || m.score || m.cancelled || !m.answers[p.id]) continue
         const d = respond(g, m, p.id, at, false)
         if (d) d.actor = me
       }
@@ -647,7 +648,7 @@ export function change(
     case 'answer':
       open()
       requireOK(
-        at < m.starts || (!m.paired && at < m.starts + m.minutes * 60000),
+        at < m.starts || (!m.slots.length && at < m.starts + m.minutes * 60000),
         'This match has already started.',
       )
       const other = companion(g, m)
@@ -715,6 +716,18 @@ export function change(
       draw = confirmSwap(g, m, me, at, a.request, a.accept)
       if (draw)
         notify(g, 'Line-up changed', 'Substitution confirmed. Previous predictions are void.', at, m)
+      break
+    case 'played':
+      organiser()
+      open()
+      draw = recordLineup(g, m, me, at, a.slots)
+      notify(
+        g,
+        'Teams are locked',
+        message('{0} recorded who played on {1} at {2}.', who, ...when),
+        at,
+        m,
+      )
       break
     case 'lock':
       open()

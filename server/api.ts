@@ -655,7 +655,7 @@ async function pushNotices(
 // profile or credential attached. No impersonation of the organiser is needed.
 function erasePlayer(g: Group, me: ID, nick: string, at: number) {
   for (const m of g.games) {
-    if (!m.score && !m.cancelled && m.answers[me]) withdraw(g, m, me, at, false)
+    if (m.starts > at && !m.score && !m.cancelled && m.answers[me]) withdraw(g, m, me, at, false)
     delete m.answers[me]
     delete m.reactions[me]
     delete m.predictions[me]
@@ -899,6 +899,7 @@ async function update(
           if (
             [
               'lock',
+              'played',
               'pair',
               'score',
               'order',
@@ -920,7 +921,7 @@ async function update(
             !(
               a.revision < row.rev &&
               a.revision >= (s.gameplayRev ?? row.rev) &&
-              ['score', 'pair', 'lock', 'restrict', 'hidePhoto'].includes(a.action.type)
+              ['score', 'pair', 'lock', 'played', 'restrict', 'hidePhoto'].includes(a.action.type)
             )
           )
             return json(
@@ -1383,7 +1384,9 @@ async function update(
                   ? 'profile'
                   : a.action.type === 'enableChat'
                     ? 'prefs'
-                    : a.action.type
+                    : a.action.type === 'played'
+                      ? 'pair'
+                      : a.action.type
           : a.op === 'issue' && a.kind === 'invite'
             ? 'invite'
             : a.op === 'decide'
