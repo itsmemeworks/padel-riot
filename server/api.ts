@@ -691,7 +691,15 @@ async function update(
 ) {
   const id = a.group
   const paged = incremental(new URL(req.url))
-  for (let attempt = 0; attempt < 6; attempt++) {
+  const replying = a.op === 'action' && ['answer', 'vote', 'windowVote'].includes(a.action.type)
+  const attempts = replying ? 10 : 6
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    // Wait only after a lost compare-and-swap. Stagger readers so a wave
+    // of answers does not keep racing against the same revision.
+    if (replying && attempt) {
+      const spread = Math.min(480, 32 * 2 ** attempt)
+      await new Promise((resolve) => setTimeout(resolve, 10 + Math.floor(Math.random() * spread)))
+    }
     const row = await rt.store.read(id)
     requireOK(row, ACCESS)
     let hash = current,
@@ -1453,7 +1461,11 @@ async function update(
       set,
     )
   }
-  return json({ error: 'Another player is saving. Please retry.' }, 409)
+  // No save won. Only this response is safe for the client to repeat.
+  return json(
+    { error: 'Another player is saving. Please retry.', errorCode: replying ? 'retryReply' : undefined },
+    409,
+  )
 }
 export const bodyLimit = (url: URL) => (url.searchParams.has('kit') ? maxKitBytes + 4096 : 225_000)
 async function parse(req: Request, limit: number) {

@@ -474,12 +474,33 @@ export default function Club(props: ClubProps) {
       window.history.scrollRestoration = original
     }
   }, [])
+  // Keep a background receipt in the write order without disabling the
+  // composer. A deliberate action takes the busy lock immediately, then
+  // waits for this receipt (including its refresh) before using the revision.
+  const receipt = useRef<Promise<void> | undefined>(undefined)
   const send: AppState['send'] = async (body, success) => {
     if (saving.current) return
+    if (body.op === 'action' && (body.action as Action).type === 'seen') {
+      if (receipt.current) return
+      const sent = run(body)
+      receipt.current = sent.then(
+        () => undefined,
+        () => undefined,
+      )
+      try {
+        return await sent
+      } catch (e) {
+        toast(problemText((e as Error).message), true)
+      } finally {
+        receipt.current = undefined
+      }
+      return
+    }
     saving.current = true
     setBusy(true)
     if (preferences.sound) enableSound()
     try {
+      if (receipt.current) await receipt.current
       const reply = await run(body)
       if (reply.signedOut && !props.demo) pruneDrafts(g.id)
       const action = body.op === 'action' ? (body.action as Action) : undefined

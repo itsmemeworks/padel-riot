@@ -552,16 +552,27 @@ function Live({ id, path }: { id: string; path: string }) {
   }, [id, focus, retry, receive, revoked])
   const run: Run = async (body) => {
     try {
-      const r = await request(
-        {
-          ...body,
-          group: id,
-          revision: body.op === 'action' ? ref.current?.revision : undefined,
-        },
-        body.op === 'action' && (body.action as { type?: string })?.type === 'style'
-          ? '?sync=2&kit=' + id
-          : '?sync=2',
-      )
+      const kind = body.op === 'action' ? (body.action as { type?: string })?.type : undefined
+      const payload = {
+        ...body,
+        group: id,
+        revision: body.op === 'action' ? ref.current?.revision : undefined,
+      }
+      const send = () => request(payload, kind === 'style' ? '?sync=2&kit=' + id : '?sync=2')
+      // A lost response might already be committed. Only repeat an explicit
+      // contention refusal, with the original squad, answer and revision.
+      const r = await send().catch(async (error) => {
+        if (
+          !(error instanceof Problem) ||
+          error.code !== 'retryReply' ||
+          !kind ||
+          !['answer', 'vote', 'windowVote'].includes(kind)
+        )
+          throw error
+        await new Promise((resolve) => setTimeout(resolve, 150))
+        if (blocked.current || ref.current?.group.id !== id) throw error
+        return send()
+      })
       if (r.signedOut) {
         blocked.current = true
         forgetSchedule(id)
