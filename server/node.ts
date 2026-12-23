@@ -1,3 +1,4 @@
+import { inviteMeta } from './invite-card.js'
 import { createServer } from 'node:http'
 import { existsSync, readFileSync, mkdirSync, statSync } from 'node:fs'
 import { resolve, join, extname, sep } from 'node:path'
@@ -160,7 +161,21 @@ const server = createServer(async (req, res) => {
       'Cache-Control',
       url.pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
     )
-    res.end(req.method === 'HEAD' ? undefined : readFileSync(file))
+    if (req.method === 'HEAD') return res.end()
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      const meta = inviteMeta(url)
+      const page = readFileSync(file, 'utf8').replace(
+        /(<meta\s+property="(og:[^"]+)"\s+content=")[^"]*/g,
+        (original, prefix, property) => {
+          const value = meta.get(property)
+          return value
+            ? prefix + value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+            : original
+        },
+      )
+      return res.end(page)
+    }
+    res.end(readFileSync(file))
   } catch {
     fail(500)
   }

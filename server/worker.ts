@@ -1,3 +1,4 @@
+import { invitePage } from './invite-card.js'
 import { archiveBudget } from './archive.js'
 import { digest } from './api.js'
 import { sendCounts } from './usage.js'
@@ -44,21 +45,6 @@ export default {
         defer: (p) => ctx.waitUntil(p.catch(() => {})),
       })
     }
-    const response = await env.ASSETS.fetch(request)
-    // Keep invite fragments intact. The client picks setup, club or sign-in on bare visits.
-    if (
-      singleInstall &&
-      url.pathname === '/' &&
-      response.headers.get('content-type')?.includes('text/html')
-    ) {
-      return new HTMLRewriter()
-        .on('html', {
-          element(e) {
-            e.setAttribute('data-install', 'single')
-          },
-        })
-        .transform(response)
-    }
-    return response
+    return invitePage(await env.ASSETS.fetch(request), url, singleInstall)
   },
 } satisfies ExportedHandler<Env>

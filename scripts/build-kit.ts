@@ -89,6 +89,7 @@ const add = (path: string) => {
 for (const f of [
   '_headers',
   'index.html',
+  'invite-preview.png',
   'logo.svg',
   'club.webp',
   'ball.webp',
