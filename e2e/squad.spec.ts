@@ -178,6 +178,7 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
     await expect(owner.getByText('Your call · 2–1')).toBeVisible()
     await expect(member.getByText('1 pick · Hidden until start')).toBeVisible()
     expect(Object.keys((await snapshot(partner, group)).group.games[0].predictions)).toHaveLength(0)
+    await owner.locator('details.match-fold > summary').filter({ hasText: 'Pick history' }).click()
     await button(owner, /View pick records/).click()
     await expect(owner.getByText(/Signatures match/)).toBeVisible()
     await button(owner, 'Back').click()

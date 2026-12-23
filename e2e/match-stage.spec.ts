@@ -1,0 +1,147 @@
+import { expect, type Locator, type Page } from '@playwright/test'
+import { it } from './intercepted'
+import { make } from '../test/host'
+import { round } from '../shared/play'
+import { parseScore } from '../shared/csv'
+import { localTime, HOUR } from '../shared/model'
+
+async function stage(page: Page, n: number) {
+  const h = make(':memory:', n)
+  h.advance(Date.now() - h.rt.now!())
+  const { members, admin, group } = await h.squad(n)
+  const game = (
+    await admin.act({
+      type: 'book',
+      booking: {
+        ...localTime(h.rt.now!() + 36 * HOUR),
+        venue: 'Rally',
+        court: 'Court 2',
+        minutes: 90,
+        link: '',
+      },
+    })
+  ).game!
+  let visitor = admin
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/api/riot**', async (r) => {
+    const req = r.request(),
+      url = new URL(req.url())
+    if (url.searchParams.has('wait')) return r.fulfill({ json: { unchanged: true } })
+    await r.fulfill({
+      json: await visitor.hit(req.method() === 'POST' ? req.postDataJSON() : undefined, url.search),
+    })
+  })
+  const open = async (i = 0) => {
+    visitor = members[i]
+    await page.goto('about:blank')
+    await page.goto('/#s/' + group + '/match/' + game)
+    await expect(page.locator('.main-body h1').first()).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+  }
+  const reply = (i: number, yes = true) => members[i].act({ type: 'answer', game, yes })
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  return {
+    h,
+    game,
+    group,
+    open,
+    admin,
+    button,
+    members,
+    reply,
+    close: async () => {
+      await page.unrouteAll({ behavior: 'wait' })
+      h.db.close()
+    },
+  }
+}
+async function onScreen(control: Locator) {
+  await expect(control).toBeVisible({ timeout: 3000 })
+  const r = await control.evaluate((el) => {
+    const { x, y, width, height, bottom, right } = el.getBoundingClientRect()
+    const nav = document.querySelector('.tab-bar')!.getBoundingClientRect()
+    return {
+      top: y,
+      clear: bottom <= (nav.y > innerHeight / 2 ? nav.y : innerHeight),
+      width: document.documentElement.scrollWidth,
+      full: right <= innerWidth && x >= 0,
+      reachable: el.contains(document.elementFromPoint(x + width / 2, y + height / 2)),
+      scrollY,
+    }
+  })
+  expect(r).toMatchObject({ width: 390, clear: true, full: true, scrollY: 0, reachable: true })
+}
+it('the next match action is above the phone tabs, even with sixteen replies', async ({ page }) => {
+  const { members, admin, game, h, open, button, reply, close } = await stage(page, 16)
+  try {
+    await open()
+    await onScreen(button('I’m in'))
+    for (let i = 0; i < members.length; i++) {
+      await members[i].act({ type: 'profile', name: 'Alexandra West ' + i, alias: '' })
+      await reply(i)
+    }
+    await open()
+    await onScreen(button('Lock the four'))
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    await open()
+    await onScreen(button('Draw & lock teams'))
+    await admin.act({ type: 'pair', game })
+    const { games, players } = (await admin.get()).board!.group
+    const slots = games.find((m) => m.id === game)!.slots
+    const ids = slots.map((id) => players.findIndex((p) => p.id === id))
+    h.advance(37 * HOUR)
+    await open(ids[0])
+    await onScreen(page.locator('.set-edit button').first())
+    await members[ids[0]].act({ type: 'score', game, score: parseScore('6-4 6-2') })
+    await open(ids[1])
+    await onScreen(button('Approve score'))
+    const vote = round((await admin.get()).board!.group.games.find((m) => m.id === game)!)
+    for (const i of ids.slice(1))
+      await members[i].act({ type: 'approve', game, round: vote, change: false })
+    await open(ids[0])
+    const result = page.getByRole('dialog', { name: 'Score confirmed' })
+    await result.getByRole('button', { name: 'Close' }).click()
+    await onScreen(button('Share result'))
+    await expect(page.locator('main details.match-fold:not([open])')).not.toHaveCount(0)
+  } finally {
+    await close()
+  }
+})
+
+it('only the organiser shares a nudge and the message follows outstanding replies', async ({ page }) => {
+  const { admin, game, group, h, open, button, reply, close } = await stage(page, 5)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async (data: ShareData) => Reflect.set(window, 'lastNudge', data.text),
+    })
+  })
+  try {
+    await reply(0)
+    await reply(1, false)
+    await reply(3)
+    const before = (await admin.get()).board!.revision
+    await open()
+    const nudge = button('Give them a nudge')
+    await onScreen(nudge)
+    await nudge.click()
+    const text = await page.evaluate(() => Reflect.get(window, 'lastNudge') as string)
+    expect(text).toContain('A2, A4')
+    expect(text).not.toMatch(/#join|#device|A1|A3|Liv/)
+    expect(text).toContain('Court 2')
+    expect(new URL(text.split('\n').at(-1)!).hash).toBe('#s/' + group + '/match/' + game)
+    expect((await admin.get()).board!.revision).toBe(before)
+    await open(1)
+    await expect(nudge).toHaveCount(0)
+    await reply(2)
+    await open()
+    await nudge.click()
+    expect(await page.evaluate(() => Reflect.get(window, 'lastNudge'))).not.toContain('A2')
+    h.advance(37 * HOUR)
+    await open()
+    await expect(nudge).toHaveCount(0)
+  } finally {
+    await close()
+  }
+})
