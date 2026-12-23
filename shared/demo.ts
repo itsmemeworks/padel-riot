@@ -36,7 +36,7 @@ export const examples: Player[] = [
   'Kit',
   'Noor',
   'Val',
-].map((name, i) => ({ name, id: 'p' + i, avatar: i < 9 ? i : undefined }))
+].map((name, i) => ({ name, id: 'p' + i, colour: i, avatar: i < 9 ? i : undefined }))
 export function exampleGroup(size = 8, timeZone = zone) {
   const g = initial('sample', 'The Thursday Club', examples[0], {
     timeZone,

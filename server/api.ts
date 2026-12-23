@@ -1,3 +1,4 @@
+import { assignColours } from '../shared/avatars.js'
 import { z } from 'zod'
 import type { PushSubscription } from '@block65/webcrypto-web-push'
 import { version, protocol } from '../shared/release.js'
@@ -1153,6 +1154,7 @@ async function update(
               photo: portrait,
               chosePhoto: chosen || undefined,
             })
+            assignColours(g.players)
             approved = r.alert
             assignStarters(g, p)
             g.order.push(p)

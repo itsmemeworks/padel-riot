@@ -1,3 +1,4 @@
+import { playerRGB } from '../shared/avatars.js'
 import { nextFinish, finishStats } from '../shared/finish.js'
 import { resultIndex } from '../shared/results.js'
 import { runBook } from '../shared/runs.js'
@@ -352,6 +353,7 @@ export function view(
         limited: people.find((p) => p.id === id)?.limited,
         recentRate: comparison(rows[i]).recent,
         chosePhoto: people.find((p) => p.id === id)?.chosePhoto ?? false,
+        avatarRGB: playerRGB(people.find((p) => p.id === id)?.colour),
         avatar: g.id === 'sample' ? people.find((p) => p.id === id)?.avatar : undefined,
         pin: people.find((p) => p.id === id)?.pin,
         alias: people.find((p) => p.id === id)?.alias,

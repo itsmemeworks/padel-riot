@@ -1,3 +1,4 @@
+import { assignColours } from '../shared/avatars.js'
 import {
   type Group,
   type Game,
@@ -45,9 +46,11 @@ export function decode<T extends Room>(raw: string): T {
   const { club, format, ...s } = JSON.parse(raw)
   if (format === 2) {
     if (!club || !s.archive) throw Error('Invalid squad header')
+    assignColours(club.players)
     return { ...s, group: club }
   }
   if (format !== undefined) throw Error('Unknown squad version')
+  if (s.group?.players) assignColours(s.group.players)
   return s
 }
 const enc = new TextEncoder()
