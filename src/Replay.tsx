@@ -68,6 +68,11 @@ function Spotlight({
   const rate = rates[i - 1]
   return (
     <div className="spotlight">
+      {typeof document === 'undefined' && (
+        <span className="race-wait" role="status">
+          {tr('Opening your clubhouse…')}
+        </span>
+      )}
       <div className="star-line">
         <PlayerLink group={g} id={who} size={64} faceOnly />
         <div>
@@ -183,11 +188,46 @@ function Spotlight({
     </div>
   )
 }
+export type EarlyReplay = {
+  player: string
+  match: number
+  focused: 'player' | 'slider' | null
+  visible: boolean
+}
+
+// Read the public sample while its native controls are still in the DOM.
+// A visitor can make several choices before even the first script has loaded.
+export function readEarlyReplay(): EarlyReplay | undefined {
+  const board = document.querySelector('#root #replay .race-board')
+  const chosen = board?.querySelector<HTMLInputElement>('input.sprint-follow:checked')
+  const slider = board?.querySelector<HTMLInputElement>('.race-track input')
+  if (!board || !chosen || !slider) return
+  const moved = slider.value !== slider.defaultValue
+  const active = document.activeElement
+  // A cold #replay link can move focus to the body at DOMContentLoaded.
+  // Return the keyboard to the scrubber unless the visitor has moved on.
+  const focused =
+    active === chosen
+      ? 'player'
+      : active === slider || (active === document.body && moved && location.hash === '#replay')
+        ? 'slider'
+        : null
+  if (!focused && chosen.defaultChecked && !moved) return
+  const { top, bottom } = board.getBoundingClientRect()
+  return {
+    player: chosen.value,
+    match: slider.valueAsNumber,
+    focused,
+    visible: bottom > 0 && top < window.innerHeight,
+  }
+}
+
 type RaceProps = {
   g: Group
   members: Player[]
   games: Game[]
   focus: string
+  early?: EarlyReplay
   auto?: boolean
   paused?: boolean
   profile: (row: Stats) => ReactNode
@@ -200,6 +240,7 @@ export function Replay({
   auto = false,
   paused = false,
   focus,
+  early,
   profile,
   result,
 }: RaceProps) {
@@ -207,10 +248,12 @@ export function Replay({
     onScreen = useVisible(ref, 0.002),
     ready = useVisible(ref, 0.33)
   const reduced = useReducedMotion()
-  const [follow, setFollow] = useState(focus)
-  const [pos, setPos] = useState(games.length),
+  const [follow, setFollow] = useState(
+    early && members.some((p) => p.id === early.player) ? early.player : focus,
+  )
+  const [pos, setPos] = useState(early?.match ?? games.length),
     [playing, run] = useState(false)
-  const [touched, setTouched] = useState(false)
+  const [touched, setTouched] = useState(!!early)
   const i = Math.max(1, Math.min(pos, games.length))
   const [standings, previous] = useMemo(() => {
     const prefix = games.slice(-i)
@@ -291,7 +334,7 @@ export function Replay({
             type="button"
             className="race-toggle"
             onClick={toggle}
-            disabled={games.length === 1 || paused}
+            disabled={typeof document === 'undefined' || games.length === 1 || paused}
           >
             {playing ? (
               <>
@@ -316,12 +359,17 @@ export function Replay({
           <span>{phrase('Match {0} of {1}', <b>{i}</b>, games.length)}</span>
         </div>
         <div className="race-track">
-          <button aria-label={tr('Go to first match')} disabled={i === 1} onClick={() => jump(1)}>
+          <button
+            aria-label={tr('Go to first match')}
+            disabled={typeof document === 'undefined' || i === 1}
+            onClick={() => jump(1)}
+          >
             <SkipBack />
           </button>
           <input
             aria-label={tr('Rankings after match')}
             type="range"
+            autoComplete="off"
             min="1"
             max={games.length}
             value={i}
@@ -351,6 +399,15 @@ export function Replay({
             const j = standings.findIndex((entry) => entry.id === p.id)
             const r = standings[j],
               delta = i === 1 ? 0 : previous.findIndex((e) => e.id === p.id) - j
+            const followProps = {
+              className: 'sprint-follow',
+              'aria-label': tr('Follow') + ' ' + p.name,
+              'aria-description': tr(
+                'Rank {0}, {1}',
+                j + 1,
+                r.total ? tr('{0}% win rate', winPercent(r)) : tr('no matches'),
+              ),
+            }
             return (
               <div
                 className={'sprint-row' + (j === 0 && r.total ? ' ahead' : '')}
@@ -358,21 +415,26 @@ export function Replay({
                 style={{ '--position': j, '--percent': r.rate + '%' } as CSSProperties}
               >
                 <small>
-                  <button
-                    type="button"
-                    className="sprint-follow"
-                    aria-pressed={r.id === row.id}
-                    aria-label={tr('Follow') + ' ' + p.name}
-                    aria-description={tr(
-                      'Rank {0}, {1}',
-                      j + 1,
-                      r.total ? tr('{0}% win rate', winPercent(r)) : tr('no matches'),
-                    )}
-                    onClick={() => {
-                      setTouched(true)
-                      setFollow(p.id)
-                    }}
-                  />
+                  {typeof document === 'undefined' ? (
+                    <input
+                      {...followProps}
+                      type="radio"
+                      name="follow"
+                      value={p.id}
+                      defaultChecked={r.id === row.id}
+                      autoComplete="off"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      {...followProps}
+                      aria-pressed={r.id === row.id}
+                      onClick={() => {
+                        setTouched(true)
+                        setFollow(p.id)
+                      }}
+                    />
+                  )}
                   {j + 1}
                 </small>
                 <Avatar p={p} decorative size={34} />

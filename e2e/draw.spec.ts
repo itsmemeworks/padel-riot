@@ -144,6 +144,12 @@ test('the phone banner holds its place while the page scrolls and respects manua
   await bar.dispatchEvent('touchstart', { touches: [{ identifier: 1, clientX: 17, clientY: 10 }] })
   await expect(bar).toHaveAttribute('data-scrolling')
   const offset = () => bar.evaluate((e) => e.firstElementChild!.getBoundingClientRect().left)
+  // The held strip snaps to a physical pixel. WebKit can still report the
+  // last compositor frame just after touchstart. Verify the actual snap first.
+  const held = await bar.evaluate(
+    (e) => e.getBoundingClientRect().left + parseFloat(e.style.getPropertyValue('--hold-x')),
+  )
+  await expect.poll(offset).toBeCloseTo(held, 2)
   const anchor = await offset()
   await page.waitForTimeout(330)
   expect(await offset()).toBe(anchor)

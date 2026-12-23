@@ -45,7 +45,7 @@ import { TimeSample, type EarlyPoll } from './TimeSample'
 import { SetReplay } from './SetReplay'
 import { ThursdayChat, sampleLink } from './ThursdayChat'
 import { BadgeArt, GoldCup } from './Prizes'
-import { Replay } from './Replay'
+import { Replay, type EarlyReplay } from './Replay'
 import { RivalryGrid, type Versus } from './Rivalries'
 import { beat, enableSound } from './sound'
 // Carry only the selected language. Private links and setup codes stay in their original tab.
@@ -313,10 +313,12 @@ export function Landing({
   linkedPair,
   draw,
   early,
+  earlyReplay,
 }: {
   linkedPair?: Versus
   draw?: 'teams' | 'bench'
   early?: EarlyPoll
+  earlyReplay?: EarlyReplay
 }) {
   const [paused, setPaused] = useState(false),
     [menu, setMenu] = useState(false)
@@ -569,7 +571,7 @@ export function Landing({
           />
           <TimeSample paused={frozen} early={early} />
           <Rivals duel={duel} set={choosePair} paused={frozen} />
-          <Numbers paused={frozen} />
+          <Numbers paused={frozen} early={earlyReplay} />
           <Predictions
             key={round?.id || 'original'}
             sound={sound}
@@ -839,7 +841,7 @@ function ReplayProfile({ row }: { row: Stats }) {
   )
 }
 
-function Numbers({ paused }: { paused: boolean }) {
+function Numbers({ paused, early }: { paused: boolean; early?: EarlyReplay }) {
   return (
     <section className="numbers" id="replay">
       <div className="frame arrive">
@@ -864,6 +866,7 @@ function Numbers({ paused }: { paused: boolean }) {
           auto
           paused={paused}
           focus="p0"
+          early={early}
           profile={(row) => <ReplayProfile row={row} />}
         />
         <div className="stats-trail">

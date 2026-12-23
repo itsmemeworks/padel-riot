@@ -365,6 +365,29 @@
   transform: none;
   z-index: 1;
 }
+.sprint-row input.sprint-follow {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+/* Don't offer the old player's link while the chosen profile loads. */
+.race-wait,
+.sprint:has(.sprint-follow:checked:not([checked])) .spotlight > * {
+  visibility: hidden;
+}
+.sprint .race-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 750;
+}
+.sprint:has(.sprint-follow:checked:not([checked])) .spotlight > .race-wait {
+  visibility: visible;
+}
 .sprint-row .person-link {
   position: relative;
   z-index: 2;
@@ -422,13 +445,13 @@
 .sprint-row.ahead .rank-change {
   color: #ffdc6c;
 }
-.sprint-row:has(.sprint-follow[aria-pressed='true']) {
+.sprint-row:has(.sprint-follow[aria-pressed='true'], .sprint-follow:checked) {
   background: #283327;
   color: var(--lime);
   box-shadow: 0 0 0 1px #cfff415c inset;
   z-index: 2;
 }
-.sprint-row:has(.sprint-follow[aria-pressed='true']) i span {
+.sprint-row:has(.sprint-follow[aria-pressed='true'], .sprint-follow:checked) i span {
   background: var(--lime);
 }
 .rank-change {

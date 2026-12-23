@@ -427,6 +427,75 @@ test('match-day links open working local examples, including early chat and a fr
   expect(errors).toEqual([])
 })
 
+test('a first player selection survives a slow language download with the correct profile', async ({
+  page,
+}) => {
+  const errors = await staticSite(page)
+  let resume!: () => void
+  const delayed = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route('**/assets/es-*.js', async (request) => {
+    await delayed
+    await request.fallback()
+  })
+  const replay = page.locator('#replay')
+  const finn = replay.locator('.sprint-follow[aria-label*="Finn"]')
+  try {
+    await page.goto(website + 'es/#replay', { waitUntil: 'commit' })
+    await expect(page.locator('.weekend-grid input')).toHaveCount(9)
+    await replay.locator('.sprint-follow[aria-label*="Ruby"]').click()
+    await finn.click()
+    await expect(finn).toBeChecked()
+    await expect(replay.locator('.replay-profile a')).toBeHidden()
+  } finally {
+    resume()
+  }
+  await expect(page.locator('.weekend-grid button')).toHaveCount(9)
+  await expect(replay.locator('.replay-profile a')).toHaveAttribute('href', '#demo/player/p1')
+  await expect(finn).toHaveAttribute('aria-pressed', 'true')
+  await expect(finn).toBeInViewport()
+  await expect(replay.locator('.replay-profile b')).toHaveText('9 / 11')
+  await replay.locator('.sprint-follow[aria-label*="Maya"]').click()
+  await expect(replay.locator('.replay-profile a')).toHaveAttribute('href', '#demo/player/p0')
+  expect(errors).toEqual([])
+})
+
+test('scrubbing the static replay before scripts arrive keeps the match and keyboard focus', async ({
+  page,
+}) => {
+  const errors = await staticSite(page)
+  let resume!: () => void
+  const delayed = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route('**/assets/site-*.js', async (request) => {
+    await delayed
+    await request.fallback()
+  })
+  const replay = page.locator('#replay')
+  const slider = replay.getByRole('slider')
+  try {
+    await page.goto(website + '#replay', { waitUntil: 'commit' })
+    await replay.getByRole('radio', { name: 'Follow Finn' }).click()
+    await slider.press('ArrowLeft')
+    await slider.press('ArrowLeft')
+    await expect(slider).toHaveValue('94')
+  } finally {
+    resume()
+  }
+  await expect(replay.getByRole('button', { name: 'Follow Finn' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(slider).toBeFocused()
+  await expect(slider).toHaveValue('94')
+  await expect(replay.locator('.race-meta')).toContainText('Match 94 of 96')
+  await page.keyboard.press('ArrowRight')
+  await expect(replay.locator('.race-meta')).toContainText('Match 95 of 96')
+  expect(errors).toEqual([])
+})
+
 test('the replay links the selected player to the tie-breaks behind their win rate', async ({
   page,
 }) => {

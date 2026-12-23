@@ -4,6 +4,7 @@ import { Landing } from './Landing'
 import { samplePair } from './ThursdayChat'
 import { standalone, showcase } from './edition'
 import { useRoute } from './useRoute'
+import { readEarlyReplay } from './Replay'
 import { readEarlyPoll } from './TimeSample'
 
 function publicRoute(path: string) {
@@ -20,10 +21,12 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
       ? 'start'
       : ''
   const route = useRoute(initial, standalone ? publicRoute : undefined)
-  // Capture the static poll before React replaces it, including on a direct
-  // #find-time visit where useRoute renders the opening screen first.
+  // A direct anchor visit renders the opening screen first. Capture any
+  // choices from the static page before it disappears, then consume them once.
   const [early, clear] = useState(() =>
-    showcase && typeof document !== 'undefined' ? readEarlyPoll() : undefined,
+    showcase && typeof document !== 'undefined'
+      ? { poll: readEarlyPoll(), replay: readEarlyReplay() }
+      : undefined,
   )
   useEffect(() => {
     if (route !== 'opening' && early) clear(undefined)
@@ -48,10 +51,20 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
   useEffect(() => {
     if (landing) {
       const frame = requestAnimationFrame(() => {
-        if (early?.visible) {
+        if (early?.replay?.visible) {
+          const board = document.querySelector('#replay .race-board')
+          board?.scrollIntoView({ block: 'center', behavior: 'instant' })
+          if (early.replay.focused) {
+            const selector =
+              early.replay.focused === 'slider'
+                ? '.race-track input'
+                : '.sprint-follow[aria-pressed="true"]'
+            board?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true })
+          }
+        } else if (early?.poll?.visible) {
           const grid = document.querySelector('.weekend-grid')
           grid?.scrollIntoView({ block: 'center', behavior: 'instant' })
-          if (early.focused)
+          if (early.poll.focused)
             grid
               ?.querySelector<HTMLButtonElement>('[data-current="true"]')
               ?.focus({ preventScroll: true })
@@ -71,7 +84,8 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
     return (
       <Landing
         linkedPair={pair}
-        early={early}
+        early={early?.poll}
+        earlyReplay={early?.replay}
         draw={route === 'teams' ? 'teams' : route === 'draw' ? 'bench' : undefined}
       />
     )
