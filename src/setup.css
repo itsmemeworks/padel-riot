@@ -1094,3 +1094,23 @@ p.setup-note,
     transition: none;
   }
 }
+
+.organiser .setup-note.setup-pricing {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  line-height: 1.5;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.setup-note.setup-pricing strong {
+  color: var(--fg);
+}
+@media (max-width: 520px) {
+  .organiser .setup-fields:has(> .setup-pricing) {
+    gap: var(--space-md);
+  }
+  .organiser .setup-content:has(.setup-pricing) .setup-intro p {
+    margin-bottom: 0;
+  }
+}

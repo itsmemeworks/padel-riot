@@ -374,9 +374,6 @@ export function CreateSquad({
                 loading={read}
               />
             )}
-            {club.photo && (
-              <small>{tr('Anyone with a valid squad invite can see player photos.')}</small>
-            )}
             {cloud && !demo && (
               <p className="setup-note setup-pricing">
                 <LockKeyhole size={18} />
