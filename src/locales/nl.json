@@ -2301,5 +2301,7 @@
   "What do they call you?": "Hoe noemen ze je?",
   "Join {0}": "Meedoen met {0}",
   "{0} gets a ping and lets you in.": "{0} krijgt een seintje en laat je binnen.",
-  "You’re already in {0}.": "Je zit al in {0}."
+  "You’re already in {0}.": "Je zit al in {0}.",
+  "Player photos": "Spelersfoto’s",
+  "Anyone with a valid squad invite can see player photos.": "Iedereen met een geldige uitnodiging voor de groep kan spelersfoto’s zien."
 }

@@ -57,7 +57,7 @@ export function SettingsFields({
       </Toggle>
       <Toggle on={s.photos} onChange={(photos) => update({ ...s, photos })}>
         {tr('Profile photos')}
-        <small>{tr('Players can upload a photo for the squad to see.')}</small>
+        <small>{tr('Anyone with a valid squad invite can see player photos.')}</small>
       </Toggle>
     </>
   )

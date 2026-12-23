@@ -103,3 +103,41 @@ test('a replaced invitation gives the next step in view without squad details', 
     await host.close()
   }
 })
+
+test('large squad photo stacks expand without revealing player names or overflowing on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const dot = 'data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs='
+  await page.route('**/api/riot', (route) =>
+    route.fulfill({
+      json:
+        route.request().method() === 'GET'
+          ? { lobby: { groups: [], operator: false } }
+          : {
+              invitation: {
+                squad: 'Rallies',
+                organiser: 'Jules',
+                players: 16,
+                photos: Array(16).fill(dot),
+              },
+            },
+    }),
+  )
+  await page.goto('/#join/12345678-1010-4010-8010-123456781010/' + 'g'.repeat(43))
+  const portraits = page.locator('.join-faces img')
+  await expect(portraits).toHaveCount(5)
+  const toggle = page.getByRole('button', { name: 'Player photos' })
+  await expect(toggle).toHaveText('+11')
+  await toggle.click()
+  await expect(portraits).toHaveCount(16)
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(
+    await portraits.evaluateAll((list) =>
+      list.every((node) => !node.getAttribute('alt') && !node.getAttribute('title')),
+    ),
+  ).toBe(true)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await toggle.click()
+  await expect(portraits).toHaveCount(5)
+})

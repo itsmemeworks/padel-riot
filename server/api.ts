@@ -1413,6 +1413,19 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
         g && invite && invite.until > at && compare(proof, a.proof),
         'This invitation has expired or been revoked. Ask for a new link.',
       )
+      const roster = active(g)
+      const photos: string[] = []
+      if (g.settings.photos) {
+        // Reuse only assigned portraits. A kit can contain unclaimed starter
+        // photos and the private sound bank, so never load it for this view.
+        const stored = state.archive
+          ? new Map((await rt.store.photos(g.id)).map((p) => [p.player, p.body]))
+          : undefined
+        for (const p of roster) {
+          const photo = stored ? stored.get(p.id) : p.photo
+          if (photo) photos.push(photo)
+        }
+      }
       const next = state.archive
         ? await rt.store.nextStart(g.id, at)
         : g.games.filter((m) => !m.cancelled && m.starts >= at).sort((a, b) => a.starts - b.starts)[0]
@@ -1420,7 +1433,13 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       const nextDay =
         next === undefined ? undefined : new Date(localTime(next, g.settings.timeZone).day).getUTCDay()
       return json({
-        invitation: { squad: g.name, organiser: name(g, g.owner), players: active(g).length, nextDay },
+        invitation: {
+          squad: g.name,
+          organiser: name(g, g.owner),
+          players: roster.length,
+          nextDay,
+          photos: photos.length ? photos : undefined,
+        },
       })
     }
     if (a.op === 'create') return await create(req, rt, a, at)

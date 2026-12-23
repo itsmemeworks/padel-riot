@@ -12,6 +12,27 @@ import { ThemeSwitch, useTheme } from './Theme'
 import { Brand } from './ui'
 import './joining.css'
 
+function Faces({ photos }: { photos: string[] }) {
+  const [expanded, toggle] = useState(false)
+  const short = photos.length > 6
+  return (
+    <div className="join-faces" data-expanded={expanded}>
+      {(short && !expanded ? photos.slice(0, 5) : photos).map((photo, i) => (
+        <img key={i} alt="" src={photo} width="52" height="52" />
+      ))}
+      {short && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-label={tr('Player photos')}
+          onClick={() => toggle((x) => !x)}
+        >
+          {expanded ? '−' : '+' + (photos.length - 5)}
+        </button>
+      )}
+    </div>
+  )
+}
 function JoinError({ message }: { message: string }) {
   const ref = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
@@ -115,10 +136,11 @@ export function Invitation({ route }: { route: string }) {
       {preview ? (
         <div className="join-grid">
           <section className="join-identity">
-            <ShieldCheck className="join-symbol" aria-hidden="true" />
+            {!preview.photos?.length && <ShieldCheck className="join-symbol" aria-hidden="true" />}
             <h1>
               <span>{tr('{0} wants you in', preview.organiser)}</span> {preview.squad}
             </h1>
+            {preview.photos?.length ? <Faces photos={preview.photos} /> : null}
             <p>
               {preview.players === 1 ? tr('1 player') : tr('{0} players', preview.players)}
               {day !== undefined && (

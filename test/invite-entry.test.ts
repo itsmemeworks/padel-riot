@@ -10,7 +10,7 @@ const preview = async (group: string, token: string) => ({
   proof: await digest('padel-riot/invite-preview/v1/' + (await digest(token))),
 })
 
-test('invitation preview is read-only and reveals just the four agreed fields', async (t) => {
+test('invitation preview is read-only and reveals only the invitation details when photos are off', async (t) => {
   const { client, rt, squad, db, advance } = make()
   t.after(() => db.close())
   const { admin, group, token } = await squad(2)

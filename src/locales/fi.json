@@ -2301,5 +2301,7 @@
   "What do they call you?": "Millä nimellä sinut tunnetaan?",
   "Join {0}": "Liity ryhmään {0}",
   "{0} gets a ping and lets you in.": "{0} saa ilmoituksen ja päästää sinut mukaan.",
-  "You’re already in {0}.": "Olet jo mukana ryhmässä {0}."
+  "You’re already in {0}.": "Olet jo mukana ryhmässä {0}.",
+  "Player photos": "Pelaajien kuvat",
+  "Anyone with a valid squad invite can see player photos.": "Pelaajien kuvat näkyvät kaikille, joilla on voimassa oleva ryhmäkutsu."
 }

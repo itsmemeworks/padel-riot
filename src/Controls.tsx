@@ -1021,6 +1021,9 @@ export function Account() {
                 )}
               </div>
             )}
+            {g.settings.photos && (
+              <small>{tr('Anyone with a valid squad invite can see player photos.')}</small>
+            )}
             <label>
               {tr('Nickname')}
               <input value={nick} required maxLength={22} onChange={(e) => nameIt(e.target.value)} />

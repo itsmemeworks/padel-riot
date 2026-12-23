@@ -15,6 +15,7 @@ export type Lobby = {
 export type KeyResult = { kind: 'invite' | 'link' | 'recovery'; value: string; until?: number }
 export type StoragePreview = { revision: number; cutoff: number; count: number; bytes: number }
 export type InvitePreview = {
+  photos?: string[]
   squad: string
   organiser: string
   players: number

@@ -143,3 +143,39 @@
     animation: inUp 0.24s ease-out;
   }
 }
+
+.join-faces {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+  padding-left: 12px;
+}
+.join-faces img,
+.join-faces button {
+  object-fit: cover;
+  width: clamp(44px, 13vw, 58px);
+  height: clamp(44px, 13vw, 58px);
+  border: 3px solid var(--blue);
+  background: var(--ink);
+  color: white;
+  border-radius: 50%;
+  margin-left: -12px;
+  padding: 0;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.join-faces button:is(:focus-visible, :hover) {
+  color: var(--ink);
+  background: var(--lime);
+}
+.join-faces[data-expanded='true'] {
+  padding-left: 0;
+  max-height: 190px;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.join-faces[data-expanded='true'] > * {
+  margin: 0;
+}

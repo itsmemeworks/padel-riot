@@ -495,7 +495,7 @@ export function CreateSquad({
               </Toggle>
               <Toggle on={settings.photos} onChange={(photos) => change({ photos })}>
                 {tr('Profile photos')}
-                <small>{tr('Players can share a photo with the squad.')}</small>
+                <small>{tr('Anyone with a valid squad invite can see player photos.')}</small>
               </Toggle>
               <Toggle on={settings.history} onChange={(history) => change({ history })}>
                 {tr('Let everyone add past results')}

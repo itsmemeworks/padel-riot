@@ -2301,5 +2301,7 @@
   "What do they call you?": "Vad kallar de dig?",
   "Join {0}": "Gå med i {0}",
   "{0} gets a ping and lets you in.": "{0} får en notis och släpper in dig.",
-  "You’re already in {0}.": "Du är redan med i {0}."
+  "You’re already in {0}.": "Du är redan med i {0}.",
+  "Player photos": "Spelarfoton",
+  "Anyone with a valid squad invite can see player photos.": "Alla med en giltig gruppinbjudan kan se spelarnas foton."
 }

@@ -2301,5 +2301,7 @@
   "What do they call you?": "Come ti chiamano?",
   "Join {0}": "Entra in {0}",
   "{0} gets a ping and lets you in.": "Avvisiamo {0} per farti entrare.",
-  "You’re already in {0}.": "Fai già parte di {0}."
+  "You’re already in {0}.": "Fai già parte di {0}.",
+  "Player photos": "Foto dei giocatori",
+  "Anyone with a valid squad invite can see player photos.": "Chiunque abbia un invito valido al gruppo può vedere le foto dei giocatori."
 }

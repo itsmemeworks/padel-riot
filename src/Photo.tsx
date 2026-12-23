@@ -66,6 +66,7 @@ export function PhotoChoice({
           </button>
         )}
       </div>
+      <small>{tr('Anyone with a valid squad invite can see player photos.')}</small>
       {starter && (
         <small>{tr('Use a photo they’re happy to share. They can change it or use initials.')}</small>
       )}
