@@ -79,7 +79,7 @@ export function Squad() {
         admin ? (
           <button className="btn primary" onClick={() => go('admin')}>
             <Settings2 />
-            {tr('Admin')}
+            {tr('Organiser panel')}
           </button>
         ) : (
           <button className="btn soft" onClick={() => go('settings')}>

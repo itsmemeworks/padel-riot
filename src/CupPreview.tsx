@@ -1,6 +1,6 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronLeft, Flag, Play, RotateCcw, Trophy, UserRoundPlus, Users, Zap } from 'lucide-react'
-import { active, type ID } from './display'
+import { active, name, type ID } from './display'
 import { useClub } from './context'
 import { tr, phrase } from './language'
 import { PlayerLink } from './PlayerLink'
@@ -17,10 +17,12 @@ export function CupOrganiser({ launch = false }: { launch?: boolean }) {
           id={g.owner}
           size={44}
           showForm
-          caption={tr('Squad admin') + (admin ? ' ' + tr('· You') : '')}
-        />
+          caption={tr('Organiser') + (admin ? ' ' + tr('· You') : '')}
+        >
+          {!admin ? tr('{0} starts and ends the season.', name(g, g.owner)) : undefined}
+        </PlayerLink>
       </div>
-      <p>{tr('Only the squad admin can start or end a season.')}</p>
+      {admin && <p>{tr('You start and end the season.')}</p>}
       {launch && needed > 0 && (
         <div className="cup-spaces">
           <Users aria-hidden="true" />

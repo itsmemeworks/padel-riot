@@ -66,7 +66,7 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
     await expect(pick(signed, 'Squad')).toBeVisible()
     await signed.reload()
     await pick(signed, 'Squad').click()
-    await pick(signed, 'Admin').click()
+    await pick(signed, 'Organiser panel').click()
     if (hosted) {
       await expect(plan(signed)).toContainText('£1.49')
       await expect(reports(signed)).toHaveCount(0)

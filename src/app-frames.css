@@ -892,3 +892,28 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
+.main-body .app-section h1[tabindex='-1']:focus {
+  outline: none;
+}
+.demo-bar .language,
+.demo-bar .theme-switch {
+  flex: none;
+}
+@media (max-width: 500px) {
+  .main-body .demo-bar {
+    gap: var(--space-xs);
+    flex-wrap: wrap;
+  }
+  .main-body .demo-bar .sel {
+    min-width: 70px;
+    flex: 1;
+  }
+  .main-body .demo-bar .sel select {
+    width: 100%;
+    min-width: 0;
+  }
+  .main-body .demo-bar > span {
+    display: none;
+  }
+}

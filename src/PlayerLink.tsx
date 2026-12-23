@@ -11,7 +11,7 @@ export function AdminMark({ id }: { id: ID }) {
   const session = useContext(Session)
   if (!session || session.g.owner !== id) return null
   return (
-    <span className="admin-mark" title={tr('Squad admin')} role="img" aria-label={tr('Squad admin')}>
+    <span className="admin-mark" title={tr('Organiser')} role="img" aria-label={tr('Organiser')}>
       <ShieldCheck size={15} aria-hidden="true" />
     </span>
   )
@@ -65,7 +65,7 @@ export function PlayerLink({
         <span className="player-label">
           <small>{caption}</small>
           <b>
-            {p.name}
+            {children ?? p.name}
             <AdminMark id={id} />
           </b>
         </span>

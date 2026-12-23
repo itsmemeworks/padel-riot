@@ -100,7 +100,7 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
     await expect(member.getByRole('button', { name: 'Go home' })).toBeVisible()
     await button(member, 'Go home').click()
     await button(member, 'Squad').click()
-    await expect(button(member, 'Admin')).toHaveCount(0)
+    await expect(button(member, 'Organiser panel')).toHaveCount(0)
     for (const name of ['Jayden', 'Lex', 'Toni', 'Cam']) {
       const c = await browser.newContext()
       others.push(c)
@@ -188,7 +188,7 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
     await expect(member.getByText('See you by court two!')).toBeVisible()
     await expect(owner.locator('[title="Seen by Sky"]')).toBeVisible()
     await button(owner, 'Squad').click()
-    await button(owner, 'Admin').click()
+    await button(owner, 'Organiser panel').click()
     await expect(owner.getByRole('heading', { name: 'Squad storage' })).toBeVisible()
     const storage = owner.locator('.archive-storage dl')
     const bytes = (part: string) => storage.locator('div').filter({ hasText: part }).locator('dd')

@@ -407,11 +407,7 @@ export function Home() {
     <>
       <Page
         title={hello(g, me, seed)}
-        eyebrow={
-          !g.settings.capacity
-            ? g.name + ' · ' + tr('{0} players', count)
-            : tr('{0} · {1} of {2} players', g.name, count, g.settings.capacity)
-        }
+        eyebrow={tr('{0} players', g.settings.capacity ? count + ' / ' + g.settings.capacity : count)}
         subtitle={
           <span className="club-line">
             <span key={seed} aria-live="polite">
