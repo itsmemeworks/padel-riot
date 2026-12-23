@@ -2294,5 +2294,14 @@
   "Win the first meeting": "Gewinnt das erste Duell",
   "Close the gap to {0}–{1}": "Verkürzt auf {0}–{1}",
   "Stretch the lead to {0}–{1}": "Baut den Vorsprung auf {0}–{1} aus",
-  "Share Cup table": "Pokalstand teilen"
+  "Share Cup table": "Pokalstand teilen",
+  "{0} wants you in": "{0} will dich im Team",
+  "1 player": "1 Person",
+  "Next match {0}": "Nächstes Match am {0}",
+  "What do they call you?": "Wie nennen sie dich?",
+  "Join {0}": "Bei {0} mitspielen",
+  "{0} gets a ping and lets you in.": "{0} bekommt Bescheid und lässt dich rein.",
+  "You’re already in {0}.": "Du bist schon bei {0} dabei.",
+  "Player photos": "Spielerfotos",
+  "Anyone with a valid squad invite can see player photos.": "Wer eine gültige Gruppeneinladung hat, kann die Spielerfotos sehen."
 }

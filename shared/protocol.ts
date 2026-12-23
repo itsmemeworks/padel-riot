@@ -14,7 +14,16 @@ export type Lobby = {
 }
 export type KeyResult = { kind: 'invite' | 'link' | 'recovery'; value: string; until?: number }
 export type StoragePreview = { revision: number; cutoff: number; count: number; bytes: number }
+export type InvitePreview = {
+  photos?: string[]
+  squad: string
+  organiser: string
+  players: number
+  /** Sunday is 0. No date, time, booking or player details. */
+  nextDay?: number
+}
 export type Reply = {
+  invitation?: InvitePreview
   update?: import('./release.js').Update
   storage?: StoragePreview
   board?: Board
@@ -48,4 +57,17 @@ export type DeepLink = { kind: 'join' | 'device' | 'recover'; group: ID; token: 
 export function parseSecret(input: string): DeepLink | undefined {
   const found = input.match(/#(join|device|recover)\/([a-f0-9-]{36})\/([\w-]{43})(?![\w-])/)
   return found ? { kind: found[1] as DeepLink['kind'], group: found[2], token: found[3] } : undefined
+}
+
+// An automatic link preview never presents the joining credential. This
+// value cannot be used to submit a request, recover access or link a device.
+export const previewTag = 'padel-riot/invite-preview/v1/'
+export async function invitationProof(token: string) {
+  const digest = async (text: string) =>
+    btoa(
+      String.fromCharCode(
+        ...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))),
+      ),
+    )
+  return digest(previewTag + (await digest(token)))
 }

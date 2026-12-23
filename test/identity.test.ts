@@ -2,6 +2,7 @@ import { mobile } from '../server/mobile.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { data, make } from './host.js'
+import { invitationProof } from '../shared/protocol.js'
 import { blankStyle, kitRule, squadKit, samples, greeting, type SquadKit } from '../shared/identity.js'
 import { readClub } from '../src/history.js'
 import { move } from '../shared/schema.js'
@@ -326,4 +327,32 @@ test('Only explicit organiser editing can fetch the complete native kit. Revisio
   } finally {
     db.close()
   }
+})
+
+test('a valid invite can show only current squad photos while photo sharing is on', async (t) => {
+  const { client, squad, db } = make()
+  t.after(() => db.close())
+  const { admin, group, members, token } = await squad(3)
+  const guest = client()
+  const preview = { op: 'previewInvite', group, proof: await invitationProof(token) }
+  const enabled = { ...data.settings, photos: true }
+  await admin.act({ type: 'prefs', name: data.name, settings: enabled })
+  const pack = kit()
+  pack.style.starters = [
+    { name: 'Future', photo: pic },
+    { name: 'liv', photo: pic },
+  ]
+  await admin.act(save(pack))
+  const other = members[1]
+  await other.act({ type: 'profile', name: 'A1', alias: '', photo: pic })
+  const info = { squad: 'Cross court', organiser: 'Liv', players: 3 }
+  assert.deepEqual(await guest.post(preview), { invitation: { ...info, photos: [pic, pic] } })
+  await admin.act({ type: 'retire', player: (await other.get()).board!.me })
+  assert.deepEqual(await guest.post(preview), { invitation: { ...info, players: 2, photos: [pic] } })
+  await admin.act({ type: 'prefs', name: 'Cross court', settings: data.settings })
+  assert.deepEqual(await guest.post(preview), { invitation: { ...info, players: 2 } })
+  await admin.post({ op: 'issue', kind: 'invite' })
+  const revoked = await guest.post(preview, 400)
+  assert.equal(revoked.invitation, undefined)
+  assert(!JSON.stringify(revoked).includes(pic))
 })

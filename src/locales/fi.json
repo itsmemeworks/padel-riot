@@ -2294,5 +2294,14 @@
   "Win the first meeting": "Voittakaa ensimmäinen kohtaaminen",
   "Close the gap to {0}–{1}": "Kaventakaa lukemiin {0}–{1}",
   "Stretch the lead to {0}–{1}": "Kasvattakaa johto lukemiin {0}–{1}",
-  "Share Cup table": "Jaa cupin tilanne"
+  "Share Cup table": "Jaa cupin tilanne",
+  "{0} wants you in": "{0} kutsuu sinut mukaan",
+  "1 player": "1 pelaaja",
+  "Next match {0}": "Seuraava peli · {0}",
+  "What do they call you?": "Millä nimellä sinut tunnetaan?",
+  "Join {0}": "Liity ryhmään {0}",
+  "{0} gets a ping and lets you in.": "{0} saa ilmoituksen ja päästää sinut mukaan.",
+  "You’re already in {0}.": "Olet jo mukana ryhmässä {0}.",
+  "Player photos": "Pelaajien kuvat",
+  "Anyone with a valid squad invite can see player photos.": "Pelaajien kuvat näkyvät kaikille, joilla on voimassa oleva ryhmäkutsu."
 }

@@ -1,6 +1,6 @@
 # Art and type
 
-The nine example players in [club.webp](../public/club.webp) are fictional. The portrait grid was made with built-in image generation and saved as WebP for the demo. A player's own image stays in their squad. No user photos, private recordings or real bookings are included.
+The nine example players in [club.webp](../public/club.webp) are fictional. The portrait grid was made with built-in image generation and saved as WebP for the demo. With profile photos enabled, current portraits are also visible to anyone who opens a valid invitation. No user photos, private recordings or real bookings are included.
 
 ## Portrait generation prompt
 
