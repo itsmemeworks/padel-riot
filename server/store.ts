@@ -252,6 +252,7 @@ export function groupStore(driver: Driver) {
       id: string,
       filter: {
         game?: string
+        simultaneous?: boolean
         times?: number[]
         sources?: string[]
         cup?: string
@@ -265,6 +266,12 @@ export function groupStore(driver: Driver) {
         params.push(id, value)
       }
       if (filter.game) add('game=?', filter.game)
+      if (filter.game && filter.simultaneous) {
+        parts.push(
+          'SELECT game FROM riot_matches WHERE squad=? AND starts=(SELECT starts FROM riot_matches WHERE squad=? AND game=?)',
+        )
+        params.push(id, id, filter.game)
+      }
       if (filter.times?.length)
         add('starts IN (SELECT value FROM json_each(?))', JSON.stringify(filter.times))
       if (filter.sources?.length)

@@ -16,7 +16,6 @@ import {
   courtBooking,
   zone,
   startLabel,
-  playtomicKey,
   pretty,
   hasFour,
   confirmed,
@@ -40,7 +39,7 @@ import {
 } from './rotation.js'
 import { assignStarters, callOptions, distinctPhrases } from './identity.js'
 import { ballot, fitsSlot, newWindow, openWindows, removeFromPolls, windowResults } from './windows.js'
-import { openPolls } from './schedule.js'
+import { conflict, openPolls, otherCourt } from './schedule.js'
 import { blocked, privateView, flag, activeConcerns, safePost } from './safety.js'
 import type { Action } from './schema.js'
 export function message(key: string, ...values: NoticeText['values']): NoticeText {
@@ -88,14 +87,8 @@ export function editedBooking(b: Booking, m?: Game): Booking {
   const later = b.later ?? (!b.timeZone && m?.time === b.time && m.day === b.day && !!m.later)
   return { ...courtBooking(b, m?.timeZone), later }
 }
-function duplicate(g: Group, b: Booking & { starts: number }, exclude = '') {
-  const ref = playtomicKey(b.link)
-  return g.games.some(
-    (m) =>
-      !m.cancelled &&
-      m.id !== exclude &&
-      (m.starts === b.starts || !!(ref && ref === playtomicKey(m.link))),
-  )
+function checkPlayers(g: Group, m: Game, players: ID[]) {
+  requireOK(!otherCourt(g, m, players), 'A player is already in another match at this time.')
 }
 export function freeName(g: Group, n: string, except = '') {
   return !g.players.some(
@@ -430,7 +423,7 @@ export function change(
       requireOK(starts > at, 'Choose a future time.')
       const open = openPolls(g, at)
       requireOK(
-        !open.some((p) => p.starts === starts) && !duplicate(g, { ...b, starts }),
+        !open.some((p) => p.starts === starts) && !conflict(g, { ...b, court: '', starts }),
         'This booking is already in the calendar.',
       )
       // A proposal cannot hold a Playtomic reference, place or draw.
@@ -475,7 +468,6 @@ export function change(
     case 'book': {
       const m = booking(uid(), courtBooking(a.booking, g.settings.timeZone), me)
       requireOK(m.starts > at, 'Use Add past result for a match that already started.')
-      requireOK(!duplicate(g, m), 'This booking is already in the calendar.')
       if (a.secondCourt) {
         requireOK(
           m.court.trim() && m.court.trim().toLowerCase() !== a.secondCourt.trim().toLowerCase(),
@@ -487,6 +479,7 @@ export function change(
         )
         m.secondCourt = a.secondCourt
       }
+      requireOK(!conflict(g, m), 'This booking is already in the calendar.')
       if (a.slot) {
         const windows = openWindows(g, at)
         const p = windows.find((x) => x.id === a.poll)
@@ -532,7 +525,7 @@ export function change(
           'Select four different players.',
         )
         requireOK(
-          !duplicate(g, m),
+          !conflict(g, m) && !otherCourt(g, m, row.slots),
           'Duplicate booking on ' + pretty(m.day) + ' at ' + m.time + '. No results added.',
         )
         m.slots = row.slots
@@ -588,7 +581,10 @@ export function change(
       const starts = kickoff(next)
       const rescheduleCup = admin && !!m.cup
       requireOK(starts > at && (m.starts > at || rescheduleCup), 'Choose a future time.')
-      requireOK(!duplicate(g, { ...next, starts }, m.id), 'This booking is already in the calendar.')
+      requireOK(
+        !conflict(g, { ...next, starts, secondCourt: m.secondCourt }, m.id),
+        'This booking is already in the calendar.',
+      )
       const moving = m.starts !== starts
       if (moving && !rescheduleCup) {
         requireOK(
@@ -599,6 +595,7 @@ export function change(
       }
       Object.assign(m, next, { starts })
       if (moving && rescheduleCup) {
+        checkPlayers(g, m, [...m.slots, ...m.waiting])
         // Preserve the signed draw, including any confirmed substitution. A request
         // from the old date or an old reserve link cannot fill a place on the new date.
         if (!m.swap?.confirmedBy) delete m.swap
@@ -657,6 +654,7 @@ export function change(
           at < m.starts || (!m.paired && !other.paired && !other.score),
           'This match has already started.',
         )
+      if (a.yes) checkPlayers(g, m, [me])
       draw = respond(g, m, me, at, a.yes)
       const changed = other?.id === draw?.game && other ? other : m
       if (draw && m.reserve?.offer)
@@ -720,6 +718,7 @@ export function change(
     case 'played':
       organiser()
       open()
+      checkPlayers(g, m, a.slots)
       draw = recordLineup(g, m, me, at, a.slots)
       notify(
         g,
@@ -739,6 +738,11 @@ export function change(
       requireOK(
         admin || m.by === me || m.answers[me] === true,
         'Reply first or ask the organiser to lock the four.',
+      )
+      checkPlayers(
+        g,
+        m,
+        Object.keys(m.answers).filter((id) => m.answers[id]),
       )
       draw = lock(g, m, me, at, a.mode, a.friendly, turns)
       if (a.cutoff !== undefined) {

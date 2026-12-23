@@ -184,7 +184,7 @@ export function BookingPage({
         : ''
     : ''
   const confirmTime = review || possibleStarts(b).length === 2 || (!asking && (!!again || !!poll))
-  const existing = conflict(g, asking ? { ...b, link: '' } : b, m?.id)
+  const existing = conflict(g, asking ? { ...b, link: '', court: '' } : { ...b, secondCourt }, m?.id)
   function edit(next: Booking) {
     remember({
       ...manual,

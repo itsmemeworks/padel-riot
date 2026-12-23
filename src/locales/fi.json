@@ -2377,5 +2377,6 @@
   "Choose the pairs that played. This locks the teams for a friendly. A player on court can then enter the score.": "Valitse pelanneet parit. Joukkueet lukitaan ystävyysotteluun. Sen jälkeen joku mukana olleista voi kirjata tuloksen.",
   "Choose a different player for each place.": "Valitse jokaiselle paikalle eri pelaaja.",
   "{0} recorded who played on {1} at {2}.": "{0} kirjasi ottelun {1} klo {2} pelaajat.",
-  "The organiser can confirm who played. Then one of the players can enter the score.": "Järjestäjä voi vahvistaa, ketkä pelasivat. Sen jälkeen joku pelaajista voi kirjata tuloksen."
+  "The organiser can confirm who played. Then one of the players can enter the score.": "Järjestäjä voi vahvistaa, ketkä pelasivat. Sen jälkeen joku pelaajista voi kirjata tuloksen.",
+  "A player is already in another match at this time.": "Joku pelaajista on jo toisessa ottelussa samaan aikaan."
 }
