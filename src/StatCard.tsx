@@ -17,6 +17,7 @@ type Card = {
   figure: string
   detail: string
   scores?: string[]
+  places?: number[]
   duel?: boolean
   text?: string
 }
@@ -34,6 +35,7 @@ async function render(
   accent?: string,
   night = false,
   line = '',
+  places?: number[],
 ) {
   const draw = await portraits(faces)
   const c = document.createElement('canvas')
@@ -68,31 +70,39 @@ async function render(
     const first = 693 - ((count - 1) * row) / 2
     faces.forEach((p, i) => {
       const y = first + i * row
-      const bg = i ? '#101536c4' : bright,
-        color = i ? '#fff' : ink
+      const leading = places ? places[i] === 1 : i === 0
+      const bg = leading ? bright : '#101536c4',
+        color = leading ? ink : '#fff'
       section(pen, 66, y - 65, 948, 130, 28, bg)
-      fit(pen, String(i + 1), 123, y, 49, 76, color, 'center', true)
-      draw[i](pen, 231, y, 44, i ? '#ffffff96' : deep)
+      fit(pen, String(places?.[i] ?? i + 1), 123, y, 49, 76, color, 'center', true)
+      draw[i](pen, 231, y, 44, leading ? deep : '#ffffff96')
       fit(pen, p.name, 314, y, 49, 439, color)
       fit(pen, scores[i], 964, y, 58, 182, color, 'right', true)
     })
   } else {
-    const radius = count === 1 ? 165 : count === 2 ? 144 : 91
-    const x = count === 1 ? [540] : count === 2 ? [292, 788] : [159, 379, 701, 921]
+    const radius = count === 1 ? 165 : count === 2 ? 144 : count === 3 ? 124 : count === 5 ? 78 : 91
+    const x =
+      count === 1
+        ? [540]
+        : count === 2
+          ? [292, 788]
+          : duel && count === 4
+            ? [159, 379, 701, 921]
+            : faces.map((_, i) => 52 + (976 * (i + 0.5)) / count)
     if (duel || count === 2) {
       const label = duel ? tr('vs').toUpperCase() : '&'
       section(pen, 479, 474, 122, 122, 61, bright)
       fit(pen, label, 540, 535, 61, 90, ink, 'center', true)
     }
     faces.forEach((p, i) => {
-      draw[i](pen, x[i], 535, radius, i < count / 2 ? bright : '#fff')
+      draw[i](pen, x[i], 535, radius, !duel || i < count / 2 ? bright : '#fff')
       fit(
         pen,
         p.name,
         x[i],
         535 + radius + 70,
-        count === 4 ? 38 : 62,
-        count === 1 ? 960 : count === 2 ? 435 : 200,
+        count >= 4 ? 38 : 62,
+        count === 1 ? 960 : count === 2 ? 435 : duel ? 200 : 976 / count - 15,
         '#fff',
         'center',
       )
@@ -110,7 +120,7 @@ async function render(
 }
 
 export function StatCard(props: Card) {
-  const { ids, subject, figure, detail, scores, duel } = props
+  const { ids, subject, figure, detail, scores, duel, places } = props
   const { g } = useClub()
   const scope = useContext(StatsScope)
   const [open, set] = useState(false)
@@ -132,6 +142,7 @@ export function StatCard(props: Card) {
         figure,
         detail,
         scores,
+        places,
         scope,
         duel,
         faces,
@@ -142,11 +153,13 @@ export function StatCard(props: Card) {
       ])
     : ''
   const art = useArt(key, () =>
-    render(faces, subject, figure, detail, scope, scores, duel, palette, night, caption),
+    render(faces, subject, figure, detail, scope, scores, duel, palette, night, caption, places),
   )
   if (!ids.length) return null
   const title = [subject, scope].filter(Boolean).join(' · ')
-  const group = faces.map((p, i) => p.name + (scores ? ' · ' + scores[i] : ''))
+  const group = faces.map(
+    (p, i) => (places ? '#' + places[i] + ' ' : '') + p.name + (scores ? ' · ' + scores[i] : ''),
+  )
   const text = [
     title,
     duel

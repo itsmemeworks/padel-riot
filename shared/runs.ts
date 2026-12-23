@@ -1,4 +1,4 @@
-import { type Game, type ID } from './model.js'
+import { hasFour, type Game, type ID } from './model.js'
 import { outcome, type Result } from './stats.js'
 
 interface Line {
@@ -101,14 +101,45 @@ function explain(line: Line, record: Line, played?: Result) {
   if (run === 1) return text('Can they make it two in a row?')
   return text('Chasing win number {0}', line.wins + 1)
 }
-export type FormStory = NonNullable<ReturnType<typeof explain>>
+type PairGoal = { label: string; n: number; other: number; hit?: boolean }
+export type FormStory = NonNullable<ReturnType<typeof explain>> & { goal?: PairGoal }
+
+// Use the head-to-head as it stood before this match. Reversing the scorecard,
+// changing sides, or playing a later fixture leaves this target unchanged.
+function challenge(
+  line: Line,
+  meetings: Line | undefined,
+  opponents: Line | undefined,
+  result?: Result,
+): PairGoal {
+  const w = meetings?.wins ?? 0
+  const l = opponents?.wins ?? 0
+  const goal = (label: string, n = 0, other = 0) => ({
+    label,
+    n,
+    other,
+    hit: result ? result === 'W' : undefined,
+  })
+  if (meetings && w === l) return goal('Take the lead, {0}–{1}', w + 1, l)
+  if (w + 1 === l) return goal('Level the series at {0}–{1}', l, l)
+  if (!w && l >= 2) return goal('Beat this pair after {0} defeats', l)
+  if (!line.wins) return goal('Get your first win together')
+  if (line.run >= 2 && line.run + 1 >= line.high) return goal('Win {0} in a row together', line.run + 1)
+  const next = line.wins + 1
+  if ([5, 10, 20].includes(next) || next % 25 === 0) return goal('Reach {0} wins together', next)
+  if (!meetings) return goal('Win the first meeting')
+  if (w < l) return goal('Close the gap to {0}–{1}', w + 1, l)
+  return goal('Stretch the lead to {0}–{1}', w + 1, l)
+}
+const encounter = (a: ID[], b: ID[]) => JSON.stringify([key(a), key(b)])
 
 // One pass in court order. Simultaneous bookings see the same pre-match
 // snapshot. A different partner or a sit-out cannot reset a pair's run.
 // Only the caller's confirmed results may change a record.
 export function runBook(history: Game[], fixtures: Game[], active: ID[]) {
   const people = new Map<string, Line>(),
-    pairs = new Map<string, Line>()
+    pairs = new Map<string, Line>(),
+    rivals = new Map<string, Line>()
   const solos = fresh([]),
     duos = fresh([])
   function advance(map: Map<string, Line>, record: Line, ids: ID[], result: Result) {
@@ -119,10 +150,12 @@ export function runBook(history: Game[], fixtures: Game[], active: ID[]) {
     record.low = Math.min(record.low, line.low)
   }
   function apply(m: Game) {
-    if (!m.score || m.cancelled || m.slots.length !== 4) return
+    if (!m.score || m.cancelled || !hasFour(m)) return
     for (const i of [0, 2]) {
       const ids = m.slots.slice(i, i + 2)
       const r = outcome(m, ids[0])
+      const duel = encounter(ids, m.slots.slice(2 - i, 4 - i))
+      rivals.set(duel, update(rivals.get(duel) ?? fresh(ids), r))
       advance(pairs, duos, ids, r)
       for (const id of ids) advance(people, solos, [id], r)
     }
@@ -132,14 +165,28 @@ export function runBook(history: Game[], fixtures: Game[], active: ID[]) {
   const official = new Set(done.map((m) => m.id))
   let cursor = 0
   for (const game of [...fixtures].sort((a, b) => a.starts - b.starts)) {
-    if (game.cancelled || !game.paired || game.slots.length !== 4) continue
+    if (game.cancelled || !game.paired || !hasFour(game)) continue
     while (cursor < done.length && done[cursor].starts < game.starts) apply(done[cursor++])
     const stories: FormStory[] = []
     function add(ids: ID[], pair = false) {
       const line = (pair ? pairs : people).get(key(ids)) ?? fresh(ids)
       const result = official.has(game.id) ? outcome(game, ids[0]) : undefined
       const story = explain({ ...line, ids }, pair ? duos : solos, result)
-      if (story && (pair || Math.abs(line.run) >= 2 || Math.abs(story.run) >= 2)) stories.push(story)
+      if (pair) {
+        const other = game.slots.filter((p) => !ids.includes(p))
+        const goal = challenge(
+          line,
+          rivals.get(encounter(ids, other)),
+          rivals.get(encounter(other, ids)),
+          result,
+        )
+        const after = result ? update(line, result) : line
+        stories.push(
+          story
+            ? { ...story, goal }
+            : { ids, scope: 'pair', label: '', n: 0, form: after.form, run: after.run, goal },
+        )
+      } else if (story && (Math.abs(line.run) >= 2 || Math.abs(story.run) >= 2)) stories.push(story)
     }
     add(game.slots.slice(0, 2), true)
     add(game.slots.slice(2), true)

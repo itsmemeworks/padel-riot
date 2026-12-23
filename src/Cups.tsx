@@ -4,11 +4,15 @@ import { useState } from 'react'
 import { CalendarDays, Medal, Play, Plus, Trophy, Users, UserPlus } from 'lucide-react'
 import { active, confirmed, name, pretty, startLabel } from './display.js'
 import { cupGames, cupLength, cupQuota, currentCup } from '../shared/rotation.js'
-import { cupRows, podium } from '../shared/stats.js'
+import { Picks } from './Picks'
+import { StatCard } from './StatCard'
+import { cupStory, seasons } from '../shared/cup-race'
+import { Ceremony, Race, WhatIf } from './CupStory'
+import { cupRows, cupPlace, podium } from '../shared/stats.js'
 import { Page } from './Club'
 import { Table, Result } from './Home'
 import { useClub } from './context'
-import { PlayerNames } from './PlayerLink'
+import { PlayerLink, PlayerNames } from './PlayerLink'
 import { CupOrganiser, CupPreview } from './CupPreview'
 import { Burst, Meter, Select, Share, Stack, Tabs } from './ui.js'
 
@@ -101,7 +105,9 @@ export function Cups({ id }: { id?: string }) {
   const total = c ? cupLength(c) : 0
   const rows = c ? cupRows(g, c, now) : []
   const top = podium(rows).map((r) => r.id)
-  const end = c && complete === total
+  const end = c && !c.endedEarly && complete === total
+  const hall = g.cups.length > 1 ? seasons(g, now).champions : []
+  const story = c ? cupStory(g, c, now, rows) : undefined
   const ask = () =>
     confirm(
       tr('End this season early? No champion will be crowned. Unplayed fixtures become friendlies.'),
@@ -167,7 +173,9 @@ export function Cups({ id }: { id?: string }) {
                     complete,
                     total,
                     rows
-                      .map((r, i) => tr('{0}. {1} · {2} pts', i + 1, name(g, r.id), r.points))
+                      .map((r, i) =>
+                        tr('{0}. {1} · {2} pts', cupPlace(rows, i), name(g, r.id), r.points),
+                      )
                       .join('\n'),
                   )}
                 />
@@ -178,7 +186,45 @@ export function Cups({ id }: { id?: string }) {
                   'Win 3 pts · Draw 1 pt. Ties use set difference, then game difference. Still level? Share the title.',
                 )}
               </small>
+              {complete > 0 && (
+                <StatCard
+                  subject={
+                    (c.format === 'mini' ? tr('Mini Cup') : tr('Full Cup')) + ' · ' + tr('Standings')
+                  }
+                  ids={rows.map((r) => r.id)}
+                  scores={rows.map((r) => tr('{0} pts', r.points))}
+                  places={rows.map((_, i) => cupPlace(rows, i))}
+                  figure=""
+                  detail={tr('{0} of {1} matches', complete, total)}
+                />
+              )}
             </section>
+            {story?.race && <Race key={c.id} rows={rows} race={story.race} />}
+            {complete > 0 && (
+              <Picks
+                key={c.id}
+                games={games}
+                members={g.players.filter((p) => c.roster.includes(p.id))}
+                cup
+              />
+            )}
+            {hall.length > 0 && (
+              <section className="card cup-roll">
+                <div className="card-head">
+                  <h2>
+                    <Trophy />
+                    {tr('All-time titles')}
+                  </h2>
+                </div>
+                <p>{tr('A shared title counts for every winner.')}</p>
+                {hall.map((p) => (
+                  <div className="person-row" key={p.id}>
+                    <PlayerLink id={p.id} size={32} />
+                    <strong className="pop">{p.titles}</strong>
+                  </div>
+                ))}
+              </section>
+            )}
             {activeCup === c && admin && (
               <button
                 className="plain danger"
@@ -191,6 +237,10 @@ export function Cups({ id }: { id?: string }) {
             )}
           </div>
           <aside className="stack">
+            {story?.preview && (
+              <WhatIf key={c.id + story.preview.teams.join()} preview={story.preview} />
+            )}
+            {story?.awards && <Ceremony key={c.id} awards={story.awards} season={c.title} />}
             <CupOrganiser />
             {demo && activeCup === c && (
               <section className="card stack">

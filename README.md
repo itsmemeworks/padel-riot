@@ -106,8 +106,8 @@ Pick any two faces on the grid and swap **Rivals** for **Partners**. There are 5
 
 - **[Find a game](https://padelriot.app/#demo/find).** “Any day except Thursday” is a useful answer now. Pick a week, tap **Any time**, clear Thursday and start the poll. Try **Simulate replies** to see which evenings have four players.
 - **[Race through 96 results](https://padelriot.app/#replay).** Follow a player up the table. If you’re sharing a screenshot, you can stop the replay whenever you like.
-- **[Make a prediction](https://padelriot.app/#picks).** Three points for the winner, five for the exact score in sets. The reserves get their own table. It’s possible to win something in your slippers.
-- **[Try a Cup](https://padelriot.app/#demo/cups).** Step through sample matches with your squad before you commit. Four appearances each in the Mini Cup, twelve in the Full Cup. The shield shows who can start one. See which of the [70 badges](https://padelriot.app/#demo/achievements/p0) you’d be chasing.
+- **[Make a prediction](https://padelriot.app/#picks).** Three points for the winner, five for the exact score in sets. Check [your last pick and best run](https://padelriot.app/#demo/stats/picks). The reserves get their own table. It’s possible to win something in your slippers.
+- **[Try a Cup](https://padelriot.app/#demo/cups).** Change the score in [the last match](https://padelriot.app/#cup). Someone on the bench can still win the title. In the demo, play a Mini Cup (four appearances each) or a Full Cup (twelve), check who needs a win and replay the awards. See which of the [70 badges](https://padelriot.app/#demo/achievements/p0) you’d be chasing.
 - **[Play Wrapped](https://padelriot.app/#demo/wrapped).** Monthly or yearly, the whole squad or just you. Pause on your best comeback and share the card. If the comeback was against you, there’s a handy switch for hiding names and faces.
 - **[Run the whole demo](https://padelriot.app/#demo).** Switch players and try approvals, corrections, chat, rotation and imports. Change the demo size under **My account**.
 

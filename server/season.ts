@@ -38,6 +38,9 @@ export function season({ group: g, now, me }: Board, goals: Badge[]) {
       breaker: m.score!.tiebreak || undefined,
       pending: pending || undefined,
       tips: predictions.length ? predictions : undefined,
+      // The signed-in player's own set call, only on a confirmed past result.
+      // The older three-number tip format remains readable by existing apps.
+      call: pending ? undefined : m.predictions[me]?.sets,
     }
   })
   // The catalogue arrives once in stats.badges. Per-person progress is a

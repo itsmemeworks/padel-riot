@@ -274,6 +274,27 @@ export function predictPoints(m: Game, pick?: Prediction) {
     ? 0
     : 3 + 2 * Number(sets[0] === pick.sets[0] && sets[1] === pick.sets[1])
 }
+export function pickLog(games: Game[], id: ID, bench: boolean, now: number) {
+  const entries = games
+    .filter(
+      (m) =>
+        m.starts <= now && confirmed(m, now) && m.predictions[id] && (!bench || m.rested.includes(id)),
+    )
+    .sort((a, b) => a.starts - b.starts)
+  let run = 0,
+    best = 0
+  const calls = entries
+    .map((game) => {
+      const pick = game.predictions[id]
+      const points = predictPoints(game, pick)
+      run = points > 0 ? run + 1 : 0
+      best = Math.max(run, best)
+      return { game, points, predicted: pick.sets, actual: counts(game.score!).sets }
+    })
+    .reverse()
+  return { calls, run, best }
+}
+
 export function tips(members: Player[], games: Game[], reserve = false) {
   return members
     .map((p) => {
@@ -291,17 +312,22 @@ export function tips(members: Player[], games: Game[], reserve = false) {
     })
     .sort((a, b) => b.points - a.points || b.exact - a.exact || a.total - b.total)
 }
+export type CupLine = Pick<Stats, 'id' | 'points' | 'setDiff' | 'gameDiff'>
+
+export const cupOrder = (a: CupLine, b: CupLine) =>
+  b.points - a.points || b.setDiff - a.setDiff || b.gameDiff - a.gameDiff
+
+export function cupPlace(rows: CupLine[], index: number) {
+  while (index > 0 && !cupOrder(rows[index - 1], rows[index])) index--
+  return index + 1
+}
+
 export function cupRows(g: Pick<Group, 'games'>, c: Cup, at: number) {
   const matches = cupGames(g, c).filter((m) => confirmed(m, at))
-  return c.roster
-    .map((id) => record(matches, id))
-    .sort((a, b) => b.points - a.points || b.setDiff - a.setDiff || b.gameDiff - a.gameDiff)
+  return c.roster.map((id) => record(matches, id)).sort(cupOrder)
 }
-export function podium(rows: Stats[]) {
-  return rows.filter(
-    (p) =>
-      p.points === rows[0].points && p.setDiff === rows[0].setDiff && p.gameDiff === rows[0].gameDiff,
-  )
+export function podium<T extends CupLine>(rows: T[]) {
+  return rows.filter((p) => !cupOrder(rows[0], p))
 }
 export function targets(g: Group, p: ID, now = Date.now()) {
   const games = history(g, now)

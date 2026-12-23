@@ -1,8 +1,10 @@
 import { active, confirmed, localTime, name, names, type Board, type Game } from '../shared/model.js'
-import { cupGames, cupLength } from '../shared/rotation.js'
+import { cupStory, seasons } from '../shared/cup-race.js'
+import { cupGames, cupLength, currentCup } from '../shared/rotation.js'
 import {
   comparePair,
   cupRows,
+  cupPlace,
   duos,
   percent,
   podium,
@@ -20,6 +22,7 @@ export function insights(
   done: Game[],
   table: Stats[],
   pairs: ReturnType<typeof duos>,
+  cupId?: string,
 ) {
   const people = active(g)
   const rivals = table.flatMap((a, i) =>
@@ -89,7 +92,7 @@ export function insights(
       points: best?.points ?? 0,
     }
   })
-  const c = g.cups[0]
+  const c = (cupId && g.cups.find((c) => c.id === cupId)) || g.cups[0]
   const tableRows = c ? cupRows(g, c, now) : []
   const played = c ? cupGames(g, c).filter((m) => confirmed(m, now)).length : 0
   const championIds =
@@ -103,11 +106,30 @@ export function insights(
         champions: championIds.map((id) => name(g, id)),
         championIds,
         endedEarly: !!c.endedEarly,
-        rows: tableRows.map(({ id, total, points, wins }) => ({
+        id: c.id,
+        story: cupStory(g, c, now, tableRows),
+        archive: g.cups.length > 1 ? seasons(g, now) : undefined,
+        latest: c === g.cups[0],
+        canStart: !currentCup(g, now),
+        fixtures: cupGames(g, c)
+          .sort((a, b) => a.starts - b.starts)
+          .map((m) => ({
+            id: m.id,
+            day: m.day,
+            paired: m.paired,
+            slots: m.slots,
+            pending: !!m.score && !confirmed(m, now),
+          })),
+        rows: tableRows.map(({ id, total, points, wins, draws, losses, setDiff, gameDiff }, index) => ({
           id,
+          place: cupPlace(tableRows, index),
+          setDiff,
+          gameDiff,
           total,
           points,
           wins,
+          draws,
+          losses,
           name: name(g, id),
         })),
       }

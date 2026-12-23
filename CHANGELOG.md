@@ -7,6 +7,9 @@
 - **Make the demo your size.** Pick 4–16 players for a new sample season. The mobile apps open the Pairs grid for that group and keep the same line-up through a Mini Cup or Full Cup.
 - **Find a match.** Type a player, club, date or set score. Try `Maya 7–6`. Score order works both ways. Sort by the closest finish or the most games, or show corrections and imports. Your search stays on this device.
 - **Follow a player.** Tap a face in Ranking history and wind back to the match that changed the table. See their highest position, matches on top and current run in that spot. Each squad match counts, including a rest. Players only get a rank once they have played.
+- **[Run the last match three ways](https://padelriot.app/#cup).** See who could win the Cup from the bench. In your squad, try the next score without saving it, check set and game differences, then watch the awards and revisit earlier seasons.
+- **[Check your predictions](https://padelriot.app/#demo/stats/picks).** Follow your current and best runs, see the score you called and jump to that match. Switch to bench picks for the nights you sat out.
+- **Settle a rivalry.** Each pair gets a target from the results before that match. The recap shows whether they made it.
 - **Send evidence.** Pick club colours or Night and add one of your catchphrases. Anonymous sharing removes the caption, names and avatars from the export. The court, booking link and group chat stay private.
 
 [Upgrade your installation](docs/upgrade.md) for search across the full native results archive. Existing apps can still read their usual pages. This update keeps client protocol 1 and needs no extra configuration.

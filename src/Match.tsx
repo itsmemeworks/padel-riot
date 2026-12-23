@@ -42,6 +42,8 @@ import {
   zone,
 } from './display.js'
 import { currentCup, lineup, splits, verifyRecords } from '../shared/rotation.js'
+import { cupStory } from '../shared/cup-race'
+import { WhatIf } from './CupStory'
 import { callOptions } from '../shared/identity.js'
 import { isEmoji, round } from '../shared/play.js'
 import { PostFlag } from './Safety'
@@ -438,6 +440,8 @@ function DrawReason({ r }: { r?: RecordOfDraw }) {
 function Teams({ m }: { m: Game }) {
   const { g, games, go, now } = useClub()
   const series = seriesFor(m, games, now)
+  const season = m.cup && !m.score && m.paired && g.cups.find((c) => c.id === m.cup)
+  const preview = season ? cupStory(g, season, now, undefined, m)?.preview : undefined
   const before = games.filter((x) => x.starts < m.starts)
   return (
     <section className="card stack">
@@ -476,6 +480,7 @@ function Teams({ m }: { m: Game }) {
           </div>
         )
       })}
+      {preview && <WhatIf key={m.id + preview.teams.join()} preview={preview} inline />}
       {series && (
         <div className="series-call">
           <strong>

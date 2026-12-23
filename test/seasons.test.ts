@@ -611,3 +611,43 @@ test('each percentage links only its own scorecards, with one card for three tie
     scoreSplits(record(matches, 'outside')).every((s) => s.rate === null && !s.scorecards.length),
   )
 })
+
+test('Pair targets carry over to the recap, follow the actual opposition and respect the original start time', () => {
+  const a = ['p0', 'p1'],
+    b = ['p2', 'p3'],
+    codes = [...a, ...b]
+  const win: Score['sets'] = [
+    [6, 4],
+    [6, 4],
+  ]
+  const loss: Score['sets'] = [
+    [4, 6],
+    [4, 6],
+  ]
+  const first = game(1, win),
+    next = game(2, win, false, ['p3', 'p2', 'p1', 'p0']),
+    later = game(3, win)
+  const find = (results: Game[], fixture: Game, id: string) =>
+    runBook(results, [fixture], codes)
+      .byGame.get(fixture.id)
+      ?.find((r) => r.scope === 'pair' && r.ids.includes(id))?.goal
+  assert.equal(find([], first, 'p0')?.label, 'Get your first win together')
+  const mission = find([first, later], next, 'p3')!
+  assert.deepEqual(
+    [mission.label, mission.n, mission.other, mission.hit],
+    ['Level the series at {0}–{1}', 1, 1, undefined],
+  )
+  assert.deepEqual(find([later, next, first], next, 'p3'), { ...mission, hit: true })
+  assert.equal(find([first, next], next, 'p1')?.hit, false)
+  assert.equal(find([first, next], later, 'p0')?.label, 'Take the lead, {0}–{1}')
+  const same = game(2, loss, false, ['p1', 'p0', 'p3', 'p2'])
+  assert.deepEqual(find([first, same], same, 'p3'), { ...mission, hit: true })
+  const other = game(3, win, false, ['p0', 'p1', 'p3', 'p4'])
+  assert.equal(find([first, next], other, 'p0')?.label, 'Win the first meeting')
+  assert.equal(find([{ ...first, cancelled: true }], next, 'p3')?.label, 'Get your first win together')
+  assert.equal(find([first], { ...next, slots: ['p0', 'p1', 'p3', ''] }, 'p0'), undefined)
+  assert.equal(
+    find([{ ...first, starts: next.starts }], next, 'p3')?.label,
+    'Get your first win together',
+  )
+})

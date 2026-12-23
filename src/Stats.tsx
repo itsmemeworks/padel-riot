@@ -2,7 +2,8 @@ import { highlights } from '../shared/highlights.js'
 import { StatCard, StatsScope } from './StatCard'
 import { frequencies, ledger, type Unit } from '../shared/season.js'
 import { MemberSafety } from './Safety'
-import { comparison, place } from '../shared/match-story.js'
+import { Picks } from './Picks'
+import { comparison } from '../shared/match-story.js'
 import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
 import { locale, tr, phrase } from './language'
 import { useEffect, useId, useRef, useMemo, useState, type ReactNode } from 'react'
@@ -52,7 +53,6 @@ import {
   record,
   outcome,
   percent,
-  tips,
   carry,
   duos,
   targets,
@@ -746,70 +746,6 @@ function Records({ rows, games }: { rows: Line[]; games: Game[] }) {
       </section>
       <MatchRecords games={games} />
     </div>
-  )
-}
-function Picks({ members, games }: { members: Player[]; games: Game[] }) {
-  const { g } = useClub(),
-    [tab, change] = useState('all')
-  const rows = tips(members, games, tab === 'bench')
-  return (
-    <section className="card stack narrow">
-      <div className="card-head">
-        <h2>
-          <Zap />
-          {tr('Prediction league')}
-        </h2>
-        <Tabs
-          label={tr('Predictions')}
-          value={tab}
-          onChange={change}
-          options={[
-            ['all', tr('All')],
-            ['bench', tr('Bench only')],
-          ]}
-        />
-      </div>
-      <p>
-        {tr(
-          'Three points for picking the winner, plus two for the exact set score. Bench only counts picks by players who took a turn out.',
-        )}
-      </p>
-      <div>
-        <div className="numbers-row legend">
-          <span>{tr('Player')}</span>
-          <span>{tr('Picks')}</span>
-          <span>{tr('Right')}</span>
-          <span>{tr('Exact')}</span>
-          <span>{tr('Pts')}</span>
-        </div>
-        {rows.map((r) => (
-          <div className="numbers-row" key={r.id}>
-            <PlayerLink id={r.id} className="person" size={28} />
-            <span>{r.total}</span>
-            <span>{r.correct}</span>
-            <span>{r.exact}</span>
-            <b className="pop">{r.points}</b>
-          </div>
-        ))}
-      </div>
-      <StatCard
-        subject={tab === 'bench' ? tr('From the bench') : tr('Prediction league')}
-        ids={rows.filter((r) => r.total).map((r) => r.id)}
-        scores={rows.filter((r) => r.total).map((r) => r.points + ' ' + tr('Pts'))}
-        figure=""
-        detail={tr('Prediction league') + ' · ' + counted(games.length, 'match', 'matches')}
-        text={
-          g.name +
-          ' · ' +
-          (tab === 'bench' ? tr('From the bench') : tr('Prediction league')) +
-          '\n' +
-          rows
-            .filter((r) => r.total)
-            .map((r) => tr('{0}. {1} · {2} pts', place(rows, r.id)!, name(g, r.id), r.points))
-            .join('\n')
-        }
-      />
-    </section>
   )
 }
 function PersonalResults({ matches }: { matches: Game[] }) {

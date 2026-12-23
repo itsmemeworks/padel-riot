@@ -46,7 +46,7 @@ import {
   upcoming,
 } from './display.js'
 import { currentCup, cupGames, cupLength, rotation } from '../shared/rotation.js'
-import { type Stats, leaderboard, targets } from '../shared/stats.js'
+import { type Stats, cupPlace, leaderboard, targets } from '../shared/stats.js'
 import { useClub } from './context'
 import { Avatar, Ball, Stack, FormDots, Meter, Tabs, Select } from './ui.js'
 import { Page } from './Club'
@@ -162,14 +162,51 @@ export function Table({
   click?: (id: ID) => void
 }) {
   const { me, g, go } = useClub()
+  const [column, show] = useState('results')
+  const margins = points && column === 'diff'
+  const delta = (n: number) => (n > 0 ? '+' + n : String(n))
   return (
-    <div className={'leader' + (compact ? ' smaller' : '')}>
+    <div
+      className={
+        'leader' +
+        (compact ? ' smaller' : '') +
+        (points ? ' cup-board' + (margins ? ' margins' : '') : '')
+      }
+    >
+      {points && (
+        <Tabs
+          value={column}
+          label={tr('Standings')}
+          onChange={show}
+          options={[
+            ['results', tr('Results')],
+            ['diff', tr('Tie-breaks')],
+          ]}
+        />
+      )}
       <div className="rank-row legend">
         <span>#</span>
         <span>{tr('Player')}</span>
         <span>{tr('P')}</span>
-        <span>{tr('W')}</span>
-        <span className="extra">{points ? '±' : tr('L')}</span>
+        {points ? (
+          margins ? (
+            <>
+              <span title={tr('Set difference')}>{tr('Sets')} ±</span>
+              <span title={tr('Game difference')}>{tr('Games')} ±</span>
+            </>
+          ) : (
+            <>
+              <span>{tr('W')}</span>
+              <span>{tr('D')}</span>
+              <span>{tr('L')}</span>
+            </>
+          )
+        ) : (
+          <>
+            <span>{tr('W')}</span>
+            <span className="extra">{tr('L')}</span>
+          </>
+        )}
         <span title={points ? undefined : tr('Win rate')}>{points ? tr('Pts') : tr('Win %')}</span>
         <span className="form-head">{tr('Form')}</span>
       </div>
@@ -180,18 +217,37 @@ export function Table({
           className={'rank-row touch ' + (s.id === me ? 'mine' : '')}
           onClick={() => (click ? click(s.id) : go('player/' + s.id))}
         >
-          <span>{i + 1}</span>
+          <span>{points ? (rows.some((p) => p.total) ? cupPlace(rows, i) : '–') : i + 1}</span>
           <span className="person">
             <Avatar p={player(g, s.id)} size={32} decorative />
             <b>
               {name(g, s.id)}
               <AdminMark id={s.id} />
             </b>
-            {i === 0 && !!s.wins && <Trophy size={15} />}
+            {(points ? cupPlace(rows, i) === 1 && !!s.total : i === 0 && !!s.wins) && (
+              <Trophy size={15} />
+            )}
           </span>
           <span>{s.total}</span>
-          <span>{s.wins}</span>
-          <span className="extra">{points ? s.setDiff : s.losses}</span>
+          {points ? (
+            margins ? (
+              <>
+                <span>{delta(s.setDiff)}</span>
+                <span>{delta(s.gameDiff)}</span>
+              </>
+            ) : (
+              <>
+                <span>{s.wins}</span>
+                <span>{s.draws}</span>
+                <span>{s.losses}</span>
+              </>
+            )
+          ) : (
+            <>
+              <span>{s.wins}</span>
+              <span className="extra">{s.losses}</span>
+            </>
+          )}
           <b>{points ? s.points : s.total ? s.rate + '%' + (s.total < 5 ? '*' : '') : '—'}</b>
           <FormDots values={s.form} />
         </button>

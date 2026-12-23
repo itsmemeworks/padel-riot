@@ -1750,3 +1750,29 @@
     text-align: right;
   }
 }
+
+.pair-goal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  line-height: 1.4;
+  color: var(--fg);
+  font-size: 0.87rem;
+}
+.pair-goal svg {
+  flex: none;
+}
+.pair-goal b,
+.pair-goal svg {
+  color: var(--pop);
+}
+.pair-goal[data-status='hit'] :is(b, svg) {
+  color: var(--positive);
+}
+.pair-goal[data-status='miss'] :is(b, svg) {
+  color: var(--muted);
+}
+.run-caption:empty {
+  display: none;
+}

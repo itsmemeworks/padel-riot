@@ -1,4 +1,4 @@
-import { Flame } from 'lucide-react'
+import { Flame, Target, CheckCircle2, CircleMinus } from 'lucide-react'
 import { runBook } from '../shared/runs'
 import { useClub } from './context'
 import { active, confirmed, type Game } from './display'
@@ -42,9 +42,35 @@ export function RunWatch({ match }: { match?: Game }) {
             )}
           </div>
           <div className="run-caption">
-            <small>{tr(row.label, row.n)}</small>
+            {row.label && (!row.goal || row.goal.hit !== undefined || Math.abs(row.run) >= 2) ? (
+              <small>{tr(row.label, row.n)}</small>
+            ) : null}
             {!!row.form.length && <FormDots values={row.form} />}
           </div>
+          {row.goal && (
+            <div
+              className="pair-goal"
+              data-status={row.goal.hit == null ? 'open' : row.goal.hit ? 'hit' : 'miss'}
+            >
+              {row.goal.hit == null ? (
+                <Target size={16} />
+              ) : row.goal.hit ? (
+                <CheckCircle2 size={16} />
+              ) : (
+                <CircleMinus size={16} />
+              )}
+              <span>
+                <b>
+                  {row.goal.hit == null
+                    ? tr('Target')
+                    : row.goal.hit
+                      ? tr('Target hit')
+                      : tr('Target missed')}
+                </b>{' '}
+                · {tr(row.goal.label, row.goal.n, row.goal.other)}
+              </span>
+            </div>
+          )}
         </div>
       ))}
     </section>

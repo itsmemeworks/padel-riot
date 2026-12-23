@@ -1,0 +1,114 @@
+.predictions-table,
+.my-calls {
+  min-width: 0;
+}
+.predictions-table > .card-head {
+  flex-wrap: wrap;
+  gap: 11px;
+}
+.predictions-table .seg {
+  max-width: 100%;
+}
+.my-calls {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 18px;
+  border-top: 1px solid var(--edge);
+}
+.my-calls h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.08rem;
+  margin: 0;
+}
+.my-calls h3 svg {
+  color: var(--pop);
+}
+.my-calls .metrics {
+  gap: 7px;
+}
+.my-calls .metrics > div {
+  min-width: 0;
+  padding-inline: 6px;
+  overflow-wrap: anywhere;
+}
+.my-calls > small,
+.calls-none {
+  line-height: 1.45;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.my-calls .call-line {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) repeat(2, minmax(0, 1fr)) 2.45rem 15px;
+  align-items: center;
+  text-align: center;
+  padding: 5px 2px;
+  column-gap: 6px;
+  font-size: 0.95rem;
+  line-height: 1.32;
+  min-height: 49px;
+  font-variant-numeric: tabular-nums;
+}
+.my-calls .call-line > span:first-child {
+  text-align: left;
+}
+.my-calls .call-line:first-child {
+  font-size: 0.81rem;
+  color: var(--muted);
+  font-weight: 650;
+  min-height: 32px;
+  overflow-wrap: anywhere;
+}
+.my-calls .call-line + .call-line {
+  border-top: 1px solid var(--edge);
+}
+.my-calls .call-line b {
+  justify-self: center;
+  min-width: 35px;
+  padding: 5px 4px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  background: var(--panel);
+}
+.my-calls .call-line b[data-points='5'] {
+  color: var(--positive);
+  background: color-mix(in srgb, var(--positive) 13%, transparent);
+}
+.my-calls .call-line b[data-points='3'] {
+  color: var(--pop);
+  background: color-mix(in srgb, var(--pop) 13%, transparent);
+}
+.my-calls .plain {
+  justify-content: center;
+  min-height: 44px;
+}
+.cup-page .predictions-table .numbers-row {
+  grid-template-columns: minmax(0, 1fr) repeat(4, minmax(35px, 11.5%));
+  column-gap: 5px;
+}
+.cup-page .predictions-table .numbers-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cup-page .predictions-table .numbers-row .person {
+  text-align: left;
+}
+@media (max-width: 410px) {
+  .my-calls .call-line {
+    font-size: 0.87rem;
+    column-gap: 4px;
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) 2.25rem 14px;
+  }
+  .my-calls .call-line:first-child {
+    font-size: 0.75rem;
+  }
+  .cup-page .predictions-table .numbers-row {
+    column-gap: 3px;
+    grid-template-columns: minmax(0, 1fr) repeat(4, minmax(32px, 13%));
+  }
+}

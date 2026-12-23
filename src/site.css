@@ -2987,3 +2987,90 @@
     transition: none;
   }
 }
+
+.last-round {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+  max-width: 395px;
+  border: 1px solid #10162132;
+  border-radius: 18px;
+  padding: 16px;
+  background: #fff4;
+}
+.last-round > b {
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+}
+.last-teams > div,
+.last-winner,
+.last-buttons {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.last-teams > div {
+  padding: 3px 0;
+  font-weight: 620;
+  font-size: 0.93rem;
+}
+.last-teams b {
+  width: 18px;
+  color: #183dc1;
+}
+.last-teams strong,
+.last-winner small {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.last-winner small {
+  font-size: 0.85rem;
+}
+.last-buttons {
+  gap: 4px;
+}
+.last-buttons button {
+  flex: 1;
+  min-height: 43px;
+  border-radius: 11px;
+  background: #1718220c;
+  padding: 6px 3px;
+  font-weight: 760;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.last-buttons button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+.last-buttons button:focus-visible {
+  outline: 3px solid #2145e7;
+  outline-offset: 1px;
+}
+.last-winner {
+  min-height: 34px;
+  font-weight: 680;
+  flex-wrap: wrap;
+}
+@media (hover: hover) {
+  .last-buttons button[aria-pressed='false']:hover {
+    background: #17182221;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site:not(.stopped) .last-winner .avatar {
+    animation: pair-pop 0.28s ease-out;
+  }
+}
+@media (max-width: 400px) {
+  .last-round {
+    padding: 12px;
+  }
+  .last-winner {
+    gap: 5px;
+  }
+  .last-buttons button {
+    font-size: 0.82rem;
+  }
+}

@@ -1,6 +1,12 @@
+import type { Honour } from '../shared/cup-race'
 import { useId } from 'react'
 import {
   Activity,
+  Brain,
+  Target,
+  TrendingUp,
+  TrendingDown,
+  Utensils,
   Album,
   Armchair,
   ArrowLeftRight,
@@ -348,6 +354,20 @@ const finishes = [
   5, 2, 0, 1, 3, 4, 3, 2, 4, 5, 0, 1, 3, 3, 5, 1, 4, 5, 1, 3, 4, 1, 2, 0, 5, 2, 1, 0, 3, 4, 5, 4, 3, 1,
   2, 2,
 ]
+const cupIcons = {
+  champion: Crown,
+  second: Medal,
+  pair: Handshake,
+  calls: Brain,
+  margin: Target,
+  rise: TrendingUp,
+  bottle: TrendingDown,
+  spoon: Utensils,
+}
+const metal = { champion: 2, second: 1, pair: 3, calls: 4, margin: 0, rise: 4, bottle: 5, spoon: 0 }
+export function CupMedal({ kind }: { kind: Honour['kind'] }) {
+  return <MedalArt icon={cupIcons[kind]} tier={metal[kind]} />
+}
 export function BadgeArt({ index }: { index: number }) {
   return <MedalArt icon={artwork[index] ?? Trophy} tier={finishes[index] ?? 2} />
 }

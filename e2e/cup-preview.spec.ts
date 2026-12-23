@@ -121,7 +121,8 @@ test('an organiser gets the right next action before and after four players join
         await expect(page.locator('.cup-banner')).toContainText('Club Open')
         await expect(page.locator('.cup-preview')).toHaveCount(0)
         await expect(page.locator('.cup-banner')).toContainText('0 of 4 matches')
-        await expect(page.locator('.cup-page .admin-mark')).toHaveCount(2)
+        await expect(official.locator('.admin-mark')).toHaveCount(1)
+        await expect(page.locator('.cup-board .admin-mark')).toHaveCount(1)
         await expect(page.locator('.cup-page button.rank-row')).toHaveCount(4)
         expect((await s.snapshot()).cups).toHaveLength(1)
       }

@@ -45,6 +45,9 @@ import { TimeSample, type EarlyPoll } from './TimeSample'
 import { SetReplay } from './SetReplay'
 import { ThursdayChat, sampleLink } from './ThursdayChat'
 import { BadgeArt, GoldCup } from './Prizes'
+import { cupSample } from './cupSample'
+import { projection, sampleScores } from '../shared/cup-race'
+import { scoreLine } from '../shared/model'
 import { Replay, type EarlyReplay } from './Replay'
 import { RivalryGrid, type Versus } from './Rivalries'
 import { beat, enableSound } from './sound'
@@ -1143,8 +1146,24 @@ function Predictions({
     </section>
   )
 }
+// A seven-player example with three different champions. A draw gives the Cup
+// to the player on the bench. Use the identical scoring and tie breaks to the app.
+const finalIds = examples.slice(0, 7).map((p) => p.id)
+const roundSix = cupSample(finalIds, 'mini', 6)
+const finalists = cupSample(finalIds, 'mini', 7).last.slots
+const finalistsById = (id: string) => examples.find((p) => p.id === id)!
+const outcomes = sampleScores.map(
+  (score) =>
+    projection(
+      roundSix.rows.map((p) => ({ ...p, left: 4 - p.total })),
+      finalists,
+      score,
+    )[0],
+)
 function Season({ paused }: { paused: boolean }) {
   const [page, set] = useState(0)
+  const [result, predict] = useState(0)
+  const winner = finalistsById(outcomes[result].id)
   const [rolling, roll] = useState(true)
   const ref = useRef<HTMLDivElement>(null)
   const visible = useVisible(ref, 0.28)
@@ -1172,9 +1191,49 @@ function Season({ paused }: { paused: boolean }) {
           </p>
           <p>
             {tr(
-              'Earn badges as you play, then share your best bits with the group in your monthly or yearly Wrapped.',
+              'See who could take the lead before you play. At the end, the whole squad finds out who got the wooden spoon.',
             )}
           </p>
+          <div className="last-round">
+            <b>{tr('Last match · Pick a result')}</b>
+            <div className="last-teams">
+              {[0, 1].map((team) => (
+                <div key={team}>
+                  <b>{team ? 'B' : 'A'}</b>
+                  <span>
+                    {finalists
+                      .slice(team * 2, team * 2 + 2)
+                      .map((id) => finalistsById(id).name)
+                      .join(' & ')}
+                  </span>
+                  <strong>{sampleScores[result].sets.map((set) => set[team]).join('  ')}</strong>
+                </div>
+              ))}
+            </div>
+            <div className="last-buttons" role="group" aria-label={tr('What if?')}>
+              {[tr('A wins'), tr('Draw'), tr('B wins')].map((label, i) => (
+                <button
+                  key={i}
+                  aria-pressed={result === i}
+                  onClick={() => {
+                    predict(i)
+                    set(0)
+                    roll(false)
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="last-winner" role="status" aria-atomic="true" key={result}>
+              <Trophy size={18} />
+              <Avatar p={winner} size={27} />
+              <b>
+                {winner.name} · {tr('{0} pts', outcomes[result].points)}
+              </b>
+              <small>{scoreLine(sampleScores[result])}</small>
+            </div>
+          </div>
           <a className="match-demo" href="#demo/cups">
             {tr('Preview the table and play a season')} <ChevronRight size={18} />
           </a>
@@ -1182,15 +1241,15 @@ function Season({ paused }: { paused: boolean }) {
         <div className={'showcase' + (visible ? '' : ' awaiting')} ref={ref}>
           <div className="stories" aria-live={on ? 'off' : 'polite'}>
             {page === 0 ? (
-              <div className="poster trophy-poster" key="t">
+              <div className="poster trophy-poster" key={'t' + result}>
                 <div className="poster-light" />
                 <small>{tr('THURSDAY CLUB · MINI CUP')}</small>
                 <GoldCup />
                 <Burst />
                 <span>{tr('CHAMPION')}</span>
                 <b>
-                  <Avatar p={examples[2]} size={38} />
-                  {tr('Jay · 12 pts')}
+                  <Avatar p={winner} size={38} />
+                  {winner.name} · {tr('{0} pts', outcomes[result].points)}
                 </b>
               </div>
             ) : page === 1 ? (

@@ -31,6 +31,7 @@ import { resultMoment } from '../shared/moments.js'
 import { smallFrame } from '../shared/identity.js'
 import { seriesFor, recap, comparison } from '../shared/match-story.js'
 import { makeDemo, simulateCup } from '../shared/demo.js'
+import { cupStory } from '../shared/cup-race.js'
 import { insights } from './insights.js'
 
 export const respond = (value: unknown, status = 200) =>
@@ -86,6 +87,7 @@ export function view(
   withStats = false,
   rich = false,
   withResults = false,
+  cupId?: string,
 ) {
   const { group: g, me, now, revision, pending, devices, latestDraw } = board
   const who = (id: string) => name(g, id)
@@ -134,6 +136,8 @@ export function view(
       scored = !!m.score
     const canPick = admin || m.by === me
     const reserve = m.reserve
+    const competition =
+      m === focus && m.cup && !scored && m.paired && hasFour(m) && g.cups.find((c) => c.id === m.cup)
     const offer = windowFor(m, now)
     const rank = reserve?.offer?.queue.indexOf(me) ?? -1
     const start = rank >= 0 ? reserve!.offer!.at + rank * windowMs : undefined
@@ -146,6 +150,7 @@ export function view(
       starts: m.starts,
       date: pretty(m.day),
       day: m.day,
+      cupPreview: competition ? cupStory(g, competition, now, undefined, m)?.preview : undefined,
       cupName: m.cup ? g.cups.find((c) => c.id === m.cup)?.title : undefined,
       cupOption:
         liveCup && !m.secondCourt && m.starts >= liveCup.at && !m.slots.length && !scored
@@ -241,7 +246,7 @@ export function view(
       draws: m.records.map(cue),
     }
   })
-  const stats = withStats ? insights(board, done, rows, pairs) : undefined
+  const stats = withStats ? insights(board, done, rows, pairs, cupId) : undefined
   const goals = rich ? (stats?.badges ?? targets(g, me, now)) : undefined
   const pin = people.find((p) => p.id === me)?.pin
   const style = g.style
@@ -482,6 +487,7 @@ export async function mobile(req: Request, rt: Runtime) {
             url.searchParams.get('stats') === '1',
             url.searchParams.get('lens') === '1',
             url.searchParams.get('results') === '1',
+            url.searchParams.get('cupView') ?? undefined,
           ),
         },
       }),
