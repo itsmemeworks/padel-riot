@@ -2343,5 +2343,10 @@
   "Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.": "Anmäl dig som reserv. Svarstiden pausas mellan 22.00 och 08.00 i gruppens tidszon.",
   "Check the match for your turn on standby.": "Öppna matchen för att se när det är din tur som reserv.",
   "No takers yet. First to accept gets the place.": "Ingen har tackat ja än. Först till kvarn får platsen.",
-  "You get another chance if nobody takes it.": "Du får en ny chans om ingen tackar ja."
+  "You get another chance if nobody takes it.": "Du får en ny chans om ingen tackar ja.",
+  "Last updated {0}": "Senast uppdaterad {0}",
+  "Retry connection": "Försök ansluta igen",
+  "Teams to be confirmed": "Lagen är inte klara än",
+  "No matches saved on this device. Connect to see the latest.": "Inga matcher sparade på den här enheten. Anslut för att se det senaste.",
+  "Showing saved matches. Changes and replies will be available when you reconnect.": "Här visas sparade matcher. Du kan ändra och svara när du är online igen."
 }

@@ -46,7 +46,8 @@ The optional `RIOT_ARCHIVE_MB` setting gives each squad its own [storage allowan
 ### Reverse proxy checklist
 
 - Terminate HTTPS at the proxy and forward all paths to the local listener. Preserve the browser’s original **Host** and **Origin**. Do not serve the source checkout or data directory.
-- Use a dedicated origin to isolate cookies and the root-scoped alert service worker. Keep `/api/riot` responses out of caches and allow read requests lasting at least 15 seconds.
+- A player can reopen the last squad offline after visiting it online. The browser keeps the public app files and a read-only list of up to four upcoming bookings, including the court, time and selected players’ names. Sign out on the device to clear its list. A device that is signed out remotely clears the list when it next connects. On shared devices, sign out before handing the device over. Private browsing, storage limits or a separate access gateway can prevent offline use.
+- Use a dedicated origin to isolate cookies and the root-scoped service worker. Keep `/api/riot` responses out of caches and allow read requests lasting at least 15 seconds.
 - Use any additional private access gate consistently for all players. The standalone landing page and sample demo are visible to anyone who can reach the host. Real setup, membership and device linking still require the relevant credentials.
 - The server uses the immediate connection address for rate limiting. With a single proxy, users share a limit of 30 entry operations and 350 other writes per minute. Scope this deployment to a small beta.
 - Run one instance with local, durable disk. If using a process manager, set its working directory, environment and unprivileged service user explicitly.

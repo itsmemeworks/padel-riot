@@ -2343,5 +2343,10 @@
   "Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.": "Meld je aan als reserve. Je bedenktijd staat stil van 22.00 tot 08.00 uur in de tijdzone van je groep.",
   "Check the match for your turn on standby.": "Bekijk de wedstrijd om te zien wanneer je als reserve aan de beurt bent.",
   "No takers yet. First to accept gets the place.": "Nog niemand. Wie het eerst accepteert, speelt mee.",
-  "You get another chance if nobody takes it.": "Als niemand de plek pakt, krijg je nog een kans."
+  "You get another chance if nobody takes it.": "Als niemand de plek pakt, krijg je nog een kans.",
+  "Last updated {0}": "Bijgewerkt om {0}",
+  "Retry connection": "Opnieuw verbinden",
+  "Teams to be confirmed": "Teams nog te bevestigen",
+  "No matches saved on this device. Connect to see the latest.": "Geen wedstrijden opgeslagen op dit apparaat. Maak verbinding om de laatste info te zien.",
+  "Showing saved matches. Changes and replies will be available when you reconnect.": "Je ziet de opgeslagen wedstrijden. Zodra je weer online bent, kun je reageren en wijzigingen aanbrengen."
 }
