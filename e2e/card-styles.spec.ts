@@ -52,6 +52,9 @@ for (const type of ['stats', 'match', 'wrapped']) {
       await expect(look).toBeVisible()
       await expect.poll(() => cardData(page)).toBeTruthy()
       await look.getByRole('button', { name: 'Night' }).click()
+      // Wait for the night render before inspecting the next
+      // canvas. Their image decodes can otherwise finish in reverse order.
+      await expect.poll(async () => Math.max(...(await cardData(page)).ink)).toBeLessThan(50)
       await cap.selectOption('Vamos!')
       await expect.poll(async () => (await cardData(page))?.words).toContain('Vamos!')
       expect(Math.max(...(await cardData(page)).ink)).toBeLessThan(50)

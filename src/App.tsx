@@ -10,7 +10,9 @@ import { Demo } from './Demo'
 import { InstallGuide } from './InstallGuide'
 import { CreateSquad, RecoveryStep } from './Setup'
 import { FeatureTour } from './Highlights'
-import { cloud } from './edition'
+import { cloud, standalone } from './edition'
+import { OfflineSchedule } from './OfflineSchedule'
+import { forgetSchedule, lastSchedule, saveSchedule, scheduleKey } from './offline'
 import { active, name } from './display.js'
 import { Brand, Share } from './ui.js'
 import { deepUrl, Problem, request } from './api'
@@ -21,6 +23,34 @@ import type { Run } from './context'
 
 export default function App({ route }: { route: string }) {
   const [kind, id] = route.split('/')
+  const lang = useLanguage()
+  useEffect(() => {
+    if (standalone || !('serviceWorker' in navigator)) return
+    let active = true
+    const prepare = async () => {
+      const worker = (await navigator.serviceWorker.ready).active
+      if (active && kind === 's') worker?.postMessage('riot-offline')
+    }
+    const register = async () => {
+      try {
+        await navigator.serviceWorker.register('/alerts.js?lang=' + lang)
+        await prepare()
+      } catch {
+        /* A previous worker may still serve the schedule offline. */
+      }
+    }
+    const warm = () => {
+      void prepare().catch(() => {})
+    }
+    void register()
+    navigator.serviceWorker.addEventListener('controllerchange', warm)
+    window.addEventListener('online', register)
+    return () => {
+      active = false
+      window.removeEventListener('online', register)
+      navigator.serviceWorker.removeEventListener('controllerchange', warm)
+    }
+  }, [lang, kind])
   useEffect(() => {
     window.dispatchEvent(new Event('riot:opened'))
   }, [])
@@ -66,7 +96,14 @@ function Launcher({ route }: { route: string }) {
     ),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
-    [tries, retry] = useState(0)
+    [tries, retry] = useState(0),
+    [disconnected, disconnect] = useState(false)
+  useEffect(() => {
+    if (!disconnected) return
+    const again = () => retry((x) => x + 1)
+    window.addEventListener('online', again)
+    return () => window.removeEventListener('online', again)
+  }, [disconnected])
   const deep = parseSecret(link)
   const setup = link.match(/#setup\/([A-Za-z0-9_-]{43})/)?.[1]
   const single = lobby?.installation
@@ -78,6 +115,10 @@ function Launcher({ route }: { route: string }) {
     request(undefined, '', ctl.signal)
       .then((r) => {
         if (ctl.signal.aborted) return
+        disconnect(false)
+        const saved = lastSchedule()
+        if (saved && r.lobby && !r.lobby.groups.some((g) => !g.pending && g.id === saved.id))
+          forgetSchedule(saved.id)
         if (route === 'start' && r.lobby?.groups.length === 1) {
           replaceRoute('s/' + r.lobby.groups[0].id)
           return
@@ -85,7 +126,9 @@ function Launcher({ route }: { route: string }) {
         setLobby(r.lobby)
       })
       .catch((e) => {
-        if (!ctl.signal.aborted) setError(problemText(e.message))
+        if (ctl.signal.aborted) return
+        disconnect(e instanceof Problem && e.code === 'network')
+        setError(problemText(e.message))
       })
     return () => ctl.abort()
   }, [route, tries])
@@ -119,6 +162,8 @@ function Launcher({ route }: { route: string }) {
       setBusy(false)
     }
   }
+  if (disconnected && (route === 'app' || route === 'start'))
+    return <OfflineSchedule retry={() => retry((x) => x + 1)} />
   if (single === 'database' || single === 'wrong-database' || single === 'unavailable') {
     return (
       <Gateway>
@@ -355,49 +400,59 @@ function Live({ id, path }: { id: string; path: string }) {
   currentFocus.current = focus
   const [loading, loaded] = useState<[number, number]>()
   const refreshAll = useRef(false)
-  const lang = useLanguage()
-  const alerts = board?.devices.some((d) => d.current && d.push)
+  const blocked = useRef(false)
+  const [disconnected, disconnect] = useState(!navigator.onLine)
+  const revoked = useCallback(() => {
+    blocked.current = true
+    forgetSchedule(id)
+    denied(true)
+  }, [id])
   useEffect(() => {
-    if (!alerts || !('serviceWorker' in navigator)) return
-    const url = '/alerts.js?lang=' + lang
-    let active = true
-    void navigator.serviceWorker
-      .getRegistration()
-      .then((registration) => {
-        const worker = registration?.active
-        if (
-          active &&
-          worker &&
-          worker.scriptURL !== location.origin + url &&
-          new URL(worker.scriptURL).pathname === '/alerts.js'
-        )
-          return navigator.serviceWorker.register(url)
-      })
-      .catch(() => {
-        /* Keep the existing worker when offline. */
-      })
-    return () => {
-      active = false
+    function onStorage(e: StorageEvent) {
+      if (e.key !== scheduleKey || !e.oldValue || e.newValue !== null) return
+      try {
+        if (JSON.parse(e.oldValue).id === id) revoked()
+      } catch {
+        /* Discard an unreadable entry. */
+      }
     }
-  }, [lang, alerts])
-  const receive = useCallback((r: Reply, before?: Board) => {
-    if (
-      r.board &&
-      r.board.detail === currentFocus.current &&
-      // A restored database can legitimately move the revision backwards.
-      // Accept only a full reload with no intervening, newer client update.
-      (r.board.revision >= (ref.current?.revision || 0) ||
-        (r.sync?.after === 0 && before === ref.current))
-    ) {
-      loaded(undefined)
-      refreshAll.current = false
-      delta.current = r.board.now - Date.now()
-      ref.current = r.board
-      setBoard(r.board)
-      setWait(undefined)
-    } else if (!ref.current && r.waiting) setWait(r.waiting)
-    connection(true)
-  }, [])
+    function lost() {
+      disconnect(true)
+    }
+    window.addEventListener('offline', lost)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener('offline', lost)
+      window.removeEventListener('storage', onStorage)
+    }
+  }, [id, revoked])
+  const receive = useCallback(
+    (r: Reply, before?: Board) => {
+      if (blocked.current) return
+      disconnect(false)
+      if (
+        r.board &&
+        r.board.detail === currentFocus.current &&
+        // A restored database can legitimately move the revision backwards.
+        // Accept only a full reload with no intervening, newer client update.
+        (r.board.revision >= (ref.current?.revision || 0) ||
+          (r.sync?.after === 0 && before === ref.current))
+      ) {
+        loaded(undefined)
+        refreshAll.current = false
+        delta.current = r.board.now - Date.now()
+        ref.current = r.board
+        saveSchedule(r.board)
+        setBoard(r.board)
+        setWait(undefined)
+      } else if (!ref.current && r.waiting) {
+        forgetSchedule(id)
+        setWait(r.waiting)
+      }
+      connection(true)
+    },
+    [id],
+  )
   useEffect(() => {
     sensitive = undefined
     const step = setInterval(() => setTick((v) => v + 1), 15000)
@@ -445,7 +500,7 @@ function Live({ id, path }: { id: string; path: string }) {
       } catch (e) {
         if (!live || signal.aborted) return
         if (e instanceof Problem && e.code === 'access') {
-          denied(true)
+          revoked()
           return
         }
         if (e instanceof Problem && e.code === 'history') refreshAll.current = true
@@ -471,7 +526,7 @@ function Live({ id, path }: { id: string; path: string }) {
       window.removeEventListener('pageshow', restart)
       document.removeEventListener('visibilitychange', restart)
     }
-  }, [id, focus, retry, receive])
+  }, [id, focus, retry, receive, revoked])
   const run: Run = async (body) => {
     try {
       const r = await request(
@@ -485,6 +540,8 @@ function Live({ id, path }: { id: string; path: string }) {
           : '?sync=2',
       )
       if (r.signedOut) {
+        blocked.current = true
+        forgetSchedule(id)
         goto('app')
         return r
       }
@@ -502,7 +559,7 @@ function Live({ id, path }: { id: string; path: string }) {
           ),
         )
       } catch (e) {
-        if (e instanceof Problem && e.code === 'access') denied(true)
+        if (e instanceof Problem && e.code === 'access') revoked()
         else {
           connection(false)
           refreshAll.current = true
@@ -513,7 +570,7 @@ function Live({ id, path }: { id: string; path: string }) {
         setRecovery({ id, reminder: r.token.reminder, url: deepUrl(id, 'recovery', r.token.value) })
       return r
     } catch (e) {
-      if (e instanceof Problem && e.code === 'access') denied(true)
+      if (e instanceof Problem && e.code === 'access') revoked()
       else bump((x) => x + 1)
       throw e
     }
@@ -535,6 +592,8 @@ function Live({ id, path }: { id: string; path: string }) {
         </a>
       </Gateway>
     )
+  if ((disconnected || (!online && !board)) && !waiting)
+    return <OfflineSchedule id={id} retry={() => bump((x) => x + 1)} />
   if (!board)
     return (
       <Gateway>

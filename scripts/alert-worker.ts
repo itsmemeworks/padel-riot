@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import type { Plugin } from 'vite'
 
@@ -33,20 +34,28 @@ export const headings = [
   'Your test alert arrived',
 ]
 
-export function alertScript() {
+export function alertScript(files: string[] = []) {
   const tables: Record<string, Record<string, string>> = {}
   for (const file of readdirSync('src/locales').filter((f) => /^[a-z]{2}\.json$/.test(f))) {
     const words = JSON.parse(readFileSync('src/locales/' + file, 'utf8'))
     tables[file.slice(0, 2)] = Object.fromEntries(headings.map((h) => [h, words[h] || h]))
   }
-  return readFileSync('src/alerts.js', 'utf8').replace('/* HEADINGS */ {}', () => JSON.stringify(tables))
+  const key = createHash('sha256').update(JSON.stringify(files)).digest('hex').slice(0, 16)
+  return readFileSync('src/alerts.js', 'utf8')
+    .replace('/* FILES */ []', () => JSON.stringify(files))
+    .replace("/* BUILD */ 'dev'", () => JSON.stringify(key))
+    .replace('/* HEADINGS */ {}', () => JSON.stringify(tables))
 }
 
 export function alertWorker(): Plugin {
   return {
     name: 'riot-alert-worker',
-    generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'alerts.js', source: alertScript() })
+    generateBundle(_options, bundle) {
+      const files = Object.keys(bundle)
+        .filter((path) => /^assets\/[\w-]+\.(js|css)$/.test(path))
+        .sort()
+        .map((path) => '/' + path)
+      this.emitFile({ type: 'asset', fileName: 'alerts.js', source: alertScript(files) })
     },
     configureServer(server) {
       server.middlewares.use('/alerts.js', (_req, res) => {

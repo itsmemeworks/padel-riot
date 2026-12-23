@@ -1,4 +1,5 @@
-// Network only. No private response is cached by this service worker.
+// Only the public app shell can enter Cache Storage. Live data, invites,
+// push messages and the private API always bypass this cache.
 const headings = /* HEADINGS */ {}
 const lang = new URL(self.location.href).searchParams.get('lang') || 'en'
 const words = Object.hasOwn(headings, lang) ? headings[lang] : {}
@@ -18,7 +19,99 @@ function headline(n) {
   })
 }
 self.addEventListener('install', () => self.skipWaiting())
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()))
+const files = /* FILES */ []
+const build = /* BUILD */ 'dev'
+const prefix = 'riot-shell-'
+const language = Object.hasOwn(headings, lang) ? lang : 'en'
+const version = prefix + build + '-' + language
+const shell = [
+  '/',
+  '/boot.js',
+  '/fonts/anton.woff2',
+  '/fonts/variable-dm-sans.woff2',
+  '/wordmark-line-on-dark.svg',
+  '/wordmark-line-on-light.svg',
+  '/racket-on-dark.svg',
+  '/racket-on-light.svg',
+  '/logo.svg',
+  '/riot.webmanifest',
+  ...files.filter((path) => {
+    const locale = /^\/assets\/([a-z]{2})-/.exec(path)?.[1]
+    return !locale || locale === language
+  }),
+]
+let warming
+async function saveShell() {
+  const cache = await caches.open(version)
+  if (!(await cache.match('/'))) {
+    // Root HTML must match this build, including across a rolling upgrade.
+    // Publish the entry point last so a partial download is never used.
+    const load = (path) =>
+      new Request(new URL(path, self.location.href), {
+        credentials: 'omit',
+        cache: 'reload',
+        redirect: 'error',
+        referrerPolicy: 'no-referrer',
+      })
+    const html = await fetch(load('/'))
+    if (!html.ok || !html.headers.get('content-type')?.includes('text/html')) return
+    const entry = (await html.clone().text()).match(/src="(\/assets\/index-[\w-]+\.js)"/)?.[1]
+    if (!entry || !files.includes(entry)) return
+    await cache.addAll(shell.slice(1).map(load))
+    await cache.put('/', html)
+  }
+  for (const key of await caches.keys()) {
+    if (key.startsWith(prefix) && key !== version) await caches.delete(key)
+  }
+}
+function warm() {
+  if (!warming)
+    warming = saveShell()
+      .catch(() => {
+        /* Storage may be unavailable. Alerts still work. */
+      })
+      .finally(() => {
+        warming = undefined
+      })
+  return warming
+}
+self.addEventListener('message', (event) => {
+  if (files.length && event.data === 'riot-offline') event.waitUntil(warm())
+})
+self.addEventListener('activate', (e) =>
+  e.waitUntil(
+    (async () => {
+      await self.clients.claim()
+      if (files.length && (await caches.keys().catch(() => [])).some((k) => k.startsWith(prefix)))
+        await warm()
+    })(),
+  ),
+)
+async function shellResponse(request, path) {
+  const saved = () => caches.match(path, { cacheName: version }).catch(() => undefined)
+  if (path.startsWith('/assets/')) {
+    const file = await saved()
+    if (file) return file
+  }
+  try {
+    return await fetch(request)
+  } catch (error) {
+    const fallback = await saved()
+    if (fallback) return fallback
+    throw error
+  }
+}
+self.addEventListener('fetch', (event) => {
+  const request = event.request
+  if (!files.length || request.method !== 'GET') return
+  const url = new URL(request.url)
+  if (url.origin !== self.location.origin || url.search) return
+  if (request.mode === 'navigate' && ['/', '/index.html', '/open'].includes(url.pathname)) {
+    event.respondWith(shellResponse(request, '/'))
+  } else if (url.pathname !== '/' && shell.includes(url.pathname)) {
+    event.respondWith(shellResponse(request, url.pathname))
+  }
+})
 self.addEventListener('push', (e) => {
   let n = {}
   try {

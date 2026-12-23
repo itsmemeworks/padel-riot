@@ -1,3 +1,4 @@
+import { it } from './intercepted'
 import { test, expect } from '@playwright/test'
 import { localTime, HOUR } from '../shared/model'
 import { make } from '../test/host'
@@ -38,7 +39,7 @@ test('a booking is never stitched together from two pasted messages', async ({ p
   await expect(save).toBeEnabled()
 })
 
-test('a disconnected score survives reload, reconciles a lost response and never resubmits', async ({
+it('a disconnected score survives reload, reconciles a lost response and never resubmits', async ({
   page,
 }) => {
   // A private, disposable backend clock avoids waiting for a real fixture.

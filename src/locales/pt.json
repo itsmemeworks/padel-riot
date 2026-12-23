@@ -2343,5 +2343,10 @@
   "Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.": "Entra na lista de suplentes. O prazo para aceitar pausa das 22:00 às 08:00, na hora do grupo.",
   "Check the match for your turn on standby.": "Vê no jogo quando chega a tua vez como suplente.",
   "No takers yet. First to accept gets the place.": "Ainda ninguém aceitou. A vaga é de quem aceitar primeiro.",
-  "You get another chance if nobody takes it.": "Se ninguém aceitar, tens outra oportunidade."
+  "You get another chance if nobody takes it.": "Se ninguém aceitar, tens outra oportunidade.",
+  "Last updated {0}": "Atualizado às {0}",
+  "Retry connection": "Voltar a ligar",
+  "Teams to be confirmed": "Duplas por confirmar",
+  "No matches saved on this device. Connect to see the latest.": "Não há jogos guardados neste dispositivo. Liga-te à internet para ver as novidades.",
+  "Showing saved matches. Changes and replies will be available when you reconnect.": "Estás a ver os jogos guardados. Podes fazer alterações e responder quando voltares a estar online."
 }

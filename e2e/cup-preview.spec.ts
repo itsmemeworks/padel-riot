@@ -1,3 +1,4 @@
+import { it } from './intercepted'
 import { test, expect, type Page } from '@playwright/test'
 import { make } from '../test/host'
 import { languages } from '../src/language'
@@ -42,7 +43,7 @@ async function localSquad(page: Page, size: number, viewer: number) {
   }
 }
 
-test('a member in a two-player squad can follow a Cup and inspect the organiser without saving results', async ({
+it('a member in a two-player squad can follow a Cup and inspect the organiser without saving results', async ({
   page,
 }) => {
   const s = await localSquad(page, 2, 1)
@@ -94,7 +95,7 @@ test('a member in a two-player squad can follow a Cup and inspect the organiser 
   }
 })
 
-test('an organiser gets the right next action before and after four players join', async ({ page }) => {
+it('an organiser gets the right next action before and after four players join', async ({ page }) => {
   for (const count of [1, 3, 4]) {
     const s = await localSquad(page, count, 0)
     try {

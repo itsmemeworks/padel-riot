@@ -1,3 +1,4 @@
+import { it } from './intercepted'
 import { test, expect } from '@playwright/test'
 import { makeDemo } from '../shared/demo'
 import { make } from '../test/host'
@@ -40,9 +41,7 @@ test('a confirmed match offers a private rematch, a poll, and a separate booking
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     .toBe(true)
 })
-test('organiser and invited player see a useful action from one through six members', async ({
-  page,
-}) => {
+it('organiser and invited player see a useful action from one through six members', async ({ page }) => {
   for (const n of [1, 2, 4, 6]) {
     const h = make()
     try {

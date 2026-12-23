@@ -1,0 +1,84 @@
+.offline-wrap {
+  width: min(100% - 40px, 760px);
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 0 calc(32px + env(safe-area-inset-bottom));
+}
+.offline-wrap header,
+.offline-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+.offline-wrap header .brand {
+  width: 144px;
+}
+.offline-info,
+.offline-wrap p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.offline-wrap .offline-info .label {
+  color: var(--pop);
+  margin: 0;
+}
+.offline-wrap h1 {
+  margin: 0 0 20px;
+  font-size: clamp(28px, 5vw, 42px);
+  letter-spacing: -0.045em;
+}
+.offline-fixtures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+}
+.offline-fixtures .card {
+  padding: 22px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.offline-fixtures h2,
+.offline-fixtures article > div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  line-height: 1.45;
+  margin: 0;
+}
+.offline-fixtures article > div {
+  font-size: 15px;
+}
+.offline-fixtures h2 {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+.offline-fixtures svg {
+  color: var(--pop);
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.offline-fixtures section {
+  display: grid;
+  gap: 8px;
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 15px;
+  margin-top: 6px;
+  line-height: 1.5;
+}
+.offline-wrap p {
+  margin: 20px 0;
+}
+.offline-wrap > .btn {
+  min-height: 48px;
+}
+@media (max-width: 540px) {
+  .offline-wrap > .btn {
+    width: 100%;
+  }
+}

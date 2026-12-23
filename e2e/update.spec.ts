@@ -1,7 +1,8 @@
+import { it } from './intercepted'
 import { players } from './match-players'
-import { test, expect, type Request } from '@playwright/test'
+import { expect, type Request } from '@playwright/test'
 
-test('a host deployment can be dismissed or reloaded from Home without interrupting a draft', async ({
+it('a host deployment can be dismissed or reloaded from Home without interrupting a draft', async ({
   page,
   baseURL,
 }) => {
@@ -94,7 +95,7 @@ test('a host deployment can be dismissed or reloaded from Home without interrupt
   expect(new URL(page.url()).hash).toBe('#s/' + id)
 })
 
-test('a live read signals a deployment on the match page, without reloading or discarding a chat draft', async ({
+it('a live read signals a deployment on the match page, without reloading or discarding a chat draft', async ({
   page,
   browser,
 }) => {
