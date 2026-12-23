@@ -650,3 +650,10 @@ a.squad-mark:hover b {
     position: static;
   }
 }
+
+.app .studio .undo-import {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  margin-top: 4px;
+}

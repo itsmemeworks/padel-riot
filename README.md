@@ -22,6 +22,8 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 **“I’m better on the left.”** [Pick your partner](https://padelriot.app/#demo/stats/pairs) and compare your win rates together and apart. Now [swap the opposition](https://padelriot.app/#demo/stats/teams) and replay the rivalry, one match at a time. [Pin a personal target](https://padelriot.app/#demo/achievements/p0) if you fancy chasing something other than that lob.
 
+**“I never lose a tie-break.”** [Watch Maya in the ranking replay](https://padelriot.app/#replay), then open [her scorelines](https://padelriot.app/#demo/player/p0). Tap a percentage to see every match behind it. Including the one nobody mentions.
+
 ## Get your squad online
 
 **Organising the next game?** [Create a squad on Cloud](https://cloud.padelriot.app/#create) in your browser. Name the squad, choose your court time zone and save your organiser recovery link privately. Send **only the squad invite** to your mates. Match each nickname and four-digit code before approving. [See the first-match guide](docs/organiser.md).
@@ -87,6 +89,8 @@ Maya leads Jay **11–9**. Jay has a different way of adding it up.
 ![Ruby proposes a new formation. Jay suggests opposite sides of the net.](docs/screens/partners.png)
 
 </details>
+
+**“👍”** For the time, the venue or the bit about buying everyone a pint? [Reply to the exact message](https://padelriot.app/#demo/chat/next) and [add your own catchphrases](https://padelriot.app/#demo/settings). Try it in the demo. Nothing goes to a real group.
 
 ### From the group chat
 

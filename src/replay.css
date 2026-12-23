@@ -39,7 +39,7 @@
   flex-direction: column;
   gap: clamp(20px, 2vw, 34px);
   justify-content: space-between;
-  background: linear-gradient(148deg, #2559ff, #1232d4);
+  background: #1c43e3;
   color: white;
 }
 .spotlight:before,
@@ -197,6 +197,48 @@
   color: white;
   background: #0c24a7;
   border: 1px solid #ffffff30;
+}
+.replay-profile {
+  grid-column: 1/-1;
+  font-size: clamp(0.84rem, 3.7cqw, 1.03rem);
+  font-weight: 640;
+  border-top: 1px solid #ffffff40;
+  padding-top: 4cqw;
+}
+.replay-profile > div:first-child {
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.8em;
+}
+.replay-profile strong {
+  color: var(--lime);
+  min-width: 3em;
+  text-align: end;
+}
+.replay-meter {
+  background: #0b29ac;
+  height: 5px;
+  margin: 10px 0 22px;
+  border-radius: 10px;
+}
+.replay-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lime);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .replay-meter span {
+    transition: width 230ms ease;
+  }
+}
+.replay-profile .btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 46px;
+  padding-inline: 10px;
+  text-align: center;
 }
 .race-top > b {
   font-size: clamp(1.1rem, 4.45cqw, 1.55rem);

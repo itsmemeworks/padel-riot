@@ -10,6 +10,7 @@ import {
   matchRecords,
   partnerships,
   frequencies,
+  scoreSplits,
 } from '../shared/season.js'
 import { carry } from '../shared/stats.js'
 import { test } from 'node:test'
@@ -527,4 +528,86 @@ test('A Wrapped Cup is only earned in the period of its last confirmed match, in
   g.games[3].review = undefined
   g.cups[0].endedEarly = true
   assert.equal(page(), undefined)
+})
+
+test('each percentage links only its own scorecards, with one card for three tie-breaks', () => {
+  const matches = [
+    game(
+      1,
+      [
+        [7, 6],
+        [6, 7],
+        [10, 8],
+      ],
+      true,
+      ['p0', 'p1', 'p2', 'p3'],
+    ),
+    game(
+      2,
+      [
+        [6, 4],
+        [2, 6],
+        [3, 6],
+      ],
+      false,
+      ['p2', 'p3', 'p0', 'p1'],
+    ),
+    game(
+      3,
+      [
+        [6, 0],
+        [6, 0],
+        [0, 6],
+      ],
+      false,
+      ['p0', 'p1', 'p2', 'p3'],
+    ),
+    game(4, [[4, 4]], false, ['p0', 'p1', 'p2', 'p3']),
+    game(
+      5,
+      [
+        [6, 2],
+        [1, 6],
+        [4, 4],
+      ],
+      false,
+      ['p2', 'p3', 'p0', 'p1'],
+    ),
+    game(
+      6,
+      [
+        [6, 3],
+        [6, 2],
+      ],
+      false,
+      ['p4', 'p1', 'p2', 'p3'],
+    ),
+  ]
+  for (const game of matches.slice(3, 5)) game.score!.timed = true
+  const result = scoreSplits(record(matches, 'p0'))
+  assert.deepEqual(
+    result.map((s) => [s.won, s.total]),
+    [
+      [7, 11],
+      [57, 102],
+      [2, 4],
+      [2, 2],
+      [1, 2],
+      [2, 3],
+      [2, 2],
+    ],
+  )
+  assert.deepEqual(
+    result[5].scorecards.map((m) => m.id),
+    ['g1'],
+  )
+  assert.deepEqual(
+    result[6].scorecards.map((m) => m.id),
+    ['g2', 'g1'],
+  )
+  assert.equal(result[5].rate, 67)
+  assert.equal(scoreSplits(record(matches, 'p2'))[5].rate, 33)
+  assert.ok(
+    scoreSplits(record(matches, 'outside')).every((s) => s.rate === null && !s.scorecards.length),
+  )
 })

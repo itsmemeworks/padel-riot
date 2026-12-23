@@ -813,6 +813,9 @@ body:has(.app.day) {
   max-width: 85%;
   margin: 0;
 }
+.app {
+  --row-pad: clamp(9px, 1vw, 14px);
+}
 /* Keep the text aligned with the card heading. The hit area and colour
    continue into the card gutter, leaving every separator straight. */
 .app
@@ -828,7 +831,6 @@ body:has(.app.day) {
     .profile-upcoming button,
     .fixture
   ) {
-  --row-pad: clamp(9px, 1vw, 14px);
   width: calc(100% + 2 * var(--row-pad));
   margin-inline: calc(-1 * var(--row-pad));
   padding-inline: var(--row-pad);

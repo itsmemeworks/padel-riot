@@ -350,7 +350,7 @@ function Editor({ bank }: { bank: string[] }) {
   const [kit, update] = useState(() => squadKit(g.name, g.style ?? blankStyle(), bank))
   const [tab, show] = useState<'look' | 'words' | 'sound' | 'pack'>('look')
   const [trimming, edit] = useState(false)
-  const [loaded, read] = useState(false)
+  const [loaded, read] = useState<typeof kit | null>(null)
   const style = normal(kit.style)
   const patch: Update = (changes) => update((old) => ({ ...old, style: { ...old.style, ...changes } }))
   const passed = kitRule.safeParse({ ...kit, style })
@@ -413,7 +413,22 @@ function Editor({ bank }: { bank: string[] }) {
           {loaded && (
             <div className="hint" role="status">
               <Check />
-              {tr('Pack loaded for preview. Save to apply it.')}
+              <div>
+                {tr('Pack loaded for preview. Save to apply it.')}
+                <button
+                  type="button"
+                  className="plain undo-import"
+                  disabled={trimming || busy}
+                  onClick={() => {
+                    stopClip()
+                    update(loaded)
+                    read(null)
+                    show('look')
+                  }}
+                >
+                  {tr('Undo import')}
+                </button>
+              </div>
             </div>
           )}
           {tab === 'look' ? (
@@ -456,7 +471,7 @@ function Editor({ bank }: { bank: string[] }) {
                       const result = kitRule.safeParse(JSON.parse(await f.text()))
                       if (!result.success) throw Error()
                       update(result.data)
-                      read(true)
+                      read(kit)
                       show('look')
                     } catch {
                       toast(tr('Choose a valid Padel Riot squad pack under 1.35 MB.'), true)

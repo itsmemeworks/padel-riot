@@ -2197,5 +2197,18 @@
   "Cup titles": "Bekertitels",
   "Cups completed": "Gespeelde bekers",
   "Latest winning score · {0} pts": "Laatste winnende score · {0} ptn",
-  "Average per match · {0} min": "Gemiddeld per wedstrijd · {0} min"
+  "Average per match · {0} min": "Gemiddeld per wedstrijd · {0} min",
+  "Reply": "Beantwoorden",
+  "React to message": "Reageren op bericht",
+  "Catchphrases": "Kreten",
+  "Add catchphrase": "Kreet toevoegen",
+  "Remove catchphrase": "Kreet verwijderen",
+  "Your squad can use these in chat and as reactions.": "Je groep kan ze in de chat en als reactie gebruiken.",
+  "Your catchphrases changed on another device. Reopen your profile.": "Je kreten zijn op een ander apparaat gewijzigd. Open je profiel opnieuw.",
+  "Reply to any message. Add your own catchphrases.": "Antwoord op elk bericht. Voeg je eigen kreten toe.",
+  "Undo import": "Import ongedaan maken",
+  "Sets won": "Gewonnen sets",
+  "Games won": "Gewonnen games",
+  "Wins after losing set one": "Winst na verlies van de eerste set",
+  "Tap a row for the scores. Tied sets are excluded. Match tie-break points stay out of the game totals.": "Tik op een rij voor de uitslagen. Gelijke sets tellen niet mee. Punten in de matchtiebreak tellen niet als games."
 }

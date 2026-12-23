@@ -6,6 +6,7 @@ import {
   useState,
   useRef,
   useEffect,
+  useLayoutEffect,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
@@ -434,13 +435,16 @@ export function RivalryGrid({
   const offset = Math.min(Math.max(0, members.length - pageSize), Math.min(page, pages - 1) * pageSize)
   const cols = members.slice(offset, offset + pageSize)
   const focusRef = useRef<HTMLTableElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const table = focusRef.current
-    if (!inApp || !table || !window.ResizeObserver) return
-    const observe = new ResizeObserver(([entry]) => {
-      const width = entry.contentRect.width
+    if (!inApp || !table) return
+    const fit = (width: number) => {
       if (width) resize(width >= 460 ? 8 : width >= 317 ? 6 : 5)
-    })
+    }
+    // Reserve space for column paging before the first scroll on a small phone.
+    fit(table.getBoundingClientRect().width)
+    if (!window.ResizeObserver) return
+    const observe = new ResizeObserver(([entry]) => fit(entry.contentRect.width))
     observe.observe(table)
     return () => observe.disconnect()
   }, [inApp])
@@ -477,28 +481,30 @@ export function RivalryGrid({
   return (
     <div className={'duel-layout' + (inApp ? ' detailed-matrix' : '')}>
       <div className={'duel-table' + (inApp ? ' card' : '')}>
-        {inApp && (
-          <h2>
-            <Grid3x3 />
-            {tr('Win rates')}
-          </h2>
-        )}
-        <div className="grid-switch">
-          <Tabs
-            label={tr('Grid mode')}
-            value={partners ? 'partners' : 'rivals'}
-            options={[
-              ['rivals', tr('Rivals')],
-              ['partners', tr('Partners')],
-            ]}
-            onChange={(tab) => {
-              clearPreview()
-              select({ a, b, partners: tab === 'partners' })
-            }}
-          />
-          <div>
-            <Grid3x3 size={17} />
-            {tr('Win % · Matches')}
+        <div className="matrix-tools">
+          {inApp && (
+            <h2>
+              <Grid3x3 />
+              {tr('Win rates')}
+            </h2>
+          )}
+          <div className="grid-switch">
+            <Tabs
+              label={tr('Grid mode')}
+              value={partners ? 'partners' : 'rivals'}
+              options={[
+                ['rivals', tr('Rivals')],
+                ['partners', tr('Partners')],
+              ]}
+              onChange={(tab) => {
+                clearPreview()
+                select({ a, b, partners: tab === 'partners' })
+              }}
+            />
+            <div>
+              <Grid3x3 size={17} />
+              {tr('Win % · Matches')}
+            </div>
           </div>
         </div>
         {pages > 1 && (
@@ -541,11 +547,12 @@ export function RivalryGrid({
               </th>
               {cols.map((q) => (
                 <th key={q.id} scope="col" className={q.id === hovered.b ? 'aim-col' : ''}>
-                  <PlayerLink group={g} id={q.id} size={33} faceOnly />
-                  {inApp && (
+                  {inApp ? (
                     <b>
-                      <PlayerLink group={g} id={q.id} />
+                      <PlayerLink group={g} id={q.id} size={33} />
                     </b>
+                  ) : (
+                    <PlayerLink group={g} id={q.id} size={33} faceOnly />
                   )}
                 </th>
               ))}
@@ -556,9 +563,9 @@ export function RivalryGrid({
               <tr key={p.id}>
                 <th scope="row" className={p.id === hovered.a ? 'aim-row' : ''}>
                   <div>
-                    <PlayerLink group={g} id={p.id} size={33} faceOnly />
+                    {!inApp && <PlayerLink group={g} id={p.id} size={33} faceOnly />}
                     <b>
-                      <PlayerLink group={g} id={p.id} />
+                      <PlayerLink group={g} id={p.id} size={inApp ? 33 : 0} />
                     </b>
                   </div>
                 </th>

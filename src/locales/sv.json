@@ -2197,5 +2197,18 @@
   "Cup titles": "Cuptitlar",
   "Cups completed": "Avslutade cuper",
   "Latest winning score · {0} pts": "Senaste segern · {0} p",
-  "Average per match · {0} min": "Snitt per match · {0} min"
+  "Average per match · {0} min": "Snitt per match · {0} min",
+  "Reply": "Svara",
+  "React to message": "Reagera på meddelande",
+  "Catchphrases": "Favorituttryck",
+  "Add catchphrase": "Lägg till uttryck",
+  "Remove catchphrase": "Ta bort uttryck",
+  "Your squad can use these in chat and as reactions.": "Din grupp kan använda dem i chatten och som reaktioner.",
+  "Your catchphrases changed on another device. Reopen your profile.": "Dina uttryck har ändrats på en annan enhet. Öppna din profil igen.",
+  "Reply to any message. Add your own catchphrases.": "Svara på meddelanden och lägg till egna uttryck.",
+  "Undo import": "Ångra import",
+  "Sets won": "Vunna set",
+  "Games won": "Vunna game",
+  "Wins after losing set one": "Vinster efter förlust i första set",
+  "Tap a row for the scores. Tied sets are excluded. Match tie-break points stay out of the game totals.": "Tryck på en rad för att se resultaten. Oavgjorda set räknas bort. Poäng i matchtiebreak räknas inte som game."
 }

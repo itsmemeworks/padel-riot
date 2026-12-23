@@ -33,6 +33,8 @@ export type Player = {
   retired?: boolean
   pin?: string
   alias?: string
+  // The original catchphrase remains the short public caption for older clients.
+  phrases?: string[]
 }
 export type Score = { sets: [number, number][]; tiebreak: boolean; timed: boolean }
 export type SetScore = Score['sets'][number]
@@ -88,6 +90,16 @@ export type RecordOfDraw = {
   swap?: Substitution
   companion?: { id: ID; four: ID[] }
 }
+// Quotes reference another entry in this same bounded thread. Never retain a
+// second copy of a player's text or photo. An empty id means unavailable.
+export type ChatPost = {
+  id: ID
+  at: number
+  by: ID
+  text: string
+  replyTo?: ID
+  reactions?: Record<ID, string>
+}
 export type Game = Booking & {
   id: ID
   by: ID
@@ -115,7 +127,7 @@ export type Game = Booking & {
   cancelled?: boolean
   // Count on summary pages. Only an open match downloads its conversation.
   messageCount?: number
-  messages?: { id: string; at: number; by: ID; text: string }[]
+  messages?: ChatPost[]
   seen?: Record<ID, string>
   // Server-only read boundary after the actual post has been erased.
   seenFloor?: Record<ID, string>

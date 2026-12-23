@@ -118,33 +118,34 @@
 .detailed-matrix .heat-table th:first-child {
   width: 15.5%;
 }
-.detailed-matrix .heat-table th div,
-.detailed-matrix .heat-table thead th:not(:first-child) > b {
+.detailed-matrix .heat-table th div {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-}
-.detailed-matrix .heat-table thead th:not(:first-child) > b {
-  margin-top: 3px;
 }
 .detailed-matrix .heat-table .avatar {
   width: clamp(25px, 7.6cqw, 36px) !important;
   height: clamp(25px, 7.6cqw, 36px) !important;
 }
 .detailed-matrix .heat-table th b {
+  overflow: visible;
   font-size: clamp(0.65rem, 2.9cqw, 0.81rem);
   width: 100%;
   display: block;
 }
 .detailed-matrix .heat-table th b .person-link {
   min-width: 0;
-  max-width: 100%;
-  display: inline-flex;
-  gap: 0;
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
+  align-items: center;
+  gap: 5px;
 }
 .detailed-matrix .heat-table th b .player-label {
+  max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -358,6 +359,63 @@
   }
   .detailed-matrix .heat-table .heat-cell {
     font-size: 0.75rem;
+  }
+}
+@container (min-width: 292px) and (max-width: 449px) {
+  .detailed-matrix .matrix-tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 53%);
+    align-items: center;
+    gap: 2px 8px;
+    margin-bottom: 11px;
+  }
+  .detailed-matrix .matrix-tools h2 {
+    margin: 0;
+    font-size: clamp(0.9rem, 4.5cqw, 1.04rem);
+    overflow-wrap: anywhere;
+  }
+  .detailed-matrix .grid-switch {
+    display: contents;
+  }
+  .detailed-matrix .grid-switch .seg {
+    grid-area: 1 / 2 / 3 / 3;
+    min-width: 0;
+  }
+  .detailed-matrix .grid-switch .seg button {
+    min-height: 40px;
+    font-size: clamp(0.75rem, 3.7cqw, 0.9rem);
+    padding-inline: 4px;
+  }
+  .detailed-matrix .grid-switch > div:last-child {
+    font-size: clamp(0.72rem, 3.6cqw, 0.84rem);
+  }
+  .detailed-matrix .grid-pages {
+    padding: 0 0 4px;
+  }
+  .detailed-matrix .matrix-note {
+    margin-top: 10px;
+  }
+}
+@container (min-width: 292px) and (max-width: 354px) {
+  .detailed-matrix .matrix-tools h2 svg {
+    display: none;
+  }
+  .detailed-matrix .heat-table thead th {
+    padding-block: 5px;
+  }
+  .detailed-matrix .heat-table :is(.heat-cell, .no-pair) {
+    height: 44px;
+  }
+  .detailed-matrix .heat-table th :is(div, b .person-link) {
+    min-height: 44px;
+  }
+}
+@media (max-width: 420px) and (max-height: 780px) {
+  .detailed-matrix .duel-table {
+    padding-block: 12px;
+  }
+  .detailed-matrix .grid-pages {
+    padding-bottom: 2px;
   }
 }
 @container (max-width:300px) {
@@ -1560,5 +1618,135 @@
   }
   .wrapped-stage .story-sheet {
     min-height: clamp(350px, 59dvh, 480px);
+  }
+}
+
+/* Keep the scorecard and its selected row together, even on narrow profiles. */
+.duo-streak {
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.95rem;
+}
+.meetings > div:last-child:not(:has(.meeting-row)),
+.meeting-row {
+  padding-inline: var(--row-pad, 11px);
+}
+.meeting-row > small {
+  display: block;
+  font-weight: 750;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+.meeting-row + .meeting-row {
+  border-top: 1px solid var(--edge);
+  padding-top: 14px;
+}
+.score-splits {
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--fg);
+}
+.score-splits > p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+.score-splits > div {
+  border-top: 1px solid var(--edge);
+}
+.score-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(3.5em, auto) 16px;
+  text-align: left;
+  align-items: center;
+  width: 100%;
+  gap: 8px 12px;
+  padding: 14px 11px;
+  min-height: 56px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.32;
+  color: inherit;
+}
+.score-split > span:first-child {
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+.score-split > b {
+  font-size: 0.92em;
+  color: var(--muted);
+  white-space: nowrap;
+  font-weight: 550;
+}
+.score-split > strong {
+  color: var(--accent);
+  text-align: right;
+}
+.score-split > svg {
+  color: var(--muted);
+}
+.score-split:disabled {
+  opacity: 1;
+  color: var(--muted);
+}
+.score-split:disabled > svg {
+  visibility: hidden;
+}
+.score-split:disabled > strong {
+  color: inherit;
+}
+/* Leave the label and at least the first result clear of the fixed navigation. */
+.app .main-body button.score-split[aria-expanded='true'] {
+  scroll-margin-block: 96px min(39vh, 255px);
+}
+.score-split[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--kit-face) 10%, var(--surface));
+}
+.score-split[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+  color: var(--accent);
+}
+.score-split .split-track {
+  grid-column: 1/-1;
+  height: 5px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--edge);
+}
+.score-split .split-track span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+.club:not(.reduced) .score-split > svg {
+  transition: transform 0.16s ease;
+}
+.club:not(.reduced) .score-split .split-track span {
+  transition: width 0.3s ease-out;
+}
+.split-results {
+  padding: 9px var(--row-pad, 11px) 15px;
+}
+@media (hover: hover) {
+  .score-split:enabled:hover {
+    background: var(--panel);
+  }
+}
+@container (max-width:395px) {
+  .score-split {
+    grid-template-columns: minmax(0, 1fr) auto 16px;
+    gap: 6px 10px;
+    padding: 11px 8px;
+  }
+  .score-split > span:first-child {
+    grid-column: 1/-1;
+  }
+  .score-split > strong {
+    text-align: right;
   }
 }

@@ -2197,5 +2197,18 @@
   "Cup titles": "Pokaltitler",
   "Cups completed": "Afsluttede pokalturneringer",
   "Latest winning score · {0} pts": "Seneste sejr · {0} point",
-  "Average per match · {0} min": "Gennemsnit pr. kamp · {0} min"
+  "Average per match · {0} min": "Gennemsnit pr. kamp · {0} min",
+  "Reply": "Svar",
+  "React to message": "Reager på besked",
+  "Catchphrases": "Favoritudtryk",
+  "Add catchphrase": "Tilføj udtryk",
+  "Remove catchphrase": "Fjern udtryk",
+  "Your squad can use these in chat and as reactions.": "Din gruppe kan bruge dem i chatten og som reaktioner.",
+  "Your catchphrases changed on another device. Reopen your profile.": "Dine udtryk er ændret på en anden enhed. Åbn din profil igen.",
+  "Reply to any message. Add your own catchphrases.": "Svar på beskeder og tilføj dine egne udtryk.",
+  "Undo import": "Fortryd import",
+  "Sets won": "Vundne sæt",
+  "Games won": "Vundne partier",
+  "Wins after losing set one": "Sejre efter tab af første sæt",
+  "Tap a row for the scores. Tied sets are excluded. Match tie-break points stay out of the game totals.": "Tryk på en række for at se resultaterne. Uafgjorte sæt er udeladt. Point i en matchtiebreak tæller ikke med i antal partier."
 }

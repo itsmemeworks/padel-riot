@@ -1,7 +1,17 @@
 import { validPin } from './badges.js'
 import { z } from 'zod'
 import { linkIsPlaytomic, MAX_PLAYERS, validZone } from './model.js'
-import { clean, groupName, nickname, jpeg, smallFrame, kitRule } from './identity.js'
+import {
+  call,
+  extraPhrases,
+  tidyPhrase,
+  clean,
+  groupName,
+  nickname,
+  jpeg,
+  smallFrame,
+  kitRule,
+} from './identity.js'
 export { groupName, nickname } from './identity.js'
 export const id = z
   .string()
@@ -139,8 +149,10 @@ export const move = z.discriminatedUnion('type', [
   z
     .object({ type: z.literal('approve'), ...game, change: z.boolean(), round: z.number().int() })
     .strict(),
-  z.object({ type: z.literal('react'), ...game, emoji: z.string().max(24) }).strict(),
-  z.object({ type: z.literal('post'), ...game, text: clean(300) }).strict(),
+  z
+    .object({ type: z.literal('react'), ...game, message: id.optional(), emoji: z.string().max(24) })
+    .strict(),
+  z.object({ type: z.literal('post'), ...game, text: clean(300), replyTo: id.optional() }).strict(),
   z.object({ type: z.literal('erase'), ...game, message: id }).strict(),
   z.object({ type: z.literal('block'), player: id, blocked: z.boolean() }).strict(),
   z.object({ type: z.literal('muteChat'), muted: z.boolean() }).strict(),
@@ -169,6 +181,13 @@ export const move = z.discriminatedUnion('type', [
       type: z.literal('profile'),
       name: nickname,
       alias: opt(10).refine((s) => s.split(/\s+/).length <= 2),
+      phrases: z
+        .object({
+          before: z.array(z.string().max(10)).max(extraPhrases + 1),
+          values: z.array(z.string().max(64).transform(tidyPhrase).pipe(call)).max(extraPhrases),
+        })
+        .strict()
+        .optional(),
       photo: jpeg.or(z.literal('')).optional(),
     })
     .strict(),

@@ -1,5 +1,5 @@
 // The server and installed web bundle can be from different releases.
-export const version = '0.2.0-beta.4'
+export const version = '0.2.0-beta.5'
 export const protocol = 1
 export type Release = { version: string; api: number }
 export type Update = { installed: Release; latest?: Release; newer: boolean }

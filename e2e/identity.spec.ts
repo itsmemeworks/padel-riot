@@ -189,13 +189,21 @@ test('demo imports a pack without a server and keeps style controls organiser-on
     [],
   )
   await page.locator('input[type=file]').setInputFiles(packFile(kit))
+  await btn(page, 'Undo import').click()
+  await expect(btn(page, 'Undo import')).toHaveCount(0)
+  await expect(page.locator('input[value="Practice club"]')).toHaveCount(0)
+  await btn(page, 'Squad pack').click()
+  await page.locator('input[type=file]').setInputFiles(packFile(kit))
   await btn(page, 'Save style').click()
   await expect(header(page)).toHaveText('Practice club')
   await page.getByLabel('Demo player').selectOption('p2')
   await expect(page.locator('.style-link')).toHaveCount(0)
   await page.goto('/#demo/match/next')
-  await page.locator('.call-reaction').click()
-  await expect(page.locator('.call-reaction')).toHaveAttribute('aria-pressed', 'true')
+  await page.locator('.call-reaction').filter({ hasText: 'Yes!' }).click()
+  await expect(page.locator('.call-reaction').filter({ hasText: 'Yes!' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await page.reload()
   await expect(header(page)).toHaveText('Practice club')
   expect(unexpected).toEqual([])

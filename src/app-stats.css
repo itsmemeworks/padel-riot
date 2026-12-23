@@ -45,16 +45,78 @@
   font-size: 0.84rem;
 }
 .trend {
+  --trend-axis: 2.2rem;
   gap: 16px;
-  margin-top: 23px;
+  margin-top: 15px;
 }
 .trend .flex b {
   font-size: 2.3rem;
   letter-spacing: -0.065em;
 }
-.trend svg {
+.profile-trend {
+  min-width: 0;
+  border-top: 1px solid var(--edge);
+  padding-top: 21px;
+}
+.trend-chart {
+  display: grid;
+  grid-template-columns: var(--trend-axis) minmax(0, 1fr);
+  gap: 7px;
+  align-items: center;
+}
+.trend-axis {
+  text-align: end;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  height: 100%;
+}
+.trend-plot {
+  min-width: 0;
+  position: relative;
+}
+.trend-plot > svg {
+  display: block;
   width: 100%;
   height: auto;
+  cursor: crosshair;
+}
+.trend-detail {
+  display: grid;
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  width: max-content;
+  max-width: 100%;
+  padding: 8px 12px;
+  gap: 3px;
+  box-shadow: 0 4px 18px #060a181f;
+  border-radius: 11px;
+  font-size: 0.82rem;
+  background: var(--fg);
+  color: var(--surface);
+  text-align: center;
+}
+.trend-control {
+  padding-inline-start: calc(var(--trend-axis) + 7px);
+  margin-top: -6px;
+  font-variant-numeric: tabular-nums;
+}
+.trend-control input {
+  display: block;
+  font-size: inherit;
+  touch-action: pan-y;
+}
+.trend-control .side-by {
+  margin-top: 6px;
+}
+.trend-result {
+  padding-inline: var(--row-pad);
+  scroll-margin-block: min(35vh, 220px) 100px;
+  border-block: 1px solid var(--edge);
 }
 .trend .btn {
   margin-top: 10px;

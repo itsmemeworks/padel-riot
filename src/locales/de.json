@@ -2197,5 +2197,18 @@
   "Cup titles": "Pokalsiege",
   "Cups completed": "Abgeschlossene Pokalrunden",
   "Latest winning score · {0} pts": "Letzter Sieg · {0} Pkt.",
-  "Average per match · {0} min": "Pro Match im Schnitt · {0} Min."
+  "Average per match · {0} min": "Pro Match im Schnitt · {0} Min.",
+  "Reply": "Antworten",
+  "React to message": "Auf Nachricht reagieren",
+  "Catchphrases": "Sprüche",
+  "Add catchphrase": "Spruch hinzufügen",
+  "Remove catchphrase": "Spruch entfernen",
+  "Your squad can use these in chat and as reactions.": "Deine Gruppe kann sie im Chat und als Reaktionen nutzen.",
+  "Your catchphrases changed on another device. Reopen your profile.": "Deine Sprüche wurden auf einem anderen Gerät geändert. Öffne dein Profil erneut.",
+  "Reply to any message. Add your own catchphrases.": "Antworte auf Nachrichten und füge eigene Sprüche hinzu.",
+  "Undo import": "Import rückgängig machen",
+  "Sets won": "Gewonnene Sätze",
+  "Games won": "Gewonnene Spiele",
+  "Wins after losing set one": "Siege nach verlorenem ersten Satz",
+  "Tap a row for the scores. Tied sets are excluded. Match tie-break points stay out of the game totals.": "Tippe auf eine Zeile für die Ergebnisse. Unentschiedene Sätze zählen nicht mit. Punkte im Match-Tiebreak zählen nicht als Spiele."
 }

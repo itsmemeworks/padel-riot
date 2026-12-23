@@ -1,5 +1,16 @@
 # Release notes
 
+## 0.2.0-beta.5 · Which message was that thumbs-up for?
+
+[Try the chat](https://padelriot.app/#demo/chat/next) · [Add a catchphrase](https://padelriot.app/#demo/settings) · [Update your squad](docs/upgrade.md)
+
+- Reply to the exact message you mean or react to it with an emoji or a squad catchphrase. The match has its own reactions. Neither changes anyone’s availability.
+- Tap the numbers on [a player’s profile](https://padelriot.app/#demo/player/p0) to find the matches behind them. See seven rates, the number of chances and the scores. Winning two tie-breaks in one match counts twice and opens one scorecard. Move the win-rate slider with a finger, mouse or arrow keys to see how a player was doing that day.
+- Save up to eight personal catchphrases in **My account**. The group can use them in match chat. Each one gets two words and ten characters. Plenty for “Your ball”.
+- Move club colours, greetings, artwork and sounds between the website, iPhone and Android with a squad pack. Preview it, try a change or undo the import before saving. Games, messages and sign-ins stay on the original installation.
+- Replies link to the original message. If it disappears, its words disappear from the quote too. Blocks apply in both directions and an erased profile leaves no reactions.
+- Self-hosted squads keep their address and data. Update the host to enable these features in the latest clients. The client protocol is unchanged.
+
 ## 0.2.0-beta.4 · Apparently it’s the partner
 
 [Find your best pair](https://padelriot.app/#demo/stats/pairs) · [Follow a rivalry](https://padelriot.app/#demo/stats/teams) · [Pick a target](https://padelriot.app/#demo/achievements/p0) · [Update your squad](docs/upgrade.md)

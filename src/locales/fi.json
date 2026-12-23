@@ -2197,5 +2197,18 @@
   "Cup titles": "Cup-voitot",
   "Cups completed": "Päättyneet cupit",
   "Latest winning score · {0} pts": "Viimeisin voittotulos · {0} p",
-  "Average per match · {0} min": "Keskimäärin ottelua kohti · {0} min"
+  "Average per match · {0} min": "Keskimäärin ottelua kohti · {0} min",
+  "Reply": "Vastaa",
+  "React to message": "Reagoi viestiin",
+  "Catchphrases": "Iskulauseet",
+  "Add catchphrase": "Lisää iskulause",
+  "Remove catchphrase": "Poista iskulause",
+  "Your squad can use these in chat and as reactions.": "Ryhmäsi voi käyttää näitä chatissa ja reaktioina.",
+  "Your catchphrases changed on another device. Reopen your profile.": "Iskulauseitasi muutettiin toisella laitteella. Avaa profiilisi uudelleen.",
+  "Reply to any message. Add your own catchphrases.": "Vastaa viesteihin ja lisää omia iskulauseita.",
+  "Undo import": "Kumoa tuonti",
+  "Sets won": "Voitetut erät",
+  "Games won": "Voitetut pelit",
+  "Wins after losing set one": "Voitot ensimmäisen erän tappion jälkeen",
+  "Tap a row for the scores. Tied sets are excluded. Match tie-break points stay out of the game totals.": "Näet tulokset napauttamalla riviä. Tasapeliin jääneet erät jätetään pois. Ottelun katkaisupelin pisteitä ei lasketa peleihin."
 }

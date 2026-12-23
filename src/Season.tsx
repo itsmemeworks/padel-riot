@@ -1,5 +1,5 @@
 import { StatCard } from './StatCard'
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeftRight,
   CalendarRange,
@@ -19,6 +19,7 @@ import {
   cumulative,
   partnerships,
   matchRecords,
+  scoreSplits,
 } from '../shared/season.js'
 import { record, duos, percent, type Stats } from '../shared/stats.js'
 import { locale, tr, phrase } from './language'
@@ -41,13 +42,20 @@ const label = (month: string) =>
     timeZone: 'UTC',
   })
 
-function History({ list }: { list: Game[] }) {
+function History({ list, role }: { list: Game[]; role?: (game: Game) => string }) {
   const [size, setSize] = useState(5)
   return (
     <div>
-      {list.slice(0, size).map((m) => (
-        <Result key={m.id} m={m} />
-      ))}
+      {list.slice(0, size).map((m) =>
+        role ? (
+          <div key={m.id} className="meeting-row">
+            <small>{role(m)}</small>
+            <Result m={m} />
+          </div>
+        ) : (
+          <Result key={m.id} m={m} />
+        ),
+      )}
       {list.length > size && (
         <button className="btn soft" onClick={() => setSize(size + 10)}>
           {tr('Show older results · {0} left', list.length - size)}
@@ -324,6 +332,55 @@ export function MatchRecords({ games }: { games: Game[] }) {
   )
 }
 
+function ScoreSplits({ row }: { row: Stats }) {
+  const [selected, setSelected] = useState('')
+  const splits = scoreSplits(row)
+  const active = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    // Closing the preceding row can move this selection above the viewport.
+    active.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+  }, [selected])
+  return (
+    <div className="score-splits">
+      <p>
+        {tr(
+          'Tap a row for the scores. Tied sets are excluded. Match tie-break points stay out of the game totals.',
+        )}
+      </p>
+      {splits.map(({ label, won, total, rate, scorecards }) => {
+        const open = !!total && selected === label
+        return (
+          <div key={label}>
+            <button
+              type="button"
+              className="score-split"
+              ref={open ? active : null}
+              disabled={!total}
+              aria-expanded={open}
+              onClick={() => setSelected(open ? '' : label)}
+            >
+              <span>{tr(label)}</span>
+              <b>
+                {total ? won.toLocaleString(locale()) + ' / ' + total.toLocaleString(locale()) : '–'}
+              </b>
+              <strong>{rate === null ? '–' : rate + '%'}</strong>
+              <ChevronRight aria-hidden="true" size={16} />
+              <span aria-hidden="true" className="split-track">
+                <span style={{ width: (rate ?? 0) + '%' }} />
+              </span>
+            </button>
+            {open && (
+              <div className="split-results">
+                <History list={scorecards} />
+              </div>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 export function PlayerBreakdown({ games, who }: { games: Game[]; who: ID }) {
   const { g } = useClub()
   const [mode, setMode] = useState('with')
@@ -353,18 +410,10 @@ export function PlayerBreakdown({ games, who }: { games: Game[]; who: ID }) {
       {r.total > 0 && (
         <>
           <h2>{tr('Scorelines')}</h2>
+          <ScoreSplits key={who} row={r} />
           <div className="profile-mini">
             {[
-              [tr('Opening sets won'), r.openers],
-              [
-                tr('Wins after taking set one'),
-                r.openers
-                  ? r.conversions + ' / ' + r.openers + ' · ' + percent(r.conversions, r.openers) + '%'
-                  : '–',
-              ],
-              [tr('Tie-breaks won'), r.tiebreaks],
               [tr('6–0 sets won · lost'), r.bagels + ' · ' + r.bagelsAgainst],
-              [tr('Deciding sets won'), r.deciders],
               [tr('Straight-set wins'), r.clean],
               [tr('Set difference'), px(r.setDiff)],
               [tr('Game difference'), px(r.gameDiff)],
@@ -441,13 +490,57 @@ export function PlayerBreakdown({ games, who }: { games: Game[]; who: ID }) {
   )
 }
 
+function MeetingList({
+  together,
+  against,
+  friends,
+}: {
+  together: Game[]
+  against: Game[]
+  friends: boolean
+}) {
+  const [choice, choose] = useState(friends ? 'with' : 'against')
+  const both = together.length > 0 && against.length > 0
+  const filter = both ? choice : together.length ? 'with' : 'against'
+  const selected =
+    filter === 'with'
+      ? together
+      : filter === 'against'
+        ? against
+        : [...together, ...against].sort((a, b) => a.starts - b.starts)
+  const pair = new Set(together.map((m) => m.id))
+  return (
+    <div className="meetings stack">
+      {both && (
+        <Select
+          label={tr('Recent meetings')}
+          options={[
+            ['all', tr('All') + ' · ' + (together.length + against.length)],
+            ['with', tr('Partners') + ' · ' + together.length],
+            ['against', tr('Rivals') + ' · ' + against.length],
+          ]}
+          value={filter}
+          onChange={choose}
+        />
+      )}
+      <History
+        key={filter}
+        list={[...selected].reverse()}
+        role={filter === 'all' ? (m) => tr(pair.has(m.id) ? 'Partners' : 'Rivals') : undefined}
+      />
+    </div>
+  )
+}
+
 export function PairHistory({
   games,
+  other,
   a,
   b,
   friends,
 }: {
   games: Game[]
+  other: Game[]
   a: ID
   b: ID
   friends: boolean
@@ -501,8 +594,14 @@ export function PairHistory({
           <Breakdown games={entries} left={a} />
         </>
       )}
-      {((!picked && friends) || entries.length > 1) && (
-        <History key={choice} list={[...entries].reverse()} />
+      {picked ? (
+        entries.length > 1 && <History key={picked.key} list={[...entries].reverse()} />
+      ) : (
+        <MeetingList
+          together={friends ? games : other}
+          against={friends ? other : games}
+          friends={friends}
+        />
       )}
     </section>
   )

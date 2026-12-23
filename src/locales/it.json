@@ -2197,5 +2197,18 @@
   "Cup titles": "Coppe vinte",
   "Cups completed": "Coppe concluse",
   "Latest winning score · {0} pts": "Ultima vittoria · {0} pt",
-  "Average per match · {0} min": "Media a partita · {0} min"
+  "Average per match · {0} min": "Media a partita · {0} min",
+  "Reply": "Rispondi",
+  "React to message": "Reagisci al messaggio",
+  "Catchphrases": "Frasi preferite",
+  "Add catchphrase": "Aggiungi frase",
+  "Remove catchphrase": "Rimuovi frase",
+  "Your squad can use these in chat and as reactions.": "Il tuo gruppo può usarle in chat e come reazioni.",
+  "Your catchphrases changed on another device. Reopen your profile.": "Le tue frasi sono cambiate su un altro dispositivo. Riapri il profilo.",
+  "Reply to any message. Add your own catchphrases.": "Rispondi a un messaggio e aggiungi le tue frasi.",
+  "Undo import": "Annulla importazione",
+  "Sets won": "Set vinti",
+  "Games won": "Giochi vinti",
+  "Wins after losing set one": "Vittorie dopo aver perso il primo set",
+  "Tap a row for the scores. Tied sets are excluded. Match tie-break points stay out of the game totals.": "Tocca una riga per i risultati. I set in parità sono esclusi. I punti del tie-break decisivo non si sommano ai giochi."
 }

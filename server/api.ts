@@ -544,7 +544,10 @@ function erasePlayer(g: Group, me: ID, nick: string, at: number) {
     delete m.reactions[me]
     delete m.predictions[me]
     if (m.picked) m.picked = m.picked.filter((x) => x !== me)
-    if (m.messages) for (const post of m.messages.filter((x) => x.by === me)) dropPost(m, post.id)
+    if (m.messages) {
+      for (const post of m.messages) if (post.reactions) delete post.reactions[me]
+      for (const post of m.messages.filter((x) => x.by === me)) dropPost(m, post.id)
+    }
     if (m.seenFloor) delete m.seenFloor[me]
     if (m.seen) {
       const ids = new Set(m.messages?.map((x) => x.id))

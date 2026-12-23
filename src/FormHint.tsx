@@ -29,13 +29,13 @@ export function FormHint() {
       return el instanceof Element ? el.closest<HTMLElement>('.club [data-form-player]') : null
     }
     function enter(el: HTMLElement | null, event?: PointerEvent) {
-      if (el === current) return
+      if (el === current || (!el && !current)) return
       clear()
       if (!el) return
       current = el
       const display = () => {
         timer = undefined
-        // Browsers can deliver the final scroll event just after pointerover.
+        // A scroll can finish just after the mouse stops moving.
         // Check where the pointer actually landed before opening a pending hint.
         if (event && find(document.elementFromPoint(event.clientX, event.clientY)) !== el) {
           clear()
@@ -65,7 +65,9 @@ export function FormHint() {
     function key(e: KeyboardEvent) {
       if (e.key === 'Escape') clear()
     }
-    document.addEventListener('pointerover', hover)
+    // A new page or a scrolling table can move an avatar under a stationary
+    // mouse. Only deliberate pointer movement should start its hover timer.
+    document.addEventListener('pointermove', hover)
     document.addEventListener('pointerout', exit)
     document.addEventListener('pointerdown', clear, true)
     document.addEventListener('focusin', focus)
@@ -76,7 +78,7 @@ export function FormHint() {
     window.addEventListener('blur', clear)
     return () => {
       clear()
-      document.removeEventListener('pointerover', hover)
+      document.removeEventListener('pointermove', hover)
       document.removeEventListener('pointerout', exit)
       document.removeEventListener('pointerdown', clear, true)
       document.removeEventListener('focusin', focus)

@@ -4,7 +4,6 @@ import {
   Activity,
   ArrowDown,
   ArrowUp,
-  ChevronRight,
   Crown,
   Flame,
   Pause,
@@ -27,7 +26,7 @@ function Spotlight({
   i,
   row,
   rank,
-  visit,
+  profile,
 }: {
   g: Group
   games: Game[]
@@ -35,7 +34,7 @@ function Spotlight({
   i: number
   row: Stats
   rank: number
-  visit?: () => void
+  profile: ReactNode
 }) {
   const lineId = useId().replaceAll(':', '')
   const rates = useMemo(() => {
@@ -180,12 +179,7 @@ function Spotlight({
           {tr('Straight sets')}
         </div>
       </div>
-      {visit && (
-        <button type="button" className="btn compact" onClick={visit}>
-          {tr('Full player stats')}
-          <ChevronRight />
-        </button>
-      )}
+      {profile}
     </div>
   )
 }
@@ -196,7 +190,7 @@ type RaceProps = {
   focus: string
   auto?: boolean
   paused?: boolean
-  open?: (id: string) => void
+  profile: (row: Stats) => ReactNode
   result?: (m: Game) => ReactNode
 }
 export function Replay({
@@ -206,7 +200,7 @@ export function Replay({
   auto = false,
   paused = false,
   focus,
-  open,
+  profile,
   result,
 }: RaceProps) {
   const ref = useRef<HTMLDivElement>(null),
@@ -285,7 +279,7 @@ export function Replay({
         i={i}
         rank={standings.indexOf(row) + 1}
         key={row.id}
-        visit={open ? () => open(row.id) : undefined}
+        profile={profile(row)}
       />
       <div className="race-board">
         <div className="race-top">

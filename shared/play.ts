@@ -37,7 +37,7 @@ import {
   acceptOffer,
   companion,
 } from './rotation.js'
-import { assignStarters, callOptions } from './identity.js'
+import { assignStarters, callOptions, distinctPhrases } from './identity.js'
 import { ballot, fitsSlot, newWindow, openWindows, removeFromPolls, windowResults } from './windows.js'
 import { openPolls } from './schedule.js'
 import { blocked, privateView, flag, activeConcerns, safePost } from './safety.js'
@@ -123,6 +123,8 @@ export function dropPost(m: Game, id: ID) {
     }
   }
   m.messages.splice(index, 1)
+  // Never retain a quoted copy of somebody else's words.
+  for (const post of m.messages) if (post.replyTo === id) post.replyTo = ''
 }
 export function change(
   g: Group,
@@ -141,7 +143,8 @@ export function change(
     (a.type === 'post' ||
       a.type === 'style' ||
       a.type === 'starter' ||
-      (a.type === 'profile' && (a.photo || a.alias || a.name !== person.name)) ||
+      (a.type === 'profile' &&
+        (a.photo || a.alias || a.phrases?.values.length || a.name !== person.name)) ||
       (a.type === 'react' && a.emoji))
   )
     requireOK(false, 'Posting is paused for this profile.')
@@ -224,10 +227,26 @@ export function change(
     }
     case 'profile':
       requireOK(
-        safePost(a.name) && safePost(a.alias),
+        safePost(a.name) && safePost(a.alias) && (a.phrases?.values ?? []).every(safePost),
         'Check your message for private links or abusive language.',
       )
       requireOK(freeName(g, a.name, me), 'Someone already uses that nickname.')
+      if (a.phrases) {
+        const current = JSON.stringify([person.alias ?? '', ...(person.phrases ?? [])])
+        requireOK(
+          current === JSON.stringify(a.phrases.before) ||
+            current === JSON.stringify([a.alias, ...a.phrases.values]),
+          'Your catchphrases changed on another device. Reopen your profile.',
+        )
+      }
+      requireOK(
+        distinctPhrases([a.alias, ...(a.phrases?.values ?? person.phrases ?? [])].filter(Boolean)),
+        'Use up to eight different catchphrases, each with at most two words and ten characters.',
+      )
+      if (a.phrases) {
+        if (a.phrases.values.length) person.phrases = a.phrases.values
+        else delete person.phrases
+      }
       person.name = a.name
       person.alias = a.alias
       if (a.photo !== undefined) {
@@ -273,6 +292,7 @@ export function change(
         delete p.photo
         p.chosePhoto = true
         delete p.alias
+        delete p.phrases
       }
       notify(
         g,
@@ -316,6 +336,7 @@ export function change(
       p.retired = true
       delete p.photo
       delete p.alias
+      delete p.phrases
       removeFromPolls(g, p.id)
       g.order = g.order.filter((i) => i !== p.id)
       notify(
@@ -841,11 +862,20 @@ export function change(
       }
       break
     }
-    case 'react':
-      requireOK(isEmoji(a.emoji) || callOptions(g).includes(a.emoji), 'Choose one emoji.')
-      if (a.emoji) m.reactions[me] = a.emoji
-      else delete m.reactions[me]
+    case 'react': {
+      requireOK(isEmoji(a.emoji) || callOptions(g, person).includes(a.emoji), 'Choose one emoji.')
+      let reactions = m.reactions
+      if (a.message) {
+        requireOK(g.settings.chat, 'Chat is turned off.')
+        const post = m.messages?.find((p) => p.id === a.message && !blocked(g, p.by, me))
+        requireOK(post, 'This message is no longer available.')
+        reactions = post.reactions ??= {}
+      }
+      if ((reactions[me] ?? '') === a.emoji) return { game: m.id, unchanged: true }
+      if (a.emoji) reactions[me] = a.emoji
+      else delete reactions[me]
       break
+    }
     case 'reportPost': {
       const p = m.messages?.find((p) => p.id === a.message)
       requireOK(p, 'This message is no longer available.')
@@ -855,7 +885,19 @@ export function change(
       requireOK(safePost(a.text), 'Check your message for private links or abusive language.')
       requireOK(g.settings.chat, 'Chat is turned off.')
       m.messages ??= []
-      m.messages.push({ id: uid(), at, by: me, text: a.text })
+      if (a.replyTo) {
+        requireOK(
+          m.messages.some((p) => p.id === a.replyTo && !blocked(g, p.by, me)),
+          'This message is no longer available.',
+        )
+      }
+      m.messages.push({
+        id: uid(),
+        at,
+        by: me,
+        text: a.text,
+        ...(a.replyTo ? { replyTo: a.replyTo } : {}),
+      })
       while (m.messages.length > 60) dropPost(m, m.messages[0].id)
       notify(
         g,

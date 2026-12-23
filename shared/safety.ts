@@ -60,6 +60,7 @@ export function privateView(g: Group, me: ID, now: number) {
     if (quiet.has(p.id)) {
       delete p.photo
       delete p.alias
+      delete p.phrases
       delete p.avatar
     }
   }
@@ -68,7 +69,14 @@ export function privateView(g: Group, me: ID, now: number) {
       delete m.reactions[id]
       if (m.seen) delete m.seen[id]
     }
-    if (m.messages && quiet.size) m.messages = m.messages.filter((p) => !quiet.has(p.by))
+    if (m.messages && quiet.size) {
+      m.messages = m.messages.filter((p) => !quiet.has(p.by))
+      const visible = new Set(m.messages.map((p) => p.id))
+      for (const post of m.messages) {
+        if (post.replyTo && !visible.has(post.replyTo)) post.replyTo = ''
+        if (post.reactions) for (const id of quiet) delete post.reactions[id]
+      }
+    }
   }
   g.notices = g.notices.filter((n) => !n.chatBy || !quiet.has(n.chatBy))
   // Delivery and read lists must not reveal a player's block choices.

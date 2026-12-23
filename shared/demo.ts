@@ -164,9 +164,18 @@ export function makeDemo(at = Date.now(), size = 8, timeZone = zone): Board {
   next.reactions = { p1: '🔥', p3: '🫡', p2: '🔥' }
   next.messages = [
     { id: 'one', at: at - 2 * HOUR, by: 'p1', text: 'Losers buy the chips? 🍟' },
-    { id: 'two', at: at - 1.8 * HOUR, by: 'p3', text: 'Very generous of you, Finn.' },
+    {
+      id: 'two',
+      at: at - 1.8 * HOUR,
+      by: 'p3',
+      text: 'Very generous of you, Finn.',
+      replyTo: 'one',
+      reactions: { p1: '😂', p2: '😂' },
+    },
     { id: 'three', at: at - 1.75 * HOUR, by: 'p2', text: 'Big talk before the draw 😂' },
   ]
+  const finn = g.players.find((p) => p.id === 'p1')
+  if (finn) finn.phrases = ['Vamos!', 'Bandeja!']
   next.seen = { p1: 'three', p3: 'three', p2: 'two' }
   notify(g, 'One vote left', 'Check the 6–1  6–4 score from Jay.', at - 2 * HOUR, review, review.slots)
   notify(g, 'Teams are locked', 'Your prediction is still open.', at - HOUR, later)

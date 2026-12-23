@@ -1,3 +1,4 @@
+import { useCatchphrases } from './Catchphrases'
 import { language, problemText, locale, LanguagePicker, tr, phrase } from './language'
 import { useEffect, useState, useRef, type FormEvent } from 'react'
 import {
@@ -962,7 +963,7 @@ export function Account() {
   const [confirmName, setConfirmName] = useState('')
   const p = player(g, me)!
   const [nick, nameIt] = useState(p.name),
-    [alias, setAlias] = useState(p.alias || ''),
+    favourites = useCatchphrases(p),
     [photo, pic] = useState<string>()
   const [n, size] = useState(String(Math.max(4, active(g).length)))
   return (
@@ -973,7 +974,13 @@ export function Account() {
             className="card stack"
             onSubmit={(e) => {
               e.preventDefault()
-              void move({ type: 'profile', name: nick, alias, photo }, tr('Profile saved'))
+              if (favourites.valid)
+                void move(
+                  { type: 'profile', name: nick, ...favourites.payload, photo },
+                  tr('Profile saved'),
+                ).then((ok) => {
+                  if (ok) favourites.onSave()
+                })
             }}
           >
             <div className="player-title">
@@ -1018,19 +1025,8 @@ export function Account() {
               {tr('Nickname')}
               <input value={nick} required maxLength={22} onChange={(e) => nameIt(e.target.value)} />
             </label>
-            <label>
-              {tr('Catchphrase')} <small>{tr('Optional · Two words, ten characters')}</small>
-              <input
-                value={alias}
-                maxLength={10}
-                placeholder={tr('Game on')}
-                onChange={(e) => setAlias(e.target.value)}
-              />
-            </label>
-            <button
-              className="btn primary"
-              disabled={busy || alias.trim().split(/\s+/).length > 2 || alias.length > 10}
-            >
+            {favourites.fields}
+            <button className="btn primary" disabled={busy || !favourites.valid}>
               {tr('Save profile')}
             </button>
           </form>

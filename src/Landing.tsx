@@ -35,7 +35,8 @@ import {
 } from 'lucide-react'
 import { exampleGroup, examples, sampleHistory } from '../shared/demo.js'
 import { counts, player, name, names, type Group, type Game } from './display.js'
-import { leaderboard, duos, predictPoints, record, targets } from '../shared/stats.js'
+import { leaderboard, duos, predictPoints, record, targets, type Stats } from '../shared/stats.js'
+import { scoreSplits } from '../shared/season.js'
 import { shuffle } from '../shared/rotation.js'
 import { Avatar, Ball, Brand, Burst, FormDots, Stack, useReducedMotion } from './ui.js'
 import { PhoneShow, Theatre, ShowStage, useLoop, useVisible } from './Theatre'
@@ -818,6 +819,26 @@ function Rivals({ duel, set, paused }: { duel: Versus; set: (value: Versus) => v
     </section>
   )
 }
+function ReplayProfile({ row }: { row: Stats }) {
+  const tie = scoreSplits(row).find((stat) => stat.label === 'Tie-breaks won')!
+  return (
+    <div className="replay-profile">
+      <div>
+        <span>{tr('Tie-breaks won')}</span>
+        <b>{tie.total ? tie.won + ' / ' + tie.total : '–'}</b>
+        <strong>{tie.rate === null ? '–' : tie.rate + '%'}</strong>
+      </div>
+      <div className="replay-meter" aria-hidden="true">
+        <span style={{ width: (tie.rate ?? 0) + '%' }} />
+      </div>
+      <a className="btn compact" href={'#demo/player/' + row.id}>
+        {phrase('Explore {0}’s stats', name(club, row.id))}
+        <ChevronRight aria-hidden />
+      </a>
+    </div>
+  )
+}
+
 function Numbers({ paused }: { paused: boolean }) {
   return (
     <section className="numbers" id="replay">
@@ -836,7 +857,15 @@ function Numbers({ paused }: { paused: boolean }) {
             )}
           </p>
         </div>
-        <Replay g={club} games={club.games} members={club.players} auto paused={paused} focus="p0" />
+        <Replay
+          g={club}
+          games={club.games}
+          members={club.players}
+          auto
+          paused={paused}
+          focus="p0"
+          profile={(row) => <ReplayProfile row={row} />}
+        />
         <div className="stats-trail">
           {(
             [

@@ -1,3 +1,4 @@
+import { MessageTools, Quote, QuickCalls, messageText } from './ThreadTools'
 import { RunWatch } from './RunWatch'
 import { ChatButton, MatchConversation } from './ChatEntry'
 import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
@@ -1077,11 +1078,27 @@ export function AuditTrail({ m }: { m: Game }) {
   )
 }
 
-function Post({ m, post }: { m: Game; post: NonNullable<Game['messages']>[number] }) {
+function Post({
+  m,
+  post,
+  reply,
+  open,
+  toggle,
+}: {
+  m: Game
+  post: NonNullable<Game['messages']>[number]
+  reply: () => void
+  open: boolean
+  toggle: (closeOnly?: boolean) => void
+}) {
   const { me, admin, g, move } = useClub()
   const readers = Object.keys(m.seen || {}).filter((id) => id !== me && m.seen![id] === post.id)
   return (
-    <article className={'post ' + (post.by === me ? 'my-post' : '')}>
+    <article
+      tabIndex={-1}
+      id={'post-' + post.id}
+      className={'post ' + (post.by === me ? 'my-post' : '')}
+    >
       <PlayerLink className="chat-avatar" id={post.by} size={35} faceOnly />
       <div>
         <div className="chat-author">
@@ -1109,8 +1126,10 @@ function Post({ m, post }: { m: Game; post: NonNullable<Game['messages']>[number
           )}
         </div>
         <div className="bubble">
-          {g.id === 'sample' && ['one', 'two', 'three'].includes(post.id) ? tr(post.text) : post.text}
+          {post.replyTo !== undefined && <Quote m={m} id={post.replyTo} />}
+          <span>{messageText(g, post)}</span>
         </div>
+        <MessageTools post={post} m={m} open={open} toggle={toggle} reply={reply} />
       </div>
     </article>
   )
@@ -1138,6 +1157,9 @@ export function MatchChat({ m, review }: { m: Game; review?: string }) {
 function Thread({ m, review }: { m: Game; review?: string }) {
   const { me, g, move, busy, go } = useClub()
   const [text, set] = useState('')
+  const [reply, setReply] = useState<string>()
+  const [palette, setPalette] = useState<string>()
+  const composer = useRef<HTMLInputElement>(null)
   const list = m.messages || [],
     last = list.at(-1)
   const listEl = useRef<HTMLDivElement>(null),
@@ -1208,7 +1230,21 @@ function Thread({ m, review }: { m: Game; review?: string }) {
                   localTime(post.at, m.timeZone).day !== localTime(list[i - 1].at, m.timeZone).day) && (
                   <div className="chat-day">{pretty(localTime(post.at, m.timeZone).day)}</div>
                 )}
-                <Post post={post} m={m} />
+                <Post
+                  post={post}
+                  m={m}
+                  open={palette === post.id}
+                  toggle={(closeOnly) =>
+                    setPalette((current) =>
+                      current === post.id ? undefined : closeOnly ? current : post.id,
+                    )
+                  }
+                  reply={() => {
+                    setPalette(undefined)
+                    setReply(post.id)
+                    composer.current?.focus()
+                  }}
+                />
               </div>
             ))}
           </div>
@@ -1216,11 +1252,34 @@ function Thread({ m, review }: { m: Game; review?: string }) {
             className="compose"
             onSubmit={async (e) => {
               e.preventDefault()
-              if (text.trim() && (await move({ type: 'post', game: m.id, text: text.trim() })))
+              if (
+                !busy &&
+                text.trim() &&
+                (await move({
+                  type: 'post',
+                  game: m.id,
+                  text: text.trim(),
+                  ...(reply ? { replyTo: reply } : {}),
+                }))
+              ) {
                 set((v) => (v === text ? '' : v))
+                setReply((v) => (v === reply ? undefined : v))
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setReply(undefined)
             }}
           >
+            {reply && <Quote m={m} id={reply} close={() => setReply(undefined)} />}
+            <QuickCalls
+              room={300 - (text.trimEnd().length ? text.trimEnd().length + 1 : 0)}
+              choose={(s) => {
+                set((v) => [v.trimEnd(), s].filter(Boolean).join(' '))
+                composer.current?.focus()
+              }}
+            />
             <input
+              ref={composer}
               autoComplete="off"
               aria-label={tr('Message')}
               placeholder={tr('Message the squad…')}
@@ -1228,7 +1287,11 @@ function Thread({ m, review }: { m: Game; review?: string }) {
               value={text}
               onChange={(e) => set(e.target.value)}
             />
-            <button className="icon-btn" aria-label={tr('Send message')} disabled={busy || !text.trim()}>
+            <button
+              className="icon-btn"
+              aria-label={tr('Send message')}
+              disabled={busy || !text.trim() || (!!reply && !list.some((p) => p.id === reply))}
+            >
               <Send />
             </button>
           </form>

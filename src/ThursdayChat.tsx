@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { tr, language } from './language'
 import { MessageCircle } from 'lucide-react'
 import { type Player } from './display.js'
@@ -157,6 +158,31 @@ export function sampleLink(a: Player, b: Player, partners: boolean) {
   )
 }
 
+function SampleReactions() {
+  const [pressed, set] = useState('')
+  return (
+    <div className="sample-reactions">
+      <div role="group" aria-label={tr('React to message')}>
+        {['😂', '👏', 'Vamos!'].map((v) => (
+          <button
+            type="button"
+            key={v}
+            aria-pressed={pressed === v}
+            onClick={() => set(pressed === v ? '' : v)}
+          >
+            <span>{v}</span>
+            {pressed === v && (
+              <span aria-hidden="true" className="reaction-pop">
+                {v}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      <a href="#demo/chat/next">{tr('Reply to any message. Add your own catchphrases.')}</a>
+    </div>
+  )
+}
 export function ThursdayChat({ a, b, partners }: { a: Player; b: Player; partners: boolean }) {
   const [first, second] = thursday[a.name + '/' + b.name] ? [a, b] : [b, a]
   const thread = thursday[first.name + '/' + second.name]
@@ -191,6 +217,7 @@ export function ThursdayChat({ a, b, partners }: { a: Player; b: Player; partner
           </div>
         ))}
       </div>
+      <SampleReactions key={[first.id, second.id, partners].join('-')} />
     </aside>
   )
 }

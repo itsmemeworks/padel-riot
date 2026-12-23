@@ -5,7 +5,7 @@ import { MemberSafety } from './Safety'
 import { comparison, place } from '../shared/match-story.js'
 import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
 import { locale, tr, phrase } from './language'
-import { useEffect, useRef, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useMemo, useState, type ReactNode } from 'react'
 import { face, fit, png, portraits, type Face } from './cards'
 import { ImageActions } from './ScoreCard'
 import { useArt } from './useCardArt'
@@ -135,7 +135,8 @@ function Overview({ rows, games }: { rows: Line[]; games: Game[] }) {
     </div>
   )
 }
-function Trend({ entry }: { entry: Line }) {
+function Trend({ entry, profile = false }: { entry: Line; profile?: boolean }) {
+  const shade = useId().replaceAll(':', '')
   const { g, go } = useClub(),
     played = entry.played
   const series = useMemo(() => {
@@ -143,75 +144,159 @@ function Trend({ entry }: { entry: Line }) {
     return played.map((m, i) => {
       wins += Number(outcome(m, entry.id) === 'W')
       if (i >= 10) wins -= Number(outcome(played[i - 10], entry.id) === 'W')
-      return percent(wins, Math.min(i + 1, 10))
+      const count = Math.min(i + 1, 10)
+      return { rate: percent(wins, count), count, wins }
     })
   }, [played, entry.id])
-  const [highlight, set] = useState<number>()
-  const position = Math.min(played.length - 1, highlight ?? played.length - 1)
+  const [hover, setHover] = useState<number>()
+  const [cursor, pick] = useState<string>()
+  const score = useRef<HTMLDivElement>(null)
+  const revealScore = () => {
+    // Keep the chart still while a finger is on the slider or a mouse is only hovering.
+    requestAnimationFrame(() =>
+      score.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' }),
+    )
+  }
+  const current = cursor ? played.findIndex((game) => game.id === cursor) : -1
+  const end = played.length - 1
+  const position = Math.min(end, hover ?? (current < 0 ? end : current))
   if (!played.length) return <p>{tr('No results yet for this player.')}</p>
   const point = (i: number) => [
     6 + 388 * (played.length === 1 ? 1 : i / (played.length - 1)),
-    128 - 1.18 * series[i],
+    128 - 1.18 * series[i].rate,
   ]
   const pts = series.map((_, i) => point(i).join(',')).join(' ')
   const [x, y] = point(position)
+  const { rate, count, wins } = series[position]
+  const date = pretty(played[position].day)
+  const toIndex = (x: number, box: DOMRect) =>
+    Math.min(end, Math.max(0, Math.round(((((x - box.left) / box.width) * 400 - 6) * end) / 388)))
+  const description =
+    tr('Match {0} of {1}', position + 1, played.length) +
+    ' · ' +
+    date +
+    ' · ' +
+    rate +
+    '% · ' +
+    tr('{0} played · {1} won', count, wins)
   return (
     <div className="trend stack">
       <div className="flex">
-        <b>{series[position]}%</b>
-        <small>
-          {phrase('Last {0} to {1}', Math.min(position + 1, 10), pretty(played[position].day))}
-        </small>
+        <b>{rate}%</b>
+        <small>{phrase('Last {0} to {1}', count, date)}</small>
       </div>
-      <svg
-        viewBox="0 0 400 140"
-        role="img"
-        aria-label={tr('Rolling win percentage')}
-        onPointerMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect()
-          set(
-            Math.min(
-              played.length - 1,
-              Math.max(0, Math.round(((e.clientX - r.left) / r.width) * (played.length - 1))),
-            ),
-          )
-        }}
-        onPointerLeave={() => set(undefined)}
-      >
-        <defs>
-          <linearGradient id="linefade" x2="0" y2="1">
-            <stop stopColor="var(--pop)" stopOpacity=".36" />
-            <stop offset="1" stopColor="var(--pop)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {[10, 69, 128].map((y) => (
-          <path
-            key={y}
-            d={'M5 ' + y + ' H395'}
-            stroke="var(--edge)"
-            strokeWidth="1"
-            strokeDasharray="4 5"
+      <div className="trend-chart">
+        <div className="trend-axis" aria-hidden="true">
+          <span>100%</span>
+          <span>50%</span>
+          <span>0%</span>
+        </div>
+        <div className="trend-plot">
+          <svg
+            viewBox="0 0 400 140"
+            role="img"
+            aria-label={tr('Rolling win percentage') + ' · ' + description}
+            onPointerMove={(e) => {
+              if (e.pointerType === 'mouse')
+                setHover(toIndex(e.clientX, e.currentTarget.getBoundingClientRect()))
+            }}
+            onPointerLeave={() => setHover(undefined)}
+            onClick={(e) => {
+              pick(played[toIndex(e.clientX, e.currentTarget.getBoundingClientRect())].id)
+              revealScore()
+            }}
+          >
+            <defs>
+              <linearGradient id={shade} x2="0" y2="1">
+                <stop stopColor="var(--pop)" stopOpacity=".36" />
+                <stop offset="1" stopColor="var(--pop)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            {[10, 69, 128].map((y) => (
+              <path
+                key={y}
+                d={'M5 ' + y + ' H395'}
+                stroke="var(--edge)"
+                strokeWidth="1"
+                strokeDasharray="4 5"
+              />
+            ))}
+            <polygon points={'6,130 ' + pts + ' 394,130'} fill={`url(#${shade})`} />
+            <polyline
+              points={pts}
+              strokeWidth="3.6"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              stroke="var(--pop)"
+              fill="none"
+            />
+            <path d={'M' + x + ' 5V130'} stroke="var(--pop)" strokeWidth="1" strokeDasharray="4 4" />
+            <circle cx={x} cy={y} r="5" fill="var(--pop)" />
+          </svg>
+          {hover !== undefined && (
+            <span
+              role="tooltip"
+              className="trend-detail"
+              style={{
+                left: x / 4 + '%',
+                transform: 'translateX(-' + x / 4 + '%)',
+                [rate > 50 ? 'bottom' : 'top']: '2px',
+              }}
+            >
+              <b>
+                {date} · {rate}%
+              </b>
+              {phrase('{0} played · {1} won', count, wins)}
+            </span>
+          )}
+        </div>
+      </div>
+      {end > 0 && (
+        <div className="trend-control">
+          <input
+            type="range"
+            aria-label={tr('Rolling win percentage')}
+            aria-valuetext={description}
+            min="0"
+            max={end}
+            value={position}
+            onPointerUp={revealScore}
+            onKeyUp={(e) => {
+              if (
+                [
+                  'ArrowRight',
+                  'ArrowLeft',
+                  'ArrowUp',
+                  'ArrowDown',
+                  'Home',
+                  'End',
+                  'PageUp',
+                  'PageDown',
+                ].includes(e.key)
+              )
+                revealScore()
+            }}
+            onChange={(e) => {
+              setHover(undefined)
+              pick(played[e.currentTarget.valueAsNumber].id)
+            }}
           />
-        ))}
-        <polygon points={'6,130 ' + pts + ' 394,130'} fill="url(#linefade)" />
-        <polyline
-          points={pts}
-          strokeWidth="3.6"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          stroke="var(--pop)"
-          fill="none"
-        />
-        <path d={'M' + x + ' 5V130'} stroke="var(--pop)" strokeWidth="1" strokeDasharray="4 4" />
-        <circle cx={x} cy={y} r="5" fill="var(--pop)" />
-      </svg>
-      <div className="side-by">
-        <small>{pretty(played[0].day)}</small>
-        <small>{pretty(played.at(-1)!.day)}</small>
-      </div>
-      <button className="btn soft" onClick={() => go('player/' + entry.id)}>
-        {phrase('Explore {0}’s stats', name(g, entry.id))}
-      </button>
+          <div className="side-by">
+            <small>{pretty(played[0].day)}</small>
+            <small>{pretty(played[end].day)}</small>
+          </div>
+        </div>
+      )}
+      {current >= 0 && (
+        <div className="trend-result" ref={score}>
+          <Result m={played[position]} />
+        </div>
+      )}
+      {!profile && (
+        <button className="btn soft" onClick={() => go('player/' + entry.id)}>
+          {phrase('Explore {0}’s stats', name(g, entry.id))}
+        </button>
+      )}
     </div>
   )
 }
@@ -224,7 +309,12 @@ function RankHistory({ games, members }: { games: Game[]; members: Player[] }) {
         members={members}
         games={games}
         focus={me}
-        open={(id) => go('player/' + id)}
+        profile={({ id }) => (
+          <button type="button" className="btn compact" onClick={() => go('player/' + id)}>
+            {tr('Full player stats')}
+            <ChevronRight />
+          </button>
+        )}
         result={(m) => <Result m={m} />}
       />
     </section>
@@ -271,7 +361,7 @@ function ResultsGrid({ games, members, rows }: { games: Game[]; members: Player[
               options={members.map((p) => [p.id, p.name])}
             />
           </div>
-          <Trend entry={entry} />
+          <Trend entry={entry} key={entry.id} />
         </section>
         <div className="span-all">
           <RankHistory key={games.length} games={games} members={members} />
@@ -404,6 +494,12 @@ function Compare({ members, games, partners }: { members: Player[]; games: Game[
                   <b>{friends ? tr('Pair form') : phrase('{0}’s form', <PlayerLink id={a} />)}</b>
                   <FormDots values={r.form} />
                 </div>
+                <div className="side-by duo-streak">
+                  <strong>
+                    {tr('Streak')} · {r.streak ? Math.abs(r.streak) + tr(r.streak > 0 ? 'W' : 'L') : '–'}
+                  </strong>
+                  <small>{tr('Best {0}W · Worst {1}L', r.peak, r.worst)}</small>
+                </div>
                 <p>
                   {phrase(
                     'Sets {0}–{1} · Games {2}–{3}',
@@ -492,6 +588,7 @@ function Compare({ members, games, partners }: { members: Player[]; games: Game[
             <PairHistory
               key={a + '|' + b + '|' + friends}
               games={r.played}
+              other={(friends ? vs : results.pair).played}
               a={a}
               b={b}
               friends={friends}
@@ -842,6 +939,12 @@ function PlayerPage({ id, entry: r, games }: { id: string; entry: Line; games: G
             counted(r.peak, 'win'),
           )}
         />
+        {r.total > 1 && (
+          <div className="profile-trend">
+            <h2>{tr('Win rate')}</h2>
+            <Trend key={id} entry={r} profile />
+          </div>
+        )}
       </section>
       <section className="card">
         {!!next.length && (
@@ -878,7 +981,37 @@ function PlayerPage({ id, entry: r, games }: { id: string; entry: Line; games: G
   )
 }
 export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
-  const { g, me, go, now, games: confirmedGames } = useClub()
+  const { g, me, go, now, quiet, games: confirmedGames } = useClub()
+  const reduceMotion = useReducedMotion()
+  const revealGrid = useRef(false)
+  useEffect(() => {
+    if (!revealGrid.current) return
+    // Respond only to a tab tap, leaving profile returns, links and live updates alone.
+    const frame = requestAnimationFrame(() => {
+      revealGrid.current = false
+      const board = document.querySelector('.detailed-matrix .duel-table')?.getBoundingClientRect()
+      const header = document.querySelector('.club-header')?.getBoundingClientRect()
+      const tabs = document.querySelector('.club-header .tab-bar')?.getBoundingClientRect()
+      if (!board || !header || !tabs || tabs.top <= header.bottom) return
+      // Keep as much of the filters in view as possible. On short phones keep the column headers.
+      const needed = board.bottom - tabs.top + 10
+      const maxScroll = board.top - header.bottom - 10
+      if (needed < 1 || maxScroll < 1) return
+      // Stop between controls so a clipped shortcut or filter never peeks
+      // out under the fixed header. Short screens keep the grid title.
+      const anchor = Array.from(
+        document.querySelectorAll(
+          '.stat-launch, .season-tools, .season-tools .button-row, .season-mode',
+        ),
+        (el) => el.getBoundingClientRect().top - header.bottom - 8,
+      ).find((delta) => delta >= needed - 4)
+      window.scrollBy({
+        top: Math.min(anchor ?? maxScroll, maxScroll),
+        behavior: quiet || reduceMotion ? 'instant' : 'smooth',
+      })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [tab, quiet, reduceMotion])
   const [period, select] = useState<Period>(() => {
     try {
       return (sessionStorage.getItem('period:' + g.id) as Period) || 'all'
@@ -973,7 +1106,10 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
                   ['records', tr('Records')],
                 ]}
                 value={show}
-                onChange={(t) => go('stats/' + t)}
+                onChange={(t) => {
+                  revealGrid.current = tab !== t && (t === 'pairs' || t === 'rivals')
+                  go('stats/' + t)
+                }}
               />
               <div className="button-row">
                 {canPreview ? (
@@ -1022,7 +1158,10 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
                     ['rivals', tr('Players')],
                     ['teams', tr('Teams')],
                   ]}
-                  onChange={(t) => go('stats/' + t)}
+                  onChange={(t) => {
+                    revealGrid.current = tab !== t && t === 'rivals'
+                    go('stats/' + t)
+                  }}
                 />
               </div>
             )}

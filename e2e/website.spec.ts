@@ -427,6 +427,30 @@ test('match-day links open working local examples, including early chat and a fr
   expect(errors).toEqual([])
 })
 
+test('the replay links the selected player to the tie-breaks behind their win rate', async ({
+  page,
+}) => {
+  const errors = await staticSite(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(website + '#replay')
+  const replay = page.locator('#replay')
+  await replay.getByRole('button', { name: 'Follow Finn', exact: true }).click()
+  const spotlight = replay.locator('.replay-profile')
+  const link = spotlight.getByRole('link')
+  await expect(link).toHaveAttribute('href', '#demo/player/p1')
+  const wins = await spotlight.locator('b').innerText()
+  const rate = await spotlight.locator('strong').innerText()
+  expect(wins).toMatch(/^\d+ \/ \d+$/)
+  expect(rate).toMatch(/^\d+%$/)
+  await link.click()
+  const tie = page.getByRole('button', { name: /Tie-breaks won/ })
+  await expect(tie).toContainText(wins)
+  await expect(tie).toContainText(rate)
+  await tie.click()
+  await expect(page.locator('.split-results .result').first()).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('new samples fit in every supported language with the demo and live APIs idle', async ({
   page,
 }, info) => {
@@ -450,7 +474,7 @@ test('new samples fit in every supported language with the demo and live APIs id
         await document.fonts.ready
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
         const check =
-          '.site-nav, .site-header, .time-sample, .time-sample .sell, .weekend, .weekend-grid, .weekend-grid button, .match-proof, .match-print, .match-steps, .paper-options, .badge-challenge, .challenge-worthy, .challenge-vote button, .stats-trail a, .challenge-caption'
+          '.site-nav, .site-header, .time-sample, .time-sample .sell, .weekend, .weekend-grid, .weekend-grid button, .match-proof, .match-print, .match-steps, .paper-options, .badge-challenge, .challenge-worthy, .challenge-vote button, .stats-trail a, .challenge-caption, .replay-profile, .replay-profile .btn'
         const viewport = { inner: innerWidth, document: document.documentElement.clientWidth }
         const overflow = [...document.querySelectorAll<HTMLElement>(check)]
           .map((el) => ({

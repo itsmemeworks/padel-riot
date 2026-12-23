@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Group } from './model.js'
+import type { Group, Player } from './model.js'
 
 // A kit is content. It cannot set permissions, grant membership, carry
 // credentials or fetch media from another site.
@@ -159,11 +159,28 @@ export function assignStarters(g: Group, approvedId?: string) {
     return false
   })
 }
-export function callOptions(g: Group) {
+// Match reactions store the chosen text. Renaming a favourite should never
+// change what somebody said on an earlier match.
+export const extraPhrases = 7
+export const tidyPhrase = (text: string) => text.normalize('NFC').trim().replace(/\s+/gu, ' ')
+export const phraseKey = (text: string) => tidyPhrase(text).toLowerCase().replace(/[‘’]/gu, "'")
+export const personalPhrases = (p: Pick<Player, 'alias' | 'phrases'>) =>
+  [p.alias ?? '', ...(p.phrases ?? [])].filter(Boolean)
+export const distinctPhrases = (choices: string[]) =>
+  new Set(choices.map(phraseKey)).size === choices.length
+
+export function callOptions(g: Group, viewer?: Player) {
   return [
     ...new Set([
       ...(g.style?.calls ?? []),
-      ...g.players.filter((p) => !p.retired && p.alias).map((p) => p.alias!),
+      ...g.players
+        .filter(
+          (p) =>
+            !p.retired &&
+            !p.limited &&
+            !(viewer && (viewer.blocked?.includes(p.id) || p.blocked?.includes(viewer.id))),
+        )
+        .flatMap(personalPhrases),
     ]),
   ]
 }

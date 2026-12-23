@@ -2,6 +2,53 @@ import { counts, setDone, type Game, type ID, type Player } from './model.js'
 import { side } from './rotation.js'
 import { leaderboard, record, duos, comparePair, percent, type Stats } from './stats.js'
 
+/** Denominators behind a player’s scorelines. A tie-break counts once per set,
+ * while its match appears only once in the evidence. A spare third set after
+ * a straight start and a tied finish are not decided third sets. */
+export function scoreSplits(row: Stats) {
+  const opening: Game[] = [],
+    ahead: Game[] = [],
+    behind: Game[] = [],
+    deciding: Game[] = [],
+    breakers: Game[] = [],
+    setsPlayed: Game[] = []
+  let breaks = 0
+  const games = row.played.slice().reverse()
+  for (const game of games) {
+    const { sets, tiebreak } = game.score!
+    const a = side(game, row.id)
+    const margin = ([left, right]: [number, number]) => left - right
+    const lead = margin(sets[0]) * (a === 0 ? 1 : -1)
+    if (lead !== 0) {
+      opening.push(game)
+      if (lead > 0) ahead.push(game)
+      else behind.push(game)
+    }
+    if (sets.some((set) => margin(set) !== 0)) setsPlayed.push(game)
+    if (sets.length === 3 && margin(sets[0]) * margin(sets[1]) < 0 && margin(sets[2]) !== 0)
+      deciding.push(game)
+    const tieCount = sets.filter(
+      ([x, y], i) => (tiebreak && i === 2) || (Math.max(x, y) === 7 && Math.min(x, y) === 6),
+    ).length
+    if (tieCount) {
+      breaks += tieCount
+      breakers.push(game)
+    }
+  }
+  function entry(label: string, won: number, scorecards: Game[], total = scorecards.length) {
+    return { label, won, total, scorecards, rate: total ? percent(won, total) : null }
+  }
+  return [
+    entry('Sets won', row.setsFor, setsPlayed, row.setsFor + row.setsAgainst),
+    entry('Games won', row.gamesFor, games, row.gamesFor + row.gamesAgainst),
+    entry('Opening sets won', row.openers, opening),
+    entry('Wins after taking set one', row.conversions, ahead),
+    entry('Wins after losing set one', row.comebacks, behind),
+    entry('Tie-breaks won', row.tiebreaks, breakers, breaks),
+    entry('Deciding sets won', row.deciders, deciding),
+  ]
+}
+
 export type Unit = 'matches' | 'sets' | 'games'
 export function ledger(s: Stats, unit: Unit) {
   const [won, lost] =

@@ -479,3 +479,269 @@
   padding: 6px 0;
   line-height: 1.5;
 }
+
+.player-sayings {
+  display: grid;
+  gap: 9px;
+}
+.saying-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.saying-row input {
+  min-width: 0;
+}
+.player-sayings .flex {
+  justify-content: space-between;
+}
+.player-sayings .plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+}
+.player-sayings small {
+  line-height: 1.35;
+}
+.sayings-error {
+  color: var(--red);
+  font-size: 0.91rem;
+  line-height: 1.45;
+}
+.post-tools,
+.post-palette,
+.thread-quote,
+.quick-calls,
+.compose {
+  max-width: 100%;
+  min-width: 0;
+}
+.post-tools {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-top: 3px;
+}
+.my-post .post-tools {
+  justify-content: flex-end;
+}
+.post-tools button,
+.quick-icons button,
+.quick-calls button,
+.app .compose .compose-tools,
+.app .quote-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  min-width: 36px;
+  color: var(--muted);
+  background: transparent;
+  border-radius: 12px;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+.post-tools .message-vote,
+.quick-calls button {
+  gap: 5px;
+  padding: 5px 10px;
+  line-height: 1.15;
+  min-height: 34px;
+  font-weight: 680;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  background: var(--panel);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+.post-tools .message-vote small {
+  font-size: 0.78rem;
+  color: inherit;
+  font-weight: 720;
+}
+.post-tools button[aria-pressed='true'],
+.post-tools button[aria-expanded='true'],
+.quick-icons button[aria-pressed='true'],
+.quick-calls button[aria-pressed='true'],
+.app .compose .compose-tools[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--pop) 13%, var(--surface));
+  color: var(--pop);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.post-palette {
+  padding: 9px;
+  margin: 4px 0;
+  display: grid;
+  gap: 9px;
+  width: min(325px, 100%);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 8px 22px #101a3a0c;
+  scroll-margin-block: 12px;
+}
+.post > div:has(.post-palette) {
+  width: 100%;
+}
+.post-palette form {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+}
+.app .post-palette form input:not([type='file'], [type='range']) {
+  padding: 10px;
+  min-width: 0;
+}
+.post-palette form button {
+  flex: none;
+  max-width: 52%;
+  padding-inline: 12px;
+  white-space: normal;
+}
+.quick-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(37px, 1fr));
+  gap: 3px;
+}
+.quick-icons button {
+  font-size: 1.3rem;
+  min-height: 40px;
+}
+.quick-calls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-height: 116px;
+  overflow-y: auto;
+  padding: 3px;
+}
+.quick-calls button {
+  min-height: 38px;
+  max-width: 100%;
+}
+.thread-quote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border-radius: 11px;
+  color: var(--pop);
+  font-size: 0.86rem;
+  padding: 8px 11px;
+  line-height: 1.35;
+  white-space: normal;
+  margin-bottom: 7px;
+}
+.thread-quote > div {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+.thread-quote > svg {
+  flex: none;
+}
+.thread-quote .person-link {
+  color: inherit;
+  justify-self: start;
+  max-width: 100%;
+  font-weight: 720;
+  padding: 0;
+  text-align: left;
+}
+.thread-quote .quoted-text,
+.app .compose .quoted-text {
+  text-align: left;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.45;
+  color: var(--fg);
+  background: none;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.my-post .bubble .thread-quote {
+  background: #111c3266;
+  color: white;
+}
+.my-post .bubble .quoted-text {
+  color: #fff;
+}
+.app .compose {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app .compose > input {
+  min-width: 0;
+  flex: 1 1 0;
+}
+.app .compose .thread-quote,
+.app .compose .quick-calls {
+  flex: 0 0 100%;
+  margin: 0;
+}
+.app .compose .thread-quote {
+  background: var(--panel);
+  padding: 7px 10px;
+}
+.app .compose .thread-quote .person-link {
+  background: none;
+  color: inherit;
+}
+.app .compose .quoted-text {
+  -webkit-line-clamp: 1;
+}
+.app .compose .quote-close {
+  margin-left: auto;
+  flex: none;
+}
+.app .compose .compose-tools {
+  height: 42px;
+  width: 38px;
+}
+@media (hover: hover) {
+  .post-tools > button:hover,
+  .quick-icons button:hover,
+  .quick-calls button:hover,
+  .app .compose .compose-tools:hover,
+  .app .quote-close:hover {
+    color: var(--pop);
+    background: var(--tint);
+  }
+  .quoted-text:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+@media (pointer: coarse) {
+  .post-tools > button,
+  .quick-calls button,
+  .quick-icons button {
+    min-width: 42px;
+    min-height: 42px;
+  }
+  .quick-icons {
+    grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .post {
+    gap: 8px;
+  }
+  .post > div {
+    max-width: calc(100% - 45px);
+  }
+  .post-palette {
+    padding: 6px;
+  }
+  .bubble {
+    padding: 10px 12px;
+  }
+}

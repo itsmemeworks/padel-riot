@@ -120,7 +120,8 @@ export async function loadDeparture(store: Store, g: Group, id: string) {
     if (!m.score && !m.cancelled && m.answers[id] && m.slots.length)
       await attach(store, g, 'draws', m.id)
 }
-const isThread = (a: Action) => ['post', 'erase', 'seen', 'reportPost'].includes(a.type)
+const isThread = (a: Action) =>
+  ['post', 'erase', 'seen', 'reportPost'].includes(a.type) || (a.type === 'react' && !!a.message)
 const isDraw = (a: Action) =>
   ['answer', 'lock', 'pair', 'acceptReserve', 'confirmSwap', 'swap'].includes(a.type)
 // No scans of finished seasons for booking, import, score or Cup changes.
@@ -353,7 +354,12 @@ export function allowance(rt: { archiveBudget?: number; publicBeta?: boolean }, 
 // a prediction of the underlying disk quota. Never reject a score, review,
 // fixture, device or recovery operation on account of this setting.
 export function reserveSpace(budget: number | undefined, before: number, space: Space, a: Action) {
-  if (!budget || !['profile', 'starter', 'post', 'history', 'style'].includes(a.type)) return
+  if (
+    !budget ||
+    (!['profile', 'starter', 'post', 'history', 'style'].includes(a.type) &&
+      !(a.type === 'react' && a.message))
+  )
+    return
   const next = archiveSize(space)
   if (next <= before || next <= budget * 0.9) return
   requireOK(

@@ -252,6 +252,7 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false, r
           stamp: g.styleAt,
         }
       : undefined,
+    threadFeatures: 1,
     formWatch: form?.home,
     goal: goals ? nextTarget(goals, pin) : undefined,
     unlocks: goals?.filter((b) => b.earned).map(({ key, art, title }) => ({ key, art, title })),
@@ -324,6 +325,7 @@ export function view(board: Board, page = 0, pageSize = 24, withStats = false, r
         avatar: g.id === 'sample' ? people.find((p) => p.id === id)?.avatar : undefined,
         pin: people.find((p) => p.id === id)?.pin,
         alias: people.find((p) => p.id === id)?.alias,
+        phrases: people.find((p) => p.id === id)?.phrases,
         wins,
         losses,
         draws,
