@@ -293,12 +293,12 @@ function respondOnCourt(g: Group, m: Game, me: ID, at: number, yes: boolean) {
     if (was !== -1) m.slots[was] = ''
   } else if (was === -1 && !m.waiting.includes(me)) m.waiting.push(me)
   if (was === -1 && hasFour(m)) {
-    updateWindows(m, at)
+    updateWindows(m, at, g.settings.timeZone)
     return
   }
   // Promote in locked order. A player returning after withdrawing goes
   // to the back of the queue. Existing partnerships cannot be rerolled.
-  if (m.reserve) updateWindows(m, at)
+  if (m.reserve) updateWindows(m, at, g.settings.timeZone)
   while (!m.reserve && m.slots.includes('') && m.waiting.length) {
     const step = m.waiting.shift()!
     m.slots[m.slots.indexOf('')] = step
@@ -342,11 +342,11 @@ function fillSeat(g: Group, m: Game, seat: number, to: ID, actor: ID, at: number
   m.waiting = m.waiting.filter((id) => id !== to)
   m.rested = m.rested.filter((id) => id !== to)
   m.predictions = {}
-  updateWindows(m, at)
+  updateWindows(m, at, g.settings.timeZone)
   return audit(g, m, 'replacement', actor, at)
 }
 export function acceptOffer(g: Group, m: Game, me: ID, at: number, offer: ID) {
-  const open = windowFor(m, at)
+  const open = windowFor(m, at, me)
   requireOK(open?.id === me && open.key === offer, 'Your reserve window has closed.')
   return fillSeat(g, m, m.slots.indexOf(''), me, me, at)
 }

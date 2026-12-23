@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Clock3, UserRoundPlus } from 'lucide-react'
 import { useClub } from './context'
-import { type Game, type Substitution, clockLabel, name } from './display'
-import { closes, canSwap, pendingSwap, windowFor, windowMs } from '../shared/standby'
+import { type Game, type Substitution, clockLabel, name, pretty, localTime } from './display'
+import { closes, canSwap, pendingSwap, reserveTurn } from '../shared/standby'
 import { tr, phrase } from './language'
 import { PlayerLink } from './PlayerLink'
 import { Select } from './ui'
@@ -32,7 +32,6 @@ export function Reserves({ m }: { m: Game }) {
   const [reserve, setReserve] = useState('')
   const [reason, why] = useState<Substitution['reason']>('absent')
   const plan = m.reserve
-  const current = windowFor(m, now)
   const swap = pendingSwap(m, now)
   const valid = m.waiting.includes(me)
   const allowed = admin || m.slots.includes(me)
@@ -121,11 +120,14 @@ export function Reserves({ m }: { m: Game }) {
       </details>
     )
   if (!plan || now >= closes(m) || !valid) return null
-  const offer = plan.offer
-  const mine = current?.id === me
-  const position = offer?.queue.indexOf(me) ?? -1
-  const start = offer && position >= 0 ? offer.at + position * windowMs : undefined
-  const expired = !!plan.passed?.includes(me) || (start !== undefined && now >= start + windowMs)
+  const { current, next, waiting } = reserveTurn(m, now, me)
+  const mine = !!current
+  const local = (stamp: number) => {
+    const day = localTime(stamp, m.timeZone).day
+    const time = clockLabel(stamp, m.timeZone)
+    return day === localTime(now, m.timeZone).day ? time : pretty(day) + ' · ' + time
+  }
+  const expired = !!plan.passed?.includes(me)
   const willing = plan.willing.includes(me) && !expired
   return (
     <section className="card stack">
@@ -137,20 +139,25 @@ export function Reserves({ m }: { m: Game }) {
         <p>{tr('Your reserve window has closed.')}</p>
       ) : (
         <>
+          {current?.shared && <p>{tr('No takers yet. First to accept gets the place.')}</p>}
           {mine ? (
             <button
               className="btn primary"
               disabled={busy}
               onClick={() => move({ type: 'acceptReserve', game: m.id, offer: current.key })}
             >
-              {tr('Accept by {0}', clockLabel(current.until, m.timeZone))}
+              {tr('Accept by {0}', local(current.until))}
             </button>
           ) : (
             <>
-              <small>{tr('Opt in for a five-minute offer if a place opens.')}</small>
-              {start && start > now && start < closes(m) && (
-                <b>{phrase('Next chance at {0}', clockLabel(start, m.timeZone))}</b>
-              )}
+              <small>
+                {waiting
+                  ? tr('You get another chance if nobody takes it.')
+                  : tr(
+                      'Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.',
+                    )}
+              </small>
+              {next && <b>{phrase('Next chance at {0}', local(next))}</b>}
             </>
           )}
           <button

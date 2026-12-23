@@ -2339,5 +2339,9 @@
   "Up from #{0} to #{1}": "Von Platz {0} auf Platz {1}",
   "Back to Home": "Zurück zur Startseite",
   "Remind me on Home": "Auf der Startseite erinnern",
-  "Save your private link": "Speichere deinen privaten Link"
+  "Save your private link": "Speichere deinen privaten Link",
+  "Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.": "Setz dich auf die Ersatzliste. Die Bedenkzeit pausiert von 22 bis 8 Uhr in der Zeitzone deiner Gruppe.",
+  "Check the match for your turn on standby.": "Schau im Spiel nach, wann du als Ersatz dran bist.",
+  "No takers yet. First to accept gets the place.": "Noch frei. Wer zuerst zusagt, spielt mit.",
+  "You get another chance if nobody takes it.": "Sagt niemand zu, bekommst du noch eine Chance."
 }

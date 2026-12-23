@@ -26,7 +26,7 @@ import { leaderboard, duos } from '../shared/stats.js'
 import type { Reply } from '../shared/protocol.js'
 import { openWindows, windowResults, pollRange } from '../shared/windows.js'
 import { openPolls, rematch } from '../shared/schedule.js'
-import { canSwap, closes, pendingSwap, windowFor, windowMs } from '../shared/standby.js'
+import { canSwap, closes, pendingSwap, reserveTurn } from '../shared/standby.js'
 import { localTime } from '../shared/time.js'
 import { resultMoment } from '../shared/moments.js'
 import { smallFrame } from '../shared/identity.js'
@@ -141,9 +141,12 @@ export function view(
     const reserve = m.reserve
     const competition =
       m === focus && m.cup && !scored && m.paired && hasFour(m) && g.cups.find((c) => c.id === m.cup)
-    const offer = windowFor(m, now)
-    const rank = reserve?.offer?.queue.indexOf(me) ?? -1
-    const start = rank >= 0 ? reserve!.offer!.at + rank * windowMs : undefined
+    const { current: offer, next: start, waiting: queued, changeAt } = reserveTurn(m, now, me)
+    const slotDay = (stamp?: number) => {
+      if (stamp === undefined) return
+      const day = localTime(stamp, m.timeZone).day
+      if (day !== localTime(now, m.timeZone).day) return day
+    }
     const pendingSub = pendingSwap(m, now)
     return {
       id: m.id,
@@ -192,15 +195,15 @@ export function view(
         !scored && reserve && now < closes(m) && m.waiting.includes(me)
           ? {
               willing: reserve.willing.includes(me),
-              missed: !!reserve.passed?.includes(me) || !!(start && start + windowMs <= now),
-              key: offer?.id === me ? offer.key : undefined,
-              until: offer?.id === me ? localTime(offer.until, m.timeZone).time : undefined,
-              next:
-                start && start > now && start < closes(m)
-                  ? localTime(start, m.timeZone).time
-                  : undefined,
-              refresh:
-                Math.min(closes(m), (start && start > now ? start : offer?.until) ?? closes(m)) - now,
+              missed: !!reserve.passed?.includes(me),
+              shared: offer?.shared,
+              queued,
+              key: offer?.key,
+              until: offer ? localTime(offer.until, m.timeZone).time : undefined,
+              untilDay: slotDay(offer?.until),
+              next: start ? localTime(start, m.timeZone).time : undefined,
+              nextDay: slotDay(start),
+              refresh: Math.min(closes(m), changeAt ?? closes(m)) - now,
             }
           : undefined,
       swap: pendingSub ?? (m.swap?.confirmedBy ? m.swap : undefined),

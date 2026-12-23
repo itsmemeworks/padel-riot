@@ -603,7 +603,7 @@ export function change(
         if (m.reserve) {
           delete m.reserve.offer
           delete m.reserve.passed
-          updateWindows(m, at)
+          updateWindows(m, at, g.settings.timeZone)
         }
       }
       notify(
@@ -658,7 +658,7 @@ export function change(
       draw = respond(g, m, me, at, a.yes)
       const changed = other?.id === draw?.game && other ? other : m
       if (draw && m.reserve?.offer)
-        notify(g, 'Reserve place open', 'Check your five-minute window in the match.', at, m, [
+        notify(g, 'Reserve place open', 'Check the match for your turn on standby.', at, m, [
           ...m.reserve.offer.queue,
         ])
       notify(
@@ -679,10 +679,10 @@ export function change(
       if (!a.willing && !m.reserve?.willing.includes(me)) return { game: m.id, unchanged: true }
       if (a.willing && m.reserve?.willing.includes(me) && !m.reserve.offer)
         return { game: m.id, unchanged: true }
-      volunteer(m, me, at, a.willing)
+      volunteer(m, me, at, a.willing, g.settings.timeZone)
       const holder = windowFor(m, at)?.id
       if (holder && before !== holder && holder !== me)
-        notify(g, 'Reserve place open', 'Check your five-minute window in the match.', at, m, [holder])
+        notify(g, 'Reserve place open', 'Check the match for your turn on standby.', at, m, [holder])
       break
     }
     case 'acceptReserve':
@@ -733,7 +733,7 @@ export function change(
           notify(
             g,
             'Still available as reserve?',
-            'Opt in for a five-minute offer if a place opens.',
+            'Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.',
             at,
             m,
             [...m.waiting],

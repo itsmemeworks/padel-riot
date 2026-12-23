@@ -2339,5 +2339,9 @@
   "Up from #{0} to #{1}": "Stijgt van plek {0} naar {1}",
   "Back to Home": "Terug naar home",
   "Remind me on Home": "Herinner me op de startpagina",
-  "Save your private link": "Bewaar je privélink"
+  "Save your private link": "Bewaar je privélink",
+  "Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.": "Meld je aan als reserve. Je bedenktijd staat stil van 22.00 tot 08.00 uur in de tijdzone van je groep.",
+  "Check the match for your turn on standby.": "Bekijk de wedstrijd om te zien wanneer je als reserve aan de beurt bent.",
+  "No takers yet. First to accept gets the place.": "Nog niemand. Wie het eerst accepteert, speelt mee.",
+  "You get another chance if nobody takes it.": "Als niemand de plek pakt, krijg je nog een kans."
 }

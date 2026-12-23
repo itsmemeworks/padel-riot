@@ -1,5 +1,11 @@
 import {
   hasFour,
+  HOUR,
+  localTime,
+  possibleStarts,
+  shift,
+  zone,
+  type ReservePlan,
   player,
   uid,
   requireOK,
@@ -11,40 +17,110 @@ import {
 
 export const windowMs = 5 * 60_000
 export const closes = (m: Game) => m.starts - (m.reserve?.cutoff ?? 0) * 60_000
-// The same stored queue and clock drive the countdown on every device.
-// A closed browser never holds up the person behind it.
-export function windowFor(m: Game, at: number) {
+
+// Use local calendar boundaries, even when a clock change makes the night
+// nine or eleven hours long. The actual cutoff always wins.
+function deadline(m: Game, start: number, timeZone: string) {
+  const cutoff = closes(m)
+  if (start >= cutoff) return cutoff
+  const left = m.starts - start
+  const duration = left >= 24 * HOUR ? HOUR : left >= 6 * HOUR ? HOUR / 2 : windowMs
+  const { day, time } = localTime(start, timeZone)
+  let remaining = duration
+  if (time >= '08:00' && time < '22:00') {
+    if (time < '21:00') return Math.min(cutoff, start + duration)
+    const night = possibleStarts({ day, time: '22:00', timeZone })[0]
+    if (!night || start + duration <= night) return Math.min(cutoff, start + duration)
+    remaining -= night - start
+  }
+  const morning = possibleStarts({
+    day: time < '08:00' ? day : shift(day, 1),
+    time: '08:00',
+    timeZone,
+  })[0]
+  return Math.min(cutoff, (morning ?? start) + remaining)
+}
+
+type Offer = NonNullable<ReservePlan['offer']>
+// Store absolute deadlines once, so the next reserve can claim their turn
+// without a timer running on the previous player's phone.
+function schedule(m: Game, offer: Offer) {
+  if (offer.ends) return offer.ends
+  // Offers already in flight on upgrade have no saved deadlines.
+  let start = offer.at
+  return offer.queue.map(() => (start = deadline(m, start, m.timeZone ?? zone)))
+}
+
+function indexAt(ends: number[], at: number) {
+  const next = ends.findIndex((end) => end > at)
+  return next < 0 ? ends.length : next
+}
+
+export function windowFor(m: Game, at: number, viewer?: ID) {
   const offer = m.reserve?.offer
   if (!offer || m.cancelled || m.score || hasFour(m) || at < offer.at || at >= closes(m)) return
-  const index = Math.floor((at - offer.at) / windowMs)
-  const id = offer.queue[index]
+  const ends = schedule(m, offer)
+  const index = indexAt(ends, at)
+  const shared = index === offer.queue.length
+  const id = shared ? viewer : offer.queue[index]
   if (!id || !m.waiting.includes(id) || !m.reserve?.willing.includes(id)) return
-  return { id, key: offer.key, until: Math.min(closes(m), offer.at + (index + 1) * windowMs) }
+  return { id, key: offer.key, until: shared ? closes(m) : ends[index], shared }
 }
-export function updateWindows(m: Game, at: number) {
+
+export function reserveTurn(m: Game, at: number, me: ID) {
+  const offer = m.reserve?.offer
+  const rank = offer?.queue.indexOf(me) ?? -1
+  const ends = offer ? schedule(m, offer) : []
+  const start = offer && rank >= 0 ? (rank === 0 ? offer.at : ends[rank - 1]) : undefined
+  const current = windowFor(m, at, me)
+  return {
+    current: current?.id === me ? current : undefined,
+    changeAt: current?.until,
+    next: start !== undefined && start > at && start < closes(m) ? start : undefined,
+    waiting: rank >= 0 && ends[rank] <= at && !current?.shared,
+  }
+}
+
+export function updateWindows(m: Game, at: number, timeZone = m.timeZone ?? zone) {
   const plan = m.reserve
   if (!plan) return
   const current = plan.offer
-  const cutoff = closes(m)
-  const index = current ? Math.max(0, Math.floor((at - current.at) / windowMs)) : 0
-  const lapsed = new Set([...(plan.passed ?? []), ...(current?.queue.slice(0, index) ?? [])])
-  if (lapsed.size) plan.passed = [...lapsed]
-  plan.willing = plan.willing.filter((i) => m.waiting.includes(i) && !lapsed.has(i))
   const queue = m.waiting.filter((id) => plan.willing.includes(id))
-  if (at >= cutoff || !queue.length || !m.slots.includes('')) {
+  plan.willing = queue
+  if (at >= closes(m) || !queue.length || !m.slots.includes('')) {
     delete plan.offer
     if (hasFour(m)) delete plan.passed
     return
   }
-  if (current && queue.includes(current.queue[index])) {
-    // A later volunteer can't take a reserved window away from its holder.
-    const active = current.queue[index]
-    current.queue = [...current.queue.slice(0, index), active, ...queue.filter((id) => id !== active)]
-  } else plan.offer = { at, queue, key: uid() }
+  const ends = current ? schedule(m, current) : []
+  const index = indexAt(ends, at)
+  // A missed turn is not a refusal. Preserve it for the open round, but
+  // never restart its exclusive time if the next reserve steps aside.
+  const elapsed = current?.queue.slice(0, index).filter((id) => queue.includes(id)) ?? []
+  const holder = current?.queue[index]
+  const active = holder && queue.includes(holder) ? holder : undefined
+  const order = [
+    ...elapsed,
+    ...(active ? [active] : []),
+    ...queue.filter((id) => id !== active && !elapsed.includes(id)),
+  ]
+  const shared = !!current && index === current.queue.length
+  let start = at
+  const next = order.map((id, i) => {
+    if (shared || i < elapsed.length) return at
+    start = id === active ? ends[index] : deadline(m, start, timeZone)
+    return start
+  })
+  plan.offer = {
+    key: current && (active || shared) ? current.key : uid(),
+    at: active && current ? current.at : at,
+    queue: order,
+    ends: next,
+  }
 }
-export function volunteer(m: Game, me: ID, at: number, willing: boolean) {
+export function volunteer(m: Game, me: ID, at: number, willing: boolean, timeZone?: string) {
   requireOK(m.reserve && m.waiting.includes(me) && at < closes(m), 'The reserve list is closed.')
-  updateWindows(m, at)
+  updateWindows(m, at, timeZone)
   if (willing && !m.reserve.willing.includes(me)) {
     requireOK(
       !m.reserve.passed?.includes(me) && !m.reserve.offer?.queue.includes(me),
@@ -57,7 +133,7 @@ export function volunteer(m: Game, me: ID, at: number, willing: boolean) {
     if (m.reserve.offer?.queue.includes(me))
       m.reserve.passed = [...new Set([...(m.reserve.passed ?? []), me])]
   }
-  updateWindows(m, at)
+  updateWindows(m, at, timeZone)
 }
 export const canSwap = (m: Game, at: number) =>
   !!(

@@ -246,7 +246,11 @@ function LockFour({ m }: { m: Game }) {
               <div className="stack">
                 <Toggle on={cutoff !== undefined} onChange={(val) => deadline(val ? 0 : undefined)}>
                   {tr('Ask reserves first')}
-                  <small>{tr('Opt in for a five-minute offer if a place opens.')}</small>
+                  <small>
+                    {tr(
+                      'Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.',
+                    )}
+                  </small>
                 </Toggle>
                 {cutoff !== undefined && (
                   <label>
@@ -315,7 +319,7 @@ function Pair({ m }: { m: Game }) {
         <h2>{tr('Replacement needed')}</h2>
         <p>
           {m.reserve
-            ? tr('Check your five-minute window in the match.')
+            ? tr('Check the match for your turn on standby.')
             : tr('Someone dropped out. The next available player takes their place.')}
         </p>
       </section>
