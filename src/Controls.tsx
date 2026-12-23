@@ -330,35 +330,45 @@ export function Kickoff() {
   const { g, me, base, status, board, move, busy, send } = useClub()
   const club = { name: g.name, admin: name(g, me), settings: g.settings }
   return (
-    <InvitesStep club={club} base={'#' + base} more={<>      <ConfirmRequests />
-      <FinishSetup
-        club={club}
-        busy={busy}
-        save={async (settings) => {
-          if (
-            ((g.settings.photos && !settings.photos) || (g.settings.chat && !settings.chat)) &&
-            !confirm(
-              tr('Turning off photos or chat permanently removes that content for the squad. Continue?'),
-            )
-          )
-            return false
-          return !!(await move({ type: 'prefs', name: g.name, settings }))
-        }}
-        usage={
-          !cloud &&
-          board.usageSharing !== undefined && (
-            <ShareUsage
-              enabled={board.usageSharing}
-              disabled={busy}
-              change={(enabled) => {
-                void send({ op: 'reporting', enabled }, tr('Squad settings saved'))
-              }}
-            />
-          )
-        }
-      />
-      <StyleLink setup />
-</>}>
+    <InvitesStep
+      club={club}
+      base={'#' + base}
+      more={
+        <>
+          {' '}
+          <ConfirmRequests />
+          <FinishSetup
+            club={club}
+            busy={busy}
+            save={async (settings) => {
+              if (
+                ((g.settings.photos && !settings.photos) || (g.settings.chat && !settings.chat)) &&
+                !confirm(
+                  tr(
+                    'Turning off photos or chat permanently removes that content for the squad. Continue?',
+                  ),
+                )
+              )
+                return false
+              return !!(await move({ type: 'prefs', name: g.name, settings }))
+            }}
+            usage={
+              !cloud &&
+              board.usageSharing !== undefined && (
+                <ShareUsage
+                  enabled={board.usageSharing}
+                  disabled={busy}
+                  change={(enabled) => {
+                    void send({ op: 'reporting', enabled }, tr('Squad settings saved'))
+                  }}
+                />
+              )
+            }
+          />
+          <StyleLink setup />
+        </>
+      }
+    >
       {status === 'offline' && (
         <div role="status" className="hint warn">
           {tr('Reconnecting. New requests may take a moment.')}

@@ -37,7 +37,7 @@ test('organiser and travelling player see one match on different days', async ({
     const link = await page.getByLabel('Invite link').inputValue()
     const [group, token] = link.split('#join/')[1].split('/')
     const home = page.getByRole('link', { name: 'Go to squad' })
-    const position = () => home.evaluate(el => Math.round(el.getBoundingClientRect().top + scrollY))
+    const position = () => home.evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY))
     const before = await position()
     const r = await partner.request.post(baseURL + '/api/riot', {
       data: { op: 'join', group, token, name: 'Luz' },

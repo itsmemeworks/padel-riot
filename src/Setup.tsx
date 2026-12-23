@@ -720,7 +720,7 @@ export function InvitesStep({
   base,
   demo = false,
   demoExit,
-}: StepProps & { children: ReactNode; more?:ReactNode; base: string }) {
+}: StepProps & { children: ReactNode; more?: ReactNode; base: string }) {
   return (
     <SetupFrame club={club} step={3} demo={demo} exit={demoExit || base}>
       <div className="setup-fields setup-invites">
