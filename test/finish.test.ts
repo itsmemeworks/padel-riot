@@ -68,6 +68,8 @@ test('a timeout is a confirmation, a challenge is not and a void never plays', (
     change(g, p, { type: 'approve', game: m.id, change: true, round: at + 1 }, after)
   assert.equal(finishStats(g, m, 'p0', after).result, 'L')
   assert.equal(finishStats(g, m, 'p1', after).result, 'W')
+  assert.deepEqual(finishStats(g, m, 'p1', after).sets, ['6–1', '6–2'])
+  assert.deepEqual(finishStats(g, m, 'p1', after).sides[0], m.slots.slice(2))
   m.cancelled = true
   assert.equal(nextFinish(g, 'p0', after), undefined)
 })
@@ -107,6 +109,8 @@ test('a mobile player sees the same result and the same single-use receipt as a 
   const c = onPhone('p0')
   assert.equal(c.finish?.id, m.id)
   assert.equal(c.finish?.result, 'W')
+  assert.deepEqual(c.finish?.sets, ['6–2', '6–4'])
+  assert.deepEqual(c.finish?.sides, [m.slots.slice(0, 2), m.slots.slice(2)])
   assert.ok(c.matches.some((row) => row.id === m.id))
   assert.equal(onPhone('p1').finish?.result, 'L')
   change(g, 'p0', { type: 'revealResult', game: m.id, round: at }, at + 12 * HOUR)

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, CheckCheck, Flame, Share2, Trophy, X } from 'lucide-react'
-import { confirmed, counts, scoreLine, type Game } from '../shared/model'
+import { confirmed, type Game } from '../shared/model'
 import { nextFinish, finishStats } from '../shared/finish'
 import { useClub, type ClubProps } from './context'
 import { tr } from './language'
@@ -73,13 +73,7 @@ export function Finish({ game: m, close }: { game: Game; close: () => void }) {
   const { result, breaks, movers, badges } = story
   const draw = result === 'D',
     won = result === 'W'
-  const reverse = counts(m.score!).winner === 1
-  const sides = [m.slots.slice(0, 2), m.slots.slice(2)]
-  if (reverse) sides.reverse()
-  const sets = m.score!.sets.map(([a, b]) =>
-    reverse ? ([b, a] as [number, number]) : ([a, b] as [number, number]),
-  )
-  const setsText = scoreLine({ ...m.score!, sets }).split('  ')
+  const { sides, sets: setsText } = story
   useEffect(() => {
     const el = dialog.current!
     el.showModal()
