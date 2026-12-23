@@ -44,6 +44,7 @@ export type Review = {
   approved: ID[]
   change?: { by: ID; at: number; score: Score; approved: ID[] }
   acceptedAt?: number
+  settledByOrganiser?: true
 }
 export type Prediction = { winner: 0 | 1 | 2; sets: [number, number] }
 export type PickKind =

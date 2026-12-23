@@ -853,7 +853,13 @@ export function change(
         )
         m.score = a.score
         // The organiser settled this. Do not mark the four as having approved it.
-        m.review = { by: me, at: Math.max(at, round(m) + 1), approved: [], acceptedAt: at }
+        m.review = {
+          by: me,
+          at: Math.max(at, round(m) + 1),
+          approved: [],
+          acceptedAt: at,
+          settledByOrganiser: true,
+        }
         notify(g, 'Cup decision', message('{0} set the score to {1}.', who, scoreLine(a.score)), at, m)
       } else {
         // Leave a free place in a running Cup, but never restart a completed one.

@@ -819,9 +819,11 @@ function Review({ m }: { m: Game }) {
         <small>
           {m.imported
             ? tr('Imported from history')
-            : r?.acceptedAt
-              ? tr('All four approved')
-              : tr('Confirmed after 12 hours')}
+            : r?.settledByOrganiser
+              ? tr('Cup decision')
+              : r?.acceptedAt
+                ? tr('All four approved')
+                : tr('Confirmed after 12 hours')}
         </small>
       )}
     </section>
