@@ -331,6 +331,7 @@ export function Kickoff() {
   const club = { name: g.name, admin: name(g, me), settings: g.settings }
   return (
     <InvitesStep
+      busy={busy}
       club={club}
       base={'#' + base}
       more={
@@ -359,7 +360,7 @@ export function Kickoff() {
                   enabled={board.usageSharing}
                   disabled={busy}
                   change={(enabled) => {
-                    void send({ op: 'reporting', enabled }, tr('Squad settings saved'))
+                    void send({ op: 'reporting', enabled }, tr('Usage preference saved'))
                   }}
                 />
               )

@@ -712,12 +712,13 @@ export function FinishSetup({
 
 export function InvitesStep({
   club,
+  busy = false,
   children,
   more,
   base,
   demo = false,
   demoExit,
-}: StepProps & { children: ReactNode; more?: ReactNode; base: string }) {
+}: StepProps & { children: ReactNode; more?: ReactNode; base: string; busy?: boolean }) {
   return (
     <SetupFrame club={club} step={3} demo={demo} exit={demoExit || base}>
       <div className="setup-fields setup-invites">
@@ -727,18 +728,24 @@ export function InvitesStep({
         {children}
         <div className="setup-actions">
           <a
-            href={demoExit || base}
+            href={busy ? undefined : demoExit || base}
+            role={busy ? 'link' : undefined}
+            aria-disabled={busy || undefined}
             className="btn soft"
-            onClick={() => {
+            onClick={(event) => {
+              if (busy) return event.preventDefault()
               if (!demo) stepView('finish')
             }}
           >
             {demoExit ? tr('Back to setup') : demo ? tr('Explore demo') : tr('Go to squad')}
           </a>
           <a
-            href={base + '/book'}
+            href={busy ? undefined : base + '/book'}
+            role={busy ? 'link' : undefined}
+            aria-disabled={busy || undefined}
             className="btn primary"
-            onClick={() => {
+            onClick={(event) => {
+              if (busy) return event.preventDefault()
               if (!demo) stepView('finish')
             }}
           >
