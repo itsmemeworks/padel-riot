@@ -57,7 +57,8 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
     const invitation = (await owner.evaluate(() => Reflect.get(window, 'copied'))) as string
     expect(invitation.endsWith(link)).toBe(true)
     expect(invitation).toContain('Test Rallies')
-    expect(invitation).toContain('four-digit code privately')
+    expect(invitation).toContain('Pick a nickname')
+    expect(invitation).not.toContain('four-digit')
     await button(owner, 'Share invite').click()
     if (test.info().project.name === 'mobile') {
       expect(await owner.evaluate(() => Reflect.get(window, 'shared'))).toBe(invitation)
@@ -88,9 +89,12 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
     await button(member, 'Join Test Rallies').click()
     await expect(member).toHaveURL(/\/start$/)
     expect(member.url()).not.toContain(token)
+    await member.getByText('Show my code').click()
     const code = (await member.locator('.big-code').innerText()).trim()
     await button(member, 'Copy code').click()
     expect(await member.evaluate(() => Reflect.get(window, 'copiedCode'))).toEqual(code)
+    await expect(owner.locator('.confirm-code')).toBeHidden()
+    await owner.getByText('Not sure it’s them?').click()
     await expect(owner.locator('.confirm-code')).toHaveText(code)
     await button(owner, 'Approve').click()
     await expect(member.getByRole('button', { name: 'Go home' })).toBeVisible()

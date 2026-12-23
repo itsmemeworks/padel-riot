@@ -2348,5 +2348,19 @@
   "Retry connection": "Prøv at oprette forbindelse igen",
   "Teams to be confirmed": "Holdene er ikke klar endnu",
   "No matches saved on this device. Connect to see the latest.": "Ingen kampe gemt på denne enhed. Gå online for at se det seneste.",
-  "Showing saved matches. Changes and replies will be available when you reconnect.": "Her ser du gemte kampe. Du kan ændre og svare, når du er online igen."
+  "Showing saved matches. Changes and replies will be available when you reconnect.": "Her ser du gemte kampe. Du kan ændre og svare, når du er online igen.",
+  "Free to join": "Gratis at være med",
+  "No automatic charges. After the beta, the four players on court each need a £1.49 monthly pass to record a score.": "Ingen automatisk betaling. Efter betaen skal de fire på banen hver have et pas til 1,49 £ om måneden for at registrere et resultat.",
+  "The four players on court each need a £1.49 monthly pass to record a score.": "De fire på banen skal hver have et pas til 1,49 £ om måneden for at registrere et resultat.",
+  "{0} asked to join.": "{0} har bedt om at være med.",
+  "{0} wants in": "{0} vil være med",
+  "Not sure it’s them?": "I tvivl om, hvem det er?",
+  "Ask them for their four digits in a private chat. Only approve if they match.": "Bed om de fire cifre i en privat chat. Godkend kun, hvis de passer.",
+  "Send the link to your group. Only approve people you recognise.": "Send linket til din gruppe. Godkend kun folk, du genkender.",
+  "Approve friends here or in Notifications. If you’re unsure, check their code privately first.": "Godkend venner her eller i Notifikationer. Er du i tvivl, så tjek koden privat først.",
+  "The squad opens automatically once you’re approved.": "Gruppen åbner automatisk, når du er godkendt.",
+  "Show my code": "Vis min kode",
+  "Share the invite in your group chat. Approve friends here or in Notifications.": "Del invitationen i gruppechatten. Godkend venner her eller i Notifikationer.",
+  "Pick a nickname and I’ll let you in.": "Vælg et kaldenavn, så lukker jeg dig ind.",
+  "Hide": "Skjul"
 }

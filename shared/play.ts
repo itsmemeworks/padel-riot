@@ -80,6 +80,7 @@ export function notify(
     audience,
   })
   g.notices.length = Math.min(g.notices.length, 90)
+  return g.notices[0].id
 }
 export function editedBooking(b: Booking, m?: Game): Booking {
   // Older clients editing only the venue may omit both zone and occurrence.

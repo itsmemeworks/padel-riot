@@ -155,7 +155,7 @@ export function Squad() {
     </Page>
   )
 }
-function ConfirmRequests() {
+export function ConfirmRequests() {
   const { board, send, busy, g } = useClub()
   const [chosen, put] = useState<Record<string, string>>({})
   const [processing, reading] = useState<Record<string, boolean>>({})
@@ -166,18 +166,17 @@ function ConfirmRequests() {
         <UserPlus />
         {tr('Join requests')}
       </h2>
-      <p>
-        {tr(
-          'Ask the player to tell you their four digits on a channel you trust. Check they match before approving.',
-        )}
-      </p>
       {board.pending.map((p) => (
-        <div key={p.id} className="choice-block stack">
+        <div key={p.id} data-testid="join-request" className="choice-block stack join-request">
           <div className="side-by">
-            <b>{p.name}</b>
-            <strong className="confirm-code">{p.code}</strong>
+            <b>{tr('{0} wants in', p.name)}</b>
+            <small>{phrase('Expires {0}', when(p.until))}</small>
           </div>
-          <small>{phrase('Expires {0}', when(p.until))}</small>
+          <details className="join-check-code">
+            <summary>{tr('Not sure it’s them?')}</summary>
+            <p>{tr('Ask them for their four digits in a private chat. Only approve if they match.')}</p>
+            <strong className="confirm-code">{p.code}</strong>
+          </details>
           {g.settings.photos && (
             <PhotoChoice
               person={{ id: p.id, name: p.name }}
@@ -236,7 +235,7 @@ function LinkBox({ invite }: { invite: boolean }) {
       </h2>
       <p>
         {invite
-          ? tr('Share a private link with your group. Only approve people whose code you’ve checked.')
+          ? tr('Send the link to your group. Only approve people you recognise.')
           : tr(
               'Open the link in the new browser within ten minutes. It works once. Anyone holding it can use your profile.',
             )}
@@ -365,7 +364,7 @@ export function Invite() {
           </p>
           <p>
             {tr(
-              'New players confirm their nickname. You check the four-digit code here or in Admin, then they’re in. The code is for checking the request, never for signing in.',
+              'Approve friends here or in Notifications. If you’re unsure, check their code privately first.',
             )}
           </p>
           <p>

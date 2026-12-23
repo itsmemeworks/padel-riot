@@ -51,8 +51,8 @@ Open **Squad style** on the invite step or in **Squad → Admin**. Set a badge, 
 ### Invite your regulars
 
 1. Tap **Create invite**. Choose **Share invite** on a phone, **Copy message** for WhatsApp or **Copy link** on any device. A group invite stays open for 48 hours unless cancelled or replaced.
-2. Each person opens the link on their own device, picks a nickname and sends their four-digit code to you in a separate, trusted chat.
-3. Compare their nickname and code with the request in **Squad → Admin**. Approve only the matching request. Their screen updates automatically. Requests expire after 24 hours or when the original invite reaches its expiry, whichever comes first.
+2. Each person opens the link on their own device and picks a nickname.
+3. Open **Notifications** and tap **Approve** for someone you recognise. If in doubt, open **Not sure it’s them?** and ask them to send you the four digits from **Show my code** in a private chat. Only approve if they match. Their screen updates automatically. Requests expire after 24 hours or when the original invite reaches its expiry, whichever comes first.
 4. Cancel the invite when everyone has joined. Cancelling also clears any outstanding requests.
 
 A code helps you recognise a request. It cannot sign someone in by itself.

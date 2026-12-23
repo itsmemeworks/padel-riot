@@ -2348,5 +2348,19 @@
   "Retry connection": "Riprova a connetterti",
   "Teams to be confirmed": "Coppie da confermare",
   "No matches saved on this device. Connect to see the latest.": "Nessuna partita salvata su questo dispositivo. Connettiti per le novità.",
-  "Showing saved matches. Changes and replies will be available when you reconnect.": "Vedi le partite salvate. Quando torni online potrai fare modifiche e rispondere."
+  "Showing saved matches. Changes and replies will be available when you reconnect.": "Vedi le partite salvate. Quando torni online potrai fare modifiche e rispondere.",
+  "Free to join": "Entri gratis",
+  "No automatic charges. After the beta, the four players on court each need a £1.49 monthly pass to record a score.": "Nessun addebito automatico. Dopo la beta, per registrare il risultato, a ciascuno dei quattro in campo servirà un pass da 1,49 £ al mese.",
+  "The four players on court each need a £1.49 monthly pass to record a score.": "Per registrare il risultato, a ciascuno dei quattro in campo serve un pass da 1,49 £ al mese.",
+  "{0} asked to join.": "{0} ha chiesto di entrare.",
+  "{0} wants in": "{0} vuole entrare",
+  "Not sure it’s them?": "Hai dubbi su chi sia?",
+  "Ask them for their four digits in a private chat. Only approve if they match.": "Chiedi le quattro cifre in privato. Approva solo se coincidono.",
+  "Send the link to your group. Only approve people you recognise.": "Invia il link al gruppo. Approva solo chi riconosci.",
+  "Approve friends here or in Notifications. If you’re unsure, check their code privately first.": "Approva gli amici qui o in Notifiche. Se hai dubbi, prima controlla il codice in privato.",
+  "The squad opens automatically once you’re approved.": "Il gruppo si apre da solo quando ti accettano.",
+  "Show my code": "Mostra il mio codice",
+  "Share the invite in your group chat. Approve friends here or in Notifications.": "Condividi l’invito nella chat di gruppo. Approva gli amici qui o in Notifiche.",
+  "Pick a nickname and I’ll let you in.": "Scegli un soprannome e ti faccio entrare.",
+  "Hide": "Nascondi"
 }

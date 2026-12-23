@@ -59,7 +59,17 @@ import { Cups } from './Cups'
 import { liveEntry, standalone } from './edition'
 import { HostUpdate } from './HostUpdate'
 import { pruneDrafts } from './scoreDraft'
-import { Squad, Account, Devices, Organiser, Invite, Alerts, Welcome, Kickoff } from './Controls'
+import {
+  Squad,
+  Account,
+  Devices,
+  Organiser,
+  Invite,
+  Alerts,
+  Welcome,
+  Kickoff,
+  ConfirmRequests,
+} from './Controls'
 
 const nav = () =>
   [
@@ -149,7 +159,8 @@ export function Page({
   )
 }
 function Inbox() {
-  const { g, me, go, move, admin } = useClub()
+  const { g, me, go, move, admin, board } = useClub()
+  const open = new Set(board.pending.map((p) => p.noticeId))
   return (
     <Page
       title={tr('Notifications')}
@@ -159,6 +170,11 @@ function Inbox() {
         </button>
       }
     >
+      {admin && board.pending.length > 0 && (
+        <div className="narrow join-inbox">
+          <ConfirmRequests />
+        </div>
+      )}
       <section className="card narrow">
         <div className="side-by">
           <b>{phrase('{0} unread', g.notices.filter((n) => !n.read.includes(me)).length)}</b>
@@ -168,41 +184,43 @@ function Inbox() {
           </button>
         </div>
         {!g.notices.length && <p>{tr('Bookings, replies and scores will appear here.')}</p>}
-        {g.notices.map((n) => {
-          const game = g.games.find((m) => m.id === n.game && !m.cancelled)
-          const to = game
-            ? (n.title.includes('match chat') && g.settings.chat ? 'chat/' : 'match/') + game.id
-            : n.windowId
-              ? 'find/' + n.windowId
-              : n.title === 'Availability check'
-                ? 'matches'
-                : n.title === 'Join request' && admin
-                  ? 'admin'
-                  : n.title === 'Admin handover'
-                    ? 'settings'
-                    : null
-          const contents = (
-            <>
-              <b>
-                {noticeText(n, 'title')}
-                {!n.read.includes(me) && <i className="notice-dot" />}
-              </b>
-              <p>{noticeText(n, 'body')}</p>
-              <small>
-                {new Date(n.at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}
-              </small>
-            </>
-          )
-          return to ? (
-            <button key={n.id} className="notice" onClick={() => go(to)}>
-              {contents}
-            </button>
-          ) : (
-            <div key={n.id} className="notice">
-              {contents}
-            </div>
-          )
-        })}
+        {g.notices
+          .filter((n) => !open.has(n.id))
+          .map((n) => {
+            const game = g.games.find((m) => m.id === n.game && !m.cancelled)
+            const to = game
+              ? (n.title.includes('match chat') && g.settings.chat ? 'chat/' : 'match/') + game.id
+              : n.windowId
+                ? 'find/' + n.windowId
+                : n.title === 'Availability check'
+                  ? 'matches'
+                  : n.title === 'Join request' && admin
+                    ? 'admin'
+                    : n.title === 'Admin handover'
+                      ? 'settings'
+                      : null
+            const contents = (
+              <>
+                <b>
+                  {noticeText(n, 'title')}
+                  {!n.read.includes(me) && <i className="notice-dot" />}
+                </b>
+                <p>{noticeText(n, 'body')}</p>
+                <small>
+                  {new Date(n.at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}
+                </small>
+              </>
+            )
+            return to ? (
+              <button key={n.id} className="notice" onClick={() => go(to)}>
+                {contents}
+              </button>
+            ) : (
+              <div key={n.id} className="notice">
+                {contents}
+              </div>
+            )
+          })}
       </section>
     </Page>
   )
@@ -653,7 +671,7 @@ export default function Club(props: ClubProps) {
                   {tr('Reconnecting. Recent changes may be missing.')}
                 </div>
               )}
-              {!!(admin && board.pending.length && section !== 'admin') && (
+              {!!(admin && board.pending.length && !['admin', 'inbox', 'invite'].includes(section)) && (
                 <button className="hint pending" onClick={() => go('admin')}>
                   <MailPlus />
                   {phrase('{0} waiting to join · Review requests', board.pending.length)}

@@ -604,13 +604,13 @@ function Live({ id, path }: { id: string; path: string }) {
             </div>
             <h1>{phrase('Almost in, {0}.', waiting.name)}</h1>
             {returning && <p role="status">{tr('You already have a request awaiting approval.')}</p>}
-            <p>
-              {tr(
-                'Tell the organiser this code over a channel you both trust. This screen will update when they approve you.',
-              )}
-            </p>
-            <strong className="big-code">{waiting.code}</strong>
-            <Share copy label={tr('Copy code')} text={waiting.code} />
+            <p>{tr('The squad opens automatically once you’re approved.')}</p>
+            <details className="join-check-code">
+              <summary>{tr('Show my code')}</summary>
+              <p>{tr('Send this code privately to the organiser. Never put it in the group chat.')}</p>
+              <strong className="big-code">{waiting.code}</strong>
+              <Share copy label={tr('Copy code')} text={waiting.code} />
+            </details>
             <small>{phrase('Valid until {0}', new Date(waiting.until).toLocaleString(locale()))}</small>
             <button
               className="btn soft"

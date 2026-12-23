@@ -68,7 +68,7 @@ The installation record lives under `~/.local/share/padel-riot/` in a folder ide
 2. **Court** — Set the maximum squad size including yourself, choose the usual court time zone and add the venue if you like. The app shows how many players rotate out if everyone can play.
 3. **Rules** — Decide whether to enable chat, profile photos and uploading past results. All three switches start off. Initially only you can add history.
 4. **Recovery** — Save your organiser recovery link privately. If the page refreshes before you save, you can replace the link from this screen. A replacement invalidates the previous link.
-5. **Invite** — Optionally choose [Squad style](squad-style.md) to import a private pack or make one from scratch. Create a separate invite and use **Copy for WhatsApp** or **Share invite**. People pick a nickname. Ask each person for their four digits privately, then check the request in the wizard or in **Squad → Admin**. Choose **Add first match** to paste a booking.
+5. **Invite** — Optionally choose [Squad style](squad-style.md) to import a private pack or make one from scratch. Create a separate invite and use **Copy for WhatsApp** or **Share invite**. People pick a nickname. Approve people you recognise in **Notifications**. If unsure, check their four digits privately first. Choose **Add first match** to paste a booking.
 
 That’s it. The person who usually replies “might be able to” now has two actual buttons.
 

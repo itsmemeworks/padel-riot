@@ -58,12 +58,14 @@ test('invite survives reload, a taken nickname gets help in view and a waiting f
     expect(page.url()).toContain(token)
     await input.fill('Sky')
     await submit.click()
-    await expect(page.locator('.big-code')).toBeVisible()
+    await expect(page.getByText('Show my code')).toBeVisible()
+    await expect(page.locator('.big-code')).toBeHidden()
     expect(page.url()).not.toContain(token)
     await page.goto(link)
     await notice(page, /You already have a request awaiting approval/)
     await expect(input).toHaveCount(0)
-    await expect(page.locator('.big-code')).toBeVisible()
+    await expect(page.getByText('Show my code')).toBeVisible()
+    await expect(page.locator('.big-code')).toBeHidden()
     expect(page.url()).not.toContain(token)
   } finally {
     await host.close()
@@ -184,5 +186,41 @@ test('an organiser sends one private reconnect link that works in a fresh browse
   } finally {
     await old.close()
     await spare.close()
+  }
+})
+
+test('a join alert approves the right friend in one tap with an optional private check', async ({
+  page,
+  browser,
+}) => {
+  const guest = await browser.newContext()
+  const later = await browser.newContext()
+  try {
+    const { group, token } = await invite(page.context())
+    await send(guest, { op: 'join', group, token, name: 'Zoe' })
+    await send(later, { op: 'join', group, token, name: 'Ali' })
+    await page.goto('/#s/' + group + '/inbox')
+    const card = page.getByTestId('join-request').filter({ hasText: 'Zoe wants in' })
+    await expect(card).toBeVisible()
+    await expect(page.locator('.confirm-code:visible')).toHaveCount(0)
+    await card.getByRole('button', { name: 'Approve', exact: true }).click()
+    await expect(card).toHaveCount(0)
+    const current = async (ctx: BrowserContext) =>
+      (await (await ctx.request.get('/api/riot?group=' + group)).json()) as Reply
+    expect((await current(guest)).board?.group.players.some((p) => p.name === 'Zoe')).toBe(true)
+    const second = page.getByTestId('join-request').filter({ hasText: 'Ali wants in' })
+    await second.getByText('Not sure it’s them?').click()
+    const code = (await current(later)).waiting!.code
+    await expect(second.locator('.confirm-code')).toHaveText(code)
+    await second.getByRole('button', { name: 'Decline' }).click()
+    await expect(page.getByTestId('join-request')).toHaveCount(0)
+    const member = await guest.newPage()
+    await member.goto('/#s/' + group + '/inbox')
+    await expect(member.getByTestId('join-request')).toHaveCount(0)
+    await expect(member.getByText('Ali wants in')).toHaveCount(0)
+    await expect(member.locator('.confirm-code')).toHaveCount(0)
+  } finally {
+    await guest.close()
+    await later.close()
   }
 })

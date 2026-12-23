@@ -357,7 +357,7 @@ function snapshot(
     pending: owner
       ? s.requests
           .filter((r) => r.until > now)
-          .map(({ id, name, code, until }) => ({ id, name, code, until }))
+          .map(({ id, name, code, until, noticeId }) => ({ id, name, code, until, noticeId }))
       : [],
     devices: s.devices
       .filter((other) => other.player === d.player)
@@ -668,22 +668,23 @@ async function update(
           'Choose another nickname or ask the organiser to review pending requests.',
         )
         const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), (n) => n % 10).join('')
+        const noticeId = notify(
+          g,
+          'Join request',
+          message('{0} asked to join.', a.name),
+          at,
+          undefined,
+          [g.owner],
+        )
         s.requests.push({
           id: uid(),
+          noticeId,
           session: hash,
           name: a.name,
           code,
           label: label(req),
           until: Math.min(s.invite!.until, at + 24 * HOUR),
         })
-        notify(
-          g,
-          'Join request',
-          message('{0} requested a place. Check their code before approving.', a.name),
-          at,
-          undefined,
-          [g.owner],
-        )
       } else {
         const recovery = a.op === 'recover'
         const linked = Object.values(s.links || {}).find((l) => allowed(l, proof, at))?.player
@@ -1058,6 +1059,8 @@ async function update(
               at,
             )
           }
+          const handled = g.notices.find((n) => n.id === r.noticeId)
+          if (handled?.audience?.includes(me) && !handled.read.includes(me)) handled.read.push(me)
           s.requests = s.requests.filter((u) => u.id !== r.id)
           break
         }

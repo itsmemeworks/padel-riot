@@ -28,7 +28,7 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 ## Get your squad online
 
-**Organising the next game?** [Create a squad on Cloud](https://cloud.padelriot.app/#create) in your browser. Name the squad, choose your court time zone and save your organiser recovery link privately. Send **only the squad invite** to your mates. Match each nickname and four-digit code before approving. [See the first-match guide](docs/organiser.md).
+**Organising the next game?** [Create a squad on Cloud](https://cloud.padelriot.app/#create) in your browser. Name the squad, choose your court time zone and save your organiser recovery link privately. Send **only the squad invite** to your mates. Approve friends in **Notifications**. Unsure who it is? Check their four digits privately first. [See the first-match guide](docs/organiser.md).
 
 **Invited by a mate?** Open their private link or [paste their message](https://cloud.padelriot.app/#app) for a Cloud squad. If they host their own copy, use the address they sent you. Already signed in? [Open Cloud](https://cloud.padelriot.app/).
 

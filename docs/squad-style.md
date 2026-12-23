@@ -18,7 +18,7 @@ Only use photos, voices and artwork the group has permission to share. The host 
 
 ### Starter photos
 
-Turn on **Profile photos** in the house rules with the group’s agreement. In **Club colours**, pair a photo with the exact nickname the player will use. Check each person’s four-digit code privately before approving them. Anyone can type a nickname.
+Turn on **Profile photos** in the house rules with the group’s agreement. In **Club colours**, pair a photo with the exact nickname the player will use. Anyone can type a nickname. If unsure, check the four digits privately before approval.
 
 - A matching approved player receives the photo once. Existing photos and a player’s decision to remove a photo take priority. Names ignore letter case.
 - Until a matching approval, only the organiser sees that starter photo in the app. Remove unused ones from the editor.

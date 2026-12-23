@@ -2348,5 +2348,19 @@
   "Retry connection": "Réessayer la connexion",
   "Teams to be confirmed": "Équipes à confirmer",
   "No matches saved on this device. Connect to see the latest.": "Aucun match enregistré sur cet appareil. Reconnecte-toi pour voir les nouveautés.",
-  "Showing saved matches. Changes and replies will be available when you reconnect.": "Voici les matchs enregistrés. Tu pourras les modifier et répondre dès que tu seras de nouveau en ligne."
+  "Showing saved matches. Changes and replies will be available when you reconnect.": "Voici les matchs enregistrés. Tu pourras les modifier et répondre dès que tu seras de nouveau en ligne.",
+  "Free to join": "Inscription gratuite",
+  "No automatic charges. After the beta, the four players on court each need a £1.49 monthly pass to record a score.": "Aucun prélèvement automatique. Après la bêta, pour enregistrer le score, chacun des quatre joueurs sur le terrain aura besoin d’un pass à 1,49 £ par mois.",
+  "The four players on court each need a £1.49 monthly pass to record a score.": "Pour enregistrer le score, chacun des quatre joueurs sur le terrain doit avoir un pass à 1,49 £ par mois.",
+  "{0} asked to join.": "{0} a demandé à rejoindre le groupe.",
+  "{0} wants in": "{0} veut vous rejoindre",
+  "Not sure it’s them?": "Un doute sur son identité ?",
+  "Ask them for their four digits in a private chat. Only approve if they match.": "Demande-lui ses quatre chiffres en privé. N’accepte que s’ils correspondent.",
+  "Send the link to your group. Only approve people you recognise.": "Envoie le lien au groupe. N’accepte que les personnes que tu reconnais.",
+  "Approve friends here or in Notifications. If you’re unsure, check their code privately first.": "Accepte tes amis ici ou dans Notifications. En cas de doute, vérifie d’abord leur code en privé.",
+  "The squad opens automatically once you’re approved.": "Le groupe s’ouvrira tout seul dès que ta demande sera acceptée.",
+  "Show my code": "Voir mon code",
+  "Share the invite in your group chat. Approve friends here or in Notifications.": "Partage l’invitation dans la discussion du groupe. Accepte tes amis ici ou dans Notifications.",
+  "Pick a nickname and I’ll let you in.": "Choisis un pseudo et je te fais entrer.",
+  "Hide": "Masquer"
 }
