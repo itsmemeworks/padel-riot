@@ -83,6 +83,47 @@ That’s it. The person who usually replies “might be able to” now has two a
 
 **Only the group invite goes in the group chat.** It lasts 48 hours unless replaced or cancelled. A request needs approval before the player can see matches.
 
+## Back up your squad
+
+**After a match night and before every upgrade**, take a copy of D1. If you play most days, do it daily. Keep several dated copies in private encrypted storage away from the original account. Save the matching app version, settings and Worker secrets separately. A results CSV leaves out things such as members, chat and photos.
+
+### Save a copy
+
+1. In the Cloudflare dashboard, open your Worker or Pages project. Under **Bindings**, note the exact D1 database name and ID next to `DB`. Pick a quiet time and ask everyone to pause edits during the copy.
+2. On a trusted computer with [Node.js 24](https://nodejs.org/) installed, open a terminal in a new private folder **outside** your code and website. Run the commands below. Replace `my-club` with the database name and use today’s date for the filename. Check the account and database ID before exporting.
+
+```sh
+npx wrangler login
+npx wrangler whoami
+npx wrangler d1 list
+npx wrangler d1 export my-club --remote --output=squad-2026-12-23.sql
+```
+
+Check Wrangler reports success and the file has content. Keep it private. It can contain chat, photos, device records and push details. Never paste it into support, attach it to an issue or add it to a repository. Remove temporary copies once you have checked the encrypted backup.
+
+### Practise a restore
+
+Rehearse this before relying on the backup and after major updates. Use only the full export you created. Large rows, especially sound clips, can exceed [D1’s SQL statement limit](https://developers.cloudflare.com/d1/platform/limits/). Save a copy of [prepare-d1.mjs](../scripts/prepare-d1.mjs) next to the export. Open that file on GitHub and click **Download raw file**. This small tool runs offline and writes a separate file with shorter statements.
+
+```sh
+node prepare-d1.mjs squad-2026-12-23.sql ready.sql
+```
+
+Continue only if it says “Ready for a restore rehearsal”. Treat both files as private. Use a new output filename each time. The commands below create a **new database** in your account. Choose an unused name. Leave your live app connected to its original database.
+
+```sh
+npx wrangler d1 create my-club-rehearsal
+npx wrangler d1 execute my-club-rehearsal --remote --file=ready.sql
+npx wrangler d1 execute my-club-rehearsal --remote --command="SELECT (SELECT COUNT(*) FROM riot_groups) AS squads, (SELECT COUNT(*) FROM riot_matches) AS matches, (SELECT COUNT(*) FROM riot_chats) AS chats, (SELECT COUNT(*) FROM riot_photos) AS photos"
+```
+
+- Import into an empty database. The file includes the tables. Check the name and new ID at the confirmation prompt. If any part fails, stop. Keep your original database and backup. Check [Cloudflare’s import limits](https://developers.cloudflare.com/d1/best-practices/import-export-data/) before retrying with a fresh empty database.
+- Compare the counts with the original at the time of export by running the last command with `my-club`. A chat row represents a match thread. Keep the test copy disconnected from public URLs, scheduled jobs and push delivery. Remove the test copy in D1 after verifying its ID.
+- For a **real recovery**, stop edits first. Import into another empty D1 database, check the counts and use the matching version of the app. Review changes since the backup, especially devices or members you removed and data you deleted. Restoring an old copy can bring them back. Resolve those changes before restoring access.
+- Change the production `DB` binding to the recovered database. For a project managed in code, update the database name and ID there too. Republish the matching app at the same address, with its existing secrets. Check your organiser profile, the latest saved match and a message. If setup appears or data is missing, stop and switch the binding back to the original database. Do not start another squad.
+
+For a recent mistake, [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) can also roll a whole database back within its retention window. Take a fresh copy before using it. The local Node snapshot commands are for a separate hosting option.
+
 ## Troubleshooting
 
 - **Can’t find the app after upload.** Choose Cloudflare Pages for the browser ZIP. Keep the ZIP intact. A generic static file upload or the source ZIP won’t run the app.

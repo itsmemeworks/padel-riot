@@ -9,7 +9,7 @@ import { createServer } from 'node:net'
 import { createHash } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 const tmp = mkdtempSync(join(tmpdir(), 'riot-worker-'))
-const state = join(tmp, 'd1')
+const state = join(tmp, '.wrangler', 'state')
 const envFile = join(tmp, '.env')
 const workerSetup = join(tmp, 'worker-secrets.json')
 let secret
@@ -62,12 +62,15 @@ try {
   assert.ok(push.privateKey && push.publicKey && push.subject === 'https://beta.example.org')
   secret = second.key
   // Use only the hash for the emulator. No real push subscriptions or calls.
-  const start = async (state, vars) => {
+  const stopWorker = async () => {
     if (worker && worker.exitCode == null) {
       const stop = once(worker, 'exit')
       worker.kill('SIGTERM')
       await stop
     }
+  }
+  const start = async (state, vars) => {
+    await stopWorker()
     writeFileSync(
       envFile,
       Object.entries(vars)
@@ -211,6 +214,32 @@ try {
   const clips = (await api(undefined, 200, entrant.session, audioQuery)).json.audio
   assert.equal(clips.length, 8)
   assert.equal(clips[0] === kit.audio[0], true)
+  // Restore into empty, isolated storage. Never use a live account for this rehearsal.
+  await stopWorker()
+  const dump = join(tmp, 'squad.sql')
+  const restored = join(tmp, 'rehearsal')
+  // Local export uses the config directory's .wrangler/state, even for tests.
+  const localConfig = join(tmp, 'wrangler.jsonc')
+  writeFileSync(localConfig, readFileSync('wrangler.jsonc'))
+  const localD1 = (command, ...args) =>
+    execFileSync(process.execPath, [cli, 'd1', command, 'DB', '--local', ...args], {
+      stdio: 'pipe',
+      env,
+    })
+  localD1('export', '--config', localConfig, '--output', dump)
+  assert.ok(statSync(dump).size > 0)
+  const prepared = join(tmp, 'ready.sql')
+  execFileSync(process.execPath, ['scripts/prepare-d1.mjs', dump, prepared], { stdio: 'pipe', env })
+  localD1('execute', '--persist-to', restored, '--file', prepared)
+  await start(restored, { RIOT_SETUP_HASH: second.config.RIOT_SETUP_HASH })
+  const recovered = (await api(undefined, 200, owner.session, query)).json.board
+  assert.equal(recovered.group.id, group)
+  assert.equal(recovered.group.games.length, 1)
+  assert.equal(recovered.group.games[0].id, game)
+  const fromPlayer = (await api(undefined, 200, entrant.session, updates + '&focus=' + game)).json
+  assert.equal(fromPlayer.board.group.games[0].messages[0].text, 'See you on court')
+  assert.deepEqual((await api(undefined, 200, entrant.session, audioQuery)).json.audio, clips)
+  console.log('Restored a local D1 export with both members, their match, chat and clips.')
   // Start over with separate storage. Exercise both fresh-install paths and a code change.
   const fresh = join(tmp, 'fresh')
   await start(fresh, { RIOT_SETUP_CODE: 'short' })
