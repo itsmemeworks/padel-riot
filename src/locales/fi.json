@@ -2339,5 +2339,9 @@
   "Up from #{0} to #{1}": "Nousi sijalta {0} sijalle {1}",
   "Back to Home": "Takaisin etusivulle",
   "Remind me on Home": "Muistuta etusivulla",
-  "Save your private link": "Tallenna yksityinen linkkisi"
+  "Save your private link": "Tallenna yksityinen linkkisi",
+  "Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.": "Ilmoittaudu varalle. Vastausaika on tauolla klo 22–8 ryhmän aikaa.",
+  "Check the match for your turn on standby.": "Katso ottelusta, milloin on sinun vuorosi varapelaajana.",
+  "No takers yet. First to accept gets the place.": "Paikka on vielä vapaa. Nopein hyväksyjä pääsee mukaan.",
+  "You get another chance if nobody takes it.": "Saat uuden mahdollisuuden, jos kukaan ei ota paikkaa."
 }

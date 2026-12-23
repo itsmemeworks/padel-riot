@@ -2,6 +2,8 @@ import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { make } from './host.js'
 import { HOUR, kickoff } from '../shared/model.js'
+import { view } from '../server/mobile.js'
+import { nextChange } from '../shared/clock.js'
 import { windowFor, windowMs } from '../shared/standby.js'
 import { verifyRecords } from '../shared/rotation.js'
 const date = {
@@ -14,10 +16,15 @@ const date = {
   timeZone: 'Europe/London',
 }
 const at = kickoff(date) - 4 * HOUR
-async function prepare(h: ReturnType<typeof make>, cup = false, cutoff: 0 | 30 | 60 = 0) {
+async function prepare(
+  h: ReturnType<typeof make>,
+  cup = false,
+  cutoff: 0 | 30 | 60 = 0,
+  booking = date,
+) {
   const { members, admin } = await h.squad(7)
   if (cup) await admin.act({ type: 'cup', title: 'Winter', format: 'mini' })
-  const game = (await admin.act({ type: 'book', booking: date })).game!
+  const game = (await admin.act({ type: 'book', booking })).game!
   const clients: Record<string, typeof admin> = {}
   for (const c of members) {
     const reply = await c.act({ type: 'answer', game, yes: true })
@@ -235,5 +242,109 @@ test('a locked friendly cannot be rescheduled and an existing Cup result cannot 
     } finally {
       h.db.close()
     }
+  }
+})
+
+test('night withdrawal holds the first place until breakfast, including the short and long nights', async () => {
+  for (const [before, day, expected] of [
+    ['2026-11-06T01:00Z', '2026-11-06', '2026-11-06T08:30Z'],
+    ['2027-03-27T21:50Z', '2027-03-28', '2027-03-28T07:20Z'],
+    ['2027-10-30T20:50Z', '2027-10-31', '2027-10-31T08:20Z'],
+  ]) {
+    const h = make()
+    try {
+      h.advance(Date.parse(before) - h.rt.now!())
+      const { game, slots, clients, get, waiting, bench } = await prepare(h, false, 0, { ...date, day })
+      for (const c of bench) await c.act({ type: 'standby', game, willing: true })
+      await clients[slots[0]].act({ type: 'answer', game, yes: false })
+      const open = windowFor(await get(), Date.parse(before))!
+      assert.equal(open.until, Date.parse(expected))
+      h.advance(open.until - Date.parse(before) - 60000)
+      const renewed = windowFor(await get(), h.rt.now!())!
+      assert.equal(renewed.id, waiting[0])
+      await bench[0].act({ type: 'acceptReserve', game, offer: renewed.key })
+      assert.equal((await get()).slots[0], waiting[0])
+    } finally {
+      h.db.close()
+    }
+  }
+})
+test('a vacancy several days out gives the first willing reserve an hour, even after another opts in', async () => {
+  const h = make()
+  try {
+    const { game, slots, clients, get, waiting, bench } = await prepare(h, false, 0, {
+      ...date,
+      day: '2026-11-08',
+    })
+    await bench[1].act({ type: 'standby', game, willing: true })
+    await clients[slots[1]].act({ type: 'answer', game, yes: false })
+    h.advance(HOUR / 2)
+    await bench[0].act({ type: 'standby', game, willing: true })
+    const mine = windowFor(await get(), h.rt.now!())!
+    assert.equal(mine.id, waiting[1])
+    assert.equal(mine.until, at + HOUR)
+    assert.equal(windowFor(await get(), at + HOUR)?.id, waiting[0])
+  } finally {
+    h.db.close()
+  }
+})
+test('after everyone misses, the first willing reserve to accept wins one place. Declining opts out', async () => {
+  const h = make()
+  try {
+    const { game, slots, clients, get, bench, waiting } = await prepare(h)
+    for (const c of bench) await c.act({ type: 'standby', game, willing: true })
+    await clients[slots[0]].act({ type: 'answer', game, yes: false })
+    await bench[2].act({ type: 'standby', game, willing: false })
+    const accept = { type: 'acceptReserve' as const, game, offer: (await get()).reserve!.offer!.key }
+    h.advance(windowMs)
+    await bench[0].act(accept, 400)
+    h.advance(windowMs)
+    await bench[2].act(accept, 400)
+    const replies = await Promise.allSettled([bench[0].act(accept), bench[1].act(accept)])
+    assert.equal(replies.filter((r) => r.status === 'fulfilled').length, 1)
+    const m = await get()
+    assert.ok([waiting[0], waiting[1]].includes(m.slots[0]))
+    assert.equal(m.reserve!.offer, undefined)
+    assert.equal(m.records.filter((r) => r.kind === 'replacement').length, 2)
+  } finally {
+    h.db.close()
+  }
+})
+
+test('the shared clock and mobile views wake former and future reserves, even with a court abroad', async () => {
+  const h = make()
+  try {
+    const { game, slots, clients, bench, get } = await prepare(h, false, 0, {
+      ...date,
+      day: '2026-11-06',
+      timeZone: 'Asia/Tokyo',
+      time: '22:00',
+    })
+    h.advance(13 * HOUR)
+    for (const c of bench) await c.act({ type: 'standby', game, willing: true })
+    await clients[slots[2]].act({ type: 'answer', game, yes: false })
+    const snapshot = async (i: number) =>
+      view((await bench[i].get()).board!).matches.find((m) => m.id === game)!.standby!
+    const breakfast = Date.parse('2026-11-06T08:30:00Z')
+    assert.equal(windowFor(await get(), h.rt.now!())!.until, breakfast)
+    assert.equal((await snapshot(0)).until, '17:30')
+    assert.equal((await snapshot(1)).next, '17:30')
+    h.advance(breakfast - h.rt.now!())
+    const elapsed = await snapshot(0)
+    assert.equal(elapsed.key, undefined)
+    assert.equal(elapsed.queued, true)
+    assert.equal(nextChange((await bench[0].get()).board!.group, breakfast), breakfast + windowMs)
+    assert.equal(elapsed.refresh, windowMs)
+    await bench[1].act({ type: 'standby', game, willing: false })
+    assert.equal((await snapshot(0)).key, undefined)
+    assert.ok((await snapshot(2)).key)
+    h.advance(windowMs)
+    assert.equal((await snapshot(0)).shared, true)
+    assert.equal((await snapshot(2)).shared, true)
+    assert.equal((await snapshot(1)).key, undefined)
+    await bench[0].act({ type: 'acceptReserve', game, offer: (await snapshot(0)).key! })
+    assert.equal((await get()).slots[2], (await bench[0].get()).board!.me)
+  } finally {
+    h.db.close()
   }
 })

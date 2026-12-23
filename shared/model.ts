@@ -64,7 +64,7 @@ export type ReservePlan = {
   cutoff: number
   willing: ID[]
   passed?: ID[]
-  offer?: { key: ID; at: number; queue: ID[] }
+  offer?: { key: ID; at: number; queue: ID[]; ends?: number[] }
 }
 export type Substitution = {
   id: ID

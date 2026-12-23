@@ -2339,5 +2339,9 @@
   "Up from #{0} to #{1}": "Från plats {0} till {1}",
   "Back to Home": "Tillbaka till start",
   "Remind me on Home": "Påminn mig på startsidan",
-  "Save your private link": "Spara din privata länk"
+  "Save your private link": "Spara din privata länk",
+  "Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.": "Anmäl dig som reserv. Svarstiden pausas mellan 22.00 och 08.00 i gruppens tidszon.",
+  "Check the match for your turn on standby.": "Öppna matchen för att se när det är din tur som reserv.",
+  "No takers yet. First to accept gets the place.": "Ingen har tackat ja än. Först till kvarn får platsen.",
+  "You get another chance if nobody takes it.": "Du får en ny chans om ingen tackar ja."
 }
