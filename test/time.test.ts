@@ -135,7 +135,7 @@ test('squad calendar controls the new year while away games retain their own dat
   assert.equal(localTime(now, g.settings.timeZone).day, '2026-12-31')
 })
 
-test('organiser changes defaults without moving matches and the archive deduplicates by instant', async () => {
+test('organiser changes defaults without moving matches and the archive deduplicates by instant and court', async () => {
   const { squad, db } = make()
   try {
     const {
@@ -161,7 +161,13 @@ test('organiser changes defaults without moving matches and the archive deduplic
     assert.equal(m.timeZone, 'Europe/Madrid')
     assert.equal(m.starts, at('2027-06-01T17:00Z'))
     assert.match(second.board!.group.notices[0].title, /19:00 · Madrid/)
-    await admin.act({ type: 'book', booking: { ...match, time: '20:00' } }, 400)
+    // At 20:00 in Madrid, court 3 is occupied by the 19:00 UK match.
+    await admin.act({ type: 'book', booking: { ...match, time: '20:00', court: '3' } }, 400)
+    const parallel = await admin.act({ type: 'book', booking: { ...match, time: '20:00' } })
+    assert.equal(
+      parallel.board!.group.games.filter((x) => x.starts === at('2027-06-01T18:00Z')).length,
+      2,
+    )
     await admin.act({ type: 'edit', game: id, booking: { ...match, time: '18:00' } }, 400)
     await mate.act({ type: 'book', booking: { ...match, time: '17:00', timeZone: 'UTC' } }, 400)
     const late = await admin.act({ type: 'book', booking: { ...fold, later: true } })

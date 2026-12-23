@@ -29,12 +29,45 @@ export function rematch(m: Booking, now: number): Booking {
   if (day === today && (possibleStarts(b)[0] ?? 0) <= now) b.day = shift(day, 7)
   return b
 }
-export function conflict(g: Group, b: Booking, exclude?: string): Game | undefined {
+type Court = Pick<Booking, 'court' | 'venue'> & { secondCourt?: string }
+const canonical = (value: string) => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase()
+
+// A linked booking holds both names until it splits. An unnamed court
+// still conflicts at the same venue so the same booking cannot slip in twice.
+export function sameCourt(a: Court, b: Court) {
+  if (canonical(a.venue) !== canonical(b.venue)) return false
+  const left = [a.court, a.secondCourt].map((v) => canonical(v || ''))
+  return (
+    !left[0] ||
+    !canonical(b.court) ||
+    [b.court, b.secondCourt].some((v) => v && left.includes(canonical(v)))
+  )
+}
+export function conflict(
+  g: Group,
+  b: Booking & { secondCourt?: string; starts?: number },
+  exclude?: string,
+): Game | undefined {
   const ref = playtomicKey(b.link)
-  const at = possibleStarts(b)[b.later ? 1 : 0]
+  const at = b.starts ?? possibleStarts(b)[b.later ? 1 : 0]
   return g.games.find(
     (m) =>
-      !m.cancelled && m.id !== exclude && ((ref && playtomicKey(m.link) === ref) || m.starts === at),
+      !m.cancelled &&
+      m.id !== exclude &&
+      ((ref && playtomicKey(m.link) === ref) || (m.starts === at && sameCourt(m, b))),
+  )
+}
+
+// A linked session has one RSVP list. Independent bookings have separate
+// lists, even if the club and the wall clock time are the same.
+export function otherCourt(g: Group, m: Game, ids: string[]) {
+  return g.games.find(
+    (peer) =>
+      !peer.cancelled &&
+      peer.starts === m.starts &&
+      peer.id !== m.id &&
+      m.session?.other !== peer.id &&
+      ids.some((id) => id && (peer.slots.includes(id) || (!peer.score && peer.answers[id]))),
   )
 }
 export const openPolls = (g: Group, now: number) =>

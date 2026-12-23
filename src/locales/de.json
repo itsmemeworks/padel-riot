@@ -2377,5 +2377,6 @@
   "Choose the pairs that played. This locks the teams for a friendly. A player on court can then enter the score.": "Wähle die Paare, die gespielt haben. Damit stehen die Teams für ein Freundschaftsspiel fest. Wer mitgespielt hat, kann dann das Ergebnis eintragen.",
   "Choose a different player for each place.": "Wähle für jeden Platz eine andere Person.",
   "{0} recorded who played on {1} at {2}.": "{0} hat eingetragen, wer am {1} um {2} gespielt hat.",
-  "The organiser can confirm who played. Then one of the players can enter the score.": "Die Spielleitung kann bestätigen, wer gespielt hat. Danach kann jemand aus den Teams das Ergebnis eintragen."
+  "The organiser can confirm who played. Then one of the players can enter the score.": "Die Spielleitung kann bestätigen, wer gespielt hat. Danach kann jemand aus den Teams das Ergebnis eintragen.",
+  "A player is already in another match at this time.": "Jemand spielt um diese Zeit schon in einem anderen Match."
 }

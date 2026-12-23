@@ -2377,5 +2377,6 @@
   "Choose the pairs that played. This locks the teams for a friendly. A player on court can then enter the score.": "Välj paren som spelade. Då låses lagen för en vänskapsmatch. Sedan kan någon som spelade lägga in resultatet.",
   "Choose a different player for each place.": "Välj olika spelare för varje plats.",
   "{0} recorded who played on {1} at {2}.": "{0} har registrerat vilka som spelade {1} kl. {2}.",
-  "The organiser can confirm who played. Then one of the players can enter the score.": "Arrangören kan bekräfta vilka som spelade. Sedan kan någon av spelarna lägga in resultatet."
+  "The organiser can confirm who played. Then one of the players can enter the score.": "Arrangören kan bekräfta vilka som spelade. Sedan kan någon av spelarna lägga in resultatet.",
+  "A player is already in another match at this time.": "Någon spelar redan en annan match då."
 }

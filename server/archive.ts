@@ -123,7 +123,7 @@ export async function loadDeparture(store: Store, g: Group, id: string) {
 const isThread = (a: Action) =>
   ['post', 'erase', 'seen', 'reportPost'].includes(a.type) || (a.type === 'react' && !!a.message)
 const isDraw = (a: Action) =>
-  ['answer', 'lock', 'pair', 'acceptReserve', 'confirmSwap', 'swap'].includes(a.type)
+  ['answer', 'lock', 'played', 'pair', 'acceptReserve', 'confirmSwap', 'swap'].includes(a.type)
 // No scans of finished seasons for booking, import, score or Cup changes.
 // Reuse the normal rules with just the possible conflicts and current Cup.
 export async function loadForChange(store: Store, g: Group, a: Action, at: number) {
@@ -162,6 +162,7 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
     : undefined
   const rows = await store.lookup(g.id, {
     game,
+    simultaneous: a.type === 'played' || a.type === 'lock' || (a.type === 'answer' && a.yes),
     times: bookings.map((b) =>
       kickoff(a.type === 'edit' ? editedBooking(b, prior) : courtBooking(b, g.settings.timeZone)),
     ),

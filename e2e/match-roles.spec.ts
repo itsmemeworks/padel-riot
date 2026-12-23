@@ -206,3 +206,41 @@ test('a two-player booking explains disabled chat, then opens it for both withou
     await s.cleanup()
   }
 })
+
+test('separate bookings at one time keep distinct court pages and guard both court names', async ({
+  browser,
+  page,
+}) => {
+  const s = await players(browser, page, 8)
+  try {
+    const first = await s.act(0, { type: 'book', booking: s.booking })
+    await s.via(0, 'book')
+    await page.locator('.booking-page input[type=date]').fill(s.booking.day)
+    await page.locator('.booking-page input[type=time]').fill(s.booking.time)
+    await page.getByPlaceholder('Club name').fill(s.booking.venue)
+    const court = page.getByPlaceholder('Court 2', { exact: true })
+    const book = page.getByRole('button', { name: 'Add match & ask the squad' })
+    await court.fill('WEST')
+    await expect(book).toBeDisabled()
+    await court.fill('East')
+    await expect(book).toBeEnabled()
+    const both = page.getByRole('switch', { name: /Two courts/ })
+    await both.click()
+    await page.getByLabel('Second court', { exact: true }).fill('West')
+    await expect(book).toBeDisabled()
+    await both.click()
+    await fits(page)
+    await book.click()
+    await expect.poll(async () => (await s.get()).group.games.length).toBe(2)
+    const g = (await s.get()).group
+    const east = g.games.find((m) => m.court === 'East')!
+    expect(east.starts).toBe(g.games.find((m) => m.id === first.game)!.starts)
+    expect(east.session).toBeUndefined()
+    await expect(page).toHaveURL(s.paths + 'match/' + east.id)
+    await expect(page.getByText(/Harbour · East/).first()).toBeVisible()
+    await page.goto(s.paths + 'match/' + first.game)
+    await expect(page.getByText(/Harbour · West/).first()).toBeVisible()
+  } finally {
+    await s.cleanup()
+  }
+})

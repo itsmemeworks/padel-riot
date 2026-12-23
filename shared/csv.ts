@@ -1,4 +1,5 @@
 import Papa from 'papaparse'
+import { sameCourt } from './schedule.js'
 import {
   active,
   zone,
@@ -76,7 +77,14 @@ export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
   )
   requireOK(rows.length > 0 && rows.length <= 100, 'Add between 1 and 100 rows.')
   const people = active(g)
-  const starts = new Set(g.games.filter((m) => !m.cancelled).map((m) => m.starts))
+  type Entry = Pick<Game, 'venue' | 'court' | 'secondCourt' | 'slots'>
+  const starts = new Map<number, Entry[]>()
+  function add(start: number, m: Entry) {
+    const rows = starts.get(start) ?? []
+    rows.push(m)
+    starts.set(start, rows)
+  }
+  for (const m of g.games) if (!m.cancelled) add(m.starts, m)
   const links = new Set(
     g.games
       .filter((m) => !m.cancelled)
@@ -119,8 +127,11 @@ export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
       const start = kickoff(booking)
       requireOK(start <= now, 'This match hasn’t started.')
       const ref = playtomicKey(link)
-      requireOK(!starts.has(start) && !(ref && links.has(ref)), 'Duplicate match.')
-      starts.add(start)
+      const overlapping = starts
+        .get(start)
+        ?.some((m) => sameCourt(m, booking) || m.slots.some((id) => slots.includes(id)))
+      requireOK(!overlapping && !(ref && links.has(ref)), 'Duplicate match.')
+      add(start, { ...booking, slots })
       if (ref) links.add(ref)
       return item
     } catch (e) {
