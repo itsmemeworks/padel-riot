@@ -4,9 +4,9 @@
 
 Only the organiser needs Cloudflare. Your friends just need a link and a nickname. One installation runs one squad of 4–16 players, with your chosen time zone for bookings.
 
-**[Try the five steps](https://padelriot.app/#install/practice)** with fictional players. No invites go out. **Back to setup** takes you to the Cloudflare installer. From the demo, you can also practise under **Squad → Admin → Try organiser setup**.
+**[Try the organiser setup](https://padelriot.app/#install/practice)** with fictional players. No invites go out. **Back to setup** takes you to the Cloudflare installer. From the demo, you can also practise under **Squad → Admin → Try organiser setup**.
 
-![A live preview of the Thursday Club alongside the organiser’s squad size and venue choices.](screens/setup.png)
+![Practice invitation and optional settings alongside the Tuesday Smashers squad pass.](screens/setup.png)
 
 **Got the organiser kit?** Extract it on your computer, open **START HERE.html**, then choose **Practise first** or **Set up on Cloudflare**. The practice squad stays on your device. The installer creates the smaller ZIP that goes to Cloudflare.
 
@@ -31,7 +31,7 @@ Open **Padel Riot Cloudflare** in a browser on your computer, or choose **Self-h
 1. **Save the code.** Copy the setup code to a password manager. Download the app ZIP and keep the installer tab open. The ZIP contains a way to check the code. It never contains the code itself. A reload creates a new pair. If you saved both, choose **I already have a ZIP and code** to resume the guide using the originals. The unlock screen shows the ZIP filename so you can check it matches.
 2. **Upload.** In [Cloudflare](https://dash.cloudflare.com/), open **Workers & Pages → Create application** and choose **Pages → Drag and drop your files**. Give the project a public-facing name, upload the unopened ZIP and deploy. Keep the new project open.
 3. **Add storage.** Create a fresh D1 database in the same account. Back in the Pages project’s **Production** settings, choose **Bindings → Add → D1 database**. Enter **DB** in capitals for the variable name, choose your new database and save. Make a new production deployment with **the same ZIP** so the connection takes effect.
-4. **Open the main address** ending in `.pages.dev`. Use the production address each time. Enter the private setup code and follow [the five steps](#the-five-steps).
+4. **Open the main address** ending in `.pages.dev`. Use the production address each time. Enter the private setup code and follow [the setup guide](#from-setup-to-invite).
 
 Cloudflare supports a bundled `_worker.js` in a [Pages direct upload](https://developers.cloudflare.com/pages/get-started/direct-upload/). The [database connection](https://developers.cloudflare.com/pages/functions/bindings/#d1-databases) takes effect on redeploy. The installer checks for unrelated tables and sets up the Padel Riot tables in one transaction. Keep the database for Production only. Never point a preview at it.
 
@@ -62,13 +62,15 @@ Reopen the launcher in the **same folder** on the same computer. It can resume a
 
 The installation record lives under `~/.local/share/padel-riot/` in a folder identified by the original checkout path. It holds the account and database IDs, the address and the first-use key. The launcher forgets that key when it next sees a claimed club. Keep the record private. The launcher uses a separate temporary login directory, attempts sign-out even after an error and removes its temporary files. Check your Cloudflare profile if the computer shut down mid-installation or sign-out was interrupted.
 
-## The five steps
+## From setup to invite
 
-1. **Squad** — Choose a name and your nickname. You become the organiser.
-2. **Court** — Set the maximum squad size including yourself, choose the usual court time zone and add the venue if you like. The app shows how many players rotate out if everyone can play.
-3. **Rules** — Decide whether to enable chat, profile photos and uploading past results. All three switches start off. Initially only you can add history.
-4. **Recovery** — Save your organiser recovery link privately. If the page refreshes before you save, you can replace the link from this screen. A replacement invalidates the previous link.
-5. **Invite** — Optionally choose [Squad style](squad-style.md) to import a private pack or make one from scratch. Create a separate invite and use **Copy for WhatsApp** or **Share invite**. People pick a nickname. Approve people you recognise in **Notifications**. If unsure, check their four digits privately first. Choose **Add first match** to paste a booking.
+1. **Name your squad.** Add your own nickname. You become the organiser.
+2. **Save your recovery link privately.** Use a password manager. If you skip this, Home keeps a reminder. Replacing a lost link makes the original stop working.
+3. **Create a group invite.** Use **Share invite** or **Copy message**. Approve friends you recognise in **Notifications**. If you’re unsure, check their four digits privately first.
+
+**Finish setting up** sits below the invite. Self-hosted squads start with eight places. You can change this to 4–16, change the time zone from the one on your device and add your usual venue. Chat and profile photos start on. Anyone with a valid invite can see the current photos, so check with your group before sharing. Only organisers can add past results by default. Usage counts stay off unless you choose to share them.
+
+Open [Squad style](squad-style.md) to add your own colours, badge and catchphrases or import a private pack. Choose **Add first match** to paste a booking.
 
 That’s it. The person who usually replies “might be able to” now has two actual buttons.
 
@@ -97,7 +99,7 @@ That’s it. The person who usually replies “might be able to” now has two a
 2. **[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot).** Choose **New GitHub connection** or **New GitLab connection** if your account isn’t linked. Tick **Create private Git repository** and give your project a unique name. If you prefer to avoid a Git connection, use the [desktop installer](#automatic-setup).
 3. **Choose your database.** Under **Select D1 database**, pick **+ Create new**. Keep the suggested location. Paste your code into **RIOT_SETUP_CODE** and leave **RIOT_INSTALL** set to `single`.
 4. **Check and deploy.** Keep the build and deploy commands (`npm run build` and `npm run deploy`). Turn off **Enable Preview builds**. You only need your main site for a squad. Choose **Deploy**.
-5. **Open the site.** Once the build finishes, choose **Visit** and paste the same code. Follow [the five steps](#the-five-steps). Bookmark your site so you can get back to it without running the installer again.
+5. **Open the site.** Once the build finishes, choose **Visit** and paste the same code. Follow [the setup guide](#from-setup-to-invite). Bookmark your site so you can get back to it without running the installer again.
 
 The [Deploy button](https://developers.cloudflare.com/workers/platform/deploy-buttons/) copies this project into your Git account. Cloudflare connects that copy to your Worker. Review changes in your copy before pushing to its production branch.
 

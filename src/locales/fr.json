@@ -2368,5 +2368,9 @@
   "While you wait": "En attendant",
   "Tell me when I’m in": "Préviens-moi dès que j’y suis",
   "Approval alert on · Turn off": "Alerte activée · Désactiver",
-  "One alert on this device. Match alerts stay off.": "Une seule alerte sur cet appareil. Les alertes de match restent désactivées."
+  "One alert on this device. Match alerts stay off.": "Une seule alerte sur cet appareil. Les alertes de match restent désactivées.",
+  "Finish setting up": "Terminer la configuration",
+  "Squad size, court time and house rules": "Taille du groupe, heure du terrain et règles",
+  "Open your new address and enter the code. Name your squad, save your private link and invite your mates.": "Ouvre ta nouvelle adresse et saisis le code. Donne un nom au groupe, garde ton lien privé et invite tes potes.",
+  "Yes. One organiser names the squad and the rest join by invite. Try it here with sample players.": "Oui. Une personne nomme le groupe et les autres le rejoignent sur invitation. Essaie ici avec des joueurs fictifs."
 }

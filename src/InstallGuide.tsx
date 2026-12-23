@@ -124,7 +124,7 @@ export function InstallGuide({ practice = false }: { practice?: boolean }) {
             Users,
             tr('Invite the group'),
             tr(
-              'Open your new address and enter the code. Name the squad, set the rules and send the group invite.',
+              'Open your new address and enter the code. Name your squad, save your private link and invite your mates.',
             ),
           ],
         ] as const)

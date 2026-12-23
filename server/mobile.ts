@@ -288,6 +288,8 @@ export function view(
     revision,
     capacity: g.settings.capacity,
     hasBackup: board.hasBackup,
+    recoveryReminder: g.owner === me ? board.recoveryReminder : undefined,
+    historyOpen: g.owner === me ? g.settings.history : undefined,
     host: board.host,
     space: board.space,
     archiveBudget: board.archiveBudget,

@@ -664,7 +664,7 @@ body:has(.app.day) {
 .day .setup-track i::after {
   background: var(--accent);
 }
-.day .setup-pricing span {
+.day .setup-pricing:not(.setup-note) span {
   color: var(--stories-setup-pricing-day-text);
   background: var(--stories-setup-pricing-day-fill);
 }
@@ -722,7 +722,7 @@ body:has(.app.day) {
   max-width: 100%;
   border-radius: var(--radius-control);
 }
-.app .setup-pricing span {
+.app .setup-pricing:not(.setup-note) span {
   padding: var(--space-sm) var(--space-block);
 }
 .setup-content h1[tabindex='-1']:focus {

@@ -57,6 +57,11 @@ for (const singleInstall of [true, false]) {
         assert((await call(rt, p)).status >= 400)
         const board = (await call(rt, p, device)).value.club
         assert.equal(board.name, data.name)
+        const stamp = a.value.token.reminder
+        assert.ok(stamp)
+        assert.equal(board.recoveryReminder, stamp)
+        assert.equal(board.historyOpen, data.settings.history)
+        assert.ok(!JSON.stringify(board).includes(a.value.token.value))
         assert.equal(board.nativeAlerts, false)
         assert.equal(board.stats.rivals.length, 0)
         const preview = await call(rt, 'mobile', device, {
@@ -80,6 +85,32 @@ for (const singleInstall of [true, false]) {
         const android = await call(rt, p, member, undefined, 'Android')
         assert.equal(android.value.club.nickname, 'Jay')
         assert.equal(android.value.club.admin, false)
+        assert.equal(android.value.club.recoveryReminder, undefined)
+        assert.equal(android.value.club.historyOpen, undefined)
+        assert.ok(
+          (await call(rt, 'mobile', member, { op: 'savedRecovery', group, stamp }, 'Android')).status >=
+            400,
+        )
+        assert.equal(
+          (await call(rt, p, device, undefined, 'Android')).value.club.recoveryReminder,
+          stamp,
+        )
+        assert.equal(
+          (await call(rt, 'mobile', device, { op: 'savedRecovery', group, stamp })).status,
+          200,
+        )
+        assert.equal((await call(rt, p, device)).value.club.recoveryReminder, undefined)
+        const settings = { ...data.settings, history: true, venue: 'Court North' }
+        const save = {
+          op: 'action',
+          group,
+          revision: (await call(rt, p, device)).value.club.revision,
+          action: { type: 'prefs', name: data.name, settings },
+        }
+        assert.equal((await call(rt, 'mobile', device, save, 'Android')).status, 200)
+        const changed = (await call(rt, p, device)).value.club
+        assert.equal(changed.historyOpen, true)
+        assert.equal(changed.venue, 'Court North')
         assert.equal(
           (await call(rt, 'mobile', member, { op: 'eraseProfile', group, confirm: 'Jay' }, 'Android'))
             .value.signedOut,
