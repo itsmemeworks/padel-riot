@@ -148,6 +148,34 @@ test('every language fits a phone, tablet and desktop using only local web asset
   expect(requests).toEqual([])
 })
 
+test('the homepage fits under eight phone screens in all ten languages', async ({ page }) => {
+  const extra = await staticSite(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(website)
+  const select = page.locator(selector).first()
+  await expect(page.locator('.public-nav')).toBeVisible()
+  for (const id of ['draw', 'numbers', 'match-day', 'hosting'])
+    await expect(page.locator('#' + id)).toBeVisible()
+  await expect(page.locator('.lead a[href="#demo"]')).toBeVisible()
+  for (const code of Object.keys(languages)) {
+    await select.selectOption(code)
+    await expect(select).toHaveValue(code)
+    await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + code + '(-|$)', 'i'))
+    const size = await page.evaluate(async () => {
+      await document.fonts.ready
+      await new Promise(requestAnimationFrame)
+      return {
+        height: document.documentElement.scrollHeight,
+        width: document.documentElement.scrollWidth,
+      }
+    })
+    expect.soft(size.height, code).toBeLessThan(8 * 844)
+    expect.soft(size.width, code).toBeLessThanOrEqual(390)
+  }
+  expect(extra).toEqual([])
+})
+
 test('translated replay notes clear both teams and actions on short phones', async ({ page }) => {
   test.slow()
   await staticSite(page)

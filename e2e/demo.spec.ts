@@ -3,6 +3,13 @@ import { readFile } from 'node:fs/promises'
 function btn(p: Page | Locator, name: string | RegExp) {
   return p.getByRole('button', { name, exact: typeof name === 'string' })
 }
+async function sample(page: Page, target: string) {
+  const menu = btn(page, 'Navigation')
+  if (await menu.isVisible()) await menu.click()
+  await page.locator('.site-nav a[href="#' + target + '"]').click()
+  await expect(page.locator('#' + target)).toBeVisible()
+}
+
 test('landing examples run independently of a live clubhouse', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -102,6 +109,7 @@ test('landing examples run independently of a live clubhouse', async ({ page }) 
   await btn(page, 'Latest meeting').click()
   await expect(duel).toHaveValue('20')
   await expect(page.locator('.fight-person strong')).toHaveText(['11', '9'])
+  await sample(page, 'replay')
   const race = page.locator('.race-board')
   await race.scrollIntoViewIfNeeded()
   const scrub = page.getByRole('slider', { name: 'Rankings after match' })
@@ -115,13 +123,16 @@ test('landing examples run independently of a live clubhouse', async ({ page }) 
   await expect(scrub).toHaveValue('96')
   await btn(race, /Follow Jay/).click()
   await expect(page.locator('.star-line b')).toHaveText('Jay')
+  await page.locator('.site-foot a[href="#picks"]').click()
   await btn(page, '2–1').click()
   await btn(page, 'Reveal the result').click()
   await expect(page.getByRole('group', { name: 'Prediction result' }).getByRole('status')).toContainText(
     'Bang on! +5 pts',
   )
+  await sample(page, 'cup')
   await btn(page, 'Wrapped').click()
   await expect(page.locator('.end-poster')).toContainText('Maya & Jay')
+  await sample(page, 'faq')
   await page.getByText('What happens if eleven people say yes?').click()
   await expect(page.getByText(/On one court, four play and seven are reserves/)).toBeVisible()
   await expect(page.getByText(/eight play, with three on standby/)).toBeVisible()
@@ -280,11 +291,13 @@ test('reduced motion gives immediate draws, stable results and no automatic repl
   await btn(page, 'Play the draw').click()
   await expect(bench.locator('.cinema-title')).toHaveText(first!)
   await btn(dialog, 'Close draw').click()
+  await sample(page, 'replay')
   await page.locator('.sprint').scrollIntoViewIfNeeded()
   await expect(page.getByRole('slider', { name: 'Rankings after match' })).toHaveValue('96')
   await expect(page.locator('.phone-loop .film')).toHaveCount(0)
   await expect(btn(page, 'Pause highlights')).toBeHidden()
   await expect(btn(page, 'Pause page animations')).toBeHidden()
+  await sample(page, 'cup')
   await btn(page, 'Badges').click()
   await expect(page.locator('.streak-poster .medal-art')).toBeVisible()
 })

@@ -47,6 +47,13 @@ test('the public website keeps the demo local and opens the right project and in
   )
   await expect(page.locator('a[href="#app"],a[href="#create"]')).toHaveCount(0)
   const nav = page.locator('.public-nav')
+  const footerDemo = page.locator('.site-foot .btn[href="#demo"]')
+  if (await page.evaluate(() => matchMedia('(hover:hover)').matches)) {
+    const ink = await footerDemo.evaluate((a) => getComputedStyle(a).color)
+    await footerDemo.hover()
+    await expect(footerDemo).toHaveCSS('color', ink, { timeout: 1000 })
+    await page.evaluate(() => scrollTo(0, 0))
+  }
   const github = nav.getByRole('link', { name: 'GitHub', exact: true })
   const host = nav.getByRole('link', { name: 'Open app', exact: true })
   await expect(page.locator('.splash')).not.toContainText(/£|Self-host|Cloudflare|Free beta/)
@@ -94,15 +101,20 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(choices.locator('.host-future')).toContainText('four on court')
   await expect(choices.locator('.self-choice')).toContainText('4–16 players')
   await expect(choices.locator('.self-choice')).toContainText('You manage updates and backups.')
+  await choices.locator('.plan-examples summary').click()
   const examples = choices.locator('.plan-included a')
   await expect(examples).toHaveCount(16)
   for (const link of await examples.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')!))) {
-    if (!link.startsWith('#demo/')) await expect(page.locator(link)).toHaveCount(1)
+    if (!link.startsWith('#demo/')) {
+      await choices.locator('.plan-included a[href="' + link + '"]').click()
+      await expect(page.locator(link)).toBeVisible()
+    }
   }
   await examples.filter({ hasText: 'Team draws' }).click()
   await expect(page.locator('.draw-switch #teams')).toHaveAttribute('aria-pressed', 'true')
   await examples.filter({ hasText: 'Fair rotation' }).click()
   await expect(page.locator('.draw-switch #teams')).toHaveAttribute('aria-pressed', 'false')
+  await choices.locator('.plan-more summary').click()
   const comparison = choices.locator('.plan-comparison')
   await expect(comparison.locator('tbody tr')).toHaveCount(7)
   await expect(comparison).toContainText('Private support and replies in the app')
@@ -424,6 +436,7 @@ test('match-day links open working local examples, including early chat and a fr
   ] as const
   for (const [link, target] of routes) {
     await page.goto(website + '#match-day')
+    await page.locator('#match-day .proof-steps summary').click()
     await page.locator('#match-day a[href="#demo/' + link + '"]').click()
     await expect(page.locator(target).first()).toBeVisible()
     await expect(page).toHaveURL(website + '#demo/' + link)
@@ -447,7 +460,7 @@ test('a first player selection survives a slow language download with the correc
   const finn = replay.locator('.sprint-follow[aria-label*="Finn"]')
   try {
     await page.goto(website + 'es/#replay', { waitUntil: 'commit' })
-    await expect(page.locator('.weekend-grid input')).toHaveCount(9)
+    await expect(replay.locator('input.sprint-follow').first()).toBeVisible()
     await replay.locator('.sprint-follow[aria-label*="Ruby"]').click()
     await finn.click()
     await expect(finn).toBeChecked()
@@ -455,7 +468,8 @@ test('a first player selection survives a slow language download with the correc
   } finally {
     resume()
   }
-  await expect(page.locator('.weekend-grid button')).toHaveCount(9)
+  await expect(replay.locator('button.sprint-follow').first()).toBeVisible()
+  await expect(page.locator('.weekend-grid')).toHaveCount(0)
   await expect(replay.locator('.replay-profile a')).toHaveAttribute('href', '#demo/player/p1')
   await expect(finn).toHaveAttribute('aria-pressed', 'true')
   await expect(finn).toBeInViewport()
@@ -539,49 +553,57 @@ test('new samples fit in every supported language with the demo and live APIs id
     await page.locator('#find-time .weekend-grid button').nth(2).click()
     await expect(page.locator('.weekend-result')).toHaveAttribute('data-ready', 'true')
     await page.evaluate(() => document.fonts.ready)
-    for (const width of info.project.name === 'mobile' ? [320, 375, 430] : [743, 955, 1215, 1440]) {
-      await page.setViewportSize({ width, height: 850 })
-      // WebKit can report the old inner width during the first layout. As in
-      // the hero check, measure after paint and assert the requested size too.
-      const issues = await page.evaluate(async (width) => {
-        await document.fonts.ready
-        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
-        const check =
-          '.site-nav, .site-header, .time-sample, .time-sample .sell, .weekend, .weekend-grid, .weekend-grid button, .match-proof, .match-print, .match-steps, .paper-options, .badge-challenge, .challenge-worthy, .challenge-vote button, .stats-trail a, .challenge-caption, .replay-profile, .replay-profile .btn'
-        const viewport = { inner: innerWidth, document: document.documentElement.clientWidth }
-        const overflow = [...document.querySelectorAll<HTMLElement>(check)]
-          .map((el) => ({
-            name: el.className,
-            right: el.getBoundingClientRect().right,
-            extra: el.scrollWidth - el.clientWidth,
-          }))
-          .filter((el) => el.extra > 2 || el.right > Math.min(width, innerWidth) + 1)
-        return { viewport, overflow }
-      }, width)
-      expect(issues, lang + ' · ' + width).toEqual({
-        viewport: { inner: width, document: width },
-        overflow: [],
-      })
-      if (width === 320) {
-        // A slower first load may show a wider fallback face until Anton arrives.
-        const wide = await page.addStyleTag({
-          content: '.site-nav .top-open { letter-spacing: .035em }',
+    for (const sample of ['find-time', 'replay', 'targets']) {
+      // These examples now open on demand. Measure each one while it is mounted.
+      if (sample !== 'find-time')
+        await page.evaluate((id) => {
+          location.hash = id
+        }, sample)
+      await page.locator('#' + sample).waitFor()
+      for (const width of info.project.name === 'mobile' ? [320, 375, 430] : [743, 955, 1215, 1440]) {
+        await page.setViewportSize({ width, height: 850 })
+        // WebKit can report the old inner width during the first layout. As in
+        // the hero check, measure after paint and assert the requested size too.
+        const issues = await page.evaluate(async (width) => {
+          await document.fonts.ready
+          await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+          const check =
+            '.site-nav, .site-header, .time-sample, .time-sample .sell, .weekend, .weekend-grid, .weekend-grid button, .match-proof, .match-print, .match-steps, .paper-options, .badge-challenge, .challenge-worthy, .challenge-vote button, .stats-trail a, .challenge-caption, .replay-profile, .replay-profile .btn'
+          const viewport = { inner: innerWidth, document: document.documentElement.clientWidth }
+          const overflow = [...document.querySelectorAll<HTMLElement>(check)]
+            .map((el) => ({
+              name: el.className,
+              right: el.getBoundingClientRect().right,
+              extra: el.scrollWidth - el.clientWidth,
+            }))
+            .filter((el) => el.extra > 2 || el.right > Math.min(width, innerWidth) + 1)
+          return { viewport, overflow }
+        }, width)
+        expect(issues, sample + ' · ' + lang + ' · ' + width).toEqual({
+          viewport: { inner: width, document: width },
+          overflow: [],
         })
-        const crowded = await page.locator('.public-nav').evaluate((nav) => {
-          const tools = [
-            ...nav.querySelectorAll('.brand,.language-control,.site-git,.top-open,.hamburger'),
-          ]
-          return tools.some((el, i) => {
-            const b = el.getBoundingClientRect()
-            return (
-              b.left < 0 ||
-              b.right > innerWidth + 1 ||
-              (i > 0 && tools[i - 1].getBoundingClientRect().right > b.left + 1)
-            )
+        if (width === 320) {
+          // A slower first load may show a wider fallback face until Anton arrives.
+          const wide = await page.addStyleTag({
+            content: '.site-nav .top-open { letter-spacing: .035em }',
           })
-        })
-        await wide.evaluate((el) => el.parentNode?.removeChild(el))
-        expect(crowded, lang + ' · compact navigation with fallback fonts').toBe(false)
+          const crowded = await page.locator('.public-nav').evaluate((nav) => {
+            const tools = [
+              ...nav.querySelectorAll('.brand,.language-control,.site-git,.top-open,.hamburger'),
+            ]
+            return tools.some((el, i) => {
+              const b = el.getBoundingClientRect()
+              return (
+                b.left < 0 ||
+                b.right > innerWidth + 1 ||
+                (i > 0 && tools[i - 1].getBoundingClientRect().right > b.left + 1)
+              )
+            })
+          })
+          await wide.evaluate((el) => el.parentNode?.removeChild(el))
+          expect(crowded, lang + ' · compact navigation with fallback fonts').toBe(false)
+        }
       }
     }
   }
@@ -595,6 +617,7 @@ test('the website lets visitors try both outcomes and go straight to all the rea
   const errors = await staticSite(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(website)
+  await page.locator('.site-foot a[href="#targets"]').click()
   const card = page.locator('.badge-challenge')
   await expect(card.locator('.challenge-count')).toContainText('14 / 15')
   await card.getByRole('button', { name: 'Liv', exact: true }).click()

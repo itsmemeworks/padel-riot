@@ -25,13 +25,24 @@ it('a visible ranking replay responds to Play before a delayed intersection upda
   await page.addInitScript(() => {
     const observe = IntersectionObserver.prototype.observe
     IntersectionObserver.prototype.observe = function (target: Element) {
-      if (!target.classList.contains('sprint')) observe.call(this, target)
+      if (!target.matches('.sprint, #replay .arrive')) observe.call(this, target)
     }
   })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/#replay')
   const card = page.locator('.race-board')
   const slider = card.getByRole('slider', { name: 'Rankings after match' })
   await slider.focus()
+  await expect
+    .poll(
+      () =>
+        slider.evaluate((node) => {
+          const panel = node.closest('#replay > div')!
+          return [getComputedStyle(panel).opacity, getComputedStyle(panel).transform]
+        }),
+      { timeout: 1250 },
+    )
+    .toEqual(['1', 'none'])
   await slider.press('Home')
   await expect(slider).toHaveValue('1')
   await card.getByRole('button', { name: 'Play', exact: true }).click()
