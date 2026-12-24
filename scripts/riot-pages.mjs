@@ -34,13 +34,14 @@ for (const engine of [chromium, webkit]) {
         document.documentElement.lang.startsWith('es') &&
         document.querySelector('select')?.value === 'es',
     )
-    await page.locator('.lead a[href="#demo"]').click()
+    await page.locator('.rw-hero a[href="#demo"]').click()
     await page.getByRole('heading', { name: /Jugamos, Maya/ }).waitFor()
     await page.evaluate(() => {
       location.hash = 'top'
     })
-    const select = page.locator('.public-nav select')
-    await select.selectOption('en')
+    // On a phone the picker is in the menu.
+    await page.locator('.rw-menu summary').click()
+    await page.locator('.rw-menu select').selectOption('en')
     await page.waitForURL(root + '?lang=en#top')
     await page.waitForFunction(
       () => document.querySelector('.app-link')?.href === 'https://cloud.padelriot.app/?lang=en',

@@ -29,8 +29,18 @@ const joinDictionaries: Record<string, () => Promise<Words>> =
   typeof document === 'undefined' || typeof __RIOT_COPY__ !== 'undefined' || standalone
     ? {}
     : import.meta.glob<Words>('./locales/*.json', { query: '?invite', import: 'default' })
+// The public website has copy of its own, which no other edition ships.
+let moreWords: ((code: string) => Promise<Words>) | undefined
+/** Lay another set of dictionaries over the app's. Call before prepareLanguage. */
+export function extendWords(load: (code: string) => Promise<Words>) {
+  moreWords = load
+}
 function loadWords(code: Language, brief = false): Words | Promise<Words> {
   if (code === 'en') return {}
+  if (moreWords)
+    return Promise.all([dictionaries['./locales/' + code + '.json'](), moreWords(code)]).then(
+      ([app, site]) => ({ ...app, ...site }),
+    )
   if (!bundled) return (brief ? joinDictionaries : dictionaries)['./locales/' + code + '.json']()
   const column = bundled.columns[code]
   return Object.fromEntries(bundled.keys.map((key, i) => [key, column[i]]))

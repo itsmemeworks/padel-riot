@@ -1,0 +1,169 @@
+/* Where you are in the match. Everything fits on a wide screen. On a phone it's
+   a strip between two arrows, cut off at both sides on purpose. */
+.rw-nav {
+  position: fixed;
+  z-index: 5;
+  right: 0;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 0;
+  width: min(100% - 20px, 560px);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--deep);
+  color: var(--chalk);
+  visibility: hidden;
+  transform: translateY(calc(100% + 40px));
+  transition:
+    transform 0.5s var(--spring),
+    visibility 0s 0.5s;
+}
+.rw-nav.up {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.5s var(--spring);
+}
+.rw-nav-row {
+  display: flex;
+  align-items: stretch;
+}
+.rw-nav button {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  background: var(--raised);
+  color: var(--lime);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.rw .rw-nav button:active {
+  transform: none;
+  background: var(--lime);
+  color: var(--night);
+}
+.rw .rw-nav button[aria-disabled='true'] {
+  background: #141b4d;
+  color: #5c69ad;
+  cursor: default;
+}
+.rw-strip {
+  flex: 1;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-inline: 3px solid var(--deep);
+}
+.rw-strip::-webkit-scrollbar {
+  display: none;
+}
+.rw-strip ol {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+.rw-strip li {
+  flex: none;
+  min-width: 108px;
+  scroll-snap-align: center;
+}
+.rw-strip a {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 13px;
+  background: #1b245f;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.3s var(--spring);
+}
+.rw .rw-strip a[aria-current] {
+  background: var(--lime);
+  color: var(--night);
+}
+.rw .rw-strip a:active {
+  transform: scale(0.95);
+}
+.rw-nav :focus-visible {
+  outline-offset: -4px;
+  box-shadow: none;
+}
+.rw-strip a[aria-current]:focus-visible {
+  outline-color: var(--night);
+}
+/* One piece per stop, filled as you pass it. */
+.rw-progress {
+  display: flex;
+  gap: 3px;
+  padding: 0 8px 7px;
+}
+.rw-progress i {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: #35408a;
+  transition: background-color 0.3s;
+}
+.rw-progress i[data-done] {
+  background: var(--lime);
+}
+
+/* Room for all ten: no strip, no arrows, nothing to discover. */
+.rw-nav.fits {
+  width: fit-content;
+  border-radius: 18px;
+  background: var(--night);
+}
+.fits button,
+.fits .rw-progress {
+  display: none;
+}
+.fits .rw-strip {
+  border: 0;
+  overflow: visible;
+}
+.fits .rw-strip ol {
+  gap: 2px;
+  padding: 5px;
+}
+.fits .rw-strip li {
+  min-width: 0;
+}
+.fits .rw-strip a {
+  padding: 0 13px;
+  background: none;
+}
+@media (hover: hover) {
+  .rw-strip a:not([aria-current]):hover {
+    background: var(--raised);
+  }
+}
+@media (max-width: 359px) {
+  .rw-nav button {
+    width: 44px;
+  }
+  .rw-strip li {
+    min-width: 88px;
+  }
+}
+/* A phone on its side: under the court, so the words keep their half. */
+@media (min-width: 640px) and (max-height: 500px) and (orientation: landscape) {
+  .rw-nav {
+    right: max(16px, env(safe-area-inset-right));
+    left: auto;
+    width: min(47vw, 420px);
+  }
+}

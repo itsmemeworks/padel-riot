@@ -1,6 +1,5 @@
 import { Menu, X } from 'lucide-react'
 import { useState } from 'react'
-import { showcase } from './edition'
 import { tr } from './language'
 
 export function SiteLinks({ close }: { close?: () => void }) {
@@ -11,15 +10,13 @@ export function SiteLinks({ close }: { close?: () => void }) {
       <a href="#numbers">{tr('Rivalries')}</a>
       <a href="#replay">{tr('Replay')}</a>
       <a href="#cup">{tr('The Cup')}</a>
-      {showcase && <a href="#hosting">{tr('Pricing')}</a>}
       <a href="#faq">{tr('FAQs')}</a>
     </nav>
   )
 }
 
-// A native disclosure can be opened while the script or locale is still downloading.
-export function SiteMenu({ initiallyOpen = false }: { initiallyOpen?: boolean }) {
-  const [open, setOpen] = useState(initiallyOpen)
+export function SiteMenu() {
+  const [open, setOpen] = useState(false)
   return (
     <details
       className="site-menu"
@@ -36,7 +33,7 @@ export function SiteMenu({ initiallyOpen = false }: { initiallyOpen?: boolean })
         className="hamburger icon-btn"
         role="button"
         aria-label={tr('Navigation')}
-        aria-expanded={typeof document === 'undefined' ? undefined : open}
+        aria-expanded={open}
       >
         <Menu aria-hidden />
         <X aria-hidden />

@@ -1,5 +1,5 @@
 import { tr } from './language'
-import { standalone, deployment, showcase } from './edition'
+import { standalone, deployment } from './edition'
 import { Plus } from 'lucide-react'
 
 const faqs = () => [
@@ -51,7 +51,7 @@ const faqs = () => [
   ],
   [
     tr('Can I run my own version?'),
-    standalone && !showcase
+    standalone
       ? tr(
           'Yes. One organiser names the squad and the rest join by invite. Try it here with sample players.',
         )
@@ -82,8 +82,8 @@ export function FAQ() {
               {q === tr('Can I run my own version?') && (
                 <>
                   {' '}
-                  <a className="faq-link" href={standalone && !showcase ? '#demo/setup' : '#install'}>
-                    {standalone && !showcase ? tr('Try organiser setup') : tr('Set up on Cloudflare')}
+                  <a className="faq-link" href={standalone ? '#demo/setup' : '#install'}>
+                    {standalone ? tr('Try organiser setup') : tr('Set up on Cloudflare')}
                   </a>
                 </>
               )}

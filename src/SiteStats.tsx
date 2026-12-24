@@ -4,7 +4,7 @@ import { player, name } from './display.js'
 import { type Stats } from '../shared/stats.js'
 import { scoreSplits } from '../shared/season.js'
 import { ThursdayChat } from './ThursdayChat'
-import { Replay, type EarlyReplay } from './Replay'
+import { Replay } from './Replay'
 import { RivalryGrid, type Versus } from './Rivalries'
 import { club } from './siteSamples'
 
@@ -69,7 +69,7 @@ function ReplayProfile({ row }: { row: Stats }) {
   )
 }
 
-export function Numbers({ paused, early }: { paused: boolean; early?: EarlyReplay }) {
+export function Numbers({ paused }: { paused: boolean }) {
   return (
     <section className="numbers" id="replay">
       <div className="frame">
@@ -94,7 +94,6 @@ export function Numbers({ paused, early }: { paused: boolean; early?: EarlyRepla
           auto
           paused={paused}
           focus="p0"
-          early={early}
           profile={(row) => <ReplayProfile row={row} />}
         />
         <div className="stats-trail">

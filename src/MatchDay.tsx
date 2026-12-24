@@ -103,7 +103,7 @@ export function MatchDay({ g, m }: { g: Group; m: Game }) {
           </a>
           <div className="paper-options">
             <CardColours night={night} setNight={setNight} />
-            <Toggle on={personal} onChange={toggle} disabled={typeof document === 'undefined'}>
+            <Toggle on={personal} onChange={toggle}>
               {tr('Names and avatars')}
             </Toggle>
             <a className="btn primary compact" href={share}>

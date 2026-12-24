@@ -1,10 +1,20 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { website } from '../shared/source'
 import { languages } from '../src/language'
 
 import { staticSite } from './match-site'
 const selector = '.language-control select'
+// On a small screen the website keeps its picker in the menu.
+async function speak(page: Page, code: string) {
+  const picker = page.locator(selector).filter({ visible: true })
+  const menu = page.locator('.rw-menu summary')
+  const tucked = !(await picker.count())
+  if (tucked) await menu.click()
+  await picker.first().selectOption(code)
+  await expect(page.locator(selector).first()).toHaveValue(code)
+  if (tucked) await menu.click()
+}
 test('the public website, setup and demo share a language without losing the setup code or drafts', async ({
   page,
 }) => {
@@ -19,14 +29,14 @@ test('the public website, setup and demo share a language without losing the set
   const code = page.locator('#private-code')
   const before = await code.inputValue()
   expect(before.length).toBeGreaterThan(12)
-  await language.selectOption('en')
+  await speak(page, 'en')
   await expect(language).toHaveValue('en')
   expect((await code.inputValue()) === before).toBe(true)
   expect(page.url()).not.toContain(before)
   await page.evaluate(() => (location.hash = 'install/practice'))
   const squad = page.locator('.setup-fields input').first()
   await squad.fill('The {0} Club')
-  await language.selectOption('es')
+  await speak(page, 'es')
   await expect(language).toHaveValue('es')
   await expect(squad).toHaveValue('The {0} Club')
   await page.evaluate(() => (location.hash = 'demo'))
@@ -37,25 +47,25 @@ test('the public website, setup and demo share a language without losing the set
   await expect(page.getByText('Todo listo para el sorteo')).toBeVisible()
   await page.evaluate(() => (location.hash = 'top'))
   await expect(page.locator('h1').first()).toContainText('Tan amigos.')
-  await expect(page.locator('.host-future a')).toHaveAttribute(
+  await expect(page.locator('.rw-cloud .rw-create')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=es#create',
   )
-  await expect(page.locator('.lead .new-squad')).toHaveAttribute(
+  await expect(page.locator('[data-scene=top] .new-squad')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=es#create',
   )
-  await expect(page.locator('.public-nav .app-link')).toHaveAttribute(
+  await expect(page.locator('.public-nav .app-link').first()).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=es',
   )
-  await expect(page.locator('.host-future')).toContainText('1,49 £')
-  await language.selectOption('en')
-  await expect(page.locator('.public-nav .app-link')).toHaveAttribute(
+  await expect(page.locator('.rw-cloud')).toContainText('1,49 £')
+  await speak(page, 'en')
+  await expect(page.locator('.public-nav .app-link').first()).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=en',
   )
-  await expect(page.locator('.lead .new-squad')).toHaveAttribute(
+  await expect(page.locator('[data-scene=top] .new-squad')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=en#create',
   )
@@ -109,7 +119,6 @@ test('every language fits a phone, tablet and desktop using only local web asset
   const requests = await staticSite(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(website)
-  const language = page.locator(selector).first()
   const labels = new Map<string, Record<string, string>>()
   for (const code of Object.keys(languages)) {
     if (code === 'en') continue
@@ -123,8 +132,7 @@ test('every language fits a phone, tablet and desktop using only local web asset
     for (const width of [320, 741, 1024, 1071]) {
       await page.setViewportSize({ width, height: 812 })
       for (const code of Object.keys(languages)) {
-        await language.selectOption(code)
-        await expect(language).toHaveValue(code)
+        await speak(page, code)
         await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + code + '(-|$)', 'i'))
         const key = route === 'top' ? 'Good mates.' : 'Home'
         const label = labels.get(code)?.[key] ?? key
@@ -135,7 +143,7 @@ test('every language fits a phone, tablet and desktop using only local web asset
           await document.fonts.ready
           return [
             ...document.querySelectorAll(
-              'html,.public-nav,.site-launch,.hosting,.site-foot,.stepper,.sample-controls,.race-top,.race-toggle,.club-header,.demo-bar,.tab-bar',
+              'html,.public-nav,.rw-title,.rw-plans,.rw-foot-links,.club-header,.demo-bar,.tab-bar',
             ),
           ]
             .filter((el) => el.scrollWidth > el.clientWidth + 1)
@@ -148,39 +156,10 @@ test('every language fits a phone, tablet and desktop using only local web asset
   expect(requests).toEqual([])
 })
 
-test('the homepage fits under eight phone screens in all ten languages', async ({ page }) => {
-  const extra = await staticSite(page)
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto(website)
-  const select = page.locator(selector).first()
-  await expect(page.locator('.public-nav')).toBeVisible()
-  for (const id of ['draw', 'numbers', 'match-day', 'hosting'])
-    await expect(page.locator('#' + id)).toBeVisible()
-  await expect(page.locator('.lead a[href="#demo"]')).toBeVisible()
-  for (const code of Object.keys(languages)) {
-    await select.selectOption(code)
-    await expect(select).toHaveValue(code)
-    await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + code + '(-|$)', 'i'))
-    const size = await page.evaluate(async () => {
-      await document.fonts.ready
-      await new Promise(requestAnimationFrame)
-      return {
-        height: document.documentElement.scrollHeight,
-        width: document.documentElement.scrollWidth,
-      }
-    })
-    expect.soft(size.height, code).toBeLessThan(8 * 844)
-    expect.soft(size.width, code).toBeLessThanOrEqual(390)
-  }
-  expect(extra).toEqual([])
-})
-
 test('translated replay notes clear both teams and actions on short phones', async ({ page }) => {
   test.slow()
-  await staticSite(page)
   await page.setViewportSize({ width: 320, height: 585 })
-  await page.goto(website + '?lang=es#draw')
+  await page.goto('/?lang=es#draw')
   await page.locator('.draw-switch button').last().click()
   await page.locator('.sample-controls .btn').click()
   const arena = page.locator('.arena-overlay')

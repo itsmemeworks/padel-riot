@@ -1,0 +1,1566 @@
+/* Same group, any phone. Two devices drawn at their real size and scaled as
+   one, so type, buttons and corners keep their proportions. --s is the scale. */
+.rw-apps {
+  --s: 0.8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  width: 100%;
+  height: 100%;
+}
+/* No leaning out here: there's a phone in the way. Longer languages shrink to
+   keep each sentence on its line. */
+.rw-apps .rw-apps-copy > .rw-title {
+  max-width: 100%;
+}
+@media (min-width: 901px) and (min-height: 620px) {
+  .rw-apps-copy {
+    container-type: inline-size;
+  }
+  :root:not(:lang(en)) .rw-apps .rw-apps-copy > .rw-title {
+    font-size: min(clamp(42px, 5.2vw, 84px), 14cqi);
+  }
+}
+@media (min-width: 601px) and (max-width: 900px) and (min-height: 620px) {
+  :root:not(:lang(en)) .rw-apps .rw-apps-copy > .rw-title {
+    font-size: clamp(38px, 5.3vw, 50px);
+  }
+}
+.rw-apps .rw-apps-copy {
+  flex: none;
+  gap: 18px;
+  width: clamp(250px, 27vw, 410px);
+}
+.rw-apps .rw-apps-copy .rw-title {
+  font-size: clamp(42px, 4.75vw, 78px);
+}
+.rw-where-lives {
+  width: min(100%, 370px);
+  padding: 10px 10px 12px;
+  border-radius: 22px;
+  background: var(--night);
+  color: var(--chalk);
+}
+.rw-where-lives .rw-say {
+  padding: 9px 6px 0;
+  font-size: 15.5px;
+}
+.rw-full-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  margin-block: -10px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.rw .rw-open-app {
+  display: none;
+}
+
+/* ---------- the devices */
+.rw-duo {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(22px * var(--s));
+  margin-left: auto;
+}
+.rw-device {
+  position: relative;
+  flex: none;
+  width: calc(426px * var(--k));
+  height: calc(880px * var(--k));
+  --k: var(--s);
+  /* Nothing on a screen is ever smaller than this once it's scaled. */
+  --least: calc(11.2px / var(--k));
+  --tap: max(44px, calc(33px / var(--k)));
+}
+.rw-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 418px;
+  height: 872px;
+  margin: calc(4px * var(--k));
+  border: 14px solid #04061c;
+  border-radius: 57px;
+  box-shadow:
+    0 0 0 1.5px #1a2258,
+    0 0 0 4px #5b689f;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+}
+.rw-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 43px;
+  overflow: hidden;
+}
+/* The court stops a pixel short of the glass. The bezel meets it. */
+.ios .rw-screen::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 calc(1.6px / var(--k)) #04061c;
+  pointer-events: none;
+}
+/* The Dynamic Island, with its lens. */
+.ios .rw-frame::before {
+  content: '';
+  position: absolute;
+  z-index: 6;
+  top: 11px;
+  left: 50%;
+  width: 116px;
+  height: 33px;
+  margin-left: -58px;
+  border-radius: 20px;
+  background: #04061c;
+  pointer-events: none;
+}
+.ios .rw-frame::after {
+  content: '';
+  position: absolute;
+  z-index: 6;
+  top: 22px;
+  left: calc(50% + 36px);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #10163f;
+  box-shadow: inset 0 0 0 3px #0a0e2b;
+  pointer-events: none;
+}
+/* Buttons on the sides: one element and the two it carries. */
+.rw-keys,
+.rw-keys::before,
+.rw-keys::after {
+  position: absolute;
+  width: 4px;
+  border-radius: 3px 0 0 3px;
+  background: #5b689f;
+}
+.rw-keys::before,
+.rw-keys::after {
+  content: '';
+}
+.ios .rw-keys {
+  top: 128px;
+  left: -21.5px;
+  height: 32px;
+}
+.ios .rw-keys::before {
+  top: 62px;
+  left: 0;
+  height: 62px;
+  box-shadow: 0 76px 0 #5b689f;
+}
+.ios .rw-keys::after {
+  top: 78px;
+  left: 429px;
+  height: 100px;
+  border-radius: 0 3px 3px 0;
+}
+.droid {
+  --k: calc(var(--s) * 0.9045);
+  width: calc(440px * var(--k));
+  height: calc(920px * var(--k));
+}
+.droid .rw-frame {
+  width: 434px;
+  height: 914px;
+  margin: calc(3px * var(--k));
+  border-width: 11px;
+  border-radius: 46px;
+  background: #ff7a45;
+  box-shadow:
+    0 0 0 1px #1a2258,
+    0 0 0 3px #7a86b8;
+}
+.droid .rw-screen {
+  border-radius: 35px;
+}
+.droid .rw-frame::before {
+  content: '';
+  position: absolute;
+  z-index: 6;
+  top: 14px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: #04061c;
+  box-shadow:
+    inset 0 0 0 6px #04061c,
+    inset 0 0 0 8px #18205a;
+  pointer-events: none;
+}
+.droid .rw-keys {
+  top: 170px;
+  right: -17.5px;
+  height: 118px;
+  border-radius: 0 3px 3px 0;
+  background: #7a86b8;
+}
+.droid .rw-keys::before {
+  top: 150px;
+  left: 0;
+  height: 62px;
+  border-radius: 0 3px 3px 0;
+  background: #7a86b8;
+}
+.rw-m-status {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 50px;
+  padding: 5px 32px 0 40px;
+  font-size: max(16px, var(--least));
+  font-weight: 800;
+  line-height: 1;
+}
+.rw-m-status i {
+  position: relative;
+  width: 27px;
+  height: 14px;
+  border: 2px solid;
+  border-radius: 5px;
+}
+.rw-m-status i::before {
+  content: '';
+  position: absolute;
+  inset: 2px 7px 2px 2px;
+  border-radius: 1px;
+  background: currentcolor;
+}
+.rw-m-status i::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: -4.5px;
+  width: 2px;
+  height: 4px;
+  border-radius: 0 2px 2px 0;
+  background: currentcolor;
+}
+.rw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Maya's phone */
+.rw-phone {
+  --ink: var(--night);
+  --panel: var(--night);
+  --least: 12px;
+  --tap: 44px;
+  container: phone / inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+  font-size: 16px;
+  transition: color 0.4s;
+}
+.ios .rw-phone {
+  --least: calc(11.2px / var(--k));
+  --tap: max(44px, calc(33px / var(--k)));
+}
+.rw-phone[data-dark='true'] {
+  --ink: var(--chalk);
+}
+/* On a night sky the cards need lifting off it. */
+.rw-phone[style*='#0C1240'] {
+  --panel: #1b245f;
+}
+.rw-phone[data-flat='true'] {
+  background: var(--sky);
+  transition:
+    color 0.4s,
+    background-color 0.35s;
+}
+.rw-phone button {
+  text-align: center;
+}
+.rw-m-bar {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px 4px 20px;
+}
+.rw-m-bar > img {
+  width: 25px;
+}
+.rw .rw-m-where {
+  flex: 1;
+  min-height: var(--tap);
+  border-radius: 12px;
+  line-height: 1.2;
+  text-align: left;
+}
+.rw-m-where b,
+.rw-m-where > span:not(.rw-sr) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rw-m-where b {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.rw-m-where > span {
+  font-size: max(13px, var(--least));
+  font-weight: 600;
+  opacity: 0.88;
+}
+.rw-m-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: rgb(12 18 64 / 12%);
+}
+.rw-phone[data-dark='true'] .rw-m-round {
+  background: rgb(245 246 255 / 16%);
+}
+
+/* The big words. The court is framed in the room left under them. */
+.rw-m-shout {
+  flex: 1 0 auto;
+  min-height: 0;
+  padding: 4px 20px 0;
+  pointer-events: none;
+}
+.rw-m-shout::after {
+  content: '';
+  display: block;
+  height: 130px;
+}
+.rw-m-shout h3 {
+  font: 400 clamp(40px, 13.4cqw, 56px) / 1.05 var(--title);
+  letter-spacing: -0.005em;
+  overflow-wrap: break-word;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.rw .rw-m-shout h3:focus {
+  outline: none;
+  box-shadow: none;
+}
+.rw-m-shout p {
+  margin-top: 3px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: pre-wrap;
+  text-wrap: pretty;
+}
+.rw-m-shout[data-size='loud'] {
+  padding-top: 20px;
+  text-align: center;
+}
+.rw-m-shout[data-size='loud'] :is(h3, .rw-m-loud) {
+  font: 400 clamp(54px, 18.6cqw, 82px) / 1.04 var(--title);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.rw-m-shout[data-size='loud'] .rw-m-loud {
+  margin-top: 2px;
+}
+.rw-m-slam {
+  animation: rw-m-slam 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.rw-m-slam.late {
+  animation-delay: 0.12s;
+}
+@keyframes rw-m-slam {
+  from {
+    transform: scale(1.9) rotate(-4deg);
+    opacity: 0;
+  }
+}
+.rw-m-count {
+  flex: none;
+  margin-block: 18px -22px;
+  color: var(--night);
+  font: 400 min(46cqw, 200px) / 1 var(--title);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The sheet under the court. */
+.rw-m-sheet {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 6px 10px 10px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  color: var(--chalk);
+}
+.rw-m-sheet::-webkit-scrollbar {
+  display: none;
+}
+.rw-m-sheet > * {
+  flex: none;
+  animation: rw-m-up 0.5s var(--spring) both;
+}
+.rw-m-sheet > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+.rw-m-sheet > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+.rw-m-sheet > form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+@keyframes rw-m-up {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+}
+.rw-m-card {
+  padding: 12px 15px;
+  border-radius: 22px;
+  background: var(--panel);
+}
+.rw-m-card h4 {
+  margin: 0 0 2px;
+  color: var(--quiet);
+  font: 600 max(14px, var(--least)) / 1.4 var(--font);
+  letter-spacing: 0;
+}
+.rw-m-card ul {
+  padding: 0;
+  list-style: none;
+}
+.rw-m-quiet {
+  color: var(--quiet);
+  font-size: max(14px, var(--least));
+  font-weight: 500;
+  line-height: 1.35;
+}
+.rw-m-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rw-m-figure {
+  font-size: max(15px, var(--least));
+  font-weight: 700;
+  line-height: 1.12;
+}
+.rw-m-figure b {
+  margin-right: 3px;
+  color: var(--lime);
+  font: 400 38px/1.12 var(--title);
+}
+.rw-m-figure.lilac b {
+  color: var(--lilac);
+}
+.rw-m-versus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 35px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.rw-m-versus .rw-face {
+  flex: none;
+  width: 28px;
+}
+.rw-m-versus span:not(.rw-face) {
+  width: 62px;
+}
+.rw-m-versus i {
+  flex: 1;
+  height: 10px;
+  border-radius: 9px;
+  background: #3a468a;
+  overflow: hidden;
+}
+.rw-m-versus i::after {
+  content: '';
+  display: block;
+  width: var(--won);
+  height: 100%;
+  border-radius: 9px;
+  background: var(--bar);
+  animation: rw-m-grow 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) 0.15s both;
+}
+@keyframes rw-m-grow {
+  from {
+    width: 0;
+  }
+}
+.rw-m-versus b {
+  width: 54px;
+  font: 400 20px/1 var(--title);
+  text-align: right;
+}
+.rw .rw-phone .rw-acts .rw-btn {
+  min-height: max(54px, var(--tap));
+}
+.rw .rw-phone .rw-m-sheet > .rw-acts .rw-btn.soft {
+  flex: 0 1 34%;
+  background: var(--raised);
+}
+.rw-phone[data-nudge='true'] .rw-acts .rw-btn:first-child {
+  animation: rw-m-nudge 1.5s ease-in-out infinite;
+}
+@keyframes rw-m-nudge {
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 0 6px rgb(12 18 64 / 22%);
+  }
+}
+
+/* ready */
+.rw-m-pairs {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rw-m-pairs p:last-child {
+  text-align: right;
+}
+.rw-m-pairs b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+/* the score */
+.rw-m-sets {
+  display: grid;
+  gap: 6px;
+}
+.rw-m-sets > div {
+  display: grid;
+  grid-template-columns: 1fr repeat(3, 58px);
+  gap: 6px;
+  align-items: center;
+}
+.rw-m-sets span {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.rw-m-sets button {
+  height: 60px;
+  border-radius: 14px;
+  background: #27316b;
+  font: 400 40px/1 var(--title);
+  transition:
+    transform 0.3s var(--spring),
+    background-color 0.2s,
+    color 0.2s;
+}
+.rw-phone[style*='#0C1240'] .rw-m-sets button:not(.won) {
+  background: #35408a;
+}
+.rw-m-sets button.won {
+  background: var(--lime);
+  color: var(--night);
+}
+.rw .rw-m-sets button:not(:disabled):active {
+  transform: scale(0.86);
+}
+.rw-m-sets button:disabled {
+  opacity: 0.25;
+}
+
+/* what it changed */
+.rw-m-changes > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  border-top: 1px solid #2a3472;
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.rw-m-changes > div:first-child {
+  border: 0;
+}
+.rw-m-changes dd {
+  flex: none;
+  color: var(--lime);
+  font: 400 27px/1 var(--title);
+}
+.rw-m-changes dd.bad {
+  color: #ff7a5f;
+}
+.rw-m-result-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 196px;
+  justify-content: flex-end;
+}
+.rw-m-result-chat p {
+  align-self: flex-start;
+  max-width: 84%;
+  padding: 9px 15px 10px;
+  border-radius: 19px 19px 19px 6px;
+  background: var(--chalk);
+  color: var(--night);
+  font-size: 16px;
+  line-height: 1.35;
+  transform-origin: 0 100%;
+  animation: rw-m-pop 0.4s var(--spring) both;
+}
+.rw-m-result-chat .me {
+  align-self: flex-end;
+  border-radius: 19px 19px 6px;
+  background: var(--lime);
+  font-weight: 700;
+  transform-origin: 100% 100%;
+}
+.rw-m-result-chat b {
+  display: block;
+  color: #5b2fc9;
+  font-size: max(14px, var(--least));
+}
+@keyframes rw-m-pop {
+  from {
+    transform: scale(0.6) translateY(16px);
+    opacity: 0;
+  }
+}
+
+/* the table */
+.rw-m-table {
+  --row: 43px;
+  position: relative;
+  height: calc(8 * var(--row) + 13px);
+  margin: 0;
+  padding: 7px;
+  border-radius: 24px;
+  background: var(--lilac);
+  color: var(--night);
+  list-style: none;
+}
+.rw-m-table li {
+  position: absolute;
+  inset-inline: 7px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: calc(var(--row) - 1px);
+  padding: 0 11px 0 7px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  transform: translateY(calc(var(--place) * var(--row)));
+  transition: transform 0.8s cubic-bezier(0.3, 1.3, 0.4, 1);
+}
+.rw-m-table li::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 17px;
+  background: rgb(245 246 255 / 62%);
+  transition:
+    width 0.8s cubic-bezier(0.2, 0.9, 0.3, 1),
+    background-color 0.3s;
+}
+.rw-m-table[data-shown='true'] li::before {
+  width: var(--rate);
+}
+.rw-m-table li.you {
+  z-index: 2;
+}
+.rw-m-table li.top::before {
+  background: var(--lime);
+}
+.rw-m-table li > * {
+  position: relative;
+}
+.rw-m-table em {
+  width: 16px;
+  font-size: 15px;
+  font-style: normal;
+  text-align: center;
+}
+.rw-m-table .rw-face {
+  flex: none;
+  width: 31px;
+}
+.rw-m-table span:not(.rw-face) {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rw-m-table small {
+  font-size: max(13.5px, var(--least));
+  font-weight: 600;
+}
+.rw-m-table b {
+  flex: none;
+  font: 400 23px/1 var(--title);
+}
+
+/* rivals, everything and the server */
+.rw-m-faces {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin-inline: -5px;
+}
+.rw-m-faces .rw-face-button {
+  flex: 0 1 46px;
+}
+.rw-m-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding: 0;
+  list-style: none;
+}
+.rw-m-menu li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.rw .rw-m-menu button {
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px 11px;
+  border-radius: 18px;
+  background: var(--panel);
+  line-height: 1.25;
+  text-align: left;
+  transition: transform 0.3s var(--spring);
+}
+.rw .rw-m-menu button:active {
+  transform: scale(0.95);
+}
+.rw-m-menu b {
+  display: block;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.rw-m-menu span {
+  display: block;
+  color: var(--quiet);
+  font-size: max(14px, var(--least));
+  font-weight: 500;
+}
+.rw-m-connect {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rw-m-connect p {
+  padding: 0 3px 4px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.rw-m-connect label {
+  color: var(--quiet);
+  font-size: max(14px, var(--least));
+  font-weight: 600;
+}
+.rw-m-connect input {
+  display: block;
+  width: 100%;
+  height: 52px;
+  margin-top: 5px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--chalk);
+  font-size: 17px;
+  font-weight: 700;
+}
+.rw-m-connect input::placeholder {
+  color: #a9b4e4;
+  opacity: 1;
+}
+.rw-phone .rw-choice button {
+  min-height: var(--tap);
+}
+.rw-phone .rw-feat {
+  width: 100%;
+}
+/* The chat gives up some history before the box you type in goes anywhere. */
+.rw-phone .rw-m-sheet > .rw-feat:has(> .rw-d-chat) {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.rw-phone .rw-feat > .rw-d-chat {
+  flex: 0 1 212px;
+  height: auto;
+  min-height: 104px;
+}
+.rw-phone .rw-feat > :not(.rw-d-chat) {
+  flex: none;
+}
+/* The demos' smallest words, held at a size that survives the scaling. */
+.ios .rw-feat :is(.rw-d-chat b, .typing, .rw-d-laugh, .rw-d-faces em, .rw-d-eight em, .rw-d-mini h3) {
+  font-size: max(14px, var(--least));
+}
+
+.rw-m-tabs {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: none;
+  padding-inline: 4px;
+  background: var(--deep);
+}
+.rw .rw-m-tabs button {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: max-content;
+  height: 66px;
+  padding-inline: 3px;
+  color: #a9b4e4;
+  font-size: max(13px, var(--least));
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.rw .rw-m-tabs button[aria-current='page'] {
+  color: var(--lime);
+}
+.rw-m-tabs svg {
+  transition: transform 0.35s var(--spring);
+}
+.rw-m-tabs [aria-current='page'] svg {
+  transform: translateY(-2px) scale(1.12);
+}
+.rw .rw-m-tabs button:focus-visible {
+  outline-offset: -4px;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+/* the big moments */
+.rw-m-steps {
+  position: relative;
+  display: flex;
+  flex: none;
+  gap: 5px;
+  height: 4px;
+  padding: 0 20px;
+}
+.rw-m-steps i {
+  flex: 1;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  overflow: hidden;
+}
+.rw-m-steps i::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: translateX(-101%);
+}
+.rw-m-steps i.done::after {
+  transform: none;
+}
+.rw-m-steps i.on::after {
+  animation: rw-m-fill var(--time) linear both;
+}
+@keyframes rw-m-fill {
+  to {
+    transform: none;
+  }
+}
+.rw .rw-m-tap {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+}
+.rw .rw-m-tap:active {
+  transform: none;
+}
+.rw .rw-m-tap:focus-visible {
+  outline-offset: -8px;
+  border-radius: 43px;
+  box-shadow: none;
+}
+
+/* a message from the other phone */
+.rw .rw-m-banner {
+  position: absolute;
+  z-index: 7;
+  top: 54px;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 14px 7px 8px;
+  border-radius: 22px;
+  background: var(--chalk);
+  color: var(--night);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  overflow-wrap: anywhere;
+  animation: rw-m-drop 0.5s var(--spring) both;
+}
+.rw-m-banner img {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 11px;
+  background: var(--night);
+}
+@keyframes rw-m-drop {
+  from {
+    transform: translateY(-120px) scale(0.8);
+  }
+}
+
+/* ---------- Finn's phone */
+.rw-finn {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--night);
+  font-size: 17px;
+}
+.rw-finn .rw-m-status {
+  padding: 4px 28px 0 30px;
+}
+.rw-finn section {
+  position: absolute;
+  inset: 50px 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 14px 34px;
+}
+/* The wallpaper is a ball, seen from much too close. */
+.rw-f-lock::before,
+.rw-f-lock::after {
+  content: '';
+  position: absolute;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+}
+.rw-f-lock::before {
+  top: 330px;
+  left: 120px;
+  background: var(--lime);
+}
+.rw-f-lock::after {
+  top: 520px;
+  left: -150px;
+  border: 12px solid var(--chalk);
+  clip-path: circle(280px at 550px 90px);
+}
+.rw-f-lock > * {
+  position: relative;
+  z-index: 1;
+}
+.rw-f-clock {
+  padding: 16px 12px 0;
+  font: 400 128px/1.02 var(--title);
+}
+.rw-f-clock span {
+  display: block;
+}
+.rw-f-date {
+  margin: 8px 14px 20px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.rw-f-date::first-letter {
+  text-transform: uppercase;
+}
+.rw-f-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 0;
+  list-style: none;
+}
+.rw-f-notes li {
+  border-radius: 26px;
+  background: var(--chalk);
+  color: var(--night);
+  overflow: hidden;
+  animation: rw-m-pop 0.45s var(--spring) both;
+}
+.rw-f-note {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 13px 16px 14px;
+  line-height: 1.32;
+  text-align: left;
+}
+.rw-f-note img {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--night);
+}
+.rw-f-note > span {
+  flex: 1;
+}
+.rw-f-note b {
+  font-size: max(15px, var(--least));
+  font-weight: 700;
+}
+.rw-f-note em {
+  margin-left: 4px;
+  font-size: max(14px, var(--least));
+  font-style: normal;
+}
+.rw-f-note span span {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rw-f-notes li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 14px 70px;
+}
+.rw .rw-f-notes li > div button {
+  min-height: var(--tap);
+  padding: 4px 15px;
+  border-radius: 24px;
+  background: var(--night);
+  color: var(--lime);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+.rw .rw-f-reply {
+  min-height: 54px;
+  margin: auto auto 8px;
+  padding: 6px 24px;
+  border-radius: 27px;
+  background: var(--night);
+  color: var(--lime);
+  font-size: 17px;
+  font-weight: 800;
+}
+.rw-finn .rw-f-room {
+  inset: 0;
+  padding-top: 50px;
+  background: var(--chalk);
+}
+.rw-f-room header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 12px;
+}
+.rw-f-room header button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.rw-f-room header b {
+  display: block;
+  font: 400 26px/1.15 var(--title);
+}
+.rw-f-room header span {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.rw-f-notes.over {
+  position: absolute;
+  z-index: 3;
+  top: 54px;
+  right: 12px;
+  left: 12px;
+}
+.rw-f-notes.over li {
+  background: var(--night);
+  color: var(--chalk);
+}
+.rw-f-notes.over img {
+  background: var(--raised);
+}
+.rw .rw-f-notes.over li > div button {
+  background: var(--lime);
+  color: var(--night);
+}
+.rw-f-log {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+  padding-bottom: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.rw-f-log::-webkit-scrollbar {
+  display: none;
+}
+.rw-f-log > :first-child {
+  margin-top: auto;
+}
+.rw-f-log p {
+  flex: none;
+  align-self: flex-start;
+  max-width: 84%;
+  padding: 10px 17px 11px;
+  border-radius: 8px 22px 22px;
+  background: #dde1fa;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+  transform-origin: 0 100%;
+  animation: rw-m-pop 0.35s var(--spring) both;
+}
+.rw-f-log .me {
+  align-self: flex-end;
+  border-radius: 22px 8px 22px 22px;
+  background: #ff7a45;
+  font-weight: 700;
+  transform-origin: 100% 100%;
+}
+.rw-f-log b {
+  display: block;
+  color: #5b2fc9;
+  font-size: max(14px, var(--least));
+}
+.rw-f-replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-bottom: 9px;
+}
+.rw .rw-f-replies button {
+  min-height: max(46px, var(--tap));
+  padding: 6px 15px 7px;
+  border-radius: 24px;
+  background: var(--night);
+  color: var(--chalk);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+}
+.rw-f-room form {
+  display: flex;
+  gap: 8px;
+}
+.rw-f-room input {
+  flex: 1;
+  height: 54px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 27px;
+  background: #dde1fa;
+  color: var(--night);
+  font-size: 17px;
+  font-weight: 600;
+}
+.rw-f-room input::placeholder {
+  color: #4a5390;
+  opacity: 1;
+}
+.rw .rw-f-room form button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #ff7a45;
+}
+.rw-f-gesture {
+  position: absolute;
+  z-index: 4;
+  bottom: 9px;
+  left: 50%;
+  width: 124px;
+  height: 5px;
+  margin-left: -62px;
+  border-radius: 9px;
+  background: var(--night);
+}
+
+/* ---------- full screen */
+.rw-app {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #1b245f;
+  color: var(--night);
+  visibility: visible;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.rw .rw-app:focus {
+  outline: none;
+  box-shadow: none;
+}
+.rw-app[open] {
+  animation: rw-m-rise 0.42s cubic-bezier(0.2, 1.1, 0.3, 1);
+}
+@keyframes rw-m-rise {
+  from {
+    transform: translateY(70px) scale(0.94);
+    opacity: 0;
+  }
+}
+.rw-app-court {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.rw-app .rw-phone {
+  position: absolute;
+  top: var(--seen-top, 0);
+  right: env(safe-area-inset-right);
+  left: env(safe-area-inset-left);
+  width: auto;
+  height: var(--seen, 100%);
+}
+.rw-phone.full .rw-m-bar {
+  gap: 8px;
+  padding-top: max(10px, env(safe-area-inset-top));
+}
+.rw-phone.full .rw-m-round {
+  width: 46px;
+  height: 46px;
+}
+.rw-phone.full .rw-m-tabs {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.rw-phone.full[data-bare='true'] .rw-m-sheet {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.rw .rw-phone.full .rw-m-banner {
+  /* Clear of the close button, which must never move or hide. */
+  top: max(6px, env(safe-area-inset-top));
+  right: calc(62px + env(safe-area-inset-right));
+}
+/* With long words on a short screen the cards scroll; the next step stays put.
+   Full screen only: WebKit misplaces sticky boxes inside a scaled one. */
+.rw-phone.full .rw-m-sheet > .rw-acts {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+}
+/* A small phone: everything tightens so the court keeps its place. */
+@media (max-height: 740px) {
+  .rw-phone.full .rw-m-shout h3 {
+    font-size: 40px;
+  }
+  .rw-phone.full .rw-m-shout[data-size='loud'] {
+    padding-top: 10px;
+  }
+  .rw-phone.full .rw-m-shout[data-size='loud'] :is(h3, .rw-m-loud) {
+    font-size: 50px;
+  }
+  .rw-phone.full .rw-m-count {
+    margin-block: 6px -16px;
+    font-size: 120px;
+  }
+  .rw-phone.full .rw-m-shout p {
+    font-size: 15px;
+  }
+  .rw-phone.full .rw-m-card {
+    padding: 9px 14px;
+  }
+  .rw-phone.full .rw-m-two .rw-m-quiet {
+    display: none;
+  }
+  .rw-phone.full .rw-m-versus {
+    height: 30px;
+  }
+  .rw .rw-phone.full .rw-m-tabs button {
+    height: 54px;
+  }
+  .rw-phone.full .rw-m-table {
+    --row: 36px;
+  }
+  .rw-phone.full .rw-m-table .rw-face {
+    width: 27px;
+  }
+  .rw-phone.full .rw-m-changes > div {
+    min-height: 38px;
+  }
+  .rw-phone.full .rw-m-result-chat {
+    min-height: 150px;
+  }
+  .rw-phone.full .rw-feat > .rw-d-chat {
+    flex-basis: 150px;
+  }
+}
+/* On its side: words and court on the left, the sheet on the right. */
+@media (min-aspect-ratio: 1/1) {
+  .rw-phone.full:not(:has(.rw-m-tap)):has(.rw-m-sheet) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(320px, 46%);
+  }
+  .rw-phone.full .rw-m-bar {
+    grid-area: 1 / 1;
+  }
+  .rw .rw-phone.full:has(.rw-m-sheet) .rw-m-banner {
+    right: calc(max(46%, 320px) + 62px);
+  }
+  .rw-phone.full .rw-m-shout {
+    grid-area: 2 / 1;
+  }
+  .rw-phone.full .rw-m-sheet {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: stretch;
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+  .rw-phone.full .rw-m-sheet > :first-child {
+    margin-top: auto;
+  }
+  .rw-phone.full .rw-m-sheet > :last-child {
+    margin-bottom: auto;
+  }
+  .rw-phone.full .rw-m-tabs {
+    grid-area: 3 / 2;
+    border-radius: 18px 0 0;
+  }
+  .rw-phone.full .rw-m-shout h3 {
+    font-size: clamp(30px, 9.6vh, 72px);
+  }
+  .rw-phone.full .rw-m-shout::after {
+    height: 0;
+  }
+  .rw-phone.full .rw-m-shout[data-size='loud'] :is(h3, .rw-m-loud) {
+    font-size: clamp(40px, 13vh, 90px);
+  }
+  .rw-phone.full .rw-m-count {
+    margin-block: 0 -8px;
+    font-size: clamp(70px, 24vh, 200px);
+  }
+}
+
+/* ---------- tablets: words on top, phones below */
+@media (max-width: 900px) {
+  .rw-apps {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 22px;
+  }
+  .rw-duo {
+    margin-inline: auto;
+  }
+  .rw-apps .rw-apps-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 370px);
+    gap: 12px 24px;
+    align-items: center;
+    width: 100%;
+  }
+  .rw-apps .rw-apps-copy .rw-title {
+    font-size: clamp(48px, 7.6vw, 68px);
+  }
+  .rw-apps .rw-apps-copy > * {
+    grid-column: 1;
+  }
+  .rw-apps .rw-apps-copy > .rw-where-lives {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .rw-apps .rw-apps-copy > .rw-stores {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .rw-apps .rw-apps-copy > .rw-fine {
+    grid-area: 4 / 1;
+  }
+  .rw-apps .rw-apps-copy > .rw-full-demo {
+    grid-area: 3 / 2;
+    justify-self: end;
+  }
+}
+
+/* ---------- phones: a preview, and the real thing one tap away */
+@media (max-width: 600px), (max-height: 619px) {
+  .rw .rw-open-app {
+    display: inline-flex;
+  }
+  .rw .rw-cover {
+    position: absolute;
+    z-index: 8;
+    inset: 0;
+    border-radius: 40px;
+  }
+  .rw .rw-cover:active {
+    transform: none;
+  }
+  .rw-phone[data-nudge='true'] .rw-acts .rw-btn:first-child {
+    animation: none;
+  }
+  /* Only a picture here, so it can shrink like one. */
+  .rw-device {
+    --least: 12px;
+    --tap: 44px;
+  }
+  .ios .rw-phone {
+    --least: 12px;
+    --tap: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .rw-apps {
+    gap: 14px;
+  }
+  .rw-apps .rw-apps-copy {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 9px 18px;
+    align-items: center;
+    width: 100%;
+  }
+  .rw-apps .rw-apps-copy > :is(.rw-title, .rw-stores) {
+    flex: 1 0 100%;
+  }
+  .rw-apps .rw-apps-copy > .rw-stores {
+    order: 1;
+  }
+  .rw-apps .rw-apps-copy .rw-title {
+    font-size: clamp(38px, 12vw, 56px);
+  }
+  .rw-apps .rw-apps-copy > p,
+  .rw-apps .rw-apps-copy > .rw-where-lives {
+    display: none;
+  }
+  .rw-apps .rw-apps-copy .rw-stores {
+    flex-wrap: nowrap;
+    max-width: 100%;
+  }
+  .rw .rw-apps-copy .rw-stores :is(a, button) {
+    min-height: 50px;
+    padding: 5px 12px 6px 9px;
+    border-radius: 14px;
+  }
+  .rw-apps .rw-apps-copy .rw-stores b {
+    font-size: 16px;
+  }
+  /* If the phones don't fit they run off the bottom. The button never does. */
+  .rw-duo {
+    flex: 0 1 auto;
+    align-self: flex-start;
+    align-items: flex-start;
+    min-height: 0;
+    margin: 0;
+  }
+  .droid {
+    margin-top: calc(24px * var(--s));
+  }
+}
+/* A phone on its side: the devices run off the bottom, one button to open. */
+@media (min-width: 601px) and (max-height: 619px) {
+  .rw-apps {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .rw-apps .rw-apps-copy {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    align-content: flex-start;
+    width: min(46%, 400px);
+    gap: 8px 16px;
+  }
+  .rw-apps .rw-apps-copy > :is(.rw-title, .rw-stores) {
+    flex: 1 0 100%;
+  }
+  .rw-apps .rw-apps-copy > .rw-stores {
+    order: 1;
+  }
+  :root .rw-apps .rw-apps-copy > .rw-title {
+    font-size: clamp(32px, 4.8vw, 56px);
+  }
+  :root:not(:lang(en)) .rw-apps .rw-apps-copy > .rw-title {
+    font-size: clamp(30px, 4.4vw, 52px);
+  }
+  .rw .rw-apps-copy .rw-stores :is(a, button) {
+    min-height: 48px;
+    padding: 4px 12px 5px 9px;
+    border-radius: 14px;
+  }
+  .rw-apps .rw-apps-copy > p,
+  .rw-apps .rw-apps-copy > .rw-where-lives {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rw-apps *,
+  .rw-app,
+  .rw-app * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .rw-m-steps i.on::after {
+    transform: none;
+  }
+}

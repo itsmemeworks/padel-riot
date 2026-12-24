@@ -1,72 +1,59 @@
-import { cover } from '../src/design.ts'
-// Run after npm run build:website. Capture a settled, fictional team draw
-// directly from the site. No live squad, cookies or external assets are used.
+// Run after npm run build:website. Capture the opening rally directly from the
+// site. No live squad, cookies or external assets are used.
 import { chromium } from 'playwright'
 import { resolve } from 'node:path'
 import { statSync } from 'node:fs'
-const browser = await chromium.launch(process.env.RIOT_CHROME ? { channel: 'chrome' } : {})
+const site = 'https://padelriot.app/'
+const shots = [
+  // Link previews in each prerendered language, then the picture in the README.
+  { file: 'share-en.jpg', path: '', size: [1200, 630], poster: true },
+  { file: 'share-es.jpg', path: 'es/', size: [1200, 630], poster: true },
+  { file: 'cover.png', path: '', size: [1300, 821] },
+]
+const browser = await chromium.launch({
+  ...(process.env.RIOT_CHROME ? { channel: 'chrome' } : {}),
+  args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'],
+})
 try {
-  await Promise.all(
-    ['en', 'es'].map(async (lang) => {
-      const page = await browser.newPage({
-        viewport: { width: 1200, height: 630 },
-        locale: lang === 'es' ? 'es-ES' : 'en-GB',
-        reducedMotion: 'no-preference',
+  for (const { file, path, size, poster } of shots) {
+    const page = await browser.newPage({
+      viewport: { width: size[0], height: size[1] },
+      locale: path ? 'es-ES' : 'en-GB',
+    })
+    await page.route('**/*', (r) => {
+      const url = new URL(r.request().url())
+      if (
+        url.origin + '/' !== site ||
+        !/^\/(?:es\/|(?:assets|fonts)\/[\w.-]+|[a-z-]+\.(?:webp|svg))?$/.test(url.pathname)
+      )
+        return url.protocol === 'data:' ? r.continue() : r.abort()
+      return r.fulfill({
+        path: resolve(
+          'build/website',
+          url.pathname.slice(1) + (url.pathname.endsWith('/') ? 'index.html' : ''),
+        ),
       })
-      const site = 'https://padelriot.app/'
-      await page.route('**/*', (r) => {
-        const url = new URL(r.request().url())
-        if (
-          url.origin + '/' !== site ||
-          !/^\/(?:es\/|(?:assets|fonts)\/[\w.-]+|[a-z-]+\.(?:webp|svg))?$/.test(url.pathname)
-        )
-          return r.abort()
-        return r.fulfill({
-          path: resolve(
-            'build/website',
-            url.pathname.slice(1) + (url.pathname.endsWith('/') ? 'index.html' : ''),
-          ),
-        })
-      })
-      await page.goto(site + (lang === 'es' ? 'es/' : ''))
+    })
+    await page.goto(site + path)
+    if (poster)
       await page.addStyleTag({
         content: `
- .site .site-header {position:absolute;top:62px;left:5%;background:none;border:0;width:auto}
- .site .site-header .frame{width:100%;height:auto}
- .site .site-header .frame>:not(.brand),.lead .cta,.site .hero-label,.motion-control{display:none}
- .site .site-header .brand{width:202px}
- .splash .front{min-height:630px;height:630px}
- .splash .lead{padding:70px 0 0}
- .splash .lead h1 {font-size:105px;margin:0 0 37px}
- .splash .lead p {font-size:29px;line-height:1.3;color:${cover.summary};max-width:470px;font-weight:550}
- .splash .front .exhibit{--scope:.86}
- .splash .flight{bottom:10%;left:16%}
- .splash .flight img{width:162px;height:162px}
- `,
+.rw .public-nav > :not(.rw-brand), .rw-hero .rw-copy > :not(.rw-title, p:first-of-type) { display: none !important }
+.rw .rw-brand img { width: 200px }
+.rw-hero .rw-copy > p { font-size: 25px }`,
       })
-      await page
-        .locator('.phone-loop .jersey.latched')
-        .last()
-        .waitFor({ state: 'attached', timeout: 20000 })
-      await page.waitForFunction(
-        () => document.querySelectorAll('.phone-loop .jersey.latched').length === 4,
-      )
-      await page.locator('.motion-control').evaluate((b) => b.click())
-      await page
-        .locator('.lead p')
-        .evaluate(
-          (el, text) => (el.textContent = text),
-          lang === 'es'
-            ? 'Sortea parejas, rota los descansos y descubre con quién ganas más.'
-            : 'Draw teams, track scores and find your best partner.',
-        )
-      await page.evaluate(() => document.fonts.ready)
-      await page.waitForTimeout(550)
-      const file = 'docs/screens/share-' + lang + '.jpg'
-      await page.screenshot({ path: file, quality: 91, animations: 'disabled' })
-      console.log(lang, statSync(file).size, 'bytes')
-    }),
-  )
+    await page.locator('.rw:not([data-flat]) .rw-stage canvas').waitFor({ timeout: 20000 })
+    await page.evaluate(() => document.fonts.ready)
+    // Everyone has landed and the first rally is under way.
+    await page.waitForTimeout(4200)
+    const output = 'docs/screens/' + file
+    await page.screenshot({
+      path: output,
+      ...(file.endsWith('.jpg') ? { type: 'jpeg', quality: 91 } : {}),
+    })
+    console.log(file, statSync(output).size, 'bytes')
+    await page.close()
+  }
 } finally {
   await browser.close()
 }
