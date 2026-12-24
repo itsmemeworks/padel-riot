@@ -14,13 +14,13 @@ For each new player feature, follow the route from the homepage into a working e
 
 The website lives in `src/website`. Squads that host themselves, Cloud and the offline demo open on `src/Landing.tsx` and never load the website or its 3D court. Launch terms and the App Store and Google Play links are in `src/website/launch.ts`. A store button says it opens at launch until it has a link. The website's own words are in `src/website/locales`, on top of the app's.
 
-[padelriot.app](https://padelriot.app/) serves the public demo, the setup guide and the source for the deployed version. [Beta](https://beta.padelriot.app/) redirects to [Cloud](https://cloud.padelriot.app/) so every player signs into the same service. The public Worker has no database, accounts or checkout.
+[padelriot.app](https://padelriot.app/) serves the public demo, the setup guide and the source for the deployed version. The [old preview address](https://beta.padelriot.app/) redirects to [Cloud](https://cloud.padelriot.app/) so every player signs into the same service. The public Worker has no database, accounts or checkout.
 
 The following steps are for maintainers of the official site. Self-hosters use [the squad guide](cloudflare.md).
 
 1. In a clean checkout of the reviewed public commit, run `npm ci`, `npm run check`, `npm run test:e2e` and `node website/build.mjs`. The script checks the release, builds the showcase and adds the exact tracked source to `build/front`. Review the archive before publishing.
 2. Check `npx --no-install wrangler deploy --config website/wrangler.jsonc --dry-run`. Verify the Worker name and all three hostnames. The configuration is separate from the squad installer.
-3. With access to the official zone, deploy that same configuration without the dry run flag. Verify the demo, the setup rehearsal, both beta and existing-player links, and a language switch. Check a fresh browser can open Cloud without supplying payment details.
+3. With access to the official zone, deploy that same configuration without the dry run flag. Verify the demo, the setup rehearsal, both legacy and existing-player links, and a language switch. Check a fresh browser can open Cloud without supplying payment details.
 4. Keep earlier application addresses available for installed apps. Cookies, saved home screen shortcuts and alert permissions belong to the address used when they were set up.
 
 ### GitHub Pages mirror
@@ -65,11 +65,11 @@ The [native template](cloudflare.md#public-template) is a separate launch check.
 
 Keep development and production squads private. Verify [the reporting instructions](../SECURITY.md) and [private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository). Review branch protection and the required checks for merges. Publishing a release tag and inviting live groups are separate decisions.
 
-For a public release, use the reviewed commit and the signed-off release notes. Verify a fresh download, checksum and source offer. Hosted sign-ups have a [separate pilot checklist](beta.md).
+For a public release, use the reviewed commit and the signed-off release notes. Verify a fresh download, checksum and source offer. Hosted sign-ups have a [separate setup checklist](beta.md).
 
-## Publish the reviewed beta
+## Publish the reviewed release
 
 - Compare the release tag, package and lockfile versions, and the client protocol in `shared/release.ts`. Check a real previous checkout with `npm run test:host -- --previous /path/to/built-previous-checkout`. The test uses temporary data for the old release, upgrade and rollback.
-- Build the two ZIPs from the same verified commit. Publish them and their checksum files under the matching tag as a prerelease. Include the [migration and rollback guide](upgrade.md) and point to the previous version. Preserve the tag and assets once published.
+- Build the two ZIPs from the same verified commit. Publish them and their checksum files under the matching tag. Only mark a version as a prerelease if its number has a prerelease suffix. Include the [migration and rollback guide](upgrade.md) and point to the previous version. Preserve the tag and assets once published.
 - Include the hidden protocol marker `<!-- riot-api=1 -->` in the GitHub release body for protocol 1. The opt-in server check ignores drafts, unrecognised versions and entries without a protocol marker. It shows a warning when the API differs.
 - Verify the public tag, checksum downloads and version check from a disposable host. Rehearse a fresh install, snapshot, restore and a complete first game before inviting a new group.

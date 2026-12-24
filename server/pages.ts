@@ -1,10 +1,13 @@
 // Dashboard-only, prebundled Pages entry point. No account credentials or Node runtime.
+import { flushLateChanges } from './api.js'
+import { d1Store } from './store.js'
 import worker, { type Env } from './worker.js'
 
 declare const __RIOT_PACK_DIGEST__: string
 declare const __RIOT_D1_MIGRATIONS__: { file: string; statements: string[] }[]
 const migrations = __RIOT_D1_MIGRATIONS__
 const ready = new WeakSet<D1Database>()
+const checked = new WeakMap<D1Database, number>()
 
 async function prepare(db: D1Database) {
   if (ready.has(db)) return true
@@ -79,6 +82,13 @@ export default {
         if (!(await prepare(env.DB))) return setupNeeded(request, 'wrong-database')
       } catch {
         return setupNeeded(request, 'unavailable')
+      }
+      // Pages ZIPs have no cron entry point. An incoming request can pick
+      // up changes that became due while the site was idle.
+      const now = Date.now()
+      if ((checked.get(env.DB) ?? 0) <= now) {
+        checked.set(env.DB, now + 60000)
+        ctx.waitUntil(flushLateChanges({ store: d1Store(env.DB) }))
       }
     }
     const digest = __RIOT_PACK_DIGEST__

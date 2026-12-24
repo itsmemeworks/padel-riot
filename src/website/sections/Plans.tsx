@@ -44,6 +44,13 @@ const included = () =>
   ] as const
 const hosting = () => [
   [tr('Squad size'), tr('No squad size limit'), tr('4–16 players')],
+  [
+    tr('Squad storage'),
+    tr(
+      '16 MB per squad. At 90%, new photos, chat and imports pause. You can still book and save scores.',
+    ),
+    tr('You set the limit'),
+  ],
   [tr('Membership'), tr('Play in multiple squads'), tr('One squad per installation')],
   [tr('Hosting'), tr('We run it for you'), tr('Your Cloudflare account')],
   [tr('Upgrades'), tr('Unlimited, installed automatically'), tr('You install each release')],

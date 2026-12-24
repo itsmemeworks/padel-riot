@@ -1,4 +1,8 @@
-# Keep the group friendly
+# Padel Riot code of conduct
+
+This applies in the app and wherever we work on it, including issues, discussions and pull requests. Welcome first-time contributors, respect other people’s privacy and describe what happened without making it personal. For a problem in the project community, use [the private contact page](https://cloud.padelriot.app/#help). For a possible security flaw, follow [the security guide](SECURITY.md). Maintainers may hide a post, restrict participation or remove someone to protect the community.
+
+## Keep the group friendly
 
 A bad lob is fair game. Someone’s identity, private information and safety are off limits. Ask before uploading a photo or sharing a card with other people’s names and pictures. Leave out abuse, threats, impersonation, sexual content, bullying and private codes. Organisers should agree the rules with new players before inviting them.
 

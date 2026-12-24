@@ -1,8 +1,8 @@
 import { stepView, useMode } from './Plan'
-import { LanguagePicker, tr } from './language'
+import { LanguagePicker, languageQuery, tr } from './language'
 import { useEffect, useRef, useState } from 'react'
 import { cloud, standalone, sourceUrl } from './edition'
-import { upstream, website } from '../shared/source'
+import { upstream, website, cloudSite } from '../shared/source'
 import { Pause, Play, Users } from 'lucide-react'
 import { SiteLinks, SiteMenu } from './SiteMenu'
 import { exampleGroup } from '../shared/demo.js'
@@ -132,7 +132,7 @@ export function Landing({ section = '', draw }: { section?: string; draw?: 'team
                   </span>
                   {cloud
                     ? mode === 'beta'
-                      ? tr('CLOUD · FREE BETA')
+                      ? tr('CLOUD · LAUNCH OFFER')
                       : 'PADEL RIOT CLOUD'
                     : tr('PADEL FOR FRIENDS')}
                 </div>
@@ -175,11 +175,11 @@ export function Landing({ section = '', draw }: { section?: string; draw?: 'team
                   <div className="launch-terms">
                     <b>
                       {mode === 'beta'
-                        ? tr('Free beta. No automatic charges.')
+                        ? tr('First month free. No automatic charges.')
                         : tr('£1.49 per player per month.')}
                     </b>{' '}
                     {mode === 'beta'
-                      ? tr('After the beta, £1.49 per player per month.')
+                      ? tr('Then £1.49 per player per month if you opt in.')
                       : tr(
                           'Set up and book for free. Only the four on court need a pass to record a score.',
                         )}{' '}
@@ -232,7 +232,7 @@ export function Landing({ section = '', draw }: { section?: string; draw?: 'team
           <div className="foot-identity">
             <Brand />
             {cloud ? (
-              <a href="/about.html">{mode === 'beta' ? tr('About the beta') : tr('Your player pass')}</a>
+              <a href="/about.html">{mode === 'beta' ? tr('About Cloud') : tr('Your player pass')}</a>
             ) : (
               <span>{standalone ? tr('Offline demo') : tr('Open source')}</span>
             )}
@@ -243,6 +243,16 @@ export function Landing({ section = '', draw }: { section?: string; draw?: 'team
           </a>
           <div className="foot-links">
             <a href="#faq">{tr('FAQs')}</a>
+            {cloud && (
+              <>
+                <a href={cloudSite + 'about.html' + languageQuery()} rel="noreferrer">
+                  {tr('Privacy')}
+                </a>
+                <a href={cloudSite + 'about.html' + languageQuery() + '#contact'} rel="noreferrer">
+                  {tr('Contact')}
+                </a>
+              </>
+            )}
             {standalone ? (
               <a href="#demo/setup">{tr('Try setup')}</a>
             ) : (

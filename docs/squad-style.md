@@ -1,6 +1,6 @@
 # Make it yours
 
-Choose **Squad → Admin → Squad style**. You can also open **Squad style** below your invite during setup. Only the organiser sees the editor.
+Choose **Squad → Organiser panel → Squad style**. You can also open **Squad style** below your invite during setup. Only the organiser sees the editor.
 
 A badge, a familiar greeting and an exceptionally confident “Mine!” go a long way. The signed-in squad gets its own header and colours. Padel Riot still identifies the app on the home screen, on the public website, under the squad name and on shared stats.
 
@@ -62,8 +62,8 @@ Run the standard release. Each squad’s style lives in the host database, separ
 - **Node** — follow the [host upgrade checklist](archives.md#upgrade-an-existing-host) with a clean checkout and the same data directory. Never put a real pack in the source tree.
   After you deploy, devices with a live squad open check the app on your own host periodically and when returning after time away. **Reload app** appears on Home when the interface has changed. Finish any match or score entry first. You can close the prompt and keep playing. This check never fetches or installs code from GitHub.
 
-### A hosted trial
+### Moving to Cloud
 
-Hosted sign-up and automatic migration are not available yet. Keep the private pack, separate results export and a working backup until a supported move has been rehearsed.
+[Start a squad on Cloud](https://cloud.padelriot.app/#create) and import your style pack in **Squad → Organiser panel → Squad style**. Automatic migration is unavailable. Keep the private pack, separate results export and a working backup until a supported move has been rehearsed.
 
 The pack format is versioned (`padel-riot-squad`, version `1`). Both the editor and host validate the contents. The app rejects unsupported versions and unexpected fields. The format accepts plain text, named palettes and embedded media. It has no script, HTML, tracking or external media settings.

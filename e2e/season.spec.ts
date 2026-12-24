@@ -218,6 +218,33 @@ test('a first visit is quiet and one or more new awards show once on this browse
   )
   await page.reload()
   await expect(page.locator('.unlock-note')).toContainText('Badge unlocked')
+  const contrast = await page.locator('.unlock-note').evaluate((note) => {
+    const app = note.closest<HTMLElement>('.app.club')!
+    const previous = app.dataset.palette,
+      day = app.classList.contains('day')
+    const luminance = (rgb: string) => {
+      const [r, g, b] = rgb
+        .match(/[\d.]+/g)!
+        .map((v) => Number(v) / 255)
+        .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4))
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const ratios: number[] = []
+    for (const palette of ['riot', 'clay', 'mint', 'electric', 'violet'])
+      for (const light of [false, true]) {
+        if (palette === 'riot') delete app.dataset.palette
+        else app.dataset.palette = palette
+        app.classList.toggle('day', light)
+        const bg = luminance(getComputedStyle(note).backgroundColor)
+        const fg = luminance(getComputedStyle(note.querySelector('small')!).color)
+        ratios.push((Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05))
+      }
+    if (previous) app.dataset.palette = previous
+    else delete app.dataset.palette
+    app.classList.toggle('day', day)
+    return Math.min(...ratios)
+  })
+  expect(contrast).toBeGreaterThanOrEqual(4.5)
   await expect.poll(readAwards).toBe(earned)
   await page.locator('.see-unlock').click()
   await expect(page.locator('.badge-hero h2')).toBeVisible()
@@ -306,4 +333,13 @@ test('a player can open the scorecards behind each percentage and return to thei
   expect(await card.evaluate((n) => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(1)
   await tie.click()
   await expect(card.locator('.split-results')).toHaveCount(0)
+})
+
+test('Wrapped counts everyone on a squad card when names are hidden', async ({ page }) => {
+  await page.goto('/#demo/wrapped')
+  await btn(page, 'Yearly').click()
+  await page.getByRole('switch', { name: 'Names and avatars' }).click()
+  await expect(page.locator('.story-sheet .anonymous-faces i').last()).toHaveText('+4', {
+    timeout: 1800,
+  })
 })

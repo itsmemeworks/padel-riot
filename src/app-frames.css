@@ -877,6 +877,21 @@
     gap: var(--space-sm);
   }
 }
+.recovery-preview.stack {
+  gap: 6px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+.recovery-preview small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.recovery-preview svg {
+  flex: none;
+}
 .entry-card details.returning {
   font-size: max(var(--type-floor), calc(var(--type-body) * 0.92));
 }

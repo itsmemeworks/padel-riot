@@ -15,7 +15,6 @@
   "This opens the App Store at launch.": "Aprirà l’App Store dal giorno del lancio.",
   "This opens Google Play at launch.": "Aprirà Google Play dal giorno del lancio.",
   "Or use it in any browser.": "Oppure usala da qualsiasi browser.",
-  "First month free": "Primo mese gratis",
   "Our launch present. Then £1.49 per player a month, and only the four on court need a pass to record the score.": "È il nostro regalo di lancio. Poi 1,49 £ al mese per giocatore, e solo i quattro in campo devono avere un pass per salvare il risultato.",
   "First month free, then £1.49 per player a month.": "Primo mese gratis, poi 1,49 £ al mese per giocatore.",
   "First month free. Or host it yourself, free for good.": "Primo mese gratis. Oppure lo ospiti tu, gratis per sempre.",
@@ -471,5 +470,6 @@
   "{0} leads by five. “About even,” says {1}.": "{0} conduce di cinque. “Più o meno pari”, dice {1}.",
   "{0} leads by six. “About even,” says {1}.": "{0} conduce di sei. “Più o meno pari”, dice {1}.",
   "{0} leads by seven. “About even,” says {1}.": "{0} conduce di sette. “Più o meno pari”, dice {1}.",
-  "{0} by {1}. Best not to mention it.": "{0} avanti di {1}. Meglio non dirlo."
+  "{0} by {1}. Best not to mention it.": "{0} avanti di {1}. Meglio non dirlo.",
+  "You set the limit": "Il limite lo decidi tu"
 }

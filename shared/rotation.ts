@@ -199,6 +199,9 @@ function lockCourts(
 // A missed check-in isn't an opportunity to reroll a locked draw. Recording
 // the actual pairs leaves the original replies and Cup schedule untouched.
 export function needsLineup(g: Group, m: Game, at: number) {
+  // A previously locked booking may have a genuine hole after a dropout.
+  // Only allow the organiser to fill it once normal replies have closed.
+  if (m.slots.length === 4) return m.starts <= at && !m.cancelled && !m.score && !hasFour(m)
   return (
     m.starts <= at &&
     !m.cancelled &&
@@ -217,6 +220,27 @@ export function recordLineup(g: Group, m: Game, me: ID, at: number, slots: ID[])
     slots.length === (m.secondCourt ? 8 : 4) && unique(slots) && slots.every((id) => eligible.has(id)),
     'Choose a different player for each place.',
   )
+  if (m.slots.length) {
+    const peer = companion(g, m)
+    requireOK(
+      m.slots.every((id, i) => !id || (m.paired ? slots[i] === id : slots.includes(id))),
+      'Someone made a change. Check the updated details and try again.',
+    )
+    requireOK(
+      !peer?.slots.some((id) => slots.includes(id)),
+      'A player is already in another match at this time.',
+    )
+    requireOK(validCupSlots(g, m, slots), 'This four would make equal Cup appearances impossible.')
+    m.slots = [...slots]
+    m.paired = true
+    m.waiting = m.waiting.filter((id) => !slots.includes(id))
+    m.rested = m.rested.filter((id) => !slots.includes(id))
+    if (peer) shareQueue(m, peer)
+    m.predictions = {}
+    if (!m.swap?.confirmedBy) delete m.swap
+    delete m.reserve
+    return audit(g, m, 'replacement', me, at)
+  }
   if (m.secondCourt) return lockCourts(g, m, me, at, 'manual', slots.slice(0, 4), slots.slice(4))
   m.slots = [...slots]
   m.paired = true

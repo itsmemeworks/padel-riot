@@ -119,3 +119,29 @@ test('a mobile player sees the same result and the same single-use receipt as a 
   assert.equal(onPhone('p0').finish, undefined)
   assert.equal(nextFinish(g, 'p1', at + 12 * HOUR), m)
 })
+
+test('one catch-up claims all older results for just this player, with late confirmations still to come', () => {
+  const { g, m } = posted()
+  const plus = (days: number) => {
+    const extra = structuredClone(m)
+    extra.id = 'extra' + days
+    extra.starts += days * 24 * HOUR
+    extra.review!.at += days * 24 * HOUR
+    g.games.push(extra)
+    return extra
+  }
+  const three = plus(2),
+    two = plus(1),
+    later = plus(3)
+  const now = at + 65 * HOUR
+  const [me, other] = m.slots
+  assert.equal(nextFinish(g, me, now)?.id, three.id)
+  const claim = { type: 'revealResult' as const, game: three.id, round: three.review!.at }
+  change(g, me, claim, now)
+  assert.equal(nextFinish(g, me, now)?.id, undefined)
+  assert.deepEqual(boardFor(g, me, now).pendingResults, [later.id])
+  assert.equal(change(g, me, claim, now).unchanged, true)
+  assert.equal(change(g, me, { ...claim, game: two.id, round: two.review!.at }, now).unchanged, true)
+  assert.ok(boardFor(g, other, now).pendingResults?.includes(two.id))
+  assert.equal(nextFinish(g, me, now + 24 * HOUR)?.id, later.id)
+})

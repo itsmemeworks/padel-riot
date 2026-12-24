@@ -1,5 +1,18 @@
 # Release notes
 
+## 0.3.0 · “Just one more set.”
+
+[Try a season](https://padelriot.app/#demo) · [Get the organiser kit](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.3.0) · [Upgrade an existing squad](docs/upgrade.md)
+
+- **A new look, the same questionable smash.** The new mark, Night and Day colours and a clearer first match run through the website, organiser kit and squad screens.
+- **Get four on court.** Share a personal invitation, see which replies are missing and find a time together. Dates such as “Friday 8 January 7.30pm” keep the right day. Two courts at the same time can have separate names.
+- **A fair draw, even when plans change.** Everyone gets their own playing or resting update. Late line-up changes for afternoon and evening fixtures wait until 08:00 squad time. An organiser can fill an empty position after kick-off without rerolling the draw.
+- **Settle the score.** Send stays in reach on a phone. A score that needs your approval goes to the top of Home. An organiser can settle a disputed friendly, with both proposals and the decision kept on the match.
+- **Catch up once.** Open the latest confirmed result and jump to the others. Player stats keep unavailable matches and Wrapped separates personal records from squad totals.
+- **Get back in.** A valid recovery link shows the squad and player before you confirm. A used link can’t show either name.
+
+**For hosts.** Client protocol 1. Back up first. Apply migrations through `0007_morning_changes.sql` and use the updated Worker schedule. Node applies migrations on startup. The [upgrade notes](docs/upgrade.md) cover the Pages fallback, verification and rollback. No squad reset is needed.
+
 ## 0.2.0-beta.6 · “We definitely won that tie-break.”
 
 [Search the scorebook](https://padelriot.app/#demo/matches/results) · [Follow the table](https://padelriot.app/#demo/stats) · [Try the scorecard](https://padelriot.app/#match-day)
@@ -72,7 +85,7 @@
 - See how your prediction did and how your result moved the table. Share a card with names and avatars or hide the players before sharing. The shared picture leaves out private access links.
 - Paste the whole Playtomic share, import a calendar event or read the time from a screenshot on your device. Check the details before saving. The players named on a provisional booking can still change.
 - Keep an unfinished score through a connection problem, avoid duplicate bookings and keep read receipts moving forward. A third set counts as a decider only when it starts level.
-- Use [player safety controls](docs/conduct.md), save a recovery link and check the installed host version from Admin. Existing squads keep their feature choices.
+- Use [player safety controls](CODE_OF_CONDUCT.md), save a recovery link and check the installed host version from Admin. Existing squads keep their feature choices.
 - The public demo loads on demand. The downloadable practice copy works offline, including all ten languages.
 
 ### Also in this release
@@ -105,7 +118,7 @@
 
 - Host a squad on Cloudflare with the offline browser installer, or use the Mac and Windows launchers for automatic database creation. The native Cloudflare template is prepared for a future public release.
 - Open **START HERE.html** in the organiser kit to practise offline or set up your own squad. The kit includes the source for this release.
-- Set the name, size, venue and house rules with a live squad pass. Save your recovery link, invite your regulars and add the first booking. Try it in **Demo → Squad → Admin**.
+- Set the name, size, venue and house rules with a live squad pass. Save your recovery link, invite your regulars and add the first booking. Try it in **Demo → Squad → Organiser panel**.
 - One database accepts one first organiser. Repeat attempts and concurrent claims cannot reopen setup. Notification keys survive redeployment.
 - Open private links in a tab that already has the app open. The second navigation event no longer dismisses the join screen after the secret is removed.
 - The browser installer, Worker, Pages, Node server and offline demo have separate checks. [Read the Cloudflare setup guide](docs/cloudflare.md).
@@ -129,7 +142,7 @@ Padel Riot gives a regular group of 4–16 friends a league of its own. It runs 
 ### For the organiser
 
 - Run the app on [Node and SQLite](docs/self-hosting.md) or [Workers and D1](docs/worker.md). The organiser approves new members, controls imports and can hand over the squad.
-- Use **Squad → Admin → Squad storage** to check matches, photos, chats and draw records. A host can optionally set a per-squad storage budget.
+- Use **Squad → Organiser panel → Squad storage** to check matches, photos, chats and draw records. A host can optionally set a per-squad storage budget.
 - Build a [single-file demo](docs/demo.md) that works offline with fictional players. Its sample records stay in the browser.
 
 ### Upgrading a preview

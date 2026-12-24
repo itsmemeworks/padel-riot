@@ -1,6 +1,6 @@
 import { lostMatch } from '../shared/excuses.js'
 import { playerRGB } from '../shared/avatars.js'
-import { nextFinish, finishStats } from '../shared/finish.js'
+import { catchUp, finishStats } from '../shared/finish.js'
 import { resultIndex } from '../shared/results.js'
 import { runBook } from '../shared/runs.js'
 import { season } from './season.js'
@@ -121,7 +121,7 @@ export function view(
   // The native demo downloads its fictional season once. Real squads load
   // pages of summaries and one private thread at a time.
   page = Math.min(page, Math.max(0, Math.ceil(done.length / pageSize) - 1))
-  const finish = rich ? nextFinish(g, me, now) : undefined
+  const { latest: finish, more } = rich ? catchUp(g, me, now) : { latest: undefined, more: 0 }
   const list = [...open, ...done.slice(page * pageSize, (page + 1) * pageSize)]
   if (finish && !list.includes(finish)) list.push(finish)
   if (focus && !list.includes(focus)) list.push(focus)
@@ -337,7 +337,13 @@ export function view(
     matches,
     latestDraw: latestDraw?.id,
     finish: finish
-      ? { id: finish.id, round: finish.review!.at, ...finishStats(g, finish, me, now) }
+      ? {
+          id: finish.id,
+          round: finish.review!.at,
+          day: finish.day,
+          more,
+          ...finishStats(g, finish, me, now),
+        }
       : undefined,
     // Clients on the home screen have not fetched the match's private thread.
     // Send just the signed selection's public fields for the simultaneous reveal.

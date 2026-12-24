@@ -69,6 +69,10 @@ export default {
       return redirect(cloud, url)
     }
     if (pathname === '/about' || pathname === '/privacy') return redirect(cloud, url, '/about.html')
+    if (pathname === '/contact' || pathname === '/terms') {
+      return redirect(cloud, url, '/about.html', pathname.slice(1))
+    }
+    if (pathname === '/help' || pathname === '/support') return redirect(cloud, url, '/', 'help')
     if (pathname === '/beta' || pathname === '/cloud' || pathname === '/app')
       return redirect(cloud, url, '/')
     if (pathname === '/create') return redirect(cloud, url, '/', 'create')

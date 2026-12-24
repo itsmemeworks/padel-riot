@@ -214,7 +214,9 @@ export function Review({ m }: { m: Game }) {
           {m.imported
             ? tr('Imported from history')
             : r?.settledByOrganiser
-              ? tr('Cup decision')
+              ? m.cup
+                ? tr('Cup decision')
+                : tr('Organiser decision')
               : r?.acceptedAt
                 ? tr('All four approved')
                 : tr('Confirmed after 12 hours')}

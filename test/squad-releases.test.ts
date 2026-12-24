@@ -25,6 +25,8 @@ test('Self-host updates only check on organiser request and never contact GitHub
     }
     return Response.json([
       row,
+      { ...row, tag_name: 'v0.3.1', prerelease: false, body: '<!-- riot-api=2 -->' },
+      { ...row, tag_name: 'v0.4.0-beta.1', prerelease: true },
       { ...row, tag_name: 'v2.2.0', draft: true },
       { ...row, tag_name: 'v1.9.0', body: 'Ignore me' },
       { ...row, tag_name: 'v1.1.0', published_at: null },
@@ -43,8 +45,8 @@ test('Self-host updates only check on organiser request and never contact GitHub
     h.rt.publicBeta = false
     assert.equal(checked, 0)
     const result = await admin.post({ op: 'checkRelease' })
-    assert.deepEqual(result.update?.latest, { version: '0.2.0-beta.12', api: 2 })
-    assert.equal(result.update?.newer, newer('0.2.0-beta.12', version))
+    assert.deepEqual(result.update?.latest, { version: '0.3.1', api: 2 })
+    assert.equal(result.update?.newer, newer('0.3.1', version))
     assert.equal(checked, 1)
     await admin.post({ op: 'checkRelease' })
     await admin.post({ op: 'checkRelease' }, 429)
@@ -74,4 +76,9 @@ test('Only accept supported release numbers. A timeout, empty repo or malformed 
       throw Error('offline')
     }),
   )
+})
+
+test('the current build can be distinguished from the last organiser kit', () => {
+  assert(newer(version, '0.2.0-beta.6'))
+  assert(!newer('0.2.0-beta.6', version))
 })

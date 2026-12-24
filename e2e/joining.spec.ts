@@ -73,6 +73,27 @@ test('invite survives reload, a taken nickname gets help in view and a waiting f
   }
 })
 
+test('iPhone Safari explains how to return after approval before the guest leaves', async ({
+  page,
+  browser,
+}) => {
+  const host = await browser.newContext()
+  try {
+    const { link } = await invite(host)
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'userAgent', { value: 'iPhone Safari' }),
+    )
+    await page.goto(link)
+    await page.locator('input[autocomplete=nickname]').fill('Sky')
+    await page.getByRole('button', { name: 'Join Tuesday Smashers', exact: true }).click()
+    await expect(page.getByText('Show my code')).toBeVisible()
+    await expect(page.locator('.waiting-alert')).toContainText('Keep this link', { timeout: 2000 })
+    await expect(page.locator('.waiting-alert')).toContainText('Add to Home Screen')
+  } finally {
+    await host.close()
+  }
+})
+
 test('a returning member goes straight to their squad without flashing the form', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const { link, token, group } = await invite(page.context())

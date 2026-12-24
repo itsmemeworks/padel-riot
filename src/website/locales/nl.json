@@ -15,7 +15,6 @@
   "This opens the App Store at launch.": "Vanaf de lancering open je hier de App Store.",
   "This opens Google Play at launch.": "Vanaf de lancering open je hier Google Play.",
   "Or use it in any browser.": "Of gebruik ’m in elke browser.",
-  "First month free": "Eerste maand gratis",
   "Our launch present. Then £1.49 per player a month, and only the four on court need a pass to record the score.": "Ons cadeau bij de lancering. Daarna £ 1,49 per speler per maand, en alleen de vier op de baan hebben een pas nodig om de uitslag in te voeren.",
   "First month free, then £1.49 per player a month.": "Eerste maand gratis, daarna £ 1,49 per speler per maand.",
   "First month free. Or host it yourself, free for good.": "Eerste maand gratis. Of host het zelf, voor altijd gratis.",
@@ -471,5 +470,6 @@
   "{0} leads by five. “About even,” says {1}.": "{0} staat er vijf voor. ‘Ongeveer gelijk’, zegt {1}.",
   "{0} leads by six. “About even,” says {1}.": "{0} staat er zes voor. ‘Ongeveer gelijk’, zegt {1}.",
   "{0} leads by seven. “About even,” says {1}.": "{0} staat er zeven voor. ‘Ongeveer gelijk’, zegt {1}.",
-  "{0} by {1}. Best not to mention it.": "{0} staat {1} voor. Begin er maar niet over."
+  "{0} by {1}. Best not to mention it.": "{0} staat {1} voor. Begin er maar niet over.",
+  "You set the limit": "Jij bepaalt de limiet"
 }

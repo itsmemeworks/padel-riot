@@ -15,7 +15,7 @@ npm run build:demo
 
 Open `build/demo/index.html` in a browser with JavaScript enabled. That single file contains the website, demo, fonts, illustrations, fictional portraits and licence notices. You can also serve it at the root of a separate static site. Keep the demo on its own origin. The file has no live login client, background alerts, hosted database or external network requirement. A content security policy blocks outgoing data requests. Links you deliberately open and shares you initiate can still leave the browser.
 
-Select **Open demo**, then **Squad → Admin**. Try any of the following.
+Select **Open demo** in the header or **Try the demo** beneath the headline, then **Squad → Organiser panel**. Try any of the following.
 
 | Try it                                              | What happens                                                                                                     |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |

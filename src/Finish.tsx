@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, CheckCheck, Flame, Share2, Trophy, X } from 'lucide-react'
 import { confirmed, type Game } from '../shared/model'
-import { nextFinish, finishStats } from '../shared/finish'
+import { catchUp, finishStats } from '../shared/finish'
 import { useClub, type ClubProps } from './context'
 import { tr } from './language'
+import { pretty } from './display'
 import { BadgeArt } from './Prizes'
 import { PlayerLink } from './PlayerLink'
 import { Burst } from './ui'
@@ -13,11 +14,11 @@ import './finish.css'
 // Claim the reveal on the server before showing it. A second phone, tab or
 // concurrent refresh cannot claim the same result. Never interrupt an editor.
 export function useFinish({ board: { group: g, me, now }, run, status }: ClubProps, paused: boolean) {
-  const [current, show] = useState<{ player: string; id: string; round: number }>()
+  const [current, show] = useState<{ player: string; id: string; round: number; more: number }>()
   const [visible, visibility] = useState(!document.hidden)
   const [retry, again] = useState(0)
   const inFlight = useRef(false)
-  const waiting = nextFinish(g, me, now)
+  const { latest: waiting, more } = catchUp(g, me, now)
   const selected =
     current?.player === me
       ? g.games.find((m) => m.id === current.id && m.review?.at === current.round && confirmed(m, now))
@@ -44,7 +45,7 @@ export function useFinish({ board: { group: g, me, now }, run, status }: ClubPro
       inFlight.current = true
       void run({ op: 'action', action: { type: 'revealResult', game: waiting.id, round } })
         .then((reply) => {
-          if (reply.game === waiting.id) show({ player: me, id: waiting.id, round })
+          if (reply.game === waiting.id) show({ player: me, id: waiting.id, round, more })
         })
         .catch(() => {
           // A lost connection leaves the server's decision intact. Recheck on sync.
@@ -59,12 +60,17 @@ export function useFinish({ board: { group: g, me, now }, run, status }: ClubPro
       window.clearTimeout(timer)
       window.clearTimeout(tick)
     }
-  }, [ready, waiting?.id, waiting?.review?.at, selected, me, retry])
+  }, [ready, waiting?.id, waiting?.review?.at, selected, me, retry, more])
   const game = ready ? selected : undefined
-  return { game, holding: !!(waiting || selected), close: () => show(undefined) }
+  return {
+    game,
+    more: current?.more ?? 0,
+    holding: !!(waiting || selected),
+    close: () => show(undefined),
+  }
 }
 
-export function Finish({ game: m, close }: { game: Game; close: () => void }) {
+export function Finish({ game: m, more, close }: { game: Game; more: number; close: () => void }) {
   const { g, me, now, go, quiet, sound, voices, path } = useClub()
   const dialog = useRef<HTMLDialogElement>(null)
   const here = useRef(path)
@@ -91,10 +97,15 @@ export function Finish({ game: m, close }: { game: Game; close: () => void }) {
     <dialog ref={dialog} aria-label={tr('Score confirmed')} className="result-night" onCancel={close}>
       <div className="result-stage">
         <header tabIndex={-1}>
-          <span className="label">
-            <CheckCheck size={19} />
-            {tr('Score confirmed')}
-          </span>
+          <div className="result-date">
+            <span className="label">
+              <CheckCheck size={19} />
+              {tr('Score confirmed')}
+            </span>
+            <time dateTime={m.day}>
+              {pretty(m.day)} · {m.day.slice(0, 4)}
+            </time>
+          </div>
           <button type="button" className="icon-btn" aria-label={tr('Close')} onClick={close}>
             <X />
           </button>
@@ -134,6 +145,23 @@ export function Finish({ game: m, close }: { game: Game; close: () => void }) {
                   ? tr('That lob was definitely on purpose.')
                   : tr('Straight back on the group chat, then.')}
             </p>
+            {more > 0 && (
+              <button
+                type="button"
+                className="btn soft result-catch-up"
+                onClick={() => {
+                  close()
+                  go('matches/results')
+                }}
+              >
+                <span>
+                  {more === 1
+                    ? tr('One more result since your last visit')
+                    : tr('{0} more results since your last visit', more)}
+                </span>
+                <ArrowRight aria-hidden size={18} />
+              </button>
+            )}
             <div className="result-facts">
               {movers.length + breaks.length + badges.length > 0 ? (
                 <>

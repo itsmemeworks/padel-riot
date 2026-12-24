@@ -130,7 +130,6 @@ export const SCENES: readonly Scene[] = [
   {
     id: 'picks',
     sky: 'green',
-    dark: true,
     turf: BLUE,
     via: 'spin',
     beside: { ...side, el: 0.66 },

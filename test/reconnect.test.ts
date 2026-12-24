@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { parseScore } from '../shared/csv.js'
 import { HOUR } from '../shared/model.js'
+import { digest } from '../server/api.js'
 import { make } from './host.js'
 
 test('an organiser can reconnect a member once, preserving their history and revoking old devices and links', async () => {
@@ -154,4 +155,33 @@ test('the self-host command writes a private owner link, never a token on stdout
     h.db.close()
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test('a recovery preview reveals just the right name and squad, without redeeming a valid key', async (t) => {
+  const h = make()
+  t.after(() => h.db.close())
+  const { group, admin, members, recovery, token: invite } = await h.squad(3)
+  const board = (await members[1].get()).board!
+  const player = board.me,
+    squad = board.group.name
+  const mate = members[1]
+  const other = h.client()
+  const preview = async (value: string, code = 200) => {
+    const proof = await digest('padel-riot/recovery-preview/v1/' + (await digest(value)))
+    const result = await other.hit({ op: 'previewRecovery', group, proof }, '', code)
+    if (code !== 200) assert(!result.recoveryPreview && !JSON.stringify(result).includes(squad))
+    return result
+  }
+  const issued = (await mate.post({ op: 'issue', kind: 'backup' })).token!.value
+  const before = await h.rt.store.read(group)
+  assert.deepEqual(await preview(recovery), { recoveryPreview: { player: 'Liv', squad } })
+  assert.deepEqual(await preview(issued), { recoveryPreview: { player: 'A1', squad } })
+  assert.deepEqual(await h.rt.store.read(group), before)
+  await preview(invite, 403)
+  await h.client().hit({ op: 'recover', group, token: issued })
+  await preview(issued, 403)
+  const reconnect = (await admin.post({ op: 'reconnect', player })).reconnect!.value
+  assert.deepEqual(await preview(reconnect), { recoveryPreview: { player: 'A1', squad } })
+  h.advance(25 * HOUR)
+  await preview(reconnect, 403)
 })

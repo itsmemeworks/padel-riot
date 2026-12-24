@@ -4,11 +4,11 @@ If you use Padel Riot Cloud, the service handles upgrades. When a new version is
 
 ## Which version do we have?
 
-In a self-hosted squad, open **Squad → Admin → Server updates**. The server and open browser can be on different versions. On an older host without that panel, check the version in the installed `package.json` or your last deployment.
+In a self-hosted squad, open **Squad → Organiser panel → Server updates**. The server and open browser can be on different versions. On an older host without that panel, check the version in the installed `package.json` or your last deployment.
 
 **Check for updates** asks your server to read the [public releases](https://github.com/itsmemeworks/padel-riot/releases). GitHub sees the host’s request. No player, squad, device or private link is included. It runs when you tap, and installs nothing. Beta installations can see beta releases. Stable installations ignore previews. If the check is unavailable, open the release list yourself.
 
-**0.2.0-beta.6** uses client protocol **1**. Update the host before asking players to use newer features. If a later update changes the protocol, check the release notes for compatible clients first. Keep the current build and database together until you have verified the new pair.
+**0.3.0** uses client protocol **1**. Update the host before asking players to use newer features. If a later update changes the protocol, check the release notes for compatible clients first. Keep the current build and database together until you have verified the new pair.
 
 ## Before anyone updates
 
@@ -26,7 +26,11 @@ In a self-hosted squad, open **Squad → Admin → Server updates**. The server 
 | Custom Worker               | Follow the [private Worker steps](worker.md) with your original private configuration. Apply the numbered migrations to the existing binding before deploying the new build.                                                                    |
 | Node and SQLite             | Follow the [host guide](self-hosting.md). Run `npm ci` and `npm run check` in a fresh checkout. Stop the old service and run `npm start` with the original environment and data directory. Startup applies the migrations.                      |
 
-For this release, apply migrations through `0006_availability.sql` before starting the updated Worker. Local SQLite installs apply the same change on startup. Active polls move from the squad header to `riot_availability` on the next member visit or write. The move and the squad revision commit together. Existing votes, including those in squads with more than eight open polls, are preserved. Back up the database before upgrading and use the matching snapshot if you roll back. Older builds cannot read the new poll table.
+### Upgrading to 0.3.0
+
+Keep your existing D1 binding, database and secrets. The new `riot_wakes` table and index hold a squad ID and the next due time for overnight line-up alerts. They do not replace any match data. Workers need the schedule in `wrangler.jsonc` as well as the migration. If you maintain a separate Worker configuration, copy the `triggers` entry into it and keep any other schedules you rely on. The Node host checks each minute. A Pages-only installation catches up on the first visit after 08:00, so use the Worker or Node host for unattended delivery.
+
+For this release, apply migrations through `0007_morning_changes.sql` before starting the updated Worker. Local SQLite installs apply the same change on startup. Active polls move from the squad header to `riot_availability` on the next member visit or write. The move and the squad revision commit together. Existing votes, including those in squads with more than eight open polls, are preserved. Back up the database before upgrading and use the matching snapshot if you roll back. Older builds cannot read the new poll table.
 
 Each squad can have eight open polls across both proposed times and date ranges. Voting and closing remain available at the limit. The public demo reuses up to eight synthetic samples per minute per process and allows 60 requests per minute per client address. If everyone shares a reverse proxy, follow the trusted proxy setup before relying on per-visitor limits.
 

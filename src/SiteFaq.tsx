@@ -6,7 +6,7 @@ const faqs = () => [
   [
     tr('Do we all need to install the app?'),
     tr(
-      'No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.',
+      'No. Open your invite in a browser, pick a nickname and ask to join. Your organiser approves you. Checking the four digits privately is optional.',
     ),
   ],
   [
@@ -46,7 +46,7 @@ const faqs = () => [
           'This demo uses fictional players. Changes stay in this browser. Reset the demo under My account before handing the device to anyone else.',
         )
       : tr(
-          'Each squad has its own players, matches and results. New players need an invite and approval from the organiser. Everyone you see in the demo is fictional.',
+          'Only approved squad members can see results. Anyone with a valid invite, even a forwarded one, can see the squad and organiser names, player count and the day of the next match if known. If photos are on, they can also see current players’ photos.',
         ),
   ],
   [

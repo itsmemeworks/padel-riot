@@ -1,5 +1,5 @@
 import { ReplyStep } from './AfterReply'
-import { tr } from './language'
+import { playerCount, tr } from './language'
 import { useEffect, useState, useRef } from 'react'
 import { Bell, Pause, Play, Shuffle, Users, Zap } from 'lucide-react'
 import { active, player, name, upcoming, pretty, startLabel } from './display.js'
@@ -117,7 +117,7 @@ export function Welcome() {
               ) : (
                 <>
                   <b>
-                    {tr('{0} players', active(g).length)} ·{' '}
+                    {playerCount(active(g).length)} ·{' '}
                     <PlayerNames
                       ids={active(g)
                         .slice(0, 6)

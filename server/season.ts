@@ -7,7 +7,7 @@ import type { Badge } from '../shared/badges.js'
 // This is the detailed Stats response, requested separately from the paged
 // match list. Indexing the roster once avoids repeating UUIDs in every frame
 // of a long season. Use only the already filtered, signed-in player's board.
-export function season({ group: g, now, me }: Board, goals: Badge[]) {
+export function season({ group: g, now, me, away }: Board, goals: Badge[]) {
   const history = g.games
     .filter((m) => m.score && !m.cancelled && m.starts <= now && m.slots.length === 4)
     .sort((a, b) => a.starts - b.starts)
@@ -65,7 +65,13 @@ export function season({ group: g, now, me }: Board, goals: Badge[]) {
   const visits = Object.fromEntries(
     ranges.map((range) => {
       const games = selectPeriod(g, range, now)
-      return [range, roster.map((p) => attendance(games, p.id))]
+      return [
+        range,
+        roster.map((p) => {
+          const v = attendance(games, p.id)
+          return { ...v, away: away?.[p.id]?.[range] ?? v.away }
+        }),
+      ]
     }),
   )
   return { today, roster, results, progress, visits, stories: storyIndex(g, now, me, goals, index) }

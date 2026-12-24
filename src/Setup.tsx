@@ -385,7 +385,7 @@ export function CreateSquad({
                     rel="noreferrer"
                     style={{ textDecoration: 'underline' }}
                   >
-                    {tr('About the beta')}
+                    {tr('About Cloud')}
                   </a>
                 </span>
               </p>

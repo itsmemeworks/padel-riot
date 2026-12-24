@@ -15,7 +15,6 @@
   "This opens the App Store at launch.": "Tästä avautuu App Store, kun sovellus julkaistaan.",
   "This opens Google Play at launch.": "Tästä avautuu Google Play, kun sovellus julkaistaan.",
   "Or use it in any browser.": "Tai käytä millä tahansa selaimella.",
-  "First month free": "Eka kuukausi ilmainen",
   "Our launch present. Then £1.49 per player a month, and only the four on court need a pass to record the score.": "Julkaisulahja meiltä. Sen jälkeen 1,49 £ pelaajaa kohti kuukaudessa, ja vain kentän neljä pelaajaa tarvitsevat passin tuloksen tallentamiseen.",
   "First month free, then £1.49 per player a month.": "Eka kuukausi ilmainen, sitten 1,49 £ pelaajaa kohti kuukaudessa.",
   "First month free. Or host it yourself, free for good.": "Eka kuukausi ilmainen. Tai ylläpidä itse, aina ilmaiseksi.",
@@ -471,5 +470,6 @@
   "{0} leads by five. “About even,” says {1}.": "{0} johtaa viidellä. ”Aika tasaista”, sanoo {1}.",
   "{0} leads by six. “About even,” says {1}.": "{0} johtaa kuudella. ”Aika tasaista”, sanoo {1}.",
   "{0} leads by seven. “About even,” says {1}.": "{0} johtaa seitsemällä. ”Aika tasaista”, sanoo {1}.",
-  "{0} by {1}. Best not to mention it.": "{0} johtaa, ero {1}. Ei kannata mainita."
+  "{0} by {1}. Best not to mention it.": "{0} johtaa, ero {1}. Ei kannata mainita.",
+  "You set the limit": "Sinä päätät rajan"
 }

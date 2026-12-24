@@ -171,7 +171,9 @@ test('browser approval sends one Web Push packet without opting the device into 
   const { db, writes, rt, admin, id, friend, group } = await session()
   try {
     const packets: string[] = []
-    t.mock.method(globalThis, 'fetch', async (url: string) => {
+    const ttls: string[] = []
+    t.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
+      ttls.push(new Headers(options.headers).get('ttl') || '')
       packets.push(url)
       return new Response(null, { status: 201 })
     })
@@ -191,6 +193,7 @@ test('browser approval sends one Web Push packet without opting the device into 
     assert.equal(packets.length, 0)
     await admin.post({ op: 'decide', id, accept: true })
     assert.deepEqual(packets, [endpoint])
+    assert.deepEqual(ttls, ['86400'])
     assert.equal((await friend.get(group)).board!.devices[0].push, false)
     await admin.post({ op: 'decide', id, accept: true }, 400)
     assert.deepEqual(packets, [endpoint])

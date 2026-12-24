@@ -10,12 +10,16 @@ import { Stack, Toggle, Tabs, Select } from './ui.js'
 export function Played({ m }: { m: Game }) {
   const { g, move, busy, admin } = useClub()
   const courts = m.secondCourt ? [m.court, m.secondCourt] : [m.court]
-  const players = active(g)
-  const [picked, setPicked] = useState<string[]>([])
+  const other = m.session && g.games.find((x) => x.id === m.session?.other && !x.cancelled)
+  const players = active(g).filter((p) => !other?.slots.includes(p.id))
+  const [picked, setPicked] = useState<string[]>(() => m.slots.slice())
   const slots = Array.from({ length: courts.length * 4 }, (_, i) =>
     players.some((p) => p.id === picked[i]) ? picked[i] : '',
   )
-  const complete = slots.every(Boolean) && new Set(slots).size === slots.length
+  const complete =
+    slots.every(Boolean) &&
+    new Set(slots).size === slots.length &&
+    m.slots.every((id) => !id || slots.includes(id))
   return (
     <section className="card stack played-teams">
       <h2>
@@ -25,9 +29,11 @@ export function Played({ m }: { m: Game }) {
       {admin ? (
         <>
           <p>
-            {tr(
-              'Choose the pairs that played. This locks the teams for a friendly. A player on court can then enter the score.',
-            )}
+            {m.slots.length
+              ? tr('Fill in who stood in. The original draw and replies stay on record.')
+              : tr(
+                  'Choose the pairs that played. This locks the teams for a friendly. A player on court can then enter the score.',
+                )}
           </p>
           {courts.map((court, num) => (
             <div key={num} className="played-court">
@@ -53,7 +59,7 @@ export function Played({ m }: { m: Game }) {
                           .filter((p) => p.id === id || !slots.includes(p.id))
                           .map((p) => [p.id, p.name] as const),
                       ]}
-                      disabled={busy}
+                      disabled={busy || (m.paired && !!m.slots[i])}
                       onChange={(value) => setPicked(slots.map((old, n) => (n === i ? value : old)))}
                     />
                   </div>
@@ -193,7 +199,7 @@ export function LockFour({ m, nudge }: { m: Game; nudge: ReactNode }) {
             </p>
           ) : mode === 'rotation' || yes.length === 4 ? (
             <div className="choice-block stack">
-              <div className="flex">
+              <div className="flex lineup-names">
                 <Stack profiles g={g} list={option.four} size={37} />
                 <b>
                   <PlayerNames ids={option.four} separator=", " />
@@ -299,7 +305,7 @@ export function Pair({ m }: { m: Game }) {
         <Lock />
         {tr('Four locked')}
       </h2>
-      <div className="flex">
+      <div className="flex lineup-names">
         <Stack profiles g={g} list={m.slots} />
         <b>
           <PlayerNames ids={m.slots} separator=", " />

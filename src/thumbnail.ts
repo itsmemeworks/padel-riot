@@ -3,7 +3,12 @@ import { tr } from './language'
 export async function thumbnail(file: File) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 10000000)
     throw Error(tr('Use a JPEG, PNG or WebP under 10 MB.'))
-  const img = await createImageBitmap(file)
+  let img: ImageBitmap
+  try {
+    img = await createImageBitmap(file)
+  } catch {
+    throw Error(tr('We couldn’t open that image. Choose another photo or save it again as a JPEG.'))
+  }
   if (img.width * img.height > 50e6) {
     img.close()
     throw Error(tr('Choose a smaller image.'))

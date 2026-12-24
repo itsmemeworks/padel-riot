@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { upstream } from '../../../shared/source'
+import { cloudSite, upstream } from '../../../shared/source'
 import { sitePrefix, sourceUrl } from '../../edition'
-import { tr } from '../../language'
+import { languageQuery, tr } from '../../language'
 import { StoreButtons } from '../StoreButtons'
 import { PlayApp, StartFree } from './Hero'
 import { Scene, Title } from './Scene'
@@ -49,7 +49,7 @@ const questions = (): [string, ReactNode][] => [
   [
     tr('Do we all need to install the app?'),
     tr(
-      'No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.',
+      'No. Open your invite in a browser, pick a nickname and ask to join. Your organiser approves you. Checking the four digits privately is optional.',
     ),
   ],
   [
@@ -81,7 +81,7 @@ const questions = (): [string, ReactNode][] => [
   [
     tr('Who can see our results?'),
     tr(
-      'Each squad has its own players, matches and results. New players need an invite and approval from the organiser. Everyone you see in the demo is fictional.',
+      'Only approved squad members can see results. Anyone with a valid invite, even a forwarded one, can see the squad and organiser names, player count and the day of the next match if known. If photos are on, they can also see current players’ photos.',
     ),
   ],
 ]
@@ -99,6 +99,12 @@ function Footer() {
         <a href="#install">{tr('Self-host')}</a>
         <a href="#picks">{tr('Prediction league')}</a>
         <a href="#targets">{tr('Badges')}</a>
+        <a href={cloudSite + 'about.html' + languageQuery()} rel="noreferrer">
+          {tr('Privacy')}
+        </a>
+        <a href={cloudSite + 'about.html' + languageQuery() + '#contact'} rel="noreferrer">
+          {tr('Contact')}
+        </a>
         <a href="#demo/admin">{tr('Try admin')}</a>
         <a href={upstream + '/blob/main/CONTRIBUTING.md'} target="_blank" rel="noreferrer">
           {tr('Contribute')}

@@ -146,3 +146,35 @@ test('the phone shows the fallback only to the organiser and does not let a spec
     h.db.close()
   }
 })
+
+test('an organiser fills a locked vacancy after play without a reroll or a fabricated reply', async () => {
+  const h = make()
+  try {
+    const { game, players, admin, members, board, match } = await setup(h, 4)
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    await admin.act({ type: 'pair', game })
+    const original = await match()
+    h.advance(4 * HOUR - 60000)
+    const away = original.slots[0]
+    await members[players.indexOf(away)].act({ type: 'answer', game, yes: false })
+    const changed = await match()
+    const slots = [players[4], ...original.slots.slice(1)]
+    const action = { type: 'played' as const, game, slots }
+    await admin.act(action, 400)
+    h.advance(2 * HOUR)
+    await members[3].act(action, 400)
+    await admin.act({ ...action, slots: [...slots].reverse() }, 400)
+    await admin.act(action)
+    const result = await match()
+    assert.deepEqual(result.slots, slots)
+    assert.deepEqual(result.answers, changed.answers)
+    assert.deepEqual(result.records.slice(0, -1), changed.records)
+    assert.equal(result.records.at(-1)?.kind, 'replacement')
+    assert(await verifyRecords(result.records, (await board()).group.publicKey!))
+    await admin.act(action, 400)
+    await members[4].act({ type: 'score', game, score })
+    assert.deepEqual((await match()).review?.approved, [players[4]])
+  } finally {
+    h.db.close()
+  }
+})

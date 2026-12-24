@@ -1,3 +1,7 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { flushLateChanges } from '../server/api.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { HOUR } from '../shared/model.js'
@@ -6,8 +10,8 @@ import { make } from './host.js'
 
 const booking = { day: '2026-11-05', time: '19:00', minutes: 90, venue: 'Harbour', court: '2', link: '' }
 const token = (i: number) => i.toString(16).padStart(64, 'a')
-async function enabled(n: number) {
-  const h = make(':memory:', 16)
+async function enabled(n: number, file = ':memory:') {
+  const h = make(file, 16)
   const squad = await h.squad(n)
   const sent: { device: string; title: string }[] = []
   h.rt.publicBeta = true
@@ -23,6 +27,60 @@ async function enabled(n: number) {
     await member.post({ op: 'nativeAlerts', token: token(i) })
   return { ...h, ...squad, sent }
 }
+for (const mode of ['rotation', 'lottery', 'mix'] as const) {
+  test('every yes receives one playing or resting alert · ' + mode, async () => {
+    const { admin, members, db, sent } = await enabled(mode === 'mix' ? 8 : 16)
+    try {
+      const game = (await admin.act({ type: 'book', booking })).game!
+      sent.length = 0
+      for (const p of members) await p.act({ type: 'answer', game, yes: true })
+      const result = await admin.act({
+        type: 'lock',
+        game,
+        mode,
+        friendly: true,
+        ...(mode === 'lottery' ? { cutoff: 60 } : {}),
+      })
+      const group = result.board!.group
+      const match = group.games.find((m) => m.id === game)!
+      if (mode !== 'mix') await admin.act({ type: 'pair', game })
+      assert.equal(sent.length, members.length)
+      for (const [i, p] of group.players.entries()) {
+        const outcome = sent.filter((s) => s.device === token(i))
+        assert.equal(outcome.length, 1)
+        assert.equal(
+          outcome[0].title,
+          match.slots.includes(p.id)
+            ? 'You’re playing!'
+            : match.reserve
+              ? 'You’re resting this one. Want to be on standby?'
+              : 'You’re resting this one.',
+        )
+        assert.ok(
+          (await members[i].get()).board!.group.notices.some((n) => n.title === outcome[0].title),
+        )
+      }
+    } finally {
+      db.close()
+    }
+  })
+}
+test('two courts share one reserve list and each player gets one draw result', async () => {
+  const { admin, members, db, sent } = await enabled(11)
+  try {
+    const game = (await admin.act({ type: 'book', booking, secondCourt: 'West' })).game!
+    sent.length = 0
+    for (const p of members) await p.act({ type: 'answer', game, yes: true })
+    const result = await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    for (const match of result.board!.group.games) await admin.act({ type: 'pair', game: match.id })
+    assert.equal(new Set(sent.map((s) => s.device)).size, 11)
+    assert.equal(sent.filter((s) => s.title === 'You’re playing!').length, 8)
+    assert.equal(sent.filter((s) => s.title === 'You’re resting this one.').length, 3)
+    assert.equal(sent.length, 11)
+  } finally {
+    db.close()
+  }
+})
 test('a booking, sixteen replies and a team draw only interrupt the players needed', async () => {
   const { admin, members, db, sent, advance } = await enabled(16)
   try {
@@ -54,12 +112,13 @@ test('a booking, sixteen replies and a team draw only interrupt the players need
     const board = (await admin.get()).board!
     const slots = board.group.games.find((m) => m.id === game)!.slots
     const players = board.group.players
-    const devices = slots
-      .map((id) => token(players.findIndex((p) => p.id === id)))
-      .filter((d) => d !== token(0))
-      .sort()
-    assert.deepEqual(sent.map((s) => s.device).sort(), devices)
-    assert.ok(sent.every((s) => s.title === 'Teams are locked'))
+    assert.equal(sent.length, 5)
+    for (const [i, p] of players.entries()) {
+      assert.deepEqual(
+        sent.filter((s) => s.device === token(i)).map((s) => s.title),
+        i >= 5 ? [] : [slots.includes(p.id) ? 'You’re playing!' : 'You’re resting this one.'],
+      )
+    }
     sent.length = 0
     advance(12 * HOUR)
     const [a, ...others] = slots.map((id) => players.findIndex((p) => p.id === id))
@@ -165,5 +224,71 @@ test('an expired token cannot remove a replacement registered while delivery was
     assert.equal((await members[2].get()).board!.devices[0].push, false)
   } finally {
     db.close()
+  }
+})
+
+for (const time of ['19:00', '09:00'])
+  test('overnight changes for a ' + time + ' match respect squad time', async () => {
+    const { admin, members, rt, db, advance, sent } = await enabled(5)
+    try {
+      const game = (await admin.act({ type: 'book', booking: { ...booking, day: '2026-11-06', time } }))
+        .game!
+      for (const p of members) await p.act({ type: 'answer', game, yes: true })
+      await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+      const { group } = (await admin.act({ type: 'pair', game })).board!
+      const selected = group.games.find((m) => m.id === game)!.slots
+      const i = group.players.findIndex((p) => p.id === selected[0])
+      sent.length = 0
+      advance(16 * HOUR)
+      await members[i].act({ type: 'answer', game, yes: false })
+      assert.equal(sent.length, time === '19:00' ? 0 : 4, 'pushes at 02:00')
+      const restarted = { ...rt }
+      advance(6 * HOUR - 1)
+      await flushLateChanges(restarted)
+      assert.equal(sent.length, time === '19:00' ? 0 : 4, 'pushes before 08:00')
+      advance(1)
+      await Promise.all([flushLateChanges(rt), flushLateChanges(restarted)])
+      await flushLateChanges(rt)
+      assert.equal(new Set(sent.map((n) => n.device)).size, 4)
+      assert.equal(sent.length, 4)
+      assert(!sent.some((n) => n.device === token(i)))
+    } finally {
+      db.close()
+    }
+  })
+
+test('a morning change survives a host restart with no devices left online', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'morning-'))
+  try {
+    const file = join(folder, 'store.sqlite')
+    const { admin, members, rt, db, sent, advance } = await enabled(5, file)
+    try {
+      const game = (await admin.act({ type: 'book', booking: { ...booking, day: '2026-11-06' } })).game!
+      for (const p of members) await p.act({ type: 'answer', game, yes: true })
+      const { group } = (await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true }))
+        .board!
+      const selected = group.games.find((m) => m.id === game)!.slots
+      advance(13 * HOUR)
+      sent.length = 0
+      await members[group.players.findIndex((p) => p.id === selected[0])].act({
+        type: 'answer',
+        game,
+        yes: false,
+      })
+      assert.equal(sent.length, 0)
+    } finally {
+      db.close()
+    }
+    const fresh = make(file, 16)
+    try {
+      fresh.advance(22 * HOUR)
+      await flushLateChanges({ ...fresh.rt, alerts: rt.alerts })
+      assert.equal(sent.length, 4)
+      assert.equal(fresh.db.prepare('SELECT * FROM riot_wakes').all().length, 0)
+    } finally {
+      fresh.db.close()
+    }
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
   }
 })

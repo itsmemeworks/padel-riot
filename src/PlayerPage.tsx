@@ -31,7 +31,17 @@ function PersonalResults({ matches }: { matches: Game[] }) {
     </>
   )
 }
-export function PlayerPage({ id, entry: r, games }: { id: string; entry: Line; games: Game[] }) {
+export function PlayerPage({
+  id,
+  entry: r,
+  games,
+  period,
+}: {
+  id: string
+  entry: Line
+  games: Game[]
+  period: string
+}) {
   const { g, now, go, admin, me, demo } = useClub()
   const person = player(g, id)
   const sample = comparison(r)
@@ -182,7 +192,7 @@ export function PlayerPage({ id, entry: r, games }: { id: string; entry: Line; g
             ))}
           </div>
         )}
-        {games.length > 0 && <PlayerBreakdown games={games} who={id} />}
+        {games.length > 0 && <PlayerBreakdown games={games} who={id} period={period} />}
         <h2>{tr('Results')}</h2>
         {r.total ? (
           <PersonalResults key={id + '-' + r.total} matches={r.played} />

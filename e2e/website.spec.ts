@@ -7,6 +7,41 @@ import { deployForBuild, upstream, website } from '../shared/source'
 const folder = new URL('../build/website/', import.meta.url)
 const html = new URL('index.html', folder)
 
+for (const [path, question, rule, access, lang] of [
+  ['#faq', 'Who can see our results?', /approved squad members/, /valid invite/, 'en'],
+  ['es/#faq', '¿Quién puede ver nuestros resultados?', /aprobados/, /invitación válida/, 'es'],
+] as const) {
+  test(
+    'the published FAQ covers real squads and links directly to contact and privacy · ' + lang,
+    async ({ page }) => {
+      const unexpected = await staticSite(page)
+      await page.goto(website + path)
+      const summary = page.locator('#faq summary').filter({ hasText: question })
+      await summary.click()
+      const answer = summary.locator('..').locator('p')
+      await expect(answer).toContainText(rule, { timeout: 2000 })
+      await expect(answer).toContainText(access)
+      const join = page
+        .locator('#faq details')
+        .filter({ hasText: lang === 'en' ? 'Do we all need to install' : '¿Hay que instalar' })
+      await join.locator('summary').click()
+      await expect(join.locator('p')).toContainText(lang === 'en' ? 'optional' : 'opcional', {
+        timeout: 1500,
+      })
+      for (const hash of ['', '#contact']) {
+        const link = page
+          .locator('.rw-foot-links a[href*="cloud.padelriot.app/about.html"]')
+          .nth(hash ? 1 : 0)
+        const url = new URL((await link.getAttribute('href'))!)
+        expect(url.origin + url.pathname).toBe('https://cloud.padelriot.app/about.html')
+        expect(url.hash).toBe(hash)
+        expect(url.searchParams.get('lang') || 'en').toBe(lang)
+      }
+      expect(unexpected).toEqual([])
+    },
+  )
+}
+
 test('the public website keeps the demo local and opens the right project and installer', async ({
   page,
 }) => {
@@ -79,7 +114,8 @@ test('the public website keeps the demo local and opens the right project and in
   for (const link of await examples.evaluateAll((all) => all.map((a) => a.getAttribute('href')!)))
     if (!link.startsWith('#demo/')) await expect(page.locator(link), link).toHaveCount(1)
   const comparison = choices.locator('.rw-compare')
-  await expect(comparison.locator('tbody tr')).toHaveCount(7)
+  await expect(comparison.locator('tbody tr')).toHaveCount(8)
+  await expect(comparison).toContainText(/16 MB.*90%.*photos.*chat.*imports.*scores/)
   await expect(comparison).toContainText('Private support and replies in the app')
   await expect(comparison).toContainText('One squad per installation')
   await expect(comparison).toContainText('across linked squads')

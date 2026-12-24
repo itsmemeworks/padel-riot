@@ -1,21 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Gavel, History, Trash2 } from 'lucide-react'
 import { round } from '../shared/play.js'
-import { type Cup, type Game, type Score, pretty, scoreLine } from './display.js'
+import { type Cup, type CupDecision, type Game, type Score, pretty, scoreLine } from './display.js'
 import { ScoreEditor } from './ScoreEditor'
 import { useClub } from './context'
 import { locale, phrase, tr } from './language'
 import { PlayerLink, PlayerNames } from './PlayerLink'
 
 export function CupDecisions({ cup, game }: { cup: Cup; game?: string }) {
-  const { g } = useClub()
   const rows = cup.decisions?.filter((r) => !game || r.game === game).reverse()
-  if (!rows?.length) return null
+  return rows?.length ? <Rulings rows={rows} title={tr('Cup decisions')} /> : null
+}
+
+function Rulings({ rows, title }: { rows: CupDecision[]; title: string }) {
+  const { g } = useClub()
   return (
     <section className="card stack cup-decisions">
       <h2>
         <History />
-        {tr('Cup decisions')}
+        {title}
       </h2>
       {rows.map((r, i) => (
         <div key={r.game + '-' + r.at + '-' + i} className="cup-decision">
@@ -59,20 +62,25 @@ export function CupResult({ m }: { m: Game }) {
     }
   }, [decision])
   const cup = g.cups.find((c) => c.id === m.cup)
-  if (!cup || !m.score) return null
+  if (!m.score || (m.cup && !cup)) return null
+  if (!cup && m.review?.ruling)
+    return <Rulings rows={[m.review.ruling]} title={tr('Organiser decision')} />
+  if (!cup && (!m.review?.change || !admin)) return null
   const current = scoreLine(m.score)
   const same =
     decision && scoreLine(decision) === current && decision.timed === m.score.timed && !m.review?.change
   async function finish(score: Score | null) {
     const result = await move(
-      { type: 'resolveCup', game: m.id, score, round: round(m) },
+      !cup && score
+        ? { type: 'resolveFriendly', game: m.id, score, round: round(m) }
+        : { type: 'resolveCup', game: m.id, score, round: round(m) },
       score ? tr('Score confirmed') : tr('Match cancelled'),
     )
     if (result && !score) go('cups/' + m.cup)
   }
   return (
     <>
-      <CupDecisions cup={cup} game={m.id} />
+      {cup && <CupDecisions cup={cup} game={m.id} />}
       {admin && (
         <section className="card stack cup-resolution">
           <button
@@ -85,7 +93,7 @@ export function CupResult({ m }: { m: Game }) {
             }}
           >
             <Gavel />
-            {tr('Settle Cup score')}
+            {cup ? tr('Settle Cup score') : tr('Settle friendly score')}
             <ChevronDown />
           </button>
           {open && (
@@ -102,10 +110,12 @@ export function CupResult({ m }: { m: Game }) {
                   label={tr('Review result')}
                   onSubmit={review}
                 />
-                <button type="button" className="plain danger" onClick={() => review(null)}>
-                  <Trash2 />
-                  {tr('Void Cup result')}
-                </button>
+                {cup && (
+                  <button type="button" className="plain danger" onClick={() => review(null)}>
+                    <Trash2 />
+                    {tr('Void Cup result')}
+                  </button>
+                )}
               </div>
               {decision !== undefined && (
                 <div

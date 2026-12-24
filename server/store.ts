@@ -29,6 +29,7 @@ export type Changes = {
   clearChat?: boolean
   prune?: ChatExpiry
   clearPhotos?: boolean
+  wake?: number | null
   destroy?: boolean
   // Only cloud deployments use the membership tables.
   unlink?: { player: string } | 'squad'
@@ -90,9 +91,21 @@ function commit(id: string, rev: number, body: string, delta: Changes) {
       'riot_photos',
       'riot_styles',
       'riot_availability',
+      'riot_wakes',
     ])
       clear(table)
   } else {
+    if (delta.wake === null) clear('riot_wakes')
+    else if (delta.wake !== undefined)
+      jobs.push(
+        query(
+          'INSERT OR REPLACE INTO riot_wakes(squad,due) SELECT ?,? WHERE ' + guard,
+          id,
+          delta.wake,
+          id,
+          rev,
+        ),
+      )
     if (delta.availability === null) clear('riot_availability')
     else if (delta.availability !== undefined)
       jobs.push(
@@ -176,6 +189,10 @@ function commit(id: string, rev: number, body: string, delta: Changes) {
 export function groupStore(driver: Driver) {
   const one = async <T>(q: Query): Promise<T | undefined> => (await driver.all<T>(q))[0]
   return {
+    dueChanges: (at: number) =>
+      driver.all<{ squad: string }>(
+        query('SELECT squad FROM riot_wakes WHERE due<=? ORDER BY due LIMIT 12', at),
+      ),
     // Tombstones count too. Changing a secret or deleting a club must never reopen the installer.
     expired: async (id: string, policy: ChatExpiry) =>
       (await one<{ count: number; bytes: number }>(
@@ -185,7 +202,12 @@ export function groupStore(driver: Driver) {
           ...expiryArgs(id, policy),
         ),
       ))!,
-    occupied: async () => !!(await one(query('SELECT 1 FROM riot_groups LIMIT 1'))),
+    occupied: async (bootstrap?: string) =>
+      !!(await one(
+        bootstrap === undefined
+          ? query('SELECT 1 FROM riot_groups LIMIT 1')
+          : query('SELECT 1 FROM riot_groups WHERE bootstrap=? LIMIT 1', bootstrap),
+      )),
     // Read the most recent committed counters and totals in one snapshot.
     // Revocation or switching to a new sharing key invalidates queued work.
     usage: (id: string, at: number, key: string) =>

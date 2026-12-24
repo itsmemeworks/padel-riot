@@ -201,6 +201,32 @@
 .rot-row + .explain {
   margin-top: var(--space-lg);
 }
+.home-votes {
+  display: grid;
+  gap: var(--space-row);
+  align-items: center;
+  margin-bottom: var(--section-gap);
+  border-color: color-mix(in srgb, var(--accent) 44%, var(--edge));
+}
+.home-votes .result {
+  padding: 0;
+}
+.home-votes .vote-actions {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr));
+}
+.home-votes .vote-actions .btn {
+  white-space: normal;
+  min-width: 0;
+  padding-inline: var(--space-inline);
+}
+@media (min-width: 840px) {
+  .home-votes {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 35%);
+    gap: var(--space-xl);
+  }
+}
 .inline-tasks {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));

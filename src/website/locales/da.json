@@ -15,7 +15,6 @@
   "This opens the App Store at launch.": "App Store åbner her ved lanceringen.",
   "This opens Google Play at launch.": "Google Play åbner her ved lanceringen.",
   "Or use it in any browser.": "Eller brug den i enhver browser.",
-  "First month free": "Første måned gratis",
   "Our launch present. Then £1.49 per player a month, and only the four on court need a pass to record the score.": "Vores lanceringsgave. Derefter 1,49 £ pr. spiller om måneden, og kun de fire på banen skal have et spillerpas for at gemme resultatet.",
   "First month free, then £1.49 per player a month.": "Første måned gratis, derefter 1,49 £ pr. spiller om måneden.",
   "First month free. Or host it yourself, free for good.": "Første måned gratis. Eller brug jeres egen server, gratis for altid.",
@@ -471,5 +470,6 @@
   "{0} leads by five. “About even,” says {1}.": "{0} fører med fem. “Cirka lige”, siger {1}.",
   "{0} leads by six. “About even,” says {1}.": "{0} fører med seks. “Cirka lige”, siger {1}.",
   "{0} leads by seven. “About even,” says {1}.": "{0} fører med syv. “Cirka lige”, siger {1}.",
-  "{0} by {1}. Best not to mention it.": "{0} fører med {1}. Lad være med at nævne det."
+  "{0} by {1}. Best not to mention it.": "{0} fører med {1}. Lad være med at nævne det.",
+  "You set the limit": "Du bestemmer grænsen"
 }

@@ -3,7 +3,7 @@ import { ShieldCheck } from 'lucide-react'
 import { invitationProof, parseSecret, type InvitePreview } from '../shared/protocol'
 import { request, Problem } from './api'
 import { cloud } from './edition'
-import { LanguagePicker, locale, problemText, tr, useLanguage } from './language'
+import { playerCount, LanguagePicker, locale, problemText, tr, useLanguage } from './language'
 import { replaceRoute } from './navigation'
 import { stepView, useMode } from './Plan'
 import { Conduct } from './Safety'
@@ -18,7 +18,7 @@ function JoinTerms() {
       <span>{tr('Free to join')}</span>
       {mode === 'beta'
         ? tr(
-            'No automatic charges. After the beta, the four players on court each need a £1.49 monthly pass to record a score.',
+            'Your free month starts when your organiser says yes. No automatic charges. Then the four on court each need a £1.49 monthly pass to record scores.',
           )
         : tr('The four players on court each need a £1.49 monthly pass to record a score.')}
     </div>
@@ -155,7 +155,7 @@ export function Invitation({ route }: { route: string }) {
             </h1>
             {preview.photos?.length ? <Faces photos={preview.photos} /> : null}
             <p>
-              {preview.players === 1 ? tr('1 player') : tr('{0} players', preview.players)}
+              {playerCount(preview.players)}
               {day !== undefined && (
                 <>
                   {' '}
