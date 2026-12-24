@@ -498,16 +498,14 @@ export async function mobile(req: Request, rt: Runtime) {
   u.searchParams.set('sync', '2')
   if (req.method === 'POST') {
     if (url.searchParams.has('kit')) u.searchParams.set('kit', url.searchParams.get('kit')!)
-    const res = await handle(
-      new Request(u, {
-        method: 'POST',
-        headers,
-        body: req.body,
-        signal: req.signal,
-        ...{ duplex: 'half' },
-      }),
-      rt,
-    )
+    const init: RequestInit & { duplex: 'half' } = {
+      method: 'POST',
+      headers,
+      body: req.body,
+      signal: req.signal,
+      duplex: 'half',
+    }
+    const res = await handle(new Request(u, init), rt)
     const v = (await res.json()) as Reply
     const key = res.headers.get('Set-Cookie')?.match(/^(?:__Host-)?riot-([a-f0-9-]{36})=([\w-]{43});/)
     // The full board is fetched via GET after mutations, including activation.

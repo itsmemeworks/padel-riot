@@ -89,10 +89,11 @@ npm run test:matches
 npm audit
 ```
 
-- `check` runs TypeScript, tests, notice verification and both production builds. If a dependency changes, run `npm run notices` and review the resulting licences.
+- `check` runs Oxlint, TypeScript, tests, notice verification and both production builds. Run `npm run lint` for a quick local check. If a dependency changes, run `npm run notices` and review the resulting licences.
+- Each pull request runs an npm audit and a read-only Dependabot preview on the proposed package files. The preview shows available updates in the log. High or critical npm advisories fail the audit. Dependabot opens grouped update pull requests for npm and GitHub Actions each week. Those changes go through the same checks.
 - `test:install` checks provisioning, a failed install, isolation and a local bundle. `build:kit` makes the single-file installer and the browser suite runs its ZIP through a disposable Pages runtime. These checks need no cloud credentials.
 - `test:host` exercises a fresh SQLite store, single-use setup, two isolated squads, a restart, snapshot creation and restoration. `test:worker` tests local D1 and the Worker with temporary setup secrets. Both expect a completed build.
-- `test:matches` uses the web assets from `npm run build`. It runs multiple players in Chromium and WebKit against a fresh local Cloudflare Worker and D1 database per scenario. No Cloudflare login is needed.
+- `test:matches` uses the web assets from `npm run build`. It covers joining, recovery, booking, availability, match chat, reserve offers, results and offline play in Chromium and WebKit. Each scenario has its own local Cloudflare Worker and D1 database. No Cloudflare login is needed.
 - `test:years` checks [ten seasons of history](docs/archives.md), migration and restoration on SQLite and a local D1 emulator. It does not contact a live squad.
 - `check:release` checks tracked files or a clean source ZIP, including relative documentation links, packaged asset licences and all production notices. [Release checks](docs/releasing.md) also cover the full history.
 - The browser suite starts its own server on port 5218. Leave this port free. Set `CHROME_BINARY` to an existing Chromium-compatible executable to use that instead of Playwright’s bundled Chromium. The mobile project still needs Playwright WebKit.

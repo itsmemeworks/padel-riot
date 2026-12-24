@@ -36,6 +36,35 @@ jobs:
           tar -xzf "$file" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" git --log-opts="--all" --no-banner --redact=100 .
 
+  dependencies:
+    name: Dependency checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check the locked dependency tree
+        run: npm audit --audit-level=high
+      - name: Preview npm updates with Dependabot
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="$RUNNER_TEMP/dependabot.tar.gz"
+          curl -fsSL --retry 3 https://github.com/dependabot/cli/releases/download/v1.99.0/dependabot-v1.99.0-linux-amd64.tar.gz -o "$file"
+          echo "9136f0f9307ff292e0e14fdd66d0b89f4d384df6566ac2d5008e2132d07e139d  $file" | sha256sum --check -
+          tar -xzf "$file" -C "$RUNNER_TEMP" dependabot
+          # Scan the candidate merge, including fork PRs, without a repository token.
+          manifests=$(mktemp -d)
+          git show HEAD:package.json > "$manifests/package.json"
+          git show HEAD:package-lock.json > "$manifests/package-lock.json"
+          "$RUNNER_TEMP/dependabot" update npm_and_yarn "$GITHUB_REPOSITORY" --local "$manifests" --timeout 14m
+
   verify:
     name: Node ${{ matrix.node }} · build and host
     runs-on: ubuntu-24.04
@@ -62,7 +91,6 @@ jobs:
           npm run test:worker
           npm run test:years
           npm run check:release
-          npm audit --audit-level=high
 
   browser:
     name: Browser journeys
@@ -90,7 +118,7 @@ jobs:
   website:
     name: Publish the website
     if: github.repository == 'itsmemeworks/padel-riot' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [history, verify, browser]
+    needs: [history, dependencies, verify, browser]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
