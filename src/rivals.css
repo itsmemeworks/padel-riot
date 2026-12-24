@@ -66,7 +66,7 @@
 }
 .grid-switch .seg button {
   font-size: max(var(--type-floor), calc(var(--type-body) * 0.96));
-  min-height: 42px;
+  min-height: var(--space-tap);
   padding-inline: var(--space-section);
 }
 .grid-switch .seg [aria-pressed='true'] {
@@ -84,8 +84,8 @@
   padding: 0 var(--space-sm) var(--space-md);
 }
 .grid-pages button {
-  min-height: 40px;
-  min-width: 40px;
+  min-height: var(--space-tap);
+  min-width: var(--space-tap);
   display: grid;
   place-items: center;
   background: var(--panel);
@@ -590,7 +590,7 @@
   .grid-switch .seg button {
     font-size: max(var(--type-floor), calc(var(--type-body) * 0.86));
     padding-inline: calc(var(--space-xs) * 3.25);
-    min-height: 37px;
+    min-height: var(--space-tap);
   }
   .grid-switch > div:last-child,
   .matrix-note {
@@ -677,8 +677,8 @@
   font-weight: 750;
   font-size: max(var(--type-floor), calc(var(--type-body) * 0.83));
   border-radius: var(--radius-control);
-  min-height: 39px;
-  min-width: 39px;
+  min-height: var(--space-tap);
+  min-width: var(--space-tap);
   padding: var(--space-sm) calc(var(--space-xs) * 2.75);
   display: inline-flex;
   align-items: center;
@@ -700,8 +700,8 @@
 }
 @container (max-width:330px) {
   .duel-control button {
-    min-width: 32px;
-    min-height: 36px;
+    min-width: var(--space-tap);
+    min-height: var(--space-tap);
     font-size: max(var(--type-floor), calc(var(--type-body) * 0.76));
     padding: var(--space-sm) var(--space-md);
   }
@@ -811,7 +811,7 @@
 }
 .thursday-chat .chat-caption .btn {
   margin-left: auto;
-  min-height: 42px;
+  min-height: var(--space-tap);
 }
 .thursday-chat .chat-caption textarea {
   flex: 1 0 100%;
@@ -837,8 +837,8 @@
 }
 .sample-reactions button {
   position: relative;
-  min-width: 42px;
-  min-height: 42px;
+  min-width: var(--space-tap);
+  min-height: var(--space-tap);
   padding: var(--space-sm) var(--space-inline);
   border-radius: var(--radius-button);
   background: var(--rival-sample-reactions-fill);
@@ -853,6 +853,9 @@
   background: var(--rival-sample-reactions-fill2);
 }
 .sample-reactions a {
+  display: flex;
+  align-items: center;
+  min-height: var(--space-tap);
   flex: 1 1 158px;
   font-weight: 650;
   font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));

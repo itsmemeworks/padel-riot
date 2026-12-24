@@ -34,12 +34,14 @@
 }
 .site-nav nav a,
 .site-foot a {
+  min-width: var(--space-tap);
+  min-height: var(--space-tap);
   padding-block: var(--space-block);
 }
 .top-open {
   color: var(--ink);
   background: var(--color-white);
-  min-height: 43px;
+  min-height: var(--space-tap);
   padding: calc(var(--space-xs) * 2.75) calc(var(--space-xs) * 5.75);
   border-radius: var(--radius-control);
 }
@@ -753,8 +755,8 @@
   font-size: max(var(--type-floor), calc(var(--type-body) * 0.95));
 }
 .stepper button {
-  width: 39px;
-  height: 39px;
+  width: var(--space-tap);
+  height: var(--space-tap);
   background: var(--site-stepper-fill2);
   border-radius: calc(var(--radius-xs) * 2.75);
   justify-content: center;
@@ -1079,7 +1081,6 @@
 .foot-links a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
 }
 .site-foot .btn {
   min-height: 44px;
@@ -1291,14 +1292,13 @@
   .top-open {
     margin-left: auto;
     padding: calc(var(--space-xs) * 2.25) calc(var(--space-xs) * 3.75);
-    min-height: 38px;
+    min-height: var(--space-tap);
     font-size: max(var(--type-floor), var(--type-detail));
   }
   .hamburger {
     display: flex;
-    width: 37px;
-    height: 42px;
-    min-height: 0;
+    width: var(--space-tap);
+    height: var(--space-tap);
     background: none;
     margin-right: 0;
   }
@@ -3109,7 +3109,7 @@
 }
 .last-buttons button {
   flex: 1;
-  min-height: 43px;
+  min-height: var(--space-tap);
   border-radius: calc(var(--radius-xs) * 2.75);
   background: var(--site-last-buttons-fill-a12);
   padding: var(--space-sm) calc(var(--space-xs) * 0.75);

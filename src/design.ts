@@ -4,6 +4,7 @@
 import { playerColours } from '../shared/avatars.ts'
 
 export const minimumText = 12
+export const tapSize = 44
 const brand = {
   court: '#2148f5',
   ball: '#d8ff3e',
@@ -57,6 +58,7 @@ const space = {
   xl: '24px',
   xxl: '32px',
   page: '40px',
+  tap: tapSize + 'px',
   hero: '48px',
   unit: '1rem',
 }

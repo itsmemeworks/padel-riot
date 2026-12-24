@@ -12,8 +12,8 @@
 }
 .language-control {
   justify-content: center;
-  min-height: 44px;
-  min-width: 42px;
+  min-height: var(--space-tap);
+  min-width: var(--space-tap);
   padding-inline: calc(var(--space-xs) * 1.25);
   color: inherit;
   border-radius: var(--radius-control);
@@ -159,17 +159,8 @@
     width: calc(100% - 16px);
     gap: var(--space-tight);
   }
-  .site-nav .language-control {
-    min-width: 36px;
-  }
-  .site-nav .site-launch .site-git {
-    width: 35px;
-  }
   .club-header .head-tools {
     gap: var(--space-xs);
-  }
-  .club-header .language-control {
-    min-width: 36px;
   }
   .setup-mast .setup-test,
   .setup-mast .setup-safe {
@@ -178,15 +169,6 @@
   }
 }
 @media (max-width: 372px) {
-  .site-nav .language-control,
-  .site-nav .site-launch .site-git {
-    min-width: 33px;
-    width: 33px;
-  }
-  .site-nav .hamburger {
-    width: 34px;
-  }
-
   .site-nav.public-nav .site-launch {
     min-width: 0;
   }
@@ -196,10 +178,6 @@
     white-space: normal;
     text-align: center;
     line-height: 1.13;
-  }
-
-  .setup-mast .language-control {
-    min-width: 34px;
   }
 }
 
@@ -236,7 +214,7 @@
     display: none;
   }
   .demo-bar button.plain {
-    flex: 0 0 42px;
+    flex: 0 0 var(--space-tap);
     justify-content: center;
   }
   .demo-bar button.plain svg {
@@ -295,10 +273,6 @@
   }
   .sample-controls .stepper {
     font-size: max(var(--type-floor), calc(var(--type-body) * 0.94));
-  }
-  .sample-controls .stepper button {
-    width: 42px;
-    height: 42px;
   }
   .sample-controls > .btn {
     font-size: max(var(--type-floor), calc(var(--type-body) * 0.92));

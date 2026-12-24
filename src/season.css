@@ -65,7 +65,7 @@
   gap: var(--space-sm);
   font-weight: 700;
   padding: var(--space-inline) var(--space-block);
-  min-height: 40px;
+  min-height: var(--space-tap);
   border-radius: var(--radius-control);
   font-size: max(var(--type-floor), calc(var(--type-body) * 0.88));
   background: var(--panel);
@@ -116,7 +116,7 @@
   color: var(--color-white);
 }
 .detailed-matrix .heat-table th:first-child {
-  width: 15.5%;
+  width: max(var(--space-tap), 15.5%);
 }
 .detailed-matrix .heat-table th div {
   display: flex;
@@ -138,7 +138,6 @@
   display: block;
 }
 .detailed-matrix .heat-table th b .person-link {
-  min-width: 0;
   width: 100%;
   min-height: 46px;
   display: flex;
@@ -181,11 +180,11 @@
   line-height: 1.15;
 }
 .site .heat-table .heat-cell {
-  height: clamp(36px, 9.7cqw, 57px);
+  height: clamp(var(--space-tap), 9.7cqw, 57px);
   font-size: max(var(--type-floor), clamp(calc(var(--type-body) * 0.62), 2.65cqw, var(--type-body)));
 }
 .site .heat-table .no-pair {
-  height: clamp(36px, 9.7cqw, 57px);
+  height: clamp(var(--space-tap), 9.7cqw, 57px);
 }
 .detailed-matrix .heat-table .heat-cell,
 .detailed-matrix .no-pair {
@@ -229,6 +228,20 @@
   .season-summary .full-stat {
     display: none;
   }
+}
+.season-summary .streak-leader {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: inherit;
+  position: relative;
+}
+.season-summary .streak-leader .admin-mark {
+  position: absolute;
+  top: 0;
+  left: var(--space-xl);
+  background: var(--surface);
+  border-radius: var(--radius-round);
 }
 @media (max-width: 770px) {
   .season-summary .metrics {
@@ -388,7 +401,7 @@
     min-width: 0;
   }
   .detailed-matrix .grid-switch .seg button {
-    min-height: 40px;
+    min-height: var(--space-tap);
     font-size: max(var(--type-floor), clamp(var(--type-caption), 3.7cqw, var(--type-label)));
     padding-inline: var(--space-xs);
   }
@@ -707,7 +720,7 @@
 }
 .versus-history input {
   accent-color: var(--kit-face);
-  min-height: 34px;
+  min-height: var(--space-tap);
   width: 100%;
 }
 .versus-history > svg {
@@ -1226,7 +1239,7 @@
 }
 .profile-standouts .person-link {
   display: flex;
-  min-height: 38px;
+  min-height: var(--space-tap);
   max-width: 100%;
   white-space: normal;
   text-align: start;

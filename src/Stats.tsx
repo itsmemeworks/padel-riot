@@ -4,14 +4,14 @@ import { PlayerLink } from './PlayerLink'
 import { tr, phrase } from './language'
 import { useEffect, useRef, useState } from 'react'
 import { Award, Download, HeartHandshake, BadgeCheck, CalendarRange, Zap } from 'lucide-react'
-import { confirmed, upcoming, localTime, name, type Game } from './display.js'
+import { confirmed, upcoming, localTime, name, player, type Game } from './display.js'
 import { type Period, type Stats as Line, selectPeriod, leaderboard, record } from '../shared/stats.js'
 import { exportCSV } from '../shared/csv.js'
 import { TeamBattles, CarryLeague } from './Season'
 import { FirstMatch } from './FirstMatch'
 import { Page } from './Club'
 import { useClub } from './context'
-import { useReducedMotion, Tabs, Select, download } from './ui.js'
+import { Avatar, useReducedMotion, Tabs, Select, download } from './ui.js'
 import { Compare } from './Compare'
 import { Records } from './Records'
 import { PlayerPage } from './PlayerPage'
@@ -40,18 +40,19 @@ function Overview({ rows, games }: { rows: Line[]; games: Game[] }) {
       </div>
       <div>
         {top?.streak > 0 ? (
-          <>
+          <PlayerLink id={top.id} className="streak-leader">
             <strong className="pop">
-              <PlayerLink id={top.id} size={34} faceOnly />
+              <Avatar p={player(g, top.id)} size={34} decorative />
               {phrase('{0}W', top.streak)}
             </strong>
             <small>
-              <PlayerLink id={top.id}>
-                <span className="full-stat">{phrase('{0} on form', name(g, top.id))}</span>
-                <span className="compact-stat">{tr('Streak')}</span>
-              </PlayerLink>
+              <span className="full-stat">{phrase('{0} on form', name(g, top.id))}</span>
+              <span className="compact-stat">
+                {tr('Streak')}
+                <span className="sr"> {name(g, top.id)}</span>
+              </span>
             </small>
-          </>
+          </PlayerLink>
         ) : (
           <>
             <strong>{rows.filter((r) => r.total > 0).length}</strong>

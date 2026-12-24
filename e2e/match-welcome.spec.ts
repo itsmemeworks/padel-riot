@@ -40,8 +40,8 @@ test('theme, progress, Next and profile links work on a first visit', async ({ p
   for (const selector of [
     '.hero-who .face-link',
     '.rot-row',
-    '.result .face-link',
-    '.result b .person-link',
+    '.result b .person-link .avatar',
+    '.result b .person-link .player-label',
   ]) {
     await page.locator(selector).first().click()
     await expect(page).toHaveURL(/#demo\/player\//)

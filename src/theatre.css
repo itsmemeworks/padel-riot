@@ -1017,7 +1017,7 @@ html:has(.arena-overlay) {
   }
   .show-action {
     height: 43px;
-    min-width: 43px;
+    min-width: var(--space-tap);
   }
   .show-action:has(span) {
     padding: 0 calc(var(--space-xs) * 3.25);
@@ -1037,7 +1037,7 @@ html:has(.arena-overlay) {
   }
   .show-controls .btn,
   .show-action {
-    min-height: 36px;
+    min-height: var(--space-tap);
     height: 37px;
     padding: var(--space-sm) var(--space-row);
   }

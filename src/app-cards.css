@@ -237,7 +237,7 @@
 .target-strip > .pop {
   position: relative;
   z-index: 1;
-  min-height: 40px;
+  min-height: var(--space-tap);
   font-weight: 700;
 }
 .mini-medal {
@@ -367,6 +367,8 @@
 }
 .result {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--space-xs) * 1.75);
   padding: var(--space-block) 0 calc(var(--space-xs) * 3.75);
 }
@@ -374,13 +376,24 @@
   margin-bottom: var(--space-tight);
 }
 .score-row {
+  min-width: 0;
   font-size: max(var(--type-floor), calc(var(--type-body) * 0.95));
   gap: var(--space-inline);
 }
 .score-row > b {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-xs);
   margin-right: auto;
   color: var(--muted);
   font-weight: 600;
+}
+.score-row .player-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .score-row > span:not(.avatar-stack),
 .score-row > strong {
@@ -569,9 +582,8 @@
   flex-wrap: nowrap;
 }
 .sort-row .icon-btn {
-  width: 41px;
-  height: 41px;
-  min-height: 41px;
+  width: var(--space-tap);
+  height: var(--space-tap);
 }
 .danger-zone summary {
   color: var(--red);
@@ -991,7 +1003,7 @@
   text-align: left;
   white-space: normal;
   width: fit-content;
-  min-height: 38px;
+  min-height: var(--space-tap);
 }
 .host-release .release-result {
   background: var(--panel);

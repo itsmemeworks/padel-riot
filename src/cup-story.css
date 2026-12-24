@@ -33,7 +33,7 @@
   font-weight: 700;
 }
 .app .cup-if .seg button {
-  min-height: 42px;
+  min-height: var(--space-tap);
   padding: var(--space-sm);
   overflow-wrap: anywhere;
   white-space: normal;
@@ -148,7 +148,7 @@
 .race-more {
   width: 100%;
   justify-content: center;
-  min-height: 42px;
+  min-height: var(--space-tap);
 }
 .reel-dashes {
   display: flex;
@@ -235,7 +235,7 @@
   font-weight: 750;
 }
 .award-page .person-link {
-  min-height: 36px;
+  min-height: var(--space-tap);
 }
 .ceremony-keys {
   display: grid;

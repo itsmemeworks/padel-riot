@@ -329,7 +329,7 @@
   width: 100%;
   padding: 0;
   min-width: 0;
-  min-height: 36px;
+  min-height: var(--space-tap);
   margin: 0;
   cursor: ew-resize;
   appearance: none;
@@ -427,10 +427,10 @@
 .sprint-row .person-link {
   position: relative;
   z-index: 2;
-  min-width: min(32px, 100%);
+  min-width: var(--space-tap);
   color: inherit;
   font-size: inherit;
-  min-height: 34px;
+  min-height: var(--space-tap);
   text-align: left;
   overflow: hidden;
 }
@@ -675,7 +675,7 @@
 }
 .rank-field {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 36px;
+  grid-template-columns: auto minmax(0, 1fr) var(--space-tap);
   gap: var(--space-inline);
   align-items: stretch;
 }
@@ -687,7 +687,7 @@
 .rank-scale span {
   display: block;
   text-align: center;
-  line-height: 36px;
+  line-height: var(--space-tap);
   font-size: var(--type-small-fixed);
   font-weight: 700;
   color: var(--chart-rank-scale-text);
@@ -698,8 +698,8 @@
 .rank-faces button {
   position: absolute;
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: var(--space-tap);
+  height: var(--space-tap);
   place-items: center;
   top: 0;
   translate: 0 calc(var(--pos) * 100%);

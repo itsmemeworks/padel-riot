@@ -161,8 +161,7 @@
   .head-tools {
     gap: var(--space-sm);
   }
-  .head-tools .avatar,
-  .account-btn {
+  .head-tools .avatar {
     width: 33px !important;
     height: 33px !important;
   }
@@ -180,7 +179,7 @@
   }
   .demo-bar .sel select {
     font-size: max(var(--type-floor), calc(var(--type-body) * 0.84));
-    min-height: 38px;
+    min-height: var(--space-tap);
     padding: calc(var(--space-xs) * 1.25) calc(var(--space-xs) * 7.5) calc(var(--space-xs) * 1.25)
       var(--space-inline);
   }
@@ -209,11 +208,6 @@
   .demo-bar + .app-section .page-title {
     margin-top: var(--space-lg);
   }
-  .page-title .return {
-    width: 37px;
-    min-height: 37px;
-    height: 37px;
-  }
   .page-title p {
     font-size: max(var(--type-floor), calc(var(--type-body) * 0.87));
     line-height: 1.38;
@@ -223,7 +217,7 @@
     padding: calc(var(--space-xs) * 2.75) var(--space-row);
     font-size: max(var(--type-floor), calc(var(--type-body) * 0.88));
     gap: var(--space-sm);
-    min-height: 43px;
+    min-height: var(--space-tap);
   }
   .page-title .sel select {
     padding-right: calc(var(--space-xs) * 8.5);
@@ -427,7 +421,7 @@
     gap: var(--space-md);
   }
   .app .seg button {
-    min-height: 41px;
+    min-height: var(--space-tap);
   }
   .app .flag {
     font-size: max(var(--type-floor), calc(var(--type-body) * 0.78));
@@ -465,13 +459,9 @@
   .club-header > .bounds {
     gap: var(--space-xs);
   }
-  .app .account-btn,
   .app .account-btn .avatar {
     width: 30px !important;
     height: 30px !important;
-  }
-  .head-tools .alarm {
-    width: 36px;
   }
   .head-tools {
     gap: var(--space-xs);
@@ -534,9 +524,6 @@
   }
   .app .form-line small {
     font-size: max(var(--type-floor), calc(var(--type-body) * 0.77));
-  }
-  .app .sort-row .icon-btn {
-    width: 37px;
   }
   .app .demo-bar {
     gap: calc(var(--space-xs) * 1.25);

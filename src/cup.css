@@ -182,7 +182,7 @@
   line-height: 1.6;
 }
 .cup-score .person-link {
-  min-height: 32px;
+  min-height: var(--space-tap);
 }
 .cup-score .cup-space {
   display: inline;
@@ -293,7 +293,7 @@
 }
 .cup-chart .person-link,
 .cup-space {
-  min-height: 43px;
+  min-height: var(--space-tap);
   max-width: 100%;
   gap: var(--space-md);
   line-height: 1.28;
@@ -342,7 +342,7 @@
   font-weight: 650;
   gap: var(--space-xs);
   justify-content: flex-end;
-  min-height: 42px;
+  min-height: var(--space-tap);
 }
 .pair-compare .match-target svg {
   color: var(--pop);
