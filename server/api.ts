@@ -806,7 +806,8 @@ async function update(
           name: a.name,
           code,
           label: label(req),
-          until: Math.min(s.invite!.until, at + 24 * HOUR),
+          // The invite gates new requests. Each submitted request gets its own day.
+          until: at + 24 * HOUR,
         })
       } else {
         const recovery = a.op === 'recover'
