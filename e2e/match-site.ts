@@ -1,6 +1,14 @@
-import type { Page } from '@playwright/test'
+import type { Page, Request } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import { website } from '../shared/source'
+
+// WebKit reports a canvas preview as an image request. Only accept a
+// same-origin in-memory image, never an HTTP request for a scorecard.
+export function localCardImage(req: Request, base: string) {
+  if (req.resourceType() !== 'image' || req.method() !== 'GET') return false
+  const url = new URL(req.url())
+  return url.protocol === 'blob:' && url.origin === new URL(base).origin
+}
 
 // Only the published, first-party static files. A request for an API, a
 // secret, or any third-party asset must still fail these browser tests.
@@ -10,14 +18,7 @@ export async function staticSite(page: Page) {
   await page.route('**/*', (r) => {
     const req = r.request()
     const url = new URL(req.url())
-    // WebKit routes local object URLs, including in-memory scorecard PNGs.
-    if (
-      url.protocol === 'blob:' &&
-      url.origin + '/' === website &&
-      req.resourceType() === 'image' &&
-      req.method() === 'GET'
-    )
-      return r.continue()
+    if (localCardImage(req, website)) return r.continue()
     const document = url.pathname === '/' || url.pathname === '/es/'
     if (
       url.origin + '/' !== website ||
