@@ -603,7 +603,12 @@ function Live({ id, path }: { id: string; path: string }) {
       const payload = {
         ...body,
         group: id,
-        revision: body.op === 'action' ? ref.current?.revision : undefined,
+        revision:
+          kind === 'prefs' && typeof body.revision === 'number'
+            ? body.revision
+            : body.op === 'action'
+              ? ref.current?.revision
+              : undefined,
       }
       const send = () => request(payload, kind === 'style' ? '?sync=2&kit=' + id : '?sync=2')
       // A lost response might already be committed. Only repeat an explicit

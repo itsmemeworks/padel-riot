@@ -14,6 +14,7 @@ import { currentCup } from '../shared/rotation.js'
 import { MomentLink } from './MomentLink'
 import { exportCSV } from '../shared/csv.js'
 import { useClub } from './context'
+import { useSaveSettings } from './useSaveSettings'
 import { Toggle, download } from './ui.js'
 import { Page } from './Club'
 import { PlayerLink } from './PlayerLink'
@@ -87,7 +88,8 @@ function Order() {
   )
 }
 export function Organiser() {
-  const { decide, g, now, go, busy, demo, move, games } = useClub()
+  const save = useSaveSettings()
+  const { decide, g, now, go, busy, demo, games } = useClub()
   const [s, update] = useState(g.settings),
     [title, setTitle] = useState(g.name)
   const c = currentCup(g, now)
@@ -101,7 +103,7 @@ export function Organiser() {
       ))
     )
       return
-    await move({ type: 'prefs', name: title, settings: s }, tr('Squad settings saved'))
+    await save(title, s, tr('Squad settings saved'))
   }
   return (
     <Page

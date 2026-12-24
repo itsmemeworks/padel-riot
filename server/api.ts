@@ -86,6 +86,8 @@ type State = Sample & {
   group: Group
   // Highest revision that could invalidate a pending gameplay decision.
   gameplayRev?: number
+  // The last change to the name or preferences edited as one form.
+  settingsRev?: number
   devices: Device[]
   requests: Pending[]
   invite?: Credential
@@ -880,6 +882,8 @@ async function update(
     loadPolls(s, row)
     if (rt.publicBeta) g.settings.capacity = 0
     const capacity = g.settings.capacity || Infinity
+    const previousName = g.name,
+      previousSettings = g.settings
     let initialBytes = s.archive && archiveSize(s.archive.space)
     const keys = s.notificationKeys || rt.keys
     const before = new Set(g.notices.map((n) => n.id))
@@ -1086,6 +1090,11 @@ async function update(
             a.revision !== row.rev &&
             !(a.action.type === 'score' && a.action.slots && a.revision < row.rev) &&
             !(
+              a.action.type === 'prefs' &&
+              a.revision < row.rev &&
+              a.revision >= (s.settingsRev ?? row.rev)
+            ) &&
+            !(
               a.revision < row.rev &&
               a.revision >= (s.gameplayRev ?? row.rev) &&
               ['score', 'pair', 'lock', 'played', 'restrict', 'hidePhoto'].includes(a.action.type)
@@ -1093,7 +1102,10 @@ async function update(
           )
             return json(
               {
-                error: 'Someone made a change. Check the updated details and try again.',
+                error:
+                  a.action.type === 'prefs'
+                    ? 'Squad settings changed on another device. Reopen this page before saving.'
+                    : 'Someone made a change. Check the updated details and try again.',
                 errorCode: 'conflict',
               },
               409,
@@ -1500,6 +1512,13 @@ async function update(
         'resolveReport',
       ].includes(a.action.type)
     s.gameplayRev = social ? (s.gameplayRev ?? row.rev) : row.rev + 1
+    // The rules replace settings (including enableChat). A style pack can
+    // also rename the squad. Preserve the edit point across unrelated saves.
+    s.settingsRev =
+      previousName !== g.name || previousSettings !== g.settings
+        ? row.rev + 1
+        : (s.settingsRev ?? row.rev)
+    if (a.op === 'action' && a.action.type === 'prefs') reply.settingsRevision = s.settingsRev
     if (!g.settings.photos) for (const r of s.requests) delete r.photo
     const delta = collect(row.rev + 1)
     if (

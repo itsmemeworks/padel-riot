@@ -28,6 +28,7 @@ export type InvitePreview = {
   nextDay?: number
 }
 export type Reply = {
+  settingsRevision?: number
   invitation?: InvitePreview
   recoveryPreview?: { player: string; squad: string }
   update?: import('./release.js').Update
