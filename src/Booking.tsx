@@ -32,6 +32,7 @@ import {
   pretty,
   kickoff,
   startLabel,
+  ukZone,
   zone,
   possibleStarts,
 } from './display.js'
@@ -888,9 +889,12 @@ export function HistoryPage() {
                   )}
                 </small>
                 <small>
+                  {tr('Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.')}
+                </small>
+                <small>
                   {tr(
                     'Leave Time zone blank for {0}. Use 2 in Occurrence only for the second start in a repeated hour.',
-                    g.settings.timeZone ?? zone,
+                    ukZone(g.settings.timeZone ?? zone) ? tr('UK time') : (g.settings.timeZone ?? zone),
                   )}
                 </small>
                 <button

@@ -2410,5 +2410,7 @@
   "Take two. Try another nickname or ask the organiser to check requests.": "Uusi yritys. Kokeile toista lempinimeä tai pyydä järjestäjää tarkistamaan pyynnöt.",
   "{0} is in. First lob’s on you.": "{0} on mukana. Ensimmäinen nosto on sinun.",
   "The four on court pick the teams. Cue the negotiations.": "Kentän nelikko valitsee parit. Neuvottelut alkakoot.",
-  "Waiting for one of the four to post the score. No pressure.": "Odotetaan, että joku nelikosta kirjaa tuloksen. Ei paineita."
+  "Waiting for one of the four to post the score. No pressure.": "Odotetaan, että joku nelikosta kirjaa tuloksen. Ei paineita.",
+  "Check the CSV quotes and separators.": "Tarkista CSV-tiedoston lainausmerkit ja erottimet.",
+  "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "Myös Excelin CSV käy. Erota kentät pilkulla tai puolipisteellä. 04/05/2026 tarkoittaa 4. toukokuuta."
 }

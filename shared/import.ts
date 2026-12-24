@@ -113,10 +113,15 @@ export function shareBooking(raw: string, today = localTime().day): ImportResult
     .replace(/\*/g, '')
     .replace(/\s*\|\s*/g, '\n')
   // A "4/4 players" header and forwarded chat timestamps are not dates.
-  const dateLine = s.match(
+  // A per-player price can look exactly like a day and month. Strip
+  // amounts before both passes, including dates on a calendar-labelled line.
+  const dates = s
+    .replace(/\p{Sc}[ \t]*\d+(?:[.,]\d+)?(?:[ \t]*\/[ \t]*\d+)?/gu, ' ')
+    .replace(/\b\d+(?:[.,]\d+)?(?:[ \t]*\/[ \t]*\d+)?[ \t]*\p{Sc}/gu, ' ')
+  const dateLine = dates.match(
     /(?:📅|📆|🗓️?|(?:date|when|fecha|data|datum|dato|päivä|pvm)\s*:)[^\n]*/iu,
   )?.[0]
-  const filtered = s.replace(
+  const filtered = dates.replace(
     /\b[0-5]\s*\/\s*[45]\s*(?:spots?|seats?|players?|joined|confirmed|full|jugador(?:es)?|giocator[ei]|joueurs?|jogador(?:es)?|spelers?|spieler|spelare|spillere|pelaajaa)\b/gi,
     ' ',
   )
@@ -147,10 +152,18 @@ export function shareBooking(raw: string, today = localTime().day): ImportResult
             )
           : venue
   }
+  // Only treat a dot as a clock separator with an am/pm marker
+  // on that time or the end of its range. Leave dates and ratings alone.
+  const clocks = s
+    .replace(/([ap])\.?m\b\.?/gi, '$1m')
+    .replace(
+      /(?<![\d.:/])(\d{1,2})\.([0-5]\d)(?=\s*(?:(?:–|—|-|to|until)\s*\d{1,2}(?:[.:][0-5]\d)?\s*)?[ap]m\b)/gi,
+      '$1:$2',
+    )
   const schedule =
-    s.match(
+    clocks.match(
       /(?:📅|📆|⏰|🕐|🗓|(?:time|when|hora|heure|ora|tijd|zeit|tid|aika)\s*:)[^\n]*?(?:\d\d?:\d\d|\d\d?\s*(?:am|pm)\b)[^\n]*/iu,
-    )?.[0] || s
+    )?.[0] || clocks
   const times = schedule
     .replace(
       /(?<![:/.\d])(\d{1,2})(?=\s*(?:–|—|-|to|until)\s*\d{1,2}(?::\d\d)?\s*[ap]\.?m\b)/gi,

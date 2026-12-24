@@ -2410,5 +2410,7 @@
   "Take two. Try another nickname or ask the organiser to check requests.": "Nog een poging. Kies een andere bijnaam of vraag de organisator de aanvragen te bekijken.",
   "{0} is in. First lob’s on you.": "{0} doet mee. Aan jou de eerste lob.",
   "The four on court pick the teams. Cue the negotiations.": "De vier op de baan kiezen de teams. Het onderhandelen kan beginnen.",
-  "Waiting for one of the four to post the score. No pressure.": "Nog even wachten tot een van de vier de stand doorgeeft. Geen druk."
+  "Waiting for one of the four to post the score. No pressure.": "Nog even wachten tot een van de vier de stand doorgeeft. Geen druk.",
+  "Check the CSV quotes and separators.": "Controleer de aanhalingstekens en scheidingstekens in de CSV.",
+  "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "CSV uit Excel mag ook. Gebruik komma’s of puntkomma’s. We lezen 04/05/2026 als 4 mei."
 }
