@@ -14,6 +14,7 @@ import {
 import { move } from '../shared/schema.js'
 import { change, round } from '../shared/play.js'
 import { cupLength, cupQuota, rotation } from '../shared/rotation.js'
+import Papa from 'papaparse'
 import { parseScore, parseCSV, exportCSV } from '../shared/csv.js'
 import { shareBooking, replaceShare, verifyBookingDate } from '../shared/import.js'
 import { record, targets } from '../shared/stats.js'
@@ -166,6 +167,70 @@ test('CSV round trip for a small squad preserves team order, sets, tie-breaks an
     g.games.map((m) => [m.slots, m.score, m.day, m.time, m.timeZone]),
   )
 })
+test('European Excel saves keep the exported order, quoted semicolons, clocks and literal names', () => {
+  const g = addHistory(['6-3 4-6 [10-8]'])
+  const dest = group(4)
+  const players = ['=First', '+Deux', '-Drei', '@Cuatro']
+  for (const [i, value] of players.entries()) {
+    g.players[i].name = value
+    dest.players[i].name = value
+  }
+  g.games[0].venue = 'Court; "A", Brighton'
+  const out = exportCSV(g, g.games)
+  const data = Papa.parse<string[]>(out).data
+  assert.deepEqual(
+    data[1].slice(5, 9),
+    players.map((n) => "'" + n),
+  )
+  assert.deepEqual(parseCSV(out, dest, at)[0].slots, g.games[0].slots)
+  for (const [label, clock, day, expected] of [
+    ['1/2/2026', '9:05:00', '2026-02-01', '09:05'],
+    ['20.02.26', '19.30', '2026-02-20', '19:30'],
+    ['09-11-2026', '7:15 PM', '2026-11-09', '19:15'],
+    ['40729', '0,8125', '2011-07-05', '19:30'],
+    ['2026-5-2', '0.79166666666667', '2026-05-02', '19:00'],
+  ]) {
+    data[1][0] = label
+    data[1][1] = clock
+    const text = Papa.unparse(data, { delimiter: ';' })
+    for (const prefix of ['', '\ufeff', '\ufeffsep=;\r\n']) {
+      const [back] = parseCSV(prefix + text, dest, at)
+      assert.deepEqual(back.slots, g.games[0].slots)
+      assert.deepEqual(back.score, g.games[0].score)
+      assert.deepEqual(
+        [back.booking.day, back.booking.time, back.booking.venue],
+        [day, expected, g.games[0].venue],
+      )
+    }
+  }
+})
+
+test('a day-first Excel date does not silently roll over or move a match into another minute', () => {
+  const g = addHistory(['6-3 6-3'])
+  for (const [day, time] of [
+    ['31/04/2026', '19:00'],
+    ['31.12.2025', '24:18'],
+    ['02/04/2026', '19:00:55'],
+    ['12/11/26', '0,99999'],
+  ]) {
+    const csv = Papa.parse<string[]>(exportCSV(g, g.games)).data
+    csv[1][0] = day
+    csv[1][1] = time
+    assert.throws(() => parseCSV(Papa.unparse(csv, { delimiter: ';' }), group(4), at), /Row 2/)
+  }
+})
+
+test('the safety prefix remains reversible even when a second player uses a real apostrophe', () => {
+  const g = addHistory(['6-3 6-3'])
+  const target = group(4)
+  for (const [i, n] of ['=Jules', "'=Jules", "O'Neil", "'Finn"].entries()) {
+    g.players[i].name = n
+    target.players[i].name = n
+  }
+  const [back] = parseCSV(exportCSV(g, g.games), target, at)
+  assert.deepEqual(back.slots, g.games[0].slots)
+})
+
 test('A late receipt cannot move someone back to an older message', () => {
   const g = group(),
     m = fixture(g)

@@ -135,3 +135,25 @@ test('in-app links and archive controls stay in the document with working browse
   await page.reload()
   await expect(count).toHaveText('49–72 of 96 results')
 })
+
+test('Excel day-first history and a dotted booking range show the court time before saving', async ({
+  page,
+}) => {
+  await page.goto('/#demo/history')
+  await expect(page.getByText('Leave Time zone blank for UK time.')).toBeVisible({ timeout: 4000 })
+  const file =
+    '\uFEFFDate;Time;Minutes;Venue;Court;Player A1;Player A2;Player B1;Player B2;Score;Timed;Playtomic\r\n04/05/2024;0,8125;90;"West; Club";3;Maya;Finn;Ruby;Jay;6-3 4-6 [10-8];no;'
+  await page
+    .locator('input[type=file][accept*="csv"]')
+    .setInputFiles({ name: 'league.csv', mimeType: 'text/csv', buffer: Buffer.from(file) })
+  await expect(page.locator('.preview-row')).toContainText('2024-05-04 · 19:30')
+  await expect(page.getByRole('button', { name: 'Confirm import' })).toBeVisible()
+  await page.goto('/#demo/book')
+  await page
+    .getByLabel('Playtomic share', { exact: true })
+    .fill('£12/4 players\n📅 28/12/2031 7.30pm - 9pm')
+  await page.getByRole('button', { name: 'Use details' }).click()
+  await expect(page.locator('input[type=date]')).toHaveValue('2031-12-28')
+  await expect(page.locator('input[type=time]')).toHaveValue('19:30')
+  await expect(page.locator('.booking-sample')).toContainText('21:00')
+})

@@ -70,6 +70,13 @@ for (const singleInstall of [true, false]) {
           text: '*MATCH IN TEST CLUB*\n📅 2028-11-04 20:30 (90min)',
         })
         assert.equal(preview.value.preview.minutes, 90)
+        const range = await call(rt, 'mobile', device, {
+          op: 'preview',
+          group,
+          text: '£12/4 players · 7.30pm - 9pm',
+        })
+        assert.deepEqual(range.value.preview, { time: '19:30', minutes: 90 })
+        assert.equal(range.value.checkBooking, true)
         const invite = (await call(rt, 'mobile', device, { op: 'issue', group, kind: 'invite' })).value
           .token.value
         const web = client()

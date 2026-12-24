@@ -2410,5 +2410,7 @@
   "Take two. Try another nickname or ask the organiser to check requests.": "Altra palla. Prova un altro soprannome o chiedi a chi organizza di controllare le richieste.",
   "{0} is in. First lob’s on you.": "{0} è dei nostri. Il primo pallonetto tocca a te.",
   "The four on court pick the teams. Cue the negotiations.": "Le coppie le scelgono i quattro in campo. Via alle trattative.",
-  "Waiting for one of the four to post the score. No pressure.": "Aspettiamo che uno dei quattro inserisca il risultato. Senza pressioni."
+  "Waiting for one of the four to post the score. No pressure.": "Aspettiamo che uno dei quattro inserisca il risultato. Senza pressioni.",
+  "Check the CSV quotes and separators.": "Controlla le virgolette e i separatori del CSV.",
+  "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "Vanno bene anche i CSV di Excel con virgole o punti e virgola. Per noi 04/05/2026 è il 4 maggio."
 }

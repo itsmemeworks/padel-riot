@@ -122,6 +122,8 @@ Only the organiser can add history by default. In **Squad → Admin** open **Mat
 
 The optional **Time zone** column takes a city identifier such as `Europe/Madrid`. Leave it blank to use the squad setting. Older templates still work. Use **Occurrence** only when a clock change repeats an hour. Enter `2` for the second start. Both fields survive export and import.
 
+Excel can save the web template with commas or semicolons. Dates such as `04/05/2026` mean 4 May. Use `YYYY-MM-DD` to remove any doubt. Numeric dates use the [Excel 1900 date system](https://support.microsoft.com/en-gb/office/date-systems-in-excel-e7fe7167-48a9-4b96-bb53-5612a800b487). For older workbooks using 1904, format the dates as text before saving. The shorter phone stats report omits start times, so use the web export for re-import.
+
 Import at most 100 rows and 180 KB per file. The app checks duplicates and rejects the entire batch if a row fails. History is recorded as confirmed. To delegate, turn on **Let everyone add past results** and save. This grants both manual entry and CSV import.
 
 ### Before you hand over

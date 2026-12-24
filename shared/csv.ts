@@ -29,6 +29,10 @@ const legacy = [
   'Playtomic',
 ]
 export const columns = [...legacy, 'Time zone', 'Occurrence']
+// Papa adds an apostrophe before formula-like fields. Quote a literal
+// leading apostrophe too, so '=Sam and =Sam remain two distinct players.
+const keepLiteral = (s: string) => (/^'+[=+@-]/.test(s) ? "'" + s : s)
+const readLiteral = (s: string) => s.replace(/^'(?='*[=+@-])/, '')
 export function exportCSV(g: Group, games: Game[]) {
   const rows = games
     .filter((m) => m.score)
@@ -36,9 +40,9 @@ export function exportCSV(g: Group, games: Game[]) {
       m.day,
       m.time,
       m.minutes,
-      m.venue,
-      m.court,
-      ...m.slots.map((i) => name(g, i)),
+      keepLiteral(m.venue),
+      keepLiteral(m.court),
+      ...m.slots.map((i) => keepLiteral(name(g, i))),
       scoreLine(m.score!),
       m.score!.timed ? 'yes' : 'no',
       m.link,
@@ -64,10 +68,50 @@ export function parseScore(raw: string, timed = ''): Score {
   requireOK(!err, err)
   return s
 }
+const two = (n: string | number) => String(n).padStart(2, '0')
+
+function sheetDate(raw: string) {
+  const value = raw.replace(/ 0?0:00(?::00)?$/, '')
+  // Supported seasons are all after 1900. Excel's 1900 system counts
+  // 1 January 1970 as day 25569. Keep calendar dates out of local time.
+  if (/^\d{5}(?:[.,]0+)?$/.test(value))
+    return new Date((parseInt(value, 10) - 25569) * 86400000).toISOString().slice(0, 10)
+  const iso = value.match(/^(20\d\d)([./-])(\d\d?)\2(\d\d?)$/)
+  if (iso) return [iso[1], two(iso[3]), two(iso[4])].join('-')
+  const european = value.match(/^(\d\d?)([./-])(\d\d?)\2((?:20)?\d\d)$/)
+  if (!european) return raw
+  return ['20' + european[4].slice(-2), two(european[3]), two(european[1])].join('-')
+}
+
+function sheetTime(raw: string) {
+  // Excel can also save a time as a fraction of a day. Permit floating
+  // point noise, but never round a different time to a valid booking.
+  if (/^0[.,]\d+$/.test(raw)) {
+    const value = Number(raw.replace(',', '.')) * 1440,
+      minutes = Math.round(value)
+    if (minutes < 1440 && Math.abs(value - minutes) < 0.00001)
+      return two(Math.floor(minutes / 60)) + ':' + two(minutes % 60)
+  }
+  const time = raw.match(/^(\d\d?)[:.]([0-5]\d)(?::00)?\s*([ap]m)?$/i)
+  if (!time) return raw
+  let hour = Number(time[1])
+  if (time[3]) {
+    if (hour < 1 || hour > 12) return raw
+    hour = (hour % 12) + (/^p/i.test(time[3]) ? 12 : 0)
+  }
+  return two(hour) + ':' + time[2]
+}
+
 export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
   requireOK(new TextEncoder().encode(raw).length <= 180000, 'Choose a CSV smaller than 180 KB.')
-  const csv = Papa.parse<string[]>(raw.trim(), { skipEmptyLines: 'greedy', delimiter: ',' })
-  requireOK(!csv.errors.length, 'Check the CSV quotes and commas.')
+  // The required header has no punctuation. Choosing from that row
+  // prevents names, quoted venues and decimal commas skewing detection.
+  const text = raw.trim()
+  const hint = text.match(/^"?sep=([,;])"?[ \t]*(?:\r\n|\r|\n)/i)
+  const body = text.slice(hint?.[0].length ?? 0)
+  const delimiter = hint?.[1] ?? (body.split(/[\r\n]/, 1)[0].includes(';') ? ';' : ',')
+  const csv = Papa.parse<string[]>(body, { skipEmptyLines: 'greedy', delimiter })
+  requireOK(!csv.errors.length, 'Check the CSV quotes and separators.')
   const [keys, ...rows] = csv.data
   requireOK(
     [legacy, columns].some(
@@ -97,9 +141,11 @@ export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
       const [day, time, length, venue, court, a, b, c, d, rawScore, timed, link, tz, occurrence] =
         row.map((v) => v.trim())
       const slots = [a, b, c, d].map((n) => {
-        const p = people.find(
-          (p) => p.name.normalize('NFKC').toLowerCase() === n.normalize('NFKC').toLowerCase(),
-        )
+        const match = (value: string) =>
+          people.find(
+            (p) => p.name.normalize('NFKC').toLowerCase() === value.normalize('NFKC').toLowerCase(),
+          )
+        const p = match(readLiteral(n)) ?? match(n)
         requireOK(p, 'Use the exact squad nickname for each player.')
         return p.id
       })
@@ -112,11 +158,11 @@ export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
       const booking = {
         timeZone: tz || g.settings.timeZone || zone,
         later: occurrence === '2',
-        day,
-        time,
+        day: sheetDate(day),
+        time: sheetTime(time),
         minutes: Number(length || 90),
-        venue: venue || g.settings.venue,
-        court,
+        venue: readLiteral(venue) || g.settings.venue,
+        court: readLiteral(court),
         link,
       }
       const item = { booking, slots, score }
