@@ -352,6 +352,18 @@ export function groupStore(driver: Driver) {
       driver.all<{ player: string; body: string }>(
         query('SELECT player,body FROM riot_photos WHERE squad=?', id),
       ),
+    // The only repeated text returned to Wrapped is the single opted-in
+    // post. Normal board reads do not open any historical threads.
+    excuses: (id: string) =>
+      driver.all<{ game: string; post: string }>(
+        query(
+          `SELECT m.body AS game, p.value AS post
+       FROM riot_chats c JOIN riot_matches m ON m.squad=c.squad AND m.game=c.game
+       JOIN json_each(c.body,'$.messages') p
+       WHERE c.squad=? AND instr(c.body,'"excuse":true')>0 AND json_extract(p.value,'$.excuse')=1`,
+          id,
+        ),
+      ),
     chats: (id: string, game?: string) =>
       driver.all<{ game: string; body: string }>(
         game === undefined

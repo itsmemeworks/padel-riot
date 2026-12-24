@@ -2413,5 +2413,16 @@
   "Waiting for one of the four to post the score. No pressure.": "Vi väntar på att någon av de fyra lägger in resultatet. Ingen press.",
   "Check the CSV quotes and separators.": "Kontrollera citattecken och avgränsare i CSV-filen.",
   "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "CSV från Excel fungerar också. Använd komma eller semikolon. Vi läser 04/05/2026 som 4 maj.",
-  "Eight polls are open. Close one before starting another.": "Åtta omröstningar är öppna. Stäng en innan du startar en ny."
+  "Eight polls are open. Close one before starting another.": "Åtta omröstningar är öppna. Stäng en innan du startar en ny.",
+  "Excuse of the night": "Kvällens ursäkt",
+  "Six words. Goes in match chat and Wrapped.": "Sex ord. Visas i matchchatten och i Wrapped.",
+  "The glass moved.": "Glaset flyttade på sig.",
+  "Windy indoors.": "Motvind inomhus.",
+  "Wrong shoes.": "Fel skor.",
+  "Post excuse": "Skicka ursäkt",
+  "Best excuses": "Bästa ursäkterna",
+  "Squad only. Left off share cards.": "Bara för gruppen. Visas inte på delade kort.",
+  "Only the losing pair can post an excuse after the score is confirmed.": "Bara förlorarna kan skicka en ursäkt när resultatet är bekräftat.",
+  "Keep it to six words and 48 characters.": "Högst sex ord och 48 tecken.",
+  "There’s already an excuse for this match.": "Det finns redan en ursäkt för matchen."
 }

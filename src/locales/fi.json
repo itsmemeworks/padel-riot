@@ -2413,5 +2413,16 @@
   "Waiting for one of the four to post the score. No pressure.": "Odotetaan, että joku nelikosta kirjaa tuloksen. Ei paineita.",
   "Check the CSV quotes and separators.": "Tarkista CSV-tiedoston lainausmerkit ja erottimet.",
   "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "Myös Excelin CSV käy. Erota kentät pilkulla tai puolipisteellä. 04/05/2026 tarkoittaa 4. toukokuuta.",
-  "Eight polls are open. Close one before starting another.": "Kahdeksan kyselyä on auki. Sulje yksi ennen kuin aloitat uuden."
+  "Eight polls are open. Close one before starting another.": "Kahdeksan kyselyä on auki. Sulje yksi ennen kuin aloitat uuden.",
+  "Excuse of the night": "Illan selitys",
+  "Six words. Goes in match chat and Wrapped.": "Kuusi sanaa. Näkyy ottelun chatissa ja Wrappedissa.",
+  "The glass moved.": "Lasi liikkui.",
+  "Windy indoors.": "Vastatuuli hallissa.",
+  "Wrong shoes.": "Väärät kengät.",
+  "Post excuse": "Lähetä selitys",
+  "Best excuses": "Parhaat selitykset",
+  "Squad only. Left off share cards.": "Vain ryhmälle. Ei näy jaetuissa korteissa.",
+  "Only the losing pair can post an excuse after the score is confirmed.": "Vain hävinnyt pari voi lähettää selityksen tuloksen vahvistamisen jälkeen.",
+  "Keep it to six words and 48 characters.": "Enintään kuusi sanaa ja 48 merkkiä.",
+  "There’s already an excuse for this match.": "Ottelulle on jo selitys."
 }

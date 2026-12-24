@@ -2413,5 +2413,16 @@
   "Waiting for one of the four to post the score. No pressure.": "On attend qu’un des quatre publie le score. Zéro pression.",
   "Check the CSV quotes and separators.": "Vérifie les guillemets et les séparateurs du CSV.",
   "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "Les CSV Excel avec virgules ou points-virgules fonctionnent aussi. On lit le 04/05/2026 comme le 4 mai.",
-  "Eight polls are open. Close one before starting another.": "Huit sondages sont ouverts. Ferme-en un avant d’en lancer un autre."
+  "Eight polls are open. Close one before starting another.": "Huit sondages sont ouverts. Ferme-en un avant d’en lancer un autre.",
+  "Excuse of the night": "L’excuse de la soirée",
+  "Six words. Goes in match chat and Wrapped.": "Six mots. Visible dans la discussion du match et dans Wrapped.",
+  "The glass moved.": "La vitre a bougé.",
+  "Windy indoors.": "Trop de vent en salle.",
+  "Wrong shoes.": "Mauvaises chaussures.",
+  "Post excuse": "Publier l’excuse",
+  "Best excuses": "Les meilleures excuses",
+  "Squad only. Left off share cards.": "Réservé au groupe. N’apparaît pas sur les cartes partagées.",
+  "Only the losing pair can post an excuse after the score is confirmed.": "Seul le duo perdant peut publier une excuse une fois le score confirmé.",
+  "Keep it to six words and 48 characters.": "Six mots et 48 caractères maximum.",
+  "There’s already an excuse for this match.": "Il y a déjà une excuse pour ce match."
 }

@@ -2413,5 +2413,16 @@
   "Waiting for one of the four to post the score. No pressure.": "Vi venter på, at en af de fire lægger resultatet ind. Intet pres.",
   "Check the CSV quotes and separators.": "Tjek anførselstegn og skilletegn i CSV-filen.",
   "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "CSV fra Excel virker også. Brug komma eller semikolon. Vi læser 04/05/2026 som 4. maj.",
-  "Eight polls are open. Close one before starting another.": "Otte afstemninger er åbne. Luk en, før du starter en ny."
+  "Eight polls are open. Close one before starting another.": "Otte afstemninger er åbne. Luk en, før du starter en ny.",
+  "Excuse of the night": "Aftenens undskyldning",
+  "Six words. Goes in match chat and Wrapped.": "Seks ord. Vises i kampchatten og i Wrapped.",
+  "The glass moved.": "Glasset flyttede sig.",
+  "Windy indoors.": "Modvind indendørs.",
+  "Wrong shoes.": "Forkerte sko.",
+  "Post excuse": "Del undskyldning",
+  "Best excuses": "Bedste undskyldninger",
+  "Squad only. Left off share cards.": "Kun for holdet. Vises ikke på delte kort.",
+  "Only the losing pair can post an excuse after the score is confirmed.": "Kun taberparret kan dele en undskyldning, når resultatet er bekræftet.",
+  "Keep it to six words and 48 characters.": "Højst seks ord og 48 tegn.",
+  "There’s already an excuse for this match.": "Der er allerede en undskyldning for kampen."
 }

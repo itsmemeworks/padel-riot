@@ -1,3 +1,4 @@
+import { lostMatch } from '../shared/excuses.js'
 import { playerRGB } from '../shared/avatars.js'
 import { nextFinish, finishStats } from '../shared/finish.js'
 import { resultIndex } from '../shared/results.js'
@@ -243,6 +244,11 @@ export function view(
       approved: m.review?.approved.includes(me) ?? false,
       agreed: m.review?.change?.approved.includes(me) ?? false,
       confirmed: accepted,
+      canExcuse:
+        g.settings.chat &&
+        lostMatch(m, me, now) &&
+        !m.messages?.some((p) => p.excuse) &&
+        !g.players.find((p) => p.id === me)?.limited,
       messages: (m.messages ?? []).map((v) => ({
         ...v,
         author: who(v.by),
@@ -521,7 +527,7 @@ export async function mobile(req: Request, rt: Runtime) {
     u.searchParams.set('audio', url.searchParams.get('audio')!)
     return handle(new Request(u, { headers, signal: req.signal }), rt)
   }
-  for (const param of ['group', 'focus', 'wait', 'rev', 'wake'])
+  for (const param of ['group', 'focus', 'wait', 'rev', 'wake', 'stats'])
     if (url.searchParams.has(param)) u.searchParams.set(param, url.searchParams.get(param)!)
   const page = Math.max(0, Math.min(999, parseInt(url.searchParams.get('page') ?? '0', 10) || 0))
   return handle(new Request(u, { headers, signal: req.signal }), {

@@ -11,6 +11,7 @@ import { useArt } from './useCardArt'
 import { Play, Pause, X, ChevronLeft, RotateCcw, ChevronRight } from 'lucide-react'
 import { localTime, name, player, type ID } from './display.js'
 import { Page } from './Club'
+import { WrappedExcuses } from './Excuses'
 import { useClub } from './context'
 import { useReducedMotion, Stack, Tabs, Select, Share } from './ui.js'
 
@@ -483,6 +484,11 @@ export function Wrapped() {
               />
               <ImageActions compact art={art} filename={'Wrapped-' + key + '-' + (i + 1) + '.png'} />
             </div>
+            <WrappedExcuses
+              games={games.filter(
+                (m) => m.day.startsWith(key) && (scope === 'group' || m.slots.includes(me)),
+              )}
+            />
           </div>
         )}
       </div>

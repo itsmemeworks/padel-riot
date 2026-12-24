@@ -2413,5 +2413,16 @@
   "Waiting for one of the four to post the score. No pressure.": "Nog even wachten tot een van de vier de stand doorgeeft. Geen druk.",
   "Check the CSV quotes and separators.": "Controleer de aanhalingstekens en scheidingstekens in de CSV.",
   "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "CSV uit Excel mag ook. Gebruik komma’s of puntkomma’s. We lezen 04/05/2026 als 4 mei.",
-  "Eight polls are open. Close one before starting another.": "Er staan acht peilingen open. Sluit er een voor je een nieuwe start."
+  "Eight polls are open. Close one before starting another.": "Er staan acht peilingen open. Sluit er een voor je een nieuwe start.",
+  "Excuse of the night": "Smoes van de avond",
+  "Six words. Goes in match chat and Wrapped.": "Zes woorden. Komt in de wedstrijdchat en in Wrapped.",
+  "The glass moved.": "Het glas bewoog.",
+  "Windy indoors.": "Het waaide binnen.",
+  "Wrong shoes.": "Verkeerde schoenen.",
+  "Post excuse": "Smoes plaatsen",
+  "Best excuses": "Beste smoesjes",
+  "Squad only. Left off share cards.": "Alleen voor de groep. Komt niet op gedeelde kaarten.",
+  "Only the losing pair can post an excuse after the score is confirmed.": "Alleen het verliezende duo kan een smoes plaatsen zodra de uitslag is bevestigd.",
+  "Keep it to six words and 48 characters.": "Maximaal zes woorden en 48 tekens.",
+  "There’s already an excuse for this match.": "Voor deze wedstrijd is er al een smoes."
 }
