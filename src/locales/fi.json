@@ -2428,5 +2428,6 @@
   "Change time": "Vaihda aikaa",
   "Give up my place": "Luovuta paikkani",
   "Undo": "Kumoa",
-  "Reset demo": "Nollaa demo"
+  "Reset demo": "Nollaa demo",
+  "The weekday and date don’t match. Check the date before sending.": "Viikonpäivä ja päivämäärä eivät täsmää. Tarkista päivämäärä ennen lähettämistä."
 }

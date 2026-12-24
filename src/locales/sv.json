@@ -2428,5 +2428,6 @@
   "Change time": "Ändra tid",
   "Give up my place": "Släpp min plats",
   "Undo": "Ångra",
-  "Reset demo": "Återställ demo"
+  "Reset demo": "Återställ demo",
+  "The weekday and date don’t match. Check the date before sending.": "Veckodagen och datumet stämmer inte överens. Kolla datumet innan du skickar."
 }

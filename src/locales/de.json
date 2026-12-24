@@ -2428,5 +2428,6 @@
   "Change time": "Uhrzeit ändern",
   "Give up my place": "Platz freigeben",
   "Undo": "Rückgängig",
-  "Reset demo": "Demo zurücksetzen"
+  "Reset demo": "Demo zurücksetzen",
+  "The weekday and date don’t match. Check the date before sending.": "Wochentag und Datum passen nicht zusammen. Prüfe das Datum vor dem Senden."
 }

@@ -41,6 +41,7 @@ import {
   foundDetails,
   replaceShare,
   verifyBookingDate,
+  weekdayMismatch,
 } from '../shared/import.js'
 import { useClub } from './context'
 import { Select, Stack, Tabs, Toggle, download } from './ui.js'
@@ -554,7 +555,11 @@ export function BookingPage({
             b.time &&
             possibleStarts(b).length > 0 && (
               <div className="stack">
-                <p className="hint">{tr('Check the year, local time and venue before sending.')}</p>
+                <p className="hint">
+                  {raw && weekdayMismatch(raw, b.day)
+                    ? tr('The weekday and date don’t match. Check the date before sending.')
+                    : tr('Check the year, local time and venue before sending.')}
+                </p>
                 <Toggle on={checked} onChange={check}>
                   {asking
                     ? tr('Time checked')

@@ -2428,5 +2428,6 @@
   "Change time": "Skift tid",
   "Give up my place": "Giv min plads videre",
   "Undo": "Fortryd",
-  "Reset demo": "Nulstil demo"
+  "Reset demo": "Nulstil demo",
+  "The weekday and date don’t match. Check the date before sending.": "Ugedagen og datoen passer ikke sammen. Tjek datoen, før du sender."
 }

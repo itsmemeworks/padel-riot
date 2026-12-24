@@ -2428,5 +2428,6 @@
   "Change time": "Tijd wijzigen",
   "Give up my place": "Plek afstaan",
   "Undo": "Ongedaan maken",
-  "Reset demo": "Demo resetten"
+  "Reset demo": "Demo resetten",
+  "The weekday and date don’t match. Check the date before sending.": "De weekdag en de datum komen niet overeen. Controleer de datum voor je verstuurt."
 }
