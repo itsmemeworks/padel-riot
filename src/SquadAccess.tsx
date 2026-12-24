@@ -55,7 +55,7 @@ export function ConfirmRequests() {
                     accept: true,
                     photo: g.settings.photos ? chosen[p.id] || undefined : undefined,
                   },
-                  tr('Approved {0}', p.name),
+                  tr('{0} is in. First lob’s on you.', p.name),
                 )
               }
             >

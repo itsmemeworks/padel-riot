@@ -219,7 +219,7 @@
 }
 
 .entry .waiting-for b {
-  color: var(--ink);
+  color: var(--fg);
   overflow-wrap: anywhere;
 }
 .waiting-alert,

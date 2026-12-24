@@ -2403,5 +2403,12 @@
   "{0} starts and ends the season.": "{0} starter og afslutter sæsonen.",
   "Usage preference saved": "Indstillingen for brugsdata er gemt",
   "Give them a nudge": "Giv dem et prik",
-  "{0}, are you in? 🎾": "{0}, er I med? 🎾"
+  "{0}, are you in? 🎾": "{0}, er I med? 🎾",
+  "{0} gives the final nod.": "{0} giver grønt lys.",
+  "One nod from {0} and you’re in {1}.": "Så snart {0} siger ja, er du med i {1}.",
+  "Your request’s in. No second serve needed.": "Din anmodning er sendt. Du behøver ikke serve igen.",
+  "Take two. Try another nickname or ask the organiser to check requests.": "Vi prøver igen. Vælg et andet kaldenavn, eller bed arrangøren om at tjekke anmodningerne.",
+  "{0} is in. First lob’s on you.": "{0} er med. Første lob er dit.",
+  "The four on court pick the teams. Cue the negotiations.": "De fire på banen vælger hold. Lad forhandlingerne begynde.",
+  "Waiting for one of the four to post the score. No pressure.": "Vi venter på, at en af de fire lægger resultatet ind. Intet pres."
 }

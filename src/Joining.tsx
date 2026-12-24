@@ -192,7 +192,7 @@ export function Invitation({ route }: { route: string }) {
               <button disabled={busy || !nickname.trim()} className="btn primary">
                 {busy ? tr('One moment…') : tr('Join {0}', preview.squad)}
               </button>
-              <p>{tr('{0} gets a ping and lets you in.', preview.organiser)}</p>
+              <p>{tr('{0} gives the final nod.', preview.organiser)}</p>
               {cloud && <JoinTerms />}
               <Conduct />
             </form>

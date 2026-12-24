@@ -2403,5 +2403,12 @@
   "{0} starts and ends the season.": "C’est {0} qui lance et termine la saison.",
   "Usage preference saved": "Préférence de partage enregistrée",
   "Give them a nudge": "Relancer les joueurs",
-  "{0}, are you in? 🎾": "{0}, vous jouez ? 🎾"
+  "{0}, are you in? 🎾": "{0}, vous jouez ? 🎾",
+  "{0} gives the final nod.": "C’est {0} qui donne le feu vert.",
+  "One nod from {0} and you’re in {1}.": "Un feu vert de {0} et tu rejoins {1}.",
+  "Your request’s in. No second serve needed.": "Ta demande est partie. Pas besoin de deuxième balle.",
+  "Take two. Try another nickname or ask the organiser to check requests.": "On la rejoue. Essaie un autre pseudo ou demande à la personne qui organise de vérifier les demandes.",
+  "{0} is in. First lob’s on you.": "{0} est dans l’équipe. Le premier lob, c’est pour toi.",
+  "The four on court pick the teams. Cue the negotiations.": "Les quatre sur le terrain font les équipes. Place aux négociations.",
+  "Waiting for one of the four to post the score. No pressure.": "On attend qu’un des quatre publie le score. Zéro pression."
 }

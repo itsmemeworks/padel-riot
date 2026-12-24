@@ -386,7 +386,7 @@ export function Pair({ m }: { m: Game }) {
           </button>
         </>
       ) : (
-        <p>{tr('Waiting for the players to pick their teams.')}</p>
+        <p>{tr('The four on court pick the teams. Cue the negotiations.')}</p>
       )}
     </section>
   )
