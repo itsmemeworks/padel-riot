@@ -132,3 +132,31 @@ test('long poll, bulk evenings, saved draft isolation, and a player declining ev
     await s.cleanup()
   }
 })
+
+test('a full poll list gives the next step before a player fills out either form', async ({
+  browser,
+  page,
+}) => {
+  const s = await players(browser, page, 4)
+  try {
+    for (let i = 0; i < 8; i++) {
+      const from = shift(s.booking.day, i)
+      await s.act(0, { type: 'findGame', from, to: from })
+    }
+    const warning = page.getByText('Eight polls are open. Close one before starting another.')
+    await s.via(0, 'find')
+    await expect(warning).toBeVisible({ timeout: 4000 })
+    await expect(button(page, 'Start poll')).toHaveCount(0)
+    await fits(page)
+    await warning.locator('..').getByRole('button', { name: 'View all' }).click()
+    await expect(page.locator('.find-preview')).toHaveCount(8)
+    await page.goto(s.paths + 'ask')
+    await expect(warning).toBeVisible()
+    await expect(button(page, 'Send availability check')).toBeDisabled()
+    await button(page, 'Court booked').click()
+    await expect(warning).toHaveCount(0)
+    await expect(button(page, 'Add match & ask the squad')).toBeEnabled()
+  } finally {
+    await s.cleanup()
+  }
+})

@@ -1,6 +1,6 @@
 import { PlayerNames } from './PlayerLink'
-import { StartPoll, slotTitle } from './FindGame'
-import { fitsSlot, windowBooking, type GameSlot } from '../shared/windows'
+import { StartPoll, slotTitle, PollLimit } from './FindGame'
+import { fitsSlot, windowBooking, type GameSlot, pollsFull } from '../shared/windows'
 import type { AvailabilityPoll } from '../shared/model'
 import { draft, saveDraft } from './scoreDraft'
 import { problemText, tr, phrase } from './language'
@@ -177,6 +177,7 @@ export function BookingPage({
   const [review, needsReview] = useState(false)
   const [checked, check] = useState(false)
   const [pending, unapplied] = useState(false)
+  const atLimit = asking && pollsFull(g, now)
   const pollProblem = windowChoice
     ? windowChoice.slot.players.length < 4
       ? tr('Fewer than four players are free. Check the poll again.')
@@ -241,7 +242,15 @@ export function BookingPage({
   }
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (pollProblem || reading || pending || (confirmTime && !checked) || existing || invalidCourts)
+    if (
+      atLimit ||
+      pollProblem ||
+      reading ||
+      pending ||
+      (confirmTime && !checked) ||
+      existing ||
+      invalidCourts
+    )
       return
     try {
       if (!b.venue.trim()) throw Error(tr('Enter a venue.'))
@@ -311,6 +320,7 @@ export function BookingPage({
           <StartPoll />
         </div>
       )}
+      {atLimit && <PollLimit />}
       {windowChoice && (
         <section className="card find-handoff">
           <div>
@@ -563,6 +573,7 @@ export function BookingPage({
             className="btn primary"
             disabled={
               busy ||
+              atLimit ||
               !!pollProblem ||
               reading ||
               invalidCourts ||

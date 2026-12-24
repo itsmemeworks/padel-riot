@@ -2412,5 +2412,6 @@
   "The four on court pick the teams. Cue the negotiations.": "Kentän nelikko valitsee parit. Neuvottelut alkakoot.",
   "Waiting for one of the four to post the score. No pressure.": "Odotetaan, että joku nelikosta kirjaa tuloksen. Ei paineita.",
   "Check the CSV quotes and separators.": "Tarkista CSV-tiedoston lainausmerkit ja erottimet.",
-  "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "Myös Excelin CSV käy. Erota kentät pilkulla tai puolipisteellä. 04/05/2026 tarkoittaa 4. toukokuuta."
+  "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "Myös Excelin CSV käy. Erota kentät pilkulla tai puolipisteellä. 04/05/2026 tarkoittaa 4. toukokuuta.",
+  "Eight polls are open. Close one before starting another.": "Kahdeksan kyselyä on auki. Sulje yksi ennen kuin aloitat uuden."
 }

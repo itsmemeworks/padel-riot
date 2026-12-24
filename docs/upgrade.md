@@ -26,7 +26,9 @@ In a self-hosted squad, open **Squad → Admin → Server updates**. The server 
 | Custom Worker               | Follow the [private Worker steps](worker.md) with your original private configuration. Apply the numbered migrations to the existing binding before deploying the new build.                                                                    |
 | Node and SQLite             | Follow the [host guide](self-hosting.md). Run `npm ci` and `npm run check` in a fresh checkout. Stop the old service and run `npm start` with the original environment and data directory. Startup applies the migrations.                      |
 
-For this release, migrations through `0005_indexed_limits.sql` are required. The new index covers expiring rate limits. The release preserves the archive and existing squad choices.
+For this release, apply migrations through `0006_availability.sql` before starting the updated Worker. Local SQLite installs apply the same change on startup. Active polls move from the squad header to `riot_availability` on the next member visit or write. The move and the squad revision commit together. Existing votes, including those in squads with more than eight open polls, are preserved. Back up the database before upgrading and use the matching snapshot if you roll back. Older builds cannot read the new poll table.
+
+Each squad can have eight open polls across both proposed times and date ranges. Voting and closing remain available at the limit. The public demo reuses up to eight synthetic samples per minute per process and allows 60 requests per minute per client address. If everyone shares a reverse proxy, follow the trusted proxy setup before relying on per-visitor limits.
 
 ## Check before playing
 

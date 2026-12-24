@@ -19,6 +19,7 @@ import { type AvailabilityPoll, type ID, active, city, pretty, shift, zone } fro
 import {
   dayRange,
   openWindows,
+  pollsFull,
   parts,
   pollRange,
   slotKey,
@@ -44,6 +45,18 @@ function rangeTitle(from: string, to: string) {
   const d = (day: string) => format(day, { day: 'numeric', month: 'short', year })
   return d(from) + ' – ' + d(to)
 }
+export function PollLimit() {
+  const { go } = useClub()
+  return (
+    <section className="card stack narrow">
+      <p role="status">{tr('Eight polls are open. Close one before starting another.')}</p>
+      <button className="btn soft" onClick={() => go('matches')}>
+        <CalendarSearch /> {tr('View all')} <ChevronRight />
+      </button>
+    </section>
+  )
+}
+
 export function StartPoll() {
   const { go } = useClub()
   return (
@@ -264,6 +277,12 @@ export function NewPoll() {
   const [from, start] = useState(initial.from),
     [to, end] = useState(initial.to)
   const [picked, pick] = useState<string[]>([])
+  if (pollsFull(g, now))
+    return (
+      <Page title={tr('Find a game')}>
+        <PollLimit />
+      </Page>
+    )
   const days = dayRange(from, to)
   const slots = from >= initial.today ? timeSlots({ from, to, timeZone }, now) : []
   const selected = slots.map((s) => s.key).filter((k) => picked.includes(k))

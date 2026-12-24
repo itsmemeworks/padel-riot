@@ -1,6 +1,6 @@
 // Both hosts use the same statements. An approval, the match, new draw
 // receipts and the revision that announces them always commit together.
-export type Row = { id: string; rev: number; body: string }
+export type Row = { id: string; rev: number; body: string; availability?: string | null }
 export type StoredGame = { game: string; rev: number; body: string; messages: number }
 export type Cursor = { rev: number; game: string }
 export const PAGE = 160
@@ -25,6 +25,7 @@ export type Changes = {
   photos: [string, string][]
   removePhotos: string[]
   style?: { body: string; audio?: string } | null
+  availability?: string | null
   clearChat?: boolean
   prune?: ChatExpiry
   clearPhotos?: boolean
@@ -82,9 +83,27 @@ function commit(id: string, rev: number, body: string, delta: Changes) {
     )
   }
   if (delta.destroy) {
-    for (const table of ['riot_matches', 'riot_draws', 'riot_chats', 'riot_photos', 'riot_styles'])
+    for (const table of [
+      'riot_matches',
+      'riot_draws',
+      'riot_chats',
+      'riot_photos',
+      'riot_styles',
+      'riot_availability',
+    ])
       clear(table)
   } else {
+    if (delta.availability === null) clear('riot_availability')
+    else if (delta.availability !== undefined)
+      jobs.push(
+        query(
+          'INSERT OR REPLACE INTO riot_availability(squad,body) SELECT ?,? WHERE ' + guard,
+          id,
+          delta.availability,
+          id,
+          rev,
+        ),
+      )
     if (delta.style === null) clear('riot_styles')
     else if (delta.style) {
       const { body: style, audio } = delta.style
@@ -197,7 +216,17 @@ export function groupStore(driver: Driver) {
           ),
         )
       )?.starts,
-    read: (id: string) => one<Row>(query('SELECT id,rev,body FROM riot_groups WHERE id=?', id)),
+    // Delivery, credentials and invites still read just the small header. A board or
+    // write sees that header and its ballots at the same revision in one statement.
+    read: (id: string, withPolls = false) =>
+      one<Row>(
+        query(
+          withPolls
+            ? 'SELECT g.id,g.rev,g.body,a.body AS availability FROM riot_groups g LEFT JOIN riot_availability a ON a.squad=g.id WHERE g.id=?'
+            : 'SELECT id,rev,body FROM riot_groups WHERE id=?',
+          id,
+        ),
+      ),
     revision: async (id: string) =>
       (await one<{ rev: number }>(query('SELECT rev FROM riot_groups WHERE id=?', id)))?.rev,
     insert: async (id: string, body: string, key: string | null, portrait?: [string, string]) =>

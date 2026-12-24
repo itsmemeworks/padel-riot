@@ -147,6 +147,20 @@ try {
     assert.ok(saved.game)
     revision++
   }
+  if (!previous) {
+    const from = '2090-11-02'
+    await api(
+      200,
+      {
+        op: 'action',
+        group: id,
+        revision,
+        action: { type: 'findGame', from, to: from, choices: [from + '-am'] },
+      },
+      '?sync=2',
+    )
+    revision++
+  }
   const kit = {
     format: 'padel-riot-squad',
     version: 1,
@@ -187,6 +201,14 @@ try {
   broken.exec('DELETE FROM riot_matches WHERE rowid=(SELECT min(rowid) FROM riot_matches)')
   broken.close()
   assert.throws(() => run(recover, 'snapshot', 'restore', missing))
+  if (!previous) {
+    const lostPolls = join(tmp, 'lost-polls.sqlite')
+    copyFileSync(file, lostPolls)
+    const partial = new DatabaseSync(lostPolls)
+    assert.equal(partial.prepare('DELETE FROM riot_availability').run().changes, 1)
+    partial.close()
+    assert.throws(() => run(recover, 'snapshot', 'restore', lostPolls))
+  }
   const lostStyle = join(tmp, 'lost-style.sqlite')
   copyFileSync(file, lostStyle)
   const corrupt = new DatabaseSync(lostStyle)
@@ -208,6 +230,7 @@ try {
   assert.deepEqual(archive.board.group.games, active.board.group.games)
   assert.deepEqual(archive.board.space, active.board.space)
   assert.deepEqual(archive.board.group.style, kit.style)
+  if (!previous) assert.deepEqual(archive.board.group.windows, active.board.group.windows)
   const media = await api(
     200,
     undefined,

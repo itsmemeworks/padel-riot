@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS riot_availability (
+  squad TEXT NOT NULL PRIMARY KEY,
+  body TEXT NOT NULL
+);

@@ -5,7 +5,7 @@ import { runBook } from '../shared/runs.js'
 import { season } from './season.js'
 import { nextTarget } from '../shared/badges.js'
 import { targets } from '../shared/stats.js'
-import { handle, type Runtime } from './api.js'
+import { digest, handle, type Runtime } from './api.js'
 import {
   active,
   available,
@@ -36,15 +36,13 @@ import { makeDemo, simulateCup } from '../shared/demo.js'
 import { cupStory } from '../shared/cup-race.js'
 import { insights } from './insights.js'
 
+const responseHeaders = {
+  'Cache-Control': 'private, no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+}
 export const respond = (value: unknown, status = 200) =>
-  Response.json(value, {
-    status,
-    headers: {
-      'Cache-Control': 'private, no-store',
-      'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'no-referrer',
-    },
-  })
+  Response.json(value, { status, headers: responseHeaders })
 // Self-hosting keeps the existing operator / single-use setup gate. This endpoint
 // advertises transport compatibility only. No player information or credentials
 // are needed to check a host, and a private host can never enable store checkout.
@@ -56,7 +54,7 @@ export async function localAPI(req: Request, rt: Runtime): Promise<Response> {
     case '/api/mobile':
       return mobile(req, rt)
     case '/api/demo':
-      if (req.method === 'GET') return respond(demo(Date.now(), u.searchParams))
+      if (req.method === 'GET') return demoResponse(rt, u.searchParams)
       break
     case '/api/config':
       if (req.method === 'GET')
@@ -394,13 +392,48 @@ export function view(
     })),
   }
 }
-export function demo(at = Date.now(), query?: URLSearchParams) {
+function demoOptions(query?: URLSearchParams) {
   const requested = query?.get('players') ?? ''
   // A six-person demo remains the default for clients without the size picker.
   const size = /^(?:[4-9]|1[0-6])$/.test(requested) ? Number(requested) : 6
+  const cup = query?.get('cup')
+  const format = cup === 'mini' || cup === 'full' ? cup : undefined
+  const rounds = format ? Math.max(0, Math.min(48, parseInt(query?.get('rounds') ?? '0', 10) || 0)) : 0
+  return { size, format, rounds } as const
+}
+
+// Only the public, synthetic response is shared. Keep at most eight combinations
+// per process or Worker isolate. No URL, cookie or request object is retained.
+const samples = new Map<string, string>()
+let sampleMinute = -1
+
+export async function demoResponse(rt: Pick<Runtime, 'store' | 'now' | 'ip'>, query: URLSearchParams) {
+  const at = rt.now?.() ?? Date.now()
+  const minute = Math.floor(at / 60_000)
+  const bucket = 'demo:' + (await digest((rt.ip || 'local') + ':' + minute))
+  if ((await rt.store.limit(bucket, at + 60_000, at)) > 60) {
+    const limit = respond({ error: 'Lots of requests. Try again in a minute.' }, 429)
+    limit.headers.set('Retry-After', String(60 - Math.floor((at % 60_000) / 1000)))
+    return limit
+  }
+  if (sampleMinute !== minute) {
+    samples.clear()
+    sampleMinute = minute
+  }
+  const key = JSON.stringify(demoOptions(query))
+  let sample = samples.get(key)
+  if (!sample) {
+    sample = JSON.stringify(demo(at, query))
+    if (samples.size >= 8) samples.delete(samples.keys().next().value!)
+    samples.set(key, sample)
+  }
+  return new Response(sample, { headers: { ...responseHeaders, 'Content-Type': 'application/json' } })
+}
+
+export function demo(at = Date.now(), query?: URLSearchParams) {
+  const { size, format, rounds } = demoOptions(query)
   const sample = makeDemo(at, size)
-  const format = query?.get('cup')
-  if (format === 'mini' || format === 'full') {
+  if (format) {
     change(
       sample.group,
       sample.me,
@@ -408,7 +441,7 @@ export function demo(at = Date.now(), query?: URLSearchParams) {
       at,
     )
     const length = cupLength(sample.group.cups[0])
-    const count = Math.max(0, Math.min(length, parseInt(query?.get('rounds') ?? '0', 10) || 0))
+    const count = Math.min(length, rounds)
     // Replay the same deterministic rounds as the sample advances. No storage.
     for (let i = 0; i < count; i++) simulateCup(sample.group, at)
   }
