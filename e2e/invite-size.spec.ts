@@ -59,3 +59,95 @@ it('a cold invite loads less than 140 kB of script and no sample portraits', asy
     h.db.close()
   }
 })
+
+it('switching on an invite keeps the small dictionary until the next page', async ({ page }) => {
+  const h = make()
+  try {
+    const { group, token } = await h.squad(2)
+    const friend = h.client()
+    await page.route('**/api/riot*', async (route) => {
+      const req = route.request()
+      await route.fulfill({
+        json: await friend.hit(
+          req.method() === 'POST' ? req.postDataJSON() : undefined,
+          new URL(req.url()).search,
+        ),
+      })
+    })
+    const files: string[] = []
+    page.on('request', (req) => {
+      const path = new URL(req.url()).pathname
+      if (path.startsWith('/assets/')) files.push(path)
+    })
+    await page.goto('/#join/' + group + '/' + token)
+    const field = page.locator('.join-page input').first()
+    await field.fill('Ama')
+    const select = page.locator('.language-control select').first()
+    await select.selectOption('nl')
+    await expect(page.locator('html')).toHaveAttribute('lang', /^nl/)
+    await expect(field).toHaveValue('Ama')
+    expect.soft(files.some((path) => path.startsWith('/assets/_riot-invite-nl-'))).toBe(true)
+    expect.soft(files.some((path) => path.startsWith('/assets/nl-'))).toBe(false)
+    await page.evaluate(() => {
+      location.hash = 'app'
+    })
+    const nl = JSON.parse(readFileSync('src/locales/nl.json', 'utf8'))
+    await expect(page.locator('main h1').first()).toHaveText(nl['Your clubhouses'])
+    expect(files.some((path) => path.startsWith('/assets/nl-'))).toBe(true)
+  } finally {
+    await page.unrouteAll({ behavior: 'wait' })
+    h.db.close()
+  }
+})
+
+it('only the latest language choice can show a download error', async ({ page }) => {
+  const pt = /\/assets\/pt-[\w-]+\.js$/
+  let release!: () => void
+  const hold = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(pt, async (r) => {
+    await hold
+    await r.abort()
+  })
+  try {
+    await page.goto('/#demo/cups')
+    const preview = page.locator('.cup-preview')
+    await preview.getByRole('button', { name: 'Full Cup', exact: true }).click()
+    await preview.getByRole('button', { name: 'Final table' }).click()
+    const select = page.locator('.language-control select').first()
+    const slow = page.waitForRequest(pt)
+    await select.selectOption('pt')
+    await slow
+    await select.selectOption('nl')
+    await expect(page.locator('html')).toHaveAttribute('lang', /^nl/)
+    // Let the late import rejection reach React before checking its effect.
+    await page.evaluate(() => {
+      window.addEventListener(
+        'vite:preloadError',
+        () => {
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => (document.body.dataset.settled = 'yes')),
+          )
+        },
+        { once: true },
+      )
+    })
+    release()
+    await expect(page.locator('body')).toHaveAttribute('data-settled', 'yes')
+    const alert = page.locator('.language [role=alert]')
+    await expect(alert).toHaveCount(0)
+    await expect(preview.locator('.cup-celebration')).toBeVisible()
+    await select.selectOption('pt')
+    await expect(alert.first()).toBeVisible()
+    await expect(select).toHaveValue('nl')
+    await page.unroute(pt)
+    await select.selectOption('pt')
+    await expect(page.locator('html')).toHaveAttribute('lang', /^pt/)
+    await expect(alert).toHaveCount(0)
+    await expect(preview.locator('.cup-celebration')).toBeVisible()
+  } finally {
+    release()
+    await page.unrouteAll({ behavior: 'wait' })
+  }
+})
