@@ -24,6 +24,21 @@ type Highlight = {
   people: ID[]
   color: string
 }
+function RecapFaces({ people, mask }: { people: ID[]; mask?: (id: ID) => string }) {
+  const { g } = useClub()
+  // Five players fit in one row. Keep the last place for a count on larger squads.
+  const limit = people.length === 5 ? 5 : 4
+  if (!mask)
+    return <Stack profiles g={g} list={people} size={people.length >= 5 ? 46 : 60} limit={limit} />
+  return (
+    <div className="anonymous-faces">
+      {people.slice(0, limit).map((id) => (
+        <i key={id}>{mask(id).match(/\d+/)?.[0]}</i>
+      ))}
+      {people.length > limit && <i>+{people.length - limit}</i>}
+    </div>
+  )
+}
 async function cardImage(
   slide: Highlight,
   subtitle: string,
@@ -213,15 +228,7 @@ function RecapShow({
             <small>{sub}</small>
             <h2>{slide.label}</h2>
             <strong>{slide.figure}</strong>
-            {anonymous ? (
-              <div className="anonymous-faces">
-                {slide.people.slice(0, 4).map((id) => (
-                  <i key={id}>{alias(id).match(/\d+/)?.[0]}</i>
-                ))}
-              </div>
-            ) : (
-              <Stack profiles g={g} list={slide.people} limit={4} size={60} />
-            )}
+            <RecapFaces people={slide.people} mask={anonymous ? alias : undefined} />
             <div className="cinema-note">
               {anonymous ? (slide.masked?.(alias) ?? slide.note) : (slide.displayNote?.() ?? slide.note)}
             </div>
@@ -438,15 +445,7 @@ export function Wrapped() {
                 ))}
               </div>
               <small>{phrase('PADEL RIOT · {0}', sub.toUpperCase())}</small>
-              {personal ? (
-                <Stack profiles g={g} list={slide.people} size={61} limit={4} />
-              ) : (
-                <div className="anonymous-faces">
-                  {slide.people.slice(0, 4).map((id) => (
-                    <i key={id}>{number(id)}</i>
-                  ))}
-                </div>
-              )}
+              <RecapFaces people={slide.people} mask={personal ? undefined : alias} />
               <b>{slide.label}</b>
               <strong>{slide.figure}</strong>
               <span>{personal && slide.displayNote ? slide.displayNote() : safe(slide)}</span>

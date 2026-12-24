@@ -651,3 +651,51 @@ test('Pair targets carry over to the recap, follow the actual opposition and res
     'Get your first win together',
   )
 })
+
+test('squad comeback and multi-Cup totals show the whole team, personal totals credit just the player', () => {
+  const { group: g } = makeDemo(now, 4)
+  const roster = g.players.map((p) => p.id)
+  g.cups = ['first', 'latest'].map((id) => ({ id, title: id, at: 1, format: 'mini', roster }))
+  g.games = Array.from({ length: 8 }, (_, i) => ({
+    ...game(
+      i + 1,
+      i < 4
+        ? [
+            [4, 6],
+            [6, 2],
+            [6, 1],
+          ]
+        : i < 6
+          ? [
+              [6, 4],
+              [2, 6],
+              [1, 6],
+            ]
+          : [
+              [2, 6],
+              [1, 6],
+            ],
+    ),
+    cup: i < 4 ? 'first' : 'latest',
+  }))
+  const slides = highlights(g, '2026', undefined, now)
+  for (const [label, n] of [
+    ['Comeback wins', 6],
+    ['Cups completed', 2],
+  ] as const) {
+    const frame = slides.find((f) => f.title === label)!
+    assert.equal(frame.figure, String(n))
+    assert.deepEqual([...frame.people].sort(), roster.slice().sort())
+  }
+  for (const id of roster) {
+    const mine = highlights(g, '2026', id, now)
+    for (const [label, n] of [
+      ['Comeback wins', roster.indexOf(id) < 2 ? 4 : 2],
+      ['Cup titles', 1],
+    ] as const) {
+      const frame = mine.find((f) => f.title === label)!
+      assert.equal(frame.figure, String(n))
+      assert.deepEqual(frame.people, [id])
+    }
+  }
+})

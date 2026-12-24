@@ -161,7 +161,9 @@ function chapters(
       rebounds,
       person ? 'From a set down' : 'Most by one player · {0}',
       person ? [] : [heroes[0].comebacks],
-      heroes.map((r) => r.id),
+      // Credit a single comeback to the winning pair. For a collection,
+      // show everyone rather than assigning the squad total to the leader.
+      rebounds === 1 ? heroes.map((r) => r.id) : all,
       0x006352,
     )
   }
@@ -241,7 +243,9 @@ function chapters(
       cups.length,
       'Latest winning score · {0} pts',
       [latest.points],
-      latest.winners,
+      // A single Cup can name its winners. Across multiple competitions
+      // the winners of the latest one didn't necessarily win the others.
+      person ? [person] : cups.length === 1 ? latest.winners : all,
       0x6032aa,
     )
   }

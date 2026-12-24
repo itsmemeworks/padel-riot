@@ -307,3 +307,12 @@ test('a player can open the scorecards behind each percentage and return to thei
   await tie.click()
   await expect(card.locator('.split-results')).toHaveCount(0)
 })
+
+test('Wrapped counts everyone on a squad card when names are hidden', async ({ page }) => {
+  await page.goto('/#demo/wrapped')
+  await btn(page, 'Yearly').click()
+  await page.getByRole('switch', { name: 'Names and avatars' }).click()
+  await expect(page.locator('.story-sheet .anonymous-faces i').last()).toHaveText('+4', {
+    timeout: 1800,
+  })
+})
