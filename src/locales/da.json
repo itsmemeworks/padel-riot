@@ -2429,5 +2429,6 @@
   "Give up my place": "Giv min plads videre",
   "Undo": "Fortryd",
   "Reset demo": "Nulstil demo",
-  "The weekday and date don’t match. Check the date before sending.": "Ugedagen og datoen passer ikke sammen. Tjek datoen, før du sender."
+  "The weekday and date don’t match. Check the date before sending.": "Ugedagen og datoen passer ikke sammen. Tjek datoen, før du sender.",
+  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Gem linket. Når du er godkendt, kan du åbne det igen i samme browser og komme direkte ind."
 }

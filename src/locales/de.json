@@ -2429,5 +2429,6 @@
   "Give up my place": "Platz freigeben",
   "Undo": "Rückgängig",
   "Reset demo": "Demo zurücksetzen",
-  "The weekday and date don’t match. Check the date before sending.": "Wochentag und Datum passen nicht zusammen. Prüfe das Datum vor dem Senden."
+  "The weekday and date don’t match. Check the date before sending.": "Wochentag und Datum passen nicht zusammen. Prüfe das Datum vor dem Senden.",
+  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Speichere diesen Link. Sobald du dabei bist, öffne ihn im selben Browser, um direkt zur Gruppe zu gelangen."
 }

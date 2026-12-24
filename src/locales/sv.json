@@ -2429,5 +2429,6 @@
   "Give up my place": "Släpp min plats",
   "Undo": "Ångra",
   "Reset demo": "Återställ demo",
-  "The weekday and date don’t match. Check the date before sending.": "Veckodagen och datumet stämmer inte överens. Kolla datumet innan du skickar."
+  "The weekday and date don’t match. Check the date before sending.": "Veckodagen och datumet stämmer inte överens. Kolla datumet innan du skickar.",
+  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Spara länken. När du blivit godkänd öppnar du den igen i samma webbläsare för att komma direkt in."
 }

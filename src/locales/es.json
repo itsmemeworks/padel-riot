@@ -2429,5 +2429,6 @@
   "Give up my place": "Ceder mi plaza",
   "Undo": "Deshacer",
   "Reset demo": "Reiniciar demo",
-  "The weekday and date don’t match. Check the date before sending.": "El día de la semana y la fecha no coinciden. Revisa la fecha antes de enviar."
+  "The weekday and date don’t match. Check the date before sending.": "El día de la semana y la fecha no coinciden. Revisa la fecha antes de enviar.",
+  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Guarda este enlace. Cuando te acepten, vuelve a abrirlo en el mismo navegador para entrar directamente."
 }

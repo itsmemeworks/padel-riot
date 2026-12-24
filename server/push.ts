@@ -85,6 +85,10 @@ export function notificationLabel(notice: Notice) {
   if (title === '{0} is in' || title === '{0} can’t play') return 'Line-up changed'
   return headings.has(title) ? title : 'Your squad has an update'
 }
+// Approval can happen hours later. Keep time-sensitive match updates short-lived.
+export function alertTTL(notice: Notice) {
+  return notice.welcome ? 86400 : 3600
+}
 export async function sendPush(
   sub: PushSubscription,
   notice: Notice,
@@ -104,7 +108,7 @@ export async function sendPush(
         id: notice.id,
         group,
       },
-      options: { urgency: 'high', ttl: 3600 },
+      options: { urgency: 'high', ttl: alertTTL(notice) },
     },
     sub,
     keys,
