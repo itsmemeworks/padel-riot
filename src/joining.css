@@ -5,7 +5,7 @@
   padding: env(safe-area-inset-top) clamp(var(--space-lg), 5%, calc(var(--space-xs) * 18))
     max(var(--space-panel), env(safe-area-inset-bottom));
   background: var(--blue);
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .join-page header {
   width: min(100%, 1220px);
@@ -161,7 +161,7 @@
   height: clamp(44px, 13vw, 58px);
   border: 3px solid var(--blue);
   background: var(--ink);
-  color: var(--color-white);
+  color: var(--color-chalk);
   border-radius: var(--radius-round);
   margin-left: calc(var(--space-xs) * -3);
   padding: 0;

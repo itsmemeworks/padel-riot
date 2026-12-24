@@ -367,7 +367,7 @@ p.setup-note,
     var(--setup-setup-pass-fill2) 60%,
     var(--setup-setup-pass-fill3)
   );
-  color: var(--color-white);
+  color: var(--color-chalk);
   box-shadow:
     var(--shadow-inner) var(--color-white-a43),
     0 40px 90px -36px var(--color-black-a187);
@@ -478,7 +478,7 @@ p.setup-note,
   background: var(--setup-pass-player-fill);
   border-radius: var(--radius-round);
   border: 2px dashed var(--setup-pass-player-line);
-  color: var(--color-white);
+  color: var(--color-chalk);
   font-size: max(
     var(--type-floor),
     clamp(calc(var(--type-body) * 1.2), 2vw, calc(var(--type-body) * 1.65))
@@ -969,7 +969,7 @@ p.setup-note,
 }
 @media (hover: hover) {
   .tour-controls button:hover {
-    color: var(--color-white);
+    color: var(--color-chalk);
     background: var(--color-white-a23);
   }
 }

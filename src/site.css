@@ -1,7 +1,7 @@
 .site {
   overflow: clip;
   background: var(--color-website);
-  color: var(--color-white);
+  color: var(--color-chalk);
   --edge: var(--site-site-edge);
   --muted: var(--site-site-muted);
 }
@@ -268,7 +268,7 @@
   overflow: hidden;
   padding: 0 var(--space-row);
   box-shadow: var(--shadow-inner) var(--color-white-a26);
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .phone-status,
 .phone-top,
@@ -344,7 +344,7 @@
   font-weight: 700;
 }
 .ph-team strong.won {
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .ph-reactions {
   gap: var(--space-sm);
@@ -906,7 +906,7 @@
   height: 431px;
   padding: calc(var(--space-xs) * 8.5) var(--space-block);
   background: var(--site-poster-fill);
-  color: var(--color-white);
+  color: var(--color-chalk);
   border-radius: calc(var(--radius-xs) * 6.5);
   box-shadow: 0 10px 22px var(--site-poster-shadow-a43);
   animation: popIn 0.34s;
@@ -921,7 +921,7 @@
     0 0 0 108px var(--color-white-a9);
 }
 .poster small {
-  color: var(--color-white);
+  color: var(--color-chalk);
   font-weight: 800;
   letter-spacing: 0.07em;
 }
@@ -968,7 +968,7 @@
 }
 .story-nav button[aria-pressed='true'] {
   background: var(--ink);
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .faq {
   display: grid;
@@ -2046,13 +2046,13 @@
 }
 .comparison-top button[aria-pressed='true'] {
   background: var(--blue);
-  color: var(--color-white);
+  color: var(--color-chalk);
   box-shadow: 0 3px 9px var(--color-black-a34);
 }
 @media (hover: hover) {
   .comparison-top button[aria-pressed='false']:hover {
     background: var(--tint);
-    color: var(--color-white);
+    color: var(--color-chalk);
   }
   .plan-comparison tbody tr:hover {
     background: var(--color-white-a7);
@@ -2220,7 +2220,7 @@
 .self-choice .setup-cloudflare {
   background: var(--site-setup-cloudflare-fill);
   border: 1px solid var(--site-setup-cloudflare-line);
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 @media (hover: hover) {
   .self-choice .setup-cloudflare:hover {
@@ -2239,7 +2239,7 @@
 /* This poll is live in the page, including in the offline demo. */
 .time-sample {
   background: var(--site-time-sample-fill);
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .time-sample .feature {
   grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
@@ -2273,7 +2273,7 @@
   background: var(--site-weekend-fill);
   border: 1px solid var(--color-white-a56);
   border-radius: var(--radius-xl);
-  color: var(--color-white);
+  color: var(--color-chalk);
   --accent: var(--lime);
   box-shadow: 0 14px 0 var(--site-weekend-shadow);
   position: relative;
@@ -2346,7 +2346,7 @@
 .weekend-grid :is(button, .early-slot)[data-people='3'] {
   background: var(--site-weekend-grid-fill2);
   border-color: var(--site-weekend-grid-line2);
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .weekend-grid :is(button, .early-slot)[data-current='true'] {
   box-shadow: var(--shadow-inner-strong) var(--site-weekend-grid-shadow);
@@ -2380,7 +2380,7 @@
 .weekend-grid .early-slot:has(:checked),
 .weekend-grid button[aria-pressed='true'] {
   background: var(--site-early-slot-fill);
-  color: var(--color-white);
+  color: var(--color-chalk);
   border-color: var(--site-early-slot-line);
 }
 .weekend-grid .early-slot[data-people='3']:has(:checked),
@@ -2561,7 +2561,7 @@
 
 .match-proof {
   background: var(--site-match-proof-fill);
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .match-proof .feature {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3066,7 +3066,7 @@
 }
 .last-buttons button[aria-pressed='true'] {
   background: var(--ink);
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .last-buttons button:focus-visible {
   outline: 3px solid var(--site-last-buttons-outline);

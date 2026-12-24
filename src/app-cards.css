@@ -12,9 +12,9 @@
   overflow: hidden;
   border-radius: var(--r);
   background: var(--match-hero-card-fill);
-  color: var(--color-white);
+  color: var(--color-chalk);
   --pop: var(--lime);
-  --fg: var(--color-white);
+  --fg: var(--color-chalk);
   --muted: var(--match-hero-card-muted);
   --edge: var(--color-white-a105);
   --ring: var(--match-hero-card-ring);
@@ -144,7 +144,7 @@
 }
 .empty-hero p {
   max-width: 65%;
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .rot-row,
 .form-line,
@@ -411,7 +411,7 @@
   font-weight: 720;
   border-radius: calc(var(--radius-xs) * 2.25);
   padding: calc(var(--space-xs) * 1.25) var(--space-inline);
-  background: color-mix(in srgb, var(--pop) 11%, transparent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
   color: var(--pop);
   line-height: 1.25;
   text-align: center;
@@ -420,6 +420,10 @@
 .flag.sub {
   color: var(--muted);
   background: var(--panel);
+}
+.flag.winning {
+  background: var(--hot);
+  color: var(--ink);
 }
 .flag.ok {
   color: var(--positive);
@@ -769,7 +773,7 @@
   border-radius: var(--r);
   padding: var(--space-xl);
   background: var(--kit-deep, var(--match-decade-preview-fill));
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .app .decade-preview .btn {
   background: var(--lime);

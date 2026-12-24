@@ -250,8 +250,8 @@
   border-color: color-mix(in srgb, var(--positive) 32%, var(--surface));
 }
 .find-cell[aria-pressed='true'] {
-  background: color-mix(in srgb, var(--pop) 14%, var(--surface));
-  border-color: color-mix(in srgb, var(--pop) 60%, var(--surface));
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--surface));
   color: var(--pop);
 }
 .find-cell[aria-pressed='true'] svg {

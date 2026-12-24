@@ -74,7 +74,7 @@
 }
 .club[data-palette='electric'] .tab-bar button[aria-current='page'] {
   background: var(--squad-tab-bar-fill);
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .club[data-palette='electric'] .tab-bar button[aria-current='page'] svg {
   color: var(--lime);
@@ -102,7 +102,7 @@
     .badge-hero .btn
   ) {
   background: var(--squad-tab-bar-fill);
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .squad-mark {
   display: inline-flex;
@@ -302,7 +302,7 @@ a.squad-mark:hover b {
     var(--kit-face) 29% 71%,
     var(--kit-light) 71%
   );
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .palette-picks [data-palette='riot'] i {
   background: linear-gradient(
@@ -381,7 +381,7 @@ a.squad-mark:hover b {
   align-items: flex-start;
   padding: calc(var(--space-xs) * 5.75);
   border-radius: var(--radius-tile);
-  color: var(--color-white);
+  color: var(--color-chalk);
   gap: var(--space-sm);
 }
 .kit-court .hero-ball {
