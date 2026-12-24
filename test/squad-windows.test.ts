@@ -1,7 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { data, make } from './host.js'
-import { decode } from '../server/archive.js'
 import { view } from '../server/mobile.js'
 import { nextChange } from '../shared/clock.js'
 import { initial, shift } from '../shared/model.js'
@@ -191,7 +190,14 @@ test('expiry clears availability from the next saved snapshot and keeps later po
     const last = '2026-11-07'
     const a = await admin.act({ type: 'findGame', from: first, to: first, choices: [first + '-eve'] })
     const b = await admin.act({ type: 'findGame', from: last, to: last, choices: [last + '-eve'] })
-    const saved = async () => decode((await h.rt.store.read(group))!.body).group.windows!
+    const saved = async () => {
+      const row = await h.rt.store.read(group, true)
+      assert(row?.availability)
+      return JSON.parse(row.availability).windows as Array<{
+        id: string
+        votes: Record<string, string[]>
+      }>
+    }
     assert.deepEqual(
       (await saved()).map((p) => p.id),
       [b.windowId, a.windowId],

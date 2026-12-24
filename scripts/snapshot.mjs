@@ -13,6 +13,13 @@ function check(db) {
     if (state.deleted || (state.group && state.format === undefined)) continue
     const space = state.archive?.space
     if (state.format !== 2 || !space || state.club?.id !== id) throw Error('Unrecognised data format.')
+    if (state.availabilityBytes !== undefined) {
+      const polls = db
+        .prepare('SELECT length(CAST(body AS BLOB)) AS bytes FROM riot_availability WHERE squad=?')
+        .get(id)
+      if (polls?.bytes !== state.availabilityBytes)
+        throw Error('Availability data is missing or incomplete. Check the original database.')
+    }
     if (space.styleBytes !== undefined) {
       const installed = db
         .prepare(

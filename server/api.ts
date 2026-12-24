@@ -3,7 +3,7 @@ import { z } from 'zod'
 import type { PushSubscription } from '@block65/webcrypto-web-push'
 import { version, protocol } from '../shared/release.js'
 import { releaseCheck } from './release.js'
-import { changes, type Store } from './store.js'
+import { changes, type Store, type Row } from './store.js'
 import {
   decode,
   encode,
@@ -79,6 +79,7 @@ type Pending = RequestInfo & {
 }
 type Credential = { hash: string; until: number; player?: ID }
 type State = Sample & {
+  availabilityBytes?: number
   archive?: Archive
   group: Group
   // Highest revision that could invalidate a pending gameplay decision.
@@ -282,6 +283,26 @@ function read(raw: string, at: number) {
   if (s.devices) s.devices = s.devices.filter((d) => at - lastUse(d) < sessionLifetime)
   return s
 }
+function loadPolls(s: State, row: Row) {
+  if (
+    s.availabilityBytes &&
+    (!row.availability || enc.encode(row.availability).byteLength !== s.availabilityBytes)
+  )
+    throw Error('Incomplete availability data')
+  if (!row.availability) return
+  const { polls, windows } = JSON.parse(row.availability) as Pick<Group, 'polls' | 'windows'>
+  s.group.polls = polls
+  s.group.windows = windows
+}
+
+function saveWithPolls(store: Store, row: Row, s: State, delta = changes()) {
+  const { polls, windows, ...group } = s.group
+  const body = polls?.length || windows?.length ? JSON.stringify({ polls, windows }) : null
+  if (body !== (row.availability ?? null)) delta.availability = body
+  const availabilityBytes = body ? enc.encode(body).byteLength : undefined
+  return store.save(row.id, row.rev, encode({ ...s, group, availabilityBytes }), delta)
+}
+
 function json(data: Reply, status = 200, cookie?: string, gzip = false) {
   const headers = new Headers({
     'Content-Type': 'application/json',
@@ -468,17 +489,19 @@ async function currentView(
   onRenew?: () => void,
 ): Promise<Reply> {
   for (let tries = 0; tries < 6; tries++) {
-    const row = await rt.store.read(id)
+    const row = await rt.store.read(id, true)
     requireOK(row, ACCESS)
     const s = read(row.body, at)
     requireOK(s.group, ACCESS)
     const d = device(s, hash)
     if (!d) return snapshot(s, hash, row.rev, at, rt)
-    if (!s.archive) {
-      // Lazy, lossless upgrade only after membership is verified. A race
-      // leaves either the intact old state or exactly one archived copy.
-      const delta = track(s)(row.rev + 1)
-      await rt.store.save(id, row.rev, encode(s), delta)
+    // Only a member triggers a lazy upgrade. Do not replay the history
+    // migration when only inline polls from a previous version need moving.
+    const inline = !!(s.group.windows || s.group.polls)
+    loadPolls(s, row)
+    if (!s.archive || inline) {
+      const delta = s.archive ? changes() : track(s)(row.rev + 1)
+      await saveWithPolls(rt.store, row, s, delta)
       continue
     }
     if (onRenew && renewalDue(d, at)) {
@@ -486,7 +509,7 @@ async function currentView(
       // request that wins the write may refresh this browser's cookie.
       d.refreshed = at
       s.gameplayRev ??= row.rev
-      if (await rt.store.save(id, row.rev, encode(s))) onRenew()
+      if (await saveWithPolls(rt.store, row, s)) onRenew()
       continue
     }
     const view = rt.renderNative
@@ -747,13 +770,14 @@ async function update(
       const spread = Math.min(480, 32 * 2 ** attempt)
       await new Promise((resolve) => setTimeout(resolve, 10 + Math.floor(Math.random() * spread)))
     }
-    const row = await rt.store.read(id)
+    const row = await rt.store.read(id, true)
     requireOK(row, ACCESS)
     let hash = current,
       set: string | undefined
     const s = read(row.body, at),
       g = s.group
     requireOK(g, ACCESS)
+    loadPolls(s, row)
     if (rt.publicBeta) g.settings.capacity = 0
     const capacity = g.settings.capacity || Infinity
     let initialBytes = s.archive && archiveSize(s.archive.space)
@@ -1488,7 +1512,7 @@ async function update(
     )
     const fresh = g.notices.filter((n) => !before.has(n.id))
     if (d) for (const notice of fresh) notice.skip = d.player
-    if (!(await rt.store.save(id, row.rev, encode(s), delta))) continue
+    if (!(await saveWithPolls(rt.store, row, s, delta))) continue
     // Only the winning save sends the one-off alert. The new device does
     // not inherit a subscription for matches or any other notifications.
     if (approved) {

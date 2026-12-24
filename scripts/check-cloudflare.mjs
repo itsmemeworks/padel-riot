@@ -107,12 +107,22 @@ if (!isMainThread) {
     }
     if (route === script && method === 'PUT') {
       assert.ok(gotAssets)
-      assert.equal(
-        db
-          .prepare("SELECT count(*) AS n FROM sqlite_master WHERE name LIKE 'riot_%' AND type='table'")
-          .get().n,
-        7,
-      )
+      const tables = db
+        .prepare(
+          "SELECT name FROM sqlite_master WHERE name LIKE 'riot_%' AND type='table' ORDER BY name",
+        )
+        .all()
+        .map((row) => row.name)
+      assert.deepEqual(tables, [
+        'riot_availability',
+        'riot_chats',
+        'riot_draws',
+        'riot_groups',
+        'riot_limits',
+        'riot_matches',
+        'riot_photos',
+        'riot_styles',
+      ])
       assert.ok(
         body.includes(record.uuid) && body.includes('RIOT_INSTALL_HASH') && body.includes(digest),
         'Check the D1 binding and setup digest.',

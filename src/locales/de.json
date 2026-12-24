@@ -2412,5 +2412,6 @@
   "The four on court pick the teams. Cue the negotiations.": "Die vier auf dem Platz bilden die Teams. Die Verhandlungen beginnen.",
   "Waiting for one of the four to post the score. No pressure.": "Wir warten, bis jemand von den vieren das Ergebnis einträgt. Kein Druck.",
   "Check the CSV quotes and separators.": "Prüfe die Anführungszeichen und Trennzeichen in der CSV-Datei.",
-  "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "Auch Excel-CSV mit Komma oder Semikolon geht. Wir lesen 04/05/2026 als 4. Mai."
+  "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "Auch Excel-CSV mit Komma oder Semikolon geht. Wir lesen 04/05/2026 als 4. Mai.",
+  "Eight polls are open. Close one before starting another.": "Acht Umfragen sind offen. Schließe eine, bevor du eine neue startest."
 }

@@ -38,7 +38,15 @@ import {
   companion,
 } from './rotation.js'
 import { assignStarters, callOptions, distinctPhrases } from './identity.js'
-import { ballot, fitsSlot, newWindow, openWindows, removeFromPolls, windowResults } from './windows.js'
+import {
+  ballot,
+  fitsSlot,
+  newWindow,
+  openWindows,
+  pollsFull,
+  removeFromPolls,
+  windowResults,
+} from './windows.js'
 import { conflict, openPolls, otherCourt } from './schedule.js'
 import { blocked, privateView, flag, activeConcerns, safePost } from './safety.js'
 import type { Action } from './schema.js'
@@ -121,6 +129,10 @@ export function dropPost(m: Game, id: ID) {
   // Never retain a quoted copy of somebody else's words.
   for (const post of m.messages) if (post.replyTo === id) post.replyTo = ''
 }
+function requirePollSpace(g: Group, at: number) {
+  requireOK(!pollsFull(g, at), 'Eight polls are open. Close one before starting another.')
+}
+
 export function change(
   g: Group,
   me: ID,
@@ -380,6 +392,7 @@ export function change(
       return {}
     }
     case 'findGame': {
+      requirePollSpace(g, at)
       const p = newWindow(g, me, at, a.from, a.to, a.choices)
       announce(
         g,
@@ -427,6 +440,7 @@ export function change(
       return {}
     }
     case 'ask': {
+      requirePollSpace(g, at)
       const b = courtBooking(a.booking, g.settings.timeZone)
       const starts = kickoff(b)
       requireOK(starts > at, 'Choose a future time.')
@@ -1034,8 +1048,10 @@ export function change(
 export function boardFor(g: Group, me: ID, at: number) {
   const copy = structuredClone(g)
   delete copy.pendingResults
-  if (copy.polls) copy.polls = openPolls(copy, at)
-  if (copy.windows) copy.windows = openWindows(copy, at)
+  // An absent storage row is also how the last poll is removed. Explicit
+  // empty lists tell connected clients to clear any previous ballots.
+  copy.polls = openPolls(copy, at)
+  copy.windows = openWindows(copy, at)
   if (copy.style && me !== g.owner) copy.style.starters = []
   const muted = player(g, me)?.muteChat
   copy.notices = copy.notices.filter(

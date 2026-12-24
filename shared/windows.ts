@@ -11,6 +11,7 @@ import {
   uid,
   zone,
 } from './model.js'
+import { openPolls } from './schedule.js'
 
 // Slot keys are calendar dates in the squad's zone. Hours are local court
 // times, even across weekends when the clocks change.
@@ -71,6 +72,9 @@ export function timeSlots(range: Dates, now: number): GameSlot[] {
   }
   return slots
 }
+export const pollsFull = (g: Group, now: number) =>
+  openWindows(g, now).length + openPolls(g, now).length >= 8
+
 export function openWindows(g: Group, now: number) {
   // Only the last possible start matters for expiry. Avoid building up to
   // 93 slots per poll on every sync, receipt or other squad write.
