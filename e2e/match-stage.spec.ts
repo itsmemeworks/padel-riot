@@ -32,10 +32,10 @@ async function stage(page: Page, n: number) {
       json: await visitor.hit(req.method() === 'POST' ? req.postDataJSON() : undefined, url.search),
     })
   })
-  const open = async (i = 0) => {
+  const open = async (i = 0, home = false) => {
     visitor = members[i]
     await page.goto('about:blank')
-    await page.goto('/#s/' + group + '/match/' + game)
+    await page.goto('/#s/' + group + (home ? '' : '/match/' + game))
     await expect(page.locator('.main-body h1').first()).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
   }
@@ -141,6 +141,33 @@ it('only the organiser shares a nudge and the message follows outstanding replie
     h.advance(37 * HOUR)
     await open()
     await expect(nudge).toHaveCount(0)
+  } finally {
+    await close()
+  }
+})
+
+it('Home puts the right opponent’s score above the fold before the next booking', async ({ page }) => {
+  const { members, admin, game, h, open, button, reply, close } = await stage(page, 4)
+  try {
+    for (let i = 0; i < 4; i++) await reply(i)
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    await admin.act({ type: 'pair', game })
+    const { games, players } = (await admin.get()).board!.group
+    const [first, , opponent] = games
+      .find((m) => m.id === game)!
+      .slots.map((id) => players.findIndex((p) => p.id === id))
+    h.advance(38 * HOUR)
+    await members[first].act({ type: 'score', game, score: parseScore('6-1 7-6') })
+    await open(opponent, true)
+    await onScreen(button('Approve score'))
+    await expect(page.locator('.home-votes')).toContainText(players[first].name)
+    await button('Approve score').click()
+    await expect(button('Approve score')).toHaveCount(0)
+    await expect
+      .poll(
+        async () => (await admin.get()).board!.group.games.find((m) => m.id === game)!.review!.approved,
+      )
+      .toContain(players[opponent].id)
   } finally {
     await close()
   }

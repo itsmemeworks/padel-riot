@@ -1,3 +1,4 @@
+import { round } from '../shared/play.js'
 import { FirstMatch, RivalrySample } from './FirstMatch'
 import { ReplyStep, useFirstReply } from './AfterReply'
 import { RunWatch } from './RunWatch'
@@ -26,6 +27,7 @@ import {
   ShieldCheck,
   Shuffle,
   Trophy,
+  ThumbsUp,
   Users,
   Zap,
   X,
@@ -377,6 +379,35 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
     </section>
   )
 }
+function HomeVote({ m }: { m: Game }) {
+  const { move, busy, go } = useClub()
+  // A challenge always opens both versions for comparison. A one-tap vote
+  // must never apply to a newer score that arrived after the card rendered.
+  const vote = round(m)
+  return (
+    <section className="home-votes card">
+      <Result m={m} location />
+      <div className="vote-actions">
+        {!m.review?.change && (
+          <button
+            type="button"
+            className="btn primary"
+            disabled={busy}
+            onClick={() =>
+              move({ type: 'approve', game: m.id, change: false, round: vote }, tr('Vote saved'))
+            }
+          >
+            <ThumbsUp />
+            {tr('Approve score')}
+          </button>
+        )}
+        <button type="button" className="btn soft" onClick={() => go('match/' + m.id)}>
+          {tr('View match')}
+        </button>
+      </div>
+    </section>
+  )
+}
 export function Home() {
   const { g, games, now, me, go, admin, board, demo, arriving } = useClub()
   const [seed, shuffleGreeting] = useState(() => Math.floor(Math.random() * 99999))
@@ -389,14 +420,19 @@ export function Home() {
   const joke = quip(g, me, seed) || lines[seed % lines.length]
   const list = upcoming(g),
     next = list.find((m) => m.starts >= now) || list.at(-1)
-  const pending = g.games.filter(
+  const tasks = g.games.filter(
     (m) =>
       !m.cancelled &&
       ((admin && m.id !== next?.id && needsLineup(g, m, now)) ||
         (m.slots.includes(me) &&
-          ((m.score && !confirmed(m, now) && !m.review?.approved.includes(me)) ||
+          ((m.score &&
+            !confirmed(m, now) &&
+            !m.review?.approved.includes(me) &&
+            !m.review?.change?.approved.includes(me)) ||
             (!m.score && m.starts < now && m.paired)))),
   )
+  const vote = tasks.find((m) => m.score && m.review && m.slots.includes(me))
+  const pending = tasks.filter((m) => m !== vote)
   const rows = leaderboard(active(g), games)
   const badges = targets(g, me, now)
   const target = nextTarget(badges, g.players.find((p) => p.id === me)?.pin)
@@ -437,6 +473,7 @@ export function Home() {
         }
         back={false}
       >
+        {vote && <HomeVote key={vote.id} m={vote} />}
         {!empty && admin && count < 4 && (
           <button className="hint pending" onClick={() => go('invite')}>
             <Users />

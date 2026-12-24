@@ -1019,6 +1019,9 @@ body:has(.app.day) {
   min-width: var(--space-tap);
   gap: var(--space-xs);
 }
+.score-row .person-link > .person-separator {
+  margin-inline-start: calc(-1 * var(--space-xs));
+}
 .chat-author .avatar-stack:has(.person-link),
 .result .avatar-stack:has(.person-link) {
   --gap: calc(var(--space-xs) * 0.75) !important;
