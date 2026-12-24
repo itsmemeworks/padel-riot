@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import type { Plugin } from 'vite'
+import { paint } from '../src/design'
 
 // The recovery script has to work even if the main module or language file fails.
 const labels = [
@@ -16,9 +17,9 @@ function rescueScript() {
       return words[label]
     })
   }
-  return readFileSync('src/boot.js', 'utf8').replace('/* TRANSLATIONS */ {}', () =>
-    JSON.stringify(strings),
-  )
+  return readFileSync('src/boot.js', 'utf8')
+    .replace('/* COLOURS */ {}', JSON.stringify({ chalk: paint.chalk, night: paint.night }))
+    .replace('/* TRANSLATIONS */ {}', () => JSON.stringify(strings))
 }
 
 export function loadScreen(): Plugin {

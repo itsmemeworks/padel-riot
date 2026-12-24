@@ -4,6 +4,7 @@ import { make, data } from '../test/host'
 import { HOUR, localTime } from '../shared/model'
 
 test('theme, progress, Next and profile links work on a first visit', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/#demo/start')
   await page.getByRole('button', { name: 'Light mode' }).click()
   const progress = page.locator('.progress-pips .current span')

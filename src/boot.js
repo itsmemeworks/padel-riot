@@ -49,7 +49,12 @@
     ]
       .map((tag) => tag?.split(/[-_]/)[0].toLowerCase())
       .find((code) => Object.hasOwn(strings, code))
-    const day = preference('dark') === '0'
+    const choice = preference('dark')
+    const day =
+      choice === '0' || (choice !== '1' && window.matchMedia?.('(prefers-color-scheme: light)').matches)
+    const colours = /* COLOURS */ {}
+    const theme = document.querySelector('meta[name="theme-color"]')
+    if (theme) theme.content = day ? colours.chalk : colours.night
     document.documentElement.lang = lang
     screen.classList.toggle('day', day)
     screen.querySelector('img').src = day ? '/wordmark-line-on-light.svg' : '/wordmark-line-on-dark.svg'
