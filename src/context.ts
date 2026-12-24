@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { Decide } from './Decision'
 import type { Voices } from './useVoices'
 import type { Action } from '../shared/schema'
 import type { Board, Group, ID, Game, RecordOfDraw } from '../shared/model'
@@ -15,9 +16,15 @@ export interface ClubProps {
   path: string
   run: Run
   demo?: DemoTool
+  resetUndo?: { restore: () => void; discard: () => void }
   status: 'demo' | 'live' | 'offline'
 }
+export type Reversal =
+  | { type: 'style'; action: Extract<Action, { type: 'style' }> }
+  | { type: 'handover'; player: string }
 export interface AppState extends ClubProps {
+  decide: Decide
+  offerUndo: (step: Reversal) => void
   arriving: boolean
   me: ID
   g: Group

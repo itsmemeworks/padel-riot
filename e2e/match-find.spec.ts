@@ -125,6 +125,10 @@ test('long poll, bulk evenings, saved draft isolation, and a player declining ev
     )
     await fits(page)
     await button(page, 'Close poll').click()
+    await page
+      .getByRole('alertdialog', { name: 'Close poll' })
+      .getByRole('button', { name: 'Close poll', exact: true })
+      .click()
     await expect(page).toHaveURL(s.paths + 'matches')
     await expect(page.locator('.find-preview')).toHaveCount(0)
     expect((await s.get(1)).group.games).toHaveLength(0)

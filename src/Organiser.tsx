@@ -87,7 +87,7 @@ function Order() {
   )
 }
 export function Organiser() {
-  const { g, now, go, busy, demo, move, games } = useClub()
+  const { decide, g, now, go, busy, demo, move, games } = useClub()
   const [s, update] = useState(g.settings),
     [title, setTitle] = useState(g.name)
   const c = currentCup(g, now)
@@ -95,9 +95,10 @@ export function Organiser() {
     e.preventDefault()
     if (
       ((g.settings.photos && !s.photos) || (g.settings.chat && !s.chat)) &&
-      !confirm(
+      !(await decide(
+        tr('Save settings'),
         tr('Turning off photos or chat permanently removes that content for the squad. Continue?'),
-      )
+      ))
     )
       return
     await move({ type: 'prefs', name: title, settings: s }, tr('Squad settings saved'))

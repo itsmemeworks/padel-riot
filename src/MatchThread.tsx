@@ -76,7 +76,7 @@ function Post({
   open: boolean
   toggle: (closeOnly?: boolean) => void
 }) {
-  const { me, admin, g, move } = useClub()
+  const { decide, me, admin, g, move } = useClub()
   const readers = Object.keys(m.seen || {}).filter((id) => id !== me && m.seen![id] === post.id)
   return (
     <article
@@ -101,8 +101,8 @@ function Post({
             <button
               aria-label={tr('Remove message')}
               className="chat-erase"
-              onClick={() => {
-                if (confirm(tr('Remove this message for the squad?')))
+              onClick={async () => {
+                if (await decide(tr('Remove message'), tr('Remove this message for the squad?')))
                   void move({ type: 'erase', game: m.id, message: post.id })
               }}
             >

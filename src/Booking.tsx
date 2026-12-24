@@ -146,7 +146,7 @@ export function BookingPage({
   windowChoice?: { p: AvailabilityPoll; slot: GameSlot }
   ask?: boolean
 }) {
-  const { g, admin, move, busy, go, toast, now } = useClub()
+  const { decide, g, admin, move, busy, go, toast, now } = useClub()
   const [asking, askFirst] = useState(ask)
   const [base] = useState(
     () =>
@@ -267,7 +267,10 @@ export function BookingPage({
         !m.cup &&
         m.starts !== kickoff(b) &&
         Object.keys(m.answers).length &&
-        !confirm(tr('Changing the time clears existing replies. Ask everyone again?'))
+        !(await decide(
+          tr('Change time'),
+          tr('Changing the time clears existing replies. Ask everyone again?'),
+        ))
       )
         return
       const r = await move(

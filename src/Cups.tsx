@@ -98,7 +98,7 @@ export function CupForm() {
   )
 }
 export function Cups({ id }: { id?: string }) {
-  const { g, now, demo, admin, go, move } = useClub()
+  const { decide, g, now, demo, admin, go, move } = useClub()
   const activeCup = currentCup(g, now)
   const c = g.cups.find((c) => c.id === id) || activeCup || g.cups[0]
   const games = c ? cupGames(g, c).sort((a, b) => a.starts - b.starts) : []
@@ -110,7 +110,8 @@ export function Cups({ id }: { id?: string }) {
   const hall = g.cups.length > 1 ? seasons(g, now).champions : []
   const story = c ? cupStory(g, c, now, rows) : undefined
   const ask = () =>
-    confirm(
+    decide(
+      tr('End season early'),
       tr('End this season early? No champion will be crowned. Unplayed fixtures become friendlies.'),
     )
   return (
@@ -228,8 +229,8 @@ export function Cups({ id }: { id?: string }) {
             {activeCup === c && admin && (
               <button
                 className="plain danger"
-                onClick={() => {
-                  if (ask()) void move({ type: 'closeCup', cup: c.id }, tr('Season closed'))
+                onClick={async () => {
+                  if (await ask()) void move({ type: 'closeCup', cup: c.id }, tr('Season closed'))
                 }}
               >
                 {tr('End season early')}

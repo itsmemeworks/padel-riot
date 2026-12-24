@@ -359,7 +359,7 @@ export function ReactionBar({ m }: { m: Game }) {
   )
 }
 export function Match({ m }: { m: Game; tab?: string }) {
-  const { g, me, admin, go, move, now, replay } = useClub()
+  const { decide, g, me, admin, go, move, now, replay } = useClub()
   const full = hasFour(m),
     canMoveCup = admin && !!m.cup && !m.score,
     canEdit = !m.score && !m.session && (canMoveCup || (m.starts > now && (admin || me === m.by)))
@@ -484,7 +484,12 @@ export function Match({ m }: { m: Game; tab?: string }) {
                 className="plain danger"
                 onClick={async () => {
                   if (
-                    confirm(
+                    await decide(
+                      m.cup
+                        ? tr('Cancel Cup booking')
+                        : m.score
+                          ? tr('Remove result')
+                          : tr('Cancel match'),
                       m.cup
                         ? tr(
                             'Return this match to the Cup and notify the squad? Your court reservation won’t change.',

@@ -15,7 +15,7 @@ export const when = (at: number) =>
   new Date(at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
 
 export function LinkBox({ invite }: { invite: boolean }) {
-  const { board, g, demo, busy, send, now } = useClub()
+  const { decide, board, g, demo, busy, send, now } = useClub()
   const [key, show] = useState<KeyResult>()
   const [issuing, setIssuing] = useState(false)
   const until = key?.until || (invite ? board.inviteUntil : undefined)
@@ -78,7 +78,10 @@ export function LinkBox({ invite }: { invite: boolean }) {
             onClick={async () => {
               if (
                 available &&
-                !confirm(tr('Replace the current link? The previous one will stop working.'))
+                !(await decide(
+                  tr('Replace link'),
+                  tr('Replace the current link? The previous one will stop working.'),
+                ))
               )
                 return
               setIssuing(true)
@@ -103,7 +106,13 @@ export function LinkBox({ invite }: { invite: boolean }) {
             <button
               className="plain danger"
               onClick={async () => {
-                if (invite && !confirm(tr('Stop new requests and remove all unapproved requests?')))
+                if (
+                  invite &&
+                  !(await decide(
+                    tr('Cancel link'),
+                    tr('Stop new requests and remove all unapproved requests?'),
+                  ))
+                )
                   return
                 if (await send({ op: 'cancel', kind }, tr('Link cancelled'))) show(undefined)
               }}
@@ -117,7 +126,7 @@ export function LinkBox({ invite }: { invite: boolean }) {
   )
 }
 export function Devices() {
-  const { board, send, demo, busy } = useClub()
+  const { decide, board, send, demo, busy } = useClub()
   return (
     <Page title={tr('My devices')}>
       <div className="split">
@@ -138,10 +147,13 @@ export function Devices() {
               <button
                 className="btn soft"
                 disabled={busy}
-                onClick={() => {
+                onClick={async () => {
                   if (
                     !board.hasBackup ||
-                    confirm(tr('Replace the old recovery link? This cannot be undone.'))
+                    (await decide(
+                      tr('Replace recovery link'),
+                      tr('Replace the old recovery link? This cannot be undone.'),
+                    ))
                   )
                     void send({ op: 'issue', kind: 'backup' })
                 }}
@@ -168,8 +180,8 @@ export function Devices() {
               {!d.current && (
                 <button
                   className="plain danger"
-                  onClick={() => {
-                    if (confirm(tr('Sign this other device out?')))
+                  onClick={async () => {
+                    if (await decide(tr('Sign out this device'), tr('Sign this other device out?')))
                       void send({ op: 'revoke', id: d.id }, tr('Device signed out'))
                   }}
                 >
@@ -182,9 +194,10 @@ export function Devices() {
             <button
               className="btn soft"
               disabled={busy}
-              onClick={() => {
+              onClick={async () => {
                 if (
-                  confirm(
+                  await decide(
+                    tr('Sign out here'),
                     tr('Sign out here? Make sure you have access on another device or a recovery link.'),
                   )
                 )

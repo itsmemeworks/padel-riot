@@ -120,7 +120,7 @@ export function Squad() {
   )
 }
 export function Account() {
-  const { g, admin, go, me, demo, move, pref, dark, quiet, sound, busy, toast, send } = useClub()
+  const { decide, g, admin, go, me, demo, move, pref, dark, quiet, sound, busy, toast, send } = useClub()
   const [confirmName, setConfirmName] = useState('')
   const p = player(g, me)!
   const [nick, nameIt] = useState(p.name),
@@ -301,8 +301,13 @@ export function Account() {
                 <button
                   className="btn negative"
                   disabled={busy || confirmName !== p.name}
-                  onClick={() => {
-                    if (confirm(tr('Permanently delete your profile from {0}?', g.name)))
+                  onClick={async () => {
+                    if (
+                      await decide(
+                        tr('Delete my profile'),
+                        tr('Permanently delete your profile from {0}?', g.name),
+                      )
+                    )
                       void send({ op: 'eraseProfile', confirm: confirmName })
                   }}
                 >
@@ -333,8 +338,9 @@ export function Account() {
               />
               <button
                 className="btn soft"
-                onClick={() => {
-                  if (confirm(tr('Reset the demo with {0} players?', n))) demo('reset', n)
+                onClick={async () => {
+                  if (await decide(tr('Start fresh demo'), tr('Reset the demo with {0} players?', n)))
+                    demo('reset', n)
                 }}
               >
                 {tr('Start fresh demo')}

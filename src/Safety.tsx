@@ -26,11 +26,16 @@ export function Escalate() {
   )
 }
 export function MemberSafety({ person: p }: { person: Player }) {
-  const { g, me, admin, move, busy } = useClub()
+  const { decide, g, me, admin, move, busy } = useClub()
   if (me === p.id || p.retired) return null
   const blocked = !!player(g, me)?.blocked?.includes(p.id)
-  const report = (kind: 'profile' | 'photo') => {
-    if (confirm(tr('Send this to the organiser for review?')))
+  const report = async (kind: 'profile' | 'photo') => {
+    if (
+      await decide(
+        kind === 'photo' ? tr('Report photo') : tr('Report player'),
+        tr('Send this to the organiser for review?'),
+      )
+    )
       void move({ type: 'reportMember', player: p.id, kind }, tr('Report sent'))
   }
   return (
@@ -72,15 +77,15 @@ export function MemberSafety({ person: p }: { person: Player }) {
   )
 }
 function Moderate({ person: p }: { person: Player }) {
-  const { move, busy } = useClub()
+  const { decide, move, busy } = useClub()
   return (
     <>
       {!!p.photo && (
         <button
           disabled={busy}
           className="btn soft compact"
-          onClick={() => {
-            if (confirm(tr('Remove this photo for the squad?')))
+          onClick={async () => {
+            if (await decide(tr('Remove photo'), tr('Remove this photo for the squad?')))
               void move({ type: 'hidePhoto', player: p.id })
           }}
         >
@@ -90,8 +95,14 @@ function Moderate({ person: p }: { person: Player }) {
       <Toggle
         disabled={busy}
         on={!!p.limited}
-        onChange={(limited) => {
-          if (!limited || confirm(tr('Pause posts and clear this player’s photo and catchphrase?')))
+        onChange={async (limited) => {
+          if (
+            !limited ||
+            (await decide(
+              tr('Pause posting'),
+              tr('Pause posts and clear this player’s photo and catchphrase?'),
+            ))
+          )
             void move({ type: 'restrict', player: p.id, limited })
         }}
       >
@@ -102,7 +113,7 @@ function Moderate({ person: p }: { person: Player }) {
   )
 }
 export function PostFlag({ m, id, by }: { m: Game; id: string; by: string }) {
-  const { admin, g, me, move, busy, demo } = useClub()
+  const { decide, admin, g, me, move, busy, demo } = useClub()
   if (me === by || admin) return null
   if (by === g.owner)
     return cloud && !demo ? (
@@ -121,8 +132,8 @@ export function PostFlag({ m, id, by }: { m: Game; id: string; by: string }) {
       className="chat-erase"
       aria-label={tr('Report message')}
       disabled={busy}
-      onClick={() => {
-        if (confirm(tr('Send this to the organiser for review?')))
+      onClick={async () => {
+        if (await decide(tr('Report message'), tr('Send this to the organiser for review?')))
           void move({ type: 'reportPost', game: m.id, message: id }, tr('Report sent'))
       }}
     >

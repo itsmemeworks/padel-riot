@@ -457,7 +457,7 @@ function ResultRow({ p, s, first }: { p: AvailabilityPoll; s: GameSlot; first: b
   )
 }
 function Results({ p }: { p: AvailabilityPoll }) {
-  const { g, now, me, admin, busy, move, go } = useClub()
+  const { decide, g, now, me, admin, busy, move, go } = useClub()
   const [more, expand] = useState(false)
   const { best, pending, unavailable } = windowResults(g, p, now)
   const ready = best.some((s) => s.players.length >= 4)
@@ -509,7 +509,7 @@ function Results({ p }: { p: AvailabilityPoll }) {
           disabled={busy}
           onClick={async () => {
             if (
-              confirm(tr('Close this availability check?')) &&
+              (await decide(tr('Close poll'), tr('Close this availability check?'))) &&
               (await move({ type: 'closePoll', poll: p.id }))
             )
               go('matches')

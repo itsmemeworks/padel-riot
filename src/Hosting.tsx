@@ -193,7 +193,7 @@ export function Decade() {
 }
 
 export function Hosting() {
-  const { board, g, busy, send, demo } = useClub()
+  const { decide, board, g, busy, send, demo } = useClub()
   const [check, type] = useState('')
   return (
     <section aria-labelledby="hosting-title" className="stack">
@@ -244,8 +244,13 @@ export function Hosting() {
               </p>
               <button
                 className="btn soft"
-                onClick={() => {
-                  if (confirm(tr('Replace the old recovery link? This cannot be undone.')))
+                onClick={async () => {
+                  if (
+                    await decide(
+                      tr('Replace recovery link'),
+                      tr('Replace the old recovery link? This cannot be undone.'),
+                    )
+                  )
                     void send({ op: 'issue', kind: 'recovery' })
                 }}
               >
@@ -267,8 +272,13 @@ export function Hosting() {
                 <button
                   className="btn negative"
                   disabled={busy || check !== g.name}
-                  onClick={() => {
-                    if (confirm(tr('Permanently delete {0} for everyone?', g.name)))
+                  onClick={async () => {
+                    if (
+                      await decide(
+                        tr('Delete this squad'),
+                        tr('Permanently delete {0} for everyone?', g.name),
+                      )
+                    )
                       void send({ op: 'delete', confirm: check })
                   }}
                 >

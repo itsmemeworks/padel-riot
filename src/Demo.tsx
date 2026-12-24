@@ -27,11 +27,13 @@ export function Demo({ path }: { path: string }) {
     [now, setNow] = useState(Date.now)
   const [generation, reset] = useState(0)
   const b = useRef(board)
+  const [resetUndo, keep] = useState<import('./context').ClubProps['resetUndo']>()
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 15000)
     return () => clearInterval(id)
   }, [])
   const save = (next: Board) => {
+    keep(undefined)
     b.current = next
     setBoard(next)
     setNow(Date.now())
@@ -64,9 +66,25 @@ export function Demo({ path }: { path: string }) {
     if (cmd === 'reset') {
       const fresh = makeDemo(Date.now(), Number(id) || 8, deviceZone())
       // The sample matches have changed. No one earned a badge for resizing the demo.
-      for (const player of fresh.group.players) stash('earned:sample:' + player.id, null)
+      const badges = fresh.group.players.map((player) => {
+        const key = 'earned:sample:' + player.id
+        const earned = stash(key)
+        stash(key, null)
+        return { key, earned }
+      })
       reset((n) => n + 1)
       save(fresh)
+      // Local only, and only until the next write to this demo.
+      keep({
+        discard: () => keep(undefined),
+        restore: () => {
+          if (b.current !== fresh) return
+          for (const { key, earned } of badges) stash(key, earned)
+          reset((n) => n + 1)
+          save(next)
+          goto('demo')
+        },
+      })
       goto('demo')
       return
     }
@@ -98,5 +116,15 @@ export function Demo({ path }: { path: string }) {
   }
   if (path === 'setup') return <SetupDemo />
   const view = { ...board, group: boardFor(board.group, board.me, now), now }
-  return <Club key={generation} board={view} path={path} run={run} demo={demo} status="demo" />
+  return (
+    <Club
+      resetUndo={resetUndo}
+      key={generation}
+      board={view}
+      path={path}
+      run={run}
+      demo={demo}
+      status="demo"
+    />
+  )
 }

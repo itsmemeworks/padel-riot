@@ -43,8 +43,11 @@ test('Favourites, quoted replies and reactions stay distinct from the match and 
   await expect(sent.locator('.bubble')).toContainText('Lob it')
   await sent.locator('.quoted-text').click()
   await expect(first).toBeFocused()
-  page.once('dialog', (d) => d.accept())
   await first.getByRole('button', { name: 'Remove message' }).click()
+  await page
+    .getByRole('alertdialog', { name: 'Remove message' })
+    .getByRole('button', { name: 'Remove message', exact: true })
+    .click()
   await expect(sent.locator('.thread-quote')).toHaveText('Message unavailable.')
   await expect(page.locator('.thread')).not.toContainText('Losers')
   expect(writes).toHaveLength(0)

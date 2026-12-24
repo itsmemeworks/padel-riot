@@ -51,6 +51,10 @@ test('one booking opens two distinct courts and the player can leave from the ot
     const player = east.slots.find((id) => id !== s.roster[0])!
     const visitor = await s.via(s.roster.indexOf(player), 'match/' + game)
     await visitor.getByRole('button', { name: 'Can’t play', exact: true }).first().click()
+    await visitor
+      .getByRole('alertdialog', { name: 'Give up my place' })
+      .getByRole('button', { name: 'Give up my place', exact: true })
+      .click()
     await expect(
       visitor.getByRole('button', { name: 'Can’t play', exact: true }).first(),
     ).toHaveAttribute('aria-pressed', 'true')
@@ -111,6 +115,10 @@ test('before four are in, a player can report and block a poster and the organis
     const reporter = await s.via(2, 'chat/' + game)
     await s.via(0, 'admin')
     await reporter.getByRole('button', { name: 'Report message' }).click()
+    await reporter
+      .getByRole('alertdialog', { name: 'Report message' })
+      .getByRole('button', { name: 'Report message', exact: true })
+      .click()
     const report = page.locator('.safety-report')
     await expect(report).toContainText('Mate 2')
     expect((await s.get(1)).group.concerns).toBeUndefined()
@@ -123,6 +131,10 @@ test('before four are in, a player can report and block a poster and the organis
     await expect(reporter.getByLabel('Message', { exact: true })).toBeVisible()
     await expect(reporter.getByText('Example report for review')).toHaveCount(0)
     await report.getByRole('switch', { name: /Pause posting/ }).click()
+    await page
+      .getByRole('alertdialog', { name: 'Pause posting' })
+      .getByRole('button', { name: 'Pause posting', exact: true })
+      .click()
     await expect(report.getByRole('switch', { name: /Pause posting/ })).toBeChecked()
     await fits(page)
     await report.getByRole('button', { name: 'Mark reviewed' }).click()
@@ -135,6 +147,10 @@ test('before four are in, a player can report and block a poster and the organis
     await expect(remove).toBeDisabled()
     await danger.locator('input').fill('Mate 2')
     await remove.click()
+    await reporter
+      .getByRole('alertdialog', { name: 'Delete my profile' })
+      .getByRole('button', { name: 'Delete my profile', exact: true })
+      .click()
     await expect
       .poll(async () => (await s.get()).group.players.find((p) => p.id === s.roster[2])?.name)
       .toBe('Former player')

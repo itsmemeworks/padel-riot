@@ -79,6 +79,10 @@ test('the court and both teams survive an offline reload without alerts, and dis
     await expect(schedule).toHaveCount(0)
     await page.goto(s.paths + 'devices')
     await page.getByRole('button', { name: 'Sign out here', exact: true }).click()
+    await page
+      .getByRole('alertdialog', { name: 'Sign out here' })
+      .getByRole('button', { name: 'Sign out here', exact: true })
+      .click()
     await expect.poll(() => page.evaluate(() => localStorage.getItem('riot:offline'))).toBeNull()
     await context.setOffline(true)
     await page.reload()

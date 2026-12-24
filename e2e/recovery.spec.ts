@@ -48,7 +48,6 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
       ),
     ).not.toContain(recovery.split('/').pop())
     const button = signed.locator('form button.primary').first()
-    signed.on('dialog', async (d) => d.accept())
     await button.click()
     await expect(signed.getByRole('heading', { name: 'Save your private link.' })).toBeVisible()
     const nextLink = await saveLink(signed)

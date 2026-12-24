@@ -2424,5 +2424,9 @@
   "Squad only. Left off share cards.": "Solo per il gruppo. Non compare sulle schede condivise.",
   "Only the losing pair can post an excuse after the score is confirmed.": "Solo la coppia che ha perso può pubblicare una scusa dopo la conferma del risultato.",
   "Keep it to six words and 48 characters.": "Al massimo sei parole e 48 caratteri.",
-  "There’s already an excuse for this match.": "C’è già una scusa per questa partita."
+  "There’s already an excuse for this match.": "C’è già una scusa per questa partita.",
+  "Change time": "Cambia orario",
+  "Give up my place": "Cedi il mio posto",
+  "Undo": "Annulla modifica",
+  "Reset demo": "Reimposta demo"
 }
