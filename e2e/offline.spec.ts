@@ -1,6 +1,7 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Request } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { sourceForBuild } from '../shared/source'
+import { localCardImage } from './match-site'
 
 test('the single-file demo draws teams and completes a season offline without contacting a live host', async ({
   page,
@@ -15,15 +16,18 @@ test('the single-file demo draws teams and completes a season offline without co
   page.on('console', (e) => {
     if (e.type() === 'error') errors.push(e.text().slice(0, 100))
   })
-  page.on('request', (r) => {
-    if (r.resourceType() !== 'document') requests.push(r.resourceType())
-  })
   const base = 'https://offline.example/'
-  await page.route('**/*', (r) =>
-    r.request().url() === base
-      ? r.fulfill({ body, contentType: 'text/html; charset=utf-8' })
-      : r.abort(),
-  )
+  const isEntry = (req: Request) =>
+    req.url() === base && req.method() === 'GET' && req.resourceType() === 'document'
+  page.on('request', (req) => {
+    if (!isEntry(req) && !localCardImage(req, base)) requests.push(req.resourceType() + ' ' + req.url())
+  })
+  await page.route('**/*', (route) => {
+    const req = route.request()
+    if (isEntry(req)) return route.fulfill({ body, contentType: 'text/html; charset=utf-8' })
+    if (localCardImage(req, base)) return route.continue()
+    return route.abort()
+  })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(base + '#create')
   const btn = (name: string) => page.getByRole('button', { name, exact: true })
@@ -36,6 +40,14 @@ test('the single-file demo draws teams and completes a season offline without co
   else await expect(link).toHaveCount(0)
   await context.setOffline(true)
   try {
+    // Force the offline match card to finish rendering before leaving the page.
+    const preview = page.locator('#match-day .paper-card')
+    await preview.scrollIntoViewIfNeeded()
+    const card = preview.locator('img')
+    await expect(card).toHaveAttribute('src', /^blob:https:\/\/offline\.example\//)
+    await expect(card).toHaveJSProperty('naturalWidth', 1080)
+    await expect(card).toHaveJSProperty('naturalHeight', 1080)
+    expect(requests).toEqual([])
     await btn('Draw sit-out').click()
     const draw = page.getByRole('dialog')
     await expect(draw.locator('.draw-who.landed b')).toHaveCount(4)
