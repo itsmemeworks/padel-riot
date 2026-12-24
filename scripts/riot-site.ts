@@ -1,4 +1,3 @@
-import { inviteCopy } from './invite-copy.js'
 import { paint } from '../src/design'
 import { build } from 'vite'
 import { version } from '../shared/release.js'
@@ -23,7 +22,9 @@ const options = {
   publicDir: false as const,
   logLevel: 'error' as const,
   define: definitions,
-  plugins: [inviteCopy()],
+  // The public demo always uses the full dictionaries. Point the app's
+  // invite-only imports at those same modules so no orphan files are emitted.
+  resolve: { alias: [{ find: /\.json\?invite(?:&.*)?$/, replacement: '.json' }] },
 }
 const copy = {
   en: {

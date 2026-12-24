@@ -637,3 +637,13 @@ test('the website lets visitors try both outcomes and go straight to all the rea
   await expect(next).toContainText(/14\s*\/\s*15/)
   expect(errors).toEqual([])
 })
+
+test('the standalone website ships only scripts the public demo can reach', async () => {
+  const assets = new URL('assets/', folder)
+  const scripts = (await readdir(assets)).filter((file) => file.endsWith('.js'))
+  const contents = await Promise.all(scripts.map((file) => readFile(new URL(file, assets), 'utf8')))
+  contents.push(await readFile(html, 'utf8'), await readFile(new URL('es/index.html', folder), 'utf8'))
+  expect(
+    scripts.filter((name, i) => !contents.some((body, j) => i !== j && body.includes(name))),
+  ).toEqual([])
+})
