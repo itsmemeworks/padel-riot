@@ -22,7 +22,7 @@ const four = (names: readonly Name[]): Places =>
 const grumble = (i: number) =>
   [
     tr('I’d only just warmed up.'),
-    tr('Fine. I’ll call the lines.'),
+    tr('Fine. I’ll coach from here.'),
     tr('I’m keeping score then.'),
     tr('I brought the balls!'),
   ][i]

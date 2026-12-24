@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 84px max(5vw, 16px) 32px;
+  padding: 84px var(--edge) 32px;
   color: var(--ink);
 }
 .rw-stats-head {
@@ -798,7 +798,7 @@
   .rw-stats {
     min-height: 100vh;
     min-height: 100svh;
-    padding-bottom: 24px;
+    padding-block: 92px 24px;
   }
   .rw-stats-head {
     flex-wrap: nowrap;
@@ -817,8 +817,6 @@
   .rw-stats-tilt {
     flex: 1 0 540px;
     width: 100%;
-    max-width: 1640px;
-    margin: 0 auto;
   }
   .rw-stats-glass {
     flex: 1;

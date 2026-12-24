@@ -46,7 +46,7 @@ test('the public website, setup and demo share a language without losing the set
   await page.evaluate(() => (location.hash = 'demo/inbox'))
   await expect(page.getByText('Todo listo para el sorteo')).toBeVisible()
   await page.evaluate(() => (location.hash = 'top'))
-  await expect(page.locator('h1').first()).toContainText('Tan amigos.')
+  await expect(page.locator('h1').first()).toContainText('¡Mía! ¡Tuya!')
   await expect(page.locator('.rw-cloud .rw-create')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=es#create',
@@ -122,8 +122,12 @@ test('every language fits a phone, tablet and desktop using only local web asset
   const labels = new Map<string, Record<string, string>>()
   for (const code of Object.keys(languages)) {
     if (code === 'en') continue
-    const file = new URL('../src/locales/' + code + '.json', import.meta.url)
-    labels.set(code, JSON.parse(await readFile(file, 'utf8')))
+    const words = async (folder: string) =>
+      JSON.parse(await readFile(new URL(folder + code + '.json', import.meta.url), 'utf8'))
+    labels.set(code, {
+      ...(await words('../src/locales/')),
+      ...(await words('../src/website/locales/')),
+    })
   }
   test.slow()
   for (const route of ['top', 'demo']) {
@@ -134,7 +138,7 @@ test('every language fits a phone, tablet and desktop using only local web asset
       for (const code of Object.keys(languages)) {
         await speak(page, code)
         await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + code + '(-|$)', 'i'))
-        const key = route === 'top' ? 'Good mates.' : 'Home'
+        const key = route === 'top' ? 'Mine! Yours!' : 'Home'
         const label = labels.get(code)?.[key] ?? key
         await expect(
           page.locator(route === 'top' ? 'h1' : '.tab-bar [aria-current=page]').first(),

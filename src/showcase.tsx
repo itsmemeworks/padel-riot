@@ -35,9 +35,15 @@ void prepareLanguage().then(() => {
   // The static page is already readable, and may already be in use.
   // Someone still where their link put them follows the link, not the pixels:
   // other languages take up more room than the English page they arrived on.
-  const linked = document.querySelector(':target')?.getBoundingClientRect().top ?? Infinity
+  // Links land partway into a scene. Safari can miss that by a screen on the first visit.
+  const target = document.querySelector(':target')
+  const linked = target
+    ? target.getBoundingClientRect().top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)
+    : Infinity
+  const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+  const slack = visit?.type === 'navigate' ? innerHeight * 1.5 : 120
   const early = {
-    y: Math.abs(linked) < 120 ? 0 : scrollY,
+    y: Math.abs(linked) < slack ? 0 : scrollY,
     menuOpen: !!root.querySelector('.rw-menu[open]'),
   }
   createRoot(root).render(

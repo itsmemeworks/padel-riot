@@ -139,13 +139,19 @@ export function Race({ live }: FeatureProps) {
       <Say
         quiet
         room={[
-          tr('{0}: {1} leads on {2}. {3} has a plan.', longestMonth(), 'Maya', percent(100), 'Maya'),
+          tr(
+            '{0}: {1} leads on {2}. {3} has bought a new racket.',
+            longestMonth(),
+            'Maya',
+            percent(100),
+            'Maya',
+          ),
           tr('Eight mates. All of them confident.'),
         ]}
       >
         {at
           ? phrase(
-              '{0}: {1} leads on {2}. {3} has a plan.',
+              '{0}: {1} leads on {2}. {3} has bought a new racket.',
               <b>{monthName(at)}</b>,
               label(order[0]),
               leads,

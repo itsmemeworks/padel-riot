@@ -4,6 +4,7 @@
 // hears which scene has the court and whose colours are showing.
 import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
+import { frameCourts } from './framing'
 import { SCENES, SKIES, type Scene, type SceneId } from './scenes'
 import { stage } from './world/current'
 import type { Point, View } from './world/types'
@@ -87,7 +88,7 @@ export const useShown = () =>
     () => shown,
     () => 'top' as const,
   )
-/** True when words can pass behind the header, so it needs a background. */
+/** True once things can pass behind the header, so it turns to glass. */
 export const useSolid = () =>
   useSyncExternalStore(
     subscribe,
@@ -100,8 +101,32 @@ const barHeight = () => {
   const bar = root?.querySelector<HTMLElement>('.rw-nav')
   return bar ? bar.offsetHeight + (parseFloat(getComputedStyle(bar).bottom) || 0) + 6 : 0
 }
+/** The court gets all of the window that the words and the two bars leave it. */
+function besides(scene: Scene, copy: HTMLElement | null): View {
+  if (scene.flow || scene.pane || !copy) return scene.beside
+  let words = 0
+  for (const el of copy.children) {
+    // Headings may lean out over the court a little.
+    const lean = el.classList.contains('rw-title') ? -0.045 * wide : 0.022 * wide
+    words = Math.max(words, el.getBoundingClientRect().right + lean)
+  }
+  const bar = scene.id === 'top' || scene.id === 'hosting' ? 0.04 * high : barHeight() + 10
+  // Captions stand on top of the five courts.
+  const head = (sideways ? 58 : 84) + (scene.away ? 50 : 0)
+  return frameCourts(
+    scene.beside,
+    wide / tall,
+    {
+      left: Math.min(0.6, words / wide),
+      right: 0.975,
+      top: head / tall,
+      bottom: (high - bar) / tall,
+    },
+    scene.away ? [[0, 0, 0], ...AWAY.map((i) => stage().awayAt(i))] : undefined,
+  )
+}
 function shotFor({ scene, copy, over }: Layer): View {
-  if (beside) return scene.beside
+  if (beside) return besides(scene, copy)
   if (scene.flow || scene.pane || !copy) return scene.below
   const gap = scene.away
     ? 46
@@ -168,11 +193,9 @@ function enter(i: number) {
   active = layers[i].scene.id
   tell()
 }
-function ink(i: number, words: number) {
-  const { scene, over, top, height } = layers[i]
-  // Tall scenes scroll under the header. So do the words of one that's leaving.
-  const cover =
-    !!scene.flow || (over > 0 && scrollY > top + 12) || (words > 0 && scrollY > top + height - high + 12)
+function ink(i: number) {
+  const { scene } = layers[i]
+  const cover = scrollY > 12
   const fresh = i !== painted
   if (fresh) {
     painted = i
@@ -227,24 +250,18 @@ function frame(dt = 0.016) {
   const handset = A.scene.pane || B.scene.pane ? phone?.element()?.getBoundingClientRect() : undefined
   const held = !handset ? 0 : A.scene.pane ? 1 - e : e
   if (handset && phone) (A.scene.pane ? A : B).shot = phone.view(handset, dt)
-  const narrow = !beside ? 1 : sideways ? 1.4 : Math.max(1, 1440 / wide)
-  // Five courts have to keep clear of the words. One can sit closer to them.
-  const zoom = (l: Layer) => (l.scene.pane ? 1 : narrow ** (l.scene.away ? 1.15 : 0.75))
-  const nudge = (l: Layer) => (l.scene.pane || l.scene.flow ? 0 : (narrow - 1) * 0.06)
-  // Clear of the header, where a phone on its side has no height to spare.
-  const drop = (l: Layer) => (sideways && !l.scene.pane && !l.scene.flow ? 0.05 : 0)
   const from = A.shot
   const to = B.shot
   court.stiff(5.5 + 60 * held ** 3)
   court.view({
     az: lerp(from.az, to.az, e),
     el: lerp(from.el, to.el, e),
-    w: lerp(from.w * zoom(A), to.w * zoom(B), e),
+    w: lerp(from.w, to.w, e),
     x: lerp(from.x ?? 0, to.x ?? 0, e),
     y: lerp(from.y ?? 0.6, to.y ?? 0.6, e),
     z: lerp(from.z ?? 0, to.z ?? 0, e),
-    sx: lerp((from.sx ?? 0) + nudge(A), (to.sx ?? 0) + nudge(B), e),
-    sy: lerp((from.sy ?? 0) + slide(A) + drop(A), (to.sy ?? 0) + slide(B) + drop(B), e),
+    sx: lerp(from.sx ?? 0, to.sx ?? 0, e),
+    sy: lerp((from.sy ?? 0) + slide(A), (to.sy ?? 0) + slide(B), e),
   })
   court.scroll(scrollY)
   const screen = handset ? (A.scene.pane ? leaving : arriving) : 0
@@ -290,8 +307,8 @@ function frame(dt = 0.016) {
       if (current < 0 || t > 0.03) court.big(layers[current]?.scene.away ? 4.2 : 1)
     }
   }
-  if (t > 0.55) ink(i + 1, 0)
-  else ink(i, leaving)
+  if (t > 0.55) ink(i + 1)
+  else ink(i)
   court.S.away = (A.scene.away && t < 0.5) || (B.scene.away && t > 0.3) ? 1 : 0
 
   // The demo in view gets the court once the scroll has settled on it.

@@ -170,8 +170,6 @@
 
 /* ---------- long reads */
 .rw-long {
-  max-width: 1160px;
-  margin: 0 auto;
   padding: 150px var(--edge) 40px;
 }
 .rw-included {
@@ -287,7 +285,6 @@
   font: 400 28px/1.15 var(--title);
 }
 .rw-faq {
-  max-width: 800px;
   margin-bottom: 48px;
   scroll-margin-top: 88px;
 }
@@ -360,6 +357,27 @@
 @media (hover: hover) {
   .rw-foot-links nav a:hover {
     color: var(--lime);
+  }
+}
+
+/* Wide windows read in two columns, so nothing floats in the middle. */
+@media (min-width: 1200px) {
+  :is(.rw-faq, .rw-compare) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0 5vw;
+    align-items: start;
+  }
+  .rw-faq .rw-title {
+    position: sticky;
+    top: 92px;
+  }
+  .rw-bits {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .rw-compare-top {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 

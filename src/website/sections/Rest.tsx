@@ -15,7 +15,7 @@ const bits = () => [
   [tr('Your colours'), tr('A badge and a look for the squad.')],
   [tr('Ten languages'), tr('Play in Spanish, reply in Swedish.')],
   [tr('Nothing to install'), tr('It works in any browser too. Handy for Nico.')],
-  [tr('Same time next week?'), tr('Reuse the match and ask again.')],
+  [tr('Same time next week?'), tr('Ask before the second beer. Everyone says yes.')],
 ]
 const questions = (): [string, ReactNode][] => [
   [
@@ -76,6 +76,8 @@ const questions = (): [string, ReactNode][] => [
       'Best done while you can still remember who served. All four players can approve the score or suggest a correction. An unchallenged score counts after 12 hours. A correction pauses the clock until all four agree.',
     ),
   ],
+  [tr('We’re all intermediate. Is that OK?'), tr('Everyone is. That’s what the table’s for.')],
+  [tr('Will it fix my bandeja?'), tr('No. It will keep an accurate record of the results, though.')],
   [
     tr('Who can see our results?'),
     tr(
@@ -107,7 +109,7 @@ function Footer() {
           </a>
         )}
       </nav>
-      <p>{tr('Sample players, scores and courts.')}</p>
+      <p>{tr('Sample players, scores and courts. The excuses are real.')}</p>
     </footer>
   )
 }
@@ -127,15 +129,17 @@ export function Rest() {
         </ul>
         <div id="faq" className="rw-faq">
           <Title id="questions" text={tr('Quick answers.')} em={8} />
-          {questions().map(([question, answer]) => (
-            <details key={question}>
-              <summary>
-                {question}
-                <Plus size={24} aria-hidden="true" />
-              </summary>
-              <p>{answer}</p>
-            </details>
-          ))}
+          <div>
+            {questions().map(([question, answer]) => (
+              <details key={question}>
+                <summary>
+                  {question}
+                  <Plus size={24} aria-hidden="true" />
+                </summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
         <div className="rw-row">
           <StartFree />

@@ -139,7 +139,7 @@ export function AnyCourt() {
         <Title id="any-court" text={tr('Any court. Any app. One table.')} em={5} />
         <p>
           {tr(
-            'Playtomic is great for a court, or a game with people at your level. This is for the mates you play with every week, wherever you booked it.',
+            'Playtomic is great for a court, or a game with three strangers who all say they’re intermediate. This is for the mates you play with every week, wherever you booked it.',
           )}
         </p>
         <div className="rw-box">

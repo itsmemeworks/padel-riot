@@ -239,7 +239,7 @@ test('Spanish previews work without JavaScript and the playable demo only loads 
   expect(raw).toContain('property="og:description" content="Sortea las parejas')
   expect(raw).toContain('property="og:image" content="' + website + 'share-es.jpg"')
   expect(raw).toContain('hreflang="en" href="' + website + '"')
-  expect(raw).toContain('Tan amigos.')
+  expect(raw).toContain('¡Mía! ¡Tuya!')
   expect(raw).toContain('https://cloud.padelriot.app/?lang=es#create')
   const errors = await staticSite(page)
   const modules: string[] = []
@@ -252,7 +252,7 @@ test('Spanish previews work without JavaScript and the playable demo only loads 
     'href',
     'https://cloud.padelriot.app/?lang=es#create',
   )
-  await expect(page.locator('h1').first()).toContainText('Tan amigos.')
+  await expect(page.locator('h1').first()).toContainText('¡Mía! ¡Tuya!')
   expect(modules.some((v) => v.includes('/Demo-'))).toBe(false)
   expect(modules.some((v) => v.includes('/es-'))).toBe(true)
   expect(modules.some((v) => /\/(?:fr|de|it|pt|da|sv|nl|fi)-/.test(v))).toBe(false)
@@ -444,6 +444,29 @@ test('the 3D court arrives after the words, and the page doesn’t need it', asy
   expect(errors).toEqual([])
 })
 
+test('a link to a scene lands there even when the browser first stops a screen too far', async ({
+  page,
+}) => {
+  await staticSite(page)
+  // What Safari sometimes does on a first visit: it's off just as the page checks where it is.
+  await page.addInitScript(() => {
+    const find = document.querySelector.bind(document)
+    document.querySelector = (selector: string) => {
+      const found = find<HTMLElement>(selector)
+      if (selector === ':target' && found) {
+        document.querySelector = find
+        scrollTo({ top: found.offsetTop + innerHeight * 1.4, behavior: 'instant' })
+      }
+      return found
+    }
+  })
+  await page.goto(website + '#chat')
+  await expect(page.locator('.rw-strip [aria-current]')).toHaveText('Chat')
+  const off = () =>
+    page.locator('#chat .rw-pin').evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top)))
+  await expect.poll(off).toBeLessThan(40)
+})
+
 test('questions land under the header, from a link or straight from an address in any language', async ({
   page,
 }, info) => {
@@ -516,4 +539,33 @@ test('the standalone website ships only scripts the public demo can reach', asyn
   expect(
     scripts.filter((name, i) => !contents.some((body, j) => i !== j && body.includes(name))),
   ).toEqual([])
+})
+
+test('words line up with the logo and the header turns to glass', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Phones have one column')
+  await staticSite(page)
+  await flat(page)
+  for (const [width, height] of [
+    [1280, 800],
+    [1876, 1290],
+    [2560, 1300],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.goto(website)
+    const logo = (await page.locator('.rw-brand').boundingBox())!.x
+    for (const title of ['top-title', 'why-title', 'questions-title'])
+      expect(
+        Math.abs(
+          (await page.locator('#' + title).evaluate((el) => el.getBoundingClientRect().x)) - logo,
+        ),
+      ).toBeLessThan(2)
+  }
+  const glass = () =>
+    page.locator('.rw-header').evaluate((el) => {
+      const { opacity, backdropFilter } = getComputedStyle(el, '::before')
+      return opacity + ' ' + backdropFilter.split('(')[0]
+    })
+  await expect.poll(glass).toBe('0 blur')
+  await page.goto(website + '#faq')
+  await expect.poll(glass).toBe('1 blur')
 })

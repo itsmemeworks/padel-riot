@@ -14,7 +14,7 @@ const moans = (): [Name, string][] => [
   ['zoe', tr('Who’s got balls?')],
   ['max', tr('We’re about even.')],
   ['liv', tr('Not with Finn again.')],
-  ['nico', tr('Is it Thursday?')],
+  ['nico', tr('I can, but it depends.')],
   ['maya', tr('Can anyone actually play?')],
 ]
 /** The same moans, each with the part of the page that sorts it out. */

@@ -11,12 +11,15 @@ import { useCourt } from './parts'
 
 export const QUICK_LINES = [
   'I’ll drive',
+  '5 mins away',
   'Who’s got balls?',
   'Finn, you’re not better on the left',
 ] as const
 export const ANSWER_LINES = [
   'You’re a hero. Outside the station?',
   'Shotgun.',
+  'You’re still in the shower.',
+  'You’re not getting a warm-up.',
   'Last one in brings them.',
   'That was you.',
   'Finally, someone said it.',
@@ -27,12 +30,13 @@ export const BACK_LINES = [
   'Is that a yes?',
   'Noted. Ignored.',
   'Can we talk about the balls first?',
+  'You lot put me in the fridge last week.',
   'I’m muting this until Friday.',
   'Quick, book it before anyone changes their mind.',
 ] as const
 /** Two answers for each quick line. */
-const ANSWERED_BY: Name[] = ['zoe', 'finn', 'liv', 'jay', 'jay', 'finn']
-const BACK_BY: Name[] = ['jay', 'zoe', 'jay', 'liv', 'jay']
+const ANSWERED_BY: Name[] = ['zoe', 'finn', 'jay', 'liv', 'liv', 'jay', 'jay', 'finn']
+const BACK_BY: Name[] = ['jay', 'zoe', 'jay', 'finn', 'liv', 'jay']
 type Answer = [by: Name, text: string]
 let typed = 0
 

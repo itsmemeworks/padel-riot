@@ -1,4 +1,5 @@
 import { PerspectiveCamera, Vector3 } from 'three'
+import { FOV } from '../framing'
 import type { Clock } from './clock'
 import { ease } from './tools'
 import type { View } from './types'
@@ -7,7 +8,7 @@ type Shot = Required<View>
 const KEYS = ['az', 'el', 'w', 'x', 'y', 'z', 'sx', 'sy'] as const
 
 export function createCamera(clock: Clock) {
-  const lens = new PerspectiveCamera(24, 1, 4, 2600)
+  const lens = new PerspectiveCamera(FOV, 1, 4, 2600)
   const now: Shot = { az: 1.2, el: 0.45, w: 40, x: 0, y: 0.6, z: 0, sx: 0, sy: 0 }
   const next: Shot = { ...now }
   const lean = { x: 0, y: 0 }

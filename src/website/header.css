@@ -4,16 +4,41 @@
   z-index: 6;
   inset: 0 0 auto;
   color: var(--night);
-  transition:
-    color 0.4s,
-    background-color 0.3s;
+  transition: color 0.4s;
 }
 .rw-header.rw-dark {
   color: var(--chalk);
 }
-/* Words are passing behind it. */
-.rw-header.rw-solid {
+/* The back glass. Whatever passes behind it goes soft, and it ends in a clean
+   edge like a panel on a court. */
+.rw-header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
   background: var(--sky);
+  border-bottom: 2px solid color-mix(in srgb, currentcolor 26%, transparent);
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    background-color 0.35s;
+}
+.rw-solid.rw-header::before {
+  opacity: 1;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .rw-header::before {
+    background: color-mix(in srgb, var(--sky) 36%, transparent);
+    -webkit-backdrop-filter: blur(9px) saturate(1.4);
+    backdrop-filter: blur(9px) saturate(1.4);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rw-header::before {
+    background: var(--sky);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 /* Until the scripts arrive it can't follow the scenes, so it stays readable on all of them. */
 .rw[data-static] .rw-header {
@@ -243,6 +268,11 @@
   }
   .rw-links {
     gap: 18px;
+  }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .rw .rw-bar {
+    padding-block: 9px 8px;
   }
 }
 @media (max-width: 700px) {

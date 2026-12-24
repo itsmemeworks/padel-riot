@@ -1,5 +1,5 @@
-// The page's background: flat colour with turf grain and one worn painted
-// line. New colours splash in from where the ball lands.
+// The page's background: flat colour with turf grain. New colours
+// splash in from where the ball lands.
 import {
   Color,
   CustomBlending,
@@ -72,10 +72,6 @@ void main() {
   c *= 1. + (hash(q) - .5) * .075 + (hash(vec2(q.x, floor(q.y / 7.))) - .5) * .05;
   c = mix(c, vec3(1., .95, .82), step(light < .25 ? .9965 : .988, hash(q + 91.)) * .4);
   c = mix(c, vec3(.04, .06, .2), step(.992, hash(q + 17.)) * .2);
-  // One painted line down the side, clear of the words.
-  float line = step(abs(v.x - .968), .0035 / aspect * 1.6);
-  line *= step(.36, noise(q * .2)) * step(.12, hash(q + 5.));
-  c = mix(c, vec3(1.), line * (light > .8 ? .55 : .2));
   gl_FragColor = vec4(c, alpha);
 }`
 

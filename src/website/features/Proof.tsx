@@ -84,6 +84,8 @@ export function Proof({ live }: FeatureProps) {
           court.spin(n)
         }, i * 90),
       )
+      run.later(() => court.says(teams[won][0], tr('Vamos!'), 3200), 500)
+      run.later(() => court.says(lost[0], tr('It was a double fault.'), 3200), 1500)
     }, 3700)
   }
   function send() {

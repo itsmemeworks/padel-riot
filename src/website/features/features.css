@@ -854,6 +854,12 @@
   }
 }
 
+/* Longer languages need a third row of quick replies. */
+@media (min-width: 901px) and (max-height: 960px) {
+  :root:not(:lang(en)) .rw-d-chat {
+    height: 160px;
+  }
+}
 @media (max-width: 900px) {
   .rw-feat {
     --pad: 11px;
@@ -1062,6 +1068,9 @@
   }
   .rw-d-chat {
     height: 150px;
+  }
+  :root:not(:lang(en)) .rw-d-chat {
+    height: 108px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

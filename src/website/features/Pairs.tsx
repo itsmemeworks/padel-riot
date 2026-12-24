@@ -10,6 +10,13 @@ import type { Places } from '../world/types'
 import { Act, Foot, Say, shared, shuffle, useCourt, useShared } from './parts'
 import { percent } from './words'
 
+/** What you find out once it's too late to change partners. */
+const confessions = () => [
+  [tr('I used to play tennis.'), tr('Oh no.')],
+  [tr('New racket. Huge difference.'), tr('Same backhand.')],
+]
+let confessed = 0
+
 type Mode = 'luck' | 'close' | 'pick'
 const setup = shared<{ mode: Mode }>({ mode: 'luck' })
 
@@ -98,6 +105,8 @@ export function Pairs({ live, next }: FeatureProps) {
       court.stand({ ...foursome(left, right), ...bench(out) })
       court.paint(percent(rate(ours)), percent(rate(theirs)), LIME, CHALK)
       court.says(left[1], rate(ours) > 50 ? tr('Oh, we’ve got this.') : tr('Again?'), 2600)
+      const said = confessions()[confessed++ % 2]
+      said.forEach((text, i) => run.later(() => court.says(right[1 - i], text, 2800), 1500 + i * 1300))
       setPhase('done')
     }, 3250)
   }

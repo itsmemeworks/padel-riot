@@ -53,8 +53,9 @@ export type Scene = {
   flow?: boolean
 }
 
-const side: View = { az: 1.42, el: 0.56, w: 42, sx: 0.215, sy: 0.06 }
-const plan: View = { az: Math.PI / 2, el: 0.98, w: 41, sx: 0.215, sy: 0.04 }
+// Next to the words, framing.ts sets the distance. The width here is its first guess.
+const side: View = { az: 1.42, el: 0.56, w: 42, sy: 0.06 }
+const plan: View = { az: Math.PI / 2, el: 0.98, w: 41, sy: 0.04 }
 const tour = { x: -18, z: -7 }
 /** The court waits below the screen. */
 const gone: Pick<Scene, 'beside' | 'below' | 'flow'> = {
@@ -68,7 +69,7 @@ export const SCENES: readonly Scene[] = [
     id: 'top',
     sky: 'lime',
     turf: BLUE,
-    beside: { az: 1.16, el: 0.46, w: 43, sx: 0.235, sy: 0.1 },
+    beside: { az: 1.16, el: 0.46, w: 43, sy: 0.1 },
     below: { az: 1.3, el: 0.62, w: 26 },
   },
   {
@@ -103,7 +104,7 @@ export const SCENES: readonly Scene[] = [
     via: 'out',
     away: true,
     need: 62,
-    beside: { az: 1.3, el: 0.52, w: 142, sx: 0.175, sy: 0.03, ...tour },
+    beside: { az: 1.3, el: 0.52, w: 142, sy: 0.03, ...tour },
     below: { az: 1.35, el: 0.66, w: 84, x: -20, z: -8 },
   },
   {
@@ -115,7 +116,7 @@ export const SCENES: readonly Scene[] = [
     via: 'out',
     light: 0.55,
     flood: 1,
-    beside: { ...side, el: 0.62, w: 43 },
+    beside: { ...side, el: 0.62 },
     below: { az: 1.5, el: 0.75, w: 28 },
   },
   {
@@ -123,7 +124,7 @@ export const SCENES: readonly Scene[] = [
     sky: 'chalk',
     turf: '#6A3BE8',
     via: 'flip',
-    beside: { ...side, az: 1.72, el: 0.6, w: 43 },
+    beside: { ...side, az: 1.72, el: 0.6 },
     below: { az: 1.6, el: 0.75, w: 28 },
   },
   {
@@ -132,7 +133,7 @@ export const SCENES: readonly Scene[] = [
     dark: true,
     turf: BLUE,
     via: 'spin',
-    beside: { ...side, el: 0.66, w: 43 },
+    beside: { ...side, el: 0.66 },
     below: { az: 1.5, el: 0.8, w: 28 },
   },
   {
@@ -140,7 +141,7 @@ export const SCENES: readonly Scene[] = [
     sky: 'lime',
     turf: '#E85C97',
     via: 'flip',
-    beside: { ...side, az: 1.9, el: 0.42, w: 41, sy: 0.12 },
+    beside: { ...side, az: 1.9, el: 0.42, sy: 0.12 },
     below: { az: 1.7, el: 0.6, w: 27 },
   },
   {
@@ -160,7 +161,7 @@ export const SCENES: readonly Scene[] = [
     sky: 'orange',
     turf: GREEN,
     via: 'flip',
-    beside: { ...plan, el: 1.08, w: 40 },
+    beside: { ...plan, el: 1.08 },
     below: { az: Math.PI / 2, el: 1.08, w: 25 },
   },
   {
@@ -169,7 +170,7 @@ export const SCENES: readonly Scene[] = [
     dark: true,
     turf: BLUE,
     via: 'flip',
-    beside: { az: 1.45, el: 0.3, w: 38, sx: 0.22, sy: 0.16, y: 1.4 },
+    beside: { az: 1.45, el: 0.3, w: 38, sy: 0.16, y: 1.4 },
     below: { az: 1.5, el: 0.42, w: 25, y: 1 },
   },
   {
@@ -187,7 +188,7 @@ export const SCENES: readonly Scene[] = [
     sky: 'lime',
     turf: BLUE,
     via: 'spin',
-    beside: { ...plan, el: 0.8, w: 46, sx: 0.25 },
+    beside: { ...plan, el: 0.8 },
     below: { az: Math.PI / 2, el: 0.85, w: 26 },
   },
   { id: 'plans', sky: 'chalk', turf: BLUE, via: 'out', ...gone },

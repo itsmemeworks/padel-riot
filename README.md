@@ -8,7 +8,7 @@
 > **Finn** · I was playing against you.<br />
 > **Maya** · I know.
 
-[![Good mates. Bad losers. The Padel Riot website, with Maya and Ruby playing Liv and Zoe on a padel court.](docs/screens/cover.png)](https://padelriot.app/)
+[![Mine! Yours! Ours. The Padel Riot website, with Maya and Ruby playing Liv and Zoe on a padel court.](docs/screens/cover.png)](https://padelriot.app/)
 
 **[Crea tu grupo gratis durante la beta](https://cloud.padelriot.app/?lang=es#create)** · [Prueba la demo](https://padelriot.app/es/#demo) · [Busca un hueco](https://padelriot.app/es/#find-time) · [Sortea las parejas](https://padelriot.app/es/#draw) · [Instálalo en Cloudflare](https://padelriot.app/es/#install)
 

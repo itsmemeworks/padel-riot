@@ -37,7 +37,7 @@ function describe(prize: Prize) {
   if (prize === 'spoon')
     return tr('{0}, {1}. It was the racket.', label(spoon), percent(rate(RECORD[spoon]), 1))
   return tr(
-    '{0} matches and {1} hours on court. Wrapped, for the month or the whole year.',
+    '{0} matches and {1} hours on court, all in Wrapped. Don’t show whoever you live with.',
     SEASON.length,
     HOURS,
   )
