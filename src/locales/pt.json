@@ -2424,5 +2424,9 @@
   "Squad only. Left off share cards.": "Só para o grupo. Não aparece nos cartões partilhados.",
   "Only the losing pair can post an excuse after the score is confirmed.": "Só a dupla que perdeu pode publicar uma desculpa depois de confirmado o resultado.",
   "Keep it to six words and 48 characters.": "No máximo seis palavras e 48 caracteres.",
-  "There’s already an excuse for this match.": "Este jogo já tem uma desculpa."
+  "There’s already an excuse for this match.": "Este jogo já tem uma desculpa.",
+  "Change time": "Alterar hora",
+  "Give up my place": "Ceder o meu lugar",
+  "Undo": "Desfazer",
+  "Reset demo": "Repor demonstração"
 }

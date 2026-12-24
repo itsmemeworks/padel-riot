@@ -2424,5 +2424,9 @@
   "Squad only. Left off share cards.": "Kun for holdet. Vises ikke på delte kort.",
   "Only the losing pair can post an excuse after the score is confirmed.": "Kun taberparret kan dele en undskyldning, når resultatet er bekræftet.",
   "Keep it to six words and 48 characters.": "Højst seks ord og 48 tegn.",
-  "There’s already an excuse for this match.": "Der er allerede en undskyldning for kampen."
+  "There’s already an excuse for this match.": "Der er allerede en undskyldning for kampen.",
+  "Change time": "Skift tid",
+  "Give up my place": "Giv min plads videre",
+  "Undo": "Fortryd",
+  "Reset demo": "Nulstil demo"
 }

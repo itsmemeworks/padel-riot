@@ -347,7 +347,7 @@ function Preview({ kit }: { kit: SquadKit }) {
 }
 
 function Editor({ bank }: { bank: string[] }) {
-  const { g, move, go, busy, toast, path, demo } = useClub()
+  const { decide, offerUndo, board, g, move, go, busy, toast, path, demo } = useClub()
   const exit = !demo && path === 'style/kickoff' ? 'kickoff' : 'admin'
   const [origin] = useState({ stamp: g.styleAt ?? 0, original: g.name })
   const [kit, update] = useState(() => squadKit(g.name, g.style ?? blankStyle(), bank))
@@ -378,16 +378,31 @@ function Editor({ bank }: { bank: string[] }) {
     if (!reset && (!passed.success || issue)) return
     if (
       reset &&
-      !confirm(
+      !(await decide(
+        tr('Reset squad style'),
         tr('Reset the badge, colours, banter and sounds? Your name, player profiles and matches stay.'),
-      )
+      ))
     )
       return
     const result = await move(
       { type: 'style', ...origin, kit: reset ? null : passed.data! },
       reset ? tr('Squad style reset') : tr('Squad style saved'),
     )
-    if (result) go(exit)
+    if (result) {
+      if (reset && g.style)
+        offerUndo({
+          type: 'style',
+          action: {
+            type: 'style',
+            original: origin.original,
+            // The demo increments only the style counter. Live storage stamps
+            // the reset with the squad revision, including other activity.
+            stamp: (demo ? origin.stamp : board.revision) + 1,
+            kit: squadKit(g.name, g.style, bank),
+          },
+        })
+      go(exit)
+    }
   }
   const options = [
     ['look', tr('Club colours'), Palette],

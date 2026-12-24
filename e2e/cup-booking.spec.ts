@@ -23,9 +23,12 @@ test('a Cup organiser can move or release an unplayed booking without closing th
   await btn('Edit booking').click()
   await expect(date).toHaveValue(day.toISOString().slice(0, 10))
   await page.goto('/#demo/match/next')
-  page.once('dialog', (dialog) => dialog.accept())
   await page.locator('details.match-fold > summary').filter({ hasText: 'Booking' }).click()
   await btn('Cancel Cup booking').click()
+  await page
+    .getByRole('alertdialog', { name: 'Cancel Cup booking' })
+    .getByRole('button', { name: 'Cancel Cup booking', exact: true })
+    .click()
   await expect(page).toHaveURL(/#demo\/matches$/)
   await page.goto('/#demo/cups')
   await expect(page.locator('.cup-banner')).toContainText('0 of 8 matches')

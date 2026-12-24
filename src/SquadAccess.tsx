@@ -91,7 +91,7 @@ export function StyleLink({ setup = false }: { setup?: boolean }) {
   )
 }
 export function Kickoff({ feedback }: { feedback: ReactNode }) {
-  const { g, me, base, status, board, move, busy, send } = useClub()
+  const { decide, g, me, base, status, board, move, busy, send } = useClub()
   const club = { name: g.name, admin: name(g, me), settings: g.settings }
   return (
     <InvitesStep
@@ -108,11 +108,12 @@ export function Kickoff({ feedback }: { feedback: ReactNode }) {
             save={async (settings) => {
               if (
                 ((g.settings.photos && !settings.photos) || (g.settings.chat && !settings.chat)) &&
-                !confirm(
+                !(await decide(
+                  tr('Save settings'),
                   tr(
                     'Turning off photos or chat permanently removes that content for the squad. Continue?',
                   ),
-                )
+                ))
               )
                 return false
               return !!(await move({ type: 'prefs', name: g.name, settings }))

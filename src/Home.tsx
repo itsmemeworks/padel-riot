@@ -69,7 +69,7 @@ export function statusOf(g: Group, m: Game, me: ID, now: number) {
   return tr('{0} / {1} replies', responded(g, m), active(g).length)
 }
 export function RSVP({ m }: { m: Game }) {
-  const { me, move, now, busy, g } = useClub()
+  const { decide, me, move, now, busy, g } = useClub()
   const responded = useFirstReply()
   const other = m.session && g.games.find((x) => x.id === m.session?.other)
   const ans = m.answers[me]
@@ -79,11 +79,12 @@ export function RSVP({ m }: { m: Game }) {
     if (
       !yes &&
       (m.slots.includes(me) || other?.slots.includes(me)) &&
-      !confirm(
+      !(await decide(
+        tr('Give up my place'),
         tr(
           'Give up your place? The next reserve will step in. Rejoining puts you at the back of the queue.',
         ),
-      )
+      ))
     )
       return
     if (

@@ -2424,5 +2424,9 @@
   "Squad only. Left off share cards.": "Bara för gruppen. Visas inte på delade kort.",
   "Only the losing pair can post an excuse after the score is confirmed.": "Bara förlorarna kan skicka en ursäkt när resultatet är bekräftat.",
   "Keep it to six words and 48 characters.": "Högst sex ord och 48 tecken.",
-  "There’s already an excuse for this match.": "Det finns redan en ursäkt för matchen."
+  "There’s already an excuse for this match.": "Det finns redan en ursäkt för matchen.",
+  "Change time": "Ändra tid",
+  "Give up my place": "Släpp min plats",
+  "Undo": "Ångra",
+  "Reset demo": "Återställ demo"
 }

@@ -101,8 +101,11 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
   const btn = (name: string) => page.getByRole('button', { name, exact: true })
   await page.goto('/?lang=en#demo/settings')
   await page.getByLabel('Demo squad size').selectOption('16')
-  page.once('dialog', (d) => d.accept())
   await btn('Start fresh demo').click()
+  await page
+    .getByRole('alertdialog', { name: 'Start fresh demo' })
+    .getByRole('button', { name: 'Start fresh demo', exact: true })
+    .click()
   await expect(page.locator('.club-intro')).toHaveText('16 / 16 players')
   await btn('Cup').click()
   await btn('Start Mini Cup').click()

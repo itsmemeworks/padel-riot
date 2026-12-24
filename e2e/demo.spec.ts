@@ -167,8 +167,11 @@ test('starting a different sample squad never announces historical badges', asyn
     localStorage.setItem(k, 'one-previous-badge')
     localStorage.setItem('riot:earned:live:p0', 'separate')
   }, key)
-  page.once('dialog', (d) => d.accept())
   await btn(page, 'Start fresh demo').click()
+  await page
+    .getByRole('alertdialog', { name: 'Start fresh demo' })
+    .getByRole('button', { name: 'Start fresh demo', exact: true })
+    .click()
   await expect(page.locator('.club-intro')).toHaveText('5 / 16 players')
   await expect.poll(() => page.evaluate((k) => localStorage.getItem(k), key)).toMatch(/^[^,]+,/)
   await expect(page.locator('.unlock-note')).toHaveCount(0)
@@ -180,8 +183,11 @@ test('demo organiser completes both Cup formats with sixteen people and can swit
 }) => {
   await page.goto('/#demo/settings')
   await page.getByLabel('Demo squad size').selectOption('16')
-  page.once('dialog', (d) => d.accept())
   await btn(page, 'Start fresh demo').click()
+  await page
+    .getByRole('alertdialog', { name: 'Start fresh demo' })
+    .getByRole('button', { name: 'Start fresh demo', exact: true })
+    .click()
   await expect(page.locator('.club-intro')).toHaveText('16 / 16 players')
   await btn(page, 'Squad').click()
   await btn(page, 'Organiser panel').click()
@@ -286,8 +292,11 @@ test('the grid supports keyboard selection and a second page of opponents', asyn
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/#demo/settings')
   await page.getByLabel('Demo squad size').selectOption('16')
-  page.once('dialog', (d) => d.accept())
   await btn(page, 'Start fresh demo').click()
+  await page
+    .getByRole('alertdialog', { name: 'Start fresh demo' })
+    .getByRole('button', { name: 'Start fresh demo', exact: true })
+    .click()
   await expect(page.locator('.club-intro')).toHaveText('16 / 16 players')
   await page.goto('/#demo/stats/rivals')
   await expect(page.locator('.heat-table tbody tr')).toHaveCount(16)

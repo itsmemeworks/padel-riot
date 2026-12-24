@@ -183,7 +183,6 @@ test('an organiser sends one private reconnect link that works in a fresh browse
     const fresh = await spare.newPage()
     await fresh.goto(link)
     await expect(fresh.getByRole('heading', { name: 'Recover access' })).toBeVisible()
-    fresh.on('dialog', (d) => d.accept())
     await fresh.locator('form button.primary').first().click()
     await expect(
       fresh.getByRole('heading', { name: 'Save your private link.', exact: true }),

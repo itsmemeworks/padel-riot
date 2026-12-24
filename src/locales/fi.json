@@ -2424,5 +2424,9 @@
   "Squad only. Left off share cards.": "Vain ryhmälle. Ei näy jaetuissa korteissa.",
   "Only the losing pair can post an excuse after the score is confirmed.": "Vain hävinnyt pari voi lähettää selityksen tuloksen vahvistamisen jälkeen.",
   "Keep it to six words and 48 characters.": "Enintään kuusi sanaa ja 48 merkkiä.",
-  "There’s already an excuse for this match.": "Ottelulle on jo selitys."
+  "There’s already an excuse for this match.": "Ottelulle on jo selitys.",
+  "Change time": "Vaihda aikaa",
+  "Give up my place": "Luovuta paikkani",
+  "Undo": "Kumoa",
+  "Reset demo": "Nollaa demo"
 }

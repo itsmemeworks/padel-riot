@@ -52,6 +52,10 @@ test('the losing pair can choose an excuse, see it on the result and in private 
     await fits(page)
     await podium.getByRole('button', { name: /View match/ }).click()
     await card.getByRole('button', { name: 'Remove message' }).click()
+    await page
+      .getByRole('alertdialog', { name: 'Remove message' })
+      .getByRole('button', { name: 'Remove message', exact: true })
+      .click()
     await expect(field).toBeVisible()
     await page.goto(s.paths + 'wrapped')
     await expect(page.locator('.wrapped-stage')).toBeVisible()

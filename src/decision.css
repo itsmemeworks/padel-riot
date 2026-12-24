@@ -1,0 +1,83 @@
+.decision {
+  width: min(430px, calc(100vw - 2 * var(--space-section)));
+  max-height: calc(100dvh - 2 * var(--space-xxl));
+  margin: auto;
+  padding: var(--space-xl);
+  border: 1px solid var(--edge);
+  border-radius: var(--r);
+  color: var(--fg);
+  background: var(--surface);
+  box-shadow: var(--shadow-floating) var(--color-black-a85);
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+.decision::backdrop {
+  background: color-mix(in srgb, var(--ink) 68%, transparent);
+}
+.decision[open] {
+  animation: feedback-in 0.15s ease-out;
+}
+.decision-symbol {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-tile);
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+  color: var(--red);
+  margin-bottom: var(--space-section);
+}
+.decision h2 {
+  margin: 0;
+  font-size: var(--type-display);
+  line-height: 1.25;
+}
+.decision p {
+  color: var(--muted);
+  margin: var(--space-inline) 0 0;
+}
+.decision-actions,
+.undo-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-inline);
+}
+.decision-actions {
+  justify-content: flex-end;
+  margin-top: var(--space-xl);
+}
+.decision-actions .btn,
+.undo-notice button {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+.decision-actions .btn.primary {
+  flex: 1 0 auto;
+}
+.undo-notice {
+  width: fit-content;
+  max-width: 94%;
+  margin: 0 auto var(--space-row);
+  padding: var(--space-xs) var(--space-inline) var(--space-xs) var(--space-section);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-tile);
+  background: var(--surface);
+  box-shadow: var(--shadow-floating) var(--color-black-a34);
+}
+.undo-notice b {
+  flex: 1 1 90px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 430px) {
+  .decision-actions .btn {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .decision[open] {
+    animation: none;
+  }
+}

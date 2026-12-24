@@ -9,7 +9,7 @@ import { PostFlag } from './Safety'
 import './excuses.css'
 
 export function MatchExcuse({ m }: { m: Game }) {
-  const { me, g, admin, now, busy, move } = useClub()
+  const { decide, me, g, admin, now, busy, move } = useClub()
   const [line, setLine] = useState('')
   if (!g.settings.chat) return null
   const post = m.messages?.find((p) => p.excuse && lostMatch(m, p.by, now))
@@ -32,8 +32,8 @@ export function MatchExcuse({ m }: { m: Game }) {
                 type="button"
                 aria-label={tr('Remove message')}
                 disabled={busy}
-                onClick={() => {
-                  if (confirm(tr('Remove this message for the squad?')))
+                onClick={async () => {
+                  if (await decide(tr('Remove message'), tr('Remove this message for the squad?')))
                     void move({ type: 'erase', game: m.id, message: post.id })
                 }}
               >

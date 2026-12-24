@@ -74,7 +74,6 @@ export async function players(browser: Browser, owner: Page, size: number) {
             })
       if (i !== 0) opened.push(p)
       await p.emulateMedia({ reducedMotion: 'reduce' })
-      p.on('dialog', (d) => d.accept())
       await p.goto(paths + part)
       return p
     }

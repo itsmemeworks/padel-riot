@@ -10,7 +10,7 @@ import { openPolls } from '../shared/schedule'
 import { courtHours, YourTime } from './TimeZone'
 
 function Proposal({ p }: { p: Poll }) {
-  const { me, g, busy, go, move, admin, base, demo } = useClub()
+  const { decide, me, g, busy, go, move, admin, base, demo } = useClub()
   const yes = active(g)
     .filter((x) => p.votes[x.id] === true)
     .map((x) => x.id)
@@ -70,8 +70,8 @@ function Proposal({ p }: { p: Poll }) {
           <button
             className="plain"
             disabled={busy}
-            onClick={() => {
-              if (confirm(tr('Close this availability check?')))
+            onClick={async () => {
+              if (await decide(tr('Close poll'), tr('Close this availability check?')))
                 void move({ type: 'closePoll', poll: p.id })
             }}
           >

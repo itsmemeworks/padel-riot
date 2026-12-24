@@ -70,7 +70,7 @@ function Reconnect({ id }: { id: string }) {
 }
 
 export function MemberControls() {
-  const { board, g, me, busy, demo, send, move } = useClub()
+  const { decide, offerUndo, board, g, me, busy, demo, send, move } = useClub()
   const others = active(g).filter((p) => p.id !== me)
   const [chosen, pick] = useState(others[0]?.id || '')
   const current = others.find((p) => p.id === chosen) || others[0]
@@ -111,16 +111,18 @@ export function MemberControls() {
               <button
                 className="btn soft"
                 disabled={busy}
-                onClick={() => {
+                onClick={async () => {
                   if (
-                    confirm(
+                    await decide(
+                      tr('Offer organiser role'),
                       tr(
                         'Offer the organiser role to {0}? If accepted, they control this squad and receive a fresh recovery link.',
                         current.name,
                       ),
                     )
                   )
-                    void send({ op: 'transfer', player: current.id }, tr('Handover offered'))
+                    if (await send({ op: 'transfer', player: current.id }))
+                      offerUndo({ type: 'handover', player: current.id })
                 }}
               >
                 {tr('Offer organiser role')}
@@ -134,9 +136,12 @@ export function MemberControls() {
           <button
             className="plain danger"
             disabled={busy}
-            onClick={() => {
+            onClick={async () => {
               if (
-                confirm(tr('Remove {0} from the squad? Their past results will remain.', current.name))
+                await decide(
+                  tr('Remove {0}', current.name),
+                  tr('Remove {0} from the squad? Their past results will remain.', current.name),
+                )
               )
                 void move({ type: 'retire', player: current.id }, tr('Member removed'))
             }}

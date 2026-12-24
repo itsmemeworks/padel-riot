@@ -43,7 +43,8 @@ import {
   MailPlus,
 } from 'lucide-react'
 import { noticeText, active, player, history, confirmed, type RecordOfDraw } from './display.js'
-import { Session, useClub, type AppState, type ClubProps } from './context'
+import { useDecision, UndoNotice } from './Decision'
+import { Session, useClub, type Reversal, type AppState, type ClubProps } from './context'
 import { SquadMark, SquadStyle } from './SquadStyle'
 import { Avatar, Select, stash } from './ui.js'
 import { Draw, enableSound, ping } from './Draw'
@@ -406,6 +407,8 @@ export default function Club(props: ClubProps) {
     { group: g, me, now } = board,
     admin = g.owner === me
   const dark = useTheme()
+  const { decide, question } = useDecision(JSON.stringify([g.id, me, path]))
+  const [undo, offerUndo] = useState<Reversal>()
   // Keep the recovery reminder off the entire first visit, including the
   // first trip Home after a reply. A new page load starts the next visit.
   const [arriving] = useState(path === 'start')
@@ -522,6 +525,7 @@ export default function Club(props: ClubProps) {
     try {
       if (receipt.current) await receipt.current
       const reply = await run(body)
+      offerUndo(undefined)
       if (reply.signedOut && !props.demo) pruneDrafts(g.id)
       const action = body.op === 'action' ? (body.action as Action) : undefined
       const cue = action && actionCue(action)
@@ -582,6 +586,8 @@ export default function Club(props: ClubProps) {
   }, [board.revision])
   const ctx: AppState = {
     ...props,
+    decide,
+    offerUndo,
     ...preferences,
     dark,
     voices,
@@ -615,26 +621,69 @@ export default function Club(props: ClubProps) {
     if (finish.game) setMsg((previous) => (previous?.bad ? previous : undefined))
   }, [finish.game?.id])
   const unseen = g.notices.filter((n) => !n.read.includes(me)).length
-  const feedback = msg && !finish.game && (
-    <div role={msg.bad ? 'alert' : 'status'}>
-      <button
-        type="button"
-        className={'toast' + (msg.bad ? ' bad' : '')}
-        onClick={() => setMsg(undefined)}
-        aria-label={msg.s + ' · ' + tr('Close')}
-      >
-        {msg.bad ? <CircleAlert aria-hidden="true" /> : <Check aria-hidden="true" />}
-        {msg.s}
-        <X size={16} aria-hidden="true" />
-      </button>
-    </div>
-  )
+  // A reversal is only valid for the change we made. Never replace a
+  // newer squad style or withdraw a different handover.
+  useEffect(() => {
+    if (!undo) return
+    if (
+      !admin ||
+      (undo.type === 'style'
+        ? g.styleAt !== undo.action.stamp || g.name !== undo.action.original
+        : board.handover?.to !== undo.player)
+    )
+      offerUndo(undefined)
+  }, [admin, undo, g.styleAt, g.name, board.handover?.to])
+  const cancelUndo = () => {
+    setMsg(undefined)
+    offerUndo(undefined)
+    props.resetUndo?.discard()
+  }
+  const revert = async () => {
+    if (busy) return
+    if (props.resetUndo) props.resetUndo.restore()
+    else if (undo?.type === 'style') await move(undo.action, tr('Squad style saved'))
+    else if (undo?.type === 'handover' && board.handover?.to === undo.player)
+      await send({ op: 'cancel', kind: 'handover' }, tr('Offer cancelled'))
+    offerUndo(undefined)
+  }
+  const feedback =
+    !finish.game && (undo || props.resetUndo) && !msg?.bad ? (
+      <UndoNotice
+        label={
+          props.resetUndo
+            ? tr('Fresh demo ready')
+            : undo?.type === 'style'
+              ? tr('Squad style reset')
+              : tr('Handover offered')
+        }
+        undo={revert}
+        close={cancelUndo}
+        disabled={busy}
+      />
+    ) : (
+      msg &&
+      !finish.game && (
+        <div role={msg.bad ? 'alert' : 'status'}>
+          <button
+            type="button"
+            className={'toast' + (msg.bad ? ' bad' : '')}
+            onClick={() => setMsg(undefined)}
+            aria-label={msg.s + ' · ' + tr('Close')}
+          >
+            {msg.bad ? <CircleAlert aria-hidden="true" /> : <Check aria-hidden="true" />}
+            {msg.s}
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )
+    )
   return (
     <Session.Provider value={ctx}>
       <div
         data-palette={g.style?.palette}
         className={'app club ' + (dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
       >
+        {question}
         {section === 'kickoff' && admin && !demo ? (
           <Kickoff feedback={feedback} />
         ) : (
@@ -698,8 +747,8 @@ export default function Club(props: ClubProps) {
                     className="plain"
                     aria-label={tr('Reset')}
                     title={tr('Reset')}
-                    onClick={() => {
-                      if (confirm(tr('Reset the demo to its original matches?')))
+                    onClick={async () => {
+                      if (await decide(tr('Reset demo'), tr('Reset the demo to its original matches?')))
                         demo('reset', String(Math.max(4, active(g).length)))
                     }}
                   >

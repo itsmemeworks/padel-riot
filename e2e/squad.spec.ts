@@ -207,8 +207,11 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
     await laptop.goto(await member.getByLabel('Keep private').inputValue())
     await button(laptop, 'Link this device').click()
     await expect(laptop.getByText('Ready, Sky?')).toBeVisible()
-    member.once('dialog', (d) => d.accept())
     await button(member, 'Sign out this device').click()
+    await member
+      .getByRole('alertdialog', { name: 'Sign out this device' })
+      .getByRole('button', { name: 'Sign out this device', exact: true })
+      .click()
     await expect(laptop.getByText('Access has ended')).toBeVisible()
     await button(member, 'Back').click()
     await expect(member.getByRole('heading', { name: 'My account' })).toBeVisible()
