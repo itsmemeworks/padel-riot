@@ -56,6 +56,44 @@
   text-align: center;
   gap: calc(var(--space-xs) * 2.25);
 }
+.send-score {
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.send-score.ready {
+  position: sticky;
+  z-index: 3;
+  bottom: var(--space-md);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-group);
+  padding: var(--space-sm);
+  grid-template-columns: repeat(auto-fit, minmax(min(144px, 100%), 1fr));
+  align-items: center;
+}
+.send-score .btn {
+  white-space: normal;
+  min-width: 0;
+  padding-inline: var(--space-sm);
+}
+.score-readback span {
+  display: inline-block;
+  white-space: nowrap;
+}
+.score-readback {
+  text-align: center;
+  text-wrap: balance;
+  font-size: max(var(--type-floor), var(--type-label));
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.4;
+}
+@media (max-width: 900px) {
+  .send-score.ready {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
 .set-edit {
   container-type: inline-size;
   padding-top: calc(var(--space-xs) * 3.75);
