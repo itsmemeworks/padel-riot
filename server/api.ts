@@ -41,6 +41,7 @@ import {
   type RequestInfo,
 } from '../shared/model.js'
 import { proofData, respond as withdraw } from '../shared/rotation.js'
+import { visibleExcuse } from '../shared/excuses.js'
 import { openWindows, removeFromPolls } from '../shared/windows.js'
 import { activeConcerns, safePost } from '../shared/safety.js'
 import {
@@ -517,6 +518,17 @@ async function currentView(
       : await loadView(rt.store, s, u, row.rev, at)
     if (rt.publicBeta) s.group.settings.capacity = 0
     const result = snapshot(s, hash, row.rev, at, rt, view)
+    const wrapped = !rt.renderNative && u.searchParams.get('focus') === 'wrapped'
+    if (result.board && (wrapped || (rt.renderNative && u.searchParams.get('stats') === '1'))) {
+      if (wrapped) result.board.detail = 'wrapped'
+      const { me } = result.board
+      result.board.excuses = s.group.settings.chat
+        ? (await rt.store.excuses(id)).flatMap((row) => {
+            const line = visibleExcuse(s.group, me, JSON.parse(row.game), JSON.parse(row.post), at)
+            return line ? [line] : []
+          })
+        : []
+    }
     if (rt.covered && result.board) {
       const { me, group } = result.board
       const focus = u.searchParams.get('focus')

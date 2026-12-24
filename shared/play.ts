@@ -48,6 +48,7 @@ import {
   windowResults,
 } from './windows.js'
 import { conflict, openPolls, otherCourt } from './schedule.js'
+import { lostMatch, shortExcuse } from './excuses.js'
 import { blocked, privateView, flag, activeConcerns, safePost } from './safety.js'
 import type { Action } from './schema.js'
 export function message(key: string, ...values: NoticeText['values']): NoticeText {
@@ -1000,6 +1001,14 @@ export function change(
       requireOK(safePost(a.text), 'Check your message for private links or abusive language.')
       requireOK(g.settings.chat, 'Chat is turned off.')
       m.messages ??= []
+      if (a.excuse) {
+        requireOK(
+          lostMatch(m, me, at),
+          'Only the losing pair can post an excuse after the score is confirmed.',
+        )
+        requireOK(!a.replyTo && shortExcuse(a.text), 'Keep it to six words and 48 characters.')
+        requireOK(!m.messages.some((p) => p.excuse), 'There’s already an excuse for this match.')
+      }
       if (a.replyTo) {
         requireOK(
           m.messages.some((p) => p.id === a.replyTo && !blocked(g, p.by, me)),
@@ -1011,6 +1020,7 @@ export function change(
         at,
         by: me,
         text: a.text,
+        ...(a.excuse ? { excuse: true as const } : {}),
         ...(a.replyTo ? { replyTo: a.replyTo } : {}),
       })
       while (m.messages.length > 60) dropPost(m, m.messages[0].id)

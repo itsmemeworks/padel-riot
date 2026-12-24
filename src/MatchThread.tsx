@@ -60,6 +60,7 @@ function Post({
         </div>
         <div className="bubble">
           {post.replyTo !== undefined && <Quote m={m} id={post.replyTo} />}
+          {post.excuse && <small className="excuse-label">{tr('Excuse of the night')}</small>}
           <span>{messageText(g, post)}</span>
         </div>
         <MessageTools post={post} m={m} open={open} toggle={toggle} reply={reply} />

@@ -1,3 +1,4 @@
+import { MatchExcuse } from './Excuses'
 import { ReplyStep } from './AfterReply'
 import { CupResult } from './CupDecisions'
 import { RunWatch } from './RunWatch'
@@ -403,6 +404,7 @@ export function Match({ m }: { m: Game; tab?: string }) {
           ) : (
             <>
               {(m.score || m.starts <= now) && <Review m={m} />}
+              <MatchExcuse m={m} key={m.id} />
               {m.cup && m.score && (
                 <CupResult m={m} key={m.id + ':' + round(m) + ':' + m.review?.acceptedAt} />
               )}

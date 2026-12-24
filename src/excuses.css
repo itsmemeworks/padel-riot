@@ -1,0 +1,66 @@
+.match-excuse h2,
+.wrapped-excuses h2,
+.excuse-picks,
+.excuse-by,
+.wrapped-excuses article > button:last-child,
+.wrapped-excuses article small {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.match-excuse h2 svg,
+.wrapped-excuses h2 svg,
+.excuse-label {
+  color: var(--pop);
+  flex: none;
+}
+.excuse-label {
+  display: block;
+  margin-bottom: var(--space-xs);
+  font-weight: 700;
+}
+.excuse-picks {
+  flex-wrap: wrap;
+}
+.excuse-picks button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--pop);
+}
+.excuse-picks button,
+.excuse-by button,
+.wrapped-excuses article button {
+  min-height: 44px;
+}
+.excuse-by button {
+  min-width: 44px;
+}
+.excuse-by :first-child {
+  margin-right: auto;
+}
+.match-excuse blockquote,
+.wrapped-excuses article > button:last-child span {
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--type-body);
+  overflow-wrap: anywhere;
+}
+.match-excuse blockquote {
+  font-size: var(--type-heading);
+}
+.wrapped-excuses article {
+  border-top: 1px solid var(--edge);
+  padding-top: var(--space-sm);
+}
+.wrapped-excuses article > button:last-child {
+  width: 100%;
+  text-align: start;
+}
+.wrapped-excuses article > button:last-child span {
+  margin-right: auto;
+}
+.wrapped-excuses article > button:last-child svg {
+  flex: none;
+  color: var(--pop);
+}
+.wrapped-excuses article > button:last-child:hover {
+  color: var(--pop);
+}

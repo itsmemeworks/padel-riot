@@ -97,6 +97,7 @@ export type RecordOfDraw = {
 // Quotes reference another entry in this same bounded thread. Never retain a
 // second copy of a player's text or photo. An empty id means unavailable.
 export type ChatPost = {
+  excuse?: true
   id: ID
   at: number
   by: ID
@@ -236,6 +237,8 @@ export const archiveSize = (s: Space) =>
   s.gameBytes + s.chatBytes + s.photoBytes + s.receiptBytes + (s.styleBytes ?? 0)
 export type Passes = { mine: boolean; ready: Record<ID, number> }
 export type Board = {
+  // Requested only by Wrapped. Never part of a squad header or share card.
+  excuses?: { game: ID; by: ID; at: number; text: string; reactions: number }[]
   hasBackup?: boolean
   recoveryReminder?: ID
   passes?: Passes

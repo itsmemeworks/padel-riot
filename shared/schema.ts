@@ -159,7 +159,15 @@ export const move = z.discriminatedUnion('type', [
   z
     .object({ type: z.literal('react'), ...game, message: id.optional(), emoji: z.string().max(24) })
     .strict(),
-  z.object({ type: z.literal('post'), ...game, text: clean(300), replyTo: id.optional() }).strict(),
+  z
+    .object({
+      type: z.literal('post'),
+      ...game,
+      text: clean(300),
+      replyTo: id.optional(),
+      excuse: z.literal(true).optional(),
+    })
+    .strict(),
   z.object({ type: z.literal('erase'), ...game, message: id }).strict(),
   z.object({ type: z.literal('block'), player: id, blocked: z.boolean() }).strict(),
   z.object({ type: z.literal('muteChat'), muted: z.boolean() }).strict(),

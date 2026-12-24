@@ -1,4 +1,5 @@
 import { active, confirmed, localTime, name, names, type Board, type Game } from '../shared/model.js'
+import { recapExcuses } from '../shared/excuses.js'
 import { cupStory, seasons } from '../shared/cup-race.js'
 import { cupGames, cupLength, currentCup } from '../shared/rotation.js'
 import {
@@ -15,15 +16,16 @@ import {
   type Stats,
 } from '../shared/stats.js'
 
-// Only the Stats tab requests these projections. Return numbers, never the
-// original match objects, pending scores or another player's sealed pick.
+// Only the Stats tab requests these summaries and opted-in recap lines.
+// Never send whole matches, pending scores or another player's sealed pick.
 export function insights(
-  { group: g, now, me }: Board,
+  board: Board,
   done: Game[],
   table: Stats[],
   pairs: ReturnType<typeof duos>,
   cupId?: string,
 ) {
+  const { group: g, now, me } = board
   const people = active(g)
   const rivals = table.flatMap((a, i) =>
     table.slice(i + 1).map((b) => {
@@ -137,6 +139,7 @@ export function insights(
   return {
     rivals,
     wraps,
+    excuses: recapExcuses(board, done),
     picks: tips(people, done),
     reserve: tips(people, done, true),
     badges: targets(g, me, now),

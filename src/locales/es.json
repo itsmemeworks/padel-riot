@@ -2413,5 +2413,16 @@
   "Waiting for one of the four to post the score. No pressure.": "Falta que uno de los cuatro suba el resultado. Sin presión.",
   "Check the CSV quotes and separators.": "Revisa las comillas y los separadores del CSV.",
   "Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.": "También puedes usar CSV de Excel con comas o punto y coma. Leemos 04/05/2026 como 4 de mayo.",
-  "Eight polls are open. Close one before starting another.": "Hay ocho encuestas abiertas. Cierra una antes de crear otra."
+  "Eight polls are open. Close one before starting another.": "Hay ocho encuestas abiertas. Cierra una antes de crear otra.",
+  "Excuse of the night": "Excusa de la noche",
+  "Six words. Goes in match chat and Wrapped.": "Seis palabras. Saldrá en el chat del partido y en Wrapped.",
+  "The glass moved.": "Se movió el cristal.",
+  "Windy indoors.": "Hacía viento en la pista cubierta.",
+  "Wrong shoes.": "Me equivoqué de zapatillas.",
+  "Post excuse": "Publicar excusa",
+  "Best excuses": "Las mejores excusas",
+  "Squad only. Left off share cards.": "Solo para el grupo. No sale en las tarjetas compartidas.",
+  "Only the losing pair can post an excuse after the score is confirmed.": "Solo la pareja que perdió puede publicar una excusa tras confirmar el resultado.",
+  "Keep it to six words and 48 characters.": "Máximo seis palabras y 48 caracteres.",
+  "There’s already an excuse for this match.": "Ya hay una excusa para este partido."
 }
