@@ -1,3 +1,4 @@
+import { parseScore } from '../shared/csv.js'
 import { version } from '../shared/release.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -148,5 +149,89 @@ test('Host discovery, demo and registration are separate from cookies', async ()
     assert.equal((await call(rt, 'config', '', {})).status, 405)
   } finally {
     db.close()
+  }
+})
+
+test('only the organiser sees the expiry of a member link, never its secret, on mobile', async () => {
+  const h = make()
+  try {
+    const { admin, members, group } = await h.squad(4)
+    const player = (await members[1].get()).board!.me
+    const request = { op: 'reconnect', group, player }
+    const key = admin.mobileHeader(group)
+    const { reconnect } = (await call(h.rt, 'mobile', key, request)).value
+    assert.ok(reconnect.value)
+    const path = 'mobile?group=' + group
+    const read = async () => (await call(h.rt, path + '&lens=1', key)).value.club
+    const club = await read()
+    assert.deepEqual(club.reconnectUntil, { [player]: reconnect.until })
+    assert(!JSON.stringify(club).includes(reconnect.value))
+    assert.equal((await call(h.rt, path, key)).value.club.reconnectUntil, undefined)
+    const member = members[1].mobileHeader(group)
+    const response = await call(h.rt, path + '&lens=1', member, undefined, 'Android')
+    assert.equal(response.value.club.reconnectUntil, undefined)
+    await call(h.rt, 'mobile', key, { ...request, cancel: true })
+    assert.deepEqual((await read()).reconnectUntil, {})
+  } finally {
+    h.db.close()
+  }
+})
+
+test('mobile Cup controls follow the organiser and the fixture, decisions remain in the season', async () => {
+  const h = make()
+  try {
+    const { admin, members, group } = await h.squad(4)
+    await admin.act({ type: 'cup', title: 'Midwinter', format: 'mini' })
+    const booking = {
+      day: '2026-11-05',
+      time: '11:00',
+      minutes: 60,
+      venue: 'The club',
+      court: '1',
+      link: '',
+      timeZone: 'Europe/London',
+    }
+    const game = (await admin.act({ type: 'book', booking })).game!
+    for (const p of members) await p.act({ type: 'answer', game, yes: true })
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: false })
+    await admin.act({ type: 'pair', game })
+    const read = async (member = admin, extra = '&lens=1&focus=' + game) =>
+      (
+        await call(
+          h.rt,
+          'mobile?group=' + group + '&stats=1' + extra,
+          member.mobileHeader(group),
+          undefined,
+          'Android',
+        )
+      ).value.club
+    assert.equal((await read()).matches[0].cupAction, 'move')
+    assert.equal((await read(members[1])).matches[0].cupAction, undefined)
+    assert.equal((await read(admin, '&lens=1')).matches[0].cupAction, undefined)
+    assert.equal((await read(admin, '&focus=' + game)).matches[0].cupAction, undefined)
+    h.advance(3600000)
+    await members[1].act({ type: 'score', game, score: parseScore('6-2 6-3') })
+    const first = (await read()).matches[0]
+    const proposal = parseScore('2-6 3-6')
+    await members[2].act({ type: 'suggest', game, round: first.round, score: proposal })
+    const scored = (await read()).matches[0]
+    assert.deepEqual(scored.cupProposal, proposal)
+    assert.equal((await read(members[2])).matches[0].cupProposal, undefined)
+    assert.equal(scored.cupAction, 'settle')
+    await admin.act({ type: 'resolveCup', game, round: scored.round, score: parseScore('2-6 3-6') })
+    const member = await read(members[2])
+    const details = member.matches[0]
+    assert.equal(details.cupAction, undefined)
+    assert.equal(details.cupDecisions[0].challenge, '2–6  3–6')
+    assert.equal((await read()).matches[0].cupProposal, undefined)
+    assert.equal(details.cupDecisions[0].after, '2–6  3–6')
+    assert.deepEqual(member.stats.cup.decisions, details.cupDecisions)
+    await admin.act({ type: 'resolveCup', game, round: details.round, score: null })
+    const history = (await read(members[2], '&lens=1')).stats.cup.decisions
+    assert.equal(history.length, 2)
+    assert.equal(history[1].before, '2–6  3–6')
+    assert.equal(history[1].after, undefined)
+  } finally {
+    h.db.close()
   }
 })
