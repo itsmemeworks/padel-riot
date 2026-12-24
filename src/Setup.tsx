@@ -601,7 +601,8 @@ export function FinishSetup({
   }
   return (
     <details className="card finish-setup">
-      <summary>
+      {/* The new invite expands above this row. Avoid a tap landing mid-move. */}
+      <summary inert={busy}>
         <Settings2 aria-hidden="true" />
         <span>
           <b>{tr('Finish setting up')}</b>

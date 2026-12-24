@@ -677,12 +677,11 @@
 .pop {
   color: var(--pop);
 }
+.club:has(.toast) {
+  overflow-anchor: none;
+}
 .app .toast {
-  position: fixed;
-  z-index: 60;
-  bottom: max(27px, env(safe-area-inset-bottom));
-  left: 50%;
-  translate: -50% 0;
+  margin: 0 auto var(--space-row);
   background: var(--lime);
   color: var(--ink);
   font-size: max(var(--type-floor), calc(var(--type-body) * 0.94));
@@ -695,7 +694,12 @@
   width: max-content;
   border-radius: calc(var(--radius-xs) * 3.75);
   box-shadow: var(--shadow-floating) var(--color-black-a85);
-  animation: inUp 0.24s;
+  animation: feedback-in 0.16s ease-out;
+}
+@keyframes feedback-in {
+  from {
+    opacity: 0;
+  }
 }
 .app .toast.bad {
   background: var(--frame-bad-fill);

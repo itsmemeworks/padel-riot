@@ -71,6 +71,7 @@ import {
   CarryLeague,
 } from './Season'
 import { Replay } from './Replay'
+import { FirstMatch } from './FirstMatch'
 import { RivalryGrid } from './Rivalries'
 import { Page } from './Club'
 import { Table, Result } from './Home'
@@ -987,6 +988,14 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
             ? tr('90 days')
             : chosen
   const games = selectPeriod(g, chosen, now, canPreview && preview)
+  if (!id && tab !== 'picks' && !g.games.some((m) => !m.cancelled && m.score)) {
+    const open = upcoming(g)
+    return (
+      <Page title={tr('Stats')} back={false}>
+        <FirstMatch match={open.find((m) => m.starts >= now) ?? open.at(-1)} />
+      </Page>
+    )
+  }
   const show = tab === 'teams' ? 'rivals' : tab === 'carry' ? 'pairs' : tab
   const reviews = games.filter((m) => !confirmed(m, now)).length
   const members = g.players.filter((p) => !p.retired || games.some((m) => m.slots.includes(p.id)))

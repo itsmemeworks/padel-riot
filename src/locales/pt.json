@@ -2393,5 +2393,11 @@
   "{0} in, {1} out": "{0} sim, {1} não",
   "New match": "Novo jogo",
   "Get alerts for bookings, team draws and scores to check. Replies stay in your inbox. Alerts may appear on your lock screen.": "Recebe alertas de reservas, sorteios de duplas e resultados a verificar. As respostas ficam na caixa de entrada. Os alertas podem aparecer no ecrã bloqueado.",
+  "Yours starts after one match.": "O teu começa após o primeiro jogo.",
+  "Get four on court.": "Quatro em campo!",
+  "{0} can invite the rest.": "{0} pode convidar os restantes.",
+  "Your first match": "O teu primeiro jogo",
+  "Invite {0} more": "Convida mais {0}",
+  "Invite one more": "Convida mais uma pessoa",
   "Usage preference saved": "Preferência de utilização guardada"
 }
