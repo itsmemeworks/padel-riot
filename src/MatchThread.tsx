@@ -85,8 +85,50 @@ export function MatchChat({ m, review }: { m: Game; review?: string }) {
         </div>
       </Page>
     )
-  return <Thread m={m} review={review} />
+  return <Thread key={m.id} m={m} review={review} />
 }
+// Give assistive technology only the new lines. The visible history also
+// changes on receipts, reactions and quote updates, none of which are speech.
+function Arrivals({ m }: { m: Game }) {
+  const { g, me } = useClub()
+  const previous = useRef<Set<string> | undefined>(undefined)
+  const [ids, announce] = useState<string[]>([])
+  const posts = m.messages
+  useEffect(() => {
+    // The match summary can arrive before its chat history.
+    if (!posts && m.messageCount) return
+    const before = previous.current
+    const list = posts || []
+    previous.current = new Set(list.map((post) => post.id))
+    if (!before || document.hidden) return
+    const added = list.filter((post) => post.by !== me && !before.has(post.id))
+    if (added.length) announce(added.map((post) => post.id))
+  }, [posts, m.messageCount, me])
+  useEffect(() => {
+    if (!ids.length) return
+    const timer = setTimeout(() => announce([]), 15000)
+    return () => clearTimeout(timer)
+  }, [ids])
+  return (
+    <div
+      role="log"
+      className="sr"
+      aria-label={tr('Match chat')}
+      aria-live="polite"
+      aria-relevant="additions"
+      aria-atomic="false"
+    >
+      {posts
+        ?.filter((post) => ids.includes(post.id))
+        .map((post) => (
+          <div key={post.id}>
+            {names(g, [post.by])} · {messageText(g, post)}
+          </div>
+        ))}
+    </div>
+  )
+}
+
 function Thread({ m, review }: { m: Game; review?: string }) {
   const { me, g, move, busy, go } = useClub()
   const [text, set] = useState('')
@@ -145,6 +187,7 @@ function Thread({ m, review }: { m: Game; review?: string }) {
     >
       <div className="split">
         <section className="card thread">
+          <Arrivals m={m} />
           <div
             className="convo"
             ref={listEl}
