@@ -279,7 +279,7 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
             )}
           </>
         ) : (
-          <PlayerPage id={id} games={games} entry={record(games, id)} />
+          <PlayerPage id={id} games={games} entry={record(games, id)} period={chosen} />
         )}
       </Page>
     </StatsScope.Provider>

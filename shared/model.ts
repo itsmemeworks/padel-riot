@@ -239,6 +239,8 @@ export const archiveSize = (s: Space) =>
   s.gameBytes + s.chatBytes + s.photoBytes + s.receiptBytes + (s.styleBytes ?? 0)
 export type Passes = { mine: boolean; ready: Record<ID, number> }
 export type Board = {
+  // Profile totals by player and period. Never send the archived replies.
+  away?: Record<ID, Record<string, number>>
   // Requested only by Wrapped. Never part of a squad header or share card.
   excuses?: { game: ID; by: ID; at: number; text: string; reactions: number }[]
   hasBackup?: boolean

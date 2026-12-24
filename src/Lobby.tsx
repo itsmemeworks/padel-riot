@@ -375,6 +375,9 @@ function Live({ id, path }: { id: string; path: string }) {
       : path.startsWith('player/')
         ? board?.detail
         : /^(?:match|chat|receipts|edit)\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
+  const profile = /^player\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
+  const currentProfile = useRef(profile)
+  currentProfile.current = profile
   const currentFocus = useRef(focus)
   currentFocus.current = focus
   const [loading, loaded] = useState<[number, number]>()
@@ -465,6 +468,7 @@ function Live({ id, path }: { id: string; path: string }) {
           (n, total) => {
             if (!signal.aborted && live && !ref.current) loaded([n, total])
           },
+          profile,
         )
         if (!live || signal.aborted) return
         if (
@@ -478,6 +482,9 @@ function Live({ id, path }: { id: string; path: string }) {
             false,
             signal,
             Date.now() + delta.current,
+            undefined,
+            undefined,
+            profile,
           )
           if (live && !signal.aborted) receive(reveal, generation)
         } else receive(r, generation, before)
@@ -512,7 +519,7 @@ function Live({ id, path }: { id: string; path: string }) {
       window.removeEventListener('pageshow', restart)
       document.removeEventListener('visibilitychange', restart)
     }
-  }, [id, focus, retry, receive, revoked])
+  }, [id, focus, profile, retry, receive, revoked])
   const run: Run = async (body) => {
     try {
       const kind = body.op === 'action' ? (body.action as { type?: string })?.type : undefined
@@ -554,6 +561,9 @@ function Live({ id, path }: { id: string; path: string }) {
             false,
             undefined,
             Date.now() + delta.current,
+            undefined,
+            undefined,
+            currentProfile.current,
           ),
           generation,
         )

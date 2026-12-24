@@ -442,6 +442,7 @@ function snapshot(
     latestDraw:
       s.archive?.latestDraw && now - s.archive.latestDraw.at < 9000 ? s.archive.latestDraw : undefined,
     detail: view.detail,
+    away: view.away,
     pending: owner
       ? s.requests
           .filter((r) => r.until > now)

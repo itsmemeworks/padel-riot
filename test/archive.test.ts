@@ -1,3 +1,6 @@
+import { view } from '../server/mobile.js'
+import { loadForNative } from '../server/archive.js'
+import { parseScore } from '../shared/csv.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { make } from './host.js'
@@ -279,4 +282,50 @@ test('Expanding the demo preserves bookings, works once and never changes a live
   const copy = structuredClone(initial)
   addDecade(initial, at)
   assert.deepEqual(initial, copy)
+})
+
+test('player and native profiles count declined games without returning stripped replies', async () => {
+  const { squad, rt, advance, db } = make()
+  try {
+    const { group, admin, members } = await squad(5)
+    for (const day of ['2026-11-05', '2026-11-06']) {
+      const game = (
+        await admin.act({
+          type: 'book',
+          booking: { day, time: '19:00', minutes: 90, link: '', court: '1', venue: 'North' },
+        })
+      ).game!
+      for (const [i, p] of members.entries()) await p.act({ type: 'answer', game, yes: i !== 4 })
+      await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+      await admin.act({ type: 'pair', game })
+      advance(11 * 3600_000)
+      await admin.act({ type: 'score', game, score: parseScore('6-1 6-4') })
+      advance(13 * 3600_000)
+    }
+    const board = (await members[4].get()).board!
+    const who = board.me
+    const page = (await admin.hit(undefined, '?group=' + group + '&sync=2&visits=' + who)).board!
+    assert.ok(page.group.games.every((m) => Object.keys(m.answers).length === 0))
+    assert.equal(page.away?.[who]?.all, 2)
+    assert.equal(page.away?.[who]?.['30'], 2)
+    assert.deepEqual(Object.keys(page.away!), [who])
+    assert.equal((await admin.hit(undefined, '?group=' + group + '&sync=2')).board?.away, undefined)
+    const projection = await loadForNative(
+      rt.store,
+      board.group,
+      new URL('https://example.test/?stats=1'),
+      board.now,
+    )
+    assert.ok(board.group.games.every((m) => Object.keys(m.answers).length === 0))
+    const season = view({ ...board, ...projection }, 0, 24, true, true).season!
+    assert.equal(season.visits.all[season.roster.findIndex((p) => p.id === who)].away, 2)
+    advance(31 * 86400000)
+    const fresh = (
+      await admin.hit(undefined, '?group=' + group + '&sync=2&after=' + page.revision + '&visits=' + who)
+    ).board!
+    assert.equal(fresh.away?.[who]?.['30'], 0)
+    assert.equal(fresh.away?.[who]?.all, 2)
+  } finally {
+    db.close()
+  }
 })

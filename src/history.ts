@@ -15,10 +15,12 @@ export async function readClub(
   serverNow = Date.now(),
   get: (query: string) => Promise<Reply> = (q) => request(undefined, q, signal),
   progress?: (loaded: number, total: number) => void,
+  visits?: string,
 ): Promise<Reply> {
   const after = previous?.revision ?? 0
   const args = new URLSearchParams({ group, sync: '2', after: String(after) })
   if (focus) args.set('focus', focus)
+  if (visits) args.set('visits', visits)
   if (wait && after) {
     args.set('wait', '1')
     args.set('rev', String(after))

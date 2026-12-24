@@ -1,6 +1,7 @@
 import { assignColours } from '../shared/avatars.js'
 import {
   type Group,
+  type Board,
   type Game,
   type Space,
   type RecordOfDraw,
@@ -12,6 +13,8 @@ import {
   courtBooking,
   playtomicKey,
 } from '../shared/model.js'
+import { selectPeriod, type Period } from '../shared/stats.js'
+import { attendance } from '../shared/season.js'
 import { editedBooking } from '../shared/play.js'
 import type { Turn } from '../shared/rotation.js'
 import type { Action } from '../shared/schema.js'
@@ -379,8 +382,22 @@ export function incremental(u: URL) {
   return u.searchParams.get('sync') === '2'
 }
 export type Projection = {
+  away?: Board['away']
   sync?: Reply['sync']
   detail?: string
+}
+// Compute after authenticating a player profile, before dropping replies.
+// This is a transient response, not a persisted counter that can drift when
+// a score changes, two courts share a session or a result is removed.
+function awayTotals(g: Group, at: number, players: string[]) {
+  const totals: NonNullable<Board['away']> = Object.fromEntries(players.map((id) => [id, {}]))
+  const years = new Set(g.games.filter((m) => confirmed(m, at)).map((m) => m.day.slice(0, 4)))
+  const ranges: Period[] = ['all', 'year', '30', '90', ...(Array.from(years) as Period[])]
+  for (const range of ranges) {
+    const games = selectPeriod(g, range, at)
+    for (const id of players) totals[id][range] = attendance(games, id).away
+  }
+  return totals
 }
 // Native clients need the all-time table plus a short page of results.
 // Load compact match summaries in bounded SQL batches, without paying for
@@ -394,6 +411,14 @@ export async function loadForNative(store: Store, g: Group, u: URL, at: number):
   if (detail) {
     await Promise.all([attach(store, g, 'draws', detail), attach(store, g, 'chats', detail)])
   }
+  const away =
+    u.searchParams.get('stats') === '1'
+      ? awayTotals(
+          g,
+          at,
+          g.players.map((p) => p.id),
+        )
+      : undefined
   for (const m of g.games) {
     if (m.id !== detail && confirmed(m, at)) {
       m.answers = {}
@@ -401,7 +426,7 @@ export async function loadForNative(store: Store, g: Group, u: URL, at: number):
       m.reactions = {}
     }
   }
-  return { detail }
+  return { detail, away }
 }
 // Every page is authorised against the current session. A write moves its
 // fixture forward in (revision, id) order. The client merges by id so a
@@ -470,6 +495,12 @@ export async function loadView(
       if (row) g.games.push(unpack(row))
     }
   }
+  const profile = p.get('visits')
+  let away: Board['away']
+  if (!more && profile && g.players.some((p) => p.id === profile)) {
+    const whole = !from && !after ? g.games : await allMatches(store, g.id)
+    away = awayTotals({ ...g, games: whole }, at, [profile])
+  }
   for (const m of g.games)
     if (confirmed(m, at) && m.id !== detail) {
       m.answers = {}
@@ -478,6 +509,7 @@ export async function loadView(
     }
   return {
     detail,
+    away,
     sync: {
       after,
       photos: includePhotos,
