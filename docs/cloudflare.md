@@ -4,7 +4,7 @@
 
 Only the organiser needs Cloudflare. Your friends just need a link and a nickname. One installation runs one squad of 4–16 players, with your chosen time zone for bookings.
 
-**[Try the organiser setup](https://padelriot.app/#install/practice)** with fictional players. No invites go out. **Back to setup** takes you to the Cloudflare installer. From the demo, you can also practise under **Squad → Admin → Try organiser setup**.
+**[Try the organiser setup](https://padelriot.app/#install/practice)** with fictional players. No invites go out. **Back to setup** takes you to the Cloudflare installer. From the demo, you can also practise under **Squad → Organiser panel → Try organiser setup**.
 
 ![Practice invitation and optional settings alongside the Tuesday Smashers squad pass.](screens/setup.png)
 

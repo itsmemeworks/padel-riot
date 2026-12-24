@@ -4,11 +4,11 @@ Open **Matches → Results**. Pick any year and player, sort oldest first or jum
 
 After a CSV import you’ll see just the matches you added, even if they’re several years apart. Use **Show all results** to return to the full archive. Duplicate bookings stop the whole batch so you can correct the file and try again.
 
-In the fictional demo, go to **Squad → Admin → Try a decade**. That adds 944 earlier fixtures to the original 96 while keeping the matches you’ve already tried. Pick a year you were good. If anyone asks, it’s a perfectly reasonable sample size.
+In the fictional demo, go to **Squad → Organiser panel → Try a decade**. That adds 944 earlier fixtures to the original 96 while keeping the matches you’ve already tried. Pick a year you were good. If anyone asks, it’s a perfectly reasonable sample size.
 
 ## What takes up space?
 
-**Squad → Admin → Squad storage** shows the organiser the saved bytes for matches, chat, photos, signed draw records and [squad style](squad-style.md). The database also has accounts, indexes, spare pages and its own overhead. The totals describe one squad’s content. Check database usage and free disk space with the host too.
+**Squad → Organiser panel → Squad storage** shows the organiser the saved bytes for matches, chat, photos, signed draw records and [squad style](squad-style.md). The database also has accounts, indexes, spare pages and its own overhead. The totals describe one squad’s content. Check database usage and free disk space with the host too.
 
 - There is no expiry date for results. A player leaving keeps their historical record. Cancelling a match leaves it out of the stats.
 - The existing chat policy keeps the most recent 60 messages per match. The archive upgrade preserves all retained messages and read markers. Alerts keep the latest 90 entries.

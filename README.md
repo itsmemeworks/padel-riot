@@ -8,13 +8,13 @@
 > **Finn** · I was playing against you.<br />
 > **Maya** · I know.
 
-[![The live Padel Riot website with Create a squad, Try the demo and two pairs in the team reveal.](docs/screens/cover.png)](https://padelriot.app/)
+[![The live Padel Riot homepage with Create a squad, Try the demo and the form table.](docs/screens/cover.png)](https://padelriot.app/)
 
 **[Crea tu grupo gratis durante la beta](https://cloud.padelriot.app/?lang=es#create)** · [Prueba la demo](https://padelriot.app/es/#demo) · [Busca un hueco](https://padelriot.app/es/#find-time) · [Sortea las parejas](https://padelriot.app/es/#draw) · [Instálalo en Cloudflare](https://padelriot.app/es/#install)
 
 [English](https://padelriot.app/?lang=en) · [Español](https://padelriot.app/es/) · [Italiano](https://padelriot.app/?lang=it) · [Français](https://padelriot.app/?lang=fr) · [Português](https://padelriot.app/?lang=pt) · [Nederlands](https://padelriot.app/?lang=nl) · [Deutsch](https://padelriot.app/?lang=de) · [Svenska](https://padelriot.app/?lang=sv) · [Dansk](https://padelriot.app/?lang=da) · [Suomi](https://padelriot.app/?lang=fi)
 
-**Already running a squad?** [Read the changes](CHANGELOG.md) · [Upgrade and roll back](docs/upgrade.md) · [Safety and reporting](docs/conduct.md)
+**Already running a squad?** [Read the changes](CHANGELOG.md) · [Upgrade and roll back](docs/upgrade.md) · [Safety and reporting](CODE_OF_CONDUCT.md)
 
 The website, demo and app follow your browser language. Use the globe to change it on this device. Play in Spanish, reply in Swedish and let everyone see the same draw. Names and chat messages stay as you wrote them. Set your home time zone once. Book a court abroad and everyone sees the court time plus their own if it differs.
 
@@ -61,7 +61,7 @@ This repository is the open-source edition. [Start with the one-click Cloudflare
 
 [Cloudflare walkthrough](docs/cloudflare.md#public-template) · [Prefer a desktop installer?](docs/cloudflare.md#automatic-setup) · [Already have the organiser kit?](docs/cloudflare.md#browser-setup)
 
-![The organiser’s invite screen with a sample squad and optional settings.](docs/screens/setup.png)
+![Organiser practice with squad and player names, an optional photo and a live squad preview.](docs/screens/setup.png)
 
 ## Meet the Thursday Club
 
@@ -138,7 +138,7 @@ Open the one-use link printed by setup, save your organiser recovery link and cr
 
 | What the group needs                                                                          | Where it happens               |
 | --------------------------------------------------------------------------------------------- | ------------------------------ |
-| A venue, optional match chat and photos, member approvals, history permissions and a handover | **Squad → Admin**              |
+| A venue, optional match chat and photos, member approvals, history permissions and a handover | **Squad → Organiser panel**              |
 | A Playtomic share, screenshot, calendar event or manual booking                               | **Add a match**                |
 | Rotation, reserve order, locked draws and receipts                                            | **Matches → select a booking** |
 | Four-player score review and a 12-hour timer for unchallenged results                         | **Matches → select a result**  |
@@ -161,7 +161,7 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-**Ten years of “I’m usually better than this.”** Open **Demo → Squad → Admin → Try a decade** to jump from 96 to 1,040 results. Filter by year or player and replay the table. The [archive guide](docs/archives.md) covers storage use, backups and a 2,080-match test on both hosts.
+**Ten years of “I’m usually better than this.”** Open **Demo → Squad → Organiser panel → Try a decade → Add ten years of results** to jump from 96 to 1,040 results. Filter by year or player and replay the table. The [archive guide](docs/archives.md) covers storage use, backups and a 2,080-match test on both hosts.
 
 The browser suite puts six friends in separate sessions and checks they all saw exactly the same draw. It runs its own server on port 5218. The SQLite and Worker checks create disposable stores. See the [testing notes](CONTRIBUTING.md) for details.
 

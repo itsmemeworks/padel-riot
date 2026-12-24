@@ -32,7 +32,11 @@ Use fictional practice fixtures in the demo or a disposable test squad. Keep liv
 
 ## Current boundaries
 
-Cloud has no squad size limit and supports multiple squads. The open-source edition supports 4–16 players per squad, with one squad per Cloudflare installation. Both use four players per match, a squad time zone and an optional override per booking. There is no venue marketplace, simultaneous multi-court schedule, two-way Playtomic sync, billing, mail delivery or public player search. A lost non-organiser account with no remaining linked session has no automatic account recovery. A replacement profile does not inherit the old player’s results.
+Cloud supports multiple squads. A self-hosted Cloudflare installation supports one squad of 4–16 players. Both have a squad time zone and an optional override on each booking.
+
+Playing on two courts at 19:00? For one shared list, book a friendly with the second court enabled. For separate replies, give each court a different name, including the first booking. Record each score separately. A booking share can fill in the details. There is no automatic Playtomic results sync.
+
+A player with no signed-in device can use their personal recovery link. If that’s gone too, ask the organiser to [reconnect the existing player](organiser.md#lost-every-device). Creating a new player won’t bring the old results across.
 
 ### Feedback to send privately
 

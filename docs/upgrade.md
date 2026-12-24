@@ -4,7 +4,7 @@ If you use Padel Riot Cloud, the service handles upgrades. When a new version is
 
 ## Which version do we have?
 
-In a self-hosted squad, open **Squad → Admin → Server updates**. The server and open browser can be on different versions. On an older host without that panel, check the version in the installed `package.json` or your last deployment.
+In a self-hosted squad, open **Squad → Organiser panel → Server updates**. The server and open browser can be on different versions. On an older host without that panel, check the version in the installed `package.json` or your last deployment.
 
 **Check for updates** asks your server to read the [public releases](https://github.com/itsmemeworks/padel-riot/releases). GitHub sees the host’s request. No player, squad, device or private link is included. It runs when you tap, and installs nothing. Beta installations can see beta releases. Stable installations ignore previews. If the check is unavailable, open the release list yourself.
 

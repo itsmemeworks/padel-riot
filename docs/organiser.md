@@ -10,11 +10,11 @@ Padel Riot runs a private league alongside the app you already use to book the c
 
 ## Try it in two minutes
 
-1. [Play the draw](https://padelriot.app/#draw). Five friends, four spots. Switch sound on if you want the countdown. Replay shows the same outcome.
+1. Open [The draw](https://padelriot.app/#draw) and select **Draw sit-out**. Five friends, four spots. Switch sound on if you want the countdown. Replay shows the same outcome.
 2. Choose **Draw teams → Call the score**. The two pairs and their previous win rates follow you into the prediction. Pick a set score, reveal the match and react. The link under the result opens a rivalry.
 3. In **Rivals**, pick a square. Read across the row for wins against the player at the top. Colour shows win rate. Replay the meetings or drag across the chart. Switch to **Partners** to compare the pair with their results playing separately.
 4. Open **Try the demo**. Start as Maya with eight players and 96 results. Use the demo controls to change player. **My account → Demo squad size → Start fresh demo** resets the sample squad on this browser. Try 4, 5 and 16 to see how the reserve list changes.
-5. Choose **Squad → Admin → Try organiser setup**. Rehearse saving a link and approving a friend. Open **Finish setting up**, try four players, then five and watch the rotation advice change.
+5. Choose **Squad → Organiser panel → Try organiser setup**. Rehearse saving a link and approving a friend. Open **Finish setting up**, try four players, then five and watch the rotation advice change.
 6. Start a Cup as Maya. Play through fixtures or use **Finish season** in the demo. Try a score correction and swap to a different player to approve it.
 
 The examples and demo use fictional players. Demo changes stay in the browser and the demo starts fresh on the next day in the demo squad’s time zone when loaded. Real invites, device links and push alerts need a live squad.
@@ -34,13 +34,13 @@ Match chat and photos start on. Anyone with a valid invite can see the squad’s
 
 **Cloud is free during beta.** No automatic charges. After beta we plan to charge £1.49 per player per month. Joining, invites and bookings stay free. Only the four who played will need passes to record a result. One pass covers all your linked Cloud squads. [Compare both options](https://padelriot.app/hosting).
 
-If you host your own squad, [sharing usage counts](usage-counts.md) is optional. Leave it off if you are unsure. You can decide later in **Squad → Admin**.
+If you host your own squad, [sharing usage counts](usage-counts.md) is optional. Leave it off if you are unsure. You can decide later in **Squad → Organiser panel**.
 
 **Save your organiser recovery link straight away.** Keep it in a password manager. Anyone with that link can take the organiser role. Using it signs out your other devices and replaces the link. A setup code is only for creating a squad. Use a recovery link or another signed-in device to get back into an existing one.
 
 ### Set the clock
 
-Choose the time zone where you usually play. Setup uses your device’s zone by default. Search by city if you’re away. Change it later in **Squad → Admin → Squad settings**. That choice affects new bookings. Matches already saved keep their original start, including older matches saved in UK time. UK time switches between GMT and BST automatically.
+Choose the time zone where you usually play. Setup uses your device’s zone by default. Search by city if you’re away. Change it later in **Squad → Organiser panel → Squad settings**. That choice affects new bookings. Matches already saved keep their original start, including older matches saved in UK time. UK time switches between GMT and BST automatically.
 
 For an away game, change **Court time zone** on that booking. Playtomic share text uses the clock at the venue. Calendar files with a zone or UTC time convert to the selected court time. Files without a zone use the selected clock. If the clocks go back and a time occurs twice, pick the right offset. Times skipped in spring cannot be booked.
 
@@ -48,7 +48,7 @@ Everyone sees the same start. When the clocks differ, **Your time** shows the st
 
 ### Add your own touches
 
-Open **Squad style** on the invite step or in **Squad → Admin**. Set a badge, choose a colour and add a few lines people will recognise. Have a pack from another installation? Choose **Squad pack → Import pack**, check the preview, then **Save style**. Give each starter photo the exact nickname that person will use. Each player chooses whether to hear recordings in **My account**. [See what moves with a pack](squad-style.md#moving-to-another-host).
+Open **Squad style** on the invite step or in **Squad → Organiser panel**. Set a badge, choose a colour and add a few lines people will recognise. Have a pack from another installation? Choose **Squad pack → Import pack**, check the preview, then **Save style**. Give each starter photo the exact nickname that person will use. Each player chooses whether to hear recordings in **My account**. [See what moves with a pack](squad-style.md#moving-to-another-host).
 
 ### Invite your regulars
 
@@ -65,7 +65,13 @@ From the signed-in device, open **My account → My devices → Create device li
 
 Keep a second device linked if you can. You can review and revoke other sessions in **My devices**. Each player can have up to eight. Players can also create a **Personal recovery link** in **My devices**. Save it privately before you lose your phone. Using it restores the same player and stats, signs out your old devices and gives you a replacement link. Save the new one.
 
-A nickname or a fresh invite cannot prove someone owns an old profile. If you lose every device and have no recovery link, ask for help privately before creating another player.
+### Lost every device?
+
+Open your latest private recovery link. Check the player and squad before you choose **Recover access**. Save the replacement link privately. The old link stops working and other devices sign out.
+
+Lost the link as well? Ask your organiser privately. In **Squad → Organiser panel → Manage members**, the organiser picks the existing player, taps **Reconnect** beside their name and chooses **Create private link**. Confirm who asked using a channel you already trust, then share privately with that player. It works once within 24 hours. **Cancel link** withdraws it. A group invite creates a separate request, so it won’t restore the old results.
+
+If you’re the organiser, check for another signed-in device first. Otherwise use [private Cloud support](https://cloud.padelriot.app/#help) or contact the person who hosts your server. A nickname alone cannot prove ownership.
 
 ### Get help
 
@@ -89,7 +95,7 @@ A URL on its own is a reference. If that’s all you have, paste the full messag
 
 Check the year, venue, local time and duration before tapping **Add match & ask the squad**. Only then does the squad get an availability request. People listed by Playtomic still need to reply in Padel Riot.
 
-**Pick four.** Wait for replies before locking. With four yeses all four play. With more, choose rotation or a random draw. Rotation rests players with the longest runs first. A “can’t play” neither adds to that run nor uses a rest. Earlier locked bookings also reserve turns. Set the initial tie-break in **Squad → Admin → Starting order**.
+**Pick four.** Wait for replies before locking. With four yeses all four play. With more, choose rotation or a random draw. Rotation rests players with the longest runs first. A “can’t play” neither adds to that run nor uses a rest. Earlier locked bookings also reserve turns. Set the initial tie-break in **Squad → Organiser panel → Starting order**.
 
 **Draw the pairs.** Pick the teams yourself or draw them. The booker, organiser or an eligible player can lock a selection. The result has an actor, time and receipt. Watching again keeps the same result. A change of line-up clears old predictions.
 
@@ -118,7 +124,7 @@ A win earns three points and a draw earns one. Set difference, then game differe
 
 ## Bring past results over
 
-Only the organiser can add history by default. In **Squad → Admin** open **Match history → Add results**. Use a single entry or download the CSV template. Copy confirmed results from your booking records. Match the squad nicknames and column order exactly. Use `YYYY-MM-DD`, 24-hour times and scores from team A’s perspective, such as `6-3 4-6 [10-8]`. Brackets mark a match tie-break. Review the preview before saving.
+Only the organiser can add history by default. In **Squad → Organiser panel** open **Match history → Add results**. Use a single entry or download the CSV template. Copy confirmed results from your booking records. Match the squad nicknames and column order exactly. Use `YYYY-MM-DD`, 24-hour times and scores from team A’s perspective, such as `6-3 4-6 [10-8]`. Brackets mark a match tie-break. Review the preview before saving.
 
 The optional **Time zone** column takes a city identifier such as `Europe/Madrid`. Leave it blank to use the squad setting. Older templates still work. Use **Occurrence** only when a clock change repeats an hour. Enter `2` for the second start. Both fields survive export and import.
 
@@ -128,7 +134,7 @@ Import at most 100 rows and 180 KB per file. The app checks duplicates and rejec
 
 ### Before you hand over
 
-- [Browse by year and player and check squad storage](archives.md) in **Squad → Admin**. If your host has set an allowance, you’ll see how much you’re using.
+- [Browse by year and player and check squad storage](archives.md) in **Squad → Organiser panel**. If your host has set an allowance, you’ll see how much you’re using.
 - Export confirmed results from the organiser panel. A CSV leaves out profiles, invitations, device sessions, messages and receipts. The host needs a separate [backup](self-hosting.md#backup-and-restore).
 - Turning chat or photos off removes that content from the live squad. Removing a member signs out their devices and keeps historical results.
 - **Offer organiser role** gives the selected player 24 hours to accept. Once accepted, they receive a new recovery link. Old recovery and device links, outstanding invites and pending requests are invalidated.
