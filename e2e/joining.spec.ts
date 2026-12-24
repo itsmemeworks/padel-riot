@@ -156,15 +156,22 @@ test('an organiser sends one private reconnect link that works in a fresh browse
   try {
     const { group, token } = await invite(page.context())
     await send(old, { op: 'join', name: 'Zoe', token, group })
-    const pending = await page.context().request.get('/api/riot?group=' + group)
-    const board = ((await pending.json()) as Reply).board!
-    const id = board.pending[0].id
-    await send(page.context(), { op: 'decide', group, id, accept: true })
     await page.addInitScript(() =>
       Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }),
     )
     await page.goto('/#s/' + group + '/admin')
     const btn = (name: string) => page.getByRole('button', { name, exact: true })
+    const approve = btn('Approve')
+    await expect(approve).toBeInViewport({ ratio: 1 })
+    await expect(btn('Invite')).toBeInViewport({ ratio: 1 })
+    await approve.click()
+    await expect(btn('Reconnect Zoe')).toBeVisible()
+    const headings = await page.getByRole('heading').allTextContents()
+    const position = (name: string) => headings.findIndex((label) => label.trim() === name)
+    expect(position('Manage members')).toBeGreaterThanOrEqual(0)
+    expect(position('Manage members')).toBeLessThan(position('Squad settings'))
+    expect(position('Hosting')).toBeGreaterThan(position('Squad settings'))
+    expect(position('Squad storage')).toBeGreaterThan(position('Hosting'))
     await btn('Reconnect Zoe').click()
     await btn('Create private link').click()
     await btn('Copy link').click()
