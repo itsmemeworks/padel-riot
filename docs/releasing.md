@@ -65,9 +65,9 @@ Keep development and production squads private. Verify [the reporting instructio
 
 For a public release, use the reviewed commit and the signed-off release notes. Verify a fresh download, checksum and source offer. Hosted sign-ups have a [separate pilot checklist](beta.md).
 
-## Publish the reviewed beta
+## Publish the reviewed release
 
 - Compare the release tag, package and lockfile versions, and the client protocol in `shared/release.ts`. Check a real previous checkout with `npm run test:host -- --previous /path/to/built-previous-checkout`. The test uses temporary data for the old release, upgrade and rollback.
-- Build the two ZIPs from the same verified commit. Publish them and their checksum files under the matching tag as a prerelease. Include the [migration and rollback guide](upgrade.md) and point to the previous version. Preserve the tag and assets once published.
+- Build the two ZIPs from the same verified commit. Publish them and their checksum files under the matching tag. Only mark a version as a prerelease if its number has a prerelease suffix. Include the [migration and rollback guide](upgrade.md) and point to the previous version. Preserve the tag and assets once published.
 - Include the hidden protocol marker `<!-- riot-api=1 -->` in the GitHub release body for protocol 1. The opt-in server check ignores drafts, unrecognised versions and entries without a protocol marker. It shows a warning when the API differs.
 - Verify the public tag, checksum downloads and version check from a disposable host. Rehearse a fresh install, snapshot, restore and a complete first game before inviting a new group.

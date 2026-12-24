@@ -770,7 +770,7 @@ export async function flushLateChanges(rt: Runtime) {
   for (const { squad } of ready) {
     const row = await rt.store.read(squad)
     if (!row) continue
-    const s = decode<State>(row.body)
+    const s = read(row.body, at)
     const due = new Set(s.heldChanges?.filter((q) => q.due <= at).map((q) => q.id))
     if (!due.size) continue
     const notes: Notice[] = []

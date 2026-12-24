@@ -1,5 +1,18 @@
 # Release notes
 
+## 0.3.0 · “Just one more set.”
+
+[Try a season](https://padelriot.app/#demo) · [Get the organiser kit](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.3.0) · [Upgrade an existing squad](docs/upgrade.md)
+
+- **A new look, the same questionable smash.** The new mark, Night and Day colours and a clearer first match run through the website, organiser kit and squad screens.
+- **Get four on court.** Share a personal invitation, see which replies are missing and find a time together. Dates such as “Friday 8 January 7.30pm” keep the right day. Two courts at the same time can have separate names.
+- **A fair draw, even when plans change.** Everyone gets their own playing or resting update. Late line-up changes for afternoon and evening fixtures wait until 08:00 squad time. An organiser can fill an empty position after kick-off without rerolling the draw.
+- **Settle the score.** Send stays in reach on a phone. A score that needs your approval goes to the top of Home. An organiser can settle a disputed friendly, with both proposals and the decision kept on the match.
+- **Catch up once.** Open the latest confirmed result and jump to the others. Player stats keep unavailable matches and Wrapped separates personal records from squad totals.
+- **Get back in.** A valid recovery link shows the squad and player before you confirm. A used link can’t show either name.
+
+**For hosts.** Client protocol 1. Back up first. Apply migrations through `0007_morning_changes.sql` and use the updated Worker schedule. Node applies migrations on startup. The [upgrade notes](docs/upgrade.md) cover the Pages fallback, verification and rollback. No squad reset is needed.
+
 ## 0.2.0-beta.6 · “We definitely won that tie-break.”
 
 [Search the scorebook](https://padelriot.app/#demo/matches/results) · [Follow the table](https://padelriot.app/#demo/stats) · [Try the scorecard](https://padelriot.app/#match-day)
