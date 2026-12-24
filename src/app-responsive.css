@@ -24,7 +24,6 @@
   }
   .hero-open strong {
     font-size: calc(var(--type-body) * 2.35);
-    max-width: 70%;
   }
   .app .card {
     padding: var(--space-section);
@@ -311,10 +310,6 @@
       clamp(calc(var(--type-body) * 1.96), 7.8vw, calc(var(--type-body) * 2.76))
     );
     margin-block: var(--space-sm);
-    max-width: 85%;
-  }
-  .hero-open > span {
-    max-width: 78%;
   }
   .hero-open > span svg {
     width: 17px;

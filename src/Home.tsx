@@ -272,7 +272,9 @@ export function Next({ m }: { m: Game }) {
     list = locked ? m.slots : yes
   return (
     <section className="hero-card">
-      <div className="match-lines" />
+      <div className="court-art" aria-hidden="true">
+        <div className="match-lines" />
+      </div>
       <Ball className="hero-ball" />
       <button onClick={() => go('match/' + m.id)} className="hero-open">
         <span className="label">
@@ -469,7 +471,9 @@ export function Home() {
               <Availability first />
             ) : (
               <section className="hero-card empty-hero">
-                <div className="match-lines" />
+                <div className="court-art" aria-hidden="true">
+                  <div className="match-lines" />
+                </div>
                 <Ball className="hero-ball" />
                 <span className="label">
                   <CalendarDays />
