@@ -2437,5 +2437,7 @@
   "You’re on the reserve list if a place opens up.": "Sei in lista come riserva se si libera un posto.",
   "Only approved squad members can see results. Anyone with a valid invite, even a forwarded one, can see the squad and organiser names, player count and the day of the next match if known. If photos are on, they can also see current players’ photos.": "Solo i membri approvati del gruppo vedono i risultati. Chi ha un invito valido, anche inoltrato, può vedere i nomi del gruppo e di chi lo organizza, il numero di giocatori e il giorno della prossima partita, se noto. Se le foto sono attive, vede anche quelle dei giocatori attuali.",
   "Privacy": "Privacy",
-  "Contact": "Contatti"
+  "Contact": "Contatti",
+  "One more result since your last visit": "Un altro risultato dalla tua ultima visita",
+  "{0} more results since your last visit": "Altri {0} risultati dalla tua ultima visita"
 }

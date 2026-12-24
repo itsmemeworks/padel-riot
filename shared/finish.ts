@@ -3,7 +3,8 @@ import {
   scoreLine,
   active,
   confirmed,
-  due,
+  resultTime,
+  player,
   hasFour,
   type Game,
   type Group,
@@ -11,23 +12,34 @@ import {
 } from './model.js'
 import { leaderboard, outcome, targets } from './stats.js'
 
-export function nextFinish(g: Group, me: ID, at: number) {
+export function catchUp(g: Group, me: ID, at: number) {
   // An imported result or a fresh install with past results has no pending reveal.
   const pending = new Set(g.pendingResults)
   let latest: Game | undefined
+  let total = 0
+  const through = player(g, me)?.caughtUpTo ?? -1
   for (const m of g.games) {
     if (
       !m.review ||
       (!pending.has(m.id) && !m.review.reveal?.includes(me)) ||
       !hasFour(m) ||
       !m.slots.includes(me) ||
-      !confirmed(m, at)
+      !confirmed(m, at) ||
+      resultTime(m) <= through
     )
       continue
-    if (!latest || (latest.review!.acceptedAt ?? due(latest)) < (m.review.acceptedAt ?? due(m)))
+    total++
+    if (
+      !latest ||
+      resultTime(m) > resultTime(latest) ||
+      (resultTime(m) === resultTime(latest) && m.starts > latest.starts)
+    )
       latest = m
   }
-  return latest
+  return { latest, more: Math.max(0, total - 1) }
+}
+export function nextFinish(g: Group, me: ID, at: number) {
+  return catchUp(g, me, at).latest
 }
 export function finishStats(g: Group, m: Game, me: ID, at: number) {
   const players = active(g)

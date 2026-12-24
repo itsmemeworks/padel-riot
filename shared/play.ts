@@ -19,6 +19,7 @@ import {
   pretty,
   hasFour,
   confirmed,
+  resultTime,
   scoreError,
   scoreLine,
   player,
@@ -868,8 +869,16 @@ export function change(
     case 'revealResult': {
       playing()
       const review = m.review
-      if (!confirmed(m, at) || !review?.reveal?.includes(me) || review.at !== a.round)
+      if (
+        !confirmed(m, at) ||
+        !review?.reveal?.includes(me) ||
+        review.at !== a.round ||
+        resultTime(m) <= (person.caughtUpTo ?? -1)
+      )
         return { unchanged: true }
+      // Only the selected, confirmed match is needed in this transaction.
+      // A vote or timeout after this result can still earn its own reveal.
+      person.caughtUpTo = resultTime(m)
       review.reveal = review.reveal.filter((id) => id !== me)
       if (!review.reveal.length) delete review.reveal
       break
@@ -1069,6 +1078,7 @@ export function boardFor(g: Group, me: ID, at: number) {
   copy.windows = openWindows(copy, at)
   if (copy.style && me !== g.owner) copy.style.starters = []
   const muted = player(g, me)?.muteChat
+  const through = player(g, me)?.caughtUpTo ?? -1
   copy.notices = copy.notices.filter(
     (n) => n.skip !== me && !(muted && n.chatBy) && (!n.audience || n.audience.includes(me)),
   )
@@ -1081,7 +1091,8 @@ export function boardFor(g: Group, me: ID, at: number) {
     if (!pendingSwap(m, at) && !m.swap?.confirmedBy) delete m.swap
     delete m.seenFloor
     if (m.review?.reveal) {
-      if (m.review.reveal.includes(me)) (copy.pendingResults ??= []).push(m.id)
+      if (m.review.reveal.includes(me) && (!confirmed(m, at) || resultTime(m) > through))
+        (copy.pendingResults ??= []).push(m.id)
       delete m.review.reveal
     }
     if (!g.settings.chat) {

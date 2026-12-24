@@ -1,6 +1,6 @@
 import { nextChange } from '../shared/clock.js'
 import { tr } from './language'
-import type { Board, Game } from '../shared/model.js'
+import { confirmed, player, resultTime, type Board, type Game } from '../shared/model.js'
 import type { Reply } from '../shared/protocol.js'
 import { Problem, request } from './api.js'
 
@@ -74,6 +74,12 @@ export async function readClub(
         }
       }
     }
+    const through = player(board.group, board.me)?.caughtUpTo
+    if (through !== undefined)
+      for (const id of pending) {
+        const m = updates.get(id)
+        if (m && confirmed(m, board.now) && resultTime(m) <= through) pending.delete(id)
+      }
     if (pending.size) board.group.pendingResults = Array.from(pending)
     else delete board.group.pendingResults
     if (updates.size !== sync.count)

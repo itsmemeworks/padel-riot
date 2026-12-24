@@ -24,6 +24,8 @@ export type Concern = {
 export type Player = {
   blocked?: ID[]
   muteChat?: boolean
+  // Private high-water mark for the player's confirmed-result catch-up.
+  caughtUpTo?: number
   limited?: boolean
   id: ID
   name: string
@@ -271,6 +273,7 @@ export const available = (g: Group, m: Game) => ids(g).filter((id) => m.answers[
 export const responded = (g: Group, m: Game) =>
   ids(g).filter((id) => typeof m.answers[id] === 'boolean').length
 export const due = (m: Game) => (m.review?.at ?? 0) + REVIEW_HOURS * HOUR
+export const resultTime = (m: Game) => m.review?.acceptedAt ?? due(m)
 export const confirmed = (m: Game, at = Date.now()) =>
   !!(m.score && !m.cancelled && (!m.review || m.review.acceptedAt || (!m.review.change && due(m) <= at)))
 export const history = (g: Group, at = Date.now()) =>

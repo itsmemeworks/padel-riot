@@ -2437,5 +2437,7 @@
   "You’re on the reserve list if a place opens up.": "Olet varasijalla, jos paikka vapautuu.",
   "Only approved squad members can see results. Anyone with a valid invite, even a forwarded one, can see the squad and organiser names, player count and the day of the next match if known. If photos are on, they can also see current players’ photos.": "Vain ryhmään hyväksytyt jäsenet näkevät tulokset. Jokainen, jolla on voimassa oleva kutsu, myös edelleen lähetetty, näkee ryhmän ja järjestäjän nimet, pelaajamäärän ja seuraavan pelipäivän, jos se on tiedossa. Jos kuvat ovat käytössä, myös nykyisten pelaajien kuvat näkyvät.",
   "Privacy": "Tietosuoja",
-  "Contact": "Yhteystiedot"
+  "Contact": "Yhteystiedot",
+  "One more result since your last visit": "Yksi muu tulos viime käyntisi jälkeen",
+  "{0} more results since your last visit": "{0} muuta tulosta viime käyntisi jälkeen"
 }

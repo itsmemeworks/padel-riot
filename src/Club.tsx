@@ -794,7 +794,9 @@ export default function Club(props: ClubProps) {
             </main>
           </div>
         )}
-        {finish.game && <Finish key={finish.game.id} game={finish.game} close={finish.close} />}
+        {finish.game && (
+          <Finish key={finish.game.id} game={finish.game} more={finish.more} close={finish.close} />
+        )}
         {!flying && !finish.game && <FormHint />}
         <Unlock
           result={finish.game?.id}

@@ -51,6 +51,25 @@ html:has(.result-night[open]) {
   align-items: center;
   gap: var(--space-md);
 }
+.result-date {
+  display: grid;
+  gap: var(--space-xs);
+}
+.result-date time {
+  color: var(--muted);
+  font-size: max(var(--type-floor), var(--type-label));
+  font-variant-numeric: tabular-nums;
+}
+.result-tale .result-catch-up {
+  justify-content: space-between;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.35;
+}
+.result-catch-up svg {
+  flex-shrink: 0;
+}
+
 .result-grid {
   display: grid;
   gap: clamp(var(--space-section), 4.4vw, calc(var(--space-xs) * 16));
