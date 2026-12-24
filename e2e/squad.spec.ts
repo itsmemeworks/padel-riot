@@ -186,7 +186,9 @@ test('organiser creates a squad, verifies a request, gets six replies, shares on
     await owner.getByLabel('Message', { exact: true }).fill('See you by court two!')
     await button(owner, 'Send message').click()
     await button(member, /^Chat/).click()
-    await expect(member.getByText('See you by court two!')).toBeVisible()
+    await expect(
+      member.locator('.bubble').getByText('See you by court two!', { exact: true }),
+    ).toBeVisible()
     await expect(owner.locator('[title="Seen by Sky"]')).toBeVisible()
     await button(owner, 'Squad').click()
     await button(owner, 'Organiser panel').click()
