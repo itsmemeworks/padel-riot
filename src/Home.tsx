@@ -12,7 +12,7 @@ import { findScores, resultText, scoredGames, type ScoreView, type ScoreOrder } 
 import { hello, quip } from './SquadStyle'
 import { YourTime, courtHours } from './TimeZone'
 import { courtLabel } from './display.js'
-import { locale, tr, phrase } from './language'
+import { playerCount, locale, tr, phrase } from './language'
 import {
   Activity,
   CalendarCheck,
@@ -445,7 +445,11 @@ export function Home() {
     <>
       <Page
         title={hello(g, me, seed)}
-        eyebrow={tr('{0} players', g.settings.capacity ? count + ' / ' + g.settings.capacity : count)}
+        eyebrow={
+          g.settings.capacity
+            ? tr('{0} players', count + ' / ' + g.settings.capacity)
+            : playerCount(count)
+        }
         subtitle={
           <span className="club-line">
             <span key={seed} aria-live="polite">
@@ -519,7 +523,7 @@ export function Home() {
                 <h2>{games.length ? tr('Same time next week?') : tr('Get a date in.')}</h2>
                 <span className="hero-who">
                   <Stack profiles g={g} list={active(g).map((p) => p.id)} size={32} limit={5} />
-                  {tr('{0} players', count)}
+                  {playerCount(count)}
                 </span>
                 <p>
                   {games.length

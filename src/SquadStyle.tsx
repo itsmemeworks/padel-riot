@@ -29,7 +29,7 @@ import {
 import { name, type Group } from './display.js'
 import { useClub } from './context'
 import { Page } from './Club'
-import { tr } from './language'
+import { playerCount, tr } from './language'
 import { thumbnail } from './thumbnail'
 import { Ball, download } from './ui'
 import { VoiceEditor } from './VoiceEditor'
@@ -315,7 +315,7 @@ function Preview({ kit }: { kit: SquadKit }) {
         <p>
           {quip(sample, me, seed) ||
             (!g.settings.capacity
-              ? sample.name + ' · ' + tr('{0} players', g.players.filter((p) => !p.retired).length)
+              ? sample.name + ' · ' + playerCount(g.players.filter((p) => !p.retired).length)
               : tr(
                   '{0} · {1} of {2} players',
                   sample.name,

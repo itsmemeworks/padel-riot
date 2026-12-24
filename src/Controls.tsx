@@ -1,6 +1,6 @@
 import { useCatchphrases } from './Catchphrases'
 import { browserSubscription, alertSupport } from './browserAlerts'
-import { problemText, LanguagePicker, tr, phrase } from './language'
+import { playerCount, problemText, LanguagePicker, tr, phrase } from './language'
 import { useState } from 'react'
 import {
   Bell,
@@ -47,7 +47,7 @@ export function Squad() {
       subtitle={
         !g.settings.capacity ? (
           <>
-            {tr('{0} players', list.length)} · {phrase('{0} · Organiser', <PlayerLink id={g.owner} />)}
+            {playerCount(list.length)} · {phrase('{0} · Organiser', <PlayerLink id={g.owner} />)}
           </>
         ) : (
           phrase(

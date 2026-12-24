@@ -178,6 +178,10 @@ export async function prepareLanguage() {
 function pattern(key: string) {
   return Object.hasOwn(words, key) ? words[key] : key
 }
+export function playerCount(count: number) {
+  return count === 1 ? tr('1 player') : tr('{0} players', count)
+}
+
 export function tr(key: string, ...values: (string | number)[]): string {
   const source = pattern(key)
   return values.length ? source.replace(/\{(\d+)\}/g, (_, n) => String(values[Number(n)])) : source

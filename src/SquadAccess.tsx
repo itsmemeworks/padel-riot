@@ -158,11 +158,13 @@ export function Invite() {
             <ShieldCheck />
             {tr('How it works')}
           </h2>
-          <p>
-            {tr(
-              'If the host restricts access, each player needs permission to open the site before they can use your invite.',
-            )}
-          </p>
+          {!cloud && (
+            <p>
+              {tr(
+                'If the host restricts access, each player needs permission to open the site before they can use your invite.',
+              )}
+            </p>
+          )}
           <p>
             {tr(
               'Approve friends here or in Notifications. If you’re unsure, check their code privately first.',
