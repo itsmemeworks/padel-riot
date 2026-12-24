@@ -1008,6 +1008,7 @@ async function update(
               'cup',
               'closeCup',
               'resolveCup',
+              'resolveFriendly',
             ].includes(a.action.type) &&
             a.revision !== row.rev &&
             !(a.action.type === 'score' && a.action.slots && a.revision < row.rev) &&
@@ -1485,7 +1486,8 @@ async function update(
             a.action.type === 'order' ||
             a.action.type === 'edit' ||
             a.action.type === 'remove' ||
-            a.action.type === 'resolveCup'
+            a.action.type === 'resolveCup' ||
+            a.action.type === 'resolveFriendly'
             ? undefined
             : a.action.type === 'findGame'
               ? 'ask'

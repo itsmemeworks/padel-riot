@@ -48,6 +48,7 @@ export type Review = {
   change?: { by: ID; at: number; score: Score; approved: ID[] }
   acceptedAt?: number
   settledByOrganiser?: true
+  ruling?: CupDecision
   // Storage only. Never return the list of people who have not opened the result.
   reveal?: ID[]
 }

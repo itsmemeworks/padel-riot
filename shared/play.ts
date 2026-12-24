@@ -909,10 +909,14 @@ export function change(
       )
       break
     }
+    case 'resolveFriendly':
     case 'resolveCup': {
       organiser()
       const c = g.cups.find((season) => season.id === m.cup)
-      requireOK(c && m.score && hasFour(m), 'This match is no longer available.')
+      requireOK(m.score && hasFour(m), 'This match is no longer available.')
+      if (a.type === 'resolveFriendly') {
+        requireOK(!m.cup && m.review?.change && !confirmed(m, at), 'The score is already confirmed.')
+      } else requireOK(c, 'This match is no longer available.')
       requireOK(a.round === round(m), 'A newer review is open. Check the latest score.')
       const before = scoreLine(m.score)
       const challenge = m.review?.change && scoreLine(m.review.change.score)
@@ -933,11 +937,20 @@ export function change(
           approved: [],
           acceptedAt: at,
           settledByOrganiser: true,
+          ...(!c && { ruling: decision }),
           // A decision can settle a challenge but must not replay a finished season.
           reveal: m.review?.reveal ?? (challenge ? [...m.slots] : undefined),
         }
-        announce(g, 'Cup decision', message('{0} set the score to {1}.', who, scoreLine(a.score)), at, m)
+        announce(
+          g,
+          c ? 'Cup decision' : 'Organiser decision',
+          message('{0} set the score to {1}.', who, scoreLine(a.score)),
+          at,
+          m,
+          c ? undefined : m.slots,
+        )
       } else {
+        requireOK(c, 'This match is no longer available.')
         // Leave a free place in a running Cup, but never restart a completed one.
         if (!c.closed && currentCup(g, at) !== c) {
           c.closed = at
@@ -946,7 +959,7 @@ export function change(
         m.cancelled = true
         announce(g, 'Cup decision', message('{0} voided {1} on {2}.', who, before, { day: m.day }), at)
       }
-      ;(c.decisions ??= []).push(decision)
+      if (c) (c.decisions ??= []).push(decision)
       break
     }
     case 'suggest':
