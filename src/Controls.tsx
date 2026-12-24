@@ -272,7 +272,7 @@ export function Account() {
             {cloud && (
               <a href="/about.html" target="_blank" rel="noopener noreferrer">
                 <Info aria-hidden="true" />
-                {tr('About the beta')}
+                {tr('About Cloud')}
               </a>
             )}
             {sourceUrl && (

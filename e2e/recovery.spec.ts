@@ -28,7 +28,7 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
     await page.goto('/#create')
     await page.getByLabel('Squad name').fill(name)
     await page.getByLabel('Your nickname').fill('Mina')
-    if (hosted) await expect(plan(page)).toContainText('Free beta. No automatic charges.')
+    if (hosted) await expect(plan(page)).toContainText('First month free. No automatic charges.')
     else await expect(reports(page)).toHaveCount(0)
     await next()
     await expect(page.getByText('Squad created', { exact: true })).toBeVisible()

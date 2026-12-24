@@ -210,7 +210,7 @@ test('a two-player booking explains disabled chat, then opens it for both withou
     if (test.info().config.metadata.workerFixture === 'cloud') {
       await guest.goto(s.paths + 'settings')
       const beta = guest.locator('.options > a[href="/about.html"]')
-      await expect(beta).toHaveText('About the beta')
+      await expect(beta).toHaveText('About Cloud')
       await expect(beta.locator('svg')).toBeVisible()
       const columns = await guest
         .locator('.options > a > svg:first-child')

@@ -12,13 +12,13 @@
 
 For each new player feature, follow the route from the homepage into a working example with fictional data. Check the copy in the setup tour, feature comparison, README and release notes. Verify all supported languages, mobile widths, keyboard focus, reduced motion and the links back into Cloud and self-host setup. Cover the route in `e2e/website.spec.ts`. Keep the demo isolated from real accounts.
 
-[padelriot.app](https://padelriot.app/) serves the public demo, the setup guide and the source for the deployed version. [Beta](https://beta.padelriot.app/) redirects to [Cloud](https://cloud.padelriot.app/) so every player signs into the same service. The public Worker has no database, accounts or checkout.
+[padelriot.app](https://padelriot.app/) serves the public demo, the setup guide and the source for the deployed version. The [old preview address](https://beta.padelriot.app/) redirects to [Cloud](https://cloud.padelriot.app/) so every player signs into the same service. The public Worker has no database, accounts or checkout.
 
 The following steps are for maintainers of the official site. Self-hosters use [the squad guide](cloudflare.md).
 
 1. In a clean checkout of the reviewed public commit, run `npm ci`, `npm run check`, `npm run test:e2e` and `node website/build.mjs`. The script checks the release, builds the showcase and adds the exact tracked source to `build/front`. Review the archive before publishing.
 2. Check `npx --no-install wrangler deploy --config website/wrangler.jsonc --dry-run`. Verify the Worker name and all three hostnames. The configuration is separate from the squad installer.
-3. With access to the official zone, deploy that same configuration without the dry run flag. Verify the demo, the setup rehearsal, both beta and existing-player links, and a language switch. Check a fresh browser can open Cloud without supplying payment details.
+3. With access to the official zone, deploy that same configuration without the dry run flag. Verify the demo, the setup rehearsal, both legacy and existing-player links, and a language switch. Check a fresh browser can open Cloud without supplying payment details.
 4. Keep earlier application addresses available for installed apps. Cookies, saved home screen shortcuts and alert permissions belong to the address used when they were set up.
 
 ### GitHub Pages mirror
@@ -63,7 +63,7 @@ The [native template](cloudflare.md#public-template) is a separate launch check.
 
 Keep development and production squads private. Verify [the reporting instructions](../SECURITY.md) and [private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository). Review branch protection and the required checks for merges. Publishing a release tag and inviting live groups are separate decisions.
 
-For a public release, use the reviewed commit and the signed-off release notes. Verify a fresh download, checksum and source offer. Hosted sign-ups have a [separate pilot checklist](beta.md).
+For a public release, use the reviewed commit and the signed-off release notes. Verify a fresh download, checksum and source offer. Hosted sign-ups have a [separate setup checklist](beta.md).
 
 ## Publish the reviewed release
 

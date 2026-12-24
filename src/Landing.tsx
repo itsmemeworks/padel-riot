@@ -192,7 +192,7 @@ export function Landing({
                   </span>
                   {cloud
                     ? mode === 'beta'
-                      ? tr('CLOUD · FREE BETA')
+                      ? tr('CLOUD · LAUNCH OFFER')
                       : 'PADEL RIOT CLOUD'
                     : tr('PADEL FOR FRIENDS')}
                 </div>
@@ -254,11 +254,11 @@ export function Landing({
                   <div className="launch-terms">
                     <b>
                       {mode === 'beta'
-                        ? tr('Free beta. No automatic charges.')
+                        ? tr('First month free. No automatic charges.')
                         : tr('£1.49 per player per month.')}
                     </b>{' '}
                     {mode === 'beta'
-                      ? tr('After the beta, £1.49 per player per month.')
+                      ? tr('Then £1.49 per player per month if you opt in.')
                       : tr(
                           'Set up and book for free. Only the four on court need a pass to record a score.',
                         )}{' '}
@@ -312,7 +312,7 @@ export function Landing({
           <div className="foot-identity">
             <Brand />
             {cloud ? (
-              <a href="/about.html">{mode === 'beta' ? tr('About the beta') : tr('Your player pass')}</a>
+              <a href="/about.html">{mode === 'beta' ? tr('About Cloud') : tr('Your player pass')}</a>
             ) : (
               <span>{standalone && !showcase ? tr('Offline demo') : tr('Open source')}</span>
             )}

@@ -34,7 +34,7 @@ Each squad starts with 16 MB. We reserve the last 10% for matches. At 90%, new p
 
 Match chat and photos start on. Anyone with a valid invite can see the squad’s photos, including a friend of a friend who received a forwarded link. Agree on this before you share. Only the organiser can add past results unless they change that setting.
 
-**Cloud is free during beta.** No automatic charges. After beta we plan to charge £1.49 per player per month. Joining, invites and bookings stay free. Only the four who played will need passes to record a result. One pass covers all your linked Cloud squads. [Compare both options](https://padelriot.app/hosting).
+**Your first month of Cloud is free.** The month starts when you create a squad or the organiser approves you. No card or automatic charges. After that, it is £1.49 per player per month if you subscribe. Joining, invites and bookings stay free. Only the four who played will need passes to record a result. One pass covers all your linked Cloud squads. [Compare both options](https://padelriot.app/hosting).
 
 If you host your own squad, [sharing usage counts](usage-counts.md) is optional. Leave it off if you are unsure. You can decide later in **Squad → Organiser panel**.
 

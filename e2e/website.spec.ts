@@ -88,7 +88,9 @@ test('the public website keeps the demo local and opens the right project and in
   }
   const github = nav.getByRole('link', { name: 'GitHub', exact: true })
   const host = nav.getByRole('link', { name: 'Open app', exact: true })
-  await expect(page.locator('.splash')).not.toContainText(/£|Self-host|Cloudflare|Free beta/)
+  await expect(page.locator('.splash')).not.toContainText(
+    /£|Self-host|Cloudflare|Launch offer|Free beta/,
+  )
   await expect(page.locator('.splash .cta a')).toHaveCount(2)
   await expect(github).toHaveAttribute('href', upstream)
   await expect(host).toHaveAttribute('href', 'https://cloud.padelriot.app/')
@@ -129,7 +131,9 @@ test('the public website keeps the demo local and opens the right project and in
   await nav.getByRole('link', { name: 'Pricing' }).click()
   await expect(page).toHaveURL(website + '#hosting')
   const choices = page.locator('#hosting')
-  await expect(choices.getByText('Free beta', { exact: true })).toBeVisible()
+  await expect(choices.getByText('Launch offer', { exact: true })).toBeVisible()
+  await expect(choices.locator('.host-future')).toContainText('your first month is free')
+  await expect(choices).not.toContainText(/\bbeta\b/i)
   await expect(choices.locator('.host-future')).toContainText('No automatic charges')
   await expect(choices.locator('.host-future')).toContainText('four on court')
   await expect(choices.locator('.self-choice')).toContainText('4–16 players')

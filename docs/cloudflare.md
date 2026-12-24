@@ -1,6 +1,6 @@
 # Host your squad on Cloudflare
 
-**Choose this route to run the open-source app in your own Cloudflare account.** Prefer us to handle updates and backups? [Start a squad in the free Cloud beta](https://cloud.padelriot.app/#create) or [compare hosting](https://padelriot.app/hosting).
+**Choose this route to run the open-source app in your own Cloudflare account.** Prefer us to handle updates and backups? [Start a squad · first month of Cloud free](https://cloud.padelriot.app/#create) or [compare hosting](https://padelriot.app/hosting).
 
 Only the organiser needs Cloudflare. Your friends just need a link and a nickname. One installation runs one squad of 4–16 players, with your chosen time zone for bookings.
 

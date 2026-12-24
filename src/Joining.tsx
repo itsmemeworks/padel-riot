@@ -18,7 +18,7 @@ function JoinTerms() {
       <span>{tr('Free to join')}</span>
       {mode === 'beta'
         ? tr(
-            'No automatic charges. After the beta, the four players on court each need a £1.49 monthly pass to record a score.',
+            'Your free month starts when your organiser says yes. No automatic charges. Then the four on court each need a £1.49 monthly pass to record scores.',
           )
         : tr('The four players on court each need a £1.49 monthly pass to record a score.')}
     </div>

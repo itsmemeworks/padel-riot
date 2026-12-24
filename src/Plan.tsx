@@ -45,20 +45,18 @@ export function CloudTerms() {
   return (
     <span className="host-terms">
       <strong>
-        {mode === 'beta' ? tr('Free beta. No automatic charges.') : tr('£1.49 per player per month.')}
+        {mode === 'beta'
+          ? tr('First month free. No automatic charges.')
+          : tr('£1.49 per player per month.')}
       </strong>{' '}
-      {mode === 'beta' ? (
+      {mode === 'beta' && (
         <>
           {tr('No card needed')}
           <br />
-          <strong>{tr('After the beta, £1.49 per player per month.')}</strong>{' '}
-          {tr(
-            'Setup and bookings stay free. Each of the four on court needs their own pass to record results. One pass covers the whole month.',
-          )}
+          <strong>{tr('Then £1.49 per player per month if you opt in.')}</strong>{' '}
         </>
-      ) : (
-        tr('Set up and book for free. Only the four on court need a pass to record a score.')
-      )}{' '}
+      )}
+      {tr('Set up and book for free. Only the four on court need a pass to record a score.')}{' '}
       {mode === 'production' && tr('Manage your player pass in the mobile app.')}
     </span>
   )

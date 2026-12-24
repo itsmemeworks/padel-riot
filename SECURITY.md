@@ -10,7 +10,7 @@ Keep testing on a disposable local squad. Do not test another group’s data or 
 
 ## Supported versions
 
-During beta, fixes target the latest code on `main`. Apply updates after a [verified backup](docs/archives.md#upgrade-an-existing-host). There are no maintained older release branches.
+Fixes target the latest code on `main`. Apply updates after a [verified backup](docs/archives.md#upgrade-an-existing-host). There are no maintained older release branches.
 
 ## What the app checks
 
@@ -45,4 +45,4 @@ Compatible native apps use separate credentials per HTTPS origin and store them 
 - Keep request bodies, cookies, setup output, subscription details and link fragments out of application logs and error reports. Review reverse proxy and hosting logs separately.
 - Keep backup access restricted, plan retention with the group and verify a restore before real matches. Review session and link revocations after restoring older data.
 - Rotate exposed invitations immediately. Revoke suspect devices from another trusted session. If the organiser link leaked, use **Organiser panel → New recovery link** and review outstanding requests, devices and the handover state.
-- Review updates before installing, use the lockfile and test with synthetic data. No independent security audit has been performed on this beta.
+- Review updates before installing, use the lockfile and test with synthetic data. No independent security audit has been performed on this release.

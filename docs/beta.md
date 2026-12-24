@@ -1,4 +1,4 @@
-# Testing the free beta
+# Testing a new squad
 
 [Start a Cloud squad](https://cloud.padelriot.app/#create) · [Try the demo](https://padelriot.app/#demo) · [Install your own copy](cloudflare.md) · [First game guide](organiser.md)
 
@@ -8,7 +8,7 @@ The first question is whether another group can organise, play and confirm a mat
 
 A good sign is someone opening the table unprompted on Friday morning. An even better sign is someone doing that after a loss.
 
-Anyone can start a Cloud squad during the free beta. For a small trial, start with three groups. Include a four-player group, a group of five that rotates every week and a larger squad with several reserves. Ask each organiser to nominate a second person who can test device linking.
+Anyone can start a Cloud squad. Each player gets their first month free, without a card or automatic charges. For a small trial, start with three groups. Include a four-player group, a group of five that rotates every week and a larger squad with several reserves. Ask each organiser to nominate a second person who can test device linking.
 
 | Moment            | What to try                                                                                   | What to watch for                                                                        |
 | ----------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |

@@ -234,7 +234,7 @@ function DemoInvitation({ show }: { show: boolean }) {
         rel="noreferrer"
         href={cloudSite + '?lang=' + language() + '&from=demo#create'}
       >
-        {tr('Start my squad · free beta')}
+        {tr('Start my squad · first month free')}
       </a>
       <a className="plain" href="#install">
         {tr('Self-host')}

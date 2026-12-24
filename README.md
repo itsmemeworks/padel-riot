@@ -2,7 +2,7 @@
 
 **A private padel league for the people you already play with.** Book a court as usual. Find out who’s in, give everyone a fair turn, draw the pairs and keep the score. Even the person sitting out gets a prediction league.
 
-**[Start a squad in the free Cloud beta](https://cloud.padelriot.app/#create)** · **[Try the demo](https://padelriot.app/#demo)** · **[Self-host for free](#self-host-on-cloudflare)** · [Visit the website](https://padelriot.app/)
+**[Start a squad · first month of Cloud free](https://cloud.padelriot.app/#create)** · **[Try the demo](https://padelriot.app/#demo)** · **[Self-host for free](#self-host-on-cloudflare)** · [Visit the website](https://padelriot.app/)
 
 > **Maya** · [That smash of yours](https://padelriot.app/#numbers/rivals/maya/finn) won us about six points tonight.<br />
 > **Finn** · I was playing against you.<br />
@@ -10,7 +10,7 @@
 
 [![The live Padel Riot homepage with Create a squad, Try the demo and the form table.](docs/screens/cover.png)](https://padelriot.app/)
 
-**[Crea tu grupo gratis durante la beta](https://cloud.padelriot.app/?lang=es#create)** · [Prueba la demo](https://padelriot.app/es/#demo) · [Busca un hueco](https://padelriot.app/es/#find-time) · [Sortea las parejas](https://padelriot.app/es/#draw) · [Instálalo en Cloudflare](https://padelriot.app/es/#install)
+**[Crea tu grupo · primer mes gratis en Cloud](https://cloud.padelriot.app/?lang=es#create)** · [Prueba la demo](https://padelriot.app/es/#demo) · [Busca un hueco](https://padelriot.app/es/#find-time) · [Sortea las parejas](https://padelriot.app/es/#draw) · [Instálalo en Cloudflare](https://padelriot.app/es/#install)
 
 [English](https://padelriot.app/?lang=en) · [Español](https://padelriot.app/es/) · [Italiano](https://padelriot.app/?lang=it) · [Français](https://padelriot.app/?lang=fr) · [Português](https://padelriot.app/?lang=pt) · [Nederlands](https://padelriot.app/?lang=nl) · [Deutsch](https://padelriot.app/?lang=de) · [Svenska](https://padelriot.app/?lang=sv) · [Dansk](https://padelriot.app/?lang=da) · [Suomi](https://padelriot.app/?lang=fi)
 
@@ -32,17 +32,17 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 **Invited by a mate?** Open their private link or [paste their message](https://cloud.padelriot.app/#app) for a Cloud squad. If they host their own copy, use the address they sent you. Already signed in? [Open Cloud](https://cloud.padelriot.app/).
 
-|                      | Padel Riot Cloud                                                            | Open source on your own host                                                                   |
-| -------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Get started          | [Free beta, no card](https://cloud.padelriot.app/#create)                   | [Deploy on Cloudflare](https://padelriot.app/self-host) or [use Node.js](docs/self-hosting.md) |
-| Players              | No squad size limit. Play in multiple squads                                | 4–16 per squad. One squad per Cloudflare installation                                          |
-| Storage | 16 MB per squad. Photos, chat and imports pause at 90%. Bookings and scores continue. | [You control the limit](docs/archives.md). Provider quotas apply. |
-| Game night           | Rotation, locked draws, predictions, score reviews, stats, Cups and Wrapped | The same match features                                                                        |
-| Upgrades and backups | We handle them                                                              | You install updates and keep backups                                                           |
-| Help                 | Private replies in **My account → Cloud support**                           | [GitHub Discussions](https://github.com/itsmemeworks/padel-riot/discussions)                   |
-| Cost                 | Free throughout beta. No automatic charges                                  | No Padel Riot subscription. Your provider’s costs may apply                                    |
+|                      | Padel Riot Cloud                                                                      | Open source on your own host                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Get started          | [First month free, no card](https://cloud.padelriot.app/#create)                      | [Deploy on Cloudflare](https://padelriot.app/self-host) or [use Node.js](docs/self-hosting.md) |
+| Players              | No squad size limit. Play in multiple squads                                          | 4–16 per squad. One squad per Cloudflare installation                                          |
+| Storage              | 16 MB per squad. Photos, chat and imports pause at 90%. Bookings and scores continue. | [You control the limit](docs/archives.md). Provider quotas apply.                              |
+| Game night           | Rotation, locked draws, predictions, score reviews, stats, Cups and Wrapped           | The same match features                                                                        |
+| Upgrades and backups | We handle them                                                                        | You install updates and keep backups                                                           |
+| Help                 | Private replies in **My account → Cloud support**                                     | [GitHub Discussions](https://github.com/itsmemeworks/padel-riot/discussions)                   |
+| Cost                 | First month free. No automatic charges                                                | No Padel Riot subscription. Your provider’s costs may apply                                    |
 
-**After beta** we plan to charge **£1.49 per player per month** on Cloud. Joining, organising and adding bookings stay free. To record a result, only the four who played will each need a pass. One pass covers all your linked Cloud squads. [Compare the options](https://padelriot.app/hosting) · [Cloud privacy and deletion](https://cloud.padelriot.app/about)
+**To celebrate launch, your first month of Cloud is free.** It starts when you create a squad or your organiser approves you. After that, a pass costs **£1.49 per player per month** if you opt in. Joining, organising and adding bookings stay free. To record a result, only the four who played will each need a pass. One pass covers all your linked Cloud squads. [Compare the options](https://padelriot.app/hosting) · [Cloud privacy and deletion](https://cloud.padelriot.app/about)
 
 ## Self-host on Cloudflare
 
@@ -139,7 +139,7 @@ Open the one-use link printed by setup, save your organiser recovery link and cr
 
 | What the group needs                                                                          | Where it happens               |
 | --------------------------------------------------------------------------------------------- | ------------------------------ |
-| A venue, optional match chat and photos, member approvals, history permissions and a handover | **Squad → Organiser panel**              |
+| A venue, optional match chat and photos, member approvals, history permissions and a handover | **Squad → Organiser panel**    |
 | A Playtomic share, screenshot, calendar event or manual booking                               | **Add a match**                |
 | Rotation, reserve order, locked draws and receipts                                            | **Matches → select a booking** |
 | Four-player score review and a 12-hour timer for unchallenged results                         | **Matches → select a result**  |
@@ -182,4 +182,4 @@ The same React components drive both the website and the app. Shared TypeScript 
 
 [Meet the community](https://github.com/itsmemeworks/padel-riot/discussions/5) · [What’s new](CHANGELOG.md) · [Organiser’s guide](docs/organiser.md) · [Hosting guide](docs/self-hosting.md) · [Contributing](CONTRIBUTING.md)
 
-**Open-source beta** · [AGPL-3.0-only](LICENSE) · [Third-party notices](public/notices.txt) · [Fictional portraits, artwork and fonts](docs/assets.md)
+**Open source** · [AGPL-3.0-only](LICENSE) · [Third-party notices](public/notices.txt) · [Fictional portraits, artwork and fonts](docs/assets.md)
