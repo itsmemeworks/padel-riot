@@ -6,7 +6,7 @@ import { nextTarget } from '../shared/badges.js'
 import { BadgeArt } from './Prizes'
 import { MomentLink } from './MomentLink'
 import { ChatButton } from './ChatEntry'
-import { PlayerNames, AdminMark } from './PlayerLink'
+import { PlayerLink, PlayerNames, AdminMark } from './PlayerLink'
 import { useState, useMemo } from 'react'
 import { findScores, resultText, scoredGames, type ScoreView, type ScoreOrder } from '../shared/results'
 import { hello, quip } from './SquadStyle'
@@ -880,6 +880,44 @@ function RecentResults({ wide = false }: { wide?: boolean }) {
   )
 }
 
+function MatchReplies({ m }: { m: Game }) {
+  const { g, now, go } = useClub()
+  if (m.starts <= now)
+    return (
+      <aside className="card stack match-replies">
+        <h2>
+          <CalendarDays />
+          {tr('Same time next week?')}
+        </h2>
+        <button className="btn soft" onClick={() => go('find')}>
+          {tr('Find a time')}
+        </button>
+      </aside>
+    )
+  const members = active(g)
+  const pending = members.filter((p) => typeof m.answers[p.id] !== 'boolean')
+  const present = available(g, m)
+  const out = members.filter((p) => m.answers[p.id] === false)
+  const ids = pending.length ? pending.map((p) => p.id) : out.length ? out.map((p) => p.id) : present
+  return (
+    <aside className="card stack match-replies">
+      <div className="card-head">
+        <h2>
+          {pending.length ? <Clock /> : <CheckCircle2 />}
+          {pending.length ? tr('Still to reply') : out.length ? tr('Unavailable') : tr('Available')}
+        </h2>
+        <small>{tr('{0} / {1} replies', responded(g, m), members.length)}</small>
+      </div>
+      <Meter value={responded(g, m) / Math.max(1, members.length)} />
+      <div className="button-row">
+        {ids.map((id) => (
+          <PlayerLink id={id} key={id} size={32} showForm />
+        ))}
+      </div>
+    </aside>
+  )
+}
+
 export function Matches({ archive }: { archive: ArchiveSearch }) {
   const { path, go, g, me, now, admin } = useClub()
   const tab = path.split('/')[1] || 'next'
@@ -978,6 +1016,7 @@ export function Matches({ archive }: { archive: ArchiveSearch }) {
               </section>
             ),
           )}
+          {tab === 'next' && next.length === 1 && !next[0].score && <MatchReplies m={next[0]} />}
           {!(tab === 'review' ? review : next).length && (
             <div className="card">
               <p>

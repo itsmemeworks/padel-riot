@@ -137,3 +137,35 @@ it('the first reply has a clear action and feedback stays above match controls',
     await expect(page.getByRole('button', { name: 'Can’t play', exact: true })).toBeEnabled()
   })
 })
+
+it('a single open match shows outstanding replies without counting a no as absent', async ({ page }) => {
+  await fresh(page, 5, async ({ admin, members }, open) => {
+    const game = (
+      await admin.act({
+        type: 'book',
+        booking: {
+          ...localTime(Date.now() + 36 * HOUR),
+          venue: 'Club',
+          court: 'A',
+          minutes: 90,
+          link: '',
+        },
+      })
+    ).game!
+    await admin.act({ type: 'answer', game, yes: true })
+    await members[1].act({ type: 'answer', game, yes: false })
+    await open('/matches')
+    const card = page.locator('.match-replies')
+    await expect(card).toContainText('Still to reply', { timeout: 1500 })
+    await expect(card).toContainText('A2')
+    await expect(card).not.toContainText(/A1|Liv/)
+    if (page.viewportSize()!.width >= 1100) {
+      const match = await page.locator('.fixture').first().boundingBox()
+      expect((await card.boundingBox())!.x).toBeGreaterThan(match!.x + match!.width)
+    }
+    for (const p of members.slice(2)) await p.act({ type: 'answer', game, yes: true })
+    await open('/matches', 2)
+    await expect(card).not.toContainText('Still to reply')
+    await expect(card).toContainText('5 / 5 replies')
+  })
+})
