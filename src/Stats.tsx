@@ -789,7 +789,7 @@ function PlayerPage({ id, entry: r, games }: { id: string; entry: Line; games: G
             </h2>
             <p>
               {id === g.owner
-                ? tr('Squad admin') + (person?.alias ? ' · ' + person.alias : '')
+                ? tr('Organiser') + (person?.alias ? ' · ' + person.alias : '')
                 : person?.alias || tr('Squad member')}
             </p>
           </div>

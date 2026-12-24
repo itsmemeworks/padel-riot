@@ -205,7 +205,7 @@ small {
   }
 }
 @media (max-width: 369px) {
-  .app .club-header .brand,
+  .setup-mast .brand,
   .site .site-nav .brand {
     width: 44px;
   }

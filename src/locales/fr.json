@@ -2399,5 +2399,7 @@
   "Your first match": "Ton premier match",
   "Invite {0} more": "Invite encore {0} personnes",
   "Invite one more": "Invite encore une personne",
+  "You start and end the season.": "C’est toi qui lances et termines la saison.",
+  "{0} starts and ends the season.": "C’est {0} qui lance et termine la saison.",
   "Usage preference saved": "Préférence de partage enregistrée"
 }

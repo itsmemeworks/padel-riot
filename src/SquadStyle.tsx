@@ -31,16 +31,17 @@ import { useClub } from './context'
 import { Page } from './Club'
 import { tr } from './language'
 import { thumbnail } from './thumbnail'
-import { Ball, Brand, download } from './ui'
+import { Ball, download } from './ui'
 import { VoiceEditor } from './VoiceEditor'
 import { stopClip } from './sound'
 
 export function SquadMark({ label, style, href }: { label: string; style?: Style; href?: string }) {
-  if (!style) return <Brand href={href} />
   const Tag = href ? 'a' : 'span'
   return (
-    <Tag href={href} className="squad-mark">
-      {style.badge ? (
+    <Tag href={href} className="squad-mark" title={label}>
+      {!style ? (
+        <span className="squad-racket" aria-hidden="true" />
+      ) : style.badge ? (
         <img width="40" height="40" alt="" src={style.badge} />
       ) : (
         <span aria-hidden="true">{Array.from(label)[0]?.toUpperCase()}</span>

@@ -94,7 +94,7 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
   await page.getByLabel('Demo squad size').selectOption('16')
   page.once('dialog', (d) => d.accept())
   await btn('Start fresh demo').click()
-  await expect(page.getByText(/16 of 16 players/)).toBeVisible()
+  await expect(page.locator('.club-intro')).toHaveText('16 / 16 players')
   await btn('Cup').click()
   await btn('Start Mini Cup').click()
   await btn('Finish season').click()

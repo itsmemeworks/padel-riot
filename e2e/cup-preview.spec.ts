@@ -101,7 +101,7 @@ it('an organiser gets the right next action before and after four players join',
     try {
       await page.goto(s.home + '/cups')
       const official = page.locator('.cup-official:visible')
-      await expect(official).toContainText('Squad admin · You')
+      await expect(official).toContainText('Organiser · You')
       const start = page.getByRole('button', { name: 'Start Mini Cup' })
       if (count < 4) {
         await expect(start).toHaveCount(0)

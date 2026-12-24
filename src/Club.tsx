@@ -390,6 +390,11 @@ function ClubPage() {
     </>
   )
 }
+function pageHeading() {
+  return Array.from(document.querySelectorAll<HTMLElement>('main .app-section h1')).find(
+    (h) => h.getClientRects().length,
+  )
+}
 export default function Club(props: ClubProps) {
   const { board, path, run, status } = props,
     { group: g, me, now } = board,
@@ -442,12 +447,29 @@ export default function Club(props: ClubProps) {
       lastY.current = window.scrollY
     }
     window.addEventListener('scroll', observe, { passive: true })
-    document.title = tr('{0} · Padel Riot', g.name || tr('Squad'))
     return () => {
       window.removeEventListener('scroll', observe)
-      resetTitle()
     }
-  }, [path, g.name])
+  }, [path, g.id])
+  // Activity keeps the previous screen mounted, so ignore hidden headings.
+  const locale = language()
+  useLayoutEffect(() => {
+    const heading = pageHeading()
+    const label = nav().find(([route]) => route === path)?.[1] || heading?.textContent || tr('Squad')
+    document.title = label + ' · ' + g.name
+    return resetTitle
+  }, [path, g.name, locale])
+  useLayoutEffect(() => {
+    const heading = pageHeading()
+    if (
+      !heading ||
+      (heading.closest('.app-section')?.contains(document.activeElement) &&
+        document.activeElement?.matches('input, textarea, select'))
+    )
+      return
+    heading.tabIndex = -1
+    heading.focus({ preventScroll: true })
+  }, [path, g.id, me])
   useEffect(() => {
     if (!props.demo) pruneDrafts(g.id, me, g.games, now)
   }, [g, me, now, !!props.demo])
@@ -616,8 +638,6 @@ export default function Club(props: ClubProps) {
                 <SquadMark label={g.name} style={g.style} href={'#' + base} />
                 <TabBar section={section} />
                 <div className="head-tools">
-                  <ThemeSwitch />
-                  <LanguagePicker />
                   {demo && (
                     <a href={liveEntry} className="live-pill demo">
                       {tr('Exit demo')}
@@ -660,6 +680,8 @@ export default function Club(props: ClubProps) {
                   <a href={liveEntry} className="demo-back">
                     {tr('Exit demo')}
                   </a>
+                  <ThemeSwitch />
+                  <LanguagePicker />
                   <Select
                     label={tr('Demo player')}
                     value={me}

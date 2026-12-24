@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test'
 import { makeDemo } from '../shared/demo'
 
 test('the full wordmark responds to the header width and the chosen surface', async ({ page }) => {
-  await page.goto('/#demo')
-  const area = page.locator('.club-header .brand')
+  await page.goto('/#create')
+  const area = page.locator('.setup-mast .brand')
   await expect(area).toBeVisible()
   const art = area.locator('img:visible')
   for (const theme of ['dark', 'light']) {

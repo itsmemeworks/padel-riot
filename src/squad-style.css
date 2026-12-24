@@ -666,3 +666,19 @@ a.squad-mark:hover b {
   align-items: center;
   margin-top: var(--space-xs);
 }
+
+.squad-mark > span.squad-racket:first-child {
+  background: center / contain no-repeat url('/racket-on-dark.svg');
+  border-radius: 0;
+}
+.day .squad-mark > span.squad-racket:first-child {
+  background-image: url('/racket-on-light.svg');
+}
+.club-header .squad-mark {
+  max-width: min(27%, 345px);
+}
+@media (max-width: 900px) {
+  .club-header .squad-mark {
+    max-width: calc(100% - 112px);
+  }
+}
