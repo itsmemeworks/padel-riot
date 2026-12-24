@@ -52,6 +52,8 @@ it('two players see a single invitation, a clearly labelled example and no empty
     }
     await page.locator('main .btn.primary').click()
     await expect(page).toHaveURL(/\/invite$/)
+    await open('/squad')
+    await expect(page.locator('main .rotation-panel')).toHaveCount(0, { timeout: 1200 })
     await open('/stats', 1)
     await expect(page.locator('main')).not.toContainText('Invite players')
     await expect(page.locator('main').getByRole('button', { name: /Liv/ }).first()).toBeVisible()
@@ -90,6 +92,8 @@ it('four players get one booking prompt and a real booking replaces it', async (
     await page.locator('.hero-card .rsvp .primary').click()
     await expect(page.locator('.hero-card')).toContainText('You’re in')
     await expect(page.locator('.rsvp .primary')).toHaveCount(0)
+    await open('/squad')
+    await expect(page.locator('main .rotation-panel')).toBeVisible()
   })
 })
 it('the first reply has a clear action and feedback stays above match controls', async ({ page }) => {

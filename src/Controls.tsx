@@ -40,6 +40,7 @@ export function Squad() {
   const { g, go, admin, me, games, now } = useClub()
   const list = active(g)
   const badges = targets(g, me, now)
+  const hasMatch = g.games.some((m) => !m.cancelled)
   return (
     <Page
       title={g.name}
@@ -72,7 +73,7 @@ export function Squad() {
       }
     >
       <div className="split">
-        <section className="card">
+        <section className={hasMatch ? 'card' : 'card span-all'}>
           <div className="card-head">
             <h2>
               <Users />
@@ -98,7 +99,7 @@ export function Squad() {
             </button>
           ))}
         </section>
-        <RotationBox full />
+        {hasMatch && <RotationBox full />}
         <MomentLink
           scene="wrapped"
           title={tr('Squad Wrapped')}
