@@ -39,9 +39,9 @@ const calendarTokens = new Map(
 function dateIn(s: string, today: string) {
   const iso = s.match(/\b(20\d\d)-(\d\d?)-(\d\d?)(?:T|\b)/)
   if (iso) return checkedDay(iso[1], iso[2], iso[3])
-  const uk = s.match(/\b(\d\d?)[\/.-](\d\d?)[\/.-](20\d\d|\d\d)\b/)
+  const uk = s.match(/\b(\d\d?)[/.-](\d\d?)[/.-](20\d\d|\d\d)\b/)
   if (uk) return checkedDay(uk[3].length === 2 ? '20' + uk[3] : uk[3], uk[2], uk[1])
-  const short = s.match(/\b(\d\d?)\/(\d\d?)(?![\/-])\b/)
+  const short = s.match(/\b(\d\d?)\/(\d\d?)(?![/-])\b/)
   if (short) {
     const year = +today.slice(0, 4)
     const parsed = checkedDay(year, short[2], short[1])
@@ -90,6 +90,7 @@ function minuteOfDay(h: string, m: string, ampm?: string) {
 }
 export function shareBooking(raw: string, today = localTime().day): ImportResult {
   const result: ImportResult = {}
+  // oxlint-disable-next-line no-control-regex -- A pasted URL ends before a control character.
   const linkPattern = /https?:\/\/[^\s<>"'\\\u0000-\u001f]+/gi
   const source = raw
     .slice(0, 12000)
@@ -135,12 +136,12 @@ export function shareBooking(raw: string, today = localTime().day): ImportResult
       court[1][0].toUpperCase() + court[1].slice(1).toLowerCase() + ' ' + court[2].toUpperCase()
   const where =
     s.match(
-      /(?:^|\n|[•·,]\s*)\s*(?:📍\s*(?:(?:venue|club|location|where|lugar|lieu|centro|luogo|local|locatie|ort|plats|sted|paikka)\s*[:\-]\s*)?|(?:venue|club|location|where|lugar|lieu|centro|luogo|local|locatie|ort|plats|sted|paikka)\s*[:\-]\s*)([^\n]{1,150})/i,
+      /(?:^|\n|[•·,]\s*)\s*(?:📍\s*(?:(?:venue|club|location|where|lugar|lieu|centro|luogo|local|locatie|ort|plats|sted|paikka)\s*[:-]\s*)?|(?:venue|club|location|where|lugar|lieu|centro|luogo|local|locatie|ort|plats|sted|paikka)\s*[:-]\s*)([^\n]{1,150})/i,
     ) || s.match(/(?:^|\n)\s*(?:padel|padel match|padel booking)\s+(?:at|@)\s+([^\n]{1,150})/i)
   if (heading || where) {
     const venue = (heading?.[1] || where![1])
       .split(
-        /\s*(?:[•·📅⏰]|[,–-]?\s*\b(?:p[aá]del\s+)?(?:court|pista|cancha|campo|terrain|quadra|baan|platz|bana|bane|kenttä)\s*[:#-]?\s*\d|[,–-]?\s+(?:on |at )?\d{1,2}[:\/]\d\d)/iu,
+        /\s*(?:[•·📅⏰]|[,–-]?\s*\b(?:p[aá]del\s+)?(?:court|pista|cancha|campo|terrain|quadra|baan|platz|bana|bane|kenttä)\s*[:#-]?\s*\d|[,–-]?\s+(?:on |at )?\d{1,2}[:/]\d\d)/iu,
       )[0]
       .trim()
       .replace(/[\s,–-]+$/, '')

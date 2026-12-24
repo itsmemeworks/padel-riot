@@ -17,12 +17,12 @@ function shorten(line, write) {
   for (let i = line.indexOf("'"); i >= 0; i = line.indexOf("'", start)) {
     if (/[xX]/.test(line[i - 1])) throw Error('Unexpected binary literal.')
     let end = i
-    do {
+    for (;;) {
       end = line.indexOf("'", end + 1)
       if (end < 0) throw Error('Truncated text field.')
       if (line[end + 1] !== "'") break
       end++
-    } while (true)
+    }
     const text = line.slice(i + 1, end)
     result += line.slice(start, i)
     if (Buffer.byteLength(text) < 10000) result += line.slice(i, end + 1)

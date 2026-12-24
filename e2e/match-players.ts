@@ -107,7 +107,9 @@ export async function players(browser: Browser, owner: Page, size: number) {
         timeZone: 'Europe/London',
         link: '',
       }
-      return { get, act, booking, via, cleanup, roster, paths, group }
+      const root = worker === 'cloud' ? '/open' : '/'
+      const invitation = origin + root + '#join/' + group + '/' + token
+      return { get, act, booking, via, cleanup, roster, paths, group, invitation }
     } catch (e) {
       await cleanup()
       throw e

@@ -59,7 +59,10 @@ try {
         for (const r of responses) {
           assert.equal(r.board!.revision, revision + 1)
           assert.deepEqual(
-            r.board!.group.games.map(({ messageCount: _, ...game }) => game),
+            r.board!.group.games.map(({ messageCount, ...game }) => {
+              assert.equal(messageCount, game.messages?.length ?? 0)
+              return game
+            }),
             g.games,
           )
           assert.deepEqual(r.board!.group.players, g.players)

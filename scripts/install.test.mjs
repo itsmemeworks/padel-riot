@@ -57,7 +57,7 @@ test('one command provisions the intended database, applies migrations before pu
   assert.equal(resolve(folder, config.d1_databases[0].migrations_dir), resolve('migrations'))
   assert.equal(resolve(folder, config.main), resolve('server/worker.ts'))
   assert.equal(resolve(folder, config.assets.directory), resolve('dist'))
-  assert.equal(commands.filter(([_, op]) => op === 'create').length, 1)
+  assert.equal(commands.filter(([, op]) => op === 'create').length, 1)
   assert.deepEqual(commands.at(-2).slice(0, 5), ['d1', 'migrations', 'apply', 'DB', '--remote'])
   assert.equal(commands.at(-1)[0], 'deploy')
   assert.ok(commands.at(-1).includes('--strict'))
