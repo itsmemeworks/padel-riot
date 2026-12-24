@@ -190,10 +190,10 @@ export function Waiting({
         <Clock3 /> {tr('Waiting for approval')}
       </div>
       <h1>{phrase('Almost in, {0}.', w.name)}</h1>
-      {returning && <p role="status">{tr('You already have a request awaiting approval.')}</p>}
+      {returning && <p role="status">{tr('Your request’s in. No second serve needed.')}</p>}
       {w.organiser && w.squad && (
         <p className="waiting-for">
-          {phrase('{0} got your request to join {1}.', <b>{w.organiser}</b>, <b>{w.squad}</b>)}
+          {phrase('One nod from {0} and you’re in {1}.', <b>{w.organiser}</b>, <b>{w.squad}</b>)}
         </p>
       )}
       <small>{tr('The squad opens automatically once you’re approved.')}</small>

@@ -77,7 +77,10 @@ export function Review({ m }: { m: Game }) {
           )}
         </div>
       )
-    if (!playing) return <div className="hint">{tr('Waiting for a player to submit the score.')}</div>
+    if (!playing)
+      return (
+        <div className="hint">{tr('Waiting for one of the four to post the score. No pressure.')}</div>
+      )
     return (
       <section className="card stack">
         <h2>

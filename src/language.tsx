@@ -206,6 +206,8 @@ export function LanguagePicker({ full = false }: { full?: boolean }) {
 // The wire format keeps older servers and CSV imports compatible. Only
 // recognise validation messages with known slots, never free-form content.
 export function problemText(s: string): string {
+  if (s === 'Choose another nickname or ask the organiser to review pending requests.')
+    return tr('Take two. Try another nickname or ask the organiser to check requests.')
   const row = s.match(/^Row (\d+) · (.+)$/)
   if (row) return tr('Row {0} · {1}', row[1], problemText(row[2]))
   const missing = s.match(/^Enter both scores for set (\d+)\.$/)

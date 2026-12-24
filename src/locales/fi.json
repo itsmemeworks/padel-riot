@@ -2403,5 +2403,12 @@
   "{0} starts and ends the season.": "{0} aloittaa ja päättää kauden.",
   "Usage preference saved": "Käyttötietojen jakoasetus tallennettu",
   "Give them a nudge": "Muistuta heitä",
-  "{0}, are you in? 🎾": "{0}, oletteko mukana? 🎾"
+  "{0}, are you in? 🎾": "{0}, oletteko mukana? 🎾",
+  "{0} gives the final nod.": "{0} näyttää vihreää valoa.",
+  "One nod from {0} and you’re in {1}.": "Kun {0} hyväksyy pyyntösi, olet mukana porukassa {1}.",
+  "Your request’s in. No second serve needed.": "Pyyntösi tuli perille. Toista syöttöä ei tarvita.",
+  "Take two. Try another nickname or ask the organiser to check requests.": "Uusi yritys. Kokeile toista lempinimeä tai pyydä järjestäjää tarkistamaan pyynnöt.",
+  "{0} is in. First lob’s on you.": "{0} on mukana. Ensimmäinen nosto on sinun.",
+  "The four on court pick the teams. Cue the negotiations.": "Kentän nelikko valitsee parit. Neuvottelut alkakoot.",
+  "Waiting for one of the four to post the score. No pressure.": "Odotetaan, että joku nelikosta kirjaa tuloksen. Ei paineita."
 }
