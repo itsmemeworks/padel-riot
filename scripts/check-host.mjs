@@ -197,6 +197,7 @@ try {
   assert.throws(() => run(recover, 'snapshot', 'restore', file))
   copyFileSync(join(dir, 'host.json'), join(recover, 'host.json'))
   await start(recover)
+  await checkStatic()
   const cfg = await (await fetch(url + '/api/config')).json()
   assert.equal(cfg.version, JSON.parse(readFileSync('package.json', 'utf8')).version)
   assert.equal(cfg.api, 1)
@@ -238,4 +239,53 @@ try {
 } finally {
   await stop()
   rmSync(tmp, { recursive: true, force: true })
+}
+
+// Exercise the production server, including the browser's second visit.
+// Validators must describe the actual representation, even on HEAD.
+async function checkStatic() {
+  const get = (path, encoding, extra = {}, method = 'GET') =>
+    fetch(url + path, { method, headers: { 'Accept-Encoding': encoding, ...extra } })
+  const first = await get('/', 'gzip')
+  assert.equal(first.status, 200)
+  assert.equal(first.headers.get('cache-control'), 'no-cache')
+  assert.equal(first.headers.get('content-encoding'), 'gzip')
+  const html = await first.text()
+  const translated = await get('/?lang=es', 'gzip', { 'If-None-Match': first.headers.get('etag') })
+  assert.equal(translated.status, 200)
+  assert.notEqual(translated.headers.get('etag'), first.headers.get('etag'))
+  assert.match(await translated.text(), /Te invitan a un grupo de pádel/)
+  const entry = html.match(/<script[^>]+src="(\/assets\/[^"]+\.js)"/)?.[1]
+  assert.ok(entry)
+  for (const path of ['/', entry, '/alerts.js', '/riot.webmanifest', '/badge-96.png']) {
+    const initial = await get(path, 'br, gzip')
+    assert.equal(initial.status, 200)
+    if (path === entry) {
+      assert.equal(initial.headers.get('cache-control'), 'public, max-age=31536000, immutable')
+      assert.match(initial.headers.get('vary') ?? '', /accept-encoding/i)
+      assert.equal(initial.headers.get('content-encoding'), 'br')
+    }
+    const validator = initial.headers.get('etag')
+    assert.ok(validator)
+    const bytes = await initial.arrayBuffer()
+    assert.ok(bytes.byteLength)
+    const probe = await get(path, 'br, gzip', {}, 'HEAD')
+    assert.equal(probe.headers.get('etag'), validator)
+    assert.equal(probe.headers.get('content-length'), initial.headers.get('content-length'))
+    assert.equal(probe.headers.get('content-encoding'), initial.headers.get('content-encoding'))
+    assert.equal((await probe.arrayBuffer()).byteLength, 0)
+    const second = await get(path, 'br, gzip', { 'If-None-Match': '"old", ' + validator })
+    assert.equal(second.status, 304)
+    assert.equal(second.headers.get('etag'), validator)
+    assert.equal((await second.arrayBuffer()).byteLength, 0)
+  }
+  const plain = await get(entry, 'gzip;q=0, br;q=0, identity')
+  assert.equal(plain.headers.get('content-encoding'), null)
+  const zipped = await get(entry, 'gzip;q=0.8, br;q=0.2')
+  assert.equal(zipped.headers.get('content-encoding'), 'gzip')
+  assert.equal(await plain.text(), await zipped.text())
+  assert.match(
+    readFileSync('dist/_headers', 'utf8'),
+    /\/assets\/\*\s+Cache-Control: public, max-age=31536000, immutable/i,
+  )
 }

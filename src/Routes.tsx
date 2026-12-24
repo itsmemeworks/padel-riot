@@ -1,3 +1,4 @@
+import { landingSection } from './navigation'
 import { tr } from './language'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Landing } from './Landing'
@@ -11,7 +12,8 @@ function publicRoute(path: string) {
   return (
     !!samplePair(path) ||
     (showcase && ['hosting', 'install', 'install/practice'].includes(path)) ||
-    /^(top|draw|teams|find-time|numbers|replay|picks|match-day|cup|faq|demo(?:\/.*)?)?$/.test(path)
+    landingSection(path) ||
+    /^demo(?:\/.*)?$/.test(path)
   )
 }
 
@@ -21,6 +23,16 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
       ? 'start'
       : ''
   const route = useRoute(initial, standalone ? publicRoute : undefined)
+  return <Destination route={route}>{children}</Destination>
+}
+
+export function Destination({
+  route,
+  children,
+}: {
+  route: string
+  children?: (route: string) => ReactNode
+}) {
   // A direct anchor visit renders the opening screen first. Capture any
   // choices from the static page before it disappears, then consume them once.
   const [early, clear] = useState(() =>
@@ -32,22 +44,7 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
     if (route !== 'opening' && early) clear(undefined)
   }, [route, early])
   const pair = useMemo(() => samplePair(route), [route])
-  const landing =
-    !!pair ||
-    [
-      '',
-      'top',
-      'draw',
-      'teams',
-      'find-time',
-      'numbers',
-      'replay',
-      'picks',
-      'match-day',
-      'cup',
-      'faq',
-      ...(showcase ? ['hosting'] : []),
-    ].includes(route)
+  const landing = !!pair || landingSection(route) || (showcase && route === 'hosting')
   useEffect(() => {
     if (landing) {
       const frame = requestAnimationFrame(() => {
@@ -89,5 +86,5 @@ export function Routes({ children }: { children: (route: string) => ReactNode })
         draw={route === 'teams' ? 'teams' : route === 'draw' ? 'bench' : undefined}
       />
     )
-  return children(route)
+  return children?.(route) ?? null
 }

@@ -48,3 +48,7 @@ export function replaceRoute(path: string) {
   history.replaceState(history.state, '', location.pathname + '#' + path)
   window.dispatchEvent(new Event(routeEvent))
 }
+
+export function landingSection(path: string) {
+  return /^(top|draw|teams|find-time|numbers|replay|picks|match-day|cup|faq)?$/.test(path)
+}

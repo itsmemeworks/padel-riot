@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { useLanguage } from './language'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLanguage, needsDictionary, completeLanguage } from './language'
 import { followFragment, routeEvent } from './navigation'
 
 // Keep back/forward navigation and secret handling identical in both apps.
@@ -45,5 +45,24 @@ export function useRoute(defaultRoute: string, allow?: (path: string) => boolean
       window.removeEventListener('hashchange', onHash)
     }
   }, [defaultRoute, allow])
-  return route
+  const [complete, ready] = useState(() => !needsDictionary())
+  const [failure, fail] = useState<Error>()
+  const wait = !complete && route !== 'opening' && !route.startsWith('join/')
+  useEffect(() => {
+    if (!wait) return
+    let active = true
+    completeLanguage().then(
+      () => {
+        if (active) ready(true)
+      },
+      (error) => {
+        if (active) fail(error)
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [wait])
+  if (failure) throw failure
+  return wait ? 'opening' : route
 }

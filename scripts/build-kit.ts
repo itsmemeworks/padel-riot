@@ -1,3 +1,4 @@
+import { inviteCopy } from './invite-copy.js'
 import { paint } from '../src/design'
 import { build } from 'vite'
 import { zipSync, strToU8 } from 'fflate'
@@ -49,6 +50,7 @@ async function bundle(entry: string, server = false) {
         }
       : { 'process.env.NODE_ENV': '"production"' },
     plugins: [
+      inviteCopy(),
       {
         name: 'kit-fonts',
         enforce: 'pre',

@@ -1,3 +1,4 @@
+import { inviteCopy } from './invite-copy.js'
 import { paint } from '../src/design'
 import { build } from 'vite'
 import { version } from '../shared/release.js'
@@ -22,6 +23,7 @@ const options = {
   publicDir: false as const,
   logLevel: 'error' as const,
   define: definitions,
+  plugins: [inviteCopy()],
 }
 const copy = {
   en: {
