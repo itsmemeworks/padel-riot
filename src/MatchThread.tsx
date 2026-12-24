@@ -3,14 +3,66 @@ import { MatchConversation } from './ChatEntry'
 import { PlayerLink } from './PlayerLink'
 import { tr, phrase } from './language'
 import { useEffect, useState, useRef } from 'react'
-import { Lock, Send, Trash2 } from 'lucide-react'
-import { clockLabel, names, pretty, startLabel, type Game, localTime } from './display.js'
+import { Clock, Lock, MapPin, Send, Trash2 } from 'lucide-react'
+import {
+  available,
+  courtLabel,
+  clockLabel,
+  names,
+  pretty,
+  startLabel,
+  type Game,
+  localTime,
+} from './display.js'
 import { PostFlag } from './Safety'
 import { Page } from './Club'
 import { useClub } from './context'
 import { Stack } from './ui.js'
 import { matchDate } from './MatchAudit'
 import { ReactionBar } from './Match'
+import { Result, RSVP, statusOf } from './Home'
+import { ReplyStep } from './AfterReply'
+import { courtHours, YourTime } from './TimeZone'
+
+function ChatMatch({ m }: { m: Game }) {
+  const { g, me, now } = useClub()
+  if (m.score)
+    return (
+      <div className="card chat-match">
+        <Result m={m} location />
+      </div>
+    )
+  const list = m.slots.length ? m.slots : available(g, m)
+  return (
+    <div className="chat-match">
+      <ReplyStep>
+        <section className="card stack">
+          <div className="card-head">
+            <h2>{pretty(m.day, true)}</h2>
+            <span className="flag">{statusOf(g, m, me, now)}</span>
+          </div>
+          <div className="flex">
+            <Clock aria-hidden size={18} />
+            {courtHours(m)}
+            <YourTime b={m} />
+          </div>
+          <div className="flex">
+            <MapPin aria-hidden size={18} />
+            {[m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}
+          </div>
+          {list.length > 0 && (
+            <div className="flex">
+              <Stack profiles g={g} list={list} size={32} limit={8} />
+              {!m.slots.length && tr('{0} available', list.length)}
+            </div>
+          )}
+          {m.starts > now && <RSVP m={m} />}
+        </section>
+      </ReplyStep>
+    </div>
+  )
+}
+
 function Post({
   m,
   post,
@@ -274,6 +326,7 @@ function Thread({ m, review }: { m: Game; review?: string }) {
           </form>
         </section>
         <aside className="stack">
+          <ChatMatch m={m} />
           <ReactionBar m={m} />
           <div className="hint">
             <Lock />

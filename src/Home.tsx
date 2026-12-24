@@ -570,20 +570,7 @@ export function Home() {
                   </div>
                   <Table rows={rows.slice(0, 8)} compact />
                 </section>
-                <section className="card">
-                  <div className="card-head">
-                    <h2>
-                      <Activity />
-                      {tr('Recent results')}
-                    </h2>
-                    <button className="plain" onClick={() => go('matches/results')}>
-                      {tr('View all')}
-                    </button>
-                  </div>
-                  {games.slice(0, 3).map((m) => (
-                    <Result m={m} key={m.id} />
-                  ))}
-                </section>
+                <RecentResults />
                 <RunWatch />
               </>
             )}
@@ -827,6 +814,35 @@ function ResultArchive({ archive }: { archive: ArchiveSearch }) {
     </>
   )
 }
+function RecentResults({ wide = false }: { wide?: boolean }) {
+  const { games, go } = useClub()
+  if (!games.length) return null
+  return (
+    <section aria-label={tr('Recent results')} className={wide ? 'desktop-results' : 'card'}>
+      <div className="card-head">
+        <h2>
+          <Activity />
+          {tr('Recent results')}
+        </h2>
+        <button className="plain" onClick={() => go('matches/results')}>
+          {tr('View all')}
+        </button>
+      </div>
+      <div className={wide ? 'list-grid' : undefined}>
+        {games.slice(0, 3).map((m) =>
+          wide ? (
+            <div className="card" key={m.id}>
+              <Result m={m} location />
+            </div>
+          ) : (
+            <Result m={m} key={m.id} />
+          ),
+        )}
+      </div>
+    </section>
+  )
+}
+
 export function Matches({ archive }: { archive: ArchiveSearch }) {
   const { path, go, g, me, now, admin } = useClub()
   const tab = path.split('/')[1] || 'next'
@@ -936,6 +952,7 @@ export function Matches({ archive }: { archive: ArchiveSearch }) {
           )}
         </section>
       )}
+      {tab === 'next' && <RecentResults wide />}
     </Page>
   )
 }

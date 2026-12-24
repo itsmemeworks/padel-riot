@@ -1,0 +1,74 @@
+import { expect } from '@playwright/test'
+import { it } from './intercepted'
+import { make } from '../test/host'
+import { HOUR, localTime } from '../shared/model'
+import { parseScore } from '../shared/csv'
+
+it('desktop pairs open matches with recent scores and chat with a working reply', async ({ page }) => {
+  const h = make()
+  try {
+    h.advance(Date.now() - h.rt.now!())
+    const { members, admin, group } = await h.squad(4)
+    const ids = (await admin.get()).board!.group.players.map((p) => p.id)
+    const booking = (hours: number) => ({
+      ...localTime(h.rt.now!() + hours * HOUR),
+      minutes: 90,
+      venue: 'Harbour Padel',
+      court: 'Court 2',
+      link: '',
+    })
+    await admin.act({
+      type: 'history',
+      rows: [2, 3, 4, 5].map((d) => ({
+        booking: booking(-24 * d),
+        slots: ids,
+        score: parseScore('6-3 6-4'),
+      })),
+    })
+    const game = (await admin.act({ type: 'book', booking: booking(33) })).game!
+    await page.route('**/api/riot**', async (route) => {
+      const req = route.request(),
+        u = new URL(req.url())
+      if (u.searchParams.has('wait')) return route.fulfill({ json: { unchanged: true } })
+      return route.fulfill({
+        json: await members[1].hit(req.method() === 'POST' ? req.postDataJSON() : undefined, u.search),
+      })
+    })
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/#s/' + group + '/matches')
+    await expect(page.locator('.linked-match.fixture')).toContainText('Harbour Padel')
+    const results = page.getByRole('region', { name: 'Recent results' })
+    await expect(results.locator('.result')).toHaveCount(3, { timeout: 2200 })
+    expect((await results.boundingBox())!.y).toBeGreaterThan(
+      (await page.locator('.fixture').boundingBox())!.y,
+    )
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(results).toBeHidden()
+    await page.goto('/#s/' + group + '/chat/' + game)
+    const draft = page.getByRole('textbox', { name: 'Message', exact: true })
+    await draft.fill('I can bring the balls')
+    const reply = page.locator('aside .rsvp')
+    await expect(reply).toBeHidden()
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await expect(page.locator('aside')).toContainText('Harbour Padel')
+    await expect(page.locator('aside')).toContainText('Court 2')
+    expect((await reply.boundingBox())!.x).toBeGreaterThan((await draft.boundingBox())!.x)
+    await reply.getByRole('button', { name: 'I’m in' }).click()
+    await expect(reply.getByRole('button', { name: 'You’re in' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await expect(draft).toHaveValue('I can bring the balls')
+    await expect(page).toHaveURL(new RegExp('/chat/' + game + '$'))
+    await page.goto('/#s/' + group + '/matches')
+    await results.getByRole('button', { name: 'View all' }).click()
+    await expect(page).toHaveURL(/matches\/results$/)
+    await page.locator('.result .match-target').first().click()
+    await page.getByRole('button', { name: /^Chat/ }).first().click()
+    await expect(page.locator('aside .result')).toHaveCount(1)
+    await expect(reply).toHaveCount(0)
+  } finally {
+    await page.unrouteAll({ behavior: 'wait' })
+    h.db.close()
+  }
+})
