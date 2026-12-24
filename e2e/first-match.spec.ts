@@ -169,3 +169,34 @@ it('a single open match shows outstanding replies without counting a no as absen
     await expect(card).toContainText('5 / 5 replies')
   })
 })
+
+it('a second unnamed booking explains how to keep two courts at the same time', async ({ page }) => {
+  await fresh(page, 8, async ({ admin }, open) => {
+    const slot = {
+      ...localTime(Date.now() + 48 * HOUR),
+      time: '19:00',
+      venue: 'Club',
+      court: '',
+      minutes: 90,
+      link: '',
+    }
+    const game = (await admin.act({ type: 'book', booking: slot })).game!
+    const attempt = async () => {
+      await open('/book')
+      await page.locator('.booking-page input[type=date]').first().fill(slot.day)
+      await page.locator('.booking-page input[type=time]').first().fill('19:00')
+      await page.getByLabel('Venue', { exact: true }).fill(slot.venue)
+    }
+    await attempt()
+    const message = page
+      .locator('.hint.stack')
+      .filter({ hasText: 'This booking is already in the calendar.' })
+    await expect(message).toBeVisible()
+    await expect(message).toContainText('different name', { timeout: 1200 })
+    await expect(message).toContainText('first booking')
+    await admin.act({ type: 'edit', game, booking: { ...slot, court: 'West' } })
+    await attempt()
+    await page.getByPlaceholder('Court 2', { exact: true }).first().fill('East')
+    await expect(message).not.toBeVisible()
+  })
+})

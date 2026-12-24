@@ -2443,5 +2443,7 @@
   "Fill in who stood in. The original draw and replies stay on record.": "Indique qui a remplacé la personne absente. Le tirage et les réponses d’origine sont conservés.",
   "Settle friendly score": "Trancher le résultat du match amical",
   "Organiser decision": "Décision de l’organisateur",
-  "This recovery link no longer works. Use the latest one or ask for a new link.": "Ce lien de récupération ne fonctionne plus. Utilise le dernier reçu ou demandes-en un nouveau."
+  "This recovery link no longer works. Use the latest one or ask for a new link.": "Ce lien de récupération ne fonctionne plus. Utilise le dernier reçu ou demandes-en un nouveau.",
+  "Another court at the same time? Give each court a different name.": "Un autre terrain à la même heure ? Donne un nom différent à chaque terrain.",
+  "Another court at the same time? Name the court on the first booking, then use a different name here.": "Un autre terrain à la même heure ? Nomme le terrain de la première réservation, puis utilise un autre nom ici."
 }

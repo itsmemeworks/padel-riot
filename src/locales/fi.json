@@ -2443,5 +2443,7 @@
   "Fill in who stood in. The original draw and replies stay on record.": "Merkitse, kuka tuli tilalle. Alkuperäinen arvonta ja vastaukset säilyvät.",
   "Settle friendly score": "Vahvista harjoitusottelun tulos",
   "Organiser decision": "Järjestäjän päätös",
-  "This recovery link no longer works. Use the latest one or ask for a new link.": "Tämä palautuslinkki ei enää toimi. Käytä uusinta linkkiä tai pyydä uusi."
+  "This recovery link no longer works. Use the latest one or ask for a new link.": "Tämä palautuslinkki ei enää toimi. Käytä uusinta linkkiä tai pyydä uusi.",
+  "Another court at the same time? Give each court a different name.": "Toinen kenttä samaan aikaan? Anna kentille eri nimet.",
+  "Another court at the same time? Name the court on the first booking, then use a different name here.": "Toinen kenttä samaan aikaan? Nimeä kenttä ensimmäisessä varauksessa ja käytä tässä eri nimeä."
 }

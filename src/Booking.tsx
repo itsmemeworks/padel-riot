@@ -24,6 +24,7 @@ import {
   shift,
   active,
   linkIsPlaytomic,
+  playtomicKey,
   scoreLine,
   pretty,
   kickoff,
@@ -542,6 +543,16 @@ export function BookingPage({
           {existing && (
             <div className="hint stack">
               {tr('This booking is already in the calendar.')}
+              {!asking &&
+                !(playtomicKey(b.link) && playtomicKey(b.link) === playtomicKey(existing.link)) && (
+                  <span>
+                    {existing.court.trim()
+                      ? tr('Another court at the same time? Give each court a different name.')
+                      : tr(
+                          'Another court at the same time? Name the court on the first booking, then use a different name here.',
+                        )}
+                  </span>
+                )}
               <button type="button" className="plain" onClick={() => go('match/' + existing.id)}>
                 {tr('View match')}
               </button>
