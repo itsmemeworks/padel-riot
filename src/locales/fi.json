@@ -2445,5 +2445,6 @@
   "This recovery link no longer works. Use the latest one or ask for a new link.": "Tämä palautuslinkki ei enää toimi. Käytä uusinta linkkiä tai pyydä uusi.",
   "Another court at the same time? Give each court a different name.": "Toinen kenttä samaan aikaan? Anna kentille eri nimet.",
   "Another court at the same time? Name the court on the first booking, then use a different name here.": "Toinen kenttä samaan aikaan? Nimeä kenttä ensimmäisessä varauksessa ja käytä tässä eri nimeä.",
-  "No. Open your invite in a browser, pick a nickname and ask to join. Your organiser approves you. Checking the four digits privately is optional.": "Ei. Avaa kutsu selaimessa, valitse nimimerkki ja pyydä päästä mukaan. Järjestäjä hyväksyy pyyntösi. Neljän numeron tarkistaminen yksityisviestillä on vapaaehtoista."
+  "No. Open your invite in a browser, pick a nickname and ask to join. Your organiser approves you. Checking the four digits privately is optional.": "Ei. Avaa kutsu selaimessa, valitse nimimerkki ja pyydä päästä mukaan. Järjestäjä hyväksyy pyyntösi. Neljän numeron tarkistaminen yksityisviestillä on vapaaehtoista.",
+  "Each squad starts with 16 MB. We reserve the last 10% for matches. At 90%, new photos, chat messages and imports pause. You can still book and confirm scores.": "Jokainen ryhmä saa aluksi 16 Mt. Viimeiset 10 % varataan otteluille. Kun 90 % on käytössä, uusien kuvien ja viestien lisäys sekä tietojen tuonti keskeytyvät. Voit silti varata vuoroja ja vahvistaa tuloksia."
 }

@@ -167,6 +167,11 @@ export function Hosting() {
                 'Setup and bookings stay free. Each of the four on court needs their own pass to record results. One pass covers the whole month.',
               )}
             </p>
+            <p>
+              {tr(
+                'Each squad starts with 16 MB. We reserve the last 10% for matches. At 90%, new photos, chat messages and imports pause. You can still book and confirm scores.',
+              )}
+            </p>
           </div>
           <div className="plan-links">
             <a className="btn primary tall" href={hostedLink(cloudSite, 'create')} rel="noreferrer">

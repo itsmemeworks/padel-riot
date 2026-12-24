@@ -32,7 +32,7 @@ Use fictional practice fixtures in the demo or a disposable test squad. Keep liv
 
 ## Current boundaries
 
-Cloud supports multiple squads. A self-hosted Cloudflare installation supports one squad of 4–16 players. Both have a squad time zone and an optional override on each booking.
+Cloud supports multiple squads. Each squad starts with 16 MB. We reserve the last 10% for matches. At 90%, new photos, chat messages and imports pause. You can still book and confirm scores. A self-hosted Cloudflare installation supports one squad of 4–16 players. Both have a squad time zone and an optional override on each booking.
 
 Playing on two courts at 19:00? For one shared list, book a friendly with the second court enabled. For separate replies, give each court a different name, including the first booking. Record each score separately. A booking share can fill in the details. There is no automatic Playtomic results sync.
 

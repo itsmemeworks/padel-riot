@@ -679,3 +679,10 @@ test('the standalone website ships only scripts the public demo can reach', asyn
     scripts.filter((name, i) => !contents.some((body, j) => i !== j && body.includes(name))),
   ).toEqual([])
 })
+
+test('Cloud plan distinguishes player count from storage and protected results', async ({ page }) => {
+  await staticSite(page)
+  await page.goto(website + '#hosting')
+  const plan = page.locator('.host-future')
+  await expect(plan).toContainText(/16 MB.*90%.*photos.*chat.*imports.*scores/i, { timeout: 2500 })
+})

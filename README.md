@@ -36,6 +36,7 @@ The website, demo and app follow your browser language. Use the globe to change 
 | -------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Get started          | [Free beta, no card](https://cloud.padelriot.app/#create)                   | [Deploy on Cloudflare](https://padelriot.app/self-host) or [use Node.js](docs/self-hosting.md) |
 | Players              | No squad size limit. Play in multiple squads                                | 4–16 per squad. One squad per Cloudflare installation                                          |
+| Storage | 16 MB per squad. Photos, chat and imports pause at 90%. Bookings and scores continue. | [You control the limit](docs/archives.md). Provider quotas apply. |
 | Game night           | Rotation, locked draws, predictions, score reviews, stats, Cups and Wrapped | The same match features                                                                        |
 | Upgrades and backups | We handle them                                                              | You install updates and keep backups                                                           |
 | Help                 | Private replies in **My account → Cloud support**                           | [GitHub Discussions](https://github.com/itsmemeworks/padel-riot/discussions)                   |
