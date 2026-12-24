@@ -2434,5 +2434,8 @@
   "You’re playing!": "Du spielst mit!",
   "You’re resting this one.": "Diesmal setzt du aus.",
   "You’re resting this one. Want to be on standby?": "Diesmal setzt du aus. Möchtest du auf die Ersatzliste?",
-  "You’re on the reserve list if a place opens up.": "Falls ein Platz frei wird, stehst du auf der Ersatzliste."
+  "You’re on the reserve list if a place opens up.": "Falls ein Platz frei wird, stehst du auf der Ersatzliste.",
+  "Only approved squad members can see results. Anyone with a valid invite, even a forwarded one, can see the squad and organiser names, player count and the day of the next match if known. If photos are on, they can also see current players’ photos.": "Nur bestätigte Gruppenmitglieder sehen die Ergebnisse. Wer eine gültige Einladung hat, auch eine weitergeleitete, sieht den Gruppennamen, den Namen der Gruppenleitung, die Spielerzahl und den nächsten Spieltag, falls er feststeht. Sind Fotos aktiviert, sind auch die Fotos der aktuellen Spieler zu sehen.",
+  "Privacy": "Datenschutz",
+  "Contact": "Kontakt"
 }

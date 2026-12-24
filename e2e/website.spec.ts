@@ -7,6 +7,33 @@ import { deployForBuild, upstream, website } from '../shared/source'
 const folder = new URL('../build/website/', import.meta.url)
 const html = new URL('index.html', folder)
 
+for (const [path, question, rule, access, lang] of [
+  ['#faq', 'Who can see our results?', /approved squad members/, /valid invite/, 'en'],
+  ['es/#faq', '¿Quién puede ver nuestros resultados?', /aprobados/, /invitación válida/, 'es'],
+] as const) {
+  test(
+    'the published FAQ covers real squads and links directly to contact and privacy · ' + lang,
+    async ({ page }) => {
+      const unexpected = await staticSite(page)
+      await page.goto(website + path)
+      const summary = page.locator('#faq summary').filter({ hasText: question })
+      await summary.click()
+      const answer = summary.locator('..').locator('p')
+      await expect(answer).toContainText(rule, { timeout: 2000 })
+      await expect(answer).toContainText(access)
+      for (const hash of ['', '#contact']) {
+        const link = page
+          .locator('.site-foot a[href*="cloud.padelriot.app/about.html"]')
+          .nth(hash ? 1 : 0)
+        const url = new URL((await link.getAttribute('href'))!)
+        expect(url.origin + url.pathname).toBe('https://cloud.padelriot.app/about.html')
+        expect(url.hash).toBe(hash)
+        expect(url.searchParams.get('lang') || 'en').toBe(lang)
+      }
+      expect(unexpected).toEqual([])
+    },
+  )
+}
 test('the public website keeps the demo local and opens the right project and installer', async ({
   page,
 }) => {

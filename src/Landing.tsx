@@ -1,5 +1,5 @@
 import { stepView, useMode } from './Plan'
-import { LanguagePicker, tr } from './language'
+import { LanguagePicker, languageQuery, tr } from './language'
 import { useEffect, useRef, useState } from 'react'
 import { cloud, standalone, sourceUrl, showcase } from './edition'
 import { upstream, website, cloudSite } from '../shared/source'
@@ -311,6 +311,16 @@ export function Landing({
           </a>
           <div className="foot-links">
             <a href="#faq">{tr('FAQs')}</a>
+            {(showcase || cloud) && (
+              <>
+                <a href={cloudSite + 'about.html' + languageQuery()} rel="noreferrer">
+                  {tr('Privacy')}
+                </a>
+                <a href={cloudSite + 'about.html' + languageQuery() + '#contact'} rel="noreferrer">
+                  {tr('Contact')}
+                </a>
+              </>
+            )}
             {showcase && <a href="#hosting">{tr('Pricing')}</a>}
             {standalone && !showcase ? (
               <a href="#demo/setup">{tr('Try setup')}</a>

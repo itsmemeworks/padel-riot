@@ -21,6 +21,10 @@ test('public domains preserve language, deep paths and browser-owned fragments o
     [root + '/demo', root + '/#demo', 307],
     ['https://www.padelriot.app/?lang=de', root + '/?lang=de', 308],
     [root + '/privacy', cloud + '/about.html', 307],
+    [root + '/contact', cloud + '/about.html#contact', 307],
+    [root + '/help?lang=es', cloud + '/?lang=es#help', 307],
+    [root + '/support', cloud + '/#help', 307],
+    [root + '/terms', cloud + '/about.html#terms', 307],
   ] as const) {
     for (const method of ['GET', 'HEAD']) {
       const r = await request(entry, method)

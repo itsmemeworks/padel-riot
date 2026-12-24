@@ -2434,5 +2434,8 @@
   "You’re playing!": "Du spiller!",
   "You’re resting this one.": "Du sidder over denne gang.",
   "You’re resting this one. Want to be on standby?": "Du sidder over. Vil du være reserve?",
-  "You’re on the reserve list if a place opens up.": "Du står på reservelisten, hvis der bliver en plads ledig."
+  "You’re on the reserve list if a place opens up.": "Du står på reservelisten, hvis der bliver en plads ledig.",
+  "Only approved squad members can see results. Anyone with a valid invite, even a forwarded one, can see the squad and organiser names, player count and the day of the next match if known. If photos are on, they can also see current players’ photos.": "Kun godkendte gruppemedlemmer kan se resultaterne. Alle med en gyldig invitation, også en videresendt, kan se gruppens og arrangørens navne, antal spillere og næste kampdag, hvis den er kendt. Hvis billeder er slået til, vises også de nuværende spilleres billeder.",
+  "Privacy": "Privatliv",
+  "Contact": "Kontakt"
 }

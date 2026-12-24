@@ -2434,5 +2434,8 @@
   "You’re playing!": "Je speelt mee!",
   "You’re resting this one.": "Deze keer sla je over.",
   "You’re resting this one. Want to be on standby?": "Deze keer sla je over. Wil je op de reservelijst?",
-  "You’re on the reserve list if a place opens up.": "Je staat op de reservelijst als er een plek vrijkomt."
+  "You’re on the reserve list if a place opens up.": "Je staat op de reservelijst als er een plek vrijkomt.",
+  "Only approved squad members can see results. Anyone with a valid invite, even a forwarded one, can see the squad and organiser names, player count and the day of the next match if known. If photos are on, they can also see current players’ photos.": "Alleen toegelaten groepsleden zien de uitslagen. Iedereen met een geldige uitnodiging, ook als die is doorgestuurd, ziet de namen van de groep en de organisator, het aantal spelers en de dag van de volgende wedstrijd als die bekend is. Staan foto’s aan, dan zijn ook de foto’s van de huidige spelers zichtbaar.",
+  "Privacy": "Privacy",
+  "Contact": "Contact"
 }
