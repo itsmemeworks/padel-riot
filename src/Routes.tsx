@@ -37,7 +37,11 @@ export function Destination({
   // choices from the static page before it disappears, then consume them once.
   const [early, clear] = useState(() =>
     showcase && typeof document !== 'undefined'
-      ? { poll: readEarlyPoll(), replay: readEarlyReplay() }
+      ? {
+          poll: readEarlyPoll(),
+          replay: readEarlyReplay(),
+          menu: !!document.querySelector('.site[data-static] .site-menu[open]'),
+        }
       : undefined,
   )
   useEffect(() => {
@@ -84,6 +88,7 @@ export function Destination({
         linkedPair={pair}
         early={early?.poll}
         earlyReplay={early?.replay}
+        earlyMenu={early?.menu}
         draw={route === 'teams' ? 'teams' : route === 'draw' ? 'bench' : undefined}
       />
     )

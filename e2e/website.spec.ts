@@ -92,7 +92,8 @@ test('the public website keeps the demo local and opens the right project and in
   }
   await page.setViewportSize(start)
   const menu = nav.getByRole('button', { name: 'Navigation' })
-  if (await menu.isVisible()) await menu.click()
+  // WebKit can still report the desktop menu in the first frame after a resize.
+  if (start.width <= 740) await menu.click()
   await nav.getByRole('link', { name: 'Pricing' }).click()
   await expect(page).toHaveURL(website + '#hosting')
   const choices = page.locator('#hosting')
@@ -363,8 +364,8 @@ test('the homepage lets a visitor make four before opening the full poll', async
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(website)
   const nav = page.locator('.site-nav')
-  if (await nav.locator('.hamburger').isVisible()) await nav.locator('.hamburger').click()
-  await nav.locator('a[href="#find-time"]').click()
+  if (page.viewportSize()!.width <= 740) await nav.getByRole('button', { name: 'Navigation' }).click()
+  await nav.getByRole('link', { name: 'Find a time', exact: true }).click()
   const poll = page.locator('#find-time')
   await expect(poll).toBeInViewport()
   const cells = poll.locator('.weekend-grid button')

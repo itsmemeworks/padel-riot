@@ -464,7 +464,6 @@ const siteTones = {
   avatarShadow: '#f9eefa',
   closeOutFill: '#1739e4',
   closeOutFill2: '#265aff',
-  siteNavFill: '#11141e',
   siteGitText: '#f5f6ff',
   planHeadingText: '#c9cedb',
   hostFutureFill: '#2044d9',

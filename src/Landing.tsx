@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { cloud, standalone, sourceUrl, showcase } from './edition'
 import { upstream, website, cloudSite } from '../shared/source'
 import { GitHubMark } from './GitHubMark'
-import { Menu, Pause, Play, Users, X } from 'lucide-react'
+import { Pause, Play, Users } from 'lucide-react'
+import { SiteLinks, SiteMenu } from './SiteMenu'
 import { exampleGroup } from '../shared/demo.js'
 import { player, type Game } from './display.js'
 import { shuffle } from '../shared/rotation.js'
@@ -30,15 +31,16 @@ export function Landing({
   draw,
   early,
   earlyReplay,
+  earlyMenu,
 }: {
   section?: string
   linkedPair?: Versus
   draw?: 'teams' | 'bench'
   early?: EarlyPoll
   earlyReplay?: EarlyReplay
+  earlyMenu?: boolean
 }) {
-  const [paused, setPaused] = useState(false),
-    [menu, setMenu] = useState(false)
+  const [paused, setPaused] = useState(false)
   const mode = useMode()
   useEffect(() => {
     stepView('welcome')
@@ -147,20 +149,7 @@ export function Landing({
         <header className="site-header">
           <div className={'frame site-nav' + (showcase ? ' public-nav' : '')}>
             <Brand />
-            <nav
-              aria-label={tr('Website')}
-              id="links"
-              className={menu ? 'show' : ''}
-              onClick={() => setMenu(false)}
-            >
-              <a href="#draw">{tr('The draws')}</a>
-              <a href="#find-time">{tr('Find a time')}</a>
-              <a href="#numbers">{tr('Rivalries')}</a>
-              <a href="#replay">{tr('Replay')}</a>
-              <a href="#cup">{tr('The Cup')}</a>
-              {showcase && <a href="#hosting">{tr('Pricing')}</a>}
-              <a href="#faq">{tr('FAQs')}</a>
-            </nav>
+            <SiteLinks />
             <LanguagePicker />
             {showcase ? (
               <div className="site-launch">
@@ -188,15 +177,7 @@ export function Landing({
                 {standalone ? tr('Open demo') : tr('Open app')}
               </a>
             )}
-            <button
-              className="hamburger icon-btn"
-              aria-label={tr('Navigation')}
-              aria-controls="links"
-              aria-expanded={menu}
-              onClick={() => setMenu(!menu)}
-            >
-              {menu ? <X /> : <Menu />}
-            </button>
+            <SiteMenu initiallyOpen={earlyMenu} />
           </div>
         </header>
         <main>
