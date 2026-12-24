@@ -184,3 +184,39 @@ test('a closed app opens its own welcome from a localised one-off alert', async 
     assert.deepEqual(opened, ['https://example.org/#s/' + group + '/start'])
   }
 })
+
+test('a restarted worker uses the saved public shell language and accepts the next choice', async () => {
+  for (const code of ['en', ...codes]) {
+    const handlers: Record<string, (e: unknown) => void> = {}
+    const notices: string[] = []
+    const self = {
+      location: new URL('https://example.org/alerts.js'),
+      registration: {
+        showNotification: async (_: string, n: { body: string }) => {
+          notices.push(n.body)
+        },
+      },
+      addEventListener: (name: string, callback: (e: unknown) => void) => {
+        handlers[name] = callback
+      },
+    }
+    const caches = { keys: async () => ['other-cache', 'riot-shell-0123456789abcdef-' + code] }
+    runInNewContext(alertScript(), { self, caches, URL })
+    const tasks: Promise<unknown>[] = []
+    const waitUntil = (work: Promise<unknown>) => tasks.push(work)
+    const deliver = async () => {
+      handlers.push({
+        data: { json: () => ({ group: '0'.repeat(36), body: 'Booking updated' }) },
+        waitUntil,
+      })
+      await Promise.all(tasks)
+    }
+    await deliver()
+    const next = code === 'es' ? 'en' : 'es'
+    handlers.message({ data: { action: 'riot-language', lang: next }, waitUntil })
+    handlers.message({ data: { action: 'riot-language', lang: 'unknown' }, waitUntil })
+    await deliver()
+    const title = (lang: string) => (lang === 'en' ? 'Booking updated' : read(lang)['Booking updated'])
+    assert.deepEqual(notices, [title(code), title(next)])
+  }
+})
