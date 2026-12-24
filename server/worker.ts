@@ -1,6 +1,6 @@
 import { invitePage } from './invite-card.js'
 import { archiveBudget } from './archive.js'
-import { digest } from './api.js'
+import { digest, flushLateChanges } from './api.js'
 import { sendCounts } from './usage.js'
 import { localAPI } from './mobile.js'
 import { usableCode } from '../shared/install.js'
@@ -18,6 +18,14 @@ export interface Env {
   RIOT_USAGE?: string
 }
 export default {
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(
+      flushLateChanges({
+        store: d1Store(env.DB),
+        keys: env.RIOT_VAPID ? JSON.parse(env.RIOT_VAPID) : undefined,
+      }),
+    )
+  },
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url)
     // Existing multi-squad installations keep using their operator-managed links.

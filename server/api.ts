@@ -21,7 +21,7 @@ import {
   type Archive,
   type Projection,
 } from './archive.js'
-import { type Keys, drawOutcome, needsAlert, sendPush, validPush } from './push.js'
+import { type Keys, drawOutcome, needsAlert, waitForDaylight, sendPush, validPush } from './push.js'
 import {
   initial,
   uid,
@@ -80,6 +80,7 @@ type Pending = RequestInfo & {
 }
 type Credential = { hash: string; until: number; player?: ID }
 type State = Sample & {
+  heldChanges?: { id: ID; due: number }[]
   availabilityBytes?: number
   archive?: Archive
   group: Group
@@ -710,6 +711,71 @@ function unregistered(platform: NativeSubscription['platform'], status: number, 
     : status === 404 && category === 'UNREGISTERED'
 }
 
+function scheduleWake(s: State, delta: ReturnType<typeof changes>) {
+  if (s.heldChanges?.length) delta.wake = Math.min(...s.heldChanges.map((q) => q.due))
+  else {
+    delete s.heldChanges
+    delta.wake = null
+  }
+}
+
+// Store only notice references. The inbox stays live overnight. Read the
+// current players and subscriptions at delivery, never an old list of tokens.
+function sendNow(s: State, fresh: Notice[], delta: ReturnType<typeof changes>) {
+  const held = new Map(s.heldChanges?.map((q) => [q.id, q.due]))
+  const immediate: Notice[] = []
+  for (const n of fresh) {
+    const due = waitForDaylight(s.group, n)
+    if (due) held.set(n.id, due)
+    else immediate.push(n)
+  }
+  if (held.size) {
+    const latest = new Set<string>()
+    s.heldChanges = []
+    for (const n of s.group.notices) {
+      const key = n.title + '/' + n.game
+      const due = held.get(n.id)
+      if (due && !latest.has(key)) s.heldChanges.push({ id: n.id, due })
+      latest.add(key)
+    }
+    scheduleWake(s, delta)
+  }
+  return immediate
+}
+
+export async function flushLateChanges(rt: Runtime) {
+  const at = rt.now?.() ?? Date.now()
+  const ready = await rt.store.dueChanges(at)
+  for (const { squad } of ready) {
+    const row = await rt.store.read(squad)
+    if (!row) continue
+    const s = decode<State>(row.body)
+    const due = new Set(s.heldChanges?.filter((q) => q.due <= at).map((q) => q.id))
+    if (!due.size) continue
+    const notes: Notice[] = []
+    for (const n of s.group.notices) {
+      if (!due.has(n.id) || !n.game) continue
+      const entry = await rt.store.game(squad, n.game)
+      if (!entry) continue
+      const game = JSON.parse(entry.body) as Group['games'][number]
+      if (game.cancelled || game.score || game.starts <= at) continue
+      s.group.games.push(game)
+      const current = { ...n, at }
+      const after = waitForDaylight(s.group, current)
+      if (after) {
+        const deferred = s.heldChanges?.find((q) => q.id === n.id)
+        if (deferred) deferred.due = after
+      } else notes.push(current)
+    }
+    s.heldChanges = s.heldChanges?.filter((q) => q.due > at)
+    const delta = changes()
+    scheduleWake(s, delta)
+    // Only the winning worker may deliver. A concurrent edit leaves the
+    // reminder on the queue for the next pass against the latest line-up.
+    if (await rt.store.save(squad, row.rev, encode(s), delta))
+      await pushNotices(s, notes, s.notificationKeys || rt.keys, rt)
+  }
+}
 async function pushNotices(s: State, fresh: Notice[], keys: Keys | undefined, rt: Runtime) {
   const expired = new Map<string, Device>()
   for (const n of fresh) {
@@ -1539,6 +1605,7 @@ async function update(
     )
     const fresh = g.notices.filter((n) => !before.has(n.id))
     if (d) for (const notice of fresh) if (!drawOutcome(notice)) notice.skip = d.player
+    const immediate = sendNow(s, fresh, delta)
     if (!(await saveWithPolls(rt.store, row, s, delta))) continue
     // Only the winning save sends the one-off alert. The new device does
     // not inherit a subscription for matches or any other notifications.
@@ -1554,8 +1621,8 @@ async function update(
       else await delivery
     }
     await report?.()
-    if (a.op !== 'eraseProfile' && (keys || rt.alerts) && fresh.length) {
-      const p = pushNotices(s, fresh, keys, rt).catch(() => {})
+    if (a.op !== 'eraseProfile' && (keys || rt.alerts) && immediate.length) {
+      const p = pushNotices(s, immediate, keys, rt).catch(() => {})
       if (rt.defer) rt.defer(p)
       else await p
     }

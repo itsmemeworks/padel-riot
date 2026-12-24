@@ -4,6 +4,7 @@
   "main": "server/worker.ts",
   "compatibility_date": "2026-05-15",
   "compatibility_flags": ["nodejs_compat"],
+  "triggers": { "crons": ["*/5 * * * *"] },
   "workers_dev": true,
   "vars": { "RIOT_INSTALL": "single" },
   "preview_urls": false,

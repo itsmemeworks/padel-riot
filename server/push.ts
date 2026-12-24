@@ -1,5 +1,5 @@
 import { buildPushPayload, type PushSubscription } from '@block65/webcrypto-web-push'
-import type { Group, Notice } from '../shared/model.js'
+import { localTime, possibleStarts, shift, type Group, type Notice } from '../shared/model.js'
 import { windowFor } from '../shared/standby.js'
 export type Keys = { publicKey: string; privateKey: string; subject: string }
 export function validPush(value: string) {
@@ -62,6 +62,22 @@ export function drawOutcome(n: Notice) {
     n.title === 'You’re resting this one. Want to be on standby?'
   )
 }
+
+// Keep a last-minute change actionable for a match tonight or tomorrow
+// morning. Everything else can wait for the same local 08:00 as standby.
+export function waitForDaylight(g: Group, notice: Notice) {
+  if (notice.title !== 'Reserve place open' && notice.title !== 'Line-up changed') return
+  const m = g.games.find((m) => m.id === notice.game)
+  if (!m) return
+  const timeZone = g.settings.timeZone
+  const { day, time } = localTime(notice.at, timeZone)
+  if (time >= '08:00' && time < '22:00') return
+  const morning = time < '08:00' ? day : shift(day, 1)
+  const kickoff = localTime(m.starts, timeZone)
+  if (kickoff.day < morning || (kickoff.day === morning && kickoff.time < '12:00')) return
+  return possibleStarts({ day: morning, time: '08:00', timeZone })[0]
+}
+
 // The inbox includes team news. A lock screen is for the people who
 // need to act on it, plus account security and explicit test alerts.
 export function needsAlert(g: Group, n: Notice, player: string) {

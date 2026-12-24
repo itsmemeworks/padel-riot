@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 import { visitorAddress } from './proxy.js'
 import { existsSync, readFileSync, mkdirSync, statSync } from 'node:fs'
 import { resolve, join, extname, sep } from 'node:path'
-import { type Runtime, bodyLimit } from './api.js'
+import { type Runtime, bodyLimit, flushLateChanges } from './api.js'
 import { sendCounts } from './usage.js'
 import { localAPI } from './mobile.js'
 import { archiveBudget } from './archive.js'
@@ -30,7 +30,18 @@ if (
 const dir = resolve(process.env.RIOT_DATA || 'data')
 if (!dev) mkdirSync(dir, { recursive: true, mode: 0o700 })
 const config = join(dir, 'host.json')
+function hostConfig() {
+  return dev || !existsSync(config) ? {} : JSON.parse(readFileSync(config, 'utf8'))
+}
 const { db, store } = sqliteStore(dev ? ':memory:' : join(dir, 'riot.sqlite'))
+const mornings = setInterval(async () => {
+  try {
+    await flushLateChanges({ store, keys: hostConfig().keys })
+  } catch {
+    console.warn('Could not check for delayed match alerts. Will retry next minute.')
+  }
+}, 60000)
+mornings.unref()
 const vite =
   dev && !process.argv.includes('--test')
     ? await (
@@ -104,7 +115,7 @@ const server = createServer(async (req, res) => {
       const headers = new Headers()
       for (const [k, v] of Object.entries(req.headers))
         if (v) headers.set(k, Array.isArray(v) ? v.join(', ') : v)
-      const secrets = dev || !existsSync(config) ? {} : JSON.parse(readFileSync(config, 'utf8'))
+      const secrets = hostConfig()
       const runtime: Runtime = {
         store,
         operator: dev,
@@ -203,6 +214,7 @@ if (dev && port === 0 && process.connected)
   process.once('disconnect', () => process.kill(process.pid, 'SIGTERM'))
 for (const signal of ['SIGTERM', 'SIGINT'])
   process.once(signal, () => {
+    clearInterval(mornings)
     void vite?.close()
     server.close(() => {
       db.close()
