@@ -3,6 +3,22 @@ import { readFile } from 'node:fs/promises'
 function btn(p: Page | Locator, name: string | RegExp) {
   return p.getByRole('button', { name, exact: typeof name === 'string' })
 }
+// The sample keeps all eight rows and pages columns to fit the screen.
+async function everyPair(page: Page) {
+  const table = page.locator('.heat-table')
+  await expect(table.locator('tbody tr')).toHaveCount(8)
+  const seen = new Set<string>()
+  const columns = (await table.locator('thead th').count()) - 1
+  const pages = Math.ceil(8 / columns)
+  for (let i = 0; i < pages; i++) {
+    for (const label of await table
+      .locator('.heat-cell')
+      .evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label'))))
+      if (label) seen.add(label)
+    if (pages > 1) await btn(page, 'Next columns').click()
+  }
+  expect(seen.size).toBe(56)
+}
 async function sample(page: Page, target: string) {
   const menu = btn(page, 'Navigation')
   if (await menu.isVisible()) await menu.click()
@@ -79,7 +95,7 @@ test('landing examples run independently of a live clubhouse', async ({ page }) 
   await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden')
   await btn(page, 'Reset example').click()
   const grid = page.locator('.heat-table')
-  await expect(grid.locator('.heat-cell')).toHaveCount(56)
+  await everyPair(page)
   await btn(grid, /Maya against Jay,/).click()
   await expect(page.locator('.fight-person strong')).toHaveText(['11', '9'])
   if (await page.evaluate(() => matchMedia('(hover:hover)').matches)) {
@@ -348,7 +364,11 @@ test('the Thursday Club has a different chat for each rivalry and partnership', 
           [a, b],
           [b, a],
         ]) {
-          await btn(grid, new RegExp('^' + row + relation + col + ',')).click()
+          const square = btn(grid, new RegExp('^' + row + relation + col + ','))
+          const count = (await grid.locator('thead th').count()) - 1
+          for (let k = 1; k < Math.ceil(names.length / count) && !(await square.count()); k++)
+            await btn(page, 'Next columns').click()
+          await square.click()
           await expect(page.locator('.fight-person b')).toHaveText([row, col])
           const authors = await chat.locator('b').allTextContents()
           expect(authors.sort()).toEqual([a, b].sort())
@@ -437,5 +457,5 @@ test('a squad of sixteen can follow the draw to a sample prediction and rivalry 
   if (caption.startsWith('See ')) {
     await expect(page.locator('.fight-person b')).toHaveText(caption.slice(4).split(' vs '))
   }
-  await expect(page.locator('.heat-table .heat-cell')).toHaveCount(56)
+  await everyPair(page)
 })

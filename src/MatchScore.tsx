@@ -146,9 +146,8 @@ export function Review({ m }: { m: Game }) {
             )}
             {[0, 1].map((i) => (
               <div key={i} className="score-row">
-                <Stack profiles g={g} list={m.slots.slice(i * 2, i * 2 + 2)} size={28} />
                 <b>
-                  <PlayerNames ids={m.slots.slice(i * 2, i * 2 + 2)} />
+                  <PlayerNames ids={m.slots.slice(i * 2, i * 2 + 2)} size={28} />
                 </b>
                 {s.sets.map((set, k) => (
                   <strong key={k} className={set[i] > set[1 - i] ? 'pop' : ''}>

@@ -183,7 +183,7 @@
 .story-nav .story-toggle {
   display: grid;
   place-items: center;
-  min-width: 40px;
+  min-width: var(--space-tap);
   margin-right: var(--space-hair);
   padding: var(--space-inline) calc(var(--space-xs) * 2.25);
 }
@@ -687,7 +687,7 @@
 .rival-next {
   align-self: center;
   justify-self: center;
-  min-height: 40px;
+  min-height: var(--space-tap);
   padding: var(--space-sm) var(--space-block);
   font-size: max(var(--type-floor), var(--type-label));
   color: var(--lilac);

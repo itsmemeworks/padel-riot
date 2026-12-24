@@ -85,9 +85,8 @@ export function Stack({
   limit?: number
 }) {
   const session = useContext(Session)
-  // Tappable faces must each leave at least 24px unobscured by the next face.
-  const overlap =
-    profiles && session ? Math.max(0, Math.min(size - 25, Math.floor(size * 0.245))) : size * 0.245
+  // Overlap decorative stacks only. Each profile has its own tap area.
+  const overlap = profiles && session ? 0 : size * 0.245
   return (
     <span className="avatar-stack" style={{ '--gap': -overlap + 'px' } as CSSProperties}>
       {list.slice(0, limit).map((id, i) => {

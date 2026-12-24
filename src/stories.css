@@ -795,7 +795,7 @@ body:has(.app.day) {
   gap: var(--space-md);
   font-weight: inherit;
   border-radius: calc(var(--radius-xs) * 2.25);
-  min-height: 26px;
+  min-height: var(--space-tap);
 }
 .face-link {
   display: inline-grid;
@@ -848,7 +848,7 @@ body:has(.app.day) {
   }
   .entry header .language-control,
   .setup-mast .language-control {
-    min-width: 38px;
+    min-width: var(--space-tap);
   }
   .app .setup-mast:has(.setup-test) {
     flex-wrap: wrap;
@@ -983,7 +983,7 @@ body:has(.app.day) {
   position: static;
   transform: none;
   cursor: pointer;
-  min-height: 27px;
+  min-height: var(--space-tap);
   width: 100%;
 }
 .linked-match .match-target::after {
@@ -1004,17 +1004,19 @@ body:has(.app.day) {
   z-index: 2;
 }
 .score-row .person-link:not(.face-link) {
-  display: inline;
-  vertical-align: baseline;
-  min-height: 24px;
+  display: inline-flex;
+  vertical-align: middle;
+  min-width: var(--space-tap);
+  gap: var(--space-xs);
 }
 .chat-author .avatar-stack:has(.person-link),
 .result .avatar-stack:has(.person-link) {
   --gap: calc(var(--space-xs) * 0.75) !important;
 }
-.avatar-stack .face-link {
-  min-width: 26px;
-  min-height: 26px;
+.avatar-stack:has(.face-link) {
+  max-width: 100%;
+  flex-shrink: 1;
+  flex-wrap: wrap;
 }
 .app .reserve-rules summary {
   padding: var(--space-block) 0;
@@ -1083,7 +1085,7 @@ body:has(.app.day) {
     display: none;
   }
   .demo-bar .plain {
-    min-width: 38px;
+    min-width: var(--space-tap);
     justify-content: center;
   }
   .demo-bar > span > svg {

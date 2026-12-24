@@ -1,4 +1,4 @@
-import { matchup, heatColors } from './design'
+import { matchup, heatColors, tapSize } from './design'
 import { PlayerLink } from './PlayerLink'
 import { tr, phrase } from './language'
 import {
@@ -443,9 +443,15 @@ export function RivalryGrid({
   const focusRef = useRef<HTMLTableElement>(null)
   useLayoutEffect(() => {
     const table = focusRef.current
-    if (!inApp || !table) return
+    if (!table) return
     const fit = (width: number) => {
-      if (width) resize(width >= 460 ? 8 : width >= 317 ? 6 : 5)
+      if (!width) return
+      // The two grids have different player labels. Budget for those and
+      // the actual gaps before deciding how many columns to show.
+      const gap = parseFloat(getComputedStyle(table).borderSpacing)
+      const label = table.rows[0]?.cells[0]?.getBoundingClientRect().width ?? tapSize
+      const columns = Math.floor((width - label - gap * 2) / (tapSize + gap))
+      resize(Math.max(1, Math.min(8, columns)))
     }
     // Reserve space for column paging before the first scroll on a small phone.
     fit(table.getBoundingClientRect().width)

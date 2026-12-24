@@ -327,7 +327,7 @@ a.squad-mark:hover b {
 }
 .badge-upload .plain {
   padding: var(--space-xs) 0;
-  min-height: 32px;
+  min-height: var(--space-tap);
 }
 .kit-actions .button-row {
   display: grid;
@@ -349,7 +349,7 @@ a.squad-mark:hover b {
   margin: calc(var(--space-xs) * -2) 0;
 }
 .kit-preview .side-by .icon-btn {
-  min-height: 34px;
+  min-height: var(--space-tap);
   width: 34px;
   height: 34px;
 }
@@ -418,7 +418,7 @@ a.squad-mark:hover b {
   padding: calc(var(--space-xs) * 2.25) calc(var(--space-xs) * 3.25);
 }
 .app .reacts button:not(:disabled) {
-  min-height: 43px;
+  min-height: var(--space-tap);
 }
 .app .reacts .call-reaction {
   font-size: max(var(--type-floor), calc(var(--type-body) * 0.91));
@@ -456,7 +456,7 @@ a.squad-mark:hover b {
 }
 .sound-board button,
 .event-list button {
-  min-height: 42px;
+  min-height: var(--space-tap);
 }
 .sound-board button svg {
   color: var(--accent);
@@ -480,7 +480,7 @@ a.squad-mark:hover b {
 }
 .clip-view .clip-play {
   color: var(--accent);
-  min-height: 42px;
+  min-height: var(--space-tap);
   height: 42px;
   width: 42px;
 }
@@ -662,7 +662,7 @@ a.squad-mark:hover b {
 
 .app .studio .undo-import {
   display: flex;
-  min-height: 40px;
+  min-height: var(--space-tap);
   align-items: center;
   margin-top: var(--space-xs);
 }

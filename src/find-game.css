@@ -357,7 +357,7 @@
 .find-people .person-link,
 .find-faces .person-link {
   font-size: max(var(--type-floor), calc(var(--type-body) * 0.88));
-  min-height: 34px;
+  min-height: var(--space-tap);
 }
 .find-book-help,
 .find-people,

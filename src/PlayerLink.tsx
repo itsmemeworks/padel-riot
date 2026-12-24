@@ -83,17 +83,19 @@ export function PlayerNames({
   ids,
   group,
   separator = ' & ',
+  size = 0,
 }: {
   ids: ID[]
   group?: Group
   separator?: string
+  size?: number
 }) {
   return (
     <>
       {ids.map((id, i) => (
         <Fragment key={id}>
           {i > 0 && separator}
-          <PlayerLink id={id} group={group} />
+          <PlayerLink id={id} group={group} size={size} />
         </Fragment>
       ))}
     </>

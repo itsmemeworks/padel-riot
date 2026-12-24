@@ -1,4 +1,4 @@
-import { rankPlot, rankColors } from './design'
+import { rankPlot, rankColors, tapSize } from './design'
 import { useId, useMemo, type CSSProperties } from 'react'
 import { tr } from './language'
 import type { RankRow } from '../shared/stats'
@@ -14,7 +14,7 @@ type Props = {
   onSelect: (id: string) => void
   onSeek: (match: number) => void
 }
-const y = (rank: number) => (rank - 0.5) * 36
+const y = (rank: number) => (rank - 0.5) * tapSize
 
 // One compact path per player. Long spells in the same position are one
 // straight segment. A single clip reveals the lines as the replay advances.
@@ -59,7 +59,7 @@ function paths(members: Player[], frames: RankRow[][]) {
 export function RankPlot({ members, frames, index, selected, onSelect, onSeek }: Props) {
   const tracks = useMemo(() => paths(members, frames), [members, frames])
   const clip = useId().replaceAll(':', '')
-  const height = members.length * 36,
+  const height = members.length * tapSize,
     x = (400 * (index - 1)) / Math.max(frames.length - 1, 1)
   const order = new Map(frames[index - 1].map((p) => [p.id, p.rank]))
   const status = tr('Match {0} of {1}', index, frames.length)

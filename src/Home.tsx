@@ -144,9 +144,8 @@ export function Result({ m, location = false }: { m: Game; location?: boolean })
       )}
       {[0, 1].map((i) => (
         <div key={i} className={'score-row ' + (summary.winner === i ? 'win' : '')}>
-          <Stack profiles g={g} list={m.slots.slice(i * 2, i * 2 + 2)} size={25} />
           <b>
-            <PlayerNames ids={m.slots.slice(i * 2, i * 2 + 2)} />
+            <PlayerNames ids={m.slots.slice(i * 2, i * 2 + 2)} size={25} />
           </b>
           {m.score!.sets.map((s, j) => (
             <span key={j} className={s[i] > s[1 - i] ? 'better' : ''}>
