@@ -132,6 +132,9 @@ export async function buildSite() {
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
   for (const locale of ['en', 'es'] as const) {
+    // Start the download in the head, but let the browser resolve :target
+    // before the module arrives. The static poll and replay are already
+    // interactive, even on a slow connection. The root precedes the script.
     const { path, lang, region, title, description, alt } = copy[locale]
     const address = website + path
     const cover = 'share-' + locale + '.jpg'
@@ -167,11 +170,12 @@ export async function buildSite() {
 <link rel="icon" href="${prefix}/logo.svg">
 <link rel="preload" as="font" href="${prefix}/fonts/anton.woff2" type="font/woff2" crossorigin>
 <link rel="preload" as="font" href="${prefix}/fonts/variable-dm-sans.woff2" type="font/woff2" crossorigin>
-<script type="module" src="${prefix}/${entry.fileName}"></script>
+<link rel="modulepreload" href="${prefix}/${entry.fileName}">
 <style>${css}</style>
 </head>
 <body>
 <div id="root">${content[locale]}</div>
+<script type="module" async src="${prefix}/${entry.fileName}"></script>
 <template id="notices"><pre>${notes}</pre></template>
 </body></html>`
     mkdirSync(resolve(root, path), { recursive: true })

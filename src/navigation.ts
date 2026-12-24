@@ -50,5 +50,5 @@ export function replaceRoute(path: string) {
 }
 
 export function landingSection(path: string) {
-  return /^(top|draw|teams|find-time|numbers|replay|picks|match-day|cup|faq)?$/.test(path)
+  return /^(top|draw|teams|find-time|numbers|replay|picks|match-day|cup|targets|faq)?$/.test(path)
 }

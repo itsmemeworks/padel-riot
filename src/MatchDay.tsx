@@ -75,18 +75,23 @@ export function MatchDay({ g, m }: { g: Group; m: Game }) {
               'Pick a colour, add your catchphrase and send the score. Chats and booking links stay private.',
             )}
           </p>
-          <div className="match-steps">
-            {links.map(([Icon, title, body, link]) => (
-              <a key={link} href={link}>
-                <Icon aria-hidden="true" />
-                <span>
-                  <b>{title}</b>
-                  <small>{body}</small>
-                </span>
-                <ChevronRight aria-hidden="true" />
-              </a>
-            ))}
-          </div>
+          <details className="site-fold proof-steps">
+            <summary>
+              {tr('How it works')} <ChevronRight aria-hidden />
+            </summary>
+            <div className="match-steps">
+              {links.map(([Icon, title, body, link]) => (
+                <a key={link} href={link}>
+                  <Icon aria-hidden="true" />
+                  <span>
+                    <b>{title}</b>
+                    <small>{body}</small>
+                  </span>
+                  <ChevronRight aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </details>
         </div>
         <div className="match-print" ref={preview}>
           <a className="paper-card" href={share} aria-busy={seen && !art}>

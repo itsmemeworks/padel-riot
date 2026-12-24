@@ -80,6 +80,7 @@ export function Destination({
   if (landing)
     return (
       <Landing
+        section={route}
         linkedPair={pair}
         early={early?.poll}
         earlyReplay={early?.replay}

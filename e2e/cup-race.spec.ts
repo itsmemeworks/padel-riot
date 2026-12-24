@@ -13,7 +13,7 @@ async function fit(page: Page, selector: string) {
 test('choose a final result on the website and see three different champions, including one on the bench', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/#cup')
   const final = page.locator('.last-round')
   await final.scrollIntoViewIfNeeded()
   await expect(final.locator('.last-teams')).not.toContainText('Liv')
