@@ -2449,5 +2449,8 @@
   "Each squad starts with 16 MB. We reserve the last 10% for matches. At 90%, new photos, chat messages and imports pause. You can still book and confirm scores.": "Jede Gruppe startet mit 16 MB. Die letzten 10 % sind für Spiele reserviert. Ab 90 % pausieren neue Fotos, Chatnachrichten und Importe. Du kannst weiter buchen und Ergebnisse bestätigen.",
   "Squad settings changed on another device. Reopen this page before saving.": "Die Gruppeneinstellungen wurden auf einem anderen Gerät geändert. Öffne die Seite vor dem Speichern erneut.",
   "We couldn’t open that image. Choose another photo or save it again as a JPEG.": "Das Bild lässt sich nicht öffnen. Wähle ein anderes Foto oder speichere es erneut als JPEG.",
-  "Split your results into files of up to 100 matches. Keep the header row in each file.": "Teile die Ergebnisse in Dateien mit je höchstens 100 Spielen auf. Behalte die Kopfzeile in jeder Datei."
+  "Split your results into files of up to 100 matches. Keep the header row in each file.": "Teile die Ergebnisse in Dateien mit je höchstens 100 Spielen auf. Behalte die Kopfzeile in jeder Datei.",
+  "Open your invite": "Einladung öffnen",
+  "Pick a name": "Namen wählen",
+  "Wait for the organiser’s OK": "Auf Freigabe warten"
 }

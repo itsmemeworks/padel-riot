@@ -686,3 +686,28 @@ test('Cloud plan distinguishes player count from storage and protected results',
   const plan = page.locator('.host-future')
   await expect(plan).toContainText(/16 MB.*90%.*photos.*chat.*imports.*scores/i, { timeout: 2500 })
 })
+
+test('friends see the three steps before the demos', async ({ page }) => {
+  await staticSite(page)
+  await page.goto(website)
+  const guide = page.locator('.lead .join-guide li')
+  await expect(guide).toHaveCount(3, { timeout: 1600 })
+  await expect(guide).toHaveText([/Open your invite/, /Pick a name/, /organiser/])
+  await expect(guide.last()).toBeInViewport()
+})
+test('feature and hosting surfaces follow the Night palette', async ({ page }) => {
+  await staticSite(page)
+  for (const [id, selector] of [
+    ['hosting', '.self-choice'],
+    ['picks', '.pick-box'],
+    ['find-time', '.weekend'],
+    ['match-day', '.match-proof'],
+  ]) {
+    await page.goto(website + '#' + id)
+    const bg = await page
+      .locator(selector)
+      .first()
+      .evaluate((e) => getComputedStyle(e).backgroundColor)
+    expect.soft(['rgb(12, 18, 64)', 'rgb(22, 30, 80)', 'rgb(34, 44, 91)'], selector).toContain(bg)
+  }
+})

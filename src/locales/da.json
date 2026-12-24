@@ -2449,5 +2449,8 @@
   "Each squad starts with 16 MB. We reserve the last 10% for matches. At 90%, new photos, chat messages and imports pause. You can still book and confirm scores.": "Hver gruppe starter med 16 MB. Vi gemmer de sidste 10 % til kampe. Ved 90 % sættes nye billeder, chatbeskeder og importer på pause. Du kan stadig booke og bekræfte resultater.",
   "Squad settings changed on another device. Reopen this page before saving.": "Gruppens indstillinger blev ændret på en anden enhed. Åbn siden igen, før du gemmer.",
   "We couldn’t open that image. Choose another photo or save it again as a JPEG.": "Vi kunne ikke åbne billedet. Vælg et andet billede, eller gem det igen som JPEG.",
-  "Split your results into files of up to 100 matches. Keep the header row in each file.": "Del resultaterne op i filer med højst 100 kampe i hver. Behold overskriftsrækken i hver fil."
+  "Split your results into files of up to 100 matches. Keep the header row in each file.": "Del resultaterne op i filer med højst 100 kampe i hver. Behold overskriftsrækken i hver fil.",
+  "Open your invite": "Åbn invitationen",
+  "Pick a name": "Vælg et navn",
+  "Wait for the organiser’s OK": "Vent på godkendelse"
 }

@@ -230,6 +230,18 @@ export function Landing({
                     {tr('Try the demo')}
                   </a>
                 </div>
+                {showcase && (
+                  <ol className="join-guide" aria-label={tr('How it works')}>
+                    {[tr('Open your invite'), tr('Pick a name'), tr('Wait for the organiser’s OK')].map(
+                      (step, i) => (
+                        <li key={step}>
+                          <span aria-hidden="true">{i + 1}</span>
+                          {step}
+                        </li>
+                      ),
+                    )}
+                  </ol>
+                )}
                 {!showcase && (
                   <div className="micro">
                     <Users size={18} />

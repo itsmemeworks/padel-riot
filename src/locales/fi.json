@@ -2449,5 +2449,8 @@
   "Each squad starts with 16 MB. We reserve the last 10% for matches. At 90%, new photos, chat messages and imports pause. You can still book and confirm scores.": "Jokainen ryhmä saa aluksi 16 Mt. Viimeiset 10 % varataan otteluille. Kun 90 % on käytössä, uusien kuvien ja viestien lisäys sekä tietojen tuonti keskeytyvät. Voit silti varata vuoroja ja vahvistaa tuloksia.",
   "Squad settings changed on another device. Reopen this page before saving.": "Ryhmän asetuksia muutettiin toisella laitteella. Avaa sivu uudelleen ennen tallentamista.",
   "We couldn’t open that image. Choose another photo or save it again as a JPEG.": "Kuvaa ei voitu avata. Valitse toinen kuva tai tallenna kuva uudelleen JPEG-muodossa.",
-  "Split your results into files of up to 100 matches. Keep the header row in each file.": "Jaa tulokset tiedostoihin, joissa on enintään 100 ottelua. Säilytä otsikkorivi jokaisessa tiedostossa."
+  "Split your results into files of up to 100 matches. Keep the header row in each file.": "Jaa tulokset tiedostoihin, joissa on enintään 100 ottelua. Säilytä otsikkorivi jokaisessa tiedostossa.",
+  "Open your invite": "Avaa kutsu",
+  "Pick a name": "Valitse nimi",
+  "Wait for the organiser’s OK": "Odota hyväksyntää"
 }
