@@ -165,6 +165,7 @@ export function view(
           : manageCup && scored && hasFour(m)
             ? 'settle'
             : undefined,
+      cupProposal: manageCup && scored && hasFour(m) ? m.review?.change?.score : undefined,
       cupDecisions: rich && m === focus ? cup?.decisions?.filter((d) => d.game === m.id) : undefined,
       cupOption:
         liveCup && !m.secondCourt && m.starts >= liveCup.at && !m.slots.length && !scored

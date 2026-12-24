@@ -211,12 +211,19 @@ test('mobile Cup controls follow the organiser and the fixture, decisions remain
     assert.equal((await read(admin, '&focus=' + game)).matches[0].cupAction, undefined)
     h.advance(3600000)
     await members[1].act({ type: 'score', game, score: parseScore('6-2 6-3') })
+    const first = (await read()).matches[0]
+    const proposal = parseScore('2-6 3-6')
+    await members[2].act({ type: 'suggest', game, round: first.round, score: proposal })
     const scored = (await read()).matches[0]
+    assert.deepEqual(scored.cupProposal, proposal)
+    assert.equal((await read(members[2])).matches[0].cupProposal, undefined)
     assert.equal(scored.cupAction, 'settle')
     await admin.act({ type: 'resolveCup', game, round: scored.round, score: parseScore('2-6 3-6') })
     const member = await read(members[2])
     const details = member.matches[0]
     assert.equal(details.cupAction, undefined)
+    assert.equal(details.cupDecisions[0].challenge, '2–6  3–6')
+    assert.equal((await read()).matches[0].cupProposal, undefined)
     assert.equal(details.cupDecisions[0].after, '2–6  3–6')
     assert.deepEqual(member.stats.cup.decisions, details.cupDecisions)
     await admin.act({ type: 'resolveCup', game, round: details.round, score: null })
