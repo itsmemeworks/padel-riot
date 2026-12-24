@@ -381,6 +381,7 @@ function Live({ id, path }: { id: string; path: string }) {
   const refreshAll = useRef(false)
   const blocked = useRef(false)
   const [disconnected, disconnect] = useState(!navigator.onLine)
+  const networkGeneration = useRef(0)
   const revoked = useCallback(() => {
     blocked.current = true
     forgetSchedule(id)
@@ -396,6 +397,7 @@ function Live({ id, path }: { id: string; path: string }) {
       }
     }
     function lost() {
+      networkGeneration.current++
       disconnect(true)
     }
     window.addEventListener('offline', lost)
@@ -406,9 +408,14 @@ function Live({ id, path }: { id: string; path: string }) {
     }
   }, [id, revoked])
   const receive = useCallback(
-    (r: Reply, before?: Board) => {
+    (r: Reply, generation: number, before?: Board) => {
       if (blocked.current) return
-      disconnect(false)
+      // A long poll may complete after going offline. Keep any newer fixture
+      // data, but only a request made after the loss can restore controls.
+      if (generation === networkGeneration.current) {
+        disconnect(false)
+        connection(true)
+      }
       if (
         r.board &&
         r.board.detail === currentFocus.current &&
@@ -428,7 +435,6 @@ function Live({ id, path }: { id: string; path: string }) {
         forgetSchedule(id)
         setWait(r.waiting)
       }
-      connection(true)
     },
     [id],
   )
@@ -445,6 +451,7 @@ function Live({ id, path }: { id: string; path: string }) {
     async function poll(wait = false) {
       if (!live || document.hidden) return
       const signal = ctl.signal
+      const generation = networkGeneration.current
       try {
         const before = ref.current
         const r = await readClub(
@@ -472,8 +479,8 @@ function Live({ id, path }: { id: string; path: string }) {
             signal,
             Date.now() + delta.current,
           )
-          if (live && !signal.aborted) receive(reveal)
-        } else receive(r, before)
+          if (live && !signal.aborted) receive(reveal, generation)
+        } else receive(r, generation, before)
         fail = 0
         if (!signal.aborted && live) next = setTimeout(() => poll(true), r.waiting ? 1850 : 130)
       } catch (e) {
@@ -538,6 +545,7 @@ function Live({ id, path }: { id: string; path: string }) {
       // A failed refresh must never turn a successful write into a retry of
       // a booking, a message or a draw.
       try {
+        const generation = networkGeneration.current
         receive(
           await readClub(
             id,
@@ -547,6 +555,7 @@ function Live({ id, path }: { id: string; path: string }) {
             undefined,
             Date.now() + delta.current,
           ),
+          generation,
         )
       } catch (e) {
         if (e instanceof Problem && e.code === 'access') revoked()

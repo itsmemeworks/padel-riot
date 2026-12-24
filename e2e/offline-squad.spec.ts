@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 import { players, fits } from './match-players'
 
 test('the court and both teams survive an offline reload without alerts, and disappear on sign-out', async ({
@@ -89,6 +89,71 @@ test('the court and both teams survive an offline reload without alerts, and dis
     await expect(schedule).toContainText('No matches saved')
     await expect(page.locator('body')).not.toContainText('Harbour')
     await expect(page.locator('body')).not.toContainText('Nine Lobs')
+  } finally {
+    await context.setOffline(false)
+    await s.cleanup()
+  }
+})
+
+function savedLanguage(page: Page) {
+  return page.evaluate(async () => {
+    const names = (await caches.keys()).filter((name) => name.startsWith('riot-shell-'))
+    return names.length === 1 && (await caches.match('/', { cacheName: names[0] }))
+      ? names[0].slice(-2)
+      : ''
+  })
+}
+
+test('a switched language survives an offline restart on the same worker', async ({
+  page,
+  browser,
+  context,
+}) => {
+  const s = await players(browser, page, 4)
+  try {
+    await s.via(0, 'settings')
+    const language = page.locator('main .language-control select').first()
+    await expect(language).toHaveValue('en')
+    await expect.poll(() => savedLanguage(page)).toBe('en')
+    const worker = () =>
+      page.evaluate(async () => (await navigator.serviceWorker.ready).active?.scriptURL)
+    const before = await worker()
+    await language.selectOption('es')
+    await expect(language).toHaveValue('es')
+    await expect.poll(() => savedLanguage(page)).toBe('es')
+    expect(await worker()).toBe(before)
+    await context.setOffline(true)
+    await page.reload()
+    await expect(page.locator('.offline-schedule')).toContainText('Volver a conectar')
+  } finally {
+    await context.setOffline(false)
+    await s.cleanup()
+  }
+})
+
+test('losing the network during a language change keeps the last complete offline app', async ({
+  page,
+  browser,
+  context,
+}) => {
+  const s = await players(browser, page, 4)
+  try {
+    await s.via(0, 'settings')
+    const language = page.locator('main .language-control select').first()
+    await expect(language).toHaveValue('en')
+    await language.selectOption('es')
+    await expect.poll(() => savedLanguage(page)).toBe('es')
+    // The demo can switch back to built-in English when the live squad
+    // is already read-only. The replacement shell cannot download yet.
+    await page.goto(new URL('/#demo/book', s.paths).href)
+    const choice = page.locator('.demo-bar .language-control select')
+    await expect(choice).toHaveValue('es')
+    await context.setOffline(true)
+    await choice.selectOption('en')
+    await expect(choice).toHaveValue('en')
+    await page.goto(s.paths)
+    await page.reload()
+    await expect(page.locator('.offline-schedule')).toContainText('Retry connection')
   } finally {
     await context.setOffline(false)
     await s.cleanup()

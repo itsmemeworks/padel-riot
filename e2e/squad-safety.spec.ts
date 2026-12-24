@@ -116,3 +116,44 @@ it('a disconnected score survives reload, reconciles a lost response and never r
     h.db.close()
   }
 })
+
+it('a reply already in flight cannot bring back controls after losing the connection', async ({
+  page,
+}) => {
+  const h = make()
+  let finish!: () => void
+  const held = new Promise<void>((resolve) => {
+    finish = resolve
+  })
+  try {
+    const { admin, group } = await h.squad(4)
+    let calls = 0
+    let offline = false
+    await page.route('**/api/riot**', async (route) => {
+      const url = new URL(route.request().url())
+      if (url.searchParams.has('wait') && ++calls === 1) {
+        await held
+        return route.fulfill({ json: { unchanged: true } })
+      }
+      if (offline) return route.abort()
+      return route.fulfill({ json: await admin.hit(undefined, url.search) })
+    })
+    await page.goto('/#s/' + group + '/settings')
+    const form = page.locator('main .language-control select')
+    await expect(form).toBeVisible()
+    await expect.poll(() => calls).toBe(1)
+    offline = true
+    await page.evaluate(() => window.dispatchEvent(new Event('offline')))
+    await expect(page.locator('.offline-schedule')).toBeVisible()
+    finish()
+    await expect.poll(() => calls).toBeGreaterThan(1)
+    await expect(page.locator('.offline-schedule')).toBeVisible()
+    await expect(form).toHaveCount(0)
+    offline = false
+    await page.getByRole('button', { name: 'Retry connection' }).click()
+    await expect(form).toBeVisible()
+  } finally {
+    finish()
+    h.db.close()
+  }
+})

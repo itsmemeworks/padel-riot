@@ -17,11 +17,12 @@ export default function App({ route }: { route: string }) {
     let active = true
     const prepare = async () => {
       const worker = (await navigator.serviceWorker.ready).active
-      if (active && kind === 's') worker?.postMessage('riot-offline')
+      if (active) worker?.postMessage({ action: 'riot-language', lang, offline: kind === 's' })
     }
     const register = async () => {
       try {
-        await navigator.serviceWorker.register('/alerts.js?lang=' + lang)
+        // A changing script URL can retire the worker in the middle of a reload.
+        await navigator.serviceWorker.register('/alerts.js')
         await prepare()
       } catch {
         /* A previous worker may still serve the schedule offline. */

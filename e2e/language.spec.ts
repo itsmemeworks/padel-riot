@@ -223,3 +223,25 @@ test('translated replay notes clear both teams and actions on short phones', asy
     expect(await arena.locator('.jersey b').allTextContents()).toEqual(locked)
   }
 })
+
+test('switching language keeps the offline worker in place across an immediate reload', async ({
+  page,
+}) => {
+  await page.goto('/?lang=es#demo/book')
+  const language = page.locator(selector).first()
+  await expect(language).toHaveValue('es')
+  const worker = () => page.evaluate(async () => (await navigator.serviceWorker.ready).active?.scriptURL)
+  const before = await worker()
+  // A locale in the URL makes the browser install a replacement mid-navigation.
+  expect(before).toBe(new URL('/alerts.js', page.url()).href)
+  await language.selectOption('en')
+  await expect(language).toHaveValue('en')
+  await page.reload()
+  await expect(language).toHaveValue('en')
+  expect(await worker()).toBe(before)
+  await language.selectOption('es')
+  await expect(language).toHaveValue('es')
+  await page.reload()
+  await expect(language).toHaveValue('es')
+  expect(await worker()).toBe(before)
+})
