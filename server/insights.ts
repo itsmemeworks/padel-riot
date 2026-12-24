@@ -24,6 +24,7 @@ export function insights(
   table: Stats[],
   pairs: ReturnType<typeof duos>,
   cupId?: string,
+  withDecisions = false,
 ) {
   const { group: g, now, me } = board
   const people = active(g)
@@ -109,6 +110,7 @@ export function insights(
         championIds,
         endedEarly: !!c.endedEarly,
         id: c.id,
+        decisions: withDecisions ? c.decisions : undefined,
         story: cupStory(g, c, now, tableRows),
         archive: g.cups.length > 1 ? seasons(g, now) : undefined,
         latest: c === g.cups[0],

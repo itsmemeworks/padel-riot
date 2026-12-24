@@ -139,8 +139,9 @@ export function view(
       scored = !!m.score
     const canPick = admin || m.by === me
     const reserve = m.reserve
-    const competition =
-      m === focus && m.cup && !scored && m.paired && hasFour(m) && g.cups.find((c) => c.id === m.cup)
+    const cup = m.cup ? g.cups.find((c) => c.id === m.cup) : undefined
+    const competition = m === focus && !scored && m.paired && hasFour(m) && cup
+    const manageCup = rich && admin && g.id !== 'sample' && m === focus && cup
     const { current: offer, next: start, waiting: queued, changeAt } = reserveTurn(m, now, me)
     const slotDay = (stamp?: number) => {
       if (stamp === undefined) return
@@ -157,7 +158,14 @@ export function view(
       date: pretty(m.day),
       day: m.day,
       cupPreview: competition ? cupStory(g, competition, now, undefined, m)?.preview : undefined,
-      cupName: m.cup ? g.cups.find((c) => c.id === m.cup)?.title : undefined,
+      cupName: cup?.title,
+      cupAction:
+        manageCup && !scored && !m.session
+          ? 'move'
+          : manageCup && scored && hasFour(m)
+            ? 'settle'
+            : undefined,
+      cupDecisions: rich && m === focus ? cup?.decisions?.filter((d) => d.game === m.id) : undefined,
       cupOption:
         liveCup && !m.secondCourt && m.starts >= liveCup.at && !m.slots.length && !scored
           ? liveCup.title
@@ -261,7 +269,7 @@ export function view(
       draws: m.records.map(cue),
     }
   })
-  const stats = withStats ? insights(board, done, rows, pairs, cupId) : undefined
+  const stats = withStats ? insights(board, done, rows, pairs, cupId, rich) : undefined
   const goals = rich ? (stats?.badges ?? targets(g, me, now)) : undefined
   const pin = people.find((p) => p.id === me)?.pin
   const style = g.style
@@ -298,6 +306,8 @@ export function view(
     capacity: g.settings.capacity,
     hasBackup: board.hasBackup,
     recoveryReminder: g.owner === me ? board.recoveryReminder : undefined,
+    reconnectUntil:
+      rich && g.owner === me && g.id !== 'sample' ? (board.reconnectUntil ?? {}) : undefined,
     historyOpen: g.owner === me ? g.settings.history : undefined,
     host: board.host,
     space: board.space,
