@@ -797,6 +797,16 @@ body:has(.app.day) {
   border-radius: calc(var(--radius-xs) * 2.25);
   min-height: var(--space-tap);
 }
+/* The separator uses the spare space inside the preceding touch target.
+   Keep the punctuation attached even when the next name wraps. */
+.person-link:has(> .person-separator) {
+  justify-content: center;
+}
+.person-link > .person-separator {
+  margin-inline-start: calc(-1 * var(--space-md));
+  white-space: pre;
+  flex: none;
+}
 .face-link {
   display: inline-grid;
   vertical-align: middle;
@@ -1008,6 +1018,9 @@ body:has(.app.day) {
   vertical-align: middle;
   min-width: var(--space-tap);
   gap: var(--space-xs);
+}
+.score-row .person-link > .person-separator {
+  margin-inline-start: calc(-1 * var(--space-xs));
 }
 .chat-author .avatar-stack:has(.person-link),
 .result .avatar-stack:has(.person-link) {

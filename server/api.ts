@@ -21,7 +21,7 @@ import {
   type Archive,
   type Projection,
 } from './archive.js'
-import { type Keys, needsAlert, sendPush, validPush } from './push.js'
+import { type Keys, drawOutcome, needsAlert, waitForDaylight, sendPush, validPush } from './push.js'
 import {
   initial,
   uid,
@@ -57,7 +57,7 @@ import { change, dropPost, notify, message, boardFor, freeName } from '../shared
 import { nickname, createInput, move, id } from '../shared/schema.js'
 import { shareBooking, verifyBookingDate } from '../shared/import.js'
 import { record, prepareCounts, type Sample, type Sender, type Category } from './usage.js'
-import { previewTag, type Reply } from '../shared/protocol.js'
+import { previewTag, recoveryTag, type Reply } from '../shared/protocol.js'
 
 export type NativeSubscription = { platform: 'iOS' | 'Android'; token: string; language?: string }
 type Device = {
@@ -80,11 +80,14 @@ type Pending = RequestInfo & {
 }
 type Credential = { hash: string; until: number; player?: ID }
 type State = Sample & {
+  heldChanges?: { id: ID; due: number }[]
   availabilityBytes?: number
   archive?: Archive
   group: Group
   // Highest revision that could invalidate a pending gameplay decision.
   gameplayRev?: number
+  // The last change to the name or preferences edited as one form.
+  settingsRev?: number
   devices: Device[]
   requests: Pending[]
   invite?: Credential
@@ -183,7 +186,13 @@ const input = z.discriminatedUnion('op', [
       photo: jpeg.refine(smallFrame).nullable().optional(),
     })
     .strict(),
-  z.object({ op: z.literal('verifySetup'), setup: z.string().min(1).max(180) }).strict(),
+  z
+    .object({
+      op: z.literal('verifySetup'),
+      setup: z.string().min(1).max(180),
+      link: z.literal(true).optional(),
+    })
+    .strict(),
   z.object({ op: z.literal('create'), data: createInput, shareUsage: z.boolean().optional() }).strict(),
   z.object({ op: z.literal('checkRelease'), ...base }).strict(),
   z
@@ -208,6 +217,13 @@ const input = z.discriminatedUnion('op', [
     .strict(),
   z.object({ op: z.literal('join'), ...base, token, name: nickname }).strict(),
   z.object({ op: z.literal('device'), ...base, token }).strict(),
+  z
+    .object({
+      op: z.literal('previewRecovery'),
+      ...base,
+      proof: z.string().regex(/^[A-Za-z0-9+/]{43}=$/),
+    })
+    .strict(),
   z.object({ op: z.literal('recover'), ...base, token }).strict(),
   z.object({ op: z.literal('savedRecovery'), ...base, stamp: uuid }).strict(),
   z.object({ op: z.literal('reconnect'), ...base, player: id, cancel: z.boolean().optional() }).strict(),
@@ -398,6 +414,20 @@ function device(s: State, hash: string) {
 function allowed(key: Credential | undefined, hash: string, now: number) {
   return key && key.until > now && compare(key.hash, hash)
 }
+// One list of active credentials for both the non-consuming preview and
+// final recovery. A host reset follows its owner, never a new organiser.
+function recoveryKeys(s: State, rt: Runtime, at: number) {
+  const owner = s.group.owner
+  const list: { id: ID; key: string; reconnect?: true }[] = []
+  if (s.recovery) list.push({ id: owner, key: s.recovery })
+  const reset = s.organiserReset
+  if (!rt.publicBeta && reset?.player === owner && reset.until > at)
+    list.push({ id: owner, key: reset.hash, reconnect: true })
+  for (const [id, link] of Object.entries(s.reconnect ?? {}))
+    if (id !== owner && link.until > at) list.push({ id, key: link.hash, reconnect: true })
+  for (const [id, key] of Object.entries(s.memberKeys ?? {})) if (id !== owner) list.push({ id, key })
+  return list
+}
 function snapshot(
   s: State,
   hash: string,
@@ -442,6 +472,7 @@ function snapshot(
     latestDraw:
       s.archive?.latestDraw && now - s.archive.latestDraw.at < 9000 ? s.archive.latestDraw : undefined,
     detail: view.detail,
+    away: view.away,
     pending: owner
       ? s.requests
           .filter((r) => r.until > now)
@@ -709,6 +740,71 @@ function unregistered(platform: NativeSubscription['platform'], status: number, 
     : status === 404 && category === 'UNREGISTERED'
 }
 
+function scheduleWake(s: State, delta: ReturnType<typeof changes>) {
+  if (s.heldChanges?.length) delta.wake = Math.min(...s.heldChanges.map((q) => q.due))
+  else {
+    delete s.heldChanges
+    delta.wake = null
+  }
+}
+
+// Store only notice references. The inbox stays live overnight. Read the
+// current players and subscriptions at delivery, never an old list of tokens.
+function sendNow(s: State, fresh: Notice[], delta: ReturnType<typeof changes>) {
+  const held = new Map(s.heldChanges?.map((q) => [q.id, q.due]))
+  const immediate: Notice[] = []
+  for (const n of fresh) {
+    const due = waitForDaylight(s.group, n)
+    if (due) held.set(n.id, due)
+    else immediate.push(n)
+  }
+  if (held.size) {
+    const latest = new Set<string>()
+    s.heldChanges = []
+    for (const n of s.group.notices) {
+      const key = n.title + '/' + n.game
+      const due = held.get(n.id)
+      if (due && !latest.has(key)) s.heldChanges.push({ id: n.id, due })
+      latest.add(key)
+    }
+    scheduleWake(s, delta)
+  }
+  return immediate
+}
+
+export async function flushLateChanges(rt: Runtime) {
+  const at = rt.now?.() ?? Date.now()
+  const ready = await rt.store.dueChanges(at)
+  for (const { squad } of ready) {
+    const row = await rt.store.read(squad)
+    if (!row) continue
+    const s = read(row.body, at)
+    const due = new Set(s.heldChanges?.filter((q) => q.due <= at).map((q) => q.id))
+    if (!due.size) continue
+    const notes: Notice[] = []
+    for (const n of s.group.notices) {
+      if (!due.has(n.id) || !n.game) continue
+      const entry = await rt.store.game(squad, n.game)
+      if (!entry) continue
+      const game = JSON.parse(entry.body) as Group['games'][number]
+      if (game.cancelled || game.score || game.starts <= at) continue
+      s.group.games.push(game)
+      const current = { ...n, at }
+      const after = waitForDaylight(s.group, current)
+      if (after) {
+        const deferred = s.heldChanges?.find((q) => q.id === n.id)
+        if (deferred) deferred.due = after
+      } else notes.push(current)
+    }
+    s.heldChanges = s.heldChanges?.filter((q) => q.due > at)
+    const delta = changes()
+    scheduleWake(s, delta)
+    // Only the winning worker may deliver. A concurrent edit leaves the
+    // reminder on the queue for the next pass against the latest line-up.
+    if (await rt.store.save(squad, row.rev, encode(s), delta))
+      await pushNotices(s, notes, s.notificationKeys || rt.keys, rt)
+  }
+}
 async function pushNotices(s: State, fresh: Notice[], keys: Keys | undefined, rt: Runtime) {
   const expired = new Map<string, Device>()
   for (const n of fresh) {
@@ -767,7 +863,7 @@ function erasePlayer(g: Group, me: ID, nick: string, at: number) {
 async function update(
   req: Request,
   rt: Runtime,
-  a: Exclude<Op, { op: 'create' | 'verifySetup' | 'previewInvite' }>,
+  a: Exclude<Op, { op: 'create' | 'verifySetup' | 'previewInvite' | 'previewRecovery' }>,
   current: string,
   at: number,
 ) {
@@ -792,6 +888,8 @@ async function update(
     loadPolls(s, row)
     if (rt.publicBeta) g.settings.capacity = 0
     const capacity = g.settings.capacity || Infinity
+    const previousName = g.name,
+      previousSettings = g.settings
     let initialBytes = s.archive && archiveSize(s.archive.space)
     const keys = s.notificationKeys || rt.keys
     const before = new Set(g.notices.map((n) => n.id))
@@ -848,24 +946,10 @@ async function update(
       } else {
         const recovery = a.op === 'recover'
         const linked = Object.values(s.links || {}).find((l) => allowed(l, proof, at))?.player
-        // A host-issued link is tied to the current owner. A member link
-        // cannot become an organiser credential after a role change.
-        const reconnect =
-          recovery &&
-          (!rt.publicBeta && s.organiserReset?.player === g.owner && allowed(s.organiserReset, proof, at)
-            ? g.owner
-            : Object.entries(s.reconnect ?? {}).find(
-                ([id, link]) => id !== g.owner && allowed(link, proof, at),
-              )?.[0])
-        const recoverId =
-          reconnect ||
-          (recovery &&
-            (compare(s.recovery, proof)
-              ? g.owner
-              : Object.entries(s.memberKeys ?? {}).find(
-                  ([pid, key]) => pid !== g.owner && compare(key, proof),
-                )?.[0]))
-        const me = recovery ? recoverId : linked
+        const credential = recovery
+          ? recoveryKeys(s, rt, at).find((c) => compare(c.key, proof))
+          : undefined
+        const me = recovery ? credential?.id : linked
         requireOK(me && (!d || d.player === me) && player(g, me) && !player(g, me)?.retired, ACCESS)
         if (recovery) {
           s.devices = s.devices.filter((other) => other.player !== me)
@@ -895,7 +979,7 @@ async function update(
         )
         if (s.links) delete s.links[me]
         s.devices.push({ id: uid(), label: label(req), created: at, hash, player: me })
-        if (reconnect)
+        if (credential?.reconnect)
           notify(g, 'Member reconnected', message('{0} is back on a new device.', name(g, me)), at)
         else
           notify(
@@ -1007,9 +1091,15 @@ async function update(
               'cup',
               'closeCup',
               'resolveCup',
+              'resolveFriendly',
             ].includes(a.action.type) &&
             a.revision !== row.rev &&
             !(a.action.type === 'score' && a.action.slots && a.revision < row.rev) &&
+            !(
+              a.action.type === 'prefs' &&
+              a.revision < row.rev &&
+              a.revision >= (s.settingsRev ?? row.rev)
+            ) &&
             !(
               a.revision < row.rev &&
               a.revision >= (s.gameplayRev ?? row.rev) &&
@@ -1018,7 +1108,10 @@ async function update(
           )
             return json(
               {
-                error: 'Someone made a change. Check the updated details and try again.',
+                error:
+                  a.action.type === 'prefs'
+                    ? 'Squad settings changed on another device. Reopen this page before saving.'
+                    : 'Someone made a change. Check the updated details and try again.',
                 errorCode: 'conflict',
               },
               409,
@@ -1310,8 +1403,20 @@ async function update(
             delete d.native
             break
           }
-          const recipient = nativeRecipient(rt, a.token)
-          if (d.native?.token === a.token && d.native.platform === platform) return json({})
+          const preferred = req.headers.get('accept-language')?.slice(0, 2).toLowerCase()
+          const recipient = nativeRecipient(
+            rt,
+            a.token,
+            preferred && /^(en|es|it|fr|pt|nl|de|sv|da|fi)$/.test(preferred)
+              ? preferred
+              : d.native?.language,
+          )
+          if (
+            d.native?.token === a.token &&
+            d.native.platform === platform &&
+            d.native.language === recipient.language
+          )
+            return json({})
           for (const other of s.devices)
             if (other.native?.platform === platform && other.native.token === a.token)
               delete other.native
@@ -1413,6 +1518,13 @@ async function update(
         'resolveReport',
       ].includes(a.action.type)
     s.gameplayRev = social ? (s.gameplayRev ?? row.rev) : row.rev + 1
+    // The rules replace settings (including enableChat). A style pack can
+    // also rename the squad. Preserve the edit point across unrelated saves.
+    s.settingsRev =
+      previousName !== g.name || previousSettings !== g.settings
+        ? row.rev + 1
+        : (s.settingsRev ?? row.rev)
+    if (a.op === 'action' && a.action.type === 'prefs') reply.settingsRevision = s.settingsRev
     if (!g.settings.photos) for (const r of s.requests) delete r.photo
     const delta = collect(row.rev + 1)
     if (
@@ -1472,7 +1584,8 @@ async function update(
             a.action.type === 'order' ||
             a.action.type === 'edit' ||
             a.action.type === 'remove' ||
-            a.action.type === 'resolveCup'
+            a.action.type === 'resolveCup' ||
+            a.action.type === 'resolveFriendly'
             ? undefined
             : a.action.type === 'findGame'
               ? 'ask'
@@ -1523,7 +1636,8 @@ async function update(
       forget,
     )
     const fresh = g.notices.filter((n) => !before.has(n.id))
-    if (d) for (const notice of fresh) notice.skip = d.player
+    if (d) for (const notice of fresh) if (!drawOutcome(notice)) notice.skip = d.player
+    const immediate = sendNow(s, fresh, delta)
     if (!(await saveWithPolls(rt.store, row, s, delta))) continue
     // Only the winning save sends the one-off alert. The new device does
     // not inherit a subscription for matches or any other notifications.
@@ -1539,8 +1653,8 @@ async function update(
       else await delivery
     }
     await report?.()
-    if (a.op !== 'eraseProfile' && (keys || rt.alerts) && fresh.length) {
-      const p = pushNotices(s, fresh, keys, rt).catch(() => {})
+    if (a.op !== 'eraseProfile' && (keys || rt.alerts) && immediate.length) {
+      const p = pushNotices(s, immediate, keys, rt).catch(() => {})
       if (rt.defer) rt.defer(p)
       else await p
     }
@@ -1728,6 +1842,7 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       'verifySetup',
       'create',
       'previewInvite',
+      'previewRecovery',
       'join',
       'device',
       'recover',
@@ -1739,9 +1854,41 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
     if ((await rt.store.limit(bucket, at + 60_000, at)) > (gate ? 30 : 350))
       return json({ error: 'Lots of requests. Try again in a minute.' }, 429)
     if (a.op === 'verifySetup') {
-      requireOK(rt.singleInstall, 'Use a private setup link on this host.')
-      await verifySetup(rt, a.setup)
+      // A link preview is read-only. Authenticate the supplied key before
+      // looking it up. The unique insert at creation remains authoritative.
+      requireOK(
+        rt.singleInstall ||
+          (a.link &&
+            !rt.operator &&
+            !rt.publicBeta &&
+            !!rt.setupHash &&
+            /^[A-Za-z0-9_-]{43}$/.test(a.setup)),
+        'Use a private setup link on this host.',
+      )
+      const bootstrap = await verifySetup(rt, a.setup)
+      if (!rt.singleInstall && bootstrap)
+        requireOK(
+          !(await rt.store.occupied(bootstrap)),
+          'This setup link was already used. Try a device or recovery link.',
+        )
       return json({ verified: true })
+    }
+    if (a.op === 'previewRecovery') {
+      const row = await rt.store.read(a.group)
+      const state = row && read(row.body, at)
+      requireOK(state?.group, ACCESS)
+      const proofs = await Promise.all(
+        recoveryKeys(state, rt, at).map(async (c) => ({
+          id: c.id,
+          proof: await digest(recoveryTag + c.key),
+        })),
+      )
+      const id = proofs.find((c) => compare(c.proof, a.proof))?.id
+      const key = all.get(a.group)
+      const signed = key && device(state, await sessionHash(rt, key))
+      const target = id && player(state.group, id)
+      requireOK(target && !target.retired && (!signed || signed.player === id), ACCESS)
+      return json({ recoveryPreview: { squad: state.group.name, player: target.name } })
     }
     if (a.op === 'previewInvite') {
       const row = await rt.store.read(a.group)

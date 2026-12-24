@@ -231,6 +231,17 @@
 .waiting-alert small {
   text-align: center;
 }
+.waiting-return {
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-group);
+  padding: var(--space-row);
+  background: var(--panel);
+  line-height: 1.45;
+}
+.waiting-return,
+.waiting-return small {
+  text-align: start;
+}
 .waiting-profile {
   padding: var(--space-row);
   border-radius: var(--radius-group);

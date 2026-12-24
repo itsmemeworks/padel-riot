@@ -228,7 +228,7 @@ export function Hosting() {
                   <CloudTerms />
                 </p>
                 <a className="btn soft" href="/about.html" onClick={() => stepView('price')}>
-                  {tr('About the beta')}
+                  {tr('About Cloud')}
                 </a>
               </section>
             )}

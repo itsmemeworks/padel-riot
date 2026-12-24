@@ -1,6 +1,6 @@
 import { useCatchphrases } from './Catchphrases'
 import { browserSubscription, alertSupport } from './browserAlerts'
-import { problemText, LanguagePicker, tr, phrase } from './language'
+import { playerCount, problemText, LanguagePicker, tr, phrase } from './language'
 import { useState } from 'react'
 import {
   Bell,
@@ -40,13 +40,14 @@ export function Squad() {
   const { g, go, admin, me, games, now } = useClub()
   const list = active(g)
   const badges = targets(g, me, now)
+  const hasMatch = g.games.some((m) => !m.cancelled)
   return (
     <Page
       title={g.name}
       subtitle={
         !g.settings.capacity ? (
           <>
-            {tr('{0} players', list.length)} · {phrase('{0} · Organiser', <PlayerLink id={g.owner} />)}
+            {playerCount(list.length)} · {phrase('{0} · Organiser', <PlayerLink id={g.owner} />)}
           </>
         ) : (
           phrase(
@@ -72,7 +73,7 @@ export function Squad() {
       }
     >
       <div className="split">
-        <section className="card">
+        <section className={hasMatch ? 'card' : 'card span-all'}>
           <div className="card-head">
             <h2>
               <Users />
@@ -98,7 +99,7 @@ export function Squad() {
             </button>
           ))}
         </section>
-        <RotationBox full />
+        {hasMatch && <RotationBox full />}
         <MomentLink
           scene="wrapped"
           title={tr('Squad Wrapped')}
@@ -271,7 +272,7 @@ export function Account() {
             {cloud && (
               <a href="/about.html" target="_blank" rel="noopener noreferrer">
                 <Info aria-hidden="true" />
-                {tr('About the beta')}
+                {tr('About Cloud')}
               </a>
             )}
             {sourceUrl && (

@@ -150,10 +150,19 @@ export function ScoreEditor({
                   type="button"
                   aria-label={tr('Set {0} {1}', i + 1, title)}
                   aria-pressed={row[0] === a && row[1] === b}
-                  onClick={() => {
+                  onClick={(event) => {
+                    const next = event.currentTarget.closest('.set-edit')?.nextElementSibling
                     const copy = structuredClone(s)
                     copy.sets[i] = [a, b]
                     set(copy)
+                    if (next?.matches('.set-edit') && copy.sets[i + 1]?.every((v) => v === 0)) {
+                      const nav = document
+                        .querySelector('.club-header .tab-bar')
+                        ?.getBoundingClientRect()
+                      const bottom = nav && nav.top > innerHeight / 2 ? nav.top : innerHeight
+                      if (next.getBoundingClientRect().bottom > bottom)
+                        next.scrollIntoView({ block: 'center', behavior: 'instant' })
+                    }
                   }}
                 >
                   {title}
@@ -184,18 +193,22 @@ export function ScoreEditor({
           <small>{tr('Count the unfinished final set as it stands.')}</small>
         </Toggle>
       )}
-      <div className="hint">{err || tr('Final score · {0}', scoreLine(s))}</div>
       {storage && dirty && !unavailable && (
         <small role="status">{tr('Draft saved on this device')}</small>
       )}
-      <button
-        className="btn primary"
-        type="button"
-        disabled={!!err || busy || slots.length !== 4 || new Set(slots).size !== 4}
-        onClick={() => onSubmit(s)}
-      >
-        {label}
-      </button>
+      <div className={err ? 'send-score' : 'send-score ready'}>
+        <div className={err ? 'hint' : 'score-readback'} aria-live="polite">
+          {err || phrase('Final score · {0}', <span>{scoreLine(s)}</span>)}
+        </div>
+        <button
+          className="btn primary"
+          type="button"
+          disabled={!!err || busy || slots.length !== 4 || new Set(slots).size !== 4}
+          onClick={() => onSubmit(s)}
+        >
+          {label}
+        </button>
+      </div>
     </div>
   )
 }

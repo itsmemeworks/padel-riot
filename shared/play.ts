@@ -19,6 +19,7 @@ import {
   pretty,
   hasFour,
   confirmed,
+  resultTime,
   scoreError,
   scoreLine,
   player,
@@ -778,18 +779,20 @@ export function change(
         Object.keys(m.answers).filter((id) => m.answers[id]),
       )
       draw = lock(g, m, me, at, a.mode, a.friendly, turns)
-      if (a.cutoff !== undefined) {
-        m.reserve = { cutoff: a.cutoff, willing: [] }
-        if (m.waiting.length)
-          announce(
-            g,
-            'Still available as reserve?',
-            'Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.',
-            at,
-            m,
-            [...m.waiting],
-          )
-      }
+      if (a.cutoff !== undefined) m.reserve = { cutoff: a.cutoff, willing: [] }
+      // The reserve list is final as soon as the players are picked. A
+      // subsequent pair draw (on either court) only alerts those playing.
+      if (m.waiting.length && m.starts > at)
+        notify(
+          g,
+          m.reserve ? 'You’re resting this one. Want to be on standby?' : 'You’re resting this one.',
+          m.reserve
+            ? 'Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.'
+            : 'You’re on the reserve list if a place opens up.',
+          at,
+          m,
+          [...m.waiting],
+        )
       if (m.session) {
         announce(
           g,
@@ -801,7 +804,9 @@ export function change(
         break
       }
       if (a.mode === 'mix') {
-        announce(g, 'Teams are locked', message('Watch the team draw for {0} · {1}.', ...when), at, m)
+        notify(g, 'You’re playing!', message('Watch the team draw for {0} · {1}.', ...when), at, m, [
+          ...m.slots,
+        ])
         if (m.starts > at)
           announce(
             g,
@@ -830,14 +835,15 @@ export function change(
         'Ask a player or the organiser to set the pairs.',
       )
       draw = assign(g, m, me, at, a.partner, a.mode, turns)
-      announce(
+      notify(
         g,
-        'Teams are locked',
+        'You’re playing!',
         a.partner
           ? message('{0} vs {1}', names(g, m.slots.slice(0, 2)), names(g, m.slots.slice(2)))
           : message('Watch the team draw for {0} · {1}.', ...when),
         at,
         m,
+        [...m.slots],
       )
       if (m.waiting.length && m.starts > at)
         announce(
@@ -863,8 +869,16 @@ export function change(
     case 'revealResult': {
       playing()
       const review = m.review
-      if (!confirmed(m, at) || !review?.reveal?.includes(me) || review.at !== a.round)
+      if (
+        !confirmed(m, at) ||
+        !review?.reveal?.includes(me) ||
+        review.at !== a.round ||
+        resultTime(m) <= (person.caughtUpTo ?? -1)
+      )
         return { unchanged: true }
+      // Only the selected, confirmed match is needed in this transaction.
+      // A vote or timeout after this result can still earn its own reveal.
+      person.caughtUpTo = resultTime(m)
       review.reveal = review.reveal.filter((id) => id !== me)
       if (!review.reveal.length) delete review.reveal
       break
@@ -895,10 +909,14 @@ export function change(
       )
       break
     }
+    case 'resolveFriendly':
     case 'resolveCup': {
       organiser()
       const c = g.cups.find((season) => season.id === m.cup)
-      requireOK(c && m.score && hasFour(m), 'This match is no longer available.')
+      requireOK(m.score && hasFour(m), 'This match is no longer available.')
+      if (a.type === 'resolveFriendly') {
+        requireOK(!m.cup && m.review?.change && !confirmed(m, at), 'The score is already confirmed.')
+      } else requireOK(c, 'This match is no longer available.')
       requireOK(a.round === round(m), 'A newer review is open. Check the latest score.')
       const before = scoreLine(m.score)
       const challenge = m.review?.change && scoreLine(m.review.change.score)
@@ -919,11 +937,20 @@ export function change(
           approved: [],
           acceptedAt: at,
           settledByOrganiser: true,
+          ...(!c && { ruling: decision }),
           // A decision can settle a challenge but must not replay a finished season.
           reveal: m.review?.reveal ?? (challenge ? [...m.slots] : undefined),
         }
-        announce(g, 'Cup decision', message('{0} set the score to {1}.', who, scoreLine(a.score)), at, m)
+        announce(
+          g,
+          c ? 'Cup decision' : 'Organiser decision',
+          message('{0} set the score to {1}.', who, scoreLine(a.score)),
+          at,
+          m,
+          c ? undefined : m.slots,
+        )
       } else {
+        requireOK(c, 'This match is no longer available.')
         // Leave a free place in a running Cup, but never restart a completed one.
         if (!c.closed && currentCup(g, at) !== c) {
           c.closed = at
@@ -932,7 +959,7 @@ export function change(
         m.cancelled = true
         announce(g, 'Cup decision', message('{0} voided {1} on {2}.', who, before, { day: m.day }), at)
       }
-      ;(c.decisions ??= []).push(decision)
+      if (c) (c.decisions ??= []).push(decision)
       break
     }
     case 'suggest':
@@ -1064,6 +1091,7 @@ export function boardFor(g: Group, me: ID, at: number) {
   copy.windows = openWindows(copy, at)
   if (copy.style && me !== g.owner) copy.style.starters = []
   const muted = player(g, me)?.muteChat
+  const through = player(g, me)?.caughtUpTo ?? -1
   copy.notices = copy.notices.filter(
     (n) => n.skip !== me && !(muted && n.chatBy) && (!n.audience || n.audience.includes(me)),
   )
@@ -1076,7 +1104,8 @@ export function boardFor(g: Group, me: ID, at: number) {
     if (!pendingSwap(m, at) && !m.swap?.confirmedBy) delete m.swap
     delete m.seenFloor
     if (m.review?.reveal) {
-      if (m.review.reveal.includes(me)) (copy.pendingResults ??= []).push(m.id)
+      if (m.review.reveal.includes(me) && (!confirmed(m, at) || resultTime(m) > through))
+        (copy.pendingResults ??= []).push(m.id)
       delete m.review.reveal
     }
     if (!g.settings.chat) {

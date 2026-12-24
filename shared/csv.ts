@@ -119,7 +119,11 @@ export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
     ),
     'Use all the columns in the downloadable template, in the same order.',
   )
-  requireOK(rows.length > 0 && rows.length <= 100, 'Add between 1 and 100 rows.')
+  requireOK(rows.length > 0, 'Add between 1 and 100 rows.')
+  requireOK(
+    rows.length <= 100,
+    'Split your results into files of up to 100 matches. Keep the header row in each file.',
+  )
   const people = active(g)
   type Entry = Pick<Game, 'venue' | 'court' | 'secondCourt' | 'slots'>
   const starts = new Map<number, Entry[]>()

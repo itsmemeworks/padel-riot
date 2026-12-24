@@ -55,6 +55,7 @@ export function privateView(g: Group, me: ID, now: number) {
     if (p.id !== me) {
       delete p.blocked
       delete p.muteChat
+      delete p.caughtUpTo
       if (me !== g.owner) delete p.limited
     }
     if (quiet.has(p.id)) {

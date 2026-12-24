@@ -47,10 +47,6 @@ function dateIn(s: string, today: string) {
     const parsed = checkedDay(year, short[2], short[1])
     if (parsed) return parsed < today ? checkedDay(year + 1, short[2], short[1]) : parsed
   }
-  const us = s.match(
-    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d\d))?\b(?!:)/i,
-  )
-  if (us) return dateIn(us[2] + ' ' + us[1] + (us[3] ? ' ' + us[3] : ''), today)
   const md = s
     .replace(/\s+de\s+(?=20\d\d\b)/gi, ' ')
     .match(
@@ -62,6 +58,10 @@ function dateIn(s: string, today: string) {
     const date = checkedDay(y, month, md[1])
     return date && !md[3] && date < today ? checkedDay(y + 1, month, md[1]) : date
   }
+  const us = s.match(
+    /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d\d))?\b(?![:.]\d|h\d)/i,
+  )
+  if (us) return dateIn(us[2] + ' ' + us[1] + (us[3] ? ' ' + us[3] : ''), today)
   const plain = s
     .normalize('NFD')
     .replace(/\p{M}+/gu, '')
@@ -153,14 +153,12 @@ export function shareBooking(raw: string, today = localTime().day): ImportResult
             )
           : venue
   }
-  // Only treat a dot as a clock separator with an am/pm marker
-  // on that time or the end of its range. Leave dates and ratings alone.
-  const clocks = s
+  // Dotted clocks are common in booking messages. Remove prices and
+  // ratings first, and keep both sides of dotted dates out of the match.
+  const clocks = dates
+    .replace(/\(\s*\d{1,2}\.\d+\s*\)/g, ' ')
     .replace(/([ap])\.?m\b\.?/gi, '$1m')
-    .replace(
-      /(?<![\d.:/])(\d{1,2})\.([0-5]\d)(?=\s*(?:(?:–|—|-|to|until)\s*\d{1,2}(?:[.:][0-5]\d)?\s*)?[ap]m\b)/gi,
-      '$1:$2',
-    )
+    .replace(/(?<![\p{L}\d.:/])([01]?\d|2[0-3])[.h]([0-5]\d)(?!\d|[.:/]\d)(?=\b|[ap]m\b)/giu, '$1:$2')
   const schedule =
     clocks.match(
       /(?:📅|📆|⏰|🕐|🗓|(?:time|when|hora|heure|ora|tijd|zeit|tid|aika)\s*:)[^\n]*?(?:\d\d?:\d\d|\d\d?\s*(?:am|pm)\b)[^\n]*/iu,
@@ -272,15 +270,22 @@ export function calendarBooking(raw: string, timeZone = zone): ImportResult {
 // indicate last year's match. Never silently certify an inferred date.
 export function verifyBookingDate(raw: string, b: Partial<Booking>) {
   if (!b.day || !b.time || !b.venue || !b.minutes) return true
+  const calendar = raw.replace(/https?:\/\/\S+/gi, '').split('\n')
+  const when =
+    calendar.find((line) => line.includes('📅')) ?? calendar.find((line) => line.includes(b.time!))
+  return !when?.includes(b.day.slice(0, 4)) || weekdayMismatch(raw, b.day)
+}
+
+export function weekdayMismatch(raw: string, day: string) {
+  if (!day) return false
   const clean = (s: string) =>
     s
       .normalize('NFD')
       .replace(/\p{M}+/gu, '')
       .toLowerCase()
   const words = clean(raw.replace(/https?:\/\/\S+/gi, '')).split('\n')
-  const line = words.find((s) => s.includes('📅')) ?? words.find((s) => s.includes(b.time!)) ?? ''
-  if (!line.includes(b.day.slice(0, 4))) return true
-  const date = new Date(b.day + 'T12:00:00Z')
+  const line = words.find((s) => s.includes('📅')) ?? words.find((s) => dateIn(s, day)) ?? ''
+  const date = new Date(day + 'T12:00:00Z')
   const weekday = [
     'sunday domingo domenica dimanche zondag sonntag sondag sunnuntai',
     'monday lunes lunedi lundi segunda maandag montag mandag maanantai',

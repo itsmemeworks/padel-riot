@@ -4,7 +4,7 @@ import { parseScore } from '../shared/csv.js'
 import { type Game, HOUR, confirmed } from '../shared/model.js'
 import { change, round } from '../shared/play.js'
 import { currentCup, cupGames } from '../shared/rotation.js'
-import { cupRows } from '../shared/stats.js'
+import { cupRows, selectPeriod, outcome } from '../shared/stats.js'
 import { make } from './host.js'
 
 async function season(h: ReturnType<typeof make>) {
@@ -145,6 +145,45 @@ test('a void never leaves an unresolved score blocking a player from leaving the
     const player = m.slots.find((p) => p !== me)!
     change(g, me, { type: 'retire', player }, now)
     assert(g.players.find((p) => p.id === player)!.retired)
+  } finally {
+    h.db.close()
+  }
+})
+
+test('the organiser may settle only an open friendly dispute and keeps both proposals', async () => {
+  const h = make()
+  try {
+    const { admin, members, read, find, play } = await season(h)
+    const m = await play(true)
+    const settle = {
+      type: 'resolveFriendly' as const,
+      game: m.id,
+      round: round(m),
+      score: parseScore('1-6 2-6'),
+    }
+    await admin.act(settle, 400)
+    await members[2].act({ type: 'suggest', game: m.id, score: settle.score, round: round(m) })
+    const disputed = await find(m.id)
+    const vote = { ...settle, round: round(disputed) }
+    await members[1].act(vote, 400)
+    await admin.act(settle, 400)
+    await admin.act(ruling(disputed, null), 400)
+    const pending = await read()
+    assert.equal(selectPeriod(pending.group, 'all', pending.now).length, 0)
+    await admin.act(vote)
+    const board = await read()
+    const [entry] = selectPeriod(board.group, 'all', board.now)
+    assert.equal(entry.id, m.id)
+    assert.equal(outcome(entry, m.slots[0]), 'L')
+    assert.equal(entry.review?.ruling?.by, board.group.owner)
+    assert.equal(entry.review?.ruling?.before, '6–2  6–3')
+    assert.equal(entry.review?.ruling?.challenge, '1–6  2–6')
+    assert.deepEqual(entry.review?.approved, [])
+    assert.equal(board.group.cups[0].decisions?.length || 0, 0)
+    await admin.act({ ...vote, round: round(entry) }, 400)
+    const cup = await play()
+    await members[2].act({ type: 'suggest', game: cup.id, score: settle.score, round: round(cup) })
+    await admin.act({ ...vote, game: cup.id, round: round(await find(cup.id)) }, 400)
   } finally {
     h.db.close()
   }

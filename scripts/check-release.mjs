@@ -71,6 +71,7 @@ for (const name of [
   'public/fonts/anton-OFL.txt',
   'public/fonts/variable-dm-sans-OFL.txt',
   'SECURITY.md',
+  'CODE_OF_CONDUCT.md',
   'CHANGELOG.md',
   'docs/assets.md',
   'docs/self-hosting.md',
@@ -79,6 +80,18 @@ for (const name of [
 ])
   assert.ok(files.has(name), 'Missing ' + name)
 assert.ok(read('CHANGELOG.md').includes(manifest.version), 'Add release notes for the current version.')
+for (const guide of [
+  'README.md',
+  ...[...files].filter((file) => file.startsWith('docs/') && file.endsWith('.md')),
+]) {
+  assert.doesNotMatch(
+    read(guide),
+    /Squad\s*→\s*Admin\b|Hosted sign-up and automatic migration are not available|no venue marketplace, simultaneous multi-court schedule/i,
+    'Check current controls and hosting instructions in ' + guide,
+  )
+}
+assert.match(read('docs/organiser.md'), /Manage members[\s\S]*Reconnect/)
+assert.match(read('SECURITY.md'), /offline/i)
 let links = 0
 for (const file of files) {
   assert.ok(!lstatSync(file).isSymbolicLink(), 'Review symlink in source package')

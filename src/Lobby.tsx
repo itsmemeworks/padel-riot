@@ -4,7 +4,7 @@ import { problemText, locale, LanguagePicker, tr, phrase } from './language'
 import { lazy, useEffect, useState, useRef, useCallback, type FormEvent, type ReactNode } from 'react'
 import { KeyRound, LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-react'
 import { type Board } from './display.js'
-import { type Lobby, type Reply, parseSecret } from '../shared/protocol.js'
+import { type Lobby, type Reply, parseSecret, recoveryProof } from '../shared/protocol.js'
 import { CreateSquad, RecoveryStep } from './Setup'
 import { Waiting } from './Waiting'
 import { cloud } from './edition'
@@ -66,8 +66,70 @@ function Launcher({ route }: { route: string }) {
     }
   }, [disconnected])
   const deep = parseSecret(link)
+  const recoveryGroup = deep?.kind === 'recover' ? deep.group : ''
+  const recoveryKey = deep?.kind === 'recover' ? deep.token : ''
+  const [verified, setVerified] = useState<{
+    key: string
+    group: string
+    names?: Reply['recoveryPreview']
+    failure?: string
+    retryable?: boolean
+  }>()
+  const names =
+    verified?.key === recoveryKey && verified.group === recoveryGroup ? verified.names : undefined
+  useEffect(() => {
+    if (!recoveryKey || !lobby) return
+    let active: AbortController | undefined
+    async function refresh() {
+      active?.abort()
+      setVerified(undefined)
+      if (document.hidden) return
+      const ctl = new AbortController()
+      active = ctl
+      const identity = { key: recoveryKey, group: recoveryGroup }
+      try {
+        const proof = await recoveryProof(recoveryKey)
+        const r = await request({ op: 'previewRecovery', group: recoveryGroup, proof }, '', ctl.signal)
+        if (!ctl.signal.aborted) setVerified({ ...identity, names: r.recoveryPreview })
+      } catch (e) {
+        if (!ctl.signal.aborted)
+          setVerified({
+            ...identity,
+            retryable: e instanceof Problem && e.code === 'network',
+            failure:
+              e instanceof Problem && e.code === 'access'
+                ? tr('This recovery link no longer works. Use the latest one or ask for a new link.')
+                : problemText((e as Error).message),
+          })
+      }
+    }
+    void refresh()
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      active?.abort()
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [lobby, recoveryGroup, recoveryKey])
+
   const setup = link.match(/#setup\/([A-Za-z0-9_-]{43})/)?.[1]
   const single = lobby?.installation
+  const previewSetup = !!(setup && lobby && !lobby.operator && (!single || single === 'ready'))
+  const [checked, setChecked] = useState<{ code: string; failure?: string }>()
+  useEffect(() => {
+    if (!previewSetup || !setup) return
+    const ctl = new AbortController()
+    setChecked(undefined)
+    request({ op: 'verifySetup', setup, link: true }, '', ctl.signal)
+      .then((result) => {
+        if (ctl.signal.aborted) return
+        if (!result.verified) throw Error(tr('Couldn’t confirm the setup code. Try again.'))
+        setChecked({ code: setup })
+      })
+      .catch((error) => {
+        if (!ctl.signal.aborted) setChecked({ code: setup, failure: problemText(error.message) })
+      })
+    return () => ctl.abort()
+  }, [previewSetup, setup, tries])
   const fresh = (route === 'create' || route === 'start') && (single === 'ready' || single === 'missing')
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -111,7 +173,7 @@ function Launcher({ route }: { route: string }) {
   }, [route, tries])
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (busy) return
+    if (busy || (deep?.kind === 'recover' && !names)) return
     setBusy(true)
     setError('')
     try {
@@ -134,7 +196,13 @@ function Launcher({ route }: { route: string }) {
         replaceRoute('s/' + deep.group)
       } else setError(tr('Paste the entire invite, setup or device link.'))
     } catch (e) {
-      setError(problemText((e as Error).message))
+      if (deep?.kind === 'recover' && e instanceof Problem && e.code === 'access')
+        setVerified({
+          key: recoveryKey,
+          group: recoveryGroup,
+          failure: tr('This recovery link no longer works. Use the latest one or ask for a new link.'),
+        })
+      else setError(problemText((e as Error).message))
     } finally {
       setBusy(false)
     }
@@ -184,6 +252,40 @@ function Launcher({ route }: { route: string }) {
         <button className="btn primary" onClick={() => location.reload()}>
           {tr('Check connection')}
         </button>
+      </Gateway>
+    )
+  }
+  if (
+    setup &&
+    !deep &&
+    (single === 'claimed' || (previewSetup && (checked?.code !== setup || checked.failure)))
+  ) {
+    const reason =
+      single === 'claimed'
+        ? tr('This setup link was already used. Try a device or recovery link.')
+        : checked?.code === setup
+          ? checked.failure
+          : undefined
+    return (
+      <Gateway>
+        <h1>{tr('Set up a squad')}</h1>
+        {reason ? (
+          <>
+            <p className="error" role="alert">
+              {reason}
+            </p>
+            <a href="#app" className="btn primary" onClick={() => setLink('')}>
+              {tr('Open your squad')}
+            </a>
+            {single !== 'claimed' && (
+              <button className="btn soft" onClick={() => retry((v) => v + 1)}>
+                {tr('Check again')}
+              </button>
+            )}
+          </>
+        ) : (
+          <p role="status">{tr('Checking…')}</p>
+        )}
       </Gateway>
     )
   }
@@ -244,6 +346,30 @@ function Launcher({ route }: { route: string }) {
               </a>
             ))}
           <form className="stack" onSubmit={submit}>
+            {deep?.kind === 'recover' &&
+              (names ? (
+                <div className="recovery-preview stack" role="status">
+                  <small>
+                    <Users size={17} /> {names.squad}
+                  </small>
+                  <h2>{names.player}</h2>
+                </div>
+              ) : verified?.key === recoveryKey &&
+                verified.group === recoveryGroup &&
+                verified.failure ? (
+                <>
+                  <p className="error" role="alert">
+                    {verified.failure}
+                  </p>
+                  {verified.retryable && (
+                    <button type="button" className="btn soft" onClick={() => retry((x) => x + 1)}>
+                      {tr('Retry connection')}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <p role="status">{tr('Checking this device…')}</p>
+              ))}
             {!deep ? (
               <>
                 <p>
@@ -291,18 +417,20 @@ function Launcher({ route }: { route: string }) {
                 )}
               </>
             ) : (
-              <div className="hint">
-                <ShieldCheck />
-                {deep.kind === 'device'
-                  ? tr(
-                      'Only link a device you trust. This signs you in to your existing player profile.',
-                    )
-                  : tr(
-                      'Recovery signs you out everywhere else and replaces your private link. Continue only for your own profile.',
-                    )}
-              </div>
+              (deep.kind === 'device' || names) && (
+                <div className="hint">
+                  <ShieldCheck />
+                  {deep.kind === 'device'
+                    ? tr(
+                        'Only link a device you trust. This signs you in to your existing player profile.',
+                      )
+                    : tr(
+                        'Recovery signs you out everywhere else and replaces your private link. Continue only for your own profile.',
+                      )}
+                </div>
+              )
             )}
-            {(deep || link) && (
+            {(deep || link) && (deep?.kind !== 'recover' || names) && (
               <button className="btn primary" disabled={busy}>
                 {busy
                   ? tr('One moment…')
@@ -375,6 +503,9 @@ function Live({ id, path }: { id: string; path: string }) {
       : path.startsWith('player/')
         ? board?.detail
         : /^(?:match|chat|receipts|edit)\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
+  const profile = /^player\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
+  const currentProfile = useRef(profile)
+  currentProfile.current = profile
   const currentFocus = useRef(focus)
   currentFocus.current = focus
   const [loading, loaded] = useState<[number, number]>()
@@ -465,6 +596,7 @@ function Live({ id, path }: { id: string; path: string }) {
           (n, total) => {
             if (!signal.aborted && live && !ref.current) loaded([n, total])
           },
+          profile,
         )
         if (!live || signal.aborted) return
         if (
@@ -478,6 +610,9 @@ function Live({ id, path }: { id: string; path: string }) {
             false,
             signal,
             Date.now() + delta.current,
+            undefined,
+            undefined,
+            profile,
           )
           if (live && !signal.aborted) receive(reveal, generation)
         } else receive(r, generation, before)
@@ -512,14 +647,19 @@ function Live({ id, path }: { id: string; path: string }) {
       window.removeEventListener('pageshow', restart)
       document.removeEventListener('visibilitychange', restart)
     }
-  }, [id, focus, retry, receive, revoked])
+  }, [id, focus, profile, retry, receive, revoked])
   const run: Run = async (body) => {
     try {
       const kind = body.op === 'action' ? (body.action as { type?: string })?.type : undefined
       const payload = {
         ...body,
         group: id,
-        revision: body.op === 'action' ? ref.current?.revision : undefined,
+        revision:
+          kind === 'prefs' && typeof body.revision === 'number'
+            ? body.revision
+            : body.op === 'action'
+              ? ref.current?.revision
+              : undefined,
       }
       const send = () => request(payload, kind === 'style' ? '?sync=2&kit=' + id : '?sync=2')
       // A lost response might already be committed. Only repeat an explicit
@@ -554,6 +694,9 @@ function Live({ id, path }: { id: string; path: string }) {
             false,
             undefined,
             Date.now() + delta.current,
+            undefined,
+            undefined,
+            currentProfile.current,
           ),
           generation,
         )

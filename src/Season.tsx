@@ -381,8 +381,8 @@ function ScoreSplits({ row }: { row: Stats }) {
   )
 }
 
-export function PlayerBreakdown({ games, who }: { games: Game[]; who: ID }) {
-  const { g } = useClub()
+export function PlayerBreakdown({ games, who, period }: { games: Game[]; who: ID; period: string }) {
+  const { g, board, demo } = useClub()
   const [mode, setMode] = useState('with')
   const [opponent, pick] = useState('')
   const partners = useMemo(() => connections(games, g.players, who, true), [games, g.players, who])
@@ -398,7 +398,7 @@ export function PlayerBreakdown({ games, who }: { games: Game[]; who: ID }) {
         {[
           [tr('Played'), r.total + ' / ' + games.length],
           [tr('Rotation sit-outs'), visits.turns],
-          [tr('Unavailable'), visits.away],
+          [tr('Unavailable'), demo ? visits.away : (board.away?.[who]?.[period] ?? '…')],
           [tr('Last sit-out'), visits.last ? pretty(visits.last) : '–'],
         ].map(([key, n]) => (
           <div className="side-by" key={key}>

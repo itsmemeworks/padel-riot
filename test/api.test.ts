@@ -12,6 +12,12 @@ test('bootstrap token is required, used once across a race and never returned', 
   rt.operator = false
   const key = secret()
   rt.setupHash = await digest(key)
+  const check = { op: 'verifySetup', link: true, setup: key }
+  const first = client()
+  await first.hit({ ...check, setup: secret() }, '', 400)
+  assert.deepEqual(await first.hit(check), { verified: true })
+  assert.deepEqual(await first.hit(check), { verified: true })
+  assert.equal((await first.hit()).lobby?.operator, false)
   await client().create(undefined, 400)
   await client().create(secret(), 400)
   const requests = await Promise.allSettled([client().create(key), client().create(key)])
@@ -19,6 +25,9 @@ test('bootstrap token is required, used once across a race and never returned', 
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM riot_groups').get()!.n, 1)
   assert.equal(JSON.stringify(db.prepare('SELECT * FROM riot_groups').all()).includes(key), false)
   await client().create(key, 400)
+  const reused = await first.hit(check, '', 400)
+  assert.match(reused.error!, /already used.*device or recovery link/)
+  assert.equal(JSON.stringify(reused).includes(key), false)
   db.close()
 })
 test('same-origin header, strict input validation and delivery endpoint rules', async () => {

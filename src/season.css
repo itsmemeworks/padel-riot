@@ -1192,6 +1192,7 @@
   flex: 1;
 }
 .unlock-note small {
+  color: inherit;
   font-size: max(var(--type-floor), var(--type-caption));
   font-weight: 640;
 }

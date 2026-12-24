@@ -7,6 +7,38 @@ import { deployForBuild, upstream, website } from '../shared/source'
 const folder = new URL('../build/website/', import.meta.url)
 const html = new URL('index.html', folder)
 
+for (const [path, question, rule, access, lang] of [
+  ['#faq', 'Who can see our results?', /approved squad members/, /valid invite/, 'en'],
+  ['es/#faq', '¿Quién puede ver nuestros resultados?', /aprobados/, /invitación válida/, 'es'],
+] as const) {
+  test(
+    'the published FAQ covers real squads and links directly to contact and privacy · ' + lang,
+    async ({ page }) => {
+      const unexpected = await staticSite(page)
+      await page.goto(website + path)
+      const summary = page.locator('#faq summary').filter({ hasText: question })
+      await summary.click()
+      const answer = summary.locator('..').locator('p')
+      await expect(answer).toContainText(rule, { timeout: 2000 })
+      await expect(answer).toContainText(access)
+      const join = page.locator('#faq details').first()
+      await join.locator('summary').click()
+      await expect(join.locator('p')).toContainText(lang === 'en' ? 'optional' : 'opcional', {
+        timeout: 1500,
+      })
+      for (const hash of ['', '#contact']) {
+        const link = page
+          .locator('.site-foot a[href*="cloud.padelriot.app/about.html"]')
+          .nth(hash ? 1 : 0)
+        const url = new URL((await link.getAttribute('href'))!)
+        expect(url.origin + url.pathname).toBe('https://cloud.padelriot.app/about.html')
+        expect(url.hash).toBe(hash)
+        expect(url.searchParams.get('lang') || 'en').toBe(lang)
+      }
+      expect(unexpected).toEqual([])
+    },
+  )
+}
 test('the public website keeps the demo local and opens the right project and installer', async ({
   page,
 }) => {
@@ -56,7 +88,9 @@ test('the public website keeps the demo local and opens the right project and in
   }
   const github = nav.getByRole('link', { name: 'GitHub', exact: true })
   const host = nav.getByRole('link', { name: 'Open app', exact: true })
-  await expect(page.locator('.splash')).not.toContainText(/£|Self-host|Cloudflare|Free beta/)
+  await expect(page.locator('.splash')).not.toContainText(
+    /£|Self-host|Cloudflare|Launch offer|Free beta/,
+  )
   await expect(page.locator('.splash .cta a')).toHaveCount(2)
   await expect(github).toHaveAttribute('href', upstream)
   await expect(host).toHaveAttribute('href', 'https://cloud.padelriot.app/')
@@ -97,7 +131,9 @@ test('the public website keeps the demo local and opens the right project and in
   await nav.getByRole('link', { name: 'Pricing' }).click()
   await expect(page).toHaveURL(website + '#hosting')
   const choices = page.locator('#hosting')
-  await expect(choices.getByText('Free beta', { exact: true })).toBeVisible()
+  await expect(choices.getByText('Launch offer', { exact: true })).toBeVisible()
+  await expect(choices.locator('.host-future')).toContainText('your first month is free')
+  await expect(choices).not.toContainText(/\bbeta\b/i)
   await expect(choices.locator('.host-future')).toContainText('No automatic charges')
   await expect(choices.locator('.host-future')).toContainText('four on court')
   await expect(choices.locator('.self-choice')).toContainText('4–16 players')
@@ -646,4 +682,36 @@ test('the standalone website ships only scripts the public demo can reach', asyn
   expect(
     scripts.filter((name, i) => !contents.some((body, j) => i !== j && body.includes(name))),
   ).toEqual([])
+})
+
+test('Cloud plan distinguishes player count from storage and protected results', async ({ page }) => {
+  await staticSite(page)
+  await page.goto(website + '#hosting')
+  const plan = page.locator('.host-future')
+  await expect(plan).toContainText(/16 MB.*90%.*photos.*chat.*imports.*scores/i, { timeout: 2500 })
+})
+
+test('friends see the three steps before the demos', async ({ page }) => {
+  await staticSite(page)
+  await page.goto(website)
+  const guide = page.locator('.lead .join-guide li')
+  await expect(guide).toHaveCount(3, { timeout: 1600 })
+  await expect(guide).toHaveText([/Open your invite/, /Pick a name/, /organiser/])
+  await expect(guide.last()).toBeInViewport()
+})
+test('feature and hosting surfaces follow the Night palette', async ({ page }) => {
+  await staticSite(page)
+  for (const [id, selector] of [
+    ['hosting', '.self-choice'],
+    ['picks', '.pick-box'],
+    ['find-time', '.weekend'],
+    ['match-day', '.match-proof'],
+  ]) {
+    await page.goto(website + '#' + id)
+    const bg = await page
+      .locator(selector)
+      .first()
+      .evaluate((e) => getComputedStyle(e).backgroundColor)
+    expect.soft(['rgb(12, 18, 64)', 'rgb(22, 30, 80)', 'rgb(34, 44, 91)'], selector).toContain(bg)
+  }
 })

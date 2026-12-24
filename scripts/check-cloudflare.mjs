@@ -42,6 +42,7 @@ if (!isMainThread) {
   }
   let created = false,
     deployed = false,
+    scheduled = false,
     gotAssets = false
   const server = createServer(async (req, res) => {
     const route = new URL(req.url, 'http://localhost').pathname.replace('/accounts/' + account.id, '')
@@ -122,6 +123,7 @@ if (!isMainThread) {
         'riot_matches',
         'riot_photos',
         'riot_styles',
+        'riot_wakes',
       ])
       assert.ok(
         body.includes(record.uuid) && body.includes('RIOT_INSTALL_HASH') && body.includes(digest),
@@ -137,6 +139,13 @@ if (!isMainThread) {
         startup_time_ms: 1,
         placement: { mode: 'off' },
       })
+    }
+    if (route === '/workers/scripts/' + state.name + '/schedules') {
+      assert.equal(method, 'PUT')
+      assert.ok(deployed)
+      assert.deepEqual(JSON.parse(body), [{ cron: '*/5 * * * *' }])
+      scheduled = true
+      return reply({ schedules: JSON.parse(body) })
     }
     if (route === '/workers/workers/' + state.name)
       return reply({
@@ -155,6 +164,7 @@ if (!isMainThread) {
     })
     const [result] = await once(client, 'exit')
     assert.equal(result, 0)
+    assert.ok(scheduled)
     assert.ok(deployed)
     console.log(
       'Local Cloudflare simulation verified · account selection, fresh D1, migrations, assets, setup digest and deployment target.',

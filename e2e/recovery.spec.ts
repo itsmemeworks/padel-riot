@@ -28,7 +28,7 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
     await page.goto('/#create')
     await page.getByLabel('Squad name').fill(name)
     await page.getByLabel('Your nickname').fill('Mina')
-    if (hosted) await expect(plan(page)).toContainText('Free beta. No automatic charges.')
+    if (hosted) await expect(plan(page)).toContainText('First month free. No automatic charges.')
     else await expect(reports(page)).toHaveCount(0)
     await next()
     await expect(page.getByText('Squad created', { exact: true })).toBeVisible()
@@ -42,6 +42,8 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
     expect(data.board.group.players).toHaveLength(1)
     await signed.goto(recovery)
     await expect(signed.getByRole('heading', { name: 'Recover access' })).toBeVisible()
+    await expect(signed.locator('.recovery-preview')).toContainText(name)
+    await expect(signed.locator('.recovery-preview')).toContainText('Mina')
     expect(
       await signed.evaluate(() =>
         JSON.stringify([history.state, sessionStorage, localStorage, location.href]),

@@ -1,3 +1,4 @@
+import { round } from '../shared/play.js'
 import { FirstMatch, RivalrySample } from './FirstMatch'
 import { ReplyStep, useFirstReply } from './AfterReply'
 import { RunWatch } from './RunWatch'
@@ -5,13 +6,13 @@ import { nextTarget } from '../shared/badges.js'
 import { BadgeArt } from './Prizes'
 import { MomentLink } from './MomentLink'
 import { ChatButton } from './ChatEntry'
-import { PlayerNames, AdminMark } from './PlayerLink'
+import { PlayerLink, PlayerNames, AdminMark } from './PlayerLink'
 import { useState, useMemo } from 'react'
 import { findScores, resultText, scoredGames, type ScoreView, type ScoreOrder } from '../shared/results'
 import { hello, quip } from './SquadStyle'
 import { YourTime, courtHours } from './TimeZone'
 import { courtLabel } from './display.js'
-import { locale, tr, phrase } from './language'
+import { playerCount, locale, tr, phrase } from './language'
 import {
   Activity,
   CalendarCheck,
@@ -26,6 +27,7 @@ import {
   ShieldCheck,
   Shuffle,
   Trophy,
+  ThumbsUp,
   Users,
   Zap,
   X,
@@ -60,9 +62,9 @@ import { openPolls } from '../shared/schedule'
 export function statusOf(g: Group, m: Game, me: ID, now: number) {
   if (confirmed(m, now)) return tr('Confirmed')
   if (m.score) return m.review?.change ? tr('Correction') : tr('In review')
+  if (me === g.owner && needsLineup(g, m, now)) return tr('Who played?')
   if (m.slots.length && !hasFour(m)) return tr('Needs a reserve')
   if (m.paired && m.starts <= now) return tr('Needs a score')
-  if (me === g.owner && needsLineup(g, m, now)) return tr('Who played?')
   if (m.paired) return m.predictions[me] ? tr('Prediction saved') : tr('Predict the score')
   if (hasFour(m)) return tr('Choose teams')
   if (available(g, m).length >= (m.secondCourt ? 8 : 4)) return tr('Draw ready')
@@ -377,6 +379,35 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
     </section>
   )
 }
+function HomeVote({ m }: { m: Game }) {
+  const { move, busy, go } = useClub()
+  // A challenge always opens both versions for comparison. A one-tap vote
+  // must never apply to a newer score that arrived after the card rendered.
+  const vote = round(m)
+  return (
+    <section className="home-votes card">
+      <Result m={m} location />
+      <div className="vote-actions">
+        {!m.review?.change && (
+          <button
+            type="button"
+            className="btn primary"
+            disabled={busy}
+            onClick={() =>
+              move({ type: 'approve', game: m.id, change: false, round: vote }, tr('Vote saved'))
+            }
+          >
+            <ThumbsUp />
+            {tr('Approve score')}
+          </button>
+        )}
+        <button type="button" className="btn soft" onClick={() => go('match/' + m.id)}>
+          {tr('View match')}
+        </button>
+      </div>
+    </section>
+  )
+}
 export function Home() {
   const { g, games, now, me, go, admin, board, demo, arriving } = useClub()
   const [seed, shuffleGreeting] = useState(() => Math.floor(Math.random() * 99999))
@@ -389,14 +420,19 @@ export function Home() {
   const joke = quip(g, me, seed) || lines[seed % lines.length]
   const list = upcoming(g),
     next = list.find((m) => m.starts >= now) || list.at(-1)
-  const pending = g.games.filter(
+  const tasks = g.games.filter(
     (m) =>
       !m.cancelled &&
       ((admin && m.id !== next?.id && needsLineup(g, m, now)) ||
         (m.slots.includes(me) &&
-          ((m.score && !confirmed(m, now) && !m.review?.approved.includes(me)) ||
-            (!m.score && m.starts < now && m.paired)))),
+          ((m.score &&
+            !confirmed(m, now) &&
+            !m.review?.approved.includes(me) &&
+            !m.review?.change?.approved.includes(me)) ||
+            (!m.score && m.starts < now && m.paired && hasFour(m))))),
   )
+  const vote = tasks.find((m) => m.score && m.review && m.slots.includes(me))
+  const pending = tasks.filter((m) => m !== vote)
   const rows = leaderboard(active(g), games)
   const badges = targets(g, me, now)
   const target = nextTarget(badges, g.players.find((p) => p.id === me)?.pin)
@@ -409,7 +445,11 @@ export function Home() {
     <>
       <Page
         title={hello(g, me, seed)}
-        eyebrow={tr('{0} players', g.settings.capacity ? count + ' / ' + g.settings.capacity : count)}
+        eyebrow={
+          g.settings.capacity
+            ? tr('{0} players', count + ' / ' + g.settings.capacity)
+            : playerCount(count)
+        }
         subtitle={
           <span className="club-line">
             <span key={seed} aria-live="polite">
@@ -437,6 +477,7 @@ export function Home() {
         }
         back={false}
       >
+        {vote && <HomeVote key={vote.id} m={vote} />}
         {!empty && admin && count < 4 && (
           <button className="hint pending" onClick={() => go('invite')}>
             <Users />
@@ -482,7 +523,7 @@ export function Home() {
                 <h2>{games.length ? tr('Same time next week?') : tr('Get a date in.')}</h2>
                 <span className="hero-who">
                   <Stack profiles g={g} list={active(g).map((p) => p.id)} size={32} limit={5} />
-                  {tr('{0} players', count)}
+                  {playerCount(count)}
                 </span>
                 <p>
                   {games.length
@@ -512,7 +553,7 @@ export function Home() {
                       <b>
                         {m.score
                           ? tr('Review {0}', scoreLine(m.score))
-                          : m.paired
+                          : m.paired && hasFour(m)
                             ? tr('Add the score')
                             : tr('Who played?')}
                       </b>{' '}
@@ -843,6 +884,44 @@ function RecentResults({ wide = false }: { wide?: boolean }) {
   )
 }
 
+function MatchReplies({ m }: { m: Game }) {
+  const { g, now, go } = useClub()
+  if (m.starts <= now)
+    return (
+      <aside className="card stack match-replies">
+        <h2>
+          <CalendarDays />
+          {tr('Same time next week?')}
+        </h2>
+        <button className="btn soft" onClick={() => go('find')}>
+          {tr('Find a time')}
+        </button>
+      </aside>
+    )
+  const members = active(g)
+  const pending = members.filter((p) => typeof m.answers[p.id] !== 'boolean')
+  const present = available(g, m)
+  const out = members.filter((p) => m.answers[p.id] === false)
+  const ids = pending.length ? pending.map((p) => p.id) : out.length ? out.map((p) => p.id) : present
+  return (
+    <aside className="card stack match-replies">
+      <div className="card-head">
+        <h2>
+          {pending.length ? <Clock /> : <CheckCircle2 />}
+          {pending.length ? tr('Still to reply') : out.length ? tr('Unavailable') : tr('Available')}
+        </h2>
+        <small>{tr('{0} / {1} replies', responded(g, m), members.length)}</small>
+      </div>
+      <Meter value={responded(g, m) / Math.max(1, members.length)} />
+      <div className="button-row">
+        {ids.map((id) => (
+          <PlayerLink id={id} key={id} size={32} showForm />
+        ))}
+      </div>
+    </aside>
+  )
+}
+
 export function Matches({ archive }: { archive: ArchiveSearch }) {
   const { path, go, g, me, now, admin } = useClub()
   const tab = path.split('/')[1] || 'next'
@@ -941,6 +1020,7 @@ export function Matches({ archive }: { archive: ArchiveSearch }) {
               </section>
             ),
           )}
+          {tab === 'next' && next.length === 1 && !next[0].score && <MatchReplies m={next[0]} />}
           {!(tab === 'review' ? review : next).length && (
             <div className="card">
               <p>

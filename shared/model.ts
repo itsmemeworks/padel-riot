@@ -24,6 +24,8 @@ export type Concern = {
 export type Player = {
   blocked?: ID[]
   muteChat?: boolean
+  // Private high-water mark for the player's confirmed-result catch-up.
+  caughtUpTo?: number
   limited?: boolean
   id: ID
   name: string
@@ -46,6 +48,7 @@ export type Review = {
   change?: { by: ID; at: number; score: Score; approved: ID[] }
   acceptedAt?: number
   settledByOrganiser?: true
+  ruling?: CupDecision
   // Storage only. Never return the list of people who have not opened the result.
   reveal?: ID[]
 }
@@ -237,6 +240,8 @@ export const archiveSize = (s: Space) =>
   s.gameBytes + s.chatBytes + s.photoBytes + s.receiptBytes + (s.styleBytes ?? 0)
 export type Passes = { mine: boolean; ready: Record<ID, number> }
 export type Board = {
+  // Profile totals by player and period. Never send the archived replies.
+  away?: Record<ID, Record<string, number>>
   // Requested only by Wrapped. Never part of a squad header or share card.
   excuses?: { game: ID; by: ID; at: number; text: string; reactions: number }[]
   hasBackup?: boolean
@@ -271,6 +276,7 @@ export const available = (g: Group, m: Game) => ids(g).filter((id) => m.answers[
 export const responded = (g: Group, m: Game) =>
   ids(g).filter((id) => typeof m.answers[id] === 'boolean').length
 export const due = (m: Game) => (m.review?.at ?? 0) + REVIEW_HOURS * HOUR
+export const resultTime = (m: Game) => m.review?.acceptedAt ?? due(m)
 export const confirmed = (m: Game, at = Date.now()) =>
   !!(m.score && !m.cancelled && (!m.review || m.review.acceptedAt || (!m.review.change && due(m) <= at)))
 export const history = (g: Group, at = Date.now()) =>

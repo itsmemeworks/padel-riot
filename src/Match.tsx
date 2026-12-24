@@ -393,21 +393,17 @@ export function Match({ m }: { m: Game; tab?: string }) {
         <div className="stack">
           {replyFirst && reply}
           {!full && <Reserves m={m} />}
-          {!m.slots.length ? (
-            needsLineup(g, m, now) ? (
-              <Played key={m.id} m={m} />
-            ) : (
-              <LockFour m={m} nudge={<Nudge m={m} />} />
-            )
+          {needsLineup(g, m, now) ? (
+            <Played key={m.id + ':' + m.slots.join(',')} m={m} />
+          ) : !m.slots.length ? (
+            <LockFour m={m} nudge={<Nudge m={m} />} />
           ) : !full || !m.paired ? (
             <Pair m={m} />
           ) : (
             <>
               {(m.score || m.starts <= now) && <Review m={m} />}
               <MatchExcuse m={m} key={m.id} />
-              {m.cup && m.score && (
-                <CupResult m={m} key={m.id + ':' + round(m) + ':' + m.review?.acceptedAt} />
-              )}
+              {m.score && <CupResult m={m} key={m.id + ':' + round(m) + ':' + m.review?.acceptedAt} />}
               {future && <Teams m={m} />}
             </>
           )}

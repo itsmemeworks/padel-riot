@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { Check, ChevronDown, Palette, ShieldCheck, UserPlus } from 'lucide-react'
 import { name } from './display.js'
 import { useClub } from './context'
+import { useSaveSettings } from './useSaveSettings'
 import { Page } from './Club'
 import { FinishSetup, InvitesStep } from './Setup'
 import { ShareUsage } from './Plan'
@@ -91,7 +92,8 @@ export function StyleLink({ setup = false }: { setup?: boolean }) {
   )
 }
 export function Kickoff({ feedback }: { feedback: ReactNode }) {
-  const { decide, g, me, base, status, board, move, busy, send } = useClub()
+  const save = useSaveSettings()
+  const { decide, g, me, base, status, board, busy, send } = useClub()
   const club = { name: g.name, admin: name(g, me), settings: g.settings }
   return (
     <InvitesStep
@@ -116,7 +118,7 @@ export function Kickoff({ feedback }: { feedback: ReactNode }) {
                 ))
               )
                 return false
-              return !!(await move({ type: 'prefs', name: g.name, settings }))
+              return save(g.name, settings)
             }}
             usage={
               !cloud &&
@@ -158,11 +160,13 @@ export function Invite() {
             <ShieldCheck />
             {tr('How it works')}
           </h2>
-          <p>
-            {tr(
-              'If the host restricts access, each player needs permission to open the site before they can use your invite.',
-            )}
-          </p>
+          {!cloud && (
+            <p>
+              {tr(
+                'If the host restricts access, each player needs permission to open the site before they can use your invite.',
+              )}
+            </p>
+          )}
           <p>
             {tr(
               'Approve friends here or in Notifications. If you’re unsure, check their code privately first.',

@@ -33,7 +33,7 @@ function PlanComparison() {
     [tr('Backups'), tr('Managed by Padel Riot'), tr('You manage and restore them')],
     [tr('Support'), tr('Private support and replies in the app'), 'GitHub Discussions'],
     [
-      tr('After the beta'),
+      tr('After month one'),
       tr('£1.49 a month per player across linked squads'),
       tr('No Padel Riot subscription.'),
     ],
@@ -136,14 +136,14 @@ export function Hosting() {
           <header>
             <Cloud aria-hidden="true" />
             <h3>Padel Riot Cloud</h3>
-            <span>{tr('Free beta')}</span>
+            <span>{tr('Launch offer')}</span>
           </header>
           <div className="host-price">
             <strong>{tr('£0')}</strong>
             <p>
-              {tr('Free beta. No automatic charges.')}
+              {tr('To celebrate launch, your first month is free.')}
               <br />
-              {tr('No card needed')}
+              {tr('No card needed. No automatic charges.')}
             </p>
           </div>
           <ul>
@@ -161,10 +161,15 @@ export function Hosting() {
             </li>
           </ul>
           <div className="host-terms-box">
-            <strong>{tr('After the beta, £1.49 per player per month.')}</strong>
+            <strong>{tr('Then £1.49 per player per month if you opt in.')}</strong>
             <p>
               {tr(
                 'Setup and bookings stay free. Each of the four on court needs their own pass to record results. One pass covers the whole month.',
+              )}
+            </p>
+            <p>
+              {tr(
+                '16 MB per squad. At 90%, new photos, chat and imports pause. You can still book and save scores.',
               )}
             </p>
           </div>

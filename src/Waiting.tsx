@@ -12,13 +12,29 @@ import { tidyPhrase } from '../shared/identity'
 
 type Pending = NonNullable<Reply['waiting']>
 
-function ApprovalAlert({ waiting, run }: { waiting: Pending; run: Run }) {
+function ApprovalAlert({ waiting, run, returnTip }: { waiting: Pending; run: Run; returnTip: boolean }) {
   const [busy, setBusy] = useState(false),
     [error, fail] = useState('')
-  const { capable, installed, apple } = alertSupport()
+  const { capable } = alertSupport()
   const denied = capable && Notification.permission === 'denied'
-  if (standalone || (!waiting.alert && (!waiting.vapid || !capable || (apple && !installed))))
-    return null
+  if (returnTip)
+    return (
+      <div className="waiting-alert waiting-return">
+        <strong>
+          {tr(
+            'Keep this link. Once you’re approved, open it again in the same browser to go straight in.',
+          )}
+        </strong>
+        <small>
+          {waiting.vapid
+            ? tr(
+                'In Safari, tap Share, then Add to Home Screen. Open Padel Riot from its icon and link the device if asked. Enable alerts there.',
+              )
+            : tr('In Safari, tap Share, then Add to Home Screen. Tap More if needed.')}
+        </small>
+      </div>
+    )
+  if (standalone || (!waiting.alert && (!waiting.vapid || !capable))) return null
   if (denied && !waiting.alert)
     return (
       <small>
@@ -175,6 +191,8 @@ export function Waiting({
 }) {
   const [busy, setBusy] = useState(false),
     [error, fail] = useState('')
+  const { apple, installed } = alertSupport()
+  const returnTip = apple && !installed && !standalone && !w.alert
   async function leave() {
     setBusy(true)
     try {
@@ -196,8 +214,8 @@ export function Waiting({
           {phrase('One nod from {0} and you’re in {1}.', <b>{w.organiser}</b>, <b>{w.squad}</b>)}
         </p>
       )}
-      <small>{tr('The squad opens automatically once you’re approved.')}</small>
-      <ApprovalAlert waiting={w} run={run} />
+      {!returnTip && <small>{tr('The squad opens automatically once you’re approved.')}</small>}
+      <ApprovalAlert waiting={w} run={run} returnTip={returnTip} />
       <details className="join-check-code">
         <summary>{tr('Show my code')}</summary>
         <p>{tr('Send this code privately to the organiser. Never put it in the group chat.')}</p>

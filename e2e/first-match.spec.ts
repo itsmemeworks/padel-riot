@@ -52,6 +52,8 @@ it('two players see a single invitation, a clearly labelled example and no empty
     }
     await page.locator('main .btn.primary').click()
     await expect(page).toHaveURL(/\/invite$/)
+    await open('/squad')
+    await expect(page.locator('main .rotation-panel')).toHaveCount(0, { timeout: 1200 })
     await open('/stats', 1)
     await expect(page.locator('main')).not.toContainText('Invite players')
     await expect(page.locator('main').getByRole('button', { name: /Liv/ }).first()).toBeVisible()
@@ -90,6 +92,8 @@ it('four players get one booking prompt and a real booking replaces it', async (
     await page.locator('.hero-card .rsvp .primary').click()
     await expect(page.locator('.hero-card')).toContainText('You’re in')
     await expect(page.locator('.rsvp .primary')).toHaveCount(0)
+    await open('/squad')
+    await expect(page.locator('main .rotation-panel')).toBeVisible()
   })
 })
 it('the first reply has a clear action and feedback stays above match controls', async ({ page }) => {
@@ -131,5 +135,68 @@ it('the first reply has a clear action and feedback stays above match controls',
     await expect(page.locator('.rsvp [aria-pressed=true]')).toHaveText('You’re in')
     await expect(page.locator('.rsvp .primary')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Can’t play', exact: true })).toBeEnabled()
+  })
+})
+
+it('a single open match shows outstanding replies without counting a no as absent', async ({ page }) => {
+  await fresh(page, 5, async ({ admin, members }, open) => {
+    const game = (
+      await admin.act({
+        type: 'book',
+        booking: {
+          ...localTime(Date.now() + 36 * HOUR),
+          venue: 'Club',
+          court: 'A',
+          minutes: 90,
+          link: '',
+        },
+      })
+    ).game!
+    await admin.act({ type: 'answer', game, yes: true })
+    await members[1].act({ type: 'answer', game, yes: false })
+    await open('/matches')
+    const card = page.locator('.match-replies')
+    await expect(card).toContainText('Still to reply', { timeout: 1500 })
+    await expect(card).toContainText('A2')
+    await expect(card).not.toContainText(/A1|Liv/)
+    if (page.viewportSize()!.width >= 1100) {
+      const match = await page.locator('.fixture').first().boundingBox()
+      expect((await card.boundingBox())!.x).toBeGreaterThan(match!.x + match!.width)
+    }
+    for (const p of members.slice(2)) await p.act({ type: 'answer', game, yes: true })
+    await open('/matches', 2)
+    await expect(card).not.toContainText('Still to reply')
+    await expect(card).toContainText('5 / 5 replies')
+  })
+})
+
+it('a second unnamed booking explains how to keep two courts at the same time', async ({ page }) => {
+  await fresh(page, 8, async ({ admin }, open) => {
+    const slot = {
+      ...localTime(Date.now() + 48 * HOUR),
+      time: '19:00',
+      venue: 'Club',
+      court: '',
+      minutes: 90,
+      link: '',
+    }
+    const game = (await admin.act({ type: 'book', booking: slot })).game!
+    const attempt = async () => {
+      await open('/book')
+      await page.locator('.booking-page input[type=date]').first().fill(slot.day)
+      await page.locator('.booking-page input[type=time]').first().fill('19:00')
+      await page.getByLabel('Venue', { exact: true }).fill(slot.venue)
+    }
+    await attempt()
+    const message = page
+      .locator('.hint.stack')
+      .filter({ hasText: 'This booking is already in the calendar.' })
+    await expect(message).toBeVisible()
+    await expect(message).toContainText('different name', { timeout: 1200 })
+    await expect(message).toContainText('first booking')
+    await admin.act({ type: 'edit', game, booking: { ...slot, court: 'West' } })
+    await attempt()
+    await page.getByPlaceholder('Court 2', { exact: true }).first().fill('East')
+    await expect(message).not.toBeVisible()
   })
 })

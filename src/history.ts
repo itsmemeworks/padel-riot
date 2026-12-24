@@ -1,6 +1,6 @@
 import { nextChange } from '../shared/clock.js'
 import { tr } from './language'
-import type { Board, Game } from '../shared/model.js'
+import { confirmed, player, resultTime, type Board, type Game } from '../shared/model.js'
 import type { Reply } from '../shared/protocol.js'
 import { Problem, request } from './api.js'
 
@@ -15,10 +15,12 @@ export async function readClub(
   serverNow = Date.now(),
   get: (query: string) => Promise<Reply> = (q) => request(undefined, q, signal),
   progress?: (loaded: number, total: number) => void,
+  visits?: string,
 ): Promise<Reply> {
   const after = previous?.revision ?? 0
   const args = new URLSearchParams({ group, sync: '2', after: String(after) })
   if (focus) args.set('focus', focus)
+  if (visits) args.set('visits', visits)
   if (wait && after) {
     args.set('wait', '1')
     args.set('rev', String(after))
@@ -74,6 +76,12 @@ export async function readClub(
         }
       }
     }
+    const through = player(board.group, board.me)?.caughtUpTo
+    if (through !== undefined)
+      for (const id of pending) {
+        const m = updates.get(id)
+        if (m && confirmed(m, board.now) && resultTime(m) <= through) pending.delete(id)
+      }
     if (pending.size) board.group.pendingResults = Array.from(pending)
     else delete board.group.pendingResults
     if (updates.size !== sync.count)

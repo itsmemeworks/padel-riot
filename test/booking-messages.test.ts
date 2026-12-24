@@ -44,3 +44,24 @@ test('a price split is not a booking date, including on a labelled line', () => 
     '2026-12-23',
   )
 })
+
+test('R8 NEW-01 · do not use a dotted time as the day after a named month', () => {
+  for (const raw of ['Friday 8 January 7.30pm - 9pm', 'Friday 8th January 7.30pm']) {
+    const booking = shareBooking(raw, today)
+    assert.equal(booking.day, '2027-01-08', raw)
+    assert.equal(booking.time, '19:30')
+  }
+  assert.equal(shareBooking('Friday 8 January 7.30pm - 9pm', today).minutes, 90)
+  assert.deepEqual(shareBooking('Wednesday 30 Dec 15.30', today), { day: '2026-12-30', time: '15:30' })
+  assert.deepEqual(shareBooking('January 8, 2027 20h30', today), { day: '2027-01-08', time: '20:30' })
+  assert.deepEqual(shareBooking('viernes 8 de enero 19.30–21.00', today), {
+    day: '2027-01-08',
+    time: '19:30',
+    minutes: 90,
+  })
+  assert.deepEqual(shareBooking('January 7.30pm', today), { time: '19:30' })
+  assert.deepEqual(shareBooking('20h30', today), { time: '20:30' })
+  assert.deepEqual(shareBooking('19.30', today), { time: '19:30' })
+  assert.deepEqual(shareBooking('23.12.2026 £19.30\n✅ Sam (3.15)', today), { day: '2026-12-23' })
+  assert.deepEqual(shareBooking('€19.30/4 players', today), {})
+})

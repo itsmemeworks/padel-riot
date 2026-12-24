@@ -10,7 +10,7 @@ Keep testing on a disposable local squad. Do not test another group’s data or 
 
 ## Supported versions
 
-During beta, fixes target the latest code on `main`. Apply updates after a [verified backup](docs/archives.md#upgrade-an-existing-host). There are no maintained older release branches.
+Fixes target the latest code on `main`. Apply updates after a [verified backup](docs/archives.md#upgrade-an-existing-host). There are no maintained older release branches.
 
 ## What the app checks
 
@@ -18,7 +18,9 @@ During beta, fixes target the latest code on `main`. Apply updates after a [veri
 - New Cloudflare installations accept a single claim per database. A unique index rejects concurrent attempts. The setup secret can be replaced before the first claim. Changing it later never reopens the installer. Browser-generated ZIPs and the desktop launcher supply a digest. The native template uses a Cloudflare secret. Keep setup credentials, installer records and backup files private.
 - Direct-upload ZIPs are personalised in the browser. The installer makes no network requests for packaging. Only load it from a trusted source. Production and preview must never share a database. Use the production origin for every player.
 - Every live squad has a separate browser credential in an HTTP-only cookie. HTTPS uses the `__Host-` prefix and the Secure flag. Opening a squad renews that device’s 180-day session at most once every 24 hours. The server also rejects inactive sessions after 180 days, including in the mobile apps. Device sign-out revokes the associated session immediately.
-- Invitations allow a join request. A valid link, including a forwarded one, previews the squad name, organiser nickname, player count, next match weekday and current player photos when enabled. Unclaimed photos, other player names, booking details and messages stay private. Membership starts with organiser approval. Verify the code outside the app. A device link signs into an existing profile and a recovery link grants organiser access. Use each only on a trusted device.
+- Invitations allow a join request. A valid link, including a forwarded one, previews the squad name, organiser nickname, player count, next match weekday and current player photos when enabled. Unclaimed photos, other player names, booking details and messages stay private. Membership starts with organiser approval. If unsure, verify the optional four digits through a separate trusted channel before approving.
+- A device link signs into an existing profile. A personal recovery link restores its player’s profile. Only an organiser’s own recovery link restores organiser access. Any holder of a valid recovery link can preview the player and squad names. Confirming recovery rotates that link and signs out other devices. Keep these links private.
+- For offline use, the browser may keep the last open squad name and ID, the last update time and up to four upcoming or ongoing fixtures. This can include dates, times, venues, courts, players and pairings. It does not cache private chat, invite links or player photos in this schedule. Use a trusted device and sign out before handing it to anyone else.
 - Requests are scoped to a squad and player on the server. The API checks origin, content type, a custom header and a strict schema on mutations. The server removes other players’ unsealed predictions, device details and private alerts from normal responses.
 - A reconnect link works once within 24 hours. Only an organiser can issue one for an active member. The self-hosted organiser fallback requires database access. Confirming either link replaces the previous sessions and recovery key. Treat the temporary file as a credential and remove it after use.
 - A revision check prevents two writers from silently replacing one another’s draws or approvals. The host signs the live draw receipts for a match with a per-squad key. The signatures link the recorded history and allow comparison with a previously saved record. The host holds the signing key. A receipt cannot establish independent randomness or protect against a compromised host. Fictional demo draws are unsigned.
@@ -43,4 +45,4 @@ Compatible native apps use separate credentials per HTTPS origin and store them 
 - Keep request bodies, cookies, setup output, subscription details and link fragments out of application logs and error reports. Review reverse proxy and hosting logs separately.
 - Keep backup access restricted, plan retention with the group and verify a restore before real matches. Review session and link revocations after restoring older data.
 - Rotate exposed invitations immediately. Revoke suspect devices from another trusted session. If the organiser link leaked, use **Organiser panel → New recovery link** and review outstanding requests, devices and the handover state.
-- Review updates before installing, use the lockfile and test with synthetic data. No independent security audit has been performed on this beta.
+- Review updates before installing, use the lockfile and test with synthetic data. No independent security audit has been performed on this release.
