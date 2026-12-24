@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
 import { it } from './intercepted'
 import { make } from '../test/host'
+import { HOUR, localTime } from '../shared/model'
 it('identity and focus follow all five squad screens and the two preference controls stay in My account', async ({
   page,
 }) => {
@@ -87,5 +88,73 @@ it('demo player, exit and preferences remain reachable across phone widths', asy
     await expect(page.locator('.demo-bar .theme-switch')).toBeVisible()
     await expect(page.locator('a:visible').filter({ hasText: 'Exit demo' }).first()).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})
+
+it('court art leaves the headline and venue clear and the six-player count fits in both languages', async ({
+  page,
+}) => {
+  const h = make()
+  try {
+    h.advance(Date.now() - h.rt.now!())
+    const { admin, group } = await h.squad(6)
+    const g = (await admin.get()).board!.group
+    await admin.act({ type: 'prefs', name: 'Tuesday Smashers', settings: g.settings })
+    await admin.act({
+      type: 'book',
+      booking: {
+        ...localTime(h.rt.now!() + 36 * HOUR),
+        venue: 'Harbour Padel',
+        court: 'Court 2',
+        minutes: 90,
+        link: '',
+      },
+    })
+    await page.route('**/api/riot**', async (r) => {
+      const req = r.request(),
+        u = new URL(req.url())
+      if (u.searchParams.has('wait')) return r.fulfill({ json: { unchanged: true } })
+      await r.fulfill({
+        json: await admin.hit(req.method() === 'POST' ? req.postDataJSON() : undefined, u.search),
+      })
+    })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    for (const language of ['en', 'de']) {
+      await page.goto('/#s/' + group)
+      await page.evaluate((l) => localStorage.setItem('riot:language', l), language)
+      await page.reload()
+      await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + language))
+      await expect(page.locator('.club-header .squad-mark b')).toHaveText('Tuesday Smashers')
+      await expect(page.locator('.club-intro')).toContainText('6 / 8')
+      await expect(page.locator('.hero-open strong')).toBeVisible()
+      for (const width of [360, 390, 1440]) {
+        await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 })
+        const gaps = await page.evaluate(async () => {
+          await document.fonts.ready
+          const count = document.querySelector('.club-intro')!
+          const range = document.createRange()
+          range.selectNodeContents(count)
+          const lines = document.querySelector('.hero-card .match-lines')!
+          let left = lines.getBoundingClientRect().left
+          for (let el = lines.parentElement; el; el = el.parentElement) {
+            if (['hidden', 'clip'].includes(getComputedStyle(el).overflowX))
+              left = Math.max(left, el.getBoundingClientRect().left)
+          }
+          const content = Array.from(document.querySelectorAll('.hero-open > *'), (el) => {
+            range.selectNodeContents(el)
+            return range.getBoundingClientRect().right
+          })
+          return {
+            count: count.getBoundingClientRect().height / parseFloat(getComputedStyle(count).lineHeight),
+            gap: left - Math.max(...content),
+          }
+        })
+        expect.soft(gaps.count, language + ' ' + width).toBeLessThan(1.25)
+        expect.soft(gaps.gap, language + ' ' + width).toBeGreaterThanOrEqual(4)
+      }
+    }
+  } finally {
+    await page.unrouteAll({ behavior: 'wait' })
+    h.db.close()
   }
 })

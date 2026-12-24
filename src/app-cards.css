@@ -25,15 +25,24 @@
   gap: var(--space-xl);
   min-height: 330px;
 }
-.match-lines {
+/* Clip the rotated court and net to their own lane. Leave room for
+   localised dates and venue names to grow vertically in the other lane. */
+.court-art {
   position: absolute;
+  inset: 0 0 0 auto;
+  width: 32%;
   z-index: -2;
   pointer-events: none;
-  width: 55%;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 24%);
+}
+.match-lines {
+  position: absolute;
+  width: 128%;
   height: 220%;
   border-inline: 3px solid var(--color-white-a64);
   top: -65%;
-  right: -12%;
+  right: -28%;
   background: var(--match-match-lines-fill-a68);
   transform: rotate(32deg);
 }
@@ -97,7 +106,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-inline);
-  max-width: 72%;
   text-align: left;
 }
 .hero-open > span svg {
@@ -138,6 +146,14 @@
 }
 .hero-card .btn {
   min-width: 107px;
+}
+.hero-open > span,
+.hero-open strong,
+.empty-hero h2 {
+  max-width: 68%;
+  text-wrap: balance;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 .empty-hero h2 {
   margin: 0;

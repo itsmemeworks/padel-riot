@@ -325,7 +325,9 @@ function Preview({ kit }: { kit: SquadKit }) {
         </p>
       </div>
       <div className="kit-court">
-        <div className="match-lines" />
+        <div className="court-art" aria-hidden="true">
+          <div className="match-lines" />
+        </div>
         <Ball className="hero-ball" />
         <b className="label">{tr('Next match')}</b>
         <strong>19:00</strong>

@@ -22,13 +22,16 @@
 .onboard:before {
   content: '';
   position: absolute;
-  height: 176%;
-  width: 48%;
-  border: 2px solid var(--color-white-a48);
-  top: -22%;
-  right: -19%;
+  /* These cards use the full measure for headings. Keep the court
+     marking inside the top padding, even when headings wrap. */
+  height: var(--space-sm);
+  width: 28%;
+  border-inline: 2px solid var(--color-white-a48);
+  border-bottom: 2px solid var(--color-white-a48);
+  top: 0;
+  right: 8%;
   background: var(--color-white-a8);
-  transform: rotate(32deg);
+  transform: skewX(-32deg);
   z-index: -1;
 }
 .booking-sample p,
