@@ -62,9 +62,9 @@ import { openPolls } from '../shared/schedule'
 export function statusOf(g: Group, m: Game, me: ID, now: number) {
   if (confirmed(m, now)) return tr('Confirmed')
   if (m.score) return m.review?.change ? tr('Correction') : tr('In review')
+  if (me === g.owner && needsLineup(g, m, now)) return tr('Who played?')
   if (m.slots.length && !hasFour(m)) return tr('Needs a reserve')
   if (m.paired && m.starts <= now) return tr('Needs a score')
-  if (me === g.owner && needsLineup(g, m, now)) return tr('Who played?')
   if (m.paired) return m.predictions[me] ? tr('Prediction saved') : tr('Predict the score')
   if (hasFour(m)) return tr('Choose teams')
   if (available(g, m).length >= (m.secondCourt ? 8 : 4)) return tr('Draw ready')
@@ -429,7 +429,7 @@ export function Home() {
             !confirmed(m, now) &&
             !m.review?.approved.includes(me) &&
             !m.review?.change?.approved.includes(me)) ||
-            (!m.score && m.starts < now && m.paired)))),
+            (!m.score && m.starts < now && m.paired && hasFour(m))))),
   )
   const vote = tasks.find((m) => m.score && m.review && m.slots.includes(me))
   const pending = tasks.filter((m) => m !== vote)
@@ -549,7 +549,7 @@ export function Home() {
                       <b>
                         {m.score
                           ? tr('Review {0}', scoreLine(m.score))
-                          : m.paired
+                          : m.paired && hasFour(m)
                             ? tr('Add the score')
                             : tr('Who played?')}
                       </b>{' '}

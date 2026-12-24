@@ -161,6 +161,7 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
     'retire',
     'lock',
     'answer',
+    'played',
     'acceptReserve',
     'confirmSwap',
   ].includes(a.type)
@@ -178,7 +179,7 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
   })
   g.games = rows.map(unpack)
   // A linked session changes both court summaries in one CAS transaction.
-  if ('game' in a && ['answer', 'confirmSwap', 'remove'].includes(a.type)) {
+  if ('game' in a && ['answer', 'confirmSwap', 'remove', 'played'].includes(a.type)) {
     const other = g.games.find((m) => m.id === a.game)?.session?.other
     if (other) {
       if (!g.games.some((m) => m.id === other)) {
