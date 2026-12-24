@@ -223,6 +223,29 @@ test('hosted browser sessions remain bound to the same authenticated account', a
     db.close()
   }
 })
+test('a last-minute request keeps its full day, without extending the invitation', async () => {
+  const { squad, client, advance, db, rt } = make()
+  try {
+    const { admin, group, token } = await squad(1)
+    const end = (await admin.get()).board!.inviteUntil
+    assert.ok(end && rt.now)
+    const requested = end - 60_000
+    advance(requested - rt.now())
+    const friend = client()
+    const draft = (await friend.post({ op: 'join', group, name: 'Rio', token })).waiting!
+    const id = (await admin.get()).board!.pending[0].id
+    advance(23 * HOUR + 59 * 60_000)
+    await client().post({ op: 'join', group, name: 'Jess', token }, 400)
+    assert.equal((await admin.get()).board!.pending[0]?.id, id)
+    assert.equal((await friend.get(group)).waiting?.code, draft.code)
+    assert.equal(draft.until, requested + 24 * HOUR)
+    await admin.post({ op: 'decide', accept: true, id })
+    assert.equal((await friend.get(group)).board?.group.id, group)
+  } finally {
+    db.close()
+  }
+})
+
 test('pending requests expire after a day even while the original invite is valid', async () => {
   const { client, squad, advance, db } = make()
   try {
