@@ -186,7 +186,13 @@ const input = z.discriminatedUnion('op', [
       photo: jpeg.refine(smallFrame).nullable().optional(),
     })
     .strict(),
-  z.object({ op: z.literal('verifySetup'), setup: z.string().min(1).max(180) }).strict(),
+  z
+    .object({
+      op: z.literal('verifySetup'),
+      setup: z.string().min(1).max(180),
+      link: z.literal(true).optional(),
+    })
+    .strict(),
   z.object({ op: z.literal('create'), data: createInput, shareUsage: z.boolean().optional() }).strict(),
   z.object({ op: z.literal('checkRelease'), ...base }).strict(),
   z
@@ -1848,8 +1854,23 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
     if ((await rt.store.limit(bucket, at + 60_000, at)) > (gate ? 30 : 350))
       return json({ error: 'Lots of requests. Try again in a minute.' }, 429)
     if (a.op === 'verifySetup') {
-      requireOK(rt.singleInstall, 'Use a private setup link on this host.')
-      await verifySetup(rt, a.setup)
+      // A link preview is read-only. Authenticate the supplied key before
+      // looking it up. The unique insert at creation remains authoritative.
+      requireOK(
+        rt.singleInstall ||
+          (a.link &&
+            !rt.operator &&
+            !rt.publicBeta &&
+            !!rt.setupHash &&
+            /^[A-Za-z0-9_-]{43}$/.test(a.setup)),
+        'Use a private setup link on this host.',
+      )
+      const bootstrap = await verifySetup(rt, a.setup)
+      if (!rt.singleInstall && bootstrap)
+        requireOK(
+          !(await rt.store.occupied(bootstrap)),
+          'This setup link was already used. Try a device or recovery link.',
+        )
       return json({ verified: true })
     }
     if (a.op === 'previewRecovery') {

@@ -2447,5 +2447,7 @@
   "Another court at the same time? Name the court on the first booking, then use a different name here.": "Un altro campo alla stessa ora? Dai un nome al campo della prima prenotazione e usane uno diverso qui.",
   "No. Open your invite in a browser, pick a nickname and ask to join. Your organiser approves you. Checking the four digits privately is optional.": "No. Apri l’invito nel browser, scegli un soprannome e chiedi di entrare. Chi organizza il gruppo approva la richiesta. La verifica in privato delle quattro cifre è facoltativa.",
   "Each squad starts with 16 MB. We reserve the last 10% for matches. At 90%, new photos, chat messages and imports pause. You can still book and confirm scores.": "Ogni gruppo parte con 16 MB. Riserviamo l’ultimo 10% alle partite. Al 90% si fermano le nuove foto, i messaggi e le importazioni. Puoi continuare a prenotare e confermare i risultati.",
-  "Squad settings changed on another device. Reopen this page before saving.": "Le impostazioni del gruppo sono cambiate su un altro dispositivo. Riapri la pagina prima di salvare."
+  "Squad settings changed on another device. Reopen this page before saving.": "Le impostazioni del gruppo sono cambiate su un altro dispositivo. Riapri la pagina prima di salvare.",
+  "We couldn’t open that image. Choose another photo or save it again as a JPEG.": "Non riusciamo ad aprire l’immagine. Scegli un’altra foto o salvala di nuovo in JPEG.",
+  "Split your results into files of up to 100 matches. Keep the header row in each file.": "Dividi i risultati in file da massimo 100 partite. Mantieni la riga di intestazione in ogni file."
 }

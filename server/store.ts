@@ -202,7 +202,12 @@ export function groupStore(driver: Driver) {
           ...expiryArgs(id, policy),
         ),
       ))!,
-    occupied: async () => !!(await one(query('SELECT 1 FROM riot_groups LIMIT 1'))),
+    occupied: async (bootstrap?: string) =>
+      !!(await one(
+        bootstrap === undefined
+          ? query('SELECT 1 FROM riot_groups LIMIT 1')
+          : query('SELECT 1 FROM riot_groups WHERE bootstrap=? LIMIT 1', bootstrap),
+      )),
     // Read the most recent committed counters and totals in one snapshot.
     // Revocation or switching to a new sharing key invalidates queued work.
     usage: (id: string, at: number, key: string) =>

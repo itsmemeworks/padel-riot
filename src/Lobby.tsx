@@ -113,6 +113,23 @@ function Launcher({ route }: { route: string }) {
 
   const setup = link.match(/#setup\/([A-Za-z0-9_-]{43})/)?.[1]
   const single = lobby?.installation
+  const previewSetup = !!(setup && lobby && !lobby.operator && (!single || single === 'ready'))
+  const [checked, setChecked] = useState<{ code: string; failure?: string }>()
+  useEffect(() => {
+    if (!previewSetup || !setup) return
+    const ctl = new AbortController()
+    setChecked(undefined)
+    request({ op: 'verifySetup', setup, link: true }, '', ctl.signal)
+      .then((result) => {
+        if (ctl.signal.aborted) return
+        if (!result.verified) throw Error(tr('Couldn’t confirm the setup code. Try again.'))
+        setChecked({ code: setup })
+      })
+      .catch((error) => {
+        if (!ctl.signal.aborted) setChecked({ code: setup, failure: problemText(error.message) })
+      })
+    return () => ctl.abort()
+  }, [previewSetup, setup, tries])
   const fresh = (route === 'create' || route === 'start') && (single === 'ready' || single === 'missing')
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -235,6 +252,40 @@ function Launcher({ route }: { route: string }) {
         <button className="btn primary" onClick={() => location.reload()}>
           {tr('Check connection')}
         </button>
+      </Gateway>
+    )
+  }
+  if (
+    setup &&
+    !deep &&
+    (single === 'claimed' || (previewSetup && (checked?.code !== setup || checked.failure)))
+  ) {
+    const reason =
+      single === 'claimed'
+        ? tr('This setup link was already used. Try a device or recovery link.')
+        : checked?.code === setup
+          ? checked.failure
+          : undefined
+    return (
+      <Gateway>
+        <h1>{tr('Set up a squad')}</h1>
+        {reason ? (
+          <>
+            <p className="error" role="alert">
+              {reason}
+            </p>
+            <a href="#app" className="btn primary" onClick={() => setLink('')}>
+              {tr('Open your squad')}
+            </a>
+            {single !== 'claimed' && (
+              <button className="btn soft" onClick={() => retry((v) => v + 1)}>
+                {tr('Check again')}
+              </button>
+            )}
+          </>
+        ) : (
+          <p role="status">{tr('Checking…')}</p>
+        )}
       </Gateway>
     )
   }
