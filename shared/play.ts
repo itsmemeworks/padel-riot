@@ -130,6 +130,13 @@ export function change(
 ): { game?: string; windowId?: string; draw?: RecordOfDraw; importBatch?: string; unchanged?: boolean } {
   const admin = me === g.owner,
     person = player(g, me)
+  // Keep the event for other members, including in a local demo. A second
+  // device signed in as the person who acted should stay quiet as well.
+  function announce(...args: Parameters<typeof notify>) {
+    const id = notify(...args)
+    g.notices[0].skip = me
+    return id
+  }
   requireOK(person && !person.retired, 'Rejoin the squad to continue.')
   const organiser = () => requireOK(admin, 'Only the organiser can do that.')
   const who = person.name
@@ -150,7 +157,7 @@ export function change(
   }
   const sent = (id: ID, kind: 'message' | 'profile' | 'photo', game?: ID, post?: ID) => {
     if (!flag(g, me, id, at, kind, game, post)) return { unchanged: true }
-    notify(g, 'Report for review', 'Open squad settings to review.', at, undefined, [g.owner])
+    announce(g, 'Report for review', 'Open squad settings to review.', at, undefined, [g.owner])
     return {}
   }
   switch (a.type) {
@@ -210,7 +217,7 @@ export function change(
         'This player already chose a photo or initials.',
       )
       target.photo = a.photo
-      notify(
+      announce(
         g,
         'Profile photos',
         message('{0} added a starter photo. You can replace it or use initials.', who),
@@ -268,7 +275,9 @@ export function change(
       const report = g.concerns?.find((r) => r.id === a.id)
       requireOK(report, 'Report no longer available.')
       g.concerns = activeConcerns(g, at).filter((r) => r.id !== a.id)
-      notify(g, 'Report reviewed', 'Your organiser reviewed your report.', at, undefined, [report.from])
+      announce(g, 'Report reviewed', 'Your organiser reviewed your report.', at, undefined, [
+        report.from,
+      ])
       return {}
     }
     case 'hidePhoto': {
@@ -289,7 +298,7 @@ export function change(
         delete p.alias
         delete p.phrases
       }
-      notify(
+      announce(
         g,
         'Posting permissions',
         a.limited ? 'Posting is paused for this profile.' : 'You can post again.',
@@ -334,7 +343,7 @@ export function change(
       delete p.phrases
       removeFromPolls(g, p.id)
       g.order = g.order.filter((i) => i !== p.id)
-      notify(
+      announce(
         g,
         'Roster changed',
         message('{0} has left. Their past results stay on record.', p.name),
@@ -347,7 +356,7 @@ export function change(
       requireOK(active(g).length >= 4, 'You need at least four members to start a Cup.')
       requireOK(!currentCup(g, at), 'Finish the current Cup before starting another.')
       g.cups.unshift({ id: uid(), title: a.title, format: a.format, roster: ids(g), at })
-      notify(
+      announce(
         g,
         message('{0} is on!', a.title),
         message('{0} started a new season. The next eligible draw counts.', who),
@@ -362,7 +371,7 @@ export function change(
       c.closed = at
       c.endedEarly = true
       for (const m of g.games) if (m.cup === c.id && !m.score) delete m.cup
-      notify(
+      announce(
         g,
         'Season closed',
         message('{0} ended early. Your matches still count towards squad stats.', c.title),
@@ -372,7 +381,7 @@ export function change(
     }
     case 'findGame': {
       const p = newWindow(g, me, at, a.from, a.to, a.choices)
-      notify(
+      announce(
         g,
         'Availability check',
         p.from === p.to
@@ -405,7 +414,7 @@ export function change(
       g.windows = open
       if (!p.ready && (windowResults(g, p, at).best[0]?.players.length ?? 0) >= 4) {
         p.ready = true
-        notify(
+        announce(
           g,
           'Availability check',
           'Four players can make the same slot. Check the poll before you book.',
@@ -428,7 +437,7 @@ export function change(
       )
       // A proposal cannot hold a Playtomic reference, place or draw.
       g.polls = [...open, { ...b, link: '', court: '', id: uid(), starts, by: me, votes: {} }]
-      notify(
+      announce(
         g,
         'Availability check',
         message(
@@ -503,7 +512,7 @@ export function change(
         g.polls = polls.filter((p) => p.id !== a.poll && p.starts !== m.starts)
       }
       g.games.unshift(m)
-      notify(
+      announce(
         g,
         message('{0} · {1}', { day: m.day }, startLabel(m)),
         message('{0} booked {1}. Are you in?', who, m.venue),
@@ -537,7 +546,7 @@ export function change(
         g.games.push(m)
         audit(g, m, 'import', me, at)
       }
-      notify(
+      announce(
         g,
         'History added',
         a.rows.length === 1
@@ -605,7 +614,7 @@ export function change(
           updateWindows(m, at, g.settings.timeZone)
         }
       }
-      notify(
+      announce(
         g,
         'Booking updated',
         message('{0} · {1} at {2}', { day: m.day }, startLabel(m), m.venue),
@@ -635,7 +644,7 @@ export function change(
         delete m.session
       }
       m.cancelled = true
-      notify(
+      announce(
         g,
         m.score ? 'Result removed' : 'Match cancelled',
         message('{0} removed {1} · {2}.', who, ...when),
@@ -658,20 +667,29 @@ export function change(
       draw = respond(g, m, me, at, a.yes)
       const changed = other?.id === draw?.game && other ? other : m
       if (draw && m.reserve?.offer)
-        notify(g, 'Reserve place open', 'Check the match for your turn on standby.', at, m, [
+        announce(g, 'Reserve place open', 'Check the match for your turn on standby.', at, m, [
           ...m.reserve.offer.queue,
         ])
-      notify(
-        g,
-        draw ? 'Line-up changed' : message(a.yes ? '{0} is in' : '{0} can’t play', who),
-        draw
-          ? hasFour(changed)
+      // A new ID makes the fresh count unread, without building a feed of
+      // every change of mind or reviving a previous match's notifications.
+      g.notices = g.notices.filter((n) => !n.replies || (n.game !== m.id && n.game !== other?.id))
+      if (draw) {
+        announce(
+          g,
+          'Line-up changed',
+          hasFour(changed)
             ? message('{0} New predictions needed.', names(g, changed.slots, ', '))
-            : 'Waiting for a replacement. New predictions needed.'
-          : message('{0} · {1}', ...when),
-        at,
-        changed,
-      )
+            : 'Waiting for a replacement. New predictions needed.',
+          at,
+          changed,
+        )
+      } else {
+        const replies = ids(g).map((id) => m.answers[id])
+        const yes = replies.filter((v) => v === true).length
+        const no = replies.filter((v) => v === false).length
+        announce(g, message('{0} in, {1} out', yes, no), message('{0} · {1}', ...when), at, changed)
+        g.notices[0].replies = true
+      }
       break
     case 'standby': {
       open()
@@ -682,13 +700,13 @@ export function change(
       volunteer(m, me, at, a.willing, g.settings.timeZone)
       const holder = windowFor(m, at)?.id
       if (holder && before !== holder && holder !== me)
-        notify(g, 'Reserve place open', 'Check the match for your turn on standby.', at, m, [holder])
+        announce(g, 'Reserve place open', 'Check the match for your turn on standby.', at, m, [holder])
       break
     }
     case 'acceptReserve':
       open()
       draw = acceptOffer(g, m, me, at, a.offer)
-      notify(
+      announce(
         g,
         'Line-up changed',
         message('{0} New predictions needed.', names(g, m.slots, ', ')),
@@ -699,7 +717,7 @@ export function change(
     case 'swap': {
       open()
       const s = proposeSwap(g, m, me, at, a.seat, a.to, a.reason)
-      notify(
+      announce(
         g,
         'Confirm substitution',
         message('{0} asked you to replace {1}.', who, names(g, [s.from])),
@@ -713,14 +731,14 @@ export function change(
       open()
       draw = confirmSwap(g, m, me, at, a.request, a.accept)
       if (draw)
-        notify(g, 'Line-up changed', 'Substitution confirmed. Previous predictions are void.', at, m)
+        announce(g, 'Line-up changed', 'Substitution confirmed. Previous predictions are void.', at, m)
       break
     case 'played':
       organiser()
       open()
       checkPlayers(g, m, a.slots)
       draw = recordLineup(g, m, me, at, a.slots)
-      notify(
+      announce(
         g,
         'Teams are locked',
         message('{0} recorded who played on {1} at {2}.', who, ...when),
@@ -748,7 +766,7 @@ export function change(
       if (a.cutoff !== undefined) {
         m.reserve = { cutoff: a.cutoff, willing: [] }
         if (m.waiting.length)
-          notify(
+          announce(
             g,
             'Still available as reserve?',
             'Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.',
@@ -758,7 +776,7 @@ export function change(
           )
       }
       if (m.session) {
-        notify(
+        announce(
           g,
           'Both courts locked',
           message('{0} and {1} · {2}', m.court, m.session.label, startLabel(m)),
@@ -768,9 +786,9 @@ export function change(
         break
       }
       if (a.mode === 'mix') {
-        notify(g, 'Teams are locked', message('Watch the team draw for {0} · {1}.', ...when), at, m)
+        announce(g, 'Teams are locked', message('Watch the team draw for {0} · {1}.', ...when), at, m)
         if (m.starts > at)
-          notify(
+          announce(
             g,
             'Your call',
             message('On the bench? Predict the score before {0}.', startLabel(m)),
@@ -780,7 +798,7 @@ export function change(
           )
         break
       }
-      notify(
+      announce(
         g,
         'The four are locked',
         a.mode === 'lottery'
@@ -797,7 +815,7 @@ export function change(
         'Ask a player or the organiser to set the pairs.',
       )
       draw = assign(g, m, me, at, a.partner, a.mode, turns)
-      notify(
+      announce(
         g,
         'Teams are locked',
         a.partner
@@ -807,7 +825,7 @@ export function change(
         m,
       )
       if (m.waiting.length && m.starts > at)
-        notify(
+        announce(
           g,
           'Your call',
           message('On the bench? Predict the score before {0}.', startLabel(m)),
@@ -852,7 +870,7 @@ export function change(
       if (!m.swap?.confirmedBy) delete m.swap
       m.score = a.score
       m.review = { by: me, at, approved: [me], reveal: [...m.slots] }
-      notify(
+      announce(
         g,
         'Score posted',
         message('{0} posted {1}. Check it within 12 hours.', who, scoreLine(a.score)),
@@ -889,7 +907,7 @@ export function change(
           // A decision can settle a challenge but must not replay a finished season.
           reveal: m.review?.reveal ?? (challenge ? [...m.slots] : undefined),
         }
-        notify(g, 'Cup decision', message('{0} set the score to {1}.', who, scoreLine(a.score)), at, m)
+        announce(g, 'Cup decision', message('{0} set the score to {1}.', who, scoreLine(a.score)), at, m)
       } else {
         // Leave a free place in a running Cup, but never restart a completed one.
         if (!c.closed && currentCup(g, at) !== c) {
@@ -897,7 +915,7 @@ export function change(
           c.endedEarly = true
         }
         m.cancelled = true
-        notify(g, 'Cup decision', message('{0} voided {1} on {2}.', who, before, { day: m.day }), at)
+        announce(g, 'Cup decision', message('{0} voided {1} on {2}.', who, before, { day: m.day }), at)
       }
       ;(c.decisions ??= []).push(decision)
       break
@@ -918,7 +936,7 @@ export function change(
         )
         r.approved = []
         r.change = { by: me, at: Math.max(at, round(m) + 1), score: a.score, approved: [me] }
-        notify(
+        announce(
           g,
           'Score challenged',
           message('{0} suggests {1}. Automatic confirmation is paused.', who, scoreLine(a.score)),
@@ -940,7 +958,7 @@ export function change(
           r.reveal = [...m.slots]
           r.approved = [...yes]
           delete r.change
-          notify(g, 'Score confirmed', message('{0} · {1} · {2}', ...when, scoreLine(m.score)), at, m)
+          announce(g, 'Score confirmed', message('{0} · {1} · {2}', ...when, scoreLine(m.score)), at, m)
         }
       }
       break
@@ -982,7 +1000,7 @@ export function change(
         ...(a.replyTo ? { replyTo: a.replyTo } : {}),
       })
       while (m.messages.length > 60) dropPost(m, m.messages[0].id)
-      notify(
+      announce(
         g,
         message('{0} in match chat', who),
         message('New message for {0} · {1}.', ...when),
@@ -1019,7 +1037,11 @@ export function boardFor(g: Group, me: ID, at: number) {
   if (copy.polls) copy.polls = openPolls(copy, at)
   if (copy.windows) copy.windows = openWindows(copy, at)
   if (copy.style && me !== g.owner) copy.style.starters = []
-  copy.notices = copy.notices.filter((n) => !n.audience || n.audience.includes(me))
+  const muted = player(g, me)?.muteChat
+  copy.notices = copy.notices.filter(
+    (n) => n.skip !== me && !(muted && n.chatBy) && (!n.audience || n.audience.includes(me)),
+  )
+  for (const n of copy.notices) delete n.skip
   for (const m of copy.games) {
     if (at < m.starts) {
       m.picked = Object.keys(m.predictions)

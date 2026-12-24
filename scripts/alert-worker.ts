@@ -14,6 +14,8 @@ export const headings = [
   'History added',
   'Availability check',
   'Booking updated',
+  'New match',
+  'Reserve place open',
   'Result removed',
   'Match cancelled',
   'Line-up changed',

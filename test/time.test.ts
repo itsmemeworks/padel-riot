@@ -160,7 +160,8 @@ test('organiser changes defaults without moving matches and the archive deduplic
     const m = second.board!.group.games.find((x) => x.id === second.game)!
     assert.equal(m.timeZone, 'Europe/Madrid')
     assert.equal(m.starts, at('2027-06-01T17:00Z'))
-    assert.match(second.board!.group.notices[0].title, /19:00 · Madrid/)
+    assert.ok(!second.board!.group.notices.some((n) => n.game === second.game))
+    assert.match((await admin.get()).board!.group.notices[0].title, /19:00 · Madrid/)
     // At 20:00 in Madrid, court 3 is occupied by the 19:00 UK match.
     await admin.act({ type: 'book', booking: { ...match, time: '20:00', court: '3' } }, 400)
     const parallel = await admin.act({ type: 'book', booking: { ...match, time: '20:00' } })

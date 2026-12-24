@@ -2390,5 +2390,8 @@
   "Turn on Open as Web App if shown, then tap Add.": "Si l’option Ouvrir comme app web s’affiche, active-la, puis touche Ajouter.",
   "Open the new icon. If asked, paste your link and tap Link this device.": "Touche la nouvelle icône. Si on te le demande, colle ton lien et touche Associer cet appareil.",
   "My point!": "Bien joué!",
+  "{0} in, {1} out": "{0} oui, {1} non",
+  "New match": "Nouveau match",
+  "Get alerts for bookings, team draws and scores to check. Replies stay in your inbox. Alerts may appear on your lock screen.": "Reçois les alertes pour les réservations, les tirages des équipes et les scores à vérifier. Les réponses restent dans ta boîte de réception. Les alertes peuvent s’afficher sur l’écran verrouillé.",
   "Usage preference saved": "Préférence de partage enregistrée"
 }

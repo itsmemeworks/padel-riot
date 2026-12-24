@@ -1,5 +1,6 @@
 import { buildPushPayload, type PushSubscription } from '@block65/webcrypto-web-push'
-import type { Notice } from '../shared/model.js'
+import type { Group, Notice } from '../shared/model.js'
+import { windowFor } from '../shared/standby.js'
 export type Keys = { publicKey: string; privateKey: string; subject: string }
 export function validPush(value: string) {
   try {
@@ -31,6 +32,8 @@ const headings = new Set([
   'History added',
   'Availability check',
   'Booking updated',
+  'New match',
+  'Reserve place open',
   'Result removed',
   'Match cancelled',
   'Line-up changed',
@@ -47,13 +50,48 @@ const headings = new Set([
   'New organiser',
   'Your test alert arrived',
 ])
+// The inbox includes team news. A lock screen is for the people who
+// need to act on it, plus account security and explicit test alerts.
+export function needsAlert(g: Group, n: Notice, player: string) {
+  if (n.skip === player || (n.audience && !n.audience.includes(player))) return false
+  if (n.copy?.body?.key === '{0} booked {1}. Are you in?') return true
+  switch (n.title) {
+    case 'Booking updated':
+    case 'Match cancelled':
+    case 'Join request':
+    case 'Admin handover':
+    case 'A new device joined':
+    case 'Availability check':
+    case 'Score posted':
+    case 'Score challenged':
+      return true
+    case 'Reserve place open': {
+      const match = g.games.find((m) => m.id === n.game)
+      return !!match && windowFor(match, n.at, player)?.id === player
+    }
+    case 'Teams are locked':
+    case 'Line-up changed': {
+      const match = g.games.find((m) => m.id === n.game)
+      return !!match && match.slots.includes(player) && n.at < match.starts + match.minutes * 60000
+    }
+    default:
+      return false
+  }
+}
 export function notificationLabel(notice: Notice) {
+  if (notice.copy?.body?.key === '{0} booked {1}. Are you in?') return 'New match'
   const title = notice.copy?.title?.key ?? notice.title
   if (notice.chatBy || title === '{0} in match chat') return 'Match chat'
   if (title === '{0} is in' || title === '{0} can’t play') return 'Line-up changed'
   return headings.has(title) ? title : 'Your squad has an update'
 }
-export async function sendPush(sub: PushSubscription, notice: Notice, group: string, keys: Keys) {
+export async function sendPush(
+  sub: PushSubscription,
+  notice: Notice,
+  group: string,
+  keys: Keys,
+  expired?: () => void,
+) {
   if (!validPush(sub.endpoint)) return false
   const packet = await buildPushPayload(
     {
@@ -77,5 +115,6 @@ export async function sendPush(sub: PushSubscription, notice: Notice, group: str
     signal: AbortSignal.timeout(4500),
   })
   await res.body?.cancel().catch(() => {})
+  if (res.status === 404 || res.status === 410) expired?.()
   return res.ok
 }

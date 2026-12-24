@@ -2390,5 +2390,8 @@
   "Turn on Open as Web App if shown, then tap Add.": "Ota Avaa verkkosovelluksena käyttöön, jos valinta näkyy, ja napauta Lisää.",
   "Open the new icon. If asked, paste your link and tap Link this device.": "Avaa uusi kuvake. Liitä linkkisi, jos sitä pyydetään, ja napauta Linkitä tämä laite.",
   "My point!": "Mun piste!",
+  "{0} in, {1} out": "{0} mukana, {1} pois",
+  "New match": "Uusi ottelu",
+  "Get alerts for bookings, team draws and scores to check. Replies stay in your inbox. Alerts may appear on your lock screen.": "Saat ilmoituksia varauksista, parien arvonnoista ja tarkistettavista tuloksista. Vastaukset jäävät saapuneisiin. Ilmoitukset voivat näkyä lukitusnäytöllä.",
   "Usage preference saved": "Käyttötietojen jakoasetus tallennettu"
 }
