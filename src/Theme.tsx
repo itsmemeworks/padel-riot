@@ -5,7 +5,12 @@ import { stash } from './ui'
 import { tr } from './language'
 
 let fallback: string | null = null
-const read = () => (fallback ?? stash('dark')) !== '0'
+const systemLight = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: light)') : null
+function read() {
+  const choice = fallback ?? stash('dark')
+  if (choice === '0' || choice === '1') return choice === '1'
+  return !systemLight?.matches
+}
 const change = 'riot:appearance'
 const watch = (update: () => void) => {
   const storage = (event: StorageEvent) => {
@@ -14,9 +19,11 @@ const watch = (update: () => void) => {
       update()
     }
   }
+  systemLight?.addEventListener('change', update)
   window.addEventListener(change, update)
   window.addEventListener('storage', storage)
   return () => {
+    systemLight?.removeEventListener('change', update)
     window.removeEventListener(change, update)
     window.removeEventListener('storage', storage)
   }

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { makeDemo } from '../shared/demo'
 
 test('the full wordmark responds to the header width and the chosen surface', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/#create')
   const area = page.locator('.setup-mast .brand')
   await expect(area).toBeVisible()
