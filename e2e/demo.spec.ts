@@ -21,8 +21,12 @@ async function everyPair(page: Page) {
 }
 async function sample(page: Page, target: string) {
   const menu = btn(page, 'Navigation')
-  if (await menu.isVisible()) await menu.click()
-  await page.locator('.site-nav a[href="#' + target + '"]').click()
+  if (page.viewportSize()!.width <= 740) await menu.click()
+  await page
+    .locator('.site-nav')
+    .getByRole('navigation')
+    .locator('a[href="#' + target + '"]')
+    .click()
   await expect(page.locator('#' + target)).toBeVisible()
 }
 
