@@ -2430,5 +2430,9 @@
   "Undo": "Kumoa",
   "Reset demo": "Nollaa demo",
   "The weekday and date don’t match. Check the date before sending.": "Viikonpäivä ja päivämäärä eivät täsmää. Tarkista päivämäärä ennen lähettämistä.",
-  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Säilytä tämä linkki. Kun pyyntösi hyväksytään, avaa linkki uudelleen samassa selaimessa. Pääset suoraan mukaan."
+  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Säilytä tämä linkki. Kun pyyntösi hyväksytään, avaa linkki uudelleen samassa selaimessa. Pääset suoraan mukaan.",
+  "You’re playing!": "Pääset pelaamaan!",
+  "You’re resting this one.": "Tällä kertaa olet lepovuorossa.",
+  "You’re resting this one. Want to be on standby?": "Olet lepovuorossa. Haluatko varasijalle?",
+  "You’re on the reserve list if a place opens up.": "Olet varasijalla, jos paikka vapautuu."
 }

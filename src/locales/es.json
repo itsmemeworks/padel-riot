@@ -2430,5 +2430,9 @@
   "Undo": "Deshacer",
   "Reset demo": "Reiniciar demo",
   "The weekday and date don’t match. Check the date before sending.": "El día de la semana y la fecha no coinciden. Revisa la fecha antes de enviar.",
-  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Guarda este enlace. Cuando te acepten, vuelve a abrirlo en el mismo navegador para entrar directamente."
+  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Guarda este enlace. Cuando te acepten, vuelve a abrirlo en el mismo navegador para entrar directamente.",
+  "You’re playing!": "¡Juegas!",
+  "You’re resting this one.": "Esta vez descansas.",
+  "You’re resting this one. Want to be on standby?": "Esta vez descansas. ¿Quieres apuntarte como suplente?",
+  "You’re on the reserve list if a place opens up.": "Estás en la lista de suplentes por si se libera una plaza."
 }

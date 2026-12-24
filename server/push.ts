@@ -38,6 +38,9 @@ const headings = new Set([
   'Match cancelled',
   'Line-up changed',
   'The four are locked',
+  'You’re playing!',
+  'You’re resting this one.',
+  'You’re resting this one. Want to be on standby?',
   'Teams are locked',
   'Your call',
   'Score posted',
@@ -50,6 +53,15 @@ const headings = new Set([
   'New organiser',
   'Your test alert arrived',
 ])
+// The draw runner can be selected too. An outcome, unlike a status
+// update about pressing the button, belongs to everyone who opted in.
+export function drawOutcome(n: Notice) {
+  return (
+    n.title === 'You’re playing!' ||
+    n.title === 'You’re resting this one.' ||
+    n.title === 'You’re resting this one. Want to be on standby?'
+  )
+}
 // The inbox includes team news. A lock screen is for the people who
 // need to act on it, plus account security and explicit test alerts.
 export function needsAlert(g: Group, n: Notice, player: string) {
@@ -69,6 +81,12 @@ export function needsAlert(g: Group, n: Notice, player: string) {
       const match = g.games.find((m) => m.id === n.game)
       return !!match && windowFor(match, n.at, player)?.id === player
     }
+    case 'You’re resting this one.':
+    case 'You’re resting this one. Want to be on standby?': {
+      const match = g.games.find((m) => m.id === n.game)
+      return !!match && match.waiting.includes(player) && n.at < match.starts
+    }
+    case 'You’re playing!':
     case 'Teams are locked':
     case 'Line-up changed': {
       const match = g.games.find((m) => m.id === n.game)

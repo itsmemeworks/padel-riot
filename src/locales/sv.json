@@ -2430,5 +2430,9 @@
   "Undo": "Ångra",
   "Reset demo": "Återställ demo",
   "The weekday and date don’t match. Check the date before sending.": "Veckodagen och datumet stämmer inte överens. Kolla datumet innan du skickar.",
-  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Spara länken. När du blivit godkänd öppnar du den igen i samma webbläsare för att komma direkt in."
+  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Spara länken. När du blivit godkänd öppnar du den igen i samma webbläsare för att komma direkt in.",
+  "You’re playing!": "Du spelar!",
+  "You’re resting this one.": "Du står över den här gången.",
+  "You’re resting this one. Want to be on standby?": "Du står över. Vill du vara reserv?",
+  "You’re on the reserve list if a place opens up.": "Du står på reservlistan om en plats blir ledig."
 }

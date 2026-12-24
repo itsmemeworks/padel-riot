@@ -2430,5 +2430,9 @@
   "Undo": "Annulla modifica",
   "Reset demo": "Reimposta demo",
   "The weekday and date don’t match. Check the date before sending.": "Il giorno della settimana e la data non coincidono. Controlla la data prima di inviare.",
-  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Conserva questo link. Quando ti accettano, riaprilo nello stesso browser per entrare subito."
+  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Conserva questo link. Quando ti accettano, riaprilo nello stesso browser per entrare subito.",
+  "You’re playing!": "Sei in campo!",
+  "You’re resting this one.": "Stavolta riposi.",
+  "You’re resting this one. Want to be on standby?": "Stavolta riposi. Vuoi fare da riserva?",
+  "You’re on the reserve list if a place opens up.": "Sei in lista come riserva se si libera un posto."
 }

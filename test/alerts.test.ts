@@ -23,6 +23,60 @@ async function enabled(n: number) {
     await member.post({ op: 'nativeAlerts', token: token(i) })
   return { ...h, ...squad, sent }
 }
+for (const mode of ['rotation', 'lottery', 'mix'] as const) {
+  test('every yes receives one playing or resting alert · ' + mode, async () => {
+    const { admin, members, db, sent } = await enabled(mode === 'mix' ? 8 : 16)
+    try {
+      const game = (await admin.act({ type: 'book', booking })).game!
+      sent.length = 0
+      for (const p of members) await p.act({ type: 'answer', game, yes: true })
+      const result = await admin.act({
+        type: 'lock',
+        game,
+        mode,
+        friendly: true,
+        ...(mode === 'lottery' ? { cutoff: 60 } : {}),
+      })
+      const group = result.board!.group
+      const match = group.games.find((m) => m.id === game)!
+      if (mode !== 'mix') await admin.act({ type: 'pair', game })
+      assert.equal(sent.length, members.length)
+      for (const [i, p] of group.players.entries()) {
+        const outcome = sent.filter((s) => s.device === token(i))
+        assert.equal(outcome.length, 1)
+        assert.equal(
+          outcome[0].title,
+          match.slots.includes(p.id)
+            ? 'You’re playing!'
+            : match.reserve
+              ? 'You’re resting this one. Want to be on standby?'
+              : 'You’re resting this one.',
+        )
+        assert.ok(
+          (await members[i].get()).board!.group.notices.some((n) => n.title === outcome[0].title),
+        )
+      }
+    } finally {
+      db.close()
+    }
+  })
+}
+test('two courts share one reserve list and each player gets one draw result', async () => {
+  const { admin, members, db, sent } = await enabled(11)
+  try {
+    const game = (await admin.act({ type: 'book', booking, secondCourt: 'West' })).game!
+    sent.length = 0
+    for (const p of members) await p.act({ type: 'answer', game, yes: true })
+    const result = await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    for (const match of result.board!.group.games) await admin.act({ type: 'pair', game: match.id })
+    assert.equal(new Set(sent.map((s) => s.device)).size, 11)
+    assert.equal(sent.filter((s) => s.title === 'You’re playing!').length, 8)
+    assert.equal(sent.filter((s) => s.title === 'You’re resting this one.').length, 3)
+    assert.equal(sent.length, 11)
+  } finally {
+    db.close()
+  }
+})
 test('a booking, sixteen replies and a team draw only interrupt the players needed', async () => {
   const { admin, members, db, sent, advance } = await enabled(16)
   try {
@@ -54,12 +108,13 @@ test('a booking, sixteen replies and a team draw only interrupt the players need
     const board = (await admin.get()).board!
     const slots = board.group.games.find((m) => m.id === game)!.slots
     const players = board.group.players
-    const devices = slots
-      .map((id) => token(players.findIndex((p) => p.id === id)))
-      .filter((d) => d !== token(0))
-      .sort()
-    assert.deepEqual(sent.map((s) => s.device).sort(), devices)
-    assert.ok(sent.every((s) => s.title === 'Teams are locked'))
+    assert.equal(sent.length, 5)
+    for (const [i, p] of players.entries()) {
+      assert.deepEqual(
+        sent.filter((s) => s.device === token(i)).map((s) => s.title),
+        i >= 5 ? [] : [slots.includes(p.id) ? 'You’re playing!' : 'You’re resting this one.'],
+      )
+    }
     sent.length = 0
     advance(12 * HOUR)
     const [a, ...others] = slots.map((id) => players.findIndex((p) => p.id === id))

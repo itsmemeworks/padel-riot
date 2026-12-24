@@ -2430,5 +2430,9 @@
   "Undo": "Annuler l’action",
   "Reset demo": "Réinitialiser la démo",
   "The weekday and date don’t match. Check the date before sending.": "Le jour de la semaine ne correspond pas à la date. Vérifie la date avant l’envoi.",
-  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Garde ce lien. Dès que ta demande est acceptée, rouvre-le dans le même navigateur pour entrer directement."
+  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Garde ce lien. Dès que ta demande est acceptée, rouvre-le dans le même navigateur pour entrer directement.",
+  "You’re playing!": "Tu joues !",
+  "You’re resting this one.": "Tu passes ton tour cette fois.",
+  "You’re resting this one. Want to be on standby?": "Tu passes ton tour. Tu veux être remplaçant ?",
+  "You’re on the reserve list if a place opens up.": "Tu es sur la liste des remplaçants si une place se libère."
 }

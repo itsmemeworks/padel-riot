@@ -21,7 +21,7 @@ import {
   type Archive,
   type Projection,
 } from './archive.js'
-import { type Keys, needsAlert, sendPush, validPush } from './push.js'
+import { type Keys, drawOutcome, needsAlert, sendPush, validPush } from './push.js'
 import {
   initial,
   uid,
@@ -1310,8 +1310,20 @@ async function update(
             delete d.native
             break
           }
-          const recipient = nativeRecipient(rt, a.token)
-          if (d.native?.token === a.token && d.native.platform === platform) return json({})
+          const preferred = req.headers.get('accept-language')?.slice(0, 2).toLowerCase()
+          const recipient = nativeRecipient(
+            rt,
+            a.token,
+            preferred && /^(en|es|it|fr|pt|nl|de|sv|da|fi)$/.test(preferred)
+              ? preferred
+              : d.native?.language,
+          )
+          if (
+            d.native?.token === a.token &&
+            d.native.platform === platform &&
+            d.native.language === recipient.language
+          )
+            return json({})
           for (const other of s.devices)
             if (other.native?.platform === platform && other.native.token === a.token)
               delete other.native
@@ -1523,7 +1535,7 @@ async function update(
       forget,
     )
     const fresh = g.notices.filter((n) => !before.has(n.id))
-    if (d) for (const notice of fresh) notice.skip = d.player
+    if (d) for (const notice of fresh) if (!drawOutcome(notice)) notice.skip = d.player
     if (!(await saveWithPolls(rt.store, row, s, delta))) continue
     // Only the winning save sends the one-off alert. The new device does
     // not inherit a subscription for matches or any other notifications.

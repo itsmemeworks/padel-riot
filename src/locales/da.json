@@ -2430,5 +2430,9 @@
   "Undo": "Fortryd",
   "Reset demo": "Nulstil demo",
   "The weekday and date don’t match. Check the date before sending.": "Ugedagen og datoen passer ikke sammen. Tjek datoen, før du sender.",
-  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Gem linket. Når du er godkendt, kan du åbne det igen i samme browser og komme direkte ind."
+  "Keep this link. Once you’re approved, open it again in the same browser to go straight in.": "Gem linket. Når du er godkendt, kan du åbne det igen i samme browser og komme direkte ind.",
+  "You’re playing!": "Du spiller!",
+  "You’re resting this one.": "Du sidder over denne gang.",
+  "You’re resting this one. Want to be on standby?": "Du sidder over. Vil du være reserve?",
+  "You’re on the reserve list if a place opens up.": "Du står på reservelisten, hvis der bliver en plads ledig."
 }

@@ -778,18 +778,20 @@ export function change(
         Object.keys(m.answers).filter((id) => m.answers[id]),
       )
       draw = lock(g, m, me, at, a.mode, a.friendly, turns)
-      if (a.cutoff !== undefined) {
-        m.reserve = { cutoff: a.cutoff, willing: [] }
-        if (m.waiting.length)
-          announce(
-            g,
-            'Still available as reserve?',
-            'Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.',
-            at,
-            m,
-            [...m.waiting],
-          )
-      }
+      if (a.cutoff !== undefined) m.reserve = { cutoff: a.cutoff, willing: [] }
+      // The reserve list is final as soon as the players are picked. A
+      // subsequent pair draw (on either court) only alerts those playing.
+      if (m.waiting.length && m.starts > at)
+        notify(
+          g,
+          m.reserve ? 'You’re resting this one. Want to be on standby?' : 'You’re resting this one.',
+          m.reserve
+            ? 'Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.'
+            : 'You’re on the reserve list if a place opens up.',
+          at,
+          m,
+          [...m.waiting],
+        )
       if (m.session) {
         announce(
           g,
@@ -801,7 +803,9 @@ export function change(
         break
       }
       if (a.mode === 'mix') {
-        announce(g, 'Teams are locked', message('Watch the team draw for {0} · {1}.', ...when), at, m)
+        notify(g, 'You’re playing!', message('Watch the team draw for {0} · {1}.', ...when), at, m, [
+          ...m.slots,
+        ])
         if (m.starts > at)
           announce(
             g,
@@ -830,14 +834,15 @@ export function change(
         'Ask a player or the organiser to set the pairs.',
       )
       draw = assign(g, m, me, at, a.partner, a.mode, turns)
-      announce(
+      notify(
         g,
-        'Teams are locked',
+        'You’re playing!',
         a.partner
           ? message('{0} vs {1}', names(g, m.slots.slice(0, 2)), names(g, m.slots.slice(2)))
           : message('Watch the team draw for {0} · {1}.', ...when),
         at,
         m,
+        [...m.slots],
       )
       if (m.waiting.length && m.starts > at)
         announce(
