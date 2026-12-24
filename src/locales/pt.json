@@ -670,7 +670,6 @@
   "Pause highlights": "Pausar destaques",
   "Play highlights": "Reproduzir destaques",
   "Do we all need to install the app?": "Todos têm de instalar a app?",
-  "No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.": "Não. Abre o convite no telemóvel ou computador e escolhe um nome. Quem organiza verifica o teu código e dá-te acesso. Podes adicionar o Padel Riot ao ecrã principal para entrar mais depressa.",
   "How do we book a court?": "Como reservamos um campo?",
   "What happens if eleven people say yes?": "E se onze pessoas disserem que sim?",
   "Can we draw the teams again?": "Podemos repetir o sorteio?",
@@ -2445,5 +2444,6 @@
   "Organiser decision": "Decisão do organizador",
   "This recovery link no longer works. Use the latest one or ask for a new link.": "Este link de recuperação já não funciona. Usa o mais recente ou pede outro.",
   "Another court at the same time? Give each court a different name.": "Outro campo à mesma hora? Dá um nome diferente a cada campo.",
-  "Another court at the same time? Name the court on the first booking, then use a different name here.": "Outro campo à mesma hora? Dá um nome ao campo da primeira reserva e usa outro aqui."
+  "Another court at the same time? Name the court on the first booking, then use a different name here.": "Outro campo à mesma hora? Dá um nome ao campo da primeira reserva e usa outro aqui.",
+  "No. Open your invite in a browser, pick a nickname and ask to join. Your organiser approves you. Checking the four digits privately is optional.": "Não. Abre o convite no navegador, escolhe uma alcunha e pede para entrar. Quem organiza o grupo aprova o pedido. Confirmar os quatro dígitos em privado é opcional."
 }

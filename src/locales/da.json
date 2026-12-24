@@ -670,7 +670,6 @@
   "Pause highlights": "Sæt højdepunkter på pause",
   "Play highlights": "Afspil højdepunkter",
   "Do we all need to install the app?": "Skal alle installere appen?",
-  "No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.": "Nej. Åbn invitationen på mobilen eller computeren, og vælg et kaldenavn. Arrangøren tjekker din kode og lukker dig ind. Du kan tilføje Padel Riot til hjemmeskærmen for hurtig adgang.",
   "How do we book a court?": "Hvordan booker vi en bane?",
   "What happens if eleven people say yes?": "Hvad hvis elleve siger ja?",
   "Can we draw the teams again?": "Kan vi trække holdene om?",
@@ -2445,5 +2444,6 @@
   "Organiser decision": "Arrangørens afgørelse",
   "This recovery link no longer works. Use the latest one or ask for a new link.": "Dette gendannelseslink virker ikke længere. Brug det nyeste, eller bed om et nyt.",
   "Another court at the same time? Give each court a different name.": "En bane mere på samme tid? Giv banerne forskellige navne.",
-  "Another court at the same time? Name the court on the first booking, then use a different name here.": "En bane mere på samme tid? Navngiv banen i den første booking, og brug et andet navn her."
+  "Another court at the same time? Name the court on the first booking, then use a different name here.": "En bane mere på samme tid? Navngiv banen i den første booking, og brug et andet navn her.",
+  "No. Open your invite in a browser, pick a nickname and ask to join. Your organiser approves you. Checking the four digits privately is optional.": "Nej. Åbn invitationen i din browser, vælg et kaldenavn, og bed om at komme med. Arrangøren godkender din anmodning. Det er valgfrit at tjekke de fire cifre privat."
 }

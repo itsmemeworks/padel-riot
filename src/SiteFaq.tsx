@@ -6,7 +6,7 @@ const faqs = () => [
   [
     tr('Do we all need to install the app?'),
     tr(
-      'No. Open the invite on a phone or laptop and choose a nickname. Your organiser checks your code and lets you in. You can add Padel Riot to your home screen for quicker access.',
+      'No. Open your invite in a browser, pick a nickname and ask to join. Your organiser approves you. Checking the four digits privately is optional.',
     ),
   ],
   [

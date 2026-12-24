@@ -21,6 +21,11 @@ for (const [path, question, rule, access, lang] of [
       const answer = summary.locator('..').locator('p')
       await expect(answer).toContainText(rule, { timeout: 2000 })
       await expect(answer).toContainText(access)
+      const join = page.locator('#faq details').first()
+      await join.locator('summary').click()
+      await expect(join.locator('p')).toContainText(lang === 'en' ? 'optional' : 'opcional', {
+        timeout: 1500,
+      })
       for (const hash of ['', '#contact']) {
         const link = page
           .locator('.site-foot a[href*="cloud.padelriot.app/about.html"]')
