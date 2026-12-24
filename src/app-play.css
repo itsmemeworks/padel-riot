@@ -54,6 +54,7 @@
   gap: calc(var(--space-xs) * 2.25);
 }
 .set-edit {
+  container-type: inline-size;
   padding-top: calc(var(--space-xs) * 3.75);
   border-top: 1px solid var(--edge);
 }
@@ -106,13 +107,27 @@
   font-size: calc(var(--type-body) * 1.35);
 }
 .quick-sets {
-  grid-template-columns: repeat(6, 1fr);
-  gap: var(--space-sm);
+  grid-template-columns: repeat(7, minmax(44px, 1fr));
+  gap: var(--space-xs);
   margin-top: calc(var(--space-xs) * 2.25);
 }
 .quick-sets button {
-  min-height: 41px;
+  padding: 0;
+  min-height: 44px;
+  white-space: nowrap;
   font-size: max(var(--type-floor), calc(var(--type-body) * 0.965));
+}
+/* Keep each side together on narrow screens without shrinking the targets. */
+@container (width < 332px) {
+  .quick-sets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .quick-sets button:nth-child(7n) {
+    grid-column: span 2;
+  }
+  .quick-sets button:nth-child(n + 5):nth-child(-n + 7) {
+    margin-bottom: var(--space-xs);
+  }
 }
 .quick-sets button[aria-pressed='true'],
 .tip-options button[aria-pressed='true'] {
@@ -344,7 +359,7 @@
 }
 @media (hover: hover) {
   .reacts button:hover,
-  .quick-sets button:hover,
+  .quick-sets button:not([aria-pressed='true']):hover,
   .score-inputs button:hover,
   .tip-options button:hover {
     box-shadow: var(--shadow-ring) var(--accent);
@@ -380,9 +395,6 @@
   .score-inputs button {
     min-width: 36px;
     min-height: 41px;
-  }
-  .quick-sets {
-    gap: calc(var(--space-xs) * 1.25);
   }
   .quick-sets button {
     font-size: max(var(--type-floor), calc(var(--type-body) * 0.89));

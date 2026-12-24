@@ -2,7 +2,6 @@ import { PlayerNames } from './PlayerLink'
 import { StartPoll, slotTitle, PollLimit } from './FindGame'
 import { fitsSlot, windowBooking, type GameSlot, pollsFull } from '../shared/windows'
 import type { AvailabilityPoll } from '../shared/model'
-import { draft, saveDraft } from './scoreDraft'
 import { problemText, tr, phrase } from './language'
 import { standalone } from './edition'
 import { readScreen } from './screenshot'
@@ -13,7 +12,6 @@ import {
   Download,
   FileUp,
   ImagePlus,
-  Plus,
   ShieldCheck,
   Upload,
   Check,
@@ -22,12 +20,10 @@ import {
   type Booking,
   type Game,
   type Score,
-  type ID,
   localTime,
   shift,
   active,
   linkIsPlaytomic,
-  scoreError,
   scoreLine,
   pretty,
   kickoff,
@@ -50,7 +46,7 @@ import { useClub } from './context'
 import { Select, Stack, Tabs, Toggle, download } from './ui.js'
 import { Page } from './Club'
 import { CourtField, courtHours, YourTime } from './TimeZone'
-
+import { ScoreEditor } from './ScoreEditor'
 function initialBooking(
   venue: string,
   now: number,
@@ -594,198 +590,6 @@ export function BookingPage({
   )
 }
 
-export function ScoreEditor({
-  storage,
-  slots,
-  initial,
-  label,
-  onSubmit,
-}: {
-  storage?: string
-  slots: ID[]
-  initial?: Score
-  label: string
-  onSubmit: (score: Score) => void
-}) {
-  const { g, busy } = useClub()
-  const [restored, restoredNotice] = useState(() => draft(storage))
-  const [unavailable, failed] = useState(false)
-  const [dirty, mark] = useState(false)
-  const [s, update] = useState<Score>(
-    restored ||
-      initial || {
-        sets: [
-          [0, 0],
-          [0, 0],
-        ],
-        timed: false,
-        tiebreak: false,
-      },
-  )
-  function set(next: Score) {
-    restoredNotice(undefined)
-    mark(true)
-    update(next)
-    failed(!saveDraft(storage, next))
-  }
-  const err = problemText(scoreError(s))
-  function value(i: number, j: number, v: number) {
-    const next = structuredClone(s)
-    next.sets[i][j] = Math.min(99, Math.max(0, v))
-    set(next)
-  }
-  const common = [
-    ['6–4', 6, 4],
-    ['6–3', 6, 3],
-    ['7–5', 7, 5],
-    ['4–6', 4, 6],
-    ['3–6', 3, 6],
-    ['5–7', 5, 7],
-  ] as const
-  return (
-    <div className="stack score-editor">
-      {restored && (
-        <div className="hint" role="status">
-          {tr('Draft restored on this device')}
-          <button
-            type="button"
-            className="plain"
-            onClick={() => {
-              update(
-                initial ?? {
-                  sets: [
-                    [0, 0],
-                    [0, 0],
-                  ],
-                  timed: false,
-                  tiebreak: false,
-                },
-              )
-              saveDraft(storage)
-              restoredNotice(undefined)
-            }}
-          >
-            {tr('Discard draft')}
-          </button>
-        </div>
-      )}
-      {unavailable && (
-        <p className="error" role="alert">
-          {tr('Keep this screen open. This device could not save your draft.')}
-        </p>
-      )}
-      <div className="teams">
-        {[0, 1].map((t) => (
-          <div key={t}>
-            <Stack profiles g={g} list={slots.slice(t * 2, t * 2 + 2)} size={36} />
-            <b>{<PlayerNames ids={slots.slice(t * 2, t * 2 + 2)} />}</b>
-          </div>
-        ))}
-      </div>
-      {s.sets.map((row, i) => (
-        <div className="set-edit" key={i}>
-          <div className="side-by">
-            <b>{phrase('Set {0}', i + 1)}</b>
-            {i > 0 && i === s.sets.length - 1 && (
-              <button
-                className="plain"
-                type="button"
-                onClick={() => set({ ...s, sets: s.sets.slice(0, -1), tiebreak: false })}
-              >
-                {tr('Remove set')}
-              </button>
-            )}
-          </div>
-          <div className="score-inputs">
-            {row.map((v, j) => (
-              <div key={j}>
-                <button
-                  type="button"
-                  aria-label={tr('Decrease {0} in set {1}', j ? 'B' : 'A', i + 1)}
-                  disabled={!v}
-                  onClick={() => value(i, j, v - 1)}
-                >
-                  −
-                </button>
-                <input
-                  aria-label={tr('Set {0} {1}', i + 1, j ? 'B' : 'A')}
-                  inputMode="numeric"
-                  type="text"
-                  pattern="[0-9]*"
-                  value={v}
-                  onFocus={(e) => e.target.select()}
-                  onChange={(e) => {
-                    const n = e.target.value
-                    if (/^\d{0,2}$/.test(n)) value(i, j, Number(n))
-                  }}
-                />
-                <button
-                  type="button"
-                  aria-label={tr('Increase {0} in set {1}', j ? 'B' : 'A', i + 1)}
-                  onClick={() => value(i, j, v + 1)}
-                >
-                  +
-                </button>
-              </div>
-            ))}
-          </div>
-          {!(s.tiebreak && i === 2) && (
-            <div className="quick-sets">
-              {common.map(([title, a, b]) => (
-                <button
-                  key={title}
-                  type="button"
-                  aria-label={tr('Set {0} {1}', i + 1, title)}
-                  aria-pressed={row[0] === a && row[1] === b}
-                  onClick={() => {
-                    const copy = structuredClone(s)
-                    copy.sets[i] = [a, b]
-                    set(copy)
-                  }}
-                >
-                  {title}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      ))}
-      {s.sets.length < 3 ? (
-        <button
-          type="button"
-          className="btn soft compact"
-          onClick={() => set({ ...s, sets: [...s.sets, [0, 0]] })}
-        >
-          <Plus />
-          {tr('Add set')}
-        </button>
-      ) : (
-        <Toggle on={s.tiebreak} onChange={(v) => set({ ...s, tiebreak: v, timed: false })}>
-          {tr('Match tie-break')}
-          <small>{tr('Third set to 10, win by two.')}</small>
-        </Toggle>
-      )}
-      {!s.tiebreak && (
-        <Toggle on={s.timed} onChange={(v) => set({ ...s, timed: v })}>
-          {tr('Timed finish')}
-          <small>{tr('Count the unfinished final set as it stands.')}</small>
-        </Toggle>
-      )}
-      <div className="hint">{err || tr('Final score · {0}', scoreLine(s))}</div>
-      {storage && dirty && !unavailable && (
-        <small role="status">{tr('Draft saved on this device')}</small>
-      )}
-      <button
-        className="btn primary"
-        type="button"
-        disabled={!!err || busy || slots.length !== 4 || new Set(slots).size !== 4}
-        onClick={() => onSubmit(s)}
-      >
-        {label}
-      </button>
-    </div>
-  )
-}
 export function HistoryPage() {
   const { g, go, move, busy, now, toast, board } = useClub()
   const [tab, setTab] = useState('csv'),
