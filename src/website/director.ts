@@ -134,7 +134,10 @@ function shotFor({ scene, copy, over }: Layer): View {
       ? 6
       : 24
   const from = copy.offsetTop + copy.offsetHeight - over + gap
-  const bar = scene.id === 'top' || scene.id === 'hosting' ? 0 : barHeight()
+  // The front of the court slides under the glass at the bottom. The players stay clear
+  // of it, and the scoreboard's tilt puts one of them right at the front.
+  const under = scene.id === 'match-day' ? 0 : 26
+  const bar = scene.id === 'top' || scene.id === 'hosting' ? 0 : barHeight() - under
   const room = Math.max(110, high - bar - from)
   const need = scene.need ?? (scene.flood ? 19 : 14.5)
   return {

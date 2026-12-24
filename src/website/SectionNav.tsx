@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { tr, useLanguage } from '../language'
 import { SIDEWAYS, useShown } from './director'
 import { useWorld } from './kit'
-import { STOPS } from './scenes'
+import { SCENES, STOPS } from './scenes'
 
 const names = () => [
   tr('Find a night'),
@@ -32,6 +32,7 @@ export function SectionNav({ visit }: { visit: (id: string) => void }) {
   const track = useRef<HTMLOListElement>(null)
   const [fits, setFits] = useState(false)
   const at = STOPS.findIndex((id) => id === shown)
+  const scene = SCENES.find((s) => s.id === shown)
   // One stop early, so the bar is there before the first demo.
   const up = at >= 0 || shown === 'why'
 
@@ -82,7 +83,8 @@ export function SectionNav({ visit }: { visit: (id: string) => void }) {
   return (
     <nav
       ref={bar}
-      className={'rw-nav' + (up ? ' up' : '') + (fits ? ' fits' : '')}
+      className={'rw-nav' + (up ? ' up' : '') + (fits ? ' fits' : '') + (scene?.dark ? ' rw-dark' : '')}
+      data-sky={scene?.sky}
       aria-label={tr('Try a feature')}
       inert={!up}
     >
@@ -93,7 +95,7 @@ export function SectionNav({ visit }: { visit: (id: string) => void }) {
           aria-disabled={at <= 0}
           onClick={() => step(-1)}
         >
-          <ChevronLeft size={26} strokeWidth={3} aria-hidden="true" />
+          <ChevronLeft size={24} strokeWidth={2.5} aria-hidden="true" />
         </button>
         <div className="rw-strip" ref={strip}>
           <ol ref={track}>
@@ -112,7 +114,7 @@ export function SectionNav({ visit }: { visit: (id: string) => void }) {
           aria-disabled={at === STOPS.length - 1}
           onClick={() => step(1)}
         >
-          <ChevronRight size={26} strokeWidth={3} aria-hidden="true" />
+          <ChevronRight size={24} strokeWidth={2.5} aria-hidden="true" />
         </button>
       </div>
       <div

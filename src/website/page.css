@@ -31,7 +31,7 @@
 }
 .rw {
   /* What the bar at the bottom takes, home indicator included. */
-  --bar: calc(66px + max(10px, env(safe-area-inset-bottom)));
+  --bar: calc(61px + max(10px, env(safe-area-inset-bottom)));
   /* Everything lines up on this, from the logo to the footer. Very wide windows
      stop spreading at 2300px. */
   --edge: max(5vw, 50vw - 1150px, 16px, env(safe-area-inset-left), env(safe-area-inset-right));

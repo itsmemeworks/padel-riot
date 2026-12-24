@@ -1,6 +1,10 @@
 /* Where you are in the match. Everything fits on a wide screen. On a phone it's
-   a strip between two arrows, cut off at both sides on purpose. */
+   a strip between two arrows, cut off at both sides on purpose.
+   Glass like the header: a pane in a thin frame, in the colour of the scene. */
 .rw-nav {
+  --on: var(--night);
+  --on-text: var(--chalk);
+  --line: color-mix(in srgb, currentcolor 26%, transparent);
   position: fixed;
   z-index: 5;
   right: 0;
@@ -9,45 +13,69 @@
   width: min(100% - 20px, 560px);
   margin: 0 auto;
   overflow: hidden;
+  border: 2px solid var(--line);
   border-radius: 20px;
-  background: var(--deep);
-  color: var(--chalk);
+  background: var(--sky);
+  color: var(--night);
   visibility: hidden;
   transform: translateY(calc(100% + 40px));
   transition:
     transform 0.5s var(--spring),
+    background-color 0.35s,
+    color 0.4s,
     visibility 0s 0.5s;
+}
+.rw-nav.rw-dark {
+  --on: var(--lime);
+  --on-text: var(--night);
+  color: var(--chalk);
 }
 .rw-nav.up {
   visibility: visible;
   transform: none;
-  transition: transform 0.5s var(--spring);
+  transition:
+    transform 0.5s var(--spring),
+    background-color 0.35s,
+    color 0.4s;
+}
+/* More tint than the header: these labels are smaller than the logo. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .rw-nav {
+    background: color-mix(in srgb, var(--sky) 50%, transparent);
+    -webkit-backdrop-filter: blur(9px) saturate(1.4);
+    backdrop-filter: blur(9px) saturate(1.4);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rw-nav {
+    background: var(--sky);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 .rw-nav-row {
   display: flex;
   align-items: stretch;
 }
 .rw-nav button {
-  position: relative;
-  z-index: 1;
   flex: none;
   display: grid;
   place-items: center;
-  width: 50px;
-  background: var(--raised);
-  color: var(--lime);
+  width: 46px;
+  background: none;
+  color: inherit;
   transition:
     background-color 0.2s,
     color 0.2s;
 }
 .rw .rw-nav button:active {
   transform: none;
-  background: var(--lime);
-  color: var(--night);
+  background: var(--on);
+  color: var(--on-text);
 }
 .rw .rw-nav button[aria-disabled='true'] {
-  background: #141b4d;
-  color: #5c69ad;
+  background: none;
+  color: color-mix(in srgb, currentcolor 35%, transparent);
   cursor: default;
 }
 .rw-strip {
@@ -56,7 +84,7 @@
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  border-inline: 3px solid var(--deep);
+  border-inline: 2px solid var(--line);
 }
 .rw-strip::-webkit-scrollbar {
   display: none;
@@ -64,35 +92,44 @@
 .rw-strip ol {
   position: relative;
   display: flex;
-  gap: 4px;
   width: max-content;
   margin: 0;
-  padding: 6px;
+  padding: 2px 4px;
   list-style: none;
 }
 .rw-strip li {
   flex: none;
-  min-width: 108px;
+  min-width: 100px;
   scroll-snap-align: center;
 }
+/* A slim marker inside a full-size place to tap. */
 .rw-strip a {
+  position: relative;
+  z-index: 0;
   display: grid;
   place-items: center;
   height: 44px;
-  padding: 0 14px;
-  border-radius: 13px;
-  background: #1b245f;
+  padding: 0 16px;
   font-size: 15px;
   font-weight: 700;
   white-space: nowrap;
   transition:
-    background-color 0.2s,
     color 0.2s,
     transform 0.3s var(--spring);
 }
+.rw-strip a::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px 2px;
+  border-radius: 12px;
+  transition: background-color 0.2s;
+}
 .rw .rw-strip a[aria-current] {
-  background: var(--lime);
-  color: var(--night);
+  color: var(--on-text);
+}
+.rw-strip a[aria-current]::before {
+  background: var(--on);
 }
 .rw .rw-strip a:active {
   transform: scale(0.95);
@@ -102,30 +139,29 @@
   box-shadow: none;
 }
 .rw-strip a[aria-current]:focus-visible {
-  outline-color: var(--night);
+  outline-color: var(--on-text);
 }
 /* One piece per stop, filled as you pass it. */
 .rw-progress {
   display: flex;
   gap: 3px;
-  padding: 0 8px 7px;
+  padding: 0 14px 6px;
 }
 .rw-progress i {
   flex: 1;
-  height: 4px;
-  border-radius: 4px;
-  background: #35408a;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--line);
   transition: background-color 0.3s;
 }
 .rw-progress i[data-done] {
-  background: var(--lime);
+  background: currentcolor;
 }
 
 /* Room for all ten: no strip, no arrows, nothing to discover. */
 .rw-nav.fits {
   width: fit-content;
   border-radius: 18px;
-  background: var(--night);
 }
 .fits button,
 .fits .rw-progress {
@@ -135,20 +171,15 @@
   border: 0;
   overflow: visible;
 }
-.fits .rw-strip ol {
-  gap: 2px;
-  padding: 5px;
-}
 .fits .rw-strip li {
   min-width: 0;
 }
 .fits .rw-strip a {
-  padding: 0 13px;
-  background: none;
+  padding: 0 14px;
 }
 @media (hover: hover) {
-  .rw-strip a:not([aria-current]):hover {
-    background: var(--raised);
+  .rw-strip a:not([aria-current]):hover::before {
+    background: color-mix(in srgb, currentcolor 14%, transparent);
   }
 }
 @media (max-width: 359px) {
@@ -156,7 +187,7 @@
     width: 44px;
   }
   .rw-strip li {
-    min-width: 88px;
+    min-width: 84px;
   }
 }
 /* A phone on its side: under the court, so the words keep their half. */
