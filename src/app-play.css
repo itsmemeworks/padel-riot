@@ -851,3 +851,35 @@
   display: flex;
   align-items: center;
 }
+
+.desktop-results,
+.chat-match {
+  display: none;
+}
+@media (min-width: 901px) {
+  .desktop-results {
+    display: block;
+    margin-top: var(--space-panel);
+  }
+  .desktop-results .list-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .chat-match {
+    display: grid;
+    gap: var(--space-panel);
+  }
+  .chat-match .rsvp {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+  .chat-match .rsvp .btn {
+    flex: 1 1 auto;
+  }
+}
+@media (min-width: 901px) and (max-width: 1160px) {
+  .desktop-results .list-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
