@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { players } from './match-players'
 
 // Measure the controls themselves. A large icon or two overlapping hit areas
 // must not fool the check into reporting a usable row.
@@ -93,5 +94,57 @@ test('homepage controls and narrow rivalry grids keep the same tap area', async 
         .waitFor()
       await targets(page, route + ' ' + width)
     }
+  }
+})
+
+test('C5 NEW-02 · the comma hugs a short name and every player keeps a separate tap target', async ({
+  page,
+  browser,
+}) => {
+  const s = await players(browser, page, 5)
+  try {
+    const { game } = await s.act(0, { type: 'book', booking: s.booking })
+    for (const [i, name] of ['Lex', 'Zoe', 'Cam', 'Sky'].entries()) {
+      await s.act(i + 1, { type: 'profile', name, alias: '' })
+      await s.act(i + 1, { type: 'answer', game: game!, yes: true })
+    }
+    await s.act(0, { type: 'answer', game: game!, yes: false })
+    await s.via(0, 'match/' + game)
+    const line = page.locator('.choice-block b').filter({ hasText: 'Sky' })
+    await expect(line).toHaveText('Sky, Cam, Zoe, Lex')
+    await line.scrollIntoViewIfNeeded()
+    const gaps = await line.evaluate(async (node) => {
+      await document.fonts.ready
+      const labels = node.querySelectorAll('.player-label')
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+      const widths = []
+      while (walker.nextNode()) {
+        const offset = walker.currentNode.textContent?.indexOf(',') ?? -1
+        if (offset < 0) continue
+        const r = new Range()
+        r.setStart(walker.currentNode, offset)
+        r.setEnd(walker.currentNode, offset + 1)
+        widths.push(r.getBoundingClientRect().left - labels[widths.length].getBoundingClientRect().right)
+      }
+      return widths
+    })
+    expect(
+      await line
+        .locator('.player-label')
+        .evaluateAll(
+          (links) => new Set(links.map((l) => Math.round(l.getBoundingClientRect().top))).size,
+        ),
+    ).toBe(1)
+    expect(gaps).toHaveLength(3)
+    for (const gap of gaps) expect(Math.abs(gap)).toBeLessThan(2)
+    for (const name of ['Sky', 'Cam', 'Zoe', 'Lex']) {
+      const chip = line.getByRole('button', { name, exact: true })
+      await expect(chip).toBeVisible()
+      const bounds = await chip.boundingBox()
+      expect(bounds!.height).toBeGreaterThanOrEqual(44)
+      expect(bounds!.width).toBeGreaterThanOrEqual(44)
+    }
+  } finally {
+    await s.cleanup()
   }
 })

@@ -1,4 +1,4 @@
-import { useContext, Fragment, type ReactNode } from 'react'
+import { useContext, type ReactNode } from 'react'
 import { type Group, type ID, name, player } from './display'
 import { Session } from './context'
 import { Avatar } from './ui'
@@ -26,6 +26,7 @@ export function PlayerLink({
   faceOnly = false,
   className = '',
   showForm = false,
+  separator = '',
 }: {
   id: ID
   group?: Group
@@ -35,18 +36,32 @@ export function PlayerLink({
   faceOnly?: boolean
   className?: string
   showForm?: boolean
+  separator?: string
 }) {
   const session = useContext(Session)
   const g = group ?? session?.g
-  if (!g) return <>{children}</>
+  if (!g)
+    return (
+      <>
+        {children}
+        {separator}
+      </>
+    )
   const p = player(g, id)
-  if (!p) return <>{children ?? name(g, id)}</>
+  if (!p)
+    return (
+      <>
+        {children ?? name(g, id)}
+        {separator}
+      </>
+    )
   // The public examples have a roster but no real squad session.
   if (!session || session.g.id !== g.id)
     return (
       <>
         {size > 0 && <Avatar size={size} p={p} />}
         {children ?? (!faceOnly && p.name)}
+        {separator}
       </>
     )
   const form = showForm ? record(session.games, id).form : undefined
@@ -75,6 +90,11 @@ export function PlayerLink({
           {!faceOnly && <AdminMark id={id} />}
         </>
       )}
+      {separator && (
+        <span className="person-separator" aria-hidden="true">
+          {separator}
+        </span>
+      )}
     </button>
   )
 }
@@ -93,10 +113,13 @@ export function PlayerNames({
   return (
     <>
       {ids.map((id, i) => (
-        <Fragment key={id}>
-          {i > 0 && separator}
-          <PlayerLink id={id} group={group} size={size} />
-        </Fragment>
+        <PlayerLink
+          key={id}
+          id={id}
+          group={group}
+          size={size}
+          separator={i < ids.length - 1 ? separator : ''}
+        />
       ))}
     </>
   )

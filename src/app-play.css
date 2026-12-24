@@ -158,6 +158,14 @@
   padding: var(--space-lg);
   --ring: var(--panel);
 }
+.lineup-names {
+  flex-wrap: wrap;
+  row-gap: var(--space-xs);
+}
+.lineup-names > b {
+  min-width: 0;
+  max-width: 100%;
+}
 .app .pair-choice .match-target {
   display: flex;
   align-items: center;

@@ -193,7 +193,7 @@ export function LockFour({ m, nudge }: { m: Game; nudge: ReactNode }) {
             </p>
           ) : mode === 'rotation' || yes.length === 4 ? (
             <div className="choice-block stack">
-              <div className="flex">
+              <div className="flex lineup-names">
                 <Stack profiles g={g} list={option.four} size={37} />
                 <b>
                   <PlayerNames ids={option.four} separator=", " />
@@ -299,7 +299,7 @@ export function Pair({ m }: { m: Game }) {
         <Lock />
         {tr('Four locked')}
       </h2>
-      <div className="flex">
+      <div className="flex lineup-names">
         <Stack profiles g={g} list={m.slots} />
         <b>
           <PlayerNames ids={m.slots} separator=", " />
