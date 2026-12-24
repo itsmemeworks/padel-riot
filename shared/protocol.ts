@@ -29,6 +29,7 @@ export type InvitePreview = {
 }
 export type Reply = {
   invitation?: InvitePreview
+  recoveryPreview?: { player: string; squad: string }
   update?: import('./release.js').Update
   storage?: StoragePreview
   board?: Board
@@ -80,12 +81,15 @@ export function parseSecret(input: string): DeepLink | undefined {
 // An automatic link preview never presents the joining credential. This
 // value cannot be used to submit a request, recover access or link a device.
 export const previewTag = 'padel-riot/invite-preview/v1/'
-export async function invitationProof(token: string) {
+export const recoveryTag = 'padel-riot/recovery-preview/v1/'
+export const invitationProof = (token: string) => previewProof(previewTag, token)
+export const recoveryProof = (token: string) => previewProof(recoveryTag, token)
+async function previewProof(tag: string, token: string) {
   const digest = async (text: string) =>
     btoa(
       String.fromCharCode(
         ...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))),
       ),
     )
-  return digest(previewTag + (await digest(token)))
+  return digest(tag + (await digest(token)))
 }

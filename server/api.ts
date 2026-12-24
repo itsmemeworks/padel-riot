@@ -57,7 +57,7 @@ import { change, dropPost, notify, message, boardFor, freeName } from '../shared
 import { nickname, createInput, move, id } from '../shared/schema.js'
 import { shareBooking, verifyBookingDate } from '../shared/import.js'
 import { record, prepareCounts, type Sample, type Sender, type Category } from './usage.js'
-import { previewTag, type Reply } from '../shared/protocol.js'
+import { previewTag, recoveryTag, type Reply } from '../shared/protocol.js'
 
 export type NativeSubscription = { platform: 'iOS' | 'Android'; token: string; language?: string }
 type Device = {
@@ -209,6 +209,13 @@ const input = z.discriminatedUnion('op', [
     .strict(),
   z.object({ op: z.literal('join'), ...base, token, name: nickname }).strict(),
   z.object({ op: z.literal('device'), ...base, token }).strict(),
+  z
+    .object({
+      op: z.literal('previewRecovery'),
+      ...base,
+      proof: z.string().regex(/^[A-Za-z0-9+/]{43}=$/),
+    })
+    .strict(),
   z.object({ op: z.literal('recover'), ...base, token }).strict(),
   z.object({ op: z.literal('savedRecovery'), ...base, stamp: uuid }).strict(),
   z.object({ op: z.literal('reconnect'), ...base, player: id, cancel: z.boolean().optional() }).strict(),
@@ -398,6 +405,20 @@ function device(s: State, hash: string) {
 }
 function allowed(key: Credential | undefined, hash: string, now: number) {
   return key && key.until > now && compare(key.hash, hash)
+}
+// One list of active credentials for both the non-consuming preview and
+// final recovery. A host reset follows its owner, never a new organiser.
+function recoveryKeys(s: State, rt: Runtime, at: number) {
+  const owner = s.group.owner
+  const list: { id: ID; key: string; reconnect?: true }[] = []
+  if (s.recovery) list.push({ id: owner, key: s.recovery })
+  const reset = s.organiserReset
+  if (!rt.publicBeta && reset?.player === owner && reset.until > at)
+    list.push({ id: owner, key: reset.hash, reconnect: true })
+  for (const [id, link] of Object.entries(s.reconnect ?? {}))
+    if (id !== owner && link.until > at) list.push({ id, key: link.hash, reconnect: true })
+  for (const [id, key] of Object.entries(s.memberKeys ?? {})) if (id !== owner) list.push({ id, key })
+  return list
 }
 function snapshot(
   s: State,
@@ -834,7 +855,7 @@ function erasePlayer(g: Group, me: ID, nick: string, at: number) {
 async function update(
   req: Request,
   rt: Runtime,
-  a: Exclude<Op, { op: 'create' | 'verifySetup' | 'previewInvite' }>,
+  a: Exclude<Op, { op: 'create' | 'verifySetup' | 'previewInvite' | 'previewRecovery' }>,
   current: string,
   at: number,
 ) {
@@ -915,24 +936,10 @@ async function update(
       } else {
         const recovery = a.op === 'recover'
         const linked = Object.values(s.links || {}).find((l) => allowed(l, proof, at))?.player
-        // A host-issued link is tied to the current owner. A member link
-        // cannot become an organiser credential after a role change.
-        const reconnect =
-          recovery &&
-          (!rt.publicBeta && s.organiserReset?.player === g.owner && allowed(s.organiserReset, proof, at)
-            ? g.owner
-            : Object.entries(s.reconnect ?? {}).find(
-                ([id, link]) => id !== g.owner && allowed(link, proof, at),
-              )?.[0])
-        const recoverId =
-          reconnect ||
-          (recovery &&
-            (compare(s.recovery, proof)
-              ? g.owner
-              : Object.entries(s.memberKeys ?? {}).find(
-                  ([pid, key]) => pid !== g.owner && compare(key, proof),
-                )?.[0]))
-        const me = recovery ? recoverId : linked
+        const credential = recovery
+          ? recoveryKeys(s, rt, at).find((c) => compare(c.key, proof))
+          : undefined
+        const me = recovery ? credential?.id : linked
         requireOK(me && (!d || d.player === me) && player(g, me) && !player(g, me)?.retired, ACCESS)
         if (recovery) {
           s.devices = s.devices.filter((other) => other.player !== me)
@@ -962,7 +969,7 @@ async function update(
         )
         if (s.links) delete s.links[me]
         s.devices.push({ id: uid(), label: label(req), created: at, hash, player: me })
-        if (reconnect)
+        if (credential?.reconnect)
           notify(g, 'Member reconnected', message('{0} is back on a new device.', name(g, me)), at)
         else
           notify(
@@ -1810,6 +1817,7 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       'verifySetup',
       'create',
       'previewInvite',
+      'previewRecovery',
       'join',
       'device',
       'recover',
@@ -1824,6 +1832,23 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       requireOK(rt.singleInstall, 'Use a private setup link on this host.')
       await verifySetup(rt, a.setup)
       return json({ verified: true })
+    }
+    if (a.op === 'previewRecovery') {
+      const row = await rt.store.read(a.group)
+      const state = row && read(row.body, at)
+      requireOK(state?.group, ACCESS)
+      const proofs = await Promise.all(
+        recoveryKeys(state, rt, at).map(async (c) => ({
+          id: c.id,
+          proof: await digest(recoveryTag + c.key),
+        })),
+      )
+      const id = proofs.find((c) => compare(c.proof, a.proof))?.id
+      const key = all.get(a.group)
+      const signed = key && device(state, await sessionHash(rt, key))
+      const target = id && player(state.group, id)
+      requireOK(target && !target.retired && (!signed || signed.player === id), ACCESS)
+      return json({ recoveryPreview: { squad: state.group.name, player: target.name } })
     }
     if (a.op === 'previewInvite') {
       const row = await rt.store.read(a.group)
