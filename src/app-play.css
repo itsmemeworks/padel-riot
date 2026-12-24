@@ -779,3 +779,60 @@
   border-top: 1px solid var(--edge);
   padding-top: var(--space-sm);
 }
+
+.match-stage > .stack {
+  min-width: 0;
+}
+.match-fold.card {
+  padding-block: var(--space-xs);
+}
+.match-fold > summary,
+.match-stage .nudge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-inline);
+  min-height: 44px;
+}
+.match-fold > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.match-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.match-fold > summary > b {
+  flex: 1;
+}
+.match-fold > summary > svg {
+  color: var(--accent);
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+}
+.match-fold > summary > svg:last-child {
+  color: var(--low);
+}
+.match-fold[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.match-fold > summary:hover b {
+  color: var(--accent);
+}
+.match-fold > .stack {
+  padding-block: var(--space-md);
+}
+.match-stage .nudge {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.match-stage .nudge span {
+  color: var(--muted);
+}
+.match-stage .nudge textarea {
+  flex-basis: 100%;
+}
+.match-stage .reserve-rules > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}

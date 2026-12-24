@@ -1,0 +1,245 @@
+import { MessageTools, Quote, QuickCalls, messageText } from './ThreadTools'
+import { MatchConversation } from './ChatEntry'
+import { PlayerLink } from './PlayerLink'
+import { tr, phrase } from './language'
+import { useEffect, useState, useRef } from 'react'
+import { Lock, Send, Trash2 } from 'lucide-react'
+import { clockLabel, names, pretty, startLabel, type Game, localTime } from './display.js'
+import { PostFlag } from './Safety'
+import { Page } from './Club'
+import { useClub } from './context'
+import { Stack } from './ui.js'
+import { matchDate } from './MatchAudit'
+import { ReactionBar } from './Match'
+function Post({
+  m,
+  post,
+  reply,
+  open,
+  toggle,
+}: {
+  m: Game
+  post: NonNullable<Game['messages']>[number]
+  reply: () => void
+  open: boolean
+  toggle: (closeOnly?: boolean) => void
+}) {
+  const { me, admin, g, move } = useClub()
+  const readers = Object.keys(m.seen || {}).filter((id) => id !== me && m.seen![id] === post.id)
+  return (
+    <article
+      tabIndex={-1}
+      id={'post-' + post.id}
+      className={'post ' + (post.by === me ? 'my-post' : '')}
+    >
+      <PlayerLink className="chat-avatar" id={post.by} size={35} faceOnly />
+      <div>
+        <div className="chat-author">
+          <b>
+            <PlayerLink id={post.by} />
+          </b>
+          <small title={matchDate(post.at, m.timeZone)}>{clockLabel(post.at, m.timeZone)}</small>
+          {!!readers.length && (
+            <span title={tr('Seen by {0}', names(g, readers, ', '))}>
+              <Stack profiles g={g} size={24} list={readers} />
+            </span>
+          )}
+          <PostFlag by={post.by} id={post.id} m={m} />
+          {(admin || post.by === me) && (
+            <button
+              aria-label={tr('Remove message')}
+              className="chat-erase"
+              onClick={() => {
+                if (confirm(tr('Remove this message for the squad?')))
+                  void move({ type: 'erase', game: m.id, message: post.id })
+              }}
+            >
+              <Trash2 size={15} />
+            </button>
+          )}
+        </div>
+        <div className="bubble">
+          {post.replyTo !== undefined && <Quote m={m} id={post.replyTo} />}
+          <span>{messageText(g, post)}</span>
+        </div>
+        <MessageTools post={post} m={m} open={open} toggle={toggle} reply={reply} />
+      </div>
+    </article>
+  )
+}
+export function MatchChat({ m, review }: { m: Game; review?: string }) {
+  const { g, go } = useClub()
+  if (!g.settings.chat)
+    return (
+      <Page
+        title={pretty(m.day)}
+        subtitle={startLabel(m)}
+        action={
+          <button className="btn soft compact" onClick={() => go('match/' + m.id)}>
+            {tr('View match')}
+          </button>
+        }
+      >
+        <div className="narrow">
+          <MatchConversation m={m} />
+        </div>
+      </Page>
+    )
+  return <Thread m={m} review={review} />
+}
+function Thread({ m, review }: { m: Game; review?: string }) {
+  const { me, g, move, busy, go } = useClub()
+  const [text, set] = useState('')
+  const [reply, setReply] = useState<string>()
+  const [palette, setPalette] = useState<string>()
+  const composer = useRef<HTMLInputElement>(null)
+  const list = m.messages || [],
+    last = list.at(-1)
+  const listEl = useRef<HTMLDivElement>(null),
+    scrollDown = useRef(true)
+  useEffect(() => {
+    const box = listEl.current
+    if (!box || !last) return
+    const target = review && box.querySelector('.reported')
+    if (target) target.scrollIntoView({ block: 'center' })
+    else if (scrollDown.current || last.by === me) box.scrollTop = box.scrollHeight
+  }, [last?.id, review])
+  useEffect(() => {
+    const box = listEl.current
+    if (!box || !last || m.seen?.[me] === last.id) return
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const check = () => {
+      clearTimeout(timer)
+      const end = box.lastElementChild?.getBoundingClientRect()
+      if (
+        !document.hidden &&
+        !busy &&
+        end &&
+        end.bottom <= Math.min(box.getBoundingClientRect().bottom, window.innerHeight) + 2 &&
+        end.bottom > 0
+      )
+        timer = setTimeout(() => {
+          void move({ type: 'seen', game: m.id, message: last.id })
+        }, 550)
+    }
+    check()
+    box.addEventListener('scroll', check)
+    window.addEventListener('scroll', check)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      clearTimeout(timer)
+      box.removeEventListener('scroll', check)
+      window.removeEventListener('scroll', check)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [last?.id, me, busy, m.seen?.[me]])
+  return (
+    <Page
+      title={tr('Match chat')}
+      subtitle={pretty(m.day) + ' · ' + startLabel(m)}
+      action={
+        <button className="btn soft compact" onClick={() => go('match/' + m.id)}>
+          {tr('View match')}
+        </button>
+      }
+    >
+      <div className="split">
+        <section className="card thread">
+          <div
+            className="convo"
+            ref={listEl}
+            onScroll={(e) => {
+              const el = e.currentTarget
+              scrollDown.current = el.scrollTop + el.clientHeight >= el.scrollHeight - 50
+            }}
+          >
+            {!list.length && <p>{tr('Who’s bringing the balls?')}</p>}
+            {review && !list.some((p) => p.id === review) && (
+              <p>{tr('This message is no longer available.')}</p>
+            )}
+            {list.map((post, i) => (
+              <div key={post.id} className={post.id === review ? 'reported' : ''}>
+                {(!i ||
+                  localTime(post.at, m.timeZone).day !== localTime(list[i - 1].at, m.timeZone).day) && (
+                  <div className="chat-day">{pretty(localTime(post.at, m.timeZone).day)}</div>
+                )}
+                <Post
+                  post={post}
+                  m={m}
+                  open={palette === post.id}
+                  toggle={(closeOnly) =>
+                    setPalette((current) =>
+                      current === post.id ? undefined : closeOnly ? current : post.id,
+                    )
+                  }
+                  reply={() => {
+                    setPalette(undefined)
+                    setReply(post.id)
+                    composer.current?.focus()
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+          <form
+            className="compose"
+            onSubmit={async (e) => {
+              e.preventDefault()
+              if (
+                !busy &&
+                text.trim() &&
+                (await move({
+                  type: 'post',
+                  game: m.id,
+                  text: text.trim(),
+                  ...(reply ? { replyTo: reply } : {}),
+                }))
+              ) {
+                set((v) => (v === text ? '' : v))
+                setReply((v) => (v === reply ? undefined : v))
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setReply(undefined)
+            }}
+          >
+            {reply && <Quote m={m} id={reply} close={() => setReply(undefined)} />}
+            <QuickCalls
+              room={300 - (text.trimEnd().length ? text.trimEnd().length + 1 : 0)}
+              choose={(s) => {
+                set((v) => [v.trimEnd(), s].filter(Boolean).join(' '))
+                composer.current?.focus()
+              }}
+            />
+            <input
+              ref={composer}
+              autoComplete="off"
+              aria-label={tr('Message')}
+              placeholder={tr('Message the squad…')}
+              maxLength={300}
+              value={text}
+              onChange={(e) => set(e.target.value)}
+            />
+            <button
+              className="icon-btn"
+              aria-label={tr('Send message')}
+              disabled={busy || !text.trim() || (!!reply && !list.some((p) => p.id === reply))}
+            >
+              <Send />
+            </button>
+          </form>
+        </section>
+        <aside className="stack">
+          <ReactionBar m={m} />
+          <div className="hint">
+            <Lock />
+            {phrase(
+              'Everyone in {0} can see this chat. Small photos show who’s caught up. The last 60 messages are kept.',
+              g.name,
+            )}
+          </div>
+        </aside>
+      </div>
+    </Page>
+  )
+}
