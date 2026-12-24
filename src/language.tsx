@@ -87,7 +87,13 @@ export function resetTitle() {
   document.title = defaultTitle()
 }
 let limited = false
-export const needsDictionary = () => limited
+export const useNeedsDictionary = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => limited,
+    () => false,
+  )
+const onInvitation = () => !standalone && location.hash.startsWith('#join/')
 
 // The first route after an invitation waits for its own copy. A language
 // chosen while the download is in flight always takes precedence.
@@ -98,11 +104,25 @@ export async function completeLanguage() {
   if (lang === current) {
     words = all
     limited = false
+    for (const render of subscribers) render()
   }
 }
-async function changeLanguage(next: Language, remember = true, brief = false) {
+async function changeLanguage(next: Language, remember = true) {
   const token = ++revision
-  const nextWords = await loadWords(next, brief)
+  let brief = onInvitation()
+  let nextWords: Words
+  try {
+    nextWords = await loadWords(next, brief)
+    // A friend can leave the invite while the new language is in flight.
+    if (token === revision && brief && !onInvitation()) {
+      brief = false
+      nextWords = await loadWords(next)
+    }
+  } catch (error) {
+    // A failed, superseded choice must not mark the active language as broken.
+    if (token === revision) throw error
+    return
+  }
   if (token !== revision) return
   const prevTitle = defaultTitle()
   current = next
@@ -147,7 +167,7 @@ export function previewLanguage(lang: 'en' | 'es', copy: Words) {
 }
 export async function prepareLanguage() {
   try {
-    await changeLanguage(initialLanguage(), false, !standalone && location.hash.startsWith('#join/'))
+    await changeLanguage(initialLanguage(), false)
   } catch {
     await changeLanguage('en', false)
   }

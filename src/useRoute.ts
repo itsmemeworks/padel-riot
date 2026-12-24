@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useLanguage, needsDictionary, completeLanguage } from './language'
+import { useLanguage, useNeedsDictionary, completeLanguage } from './language'
 import { followFragment, routeEvent } from './navigation'
 
 // Keep back/forward navigation and secret handling identical in both apps.
 export function useRoute(defaultRoute: string, allow?: (path: string) => boolean) {
   // Re-render the route without remounting a form, replay or demo session.
-  useLanguage()
+  const lang = useLanguage()
   // A cold link should never show the marketing page while the app loads.
   const [route, set] = useState(() =>
     typeof document !== 'undefined' && (!!defaultRoute || !!location.hash) ? 'opening' : '',
@@ -45,24 +45,18 @@ export function useRoute(defaultRoute: string, allow?: (path: string) => boolean
       window.removeEventListener('hashchange', onHash)
     }
   }, [defaultRoute, allow])
-  const [complete, ready] = useState(() => !needsDictionary())
   const [failure, fail] = useState<Error>()
-  const wait = !complete && route !== 'opening' && !route.startsWith('join/')
+  const wait = useNeedsDictionary() && route !== 'opening' && !route.startsWith('join/')
   useEffect(() => {
     if (!wait) return
     let active = true
-    completeLanguage().then(
-      () => {
-        if (active) ready(true)
-      },
-      (error) => {
-        if (active) fail(error)
-      },
-    )
+    completeLanguage().catch((error) => {
+      if (active) fail(error)
+    })
     return () => {
       active = false
     }
-  }, [wait])
+  }, [wait, lang])
   if (failure) throw failure
   return wait ? 'opening' : route
 }
