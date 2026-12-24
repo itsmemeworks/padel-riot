@@ -6,6 +6,8 @@
   overflow-wrap: anywhere;
 }
 .app-loader {
+  background: var(--blue);
+  color: var(--color-chalk);
   display: grid;
   place-items: center;
 }

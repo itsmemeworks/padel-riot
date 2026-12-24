@@ -571,7 +571,7 @@
 .quick-icons button[aria-pressed='true'],
 .quick-calls button[aria-pressed='true'],
 .app .compose .compose-tools[aria-expanded='true'] {
-  background: color-mix(in srgb, var(--pop) 13%, var(--surface));
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
   color: var(--pop);
   box-shadow: var(--shadow-inner) currentColor;
 }

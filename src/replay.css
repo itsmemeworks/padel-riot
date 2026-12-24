@@ -153,7 +153,10 @@
   gap: calc(var(--space-xs) * 1.25);
 }
 .spot-form .hot-run {
-  color: var(--lime);
+  color: var(--ink);
+  background: var(--hot);
+  border-radius: var(--radius-sm);
+  padding: var(--space-xs) var(--space-inline);
 }
 .spot-form .form-dots span {
   width: clamp(17px, 5.4cqw, 30px);
@@ -167,8 +170,8 @@
   color: var(--chart-form-dots-text);
 }
 .spot-form .form-dots .f-W {
-  background: var(--chart-f-w-fill);
-  color: var(--chart-f-w-text);
+  background: var(--hot);
+  color: var(--ink);
 }
 .spot-form .form-dots .f-L {
   background: var(--chart-f-l-fill);

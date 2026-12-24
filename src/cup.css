@@ -203,7 +203,7 @@
   background: var(--surface);
 }
 .cup-score .cup-sets .won {
-  background: color-mix(in srgb, var(--pop) 12%, var(--panel));
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
   color: var(--pop);
 }
 .cup-actions {
@@ -357,7 +357,7 @@
   align-items: center;
   gap: var(--space-block);
   margin-bottom: calc(var(--space-xs) * 4.25);
-  background: color-mix(in srgb, var(--pop) 9%, var(--surface));
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
   border-radius: calc(var(--radius-xs) * 3.75);
   padding: var(--space-row) var(--space-lg);
   animation: cup-roll-in 0.33s ease both;

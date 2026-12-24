@@ -23,7 +23,7 @@
   --ink: var(--color-ink);
   --lime: var(--color-ball);
   --blue: var(--color-court);
-  --lilac: var(--color-violet);
+  --lilac: var(--color-lilac);
   --pop: var(--color-ball);
   --hot: var(--color-orange);
   --positive: var(--color-win);
@@ -377,8 +377,8 @@ small {
   border-radius: calc(var(--radius-xs) * 1.25);
 }
 .f-W {
-  background: var(--control-f-w-fill-a35);
-  color: var(--positive);
+  background: var(--hot);
+  color: var(--ink);
 }
 .f-L {
   background: var(--control-f-l-fill-a35);

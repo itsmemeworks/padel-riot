@@ -81,7 +81,7 @@
 }
 .my-calls .call-line b[data-points='3'] {
   color: var(--pop);
-  background: color-mix(in srgb, var(--pop) 13%, transparent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
 }
 .my-calls .plain {
   justify-content: center;

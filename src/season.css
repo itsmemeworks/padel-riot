@@ -1222,7 +1222,7 @@
 }
 .profile-standouts > div > b {
   font-size: max(var(--type-floor), calc(var(--type-body) * 0.85));
-  color: var(--kit-focus);
+  color: var(--accent);
 }
 .profile-standouts .person-link {
   display: flex;

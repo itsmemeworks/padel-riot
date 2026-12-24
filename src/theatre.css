@@ -9,9 +9,9 @@ html:has(.arena-overlay) {
   --edge: var(--color-white-a85);
   --muted: var(--draw-arena-overlay-muted);
   --ink: var(--draw-arena-overlay-ink);
-  --fg: var(--color-white);
+  --fg: var(--color-chalk);
   --ring: var(--draw-arena-overlay-ring);
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .arena-overlay {
   position: fixed;
@@ -289,7 +289,7 @@ html:has(.arena-overlay) {
   font-weight: 730;
   padding: 0.28em 0.7em;
   border-radius: 1em;
-  color: var(--color-white);
+  color: var(--color-chalk);
   background: var(--draw-bib-fill);
   max-width: 175%;
   white-space: nowrap;
@@ -671,7 +671,7 @@ html:has(.arena-overlay) {
     0 0.9cqmin 2.3cqmin var(--draw-avatar-shadow5-a92);
 }
 .team-block small {
-  color: var(--color-white);
+  color: var(--color-chalk);
   font-size: max(var(--type-floor), min(1.4cqw, 2.2cqh));
   font-weight: 640;
   background: var(--draw-team-block-fill4-a64);
@@ -810,7 +810,7 @@ html:has(.arena-overlay) {
   height: 46px;
   min-width: 46px;
   padding: 0 var(--space-inline);
-  color: var(--color-white);
+  color: var(--color-chalk);
   gap: var(--space-md);
   font-weight: 690;
   font-size: max(var(--type-floor), var(--type-label));
@@ -1096,11 +1096,11 @@ html:has(.arena-overlay) {
   font-weight: 670;
 }
 .draw-switch button[aria-pressed='true'] {
-  color: var(--color-white);
+  color: var(--color-chalk);
   background: var(--draw-draw-switch-fill2);
 }
 .draw-switch button:hover {
-  color: var(--color-white);
+  color: var(--color-chalk);
 }
 .one-shot {
   display: flex;
@@ -1180,7 +1180,7 @@ html:has(.arena-overlay) {
 }
 .film-watch span {
   background: var(--draw-film-watch-fill-a184);
-  color: var(--color-white);
+  color: var(--color-chalk);
   display: grid;
   place-items: center;
   border: 1px solid var(--color-white-a120);
