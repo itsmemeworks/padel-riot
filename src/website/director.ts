@@ -105,12 +105,18 @@ const barHeight = () => {
 function besides(scene: Scene, copy: HTMLElement | null): View {
   if (scene.flow || scene.pane || !copy) return scene.beside
   let words = 0
-  for (const el of copy.children) {
-    // Headings may lean out over the court a little.
-    const lean = el.classList.contains('rw-title') ? -0.045 * wide : 0.022 * wide
-    words = Math.max(words, el.getBoundingClientRect().right + lean)
+  const right = (el: Element, lean: number) => {
+    words = Math.max(words, el.getBoundingClientRect().right + lean * wide)
   }
-  const bar = scene.id === 'top' || scene.id === 'hosting' ? 0.04 * high : barHeight() + 10
+  for (const el of copy.children) {
+    // Headings may lean out over the court a little. The first line of the
+    // opening one stands clear above it, so only the next line has to fit.
+    if (!el.classList.contains('rw-title')) right(el, 0.022)
+    else if (scene.id !== 'top') right(el, -0.045)
+    else [...el.children].forEach((line, i) => right(line, i ? 0.015 : -0.065))
+  }
+  const bar =
+    scene.id === 'top' ? 0.08 * high + 56 : scene.id === 'hosting' ? 0.04 * high : barHeight() + 10
   // Captions stand on top of the five courts.
   const head = (sideways ? 58 : 84) + (scene.away ? 50 : 0)
   return frameCourts(
@@ -137,7 +143,8 @@ function shotFor({ scene, copy, over }: Layer): View {
   // The front of the court slides under the glass at the bottom. The players stay clear
   // of it, and the scoreboard's tilt puts one of them right at the front.
   const under = scene.id === 'match-day' ? 0 : 26
-  const bar = scene.id === 'top' || scene.id === 'hosting' ? 0 : barHeight() - under
+  // The hero keeps a line of news under its court.
+  const bar = scene.id === 'top' ? 62 : scene.id === 'hosting' ? 0 : barHeight() - under
   const room = Math.max(110, high - bar - from)
   const need = scene.need ?? (scene.flood ? 19 : 14.5)
   return {

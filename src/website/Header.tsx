@@ -105,6 +105,7 @@ export function Header({ menuOpen }: { menuOpen: boolean }) {
     <header
       className={'rw-header' + (dark ? ' rw-dark' : '') + (solid ? ' rw-solid' : '')}
       data-sky={SCENES.find((s) => s.id === shown)?.sky}
+      data-scene-now={shown}
     >
       <div className="rw-bar public-nav">
         <a className="rw-brand" href="#top" aria-label={tr('Padel Riot home')}>

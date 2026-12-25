@@ -138,7 +138,7 @@ test('every language fits a phone, tablet and desktop using only local web asset
       for (const code of Object.keys(languages)) {
         await speak(page, code)
         await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + code + '(-|$)', 'i'))
-        const key = route === 'top' ? 'Mine! Yours!' : 'Home'
+        const key = route === 'top' ? 'padel league.' : 'Home'
         const label = labels.get(code)?.[key] ?? key
         await expect(
           page.locator(route === 'top' ? 'h1' : '.tab-bar [aria-current=page]').first(),

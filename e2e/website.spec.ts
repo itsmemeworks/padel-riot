@@ -271,11 +271,11 @@ test('Spanish previews work without JavaScript and the playable demo only loads 
 }) => {
   const raw = await readFile(new URL('es/index.html', folder), 'utf8')
   expect(raw).toContain('<html lang="es">')
-  expect(raw).toContain('<title>Padel Riot · Una liga de pádel entre amigos</title>')
-  expect(raw).toContain('property="og:description" content="Sortea las parejas')
+  expect(raw).toContain('<title>Padel Riot · Tu propia liga de pádel</title>')
+  expect(raw).toContain('property="og:description" content="La app que junta a tu grupo en la pista')
   expect(raw).toContain('property="og:image" content="' + website + 'share-es.jpg"')
   expect(raw).toContain('hreflang="en" href="' + website + '"')
-  expect(raw).toContain('¡Mía! ¡Tuya!')
+  expect(raw).toContain('Tu propia')
   expect(raw).toContain('https://cloud.padelriot.app/?lang=es#create')
   const errors = await staticSite(page)
   const modules: string[] = []
@@ -288,11 +288,11 @@ test('Spanish previews work without JavaScript and the playable demo only loads 
     'href',
     'https://cloud.padelriot.app/?lang=es#create',
   )
-  await expect(page.locator('h1').first()).toContainText('¡Mía! ¡Tuya!')
+  await expect(page.locator('h1').first()).toContainText('liga de pádel')
   expect(modules.some((v) => v.includes('/Demo-'))).toBe(false)
   expect(modules.some((v) => v.includes('/es-'))).toBe(true)
   expect(modules.some((v) => /\/(?:fr|de|it|pt|da|sv|nl|fi)-/.test(v))).toBe(false)
-  await page.locator('[data-scene=top] a[href="#demo"]').click()
+  await page.locator('.rw-foot-links a[href="#demo"]').click()
   await expect(page.getByRole('heading', { name: /Jugamos, Maya/ })).toBeVisible()
   expect(modules.some((v) => v.includes('/Demo-'))).toBe(true)
   expect(errors).toEqual([])

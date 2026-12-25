@@ -137,11 +137,7 @@ export function AnyCourt() {
     <Scene id="any-court">
       <div className="rw-copy">
         <Title id="any-court" text={tr('Any court. Any app. One table.')} em={5} />
-        <p>
-          {tr(
-            'Playtomic is great for a court, or a game with three strangers who all say they’re intermediate. This is for the mates you play with every week, wherever you booked it.',
-          )}
-        </p>
+        <p>{tr('Keep booking on Playtomic, or anywhere else. Bring the match here.')}</p>
         <div className="rw-box">
           <div className="rw-ways" role="group" aria-label={tr('Add your booking')}>
             {ways().map(({ label }, i) => (
@@ -156,7 +152,7 @@ export function AnyCourt() {
         </div>
         <p className="rw-total">
           <b ref={total}>{SEASON.length}</b>
-          <span>{tr('matches, five courts, one very biased group chat')}</span>
+          <span>{tr('matches on five courts, all in one table')}</span>
         </p>
       </div>
     </Scene>

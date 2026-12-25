@@ -134,6 +134,13 @@
   }
 }
 
+@keyframes rw-start {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
 /* ---------- the menu, where the links don't fit */
 .rw-menu {
   display: none;
@@ -291,6 +298,11 @@
     padding: 4px 14px;
     font-size: 15px;
     line-height: 1.1;
+    animation: rw-start 0.4s var(--spring);
+  }
+  /* The first screen has its own, twice the size. This one takes over from it. */
+  .rw-header[data-scene-now='top'] .rw-start {
+    display: none;
   }
   .rw-menu > summary {
     width: 44px;

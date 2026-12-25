@@ -11,72 +11,44 @@ const words = (id: FeatureId): [title: string, em: number, text: string] => {
       return [
         tr('“Any night works.”'),
         4.4,
-        tr(
-          'It never does. Tap the mornings, afternoons and evenings you can play, and see when four of you line up before anyone books a court.',
-        ),
+        tr('Everyone taps when they’re free. You see where four line up.'),
       ]
     case 'chat':
       return [
         tr('Sort it out in here.'),
         4.4,
-        tr(
-          'The chat opens with the match, before you’ve even got four. Lifts, balls and who’s running late, all in one place.',
-        ),
+        tr('Every match has its own chat. Lifts, balls, who’s running late.'),
       ]
     case 'draw':
       return [
         tr('Five yeses. Four places.'),
         5,
-        tr(
-          'Take turns and the longest run rests first. Or let the draw decide, so nobody has to be the one who says it.',
-        ),
+        tr('The longest run rests first, or the draw decides. Nobody has to say it.'),
       ]
     case 'teams':
       return [
         tr('You’re with who?'),
         4.8,
-        tr(
-          'Draw the pairs, ask for a close game or pick your own. In the app everyone watches the same reveal, and one draw is all you get.',
-        ),
+        tr('Pure luck, a close game or your own picks. You only get one draw.'),
       ]
     case 'picks':
       return [
         tr('Benched? Call it.'),
         4,
-        tr(
-          'Sitting out still counts. Three points for the winner, five for the exact score in sets, and the bench gets a league of its own.',
-        ),
+        tr('Three points for the winner. Five for the exact score in sets.'),
       ]
     case 'match-day':
       return [
         tr('Won the decider? Send proof.'),
         5.8,
-        tr('All four can approve the score or correct it. No objections in 12 hours? It counts.'),
+        tr('All four can correct it. No objections in 12 hours? It counts.'),
       ]
     case 'numbers':
-      return [
-        tr('Who owns who?'),
-        4.4,
-        tr(
-          'One ball for every match between any two of you. Then put them on the same side and see who’s carrying who.',
-        ),
-      ]
+      return [tr('Who owns who?'), 4.4, tr('One ball for every match between you. Pick any two.')]
     case 'replay':
-      return [
-        tr('Race to the top.'),
-        4,
-        tr(
-          'A whole season in 12 seconds. You can almost pinpoint the week they stopped sending screenshots of the table.',
-        ),
-      ]
+      return [tr('Race to the top.'), 4, tr('A whole season in 12 seconds.')]
     case 'cup':
-      return [
-        tr('One more for the cup.'),
-        5.2,
-        tr(
-          'Play a season and one of you lifts it. One of you gets the spoon. Everyone says they’re not bothered.',
-        ),
-      ]
+      return [tr('One more for the cup.'), 5.2, tr('One of you lifts it. One of you gets the spoon.')]
   }
 }
 

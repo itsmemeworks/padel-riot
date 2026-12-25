@@ -124,7 +124,7 @@ export function Hosting() {
             <strong>{terms.own()}</strong>
             <p>
               {tr(
-                'Same match features, open source and your data stays with you. Your host may charge for heavy use.',
+                'Same match features, and your data stays with you. Your host may charge for heavy use.',
               )}
             </p>
             <a className="rw-btn" href={upstream} target="_blank" rel="noreferrer">

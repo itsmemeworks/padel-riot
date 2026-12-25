@@ -1,6 +1,6 @@
 # Padel Riot
 
-**A private padel league for the people you already play with.** Book a court as usual. Find out who’s in, give everyone a fair turn, draw the pairs and keep the score. Even the person sitting out gets a prediction league.
+**Your own padel league.** The app that gets your mates on court, draws the teams and keeps score. Book wherever you like.
 
 **[Start a squad · first month of Cloud free](https://cloud.padelriot.app/#create)** · **[Try the demo](https://padelriot.app/#demo)** · **[Self-host for free](#self-host-on-cloudflare)** · [Visit the website](https://padelriot.app/)
 
@@ -8,7 +8,7 @@
 > **Finn** · I was playing against you.<br />
 > **Maya** · I know.
 
-[![Mine! Yours! Ours. The Padel Riot website, with Maya and Ruby playing Liv and Zoe on a padel court.](docs/screens/cover.png)](https://padelriot.app/)
+[![Your own padel league. The Padel Riot website, with Maya and Ruby beating Liv and Zoe 6–4 on a padel court.](docs/screens/cover.png)](https://padelriot.app/)
 
 **[Crea tu grupo · primer mes gratis en Cloud](https://cloud.padelriot.app/?lang=es#create)** · [Prueba la demo](https://padelriot.app/es/#demo) · [Busca un hueco](https://padelriot.app/es/#find-time) · [Sortea las parejas](https://padelriot.app/es/#draw) · [Instálalo en Cloudflare](https://padelriot.app/es/#install)
 

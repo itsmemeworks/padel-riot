@@ -58,11 +58,7 @@ export function Why() {
     <Scene id="why">
       <div className="rw-copy">
         <Title id="why" text={tr('We had all these problems.')} em={6.8} />
-        <p>
-          {tr(
-            'Booking a court takes a minute. Finding a fourth takes three days. Then someone has to sit out, and nobody remembers the score. We couldn’t find an app for that, so we made one for our own group.',
-          )}
-        </p>
+        <p>{tr('Finding a fourth took three days. Nobody knew the score. So we made this.')}</p>
         <nav className="rw-box rw-moans" aria-labelledby="moans-title">
           <h3 id="moans-title">{tr('Which one’s your group?')}</h3>
           {answers().map(([to, text]) => (

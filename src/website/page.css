@@ -162,11 +162,69 @@
 }
 .rw-hero .rw-title {
   max-width: none;
-  font-size: clamp(62px, 8.4vw, 132px);
+  font-size: clamp(62px, min(11.2vw, 17.6svh), 216px);
+  line-height: 1.02;
+}
+/* One word a line where there's height for it. */
+@media (min-width: 901px) {
+  .rw-hero .rw-title > span:last-child {
+    max-width: min-content;
+  }
+}
+/* Two buttons, and nothing else to choose between. */
+.rw-hero .rw-btn {
+  min-height: 64px;
+  padding-inline: 32px;
+  border-radius: 20px;
+  font-size: 19px;
+}
+.rw-hero .rw-copy > p {
+  max-width: 470px;
+  font-size: 21px;
+  line-height: 1.4;
 }
 .rw-hero .rw-title > span,
 [data-scene='hosting'] .rw-title > span {
   display: block;
+}
+/* What the app is saying about it, in the court's glass. It keeps pace with
+   the players, so it's decoration: the heading already says what this is. */
+.rw-news {
+  position: absolute;
+  right: var(--edge);
+  bottom: clamp(20px, 8svh, 100px);
+  left: 50vw;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.rw-news > span {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 20px 10px 10px;
+  border-radius: 18px;
+  background: var(--night);
+  color: var(--chalk);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  animation: rw-news 0.5s var(--spring) both;
+}
+.rw-news img {
+  width: 34px;
+  height: 34px;
+}
+@keyframes rw-news {
+  from {
+    transform: translateY(26px) scale(0.86);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw-news > span {
+    animation: none;
+  }
 }
 /* Words run longer in most other languages, so they get more room and less size. */
 :root:not(:lang(en)) .rw-title {
@@ -174,11 +232,11 @@
   font-size: clamp(42px, min(5.2vw, 9vh), 84px);
 }
 :root:not(:lang(en)) .rw-hero .rw-title {
-  font-size: clamp(54px, 7vw, 108px);
+  font-size: clamp(54px, min(8.6vw, 15svh), 160px);
 }
-/* The ring on “Vår” needs the line above to budge up. */
-:root:lang(sv) .rw-hero .rw-title {
-  line-height: 1.3;
+/* One very long word. */
+:root:lang(nl) .rw-hero .rw-title {
+  font-size: clamp(54px, 7.4vw, 140px);
 }
 /* Headings may lean out over the court, the way the first one does. */
 .rw-copy > .rw-title {
@@ -250,13 +308,23 @@
     font-size: clamp(42px, 12.4vw, 84px);
   }
   .rw-hero .rw-title {
-    font-size: clamp(50px, 17.4vw, 120px);
+    font-size: clamp(50px, 16.9vw, 150px);
+  }
+  .rw-news {
+    left: var(--edge);
+    bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  .rw-news > span {
+    font-size: 17px;
   }
   :root:not(:lang(en)) .rw-title {
     font-size: clamp(34px, 10vw, 72px);
   }
   :root:not(:lang(en)) .rw-hero .rw-title {
-    font-size: clamp(40px, 12.6vw, 100px);
+    font-size: clamp(44px, 15vw, 124px);
+  }
+  :root:lang(nl) .rw-hero .rw-title {
+    font-size: clamp(38px, 12.6vw, 104px);
   }
   [data-scene='apps'] .rw-pin {
     padding-top: 86px;
@@ -269,6 +337,19 @@
 @media (max-width: 600px) {
   .rw-pin {
     padding-top: 84px;
+  }
+  .rw-hero .rw-copy > p {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  .rw-hero .rw-row {
+    width: 100%;
+  }
+  .rw-hero .rw-btn {
+    flex: 1;
+    min-height: 58px;
+    padding-inline: 12px;
+    font-size: 18px;
   }
   [data-scene='apps'] .rw-pin {
     padding-top: 78px;
@@ -310,6 +391,13 @@
   .rw-hero .rw-title,
   :root:not(:lang(en)) .rw-hero .rw-title {
     font-size: 56px;
+  }
+  .rw-hero .rw-copy > p {
+    font-size: 17px;
+  }
+  .rw-news {
+    left: 50vw;
+    bottom: 12px;
   }
   [data-scene='apps'] .rw-pin {
     padding: 62px var(--edge) 14px;

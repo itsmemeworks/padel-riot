@@ -38,14 +38,15 @@ try {
     if (poster)
       await page.addStyleTag({
         content: `
-.rw .public-nav > :not(.rw-brand), .rw-hero .rw-copy > :not(.rw-title, p:first-of-type) { display: none !important }
+.rw .public-nav > :not(.rw-brand), .rw-hero .rw-copy > :not(.rw-title, p) { display: none !important }
 .rw .rw-brand img { width: 200px }
 .rw-hero .rw-copy > p { font-size: 25px }`,
       })
     await page.locator('.rw:not([data-flat]) .rw-stage canvas').waitFor({ timeout: 20000 })
     await page.evaluate(() => document.fonts.ready)
-    // Everyone has landed and the first rally is under way.
-    await page.waitForTimeout(4200)
+    // The night has played out and the score is up.
+    await page.locator('.rw-news', { hasText: '6–4' }).waitFor({ timeout: 60000 })
+    await page.waitForTimeout(1400)
     const output = 'docs/screens/' + file
     await page.screenshot({
       path: output,

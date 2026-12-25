@@ -31,18 +31,18 @@ const copy = {
     lang: 'en-GB',
     region: 'en_GB',
     path: '',
-    title: 'Padel Riot · A padel league for your mates',
+    title: 'Padel Riot · Your own padel league',
     description:
-      'Draw teams, rotate who sits out and see who plays best together. Start your own private padel league or try 96 matches with the Thursday Club.',
+      'The app that gets your mates on court, draws the teams and keeps score. First month free, or host it yourself.',
     alt: 'Maya and Ruby play Liv and Zoe on a padel court.',
   },
   es: {
     lang: 'es',
     region: 'es_ES',
     path: 'es/',
-    title: 'Padel Riot · Una liga de pádel entre amigos',
+    title: 'Padel Riot · Tu propia liga de pádel',
     description:
-      'Sortea las parejas, reparte los descansos y descubre con quién ganas más. Crea tu liga privada de pádel o prueba la demo con 96 partidos.',
+      'La app que junta a tu grupo en la pista, sortea las parejas y lleva el marcador. Primer mes gratis, o alójala tú.',
     alt: 'Maya y Ruby juegan contra Liv y Zoe en una pista de pádel.',
   },
 }
