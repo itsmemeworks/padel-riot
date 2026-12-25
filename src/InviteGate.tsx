@@ -172,7 +172,7 @@ export function InviteGate() {
       {/* No bearer token in the poster or page. */}
       <strong>{tr('What lands in the group chat')}</strong>
       <div className="entry-message">
-        <img src={sitePrefix + '/invite-preview.png'} alt={tr('Good mates. Bad losers.')} />
+        <img src={sitePrefix + '/invite-preview.png'} alt="" />
         <div>
           <p>{message}</p>
           <b>{tr('Your private link goes here')}</b>

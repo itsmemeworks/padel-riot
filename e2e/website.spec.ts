@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { flat, staticSite } from './match-site'
 import { version } from '../shared/release'
 import { readFile, readdir } from 'node:fs/promises'
+import { pagePath, siteLanguages } from '../shared/pages'
 import { deployForBuild, upstream, website } from '../shared/source'
 
 const folder = new URL('../build/website/', import.meta.url)
@@ -50,14 +51,36 @@ test('the public website keeps the demo local and opens the right project and in
     'ball.webp',
     'club.webp',
     'cover.png',
+    'da',
+    'de',
     'es',
+    'favicon.ico',
+    'favicon.svg',
+    'fi',
     'fonts',
+    'fr',
+    'icon-192.png',
+    'icon-512.png',
     'index.html',
+    'it',
+    'llms.txt',
     'logo.svg',
+    'nl',
+    'pt',
     'racket-on-dark.svg',
     'racket-on-light.svg',
+    'share-da.jpg',
+    'share-de.jpg',
     'share-en.jpg',
     'share-es.jpg',
+    'share-fi.jpg',
+    'share-fr.jpg',
+    'share-it.jpg',
+    'share-nl.jpg',
+    'share-pt.jpg',
+    'share-sv.jpg',
+    'sv',
+    'touch.png',
     'wordmark-line-on-dark.svg',
     'wordmark-line-on-light.svg',
     'wordmark-stacked-on-dark.svg',
@@ -78,8 +101,9 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', website)
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     'content',
-    website + 'share-en.jpg',
+    /^https:\/\/padelriot\.app\/share-en\.jpg\?v=[0-9a-f]{8}$/,
   )
+  await expect(page).toHaveTitle('Padel Riot · Your own padel league')
   await expect(page.locator('a[href="#app"],a[href="#create"]')).toHaveCount(0)
   const nav = page.locator('.public-nav')
   await expect(nav.locator('.rw-start')).toHaveAttribute('href', 'https://cloud.padelriot.app/#create')
@@ -278,6 +302,79 @@ test('the hosting comparison opens a local rehearsal and every highlight preserv
   expect(requests).toEqual([])
 })
 
+test('every language can be found, shared and quoted in its own words', async ({ page }) => {
+  await page.route('**/*', (r) => r.abort())
+  const seen = new Set<string>()
+  for (const lang of siteLanguages) {
+    const address = website + pagePath(lang)
+    const html = await readFile(new URL(pagePath(lang) + 'index.html', folder), 'utf8')
+    const head = await page.evaluate((source) => {
+      const doc = new DOMParser().parseFromString(source, 'text/html')
+      const attr = (query: string, name: string) => doc.querySelector(query)?.getAttribute(name) ?? ''
+      const text = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim()
+      return {
+        lang: doc.documentElement.lang,
+        title: doc.title,
+        heading: text(doc.querySelector('h1')),
+        words: text(doc.getElementById('root')),
+        description: attr('meta[name=description]', 'content'),
+        canonical: attr('link[rel=canonical]', 'href'),
+        alternates: Array.from(doc.querySelectorAll('link[hreflang]'), (el) => [
+          el.getAttribute('hreflang'),
+          el.getAttribute('href'),
+        ]),
+        icons: Array.from(doc.querySelectorAll('link[rel$=icon]'), (el) => el.getAttribute('href')!),
+        meta: Object.fromEntries(
+          Array.from(doc.querySelectorAll('meta[property],meta[name]'), (el) => [
+            el.getAttribute('property') || el.getAttribute('name')!,
+            el.getAttribute('content')!,
+          ]),
+        ),
+        data: JSON.parse(text(doc.querySelector('script[type="application/ld+json"]'))),
+        questions: Array.from(doc.querySelectorAll('.rw-faq details'), (el) => [
+          text(el.querySelector('summary')),
+          text(el.querySelector('p')),
+        ]),
+      }
+    }, html)
+    expect(head.lang).toMatch(new RegExp('^' + lang))
+    // The tab, the search result and the link card all repeat the page's own headline.
+    expect(head.title.toLowerCase()).toBe(
+      'padel riot · ' + head.heading.toLowerCase().replace(/\.$/, ''),
+    )
+    expect(head.description.length).toBeGreaterThan(70)
+    expect(head.description.length).toBeLessThan(160)
+    expect(head.canonical).toBe(address)
+    expect(head.alternates).toEqual([
+      ...siteLanguages.map((code) => [code, website + pagePath(code)]),
+      ['x-default', website],
+    ])
+    for (const file of head.icons) await readFile(new URL('.' + file, folder))
+    expect(head.icons).toContain('/favicon.ico')
+    expect(head.meta['og:title']).toBe(head.title)
+    expect(head.meta['og:description']).toBe(head.description)
+    expect(head.meta['og:url']).toBe(address)
+    expect(head.meta['og:image']).toContain(website + `share-${lang}.jpg?v=`)
+    expect(head.meta['twitter:image']).toBe(head.meta['og:image'])
+    expect(head.meta['og:image:alt'].toLowerCase()).toContain(head.heading.toLowerCase())
+    expect(head.meta.robots).not.toContain('noindex')
+    const card = await readFile(new URL(`share-${lang}.jpg`, folder))
+    expect(card.length).toBeLessThan(300_000)
+    seen.add(head.title).add(head.meta['og:image'])
+    // Machines are told only what the page says.
+    const [, , app, faq] = head.data['@graph']
+    expect(head.words).toContain(app.offers.description)
+    expect(head.words).toContain(app.description)
+    expect(app.offers.price).toBe('1.49')
+    expect(faq.mainEntity.length).toBe(head.questions.length)
+    faq.mainEntity.forEach((item: { name: string; acceptedAnswer: { text: string } }, i: number) => {
+      expect(item.name).toBe(head.questions[i][0])
+      expect(head.questions[i][1]).toContain(item.acceptedAnswer.text)
+    })
+  }
+  expect(seen.size).toBe(siteLanguages.length * 2)
+})
+
 test('Spanish previews work without JavaScript and the playable demo only loads when opened', async ({
   page,
 }) => {
@@ -285,7 +382,7 @@ test('Spanish previews work without JavaScript and the playable demo only loads 
   expect(raw).toContain('<html lang="es">')
   expect(raw).toContain('<title>Padel Riot · Tu propia liga de pádel</title>')
   expect(raw).toContain('property="og:description" content="La app que junta a tu grupo en la pista')
-  expect(raw).toContain('property="og:image" content="' + website + 'share-es.jpg"')
+  expect(raw).toContain('property="og:image" content="' + website + 'share-es.jpg?v=')
   expect(raw).toContain('hreflang="en" href="' + website + '"')
   expect(raw).toContain('Tu propia')
   expect(raw).toContain('https://cloud.padelriot.app/?lang=es#create')

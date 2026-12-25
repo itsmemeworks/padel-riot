@@ -1,6 +1,7 @@
 import { Fragment, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { retryUrls } from './dictionary-paths'
 import { Globe2 } from 'lucide-react'
+import { pageLanguage, pagePath } from '../shared/pages'
 import { standalone, showcase, sitePrefix } from './edition'
 
 // Labels are endonyms so a player can always find the way back.
@@ -16,7 +17,7 @@ export const languages = {
   da: 'Dansk',
   fi: 'Suomi',
 } as const
-type Language = keyof typeof languages
+export type Language = keyof typeof languages
 type Words = Record<string, string>
 // The offline build stores the shared English keys once. A live installation
 // fetches just the selected language from its own host.
@@ -92,9 +93,13 @@ function supported(tag?: string | null): Language | undefined {
   const base = tag?.toLowerCase().split(/[-_]/)[0]
   if (base && Object.hasOwn(languages, base)) return base as Language
 }
+const pageAt = (path: string) =>
+  path.startsWith(sitePrefix + '/') ? pageLanguage(path.slice(sitePrefix.length + 1)) : undefined
 function initialLanguage(): Language {
   const link = supported(new URLSearchParams(location.search).get('lang'))
-  let chosen = link || (showcase && location.pathname === sitePrefix + '/es/' ? 'es' : undefined)
+  // English is also where old and shared links land, so it isn't a choice.
+  const page = showcase ? pageAt(location.pathname) : undefined
+  let chosen = link || (page === 'en' ? undefined : page)
   if (!chosen) {
     try {
       chosen = supported(localStorage.getItem(preference))
@@ -115,7 +120,7 @@ export const languageQuery = () => (current === 'en' && !explicitChoice ? '' : '
 const defaultTitle = () =>
   standalone
     ? showcase
-      ? tr('Padel Riot · A padel league for your mates')
+      ? tr('Padel Riot · Your own padel league')
       : tr('Padel Riot · Play the offline demo')
     : tr('Padel Riot · Make every match count')
 export function resetTitle() {
@@ -177,10 +182,10 @@ export async function changeLanguage(next: Language, remember = true) {
     }
     try {
       const url = new URL(location.href)
-      if (showcase && (url.pathname === sitePrefix + '/' || url.pathname === sitePrefix + '/es/')) {
-        url.pathname = sitePrefix + (next === 'es' ? '/es/' : '/')
-        if (next === 'es') url.searchParams.delete('lang')
-        else url.searchParams.set('lang', next)
+      if (showcase && pageAt(url.pathname)) {
+        url.pathname = sitePrefix + '/' + pagePath(next)
+        if (next === 'en') url.searchParams.set('lang', next)
+        else url.searchParams.delete('lang')
         history.replaceState(history.state, '', url)
       } else if (url.searchParams.has('lang')) {
         url.searchParams.set('lang', next)
@@ -192,13 +197,13 @@ export async function changeLanguage(next: Language, remember = true) {
   }
   for (const render of subscribers) render()
 }
-// Called sequentially in a short-lived build process. The two indexable
-// pages use the same translations and components as the interactive site.
-export function previewLanguage(lang: 'en' | 'es', copy: Words) {
+// Called sequentially in a short-lived build process. The website's pages
+// use the same translations and components as the interactive site.
+export function previewLanguage(lang: Language, copy: Words) {
   if (typeof document !== 'undefined') throw Error('Only used during prerendering')
   words = copy
   current = lang
-  format = lang === 'en' ? 'en-GB' : 'es'
+  format = lang === 'en' ? 'en-GB' : lang
   explicitChoice = lang !== 'en'
 }
 export async function prepareLanguage() {

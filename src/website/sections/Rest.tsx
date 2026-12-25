@@ -17,7 +17,13 @@ const bits = () => [
   [tr('Nothing to install'), tr('It works in any browser too. Handy for Nico.')],
   [tr('Same time next week?'), tr('Ask before the second beer. Everyone says yes.')],
 ]
-const questions = (): [string, ReactNode][] => [
+export const questions = (): [string, ReactNode][] => [
+  [
+    tr('What is Padel Riot?'),
+    tr(
+      'An app for groups of 4 to 16 mates who play padel together. It finds a night that works, draws the teams, gets everyone to agree the score and keeps the table. It works in any browser.',
+    ),
+  ],
   [
     tr('What happens after the first month?'),
     <>
