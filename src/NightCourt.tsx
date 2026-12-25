@@ -1,0 +1,212 @@
+import {
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
+import { Session } from './context'
+import { Avatar } from './ui'
+import {
+  courtLayout,
+  courtLabels,
+  type Layout,
+  type Moment,
+  type Camera,
+  type Turf,
+} from './court-layout'
+import { tr } from './language'
+import type { Player } from './display'
+import './night-court.css'
+const art: Record<string, string> = import.meta.env
+  ? import.meta.glob<string>('../design/assets/court/*.webp', {
+      query: '?url',
+      import: 'default',
+      eager: true,
+    })
+  : {}
+type Options = {
+  players?: (Player | undefined | null)[]
+  camera?: Camera
+  moment?: Moment
+  layout?: Layout
+  turf?: Turf
+  night?: boolean
+  scale?: number
+  label?: (who: Player) => string
+  select?: (who: Player) => void
+  open?: () => void
+  motion?: boolean
+  children?: ReactNode
+}
+function sizeCourt(container: HTMLDivElement) {
+  return {
+    width: container.getBoundingClientRect().width,
+    font: getComputedStyle(container).fontFamily,
+    zoom: parseFloat(getComputedStyle(container).fontSize) / 16,
+  }
+}
+export function NightCourt({
+  camera = 'side',
+  moment = 'work',
+  layout = 'partners',
+  players = [],
+  night,
+  turf,
+  scale = 1.7,
+  select,
+  open,
+  label,
+  motion = true,
+  children,
+}: Options) {
+  const app = useContext(Session)
+  const ref = useRef<HTMLDivElement>(null)
+  const [space, setSpace] = useState({ width: 0, font: 'sans-serif', zoom: 1 })
+  useLayoutEffect(() => {
+    const box = ref.current!
+    let active = true
+    const update = () => {
+      if (active) setSpace(sizeCourt(box))
+    }
+    const observer = new ResizeObserver(update)
+    update()
+    observer.observe(box)
+    observer.observe(box.firstElementChild!)
+    void document.fonts.ready.then(update)
+    return () => {
+      active = false
+      observer.disconnect()
+    }
+  }, [])
+  const { key, w, h, height, targets } = courtLayout(
+    camera,
+    layout,
+    moment,
+    night ?? app?.dark ?? false,
+    space.width,
+    players.length,
+    scale,
+    turf,
+  )
+  const text = targets.map((_, i) => {
+    const p = players[i]
+    return p ? (label ? label(p) : p.name) : ''
+  })
+  const ctx = useMemo(
+    () => (typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d')),
+    [],
+  )
+  const captions = courtLabels(
+    space.width,
+    height,
+    targets,
+    text,
+    (word, size) => {
+      if (!ctx) return size * word.length
+      ctx.font = '800 ' + size + 'px ' + space.font
+      return ctx.measureText(word).width
+    },
+    space.zoom,
+  )
+  const legend = text.some((t, i) => t && !captions[i])
+  return (
+    <div className="court-wrap">
+      <div
+        ref={ref}
+        className={'court-scene' + (motion && !app?.quiet ? ' arrivals' : '')}
+        style={{ aspectRatio: w + '/' + h }}
+      >
+        <span className="court-measure" aria-hidden />
+        <img
+          className="court-art"
+          draggable={false}
+          alt=""
+          width={w}
+          height={h}
+          src={art['../design/assets/court/' + key + '.webp']}
+        />
+        {children}
+        {space.width > 0 &&
+          targets.map((seat, i) => {
+            const who = players[i]
+            const name = text[i]
+            const tag = legend ? undefined : captions[i]
+            const body = (
+              <>
+                <span className="court-disc">
+                  {who ? (
+                    <Avatar p={who} size={seat.size} decorative />
+                  ) : (
+                    <span className="court-gap">?</span>
+                  )}
+                </span>
+                {tag && (
+                  <b
+                    className="court-tag"
+                    style={{
+                      left: tag.left - seat.x,
+                      top: tag.top - seat.y,
+                      width: tag.w,
+                      height: tag.h,
+                      fontSize: tag.size,
+                    }}
+                  >
+                    {name}
+                  </b>
+                )}
+              </>
+            )
+            const style: CSSProperties = {
+              left: seat.x,
+              top: seat.y,
+              zIndex: Math.round(seat.y),
+              ['--coin' as string]: seat.size + 'px',
+              ['--when' as string]: i * 0.13 + 's',
+            }
+            const action = who
+              ? select
+                ? () => select(who)
+                : app && app.g.players.some((p) => p.id === who.id && !p.retired)
+                  ? () => app.go('player/' + who.id)
+                  : undefined
+              : open
+            const id = who?.id || 'open' + i
+            return (
+              <div key={id} className={'court-spot' + (who ? '' : ' vacant')} style={style}>
+                {action ? (
+                  <button
+                    type="button"
+                    aria-label={name || tr('Open spot')}
+                    className="court-aim"
+                    onClick={action}
+                  >
+                    {body}
+                  </button>
+                ) : (
+                  <span className="court-aim" role="img" aria-label={name || tr('Open spot')}>
+                    {body}
+                  </span>
+                )}
+              </div>
+            )
+          })}
+      </div>
+      {legend && (
+        <div className="court-key" aria-hidden>
+          {players.slice(0, targets.length).map(
+            (p, i) =>
+              p && (
+                <span key={p.id}>
+                  <Avatar p={p} decorative size={24} />
+                  {text[i]}
+                </span>
+              ),
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

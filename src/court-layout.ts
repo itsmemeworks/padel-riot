@@ -1,0 +1,145 @@
+import plates from '../design/assets/court/anchors.json'
+export type Moment = 'find' | 'replies' | 'five' | 'teams' | 'court' | 'draw' | 'agree' | 'loss' | 'work'
+export type Camera = 'side' | 'corner' | 'tall' | 'low' | 'plan'
+export type Turf = 'blue' | 'violet' | 'green' | 'clay' | 'brick' | 'mint' | 'pink'
+export type Layout = 'partners' | 'net' | 'baseline' | 'squad' | 'empty'
+type Point = [number, number]
+export type Target = { x: number; y: number; size: number; below: boolean }
+export type Rect = { left: number; top: number; w: number; h: number }
+type Label = Rect & { size: number }
+const floodlight: Record<Moment, Turf> = {
+  find: 'clay',
+  replies: 'violet',
+  five: 'pink',
+  teams: 'green',
+  court: 'blue',
+  draw: 'violet',
+  agree: 'green',
+  loss: 'clay',
+  work: 'green',
+}
+const near: Point[] = [
+  [-2.4, 6],
+  [2.4, 6],
+  [-2.4, -5.4],
+  [2.4, -5.4],
+]
+const side: Point[] = [
+  [-3, 7.4],
+  [2.9, 4.2],
+  [-3, -7],
+  [2.9, -4.2],
+]
+const back: Point[] = [
+  [-3, 8.6],
+  [3.2, 8.4],
+  [-3, -8.6],
+  [3.2, -8.4],
+]
+function spots(camera: Camera, layout: Layout, count: number): Point[] {
+  const tall = camera === 'tall'
+  if (layout === 'empty') return []
+  if (layout === 'net' || layout === 'squad') {
+    const cols = Math.min(5, count)
+    const gap = cols > 4 ? 2.55 : 2.93
+    return Array.from({ length: Math.min(10, count) }, (_, i) => {
+      const row = Math.floor(i / cols),
+        n = Math.min(cols, count - row * cols)
+      const along = ((i % cols) - (n - 1) / 2) * gap,
+        depth = count > 5 ? (row === 0 ? -5 : 5) : 0
+      return tall ? [along, depth] : [depth, along * (count > 5 ? 1.22 : 1.38)]
+    })
+  }
+  if (layout === 'baseline') return tall ? near.map(([x, y]) => [x * 1.4, y * 1.3]) : back
+  return tall ? near : side
+}
+const project = (m: number[], x: number, z: number): Point => {
+  const depth = m[6] * x + m[7] * z + m[8]
+  return [(m[0] * x + m[1] * z + m[2]) / depth, (m[3] * x + m[4] * z + m[5]) / depth]
+}
+// All dimensions are CSS pixels except court positions in metres.
+// The art can scale in either direction, but never crop or stretch.
+export function courtLayout(
+  camera: Camera,
+  layout: Layout,
+  moment: Moment,
+  night: boolean,
+  width: number,
+  count: number,
+  scale = 1.7,
+  day: Turf = 'blue',
+) {
+  const key: keyof typeof plates = `${camera}-${night ? floodlight[moment] : day}-${night ? 'night' : 'day'}`
+  const { w, h, feet, head } = plates[key]
+  const height = (width * h) / w
+  const targets = spots(camera, layout, count).map(([x, z], i) => {
+    const [u, v] = project(feet, x, z)
+    const above = project(head, x, z)[1]
+    const upright = camera === 'tall'
+    const across = project(feet, x + Number(upright), z + Number(!upright))[0]
+    const metre = Math.max(Math.abs(across - u) * width, ((v - above) * height) / 2.6)
+    const line = layout === 'net' || layout === 'squad'
+    const below = line ? (i % 5) % 2 === 1 : !upright && x > 0
+    return { x: u * width, y: v * height, size: Math.max(20, scale * metre), below }
+  })
+  if (layout === 'net' || layout === 'squad') {
+    const smallest = Math.min(...targets.map((t) => t.size))
+    for (const t of targets) t.size = smallest
+  }
+  return { key, w, h, height, targets }
+}
+export const touches = (a: Rect, b: Rect, pad = 2) =>
+  a.left < b.left + b.w + pad &&
+  b.left < a.left + a.w + pad &&
+  a.top < b.top + b.h + pad &&
+  b.top < a.top + a.h + pad
+export const coinBox = (t: Target): Rect => ({
+  left: t.x - t.size / 2,
+  top: t.y - t.size,
+  w: t.size,
+  h: t.size,
+})
+// Check every face, even the ones still dropping in. A fallback key below
+// the picture retains all names if large type leaves too little room.
+export function courtLabels(
+  width: number,
+  height: number,
+  targets: Target[],
+  labels: string[],
+  measure: (s: string, size: number) => number,
+  textScale = 1,
+) {
+  const occupied: Rect[] = targets.map(coinBox)
+  const placed: (Label | undefined)[] = []
+  for (const [index, anchor] of targets.entries()) {
+    const label = labels[index]
+    let match: Label | undefined
+    if (label) {
+      for (const [base, flip, offset] of [
+        [14, 0, 0],
+        [12, 0, 0],
+        [12, 1, 0],
+        ...[8, 16, 24, 32, 40].flatMap((dx) => [
+          [12, 0, dx],
+          [12, 0, -dx],
+          [12, 1, dx],
+          [12, 1, -dx],
+        ]),
+      ]) {
+        const size = base * textScale
+        const w = Math.ceil(measure(label, size)) + 18,
+          h = Math.ceil(size * 1.22) + 7
+        const left = Math.max(1, Math.min(width - w - 1, anchor.x + offset - w / 2))
+        const top = anchor.below !== !!flip ? anchor.y + 4 : anchor.y - anchor.size - h - 4
+        const box = { left, top, w, h, size }
+        if (top < 0 || top + h > height || w > width || occupied.some((other) => touches(box, other)))
+          continue
+        match = box
+        occupied.push(box)
+        break
+      }
+    }
+    placed.push(match)
+  }
+  return placed
+}
