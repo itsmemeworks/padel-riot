@@ -309,6 +309,8 @@ export function view(
     revision,
     capacity: g.settings.capacity,
     hasBackup: board.hasBackup,
+    // Same expiry as the web organiser. No link, name or secret in a club refresh.
+    inviteUntil: g.owner === me ? (board.inviteUntil ?? 0) : undefined,
     recoveryReminder: g.owner === me ? board.recoveryReminder : undefined,
     reconnectUntil:
       rich && g.owner === me && g.id !== 'sample' ? (board.reconnectUntil ?? {}) : undefined,

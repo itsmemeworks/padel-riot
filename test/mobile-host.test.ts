@@ -82,7 +82,10 @@ for (const singleInstall of [true, false]) {
           .token.value
         const web = client()
         const pending = await web.post({ op: 'join', group, name: 'Jay', token: invite })
-        const req = (await call(rt, p, device)).value.club.pending[0]
+        const account = (await call(rt, p, device)).value.club
+        const req = account.pending[0]
+        assert.ok(account.inviteUntil > rt.now!())
+        assert.ok(!JSON.stringify(account).includes(invite))
         assert.equal(req.code, pending.waiting?.code)
         assert.equal(
           (await call(rt, 'mobile', device, { op: 'decide', group, id: req.id, accept: true })).status,
@@ -93,6 +96,7 @@ for (const singleInstall of [true, false]) {
         const android = await call(rt, p, member, undefined, 'Android')
         assert.equal(android.value.club.nickname, 'Jay')
         assert.equal(android.value.club.admin, false)
+        assert.equal(android.value.club.inviteUntil, undefined)
         assert.equal(android.value.club.recoveryReminder, undefined)
         assert.equal(android.value.club.historyOpen, undefined)
         assert.ok(
