@@ -815,10 +815,6 @@ export const stat = {
   rule: '#ffffff24',
 }
 
-export const cover = {
-  summary: '#e6e9f5',
-}
-
 // This runs at build time. Only emit the variables used by that stylesheet.
 // The offline guide calls it directly because its CSS does not go through Vite.
 // A suffix of -aN sets the exact alpha byte (0–255). Keeping that channel

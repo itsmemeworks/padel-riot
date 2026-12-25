@@ -30,7 +30,7 @@ const joinDictionaries: Record<string, () => Promise<Words>> =
     ? {}
     : import.meta.glob<Words>('./locales/*.json', { query: '?invite', import: 'default' })
 const retryUrls: Record<string, string[]> =
-  typeof document === 'undefined' || typeof __RIOT_COPY__ !== 'undefined'
+  typeof document === 'undefined' || typeof __RIOT_COPY__ !== 'undefined' || standalone
     ? {}
     : import.meta.glob<string[]>('./locales/*.json', { query: '?retry', eager: true, import: 'default' })
 // Older browsers can remember a rejected import until the document closes.
@@ -51,8 +51,24 @@ async function download(code: Language, brief: boolean): Promise<Words> {
     throw err
   }
 }
+// The public website has copy of its own, which no other edition ships.
+let moreWords: ((code: string) => Promise<Words>) | undefined
+/** Starts the page again in a language whose file has gone. False if it can't. */
+let startAgain: ((code: string) => Promise<boolean>) | undefined
+/** Lay another set of dictionaries over the app's. Call before prepareLanguage. */
+export function extendWords(
+  load: (code: string) => Promise<Words>,
+  renew: (code: string) => Promise<boolean>,
+) {
+  moreWords = load
+  startAgain = renew
+}
 function loadWords(code: Language, brief = false): Words | Promise<Words> {
   if (code === 'en') return {}
+  if (moreWords)
+    return Promise.all([dictionaries['./locales/' + code + '.json'](), moreWords(code)]).then(
+      ([app, site]) => ({ ...app, ...site }),
+    )
   if (!bundled) return download(code, brief)
   const column = bundled.columns[code]
   return Object.fromEntries(bundled.keys.map((key, i) => [key, column[i]]))
@@ -142,6 +158,7 @@ export async function changeLanguage(next: Language, remember = true) {
     }
   } catch (error) {
     // A failed, superseded choice must not mark the active language as broken.
+    if (token !== revision || (remember && (await startAgain?.(next)))) return
     if (token === revision) throw error
     return
   }

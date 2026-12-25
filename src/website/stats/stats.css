@@ -1,0 +1,1059 @@
+/* More room to argue: the app's Stats page on an iPad, in a desktop window, or
+   stacked down a phone. The page is lilac, its panels are night and everyone
+   keeps their own colour.
+
+   From 1000px wide it fills one screen. Below that it's as tall as it needs
+   to be and the page does the scrolling. */
+.rw-stats {
+  --line: #2c3772;
+  --bezel: 14px;
+  --pad: 20px;
+  --gap: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 84px var(--edge) 32px;
+  color: var(--ink);
+}
+.rw-stats-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+}
+.rw-stats-head h2 {
+  width: 100%;
+  /* Anton is a little under half as wide as it is tall. */
+  font-size: clamp(34px, calc(190vw / var(--letters, 19)), 68px);
+}
+.rw-stats-head p {
+  flex: 1 1 260px;
+  max-width: 460px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.rw-stats-head .rw-choice {
+  display: none;
+}
+
+/* ---------- the glass */
+.rw-stats-tilt {
+  display: flex;
+  flex-direction: column;
+  transform: perspective(1500px) rotateX(calc((1 - var(--v, 1)) * 32deg))
+    translateY(calc((1 - var(--v, 1)) * 90px));
+  transform-origin: 50% 100%;
+}
+.rw-stats[data-still] .rw-stats-tilt {
+  transform: none;
+}
+.rw-stats-glass {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--bezel);
+  border-radius: calc(22px + var(--bezel));
+  background: #04061c;
+  box-shadow: 0 0 0 2px #5b689f;
+}
+.rw-stats-screen {
+  display: flex;
+  flex: 1;
+  border-radius: 22px;
+  background: var(--lilac) url('./grain.png?inline') 0 0/220px;
+}
+.rw-stats-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.rw-stats-dash {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--gap);
+  grid-template-areas: 'top' 'race' 'grid' 'pair';
+  padding: var(--pad);
+}
+.rw-stats :is(.rw-stats-window, .rw-stats-side) {
+  display: none;
+}
+.rw-stats :is(.rw-stats-side, .rw-stats-status) {
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The iPad: the time, a bar of glass to get about and the battery. */
+.rw-stats-status {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.rw-stats-status > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rw-stats-status > span:last-child {
+  justify-content: flex-end;
+}
+.rw-stats-tabs {
+  display: flex;
+  height: 48px;
+  padding: 4px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--lilac) 76%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  backdrop-filter: blur(10px) saturate(1.5);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--night) 24%, transparent);
+}
+.rw-stats-tabs > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 15px;
+  border-radius: 20px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.rw-stats-tabs svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.rw-stats-tabs [data-here] {
+  background: var(--night);
+  color: var(--lilac);
+}
+
+/* The desktop: your places and your squads down the side. */
+.rw-stats-side {
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 236px;
+  padding: 20px 12px 14px;
+  background: var(--night);
+  color: var(--chalk);
+}
+.rw-stats-side > img {
+  width: auto;
+  height: 34px;
+  margin: 0 8px 16px;
+  align-self: flex-start;
+}
+.rw-stats-menu {
+  display: grid;
+  gap: 4px;
+  margin-bottom: auto;
+}
+.rw-stats-menu > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 14px;
+  color: #d5dcff;
+  font-size: 16px;
+  font-weight: 700;
+}
+.rw-stats-menu svg {
+  flex: none;
+}
+.rw-stats-menu [data-here] {
+  background: var(--lime);
+  color: var(--night);
+}
+.rw-stats-side > p {
+  padding: 12px 12px 4px;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.rw-stats-squad {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.rw-stats-squad[data-here] {
+  background: #1b245f;
+}
+.rw-stats-squad > i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--lime);
+  color: var(--night);
+  font: 400 15px/1 var(--title);
+}
+.rw-stats-squad:not([data-here]) > i {
+  background: var(--pink);
+}
+.rw-stats-squad .rw-face {
+  width: 30px;
+}
+.rw-stats :is(.rw-stats-menu, .rw-stats-squad) span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- panels and people */
+.rw-stats-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 16px;
+  border-radius: 24px;
+  background: var(--night);
+  color: var(--chalk);
+}
+/* A coin in the colour the app gives them. */
+.rw-stats-screen .rw-face {
+  flex: none;
+  box-shadow: 0 0 0 var(--ring, 2px) var(--colour);
+}
+.rw-stats-top {
+  grid-area: top;
+}
+.rw-stats-top h3 {
+  display: grid;
+  font: 400 46px/1.06 var(--title);
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.rw-stats-top h3 > span {
+  grid-area: 1 / 1;
+}
+.rw-stats-top h3 > [aria-hidden] {
+  visibility: hidden;
+}
+.rw:not(:lang(en)) .rw-stats-top h3 {
+  line-height: 1.16;
+}
+.rw-stats-top p {
+  margin-top: 6px;
+  color: #1f2555;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+/* ---------- the race */
+.rw-stats-race-panel {
+  grid-area: race;
+  padding: 8px 0 14px;
+}
+.rw-stats-race-panel ol {
+  position: relative;
+  container-type: size;
+  flex: none;
+  height: calc(8 * var(--lane, 50px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rw-stats-race-panel li {
+  --coin: min(12.5cqh - 10px, 46px);
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12.5cqh;
+  transform: translateY(calc(var(--place) * 100%));
+  transition: transform 0.5s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.rw-stats-race-panel button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 0 14px 0 10px;
+  border-radius: 16px;
+  text-align: left;
+}
+.rw-stats-race-panel button[aria-pressed='true'] {
+  background: var(--raised);
+}
+.rw-stats-race-panel button:focus-visible {
+  outline-offset: -3px;
+}
+.rw-stats-race-panel em {
+  flex: none;
+  width: 24px;
+  color: var(--quiet);
+  font: 400 21px/1 var(--title);
+  text-align: center;
+}
+.rw-stats-race-panel [data-first] em {
+  color: var(--lime);
+}
+.rw-stats-track {
+  flex: 1;
+  height: var(--coin);
+}
+.rw-stats-bar {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--colour);
+  color: var(--night);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.3;
+  transition: width 0.4s cubic-bezier(0.3, 1, 0.5, 1);
+  animation: rw-stats-run 0.7s calc(var(--i) * 45ms) cubic-bezier(0.3, 1.15, 0.5, 1) backwards;
+}
+.rw-stats-bar > span:first-child {
+  flex: 1;
+  overflow: hidden;
+  padding-left: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rw-stats-bar .rw-face {
+  width: var(--coin);
+  box-shadow: 0 0 0 2.5px var(--night);
+}
+.rw-stats-rate {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 66px;
+}
+.rw-stats-rate b {
+  font: 400 clamp(19px, 5.4cqh, 28px) / 1 var(--title);
+  white-space: nowrap;
+}
+.rw-stats-rate small {
+  font-size: 0.66em;
+}
+.rw-stats-rate > span {
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* The season in one strip, with a ball to drag along it. */
+.rw-stats-season {
+  margin: 8px 27px 0;
+}
+.rw-stats-season p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-inline: -11px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.rw-stats-season p span {
+  color: var(--quiet);
+}
+.rw-stats-strip {
+  height: 44px;
+}
+.rw-stats-strip > span {
+  position: absolute;
+  inset: 14px -11px;
+  display: flex;
+  gap: 1.5px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.rw-stats-strip i {
+  flex: 1 1 0;
+}
+.rw-stats-strip img {
+  position: absolute;
+  top: 5px;
+  max-width: none;
+  margin-left: -17px;
+  pointer-events: none;
+  transition: left 0.2s ease-out;
+}
+
+/* ---------- who's beaten who */
+.rw-stats-grid-panel {
+  grid-area: grid;
+}
+.rw-stats-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.rw-stats-panel header h3 {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.rw-stats-grid-panel .rw-choice {
+  flex: 0 1 220px;
+}
+.rw-stats-grid {
+  --names: 40px;
+  --heads: 52px;
+  --space: 3px;
+  --cell: calc((100% - var(--names) - 8 * var(--space)) / 8);
+  position: relative;
+  container-type: size;
+  height: 452px;
+  margin-top: 6px;
+}
+.rw-stats-grid table {
+  display: grid;
+  grid-template-rows: var(--heads) repeat(8, minmax(0, 1fr));
+  gap: var(--space);
+  height: 100%;
+}
+.rw-stats-grid :is(thead, tbody) {
+  display: contents;
+}
+.rw-stats-grid tr {
+  display: grid;
+  grid-template: minmax(0, 1fr) / var(--names) repeat(8, minmax(0, 1fr));
+  gap: var(--space);
+}
+.rw-stats-grid :is(th, td) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 0;
+}
+/* Nobody plays themselves. */
+.rw-stats-grid tbody td:empty {
+  border-radius: 9px;
+  background: var(--deep);
+}
+.rw-stats-grid button {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 9px;
+}
+.rw-stats-grid button:focus-visible {
+  z-index: 4;
+  position: relative;
+  outline-offset: 1px;
+}
+.rw-stats-grid th button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.rw-stats-grid th span:not(.sr) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rw-stats-grid .rw-face {
+  width: min(30px, 8.4cqh - 6px);
+  transition: transform 0.3s var(--spring);
+}
+.rw-stats-grid th [data-on] {
+  color: var(--chalk);
+}
+.rw-stats-grid [data-on] .rw-face {
+  transform: scale(1.12);
+}
+.rw-stats-cell {
+  font: 400 min(4.3cqw, 5.6cqh, 25px) / 1 var(--title);
+  text-align: center;
+  white-space: nowrap;
+  transition:
+    transform 0.2s var(--spring),
+    background-color 0.3s,
+    color 0.3s;
+}
+.rw-stats [data-heat='0'] {
+  background: var(--orange);
+  color: var(--night);
+}
+.rw-stats [data-heat='1'] {
+  background: #9c4a45;
+  color: var(--chalk);
+}
+.rw-stats [data-heat='2'] {
+  background: #36427f;
+  color: var(--chalk);
+}
+.rw-stats [data-heat='3'] {
+  background: #7f9548;
+  color: var(--night);
+}
+.rw-stats [data-heat='4'] {
+  background: var(--lime);
+  color: var(--night);
+}
+/* One ring glides between the cells. */
+.rw-stats-ring {
+  position: absolute;
+  --tall: calc((100% - var(--heads) - 8 * var(--space)) / 8);
+  top: calc(var(--heads) + var(--space) + var(--row) * (var(--tall) + var(--space)));
+  left: calc(var(--names) + var(--space) + var(--column) * (var(--cell) + var(--space)));
+  z-index: 3;
+  width: var(--cell);
+  height: var(--tall);
+  border-radius: 9px;
+  box-shadow:
+    0 0 0 2.5px var(--night),
+    0 0 0 5px var(--chalk);
+  pointer-events: none;
+  transition:
+    top 0.38s cubic-bezier(0.3, 1.25, 0.4, 1),
+    left 0.38s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+.rw-stats-key {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.rw-stats-key i {
+  width: 22px;
+  height: 12px;
+  border-radius: 4px;
+}
+.rw-stats-key span:first-child {
+  margin-right: 4px;
+}
+.rw-stats-key span:last-child {
+  margin-left: 4px;
+}
+
+/* ---------- the pair */
+.rw-stats-pair-panel {
+  grid-area: pair;
+}
+.rw-stats-score {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 4px 0;
+}
+.rw-stats-score strong {
+  flex: none;
+  font: 400 var(--big, 72px) / 1 var(--title);
+  white-space: nowrap;
+}
+.rw-stats-who {
+  --ring: 3.5px;
+  flex: none;
+  width: var(--who, 64px);
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+}
+.rw-stats-who b {
+  display: block;
+  margin-top: 7px;
+}
+.rw-stats-verdict {
+  min-height: 2.7em;
+  margin-top: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.rw-stats-none {
+  margin: auto 0;
+  color: var(--quiet);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- charts */
+.rw-stats-chart {
+  position: relative;
+  border-radius: 8px;
+  cursor: crosshair;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rw-stats-lead {
+  --up: var(--lime);
+  --down: var(--orange);
+  flex: 1;
+  min-height: 170px;
+  margin-top: 6px;
+}
+.rw-stats-lead svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rw-stats-lead text {
+  fill: var(--quiet);
+  font: 600 13px var(--font);
+  /* Chrome otherwise keeps the size it measured while the glass was tilted. */
+  text-rendering: geometricPrecision;
+}
+.rw-stats-lead .rw-stats-strong {
+  fill: var(--chalk);
+  font: 400 20px var(--title);
+}
+.rw-stats-area {
+  fill: var(--up);
+  animation: rw-stats-fade 0.4s 0.1s backwards;
+}
+.rw-stats-lead [data-side='down'] .rw-stats-area,
+.rw-stats-dot[data-side='down'] {
+  fill: var(--down);
+}
+.rw-stats-dot {
+  fill: var(--up);
+  stroke: var(--night);
+  stroke-width: 3;
+}
+.rw-stats-end {
+  transition: transform 0.42s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+.rw-stats-axis {
+  stroke: #8d99cc;
+  stroke-width: 1.5;
+}
+.rw-stats-hair {
+  stroke: var(--chalk);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+.rw-stats-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9;
+  width: max-content;
+  max-width: 280px;
+  padding: 9px 13px 10px;
+  border-radius: 14px;
+  background: var(--chalk);
+  color: var(--night);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.rw-stats-tip > * {
+  display: block;
+}
+
+@media (hover: hover) {
+  [aria-selected='false'] > .rw-stats-cell:hover {
+    position: relative;
+    z-index: 2;
+    transform: scale(1.1);
+  }
+  .rw-stats-race-panel button:hover {
+    background: var(--raised);
+  }
+  .rw-stats-grid th button:hover,
+  .rw-stats-grid tr:has(.rw-stats-cell:hover) th button {
+    color: var(--chalk);
+  }
+}
+
+/* ---------- phones: edge to edge, with cells a thumb can hit */
+@media (max-width: 600px) {
+  .rw-stats {
+    --pad: 10px;
+    --gap: 10px;
+    --bezel: 6px;
+    padding-inline: 8px;
+  }
+  .rw-stats-head {
+    padding-inline: 8px;
+  }
+  .rw-stats-status {
+    display: none;
+  }
+  .rw-stats-top {
+    padding: 8px 6px 4px;
+  }
+  .rw-stats-race-panel button {
+    padding-inline: 6px 12px;
+  }
+  .rw-stats-grid-panel {
+    padding: 12px 8px 14px;
+  }
+  .rw-stats-grid-panel :is(header, .rw-stats-key) {
+    padding-inline: 6px;
+  }
+  /* The heading gives way first, then the switch takes its own line. */
+  .rw-stats-grid-panel header {
+    flex-wrap: wrap;
+  }
+  .rw-stats-grid-panel h3 {
+    flex: 1 1 96px;
+  }
+  .rw-stats-grid-panel .rw-choice {
+    flex: 0 1 auto;
+  }
+  .rw-stats-grid-panel .rw-choice button {
+    flex: auto;
+    padding-inline: 10px;
+  }
+  .rw-stats-grid {
+    --names: 30px;
+    --space: 2px;
+    height: 420px;
+  }
+  .rw-stats-grid th button {
+    font-size: 12px;
+    letter-spacing: -0.03em;
+  }
+  .rw-stats-grid .rw-face {
+    --ring: 1.5px;
+    width: 25px;
+  }
+  .rw-stats-cell {
+    font-size: min(4.7cqw, 25px);
+  }
+  .rw-stats-ring {
+    box-shadow:
+      0 0 0 1.5px var(--night),
+      0 0 0 4px var(--chalk);
+  }
+}
+
+@media (max-width: 359px) {
+  .rw-stats {
+    --lane: 44px;
+  }
+  .rw-stats-race-panel button {
+    gap: 5px;
+    padding-inline: 4px 10px;
+  }
+  .rw-stats-bar {
+    font-size: 14px;
+  }
+  .rw-stats-bar > span:first-child {
+    padding-left: 9px;
+  }
+  .rw-stats-race-panel li {
+    --coin: 30px;
+  }
+  .rw-stats-rate {
+    min-width: 58px;
+  }
+  .rw-stats-pair-panel {
+    --big: 58px;
+    --who: 54px;
+  }
+  .rw-stats-grid th button {
+    letter-spacing: -0.06em;
+  }
+  .rw-stats-grid th span:not(.sr) {
+    max-width: none;
+  }
+}
+
+/* ---------- a tablet held upright */
+@media (min-width: 601px) and (max-width: 999px) {
+  .rw-stats {
+    --lane: 54px;
+  }
+  .rw-stats-dash {
+    grid-template: auto auto auto / minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-areas: 'top top' 'race pair' 'grid grid';
+  }
+  .rw-stats-top h3 {
+    font-size: 60px;
+  }
+  .rw-stats-grid {
+    height: 470px;
+  }
+  .rw-stats-pair-panel {
+    --big: 58px;
+    --who: 58px;
+  }
+}
+@media (max-width: 760px) {
+  .rw-stats-tabs > span {
+    padding-inline: 11px;
+  }
+  .rw-stats-tabs svg {
+    display: none;
+  }
+}
+@media (min-width: 601px) and (max-width: 760px) {
+  .rw-stats-dash {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'top' 'race' 'grid' 'pair';
+  }
+}
+
+/* ---------- laptops, desktops and a tablet on its side: all of it at once */
+@media (min-width: 1000px) {
+  .rw-stats {
+    --pad: 24px;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-block: 92px 24px;
+  }
+  .rw-stats-head {
+    flex-wrap: nowrap;
+  }
+  .rw-stats-head h2 {
+    flex: none;
+    width: auto;
+    max-width: 52vw;
+    font-size: clamp(34px, calc(90vw / var(--letters, 19)), 70px);
+  }
+  .rw-stats-head .rw-choice {
+    display: flex;
+    flex: 0 0 230px;
+    margin-left: auto;
+  }
+  .rw-stats-tilt {
+    flex: 1 0 540px;
+    width: 100%;
+  }
+  .rw-stats-glass {
+    flex: 1;
+  }
+  .rw-stats-page {
+    position: relative;
+  }
+  .rw-stats-dash {
+    position: absolute;
+    inset: 0;
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.06fr);
+    grid-template-areas: 'top pair' 'race pair' 'race grid';
+  }
+  .rw-stats-panel {
+    min-height: 0;
+  }
+  .rw-stats-top h3 {
+    font-size: clamp(42px, 7.1vh, 76px);
+  }
+  .rw-stats-race-panel ol {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  .rw-stats-grid {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  .rw-stats-grid table {
+    position: absolute;
+    inset: 0;
+  }
+  /* The score on one side, how it got there on the other. */
+  .rw-stats-pair-panel {
+    display: grid;
+    grid-template: auto 1fr / minmax(var(--score, 236px), 1.15fr) minmax(0, 1fr);
+    column-gap: 28px;
+    --big: 58px;
+    --who: 56px;
+  }
+  .rw-stats-pair-panel :is(.rw-stats-lead, .rw-stats-none) {
+    grid-area: 1 / 2 / 3 / 3;
+    min-height: 120px;
+    margin: 0;
+  }
+  .rw-stats-pair-panel .rw-stats-none {
+    align-self: center;
+    min-height: 0;
+  }
+
+  /* iPad: a dark edge and the bar of glass along the top. */
+  .rw-stats-glass[data-screen='pad'] {
+    --bezel: 16px;
+    width: min(100%, max(1000px, calc((100svh - 190px) * 1.5)));
+  }
+  .rw-stats-glass[data-screen='pad'] .rw-stats-dash {
+    top: 58px;
+    padding-top: 14px;
+  }
+
+  /* Desktop: a browser with the app's sidebar in it. */
+  .rw-stats-glass[data-screen='desk'] {
+    padding: 0;
+    border-radius: 16px;
+    background: var(--night);
+    box-shadow: 0 0 0 1.5px #5b689f;
+  }
+  .rw-stats-glass[data-screen='desk'] .rw-stats-window {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 16px 16px 0 0;
+    background: #161e50;
+  }
+  .rw-stats-window i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #35408a;
+  }
+  .rw-stats-window span {
+    flex: 1;
+    margin: 0 40px 0 12px;
+    padding: 5px 14px;
+    border-radius: 9px;
+    background: var(--night);
+    color: var(--quiet);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .rw-stats-glass[data-screen='desk'] .rw-stats-screen {
+    border-radius: 0 0 16px 16px;
+  }
+  .rw-stats-glass[data-screen='desk'] .rw-stats-side {
+    display: flex;
+    border-radius: 0 0 0 16px;
+  }
+  .rw-stats-glass[data-screen='desk'] .rw-stats-status {
+    display: none;
+  }
+}
+
+@media (min-width: 1000px) and (max-width: 1250px) {
+  .rw-stats {
+    --pad: 18px;
+    padding-inline: 20px;
+  }
+  /* In line with the logo above, while the glass uses the full width. */
+  .rw-stats-head {
+    gap: 20px;
+    padding-inline: calc(var(--edge) - 20px);
+  }
+  .rw-stats-side {
+    width: 214px;
+    padding-inline: 8px;
+  }
+  .rw-stats-squad {
+    gap: 8px;
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  .rw-stats-pair-panel {
+    --big: 50px;
+    --who: 48px;
+    --score: 204px;
+    column-gap: 20px;
+  }
+  .rw-stats-verdict {
+    font-size: 15px;
+  }
+}
+/* A short window: the same page, sat a little closer together. */
+@media (min-width: 1000px) and (max-height: 880px) {
+  .rw-stats {
+    --pad: 16px;
+    --gap: 12px;
+    gap: 12px;
+    padding-block: 84px 16px;
+  }
+  .rw-stats-top h3 {
+    font-size: 48px;
+  }
+  .rw-stats-panel {
+    border-radius: 22px;
+  }
+  .rw-stats-race-panel {
+    padding-bottom: 10px;
+  }
+  .rw-stats-season {
+    margin-top: 2px;
+  }
+  .rw-stats-grid-panel,
+  .rw-stats-pair-panel {
+    padding: 11px 14px 14px;
+  }
+  .rw-stats-grid {
+    --heads: 44px;
+    margin-top: 2px;
+  }
+  .rw-stats-grid th button {
+    gap: 3px;
+  }
+  .rw-stats-key {
+    display: none;
+  }
+  .rw-stats-pair-panel :is(.rw-stats-lead, .rw-stats-none) {
+    min-height: 100px;
+  }
+  .rw-stats-verdict {
+    margin-top: 6px;
+  }
+  .rw-stats-glass[data-screen='pad'] .rw-stats-dash {
+    padding-top: 10px;
+  }
+}
+/* A mouse needs less room than a thumb. */
+@media (min-width: 1000px) and (max-height: 880px) and (pointer: fine) {
+  .rw-stats-grid-panel .rw-choice button {
+    min-height: 36px;
+  }
+}
+@media (min-width: 1000px) and (max-height: 760px) {
+  .rw-stats-menu > span {
+    height: 40px;
+  }
+}
+
+@keyframes rw-stats-run {
+  from {
+    width: var(--coin);
+  }
+}
+@keyframes rw-stats-fade {
+  from {
+    opacity: 0;
+  }
+}
+.rw-stats[data-still] :is(*, *::before) {
+  transition: none;
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw-stats :is(*, *::before) {
+    transition: none;
+    animation: none;
+  }
+}

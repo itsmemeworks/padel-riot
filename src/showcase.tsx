@@ -2,9 +2,10 @@
 // The portable, offline edition has its own single-file entry in standalone.tsx.
 import { Component, lazy, Suspense, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Routes } from './Routes'
-import { prepareLanguage, tr } from './language'
+import { extendWords, prepareLanguage, tr } from './language'
+import { renew } from './website/renew'
 import './index.css'
+import { Site } from './website/Site'
 
 const InstallGuide = lazy(async () => ({ default: (await import('./InstallGuide')).InstallGuide }))
 const Demo = lazy(async () => ({ default: (await import('./Demo')).Demo }))
@@ -25,10 +26,29 @@ class Preview extends Component<{ children: ReactNode }> {
     )
   }
 }
+const siteWords = import.meta.glob<Record<string, string>>('./website/locales/*.json', {
+  import: 'default',
+})
+extendWords((code) => siteWords['./website/locales/' + code + '.json'](), renew)
+
 void prepareLanguage().then(() => {
   const root = document.getElementById('root')!
+  // The static page is already readable, and may already be in use.
+  // Someone still where their link put them follows the link, not the pixels:
+  // other languages take up more room than the English page they arrived on.
+  // Links land partway into a scene. Safari can miss that by a screen on the first visit.
+  const target = document.querySelector(':target')
+  const linked = target
+    ? target.getBoundingClientRect().top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)
+    : Infinity
+  const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+  const slack = visit?.type === 'navigate' ? innerHeight * 1.5 : 120
+  const early = {
+    y: Math.abs(linked) < slack ? 0 : scrollY,
+    menuOpen: !!root.querySelector('.rw-menu[open]'),
+  }
   createRoot(root).render(
-    <Routes>
+    <Site early={early}>
       {(route) => (
         <Preview>
           <Suspense
@@ -46,6 +66,6 @@ void prepareLanguage().then(() => {
           </Suspense>
         </Preview>
       )}
-    </Routes>,
+    </Site>,
   )
 })

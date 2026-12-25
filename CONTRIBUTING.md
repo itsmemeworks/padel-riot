@@ -62,6 +62,7 @@ For a different port run `PORT=5200 npm run dev`. The in-memory server binds to 
 | ------------------ | --------------------------------------------------------------------------------------- |
 | `shared/`          | Rules, statistics, demo fixtures, imports, messages and request types                   |
 | `src/`             | React website, app pages, draw and replay components, motion and sound                  |
+| `src/website/`     | The public website: its court, playable features, phones, stats and own translations    |
 | `server/`          | Per-squad permissions, API, revisions, signatures, alert delivery and database adapters |
 | `migrations/`      | Numbered SQL shared between SQLite and D1                                               |
 | `design/`          | How every screen looks, reads and moves, with the colours and sizes to use              |

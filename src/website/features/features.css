@@ -1,0 +1,1082 @@
+/* The nine playable demos. The same panel sits on the page and in the phones. */
+.rw-feat {
+  --pad: 14px;
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: min(100%, 450px);
+  padding: var(--pad);
+  border-radius: 24px;
+  background: var(--panel);
+  color: var(--chalk);
+  font-size: 16px;
+}
+.rw-dark .rw-feat {
+  --raised: #2f3b80;
+}
+.rw-feat button {
+  font-weight: 700;
+}
+.rw-feat [aria-disabled='true'] {
+  cursor: default;
+}
+.rw-feat :focus-visible {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- what happened, and what next */
+/* The longest things it may say are laid out underneath, unseen, so the line is
+   always tall enough in every language. */
+.rw-feat .rw-say {
+  display: grid;
+  min-height: 0;
+  text-wrap: pretty;
+}
+.rw-feat .rw-say > * {
+  grid-area: 1 / 1;
+  font-style: normal;
+}
+.rw-feat [data-room]::after {
+  content: attr(data-room);
+  visibility: hidden;
+}
+.rw-d-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.rw-feat .rw-acts .rw-btn {
+  text-wrap: balance;
+}
+.rw .rw-feat .rw-acts .rw-btn[aria-disabled='true'] {
+  background: var(--raised);
+  color: #b9c1ee;
+}
+.rw-feat .rw-acts .rw-btn.soft {
+  animation: rw-d-join 0.4s var(--spring) both;
+}
+.rw-d-again svg {
+  display: none;
+}
+@keyframes rw-d-join {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@keyframes rw-d-pop {
+  from {
+    transform: scale(0.5);
+  }
+}
+@keyframes rw-d-slam {
+  from {
+    transform: scale(1.9) rotate(-4deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- a few big choices */
+.rw-d-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.rw-d-chips button,
+.rw-d-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 7px 14px 8px;
+  border-radius: 14px;
+  background: var(--raised);
+  font-size: 15.5px;
+  line-height: 1.2;
+  text-align: left;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    opacity 0.3s,
+    transform 0.3s var(--spring);
+}
+.rw .rw-d-chips button:not([aria-disabled]):active,
+.rw .rw-d-toggle:active {
+  transform: scale(0.92);
+}
+.rw-d-chips button[aria-pressed='true'],
+.rw-d-toggle[aria-pressed='true'] {
+  background: var(--lime);
+  color: var(--night);
+}
+.rw-d-chips button[aria-disabled='true'] {
+  opacity: 0.5;
+}
+.rw-d-shelf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.rw-d-shelf button {
+  justify-content: center;
+  min-height: 50px;
+  text-align: center;
+}
+
+/* ---------- find a night */
+.rw-d-poll {
+  display: grid;
+  grid-template-columns: minmax(86px, max-content) repeat(4, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+.rw-d-poll > span {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+.rw-d-poll button {
+  min-height: 46px;
+  border-radius: 13px;
+  transition:
+    transform 0.3s var(--spring),
+    background-color 0.15s,
+    color 0.15s;
+}
+.rw .rw-d-poll button:active {
+  transform: scale(0.86);
+}
+.rw-d-poll-row {
+  padding: 0 6px 0 4px;
+  font-size: 15px;
+  text-align: left;
+}
+.rw-d-poll-row[aria-pressed='true'] {
+  color: var(--lime);
+}
+.rw-d-slot {
+  background: var(--raised);
+  text-align: center;
+}
+.rw-d-slot b {
+  display: block;
+  font: 400 23px/1 var(--title);
+  animation: rw-d-pop 0.35s var(--spring);
+}
+.rw-d-slot[aria-pressed='true'] {
+  background: var(--chalk);
+  color: var(--night);
+}
+.rw-d-slot.four {
+  background: var(--lime);
+  transform: scale(1.06);
+}
+
+/* ---------- match chat */
+.rw-d-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  height: 212px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-radius: 14px;
+}
+.rw-d-chat::-webkit-scrollbar,
+.rw-d-quick::-webkit-scrollbar {
+  display: none;
+}
+.rw-d-chat > :first-child {
+  margin-top: auto;
+}
+.rw-d-chat p {
+  position: relative;
+  align-self: flex-start;
+  flex: none;
+  max-width: 82%;
+  padding: 8px 14px 9px;
+  border-radius: 18px 18px 18px 6px;
+  background: var(--chalk);
+  color: var(--night);
+  font-size: 15.5px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  transform-origin: 0 100%;
+  animation: rw-d-bubble 0.35s var(--spring) both;
+}
+.rw-d-chat b {
+  display: block;
+  color: #5b2fc9;
+  font-size: 14px;
+  font-weight: 700;
+}
+.rw-d-chat .me {
+  align-self: flex-end;
+  border-radius: 18px 18px 6px;
+  background: var(--lime);
+  font-weight: 700;
+  transform-origin: 100% 100%;
+}
+.rw-d-chat .typing {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--raised);
+  color: var(--chalk);
+  font-size: 14px;
+}
+.typing i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--lime);
+  animation: rw-d-dot 0.9s ease-in-out infinite;
+}
+.typing i:first-of-type {
+  margin-left: 4px;
+}
+.typing i:nth-of-type(2) {
+  animation-delay: 0.15s;
+}
+.typing i:nth-of-type(3) {
+  animation-delay: 0.3s;
+}
+@keyframes rw-d-dot {
+  30% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes rw-d-bubble {
+  from {
+    transform: scale(0.6) translateY(16px);
+    opacity: 0;
+  }
+}
+.rw-d-laugh {
+  position: absolute;
+  bottom: -4px;
+  left: 100%;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  color: var(--chalk);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.rw-d-laugh span {
+  display: inline-block;
+  opacity: 0.6;
+  transition:
+    opacity 0.15s,
+    transform 0.35s var(--spring);
+}
+.rw-d-laugh[aria-pressed='true'] span {
+  opacity: 1;
+  transform: scale(1.35) rotate(-10deg);
+}
+.rw-d-send {
+  display: flex;
+  gap: 7px;
+}
+.rw-d-send input {
+  flex: 1;
+  height: 46px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--chalk);
+  font-size: 16px;
+  font-weight: 600;
+}
+.rw-d-send input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+.rw-d-send button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--lime);
+  color: var(--night);
+  transition: transform 0.3s var(--spring);
+}
+.rw .rw-d-send button:active {
+  transform: scale(0.86);
+}
+
+/* ---------- who sits out */
+.rw-d-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rw-d-step b {
+  font: 400 27px/1.1 var(--title);
+  text-align: center;
+  animation: rw-d-pop 0.35s var(--spring);
+}
+.rw-d-step button {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #35408a;
+  font-size: 24px;
+  line-height: 1;
+  text-align: center;
+  transition:
+    transform 0.3s var(--spring),
+    opacity 0.2s;
+}
+.rw .rw-d-step button:not([aria-disabled]):active {
+  transform: scale(0.84);
+}
+.rw-d-step button[aria-disabled='true'] {
+  opacity: 0.4;
+}
+.rw-d-people {
+  display: flex;
+  align-items: center;
+  min-height: 71px;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+.rw-d-people li {
+  position: relative;
+  flex: 0 1 48px;
+  text-align: center;
+  animation: rw-d-pop 0.35s var(--spring);
+  transition:
+    opacity 0.3s,
+    transform 0.4s var(--spring);
+}
+.rw-d-people em {
+  display: block;
+  color: var(--lime);
+  font: 400 19px/1.2 var(--title);
+}
+.rw-d-people em.off {
+  visibility: hidden;
+}
+.rw-d-people .out {
+  opacity: 0.45;
+  transform: translateY(7px) rotate(-9deg);
+}
+
+/* ---------- pairs */
+/* A portrait tile and a picture end up the same size inside their ring. */
+.rw-feat .rw-face-button span.rw-face {
+  background-origin: content-box;
+  background-clip: content-box;
+}
+.rw-d-faces {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.rw-feat .rw-face-button {
+  transition: transform 0.3s var(--spring);
+}
+.rw .rw-feat .rw-face-button:active {
+  transform: scale(0.88);
+}
+.rw-feat .rw-face-button[data-side='0'] .rw-face {
+  border-color: var(--lime);
+}
+.rw-feat .rw-face-button[data-side='1'] .rw-face {
+  border-color: var(--orange);
+}
+
+/* ---------- predictions */
+.rw-d-call {
+  display: grid;
+}
+.rw-d-call > * {
+  grid-area: 1 / 1;
+}
+.rw-d-open {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.rw-d-open[data-hidden='true'] {
+  visibility: hidden;
+}
+.rw-d-picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rw-d-picks button {
+  padding: 11px 8px 10px;
+  border-radius: 16px;
+  background: var(--raised);
+  font-size: 15.5px;
+  line-height: 1.3;
+  text-align: center;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    opacity 0.2s,
+    transform 0.3s var(--spring);
+}
+.rw .rw-d-picks button:not([aria-disabled]):active {
+  transform: scale(0.94);
+}
+.rw-d-picks button[aria-pressed='true'] {
+  background: var(--lime);
+  color: var(--night);
+}
+.rw-d-picks button[aria-disabled]:not([aria-pressed='true']),
+.rw-d-locked button:not([aria-pressed='true']) {
+  opacity: 0.5;
+}
+.rw-d-picks span,
+.rw-d-duo-faces {
+  display: flex;
+}
+.rw-d-picks span {
+  justify-content: center;
+  margin-bottom: 5px;
+}
+.rw-d-picks .rw-face {
+  width: 42px;
+}
+.rw-d-picks .rw-face + .rw-face,
+.rw-d-duo-faces .rw-face + .rw-face {
+  margin-left: -10px;
+}
+.rw-d-result {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  align-items: center;
+  gap: 12px;
+}
+.rw-d-points {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.rw-d-points > * {
+  display: block;
+}
+.rw-d-points b {
+  color: var(--lime);
+  font: 400 58px/1.1 var(--title);
+  transform-origin: 0 50%;
+  animation: rw-d-slam 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.rw-d-points strong {
+  font-size: 17px;
+  font-weight: 800;
+}
+.rw-d-mini h3 {
+  padding-left: 9px;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.rw-d-mini ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rw-d-mini li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 29px;
+  padding: 0 9px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.rw-d-mini em {
+  width: 11px;
+  font-style: normal;
+}
+.rw-d-mini .rw-face {
+  flex: none;
+  width: 22px;
+}
+.rw-d-mini span:not(.rw-face) {
+  flex: 1;
+}
+.rw-d-mini .me {
+  background: var(--lime);
+  color: var(--night);
+  animation: rw-d-pop 0.45s var(--spring) 0.25s backwards;
+}
+
+/* ---------- the score card */
+.rw-d-scorecard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  transition:
+    transform 0.7s cubic-bezier(0.6, -0.3, 0.7, 1),
+    opacity 0.5s 0.15s,
+    background-color 0.2s;
+}
+.rw-d-scorecard.gone {
+  transform: translate(60px, -240px) rotate(18deg) scale(0.5);
+  opacity: 0;
+}
+[data-colour='lime'] {
+  background: var(--lime);
+  color: var(--night);
+}
+[data-colour='orange'] {
+  background: #ff7a45;
+  color: var(--night);
+}
+[data-colour='pink'] {
+  background: var(--pink);
+  color: var(--night);
+}
+[data-colour='blue'] {
+  background: #2148f5;
+  color: var(--chalk);
+}
+.rw-d-scorecard > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 39px;
+}
+.rw-d-duo-faces .rw-face {
+  width: 34px;
+}
+.rw-d-scorecard strong {
+  flex: 1;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.rw-d-scorecard b {
+  width: 26px;
+  font: 400 35px/1.1 var(--title);
+  text-align: center;
+  opacity: 0.6;
+}
+.rw-d-scorecard .won {
+  opacity: 1;
+}
+.rw-d-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rw-d-swatches {
+  display: flex;
+  flex: none;
+}
+/* 44 pixels to tap, 26 to look at. */
+.rw-d-swatches button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 9px solid transparent;
+  border-radius: 50%;
+  background-clip: padding-box;
+  transition:
+    border-width 0.25s var(--spring),
+    transform 0.3s var(--spring);
+}
+.rw .rw-d-swatches button:active {
+  transform: scale(0.82);
+}
+.rw-d-swatches button[aria-pressed='true'] {
+  border-width: 7px;
+  box-shadow: inset 0 0 0 3px var(--chalk);
+}
+
+/* ---------- any two of you */
+.rw-d-eight {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+}
+.rw-feat .rw-d-eight em {
+  font-size: 13px;
+}
+.rw-d-versus {
+  display: flex;
+  gap: 8px;
+}
+.rw-d-versus .rw-choice {
+  flex: 1;
+}
+.rw-d-share {
+  position: relative;
+  display: flex;
+}
+.rw-feat .rw-d-share .btn {
+  gap: 7px;
+  height: 100%;
+  min-height: 50px;
+  padding: 4px 13px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--raised);
+  color: var(--chalk);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+  transition: transform 0.3s var(--spring);
+}
+.rw .rw-d-share .btn:active {
+  transform: scale(0.93);
+}
+.rw-d-share svg {
+  width: 18px;
+  height: 18px;
+}
+.rw-d-share textarea {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: calc(100% + 6px);
+  width: 260px;
+  height: 74px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--chalk);
+  color: var(--night);
+  font-size: 14px;
+  resize: none;
+}
+.rw-d-exchange {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.rw-d-exchange p {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  align-items: center;
+  gap: 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  animation: rw-d-bubble 0.4s var(--spring) backwards;
+}
+.rw-d-exchange p + p {
+  animation-delay: 0.25s;
+}
+.rw-d-exchange p > span:not(.rw-face),
+.rw-d-exchange p::after {
+  grid-area: 1 / 2;
+}
+.rw-d-exchange .rw-face {
+  grid-area: 1 / 1;
+}
+
+/* ---------- race to the top */
+.rw-d-race {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.rw-d-round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--night);
+  transition: transform 0.3s var(--spring);
+}
+.rw .rw-d-round:active {
+  transform: scale(0.86);
+}
+.rw-d-slider {
+  position: relative;
+  flex: 1;
+  height: 48px;
+}
+/* The rail and how far along it is. The thumb is 28 wide, so stop at its middle. */
+.rw-d-slider i {
+  position: absolute;
+  top: 19px;
+  right: 0;
+  left: 0;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #5a69b5;
+}
+.rw-d-slider i b {
+  display: block;
+  width: calc(14px + (100% - 28px) * var(--v));
+  height: 100%;
+  background: var(--chalk);
+}
+.rw-d-slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 24px;
+  background: none;
+  cursor: pointer;
+  touch-action: pan-y;
+  appearance: none;
+}
+.rw-d-slider input::-webkit-slider-runnable-track {
+  height: 28px;
+  background: none;
+}
+.rw-d-slider input::-moz-range-track {
+  height: 28px;
+  background: none;
+}
+.rw-d-slider input::-webkit-slider-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 4px var(--panel);
+  appearance: none;
+  transition: transform 0.25s var(--spring);
+}
+.rw-d-slider input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 4px var(--panel);
+}
+.rw-d-slider input:active::-webkit-slider-thumb {
+  transform: scale(1.25);
+}
+
+/* ---------- narrow panels: phones, and the phones on the page */
+@container (width < 400px) {
+  .rw-d-eight {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .rw-feat .rw-d-eight .rw-face-button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 0 3px;
+    border-radius: 14px;
+    background: var(--raised);
+    text-align: left;
+  }
+  .rw-feat .rw-d-eight .rw-face {
+    flex: none;
+    width: 32px;
+    border-width: 3px;
+  }
+  .rw-feat .rw-d-eight [aria-pressed='true'] .rw-face {
+    transform: none;
+  }
+}
+@container (width < 320px) {
+  /* The icon alone. Its words stay for screen readers. */
+  .rw-feat .rw-d-share .btn {
+    gap: 0;
+    width: 48px;
+    padding: 0;
+    font-size: 0;
+  }
+  .rw-feat .rw-d-poll {
+    grid-template-columns: minmax(0, 1fr) repeat(4, 44px);
+    column-gap: 3px;
+  }
+  .rw-feat .rw-d-poll-row {
+    padding: 0 2px;
+    font-size: 14px;
+    line-height: 1.15;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .rw-d-toggle {
+    padding-inline: 8px;
+    font-size: 14px;
+    hyphens: auto;
+  }
+}
+@container (width < 290px) {
+  .rw-feat .rw-d-eight .rw-face {
+    width: 26px;
+  }
+  .rw-feat .rw-d-eight em {
+    font-size: 12px;
+  }
+}
+
+@media (hover: hover) {
+  .rw-d-chips button:not([aria-disabled], [aria-pressed='true']):hover,
+  .rw-d-toggle:not([aria-pressed='true']):hover,
+  .rw-d-picks button:not([aria-disabled], [aria-pressed='true']):hover,
+  .rw-d-slot:not([aria-pressed='true']):hover,
+  .rw-d-step button:not([aria-disabled]):hover,
+  .rw-feat .rw-d-share .btn:hover {
+    background: #46539f;
+  }
+  .rw-feat .rw-face-button:hover {
+    transform: translateY(-3px);
+  }
+  .rw-d-round:hover,
+  .rw-d-swatches button:hover {
+    transform: scale(1.07);
+  }
+  .rw-d-laugh:hover span {
+    opacity: 1;
+  }
+  .rw .rw-feat .rw-btn[aria-disabled='true']:hover {
+    filter: none;
+  }
+}
+
+/* Longer languages need a third row of quick replies. */
+@media (min-width: 901px) and (max-height: 960px) {
+  :root:not(:lang(en)) .rw-d-chat {
+    height: 160px;
+  }
+}
+@media (max-width: 900px) {
+  .rw-feat {
+    --pad: 11px;
+    gap: 9px;
+    border-radius: 21px;
+  }
+  .rw-d-foot {
+    gap: 9px;
+  }
+  .rw-d-chat {
+    height: 150px;
+  }
+}
+@media (max-width: 600px) {
+  .rw-d-poll {
+    gap: 5px;
+  }
+  .rw-d-poll button {
+    min-height: 44px;
+  }
+  .rw-feat .rw-say {
+    font-size: 15px;
+  }
+  /* One row to flick through. The last one peeks out to say so. */
+  .rw-d-quick {
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--pad) * -1);
+    padding-inline: var(--pad);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .rw-d-quick button {
+    flex: none;
+    font-size: 14.5px;
+  }
+  /* The court has the same two lines in its speech bubbles. */
+  .rw:not([data-flat]) .rw-d-exchange {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ---------- short screens: the outcome sits beside its button */
+@media (max-width: 900px) and (max-height: 720px) {
+  .rw-feat {
+    --pad: 8px;
+    gap: 6px;
+    border-radius: 19px;
+  }
+  .rw-d-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 142px;
+    align-items: center;
+    gap: 8px;
+  }
+  .rw-feat .rw-say {
+    padding-left: 3px;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .rw .rw-feat .rw-acts .rw-btn {
+    min-height: 44px;
+    padding: 4px 6px;
+    border-radius: 14px;
+    font-size: 15px;
+  }
+  .rw .rw-feat .rw-acts .rw-d-again {
+    flex: none;
+    width: 46px;
+    padding: 0;
+  }
+  .rw-d-again svg {
+    display: block;
+  }
+  .rw-d-again span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rw-d-poll {
+    gap: 4px;
+  }
+  .rw-d-poll > span {
+    font-size: 14px;
+    line-height: 1.1;
+  }
+  .rw-d-chat {
+    height: 104px;
+  }
+  .rw-feat .rw-choice {
+    padding: 0;
+  }
+  .rw-d-step b {
+    font-size: 23px;
+  }
+  .rw-d-step button {
+    height: 44px;
+  }
+  /* The number becomes a badge on the picture. */
+  .rw-d-people {
+    min-height: 44px;
+    padding-block: 2px;
+  }
+  .rw-d-people li {
+    flex-basis: 40px;
+  }
+  .rw-d-people em {
+    position: absolute;
+    right: -4px;
+    bottom: -3px;
+    min-width: 19px;
+    padding: 0 4px;
+    border-radius: 10px;
+    background: var(--night);
+    font-size: 14px;
+    line-height: 19px;
+  }
+  .rw-feat .rw-d-faces .rw-face-button {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+  }
+  .rw-feat .rw-d-faces .rw-face {
+    width: 42px;
+  }
+  .rw-feat .rw-d-faces em {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .rw-d-open {
+    gap: 6px;
+  }
+  .rw-d-picks button {
+    padding: 6px 6px 5px;
+    border-radius: 14px;
+    font-size: 14.5px;
+  }
+  .rw-d-picks span {
+    margin-bottom: 2px;
+  }
+  .rw-d-picks .rw-face {
+    width: 32px;
+  }
+  .rw-d-points {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .rw-d-points b {
+    font-size: 40px;
+  }
+  .rw-d-points strong {
+    font-size: 15px;
+  }
+  .rw-d-mini h3 {
+    line-height: 1.2;
+  }
+  .rw-d-mini li {
+    height: 24px;
+    font-size: 14px;
+  }
+  .rw-d-scorecard {
+    gap: 2px;
+    padding: 6px 12px;
+  }
+  .rw-d-scorecard > div {
+    min-height: 34px;
+  }
+  .rw-d-duo-faces .rw-face {
+    width: 28px;
+  }
+  .rw-d-scorecard b {
+    font-size: 30px;
+  }
+  .rw-feat .rw-d-share .btn {
+    min-height: 44px;
+  }
+  /* The court has the same two lines in its speech bubbles. */
+  .rw-d-exchange {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .rw-d-shelf button {
+    min-height: 44px;
+  }
+  .rw-d-round {
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .rw-feat {
+    --pad: 12px;
+    gap: 8px;
+  }
+  .rw-d-foot {
+    gap: 8px;
+  }
+  .rw-d-chat {
+    height: 150px;
+  }
+  :root:not(:lang(en)) .rw-d-chat {
+    height: 108px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw-feat *,
+  .rw-feat *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,298 @@
+/* The public website. Tokens and the pieces every part of it shares; the page
+   itself is in page.css and each part keeps its own file. */
+@import './page.css';
+@import './header.css';
+@import './section-nav.css';
+@import './sections.css';
+@import './world/world.css';
+@import './features/features.css';
+@import './apps/apps.css';
+@import './stats/stats.css';
+
+.rw {
+  --night: #0c1240;
+  --deep: #080d33;
+  --chalk: #f5f6ff;
+  --lime: #d8ff3e;
+  --orange: #ff5b3d;
+  --lilac: #cabaff;
+  --pink: #ff9ccb;
+  --violet: #6a3be8;
+  /* Raised controls on a night panel, and quiet text on it. */
+  --raised: #27316b;
+  --quiet: #bdc5e8;
+  --panel: var(--night);
+  --ink: var(--night);
+  --spring: cubic-bezier(0.3, 1.5, 0.4, 1);
+  color-scheme: light;
+  color: var(--night);
+  font: 500 17px/1.5 var(--font);
+  letter-spacing: 0;
+}
+/* The app's stylesheet is on this page too. Hand its bare elements back. */
+:where(.rw) :is(h1, h2, h3, p, ul, li, small, dl, dd, fieldset) {
+  margin: 0;
+  color: inherit;
+  line-height: inherit;
+}
+:where(.rw) * {
+  min-width: 0;
+}
+:where(.rw) :focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--night);
+}
+:where(.rw) :is(h1, h2) {
+  font: 400 1em/1.04 var(--title);
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+/* Umlauts and rings need the room that plain capitals leave spare. */
+.rw:is(:lang(de), :lang(sv), :lang(da), :lang(fi), :lang(pt), :lang(fr), :lang(es)) :is(h1, h2) {
+  line-height: 1.14;
+}
+
+/* ---------- words */
+.rw-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+  width: min(100%, 560px);
+}
+.rw-copy > p {
+  max-width: 450px;
+  font-size: 19px;
+  text-wrap: pretty;
+}
+.rw-fine,
+.rw-copy > .rw-fine {
+  font-size: 15px;
+  font-weight: 700;
+}
+/* What just happened. Two lines are reserved so nothing jumps. */
+.rw-say {
+  min-height: 2.7em;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.rw-say b {
+  color: var(--lime);
+}
+
+/* ---------- buttons */
+.rw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 56px;
+  padding: 8px 26px;
+  border-radius: 18px;
+  background: var(--night);
+  color: var(--lime);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-align: center;
+  transition:
+    transform 0.35s var(--spring),
+    background-color 0.3s,
+    color 0.3s;
+}
+.rw-dark .rw-btn {
+  background: var(--lime);
+  color: var(--night);
+}
+.rw .rw-btn.soft {
+  background: rgb(245 246 255 / 86%);
+  color: var(--night);
+}
+.rw .rw-btn:not(:disabled):active {
+  transform: scale(0.93);
+  transition-duration: 0.08s;
+}
+.rw-btn:disabled {
+  opacity: 0.35;
+}
+.rw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* The buttons under a demo: one to press, one to change your mind. */
+.rw-acts {
+  display: flex;
+  gap: 8px;
+}
+.rw .rw-acts .rw-btn {
+  flex: 1;
+  min-height: 50px;
+  padding: 6px 14px;
+  background: var(--lime);
+  color: var(--night);
+  font-size: 16.5px;
+}
+.rw .rw-acts .rw-btn.soft {
+  flex: 0 1 auto;
+  background: #35408a;
+  color: var(--chalk);
+}
+.rw .rw-acts .rw-btn:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+/* One of a few. */
+.rw-choice {
+  display: flex;
+  padding: 3px;
+  border-radius: 15px;
+  background: var(--deep);
+}
+.rw-choice button {
+  flex: 1;
+  min-width: min-content;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  color: #d5dcff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: break-word;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.rw-choice button[aria-pressed='true'] {
+  background: var(--lime);
+  color: var(--night);
+}
+
+/* ---------- people */
+.rw-face {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.rw-face-button {
+  flex: 0 1 58px;
+  text-align: center;
+}
+.rw-face-button .rw-face {
+  border: 4px solid transparent;
+  background-origin: border-box;
+  background-clip: border-box;
+  transition:
+    border-color 0.15s,
+    transform 0.3s var(--spring);
+}
+.rw-face-button[aria-pressed='true'] .rw-face {
+  border-color: var(--lime);
+  transform: scale(1.1);
+}
+.rw-face-button em {
+  display: block;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ---------- app shops */
+.rw-stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.rw-stores :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 7px 17px 8px 13px;
+  border-radius: 17px;
+  background: var(--night);
+  color: var(--chalk);
+  transition: transform 0.35s var(--spring);
+}
+.rw .rw-stores :is(a, button):active {
+  transform: scale(0.95);
+}
+.rw-stores svg {
+  color: var(--lime);
+}
+.rw-stores span {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.rw-stores b {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+@media (hover: hover) {
+  .rw .rw-btn:hover {
+    transform: scale(1.04) rotate(-1deg);
+  }
+  .rw .rw-btn:active {
+    transform: scale(0.93);
+  }
+  .rw .rw-acts .rw-btn:not(:disabled):hover {
+    transform: none;
+    filter: brightness(1.05);
+  }
+  .rw .rw-stores :is(a, button):hover {
+    transform: translateY(-3px);
+  }
+}
+@media (max-width: 900px) {
+  .rw-copy {
+    gap: 14px;
+  }
+  .rw-copy > p {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+}
+@media (max-width: 600px) {
+  .rw-btn {
+    padding: 8px 19px;
+    font-size: 16px;
+  }
+  .rw-say {
+    font-size: 15px;
+  }
+}
+@media (max-width: 900px) and (max-height: 720px) {
+  .rw-copy {
+    gap: 10px;
+  }
+  .rw-copy > p {
+    font-size: 15px;
+    line-height: 1.32;
+  }
+  .rw-btn {
+    min-height: 48px;
+    padding: 6px 15px;
+  }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .rw-copy {
+    gap: 14px;
+  }
+  .rw-copy > p {
+    font-size: 17px;
+    line-height: 1.4;
+  }
+}

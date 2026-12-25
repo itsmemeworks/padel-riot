@@ -1,0 +1,56 @@
+/* The court's canvas, and the words that float over it. The engine sets the
+   sizes, so tags shrink with the phone they're drawn in. */
+.rw-tags {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --rw-tag-size: 14px;
+  --rw-bubble-size: 15px;
+  --rw-bubble-room: 260px;
+}
+.rw-court {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rw-tag,
+.rw-bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+  will-change: transform;
+}
+.rw-tag {
+  padding: 0.07em 0.64em 0.21em;
+  border-radius: 99px;
+  background: var(--night);
+  color: var(--chalk);
+  font-size: var(--rw-tag-size);
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.rw-racing .rw-tag {
+  padding: 0 0.5em 0.08em;
+}
+.rw-bubble {
+  z-index: 2;
+}
+.rw-bubble > span {
+  display: block;
+  box-sizing: content-box;
+  width: max-content;
+  max-width: var(--rw-bubble-room);
+  padding: 0.45em 0.85em 0.52em;
+  border-radius: 1.07em 1.07em 1.07em 0.33em;
+  background: var(--chalk);
+  color: var(--night);
+  font-size: var(--rw-bubble-size);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}

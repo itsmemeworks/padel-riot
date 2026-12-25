@@ -1,12 +1,8 @@
 import { useState } from 'react'
-import { tr, language } from './language'
+import { tr } from './language'
 import { MessageCircle } from 'lucide-react'
 import { type Player } from './display.js'
-import { Avatar, Share } from './ui.js'
-import { showcase } from './edition'
-import { website } from '../shared/source'
-import { examples } from '../shared/demo'
-import type { Versus } from './Rivalries'
+import { Avatar } from './ui.js'
 
 // The two sides of a Thursday Club fixture. These snippets live on the public
 // example only, never in a squad's messages, activity feed or notifications.
@@ -136,18 +132,7 @@ const thursday: Record<string, Thread> = {
   },
 }
 
-// Public links only resolve pairs with a fictional exchange. Never put a
-// squad identifier, install code, query string or live origin in a shared URL.
-export function samplePair(path: string): Versus | undefined {
-  if (!showcase) return
-  const parts = /^numbers\/(partners|rivals)\/([a-z]+)\/([a-z]+)$/.exec(path)
-  if (!parts) return
-  const a = examples.find((p) => p.name.toLowerCase() === parts[2])
-  const b = examples.find((p) => p.name.toLowerCase() === parts[3])
-  if (!a || !b || !(thursday[a.name + '/' + b.name] || thursday[b.name + '/' + a.name])) return
-  return { a: a.id, b: b.id, partners: parts[1] === 'partners' }
-}
-
+/** Fictional names only. Never a squad identifier, install code or live origin. */
 export function sampleLink(a: Player, b: Player, partners: boolean) {
   return (
     '#numbers/' +
@@ -156,6 +141,15 @@ export function sampleLink(a: Player, b: Player, partners: boolean) {
     '/' +
     b.name.toLowerCase()
   )
+}
+
+/** The same two lines without the frame: who starts, then the answer. */
+export function exchange(a: Player, b: Player, partners: boolean) {
+  const [first, second] = thursday[a.name + '/' + b.name] ? [a, b] : [b, a]
+  const thread = thursday[first.name + '/' + second.name]
+  if (!thread) return []
+  const lines = partners ? thread.partners : thread.rivals
+  return [first, second].map((p, i) => ({ id: p.id, text: tr(lines[i]) }))
 }
 
 function SampleReactions() {
@@ -192,20 +186,7 @@ export function ThursdayChat({ a, b, partners }: { a: Player; b: Player; partner
     <aside className="thursday-chat" aria-label={tr('Thursday Club sample chat')}>
       <div className="chat-caption">
         <MessageCircle size={15} />
-        {showcase ? (
-          <>
-            {tr('Sample chat')}
-            <Share
-              key={a.id + b.id + partners}
-              text={website + (language() === 'es' ? 'es/' : '') + sampleLink(a, b, partners)}
-              label={tr('Share pair')}
-            />
-          </>
-        ) : (
-          <>
-            Thursday Club <span>{tr('Sample chat')}</span>
-          </>
-        )}
+        Thursday Club <span>{tr('Sample chat')}</span>
       </div>
       <div key={first.id + second.id + partners} className="chat-exchange">
         {[first, second].map((p, i) => (

@@ -91,7 +91,6 @@ button {
   summary,
   select,
   .squad-mark,
-  .site-git,
   .setup-leave,
   .live-pill,
   .language-control,
@@ -220,9 +219,6 @@ small {
 @media (max-width: 540px) {
   .brand {
     width: 112px;
-  }
-  .site .site-nav.public-nav .brand {
-    flex-shrink: 1;
   }
 }
 @media (max-width: 369px) {

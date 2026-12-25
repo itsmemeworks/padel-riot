@@ -31,19 +31,19 @@ const copy = {
     lang: 'en-GB',
     region: 'en_GB',
     path: '',
-    title: 'Padel Riot · A padel league for your mates',
+    title: 'Padel Riot · Your own padel league',
     description:
-      'Draw teams, rotate who sits out and see who plays best together. Start your own private padel league or try 96 matches with the Thursday Club.',
-    alt: 'Padel Riot draws Maya and Jay against Finn and Liv.',
+      'The app that gets your mates on court, draws the teams and keeps score. First month free, or host it yourself.',
+    alt: 'Maya and Ruby play Liv and Zoe on a padel court.',
   },
   es: {
     lang: 'es',
     region: 'es_ES',
     path: 'es/',
-    title: 'Padel Riot · Una liga de pádel entre amigos',
+    title: 'Padel Riot · Tu propia liga de pádel',
     description:
-      'Sortea las parejas, reparte los descansos y descubre con quién ganas más. Crea tu liga privada de pádel o prueba la demo con 96 partidos.',
-    alt: 'Sorteo de parejas en Padel Riot. Maya y Jay contra Finn y Liv.',
+      'La app que junta a tu grupo en la pista, sortea las parejas y lleva el marcador. Primer mes gratis, o alójala tú.',
+    alt: 'Maya y Ruby juegan contra Liv y Zoe en una pista de pádel.',
   },
 }
 export async function buildSite() {
@@ -134,8 +134,9 @@ export async function buildSite() {
     .replaceAll('<', '&lt;')
   for (const locale of ['en', 'es'] as const) {
     // Start the download in the head, but let the browser resolve :target
-    // before the module arrives. The static poll and replay are already
-    // interactive, even on a slow connection. The root precedes the script.
+    // before the module arrives. Every scene can already be read, even on a
+    // slow connection. The root precedes the script, and the script brings the
+    // 3D court in later, once the page is idle.
     const { path, lang, region, title, description, alt } = copy[locale]
     const address = website + path
     const cover = 'share-' + locale + '.jpg'
