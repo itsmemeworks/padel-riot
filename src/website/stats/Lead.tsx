@@ -1,16 +1,19 @@
-import { useId } from 'react'
+import { useId, type CSSProperties } from 'react'
 import { tr } from '../../language'
 import { label } from '../league'
 import { Tip, useScrub, useSize } from './chart'
 import { lead, type Meeting, type StatsPair } from './data'
-import { dayAndMonth, shortMonth, signed } from './words'
+import { colourOf, dayAndMonth, shortMonth, signed } from './words'
 
 const LEFT = 2
 const RIGHT = 36
 const TOP = 9
 const BOTTOM = 24
 
-/** Up when the first player wins, down when the second does. */
+/**
+ * Up when the first player wins, down when the second does, each in their own
+ * colour. On the same side it's lime for winning and orange for losing.
+ */
 export function Lead({ pair, met, wave }: { pair: StatsPair; met: Meeting[]; wave: number }) {
   const { a, b, together } = pair
   const id = useId()
@@ -59,6 +62,7 @@ export function Lead({ pair, met, wave }: { pair: StatsPair; met: Meeting[]; wav
     <div
       {...scrub.slider}
       className="rw-stats-chart rw-stats-lead"
+      style={together ? undefined : ({ '--up': colourOf(a), '--down': colourOf(b) } as CSSProperties)}
       aria-label={together ? tr('Wins minus losses') : tr('How the lead’s moved')}
       aria-valuetext={`${dayAndMonth(day)}. ${outcome} ${tally}`}
     >
@@ -73,7 +77,6 @@ export function Lead({ pair, met, wave }: { pair: StatsPair; met: Meeting[]; wav
           {(['up', 'down'] as const).map((side) => (
             <g key={side} clipPath={`url(#${id + side})`} data-side={side}>
               <path className="rw-stats-area" d={`${line}V${zero}Z`} />
-              <path className="rw-stats-line rw-stats-draw" pathLength="1" d={line} />
             </g>
           ))}
         </g>
@@ -91,13 +94,7 @@ export function Lead({ pair, met, wave }: { pair: StatsPair; met: Meeting[]; wav
           </>
         )}
         <g className="rw-stats-end" style={{ transform: `translateY(${y(end)}px)` }}>
-          <circle
-            className="rw-stats-dot"
-            cx={x(met.length)}
-            r="5"
-            data-side={end < 0 ? 'down' : 'up'}
-          />
-          <text className="rw-stats-strong" x={width} y="5" textAnchor="end">
+          <text className="rw-stats-strong" x={width} y="7" textAnchor="end">
             {signed(end)}
           </text>
         </g>
