@@ -18,7 +18,6 @@ export const useWorld = () => useContext(WorldContext)
 /** A decorative profile picture. The name always sits next to it or on its button. */
 export function Face({ name, className = '' }: { name: Name; className?: string }) {
   const { src, tile } = PICTURES[name]
-  if (!tile) return <img className={'rw-face ' + className} src={src} alt="" draggable={false} />
   return (
     <span
       className={'rw-face ' + className}
