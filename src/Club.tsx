@@ -439,8 +439,8 @@ function Content({ archive }: { archive: ArchiveSearch }) {
         if (cup && cup.id === id && cupGames(g, cup).length < cupLength(cup))
           return <BookingPage key={cup.id} cup={cup} />
       }
-      if (!id && active(g).length < 4 && !g.cups?.length) return <FirstCup />
-      return <Cups id={id} />
+      if (!id && active(g).length < 3 && !g.cups?.length) return <FirstCup />
+      return <Cups id={id} panel={sub} />
     case 'squad':
       if (id === 'rotation')
         return (

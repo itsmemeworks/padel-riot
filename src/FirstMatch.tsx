@@ -276,14 +276,14 @@ export function FirstCup() {
       picture={<img src={cup} className="first-cup" alt="" />}
       actions={
         <>
-          <button className="btn primary" onClick={() => go('first/taste')}>
+          <button className="btn primary" onClick={() => go('cups/preview')}>
             <Play />
             {tr('Play a pretend Cup')}
           </button>
           {admin ? (
             <button className="btn soft" onClick={() => go('first/send')}>
               <UserPlus />
-              {tr('Invite {0} more', missing)}
+              {missing === 2 ? tr('Get two more in') : tr('Invite {0} more', missing)}
             </button>
           ) : (
             <button className="btn soft" onClick={() => go('squad')}>

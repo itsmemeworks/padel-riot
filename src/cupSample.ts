@@ -49,7 +49,7 @@ export function cupSample(ids: readonly ID[], format: Cup['format'], step: numbe
   }
   const cup: Cup = { id: 'preview', title: '', roster, format, at: 0 }
   const total = cupLength(cup)
-  const played = Math.max(1, Math.min(step, total))
+  const played = Math.max(0, Math.min(step, total))
   const games: Game[] = []
   // One full turn through the roster gives each player four appearances, including
   // odd squad sizes. Change the partnerships as well as the players on court.
@@ -81,13 +81,14 @@ export function cupSample(ids: readonly ID[], format: Cup['format'], step: numbe
     })
   }
   const rows = cupRows({ games }, cup, played)
-  const leaders = podium(rows).map((p) => p.id)
+  const leaders = played ? podium(rows).map((p) => p.id) : []
   const last = games[played - 1]
-  const { winner } = counts(last.score!)
+  const winner = last ? counts(last.score!).winner : -1
   const earned = (id: ID) => {
+    if (!last) return 0
     const position = last.slots.indexOf(id)
     if (position === -1) return 0
     return winner === -1 ? 1 : Math.floor(position / 2) === winner ? 3 : 0
   }
-  return { guests, total, quota: cupQuota(cup), played, rows, leaders, last, earned, winner }
+  return { guests, roster, total, quota: cupQuota(cup), played, rows, leaders, last, earned, winner }
 }

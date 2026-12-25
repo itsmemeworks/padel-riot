@@ -1,8 +1,7 @@
 import { tr, phrase } from './language'
 import { CupDecisions } from './CupDecisions'
 import { GoldCup } from './Prizes'
-import { useState } from 'react'
-import { CalendarDays, Medal, Play, Plus, Trophy, Users, UserPlus } from 'lucide-react'
+import { Medal, Play, Plus, Trophy } from 'lucide-react'
 import { active, confirmed, name, pretty, startLabel } from './display.js'
 import { cupGames, cupLength, cupQuota, currentCup } from '../shared/rotation.js'
 import { Picks } from './Picks'
@@ -11,95 +10,23 @@ import { cupStory, seasons } from '../shared/cup-race'
 import { Ceremony, Race, WhatIf } from './CupStory'
 import { cupRows, cupPlace, podium } from '../shared/stats.js'
 import { Page } from './Club'
-import { Table, Result } from './Home'
+import { Result } from './Home'
 import { useClub } from './context'
 import { PlayerLink, PlayerNames } from './PlayerLink'
-import { CupOrganiser, CupPreview } from './CupPreview'
-import { Burst, Meter, Select, Stack, Tabs } from './ui.js'
+import { CupOrganiser } from './CupPreview'
+import { Burst, Meter, Select, Stack } from './ui.js'
 
-export function CupForm() {
-  const { g, move, busy, go } = useClub()
-  const [mode, format] = useState<'mini' | 'full'>('mini'),
-    [title, set] = useState('')
-  const n = active(g).length
-  return (
-    <form
-      className="card stack"
-      onSubmit={async (e) => {
-        e.preventDefault()
-        const r = await move(
-          { type: 'cup', format: mode, title: title.trim() || tr('Season {0}', g.cups.length + 1) },
-          tr('Season started'),
-        )
-        if (r) go('cups')
-      }}
-    >
-      <h2>
-        <Trophy />
-        {tr('Start a season')}
-      </h2>
-      <label>
-        {tr('Cup name')}
-        <input
-          value={title}
-          maxLength={42}
-          placeholder={tr('Season {0}', g.cups.length + 1)}
-          onChange={(e) => set(e.target.value)}
-        />
-      </label>
-      <Tabs
-        label={tr('Cup format')}
-        value={mode}
-        options={[
-          ['mini', tr('Mini Cup')],
-          ['full', tr('Full Cup')],
-        ]}
-        onChange={format}
-      />
-      <div className="metrics">
-        <div>
-          <strong>{n}</strong>
-          <small>{tr('Players')}</small>
-        </div>
-        <div>
-          <strong>{n * (mode === 'full' ? 3 : 1)}</strong>
-          <small>{tr('Matches')}</small>
-        </div>
-        <div>
-          <strong>{mode === 'mini' ? 4 : 12}</strong>
-          <small>{tr('Games each')}</small>
-        </div>
-      </div>
-      <div className="flex">
-        <Stack profiles g={g} list={active(g).map((p) => p.id)} />
-      </div>
-      <p>
-        {tr(
-          'All current players enter. New members can play friendlies and join the next season. Only future line-ups can reserve Cup places.',
-        )}
-      </p>
-      {n < 4 ? (
-        <>
-          <div className="hint">
-            {n === 3 ? tr('1 more player needed') : tr('{0} more players needed', 4 - n)}
-          </div>
-          <button type="button" className="btn primary" onClick={() => go('invite')}>
-            <UserPlus />
-            {tr('Invite players')}
-          </button>
-        </>
-      ) : (
-        <button className="btn primary" disabled={busy}>
-          <Play />
-          {phrase('Start {0} Cup', mode === 'mini' ? tr('Mini') : tr('Full'))}
-        </button>
-      )}
-    </form>
-  )
-}
-export function Cups({ id }: { id?: string }) {
+import { CupIntro, CupForm, CupPreview } from './CupPreview'
+import { cupDays } from '../shared/cup-desk'
+import { SeasonBoard } from './SeasonBoard'
+import './league.css'
+export { CupForm } from './CupPreview'
+export function Cups({ id, panel }: { id?: string; panel?: string }) {
   const { decide, g, now, demo, admin, go, move } = useClub()
   const activeCup = currentCup(g, now)
+  if (id === 'preview') return <CupPreview />
+  if (id === 'start' && !activeCup && admin && active(g).length >= 4) return <CupForm page />
+  if (!g.cups.length) return <CupIntro />
   const c = g.cups.find((c) => c.id === id) || activeCup || g.cups[0]
   const games = c ? cupGames(g, c).sort((a, b) => a.starts - b.starts) : []
   const complete = games.filter((m) => confirmed(m, now)).length
@@ -117,7 +44,7 @@ export function Cups({ id }: { id?: string }) {
     )
   return (
     <Page
-      title={tr('The Cup')}
+      title={complete ? tr('The Cup') : tr('Nought all round.')}
       back={false}
       action={
         g.cups.length > 1 ? (
@@ -168,7 +95,11 @@ export function Cups({ id }: { id?: string }) {
                   {tr('Standings')}
                 </h2>
               </div>
-              <Table rows={rows} points compact />
+              <SeasonBoard
+                title={tr('{0} of {1} played', complete, total)}
+                desk={cupDays(g, c, now, rows, story)}
+                tiebreaks={panel === 'table'}
+              />
               <small className="help">
                 {tr(
                   'Win 3 pts · Draw 1 pt. Ties use set difference, then game difference. Still level? Share the title.',
@@ -303,52 +234,7 @@ export function Cups({ id }: { id?: string }) {
           </aside>
         </div>
       ) : (
-        <div className={'cup-launch' + (admin && active(g).length >= 4 ? ' ready' : '')}>
-          <div className="cup-intro stack">
-            <section className="cup-banner cup-first">
-              <div>
-                <div className="label">
-                  <Trophy />
-                  {tr('Season mode')}
-                </div>
-                <h2>{tr('Who takes the crown?')}</h2>
-              </div>
-              <GoldCup />
-              <p>{tr('Change partners. Keep your points. The best individual record wins the Cup.')}</p>
-            </section>
-            <CupOrganiser launch />
-          </div>
-          <CupPreview />
-          <div className="cup-details stack">
-            {admin && active(g).length >= 4 && <CupForm />}
-            <section className="card cup-guide">
-              <h2>
-                <Medal />
-                {tr('How to compete')}
-              </h2>
-              <div>
-                <Users />
-                <p>{tr('Everyone plays four times in a Mini Cup or twelve in a Full Cup.')}</p>
-              </div>
-              <div>
-                <CalendarDays />
-                <p>
-                  {tr(
-                    'Start a Cup before locking your next four. Remaining appearances take priority on Cup nights, even in a random draw.',
-                  )}
-                </p>
-              </div>
-              <div>
-                <Trophy />
-                <p>
-                  {tr(
-                    'If the line-up can’t keep the schedule fair, play a friendly instead. Only confirmed scores count.',
-                  )}
-                </p>
-              </div>
-            </section>
-          </div>
-        </div>
+        <CupIntro />
       )}
     </Page>
   )
