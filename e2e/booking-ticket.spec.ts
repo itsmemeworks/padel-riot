@@ -114,6 +114,9 @@ test('one local calendar event, a refusal for many and a date correction in plac
         buffer: Buffer.from('BEGIN:VCALENDAR\r\n' + event.repeat(count) + 'END:VCALENDAR'),
       })
     await file(2)
+    await expect(page.locator('.booking-page h1')).toHaveText('That’s a whole calendar.')
+    await expect(page.locator('.ticket-ways')).toContainText('2 events')
+    await expect(tap(page, 'Choose another file')).toBeVisible()
     await expect(page.locator('.booking-page [role=alert]')).toContainText(/(?:event|booking)/i)
     expect((await s.get()).group.games).toHaveLength(0)
     await file(1)
@@ -121,6 +124,16 @@ test('one local calendar event, a refusal for many and a date correction in plac
     await page.locator('.ticket-stub [data-ink=day]').click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toBeVisible()
+    const hour = dialog.locator('.big-clock')
+    expect(
+      await hour.evaluate((el) => {
+        const [earlier, later] = el.querySelectorAll('button')
+        const a = earlier.getBoundingClientRect()
+        const b = later.getBoundingClientRect()
+        const clock = el.querySelector('input')!.getBoundingClientRect()
+        return Math.abs(a.top - b.top) < 2 && clock.width > 96 && el.scrollWidth <= el.clientWidth + 1
+      }),
+    ).toBe(true)
     await dialog.getByRole('button', { name: 'Half an hour later' }).click()
     await dialog.getByRole('button', { name: /Use .*20:00/ }).click()
     await expect(page.locator('.ticket-stub')).toContainText('20:00')
@@ -161,6 +174,43 @@ test('a ticket stays open through a date sheet and both kinds of Back until disc
     await expect(page).toHaveURL(s.paths + 'matches')
     await expect(page.locator('.book-ticket')).toHaveCount(0)
     expect((await s.get()).group.games).toHaveLength(0)
+  } finally {
+    await s.cleanup()
+  }
+})
+
+test('drop on the heading, recover from an oversized calendar and handle the clocks both ways', async ({
+  page,
+  browser,
+}) => {
+  const s = await players(browser, page, 5)
+  try {
+    await s.via(0, 'book')
+    await expect(page.locator('.ticket-drop')).toBeVisible()
+    await page.locator('.ticket-intro h1').evaluate((el) => {
+      const dataTransfer = new DataTransfer()
+      dataTransfer.items.add(new File(['a'.repeat(250001)], 'too-many.ics', { type: 'text/calendar' }))
+      el.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }))
+    })
+    await expect(page.locator('.booking-page h1')).toHaveText('That file’s too big.')
+    await tap(page, 'Type it in').click()
+    await paste(page, 'Padel, Sunday 28 March 2038 at 01:30 for 90 min. Riverside Padel, Court 3.')
+    await expect(page.locator('.booking-page')).toContainText(
+      'The clocks go straight from 01:00 to 02:00.',
+    )
+    await page.getByRole('button', { name: /Just after the clocks change/ }).click()
+    await expect(page.locator('.ticket-stub')).toContainText('02:00')
+    await paste(page, 'Padel, Sunday 31 October 2038 at 01:30 for 90 min. Riverside Padel, Court 3.')
+    await expect(page.locator('.booking-page')).toContainText('01:30 happens twice that night.')
+    await page.getByRole('button', { name: /The second one/ }).click()
+    await page.getByLabel('I’ve checked the date and time').check()
+    await tap(page, 'Tell everyone').click()
+    await expect(tap(page, 'See the match')).toBeVisible()
+    expect((await s.get()).group.games[0]).toMatchObject({
+      time: '01:30',
+      later: true,
+      starts: Date.parse('2038-10-31T01:30:00Z'),
+    })
   } finally {
     await s.cleanup()
   }

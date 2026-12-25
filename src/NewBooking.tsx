@@ -37,6 +37,8 @@ import { civil, dayTitle } from './TimePaint'
 import { weekday, When, WhenPreview, CheckLine } from './When'
 import { courtHours, YourTime, CourtField } from './TimeZone'
 import {
+  WrongFile,
+  type CalendarRefusal,
   TicketStub,
   TicketEdit,
   TicketRow,
@@ -145,6 +147,7 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
   const [confirmed, tick] = useState(false)
   const [review, verify] = useState(!!again || !!seed)
   const [alternate, suggest] = useState('')
+  const [refusal, reject] = useState<CalendarRefusal>()
   const [file, named] = useState<{ name: string; size: number }>()
   const [error, warn] = useState('')
   const [text, type] = useState('')
@@ -259,6 +262,7 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
     if (next.day !== b.day || next.time !== b.time || next.timeZone !== b.timeZone) suggest('')
   }
   function replace(data: Partial<Booking>, mode: Scene, needsReview: boolean, read?: Recorder) {
+    reject(undefined)
     const merged = replaceShare(base, manual, data)
     if (!data.court && !manual.court) merged.court = ''
     set(merged)
@@ -314,8 +318,24 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
       e.preventDefault()
       importText(value)
     }
+    function drop(e: DragEvent) {
+      if (!e.dataTransfer?.types.includes('Files')) return
+      e.preventDefault()
+      if (e.type !== 'drop' || document.querySelector('dialog[open]')) return
+      const { files } = e.dataTransfer
+      if (files.length !== 1) {
+        reject(undefined)
+        warn(tr('Choose an .ics file with just one booking.'))
+      } else void readUpload(files[0])
+    }
     document.addEventListener('paste', pasted)
-    return () => document.removeEventListener('paste', pasted)
+    document.addEventListener('dragover', drop)
+    document.addEventListener('drop', drop)
+    return () => {
+      document.removeEventListener('paste', pasted)
+      document.removeEventListener('dragover', drop)
+      document.removeEventListener('drop', drop)
+    }
   })
   async function readClipboard() {
     try {
@@ -343,10 +363,23 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
     scan(true)
     warn('')
     try {
-      if (!image && f.size > 250000) throw Error(tr('File too large. Use one calendar event.'))
-      const data = image
-        ? await readScreen(f, today, task.signal)
-        : calendarBooking(await f.text(), b.timeZone)
+      reject(undefined)
+      const description = { fileName: f.name, bytes: f.size }
+      if (!image && f.size > 250000) {
+        reject(description)
+        return
+      }
+      let raw = ''
+      if (!image) {
+        raw = await f.text()
+        if (task.signal.aborted) return
+        const count = raw.match(/^BEGIN:VEVENT\s*$/gim)?.length ?? 0
+        if (count > 1) {
+          reject({ ...description, count })
+          return
+        }
+      }
+      const data = image ? await readScreen(f, today, task.signal) : calendarBooking(raw, b.timeZone)
       if (task.signal.aborted) return
       named(image ? undefined : { name: f.name, size: f.size })
       replace(
@@ -394,6 +427,31 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
   if (saved) return <BookingSent id={saved} b={b} />
   if (scene === 'history' && canPast) return <HistoryPage given={b} />
   if (scene === 'ask') return <AskOrBook seed={b} />
+  const picker = (
+    <input
+      type="file"
+      hidden
+      accept=".ics,text/calendar"
+      onChange={(e) => void readFile(e)}
+      ref={input}
+    />
+  )
+  if (refusal)
+    return (
+      <>
+        {picker}
+        <WrongFile
+          file={refusal}
+          b={b}
+          choose={() => input.current?.click()}
+          typeIn={() => {
+            reject(undefined)
+            step('typed')
+          }}
+          back={() => reject(undefined)}
+        />
+      </>
+    )
   const ways = (
     <div className="plan-info ticket-ways">
       <TicketRow
@@ -512,13 +570,7 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
             </h1>
             <p>{words}</p>
           </div>
-          <input
-            type="file"
-            hidden
-            accept=".ics,text/calendar"
-            onChange={(e) => void readFile(e)}
-            ref={input}
-          />
+          {picker}
           {!standalone && (
             <input
               type="file"
@@ -530,16 +582,7 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
           )}
           {start && (
             <div className="ticket-start">
-              <div
-                className="ticket-drop"
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  const files = e.dataTransfer.files
-                  if (files.length === 1) void readUpload(files[0])
-                  else warn(tr('File too large. Use one calendar event.'))
-                }}
-              >
+              <div className="ticket-drop">
                 <button type="button" disabled={reading} onClick={() => void readClipboard()}>
                   <ClipboardPaste aria-hidden />
                   <b>{tr('Paste anywhere on this page')}</b>

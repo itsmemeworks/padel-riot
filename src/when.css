@@ -447,3 +447,95 @@
     width: 46px;
   }
 }
+
+.app .clock-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-2);
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.app .clock-choice button {
+  display: grid;
+  gap: var(--pr-space-1);
+  text-align: start;
+  border-radius: var(--pr-radius-button);
+  background: var(--pr-c-night-raised);
+  color: var(--pr-c-chalk);
+  min-height: 48px;
+  padding: var(--pr-space-3);
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.app .clock-choice button small {
+  font-size: 0.92rem;
+  color: inherit;
+}
+.app .clock-choice button[aria-pressed='true'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .clock-choice button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .app .clock-choice button:hover {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+}
+.app .ticket-fix .big-clock > b {
+  grid-column: 1/-1;
+  text-align: center;
+}
+.app .ask-screen .when-clock .clock-choice button small {
+  color: inherit;
+}
+.app .ticket-fix .clock-choice button {
+  background: var(--pr-c-night);
+}
+.app .ticket-fix .clock-choice button[aria-pressed='true'] {
+  background: var(--pr-c-lime);
+}
+.app .ticket-fix:has(.clock-choice) .ticket-panel > .btn {
+  position: relative;
+}
+.app .ticket-fix .when-clock:has(.clock-choice) .when-finish {
+  display: none;
+}
+.app .ticket-fix .ticket-panel .when-parts {
+  gap: var(--pr-space-2);
+}
+.app .ticket-fix .ticket-panel .when-clock {
+  padding: var(--pr-space-2);
+  gap: var(--pr-space-2);
+}
+.app .ticket-fix .ticket-panel .ask-calendar {
+  background: none;
+}
+.app .ticket-fix .ticket-panel .when-clock:not(:has(.clock-choice)) {
+  background: none;
+}
+.app .ticket-fix .ticket-panel .ask-calendar .ask-dates button {
+  min-height: max(44px, 2em);
+}
+@container (max-width:18rem) {
+  .app .ticket-fix .big-clock > b {
+    grid-row: 1;
+  }
+  .app .ticket-fix .big-clock input {
+    grid-row: 2;
+  }
+}
+@media (max-height: 540px) {
+  .app .ticket-fix .ticket-panel > .btn,
+  .app .ticket-fix .ticket-panel > header {
+    position: static;
+  }
+}
+
+.app .ticket-fix .ticket-panel > header h2[tabindex='-1']:focus {
+  outline: none;
+}

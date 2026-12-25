@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 import { Check, ChevronDown, Globe2 } from 'lucide-react'
 import { tr } from './language'
 import {
+  clockGap,
   city,
   ukZone,
   deviceZone,
@@ -144,6 +145,7 @@ export function CourtField({
   onChange: (next: Booking) => void
 }) {
   const starts = possibleStarts(b)
+  const gap = starts.length ? undefined : clockGap(b)
   const zoneControl = (
     <ZoneField
       court
@@ -163,26 +165,47 @@ export function CourtField({
         ) : (
           zoneControl
         ))}
-      {b.day && b.time && starts.length === 0 && (
+      {gap ? (
+        <div className="clock-choice">
+          <div role="alert">
+            <b>{tr('There is no {0} that night', b.time)}</b>
+            <p>{tr('The clocks go straight from {0} to {1}.', gap.from, gap.until)}</p>
+          </div>
+          {[gap.until, gap.before].map((t, i) => (
+            <button type="button" key={t} onClick={() => onChange({ ...b, time: t, later: false })}>
+              <b>{t}</b>
+              <small>{i ? tr('Before they change') : tr('Just after the clocks change')}</small>
+            </button>
+          ))}
+        </div>
+      ) : b.day && b.time && !starts.length ? (
         <p className="error" role="alert">
           {tr('Check the date and time. This time may not exist after a clock change.')}
         </p>
-      )}
+      ) : null}
       {starts.length === 2 && (
-        <div className="stack">
-          <small>{tr('The clocks go back. Which start time?')}</small>
-          <div className="seg">
-            {starts.map((start, i) => (
+        <div
+          className="clock-choice"
+          role="group"
+          aria-label={tr('The clocks go back. Which start time?')}
+        >
+          <b>{tr('{0} happens twice that night. Which one?', b.time)}</b>
+          {starts.map((start, i) => {
+            const utc = utcLabel(start, b.timeZone)
+            return (
               <button
                 type="button"
-                key={i}
+                key={start}
                 aria-pressed={!!b.later === (i === 1)}
                 onClick={() => onChange({ ...b, later: i === 1 })}
               >
-                {b.time} · {utcLabel(start, b.timeZone)}
+                <b>{i ? tr('The second one') : tr('The first one')}</b>
+                <small>
+                  {i ? tr('After they go back, {0}', utc) : tr('Before the clocks go back, {0}', utc)}
+                </small>
               </button>
-            ))}
-          </div>
+            )
+          })}
         </div>
       )}
     </>

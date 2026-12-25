@@ -1,5 +1,14 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { CalendarDays, ChevronRight, Check, Link2, X, type LucideIcon } from 'lucide-react'
+import {
+  CalendarDays,
+  ChevronLeft,
+  FileText,
+  ChevronRight,
+  Check,
+  Link2,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { type Booking, localTime, possibleStarts, linkIsPlaytomic } from './display'
 import { civil } from './TimePaint'
 import { tr } from './language'
@@ -43,11 +52,80 @@ export function TicketRow({
   )
 }
 
+export interface CalendarRefusal {
+  fileName: string
+  bytes: number
+  count?: number
+}
+
+export function WrongFile({
+  file,
+  choose,
+  typeIn,
+  back,
+  b,
+}: {
+  b: Booking
+  file: CalendarRefusal
+  choose: () => void
+  typeIn: () => void
+  back: () => void
+}) {
+  const ref = useRef<HTMLHeadingElement>(null)
+  useLayoutEffect(() => {
+    ref.current?.focus()
+  }, [file])
+  const kb = Math.ceil(file.bytes / 1000)
+  return (
+    <div className="date-ask ask-screen booking-page book-ticket">
+      <div className="booking-split">
+        <div className="booking-edit">
+          <header className="ask-cap">
+            <button type="button" className="icon-btn return" onClick={back} aria-label={tr('Back')}>
+              <ChevronLeft />
+            </button>
+            <b>{tr('Calendar file')}</b>
+          </header>
+          <h1 className="night-shout" tabIndex={-1} ref={ref}>
+            {file.count ? tr('That’s a whole calendar.') : tr('That file’s too big.')}
+          </h1>
+          <p role="alert">
+            {file.count
+              ? tr(
+                  'There are {0} events in it. Open the booking in your calendar and export just that one.',
+                  file.count,
+                )
+              : tr('Calendar files can be up to 250 KB. One booking is usually about 2 KB.')}
+          </p>
+          <div className="plan-info ticket-ways">
+            <TicketRow
+              title={file.fileName}
+              icon={FileText}
+              detail={file.count ? tr('{0} events, {1} KB', file.count, kb) : tr('{0} KB', kb)}
+              footer={<b>{tr('Can’t use it')}</b>}
+            />
+          </div>
+          <TicketStub blank b={b} />
+          <div className="ask-act find-save">
+            <button type="button" className="btn primary" onClick={choose}>
+              {tr('Choose another file')}
+            </button>
+            <button type="button" className="btn soft" onClick={typeIn}>
+              {tr('Type it in')}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function PrintedMessage({ text, marks }: { text: string; marks: BookingHighlight[] }) {
   const parts: ReactNode[] = []
+  const prose = (part: string) => part.replace(/https?:\/\/[^\s]+/giu, '')
   let cursor = 0
   for (const { field, start, end } of marks) {
-    parts.push(text.slice(cursor, start))
+    parts.push(prose(text.slice(cursor, start)))
     parts.push(
       field === 'players' ? (
         <s key={start}>{text.slice(start, end)}</s>
@@ -59,7 +137,7 @@ export function PrintedMessage({ text, marks }: { text: string; marks: BookingHi
     )
     cursor = end
   }
-  parts.push(text.slice(cursor))
+  parts.push(prose(text.slice(cursor)))
   return (
     <div className="ticket-message">
       <b>{tr('What you pasted')}</b>

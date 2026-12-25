@@ -225,6 +225,7 @@ export function When({
             </>
           )}
           <div className="big-clock">
+            {alwaysCalendar && <b>{tr('Starts at')}</b>}
             <button
               type="button"
               aria-label={tr('Half an hour earlier')}
