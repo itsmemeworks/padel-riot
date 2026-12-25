@@ -1,3 +1,4 @@
+import { shippedArt } from './kit-art.js'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import type { Plugin } from 'vite'
@@ -58,7 +59,13 @@ export function alertWorker(): Plugin {
     name: 'riot-alert-worker',
     generateBundle(_options, bundle) {
       const files = Object.keys(bundle)
-        .filter((path) => /^assets\/[\w-]+\.(js|css)$/.test(path))
+        .filter((path) => {
+          if (/^assets\/[\w-]+\.(js|css)$/.test(path)) return true
+          const file = bundle[path]
+          return (
+            path.startsWith('assets/') && file.type === 'asset' && shippedArt(path.slice(7), file.source)
+          )
+        })
         .sort()
         .map((path) => '/' + path)
       this.emitFile({ type: 'asset', fileName: 'alerts.js', source: alertScript(files) })
