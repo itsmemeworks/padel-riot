@@ -62,7 +62,6 @@ export function Website({ arrival }: { arrival: Arrival }) {
     event.preventDefault()
     visit(path)
   }
-  const step = useCallback((id: string) => visit(id, true), [])
   const next = useCallback((id: FeatureId) => visit(id), [])
   return (
     <WorldContext value={court}>
@@ -93,7 +92,7 @@ export function Website({ arrival }: { arrival: Arrival }) {
           <Plans />
           <Rest />
         </main>
-        <SectionNav visit={step} />
+        <SectionNav />
       </div>
     </WorldContext>
   )
@@ -124,13 +123,11 @@ function focusScene(id: string) {
 
 /**
  * Go to a scene and give it an address. The entry being left remembers its
- * scroll position for Back. Stepping along the bar replaces the address
- * instead, so ten taps aren't ten presses of Back, and the arrow keeps focus.
+ * scroll position for Back.
  */
-function visit(path: string, stepping = false) {
+function visit(path: string) {
   const hash = '#' + path
-  if (stepping) history.replaceState(null, '', hash)
-  else if (location.hash !== hash) {
+  if (location.hash !== hash) {
     remember()
     history.pushState(null, '', hash)
   }
@@ -138,6 +135,6 @@ function visit(path: string, stepping = false) {
   readLink(path)
   const id = path === 'faq' ? path : sceneFor(path)!
   director.goto(id)
-  if (!stepping) focusScene(id)
+  focusScene(id)
 }
 const remember = () => history.replaceState({ ...history.state, y: scrollY }, '')

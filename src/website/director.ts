@@ -99,7 +99,9 @@ export const useSolid = () =>
 // ---------- layout
 const barHeight = () => {
   const bar = root?.querySelector<HTMLElement>('.rw-nav')
-  return bar ? bar.offsetHeight + (parseFloat(getComputedStyle(bar).bottom) || 0) + 6 : 0
+  // On a phone it opens over the court, so only the closed pill needs room.
+  const pane = bar?.querySelector<HTMLElement>('.rw-now') ?? bar
+  return bar && pane ? pane.offsetHeight + (parseFloat(getComputedStyle(bar).bottom) || 0) + 6 : 0
 }
 /** The court gets all of the window that the words and the two bars leave it. */
 function besides(scene: Scene, copy: HTMLElement | null): View {

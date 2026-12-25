@@ -373,52 +373,58 @@ test('the rest of the season plays, and naming a squad leads to the real thing',
   expect(errors).toEqual([])
 })
 
-test('the section bar always shows there is more to see', async ({ page }) => {
+test('the section bar shows every stop, or a small pill that opens to them', async ({ page }) => {
   const errors = await staticSite(page)
   await flat(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(website + '#draw')
   const bar = page.getByRole('navigation', { name: 'Try a feature' })
+  const links = bar.getByRole('link')
   const current = bar.locator('[aria-current]')
-  await expect(current).toHaveText('Sit out')
-  await expect(bar.locator('[data-done]')).toHaveCount(4)
   if (page.viewportSize()!.width > 900) {
-    await expect(bar.getByRole('link')).toHaveCount(10)
+    await expect(current).toHaveText('Sit out')
+    await expect(links).toHaveCount(10)
+    await expect(bar.getByRole('button')).toHaveCount(0)
     await expect(bar.getByRole('link', { name: 'Cup' })).toBeInViewport({ ratio: 1 })
     await bar.getByRole('link', { name: 'Cup' }).click()
     await expect(page).toHaveURL(website + '#cup')
     expect(errors).toEqual([])
     return
   }
-  const next = bar.getByRole('button', { name: 'Next: Pairs' })
-  const back = bar.getByRole('button', { name: 'Previous: Book' })
-  for (const arrow of [next, back]) {
-    const box = (await arrow.boundingBox())!
-    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+  const pill = bar.getByRole('button', { name: 'Try a feature: Sit out' })
+  await expect(pill).toHaveAttribute('aria-expanded', 'false')
+  await expect(pill).toHaveText('Sit out')
+  await expect(links).toHaveCount(0)
+  const box = (await pill.boundingBox())!
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+  expect(box.width).toBeLessThan(page.viewportSize()!.width / 2)
+  await pill.click()
+  await expect(pill).toHaveAttribute('aria-expanded', 'true')
+  await expect(links).toHaveCount(10)
+  await expect(current).toHaveText('Sit out')
+  for (const link of await links.all()) {
+    await expect(link).toBeInViewport({ ratio: 1 })
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
   }
-  // Where you are sits in the middle, and both neighbours run off the edge.
-  const strip = await bar.locator('.rw-strip').evaluate((el) => {
-    const frame = el.getBoundingClientRect()
-    const items = [...el.querySelectorAll('li')].map((li) => li.getBoundingClientRect())
-    const at = [...el.querySelectorAll('a')].findIndex((a) => a.hasAttribute('aria-current'))
-    return {
-      off: Math.abs((items[at].left + items[at].right - frame.left - frame.right) / 2),
-      left: items.some((r) => r.left < frame.left && r.right > frame.left + 8),
-      right: items.some((r) => r.right > frame.right && r.left < frame.right - 8),
-    }
-  })
-  expect(strip.off).toBeLessThan(6)
-  expect(strip).toMatchObject({ left: true, right: true })
-  await next.click()
-  await expect(current).toHaveText('Pairs')
-  await expect(page).toHaveURL(website + '#teams')
-  await expect(page.locator('#teams')).toBeInViewport()
-  await expect(bar.locator('[data-done]')).toHaveCount(5)
-  await page.goto(website + '#cup')
-  await expect(bar.getByRole('button', { name: 'Next', exact: true })).toHaveAttribute(
-    'aria-disabled',
-    'true',
+  // Escape, a tap elsewhere and scrolling on all put it away.
+  await page.keyboard.press('Escape')
+  await expect(links).toHaveCount(0)
+  await expect(pill).toBeFocused()
+  await pill.click()
+  await page.locator('#draw').click({ position: { x: 5, y: 120 } })
+  await expect(links).toHaveCount(0)
+  await pill.click()
+  await page.locator('#teams').evaluate((el) => el.scrollIntoView())
+  await expect(bar.getByRole('button', { name: 'Try a feature: Pairs' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
   )
+  await bar.getByRole('button').click()
+  await bar.getByRole('link', { name: 'Cup' }).click()
+  await expect(page).toHaveURL(website + '#cup')
+  await expect(page.locator('#cup')).toBeInViewport()
+  await expect(links).toHaveCount(0)
+  await expect(bar.getByRole('button')).toHaveText('Cup')
   expect(errors).toEqual([])
 })
 
@@ -528,7 +534,7 @@ test('a link to a scene lands there even when the browser first stops a screen t
     }
   })
   await page.goto(website + '#chat')
-  await expect(page.locator('.rw-strip [aria-current]')).toHaveText('Chat')
+  await expect(page.locator('.rw-nav [aria-current]')).toHaveText('Chat')
   const off = () =>
     page.locator('#chat .rw-pin').evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top)))
   await expect.poll(off).toBeLessThan(40)
