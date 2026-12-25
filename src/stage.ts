@@ -163,9 +163,11 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
           ? 'teams'
           : id === 'carry'
             ? 'find'
-            : id === 'predictions'
-              ? 'teams'
-              : 'replies'
+            : id === 'records'
+              ? 'draw'
+              : ['guess', 'picks', 'predictions'].includes(id)
+                ? 'agree'
+                : 'replies'
     case 'achievements':
     case 'wrapped':
       return 'agree'

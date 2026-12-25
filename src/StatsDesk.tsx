@@ -490,11 +490,13 @@ export function StatsPage({
         {!root && (
           <button type="button" className="q-return" onClick={back}>
             <ArrowLeft size={20} />
-            {view === 'pair'
-              ? tr('The two of you')
-              : view === 'teams'
-                ? tr('Pair against pair')
-                : (choices[view] ?? (() => tr('Stats')))()}
+            {view === 'months'
+              ? tr('Month by month')
+              : view === 'pair'
+                ? tr('The two of you')
+                : view === 'teams'
+                  ? tr('Pair against pair')
+                  : (choices[view] ?? (() => tr('Stats')))()}
           </button>
         )}
       </PageName>

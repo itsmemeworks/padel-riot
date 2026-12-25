@@ -1,3 +1,4 @@
+import { RecordBook, PredictionLeague, MonthsPage } from './LeagueLedger'
 import { StatsScope } from './StatCard'
 import { Picks } from './Picks'
 import { PlayerLink } from './PlayerLink'
@@ -76,21 +77,29 @@ export function Stats({ tab, id }: { tab?: string; id?: string }) {
         <LeagueRace />
       </StatsDesk>
     )
+  const calls = ['guess', 'picks', 'predictions'].includes(tab)
+  const season = ['teams', 'months'].includes(tab)
   const Screen =
-    tab === 'rivals'
-      ? Rivals
-      : tab === 'pairs'
-        ? BestPairs
-        : tab === 'pair'
-          ? PairStory
-          : tab === 'teams'
-            ? Teams
-            : tab === 'carry'
-              ? Carriers
-              : undefined
+    tab === 'records'
+      ? RecordBook
+      : tab === 'months'
+        ? MonthsPage
+        : calls
+          ? PredictionLeague
+          : tab === 'rivals'
+            ? Rivals
+            : tab === 'pairs'
+              ? BestPairs
+              : tab === 'pair'
+                ? PairStory
+                : tab === 'teams'
+                  ? Teams
+                  : tab === 'carry'
+                    ? Carriers
+                    : undefined
   if (Screen)
     return (
-      <StatsDesk period={tab === 'teams' ? 'all' : undefined} official={tab === 'teams'}>
+      <StatsDesk period={season ? 'all' : undefined} official={season || calls}>
         <Screen key={path} />
       </StatsDesk>
     )

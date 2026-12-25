@@ -998,9 +998,17 @@
   outline-offset: 0;
 }
 @container riot (min-width:768px) {
-  .app.club .bounds:has(.screen-tools) .squad-top,
-  .app.club .bounds:has(.screen-tools) #screen-name {
+  .app.club .bounds:has(.screen-tools) .squad-top {
     display: none;
+  }
+  .app.club .bounds:has(.screen-tools) #screen-name:not(:empty) {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .app.club .bounds:has(.screen-tools) #screen-name .q-return svg {
+    width: 16px;
+    height: 16px;
   }
   .app.club .bounds:has(.screen-tools) .head-tools {
     margin-inline-start: auto;
