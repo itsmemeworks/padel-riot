@@ -46,7 +46,7 @@ test('the public website, setup and demo share a language without losing the set
   await page.evaluate(() => (location.hash = 'demo/inbox'))
   await expect(page.getByText('Todo listo para el sorteo')).toBeVisible()
   await page.evaluate(() => (location.hash = 'top'))
-  await expect(page.locator('h1').first()).toContainText('¡Mía! ¡Tuya!')
+  await expect(page.locator('h1').first()).toContainText('Tu propia')
   await expect(page.locator('.rw-cloud .rw-create')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=es#create',
