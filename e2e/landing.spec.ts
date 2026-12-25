@@ -53,14 +53,17 @@ test('the homepage uses the real scorecard and keeps the privacy choice on the w
   await day.getByRole('switch', { name: 'Names and avatars' }).click()
   await expect(card).toHaveAttribute('alt', /A1 & A2 vs B1 & B2/)
   await day.getByRole('link', { name: 'Share card' }).click()
-  await expect(page.locator('.card-art img')).toHaveAttribute('alt', /A1 & A2 vs B1 & B2/)
+  await expect(page.locator('.card-art img')).toHaveAttribute('alt', /Us.+Them/)
+  const edit = await page.locator('.proof-adjust').isVisible()
+  if (edit) await page.locator('.proof-adjust').click()
   await expect(page.getByRole('button', { name: 'Night', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
-  await expect(page.getByRole('switch', { name: 'Names and avatars' })).not.toBeChecked()
-  await page.getByRole('switch', { name: 'Names and avatars' }).click()
-  await expect(page.locator('.card-art img')).toHaveAttribute('alt', /Maya & Ruby vs Zoe & Liv/)
+  await expect(page.getByRole('switch', { name: 'Names and faces' })).not.toBeChecked()
+  await page.getByRole('switch', { name: 'Names and faces' }).click()
+  if (edit) await page.locator('.proof-options footer button').click()
+  await expect(page.locator('.card-art img')).toHaveAttribute('alt', /Maya and Ruby vs Zoe and Liv/)
 })
 
 test('match-day links open working local examples, including early chat and a fresh rematch', async ({

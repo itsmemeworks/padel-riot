@@ -1,0 +1,361 @@
+/* The standard document scroll and browser history remain in charge of this full screen. */
+.app.club:has(.result-share) {
+  --rail: 0px;
+  --dock: 0px;
+  --top: 0px;
+}
+.app.club:has(.result-share) .club-header,
+.app.club:has(.result-share) .main-body > :not(.app-section):not(:has(.result-share)):not(.hint),
+.app.club:has(.result-share) .tab-dock {
+  display: none;
+}
+.app.club.day:has(.result-share) {
+  --pr-sky: var(--pr-c-lilac);
+}
+.app.club:has(.result-share) .main-body {
+  padding-bottom: 0;
+}
+.app.club .result-share {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pr-space-3);
+  margin: auto;
+  width: 100%;
+  max-width: 1280px;
+  padding-top: env(safe-area-inset-top);
+  min-height: 100svh;
+  color: var(--pr-ink);
+}
+.result-share header {
+  height: auto;
+  min-height: 60px;
+  display: flex;
+  gap: var(--pr-space-3);
+  align-items: center;
+}
+.result-share header h1 {
+  font: 800 1.125rem/1.15 var(--font);
+  text-transform: none;
+  color: inherit;
+  letter-spacing: -0.02em;
+}
+.result-share header button {
+  display: grid;
+  place-items: center;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.proof-layout,
+.proof-tools,
+.proof-menu,
+.proof-output,
+.proof-privacy,
+.proof-error {
+  display: grid;
+  gap: var(--pr-space-3);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.proof-layout,
+.proof-output {
+  width: min(100%, 520px);
+  margin-inline: auto;
+}
+.proof-stage {
+  align-self: start;
+}
+.proof-stage .card-art,
+.proof-options .card-art {
+  width: min(100%, max(238px, 46dvh));
+  margin-inline: auto;
+  border-radius: 18px;
+  box-shadow: none;
+}
+.proof-stage .card-art.tall {
+  aspect-ratio: 9/16;
+  width: min(100%, max(170px, 27dvh));
+}
+.proof-options .card-art {
+  max-width: min(190px, 24dvh);
+  border-radius: 10px;
+}
+.proof-options .card-art.tall {
+  aspect-ratio: 9/16;
+  max-width: min(120px, 14dvh);
+}
+.proof-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pr-space-1);
+  align-items: start;
+}
+.proof-rail button {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+  justify-items: center;
+  color: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.proof-rail span {
+  padding: 3px;
+  border-radius: 14px;
+  border: 3px solid transparent;
+  aspect-ratio: 1;
+  width: min(100%, 125px);
+  transition: transform var(--pr-time-quick) var(--pr-ease-settle);
+}
+.proof-rail button[aria-pressed='true'] span {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.proof-rail img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.proof-adjust,
+.proof-menu,
+.proof-privacy,
+.proof-error,
+.proof-note {
+  border-radius: var(--pr-space-4);
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  padding: var(--pr-space-4);
+  text-align: left;
+}
+.proof-privacy p {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: inherit;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.proof-privacy p:first-child svg {
+  color: var(--pr-good);
+}
+.proof-privacy svg,
+.proof-adjust svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.proof-adjust {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font: 800 1rem/1.25 var(--font);
+}
+.proof-adjust span {
+  flex: 1;
+}
+.proof-adjust small {
+  display: block;
+  color: var(--pr-on-panel-quiet);
+  font-weight: 500;
+  margin-top: 2px;
+}
+.proof-adjust svg:first-child {
+  box-sizing: content-box;
+  padding: 9px;
+  background: var(--pr-raise);
+  border-radius: 14px;
+}
+.proof-options .proof-menu {
+  padding: 0;
+}
+.proof-menu fieldset {
+  padding: 0;
+  min-width: 0;
+  border: none;
+}
+.proof-menu legend {
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+  color: inherit;
+}
+.proof-menu fieldset > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 14px;
+  padding: 6px;
+  background: var(--pr-well);
+}
+.proof-menu fieldset button {
+  padding: 8px;
+  border-radius: 11px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  min-height: 44px;
+  text-align: center;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.proof-menu fieldset .proof-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: none;
+  padding: 0;
+}
+.proof-menu .proof-words button {
+  background: var(--pr-raise);
+  padding-inline: 12px;
+}
+.proof-menu fieldset button[aria-pressed='true'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.proof-menu .toggle {
+  color: inherit;
+  padding: 6px 0;
+  min-height: 44px;
+}
+.proof-text {
+  padding: 16px;
+  white-space: pre-line;
+  user-select: text;
+  -webkit-user-select: text;
+  border-radius: 14px;
+  background: var(--pr-raise);
+  color: var(--pr-on-panel);
+}
+.proof-note {
+  text-align: center;
+  font-weight: 750;
+}
+.proof-error h2,
+.proof-error p {
+  color: inherit;
+}
+.proof-output {
+  margin-top: auto;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+.proof-foot {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0 max(12px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 8px;
+  background: var(--pr-sky);
+  grid-column: 1/-1;
+}
+.app.club .proof-output .btn {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.proof-output .btn.primary {
+  background: var(--pr-go);
+  color: var(--pr-on-go);
+  min-height: 58px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .proof-rail button:hover span {
+    transform: translateY(-3px);
+  }
+}
+@media (min-width: 900px) {
+  .app.club .result-share {
+    gap: var(--pr-space-5);
+  }
+  .proof-layout {
+    width: 100%;
+    grid-template-columns: minmax(116px, 0.46fr) minmax(0, 1.55fr) minmax(288px, 1.14fr);
+    gap: clamp(16px, 3vw, 46px);
+  }
+  .proof-rail {
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-content: start;
+  }
+  .proof-stage {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .proof-rail span {
+    width: min(100%, max(84px, 16dvh));
+  }
+  .proof-stage .card-art {
+    width: min(100%, max(390px, 65dvh));
+  }
+  .proof-stage .card-art.tall {
+    width: min(100%, max(240px, 38dvh));
+  }
+  .proof-output {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    padding-top: 16px;
+  }
+  .app.club .proof-output .btn {
+    width: auto;
+    min-width: min(100%, 172px);
+    min-height: 50px;
+  }
+  .proof-foot {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    order: -1;
+    padding: 0;
+    position: static;
+  }
+}
+@media (max-width: 899px) {
+  .proof-output {
+    display: contents;
+  }
+  .proof-tools {
+    display: contents;
+  }
+  .proof-layout {
+    display: contents;
+  }
+  .proof-stage,
+  .proof-rail,
+  .proof-adjust,
+  .proof-privacy,
+  .proof-foot,
+  .proof-error,
+  .result-share > .proof-output > * {
+    width: min(100%, 530px);
+    margin-inline: auto;
+  }
+  .proof-privacy {
+    order: 1;
+  }
+  .proof-output > .btn,
+  .proof-output > .proof-text {
+    order: 2;
+  }
+  .proof-foot {
+    order: 4;
+    margin-top: auto;
+    z-index: 2;
+  }
+  .proof-adjust,
+  .proof-rail,
+  .proof-stage {
+    max-width: 370px;
+  }
+  .proof-privacy {
+    max-width: 370px;
+  }
+}

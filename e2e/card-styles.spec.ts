@@ -54,6 +54,54 @@ for (const type of ['stats', 'match', 'wrapped']) {
       const btn = (label: string) => page.getByRole('button', { name: label, exact: true }).first()
       if (type === 'stats') await btn('Share card').click()
       if (type === 'wrapped') await btn('Yearly').click()
+      if (type === 'match') {
+        await expect(page.locator('.proof-stage img')).toBeVisible()
+        const edit = await page.locator('.proof-adjust').isVisible()
+        const menu = async () => {
+          if (edit) await page.locator('.proof-adjust').click()
+        }
+        const close = async () => {
+          if (edit) await page.locator('.proof-options footer button').click()
+        }
+        const alt = page.locator('.proof-stage img')
+        await expect(alt).toBeVisible()
+        const before = await cardData(page)
+        await menu()
+        await btn('Night').click()
+        await expect.poll(async () => (await cardData(page)).ink).not.toEqual(before.ink)
+        const night = await cardData(page)
+        await btn('Vamos.').click()
+        await expect.poll(async () => (await cardData(page)).words).toContain('Vamos.')
+        expect((await cardData(page)).ink).toEqual(night.ink)
+        await close()
+        const copy = btn('Copy it as text')
+        await copy.click()
+        await expect.poll(() => page.evaluate(() => Reflect.get(window, 'cardCopy'))).toContain('Vamos.')
+        const download = page.waitForEvent('download')
+        await btn('Save the picture').click()
+        await (await download).saveAs(info.outputPath('match-night.png'))
+        await menu()
+        const toggle = page.getByRole('switch', { name: 'Names and faces' })
+        await toggle.click()
+        await expect(btn('No words')).toHaveAttribute('aria-pressed', 'true')
+        await expect.poll(async () => (await cardData(page)).words).not.toContain('Vamos.')
+        await close()
+        await copy.click()
+        const privateCopy = await page.evaluate(() => Reflect.get(window, 'cardCopy'))
+        for (const text of [privateCopy, (await cardData(page)).words])
+          expect(text).not.toMatch(/Jay|Maya|Finn|Ruby|Liv|Nico|Max|Zoe|Vamos\.|https:|sample/)
+        expect(privateCopy).toMatch(/Us.+Them/)
+        await menu()
+        await toggle.click()
+        await expect(btn('No words')).toHaveAttribute('aria-pressed', 'true')
+        await btn('Club colours').click()
+        await close()
+        await expect.poll(async () => (await cardData(page)).ink).toEqual(before.ink)
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+        ).toBeLessThanOrEqual(0)
+        return
+      }
       const look = page.getByRole('group', { name: 'Card style' })
       const cap = page.getByRole('combobox', { name: 'Caption' })
       await expect(look).toBeVisible()
@@ -81,7 +129,7 @@ for (const type of ['stats', 'match', 'wrapped']) {
       const privateCopy = await page.evaluate(() => Reflect.get(window, 'cardCopy'))
       for (const text of [privateCopy, (await cardData(page)).words]) {
         expect(text).not.toMatch(/Jay|Maya|Finn|Ruby|Liv|Nico|Max|Zoe|Vamos!|https:|sample/)
-        if (type !== 'wrapped') expect(text).toContain(type === 'match' ? 'A1' : 'Player 1')
+        if (type !== 'wrapped') expect(text).toContain('Player 1')
       }
       await toggle.click()
       await expect(cap).toHaveValue('')
@@ -106,7 +154,7 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
     .getByRole('alertdialog', { name: 'Start fresh demo' })
     .getByRole('button', { name: 'Start fresh demo', exact: true })
     .click()
-  await expect(page.locator('.club-intro')).toHaveText('16 / 16 players')
+  await expect(page.getByLabel('Demo player').locator('option')).toHaveCount(16)
   await btn('Cup').click()
   await btn('Start Mini Cup').click()
   await btn('Finish season').click()
@@ -137,7 +185,9 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
         const r = img.getBoundingClientRect()
         const nav = document.querySelector('.club-header .tab-bar')!.getBoundingClientRect()
         const head = document.querySelector('.club-header')!.getBoundingClientRect()
-        const end = nav.top > head.bottom ? nav.top : innerHeight
+        // A desktop rail can extend below the preview without obscuring it.
+        const covers = nav.left < r.right && nav.right > r.left
+        const end = covers && nav.top > 0 && nav.top > head.bottom ? nav.top : innerHeight
         return r.top >= head.bottom - 1 && r.bottom <= end + 1
       }),
     )

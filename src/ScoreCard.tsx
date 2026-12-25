@@ -1,11 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Download, Share2, Image, Check, Eye } from 'lucide-react'
-import { type Game, confirmed } from '../shared/model.js'
-import { useArt, useResultArt } from './useCardArt'
-import { useClub } from './context'
-import { Page } from './Club'
-import { Share } from './ui'
-import { CardStyle, useCardStyle } from './CardStyle'
+import { Download, Share2, Image, Check } from 'lucide-react'
+import { useArt } from './useCardArt'
 import { tr } from './language'
 import './scorecard.css'
 
@@ -72,53 +67,5 @@ export function ImageActions({
       </button>
       {message && <small role="status">{message}</small>}
     </>
-  )
-}
-
-export function MatchCard({
-  m,
-  anonymous = false,
-  night = false,
-}: {
-  m: Game
-  anonymous?: boolean
-  night?: boolean
-}) {
-  const { g, now, go } = useClub()
-  const style = useCardStyle(!anonymous, night)
-  const ready = confirmed(m, now) && m.slots.length === 4
-  const { art, text } = useResultArt(g, m, style.personal, ready, style.night, style.caption)
-  if (!ready)
-    return (
-      <Page title={tr('Final score')}>
-        <button className="btn soft" onClick={() => go('match/' + m.id)}>
-          {tr('View match')}
-        </button>
-      </Page>
-    )
-  return (
-    <Page title={tr('Share result')}>
-      <div className="result-share">
-        <div className="card-art" aria-busy={!art}>
-          {art?.url ? (
-            <img src={art.url} alt={text} width={1080} height={1080} />
-          ) : (
-            <div role="status">{art?.failed ? text : tr('Preparing card…')}</div>
-          )}
-        </div>
-        <section className="card stack">
-          <h2>
-            <Eye />
-            {tr('WhatsApp preview')}
-          </h2>
-          <p>
-            {tr('Only the card is shared. The court, time, chat and private links stay in your squad.')}
-          </p>
-          <CardStyle style={style} />
-          <ImageActions art={art} />
-          <Share key={text} text={text} credit copy label={tr('Copy for WhatsApp')} />
-        </section>
-      </div>
-    </Page>
   )
 }

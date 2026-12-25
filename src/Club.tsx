@@ -67,7 +67,7 @@ import type { Action } from '../shared/schema.js'
 import { goto } from './navigation'
 import { Home, Matches, type ArchiveSearch } from './Home'
 import { BookingPage, HistoryPage } from './Booking'
-import { MatchCard } from './ScoreCard'
+import { MatchCard } from './ShareProof'
 import { Match } from './Match'
 import { markWatched } from './matchReveal'
 import { AuditTrail } from './MatchAudit'
@@ -479,7 +479,7 @@ function ClubPage() {
             ? 'matches/results'
             : primary.split('/')[0] === 'stats'
               ? 'stats'
-              : primary
+              : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
         }
         mode={keepSource ? 'hidden' : 'visible'}
       >
