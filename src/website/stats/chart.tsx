@@ -120,7 +120,7 @@ export function useScrub({
 const HEADER = 78
 /**
  * Sits above the chart, so it covers neither the lines nor their labels, and
- * slides sideways to stay on the glass. Near the top of the window it goes below.
+ * slides sideways to stay on the glass. Near the top of either it goes below.
  */
 export function Tip({ x, children }: { x: number; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -131,7 +131,7 @@ export function Tip({ x, children }: { x: number; children: ReactNode }) {
     if (!tip || !chart || !glass) return
     const { offsetWidth: w, offsetHeight: h } = tip
     const left = Math.max(glass.left + 4, Math.min(glass.right - w - 4, chart.left + x - w / 2))
-    const above = chart.top - h - 6 > HEADER
+    const above = chart.top - h - 6 > Math.max(HEADER, glass.top)
     tip.style.transform = `translate(${left - chart.left}px, ${above ? -h - 6 : chart.height + 6}px)`
   })
   return (
@@ -190,7 +190,3 @@ export function Roll({
   return <span ref={ref}>{format(value)}</span>
 }
 export const whole = (n: number) => String(Math.round(n))
-
-/** Names in a drawing can't wrap or shrink, so very long ones are cut. */
-export const brief = (text: string, max = 11) =>
-  text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text

@@ -74,13 +74,25 @@ export const FROM = 14
 export const LAST = STEPS.length - 1
 export const rateAfter = (name: Name, match: number) => rate(STEPS[match][name])
 export const orderAfter = (match: number) => standings(STEPS[match])
-/** The win % axis: whole tens around everything that is plotted. */
+/** Whole tens around every win rate there is to show. The race is run to the top one. */
 export const RANGE = (() => {
   const all = NAMES.flatMap((n) =>
     STEPS.slice(FROM).flatMap((step) => (step[n][1] ? [rate(step[n])] : [])),
   )
   return [Math.floor(Math.min(...all) / 10) * 10, Math.ceil(Math.max(...all) / 10) * 10] as const
 })()
+
+/** Who was top, as runs of matches: the season in one strip. */
+export function leaders() {
+  const runs: { name: Name; from: number; length: number }[] = []
+  for (let match = FROM; match <= LAST; match++) {
+    const [name] = orderAfter(match)
+    const run = runs.at(-1)
+    if (run?.name === name) run.length++
+    else runs.push({ name, from: match, length: 1 })
+  }
+  return runs
+}
 
 /** The first match of each month on the chart, starting with the left edge. */
 export function months(from = FROM, season: readonly Pick<Match, 'day'>[] = SEASON) {

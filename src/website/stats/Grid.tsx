@@ -3,7 +3,7 @@ import { tr } from '../../language'
 import { Choice, Face, useWorld } from '../kit'
 import { label, type Name } from '../league'
 import { ORDER, heat, recordOf, step, type Spot, type StatsPair } from './data'
-import { pairLabel } from './words'
+import { colourOf, pairLabel } from './words'
 
 const HEATS = [0, 1, 2, 3, 4] as const
 const key = ([row, column]: Spot) => row + ',' + column
@@ -111,7 +111,8 @@ export function Grid({
                     type="button"
                     tabIndex={-1}
                     data-spot={key([-1, i])}
-                    data-role={n === b ? 'b' : undefined}
+                    data-on={n === b || undefined}
+                    style={{ '--colour': colourOf(n) } as CSSProperties}
                     onClick={() => pickColumn(n)}
                   >
                     <Face name={n} />
@@ -129,11 +130,12 @@ export function Grid({
                     type="button"
                     tabIndex={-1}
                     data-spot={key([i, -1])}
-                    data-role={r === a ? 'a' : undefined}
+                    data-on={r === a || undefined}
+                    style={{ '--colour': colourOf(r) } as CSSProperties}
                     onClick={() => pickRow(r)}
                   >
                     <Face name={r} />
-                    <span>{label(r)}</span>
+                    <span className="sr">{label(r)}</span>
                   </button>
                 </th>
                 {ORDER.map((c, j) => {
