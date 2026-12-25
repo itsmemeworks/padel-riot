@@ -74,7 +74,7 @@ export function NameSquad({ live }: { live: boolean }) {
         start.current?.click()
       }}
     >
-      <label>
+      <label data-words={tr('Name your squad')}>
         <Pencil size={20} aria-hidden="true" />
         <input
           ref={field}

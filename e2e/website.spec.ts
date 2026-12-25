@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { flat, staticSite } from './match-site'
 import { version } from '../shared/release'
 import { readFile, readdir } from 'node:fs/promises'
+import { currencyOf, passPrices } from '../shared/hosting'
 import { pagePath, siteLanguages } from '../shared/pages'
 import { deployForBuild, upstream, website } from '../shared/source'
 
@@ -139,7 +140,7 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(nav.getByRole('link', { name: 'Pricing', includeHidden: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^Sound/ })).toHaveCount(0)
   if (small) await page.keyboard.press('Escape')
-  await page.locator('.rw-foot-links a[href="#hosting"]').click()
+  await page.locator('[data-scene=faq] .rw-row .new-squad').click()
   await expect(page).toHaveURL(website + '#hosting')
   const plans = page.locator('[data-scene=hosting]')
   await expect(plans).toBeInViewport()
@@ -247,7 +248,8 @@ test('naming a squad is the way in, and the name goes along to Cloud', async ({ 
   const name = offer.getByLabel('Squad name')
   await expect(name).toBeInViewport()
   // Ready to type with a real keyboard. A phone's would cover the offer, so it waits for a tap.
-  if (await page.evaluate(() => matchMedia('(pointer: fine)').matches)) await expect(name).toBeFocused()
+  const keys = await page.evaluate(() => matchMedia('(pointer: fine)').matches)
+  if (keys) await expect(name).toBeFocused()
   else await expect(name).not.toBeFocused()
   // Pressed again from the bar, it goes to the field.
   await name.blur()
@@ -260,7 +262,7 @@ test('naming a squad is the way in, and the name goes along to Cloud', async ({ 
   await expect(start).toHaveAttribute('href', named)
   await expect(start).toBeInViewport()
   // A keyboard covers half a phone, so the headline makes way for the court.
-  if (page.viewportSize()!.width > 900) await expect(offer.locator('h2')).toBeVisible()
+  if (keys) await expect(offer.locator('h2')).toBeVisible()
   else await expect(offer.locator('h2')).toBeHidden()
   await name.blur()
   await expect(offer.locator('h2')).toBeVisible()
@@ -381,7 +383,7 @@ test('the hosting comparison opens a local rehearsal and every highlight preserv
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 320, height: 660 })
   await page.goto(website)
-  await page.locator('.rw-foot-links a[href="#hosting"]').click()
+  await page.locator('[data-scene=faq] .rw-row .new-squad').click()
   await expect(page).toHaveURL(website + '#hosting')
   await page.getByRole('link', { name: 'Or host it yourself' }).click()
   await expect(page.locator('.su-compare')).toContainText('Your hosting provider may charge')
@@ -481,7 +483,11 @@ test('every language can be found, shared and quoted in its own words', async ({
     const [, , app, faq] = head.data['@graph']
     expect(head.words).toContain(app.offers.description)
     expect(head.words).toContain(app.description)
-    expect(app.offers.price).toBe('1.49')
+    const { price, shown } = passPrices[currencyOf(lang)]
+    expect(app.offers.price).toBe(price)
+    expect(app.offers.priceCurrency).toBe(currencyOf(lang))
+    // The Dutch put the sign first.
+    expect(app.offers.description.replace(/\s/g, ' ')).toContain(lang === 'nl' ? '€ 1,79' : shown)
     expect(faq.mainEntity.length).toBe(head.questions.length)
     faq.mainEntity.forEach((item: { name: string; acceptedAnswer: { text: string } }, i: number) => {
       expect(item.name).toBe(head.questions[i][0])

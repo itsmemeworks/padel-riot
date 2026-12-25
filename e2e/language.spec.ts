@@ -55,7 +55,7 @@ test('the public website, setup and demo share a language without losing the set
     'href',
     'https://cloud.padelriot.app/?lang=es',
   )
-  await expect(page.locator('.rw-offer')).toContainText('1,49 £')
+  await expect(page.locator('.rw-offer')).toContainText('1,79 €')
   await speak(page, 'en')
   await expect(page.locator('.public-nav .app-link').first()).toHaveAttribute(
     'href',

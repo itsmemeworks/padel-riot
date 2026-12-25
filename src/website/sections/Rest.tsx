@@ -108,6 +108,7 @@ export const questions = (): [string, ReactNode][] => [
   ],
 ]
 
+/** Only what the bar at the top doesn't have. */
 function Footer() {
   return (
     <footer className="rw-foot-links">
@@ -115,33 +116,22 @@ function Footer() {
         <img src={sitePrefix + '/wordmark-line-on-dark.svg'} width="150" alt="" loading="lazy" />
       </a>
       <nav aria-label={tr('More')}>
-        <div>
-          <a href="#find-time">{tr('How it works')}</a>
-          <a href="#apps">{tr('The apps')}</a>
-          <a href="#stats">{tr('Stats')}</a>
-          <a href="#why">{tr('Why we made it')}</a>
-          <a href="#faq">{tr('FAQs')}</a>
-          <a href="#hosting">{tr('Pricing')}</a>
-          <a href="#demo">{tr('Try the full demo')}</a>
-          <a href="#demo/admin">{tr('Try admin')}</a>
-        </div>
-        <div>
-          <a href="#install">{tr('Self-host')}</a>
-          {sourceUrl && (
-            <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
-              {tr('Source code')}
-            </a>
-          )}
-          <a href={upstream + '/blob/main/CONTRIBUTING.md'} target="_blank" rel="noreferrer">
-            {tr('Contribute')}
+        <a href="#demo">{tr('Try the full demo')}</a>
+        <a href="#install">{tr('Self-host')}</a>
+        {sourceUrl && (
+          <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+            {tr('Source code')}
           </a>
-          <a href={cloudSite + 'about.html' + languageQuery()} rel="noreferrer">
-            {tr('Privacy')}
-          </a>
-          <a href={cloudSite + 'about.html' + languageQuery() + '#contact'} rel="noreferrer">
-            {tr('Contact')}
-          </a>
-        </div>
+        )}
+        <a href={upstream + '/blob/main/CONTRIBUTING.md'} target="_blank" rel="noreferrer">
+          {tr('Contribute')}
+        </a>
+        <a href={cloudSite + 'about.html' + languageQuery()} rel="noreferrer">
+          {tr('Privacy')}
+        </a>
+        <a href={cloudSite + 'about.html' + languageQuery() + '#contact'} rel="noreferrer">
+          {tr('Contact')}
+        </a>
       </nav>
       <p>{tr('Sample players, scores and courts. The excuses are real.')}</p>
     </footer>

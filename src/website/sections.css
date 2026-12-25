@@ -96,28 +96,38 @@
   outline-offset: 2px;
 }
 .rw-name label {
-  /* Takes all the room there is. The button only fills up when it has a row to itself. */
-  flex: 100 1 150px;
-  display: flex;
+  /* As wide as its words. If the button doesn't fit beside them, it gets a row to itself. */
+  flex: 100 1 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 11px;
   min-width: 0;
   padding-left: 14px;
 }
 .rw-name svg {
-  flex: none;
+  margin-right: 11px;
+}
+.rw-name input,
+.rw-name label::after {
+  grid-area: 1 / 2;
+  font-size: 19px;
+  font-weight: 700;
+}
+.rw-name label::after {
+  content: attr(data-words);
+  padding-right: 6px;
+  visibility: hidden;
+  white-space: nowrap;
 }
 .rw-name input {
-  flex: 1;
+  /* Fills the room without asking for any. */
   width: 0;
-  min-width: 0;
+  min-width: 100%;
   height: 60px;
   border: 0;
   outline: 0;
   background: none;
   color: inherit;
-  font-size: 19px;
-  font-weight: 700;
 }
 .rw .rw-name input:focus-visible {
   outline: 0;
@@ -139,7 +149,8 @@
     display: none;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1199px) {
+  .rw-name label::after,
   .rw-name input {
     font-size: 17px;
   }
@@ -160,7 +171,7 @@
   font-weight: 700;
 }
 /* An on-screen keyboard takes half the screen. The rest is for the name, and the court it's on. */
-@media (max-width: 900px), (max-height: 500px), (pointer: coarse) {
+@media (pointer: coarse) {
   .rw-copy:has(> .rw-name :focus) > :not(.rw-name) {
     display: none;
   }
@@ -315,13 +326,10 @@
   font-size: 15px;
 }
 .rw-foot-links nav {
-  margin-left: auto;
-}
-.rw-foot-links nav div {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   gap: 0 22px;
+  margin-left: auto;
 }
 .rw-foot-links nav a {
   display: inline-flex;
@@ -417,9 +425,6 @@
   }
   .rw-foot-links nav {
     margin-left: 0;
-  }
-  .rw-foot-links nav div {
-    justify-content: flex-start;
   }
 }
 @media (max-width: 720px) {
