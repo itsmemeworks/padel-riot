@@ -316,6 +316,12 @@ export function view(
               ruling: m.review.ruling,
             }
           : undefined,
+      // A replay is personal and read-only. Project one requested, confirmed
+      // fixture, without marking it seen or adding every player's story to history.
+      resultReplay:
+        rich && m === focus && !m.imported && accepted && m.review && played && hasFour(m)
+          ? { id: m.id, round: m.review.at, more: 0, ...finishStats(g, m, me, now) }
+          : undefined,
       historical: rich && m === focus && m.imported ? true : undefined,
       round: round(m),
       score: m.score ? scoreLine(m.score) : '',

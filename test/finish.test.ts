@@ -251,3 +251,32 @@ test('a loss highlights only a real head-to-head lead that survived the result',
   g.games.push({ ...win, id: 'b', starts: m.starts - 2 * HOUR })
   assert.deepEqual(finishStats(g, m, who, now).slide.lead, { id: m.slots[0], wins: 2, losses: 1 })
 })
+
+test('a requested result can be replayed by its four players after claim, never from a summary or import', () => {
+  const { g, m } = posted()
+  const now = at + 12 * HOUR
+  const base = makeDemo(at, 5)
+  const again = (me: string, focus = true, rich = true) =>
+    view(
+      {
+        ...base,
+        group: boardFor(g, me, now),
+        now,
+        me,
+        detail: focus ? m.id : undefined,
+      },
+      0,
+      1,
+      false,
+      rich,
+    ).matches.find((x) => x.id === m.id)?.resultReplay
+  change(g, 'p0', { type: 'revealResult', game: m.id, round: at }, now)
+  assert.equal(again('p0')?.result, 'W')
+  assert.equal(again('p1')?.result, 'L')
+  assert.equal(again('p0')?.more, 0)
+  assert.equal(again('p4'), undefined)
+  assert.equal(again('p0', false), undefined)
+  assert.equal(again('p0', true, false), undefined)
+  m.imported = true
+  assert.equal(again('p0'), undefined)
+})
