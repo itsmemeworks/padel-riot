@@ -260,7 +260,7 @@ function FirstStory({ beat }: { beat: number }) {
       night={night}
       moment={moments[beat]}
       turf={night ? undefined : turfs[beat]}
-      scale={1.56}
+      scale={2.1}
       layout={beat === 4 ? 'wall' : 'partners'}
       label={beat === 2 ? undefined : () => ''}
       inscription={beat === 4 ? tr('The table') : undefined}
