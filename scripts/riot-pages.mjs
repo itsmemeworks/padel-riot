@@ -34,7 +34,7 @@ for (const engine of [chromium, webkit]) {
         document.documentElement.lang.startsWith('es') &&
         document.querySelector('select')?.value === 'es',
     )
-    await page.locator('.rw-hero a[href="#demo"]').click()
+    await page.locator('.rw-foot-links a[href="#demo"]').click()
     await page.getByRole('heading', { name: /Jugamos, Maya/ }).waitFor()
     await page.evaluate(() => {
       location.hash = 'top'
