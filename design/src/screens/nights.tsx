@@ -2546,6 +2546,7 @@ export function When({
   w,
   set,
   court = true,
+  locked = false,
   from = 5,
   fixed,
   err,
@@ -2553,6 +2554,7 @@ export function When({
   w: W
   set: (w: W) => void
   court?: boolean
+  locked?: boolean
   from?: number
   fixed?: boolean
   err?: ReactNode
@@ -2652,6 +2654,7 @@ export function When({
       )}
     </Panel>
   )
+  if (locked) return where
   if (month)
     return (
       <div className="cols">
@@ -3347,9 +3350,7 @@ function AddMatch({ is = 'start' }: { is?: AddIs }) {
       <Rows>
         <Row
           title={t('Two courts')}
-          note={
-            two ? t('Needs eight of you, and there are eight') : t('For when all eight of you turn up')
-          }
+          note={t('You’ll need eight yeses to pick teams')}
           end={
             <Switch
               on={two}
@@ -3503,7 +3504,7 @@ function AddMatch({ is = 'start' }: { is?: AddIs }) {
           {link}
           <Row
             title={t('Two courts')}
-            note={t('For when all eight of you turn up')}
+            note={t('You’ll need eight yeses to pick teams')}
             end={<Switch label={t('Two courts')} set={() => go('match/new#two')} />}
           />
         </Rows>
@@ -3837,36 +3838,7 @@ function Edit({ is = 'edit', over }: { is?: 'edit' | 'moved' | 'locked' | 'clash
     }),
     moved = w.d !== 7 || w.time !== '19:00',
     room = s !== 'phone'
-  if (is === 'locked')
-    return (
-      <Page back="match" sky="page" nav={room} tab="matches" title={t('Change the booking')}>
-        <Empty
-          art={
-            <Court
-              view={room ? 'corner' : 'side'}
-              people={seats(['maya', 'finn', 'jay', 'zoe'])}
-              coin={2}
-              style={{ maxWidth: 620 }}
-            />
-          }
-          title={t('The four’s picked. The time’s fixed.')}
-          act={
-            <div className="col g8" style={{ maxWidth: 420 }}>
-              <Btn size="lg" to="match/chat">
-                {t('Tell the others')}
-              </Btn>
-              <Btn soft to="match/new">
-                {t('Add the new booking')}
-              </Btn>
-            </div>
-          }
-        >
-          {t(
-            'Once four are picked a match can’t move. If the club’s changed the time, add that as a new booking.',
-          )}
-        </Empty>
-      </Page>
-    )
+  const locked = is === 'locked'
   return (
     <Pg
       back="match"
@@ -3877,14 +3849,18 @@ function Edit({ is = 'edit', over }: { is?: 'edit' | 'moved' | 'locked' | 'clash
       title={t('Change the booking')}
       over={over}
       dock={
-        <Btn size="lg" notReady={!moved || is === 'clash'} to="match">
+        <Btn size="lg" notReady={is === 'clash'} to="match">
           {moved ? t('Move it and ask again') : t('Save')}
         </Btn>
       }
     >
       <div className="stage">
         <h1 className="scene">
-          {moved ? t('Move it to {0}?', t(dayOf(w.d)[2])) : t('What’s changed?')}
+          {locked
+            ? t('The four’s picked. The time’s fixed.')
+            : moved
+              ? t('Move it to {0}?', t(dayOf(w.d)[2]))
+              : t('What’s changed?')}
         </h1>
         <p className="lead">{t('Now: Thursday 7 January, 19:00, Court 2.')}</p>
       </div>
@@ -3908,7 +3884,13 @@ function Edit({ is = 'edit', over }: { is?: 'edit' | 'moved' | 'locked' | 'clash
           </Panel>
         )
       )}
-      <When w={w} set={set} from={5} />
+      {locked && (
+        <Note icon={Link2}>{t('Change the place, court or link. Everyone’s replies stay.')}</Note>
+      )}
+      <When w={w} set={set} from={5} locked={locked} />
+      <Panel>
+        <Field icon={Link2} label={t('Playtomic link')} ph="https://…" />
+      </Panel>
       <div>
         <Text bad to="match/cancel">
           {t('Cancel this match')}
@@ -5608,7 +5590,7 @@ export default {
       render: (p) => <AddMatch {...p} />,
       why: 'Paste is the big button, not a folded panel. The words it understood light up, and each one lands on the ticket in the same colour, so checking takes a second. Two presses when the message is a good one.',
       build: {
-        all: 'Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. Two courts need eight active players, two different names, and are friendlies.',
+        all: 'Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. A squad with room for eight can add two differently named courts early. Eight yeses are needed to pick teams. Friendlies only.',
         web: 'Booking.tsx. Cmd or Ctrl V anywhere on the page fills it. Firefox without clipboard access gets a focused text box.',
       },
       motion: ['Ticket lands'],
@@ -5666,12 +5648,12 @@ export default {
         edit: 'Open',
         moved: 'A new time',
         clash: 'Court’s taken',
-        locked: 'Too late to move',
+        locked: 'Fixed time, editable details',
       }),
       render: (p) => <Edit {...p} />,
       why: 'Moving a match wipes everyone’s replies. That used to be a surprise. Now you see the faces and the number before you press.',
       build: {
-        all: 'Organiser or whoever added it, before the start and before the four are picked. Only a change of time clears replies: a new court or link keeps them, so the warning goes away.',
+        all: 'Organiser or booker before the start. Locking the four fixes the start, but place, court and link can still change on a single booking. Only moving the start clears replies. A Cup move stays with the organiser and keeps its draw.',
         web: 'Booking.tsx in edit mode.',
       },
     },
@@ -6008,7 +5990,7 @@ export default {
           when: 'The four’s already picked',
           screen: 'match/edit',
           state: 'locked',
-          then: 'Explains why, and offers a new booking',
+          then: 'Locks the time and keeps all replies while the place, court or link changes',
         },
         {
           when: 'It’s off altogether',

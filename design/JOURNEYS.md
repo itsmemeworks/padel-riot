@@ -392,7 +392,7 @@ Maya. Change the time without surprising anyone.
 When it doesn’t go to plan:
 
 - **That court’s taken.** Says who has it. [Change a booking](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=clash)
-- **The four’s already picked.** Explains why, and offers a new booking. [Change a booking](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=locked)
+- **The four’s already picked.** Locks the time and keeps all replies while the place, court or link changes. [Change a booking](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=locked)
 - **It’s off altogether.** Names what’s lost, and that the club still needs telling. [Cancel a match](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fcancel)
 
 ## Add a Cup night

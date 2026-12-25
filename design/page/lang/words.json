@@ -77,7 +77,10 @@
     "Who played?": "¿Quién jugó?",
     "Match details": "Datos del partido",
     "We’ve booked it": "Ya hemos reservado",
-    "Who’s free?": "¿Quién puede?"
+    "Who’s free?": "¿Quién puede?",
+    "You’ll need eight yeses to pick teams": "Necesitáis ocho síes para formar los equipos",
+    "Change the place, court or link. Everyone’s replies stay.": "Cambia el club, la pista o el enlace. Se conservan las respuestas.",
+    "Playtomic link": "Enlace de Playtomic"
   },
   "it": {
     "Three in. One more.": "Siamo in tre. Ne manca uno.",
@@ -157,7 +160,10 @@
     "Who played?": "Chi ha giocato?",
     "Match details": "Dettagli partita",
     "We’ve booked it": "Abbiamo prenotato",
-    "Who’s free?": "Chi è disponibile?"
+    "Who’s free?": "Chi è disponibile?",
+    "You’ll need eight yeses to pick teams": "Servono otto sì per fare le squadre",
+    "Change the place, court or link. Everyone’s replies stay.": "Cambia luogo, campo o link. Le risposte restano.",
+    "Playtomic link": "Link Playtomic"
   },
   "fr": {
     "Three in. One more.": "Déjà trois. Il en manque un.",
@@ -237,7 +243,10 @@
     "Who played?": "Qui a joué ?",
     "Match details": "Détails du match",
     "We’ve booked it": "On a réservé",
-    "Who’s free?": "Qui est dispo ?"
+    "Who’s free?": "Qui est dispo ?",
+    "You’ll need eight yeses to pick teams": "Il faut huit oui pour former les équipes",
+    "Change the place, court or link. Everyone’s replies stay.": "Modifie le lieu, le terrain ou le lien. Les réponses restent.",
+    "Playtomic link": "Lien Playtomic"
   },
   "pt": {
     "Three in. One more.": "Já são três. Falta uma pessoa.",
@@ -317,7 +326,10 @@
     "Who played?": "Quem jogou?",
     "Match details": "Detalhes do jogo",
     "We’ve booked it": "Já reservámos",
-    "Who’s free?": "Quem pode?"
+    "Who’s free?": "Quem pode?",
+    "You’ll need eight yeses to pick teams": "Precisam de oito confirmações para formar equipas",
+    "Change the place, court or link. Everyone’s replies stay.": "Altera o local, o campo ou a ligação. As respostas mantêm-se.",
+    "Playtomic link": "Ligação Playtomic"
   },
   "nl": {
     "Three in. One more.": "Drie doen mee. Nog één.",
@@ -397,7 +409,10 @@
     "Who played?": "Wie speelde er mee?",
     "Match details": "Wedstrijdinfo",
     "We’ve booked it": "We hebben geboekt",
-    "Who’s free?": "Wie kan er?"
+    "Who’s free?": "Wie kan er?",
+    "You’ll need eight yeses to pick teams": "Je hebt acht toezeggingen nodig om teams te kiezen",
+    "Change the place, court or link. Everyone’s replies stay.": "Wijzig de locatie, baan of link. Alle reacties blijven staan.",
+    "Playtomic link": "Playtomic-link"
   },
   "de": {
     "Three in. One more.": "Drei sind dabei. Eine Person fehlt.",
@@ -477,7 +492,10 @@
     "Who played?": "Wer hat gespielt?",
     "Match details": "Spieldetails",
     "We’ve booked it": "Wir haben gebucht",
-    "Who’s free?": "Wer hat Zeit?"
+    "Who’s free?": "Wer hat Zeit?",
+    "You’ll need eight yeses to pick teams": "Für die Teamwahl braucht ihr acht Zusagen",
+    "Change the place, court or link. Everyone’s replies stay.": "Ort, Platz oder Link ändern. Alle Antworten bleiben erhalten.",
+    "Playtomic link": "Playtomic-Link"
   },
   "sv": {
     "Three in. One more.": "Tre är med. En till.",
@@ -557,7 +575,10 @@
     "Who played?": "Vilka spelade?",
     "Match details": "Matchinfo",
     "We’ve booked it": "Vi har bokat",
-    "Who’s free?": "Vem kan?"
+    "Who’s free?": "Vem kan?",
+    "You’ll need eight yeses to pick teams": "Ni behöver åtta ja för att välja lag",
+    "Change the place, court or link. Everyone’s replies stay.": "Ändra plats, bana eller länk. Allas svar finns kvar.",
+    "Playtomic link": "Playtomic-länk"
   },
   "da": {
     "Three in. One more.": "Tre er med. Én til.",
@@ -637,7 +658,10 @@
     "Who played?": "Hvem spillede?",
     "Match details": "Kampinfo",
     "We’ve booked it": "Vi har booket",
-    "Who’s free?": "Hvem kan?"
+    "Who’s free?": "Hvem kan?",
+    "You’ll need eight yeses to pick teams": "I skal have otte ja for at vælge hold",
+    "Change the place, court or link. Everyone’s replies stay.": "Skift sted, bane eller link. Alle svar bevares.",
+    "Playtomic link": "Playtomic-link"
   },
   "fi": {
     "Three in. One more.": "Kolme mukana. Yksi puuttuu.",
@@ -717,6 +741,9 @@
     "Who played?": "Ketkä pelasivat?",
     "Match details": "Ottelutiedot",
     "We’ve booked it": "Kenttä on varattu",
-    "Who’s free?": "Kuka pääsee?"
+    "Who’s free?": "Kuka pääsee?",
+    "You’ll need eight yeses to pick teams": "Joukkueiden valintaan tarvitaan kahdeksan kyllä-vastausta",
+    "Change the place, court or link. Everyone’s replies stay.": "Vaihda paikka, kenttä tai linkki. Kaikki vastaukset säilyvät.",
+    "Playtomic link": "Playtomic-linkki"
   }
 }

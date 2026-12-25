@@ -808,7 +808,7 @@ Paste is the big button, not a folded panel. The words it understood light up, a
 
 States: [Start](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=start), [Read from a message](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=read), [The day doesn’t match](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=odd), [Only a link](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=link), [Typed in](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=typed), [Two courts](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=two), [Already added](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=clash), [It’s in the past](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=past), [Leaving halfway](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=leaving), [Everyone’s asked](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=saved).
 
-**Everywhere.** Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. Two courts need eight active players, two different names, and are friendlies.
+**Everywhere.** Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. A squad with room for eight can add two differently named courts early. Eight yeses are needed to pick teams. Friendlies only.
 
 **Web.** Booking.tsx. Cmd or Ctrl V anywhere on the page fills it. Firefox without clipboard access gets a focused text box.
 
@@ -854,9 +854,9 @@ States: [Pick](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fwhen?
 
 Moving a match wipes everyone’s replies. That used to be a surprise. Now you see the faces and the number before you press.
 
-States: [Open](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=edit), [A new time](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=moved), [Court’s taken](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=clash), [Too late to move](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=locked).
+States: [Open](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=edit), [A new time](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=moved), [Court’s taken](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=clash), [Fixed time, editable details](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=locked).
 
-**Everywhere.** Organiser or whoever added it, before the start and before the four are picked. Only a change of time clears replies: a new court or link keeps them, so the warning goes away.
+**Everywhere.** Organiser or booker before the start. Locking the four fixes the start, but place, court and link can still change on a single booking. Only moving the start clears replies. A Cup move stays with the organiser and keeps its draw.
 
 **Web.** Booking.tsx in edit mode.
 
