@@ -19,12 +19,13 @@ export async function staticSite(page: Page) {
     const req = r.request()
     const url = new URL(req.url())
     if (localCardImage(req, website)) return r.continue()
+    // The rehearsal uses the same fingerprinted coin and court images as the app.
     const document = url.pathname === '/' || url.pathname === '/es/'
     if (
       url.origin + '/' !== website ||
       req.method() !== 'GET' ||
       (!document &&
-        !/^\/(?:assets\/[\w.-]+\.js|fonts\/[\w.-]+\.woff2|(?:club|ball)\.webp|(?:logo|racket-on-(?:light|dark)|wordmark-line-on-(?:light|dark)|wordmark-stacked-on-dark)\.svg|share-(?:en|es)\.jpg)$/.test(
+        !/^\/(?:assets\/[\w.-]+\.js|assets\/site-[A-Za-z0-9_-]{8}\.(?:webp|png)|fonts\/[\w.-]+\.woff2|(?:club|ball)\.webp|(?:logo|racket-on-(?:light|dark)|wordmark-line-on-(?:light|dark)|wordmark-stacked-on-dark)\.svg|share-(?:en|es)\.jpg)$/.test(
           url.pathname,
         )) ||
       (!document && url.search)

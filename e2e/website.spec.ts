@@ -146,7 +146,7 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(page.getByText('Practice run', { exact: true })).toBeVisible()
   await expect(code).toHaveCount(0)
   await expect(page).toHaveURL(website + '#install/practice')
-  await page.getByRole('link', { name: 'Exit', exact: true }).click()
+  await page.getByRole('link', { name: 'Back', exact: true }).click()
   await expect(page).toHaveURL(website + '#install')
   await expect(code).toHaveAttribute('type', 'password')
   await expect(code).toHaveValue(original)
@@ -239,7 +239,7 @@ test('the hosting comparison opens a local rehearsal and every highlight preserv
   await expect(page.locator('[data-scene=plans]')).toContainText('No Padel Riot subscription.')
   await page.locator('[data-scene=plans] a[href="#install/practice"]').click()
   const tour = page.locator('.feature-tour')
-  const form = page.locator('form.setup-fields')
+  const form = page.locator('form.door-flow')
   await expect(form.locator('.setup-pricing')).toHaveCount(0)
   await form.locator('input').first().fill('Thursday 7pm')
   for (const [i, title] of [
@@ -260,7 +260,7 @@ test('the hosting comparison opens a local rehearsal and every highlight preserv
       'highlight ' + i,
     ).toBeLessThanOrEqual(1)
   }
-  await form.locator('.setup-actions .primary').click()
+  await form.getByRole('button', { name: 'Preview squad', exact: true }).click()
   await expect(tour.locator('strong')).toHaveText('Live stats')
   await page.getByRole('button', { name: 'Try saving the link' }).click()
   await page.getByRole('button', { name: 'Continue to invites' }).click()

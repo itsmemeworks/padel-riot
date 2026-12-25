@@ -1,3 +1,4 @@
+import { FeatureTour } from './Highlights'
 import { useEffect, useState, type ReactNode, type FormEventHandler } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import { Brand } from './ui'
@@ -239,10 +240,11 @@ export function StartForm({
           <Names value={names} onEdit={clear} />
           {error && <p role="alert">{error}</p>}
           <DoorTerms demo={demo} />
+          {demo && <FeatureTour />}
         </div>
         <div className="door-dock">
           <button disabled={busy || !ok} className="btn primary">
-            {busy ? tr('Painting the lines') : tr('Start the squad')}
+            {busy ? tr('Painting the lines') : demo ? tr('Preview squad') : tr('Start the squad')}
           </button>
         </div>
       </form>
