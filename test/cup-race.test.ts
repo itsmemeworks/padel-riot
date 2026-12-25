@@ -1,3 +1,4 @@
+import { cupDays, replayTable, seasonPace } from '../shared/cup-desk.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { makeDemo, simulateCup } from '../shared/demo.js'
@@ -283,4 +284,49 @@ test('The season menu separates titles, selected fixtures and unfinished Cups, i
   assert.equal(selected().story, undefined)
   assert.equal(selected().championIds.length, 0)
   assert.ok(selected().archive!.champions.every((p) => p.titles === 1))
+})
+
+test('the native Cup desk replays the real order without private choices or depending on the match page', () => {
+  for (const size of [4, 5, 8, 16]) {
+    const { g, c, b } = start(size, 'full')
+    for (let i = 1; i <= 3; i++) simulateCup(g, now)
+    const prior = JSON.stringify(g)
+    const rich = view(b, 0, 1, true, true).stats!
+    const cup = rich.cup!
+    assert.ok(cup.detail)
+    const desk = cupDays(g, c, now)
+    assert.deepEqual(cup.detail.rows, desk.rows)
+    assert.equal(cup.detail.scenes?.length, 3)
+    for (const [i, scene] of cup.detail.scenes!.entries()) {
+      const expected = replayTable(desk, cup.story!.preview!, i)
+      assert.deepEqual(scene.rows, expected.rows)
+      assert.deepEqual(scene.out, expected.out)
+    }
+    assert.equal(rich.pace?.mini, seasonPace(g.games, now, size))
+    assert.equal(rich.pace?.full, seasonPace(g.games, now, size * 3))
+    assert.doesNotMatch(
+      JSON.stringify(cup.detail),
+      /predictions|messages|photo|token|note|private|https?:/,
+    )
+    assert.ok(cup.fixtures.every((x) => x.time && x.starts))
+    assert.equal(view(b, 0, 1, true).stats?.cup?.detail, undefined)
+    assert.equal(view(b, 0, 1, true).stats?.pace, undefined)
+    assert.equal(JSON.stringify(g), prior)
+    simulateCup(g, now, true)
+    const end = view(b, 0, 1, true, true).stats?.cup!
+    assert.equal(end.detail?.scenes, undefined)
+    assert.ok(end.detail?.rows.every((r) => r.marks.length === 12))
+  }
+})
+test('a held Cup score cannot be projected and leaves an unplayed player without a rank', () => {
+  const { g, c, b } = start()
+  simulateCup(g, now)
+  const m = cupGames(g, c)[0]
+  m.review = { by: m.slots[0], at: now, approved: [m.slots[0]] }
+  const cup = view(b, 0, 1, true, true).stats!.cup!
+  assert.equal(cup.played, 0)
+  assert.equal(cup.detail?.scenes, undefined)
+  assert.ok(cup.detail?.rows.every((p) => p.place == null && p.marks.length === 0))
+  assert.equal(cup.fixtures[0].pending, true)
+  assert.doesNotMatch(JSON.stringify(cup.fixtures[0]), /score|approvals|predictions/)
 })
