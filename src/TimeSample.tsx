@@ -22,28 +22,9 @@ function dayName(day: string, weekday: 'long' | 'short' = 'long') {
   return new Date(day + 'T12:00:00Z').toLocaleDateString(locale(), { timeZone: 'UTC', weekday })
 }
 
-export type EarlyPoll = { slots: string[]; current: string; focused: boolean; visible: boolean }
-
-export function readEarlyPoll(): EarlyPoll | undefined {
-  const grid = document.querySelector('#root .weekend-grid')
-  if (!grid) return
-  const slots = Array.from(grid.querySelectorAll<HTMLInputElement>('input:checked'), (el) => el.value)
-  const focused = grid.querySelector<HTMLInputElement>('input:focus')
-  if (!slots.length && !focused) return
-  // On touch browsers that don't focus a tapped checkbox, prefer a playable time.
-  const fourth = grid.querySelector<HTMLInputElement>('[data-people="3"] input:checked')
-  const { top, bottom } = grid.getBoundingClientRect()
-  return {
-    slots,
-    current: focused?.value ?? fourth?.value ?? slots[0],
-    focused: !!focused,
-    visible: bottom > 0 && top < window.innerHeight,
-  }
-}
-
-export function TimeSample({ paused, early }: { paused: boolean; early?: EarlyPoll }) {
-  const [mine, mark] = useState(() => keys.filter((key) => early?.slots.includes(key)))
-  const [current, inspect] = useState(early && keys.includes(early.current) ? early.current : keys[2])
+export function TimeSample({ paused }: { paused: boolean }) {
+  const [mine, mark] = useState<string[]>([])
+  const [current, inspect] = useState(keys[2])
   const reduced = useReducedMotion()
   const { slots } = windowResults(
     squad,
@@ -120,28 +101,6 @@ export function TimeSample({ paused, early }: { paused: boolean; early?: EarlyPo
                   const count = players.length
                   const pressed = mine.includes(key)
                   const label = [dayName(day), periodLabel(part), tr('{0} available', count)].join(' · ')
-                  // The build-time HTML is visible before the interactive bundle or
-                  // translation arrives. Native inputs give immediate feedback even then.
-                  if (typeof document === 'undefined') {
-                    return (
-                      <label
-                        key={key}
-                        className="early-slot"
-                        data-people={count}
-                        data-current={key === current}
-                      >
-                        <input type="checkbox" value={key} aria-label={label} autoComplete="off" />
-                        <span>
-                          <Users aria-hidden="true" />
-                          {count}
-                        </span>
-                        <span>
-                          <Check aria-hidden="true" />
-                          {count + 1}
-                        </span>
-                      </label>
-                    )
-                  }
                   const Icon = pressed ? Check : Users
                   return (
                     <button

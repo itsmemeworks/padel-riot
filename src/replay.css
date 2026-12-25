@@ -410,19 +410,8 @@
   cursor: pointer;
 }
 /* Don't offer the old player's link while the chosen profile loads. */
-.race-wait,
 .sprint:has(.sprint-follow:checked:not([checked])) .spotlight > * {
   visibility: hidden;
-}
-.sprint .race-wait {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-weight: 750;
-}
-.sprint:has(.sprint-follow:checked:not([checked])) .spotlight > .race-wait {
-  visibility: visible;
 }
 .sprint-row .person-link {
   position: relative;

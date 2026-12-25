@@ -74,8 +74,7 @@
   flex-wrap: wrap;
 }
 .site-nav .top-open,
-.site-nav .brand,
-.site-nav .site-git {
+.site-nav .brand {
   flex: none;
 }
 .site-nav .top-open {
@@ -121,12 +120,8 @@
   .site-nav .language {
     margin-inline-start: auto;
   }
-  .site-nav .top-open,
-  .site-launch {
+  .site-nav .top-open {
     margin-inline-start: 0;
-  }
-  .site-nav .site-launch {
-    gap: calc(var(--space-xs) * 0.75);
   }
   .setup-mast .language-control b {
     display: none;
@@ -166,18 +161,6 @@
   .setup-mast .setup-safe {
     text-align: center;
     line-height: 1.15;
-  }
-}
-@media (max-width: 372px) {
-  .site-nav.public-nav .site-launch {
-    min-width: 0;
-  }
-  .site .site-nav.public-nav .top-open {
-    min-width: 0;
-    flex-shrink: 1;
-    white-space: normal;
-    text-align: center;
-    line-height: 1.13;
   }
 }
 

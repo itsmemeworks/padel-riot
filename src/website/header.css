@@ -1,0 +1,360 @@
+/* The bar at the top, in whatever colour reads on the scene behind it. */
+.rw-header {
+  position: fixed;
+  z-index: 6;
+  inset: 0 0 auto;
+  color: var(--night);
+  transition: color 0.4s;
+}
+.rw-header.rw-dark {
+  color: var(--chalk);
+}
+/* The back glass. Whatever passes behind it goes soft, and it ends in a clean
+   edge like a panel on a court. */
+.rw-header::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--sky);
+  border-bottom: 2px solid color-mix(in srgb, currentcolor 26%, transparent);
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    background-color 0.35s;
+}
+.rw-solid.rw-header::before {
+  opacity: 1;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .rw-header::before {
+    background: color-mix(in srgb, var(--sky) 36%, transparent);
+    -webkit-backdrop-filter: blur(9px) saturate(1.4);
+    backdrop-filter: blur(9px) saturate(1.4);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rw-header::before {
+    background: var(--sky);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Until the scripts arrive it can't follow the scenes, so it stays readable on all of them. */
+.rw[data-static] .rw-header {
+  background: #d8ff3e;
+}
+.rw .rw-bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: calc(16px + env(safe-area-inset-top)) var(--edge) 14px;
+}
+.rw-brand {
+  flex: none;
+  margin-right: auto;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  align-items: center;
+}
+.rw-brand img {
+  grid-area: 1 / 1;
+  width: 164px;
+  max-width: none;
+  transition: opacity 0.4s;
+}
+.rw-brand .rw-badge {
+  display: none;
+  width: 34px;
+}
+.rw-header:not(.rw-dark) .on-dark,
+.rw-header.rw-dark .on-light {
+  opacity: 0;
+}
+.rw-links {
+  display: flex;
+  gap: 24px;
+}
+.rw-links a,
+.rw-enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 6px;
+}
+.rw-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.rw-tool {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+.rw-tool > span {
+  display: none;
+}
+.rw-head-tools .language-control {
+  padding-inline: 10px;
+  font-size: 15px;
+}
+.rw .language-control:focus-within {
+  outline-color: currentcolor;
+}
+.rw-head-tools .rw-enter {
+  padding-inline: 12px 0;
+}
+.rw .rw-btn.rw-start {
+  flex: none;
+  max-width: 50vw;
+  min-height: 46px;
+  padding: 6px 20px;
+  font-size: 16px;
+}
+@media (hover: hover) {
+  .rw-links a:hover,
+  .rw-enter:hover {
+    text-decoration-color: currentcolor;
+  }
+  .rw-tool:hover,
+  .rw-head-tools .language-control:hover {
+    background: color-mix(in srgb, currentcolor 12%, transparent);
+    color: inherit;
+  }
+}
+
+@keyframes rw-start {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+/* ---------- the menu, where the links don't fit */
+.rw-menu {
+  display: none;
+}
+.rw-menu > summary {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  list-style: none;
+  background: var(--night);
+  color: var(--chalk);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.rw-dark .rw-menu > summary {
+  background: var(--chalk);
+  color: var(--night);
+}
+.rw-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.rw-menu:not([open]) > summary svg:last-child,
+.rw-menu[open] > summary svg:first-child {
+  display: none;
+}
+.rw-menu-panel {
+  position: absolute;
+  top: calc(72px + env(safe-area-inset-top));
+  right: var(--edge);
+  width: min(360px, 100vw - 2 * var(--edge));
+  max-height: calc(100dvh - 88px - env(safe-area-inset-top));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  border-radius: 26px;
+  background: var(--deep);
+  color: var(--chalk);
+  /* Keeps its edge over another dark panel. */
+  box-shadow: 0 0 0 5px var(--sky);
+  transform-origin: calc(100% - 23px) 0;
+  animation: rw-menu 0.35s var(--spring);
+}
+@keyframes rw-menu {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+.rw-menu nav a {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font: 400 27px/1.15 var(--title);
+}
+.rw-menu-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+.rw-menu-tools > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: auto;
+  height: auto;
+  min-height: 50px;
+  padding: 4px 12px;
+  border-radius: 16px;
+  background: var(--raised);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+.rw-menu-tools .rw-tool > span {
+  display: inline;
+}
+.rw-menu-tools .language {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  padding: 3px 3px 3px 16px;
+}
+.rw-menu-tools .language-control {
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 13px;
+  background: var(--deep);
+  color: var(--chalk);
+  font-size: 16px;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .rw-menu nav a:hover {
+    background: var(--raised);
+  }
+}
+
+/* English fits the links in from here. Other languages need a little longer. */
+@media (max-width: 1159px) {
+  .rw-links {
+    display: none;
+  }
+  .rw .rw-bar {
+    gap: 12px;
+  }
+  .rw-menu {
+    display: block;
+  }
+}
+@media (min-width: 901px) and (max-width: 1600px) {
+  :root:not(:lang(en)) :is(.rw-bar, .rw-links) {
+    gap: 15px;
+  }
+}
+@media (max-width: 1399px) {
+  :root:not(:lang(en)) .rw-links {
+    display: none;
+  }
+  :root:not(:lang(en)) .rw-menu {
+    display: block;
+  }
+}
+@media (min-width: 1160px) and (max-width: 1320px) {
+  .rw .rw-bar {
+    gap: 16px;
+  }
+  .rw-links {
+    gap: 18px;
+  }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .rw .rw-bar {
+    padding-block: 9px 8px;
+  }
+}
+@media (max-width: 700px) {
+  .rw .rw-bar {
+    gap: 6px;
+    padding-block: calc(12px + env(safe-area-inset-top)) 10px;
+  }
+  .rw-brand img {
+    width: 140px;
+  }
+  .rw-head-tools > :not(button) {
+    display: none;
+  }
+  .rw .rw-btn.rw-start {
+    min-height: 44px;
+    padding: 4px 14px;
+    font-size: 15px;
+    line-height: 1.1;
+    animation: rw-start 0.4s var(--spring);
+  }
+  /* The first screen has its own, twice the size. This one takes over from it. */
+  .rw-header[data-scene-now='top'] .rw-start {
+    display: none;
+  }
+  .rw-menu > summary {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+  .rw-menu-panel {
+    top: calc(66px + env(safe-area-inset-top));
+  }
+}
+@media (max-width: 385px) {
+  .rw-brand img {
+    width: 122px;
+  }
+  .rw .rw-btn.rw-start {
+    padding: 4px 11px;
+  }
+}
+@media (max-width: 480px) {
+  :root:not(:lang(en)) .rw-brand :not(.rw-badge) {
+    display: none;
+  }
+  :root:not(:lang(en)) .rw-brand .rw-badge {
+    display: block;
+  }
+}
+@media (max-width: 359px) {
+  .rw .rw-bar {
+    gap: 4px;
+  }
+  .rw .rw-btn.rw-start {
+    padding-inline: 8px;
+    font-size: 14.5px;
+  }
+  .rw-brand :not(.rw-badge) {
+    display: none;
+  }
+  .rw-brand .rw-badge {
+    display: block;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .rw .rw-bar {
+    padding-block: calc(8px + env(safe-area-inset-top)) 8px;
+  }
+  .rw-menu-panel {
+    top: calc(60px + env(safe-area-inset-top));
+    width: min(560px, 100vw - 2 * var(--edge));
+    max-height: calc(100dvh - 68px);
+  }
+  .rw-menu nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

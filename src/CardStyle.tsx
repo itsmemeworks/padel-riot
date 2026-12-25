@@ -39,21 +39,11 @@ export function CardColours({
 }) {
   return (
     <div role="group" aria-label={tr('Card style')} className="card-colours">
-      <button
-        disabled={typeof document === 'undefined'}
-        type="button"
-        aria-pressed={!night}
-        onClick={() => setNight(false)}
-      >
+      <button type="button" aria-pressed={!night} onClick={() => setNight(false)}>
         <Palette size={16} />
         {tr('Club colours')}
       </button>
-      <button
-        disabled={typeof document === 'undefined'}
-        type="button"
-        aria-pressed={night}
-        onClick={() => setNight(true)}
-      >
+      <button type="button" aria-pressed={night} onClick={() => setNight(true)}>
         <Moon size={16} />
         {tr('Night')}
       </button>

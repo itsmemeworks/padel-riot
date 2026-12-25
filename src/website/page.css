@@ -1,0 +1,417 @@
+/* The page itself: the court behind it, and scenes that pin in front. */
+:root:has(.rw) {
+  color-scheme: light;
+  background: #d8ff3e;
+  /* Toolbars and the overscroll follow the scene. The director sets it. */
+  transition: background-color 0.35s;
+}
+[data-sky='lime'] {
+  --sky: #d8ff3e;
+}
+[data-sky='chalk'] {
+  --sky: #f5f6ff;
+}
+[data-sky='orange'] {
+  --sky: #ff7a45;
+}
+[data-sky='lilac'] {
+  --sky: #cabaff;
+}
+[data-sky='night'] {
+  --sky: #0c1240;
+}
+[data-sky='violet'] {
+  --sky: #6a3be8;
+}
+[data-sky='pink'] {
+  --sky: #ff9ccb;
+}
+[data-sky='green'] {
+  --sky: #1fa870;
+}
+.rw {
+  /* What the bar at the bottom takes, home indicator included. */
+  --bar: calc(44px + max(8px, env(safe-area-inset-bottom)));
+  /* Everything lines up on this, from the logo to the footer. Very wide windows
+     stop spreading at 2300px. */
+  --edge: max(5vw, 50vw - 1150px, 16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  position: relative;
+  overflow-x: clip;
+  overflow-anchor: none;
+}
+/* The screen without a phone's toolbars. The director measures this. */
+.rw-probe {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100svh;
+  visibility: hidden;
+  pointer-events: none;
+}
+.rw-stage,
+.rw-captions {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rw-stage {
+  background: #d8ff3e;
+  transition: background-color 0.35s;
+}
+.rw main {
+  position: relative;
+}
+
+/* ---------- scenes */
+.rw-scene {
+  position: relative;
+}
+.rw-dark {
+  color: var(--chalk);
+}
+/* Until the scripts take over, every scene brings its own colour. */
+.rw[data-static] .rw-scene {
+  background: var(--sky);
+}
+.rw-pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 90px var(--edge) calc(var(--bar) + 12px);
+}
+/* How long a scene stays pinned while you scroll. */
+.rw-scene::after {
+  content: '';
+  display: block;
+  height: 65vh;
+  height: 65svh;
+}
+/* A link lands in the middle of that. */
+.rw-scene {
+  scroll-margin-top: -32svh;
+}
+.rw-hero::after {
+  height: 25svh;
+}
+.rw-hero {
+  scroll-margin-top: 0;
+}
+.rw-hero .rw-pin {
+  padding-bottom: 60px;
+}
+[data-scene='hosting']::after {
+  height: 40svh;
+}
+[data-scene='hosting'] .rw-pin {
+  padding-bottom: 60px;
+}
+[data-scene='apps'] {
+  overflow: clip;
+}
+[data-scene='apps']::after {
+  height: 85svh;
+}
+[data-scene='apps'] .rw-pin {
+  height: 100vh;
+  height: 100svh;
+  padding: 96px var(--edge) calc(26px + env(safe-area-inset-bottom));
+}
+.rw-flow {
+  scroll-margin-top: 0;
+}
+.rw-flow .rw-pin {
+  position: relative;
+  display: block;
+  padding: 0;
+}
+.rw-flow::after {
+  height: 30svh;
+}
+[data-scene='faq']::after {
+  display: none;
+}
+@media (min-width: 1000px) and (min-height: 640px) {
+  [data-scene='stats'] .rw-pin {
+    position: sticky;
+  }
+  [data-scene='stats']::after {
+    height: 55svh;
+  }
+}
+
+/* ---------- headings */
+.rw-title {
+  --longer: 1;
+  max-width: min(var(--em, 5) * var(--longer) * 1em, 100vw - 2 * var(--edge));
+  font-size: clamp(48px, min(6.3vw, 10.4vh), 100px);
+  overflow-wrap: break-word;
+}
+.rw-title > span {
+  display: inline-block;
+  max-width: 100%;
+}
+.rw-title:focus {
+  outline: none;
+  box-shadow: none;
+}
+.rw-hero .rw-title {
+  max-width: none;
+  font-size: clamp(62px, min(11.2vw, 17.6svh), 216px);
+  line-height: 1.02;
+}
+/* One word a line where there's height for it. */
+@media (min-width: 901px) {
+  .rw-hero .rw-title > span:last-child {
+    max-width: min-content;
+  }
+}
+/* Two buttons, and nothing else to choose between. */
+.rw-hero .rw-btn {
+  min-height: 64px;
+  padding-inline: 32px;
+  border-radius: 20px;
+  font-size: 19px;
+}
+.rw-hero .rw-copy > p {
+  max-width: 470px;
+  font-size: 21px;
+  line-height: 1.4;
+}
+.rw-hero .rw-title > span,
+[data-scene='hosting'] .rw-title > span {
+  display: block;
+}
+/* What the app is saying about it, in the court's glass. It keeps pace with
+   the players, so it's decoration: the heading already says what this is. */
+.rw-news {
+  position: absolute;
+  right: var(--edge);
+  bottom: clamp(20px, 8svh, 100px);
+  left: 50vw;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.rw-news > span {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 20px 10px 10px;
+  border-radius: 18px;
+  background: var(--night);
+  color: var(--chalk);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  animation: rw-news 0.5s var(--spring) both;
+}
+.rw-news img {
+  width: 34px;
+  height: 34px;
+}
+@keyframes rw-news {
+  from {
+    transform: translateY(26px) scale(0.86);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw-news > span {
+    animation: none;
+  }
+}
+/* Words run longer in most other languages, so they get more room and less size. */
+:root:not(:lang(en)) .rw-title {
+  --longer: 1.5;
+  font-size: clamp(42px, min(5.2vw, 9vh), 84px);
+}
+:root:not(:lang(en)) .rw-hero .rw-title {
+  font-size: clamp(54px, min(8.6vw, 15svh), 160px);
+}
+/* One very long word. */
+:root:lang(nl) .rw-hero .rw-title {
+  font-size: clamp(54px, 7.4vw, 140px);
+}
+/* Headings may lean out over the court, the way the first one does. */
+.rw-copy > .rw-title {
+  width: max-content;
+}
+
+/* ---------- captions over the five courts */
+.rw-captions > div {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.rw-captions p {
+  padding: 7px 14px 8px;
+  border-radius: 14px;
+  background: var(--chalk);
+  color: var(--night);
+  font-size: 15px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.rw-captions b {
+  display: block;
+}
+.rw[data-flat] .rw-captions {
+  display: none;
+}
+
+/* ---------- big screens: the words grow with the court */
+@media (min-width: 1700px) and (min-height: 940px) {
+  .rw-pin > .rw-copy {
+    zoom: 1.18;
+  }
+}
+@media (min-width: 2300px) and (min-height: 1150px) {
+  .rw-pin > .rw-copy {
+    zoom: 1.4;
+  }
+}
+/* ---------- side by side on short wide windows */
+@media (min-width: 901px) and (max-height: 800px) {
+  .rw-pin {
+    padding-top: 76px;
+  }
+  .rw-title {
+    font-size: clamp(38px, 8vh, 80px);
+  }
+  :root:not(:lang(en)) .rw-title {
+    font-size: clamp(36px, 7.4vh, 68px);
+  }
+  [data-scene='apps'] .rw-pin {
+    padding-top: 78px;
+  }
+}
+/* ---------- the court goes underneath */
+@media (max-width: 900px) {
+  .rw-pin {
+    align-items: flex-start;
+    /* Never less than this much court under the words. */
+    padding: 92px var(--edge) calc(var(--bar) + 150px);
+  }
+  .rw-hero .rw-pin,
+  [data-scene='hosting'] .rw-pin {
+    padding-bottom: 170px;
+  }
+  .rw-title {
+    font-size: clamp(42px, 12.4vw, 84px);
+  }
+  .rw-hero .rw-title {
+    font-size: clamp(50px, 16.9vw, 150px);
+  }
+  .rw-news {
+    left: var(--edge);
+    bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  .rw-news > span {
+    font-size: 17px;
+  }
+  :root:not(:lang(en)) .rw-title {
+    font-size: clamp(34px, 10vw, 72px);
+  }
+  :root:not(:lang(en)) .rw-hero .rw-title {
+    font-size: clamp(44px, 15vw, 124px);
+  }
+  :root:lang(nl) .rw-hero .rw-title {
+    font-size: clamp(38px, 12.6vw, 104px);
+  }
+  [data-scene='apps'] .rw-pin {
+    padding-top: 86px;
+  }
+  .rw-captions p {
+    padding: 5px 11px 6px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 600px) {
+  .rw-pin {
+    padding-top: 84px;
+  }
+  .rw-hero .rw-copy > p {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  .rw-hero .rw-row {
+    width: 100%;
+  }
+  .rw-hero .rw-btn {
+    flex: 1;
+    min-height: 58px;
+    padding-inline: 12px;
+    font-size: 18px;
+  }
+  [data-scene='apps'] .rw-pin {
+    padding-top: 78px;
+  }
+  [data-scene='apps']::after {
+    height: 50svh;
+  }
+}
+/* A small phone shows the demo and the court. The pitch can wait. */
+@media (max-width: 900px) and (max-height: 720px) and (orientation: portrait) {
+  .rw-pin {
+    padding-top: 76px;
+    padding-bottom: calc(var(--bar) + 118px);
+  }
+  .rw-title {
+    font-size: min(46px, 13vw);
+  }
+  .rw-scene:not(.rw-hero, [data-scene='why'], .rw-flow) .rw-copy > .rw-title + p {
+    display: none;
+  }
+}
+/* ---------- a phone on its side: words on the left, court on the right */
+@media (min-width: 640px) and (max-height: 500px) and (orientation: landscape) {
+  .rw-pin {
+    align-items: center;
+    padding: 66px var(--edge) 20px;
+  }
+  .rw-hero .rw-pin,
+  [data-scene='hosting'] .rw-pin {
+    padding-bottom: 24px;
+  }
+  .rw-pin > .rw-copy {
+    width: 45vw;
+  }
+  .rw-title,
+  :root:not(:lang(en)) .rw-title {
+    font-size: 38px;
+  }
+  .rw-hero .rw-title,
+  :root:not(:lang(en)) .rw-hero .rw-title {
+    font-size: 56px;
+  }
+  .rw-hero .rw-copy > p {
+    font-size: 17px;
+  }
+  .rw-news {
+    left: 50vw;
+    bottom: 12px;
+  }
+  [data-scene='apps'] .rw-pin {
+    padding: 62px var(--edge) 14px;
+  }
+}
+
+/* ---------- speech bubbles are centred on their player, so narrow ones stay clear of the words */
+@media (min-width: 901px) and (max-width: 1199px) {
+  .rw .rw-bubble > span {
+    max-width: min(156px, var(--rw-bubble-room, 156px));
+  }
+}
+@media (min-width: 640px) and (max-height: 500px) and (orientation: landscape) {
+  .rw .rw-bubble > span {
+    max-width: min(108px, var(--rw-bubble-room, 108px));
+  }
+}

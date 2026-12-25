@@ -37,3 +37,17 @@ export async function staticSite(page: Page) {
   })
   return unexpected
 }
+
+// The page has to work without 3D, and a test of the words, the demos and the
+// layout runs faster and more evenly when it doesn't wait for a court.
+export async function flat(page: Page) {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      ...args: Parameters<typeof original>
+    ) {
+      return args[0].startsWith('webgl') ? null : original.apply(this, args)
+    } as typeof original
+  })
+}

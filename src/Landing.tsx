@@ -1,20 +1,17 @@
 import { stepView, useMode } from './Plan'
 import { LanguagePicker, languageQuery, tr } from './language'
 import { useEffect, useRef, useState } from 'react'
-import { cloud, standalone, sourceUrl, showcase } from './edition'
+import { cloud, standalone, sourceUrl } from './edition'
 import { upstream, website, cloudSite } from '../shared/source'
-import { GitHubMark } from './GitHubMark'
 import { Pause, Play, Users } from 'lucide-react'
 import { SiteLinks, SiteMenu } from './SiteMenu'
 import { exampleGroup } from '../shared/demo.js'
-import { player, type Game } from './display.js'
+import { type Game } from './display.js'
 import { shuffle } from '../shared/rotation.js'
 import { Brand } from './ui.js'
 import { Theatre } from './Theatre'
 import { MatchDay } from './MatchDay'
-import { TimeSample, type EarlyPoll } from './TimeSample'
-import { sampleLink } from './ThursdayChat'
-import { type EarlyReplay } from './Replay'
+import { TimeSample } from './TimeSample'
 import { type Versus } from './Rivalries'
 import { enableSound } from './sound'
 import { hostedLink, club, recent } from './siteSamples'
@@ -24,22 +21,7 @@ import { Rivals, Numbers } from './SiteStats'
 import { Predictions } from './SitePicks'
 import { Season, BadgeChallenge } from './SiteSeason'
 import { FAQ } from './SiteFaq'
-import { Hosting } from './SitePlans'
-export function Landing({
-  section = '',
-  linkedPair,
-  draw,
-  early,
-  earlyReplay,
-  earlyMenu,
-}: {
-  section?: string
-  linkedPair?: Versus
-  draw?: 'teams' | 'bench'
-  early?: EarlyPoll
-  earlyReplay?: EarlyReplay
-  earlyMenu?: boolean
-}) {
+export function Landing({ section = '', draw }: { section?: string; draw?: 'teams' | 'bench' }) {
   const [paused, setPaused] = useState(false)
   const mode = useMode()
   useEffect(() => {
@@ -51,18 +33,7 @@ export function Landing({
   const [sound, audio] = useState(false)
   const [played, reveal] = useState<string[]>([])
   const [round, setRound] = useState<Game>()
-  const [duel, setDuel] = useState<Versus>(linkedPair || { a: 'p0', b: 'p2', partners: false })
-  useEffect(() => {
-    if (linkedPair) setDuel(linkedPair)
-  }, [linkedPair])
-  function choosePair(value: Versus) {
-    setDuel(value)
-    if (linkedPair) {
-      const a = player(club, value.a)
-      const b = player(club, value.b)
-      if (a && b) history.replaceState(history.state, '', sampleLink(a, b, value.partners))
-    }
-  }
+  const [duel, setDuel] = useState<Versus>({ a: 'p0', b: 'p2', partners: false })
   const openedBy = useRef<HTMLElement | null>(null)
   const clubNow = { ...club, ...exampleGroup(size), games: club.games }
   function resize(n: number) {
@@ -105,7 +76,7 @@ export function Landing({
     focusSection('#picks .pick-box')
   }
   function compare(value: Versus) {
-    choosePair(value)
+    setDuel(value)
     focusSection('#numbers .heat-cell[aria-pressed="true"]')
   }
   function close() {
@@ -117,9 +88,6 @@ export function Landing({
     })
   }
   const frozen = paused || !!film
-  // The static homepage supports tapping a poll or replay before scripts
-  // arrive. Mount only the requested extra example in the interactive app.
-  const publishing = typeof document === 'undefined'
   const showPicks = section === 'picks' || !!round
   useEffect(() => {
     const visible = new IntersectionObserver(
@@ -140,44 +108,16 @@ export function Landing({
   }, [section, showPicks])
   return (
     <>
-      <div
-        data-static={publishing || undefined}
-        inert={!!film}
-        className={'site' + (frozen ? ' stopped' : '')}
-        id="top"
-      >
+      <div inert={!!film} className={'site' + (frozen ? ' stopped' : '')} id="top">
         <header className="site-header">
-          <div className={'frame site-nav' + (showcase ? ' public-nav' : '')}>
+          <div className="frame site-nav">
             <Brand />
             <SiteLinks />
             <LanguagePicker />
-            {showcase ? (
-              <div className="site-launch">
-                <a
-                  className="site-git"
-                  href={upstream}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="GitHub"
-                  title={tr('Padel Riot on GitHub')}
-                >
-                  <GitHubMark />
-                  <span>GitHub</span>
-                </a>
-                <a
-                  className="btn top-open app-link"
-                  href={hostedLink(cloudSite, 'app')}
-                  rel="noreferrer"
-                >
-                  {tr('Open app')}
-                </a>
-              </div>
-            ) : (
-              <a className="btn top-open" href={standalone ? '#demo' : '#app'}>
-                {standalone ? tr('Open demo') : tr('Open app')}
-              </a>
-            )}
-            <SiteMenu initiallyOpen={earlyMenu} />
+            <a className="btn top-open" href={standalone ? '#demo' : '#app'}>
+              {standalone ? tr('Open demo') : tr('Open app')}
+            </a>
+            <SiteMenu />
           </div>
         </header>
         <main>
@@ -207,12 +147,8 @@ export function Landing({
                   )}
                 </p>
                 <div className="cta">
-                  {cloud || showcase ? (
-                    <a
-                      className="btn primary tall new-squad"
-                      href={showcase ? hostedLink(cloudSite, 'create') : '#create'}
-                      rel="noreferrer"
-                    >
+                  {cloud ? (
+                    <a className="btn primary tall new-squad" href="#create">
                       <Users />
                       {tr('Create a squad')}
                     </a>
@@ -226,30 +162,15 @@ export function Landing({
                     </button>
                   )}
                   <a className="btn ghost tall" href="#demo">
-                    {showcase && <Play size={17} fill="currentColor" />}
                     {tr('Try the demo')}
                   </a>
                 </div>
-                {showcase && (
-                  <ol className="join-guide" aria-label={tr('How it works')}>
-                    {[tr('Open your invite'), tr('Pick a name'), tr('Wait for the organiser’s OK')].map(
-                      (step, i) => (
-                        <li key={step}>
-                          <span aria-hidden="true">{i + 1}</span>
-                          {step}
-                        </li>
-                      ),
-                    )}
-                  </ol>
-                )}
-                {!showcase && (
-                  <div className="micro">
-                    <Users size={18} />
-                    {cloud ? tr('No squad size limit') : tr('4–16 players')} <i />{' '}
-                    {cloud && mode === 'beta' ? tr('No card needed') : tr('1–2 courts')} <i />{' '}
-                    {tr('No download')}
-                  </div>
-                )}
+                <div className="micro">
+                  <Users size={18} />
+                  {cloud ? tr('No squad size limit') : tr('4–16 players')} <i />{' '}
+                  {cloud && mode === 'beta' ? tr('No card needed') : tr('1–2 courts')} <i />{' '}
+                  {tr('No download')}
+                </div>
                 {cloud && (
                   <div className="launch-terms">
                     <b>
@@ -288,9 +209,9 @@ export function Landing({
             order={order}
             paused={frozen}
           />
-          {(publishing || section === 'find-time') && <TimeSample paused={frozen} early={early} />}
-          <Rivals duel={duel} set={choosePair} paused={frozen} />
-          {(publishing || section === 'replay') && <Numbers paused={frozen} early={earlyReplay} />}
+          {section === 'find-time' && <TimeSample paused={frozen} />}
+          <Rivals duel={duel} set={setDuel} paused={frozen} />
+          {section === 'replay' && <Numbers paused={frozen} />}
           {showPicks && (
             <Predictions
               key={round?.id || 'original'}
@@ -305,7 +226,6 @@ export function Landing({
           <MatchDay g={club} m={recent} />
           {section === 'cup' && <Season paused={frozen} />}
           {section === 'targets' && <BadgeChallenge sound={sound} paused={frozen} />}
-          {showcase && <Hosting />}
           {section === 'faq' && <FAQ />}
         </main>
         <footer className="frame site-foot">
@@ -314,7 +234,7 @@ export function Landing({
             {cloud ? (
               <a href="/about.html">{mode === 'beta' ? tr('About Cloud') : tr('Your player pass')}</a>
             ) : (
-              <span>{standalone && !showcase ? tr('Offline demo') : tr('Open source')}</span>
+              <span>{standalone ? tr('Offline demo') : tr('Open source')}</span>
             )}
           </div>
           <a className="btn primary compact" href="#demo">
@@ -323,7 +243,7 @@ export function Landing({
           </a>
           <div className="foot-links">
             <a href="#faq">{tr('FAQs')}</a>
-            {(showcase || cloud) && (
+            {cloud && (
               <>
                 <a href={cloudSite + 'about.html' + languageQuery()} rel="noreferrer">
                   {tr('Privacy')}
@@ -333,8 +253,7 @@ export function Landing({
                 </a>
               </>
             )}
-            {showcase && <a href="#hosting">{tr('Pricing')}</a>}
-            {standalone && !showcase ? (
+            {standalone ? (
               <a href="#demo/setup">{tr('Try setup')}</a>
             ) : (
               <a href={cloud ? hostedLink(website, 'hosting') : '#install'}>{tr('Self-host')}</a>
@@ -345,11 +264,6 @@ export function Landing({
               <a href="#demo/admin">{tr('Try admin')}</a>
             ) : (
               <a href="#app">{tr('Open app')}</a>
-            )}
-            {showcase && (
-              <a href={upstream + '/blob/main/CONTRIBUTING.md'} target="_blank" rel="noreferrer">
-                {tr('Contribute')}
-              </a>
             )}
             {sourceUrl ? (
               <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
