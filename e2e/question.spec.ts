@@ -11,6 +11,7 @@ test('the author can ask without voting or opt in, anyone can change their answe
   try {
     const host = await s.via(1, 'ask')
     await expect(question(host)).not.toBeChecked()
+    if (host.viewportSize()!.width < 600) await expect(host.locator('.club-header .bounds')).toBeHidden()
     await fits(host)
     await button(host, 'Ask everyone').click()
     await expect(host).toHaveURL(/ask\/detail\//)
@@ -18,6 +19,7 @@ test('the author can ask without voting or opt in, anyone can change their answe
     expect(first.votes).toEqual({})
     await expect(button(host, 'I can')).toHaveAttribute('aria-pressed', 'false')
     await expect(button(host, 'We’ve booked it')).toBeVisible()
+    await expect(button(host, 'Nudge')).toBeVisible()
     const other = await s.via(3, 'ask/detail/' + first.id)
     await expect(button(other, 'We’ve booked it')).toHaveCount(0)
     await expect(other.locator('.find-close')).toHaveCount(0)
@@ -41,6 +43,10 @@ test('the author can ask without voting or opt in, anyone can change their answe
     expect((await s.get()).group.games).toHaveLength(0)
     await fits(page)
     await button(page, 'We’ve booked it').click()
+    await expect(page.locator('.app.club')).toHaveAttribute('data-moment', 'agree')
+    await expect(page.locator('.when-clock input[type=date]')).toHaveCount(0)
+    await expect(page.locator('.when-clock input[type=time]')).toHaveValue(second.time)
+    await expect(page.locator('.when-clock .date-strip')).toHaveCount(0)
     await expect(button(page, 'Tell everyone')).toBeDisabled()
     await page.locator('.court-confirm').click()
     await expect(button(page, 'Tell everyone')).toBeEnabled()
@@ -52,6 +58,8 @@ test('the author can ask without voting or opt in, anyone can change their answe
     const g = (await s.get()).group
     expect(g.polls ?? []).toHaveLength(0)
     expect(g.games[0].answers).toEqual({})
+    expect(g.games[0].day).toEqual(second.day)
+    expect(g.games[0].time).not.toBe(second.time)
   } finally {
     await s.cleanup()
   }

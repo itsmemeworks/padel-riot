@@ -287,10 +287,10 @@
   .app.club .head-tools .live-pill {
     display: none;
   }
-  .app.club:has(.match-hub) .club-header > .bounds {
+  .app.club:has(.match-hub, .date-ask) .club-header > .bounds {
     display: none;
   }
-  .app.club:has(.match-hub) {
+  .app.club:has(.match-hub, .date-ask) {
     --dock: env(safe-area-inset-bottom);
   }
   .app.club .demo-bar .wide-only {

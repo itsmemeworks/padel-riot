@@ -156,7 +156,7 @@ export function AskOrBook({ p, windowChoice }: QProps) {
             <p>{tr('A quick yes or no. No court needed until four of you can.')}</p>
           ) : (
             <>
-              {count > 0 && (
+              {count > 0 && (selected || count !== 4) && (
                 <div className="agreed-line">
                   <Stack g={g} list={positive} profiles limit={6} />
                   <b>
@@ -178,7 +178,7 @@ export function AskOrBook({ p, windowChoice }: QProps) {
               <When
                 b={b}
                 change={change}
-                fixed={!!selected}
+                fixed={!asking}
                 ask={asking}
                 extras={
                   !g.settings.capacity || g.settings.capacity >= 8 ? (
@@ -314,6 +314,7 @@ export function Question({ p }: { p: Poll }) {
   const yes = who.filter((x) => p.votes[x.id] === true)
   const no = who.filter((x) => p.votes[x.id] === false)
   const others = who.filter((x) => p.votes[x.id] === undefined)
+  const silent = others.filter((x) => x.id !== me).map((x) => x.courtName ?? x.name)
   const can = yes.length
   const day = weekday(p.day)
   const end = bookingEnd(p)
@@ -397,6 +398,14 @@ export function Question({ p }: { p: Poll }) {
         <div className="booking-edit">
           <div className="agreed-line">
             <h2>{tr('Who’s said what')}</h2>
+            {silent.length > 0 && (
+              <Share
+                label={tr('Nudge')}
+                text={[tr('{0}, are you in? 🎾', silent.join(', ')), ...content].join('\n')}
+              />
+            )}
+          </div>
+          <div className="agreed-line">
             <PlayerLink id={p.by} caption={tr('Asked by')} size={27} />
           </div>
           <div className="plan-info said-list">

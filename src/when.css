@@ -410,15 +410,6 @@
 .app .ask-screen .when-preview > strong {
   color: var(--pr-c-quiet);
 }
-.app .ask-screen .when-clock input.pinned-day[readonly] {
-  border: none;
-  background: none;
-  color: var(--pr-c-quiet);
-  text-align: center;
-  font-weight: 700;
-  min-height: 32px;
-  padding: 0;
-}
 .app .ask-screen .big-clock input[type='time'] {
   font-size: clamp(1.7rem, 16.5cqi, 4rem);
 }

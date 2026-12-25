@@ -186,9 +186,6 @@ export function When({
       {calendar && <MonthPicker one today={today} from={b.day} to={b.day} change={setDay} />}
       {!hideClock && (
         <div className="plan-info when-clock">
-          {fixed && (
-            <input type="date" value={b.day} readOnly aria-label={tr('Date')} className="pinned-day" />
-          )}
           {!fixed && !calendar && (
             <>
               <div className="date-strip" role="group" aria-label={tr('Date')}>
