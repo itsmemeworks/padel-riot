@@ -41,6 +41,7 @@ export async function players(browser: Browser, owner: Page, size: number) {
         ...(setup ? { setup } : {}),
         name: 'Nine Lobs',
         admin: 'Maya',
+        courtName: 'Maya',
         settings: {
           capacity: Math.max(8, size),
           venue: 'Harbour',
@@ -92,7 +93,26 @@ export async function players(browser: Browser, owner: Page, size: number) {
       const roster = [first.board!.me]
       for (let i = 1; i < size; i++) {
         actors.push(await request.newContext())
-        await send(i, { op: 'join', group, name: 'Mate ' + i, token })
+        await send(i, {
+          op: 'join',
+          group,
+          name: 'Mate ' + i,
+          courtName: [
+            'Maya',
+            'Finn',
+            'Jay',
+            'Zoe',
+            'Ruby',
+            'Liv',
+            'Max',
+            'Ada',
+            'Ray',
+            'Bea',
+            'Noor',
+            'Kai',
+          ][i],
+          token,
+        })
         const { pending } = await get()
         await send(0, { op: 'decide', group, id: pending[0].id, accept: true })
         roster.push((await get(i)).me)

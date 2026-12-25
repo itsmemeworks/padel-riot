@@ -3,11 +3,17 @@ import { AlertTriangle, ArrowRight, Undo2, X } from 'lucide-react'
 import { tr } from './language'
 import './decision.css'
 
-export type Decide = (action: string, message: string, destructive?: boolean) => Promise<boolean>
+export type Decide = (
+  action: string,
+  message: string,
+  destructive?: boolean,
+  cancel?: string,
+) => Promise<boolean>
 type Question = {
   destructive: boolean
   action: string
   message: string
+  cancel?: string
   answer: (accepted: boolean) => void
 }
 
@@ -39,13 +45,13 @@ export function useDecision(scope: string) {
     },
     [scope],
   )
-  const decide: Decide = (action, message, destructive = false) => {
+  const decide: Decide = (action, message, destructive = false, cancel) => {
     if (active.current) return Promise.resolve(false)
     return new Promise<boolean>((answer) => {
       if (document.activeElement === document.body && source.current?.isConnected)
         source.current.focus({ preventScroll: true })
       source.current = null
-      const prompt = { action, message, answer, destructive }
+      const prompt = { action, message, answer, destructive, cancel }
       active.current = prompt
       set(prompt)
     })
@@ -102,7 +108,7 @@ function QuestionBox({ prompt, done }: { prompt: Question; done: (accepted: bool
       </div>
       <div className="decision-actions">
         <button type="button" className="btn ghost" onClick={() => done(false)}>
-          {tr('Cancel')}
+          {prompt.cancel ?? tr('Cancel')}
         </button>
         <button
           type="button"

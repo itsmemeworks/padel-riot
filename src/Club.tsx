@@ -153,7 +153,9 @@ function TabBar({ section }: { section: string }) {
       {nav().map(([path, title, Icon, short], index) => (
         <button
           key={path}
-          aria-label={title}
+          aria-label={
+            short && !title.toLowerCase().includes(short.toLowerCase()) ? short + ' · ' + title : title
+          }
           aria-keyshortcuts={String(index + 1)}
           aria-description={
             path === 'matches' && requests ? tr('{0} matches waiting', requests) : undefined
