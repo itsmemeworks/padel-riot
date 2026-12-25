@@ -118,7 +118,7 @@ function besides(scene: Scene, copy: HTMLElement | null): View {
     else [...el.children].forEach((line, i) => right(line, i ? 0.015 : -0.065))
   }
   const bar =
-    scene.id === 'top' ? 0.08 * high + 56 : scene.id === 'hosting' ? 0.04 * high : barHeight() + 10
+    scene.id === 'top' ? 0.08 * high + 56 : scene.id === 'hosting' ? 0.12 * high + 62 : barHeight() + 10
   // Captions stand on top of the five courts.
   const head = (sideways ? 58 : 84) + (scene.away ? 50 : 0)
   return frameCourts(

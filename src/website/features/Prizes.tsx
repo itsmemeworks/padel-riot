@@ -6,7 +6,6 @@ import { tr } from '../../language'
 import { CHALK, LIME, ORANGE, type FeatureProps } from '../kit'
 import { label, NAMES, rate, RECORD, SEASON, standings, VERSUS, type Name } from '../league'
 import { useLinked } from '../linked'
-import { cheer, groan, pock } from '../sfx'
 import { Say, shared, useCourt, useShared } from './parts'
 import { percent } from './words'
 
@@ -75,7 +74,6 @@ export function Prizes({ live }: FeatureProps) {
         ),
       )
       court.rain(40)
-      cheer()
       return
     }
     const people: Name[] = to === 'cup' ? ['maya', 'jay'] : to === 'badge' ? [chaser, target] : [spoon]
@@ -89,12 +87,11 @@ export function Prizes({ live }: FeatureProps) {
     )
     if (to === 'cup') {
       court.rain(50)
-      cheer()
       run.later(() => {
         court.jump('maya', 16)
         court.spin('maya', 2)
       }, 700)
-    } else if (to === 'spoon') groan()
+    }
     run.later(
       () =>
         court.says(
@@ -126,7 +123,6 @@ export function Prizes({ live }: FeatureProps) {
             aria-pressed={prize === key}
             onClick={() => {
               shelf.set({ prize: key })
-              pock(1.1)
               show(key)
             }}
           >

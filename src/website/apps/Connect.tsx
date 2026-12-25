@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { tr } from '../../language'
 import { BLUE, Choice } from '../kit'
 import { NAMES, SEASON } from '../league'
-import { cheer, pock } from '../sfx'
 import { useLook, usePhone, useScene, useShot, useTimers } from './context'
 import type { Server } from './evening'
 import { CLAY } from './looks'
@@ -45,12 +44,10 @@ export function Connect() {
     NAMES.forEach((n, i) =>
       timers.after(i * 60, () => {
         court.jump(n, 10)
-        pock(0.8 + i * 0.08)
       }),
     )
     timers.after(700, () => {
       setStage('found')
-      cheer()
       court.rain(30)
       send({ type: 'joined' })
     })
@@ -81,7 +78,6 @@ export function Connect() {
               value={evening.server}
               set={(server) => {
                 if (stage !== 'ask') return
-                pock(1.1)
                 send({ type: 'connect', server })
               }}
               items={hosts()}

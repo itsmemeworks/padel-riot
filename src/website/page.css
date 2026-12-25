@@ -183,9 +183,12 @@
   font-size: 21px;
   line-height: 1.4;
 }
-.rw-hero .rw-title > span,
-[data-scene='hosting'] .rw-title > span {
+.rw-hero .rw-title > span {
   display: block;
+}
+/* The first line is the month, and the second is what it costs. */
+[data-scene='hosting'] .rw-title {
+  text-wrap: wrap;
 }
 /* What the app is saying about it, in the court's glass. It keeps pace with
    the players, so it's decoration: the heading already says what this is. */

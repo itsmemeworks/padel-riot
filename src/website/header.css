@@ -290,7 +290,7 @@
   .rw-brand img {
     width: 140px;
   }
-  .rw-head-tools > :not(button) {
+  .rw-head-tools {
     display: none;
   }
   .rw .rw-btn.rw-start {

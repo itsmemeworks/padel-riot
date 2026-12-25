@@ -47,7 +47,7 @@ test('the public website, setup and demo share a language without losing the set
   await expect(page.getByText('Todo listo para el sorteo')).toBeVisible()
   await page.evaluate(() => (location.hash = 'top'))
   await expect(page.locator('h1').first()).toContainText('Tu propia')
-  await expect(page.locator('.rw-cloud .rw-create')).toHaveAttribute(
+  await expect(page.locator('.rw-offer .rw-create')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=es#create',
   )
@@ -59,7 +59,7 @@ test('the public website, setup and demo share a language without losing the set
     'href',
     'https://cloud.padelriot.app/?lang=es',
   )
-  await expect(page.locator('.rw-cloud')).toContainText('1,49 £')
+  await expect(page.locator('.rw-offer')).toContainText('1,49 £')
   await speak(page, 'en')
   await expect(page.locator('.public-nav .app-link').first()).toHaveAttribute(
     'href',
@@ -147,7 +147,7 @@ test('every language fits a phone, tablet and desktop using only local web asset
           await document.fonts.ready
           return [
             ...document.querySelectorAll(
-              'html,.public-nav,.rw-title,.rw-plans,.rw-foot-links,.club-header,.demo-bar,.tab-bar',
+              'html,.public-nav,.rw-title,.rw-offer,.rw-foot-links,.club-header,.demo-bar,.tab-bar',
             ),
           ]
             .filter((el) => el.scrollWidth > el.clientWidth + 1)

@@ -5,7 +5,7 @@ import { bench, foursome, SPOT, whirl } from '../court'
 import { CHALK, Choice, Face, LIME, ORANGE, type FeatureProps } from '../kit'
 import { label, pairLabel, partners, rate, RECORD, type Name, type Pair, type Teams } from '../league'
 import { change, theEvening, useEvening } from '../match'
-import { buzz, pock, thud } from '../sfx'
+import { buzz } from '../buzz'
 import type { Places } from '../world/types'
 import { Act, Foot, Say, shared, shuffle, useCourt, useShared } from './parts'
 import { percent } from './words'
@@ -77,7 +77,6 @@ export function Pairs({ live, next }: FeatureProps) {
       for (let i = 0; i < 6; i++)
         run.later(() => {
           whirl(court, four, i, 0.8)
-          pock(0.8 + i * 0.1)
         }, i * 180)
       // One at a time, straight down onto their spot.
       const spots = [SPOT.a, SPOT.b, SPOT.c, SPOT.d]
@@ -89,7 +88,6 @@ export function Pairs({ live, next }: FeatureProps) {
             court.stand({ ...places }, false)
             run.later(() => court.drop(n, 20), 250)
             run.later(() => {
-              thud()
               buzz(20)
               court.shake(0.6)
             }, 430)
@@ -113,14 +111,12 @@ export function Pairs({ live, next }: FeatureProps) {
   function pick(n: Name) {
     if (busy) return
     if (mode !== 'pick') {
-      pock(1.2)
       court.jump(n, 9)
       return
     }
     const before = done ? [] : picked
     const now = before.includes(n) ? before.filter((x) => x !== n) : [...before, n]
     if (done) reset()
-    pock(1.2)
     setPicked(now)
     court.jump(n, 9)
     if (now.length === 2) draw([now as Pair, evening.four.filter((x) => !now.includes(x)) as Pair])
@@ -136,7 +132,6 @@ export function Pairs({ live, next }: FeatureProps) {
         name={tr('How to pair up')}
         value={mode}
         set={(to) => {
-          pock()
           setup.set({ mode: to })
           reset()
         }}

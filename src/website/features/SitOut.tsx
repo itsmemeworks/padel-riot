@@ -5,7 +5,7 @@ import { bench, SPOT, whirl } from '../court'
 import { CHALK, Choice, Face, LIME, type FeatureProps } from '../kit'
 import { label, SINCE_REST, type Name, type Pair } from '../league'
 import { change, useEvening } from '../match'
-import { buzz, groan, pock, thud } from '../sfx'
+import { buzz } from '../buzz'
 import type { Places } from '../world/types'
 import { Act, Foot, Say, shared, shuffle, useCourt, useShared } from './parts'
 import { list } from './words'
@@ -69,7 +69,6 @@ export function SitOut({ live, next }: FeatureProps) {
     ).slice(0, places)
     const playing = names.filter((n) => !out.includes(n))
     run.stop()
-    pock()
     setPhase('drawing')
     change({
       yes: names,
@@ -81,20 +80,17 @@ export function SitOut({ live, next }: FeatureProps) {
       for (let i = 0; i < 7; i++)
         run.later(() => {
           whirl(court, names, i)
-          pock(0.8 + i * 0.1)
         }, i * 190)
     run.later(() => {
       for (const n of names) court.hold(n, false)
       court.stand(four(playing))
       run.later(() => {
-        thud()
         buzz(20)
         court.shake(0.6)
       }, 380)
     }, 1500)
     run.later(() => {
       court.stand({ ...four(playing), ...bench(out) })
-      groan()
       setPhase('done')
       out.forEach((n, i) => run.later(() => court.says(n, grumble(i), 3200), 600 + i * 500))
     }, 2150)
@@ -125,7 +121,6 @@ export function SitOut({ live, next }: FeatureProps) {
           aria-disabled={count === 5 || undefined}
           onClick={() => {
             if (count === 5) return
-            pock(0.9 + count * 0.05)
             reset({ count: count - 1 })
           }}
         >
@@ -146,7 +141,6 @@ export function SitOut({ live, next }: FeatureProps) {
           aria-disabled={count === 8 || undefined}
           onClick={() => {
             if (count === 8) return
-            pock(1 + count * 0.05)
             reset({ count: count + 1 })
           }}
         >
@@ -157,7 +151,6 @@ export function SitOut({ live, next }: FeatureProps) {
         name={tr('How to choose')}
         value={mode}
         set={(to) => {
-          pock()
           reset({ mode: to })
         }}
         items={[
