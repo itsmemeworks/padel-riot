@@ -42,7 +42,9 @@ export function render(lang: SiteLanguage) {
     free,
     description: promise + ' ' + free,
     price: terms.short(),
-    alt: [tr('Your own'), tr('padel league.'), tr('6–4. {0} goes top.', label(NAMES[0]))].join(' '),
+    alt: plain(
+      [tr('Your own'), tr('padel league.'), tr('6–4. {0} goes top.', label(NAMES[0]))].join(' '),
+    ),
     questions: questions().map(([question, answer]) => ({
       question,
       answer: plain(renderToStaticMarkup(<>{answer}</>)),

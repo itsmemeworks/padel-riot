@@ -2195,35 +2195,11 @@ const Sent = () => {
           color: 'var(--on)',
         }}
       >
-        <div
-          style={{
-            position: 'relative',
-            borderRadius: 17,
-            overflow: 'hidden',
-            background: '#ff9ccb',
-            padding: 14,
-            height: 152,
-          }}
-        >
-          <b
-            className="title"
-            style={{
-              color: INK,
-              fontSize: 28,
-              position: 'relative',
-              zIndex: 2,
-              display: 'block',
-              width: 130,
-            }}
-          >
-            {t('Good mates. Bad losers.')}
-          </b>
-          <img
-            src={A + 'court/side-blue-day.webp'}
-            alt=""
-            style={{ position: 'absolute', right: -96, bottom: -12, width: 262 }}
-          />
-        </div>
+        <img
+          src={A + 'brand/invite-preview.png'}
+          alt=""
+          style={{ display: 'block', width: '100%', borderRadius: 17 }}
+        />
         <p style={{ padding: '10px 8px 4px' }}>
           {t(
             'Join {0} on Padel Riot. We pick the teams, keep the score and settle who’s carrying who. Pick your court name and I’ll let you in.',
@@ -6009,7 +5985,7 @@ const screens: Screen[] = [
     why: 'You see the message and its picture as they’ll look in the chat, before you send them.',
     build: {
       all: 'The public preview card never names the squad or anyone in it. The squad’s name is only in the message the organiser chooses to send.',
-      web: 'server/invite-card.ts serves the picture. Replace public/invite-preview.png with this court.',
+      web: 'server/invite-card.ts serves the picture, public/invite-preview.png. It has no words, so one picture works in every language.',
     },
     before: ev('iphone light 84-share', 'web-phone light 84-generated'),
   },

@@ -28,11 +28,13 @@ export async function build(out) {
     outfile: join(out, 'app.js'),
   })
   cpSync(join(here, 'assets'), join(out, 'assets'), { recursive: true })
-  // The fonts and the logo belong to the app. There's one copy of each, in public/.
+  // The fonts, the logo and the invite's picture belong to the app. There's one copy of each, in public/.
   const shared = join(here, '../public')
   for (const font of ['anton.woff2', 'variable-dm-sans.woff2'])
     cpSync(join(shared, 'fonts', font), join(out, 'assets/fonts', font))
   for (const logo of [
+    'favicon.svg',
+    'invite-preview.png',
     'racket-on-dark.svg',
     'racket-on-light.svg',
     'wordmark-line-on-dark.svg',
@@ -42,7 +44,7 @@ export async function build(out) {
     cpSync(join(shared, logo), join(out, 'assets/brand', logo))
   writeFileSync(
     join(out, 'index.html'),
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Padel Riot design</title><link rel="icon" href="assets/brand/racket-on-light.svg"><link rel="stylesheet" href="app.css"></head><body><div id="root"></div><script src="app.js"></script></body></html>\n`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Padel Riot design</title><meta property="og:title" content="Padel Riot design"><meta property="og:description" content="Every screen, on every device, in one place."><meta property="og:image" content="https://itsmemeworks.github.io/padel-riot/share-en.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="assets/brand/favicon.svg"><link rel="stylesheet" href="app.css"></head><body><div id="root"></div><script src="app.js"></script></body></html>\n`,
   )
 }
 

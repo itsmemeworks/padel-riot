@@ -232,7 +232,7 @@ You see the message and its picture as they’ll look in the chat, before you se
 
 **Everywhere.** The public preview card never names the squad or anyone in it. The squad’s name is only in the message the organiser chooses to send.
 
-**Web.** server/invite-card.ts serves the picture. Replace public/invite-preview.png with this court.
+**Web.** server/invite-card.ts serves the picture, public/invite-preview.png. It has no words, so one picture works in every language.
 
 ### Show a code (Proposed: don’t build it yet)
 
