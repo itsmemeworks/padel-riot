@@ -149,7 +149,7 @@ export function Apps({ live }: { live: boolean }) {
           </p>
         </div>
         <button type="button" className="rw-btn rw-open-app" onClick={(e) => playApp(e.currentTarget)}>
-          {tr('Open the app')}
+          {tr('Try the app')}
         </button>
         {/* Without room for the line underneath, the buttons answer for themselves. */}
         <StoreButtons note={!preview} />

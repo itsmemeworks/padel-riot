@@ -431,7 +431,7 @@ test('Maya’s phone runs a match night, full screen on a real one, and Back clo
   await page.goto(website + '#apps')
   const section = page.locator('[data-scene=apps]')
   const phone = page.viewportSize()!.width <= 600
-  const opener = section.getByRole('button', { name: 'Open the app' })
+  const opener = section.getByRole('button', { name: 'Try the app' })
   if (phone) await opener.click()
   const app = phone
     ? page.getByRole('dialog')
