@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eraser } from 'lucide-react'
 import { active, name, player, shift } from './display'
 import { parts, slotKey, type GameSlot } from '../shared/windows'
 import { useClub } from './context'
@@ -435,11 +435,6 @@ export function TimePaint({ slots, selected, set, disabled, large = false, votes
               {label}
             </button>
           ))}
-          {selected.length > 0 && (
-            <button disabled={disabled} onClick={() => set([])}>
-              {tr('Clear')}
-            </button>
-          )}
         </div>
       )}
       {pages > 1 && (
@@ -551,7 +546,18 @@ export function TimePaint({ slots, selected, set, disabled, large = false, votes
         </div>
       ) : (
         <div className="sweep-phone" ref={area} {...actions}>
-          <span />
+          {selected.length > 0 ? (
+            <button
+              aria-label={tr('Clear')}
+              title={tr('Clear')}
+              disabled={disabled}
+              onClick={() => set([])}
+            >
+              <Eraser size={19} />
+            </button>
+          ) : (
+            <span />
+          )}
           {parts.map((part, i) => {
             const Icon = symbol[part]
             return bucket(
