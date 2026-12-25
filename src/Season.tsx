@@ -218,7 +218,10 @@ export function CarryLeague({ members, games }: GroupView) {
           label={tr('Player')}
           value={who}
           onChange={choose}
-          options={[['', tr('All players')], ...members.map((m) => [m.id, m.name] as const)]}
+          options={[
+            ['', tr('All players')],
+            ...members.map((m) => [m.id, m.courtName ?? m.name] as const),
+          ]}
         />
       </div>
       <p>
@@ -789,7 +792,7 @@ export function TeamBattles({ games }: { games: Game[] }) {
                 ['', tr('All players')],
                 ...g.players
                   .filter((p) => games.some((m) => m.slots.includes(p.id)))
-                  .map((p) => [p.id, p.name] as const),
+                  .map((p) => [p.id, p.courtName ?? p.name] as const),
               ]}
               onChange={(v) => {
                 pick('')

@@ -155,14 +155,14 @@ export function Reports() {
         return (
           <article className="stack safety-report" key={r.id}>
             <small>
-              <PlayerLink id={r.from} /> ·{' '}
+              <PlayerLink id={r.from} both /> ·{' '}
               {r.kind === 'message'
                 ? tr('Report message')
                 : r.kind === 'photo'
                   ? tr('Report photo')
                   : tr('Report player')}
             </small>
-            <PlayerLink id={r.player} size={38} />
+            <PlayerLink id={r.player} both size={38} />
             {r.game && (
               <button className="btn soft compact" onClick={() => go('chat/' + r.game + '/' + r.post)}>
                 {tr('Review message')}

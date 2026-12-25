@@ -124,7 +124,7 @@ function WaitingProfile({ waiting: w, run }: { waiting: Pending; run: Run }) {
       <b>{tr('While you wait')}</b>
       {w.photos && (
         <PhotoChoice
-          person={{ id: 'me', name: w.name }}
+          person={{ id: 'me', name: w.name, courtName: w.courtName }}
           photo={photo}
           change={(v) => {
             setPhoto(v)
@@ -207,7 +207,7 @@ export function Waiting({
       <div className="label">
         <Clock3 /> {tr('Waiting for approval')}
       </div>
-      <h1>{phrase('Almost in, {0}.', w.name)}</h1>
+      <h1>{phrase('Almost in, {0}.', w.courtName ?? w.name)}</h1>
       {returning && <p role="status">{tr('Your request’s in. No second serve needed.')}</p>}
       {w.organiser && w.squad && (
         <p className="waiting-for">

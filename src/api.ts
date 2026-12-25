@@ -6,6 +6,7 @@ export class Problem extends Error {
   constructor(
     public msg: string,
     public code = '',
+    public courtSuggestions?: string[],
   ) {
     super(msg)
   }
@@ -35,7 +36,7 @@ export async function request(body?: object, query = '', signal?: AbortSignal) {
     if (release && release !== version && typeof window !== 'undefined')
       window.dispatchEvent(new Event('riot:release'))
     const reply = (await r.json()) as Reply
-    if (reply.error) throw new Problem(reply.error, reply.errorCode)
+    if (reply.error) throw new Problem(reply.error, reply.errorCode, reply.courtSuggestions)
     if (!r.ok) throw new Problem(tr('The server couldn’t save that change.'))
     return reply
   } catch (e) {

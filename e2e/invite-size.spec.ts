@@ -35,11 +35,15 @@ it('a cold invite loads less than 140 kB of script and no sample portraits', asy
       const copy = (key: string) => dictionary[key] ?? key
       files.clear()
       await page.goto('/?lang=' + language + '#join/' + group + '/' + token)
-      const field = page.locator('.join-page input').first()
-      await expect(field).toHaveAttribute('placeholder', copy('Name on the leaderboard'))
+      const field = page.locator('.door[data-moment=five] input').first()
+      await expect(field).toHaveAttribute('placeholder', copy('Alba de la Fuente'))
       await field.fill('Ama')
       await expect(
-        page.locator('.join-page form button[type=submit], .join-page form .primary').first(),
+        page
+          .locator(
+            '.door[data-moment=five] form button[type=submit], .door[data-moment=five] form .primary',
+          )
+          .first(),
       ).toBeEnabled()
       await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + language))
       const bytes = [...files].reduce((sum, [key, n]) => sum + (key.endsWith('.js') ? n : 0), 0)
@@ -80,7 +84,7 @@ it('switching on an invite keeps the small dictionary until the next page', asyn
       if (path.startsWith('/assets/')) files.push(path)
     })
     await page.goto('/#join/' + group + '/' + token)
-    const field = page.locator('.join-page input').first()
+    const field = page.locator('.door[data-moment=five] input').first()
     await field.fill('Ama')
     const select = page.locator('.language-control select').first()
     await page.route('**/assets/_riot-invite-nl-*.js', (route) => route.abort(), { times: 1 })

@@ -1,3 +1,4 @@
+import { ConfirmName, useCourtPrompt } from './Names'
 import { clearMessages } from './chatDraft'
 import { stageFor } from './stage'
 import { SquadLinks } from './SquadLinks'
@@ -446,6 +447,7 @@ function pageHeading() {
   )
 }
 export default function Club(props: ClubProps) {
+  useCourtPrompt(props)
   const { board, path, run, status } = props,
     { group: g, me, now } = board,
     admin = g.owner === me
@@ -768,6 +770,21 @@ export default function Club(props: ClubProps) {
         </div>
       )
     )
+  if (path === 'account/court-name')
+    return (
+      <Session.Provider value={ctx}>
+        <div data-theme="day">
+          <div
+            className={'app door' + (preferences.quiet ? ' reduced' : '')}
+            data-section="confirm-name"
+            data-moment="agree"
+            data-keep=""
+          >
+            <ConfirmName />
+          </div>
+        </div>
+      </Session.Provider>
+    )
   return (
     <Session.Provider value={ctx}>
       <div
@@ -847,7 +864,7 @@ export default function Club(props: ClubProps) {
                     label={tr('Demo player')}
                     value={me}
                     onChange={(id) => demo('switch', id)}
-                    options={active(g).map((p) => [p.id, tr('Play as {0}', p.name)])}
+                    options={active(g).map((p) => [p.id, tr('Play as {0}', p.courtName ?? p.name)])}
                   />
                   <button
                     className="plain"

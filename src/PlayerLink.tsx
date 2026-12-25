@@ -24,6 +24,7 @@ export function PlayerLink({
   caption,
   size = 0,
   faceOnly = false,
+  both = false,
   className = '',
   showForm = false,
   separator = '',
@@ -34,6 +35,7 @@ export function PlayerLink({
   caption?: string
   size?: number
   faceOnly?: boolean
+  both?: boolean
   className?: string
   showForm?: boolean
   separator?: string
@@ -55,18 +57,22 @@ export function PlayerLink({
         {separator}
       </>
     )
+  const text =
+    both && p.courtName && p.courtName !== p.name
+      ? p.name + ' · ' + p.courtName
+      : (p.courtName ?? p.name)
   // The public examples have a roster but no real squad session.
   if (!session || session.g.id !== g.id)
     return (
       <>
         {size > 0 && <Avatar size={size} p={p} />}
-        {children ?? (!faceOnly && p.name)}
+        {children ?? (!faceOnly && text)}
         {separator}
       </>
     )
   const form = showForm ? record(session.games, id).form : undefined
   const label =
-    p.name + (form?.length ? tr(' · Last {0} · {1}', form.length, form.map((r) => tr(r)).join(' ')) : '')
+    text + (form?.length ? tr(' · Last {0} · {1}', form.length, form.map((r) => tr(r)).join(' ')) : '')
   return (
     <button
       type="button"
@@ -80,13 +86,13 @@ export function PlayerLink({
         <span className="player-label">
           <small>{caption}</small>
           <b>
-            {children ?? p.name}
+            {children ?? text}
             <AdminMark id={id} />
           </b>
         </span>
       ) : (
         <>
-          {children ?? (!faceOnly && <span className="player-label">{p.name}</span>)}
+          {children ?? (!faceOnly && <span className="player-label">{text}</span>)}
           {!faceOnly && <AdminMark id={id} />}
         </>
       )}

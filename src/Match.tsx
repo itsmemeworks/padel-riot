@@ -87,7 +87,7 @@ function Nudge({ m }: { m: Game }) {
   if (!admin || m.score || m.starts <= now || m.slots.length || m.cancelled) return null
   const missing = active(g).filter((p) => p.id !== me && m.answers[p.id] === undefined)
   if (!missing.length) return null
-  const line = tr('{0}, are you in? 🎾', missing.map((p) => p.name).join(', '))
+  const line = tr('{0}, are you in? 🎾', missing.map((p) => p.courtName ?? p.name).join(', '))
   const when = [g.name, pretty(m.day, true), courtHours(m), m.venue, courtLabel(g, m)]
     .filter(Boolean)
     .join(' · ')
@@ -146,7 +146,7 @@ function People({ m }: { m: Game }) {
               </span>
               <span className="grow">
                 <b>
-                  {p.id === me ? tr('You') : p.name}
+                  {p.id === me ? tr('You') : (p.courtName ?? p.name)}
                   <AdminMark id={p.id} />
                 </b>
                 {m.by === p.id && <small>{tr('Booked the court')}</small>}

@@ -190,3 +190,33 @@
     clip-path: inset(0);
   }
 }
+
+.court-print.inscription span:first-child {
+  padding-right: 40px;
+}
+.court-print.inscription span:last-child {
+  padding-left: 40px;
+}
+.court-print.inscription b {
+  line-height: 1.08;
+  text-align: center;
+  display: block;
+  text-transform: uppercase;
+}
+.court-print.inscription i {
+  display: block;
+  font-style: normal;
+}
+.court-spot.pencil .court-disc {
+  border-style: dashed;
+  background: transparent;
+}
+.court-spot.pencil .avatar {
+  background: none !important;
+  color: var(--pr-c-white) !important;
+}
+.court-spot.pencil .court-tag {
+  border: 1px dashed currentColor;
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
+}

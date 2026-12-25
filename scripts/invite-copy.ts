@@ -9,6 +9,8 @@ const sources = [
   'src/Root.tsx',
   'src/App.tsx',
   'src/Joining.tsx',
+  'src/Door.tsx',
+  'src/Names.tsx',
   'src/Theme.tsx',
   'src/ui.tsx',
   'src/Safety.tsx',

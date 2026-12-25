@@ -156,7 +156,7 @@ export function Achievements({ id, badge }: { id: string; badge?: string }) {
               onClick={() => go('achievements/' + p.id)}
             >
               <Avatar p={p} size={36} />
-              <span>{p.name}</span>
+              <span>{p.courtName ?? p.name}</span>
             </button>
           ))}
       </div>

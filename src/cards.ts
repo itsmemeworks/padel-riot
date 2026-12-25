@@ -28,7 +28,12 @@ const white = paint.white
 const ink = paint.shareInk
 export type Face = Pick<Player, 'name' | 'photo' | 'avatar' | 'colour'> & { number?: number }
 export function face(p?: Player): Face {
-  return { name: p?.name || tr('Former player'), photo: p?.photo, avatar: p?.avatar, colour: p?.colour }
+  return {
+    name: p?.courtName || p?.name || tr('Former player'),
+    photo: p?.photo,
+    avatar: p?.avatar,
+    colour: p?.colour,
+  }
 }
 function picture(src: string) {
   return new Promise<HTMLImageElement | undefined>((resolve) => {

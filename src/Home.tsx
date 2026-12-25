@@ -503,7 +503,10 @@ function ResultArchive({ archive }: { archive: ArchiveSearch }) {
           <Select
             label={tr('Results player')}
             value={who}
-            options={[['all', tr('All players')], ...g.players.map((p) => [p.id, p.name] as const)]}
+            options={[
+              ['all', tr('All players')],
+              ...g.players.map((p) => [p.id, p.courtName ?? p.name] as const),
+            ]}
             onChange={(p) => show(year, p, order)}
           />
           <Select

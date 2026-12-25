@@ -1,51 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ShieldCheck } from 'lucide-react'
+import { JoinForm } from './Door'
+import { useNames } from './Names'
 import { invitationProof, parseSecret, type InvitePreview } from '../shared/protocol'
 import { request, Problem } from './api'
-import { cloud } from './edition'
-import { playerCount, LanguagePicker, locale, problemText, tr, useLanguage } from './language'
+
+import { LanguagePicker, problemText, tr, useLanguage } from './language'
 import { replaceRoute } from './navigation'
-import { stepView, useMode } from './Plan'
-import { Conduct } from './Safety'
+import { stepView } from './Plan'
+
 import { ThemeSwitch, useTheme } from './Theme'
 import { Brand } from './ui'
 import './joining.css'
 
-function JoinTerms() {
-  const mode = useMode()
-  return (
-    <div className="setup-pricing">
-      <span>{tr('Free to join')}</span>
-      {mode === 'beta'
-        ? tr(
-            'Your free month starts when your organiser says yes. No automatic charges. Then the four on court each need a £1.49 monthly pass to record scores.',
-          )
-        : tr('The four players on court each need a £1.49 monthly pass to record a score.')}
-    </div>
-  )
-}
-
-function Faces({ photos }: { photos: string[] }) {
-  const [expanded, toggle] = useState(false)
-  const short = photos.length > 6
-  return (
-    <div className="join-faces" data-expanded={expanded}>
-      {(short && !expanded ? photos.slice(0, 5) : photos).map((photo, i) => (
-        <img key={i} alt="" src={photo} width="52" height="52" />
-      ))}
-      {short && (
-        <button
-          type="button"
-          aria-expanded={expanded}
-          aria-label={tr('Player photos')}
-          onClick={() => toggle((x) => !x)}
-        >
-          {expanded ? '−' : '+' + (photos.length - 5)}
-        </button>
-      )}
-    </div>
-  )
-}
 function JoinError({ message }: { message: string }) {
   const ref = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
@@ -64,7 +30,7 @@ export function Invitation({ route }: { route: string }) {
   useLanguage()
   const dark = useTheme()
   const [preview, show] = useState<InvitePreview>()
-  const [nickname, rename] = useState('')
+  const names = useNames()
   const [busy, sending] = useState(false)
   const [error, report] = useState('')
   const [tries, retry] = useState(0)
@@ -109,17 +75,22 @@ export function Invitation({ route }: { route: string }) {
   }, [group, token, tries])
   async function send(e: FormEvent) {
     e.preventDefault()
-    if (!group || !token || busy || !preview) return
+    if (!group || !token || busy || !preview || !names.valid) return
     const signal = controller.current?.signal
     sending(true)
     report('')
     try {
-      await request({ op: 'join', group, token, name: nickname.trim() }, '?sync=2', signal)
+      await request(
+        { op: 'join', group, token, name: names.name.trim(), courtName: names.clean },
+        '?sync=2',
+        signal,
+      )
       if (signal?.aborted) return
       stepView('sent')
       replaceRoute('s/' + group + '/start')
     } catch (e) {
       if (signal?.aborted) return
+      if (names.reject(e)) return
       const message = (e as Error).message
       if (
         message === 'Already signed into this squad. Switch devices from your profile.' ||
@@ -136,7 +107,17 @@ export function Invitation({ route }: { route: string }) {
       sending(false)
     }
   }
-  const day = preview?.nextDay
+  if (preview)
+    return (
+      <JoinForm
+        details={preview}
+        names={names}
+        submit={send}
+        busy={busy}
+        clear={() => report('')}
+        error={problemText(error)}
+      />
+    )
   return (
     <main className={'entry app join-page' + (dark ? '' : ' day')}>
       <header>
@@ -146,84 +127,30 @@ export function Invitation({ route }: { route: string }) {
           <LanguagePicker />
         </div>
       </header>
-      {preview ? (
-        <div className="join-grid">
-          <section className="join-identity">
-            {!preview.photos?.length && <ShieldCheck className="join-symbol" aria-hidden="true" />}
-            <h1>
-              <span>{tr('{0} wants you in', preview.organiser)}</span> {preview.squad}
-            </h1>
-            {preview.photos?.length ? <Faces photos={preview.photos} /> : null}
-            <p>
-              {playerCount(preview.players)}
-              {day !== undefined && (
-                <>
-                  {' '}
-                  ·{' '}
-                  {tr(
-                    'Next match {0}',
-                    new Date(Date.UTC(2026, 0, 4 + day)).toLocaleDateString(locale(), {
-                      weekday: 'long',
-                      timeZone: 'UTC',
-                    }),
-                  )}
-                </>
-              )}
-            </p>
-          </section>
-          <section className="join-panel">
-            <form onSubmit={send}>
-              <label>
-                {tr('What do they call you?')}
-                <input
-                  required
-                  maxLength={22}
-                  autoComplete="nickname"
-                  value={nickname}
-                  placeholder={tr('Name on the leaderboard')}
-                  aria-describedby={error ? 'join-error' : undefined}
-                  onChange={(e) => {
-                    rename(e.target.value)
-                    report('')
-                  }}
-                />
-              </label>
-              {error && <JoinError message={error} />}
-              <button disabled={busy || !nickname.trim()} className="btn primary">
-                {busy ? tr('One moment…') : tr('Join {0}', preview.squad)}
+      <div className="join-panel join-check">
+        {error ? (
+          <>
+            <h1>{tr('Join the squad')}</h1>
+            <JoinError message={error} />
+            {error !== invalid && (
+              <button
+                className="btn primary"
+                onClick={() => {
+                  report('')
+                  retry((i) => i + 1)
+                }}
+              >
+                {tr('Try again')}
               </button>
-              <p>{tr('{0} gives the final nod.', preview.organiser)}</p>
-              {cloud && <JoinTerms />}
-              <Conduct />
-            </form>
-          </section>
-        </div>
-      ) : (
-        <div className="join-panel join-check">
-          {error ? (
-            <>
-              <h1>{tr('Join the squad')}</h1>
-              <JoinError message={error} />
-              {error !== invalid && (
-                <button
-                  className="btn primary"
-                  onClick={() => {
-                    report('')
-                    retry((i) => i + 1)
-                  }}
-                >
-                  {tr('Try again')}
-                </button>
-              )}
-              <a href="#app" className="btn soft">
-                {tr('Back to clubhouses')}
-              </a>
-            </>
-          ) : (
-            <p role="status">{tr('Checking this device…')}</p>
-          )}
-        </div>
-      )}
+            )}
+            <a href="#app" className="btn soft">
+              {tr('Back to clubhouses')}
+            </a>
+          </>
+        ) : (
+          <p role="status">{tr('Checking this device…')}</p>
+        )}
+      </div>
     </main>
   )
 }

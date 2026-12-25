@@ -1,3 +1,4 @@
+import { letters } from '../shared/court-name'
 import { minimumText, avatarTint, avatarInk } from './design'
 import { BrandArt } from './BrandArt'
 import { sitePrefix } from './edition'
@@ -40,7 +41,7 @@ export function Avatar({
   decorative?: boolean
 }) {
   const n = p?.avatar,
-    tag = p?.name || tr('Open spot')
+    tag = p?.courtName || p?.name || tr('Open spot')
   const style: CSSProperties = {
     ['--person' as string]: avatarTint(p?.colour ?? n),
     width: size,
@@ -67,7 +68,7 @@ export function Avatar({
       {p?.photo ? (
         <img alt="" src={p.photo} />
       ) : n === undefined ? (
-        (p?.name && Array.from(p.name)[0]?.toUpperCase()) || '?'
+        (p?.name && letters(tag)[0]?.toUpperCase()) || '?'
       ) : null}
     </span>
   )
@@ -98,7 +99,7 @@ export function Stack({
             type="button"
             className="person-link face-link"
             data-form-player={id}
-            aria-label={p.name}
+            aria-label={p.courtName ?? p.name}
             onClick={() => session.go('player/' + id)}
           >
             <Avatar size={size} p={p} decorative />

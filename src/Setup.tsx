@@ -1,7 +1,8 @@
 import { paint, installation } from './design'
-import { PhotoChoice } from './Photo'
+import { StartForm } from './Door'
+import { useNames } from './Names'
 import { ThemeSwitch, useTheme } from './Theme'
-import { CloudTerms, stepView } from './Plan'
+import { stepView } from './Plan'
 import { cloud } from './edition'
 import { FeatureTour } from './Highlights'
 import { shortLabel, problemText, LanguagePicker, tr, phrase } from './language'
@@ -39,6 +40,7 @@ type ClubCard = {
   memberCount?: number
   name: string
   admin: string
+  courtName?: string
   settings: Preferences
   photo?: string
 }
@@ -182,7 +184,6 @@ function Intro({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-import { Conduct } from './Safety'
 export function CreateSquad({
   initialCode,
   check,
@@ -210,11 +211,13 @@ export function CreateSquad({
     [error, fail] = useState(''),
     [code, type] = useState(initialCode || ''),
     [visible, show] = useState(false)
-  const { name, admin, settings } = club
+  const names = useNames(club.admin)
+  const { name } = club
+  const admin = names.name
   const upload =
     typeof document !== 'undefined' ? document.documentElement.dataset.riotUpload : undefined
   const zip = upload && /^Padel-Riot-[0-9a-f]{6}\.zip$/.test(upload) ? upload : undefined
-  const [reading, read] = useState(false)
+
   const lock = useRef(false)
   const mounted = useRef(true)
   useEffect(() => {
@@ -229,7 +232,7 @@ export function CreateSquad({
   }
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (lock.current || missing || reading) return
+    if (lock.current || missing || (step === 1 && !names.valid)) return
     if (step === 1 && (!groupName.safeParse(name).success || !nickname.safeParse(admin).success))
       return fail(tr('Enter a squad name and your nickname. Use plain text on one line.'))
     lock.current = true
@@ -240,7 +243,10 @@ export function CreateSquad({
         await check!(code.trim())
         if (mounted.current) go(1)
       } else
-        await onCreate({ ...club, name: name.trim(), admin: admin.trim() }, code.trim() || undefined)
+        await onCreate(
+          { ...club, name: name.trim(), admin: admin.trim(), courtName: names.clean },
+          code.trim() || undefined,
+        )
     } catch (e) {
       if (!demo) stepView('setupError')
       if (step === 1 && check && /setup code/.test((e as Error).message)) advance(0)
@@ -250,6 +256,20 @@ export function CreateSquad({
       setBusy(false)
     }
   }
+  if (step === 1)
+    return (
+      <StartForm
+        names={names}
+        squad={name}
+        type={(name) => setClub((prev) => ({ ...prev, name }))}
+        submit={submit}
+        busy={busy}
+        error={error}
+        clear={() => fail('')}
+        demo={demo}
+        exit={demo ? demoExit || '#demo/admin' : '#app'}
+      />
+    )
   return (
     <SetupFrame club={club} step={step} demo={demo} exit={demo ? demoExit || '#demo/admin' : '#app'}>
       <form onSubmit={submit} className="setup-fields">
@@ -337,68 +357,6 @@ export function CreateSquad({
             )}
           </>
         )}
-        {step === 1 && (
-          <>
-            <Intro title={tr('Name your squad.')}>
-              {tr(
-                'The group chat name will do. You’ll be the organiser and the first name on the leaderboard.',
-              )}
-            </Intro>
-            <label>
-              {tr('Squad name')}
-              <input
-                required
-                value={name}
-                maxLength={42}
-                autoComplete="off"
-                placeholder="The Thursday Club"
-                onChange={(e) => setClub({ ...club, name: e.target.value })}
-              />
-            </label>
-            <label>
-              {tr('Your nickname')}
-              <input
-                required
-                value={admin}
-                autoComplete="nickname"
-                maxLength={22}
-                placeholder={tr('What your mates call you')}
-                onChange={(e) => setClub({ ...club, admin: e.target.value })}
-              />
-            </label>
-            {settings.photos && (
-              <PhotoChoice
-                person={{ id: 'me', name: admin.trim() || tr('You') }}
-                photo={club.photo}
-                change={(photo) => setClub((prev) => ({ ...prev, photo: photo || undefined }))}
-                loading={read}
-              />
-            )}
-            {cloud && !demo && (
-              <p className="setup-note setup-pricing">
-                <LockKeyhole size={18} />
-                <span>
-                  <CloudTerms />{' '}
-                  <a
-                    href="/about.html"
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ textDecoration: 'underline' }}
-                  >
-                    {tr('About Cloud')}
-                  </a>
-                </span>
-              </p>
-            )}
-            {!demo && <Conduct />}
-            {demo && (
-              <p className="setup-note">
-                <FlaskConical size={18} />
-                {tr('Try the steps with made-up names. Nothing here creates a real squad.')}
-              </p>
-            )}
-          </>
-        )}
         {error && (
           <div className="error" role="alert">
             {error}
@@ -406,16 +364,8 @@ export function CreateSquad({
         )}
         {!missing && (
           <div className="setup-actions">
-            <button className="btn primary" disabled={busy || reading}>
-              {busy
-                ? step
-                  ? tr('Creating…')
-                  : tr('Checking…')
-                : step === 0
-                  ? tr('Unlock setup')
-                  : demo
-                    ? tr('Preview squad')
-                    : tr('Create squad')}
+            <button className="btn primary" disabled={busy}>
+              {busy ? tr('Checking…') : tr('Unlock setup')}
             </button>
           </div>
         )}

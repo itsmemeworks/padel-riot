@@ -57,7 +57,7 @@ export function Played({ m }: { m: Game }) {
                         ['', tr('Choose player')],
                         ...players
                           .filter((p) => p.id === id || !slots.includes(p.id))
-                          .map((p) => [p.id, p.name] as const),
+                          .map((p) => [p.id, p.courtName ?? p.name] as const),
                       ]}
                       disabled={busy || (m.paired && !!m.slots[i])}
                       onChange={(value) => setPicked(slots.map((old, n) => (n === i ? value : old)))}

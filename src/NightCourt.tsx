@@ -1,3 +1,8 @@
+function halves(value: string) {
+  const words = value.trim().split(/\s+/u)
+  const split = Math.ceil((words.length + Number(words.length > 2 && words[0].length < 4)) / 2)
+  return [words.slice(split), words.slice(0, split)]
+}
 import {
   useContext,
   useLayoutEffect,
@@ -39,6 +44,8 @@ type Options = {
   select?: (who: Player) => void
   open?: () => void
   paint?: number[]
+  inscription?: string
+  chalk?: string[]
   motion?: boolean
   children?: ReactNode
 }
@@ -61,6 +68,8 @@ export function NightCourt({
   open,
   label,
   paint,
+  inscription,
+  chalk,
   motion = true,
   children,
 }: Options) {
@@ -95,7 +104,7 @@ export function NightCourt({
   )
   const text = targets.map((_, i) => {
     const p = players[i]
-    return p ? (label ? label(p) : p.name) : ''
+    return p ? (label ? label(p) : (p.courtName ?? p.name)) : ''
   })
   const ctx = useMemo(
     () => (typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d')),
@@ -130,6 +139,31 @@ export function NightCourt({
           height={h}
           src={art['../design/assets/court/' + key + '.webp']}
         />
+        {inscription && (
+          <div
+            className={'court-print inscription ' + camera}
+            aria-hidden
+            style={{ transform: 'matrix3d(' + surface.join(',') + ')' }}
+          >
+            {halves(inscription).map((words, i) => (
+              <span key={i}>
+                <b
+                  style={{
+                    fontSize: Math.min(
+                      74,
+                      296 / Math.max(1, ...words.map((word) => word.length)),
+                      172 / Math.max(1, words.length),
+                    ),
+                  }}
+                >
+                  {words.map((word, k) => (
+                    <i key={k}>{word}</i>
+                  ))}
+                </b>
+              </span>
+            ))}
+          </div>
+        )}
         {paint && (
           <div
             key={paint.join('/')}
@@ -191,7 +225,11 @@ export function NightCourt({
               : open
             const id = who?.id || 'open' + i
             return (
-              <div key={id} className={'court-spot' + (who ? '' : ' vacant')} style={style}>
+              <div
+                key={id}
+                className={'court-spot' + (who ? (chalk?.includes(who.id) ? ' pencil' : '') : ' vacant')}
+                style={style}
+              >
                 {action ? (
                   <button
                     type="button"

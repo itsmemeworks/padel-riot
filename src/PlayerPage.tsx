@@ -56,7 +56,10 @@ export function PlayerPage({
           <Avatar p={player(g, id)} size={76} />
           <div>
             <h2>
-              {name(g, id)}
+              {person?.name ?? name(g, id)}
+              {person?.courtName && person.courtName !== person.name && (
+                <small> · {person.courtName}</small>
+              )}
               <AdminMark id={id} />
             </h2>
             <p>

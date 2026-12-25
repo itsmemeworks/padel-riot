@@ -33,8 +33,11 @@ export function changeTheme(dark: boolean) {
   fallback = stash('dark', value) === value ? null : value
   window.dispatchEvent(new Event(change))
 }
+export function useDark() {
+  return useSyncExternalStore(watch, read, () => true)
+}
 export function useTheme() {
-  const dark = useSyncExternalStore(watch, read, () => true)
+  const dark = useDark()
   useEffect(() => {
     const el = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     const before = el?.content

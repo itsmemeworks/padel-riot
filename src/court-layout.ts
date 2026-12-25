@@ -2,7 +2,7 @@ import plates from '../design/assets/court/anchors.json'
 export type Moment = 'find' | 'replies' | 'five' | 'teams' | 'court' | 'draw' | 'agree' | 'loss' | 'work'
 export type Camera = 'side' | 'corner' | 'tall' | 'low' | 'plan'
 export type Turf = 'blue' | 'violet' | 'green' | 'clay' | 'brick' | 'mint' | 'pink'
-export type Layout = 'partners' | 'net' | 'baseline' | 'squad' | 'empty'
+export type Layout = 'partners' | 'net' | 'baseline' | 'squad' | 'empty' | 'centre' | 'gate' | 'wall'
 type Point = [number, number]
 export type Target = { x: number; y: number; size: number; below: boolean }
 export type Rect = { left: number; top: number; w: number; h: number }
@@ -38,6 +38,16 @@ const back: Point[] = [
 ]
 function spots(camera: Camera, layout: Layout, count: number): Point[] {
   const tall = camera === 'tall'
+  if (layout === 'centre') return [[0.2, 1]]
+  if (layout === 'gate' || layout === 'wall') {
+    const back: Point[] = [
+      [-3.9, 9],
+      [4, 9.3],
+      [-3.9, -9],
+      [4, -9.3],
+    ]
+    return layout === 'gate' ? [...back, [6.3, 0]] : back
+  }
   if (layout === 'empty') return []
   if (layout === 'net' || layout === 'squad') {
     const cols = Math.min(5, count)

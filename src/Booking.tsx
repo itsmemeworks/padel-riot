@@ -800,7 +800,7 @@ export function HistoryPage() {
                       <Select
                         label={tr('Past player {0}', i + 1)}
                         value={id}
-                        options={active(g).map((p) => [p.id, p.name])}
+                        options={active(g).map((p) => [p.id, p.courtName ?? p.name])}
                         onChange={(v) => {
                           const next = [...slots],
                             old = slots.indexOf(v)

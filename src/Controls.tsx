@@ -1,3 +1,4 @@
+import { Names, useNames } from './Names'
 import { useCatchphrases } from './Catchphrases'
 import { browserSubscription, alertSupport } from './browserAlerts'
 import { playerCount, problemText, LanguagePicker, tr, phrase } from './language'
@@ -124,7 +125,11 @@ export function Account() {
   const { decide, g, admin, go, me, demo, move, pref, dark, quiet, sound, busy, toast, send } = useClub()
   const [confirmName, setConfirmName] = useState('')
   const p = player(g, me)!
-  const [nick, nameIt] = useState(p.name),
+  const names = useNames(
+      p.name,
+      p.courtName,
+      g.players.filter((row) => row.id !== me),
+    ),
     favourites = useCatchphrases(p),
     [photo, pic] = useState<string>()
   const [n, size] = useState(String(Math.max(4, active(g).length)))
@@ -136,9 +141,15 @@ export function Account() {
             className="card stack"
             onSubmit={(e) => {
               e.preventDefault()
-              if (favourites.valid)
+              if (favourites.valid && names.valid)
                 void move(
-                  { type: 'profile', name: nick, ...favourites.payload, photo },
+                  {
+                    type: 'profile',
+                    name: names.name.trim(),
+                    courtName: names.clean,
+                    ...favourites.payload,
+                    photo,
+                  },
                   tr('Profile saved'),
                 ).then((ok) => {
                   if (ok) favourites.onSave()
@@ -149,7 +160,7 @@ export function Account() {
               <Avatar p={{ ...p, photo: photo ?? p.photo }} size={72} />
               <div>
                 <h2>
-                  <PlayerLink id={p.id} />
+                  <PlayerLink id={p.id} both />
                 </h2>
                 <p>
                   {admin ? tr('Organiser') : tr('Player')} · {g.name}
@@ -186,12 +197,9 @@ export function Account() {
             {g.settings.photos && (
               <small>{tr('Anyone with a valid squad invite can see player photos.')}</small>
             )}
-            <label>
-              {tr('Nickname')}
-              <input value={nick} required maxLength={22} onChange={(e) => nameIt(e.target.value)} />
-            </label>
+            <Names value={names} mine />
             {favourites.fields}
-            <button className="btn primary" disabled={busy || !favourites.valid}>
+            <button className="btn primary" disabled={busy || !names.valid || !favourites.valid}>
               {tr('Save profile')}
             </button>
           </form>

@@ -599,7 +599,7 @@ export function RivalryGrid({
                         type="button"
                         tabIndex={p.id === row && q.id === first ? 0 : -1}
                         aria-label={
-                          lineLabel(p.name, q.name, r, partners) +
+                          lineLabel(p.courtName ?? p.name, q.courtName ?? q.name, r, partners) +
                           (r.total ? ' · ' + r.rate + '% · ' + tr('{0} matches', r.total) : '')
                         }
                         aria-pressed={pinned}
