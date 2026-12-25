@@ -416,7 +416,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
     case 'book':
       return <BookingPage />
     case 'history':
-      if (admin || g.settings.history) return <HistoryPage />
+      if (admin || g.settings.history) return <HistoryPage key={id} />
       break
     case 'stats':
       if (!id && !g.games.some((q) => confirmed(q, board.now) && q.slots.includes(board.me)))

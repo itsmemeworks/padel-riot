@@ -251,11 +251,13 @@ export function TicketStub({
 }
 
 export function TicketEdit({
+  pastResult = false,
   initial,
   part,
   close,
   save,
 }: {
+  pastResult?: boolean
   initial: Booking
   part: Part
   close: () => void
@@ -266,7 +268,9 @@ export function TicketEdit({
   const { now } = useClub()
   const clock = part === 'clock'
   const at = possibleStarts(b)[b.later ? 1 : 0]
-  const invalid = clock ? !at || at <= now || b.minutes < 15 || b.minutes > 300 : !b.venue.trim()
+  const invalid = clock
+    ? !at || (pastResult ? at > now : at <= now) || b.minutes < 15 || b.minutes > 300
+    : !b.venue.trim()
   useLayoutEffect(() => {
     const el = ref.current!
     el.showModal()
@@ -299,8 +303,30 @@ export function TicketEdit({
             <X aria-hidden />
           </button>
         </header>
-        <When b={b} change={set} hidePlace={clock} hideClock={!clock} alwaysCalendar={clock} omitLink />
-        {clock && (past || at <= now) && <div role="alert">{tr('Choose a future time.')}</div>}
+        <When
+          b={b}
+          change={set}
+          hidePlace={clock}
+          hideClock={!clock}
+          alwaysCalendar={clock}
+          past={pastResult}
+          omitLink
+        />
+        {pastResult && !clock && (
+          <label>
+            {tr('Playtomic link')} · {tr('Optional')}
+            <input
+              type="url"
+              maxLength={1024}
+              value={b.link}
+              onChange={(e) => set({ ...b, link: e.currentTarget.value })}
+            />
+          </label>
+        )}
+        {clock && pastResult && at > now && <p role="alert">{tr('A past result must have started.')}</p>}
+        {clock && !pastResult && (past || at <= now) && (
+          <div role="alert">{tr('Choose a future time.')}</div>
+        )}
         <button type="button" disabled={invalid} className="btn primary" onClick={() => save(b)}>
           {clock ? (
             <>

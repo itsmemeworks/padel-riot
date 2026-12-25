@@ -696,7 +696,8 @@ function Monthly({
                 {out}
               </span>
               <span className="date-sr">
-                {pretty(m.day, true)} · {m.venue} {courtLabel(g, m)} {outcomes[out]}
+                {stamp(m.day, { dateStyle: 'full' })} · {m.venue} {courtLabel(g, m)} {outcomes[out]}
+                {m.imported && <span>{tr('Imported')}</span>}
               </span>
             </button>
           )
@@ -982,7 +983,12 @@ function Scores({ archive }: { archive: ArchiveSearch }) {
               key={month}
               rows={rows}
               month={
-                month ? stamp(month + '-01', { month: 'long', year: many ? 'numeric' : undefined }) : ''
+                month
+                  ? stamp(month + '-01', {
+                      month: 'long',
+                      year: many || !!batch ? 'numeric' : undefined,
+                    })
+                  : ''
               }
               choose={(m) => setFocus(m.id)}
               selected={wide ? selected?.id : undefined}
