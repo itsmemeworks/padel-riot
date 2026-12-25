@@ -3,6 +3,7 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { extendWords, prepareLanguage, tr } from './language'
+import { renew } from './website/renew'
 import './index.css'
 import { Site } from './website/Site'
 
@@ -28,7 +29,7 @@ class Preview extends Component<{ children: ReactNode }> {
 const siteWords = import.meta.glob<Record<string, string>>('./website/locales/*.json', {
   import: 'default',
 })
-extendWords((code) => siteWords['./website/locales/' + code + '.json']())
+extendWords((code) => siteWords['./website/locales/' + code + '.json'](), renew)
 
 void prepareLanguage().then(() => {
   const root = document.getElementById('root')!

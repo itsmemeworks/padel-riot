@@ -228,3 +228,36 @@ test('switching language keeps the offline worker in place across an immediate r
   await expect(language).toHaveValue('es')
   expect(await worker()).toBe(before)
 })
+
+test('a page left open across a release still changes language, and says so when it can’t', async ({
+  page,
+}) => {
+  await staticSite(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  let connected = true
+  let released = true
+  await page.route(/\/logo\.svg\?/, (route) =>
+    connected ? route.fulfill({ path: 'public/logo.svg' }) : route.abort(),
+  )
+  // The language files this page knows about went with the last release.
+  await page.route(/\/assets\/(?:it|fr)-[^/]+\.js$/, (route) =>
+    released ? route.fulfill({ status: 404, body: 'Not found' }) : route.fallback(),
+  )
+  await page.goto(website + '#chat')
+  const title = page.locator('h1').first()
+  await expect(title).toContainText('Your own')
+  connected = false
+  await speak(page, 'en')
+  const picker = page.locator(selector).filter({ visible: true })
+  if (!(await picker.count())) await page.locator('.rw-menu summary').click()
+  await picker.first().selectOption('it')
+  await expect(page.getByRole('alert').first()).toContainText('Couldn’t load this language')
+  await expect(title).toContainText('Your own')
+  connected = true
+  page.once('framenavigated', () => (released = false))
+  await picker.first().selectOption('fr')
+  await expect(page.locator('html')).toHaveAttribute('lang', /^fr/)
+  await expect(title).toContainText('Votre ligue')
+  expect(new URL(page.url()).searchParams.get('lang')).toBe('fr')
+  await expect(page.locator('#chat')).toBeInViewport()
+})
