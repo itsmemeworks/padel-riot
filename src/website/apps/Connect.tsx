@@ -6,6 +6,7 @@ import { NAMES, SEASON } from '../league'
 import { cheer, pock } from '../sfx'
 import { useLook, usePhone, useScene, useShot, useTimers } from './context'
 import type { Server } from './evening'
+import { CLAY } from './looks'
 import { Sheet, Shout } from './pieces'
 import { circle } from './TabScreens'
 
@@ -23,7 +24,7 @@ export function Connect() {
   const [stage, setStage] = useState<'ask' | 'looking' | 'found'>('ask')
   const typing = useTimers()
   const { court, timers } = useScene('connect', circle)
-  useLook('dusk', { turf: own ? '#FF7A45' : BLUE })
+  useLook('dusk', { turf: own ? CLAY : BLUE })
   useShot({ w: 26 })
 
   // Type the address for them, unless they'd rather.

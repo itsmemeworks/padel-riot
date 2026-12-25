@@ -1,35 +1,36 @@
 // Home, up to the score: replying, the four and how it went.
+import { Shuffle } from 'lucide-react'
 import { useState } from 'react'
 import { tr } from '../../language'
 import { SPOT, foursome, rally } from '../court'
-import { CHALK, LIME, ORANGE } from '../kit'
-import { label, pairLabel, rate, standings, type Pair, type SetScore } from '../league'
+import { CHALK, LIME } from '../kit'
+import { label, pairLabel, type SetScore } from '../league'
 import { buzz, pock, thud } from '../sfx'
 import type { Places, World } from '../world/types'
-import { useLook, usePhone, useScene, useShot } from './context'
-import { MATES, bestYet, pairRecord, rankOf, scoreOf, settled } from './evening'
-import { Card, Sheet, Shout, Versus } from './pieces'
-import { nth, pairTitle, points } from './words'
+import { useLook, usePhone, useScene, useShot, type Shot } from './context'
+import { MATES, pairRecord, scoreOf, settled } from './evening'
+import { CLAY, ends, ringed } from './looks'
+import { Board, Card, Sheet, Shout, Versus } from './pieces'
 
-const waiting: Places = { finn: [...SPOT.b, 0], jay: [...SPOT.d, 0], zoe: [...SPOT.c, 0] }
-const all: Places = { ...waiting, maya: [...SPOT.a, 0, LIME] }
+const waiting: Places = ringed({ finn: [...SPOT.b], jay: [...SPOT.d], zoe: [...SPOT.c] })
+const all: Places = ringed({ ...waiting, maya: [...SPOT.a] })
+/** Who's on the court tonight, wherever the app shows it. */
+export const lineUp = (isIn: boolean) => (isIn ? all : waiting)
 
-/** The winner's half in their colour. */
+/** Down the court from your own baseline, the way the pairs are drawn. */
+export const TALL: Shot = { az: 0, el: 0.8, w: 13, tall: 20 }
+
+/** The winner's half in lime. */
 export function paintScore(court: World, [us, them]: SetScore) {
-  court.paint(us, them, us > them ? LIME : CHALK, them > us ? ORANGE : CHALK)
+  court.paint(us, them, us > them ? LIME : CHALK, them > us ? LIME : CHALK)
 }
 
 export function Home() {
   const { evening, send } = usePhone()
-  const { numbers } = evening
-  const [said, setSaid] = useState<'in' | 'shy' | null>(null)
-  const { court, timers } = useScene('home', (world) => world.stand(evening.in ? all : waiting))
+  const [said, setSaid] = useState<'in' | 'shy' | null>(evening.in ? 'in' : null)
+  const { court, timers } = useScene('home', (world) => world.stand(lineUp(evening.in)))
   useLook('day')
-  useShot({ w: 26 })
-  const order = standings(numbers.record)
-  const rank = rankOf(numbers)
-  const rival = order[rank === 1 ? 1 : rank - 2]
-  const gap = points(Math.abs(rate(numbers.record[rival]) - rate(numbers.record.maya)))
+  useShot({ w: 25, el: 0.66 })
 
   function reply() {
     send({ type: 'in' })
@@ -56,43 +57,19 @@ export function Home() {
   return (
     <>
       <Shout
-        title={said === 'in' ? tr('That’s four') : said === 'shy' ? tr('Sure?') : tr('Saturday, 7pm')}
+        title={said === 'in' ? tr('Four in.') : said === 'shy' ? tr('Sure?') : tr('Three in. One more.')}
         sub={
           said === 'in'
             ? tr('Last one in brings the balls. That’s you.')
             : said === 'shy'
               ? tr('Finn says they’ll cover. Finn is thrilled.')
-              : tr('Riverside Padel, Court 2')
+              : tr('Saturday, 7pm') + '. ' + tr('Riverside Padel, Court 2') + '.'
         }
       />
       <Sheet>
-        <div className="rw-m-two">
-          <Card title={tr('Your streak')}>
-            <p className="rw-m-figure">
-              <b>{numbers.streak}</b> {numbers.streak === 1 ? tr('win') : tr('wins')}
-            </p>
-            {bestYet(numbers.streak) && <p className="rw-m-quiet">{tr('Your best yet')}</p>}
-          </Card>
-          <Card title={tr('Your rank')}>
-            <p className="rw-m-figure lilac">
-              <b>{nth(rank)}</b> {tr('of 8')}
-            </p>
-            <p className="rw-m-quiet">
-              {rank === 1
-                ? tr('{0} points ahead of {1}', gap, label(rival))
-                : tr('{0} points behind {1}', gap, label(rival))}
-            </p>
-          </Card>
-        </div>
-        <Card title={tr('You against this lot')}>
-          <ul>
-            {MATES.map((n) => (
-              <Versus key={n} name={n} score={numbers.against[n]} />
-            ))}
-          </ul>
-        </Card>
-        <div className="rw-acts">
+        <div className="rw-acts rw-m-reply">
           <button type="button" className="rw-btn" onClick={evening.in ? draw : reply}>
+            {evening.in && <Shuffle size={21} strokeWidth={2.4} aria-hidden="true" />}
             {evening.in ? tr('Draw the teams') : tr('I’m in')}
           </button>
           {!evening.in && (
@@ -101,6 +78,14 @@ export function Home() {
             </button>
           )}
         </div>
+        <p className="rw-m-aside">{tr('Ruby can’t. Liv, Nico and Max haven’t said.')}</p>
+        <Card title={tr('You against this lot')}>
+          <ul>
+            {MATES.map((n) => (
+              <Versus key={n} name={n} score={evening.numbers.against[n]} />
+            ))}
+          </ul>
+        </Card>
       </Sheet>
     </>
   )
@@ -109,35 +94,21 @@ export function Home() {
 export function Ready() {
   const { evening, send } = usePhone()
   const [us, them] = evening.teams!
-  const records = [pairRecord(evening, us), pairRecord(evening, them)] as const
   useScene('ready', (world) => {
-    world.stand(foursome(us, them))
-    world.paint(Math.round(rate(records[0])), Math.round(rate(records[1])), LIME, CHALK)
+    world.stand(ends(us, them))
     thud()
   })
-  useLook('dusk', { light: 0.75 })
-  useShot({ w: 26, el: 0.8 })
+  useLook('dusk', { light: 0.85, turf: CLAY })
+  useShot(TALL)
   return (
     <>
-      <Shout title={pairTitle(us)} sub={tr('against {0}', pairLabel(them))} />
+      <Shout
+        size="middle"
+        title={tr('You’re with {0}.', label(us[1]))}
+        sub={tr('{0} wins from {1} together.', ...pairRecord(evening, us))}
+      />
       <Sheet>
-        <Card title={tr('Win % as a pair')}>
-          <div className="rw-m-pairs">
-            {[us, them].map((pair, i) => (
-              <p key={i}>
-                <b>{pairLabel(pair)}</b>
-                <span className="rw-m-quiet">{tr('{0} of {1} together', ...records[i])}</span>
-              </p>
-            ))}
-          </div>
-        </Card>
-        <Card title={tr('You against them')}>
-          <ul>
-            {them.map((n) => (
-              <Versus key={n} name={n} score={evening.numbers.against[n]} />
-            ))}
-          </ul>
-        </Card>
+        <p className="rw-m-aside middle">{tr('Maya drew this at 18:44. It can’t be drawn again.')}</p>
         <div className="rw-acts">
           <button type="button" className="rw-btn" onClick={() => send({ type: 'play' })}>
             {tr('We’ve played. Add the score')}
@@ -153,7 +124,7 @@ export function Score() {
   const { sets } = evening
   const [us, them] = evening.teams!
   const { court } = useScene('score', (world) => {
-    world.stand(foursome(us, them))
+    world.stand(ringed(foursome(us, them)))
     rally(world, us, them, () => pock(0.6 + Math.random() * 0.2))
   })
   useLook('night', { flood: 1, light: 0.35 })
@@ -175,35 +146,30 @@ export function Score() {
         sub={tr('Tap a side to give it the set. Tap again to change the score.')}
       />
       <Sheet>
-        <Card>
-          <div className="rw-m-sets">
-            {([us, them] as Pair[]).map((pair, side) => (
-              <div key={side} role="group" aria-label={pairLabel(pair)}>
-                <span>{pairLabel(pair)}</span>
-                {sets.map((s, k) => {
-                  const off = k === 2 && short
-                  const games = scoreOf(s)[side]
-                  return (
-                    <button
-                      type="button"
-                      key={k}
-                      className={!off && s.side === side ? 'won' : ''}
-                      disabled={off}
-                      aria-label={
-                        off
-                          ? tr('Set {0}, {1}: not played', k + 1, pairLabel(pair))
-                          : tr('Set {0}, {1}: {2}', k + 1, pairLabel(pair), games)
-                      }
-                      onClick={() => give(k, side as 0 | 1)}
-                    >
-                      {off ? '' : games}
-                    </button>
-                  )
-                })}
-              </div>
-            ))}
-          </div>
-        </Card>
+        <Board
+          teams={[us, them]}
+          sets={sets.map(scoreOf)}
+          cell={(pair, side, k) => {
+            const off = k === 2 && short
+            const games = scoreOf(sets[k])[side]
+            return (
+              <button
+                type="button"
+                key={k}
+                className={!off && sets[k].side === side ? 'won' : ''}
+                disabled={off}
+                aria-label={
+                  off
+                    ? tr('Set {0}, {1}: not played', k + 1, pairLabel(pair))
+                    : tr('Set {0}, {1}: {2}', k + 1, pairLabel(pair), games)
+                }
+                onClick={() => give(k, side)}
+              >
+                {off ? '' : games}
+              </button>
+            )
+          }}
+        />
         <div className="rw-acts">
           <button type="button" className="rw-btn" onClick={() => send({ type: 'done' })}>
             {tr('That’s the score')}

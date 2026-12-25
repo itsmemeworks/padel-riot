@@ -1,181 +1,329 @@
-// The other three tabs: the table, one rivalry at a time, and everything else.
-import { useState, type CSSProperties } from 'react'
+// The other four tabs: matches and everything round them, the Cup, the numbers
+// and the squad itself.
+import {
+  Armchair,
+  CalendarSearch,
+  ClipboardCheck,
+  MessageCircle,
+  Play,
+  Server as ServerIcon,
+  Shuffle,
+  Swords,
+  Target,
+  type LucideIcon,
+} from 'lucide-react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { tr } from '../../language'
 import { SPOT } from '../court'
 import { FEATURES, featureNote, featureTitle } from '../features'
-import { BLUE, CHALK, Choice, Face, FaceButton, LIME, ORANGE, type FeatureId } from '../kit'
-import { NAMES, SEASON, TABLE, label, rate, standings, type Name } from '../league'
+import { BLUE, Choice, LIME, type FeatureId } from '../kit'
+import { NAMES, SEASON, STEPS, label, rate, standings, type Name, type Tally } from '../league'
 import { pock } from '../sfx'
 import type { World } from '../world/types'
-import { useLook, usePhone, useScene, useShot } from './context'
-import { pairRecord } from './evening'
-import type { Look } from './looks'
+import { hosts } from './Connect'
+import { useLook, usePhone, useScene, useShot, useTimers } from './context'
+import { pairRecord, type View } from './evening'
+import { lineUp } from './HomeScreens'
+import { RING, ringed, type Look } from './looks'
 import { podium } from './Moments'
-import { Sheet, Shout } from './pieces'
-import { menu, percentOf } from './words'
+import { Coin, Row, Sheet, Shout } from './pieces'
+import { menu, percentOf, topLine } from './words'
 
 /** Everyone round the court, waiting for you to pick something. */
 export function circle(world: World) {
   world.stand(
-    Object.fromEntries(
-      NAMES.map((n, i) => {
-        const angle = (i / NAMES.length) * Math.PI * 2
-        const at = [Math.cos(angle) * 3.4, Math.sin(angle) * 7.6] as const
-        return [n, [...at, 0, n === 'maya' ? LIME : CHALK, 0.9]]
-      }),
+    ringed(
+      Object.fromEntries(
+        NAMES.map((n, i) => {
+          const angle = (i / NAMES.length) * Math.PI * 2
+          return [n, [Math.cos(angle) * 3.4, Math.sin(angle) * 7.6, 0, '', 0.9]]
+        }),
+      ),
     ),
     false,
   )
 }
 
-const SETS = TABLE.reduce((sum, row) => sum + row.setsFor + row.setsAgainst, 0) / 4
-const HOURS = TABLE.reduce((sum, row) => sum + row.minutes, 0) / 4 / 60
+const ICONS: Partial<Record<FeatureId, LucideIcon>> = {
+  'find-time': CalendarSearch,
+  chat: MessageCircle,
+  draw: Armchair,
+  teams: Shuffle,
+  picks: Target,
+  'match-day': ClipboardCheck,
+}
 
-export function Table() {
-  const { evening } = usePhone()
+export function Matches() {
+  const { evening, send } = usePhone()
+  useScene('matches', (world) => world.stand(lineUp(evening.in)))
+  useLook('day')
+  useShot({ w: 25, el: 0.66 })
+  return (
+    <>
+      <Shout title={tr('Pick one and have a go.')} />
+      <Sheet>
+        <ul className="rw-m-card rw-m-rows">
+          {menu().map(([id, name, note]) => (
+            <Row
+              key={id}
+              icon={ICONS[id]!}
+              name={name}
+              note={note}
+              onClick={() => {
+                send({ type: 'open', feature: id })
+                pock(1.2)
+              }}
+            />
+          ))}
+        </ul>
+      </Sheet>
+    </>
+  )
+}
+
+/** Who led after each match, as stretches of the season. */
+const LEADERS = STEPS.slice(1).reduce<[Name, number][]>((runs, record) => {
+  const [first] = standings(record)
+  const last = runs.at(-1)
+  if (last?.[0] === first) last[1]++
+  else runs.push([first, 1])
+  return runs
+}, [])
+
+/** The table as a race: the further along your bar, the better you've done. */
+function Race() {
+  const { evening, send, live } = usePhone()
+  const timers = useTimers()
   const now = evening.numbers.record
   const before = evening.done?.before.record ?? now
   // After a match, last week's table first. Then everyone moves.
   const [record, setRecord] = useState(before)
-  const [shown, setShown] = useState(false)
-  useScene('table', (world, { after }) => {
-    podium(world, now)
-    setRecord(before)
-    after(30, () => setShown(true))
-    after(700, () => {
+  useEffect(() => {
+    if (!live || before === now) return
+    timers.after(700, () => {
       setRecord(now)
       if (standings(before).join() !== standings(now).join()) pock(1.4)
     })
-  })
-  useLook('day')
-  useShot({ el: 0.26, w: 21, tall: 9, y: 1.7 })
+    return timers.stop
+  }, [live, before, now, timers])
   const order = standings(record)
+  // The bars share their width out, so the longest nearly fills it.
+  const most = Math.max(...Object.values(now).map(rate), ...Object.values(before).map(rate)) * 1.12
   return (
-    <>
-      <Shout
-        title={tr('The table')}
-        sub={
-          evening.done
-            ? tr('After tonight')
-            : tr('{0} matches, {1} sets, {2} hours', SEASON.length, SETS, HOURS)
-        }
-      />
-      <Sheet>
-        <ol className="rw-m-table" data-shown={shown}>
-          {standings(now).map((n) => {
-            const place = order.indexOf(n)
-            const [won, played] = record[n]
-            return (
-              <li
-                key={n}
-                className={(n === 'maya' ? 'you' : '') + (place ? '' : ' top')}
-                style={{ '--place': place, '--rate': rate(record[n]) + '%' } as CSSProperties}
-              >
-                <em>{place + 1}</em>
-                <Face name={n} />
+    <div className="rw-m-card rw-m-race">
+      <ol>
+        {standings(now).map((n) => {
+          const place = order.indexOf(n)
+          return (
+            <li
+              key={n}
+              className={(n === 'maya' ? 'you' : '') + (place ? '' : ' top')}
+              style={
+                {
+                  '--place': place,
+                  '--own': RING[n],
+                  '--rate': (100 * rate(record[n])) / most + '%',
+                } as CSSProperties
+              }
+            >
+              <em>{place + 1}</em>
+              <i>
                 <span>
-                  {label(n)} <small>{tr('{0} of {1}', won, played)}</small>
+                  <span>{n === 'maya' ? tr('You') : label(n)}</span>
+                  <Coin name={n} />
                 </span>
-                <b>{percentOf(record[n])}</b>
-              </li>
-            )
-          })}
-        </ol>
-      </Sheet>
-    </>
+              </i>
+              <Share of={record[n]} />
+            </li>
+          )
+        })}
+      </ol>
+      <button
+        type="button"
+        onClick={() => {
+          send({ type: 'open', feature: 'replay' })
+          pock(1.2)
+        }}
+      >
+        <i>
+          <Play size={20} fill="currentColor" aria-hidden="true" />
+        </i>
+        <span>
+          <span className="rw-m-strip" aria-hidden="true">
+            {LEADERS.map(([n, length], i) => (
+              <i key={i} style={{ flexGrow: length, background: RING[n] }} />
+            ))}
+          </span>
+          <span className="rw-m-ends">
+            <b>{tr('Season race')}</b> <span>{tr('96 matches, 12 seconds')}</span>
+          </span>
+        </span>
+      </button>
+    </div>
+  )
+}
+function Share({ of }: { of: Tally }) {
+  return (
+    <span>
+      <b>{percentOf(of)}</b>
+      <small>{tr('{0} of {1}', ...of)}</small>
+    </span>
   )
 }
 
 const OTHERS: Name[] = ['finn', 'jay', 'zoe', 'max', 'liv', 'nico', 'ruby']
 
-export function Rivals() {
+export function Stats() {
   const { evening, send } = usePhone()
-  const { foe, together } = evening
+  const { foe, together, view, numbers } = evening
+  const race = view === 'table'
   const [won, lost] = together
     ? (([w, played]) => [w, played - w])(pairRecord(evening, ['maya', foe]))
-    : evening.numbers.against[foe]
-  useScene(foe + together, (world) => {
+    : numbers.against[foe]
+  useScene(race ? 'table' : foe + together, (world) => {
+    if (race) return podium(world, numbers.record)
     world.stand(
-      together
-        ? { maya: [...SPOT.a, 0, LIME], [foe]: [...SPOT.b, 0, LIME] }
-        : { maya: [0, 8.2, 0, LIME, 1.15], [foe]: [0, -8.2, 0, ORANGE, 1.15] },
+      ringed(
+        together
+          ? { maya: [...SPOT.a], [foe]: [...SPOT.b] }
+          : { maya: [0, 8.2, 0, '', 1.15], [foe]: [0, -8.2, 0, '', 1.15] },
+      ),
     )
-    world.paint(won, lost, LIME, CHALK, -1.3, 0.8)
-    world.tally(won, lost, LIME, together ? CHALK : ORANGE)
+    world.paint(won, lost, LIME, undefined, -1.3, 0.8)
+    world.tally(won, lost, LIME, together ? undefined : RING[foe])
   })
-  useLook(together ? 'dusk' : 'night', { flood: together ? 0 : 0.75, light: together ? 0.7 : 0.35 })
-  useShot({ el: 0.95, w: 25.5, lit: !together })
+  useLook(race ? 'day' : together ? 'dusk' : 'night', {
+    flood: race || together ? 0 : 0.75,
+    light: race ? 1 : together ? 0.7 : 0.35,
+  })
+  useShot(
+    // Nothing competes with the table, so the podium waits for a screen with room for both.
+    race ? { el: 0.34, w: 15, tall: 9.5, y: 2.4, aside: true } : { el: 0.95, w: 25.5, lit: !together },
+  )
+  const [title, sub] = race
+    ? topLine(numbers.record)
+    : [
+        together ? tr('You & {0}', label(foe)) : tr('You v {0}', label(foe)),
+        together
+          ? tr('Won {0}, lost {1} together', won, lost)
+          : won === lost
+            ? tr('Dead level at {0}–{1}', won, lost)
+            : won > lost
+              ? tr('You lead by {0}', won - lost)
+              : tr('{0} leads by {1}', label(foe), lost - won),
+      ]
   return (
     <>
-      <Shout
-        title={together ? tr('You & {0}', label(foe)) : tr('You v {0}', label(foe))}
-        sub={
-          together
-            ? tr('Won {0}, lost {1} together', won, lost)
-            : won === lost
-              ? tr('Dead level at {0}–{1}', won, lost)
-              : won > lost
-                ? tr('You lead by {0}', won - lost)
-                : tr('{0} leads by {1}', label(foe), lost - won)
-        }
-      />
-      <Sheet>
-        <div className="rw-m-card">
-          <div className="rw-m-faces" role="group" aria-label={tr('Pick a player')}>
-            {OTHERS.map((n) => (
-              <FaceButton
-                key={n}
-                name={n}
-                pressed={n === foe}
-                onClick={() => {
-                  send({ type: 'foe', foe: n })
-                  pock(1.2)
-                }}
-              />
-            ))}
-          </div>
-        </div>
-        <Choice
-          name={tr('Which side of the net')}
-          value={together ? 'with' : 'against'}
-          set={(side) => {
-            send({ type: 'together', together: side === 'with' })
+      <Shout title={title} sub={sub}>
+        <Choice<View>
+          name={tr('Stats')}
+          value={view}
+          set={(next) => {
+            send({ type: 'view', view: next })
             pock(0.9)
           }}
           items={[
-            ['with', tr('With them')],
-            ['against', tr('Against them')],
+            ['table', tr('Table')],
+            ['rivals', tr('Rivals')],
           ]}
         />
+      </Shout>
+      <Sheet key={view} name={race ? 'rw-m-sheet-race' : ''}>
+        {race ? (
+          <Race />
+        ) : (
+          <>
+            <div className="rw-m-card">
+              <div className="rw-m-faces" role="group" aria-label={tr('Pick a player')}>
+                {OTHERS.map((n) => (
+                  <button
+                    type="button"
+                    key={n}
+                    aria-label={label(n)}
+                    aria-pressed={n === foe}
+                    onClick={() => {
+                      send({ type: 'foe', foe: n })
+                      pock(1.2)
+                    }}
+                  >
+                    <Coin name={n} size={36} />
+                  </button>
+                ))}
+              </div>
+              <Choice
+                name={tr('Which side of the net')}
+                value={together ? 'with' : 'against'}
+                set={(side) => {
+                  send({ type: 'together', together: side === 'with' })
+                  pock(0.9)
+                }}
+                items={[
+                  ['with', tr('With them')],
+                  ['against', tr('Against them')],
+                ]}
+              />
+            </div>
+            <ul className="rw-m-card rw-m-rows">
+              <Row
+                icon={Swords}
+                name={tr('Who owns who')}
+                note={tr('Any two of you, with or against')}
+                onClick={() => {
+                  send({ type: 'open', feature: 'numbers' })
+                  pock(1.2)
+                }}
+              />
+            </ul>
+          </>
+        )}
       </Sheet>
     </>
   )
 }
 
-export function Everything() {
-  const { send } = usePhone()
-  useScene('everything', circle)
+export function Squad() {
+  const { evening, send } = usePhone()
+  const home = hosts().find(([id]) => id === evening.joined)![1]
+  useScene('squad', circle)
   useLook('day')
   useShot({ w: 26 })
   return (
     <>
-      <Shout title={tr('Everything')} sub={tr('Pick one and have a go.')} />
+      <Shout
+        title={tr('The Thursday Club')}
+        sub={tr('Eight players, {0} matches, same old excuses.', SEASON.length)}
+      />
       <Sheet>
-        <ul className="rw-m-menu">
-          {menu().map(([id, name, note]) => (
-            <li key={id}>
+        <ul className="rw-m-card rw-m-people">
+          <li>
+            <Coin name="maya" size={52} />
+            <span>{tr('You')}</span>
+          </li>
+          {OTHERS.map((n) => (
+            <li key={n}>
               <button
                 type="button"
                 onClick={() => {
-                  send({ type: 'open', feature: id })
+                  send({ type: 'foe', foe: n })
                   pock(1.2)
                 }}
               >
-                <b>{name}</b>
-                <span>{note}</span>
+                <Coin name={n} size={52} />
+                <span>{label(n)}</span>
               </button>
             </li>
           ))}
+        </ul>
+        <ul className="rw-m-card rw-m-rows">
+          <Row
+            icon={ServerIcon}
+            name={tr('Where your squad lives')}
+            note={home}
+            onClick={() => {
+              send({ type: 'connect' })
+              pock()
+            }}
+          />
         </ul>
       </Sheet>
     </>

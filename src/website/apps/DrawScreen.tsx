@@ -1,15 +1,14 @@
 // The draw: everyone goes up, spins round, and comes down on a side.
 import { useState } from 'react'
 import { tr } from '../../language'
-import { SPOT } from '../court'
-import { CHALK, LIME, ORANGE } from '../kit'
-import type { Name } from '../league'
+import { label, type Name } from '../league'
 import { buzz, pock, thud } from '../sfx'
 import type { Place, Places } from '../world/types'
 import { useLook, usePhone, useScene, useShot } from './context'
-import { MATES } from './evening'
+import { MATES, pairRecord } from './evening'
+import { TALL } from './HomeScreens'
+import { CLAY, ends, ringed } from './looks'
 import { Shout } from './pieces'
-import { pairTitle } from './words'
 
 const FOUR: Name[] = ['maya', ...MATES]
 const TURNS = 9
@@ -21,8 +20,8 @@ export function Draw() {
   const { evening, send, shoot } = usePhone()
   const [us, them] = evening.teams!
   const [landed, setLanded] = useState(0)
-  useLook('dusk', { light: 0.6 })
-  useShot({ az: 1.1, el: 0.5, w: 25, tall: 14 })
+  useLook('dusk', { light: 0.75, turf: CLAY })
+  useShot({ ...TALL, el: 0.6 })
 
   useScene('draw', (world, { after }) => {
     // Coming back to a draw starts it again rather than landing half of it.
@@ -36,51 +35,47 @@ export function Draw() {
         const up: Places = {}
         FOUR.forEach((n, i) => {
           const angle = (i / 4) * Math.PI * 2 + k * 1.5
-          up[n] = [Math.cos(angle) * 2.9, Math.sin(angle) * 3.9, 4.6 + (i % 2)]
+          up[n] = [Math.cos(angle) * 2.9, Math.sin(angle) * 3.9, 3.4 + (i % 2)]
           world.hold(n, true)
         })
-        world.stand(up, false, 1.15)
+        world.stand(ringed(up), false, 1.15)
         pock(0.8 + k * 0.09)
-        shoot({ az: 1.1 + k * 0.16, el: 0.5, w: 25, tall: 14 })
       })
 
-    const falls: [Name, Place][] = [
-      [us[0], [...SPOT.a, 0, LIME, 1.15]],
-      [us[1], [...SPOT.b, 0, LIME, 1.15]],
-      [them[0], [...SPOT.c, 0, ORANGE, 1.15]],
-      [them[1], [...SPOT.d, 0, ORANGE, 1.15]],
-    ]
-    const places: Places = Object.fromEntries(FOUR.map((n) => [n, [0, 0, 6, CHALK, 1.15]]))
-    falls.forEach(([name, spot], i) =>
+    // Your partner lands last: the only name anybody's waiting for.
+    const spots = ends(us, them)
+    const order: Name[] = [us[0], them[0], them[1], us[1]]
+    const places: Places = ringed(Object.fromEntries(FOUR.map((n) => [n, [0, 0, 6, '', 1.15] as Place])))
+    order.forEach((name, i) =>
       after(FALL + i * APART, () => {
         if (!i) {
           setLanded(1)
-          shoot({ el: 0.55, w: 25.5 })
+          shoot(TALL)
         }
-        places[name] = spot
+        places[name] = spots[name]
         world.stand({ ...places }, false)
         after(330, () => world.drop(name, 22))
         after(520, () => {
           thud()
           buzz(25)
           world.shake(0.75)
-          if (i % 2) setLanded(i + 1)
+          if (i === 3) {
+            setLanded(4)
+            world.stand(spots)
+          }
         })
       }),
     )
     after(5300, () => send({ type: 'drawn' }))
   })
 
-  if (landed === 0) return <Shout size="loud" title={tr('Shuffling')} sub={tr('No bribes.')} />
-  if (landed === 1) return <Shout size="loud" title="" />
+  if (landed === 0) return <Shout size="middle" title={tr('Shuffling')} sub={tr('No bribes.')} />
+  if (landed === 1) return <Shout size="middle" title={tr('Who’s with who?')} />
   return (
-    <Shout size="loud" title={pairTitle(us)}>
-      {landed > 2 && (
-        <>
-          <p className="rw-m-slam">{tr('against')}</p>
-          <p className="rw-m-loud rw-m-slam late">{pairTitle(them)}</p>
-        </>
-      )}
-    </Shout>
+    <Shout
+      size="middle"
+      title={tr('You’re with {0}.', label(us[1]))}
+      sub={tr('{0} wins from {1} together.', ...pairRecord(evening, us))}
+    />
   )
 }

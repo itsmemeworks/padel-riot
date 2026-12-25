@@ -29,18 +29,27 @@ export const SCORES: SetScore[] = [
 export type SetPick = { side: 0 | 1; i: number }
 export const scoreOf = ({ side, i }: SetPick): SetScore =>
   side ? [SCORES[i][1], SCORES[i][0]] : SCORES[i]
+/** Sets to each side. */
+export const setsWon = (sets: SetScore[]): SetScore => {
+  const us = sets.filter(([a, b]) => a > b).length
+  return [us, sets.length - us]
+}
 /** Two sets to the same pair and there's no third. */
 export const settled = (sets: SetPick[]) => sets[0].side === sets[1].side
 export const scoreLine = (sets: SetScore[]) => sets.map((s) => s.join('–')).join('  ')
 /** In a sentence, where a line may break between sets but never inside one. */
 export const scoreList = (sets: SetScore[]) => sets.map((s) => s.join('\u2060–\u2060')).join(', ')
 
-export type Tab = 'home' | 'table' | 'rivals' | 'everything'
+export type Tab = 'home' | 'matches' | 'cup' | 'stats' | 'squad'
+/** The two sides of Stats: the whole table, or you and one of them. */
+export type View = 'table' | 'rivals'
+/** Where a feature lives, so the bar shows how you'd get back to it. */
+const TAB_OF: Partial<Record<FeatureId, Tab>> = { cup: 'cup', numbers: 'stats', replay: 'stats' }
 export type Step = 'home' | 'draw' | 'ready' | 'score' | 'moments' | 'summary'
 export type Server = 'cloud' | 'own'
 export type Numbers = {
   record: Record<Name, Tally>
-  /** Maya against each player: her wins, theirs. */
+  /** Maya against each player: their own wins first. */
   against: Record<Name, [number, number]>
   streak: number
 }
@@ -67,6 +76,7 @@ export type Banner = { id: number; what: 'agreed' | 'cage' | 'fine' | Line }
 
 export type Evening = {
   tab: Tab
+  view: View
   step: Step
   connecting: boolean
   feature: FeatureId | null
@@ -94,6 +104,7 @@ export type Evening = {
 }
 export type Action =
   | { type: 'tab'; tab: Tab }
+  | { type: 'view'; view: View }
   | { type: 'open'; feature: FeatureId }
   | { type: 'in' }
   | { type: 'shy' }
@@ -126,8 +137,6 @@ export const pairRecord = (e: Evening, pair: Pair): Tally => e.pairs[key(pair)] 
 export const rankOf = (n: Numbers) => standings(n.record).indexOf('maya') + 1
 
 const maya = TABLE.find((row) => row.id === idOf('maya'))!
-/** Is this her longest run? Worked out, so the card can't lie. */
-export const bestYet = (streak: number) => streak >= maya.peak
 const start: Numbers = { record: RECORD, against: VERSUS.maya, streak: maya.streak }
 const first: SetPick[] = [
   { side: 0, i: 3 },
@@ -137,6 +146,7 @@ const first: SetPick[] = [
 
 export const fresh = (last?: Evening): Evening => ({
   tab: 'home',
+  view: 'table',
   step: 'home',
   connecting: false,
   feature: null,
@@ -219,8 +229,9 @@ export function reduce(e: Evening, a: Action): Evening {
     case 'open':
       return {
         ...e,
-        tab: 'everything',
-        feature: a.feature,
+        tab: TAB_OF[a.feature] ?? 'matches',
+        // The Cup is its own tab. Everything else opens on top of one.
+        feature: a.feature === 'cup' ? null : a.feature,
         connecting: false,
         step: calm(e.step),
         banner: a.feature === 'chat' ? null : e.banner,
@@ -260,8 +271,10 @@ export function reduce(e: Evening, a: Action): Evening {
       return { ...e, said: e.said + 1 }
     case 'again':
       return fresh(e)
+    case 'view':
+      return { ...e, view: a.view }
     case 'foe':
-      return { ...e, foe: a.foe }
+      return { ...e, foe: a.foe, tab: 'stats', view: 'rivals', feature: null, step: calm(e.step) }
     case 'together':
       return { ...e, together: a.together }
     case 'connect':

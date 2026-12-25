@@ -3,11 +3,12 @@ import { Share } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { tr } from '../../language'
 import { foursome } from '../court'
+import { BLUE, CHALK } from '../kit'
 import { label, rate } from '../league'
 import { useLook, usePhone, useScene, useShot } from './context'
-import { pairRecord, scoreLine } from './evening'
-import { paintScore } from './HomeScreens'
-import { Card, Sheet, Shout } from './pieces'
+import { pairRecord, scoreLine, setsWon } from './evening'
+import { GRASS, ringed } from './looks'
+import { Card, Coin, Sheet, Shout } from './pieces'
 import { nth, points, resultLines } from './words'
 
 export function Summary() {
@@ -16,14 +17,14 @@ export function Summary() {
   const done = evening.done!
   const [us, them] = evening.teams!
   const { court } = useScene('summary', (world, timers) => {
-    world.stand(foursome(us, them))
-    paintScore(world, done.sets.at(-1)!)
+    world.stand(ringed(foursome(us, them)))
+    world.paint(...setsWon(done.sets), CHALK, CHALK)
     // Finn's phone is out of sight in the full-screen app, but not his opinion.
     const asked = evening.notes.some((n) => n.news.kind === 'score' && !n.news.answered)
     if (full && asked) timers.after(1600, () => send({ type: 'answer', right: false }))
   })
-  useLook(done.won ? 'day' : 'sunset')
-  useShot({ w: 26 })
+  useLook(done.won ? 'dawn' : 'sunset', { turf: done.won ? BLUE : GRASS })
+  useShot({ w: 25, el: 0.66 })
   const together = pairRecord(evening, us)
   const change = rate(numbers.record.maya) - rate(done.before.record.maya)
   const [mine, theirs] = numbers.against[done.rival]
@@ -40,12 +41,15 @@ export function Summary() {
       />
       <Sheet>
         {evening.told ? (
-          <div className="rw-m-result-chat" aria-live="polite">
+          <div className="rw-m-card rw-m-talk" aria-live="polite">
             {lines.map(({ by, text, args }, i) => (
-              <p key={i} className={i ? '' : 'me'}>
-                {i > 0 && <b>{label(by)}</b>}
-                {tr(text, ...args)}
-              </p>
+              <div key={i} className={i ? '' : 'me'}>
+                {i > 0 && <Coin name={by} size={30} />}
+                <p>
+                  {i > 0 && <b>{label(by)}</b>}
+                  <span>{tr(text, ...args)}</span>
+                </p>
+              </div>
             ))}
           </div>
         ) : (
