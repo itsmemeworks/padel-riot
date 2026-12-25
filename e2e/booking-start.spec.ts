@@ -48,6 +48,7 @@ it('a slow settings save cannot lose the venue when the organiser opens their fi
     await expect(page.getByText('Settings saved', { exact: true }).first()).toBeVisible()
     await expect(page).toHaveURL(new RegExp('/' + group + '$'))
     await page.goto('/#s/' + group + '/book')
+    await page.getByRole('button', { name: /Type it in/ }).click()
     await expect(
       page
         .getByText('Riverside', { exact: false })
