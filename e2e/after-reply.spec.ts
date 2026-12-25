@@ -13,7 +13,7 @@ async function fixture(
   const h = make()
   try {
     h.advance(Date.now() - h.rt.now!())
-    const squad = await h.squad(4),
+    const squad = await h.squad(4, true),
       { admin, group, members } = squad
     const game = (
       await admin.act({
@@ -72,8 +72,7 @@ async function fixture(
   }
 }
 const yes = (p: Page) => p.locator('.rsvp').getByRole('button', { name: 'I’m in', exact: true }).click()
-const no = (p: Page) =>
-  p.locator('.rsvp').getByRole('button', { name: 'Can’t play', exact: true }).click()
+const no = (p: Page) => p.locator('.rsvp').getByRole('button', { name: 'Can’t', exact: true }).click()
 const add = (p: Page) => p.getByRole('button', { name: 'Add to your phone', exact: true })
 it('Safari offers a private device link before installation and never creates one unattended', async ({
   page,

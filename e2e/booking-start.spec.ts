@@ -6,7 +6,7 @@ it('a slow settings save cannot lose the venue when the organiser opens their fi
 }) => {
   const h = make()
   h.rt.reportUsage = async () => {}
-  const { group, admin } = await h.squad(1)
+  const { group, admin } = await h.squad(1, true)
   let release!: () => void
   const held = new Promise<void>((resolve) => {
     release = resolve
@@ -25,26 +25,36 @@ it('a slow settings save cannot lose the venue when the organiser opens their fi
       await route.fulfill({ json: await admin.hit(body, url.search) })
     })
     await page.goto('/#s/' + group + '/kickoff')
-    await page.getByText('Finish setting up', { exact: true }).click()
-    const venue = page.getByLabel('Usual venue')
+    await page.getByRole('button', { name: /Where do you play/ }).click()
+    const venue = page.getByLabel(/Where do you usually play/)
     await venue.fill('Riverside')
     const usage = page.getByRole('switch', { name: /Share usage counts/ })
     await usage.click()
     await expect(usage).toBeChecked()
     await usage.click()
     await expect(usage).not.toBeChecked()
-    const next = page.getByRole('link', { name: 'Add first match' })
-    await page.getByRole('button', { name: 'Save settings' }).click()
+    const save = page.getByRole('button', { name: 'Save the house rules' })
+    await save.click()
     await expect.poll(() => saves).toBe(1)
-    await next.evaluate((link: HTMLAnchorElement) => link.click())
-    await expect(page).toHaveURL(/\/kickoff$/, { timeout: 1600 })
-    await expect(next).toBeDisabled()
-    await expect(page.getByText('Squad settings saved', { exact: true })).toHaveCount(0)
+    await expect(page).toHaveURL(/\/start\/finish$/)
+    await expect(save).toBeDisabled()
+    const colour = page.getByRole('button', { name: /Squad colours and badge/ })
+    await expect(colour).toBeDisabled()
+    await expect(colour).toHaveAttribute('type', 'button')
+    await expect(venue).toBeDisabled()
+    await expect(venue).toHaveValue('Riverside')
+    await expect(page.getByText('Settings saved', { exact: true })).toHaveCount(0)
     release()
-    await expect(page.getByText('Squad settings saved', { exact: true })).toBeVisible()
-    await expect(next).toBeEnabled()
-    await next.click()
-    await expect(page.getByLabel('Venue', { exact: true })).toHaveValue('Riverside')
+    await expect(page.getByText('Settings saved', { exact: true }).first()).toBeVisible()
+    await expect(page).toHaveURL(new RegExp('/' + group + '$'))
+    await page.goto('/#s/' + group + '/book')
+    await expect(
+      page
+        .getByText('Riverside', { exact: false })
+        .first()
+        .or(page.locator('input[value=Riverside]'))
+        .first(),
+    ).toBeVisible()
     expect(saves).toBe(1)
   } finally {
     release()
@@ -55,7 +65,7 @@ it('a slow settings save cannot lose the venue when the organiser opens their fi
 
 it('setup cannot move under a finger while the invite is being created', async ({ page }) => {
   const h = make()
-  const { group, admin } = await h.squad(1)
+  const { group, admin } = await h.squad(1, true)
   let release!: () => void
   const created = new Promise<void>((resolve) => {
     release = resolve
@@ -70,21 +80,16 @@ it('setup cannot move under a finger while the invite is being created', async (
       await route.fulfill({ json: await admin.hit(body, url.search) })
     })
     await page.goto('/#s/' + group + '/kickoff')
-    const issue = page.getByRole('button', { name: /Create invite|Replace link/ })
-    const replace = (await issue.innerText()).includes('Replace link')
+    await page.getByRole('button', { name: 'Put your mates on it' }).click()
+    const issue = page.getByRole('button', { name: /Make an invite|Swap it for a new link/ }).first()
+    const replace = (await issue.innerText()).includes('Swap')
     await issue.click()
-    if (replace)
-      await page
-        .getByRole('alertdialog', { name: 'Replace link' })
-        .getByRole('button', { name: 'Replace link', exact: true })
-        .click()
-    const finish = page.locator('.finish-setup summary')
-    await expect(finish).toHaveJSProperty('inert', true, { timeout: 3000 })
-    await expect(page.getByRole('button', { name: 'Creating…' })).toBeDisabled()
+    if (replace) await page.getByRole('button', { name: 'Stop the old link' }).click()
+    const held = page.getByRole('button', { name: replace ? 'Stop the old link' : 'Creating…' })
+    await expect(held).toBeDisabled()
+    await expect(page.getByRole('button', { name: 'Copy link', exact: true })).toHaveCount(0)
     release()
-    await finish.click()
-    await expect(page.getByLabel('Invite link')).toBeVisible()
-    await expect(page.locator('.zone-current')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copy link', exact: true })).toBeEnabled()
   } finally {
     release()
     await page.unrouteAll({ behavior: 'wait' })

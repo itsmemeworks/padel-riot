@@ -82,6 +82,7 @@ export function Row({
   if (!tap && to === undefined) return <div className="night-row">{content}</div>
   return (
     <button
+      type="button"
       className="night-row"
       aria-current={current ? 'step' : undefined}
       onClick={tap ?? (() => go(to))}

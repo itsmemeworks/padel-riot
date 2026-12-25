@@ -69,7 +69,9 @@ test('a rehearsal, including a fifth player, cannot post scores, votes or pencil
 
   await page.getByRole('button', { name: /Call the score/ }).click()
   await expect(page.getByText('Pretend', { exact: true })).toBeVisible()
-  await click('You & Plume')
+  await page.getByRole('button', { name: 'Bree & Plume won it', exact: true }).last().click()
+  await click('6–4')
+  await expect(page.getByRole('heading', { name: 'Second set. Still you two?' })).toBeVisible()
   await click('Close')
   expect(sent.some((l) => l.includes('"op":"action"') || /Plume|Nimble|Onyx/.test(l))).toBe(false)
 })

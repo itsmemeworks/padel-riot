@@ -118,6 +118,7 @@ export function HouseRules() {
     fail('')
   }
   async function apply() {
+    if (busy || offline) return
     const data = rule.safeParse({ ...draft, venue: draft.venue.trim() })
     if (!data.success) {
       fail(tr('Check the venue and squad size.'))
@@ -147,7 +148,7 @@ export function HouseRules() {
             {tr('You can change all of this later, and none of it stops you playing.')}
           </p>
         </header>
-        <div className="door-form">
+        <fieldset className="door-form" disabled={busy}>
           <label>
             {tr('Where do you usually play?')}
             <input
@@ -221,7 +222,7 @@ export function HouseRules() {
               }}
             />
           )}
-        </div>
+        </fieldset>
         <div className="door-dock">
           {offline || error ? (
             <p role="alert">
@@ -231,7 +232,7 @@ export function HouseRules() {
           <button type="submit" disabled={busy || offline} className="btn primary">
             {tr('Save the house rules')}
           </button>
-          <button type="button" className="plain" onClick={back}>
+          <button type="button" className="plain" disabled={busy} onClick={back}>
             {tr('Cancel')}
           </button>
         </div>
