@@ -196,6 +196,7 @@ export function AskOrBook({ seed, p, windowChoice }: QProps) {
                 extras={
                   !g.settings.capacity || g.settings.capacity >= 8 ? (
                     <SecondCourt
+                      first={b.court}
                       two={two}
                       value={courtTwo}
                       change={(t, v) => {
@@ -301,22 +302,50 @@ export function AskOrBook({ seed, p, windowChoice }: QProps) {
 export function SecondCourt({
   two,
   value,
+  first,
   change,
 }: {
   two: boolean
+  first: string
   value: string
   change: (two: boolean, court: string) => void
 }) {
+  const used = first.trim().replace(/^Court /i, '')
   return (
-    <>
-      <CheckLine title={tr('Two courts')} value={two} change={(v) => change(v, value)} />
+    <div className="second-choice">
+      <CheckLine
+        title={tr('Two courts')}
+        note={tr('You’ll need eight yeses to pick teams')}
+        value={two}
+        change={(v) => change(v, value)}
+      />
       {two && (
-        <label>
-          {tr('Second court')}
-          <input value={value} maxLength={30} onChange={(e) => change(true, e.target.value)} />
-        </label>
+        <>
+          <div>
+            <b>{tr('The other court')}</b>
+            {first && <small> · {tr('Not {0} as well', first)}</small>}
+          </div>
+          <div className="when-picks" role="group" aria-label={tr('The other court')}>
+            {['1', '2', '3', '4']
+              .filter((x) => x !== used)
+              .map((n) => (
+                <button
+                  type="button"
+                  key={n}
+                  aria-pressed={n === value}
+                  onClick={() => change(true, n === value ? '' : n)}
+                >
+                  {n}
+                </button>
+              ))}
+          </div>
+          <label>
+            {tr('Second court')}
+            <input value={value} maxLength={30} onChange={(e) => change(true, e.target.value)} />
+          </label>
+        </>
       )}
-    </>
+    </div>
   )
 }
 

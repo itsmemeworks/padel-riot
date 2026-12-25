@@ -1,847 +1,815 @@
-import { PlayerNames } from './PlayerLink'
-import { StartPoll, slotTitle, PollLimit } from './FindGame'
-import { fitsSlot, windowBooking, type GameSlot, pollsFull } from '../shared/windows'
-import type { AvailabilityPoll } from '../shared/model'
-import { problemText, tr, phrase } from './language'
-import { standalone } from './edition'
-import { readScreen } from './screenshot'
-import { useState, useEffect, useRef, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import {
-  CalendarPlus,
+  CalendarSearch,
+  ChevronLeft,
+  Check as CheckMark,
   ClipboardPaste,
-  Download,
-  FileUp,
+  FileText,
   ImagePlus,
+  PencilLine,
+  Send,
   ShieldCheck,
   Upload,
-  Check,
+  X,
 } from 'lucide-react'
+import { bookingReceipt, calendarBooking, replaceShare } from '../shared/import'
+import { conflict, rematch } from '../shared/schedule'
 import {
+  active,
   type Booking,
   type Game,
-  type Score,
-  localTime,
-  shift,
-  active,
   linkIsPlaytomic,
-  playtomicKey,
-  scoreLine,
-  pretty,
-  kickoff,
-  startLabel,
-  ukZone,
-  zone,
+  localTime,
+  name,
   possibleStarts,
-} from './display.js'
-import { type HistoryEntry } from '../shared/schema.js'
-import { conflict, rematch, availability } from '../shared/schedule.js'
-import { columns, parseCSV } from '../shared/csv.js'
-import {
-  shareBooking,
-  calendarBooking,
-  foundDetails,
-  replaceShare,
-  verifyBookingDate,
-  weekdayMismatch,
-} from '../shared/import.js'
+  playtomicKey,
+} from './display'
+import { cloud, standalone } from './edition'
+import { tr, phrase, problemText } from './language'
+import { PlayerLink } from './PlayerLink'
+import { Share } from './ui'
 import { useClub } from './context'
-import { Select, Stack, Tabs, Toggle, download } from './ui.js'
-import { Page } from './Club'
-import { CourtField, courtHours, YourTime } from './TimeZone'
-import { ScoreEditor } from './ScoreEditor'
-export function initialBooking(
-  venue: string,
-  now: number,
-  defaultZone = zone,
-  m?: Game,
-  past = false,
-): Booking {
-  const timeZone = m ? (m.timeZone ?? zone) : defaultZone
-  const { day, time, minutes, court, link } = m || {
-    day: shift(localTime(now, timeZone).day, past ? -1 : 1),
-    time: '19:00',
-    minutes: 90,
-    court: '',
-    link: '',
+import { useDraftExit } from './useDraftExit'
+import { HistoryPage, initialBooking } from './PastGames'
+import { AskOrBook, SecondCourt } from './Question'
+import { NightCourt } from './NightCourt'
+import { civil, dayTitle } from './TimePaint'
+import { weekday, When, WhenPreview, CheckLine } from './When'
+import { courtHours, YourTime, CourtField } from './TimeZone'
+import {
+  WrongFile,
+  type CalendarRefusal,
+  TicketStub,
+  TicketEdit,
+  TicketRow,
+  AttachedLink,
+  PrintedMessage,
+  courtPart,
+  type Part,
+} from './BookingTicket'
+import { readScreen } from './screenshot'
+import './book-ticket.css'
+
+type Scene = 'start' | 'typed' | 'read' | 'link' | 'file' | 'shot' | 'again' | 'ask' | 'history'
+type Recorder = ReturnType<typeof bookingReceipt> & { raw: string }
+function headingCopy(step: Scene) {
+  switch (step) {
+    case 'start':
+      return [tr('Got a court?'), tr('Paste the club’s message to fill it in.')]
+    case 'read':
+      return [
+        tr('Read it. Check it.'),
+        tr('Press anything that’s wrong. Names in the message don’t count as a yes.'),
+      ]
+    case 'link':
+      return [
+        tr('That’s only a link.'),
+        tr('It doesn’t say when. Pick the time and the link stays attached.'),
+      ]
+    case 'file':
+      return [
+        tr('One booking. Look right?'),
+        tr(
+          'Press anything that’s wrong. This booking is a copy. It won’t follow changes in your calendar.',
+        ),
+      ]
+    case 'shot':
+      return [
+        tr('Read it. Check it.'),
+        tr('Check the date, time and venue. Only the schedule was read.'),
+      ]
+    default:
+      return [tr('When and where?'), tr('For a court you’ve already booked with the club.')]
   }
-  return { day, time, timeZone, later: !!m?.later, minutes, court, link, venue: m?.venue || venue }
 }
-function BookingFields({
-  b,
-  onChange,
-  asking = false,
-}: {
-  b: Booking
-  asking?: boolean
-  onChange: (b: Booking) => void
-}) {
-  const field = (key: 'day' | 'time' | 'venue' | 'court' | 'link') => ({
-    value: b[key],
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-      onChange({
-        ...b,
-        [key]: e.currentTarget.value,
-        later: key === 'day' || key === 'time' ? false : b.later,
-      }),
-  })
+function BookingSent({ id, b }: { id: string; b: Booking }) {
+  const { go, g, me, base, demo } = useClub()
+  const next = 'match/' + id
+  const count = active(g).filter((p) => p.id !== me).length
+  const who = g.players.find((p) => p.id === me)
+  const title = tr('{0}’s on. Who’s in?', weekday(b.day))
+  const summary = [dayTitle(b.day) + ', ' + courtHours(b), b.venue, b.court && courtPart(b.court)]
+    .filter(Boolean)
+    .join(' · ')
+  const share = [
+    g.name,
+    title,
+    summary,
+    !demo && location.origin + (cloud ? '/open' : '/') + '#' + base + '/' + next,
+  ]
+    .filter(Boolean)
+    .join('\n')
   return (
-    <>
-      <div className="fields two">
-        <label>
-          {tr('Date')}
-          <input type="date" required min="2000-01-01" max="2099-12-31" {...field('day')} />
-        </label>
-        <label>
-          {tr('Start time')}
-          <input type="time" required {...field('time')} />
-        </label>
+    <div className="date-ask booked-night" data-moment="replies">
+      <button type="button" className="icon-btn" aria-label={tr('Close')} onClick={() => go(next)}>
+        <X />
+      </button>
+      <div>
+        <h1 tabIndex={-1} className="night-shout">
+          {title}
+        </h1>
+        <p>
+          {summary}.{' '}
+          {count > 1
+            ? tr('The other {0} have been asked.', count)
+            : count
+              ? tr('The other player has been asked.')
+              : tr('Invite your squad')}
+        </p>
       </div>
-      <CourtField b={b} onChange={onChange} />
-      <label>
-        {tr('Duration in minutes')}
-        <input
-          type="number"
-          min={15}
-          max={300}
-          value={b.minutes || ''}
-          onChange={(e) => onChange({ ...b, minutes: Number(e.target.value) })}
-          required
-        />
-      </label>
-      <label>
-        {tr('Venue')}
-        <input maxLength={80} placeholder={tr('Club name')} required {...field('venue')} />
-      </label>
-      {!asking && (
-        <>
-          <label>
-            {tr('Court')} <small>{tr('Optional')}</small>
-            <input maxLength={30} placeholder={tr('Court 2')} {...field('court')} />
-          </label>
-          <label>
-            {tr('Playtomic link')} <small>{tr('Optional')}</small>
-            <input
-              type="url"
-              placeholder="https://app.playtomic.com/…"
-              maxLength={1024}
-              {...field('link')}
-            />
-          </label>
-          {b.link && !linkIsPlaytomic(b.link) && (
-            <p className="error">{tr('Use an HTTPS link from Playtomic or leave this field blank.')}</p>
-          )}
-        </>
-      )}
-    </>
+      <NightCourt
+        turf="blue"
+        layout="partners"
+        moment="replies"
+        players={[who, undefined, undefined, undefined]}
+      />
+      <footer className="ask-act find-save">
+        <button className="btn primary" type="button" onClick={() => go(next)}>
+          {tr('See the match')}
+        </button>
+        <Share text={share} label={tr('Drop it in the group chat')} />
+      </footer>
+    </div>
   )
 }
-export function BookingPage({
-  m,
-  again,
-  seed,
-  poll,
-  windowChoice,
-  ask = false,
-}: {
-  m?: Game
-  seed?: Booking
-  again?: Game
-  poll?: string
-  windowChoice?: { p: AvailabilityPoll; slot: GameSlot }
-  ask?: boolean
-}) {
-  const { decide, g, admin, move, busy, go, toast, now } = useClub()
-  const [asking, askFirst] = useState(ask)
+
+export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
+  const { admin, g, move, busy, status, back, go, now } = useClub()
   const [base] = useState(
     () =>
-      seed ??
-      (windowChoice
-        ? windowBooking(g, windowChoice.p, windowChoice.slot)
-        : again
-          ? rematch(again, now)
-          : poll
-            ? availability(g, now, poll)
-            : undefined) ??
-      initialBooking(g.settings.venue, now, g.settings.timeZone, m),
+      seed ?? (again ? rematch(again, now) : initialBooking(g.settings.venue, now, g.settings.timeZone)),
   )
   const [b, set] = useState(base)
-  const [two, both] = useState(!!m?.secondCourt)
-  const [courtTwo, second] = useState(m?.secondCourt ?? '')
-  const secondCourt =
-    !asking && !m?.slots.length ? (two ? courtTwo.trim() : m?.secondCourt ? '' : undefined) : undefined
-  const invalidCourts =
-    !asking &&
-    two &&
-    (!b.court.trim() ||
-      !courtTwo.trim() ||
-      b.court.trim().toLowerCase() === courtTwo.trim().toLowerCase())
   const [manual, remember] = useState<Partial<Booking>>({})
-  const [review, needsReview] = useState(false)
-  const [checked, check] = useState(false)
-  const [pending, unapplied] = useState(false)
-  const atLimit = asking && pollsFull(g, now)
-  const pollProblem = windowChoice
-    ? windowChoice.slot.players.length < 4
-      ? tr('Fewer than four players are free. Check the poll again.')
-      : !fitsSlot(b, windowChoice.p, windowChoice.slot.key)
-        ? tr('Check the date and time against the selected slot.')
-        : ''
-    : ''
-  const confirmTime = review || possibleStarts(b).length === 2 || (!asking && (!!again || !!poll))
-  const existing = conflict(g, asking ? { ...b, link: '', court: '' } : { ...b, secondCourt }, m?.id)
-  function edit(next: Booking) {
-    remember({
-      ...manual,
-      ...Object.fromEntries(Object.entries(next).filter(([k, v]) => b[k as keyof Booking] !== v)),
-    })
-    set(next)
-    check(false)
-  }
-  const [reading, scanning] = useState(false)
-  const reader = useRef<AbortController | undefined>(undefined)
-  useEffect(() => () => reader.current?.abort(), [])
-  const [raw, paste] = useState(''),
-    [found, show] = useState('')
+  const [scene, step] = useState<Scene>(again ? 'again' : seed ? 'typed' : 'start')
+  const [part, editPart] = useState<Part>()
+  const [slip, show] = useState<Recorder>()
+  const [confirmed, tick] = useState(false)
+  const [review, verify] = useState(!!again || !!seed)
+  const [alternate, suggest] = useState('')
+  const [refusal, reject] = useState<CalendarRefusal>()
+  const [file, named] = useState<{ name: string; size: number }>()
   const [error, warn] = useState('')
-  const pasted = shareBooking(raw, localTime(now, b.timeZone).day)
-  const bare = pasted.link && (!pasted.day || !pasted.time)
-  async function screenshot(file: File) {
-    const ctl = new AbortController()
-    reader.current?.abort()
-    reader.current = ctl
-    scanning(true)
-    show('')
-    warn('')
-    try {
-      const details = await readScreen(file, localTime(now, b.timeZone).day, ctl.signal)
-      if (ctl.signal.aborted) return
-      fill({ ...details, ...(bare ? { link: pasted.link } : {}) }, true)
-      needsReview(true)
-      show(tr('Check the date, time and venue. Only the schedule was read.'))
-    } catch {
-      if (!ctl.signal.aborted)
-        warn(tr('Couldn’t read a date and time. Paste the full share or enter the details below.'))
-    } finally {
-      if (!ctl.signal.aborted) scanning(false)
-    }
-  }
-  function fill(data: Partial<Booking>, calendar = false) {
-    const keys = foundDetails(data)
-    if (!keys.length) {
-      show('')
-      warn(tr('No booking details found. Enter the date, time and venue below.'))
-      return
-    }
-    set(replaceShare(base, manual, data))
-    needsReview(
-      calendar ? !data.day || !data.time || !data.minutes || !data.venue : verifyBookingDate(raw, data),
-    )
-    check(false)
-    unapplied(false)
-    if (calendar) paste('')
-    show(tr('Filled {0}. Check the details before saving.', keys.map((k) => tr(k)).join(', ')))
-    warn('')
-  }
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    if (
-      atLimit ||
-      pollProblem ||
-      reading ||
-      pending ||
-      (confirmTime && !checked) ||
-      existing ||
-      invalidCourts
-    )
-      return
-    try {
-      if (!b.venue.trim()) throw Error(tr('Enter a venue.'))
-      if (kickoff(b) <= now) throw Error(tr('Choose a future start time.'))
-      if (asking) {
-        if (
-          await move(
-            { type: 'ask', booking: { ...b, court: '', link: '' } },
-            tr('Availability check sent'),
-          )
-        )
-          go('matches')
-        return
-      }
-      if (b.link && !linkIsPlaytomic(b.link)) throw Error(tr('Check the Playtomic link.'))
-      if (
-        m &&
-        !m.cup &&
-        m.starts !== kickoff(b) &&
-        Object.keys(m.answers).length &&
-        !(await decide(
-          tr('Change time'),
-          tr('Changing the time clears existing replies. Ask everyone again?'),
-        ))
-      )
-        return
-      const r = await move(
-        m
-          ? { type: 'edit', game: m.id, booking: b, secondCourt }
-          : { type: 'book', booking: b, poll, slot: windowChoice?.slot.key, secondCourt },
-        m ? tr('Booking updated') : tr('Squad notified'),
-      )
-      if (r?.game) go('match/' + r.game)
-    } catch (e) {
-      toast(problemText((e as Error).message), true)
-    }
-  }
-  return (
-    <Page
-      title={m ? tr('Edit match') : again ? tr('Same time next week?') : tr('Add a match')}
-      action={
-        !m &&
-        (admin || g.settings.history) && (
-          <button className="btn soft compact" onClick={() => go('history')}>
-            {tr('Past results')}
-          </button>
-        )
-      }
-    >
-      {!m && !poll && (
-        <div className="toolbar">
-          <Tabs
-            label={tr('Booking details')}
-            value={asking ? 'ask' : 'game'}
-            options={[
-              ['game', tr('Court booked')],
-              ['ask', tr('Ask who’s free')],
-            ]}
-            onChange={(v) => {
-              askFirst(v === 'ask')
-              check(false)
-              if (v === 'ask') {
-                reader.current?.abort()
-                scanning(false)
-                unapplied(false)
-                paste('')
-              }
-            }}
-          />
-          <StartPoll />
-        </div>
-      )}
-      {atLimit && <PollLimit />}
-      {windowChoice && (
-        <section className="card find-handoff">
-          <div>
-            <small>{tr('Find a game')}</small>
-            <h2>{slotTitle(windowChoice.slot)}</h2>
-          </div>
-          <Stack profiles list={windowChoice.slot.players} g={g} />
-          <button className="plain" onClick={() => go('find/' + poll)}>
-            {tr('View poll')}
-          </button>
-          <p>
-            {tr(
-              'Book a court first, then add the booking here. Everyone confirms the exact time separately.',
-            )}
-          </p>
-        </section>
-      )}
-      <div className="split booking-page">
-        <aside className="stack">
-          {asking ? (
-            <section className="card stack">
-              <h2>
-                <CalendarPlus />
-                {tr('Availability check')}
-              </h2>
-              <p>{tr('This asks who’s free. Nobody is booked in and rotation stays the same.')}</p>
-              {pending && (
-                <button
-                  className="btn ghost"
-                  onClick={() => {
-                    unapplied(false)
-                    paste('')
-                  }}
-                >
-                  {tr('Clear')}
-                </button>
-              )}
-            </section>
-          ) : (
-            <section className="card stack">
-              {!windowChoice && (again || poll) && (
-                <p className="hint">
-                  {tr('Book the court first. Old links, players and replies won’t carry over.')}
-                </p>
-              )}
-              <h2>
-                <ClipboardPaste />
-                {tr('Import a booking')}
-              </h2>
-              <div className="import-steps">
-                <b>Playtomic</b>
-                <span>
-                  {tr('Share')} → {tr('Share externally')} → {tr('Copy')}
-                </span>
-              </div>
-              <p>
-                {tr(
-                  'Paste the whole message, including the calendar line. You choose the players here.',
-                )}
-              </p>
-              <textarea
-                aria-label={tr('Playtomic share')}
-                rows={4}
-                placeholder={tr('Paste the full Playtomic message…')}
-                disabled={reading}
-                value={raw}
-                maxLength={12000}
-                onChange={(e) => {
-                  paste(e.target.value)
-                  unapplied(!!e.target.value.trim())
-                  show('')
-                  warn('')
-                }}
-              />
-              {bare && !reading && (
-                <div className="hint warn" role="status">
-                  {tr(
-                    'Missing the date or time. Choose Share externally in Playtomic, then paste the whole message.',
-                  )}
-                </div>
-              )}
-              <div className="button-row">
-                <button
-                  className="btn soft"
-                  disabled={!raw.trim() || reading}
-                  onClick={() => fill(pasted)}
-                >
-                  {tr('Use details')}
-                </button>
-                <label className="btn ghost file">
-                  <FileUp />
-                  {tr('Import .ics')}
-                  <input
-                    disabled={reading}
-                    type="file"
-                    accept=".ics,text/calendar"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0]
-                      e.target.value = ''
-                      if (f)
-                        try {
-                          if (f.size > 250000) throw Error(tr('File too large. Use one calendar event.'))
-                          fill(calendarBooking(await f.text(), b.timeZone), true)
-                        } catch (e) {
-                          warn(problemText((e as Error).message))
-                        }
-                    }}
-                  />
-                </label>
-                {!standalone && (
-                  <label className="btn ghost file">
-                    <ImagePlus />
-                    {tr('Screenshot')}
-                    <input
-                      type="file"
-                      disabled={reading}
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={(e) => {
-                        const f = e.currentTarget.files?.[0]
-                        e.currentTarget.value = ''
-                        if (f) void screenshot(f)
-                      }}
-                    />
-                  </label>
-                )}
-              </div>
-              {!standalone && (
-                <small role={reading ? 'status' : undefined}>
-                  {reading ? tr('Reading on this device…') : tr('Screenshots stay on this device.')}
-                </small>
-              )}
-              {found && !bare && (
-                <div className="hint" role="status">
-                  <Check />
-                  {found}
-                </div>
-              )}
-              {error && (
-                <p className="error" role="alert">
-                  {error}
-                </p>
-              )}
-              {!bare && !found && (
-                <small>
-                  {tr('A link alone often has no date or venue. Only the fields you save are shared.')}
-                </small>
-              )}
-            </section>
-          )}
-          {possibleStarts(b).length > 0 && b.minutes > 0 && b.minutes <= 300 && (
-            <div className="booking-sample">
-              <div className="label">{tr('Preview')}</div>
-              <h2>
-                {pretty(b.day, true)} {b.day.slice(0, 4)}
-              </h2>
+  const [text, type] = useState('')
+  const [focus, box] = useState(false)
+  const [reading, scan] = useState(false)
+  const [saving, sending] = useState(false)
+  const [saved, finish] = useState('')
+  const [two, both] = useState(false)
+  const [other, second] = useState('')
+  const [dirty, mark] = useState(false)
+  const [differ, different] = useState(false)
 
-              <p>{phrase('{0} · {1} min', courtHours(b), b.minutes)}</p>
-              <YourTime b={b} />
-              <p>
-                {[b.venue, !asking && b.court, secondCourt].filter(Boolean).join(' · ') ||
-                  tr('Venue to confirm')}
-              </p>
-            </div>
+  const reader = useRef<AbortController | undefined>(undefined)
+  const area = useRef<HTMLTextAreaElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const photo = useRef<HTMLInputElement>(null)
+  const page = useRef<HTMLDivElement>(null)
+  const submitted = useRef(false)
+  const today = localTime(now, b.timeZone).day
+  const canPast = admin || g.settings.history
+  const start = scene === 'start'
+  const repeat = scene === 'again'
+  const typed = scene === 'typed' || scene === 'link'
+  const begins = possibleStarts(b)
+  const at = begins[b.later ? 1 : 0]
+  const past = !!at && at <= now
+  const canDouble = !g.settings.capacity || g.settings.capacity >= 8
+  const secondCourt = canDouble && two ? other.trim() : undefined
+  const invalidCourts =
+    two &&
+    (!secondCourt || !b.court.trim() || b.court.trim().toLowerCase() === secondCourt.toLowerCase())
+  const duplicate = conflict(g, { ...b, secondCourt })
+  const clash = !start && !alternate && !differ && duplicate
+  const havePast = !start && !alternate && past && !typed && !clash
+  const locked = busy || saving || status === 'offline'
+  const confirmTime = (review && !repeat) || begins.length === 2
+  const invalid =
+    !b.venue.trim() ||
+    !at ||
+    past ||
+    b.minutes < 15 ||
+    b.minutes > 300 ||
+    (b.link && !linkIsPlaytomic(b.link))
+  const blocked = !!(
+    start ||
+    alternate ||
+    reading ||
+    locked ||
+    text.trim() ||
+    invalid ||
+    invalidCourts ||
+    duplicate ||
+    (confirmTime && !confirmed)
+  )
+  const guard = !saved && scene !== 'ask' && scene !== 'history' && (dirty || !!text.trim())
+  const discard = useDraftExit(guard, {
+    title:
+      tr('Leave without adding it?') +
+      ' ' +
+      tr('What you’ve filled in goes. The court itself stays booked with the club.'),
+    leave: tr('Leave'),
+    stay: tr('Stay here'),
+  })
+  const title =
+    scene === 'file'
+      ? tr('Calendar file')
+      : scene === 'shot'
+        ? tr('Read a screenshot')
+        : tr('Add a booking')
+  const [heading, lead] = headingCopy(scene)
+  const h1: ReactNode =
+    two && !alternate && !clash && !havePast
+      ? tr('Eight of you. Two courts.')
+      : alternate
+        ? tr('{0} or {1}?', weekday(b.day), weekday(alternate))
+        : clash
+          ? phrase('{0} beat you to it.', <PlayerLink id={clash.by} />)
+          : havePast
+            ? tr('That’s been and gone.')
+            : repeat
+              ? tr('Same again next {0}?', weekday(b.day))
+              : heading
+  const words =
+    two && !alternate && !clash && !havePast
+      ? tr('One reply, one waiting list, a score for each court. Friendlies only.')
+      : alternate
+        ? tr(
+            'The message says {0} {1}. The date falls on a {2}.',
+            weekday(alternate),
+            civil(b.day, { day: 'numeric', month: 'long' }),
+            weekday(b.day),
+          )
+        : clash
+          ? tr('This booking is already in the calendar.')
+          : havePast
+            ? canPast
+              ? tr('{0} has already happened. Add the score instead.', dayTitle(b.day))
+              : tr('Choose a future time.')
+            : repeat
+              ? tr('Same time, same place. Teams, replies and the court number start from scratch.')
+              : lead
+  useLayoutEffect(() => {
+    if (focus && area.current) {
+      area.current.focus()
+      return
+    }
+    if (part || saved || !page.current) return
+    page.current.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [scene, focus, alternate, saved])
+  useLayoutEffect(() => {
+    if (!saved) return
+    document.querySelector<HTMLElement>('.booked-night h1')?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [saved])
+  useEffect(() => () => reader.current?.abort(), [])
+  function change(next: Booking) {
+    remember((old) => ({
+      ...old,
+      ...Object.fromEntries(Object.entries(next).filter(([k, v]) => b[k as keyof Booking] !== v)),
+    }))
+    set(next)
+    tick(false)
+    mark(true)
+    warn('')
+    if (next.day !== b.day || next.time !== b.time || next.timeZone !== b.timeZone) suggest('')
+  }
+  function replace(data: Partial<Booking>, mode: Scene, needsReview: boolean, read?: Recorder) {
+    reject(undefined)
+    both(false)
+    second('')
+    const merged = replaceShare(base, manual, data)
+    if (!data.court && !manual.court) merged.court = ''
+    set(merged)
+    verify(needsReview)
+    tick(false)
+    show(read)
+    type('')
+    box(false)
+    suggest(read?.otherDay ?? '')
+    mark(true)
+    different(false)
+    warn('')
+    step(mode)
+  }
+  function importText(raw: string) {
+    if (!raw.trim()) {
+      box(true)
+      return
+    }
+    if (raw.length > 12000) {
+      warn(tr('Use a shorter message.'))
+      box(true)
+      return
+    }
+    const read = bookingReceipt(raw, today)
+    const data = read.preview
+    if (!Object.keys(data).length) {
+      warn(tr('No booking details found. Paste the full share or enter them by hand.'))
+      type(raw)
+      box(true)
+      return
+    }
+    reader.current?.abort()
+    scan(false)
+    named(undefined)
+    // Never carry an earlier paste into a second booking. A link on its
+    // own is attached, with no inferred time, place or vote.
+    const link = !!data.link && !data.day && !data.time && !data.venue
+    replace(data, link ? 'link' : 'read', read.checkBooking, { ...read, raw })
+  }
+  useEffect(() => {
+    if (part || saved || reading || saving || scene === 'ask' || scene === 'history') return
+    function pasted(e: ClipboardEvent) {
+      if (e.defaultPrevented || document.querySelector('dialog[open]')) return
+      if (
+        e.target instanceof Element &&
+        e.target.closest('input,[contenteditable=true],textarea') !== area.current &&
+        e.target.closest('input,[contenteditable=true],textarea')
+      )
+        return
+      const value = e.clipboardData?.getData('text/plain')
+      if (!value) return
+      e.preventDefault()
+      importText(value)
+    }
+    function drop(e: DragEvent) {
+      if (!e.dataTransfer?.types.includes('Files')) return
+      e.preventDefault()
+      if (e.type !== 'drop' || document.querySelector('dialog[open]')) return
+      const { files } = e.dataTransfer
+      if (files.length !== 1) {
+        reject(undefined)
+        warn(tr('Choose an .ics file with just one booking.'))
+      } else void readUpload(files[0])
+    }
+    document.addEventListener('paste', pasted)
+    document.addEventListener('dragover', drop)
+    document.addEventListener('drop', drop)
+    return () => {
+      document.removeEventListener('paste', pasted)
+      document.removeEventListener('dragover', drop)
+      document.removeEventListener('drop', drop)
+    }
+  })
+  async function readClipboard() {
+    try {
+      const value = await navigator.clipboard.readText()
+      if (value.trim()) {
+        importText(value)
+        return
+      }
+    } catch {
+      /* A denied or unavailable clipboard still supports an ordinary paste. */
+    }
+    box(true)
+    area.current?.focus()
+  }
+  async function readFile(event: ChangeEvent<HTMLInputElement>, image = false) {
+    const f = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    return readUpload(f, image)
+  }
+  async function readUpload(f?: File, image = false) {
+    if (!f) return
+    reader.current?.abort()
+    const task = new AbortController()
+    reader.current = task
+    scan(true)
+    warn('')
+    try {
+      reject(undefined)
+      const description = { fileName: f.name, bytes: f.size }
+      if (!image && f.size > 250000) {
+        reject(description)
+        return
+      }
+      let raw = ''
+      if (!image) {
+        raw = await f.text()
+        if (task.signal.aborted) return
+        const count = raw.match(/^BEGIN:VEVENT\s*$/gim)?.length ?? 0
+        if (count > 1) {
+          reject({ ...description, count })
+          return
+        }
+      }
+      const data = image ? await readScreen(f, today, task.signal) : calendarBooking(raw, b.timeZone)
+      if (task.signal.aborted) return
+      named(image ? undefined : { name: f.name, size: f.size })
+      replace(
+        { ...data, ...(image && scene === 'link' ? { link: b.link } : {}) },
+        image ? 'shot' : 'file',
+        image || !data.day || !data.time || !data.minutes || !data.venue,
+      )
+    } catch (e) {
+      if (!task.signal.aborted) warn(problemText((e as Error).message))
+    } finally {
+      if (!task.signal.aborted) scan(false)
+    }
+  }
+  function pickDay(day: string) {
+    change({ ...b, day, later: false })
+    suggest('')
+    verify(false)
+    if (day !== b.day) step('typed')
+  }
+  function anotherCourt() {
+    const same = duplicate?.link && playtomicKey(duplicate.link) === playtomicKey(b.link)
+    change({ ...b, court: '', link: same ? '' : b.link })
+    different(true)
+    step('typed')
+  }
+  async function send() {
+    if (blocked || submitted.current) return
+    submitted.current = true
+    sending(true)
+    try {
+      const reply = await move({ type: 'book', booking: b, secondCourt })
+      if (reply?.game) {
+        finish(reply.game)
+        show(undefined)
+        named(undefined)
+        mark(false)
+      } else submitted.current = false
+    } catch (e) {
+      submitted.current = false
+      warn(problemText((e as Error).message))
+    } finally {
+      sending(false)
+    }
+  }
+  if (saved) return <BookingSent id={saved} b={b} />
+  if (scene === 'history' && canPast) return <HistoryPage given={b} />
+  if (scene === 'ask') return <AskOrBook seed={b} />
+  const picker = (
+    <input
+      type="file"
+      hidden
+      accept=".ics,text/calendar"
+      onChange={(e) => void readFile(e)}
+      ref={input}
+    />
+  )
+  if (refusal)
+    return (
+      <>
+        {picker}
+        <WrongFile
+          file={refusal}
+          b={b}
+          choose={() => input.current?.click()}
+          typeIn={() => {
+            reject(undefined)
+            step('typed')
+          }}
+          back={() => reject(undefined)}
+        />
+      </>
+    )
+  const ways = (
+    <div className="plan-info ticket-ways">
+      <TicketRow
+        title={tr('Open a calendar file')}
+        detail={tr('One booking at a time, .ics')}
+        icon={FileText}
+        open={() => input.current?.click()}
+        disabled={reading}
+      />
+      <TicketRow
+        title={tr('Type it in')}
+        detail={tr('Four quick answers')}
+        icon={PencilLine}
+        open={() => {
+          type('')
+          warn('')
+          box(false)
+          step('typed')
+        }}
+        disabled={reading}
+      />
+      <TicketRow
+        title={tr('No court yet?')}
+        detail={tr('Ask which nights work first')}
+        icon={CalendarSearch}
+        open={() => go('find')}
+      />
+    </div>
+  )
+  const photoRow = !standalone && (
+    <TicketRow
+      title={tr('Read a screenshot')}
+      detail={tr('Screenshots stay on this device.')}
+      icon={ImagePlus}
+      open={() => photo.current?.click()}
+      disabled={reading}
+    />
+  )
+  const pasteButton = (
+    <button
+      className="btn primary"
+      type="button"
+      onClick={() => (focus && text.trim() ? importText(text) : void readClipboard())}
+      disabled={reading}
+    >
+      <ClipboardPaste aria-hidden />
+      {focus && text.trim() ? tr('Use details') : tr('Paste the message')}
+    </button>
+  )
+  const link =
+    b.link && linkIsPlaytomic(b.link) ? (
+      <AttachedLink
+        link={b.link}
+        remove={() => {
+          change({ ...b, link: '' })
+          if (scene === 'link') step('typed')
+        }}
+      />
+    ) : null
+  const choosePhoto = scene === 'link' || start
+  const extras = (
+    <div className="plan-info ticket-ways">
+      {typed && (
+        <TicketRow
+          title={tr('Paste the message')}
+          icon={ClipboardPaste}
+          open={() => void readClipboard()}
+        />
+      )}
+      {choosePhoto && photoRow}
+      {start && (
+        <TicketRow title={tr('Ask about one time')} icon={CalendarSearch} open={() => go('ask')} />
+      )}
+      {start && canPast && (
+        <TicketRow title={tr('Past results')} icon={Upload} open={() => go('history')} />
+      )}
+    </div>
+  )
+  const pasted = slip && <PrintedMessage text={slip.raw} marks={slip.highlights} />
+  const choice =
+    canDouble && !repeat && !alternate && !clash && !havePast ? (
+      <SecondCourt
+        first={b.court}
+        two={two}
+        value={other}
+        change={(enabled, value) => {
+          both(enabled)
+          second(value)
+          tick(false)
+          mark(true)
+        }}
+      />
+    ) : null
+  const preview = !start && !havePast && !clash && !alternate && !repeat
+  const edit = (v: Booking) => {
+    change(v)
+    editPart(undefined)
+  }
+  const openText = focus && (
+    <label className="ticket-text">
+      <span>{tr('Playtomic share')}</span>
+      <textarea
+        rows={4}
+        placeholder={tr('Paste the club’s message to fill it in.')}
+        ref={area}
+        value={text}
+        maxLength={12000}
+        onChange={(e) => {
+          type(e.currentTarget.value)
+          warn('')
+        }}
+      />
+      <small>{tr('In Playtomic, tap Share, then Share externally. Copy the whole message.')}</small>
+      {!start && pasteButton}
+    </label>
+  )
+  return (
+    <div ref={page} className="date-ask ask-screen booking-page book-ticket" data-mode={scene}>
+      <div className="booking-split" data-preview={preview || undefined}>
+        <div className="booking-edit">
+          <header className="ask-cap">
+            <button type="button" className="icon-btn return" onClick={back} aria-label={tr('Back')}>
+              {repeat ? <X /> : <ChevronLeft />}
+            </button>
+            {!repeat && <b>{title}</b>}
+          </header>
+          <div className="ticket-intro">
+            <h1 tabIndex={-1} className="night-shout">
+              {h1}
+            </h1>
+            <p>{words}</p>
+          </div>
+          {picker}
+          {!standalone && (
+            <input
+              type="file"
+              hidden
+              accept="image/png,image/jpeg,image/webp"
+              ref={photo}
+              onChange={(e) => void readFile(e, true)}
+            />
           )}
-        </aside>
-        <form className="card stack" onSubmit={submit} inert={reading}>
-          <h2>
-            <CalendarPlus />
-            {tr('Booking details')}
-          </h2>
-          {m?.cup && admin && (
-            <p className="hint">
-              {tr(
-                'Move the date to keep the draw and replies. We’ll tell the squad so everyone can check they’re still in.',
-              )}
-            </p>
-          )}
-          <BookingFields b={b} onChange={edit} asking={asking} />
-          {!asking && !m?.slots.length && (!g.settings.capacity || g.settings.capacity >= 8) && (
-            <>
-              <Toggle
-                on={two}
-                onChange={(v) => {
-                  both(v)
-                  check(false)
-                }}
-              >
-                {tr('Two courts')}
-                <small>
-                  {tr(
-                    'One reply, eight players and a shared reserve list. Separate scores. Friendlies only.',
-                  )}
-                </small>
-              </Toggle>
-              {two && (
-                <>
-                  <label>
-                    {tr('Second court')}
-                    <input
-                      maxLength={30}
-                      value={courtTwo}
-                      onChange={(e) => {
-                        second(e.target.value)
-                        check(false)
-                      }}
-                      required
-                    />
-                  </label>
-                  {invalidCourts && <small>{tr('Give each court a different name.')}</small>}
-                </>
-              )}
-            </>
-          )}
-          {pollProblem && (
-            <p className="hint" role="alert">
-              {pollProblem}
-            </p>
-          )}
-          {existing && (
-            <div className="hint stack">
-              {tr('This booking is already in the calendar.')}
-              {!asking &&
-                !(playtomicKey(b.link) && playtomicKey(b.link) === playtomicKey(existing.link)) && (
-                  <span>
-                    {existing.court.trim()
-                      ? tr('Another court at the same time? Give each court a different name.')
-                      : tr(
-                          'Another court at the same time? Name the court on the first booking, then use a different name here.',
-                        )}
-                  </span>
-                )}
-              <button type="button" className="plain" onClick={() => go('match/' + existing.id)}>
-                {tr('View match')}
-              </button>
-            </div>
-          )}
-          {pending ? (
-            <div className="hint">{tr('Use the pasted details or clear the message.')}</div>
-          ) : (
-            confirmTime &&
-            b.day &&
-            b.time &&
-            possibleStarts(b).length > 0 && (
-              <div className="stack">
-                <p className="hint">
-                  {raw && weekdayMismatch(raw, b.day)
-                    ? tr('The weekday and date don’t match. Check the date before sending.')
-                    : tr('Check the year, local time and venue before sending.')}
-                </p>
-                <Toggle on={checked} onChange={check}>
-                  {asking
-                    ? tr('Time checked')
-                    : again || poll
-                      ? tr('I’ve booked this court')
-                      : tr('Booking checked')}
-                  <small>
-                    {pretty(b.day, true)} {b.day.slice(0, 4)} · {courtHours(b)}
-                  </small>
-                </Toggle>
+          {start && (
+            <div className="ticket-start">
+              <div className="ticket-drop">
+                <button type="button" disabled={reading} onClick={() => void readClipboard()}>
+                  <ClipboardPaste aria-hidden />
+                  <b>{tr('Paste anywhere on this page')}</b>
+                  <small>{tr('Or drop a calendar file here')}</small>
+                </button>
+                <TicketStub b={b} blank />
               </div>
+              {ways}
+            </div>
+          )}
+          {openText}
+          {two && (
+            <div className="two-ticket">
+              {[b.court, other].map((c, i) => (
+                <figure key={i}>
+                  <NightCourt
+                    camera="corner"
+                    turf={i ? 'violet' : 'blue'}
+                    players={[undefined, undefined, undefined, undefined]}
+                  />
+                  <figcaption>{courtPart(c)}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+          {typed && link && <div className="plan-info ticket-ways">{link}</div>}
+          {typed ? (
+            <When b={b} change={change} omitLink={!!link} extras={choice} />
+          ) : (
+            !start && (
+              <>
+                {file && (
+                  <div className="plan-info ticket-ways">
+                    <TicketRow
+                      icon={FileText}
+                      title={file.name}
+                      detail={tr('One event, {0} KB', Math.max(1, Math.ceil(file.size / 1000)))}
+                      footer={
+                        <b>
+                          <CheckMark />
+                          {tr('Read')}
+                        </b>
+                      }
+                    />
+                  </div>
+                )}
+                <div className="ticket-pair" data-linked={!!pasted || undefined}>
+                  {pasted}
+                  <TicketStub
+                    b={b}
+                    second={secondCourt}
+                    otherDay={alternate}
+                    showYear={havePast || review}
+                    open={alternate || havePast ? undefined : editPart}
+                  />
+                </div>
+                {!!link && !havePast && !alternate && (
+                  <div className="plan-info ticket-ways">{link}</div>
+                )}
+                {choice && <div className="plan-info when-place">{choice}</div>}
+                {repeat && (
+                  <div className="plan-info ticket-ways">
+                    <TicketRow
+                      icon={PencilLine}
+                      title={tr('Change something')}
+                      detail={tr('A different night, time or club')}
+                      open={() => step('typed')}
+                    />
+                    <TicketRow
+                      icon={ShieldCheck}
+                      title={tr('Book the court with the club first')}
+                      detail={tr('Padel Riot doesn’t book or pay for courts')}
+                    />
+                  </div>
+                )}
+                {!alternate && !clash && !havePast && begins.length !== 1 && (
+                  <div className="plan-info">
+                    <CourtField b={b} onChange={change} lockZone />
+                  </div>
+                )}
+                {!alternate && !clash && !havePast && <YourTime b={b} />}
+              </>
             )
           )}
-          <button
-            className="btn primary"
-            disabled={
-              busy ||
-              atLimit ||
-              !!pollProblem ||
-              reading ||
-              invalidCourts ||
-              !!existing ||
-              pending ||
-              (confirmTime && !checked)
-            }
-          >
-            {m
-              ? tr('Save changes')
-              : asking
-                ? tr('Send availability check')
-                : tr('Add match & ask the squad')}
-          </button>
-        </form>
-      </div>
-    </Page>
-  )
-}
-
-export function HistoryPage({ given }: { given?: Booking } = {}) {
-  const { g, go, move, busy, now, toast, board } = useClub()
-  const [tab, setTab] = useState(given ? 'manual' : 'csv'),
-    [rows, preview] = useState<HistoryEntry[]>([]),
-    [error, warn] = useState('')
-  const [b, set] = useState(
-    () => given ?? initialBooking(g.settings.venue, now, g.settings.timeZone, undefined, true),
-  )
-  const [slots, pick] = useState(() =>
-    active(g)
-      .slice(0, 4)
-      .map((p) => p.id),
-  )
-  const [edited, edit] = useState<Score>()
-  const [text, setText] = useState('')
-  function read(raw: string) {
-    try {
-      const entries = parseCSV(raw, g, now)
-      preview(entries)
-      warn('')
-    } catch (e) {
-      warn(problemText((e as Error).message))
-      preview([])
-    }
-  }
-  async function apply() {
-    const r = await move(
-      { type: 'history', rows },
-      rows.length === 1 ? tr('Result added') : tr('{0} results added', rows.length),
-    )
-    if (r) go(r.importBatch ? 'matches/results/all/all/newest/1/' + r.importBatch : 'matches/results')
-  }
-  return (
-    <Page
-      title={tr('Past results')}
-      subtitle={tr('Check the teams and final scores against the original booking.')}
-    >
-      {board.passes && (
-        <div className="hint">
-          <ShieldCheck />
-          {tr('All four players need a pass before this score can be saved.')}
-        </div>
-      )}
-      {active(g).length < 4 ? (
-        <div className="hint">
-          <ShieldCheck />
-          {tr('Invite four players before uploading history.')}
-        </div>
-      ) : rows.length ? (
-        <section className="card stack narrow">
-          <h2>
-            {phrase('Review {0} {1}', rows.length, rows.length === 1 ? tr('match') : tr('matches'))}
-          </h2>
-          <p>
-            {tr(
-              'These will count immediately. They don’t change past Cup rosters or create a rotation rest for anyone.',
-            )}
-          </p>
-          {rows.map((r, i) => (
-            <div key={i} className="preview-row">
-              <b>
-                {r.booking.day} · {startLabel(r.booking)}
-              </b>{' '}
-              · {r.booking.venue}
-              <p>
-                {phrase(
-                  '{0} vs {1}',
-                  <PlayerNames ids={r.slots.slice(0, 2)} />,
-                  <PlayerNames ids={r.slots.slice(2)} />,
-                )}
-              </p>
-              <strong>{scoreLine(r.score)}</strong>
-            </div>
-          ))}
-          <div className="button-row">
-            <button className="btn soft" onClick={() => preview([])}>
-              {tr('Edit')}
-            </button>
-            <button className="btn primary" disabled={busy} onClick={apply}>
-              {tr('Confirm import')}
-            </button>
-          </div>
-        </section>
-      ) : (
-        <>
-          <div className="toolbar">
-            <Tabs
-              value={tab}
-              onChange={setTab}
-              label={tr('Import type')}
-              options={[
-                ['csv', tr('Upload CSV')],
-                ['manual', tr('Single result')],
-              ]}
-            />
-          </div>
-          {tab === 'csv' ? (
-            <div className="split">
-              <div className="card stack">
-                <h2>
-                  <Upload />
-                  {tr('Bring your history')}
-                </h2>
-                <p>
-                  {tr(
-                    'Copy results into the template, using exact squad nicknames. Review up to 100 matches at a time.',
-                  )}
-                </p>
-                <small>
-                  {tr(
-                    'Use YYYY-MM-DD, 24-hour court times and scores like 6-3 4-6 [10-8]. Use “yes” in Timed for a shortened final set.',
-                  )}
-                </small>
-                <small>
-                  {tr('Excel CSVs work too. Use commas or semicolons. We read 04/05/2026 as 4 May.')}
-                </small>
-                <small>
-                  {tr(
-                    'Leave Time zone blank for {0}. Use 2 in Occurrence only for the second start in a repeated hour.',
-                    ukZone(g.settings.timeZone ?? zone) ? tr('UK time') : (g.settings.timeZone ?? zone),
-                  )}
-                </small>
-                <button
-                  className="btn soft"
-                  onClick={() =>
-                    download(columns.join(',') + '\r\n', 'padel-riot-template.csv', 'text/csv')
-                  }
-                >
-                  <Download />
-                  {tr('Get template')}
-                </button>
-              </div>
-              <section className="card stack">
-                <label className="btn ghost file">
-                  <Upload />
-                  {tr('Select CSV')}
-                  <input
-                    type="file"
-                    accept=".csv,text/csv"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0]
-                      e.target.value = ''
-                      if (!f) return
-                      if (f.size > 180000) {
-                        warn(tr('Use a CSV smaller than 180 KB.'))
-                        return
-                      }
-                      try {
-                        const t = await f.text()
-                        setText(t)
-                        read(t)
-                      } catch {
-                        warn(tr('Couldn’t read the file.'))
-                      }
-                    }}
-                  />
-                </label>
-                <label>
-                  {tr('Or paste CSV')}
-                  <textarea
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    placeholder={columns.join(',')}
-                    rows={5}
-                  />
-                </label>
-                {error && (
-                  <p role="alert" className="error">
-                    {error}
-                  </p>
-                )}
-                <button className="btn primary" onClick={() => read(text)} disabled={!text.trim()}>
-                  {tr('Review results')}
-                </button>
-              </section>
-            </div>
-          ) : (
-            <div className="split">
-              <div className="card stack">
-                <h2>{tr('Match details')}</h2>
-                <BookingFields b={b} onChange={set} />
-              </div>
-              <div className="card stack">
-                <h2>{tr('Teams & score')}</h2>
-                <div className="fields two">
-                  {slots.map((id, i) => (
-                    <label key={i}>
-                      {['A1', 'A2', 'B1', 'B2'][i]}
-                      <Select
-                        label={tr('Past player {0}', i + 1)}
-                        value={id}
-                        options={active(g).map((p) => [p.id, p.courtName ?? p.name])}
-                        onChange={(v) => {
-                          const next = [...slots],
-                            old = slots.indexOf(v)
-                          if (old >= 0) next[old] = id
-                          next[i] = v
-                          pick(next)
-                        }}
-                      />
-                    </label>
-                  ))}
-                </div>
-                <ScoreEditor
-                  slots={slots}
-                  initial={edited}
-                  label={tr('Review result')}
-                  onSubmit={(score) => {
-                    try {
-                      if (
-                        kickoff(b) > now ||
-                        !b.venue.trim() ||
-                        b.minutes < 15 ||
-                        b.minutes > 300 ||
-                        (b.link && !linkIsPlaytomic(b.link))
-                      )
-                        throw Error(tr('Check the date, venue, link and duration.'))
-                      edit(score)
-                      preview([{ booking: b, score, slots }])
-                    } catch (e) {
-                      toast(problemText((e as Error).message), true)
-                    }
-                  }}
-                />
-              </div>
+          {reading && (
+            <div className="plan-info ticket-ways" role="status">
+              <TicketRow
+                title={tr('Reading on this device…')}
+                icon={ImagePlus}
+                open={() => {
+                  reader.current?.abort()
+                  scan(false)
+                }}
+                detail={tr('Stop')}
+              />
             </div>
           )}
-        </>
-      )}
-    </Page>
+          {error && <p role="alert">{error}</p>}
+          {start ? (
+            <details className="ticket-other">
+              <summary>{tr('More')}</summary>
+              {extras}
+            </details>
+          ) : (
+            typed && extras
+          )}
+          {two && invalidCourts && <p role="alert">{tr('Give each court a different name.')}</p>}
+          {typed && past && <p role="alert">{tr('Choose a future time.')}</p>}
+          {typed && differ && duplicate && <p role="alert">{tr('Give each court a different name.')}</p>}
+          {typed && !b.venue.trim() && <p role="alert">{tr('Enter a venue.')}</p>}
+          {status === 'offline' && <p role="status">{tr('Reconnecting to the squad…')}</p>}
+          {!alternate && !clash && !havePast && confirmTime && (
+            <div className="plan-info">
+              <CheckLine
+                className="court-confirm"
+                title={
+                  scene === 'shot'
+                    ? tr('I’ve checked the date, time and venue')
+                    : tr('I’ve checked the date and time')
+                }
+                value={confirmed}
+                change={tick}
+              />
+            </div>
+          )}
+          <div className="ask-act find-save">
+            {start ? (
+              pasteButton
+            ) : alternate ? (
+              <>
+                {[b.day, alternate].map((day, i) => (
+                  <button
+                    type="button"
+                    className={'btn ' + (i ? 'soft' : 'primary')}
+                    key={day}
+                    onClick={() => pickDay(day)}
+                  >
+                    {civil(day, { weekday: 'long', day: 'numeric', month: 'long' })}
+                  </button>
+                ))}
+              </>
+            ) : clash ? (
+              <>
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => discard(() => go('match/' + clash.id))}
+                >
+                  {tr('Open {0}’s', name(g, clash.by))}
+                </button>
+                <button type="button" className="btn soft" onClick={anotherCourt}>
+                  {tr('Mine’s a different court')}
+                </button>
+              </>
+            ) : havePast ? (
+              <>
+                {canPast && (
+                  <button className="btn primary" type="button" onClick={() => step('history')}>
+                    {tr('Add a past result')}
+                  </button>
+                )}
+                <button
+                  className={'btn ' + (canPast ? 'soft' : 'primary')}
+                  type="button"
+                  onClick={() => step('typed')}
+                >
+                  {tr('Change the date')}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn primary"
+                  disabled={blocked}
+                  aria-busy={saving}
+                  onClick={send}
+                >
+                  <Send aria-hidden />
+                  {saving
+                    ? tr('Telling everyone')
+                    : repeat
+                      ? tr('It’s booked. Tell everyone')
+                      : tr('Tell everyone')}
+                </button>
+                {repeat && (
+                  <button className="btn soft" type="button" onClick={() => step('ask')}>
+                    {tr('Ask who’s free first')}
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+        {preview && <WhenPreview b={b} />}
+      </div>
+      {part && <TicketEdit initial={b} part={part} close={() => editPart(undefined)} save={edit} />}
+    </div>
   )
 }

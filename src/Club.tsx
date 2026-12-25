@@ -68,8 +68,9 @@ import { goto } from './navigation'
 import { Home } from './Home'
 import { Matches, TurnOrder, type ArchiveSearch } from './Nights'
 import { AskOrBook, Question } from './Question'
-import { BookingPage as ExistingEdit, HistoryPage } from './Booking'
-import { BookingPage } from './NewBooking'
+import { HistoryPage } from './PastGames'
+import { BookingPage } from './Booking'
+import { ChangeBooking } from './ChangeBooking'
 import { MatchCard } from './ShareProof'
 import { Match } from './Match'
 import { markWatched } from './matchReveal'
@@ -389,7 +390,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (m) return <AuditTrail m={m} detail={sub} />
       break
     case 'edit':
-      if (m) return <ExistingEdit m={m} />
+      if (m) return <ChangeBooking key={m.id} m={m} />
       break
     case 'rematch':
       if (m && confirmed(m, board.now)) return <BookingPage key={'again-' + id} again={m} />

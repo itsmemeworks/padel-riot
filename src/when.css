@@ -539,3 +539,7 @@
 .app .ticket-fix .ticket-panel > header h2[tabindex='-1']:focus {
   outline: none;
 }
+
+.app .ask-screen .when-clock .date-strip button small {
+  color: inherit;
+}

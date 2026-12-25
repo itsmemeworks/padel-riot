@@ -8,12 +8,14 @@ export type Decide = (
   message: string,
   destructive?: boolean,
   cancel?: string,
+  layout?: 'compact',
 ) => Promise<boolean>
 type Question = {
   destructive: boolean
   action: string
   message: string
   cancel?: string
+  layout?: 'compact'
   answer: (accepted: boolean) => void
 }
 
@@ -45,13 +47,13 @@ export function useDecision(scope: string) {
     },
     [scope],
   )
-  const decide: Decide = (action, message, destructive = false, cancel) => {
+  const decide: Decide = (action, message, destructive = false, cancel, layout) => {
     if (active.current) return Promise.resolve(false)
     return new Promise<boolean>((answer) => {
       if (document.activeElement === document.body && source.current?.isConnected)
         source.current.focus({ preventScroll: true })
       source.current = null
-      const prompt = { action, message, answer, destructive, cancel }
+      const prompt = { action, message, answer, destructive, cancel, layout }
       active.current = prompt
       set(prompt)
     })
@@ -80,6 +82,7 @@ function QuestionBox({ prompt, done }: { prompt: Question; done: (accepted: bool
     <dialog
       ref={ref}
       className="decision"
+      data-layout={prompt.layout}
       role="alertdialog"
       aria-label={prompt.action}
       aria-describedby="decision-copy"

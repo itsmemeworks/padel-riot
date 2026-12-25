@@ -1,3 +1,4 @@
+import { useCancelBooking, mayChange } from './ChangeBooking'
 import { useWidth } from './useWidth'
 import { Thread } from './MatchThread'
 import { useNight, MatchHook, CourtScene } from './NightHero'
@@ -460,8 +461,8 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   const page = 'match/' + m.id
   const full = hasFour(m)
   const future = !m.score && m.starts > now
-  const canMoveCup = admin && !!m.cup && !m.score
-  const canEdit = !m.score && !m.session && (canMoveCup || (future && (admin || me === m.by)))
+  const cancel = useCancelBooking(m)
+  const canEdit = mayChange(m, admin, me, now)
   const random = m.records.filter(
     (r) =>
       ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind) ||
@@ -616,40 +617,34 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   )}
                   {canEdit && (
                     <button className="btn soft" onClick={() => go('edit/' + m.id)}>
-                      {tr('Edit booking')}
+                      {tr('Change the booking')}
                     </button>
                   )}
-                  {(m.cup ? canMoveCup : admin || (me === m.by && !m.slots.length && !m.score)) && (
+                  {cancel && (
+                    <button className="plain danger" type="button" onClick={() => void cancel()}>
+                      {m.cup ? tr('Cancel Cup booking') : tr('Cancel this match')}
+                    </button>
+                  )}
+                  {m.score && !m.cup && admin && (
                     <button
+                      type="button"
                       className="plain danger"
                       onClick={async () => {
                         if (
-                          await decide(
-                            m.cup
-                              ? tr('Cancel Cup booking')
-                              : m.score
-                                ? tr('Remove result')
-                                : tr('Cancel match'),
-                            m.cup
-                              ? tr(
-                                  'Return this match to the Cup and notify the squad? Your court reservation won’t change.',
-                                )
-                              : tr(
-                                  '{0} and notify the squad? This won’t change your court reservation.',
-                                  m.score
-                                    ? tr('Remove this result from the stats')
-                                    : tr('Cancel this booking in Padel Riot'),
-                                ),
-                          )
+                          (await decide(
+                            tr('Remove result'),
+                            tr(
+                              '{0} and notify the squad? This won’t change your court reservation.',
+                              tr('Remove this result from the stats'),
+                            ),
+                            true,
+                          )) &&
+                          (await move({ type: 'remove', game: m.id }, tr('Removed')))
                         )
-                          if (await move({ type: 'remove', game: m.id }, tr('Removed'))) go('matches')
+                          go('matches')
                       }}
                     >
-                      {m.cup
-                        ? tr('Cancel Cup booking')
-                        : m.score
-                          ? tr('Remove result')
-                          : tr('Cancel match')}
+                      {tr('Remove result')}
                     </button>
                   )}
                 </section>

@@ -81,3 +81,43 @@
     animation: none;
   }
 }
+
+.decision[data-layout='compact'] {
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  border: 0;
+  border-radius: var(--pr-radius-panel);
+  padding: var(--pr-space-5);
+}
+.decision[data-layout='compact'] .decision-symbol,
+.decision[data-layout='compact'] button svg {
+  display: none;
+}
+.decision[data-layout='compact'] h2 {
+  font-size: 1.28rem;
+  line-height: 1.2;
+}
+.decision[data-layout='compact'] p {
+  color: var(--pr-on-panel-quiet);
+  font-size: 1rem;
+  line-height: 1.38;
+}
+.decision[data-layout='compact'] .decision-actions {
+  gap: var(--pr-space-2);
+}
+.decision[data-layout='compact'] .btn {
+  flex: 1 1 8rem;
+  min-height: 54px;
+  line-height: 1.29;
+  justify-content: center;
+  padding: var(--pr-space-3);
+}
+.decision[data-layout='compact'] .btn.ghost {
+  background: var(--pr-raise);
+  color: var(--pr-on-panel);
+  border: none;
+}
+.decision[data-layout='compact'] .btn.primary.danger {
+  background: var(--pr-c-red);
+  color: var(--pr-c-white);
+}
