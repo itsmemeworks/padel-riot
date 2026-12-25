@@ -26,6 +26,8 @@ export type Shot = {
   tall?: number
   /** The floodlights are up, and nine metres tall. */
   lit?: boolean
+  /** Only worth drawing when the sheet is beside the words, not under them. */
+  aside?: boolean
   /** Somebody at the back has something to say. */
   talk?: boolean
   az?: number

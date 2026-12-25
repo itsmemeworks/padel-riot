@@ -1,5 +1,5 @@
-// Finn's Android. It hears about everything Maya does, and he always answers.
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+// Finn's Android. It hears about everything Maya does, and always answers.
+import { ChevronLeft, SendHorizontal } from 'lucide-react'
 import { useEffect, useRef, useState, type Dispatch, type FormEvent } from 'react'
 import { locale, tr } from '../../language'
 import { sitePrefix } from '../../edition'
@@ -9,6 +9,8 @@ import { buzz, groan, pock } from '../sfx'
 import { useStage } from '../world/current'
 import { useTimers } from './context'
 import type { Action, Evening, Note } from './evening'
+import { Status } from './Phone'
+import { Coin, Coins } from './pieces'
 import { FINN_ANSWER_LINES, FINN_LINES, newsText } from './words'
 
 const ANSWERED_BY: Name[] = ['jay', 'zoe', 'jay']
@@ -101,10 +103,7 @@ export function Finn({
   )
   return (
     <div className="rw-finn" ref={phone} role="group" aria-label={tr('Padel Riot on Finn’s Android')}>
-      <div className="rw-m-status" aria-hidden="true">
-        <span>6:12</span>
-        <i />
-      </div>
+      <Status />
       {room ? (
         <section className="rw-f-room">
           <header>
@@ -114,12 +113,13 @@ export function Finn({
               aria-label={tr('Back to Finn’s lock screen')}
               onClick={() => go(false)}
             >
-              <ArrowLeft size={24} strokeWidth={2.4} aria-hidden="true" />
+              <ChevronLeft size={26} strokeWidth={2.4} aria-hidden="true" />
             </button>
             <p>
               <b>{tr('Saturday, 7pm')}</b>
               <span>{tr('The Thursday Club')}</span>
             </p>
+            <Coins who={['maya', 'jay', 'zoe']} size={30} />
           </header>
           {list}
           <Room key={round} speak={speak} still={stage.still} />
@@ -128,7 +128,7 @@ export function Finn({
         <section className="rw-f-lock">
           <p className="rw-f-clock" aria-hidden="true">
             <span>18</span>
-            <span>12</span>
+            <span>42</span>
           </p>
           <p className="rw-f-date">{today()}</p>
           {list}
@@ -202,17 +202,20 @@ function Room({ speak, still }: { speak: (text: string, typed: boolean) => void;
   return (
     <>
       <div
-        className="rw-f-log"
+        className="rw-f-log rw-m-talk"
         ref={log}
         tabIndex={0}
         role="log"
         aria-label={tr('Chat on Finn’s phone')}
       >
         {chat.slice(-14).map((line) => (
-          <p key={line.id} className={line.by === 'finn' ? 'me' : ''}>
-            {line.by !== 'finn' && <b>{label(line.by)}</b>}
-            {lineText(line)}
-          </p>
+          <div key={line.id} className={line.by === 'finn' ? 'me' : ''}>
+            {line.by !== 'finn' && <Coin name={line.by} size={32} />}
+            <p>
+              {line.by !== 'finn' && <b>{label(line.by)}</b>}
+              <span>{lineText(line)}</span>
+            </p>
+          </div>
         ))}
       </div>
       <div className="rw-f-replies">
@@ -242,7 +245,7 @@ function Room({ speak, still }: { speak: (text: string, typed: boolean) => void;
           enterKeyHint="send"
         />
         <button type="submit" aria-label={tr('Send as Finn')}>
-          <ArrowRight size={24} strokeWidth={2.4} aria-hidden="true" />
+          <SendHorizontal size={23} strokeWidth={2.3} aria-hidden="true" />
         </button>
       </form>
     </>

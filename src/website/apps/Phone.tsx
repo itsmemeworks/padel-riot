@@ -1,6 +1,18 @@
 // Maya's phone. The same app sits in a frame on the page and fills the screen
 // on a real phone: only the court's size and who moves its camera change.
-import { ChartColumn, House, LayoutGrid, Users, Volume2, VolumeX, X } from 'lucide-react'
+import {
+  CalendarDays,
+  ChartNoAxesColumn,
+  ChevronDown,
+  ChevronLeft,
+  House,
+  Trophy,
+  UsersRound,
+  Volume2,
+  VolumeX,
+  Wifi,
+  X,
+} from 'lucide-react'
 import {
   useCallback,
   useEffect,
@@ -12,7 +24,7 @@ import {
   type Dispatch,
   type ReactNode,
 } from 'react'
-import { tr } from '../../language'
+import { shortLabel, tr } from '../../language'
 import { sitePrefix } from '../../edition'
 import { WorldContext } from '../kit'
 import { pock, setSound, useSound } from '../sfx'
@@ -27,22 +39,25 @@ import { flatOf, isDark, type Look } from './looks'
 import { Moments } from './Moments'
 import { PhoneCamera, SCREEN, phoneWorld } from './phoneWorld'
 import { Summary } from './Summary'
-import { Everything, FeatureScreen, Rivals, Table } from './TabScreens'
+import { Coin } from './pieces'
+import { FeatureScreen, Matches, Squad, Stats } from './TabScreens'
 import { bannerText } from './words'
 
-const tabs = (): [Tab, string, typeof House][] => [
-  ['home', tr('Home'), House],
-  ['table', tr('Table'), ChartColumn],
-  ['rivals', tr('Rivals'), Users],
-  ['everything', tr('Everything'), LayoutGrid],
+const tabs = (): [tab: Tab, icon: typeof House, name: string, short?: string][] => [
+  ['home', House, tr('Home')],
+  ['matches', CalendarDays, tr('Matches'), shortLabel('Matches')],
+  ['cup', Trophy, tr('Cup')],
+  ['stats', ChartNoAxesColumn, tr('Stats'), shortLabel('Stats')],
+  ['squad', UsersRound, tr('Squad')],
 ]
 
 function screenFor(e: Evening): [key: string, screen: ReactNode, bare?: boolean] {
   if (e.connecting) return ['connect', <Connect />]
   if (e.feature) return ['feature-' + e.feature, <FeatureScreen key={e.feature} id={e.feature} />]
-  if (e.tab === 'table') return ['table', <Table />]
-  if (e.tab === 'rivals') return ['rivals', <Rivals />]
-  if (e.tab === 'everything') return ['everything', <Everything />]
+  if (e.tab === 'matches') return ['matches', <Matches />]
+  if (e.tab === 'cup') return ['cup', <FeatureScreen key="cup" id="cup" />]
+  if (e.tab === 'stats') return ['stats', <Stats />]
+  if (e.tab === 'squad') return ['squad', <Squad />]
   // A round of its own for each match, so nothing said last time hangs about.
   const key = e.step + e.round
   switch (e.step) {
@@ -51,7 +66,7 @@ function screenFor(e: Evening): [key: string, screen: ReactNode, bare?: boolean]
     case 'draw':
       return [key, <Draw key={key} />, true]
     case 'ready':
-      return [key, <Ready key={key} />]
+      return [key, <Ready key={key} />, true]
     case 'score':
       return [key, <Score key={key} />, true]
     case 'moments':
@@ -61,13 +76,24 @@ function screenFor(e: Evening): [key: string, screen: ReactNode, bare?: boolean]
   }
 }
 
+/** 18:42 on both phones. */
+export const Status = () => (
+  <div className="rw-m-status" aria-hidden="true">
+    <span>18:42</span>
+    <Wifi size={18} strokeWidth={2.8} />
+    <i />
+  </div>
+)
+
 /** Frame a shot in the room between the words and the sheet. */
 function frame(phone: HTMLElement, shot: Shot, [w, h]: readonly [number, number]): View {
-  const { w: across, tall, lit, talk, ...rest } = shot
+  const { w: across, tall, lit, talk, aside, ...rest } = shot
   const { el = 0.62, az = 1.5708 } = shot
   const words = phone.querySelector<HTMLElement>('.rw-m-shout-words')
   const sheet = phone.querySelector<HTMLElement>('[data-sheet]')
   const beside = sheet && sheet.offsetLeft > w * 0.3
+  // The camera looks up and the court drops out of the picture.
+  if (aside && !beside) return { ...rest, az, el, w: across, y: 45 }
   const right = beside ? sheet.offsetLeft : w
   const end = sheet && !beside ? sheet.offsetTop : h
   // Room for a player's speech bubble, so it never sits on the title.
@@ -180,14 +206,23 @@ export function Phone({
             if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) inside.current = false
           }}
         >
-          {!full && (
-            <div className="rw-m-status" aria-hidden="true">
-              <span>6:12</span>
-              <i />
-            </div>
-          )}
+          {!full && <Status />}
           <div className="rw-m-bar">
-            <img src={`${sitePrefix}/racket-on-${dark ? 'dark' : 'light'}.svg`} alt="" />
+            {evening.feature ? (
+              <button
+                type="button"
+                className="rw-m-round"
+                aria-label={tr('Back')}
+                onClick={() => {
+                  pock(0.9)
+                  send({ type: 'tab', tab: evening.tab })
+                }}
+              >
+                <ChevronLeft size={23} strokeWidth={2.4} aria-hidden="true" />
+              </button>
+            ) : (
+              <img src={`${sitePrefix}/racket-on-${dark ? 'dark' : 'light'}.svg`} alt="" />
+            )}
             <button
               type="button"
               className="rw-m-where"
@@ -197,7 +232,8 @@ export function Phone({
               }}
             >
               <b>{tr('The Thursday Club')}</b>
-              <span>{evening.joined === 'own' ? ADDRESS : 'Padel Riot Cloud'}</span>
+              <ChevronDown size={18} strokeWidth={2.6} aria-hidden="true" />
+              {evening.joined === 'own' && <span>{ADDRESS}</span>}
               <span className="rw-sr">{tr('Change squad')}</span>
             </button>
             <button
@@ -216,6 +252,7 @@ export function Phone({
                 <VolumeX size={21} aria-hidden="true" />
               )}
             </button>
+            <Coin name="maya" size={38} />
             {onClose && (
               <button
                 type="button"
@@ -243,18 +280,19 @@ export function Phone({
           {screen}
           {!bare && (
             <nav className="rw-m-tabs" aria-label={tr('App')}>
-              {tabs().map(([tab, name, Icon]) => (
+              {tabs().map(([tab, Icon, name, short = name]) => (
                 <button
                   type="button"
                   key={tab}
+                  aria-label={short === name ? undefined : name}
                   aria-current={evening.tab === tab && !evening.connecting ? 'page' : undefined}
                   onClick={() => {
                     pock(1.1)
                     send({ type: 'tab', tab })
                   }}
                 >
-                  <Icon size={22} strokeWidth={2.4} aria-hidden="true" />
-                  <span>{name}</span>
+                  <Icon size={22} strokeWidth={2.2} aria-hidden="true" />
+                  <span>{short}</span>
                 </button>
               ))}
             </nav>

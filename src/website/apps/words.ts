@@ -1,7 +1,7 @@
 // Words and numbers the two phones share.
 import { locale, tr } from '../../language'
 import type { FeatureId } from '../kit'
-import { label, pairLabel, rate, type Name, type Pair, type Tally } from '../league'
+import { label, pairLabel, rate, standings, type Name, type Pair, type Tally } from '../league'
 import { lineText } from '../match'
 import { scoreList, type Banner, type Evening, type News } from './evening'
 
@@ -23,7 +23,7 @@ export const percentOf = (tally: Tally) =>
     maximumFractionDigits: 1,
   }).format(rate(tally) / 100)
 
-/** Finn's quick replies and what they earn him, for the shared chat. */
+/** Finn's quick replies and what they earn, for the shared chat. */
 export const FINN_LINES = ['I’m on the left.', 'Who’s bringing balls?', 'Can we play till ten?'] as const
 export const FINN_ANSWER_LINES = ['You’re really not.', 'You are.', 'You said that last time.'] as const
 /** After the match. The first two are Maya's, with the score in slot 0. */
@@ -72,7 +72,7 @@ export function bannerText(what: Banner['what']) {
   return tr('{0}: {1}', label(what.by), lineText(what))
 }
 
-/** The Everything tab. */
+/** The Matches tab: everything that happens round one. */
 export const menu = (): [id: FeatureId, name: string, note: string][] => [
   ['find-time', tr('Find a night'), tr('Who’s free, before you book')],
   ['chat', tr('Match chat'), tr('Lifts, balls and excuses')],
@@ -80,7 +80,21 @@ export const menu = (): [id: FeatureId, name: string, note: string][] => [
   ['teams', tr('Pick the pairs'), tr('Luck, close or your call')],
   ['picks', tr('Predictions'), tr('For whoever’s benched')],
   ['match-day', tr('Score card'), tr('Agree it, then send it')],
-  ['replay', tr('Season race'), tr('96 matches, 12 seconds')],
-  ['cup', tr('Cup and badges'), tr('And the spoon')],
-  ['numbers', tr('Who owns who'), tr('Any two of you, with or against')],
 ]
+
+/** Who's top, by how much, and whether to be smug about it. */
+export function topLine(record: Record<Name, Tally>): [title: string, sub: string] {
+  const [first, second] = standings(record)
+  const clear = rate(record[first]) - rate(record[second])
+  const gap = points(clear)
+  return [
+    first === 'maya'
+      ? tr('You’re top. Tell {0}.', label(second))
+      : clear < 1
+        ? tr('{0}’s top. Just.', label(first))
+        : tr('{0}’s top.', label(first)),
+    second === 'maya'
+      ? tr('{0} points clear of you. Win rate decides it.', gap)
+      : tr('{0} points clear of {1}. Win rate decides it.', gap, label(second)),
+  ]
+}

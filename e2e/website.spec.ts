@@ -451,6 +451,37 @@ test('Maya’s phone runs a match night, full screen on a real one, and Back clo
     await opener.click()
     await expect(app.getByRole('button', { name: 'Draw the teams' })).toBeVisible()
   }
+  const title = app.getByRole('heading', { level: 3 })
+  await expect(title).toHaveText('Four in.')
+  await app.getByRole('button', { name: 'Draw the teams' }).click()
+  await expect(title).toHaveText(/^You’re with (Finn|Jay|Zoe)\.$/)
+  await app.getByRole('button', { name: 'We’ve played. Add the score' }).click()
+  await app.getByRole('button', { name: 'That’s the score' }).click()
+  await expect(title).toHaveText('You won.')
+  // A tap moves the celebration on.
+  const tell = app.getByRole('button', { name: 'Tell the group' })
+  const next = app.getByRole('button', { name: 'Next', exact: true })
+  await expect(async () => {
+    if (await next.isVisible()) await next.click({ timeout: 500 })
+    await expect(tell).toBeVisible({ timeout: 100 })
+  }).toPass()
+  await tell.click()
+  await expect(title).toHaveText('Sent')
+  // Five tabs, and each one goes somewhere.
+  const tabs = app.getByRole('navigation').getByRole('button')
+  await expect(tabs).toHaveText(['Home', 'Matches', 'Cup', 'Stats', 'Squad'])
+  for (const [name, words] of [
+    ['Matches', 'Pick one and have a go.'],
+    ['Cup', 'One more for the Cup'],
+    ['Stats', /top/],
+    ['Squad', 'The Thursday Club'],
+    ['Home', 'Sent'],
+  ] as const) {
+    const tab = tabs.filter({ hasText: name })
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-current', 'page')
+    await expect(title).toHaveText(words)
+  }
   expect(errors).toEqual([])
 })
 
