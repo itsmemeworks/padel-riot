@@ -3961,7 +3961,7 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
               ? t('Cup night’s moved.')
               : is === 'friendly'
                 ? t('A friendly. You in?')
-                : t('A Cup night. You in?')
+                : t('The court’s booked. You in?')
           }
         />
       }
@@ -3976,7 +3976,7 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
             ? t('Move it, keep the teams')
             : is === 'friendly'
               ? t('Play it as a friendly')
-              : t('Add the Cup night')}
+              : t('Add a Cup night')}
         </Btn>
       }
     >
@@ -3995,7 +3995,7 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
               ? t(
                   'Everybody plays four Cup matches. With this line-up Maya would play five and Max wouldn’t get to four.',
                 )
-              : t('Everybody plays four. The draw makes sure of it, so just add the court.')}
+              : t('It counts towards the Cup when the four are picked.')}
         </p>
       </div>
       <Panel gap={10}>
@@ -4968,9 +4968,8 @@ function Import({
         <div className="stage">
           <h1 className="scene">{t('Six more for the record.')}</h1>
           <p className="lead">
-            {t(
-              '102 matches now, back to 10 January 2026. Past Cups and whose turn it is to rest haven’t changed.',
-            )}
+            {t('{0} matches now, back to {1}.', 102, '10 January 2026')}{' '}
+            {t('Past Cups stay as they were. The rest order may change.')}
           </p>
         </div>
         <Panel style={{ maxWidth: 720 }}>
@@ -5680,7 +5679,7 @@ export default {
       render: (p) => <CupNight {...p} />,
       why: 'Shows how many of their four each person has played, so the organiser can see why a line-up counts or doesn’t.',
       build: {
-        all: 'Organiser only. Moving a Cup night keeps its draw. If the four would break the equal count, offer friendly or a different four.',
+        all: 'The organiser sees the shortcut. Book as usual on one court. It counts only when an eligible four is picked for the Cup. The organiser, booker or anyone who is in can do that. Only the organiser can move a Cup night. Moving it keeps its draw. If the four would break the equal count, offer friendly or a different four.',
         web: 'CupDecisions.tsx and Booking.tsx.',
       },
     },
@@ -5731,7 +5730,7 @@ export default {
       render: (p) => <Import {...p} />,
       why: 'Problems are fixed on the row they’re on. Before, one bad score meant editing the text and starting again.',
       build: {
-        all: 'Up to 100 rows. Nothing is saved until the last button. A repeat is skipped and shown. Coverage is a count, never names.',
+        all: 'Up to 100 rows. Nothing is saved until the last button. A repeat is skipped and shown. Imports can affect the rest order, never past Cups. Show a coverage count only where supplied, never expose individual passes.',
         web: 'HistoryPage in Booking.tsx, with shared/csv.ts. New: return every row error at once with its row number, and offer the closest nickname.',
       },
     },
@@ -6008,7 +6007,7 @@ export default {
         {
           screen: 'nights/cup',
           state: 'new',
-          does: 'Sees who has most left to play, then adds the court',
+          does: 'Checks who has places left and adds the court. It counts when the four are picked.',
         },
         { screen: 'match/new', state: 'saved', does: 'Everyone’s asked' },
       ],

@@ -80,7 +80,12 @@
     "Who’s free?": "¿Quién puede?",
     "You’ll need eight yeses to pick teams": "Necesitáis ocho síes para formar los equipos",
     "Change the place, court or link. Everyone’s replies stay.": "Cambia el club, la pista o el enlace. Se conservan las respuestas.",
-    "Playtomic link": "Enlace de Playtomic"
+    "Playtomic link": "Enlace de Playtomic",
+    "Add a Cup night": "Añadir una jornada de Copa",
+    "It counts towards the Cup when the four are picked.": "Cuenta para la Copa cuando se elige a los cuatro.",
+    "Past Cups stay as they were. The rest order may change.": "Las Copas anteriores no cambian. Los turnos de descanso pueden cambiar.",
+    "{0} matches now, back to {1}.": "Ya hay {0} partidos desde el {1}.",
+    "The court’s booked. You in?": "Pista reservada. ¿Te apuntas?"
   },
   "it": {
     "Three in. One more.": "Siamo in tre. Ne manca uno.",
@@ -163,7 +168,12 @@
     "Who’s free?": "Chi è disponibile?",
     "You’ll need eight yeses to pick teams": "Servono otto sì per fare le squadre",
     "Change the place, court or link. Everyone’s replies stay.": "Cambia luogo, campo o link. Le risposte restano.",
-    "Playtomic link": "Link Playtomic"
+    "Playtomic link": "Link Playtomic",
+    "Add a Cup night": "Aggiungi una serata di Coppa",
+    "It counts towards the Cup when the four are picked.": "Conta per la Coppa quando si scelgono i quattro.",
+    "Past Cups stay as they were. The rest order may change.": "Le Coppe passate non cambiano. I turni di riposo potrebbero cambiare.",
+    "{0} matches now, back to {1}.": "Ora ci sono {0} partite, dal {1}.",
+    "The court’s booked. You in?": "Campo prenotato. Ci sei?"
   },
   "fr": {
     "Three in. One more.": "Déjà trois. Il en manque un.",
@@ -246,7 +256,12 @@
     "Who’s free?": "Qui est dispo ?",
     "You’ll need eight yeses to pick teams": "Il faut huit oui pour former les équipes",
     "Change the place, court or link. Everyone’s replies stay.": "Modifie le lieu, le terrain ou le lien. Les réponses restent.",
-    "Playtomic link": "Lien Playtomic"
+    "Playtomic link": "Lien Playtomic",
+    "Add a Cup night": "Ajouter une soirée de Coupe",
+    "It counts towards the Cup when the four are picked.": "Le match compte pour la Coupe une fois les quatre choisis.",
+    "Past Cups stay as they were. The rest order may change.": "Les Coupes passées ne changent pas. L’ordre des repos peut changer.",
+    "{0} matches now, back to {1}.": "Il y a désormais {0} matchs depuis le {1}.",
+    "The court’s booked. You in?": "Piste réservée. Tu viens ?"
   },
   "pt": {
     "Three in. One more.": "Já são três. Falta uma pessoa.",
@@ -329,7 +344,12 @@
     "Who’s free?": "Quem pode?",
     "You’ll need eight yeses to pick teams": "Precisam de oito confirmações para formar equipas",
     "Change the place, court or link. Everyone’s replies stay.": "Altera o local, o campo ou a ligação. As respostas mantêm-se.",
-    "Playtomic link": "Ligação Playtomic"
+    "Playtomic link": "Ligação Playtomic",
+    "Add a Cup night": "Adicionar uma noite de Taça",
+    "It counts towards the Cup when the four are picked.": "Conta para a Taça quando os quatro forem escolhidos.",
+    "Past Cups stay as they were. The rest order may change.": "As Taças anteriores ficam como estão. A ordem das folgas pode mudar.",
+    "{0} matches now, back to {1}.": "Agora são {0} jogos desde {1}.",
+    "The court’s booked. You in?": "Campo reservado. Alinhas?"
   },
   "nl": {
     "Three in. One more.": "Drie doen mee. Nog één.",
@@ -412,7 +432,12 @@
     "Who’s free?": "Wie kan er?",
     "You’ll need eight yeses to pick teams": "Je hebt acht toezeggingen nodig om teams te kiezen",
     "Change the place, court or link. Everyone’s replies stay.": "Wijzig de locatie, baan of link. Alle reacties blijven staan.",
-    "Playtomic link": "Playtomic-link"
+    "Playtomic link": "Playtomic-link",
+    "Add a Cup night": "Bekeravond toevoegen",
+    "It counts towards the Cup when the four are picked.": "De wedstrijd telt voor de beker zodra de vier zijn gekozen.",
+    "Past Cups stay as they were. The rest order may change.": "Eerdere bekers blijven zoals ze waren. De rustvolgorde kan veranderen.",
+    "{0} matches now, back to {1}.": "Nu {0} wedstrijden sinds {1}.",
+    "The court’s booked. You in?": "Baan geboekt. Doe je mee?"
   },
   "de": {
     "Three in. One more.": "Drei sind dabei. Eine Person fehlt.",
@@ -495,7 +520,12 @@
     "Who’s free?": "Wer hat Zeit?",
     "You’ll need eight yeses to pick teams": "Für die Teamwahl braucht ihr acht Zusagen",
     "Change the place, court or link. Everyone’s replies stay.": "Ort, Platz oder Link ändern. Alle Antworten bleiben erhalten.",
-    "Playtomic link": "Playtomic-Link"
+    "Playtomic link": "Playtomic-Link",
+    "Add a Cup night": "Pokalabend hinzufügen",
+    "It counts towards the Cup when the four are picked.": "Das Spiel zählt für den Pokal, sobald die vier feststehen.",
+    "Past Cups stay as they were. The rest order may change.": "Frühere Pokale bleiben unverändert. Die Pausenfolge kann sich ändern.",
+    "{0} matches now, back to {1}.": "Jetzt {0} Spiele seit dem {1}.",
+    "The court’s booked. You in?": "Platz gebucht. Bist du dabei?"
   },
   "sv": {
     "Three in. One more.": "Tre är med. En till.",
@@ -578,7 +608,12 @@
     "Who’s free?": "Vem kan?",
     "You’ll need eight yeses to pick teams": "Ni behöver åtta ja för att välja lag",
     "Change the place, court or link. Everyone’s replies stay.": "Ändra plats, bana eller länk. Allas svar finns kvar.",
-    "Playtomic link": "Playtomic-länk"
+    "Playtomic link": "Playtomic-länk",
+    "Add a Cup night": "Lägg till en cupkväll",
+    "It counts towards the Cup when the four are picked.": "Matchen räknas i cupen när de fyra har valts.",
+    "Past Cups stay as they were. The rest order may change.": "Tidigare cuper ändras inte. Turordningen för vila kan ändras.",
+    "{0} matches now, back to {1}.": "Nu {0} matcher sedan {1}.",
+    "The court’s booked. You in?": "Banan är bokad. Är du med?"
   },
   "da": {
     "Three in. One more.": "Tre er med. Én til.",
@@ -661,7 +696,12 @@
     "Who’s free?": "Hvem kan?",
     "You’ll need eight yeses to pick teams": "I skal have otte ja for at vælge hold",
     "Change the place, court or link. Everyone’s replies stay.": "Skift sted, bane eller link. Alle svar bevares.",
-    "Playtomic link": "Playtomic-link"
+    "Playtomic link": "Playtomic-link",
+    "Add a Cup night": "Tilføj en pokalaften",
+    "It counts towards the Cup when the four are picked.": "Kampen tæller i pokalen, når de fire er valgt.",
+    "Past Cups stay as they were. The rest order may change.": "Tidligere pokaler ændres ikke. Rækkefølgen for pauser kan ændre sig.",
+    "{0} matches now, back to {1}.": "Nu {0} kampe siden {1}.",
+    "The court’s booked. You in?": "Banen er booket. Er du med?"
   },
   "fi": {
     "Three in. One more.": "Kolme mukana. Yksi puuttuu.",
@@ -744,6 +784,11 @@
     "Who’s free?": "Kuka pääsee?",
     "You’ll need eight yeses to pick teams": "Joukkueiden valintaan tarvitaan kahdeksan kyllä-vastausta",
     "Change the place, court or link. Everyone’s replies stay.": "Vaihda paikka, kenttä tai linkki. Kaikki vastaukset säilyvät.",
-    "Playtomic link": "Playtomic-linkki"
+    "Playtomic link": "Playtomic-linkki",
+    "Add a Cup night": "Lisää cup-ilta",
+    "It counts towards the Cup when the four are picked.": "Ottelu lasketaan cupiin, kun nelikko on valittu.",
+    "Past Cups stay as they were. The rest order may change.": "Aiemmat cupit säilyvät ennallaan. Lepovuorojen järjestys voi muuttua.",
+    "{0} matches now, back to {1}.": "Nyt {0} ottelua alkaen {1}.",
+    "The court’s booked. You in?": "Kenttä varattu. Tuletko mukaan?"
   }
 }

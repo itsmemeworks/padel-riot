@@ -399,7 +399,7 @@ When it doesn’t go to plan:
 
 Maya. A court for the Winter Cup.
 
-1. Sees who has most left to play, then adds the court. [Add a Cup night](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=new)
+1. Checks who has places left and adds the court. It counts when the four are picked. [Add a Cup night](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=new)
 2. Everyone’s asked. [Add a booking](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=saved)
 
 When it doesn’t go to plan:

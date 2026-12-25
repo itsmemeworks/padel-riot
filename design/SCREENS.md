@@ -746,7 +746,7 @@ Shows how many of their four each person has played, so the organiser can see wh
 
 States: [A new one](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=new), [Moving one](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=move), [It can’t count](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=friendly).
 
-**Everywhere.** Organiser only. Moving a Cup night keeps its draw. If the four would break the equal count, offer friendly or a different four.
+**Everywhere.** The organiser sees the shortcut. Book as usual on one court. It counts only when an eligible four is picked for the Cup. The organiser, booker or anyone who is in can do that. Only the organiser can move a Cup night. Moving it keeps its draw. If the four would break the equal count, offer friendly or a different four.
 
 **Web.** CupDecisions.tsx and Booking.tsx.
 
@@ -782,7 +782,7 @@ Problems are fixed on the row they’re on. Before, one bad score meant editing 
 
 States: [Start](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fimport?state=start), [Two to fix](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fimport?state=check), [Ready](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fimport?state=ready), [Wrong kind of file](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fimport?state=unreadable), [Passes missing](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fimport?state=cover), [Done](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fimport?state=done).
 
-**Everywhere.** Up to 100 rows. Nothing is saved until the last button. A repeat is skipped and shown. Coverage is a count, never names.
+**Everywhere.** Up to 100 rows. Nothing is saved until the last button. A repeat is skipped and shown. Imports can affect the rest order, never past Cups. Show a coverage count only where supplied, never expose individual passes.
 
 **Web.** HistoryPage in Booking.tsx, with shared/csv.ts. New: return every row error at once with its row number, and offer the closest nickname.
 
