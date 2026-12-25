@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { tr } from '../../language'
 import { sitePrefix } from '../../edition'
 import { playApp } from '../apps/play'
@@ -7,9 +7,8 @@ import { useLive } from '../director'
 import { capitals } from '../features/words'
 import { CHALK, LIME, useRun, useWorld } from '../kit'
 import { label, pairLabel, type Name, type Pair } from '../league'
-import { useStartLink } from '../squad'
 import type { Places } from '../world/types'
-import { NameSquad } from './NameSquad'
+import { askForName } from './NameSquad'
 import { Scene } from './Scene'
 
 const US: Pair = ['maya', 'ruby']
@@ -30,10 +29,10 @@ const news = (beat: number) =>
     tr('6–4. {0} goes top.', label('maya')),
   ][beat]
 
-export function PlayApp({ className = 'rw-btn soft' }: { className?: string }) {
+export function PlayApp({ soft = true }: { soft?: boolean }) {
   return (
     <a
-      className={className}
+      className={'rw-btn' + (soft ? ' soft' : '')}
       href="#apps"
       onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -45,9 +44,18 @@ export function PlayApp({ className = 'rw-btn soft' }: { className?: string }) {
     </a>
   )
 }
+/** Every one of these leads to naming your squad, which is where Cloud takes over. */
 export function StartFree({ className = '' }: { className?: string }) {
   return (
-    <a className={'rw-btn new-squad ' + className} href={useStartLink()} rel="noreferrer">
+    <a
+      className={'rw-btn new-squad ' + className}
+      href="#hosting"
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        // Already there: the page has nowhere to go, so go to the field.
+        if (askForName()) event.preventDefault()
+      }}
+    >
       {tr('Start free')}
     </a>
   )
@@ -58,18 +66,8 @@ export function Hero() {
   const world = useWorld()
   const run = useRun()
   const [beat, setBeat] = useState(0)
-  /** Someone is naming their squad, so it's their court now. */
-  const [named, setNamed] = useState(false)
-  const take = useCallback(
-    (on: boolean) => {
-      // At once: another step of the show would put its players on top of the name.
-      if (on) run.stop()
-      setNamed(on)
-    },
-    [run],
-  )
   useEffect(() => {
-    if (!live || named) return
+    if (!live) return
     if (world.still) {
       world.stand(foursome(US, THEM))
       world.paint('6', '4', LIME, CHALK)
@@ -124,7 +122,7 @@ export function Hero() {
     }
     run.later(night, 0)
     return run.stop
-  }, [live, named, world, run])
+  }, [live, world, run])
   return (
     <Scene id="top" className="rw-hero">
       <div className="rw-copy">
@@ -132,17 +130,17 @@ export function Hero() {
           <span>{tr('Your own')}</span> <span>{tr('padel league.')}</span>
         </h1>
         <p>{tr('The app that gets your mates on court, draws the teams and keeps score.')}</p>
-        <NameSquad live={live} taken={take} />
-        <PlayApp className="rw-link" />
+        <div className="rw-row">
+          <StartFree />
+          <PlayApp />
+        </div>
       </div>
-      {!named && (
-        <p className="rw-news" aria-hidden="true">
-          <span key={beat}>
-            <img src={sitePrefix + '/racket-on-dark.svg'} alt="" />
-            {news(beat)}
-          </span>
-        </p>
-      )}
+      <p className="rw-news" aria-hidden="true">
+        <span key={beat}>
+          <img src={sitePrefix + '/racket-on-dark.svg'} alt="" />
+          {news(beat)}
+        </span>
+      </p>
     </Scene>
   )
 }

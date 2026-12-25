@@ -1,64 +1,62 @@
 // The way in: type your squad's name, see it across the court, carry on in Cloud.
 import { Pencil } from 'lucide-react'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { cloudSite } from '../../../shared/source'
 import { tr } from '../../language'
+import { hostedLink } from '../../siteSamples'
 import { director } from '../director'
 import { CHALK, LIME, useRun, useWorld } from '../kit'
 import { NAMES } from '../league'
-import { nameSquad, useSquad, useStartLink } from '../squad'
 import type { Places } from '../world/types'
 
 /** Everyone along the back glass, waiting to see what you call it. */
 const lineUp = (rim = CHALK): Places =>
   Object.fromEntries(NAMES.map((n, i) => [n, [-7.6, 8.4 - i * 2.4, 0, rim, 0.8]]))
 
-/**
- * `live` while the scene around it has the court. `on` once the name should be
- * across it: the hero keeps its own show going until someone starts typing.
- */
-export function NameSquad({
-  live,
-  always = false,
-  taken,
-}: {
-  live: boolean
-  always?: boolean
-  taken?: (on: boolean) => void
-}) {
+/** Kept for as long as the tab is open, so a look at the other way doesn't lose it. */
+let kept = ''
+let asked = false
+/** Someone pressed Start free. True when the field was right there to go to. */
+export function askForName() {
+  asked = director.at() !== 'hosting'
+  if (!asked) document.querySelector<HTMLInputElement>('.rw-name input')?.focus()
+  return !asked
+}
+
+export function NameSquad({ live }: { live: boolean }) {
   const world = useWorld()
   const run = useRun()
-  const squad = useSquad()
-  const to = useStartLink()
+  const [squad, setSquad] = useState(() => kept)
   const [typing, type] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
   const start = useRef<HTMLAnchorElement>(null)
   const name = squad.trim()
-  const on = live && (always || typing || !!name)
-  useEffect(() => taken?.(on), [taken, on])
+  const to = hostedLink(cloudSite, 'create', name)
   useEffect(() => {
-    if (!on) return
-    world.play(null)
-    world.paint(null, null)
-    for (const n of NAMES) world.hold(n, false)
+    if (!live) return
     world.stand(lineUp(), false)
-    director.naming(true)
-    return () => {
-      run.stop()
-      world.sign(null)
-      director.naming(false)
-    }
-  }, [on, world, run])
+    // Ready to type, unless that would throw a keyboard over the offer.
+    if (asked && matchMedia('(pointer: fine)').matches) field.current?.focus({ preventScroll: true })
+    asked = false
+    return run.stop
+  }, [live, world, run])
   useEffect(() => {
-    if (on) world.sign((name || tr('Your name here')).toLocaleUpperCase(), name ? LIME : undefined)
-  }, [on, world, name])
+    director.typing(typing)
+    return () => director.typing(false)
+  }, [typing])
+  useEffect(() => {
+    if (live) world.sign((name || tr('Your name here')).toLocaleUpperCase(), name ? LIME : undefined)
+  }, [live, world, name])
 
   function edit(next: string) {
     // One of them jumps for every letter, along the line and back to the start.
-    if (on && next.length > squad.length) world.jump(NAMES[(next.length - 1) % NAMES.length], 8)
-    nameSquad(next)
+    if (live && next.length > squad.length) world.jump(NAMES[(next.length - 1) % NAMES.length], 8)
+    kept = next
+    setSquad(next)
   }
   /** A moment to enjoy it, then straight on. */
   function go(event: MouseEvent<HTMLAnchorElement>) {
-    if (!on || !name || world.still) return
+    if (!live || !name || world.still) return
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     world.stand(lineUp(LIME), false)
@@ -79,6 +77,7 @@ export function NameSquad({
       <label>
         <Pencil size={20} aria-hidden="true" />
         <input
+          ref={field}
           maxLength={42}
           aria-label={tr('Squad name')}
           placeholder={tr('Name your squad')}

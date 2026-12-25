@@ -106,11 +106,10 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(page).toHaveTitle('Padel Riot · Your own padel league')
   await expect(page.locator('a[href="#app"],a[href="#create"]')).toHaveCount(0)
   const nav = page.locator('.public-nav')
-  await expect(nav.locator('.rw-start')).toHaveAttribute('href', 'https://cloud.padelriot.app/#create')
-  await expect(page.locator('[data-scene=top] .new-squad')).toHaveAttribute(
-    'href',
-    'https://cloud.padelriot.app/#create',
-  )
+  // Every Start free leads to naming your squad, and that one leads to Cloud.
+  await expect(nav.locator('.rw-start')).toHaveAttribute('href', '#hosting')
+  await expect(page.locator('[data-scene=top] .new-squad')).toHaveAttribute('href', '#hosting')
+  await expect(page.locator('[data-scene=faq] .new-squad')).toHaveAttribute('href', '#hosting')
   const menu = nav.getByRole('button', { name: 'Navigation' })
   const small = await menu.isVisible()
   if (small) await menu.click()
@@ -226,26 +225,34 @@ test('naming a squad is the way in, and the name goes along to Cloud', async ({ 
   const errors = await staticSite(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(website)
-  const top = page.locator('[data-scene=top]')
-  const start = top.getByRole('link', { name: 'Start free' })
+  await page.locator('[data-scene=top]').getByRole('link', { name: 'Start free' }).click()
+  await expect(page).toHaveURL(website + '#hosting')
+  const offer = page.locator('[data-scene=hosting]')
+  const start = offer.getByRole('link', { name: 'Start free' })
+  const name = offer.getByLabel('Squad name')
+  await expect(name).toBeInViewport()
+  // Ready to type with a real keyboard. A phone's would cover the offer, so it waits for a tap.
+  if (await page.evaluate(() => matchMedia('(pointer: fine)').matches)) await expect(name).toBeFocused()
+  else await expect(name).not.toBeFocused()
+  // Pressed again from the bar, it goes to the field.
+  await name.blur()
+  await page.locator('.public-nav .rw-start').click()
+  await expect(name).toBeFocused()
   const cloud = 'https://cloud.padelriot.app/'
   await expect(start).toHaveAttribute('href', cloud + '#create')
-  const name = top.getByLabel('Squad name')
   await name.fill('  Nets & Lobs ')
   const named = cloud + '?squad=Nets%20%26%20Lobs#create'
   await expect(start).toHaveAttribute('href', named)
   await expect(start).toBeInViewport()
   // A keyboard covers half a phone, so the headline makes way for the court.
-  if (page.viewportSize()!.width > 900) await expect(top.locator('h1')).toBeVisible()
-  else await expect(top.locator('h1')).toBeHidden()
+  if (page.viewportSize()!.width > 900) await expect(offer.locator('h2')).toBeVisible()
+  else await expect(offer.locator('h2')).toBeHidden()
   await name.blur()
-  await expect(top.locator('h1')).toBeVisible()
-  // Every other Start free has it too, including after a look at the hard way.
-  await expect(page.locator('.public-nav .rw-start')).toHaveAttribute('href', named)
+  await expect(offer.locator('h2')).toBeVisible()
+  // The name is still there after a look at the hard way.
   await page.goto(website + '#install')
   await page.getByRole('banner').getByRole('link', { name: 'Let us run it' }).click()
   await expect(page).toHaveURL(website + '#hosting')
-  const offer = page.locator('[data-scene=hosting]')
   await expect(offer).toBeInViewport()
   await expect(offer.getByLabel('Squad name')).toHaveValue('  Nets & Lobs ')
   expect(
@@ -487,7 +494,7 @@ test('Spanish previews work without JavaScript and the playable demo only loads 
   })
   await page.goto(website + 'es/')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', website + 'es/')
-  await expect(page.locator('[data-scene=top] .new-squad')).toHaveAttribute(
+  await expect(page.locator('[data-scene=hosting] .new-squad')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=es#create',
   )

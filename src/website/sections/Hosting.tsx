@@ -11,7 +11,7 @@ export function Hosting() {
     <Scene id="hosting">
       <div className="rw-copy">
         <Title id="hosting" text={terms.offer()} em={5} />
-        <NameSquad live={useLive('hosting')} always />
+        <NameSquad live={useLive('hosting')} />
         <div className="rw-offer">
           <p>{terms.after()}</p>
           <ul>

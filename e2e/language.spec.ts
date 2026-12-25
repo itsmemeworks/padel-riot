@@ -51,10 +51,6 @@ test('the public website, setup and demo share a language without losing the set
     'href',
     'https://cloud.padelriot.app/?lang=es#create',
   )
-  await expect(page.locator('[data-scene=top] .new-squad')).toHaveAttribute(
-    'href',
-    'https://cloud.padelriot.app/?lang=es#create',
-  )
   await expect(page.locator('.public-nav .app-link').first()).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=es',
@@ -65,7 +61,7 @@ test('the public website, setup and demo share a language without losing the set
     'href',
     'https://cloud.padelriot.app/?lang=en',
   )
-  await expect(page.locator('[data-scene=top] .new-squad')).toHaveAttribute(
+  await expect(page.locator('[data-scene=hosting] .new-squad')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=en#create',
   )
