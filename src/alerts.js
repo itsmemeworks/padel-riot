@@ -48,7 +48,7 @@ const shell = [
   '/wordmark-line-on-light.svg',
   '/racket-on-dark.svg',
   '/racket-on-light.svg',
-  '/logo.svg',
+  '/favicon.svg',
   '/riot.webmanifest',
   ...files,
 ]

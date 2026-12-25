@@ -20,7 +20,7 @@ if (process.argv.includes('--website')) {
   const files = {
     '/ball.webp': inline('ball.webp', 'image/webp'),
     '/club.webp': inline('club.webp', 'image/webp'),
-    '/logo.svg': inline('logo.svg', 'image/svg+xml'),
+    '/favicon.svg': inline('favicon.svg', 'image/svg+xml'),
     '/racket-on-dark.svg': inline('racket-on-dark.svg', 'image/svg+xml'),
     '/racket-on-light.svg': inline('racket-on-light.svg', 'image/svg+xml'),
     '/wordmark-line-on-dark.svg': inline('wordmark-line-on-dark.svg', 'image/svg+xml'),
@@ -133,7 +133,7 @@ ${metadata}
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-${hash}'; img-src data: blob:; media-src blob:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="${paint.launch}">
 <title>${title}</title>
-<link rel="icon" href="${files['/logo.svg']}">
+<link rel="icon" href="${files['/favicon.svg']}">
 <style>${css}</style>
 </head>
 <body><div id="root"></div><noscript>Open this demo in a browser with JavaScript enabled.</noscript>

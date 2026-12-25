@@ -1,10 +1,14 @@
-import { paint } from '../src/design'
+import { SKIES } from '../src/website/scenes'
 import { build } from 'vite'
 import { version } from '../shared/release.js'
 import { readFileSync, writeFileSync, copyFileSync, mkdirSync, rmSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
+import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
+import { pagePath, siteLanguages, type SiteLanguage } from '../shared/pages'
 import { website, sourceForBuild, deployForBuild, upstream } from '../shared/source.js'
+import { assistantNotes, structuredData } from './riot-facts'
+import type { Page } from './riot-home'
 
 const prefix = process.argv.includes('--pages') ? '/padel-riot' : ''
 const definitions = {
@@ -16,6 +20,8 @@ const definitions = {
   __RIOT_DEPLOY_URL__: JSON.stringify(deployForBuild()),
   'process.env.NODE_ENV': '"production"',
 }
+/** Where this copy of the site keeps its pictures. */
+const home = prefix ? 'https://itsmemeworks.github.io' + prefix + '/' : website
 const options = {
   configFile: false as const,
   envFile: false as const,
@@ -26,26 +32,23 @@ const options = {
   // invite-only imports at those same modules so no orphan files are emitted.
   resolve: { alias: [{ find: /\.json\?invite(?:&.*)?$/, replacement: '.json' }] },
 }
-const copy = {
-  en: {
-    lang: 'en-GB',
-    region: 'en_GB',
-    path: '',
-    title: 'Padel Riot · Your own padel league',
-    description:
-      'The app that gets your mates on court, draws the teams and keeps score. First month free, no card needed.',
-    alt: 'Maya and Ruby play Liv and Zoe on a padel court.',
-  },
-  es: {
-    lang: 'es',
-    region: 'es_ES',
-    path: 'es/',
-    title: 'Padel Riot · Tu propia liga de pádel',
-    description:
-      'La app que junta a tu grupo en la pista, sortea las parejas y lleva el marcador. Primer mes gratis, sin tarjeta.',
-    alt: 'Maya y Ruby juegan contra Liv y Zoe en una pista de pádel.',
-  },
+/** What the browser and the link previews call each language. */
+const tags: Record<SiteLanguage, [lang: string, region: string]> = {
+  en: ['en-GB', 'en_GB'],
+  es: ['es', 'es_ES'],
+  it: ['it', 'it_IT'],
+  fr: ['fr', 'fr_FR'],
+  pt: ['pt', 'pt_PT'],
+  nl: ['nl', 'nl_NL'],
+  de: ['de', 'de_DE'],
+  sv: ['sv', 'sv_SE'],
+  da: ['da', 'da_DK'],
+  fi: ['fi', 'fi_FI'],
 }
+const alternates = siteLanguages
+  .map((code) => `<link rel="alternate" hreflang="${code}" href="${website}${pagePath(code)}">`)
+  .concat(`<link rel="alternate" hreflang="x-default" href="${website}">`)
+  .join('\n')
 export async function buildSite() {
   const root = resolve(prefix ? 'build/pages' : 'build/website')
   const tmp = resolve('build/riot-render')
@@ -55,8 +58,10 @@ export async function buildSite() {
     ...options,
     build: { ssr: resolve('scripts/riot-home.tsx'), outDir: tmp, emptyOutDir: true },
   })
-  const { render } = await import(pathToFileURL(resolve(tmp, 'riot-home.js')).href)
-  const content = { en: render('en'), es: render('es') }
+  const { render }: { render: (lang: SiteLanguage) => Page } = await import(
+    pathToFileURL(resolve(tmp, 'riot-home.js')).href
+  )
+  const pages = siteLanguages.map((lang) => [lang, render(lang)] as const)
   rmSync(tmp, { recursive: true, force: true })
   const result = await build({
     ...options,
@@ -99,6 +104,11 @@ export async function buildSite() {
   }
   for (const file of [
     'logo.svg',
+    'favicon.svg',
+    'favicon.ico',
+    'touch.png',
+    'icon-192.png',
+    'icon-512.png',
     'racket-on-dark.svg',
     'racket-on-light.svg',
     'wordmark-line-on-dark.svg',
@@ -132,15 +142,26 @@ export async function buildSite() {
     .join('\n\n')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
-  for (const locale of ['en', 'es'] as const) {
+  for (const [locale, page] of pages) {
     // Start the download in the head, but let the browser resolve :target
     // before the module arrives. Every scene can already be read, even on a
     // slow connection. The root precedes the script, and the script brings the
     // 3D court in later, once the page is idle.
-    const { path, lang, region, title, description, alt } = copy[locale]
+    const path = pagePath(locale)
+    const [lang, region] = tags[locale]
+    const { title, description, alt } = page
     const address = website + path
-    const cover = 'share-' + locale + '.jpg'
-    copyFileSync('docs/screens/' + cover, resolve(root, cover))
+    const picture = 'share-' + locale + '.jpg'
+    copyFileSync('docs/screens/' + picture, resolve(root, picture))
+    // Chat apps keep a picture for weeks. A new one gets a new address.
+    const cover =
+      home +
+      picture +
+      '?v=' +
+      createHash('sha256')
+        .update(readFileSync(resolve(root, picture)))
+        .digest('hex')
+        .slice(0, 8)
     const html = `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -151,32 +172,40 @@ export async function buildSite() {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'self'; img-src 'self' data: blob:; media-src blob:; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>${title}</title>
 <meta name="description" content="${description}">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="${address}">
-<link rel="alternate" hreflang="en" href="${website}">
-<link rel="alternate" hreflang="es" href="${website}es/">
-<link rel="alternate" hreflang="x-default" href="${website}">
+${alternates}
 <meta property="og:title" content="${title}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Padel Riot">
 <meta property="og:locale" content="${region}">
 <meta property="og:description" content="${description}">
 <meta property="og:url" content="${address}">
-<meta property="og:image" content="${website}${cover}">
+<meta property="og:image" content="${cover}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${alt}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="${website}${cover}">
-<meta name="theme-color" content="${paint.launch}">
-<link rel="icon" href="${prefix}/logo.svg">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${description}">
+<meta name="twitter:image:alt" content="${alt}">
+<meta name="twitter:image" content="${cover}">
+<meta name="theme-color" content="${SKIES.lime}">
+<meta name="application-name" content="Padel Riot">
+<meta name="apple-mobile-web-app-title" content="Padel Riot">
+<link rel="icon" href="${prefix}/favicon.ico" sizes="48x48">
+<link rel="icon" href="${prefix}/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="icon" href="${prefix}/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="${prefix}/touch.png">
 <link rel="preload" as="font" href="${prefix}/fonts/anton.woff2" type="font/woff2" crossorigin>
 <link rel="preload" as="font" href="${prefix}/fonts/variable-dm-sans.woff2" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="${prefix}/${entry.fileName}">
+<script type="application/ld+json">${structuredData(page, locale, lang, cover)}</script>
 <style>${css}</style>
 </head>
 <body>
-<div id="root">${content[locale]}</div>
+<div id="root">${page.html}</div>
 <script type="module" async src="${prefix}/${entry.fileName}"></script>
 <template id="notices"><pre>${notes}</pre></template>
 </body></html>`
@@ -184,4 +213,5 @@ export async function buildSite() {
     writeFileSync(resolve(root, path, 'index.html'), html)
     console.log(address, Buffer.byteLength(html), 'bytes')
   }
+  writeFileSync(resolve(root, 'llms.txt'), assistantNotes(pages[0][1], pages))
 }

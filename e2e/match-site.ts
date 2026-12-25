@@ -1,5 +1,6 @@
 import type { Page, Request } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
+import { pageLanguage } from '../shared/pages'
 import { website } from '../shared/source'
 
 // WebKit reports a canvas preview as an image request. Only accept a
@@ -19,12 +20,12 @@ export async function staticSite(page: Page) {
     const req = r.request()
     const url = new URL(req.url())
     if (localCardImage(req, website)) return r.continue()
-    const document = url.pathname === '/' || url.pathname === '/es/'
+    const document = pageLanguage(url.pathname.slice(1)) !== undefined
     if (
       url.origin + '/' !== website ||
       req.method() !== 'GET' ||
       (!document &&
-        !/^\/(?:assets\/[\w.-]+\.js|fonts\/[\w.-]+\.woff2|(?:club|ball)\.webp|(?:logo|racket-on-(?:light|dark)|wordmark-line-on-(?:light|dark)|wordmark-stacked-on-dark)\.svg|share-(?:en|es)\.jpg)$/.test(
+        !/^\/(?:assets\/[\w.-]+\.js|fonts\/[\w.-]+\.woff2|(?:club|ball)\.webp|favicon\.ico|(?:favicon|logo|racket-on-(?:light|dark)|wordmark-line-on-(?:light|dark)|wordmark-stacked-on-dark)\.svg|(?:icon-192|touch)\.png|share-[a-z]{2}\.jpg)$/.test(
           url.pathname,
         )) ||
       (!document && url.search)
