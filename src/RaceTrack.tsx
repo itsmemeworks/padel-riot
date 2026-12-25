@@ -59,6 +59,7 @@ export function Scrub({
   label,
   winner,
   playLabel,
+  caption,
 }: {
   frame: ReturnType<typeof usePlayback>
   colours: string[]
@@ -66,9 +67,10 @@ export function Scrub({
   label: string
   winner?: string
   playLabel?: string
+  caption?: string
 }) {
   const { i, n, seek, play, run } = frame
-  const words = tr('Match {0} of {1}', i + 1, n)
+  const words = caption ?? tr('Match {0} of {1}', i + 1, n)
   const spans: { colour: string; total: number }[] = []
   for (const colour of colours) {
     const last = spans.at(-1)
@@ -110,8 +112,8 @@ export function Scrub({
         </span>
       </div>
       <div className="q-line spread">
-        <b>{pretty(game.day)}</b>
-        <span className="q-note">{words}</span>
+        <b>{caption ?? pretty(game.day)}</b>
+        <span className="q-note">{caption ? pretty(game.day) : words}</span>
       </div>
     </div>
   )

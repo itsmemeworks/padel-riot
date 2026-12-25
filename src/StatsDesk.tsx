@@ -132,6 +132,14 @@ export function StatsDesk({
 }
 
 // A page supplies its own two actions. Keep one header, including in a small split window.
+export function PageName({ children }: { children: ReactNode }) {
+  const [host, target] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    target(document.getElementById('screen-name'))
+    return () => target(null)
+  }, [])
+  return host && children ? createPortal(<span>{children}</span>, host) : null
+}
 export function HeaderTools({ children }: { children: ReactNode }) {
   const [host, target] = useState<HTMLElement | null>(null)
   useLayoutEffect(() => {
@@ -478,6 +486,18 @@ export function StatsPage({
   const root = view === 'top'
   return (
     <div className="questions" data-question={view}>
+      <PageName>
+        {!root && (
+          <button type="button" className="q-return" onClick={back}>
+            <ArrowLeft size={20} />
+            {view === 'pair'
+              ? tr('The two of you')
+              : view === 'teams'
+                ? tr('Pair against pair')
+                : (choices[view] ?? (() => tr('Stats')))()}
+          </button>
+        )}
+      </PageName>
       <HeaderTools>
         {share && !empty && (
           <button type="button" className="q-tool" aria-label={tr('Share')} onClick={() => set('share')}>
@@ -511,12 +531,6 @@ export function StatsPage({
           ]}
         />
       </HeaderTools>
-      {!root && (
-        <button type="button" className="q-return" onClick={back}>
-          <ArrowLeft size={20} />
-          {(choices[view] ?? (() => tr('Stats')))()}
-        </button>
-      )}
       <nav aria-label={tr('Questions')} className="q-nav">
         {Object.entries(choices).map(([k, text]) => (
           <button

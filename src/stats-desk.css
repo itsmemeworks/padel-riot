@@ -971,3 +971,38 @@
 .app.reduced :is(.lane, .lane-meter, .q-cards i) {
   transition: none;
 }
+
+#screen-name:empty,
+.app.club #screen-name:not(:empty) + .squad-top {
+  display: none;
+}
+#screen-name {
+  min-width: 0;
+  flex: 1;
+}
+.app.club #screen-name .q-return {
+  display: inline-flex;
+  font-size: var(--type-body);
+  font-weight: 800;
+  text-align: left;
+  padding: 0;
+}
+#screen-name .q-return svg {
+  box-sizing: content-box;
+  flex: 0 0 auto;
+  background: var(--panel);
+  padding: 12px;
+  border-radius: 50%;
+}
+.app .q-return:focus-visible {
+  outline-offset: 0;
+}
+@container riot (min-width:768px) {
+  .app.club .bounds:has(.screen-tools) .squad-top,
+  .app.club .bounds:has(.screen-tools) #screen-name {
+    display: none;
+  }
+  .app.club .bounds:has(.screen-tools) .head-tools {
+    margin-inline-start: auto;
+  }
+}

@@ -965,6 +965,7 @@ export default function Club(props: ClubProps) {
         <div inert={!!flying}>
           <header className="club-header">
             <div className="bounds">
+              <span id="screen-name" />
               <div className="squad-top">
                 <SquadMark label={g.name} style={g.style} href={'#' + base} />
                 <SquadLinks />

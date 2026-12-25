@@ -157,7 +157,15 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     case 'matches':
       return 'work'
     case 'stats':
-      return id === 'predictions' ? 'teams' : 'replies'
+      return ['teams', 'rivals'].includes(id)
+        ? 'five'
+        : ['pair', 'pairs'].includes(id)
+          ? 'teams'
+          : id === 'carry'
+            ? 'find'
+            : id === 'predictions'
+              ? 'teams'
+              : 'replies'
     case 'achievements':
     case 'wrapped':
       return 'agree'

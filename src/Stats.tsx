@@ -65,12 +65,33 @@ function Overview({ rows, games }: { rows: Line[]; games: Game[] }) {
 }
 import { StatsDesk } from './StatsDesk'
 import { LeagueRace } from './LeagueRace'
+import { Teams, Rivals } from './Meetings'
+import { PairStory, BestPairs, Carriers } from './PartnerStory'
 
 export function Stats({ tab, id }: { tab?: string; id?: string }) {
+  const { path } = useClub()
   if (!tab || tab === 'players')
     return (
       <StatsDesk>
         <LeagueRace />
+      </StatsDesk>
+    )
+  const Screen =
+    tab === 'rivals'
+      ? Rivals
+      : tab === 'pairs'
+        ? BestPairs
+        : tab === 'pair'
+          ? PairStory
+          : tab === 'teams'
+            ? Teams
+            : tab === 'carry'
+              ? Carriers
+              : undefined
+  if (Screen)
+    return (
+      <StatsDesk period={tab === 'teams' ? 'all' : undefined} official={tab === 'teams'}>
+        <Screen key={path} />
       </StatsDesk>
     )
   return <OldStats tab={tab === 'guess' ? 'picks' : tab} id={id} />
