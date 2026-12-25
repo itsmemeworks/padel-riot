@@ -6891,7 +6891,7 @@ export default {
         p?.before ? <Before is={p.before} /> : <CupTab key={JSON.stringify(p ?? {})} {...p} />,
       why: 'The tab tells you where you stand and what the next match does to it. On a tablet or a computer it’s a broadcast table: standings, title race and matches together, with three buttons that play out Thursday across all of it.',
       build: {
-        all: 'The headline comes from the table: leading, chasing, finished, out or not started. The balls are matches played out of the total. Each row shows its matches as marks: tall for a win, low for a loss, middle for a draw, a ring for still to play. Someone who hasn’t played has a dash and no rank. “Out” is written, not only faded, and only when the most they can reach is below the leader. A row that changes place slides there, 600 ms, spring; reduced motion swaps it at once. Before launch, show the trophy and one button, and three rules in plain words. Members get the pretend Cup, not a button that won’t work.',
+        all: 'The headline comes from the table: leading, chasing, finished, out or not started. The balls are matches played out of the total. Each row shows its matches as marks: tall for a win, low for a loss, middle for a draw, a ring for still to play. Someone who hasn’t played has a dash and no rank. “Out” is written, not only faded, when the most they can reach is below the leader. If the locked pairs rule them out, explain why instead. A row that changes place slides there, 600 ms, spring; reduced motion swaps it at once. Before launch, show the trophy and one button, and three rules in plain words. Members get the pretend Cup, not a button that won’t work.',
         web: 'Cups.tsx with Race and WhatIf from CupStory.tsx. Three columns from 1180 px. A real table element with row headers. Routes /cup and /cup/:id.',
       },
       before: P('i 42-cup-table', 'p 42-cup-table', 'd 42-cup-table', 'i 40-cup'),
@@ -7007,7 +7007,7 @@ export default {
       render: (p) => <RacePage {...(p ?? {})} />,
       why: 'Your coin is on your points and the line runs to the most you can still get. If the line stops short of the leader, you’re out, and it says so.',
       build: {
-        all: 'Most points is points plus three for each match left. Out only when that is below the leader’s points; level is still in. Never call it a chance or a percentage.',
+        all: 'Most points is points plus three for each match left. Use “Out” when that is below the leader’s points. A tie on points is possible unless the locked teams make it impossible. In that case say “Out with these teams”. Never call it a chance or a percentage.',
         web: 'Race in CupStory.tsx.',
       },
       before: P('i 42-race', 'w 42-race'),
@@ -7067,7 +7067,7 @@ export default {
       render: (p) => <Move {...(p ?? {})} />,
       why: 'You see the old time, the new time and what stays the same. Cancelling says plainly that the court itself is still booked.',
       build: {
-        all: 'The four and the teams stay. Drop old standby offers. A new time has to be in the future. Ask which one when the clock repeats an hour. Cancelling gives all four their Cup match back and leaves a line in the decisions.',
+        all: 'The four and the teams stay. Drop old standby offers. A new time has to be in the future. Ask which one when the clock repeats an hour. Cancelling gives all four their Cup match back. It appears in the squad alerts. Only show it as a cancellation in Decisions when the match record is available.',
         web: 'CupDecisions.tsx. Native date and time inputs in a side panel.',
       },
       before: P('i 43-cup-move', 'i 43-cup-cancel', 'w 43-cup-move'),
@@ -7108,7 +7108,7 @@ export default {
       render: (p) => <Decisions {...(p ?? {})} />,
       why: 'If the table changed and nobody played, this is why. Old score crossed out, new one beside it, who did it and when.',
       build: {
-        all: 'Newest first. Keep the previous score, the suggested one, the person, the time, and whether they played in it. A cancelled match reads as not played, never as a result.',
+        all: 'Newest first. Keep the previous score, the suggested one, the person, the time, and whether they played in it where the match record is still available. A cancelled match reads as not played, never as a result.',
         web: 'CupDecisions.tsx.',
       },
       before: P('i 40-decisions', 'w 40-decisions'),
@@ -7126,7 +7126,7 @@ export default {
       render: (p) => <End {...(p ?? {})} />,
       why: 'It tells you exactly what goes and what stays before you do it. There’s no champion, and that’s on the button.',
       build: {
-        all: 'Only the website can do this today. Add it to both apps so an organiser on a phone isn’t stuck. Unplayed Cup matches become friendlies; finished ones keep counting in stats.',
+        all: 'Only the website can do this today. Add it to both apps so an organiser on a phone isn’t stuck. Unscored Cup matches become friendlies. Posted scores still need agreement. Confirmed results still count in stats. Use the closing date without naming the organiser unless the decision records who closed it.',
         web: 'Cups.tsx.',
       },
       before: P('w 44-end-cup', 'd 44-end-cup'),

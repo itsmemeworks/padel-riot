@@ -1389,7 +1389,7 @@ The tab tells you where you stand and what the next match does to it. On a table
 
 States: [Three played, five to go](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=now), [What if you win on Thursday?](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=if), [You’ve finished yours](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=after), [Before there is one](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=before), [Before, not the organiser](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=member), [Three of you](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=few), [Started, none played](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=zero), [Try a Cup, in the demo](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=demo), [Ended early](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=closed), [An old season](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=old).
 
-**Everywhere.** The headline comes from the table: leading, chasing, finished, out or not started. The balls are matches played out of the total. Each row shows its matches as marks: tall for a win, low for a loss, middle for a draw, a ring for still to play. Someone who hasn’t played has a dash and no rank. “Out” is written, not only faded, and only when the most they can reach is below the leader. A row that changes place slides there, 600 ms, spring; reduced motion swaps it at once. Before launch, show the trophy and one button, and three rules in plain words. Members get the pretend Cup, not a button that won’t work.
+**Everywhere.** The headline comes from the table: leading, chasing, finished, out or not started. The balls are matches played out of the total. Each row shows its matches as marks: tall for a win, low for a loss, middle for a draw, a ring for still to play. Someone who hasn’t played has a dash and no rank. “Out” is written, not only faded, when the most they can reach is below the leader. If the locked pairs rule them out, explain why instead. A row that changes place slides there, 600 ms, spring; reduced motion swaps it at once. Before launch, show the trophy and one button, and three rules in plain words. Members get the pretend Cup, not a button that won’t work.
 
 **Web.** Cups.tsx with Race and WhatIf from CupStory.tsx. Three columns from 1180 px. A real table element with row headers. Routes /cup and /cup/:id.
 
@@ -1465,7 +1465,7 @@ Your coin is on your points and the line runs to the most you can still get. If 
 
 States: [Six still in it](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Frace?state=now), [Two left](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Frace?state=after).
 
-**Everywhere.** Most points is points plus three for each match left. Out only when that is below the leader’s points; level is still in. Never call it a chance or a percentage.
+**Everywhere.** Most points is points plus three for each match left. Use “Out” when that is below the leader’s points. A tie on points is possible unless the locked teams make it impossible. In that case say “Out with these teams”. Never call it a chance or a percentage.
 
 **Web.** Race in CupStory.tsx.
 
@@ -1503,7 +1503,7 @@ You see the old time, the new time and what stays the same. Cancelling says plai
 
 States: [A new time](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fmove?state=move), [The clocks go back](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fmove?state=clock), [That’s already gone](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fmove?state=past), [Cancel it?](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fmove?state=cancel), [Moved](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fmove?state=done).
 
-**Everywhere.** The four and the teams stay. Drop old standby offers. A new time has to be in the future. Ask which one when the clock repeats an hour. Cancelling gives all four their Cup match back and leaves a line in the decisions.
+**Everywhere.** The four and the teams stay. Drop old standby offers. A new time has to be in the future. Ask which one when the clock repeats an hour. Cancelling gives all four their Cup match back. It appears in the squad alerts. Only show it as a cancellation in Decisions when the match record is available.
 
 **Web.** CupDecisions.tsx. Native date and time inputs in a side panel.
 
@@ -1527,7 +1527,7 @@ If the table changed and nobody played, this is why. Old score crossed out, new 
 
 States: [One so far](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fdecisions?state=one), [A voided result](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fdecisions?state=void), [A cancelled match](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fdecisions?state=cancelled), [None](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fdecisions?state=none).
 
-**Everywhere.** Newest first. Keep the previous score, the suggested one, the person, the time, and whether they played in it. A cancelled match reads as not played, never as a result.
+**Everywhere.** Newest first. Keep the previous score, the suggested one, the person, the time, and whether they played in it where the match record is still available. A cancelled match reads as not played, never as a result.
 
 **Web.** CupDecisions.tsx.
 
@@ -1539,7 +1539,7 @@ It tells you exactly what goes and what stays before you do it. There’s no cha
 
 States: [End it?](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fend?state=ask), [Not the organiser](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fend?state=member).
 
-**Everywhere.** Only the website can do this today. Add it to both apps so an organiser on a phone isn’t stuck. Unplayed Cup matches become friendlies; finished ones keep counting in stats.
+**Everywhere.** Only the website can do this today. Add it to both apps so an organiser on a phone isn’t stuck. Unscored Cup matches become friendlies. Posted scores still need agreement. Confirmed results still count in stats. Use the closing date without naming the organiser unless the decision records who closed it.
 
 **Web.** Cups.tsx.
 
