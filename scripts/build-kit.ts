@@ -28,7 +28,7 @@ const migrations = readdirSync('migrations')
   })
 const marker = 'PADelRiOT_BROWSER_DIGEST_PLACEHOLDER'
 const inline: Record<string, string> = {
-  '/logo.svg': data('public/logo.svg', 'image/svg+xml'),
+  '/favicon.svg': data('public/favicon.svg', 'image/svg+xml'),
   '/racket-on-dark.svg': data('public/racket-on-dark.svg', 'image/svg+xml'),
   '/racket-on-light.svg': data('public/racket-on-light.svg', 'image/svg+xml'),
   '/wordmark-line-on-dark.svg': data('public/wordmark-line-on-dark.svg', 'image/svg+xml'),
@@ -98,6 +98,8 @@ for (const f of [
   'index.html',
   'invite-preview.png',
   'logo.svg',
+  'favicon.ico',
+  'favicon.svg',
   'racket-on-dark.svg',
   'racket-on-light.svg',
   'wordmark-line-on-dark.svg',
@@ -157,7 +159,7 @@ const html = `<!doctype html>
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="${paint.night}">
-  <link rel="icon" href="${inline['/logo.svg']}">
+  <link rel="icon" href="${inline['/favicon.svg']}">
   <title>Install Padel Riot · Cloudflare</title>
   <style>${kit.css}</style>
 </head>

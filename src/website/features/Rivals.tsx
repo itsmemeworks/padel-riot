@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useMemo } from 'react'
 import { language, tr, useLanguage } from '../../language'
 import { exchange, sampleLink } from '../../ThursdayChat'
 import { Share } from '../../ui'
+import { pagePath } from '../../../shared/pages'
 import { website } from '../../../shared/source'
 import { SPOT } from '../court'
 import { CHALK, Choice, Face, LIME, ORANGE, type FeatureProps } from '../kit'
@@ -134,11 +135,7 @@ export function Rivals({ live }: FeatureProps) {
         <div className="rw-d-share">
           <Share
             key={a + b + together}
-            text={
-              website +
-              (language() === 'es' ? 'es/' : '') +
-              sampleLink(memberOf(a), memberOf(b), together)
-            }
+            text={website + pagePath(language()) + sampleLink(memberOf(a), memberOf(b), together)}
             label={tr('Share pair')}
           />
         </div>

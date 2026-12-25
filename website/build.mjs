@@ -1,6 +1,6 @@
 // Assemble a public-only directory for the custom domains. Run from a clean checkout.
 import { execFileSync } from 'node:child_process'
-import { cpSync, readFileSync, copyFileSync, rmSync } from 'node:fs'
+import { cpSync, readFileSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
@@ -34,9 +34,8 @@ assert.equal(git('rev-parse', 'HEAD'), head)
 rmSync(out, { force: true, recursive: true })
 const spanish = readFileSync('build/website/es/index.html', 'utf8')
 assert.ok(spanish.includes('href="https://cloud.padelriot.app/?lang=es#create"'))
-assert.ok(spanish.includes('property="og:image" content="https://padelriot.app/share-es.jpg"'))
+assert.ok(spanish.includes('property="og:image" content="https://padelriot.app/share-es.jpg?v='))
 cpSync('build/website', out, { recursive: true })
-copyFileSync('public/touch.png', out + '/touch.png')
 git(
   'archive',
   '--format=zip',

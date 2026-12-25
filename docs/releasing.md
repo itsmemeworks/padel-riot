@@ -14,6 +14,8 @@ For each new player feature, follow the route from the homepage into a working e
 
 The website lives in `src/website`. Squads that host themselves, Cloud and the offline demo open on `src/Landing.tsx` and never load the website or its 3D court. Launch terms and the App Store and Google Play links are in `src/website/launch.ts`. A store button says it opens at launch until it has a link. The website's own words are in `src/website/locales`, on top of the app's.
 
+Every language has its own address, listed in `shared/pages.ts`, with its own title, description and link card. Those, the structured data and `llms.txt` are written by `scripts/riot-site.ts`, `riot-home.tsx` and `riot-facts.ts` from words already on the page, so change the page and they follow. The price is in `src/website/launch.ts` and, as a number, in `riot-facts.ts`.
+
 [padelriot.app](https://padelriot.app/) serves the public demo, the setup guide and the source for the deployed version. The [old preview address](https://beta.padelriot.app/) redirects to [Cloud](https://cloud.padelriot.app/) so every player signs into the same service. The public Worker has no database, accounts or checkout.
 
 The following steps are for maintainers of the official site. Self-hosters use [the squad guide](cloudflare.md).
@@ -25,7 +27,7 @@ The following steps are for maintainers of the official site. Self-hosters use [
 
 ### GitHub Pages mirror
 
-The browser job tests the root and Spanish HTML, their local assets and on-demand demo. It then builds `build/pages` with the repository path prefix and verifies the mounted site in Chromium and WebKit. After every check passes on the official main branch, a separate GitHub Pages job publishes that same directory to [the mirror](https://itsmemeworks.github.io/padel-riot/). Only the deployment job can publish Pages. It has no checkout, database or Cloudflare credentials. Pull requests and copied repositories skip both packaging and deployment.
+The browser job tests the HTML in every language, their local assets and on-demand demo. It then builds `build/pages` with the repository path prefix and verifies the mounted site in Chromium and WebKit. After every check passes on the official main branch, a separate GitHub Pages job publishes that same directory to [the mirror](https://itsmemeworks.github.io/padel-riot/). Only the deployment job can publish Pages. It has no checkout, database or Cloudflare credentials. Pull requests and copied repositories skip both packaging and deployment.
 
 To preview it locally, run `npm run build:website` and serve `build/website` on its own origin. Check the draw, the hosting choices and the setup rehearsal on a phone-sized screen. Confirm that the deploy link contains only the public template address. `npm run build:demo` still makes the offline version without the deployment link.
 

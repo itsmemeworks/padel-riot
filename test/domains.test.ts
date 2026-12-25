@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { pagePath, siteLanguages } from '../shared/pages'
 // @ts-expect-error The separate front Worker is standard JavaScript.
 import front from '../website/worker.mjs'
 const root = 'https://padelriot.app'
@@ -91,21 +92,42 @@ test('both public previews work without a client and all other paths stay closed
     ['/', '/'],
     ['/?lang=es-MX', '/es/'],
     ['/es/', '/es/'],
-    ['/?lang=fr', '/'],
+    ['/?lang=fr', '/fr/'],
+    ['/?lang=en', '/'],
+    ['/?lang=ja', '/'],
+    ['/fi/', '/fi/'],
   ]) {
     const r = await front.fetch(new Request(root + entry), env)
     assert.equal(assets.at(-1), root + dest)
     assert.equal(r.headers.get('Link'), '<' + root + dest + '>; rel="canonical"')
     assert.match(r.headers.get('Cache-Control'), /must-revalidate/)
   }
-  assert.equal((await request(root + '/es')).headers.get('location'), root + '/es/')
-  assert.ok((await (await request(root + '/sitemap.xml')).text()).includes(root + '/es/'))
+  for (const path of ['/es', '/es/index.html', '/da'])
+    assert.equal(
+      (await request(root + path)).headers.get('location'),
+      root + path.slice(0, 3) + '/',
+      path,
+    )
+  const map = await (await request(root + '/sitemap.xml')).text()
+  assert.equal(map.match(/<loc>/g)!.length, siteLanguages.length)
+  for (const lang of siteLanguages) {
+    const address = root + '/' + pagePath(lang)
+    assert.ok(map.includes('<loc>' + address + '</loc>'), lang)
+    // Each page lists every language, itself included.
+    assert.equal(map.split(`hreflang="${lang}" href="${address}"`).length - 1, siteLanguages.length)
+  }
   for (const file of [
     '/assets/site-ad1hu_0-.js',
     '/assets/Demo-283dq4ta.js',
     '/fonts/anton.woff2',
     '/club.webp',
     '/share-es.jpg',
+    '/share-fi.jpg',
+    '/favicon.ico',
+    '/favicon.svg',
+    '/icon-192.png',
+    '/llms.txt',
+    '/touch.png',
   ]) {
     const r = await front.fetch(new Request(root + file + '?query=never-forward'), env)
     assert.equal(assets.at(-1), root + file)
@@ -117,6 +139,9 @@ test('both public previews work without a client and all other paths stay closed
     '/assets/test-abcdefgh.js.map',
     '/app.js',
     '/es/personal',
+    '/en/',
+    '/ja/',
+    '/share-ja.jpg',
     '/assets/%2Ffoo-aaaaaaaa.js',
     '/.env',
   ])

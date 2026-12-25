@@ -1,0 +1,63 @@
+@import '../../src/website/world/world.css';
+
+@font-face {
+  font-family: DM;
+  src: url(/fonts/variable-dm-sans.woff2) format('woff2');
+  font-weight: 100 1000;
+}
+@font-face {
+  font-family: Anton;
+  src: url(/fonts/anton.woff2) format('woff2');
+}
+:root {
+  --night: #0c1240;
+  --chalk: #f5f6ff;
+  --lime: #d8ff3e;
+}
+* {
+  margin: 0;
+  box-sizing: border-box;
+}
+body,
+#root {
+  position: relative;
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+  color: var(--night);
+  font: 500 30px/1.3 DM;
+}
+.court {
+  position: absolute;
+  inset: 0;
+}
+.logo {
+  position: absolute;
+  left: 56px;
+  top: 44px;
+  width: 270px;
+}
+.words {
+  position: absolute;
+  left: 60px;
+  bottom: 52px;
+  width: 470px;
+}
+h1 {
+  font: 400 140px/1.1 Anton;
+  text-transform: uppercase;
+}
+.offer {
+  display: inline-block;
+  padding: 11px 24px 14px;
+  border-radius: 20px;
+  background: var(--night);
+  color: var(--lime);
+  margin-top: 26px;
+  font-size: 36px;
+  font-weight: 700;
+}
+/* The engine sizes name tags for a page. These are read at a third of the size. */
+#root .rw-tag {
+  --rw-tag-size: 25px;
+}

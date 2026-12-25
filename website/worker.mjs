@@ -1,13 +1,16 @@
 import { paint } from '../src/design.ts'
+import { askedLanguage, pageLanguage, pagePath, siteLanguages } from '../shared/pages.ts'
 // Public showcase only. There is no session, API proxy or database on this Worker.
 const site = 'padelriot.app'
 const cloud = 'cloud.' + site
 const assets = new Set([
-  '/',
-  '/es/',
+  ...siteLanguages.flatMap((lang) => ['/' + pagePath(lang), '/share-' + lang + '.jpg']),
   '/cover.png',
-  '/share-es.jpg',
-  '/share-en.jpg',
+  '/favicon.ico',
+  '/favicon.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/llms.txt',
   '/ball.webp',
   '/club.webp',
   '/fonts/anton.woff2',
@@ -22,6 +25,19 @@ const assets = new Set([
   '/wordmark-stacked-on-dark.svg',
 ])
 const script = /^\/assets\/[a-zA-Z]+-[a-zA-Z0-9_-]{8,32}\.js$/
+// Every language lists all the others, so search shows people their own.
+const alternates = [...siteLanguages, 'x-default']
+  .map(
+    (lang) =>
+      `<xhtml:link rel="alternate" hreflang="${lang}" href="https://${site}/${lang === 'x-default' ? '' : pagePath(lang)}"/>`,
+  )
+  .join('')
+const sitemap =
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' +
+  siteLanguages
+    .map((lang) => `<url><loc>https://${site}/${pagePath(lang)}</loc>${alternates}</url>`)
+    .join('') +
+  '</urlset>\n'
 const headers = {
   'Cache-Control': 'no-store',
   'Referrer-Policy': 'no-referrer',
@@ -77,22 +93,14 @@ export default {
       return redirect(cloud, url, '/')
     if (pathname === '/create') return redirect(cloud, url, '/', 'create')
     if (websitePaths.has(pathname)) return redirect(site, url, '/', websitePaths.get(pathname))
-    if (pathname === '/es' || pathname === '/es/index.html') return redirect(site, url, '/es/', '', 308)
+    const [, code] = pathname.match(/^\/([a-z]{2})(?:\/index\.html)?$/) || []
+    if (code && pageLanguage(code + '/')) return redirect(site, url, '/' + code + '/', '', 308)
     if (pathname === '/robots.txt') {
       return text(req, 'User-agent: *\nAllow: /\nSitemap: https://' + site + '/sitemap.xml\n')
     }
     if (pathname === '/sitemap.xml') {
-      return text(
-        req,
-        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://' +
-          site +
-          '/</loc></url><url><loc>https://' +
-          site +
-          '/es/</loc></url></urlset>\n',
-        'application/xml',
-      )
+      return text(req, sitemap, 'application/xml')
     }
-    if (pathname === '/favicon.ico') return redirect(site, url, '/logo.svg')
     if (pathname === '/apple-touch-icon.png') return redirect(site, url, '/touch.png')
     if (!assets.has(pathname) && !script.test(pathname)) {
       return text(
@@ -102,11 +110,11 @@ export default {
         404,
       )
     }
-    // Old ?lang=es links get the Spanish preview too. Never pass a query,
+    // A ?lang=es link gets the Spanish page and preview too. Never pass a query,
     // cookie, invite fragment or other personalised input to asset storage.
-    const file =
-      pathname === '/' && /^es(?:[-_]|$)/i.test(url.searchParams.get('lang') || '') ? '/es/' : pathname
-    const page = file === '/' || file === '/es/'
+    const asked = pathname === '/' && askedLanguage(url.searchParams.get('lang'))
+    const file = asked ? '/' + pagePath(asked) : pathname
+    const page = pageLanguage(file.slice(1)) !== undefined
     const request = new Request('https://' + site + file, { method: req.method })
     for (const h of ['if-none-match', 'if-modified-since', 'range']) {
       if (req.headers.has(h)) request.headers.set(h, req.headers.get(h))
