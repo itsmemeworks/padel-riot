@@ -81,7 +81,7 @@ export function RSVP({
     if (
       await move({ type: 'answer', game: m.id, yes }, yes ? tr('You’re in!') : tr('Marked unavailable'))
     )
-      responded(yes)
+      responded(yes, m.day)
   }
   return (
     <div className="rsvp">

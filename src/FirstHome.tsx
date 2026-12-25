@@ -37,7 +37,6 @@ import { slotTitle } from './FindGame'
 import { NightCourt } from './NightCourt'
 import { NightSheet } from './NightSheet'
 import { CourtScene, HomeCard, MatchHook, useNight } from './NightHero'
-import { ReplyStep } from './AfterReply'
 import { Avatar, Share } from './ui'
 import { PlayerLink } from './PlayerLink'
 import { when } from './Devices'
@@ -328,7 +327,7 @@ function FirstBooking({ m, n }: { m: Game; n: Night }) {
       picture={
         <>
           {(m.score || (n.scene === 'score' && !playing)) && <MatchHook m={m} home />}
-          <ReplyStep>{ready ? <CourtScene m={m} /> : <HomeCard m={m} first />}</ReplyStep>
+          {ready ? <CourtScene m={m} /> : <HomeCard m={m} first />}
         </>
       }
       actions={

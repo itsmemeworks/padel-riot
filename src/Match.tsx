@@ -9,7 +9,6 @@ import { messageText } from './ThreadTools'
 import { NightCourt } from './NightCourt'
 import './night-match.css'
 import { MatchExcuse } from './Excuses'
-import { ReplyStep } from './AfterReply'
 import { CupResult } from './CupDecisions'
 import { RunWatch } from './RunWatch'
 import { MatchConversation } from './ChatEntry'
@@ -495,11 +494,9 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
     !(future && !m.paired && (full || extra))
   const section = details ? 'details' : chatting ? 'chat' : 'court'
   const reply = future && (
-    <ReplyStep key={m.id}>
-      <div className="match-rsvp">
-        <RSVP m={m} compact />
-      </div>
-    </ReplyStep>
+    <div className="match-rsvp">
+      <RSVP m={m} compact />
+    </div>
   )
   const next = sealed ? (
     <button

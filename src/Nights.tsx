@@ -43,7 +43,6 @@ import { windowResults } from '../shared/windows'
 import { PlayerLink, PlayerNames } from './PlayerLink'
 import { NightSheet } from './NightSheet'
 import { CourtScene, useNight } from './NightHero'
-import { ReplyStep } from './AfterReply'
 import { Stack, Avatar, Select } from './ui'
 import { FirstMatches } from './FirstMatch'
 import { Proposal } from './Availability'
@@ -496,13 +495,11 @@ function DateBook() {
           <MatchSwitch results={false} />
           <AddNight />
         </header>
-        <ReplyStep>
-          <div className="calendar-feed" onKeyDown={advance}>
-            {list.map((t) => (
-              <TicketCard key={t.id} t={t} choose={choose} chosen={t.id === first?.id} wide={wide} />
-            ))}
-          </div>
-        </ReplyStep>
+        <div className="calendar-feed" onKeyDown={advance}>
+          {list.map((t) => (
+            <TicketCard key={t.id} t={t} choose={choose} chosen={t.id === first?.id} wide={wide} />
+          ))}
+        </div>
         <div className="calendar-extras">
           <button className="plain" onClick={() => go('ask')}>
             {tr('Who’s free?')}

@@ -141,6 +141,7 @@ it('the first reply has a clear action and feedback stays above match controls',
       return { top: a.top < innerHeight / 3, overlap: touching.map((n) => n.textContent) }
     })
     expect(info).toEqual({ top: true, overlap: [] })
+    await page.getByRole('dialog').getByRole('button', { name: 'Skip', exact: true }).click()
     await expect(page.locator('.rsvp [aria-pressed=true]')).toHaveText('You’re in')
     await expect(page.locator('.rsvp .primary')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Can’t', exact: true })).toBeEnabled()

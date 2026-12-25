@@ -83,6 +83,7 @@ import { liveEntry, standalone } from './edition'
 import { HostUpdate } from './HostUpdate'
 import { Devices } from './Devices'
 import { Arrival } from './Arrival'
+import { ReplyStep } from './AfterReply'
 import { Welcome } from './Welcome'
 import { pruneDrafts } from './scoreDraft'
 import { Squad, Account, Alerts } from './Controls'
@@ -1072,7 +1073,9 @@ export default function Club(props: ClubProps) {
                 </button>
               </div>
             )}
-            <ClubPage key={g.id + ':' + me} />
+            <ReplyStep key={g.id + ':' + me}>
+              <ClubPage />
+            </ReplyStep>
           </main>
         </div>
         {finish.game && (

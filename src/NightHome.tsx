@@ -11,7 +11,6 @@ import { useWidth } from './useWidth'
 import { HomeCard, MatchHook } from './NightHero'
 import { readSlate } from './pencil'
 import { nightJobs, homeGame, type NightJob } from './stage'
-import { ReplyStep } from './AfterReply'
 import { Avatar } from './ui'
 import { Thread } from './MatchThread'
 import { FirstHome } from './FirstHome'
@@ -296,9 +295,7 @@ export function NightHome() {
         )}
         <div className="home-lanes">
           <div className="home-lane home-game">
-            <ReplyStep>
-              <HomeCard m={m} />
-            </ReplyStep>
+            <HomeCard m={m} />
           </div>
           <div className="home-lane home-turn">
             <YourTurn hero={m} />

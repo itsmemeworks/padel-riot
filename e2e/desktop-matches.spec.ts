@@ -59,6 +59,10 @@ it('desktop pairs date tickets and scores with a preview, and chat with a workin
       'aria-pressed',
       'true',
     )
+    const call = page.getByRole('dialog', { name: 'What do you shout?' })
+    await expect(call).toBeVisible()
+    await call.getByRole('button', { name: 'Skip' }).click()
+    await expect(call).toBeHidden()
     await expect(draft).toHaveValue('I can bring the balls')
     await expect(page).toHaveURL(new RegExp('/chat/' + game + '$'))
     await page.goto('/#s/' + group + '/matches')
