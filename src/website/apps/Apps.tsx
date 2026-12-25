@@ -131,11 +131,7 @@ export function Apps({ live }: { live: boolean }) {
     <div className="rw-apps" ref={root}>
       <div className="rw-copy rw-apps-copy" ref={words}>
         <Title id="apps" text={tr('Same group. Any phone.')} />
-        <p>
-          {tr(
-            'Tap either one. What you do on Maya’s iPhone turns up on Finn’s Android. So does the blame.',
-          )}
-        </p>
+        <p>{tr('Tap either one. Finn’s phone hears about everything Maya does.')}</p>
         <div className="rw-where-lives">
           <Choice<Server>
             name={tr('Where your squad lives')}
