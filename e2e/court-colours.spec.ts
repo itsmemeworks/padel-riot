@@ -51,3 +51,32 @@ for (const [title, route, sample] of [
     }
     expect(issues).toEqual([])
   })
+
+test('the Cup and scoring surfaces keep their light lettering and lime action in Day', async ({
+  page,
+}) => {
+  await page.goto('/#demo')
+  await page.locator('.app.club').waitFor()
+  for (const moment of ['draw', 'court']) {
+    const contrast = await page.evaluate((moment) => {
+      const theme = document.createElement('section')
+      theme.dataset.theme = 'day'
+      const sky = document.createElement('div')
+      sky.dataset.moment = moment
+      theme.append(sky)
+      document.body.append(theme)
+      const style = getComputedStyle(sky)
+      const same = (a: string, b: string) =>
+        style.getPropertyValue('--pr-' + a).trim() === style.getPropertyValue('--pr-c-' + b).trim()
+      const value = {
+        headline: same('headline', 'chalk'),
+        body: same('ink', 'chalk'),
+        button: same('go', 'lime'),
+        text: same('on-go', 'night'),
+      }
+      theme.remove()
+      return value
+    }, moment)
+    expect(contrast, moment).toEqual({ headline: true, body: true, button: true, text: true })
+  }
+})

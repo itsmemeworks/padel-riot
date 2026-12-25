@@ -426,15 +426,7 @@
   }
 }
 
-/* The plate and controls use the same ink as the draw. Keep the match
-   header and main action clear of the tab bar on short phones. */
-[data-theme='day'] .app[data-moment='draw']:has(.pair-studio) {
-  --pr-ink: var(--pr-c-chalk);
-  --pr-headline: var(--pr-c-chalk);
-  --pr-ink-quiet: var(--pr-c-chalk);
-  --pr-go: var(--pr-c-lime);
-  --pr-on-go: var(--pr-c-night);
-}
+/* Keep the match header and main action clear of the tab bar on short phones. */
 .app .match-hub.pair-studio {
   min-height: calc(100svh - var(--pr-space-5));
   grid-template-rows: auto auto auto 1fr auto;

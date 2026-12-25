@@ -70,7 +70,7 @@
   --pr-lose: #ff5b3d;
   --pr-sky: var(--pr-c-chalk);
 }
-[data-theme='day'] [data-moment]:not([data-moment='work']) {
+[data-theme='day'] [data-moment]:where(:not([data-moment='work'])) {
   --pr-ink: #0c1240;
   --pr-ink-quiet: #1f2555;
   --pr-headline: #0c1240;
