@@ -129,6 +129,8 @@ export function SeasonBoard({
   simulated = false,
   tiebreaks = false,
   highlight,
+  controlled = false,
+  previous,
   action,
 }: {
   desk: SeasonDesk
@@ -139,11 +141,14 @@ export function SeasonBoard({
   pretend?: boolean
   simulated?: boolean
   tiebreaks?: boolean
+  controlled?: boolean
+  previous?: SeasonDesk
   highlight?: ID
   action?: ReactNode
 }) {
   const { g, me, go } = useClub()
-  const [tie, set] = useState(tiebreaks)
+  const [show, set] = useState(tiebreaks)
+  const tie = controlled ? tiebreaks : show
   const ref = useOvertake(desk.rows.map((r) => r.id).join('/'))
   const viewer = highlight ?? me
   return (
@@ -152,11 +157,12 @@ export function SeasonBoard({
         <b>{title}</b>
         {(pretend || simulated) && <span className="season-tag">{tr('Not real')}</span>}
         {link && !pretend && !simulated ? (
-          <button type="button" className="season-line" onClick={() => go(link)}>
+          <button type="button" className="season-line" data-cup="table" onClick={() => go(link)}>
             {tr('Tie-breaks')}
           </button>
         ) : (
-          !pretend && (
+          !pretend &&
+          !controlled && (
             <button
               type="button"
               className="season-line season-tie"
@@ -204,6 +210,8 @@ export function SeasonBoard({
           {desk.rows.map((r) => {
             const label = slots?.has(r.id) ? slots.get(r.id)! : name(g, r.id)
             const out = outLabel(r, desk)
+            const prior = previous?.rows.find((p) => p.id === r.id)?.place
+            const rise = prior && r.place ? prior - r.place : 0
             const fact = tr(
               '{0}, {1} points, {2} won, {3} to play',
               label,
@@ -224,6 +232,12 @@ export function SeasonBoard({
                     <span className="night-number season-place">{r.place ?? '–'}</span>
                     <span className="season-who">
                       <SeasonPlayer id={r.id} slots={slots} face={32} />
+                      {!out && rise !== 0 && (
+                        <small aria-label={tr('{0} places', delta(rise))}>
+                          {rise > 0 ? '▲' : '▼'}
+                          {Math.abs(rise)}
+                        </small>
+                      )}
                       {out && <small>{out}</small>}
                     </span>
                   </div>

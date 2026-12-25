@@ -1,0 +1,632 @@
+/* One season, three linked views. Table columns adapt to the panel, not the screen. */
+.app .season-single {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  align-items: start;
+}
+.app .season-top,
+.app .season-columns,
+.app .season-links,
+.app .season-if,
+.app .season-wide-play {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-4);
+  align-items: start;
+}
+.app .season-top {
+  grid-template-columns: minmax(0, 1fr) clamp(82px, 26cqi, 164px);
+  gap: var(--pr-space-1);
+}
+.app .season-gold {
+  display: grid;
+  justify-items: end;
+}
+.app .season-gold .league-gold {
+  width: 100%;
+  pointer-events: none;
+}
+.app .season-top .night-lead {
+  margin: 0;
+  color: var(--pr-ink-quiet);
+  margin-right: calc(-1 * min(24cqi, 100px));
+}
+.app .season-page .night-title .person-link,
+.app .season-head .night-title .person-link {
+  display: inline;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  padding: 0;
+}
+.app .season-page .night-title .person-link,
+.app .season-page .night-title .person-link span,
+.app .season-head .night-title .person-link span {
+  font: inherit;
+}
+.app .season-page .night-title .admin-mark,
+.app .season-head .night-title .admin-mark {
+  display: none;
+}
+.app .season-head {
+  gap: var(--pr-space-3);
+}
+.app .season-head .person-link {
+  color: inherit;
+}
+.app .season-single .season-board-label .night-title {
+  flex: 1;
+  min-width: 0;
+}
+.app .season-chooser {
+  position: relative;
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  z-index: 4;
+}
+.app .season-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  background: var(--panel);
+  color: var(--pr-ink);
+  padding: var(--pr-space-2) var(--pr-space-3);
+  border-radius: var(--pr-radius-control);
+  font-weight: 700;
+  font-size: var(--type-detail);
+  text-align: left;
+  max-width: 100%;
+  min-height: var(--target);
+  overflow-wrap: anywhere;
+}
+.app .season-picker svg {
+  flex: none;
+}
+.app .season-menu {
+  position: absolute;
+  top: calc(100% + var(--pr-space-1));
+  left: 0;
+  width: min(80cqi, 380px);
+  max-height: min(55dvh, 500px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--pr-space-2);
+  gap: 0;
+}
+.app .season-menu:focus-visible {
+  outline: 2px solid var(--pr-ink);
+  outline-offset: var(--pr-space-1);
+}
+.app .season-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--pr-space-3);
+  cursor: pointer;
+  border-radius: var(--pr-radius-control);
+}
+.app .season-option b,
+.app .season-option small {
+  display: block;
+}
+.app .season-option[data-at] {
+  background: var(--pr-raise);
+}
+.app .season-if {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pr-space-2);
+  align-items: stretch;
+}
+.app .season-if button {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pr-space-2);
+  align-items: center;
+  justify-content: center;
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  padding: var(--pr-space-3) var(--pr-space-1);
+  border-radius: var(--pr-radius-panel);
+  font-size: var(--type-detail);
+  line-height: 1.25;
+  min-height: 88px;
+  transition: transform var(--pr-time-quick) var(--pr-ease-spring);
+}
+.app .season-if button b {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.app .season-if button[aria-pressed='true'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .season-if button:active {
+  transform: scale(0.96);
+}
+.app .season-wide-play,
+.app .season-columns .season-race {
+  display: none;
+}
+.app .season-play {
+  width: 100%;
+}
+.app .season-example {
+  font-weight: 800;
+}
+.app .season-desk .season-small-race:empty {
+  display: none;
+}
+.app .season-links .night-row,
+.app .season-desk .season-small-race .night-row {
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  border-radius: var(--pr-radius-panel);
+  border: 0;
+  padding: var(--pr-space-4);
+  height: 100%;
+  --muted: var(--pr-on-panel-quiet);
+}
+.app .season-links .night-row .row-glyph,
+.app .season-small-race .night-row .row-glyph {
+  color: inherit;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.app .season-desk .cup-official {
+  gap: var(--pr-space-1);
+}
+.app .season-desk .season-line {
+  align-self: center;
+}
+.app .season-desk .season-line,
+.app .season-race .season-line {
+  white-space: normal;
+}
+.app .season-columns .season-board {
+  align-self: start;
+}
+.app .season-wide-play > div + div {
+  font-size: var(--type-detail);
+}
+.app .season-tracks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(2em, auto);
+  align-items: stretch;
+  column-gap: var(--pr-space-5);
+  min-width: 0;
+  padding-inline: var(--pr-space-1);
+  font-size: var(--type-detail);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.app .season-track {
+  display: contents;
+}
+.app .season-track > b,
+.app .season-track > .person-link {
+  align-self: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app .season-track > b {
+  max-width: 6em;
+  text-align: right;
+}
+.app .season-lane,
+.app .season-goal {
+  position: relative;
+  min-height: var(--target);
+}
+.app .season-lane {
+  --ink-track: var(--pr-c-lime);
+}
+.app .season-goal {
+  min-height: 1.7em;
+}
+.app .season-goal small {
+  position: absolute;
+  white-space: nowrap;
+  bottom: var(--pr-space-1);
+  font-size: var(--type-detail);
+  color: inherit;
+}
+.app .season-track[data-out] .season-lane {
+  --ink-track: var(--pr-edge);
+}
+.app .season-lane > i:first-child {
+  position: absolute;
+  top: 50%;
+  height: var(--pr-space-1);
+  border-radius: var(--pr-radius-cell);
+  transform: translateY(-50%);
+  background: var(--ink-track);
+}
+.app .season-lane > i:first-child::after {
+  content: '';
+  position: absolute;
+  width: var(--pr-space-3);
+  height: var(--pr-space-3);
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 3px solid var(--ink-track);
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -50%);
+  background: var(--pr-panel);
+}
+.app .season-lane .season-post {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--pr-on-panel-quiet);
+}
+.app .season-lane > div {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  min-width: var(--target);
+  justify-content: center;
+}
+.app .season-lane .avatar {
+  outline: 2px solid var(--ink-track);
+}
+.app .season-track[data-out] .avatar {
+  filter: grayscale(1);
+}
+.app .season-fixtures > p {
+  color: var(--pr-on-panel-quiet);
+}
+.app .season-fixture {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--pr-space-2);
+  position: relative;
+}
+.app .season-fixture + .season-fixture {
+  border-top: 1px solid var(--pr-line);
+  padding-top: var(--pr-space-2);
+}
+.app .season-fixture > div {
+  font-size: var(--type-detail);
+  min-width: 0;
+  grid-row: 1;
+  grid-column: 1;
+}
+.app .season-fixture .person-link {
+  color: inherit;
+  max-width: 100%;
+  position: relative;
+  z-index: 1;
+}
+.app .season-fixture small {
+  display: block;
+  color: var(--pr-on-panel-quiet);
+}
+.app .season-fixture small .person-link {
+  font: inherit;
+}
+.app .season-fixture .season-line {
+  position: relative;
+  z-index: 1;
+}
+.app .season-result {
+  display: grid;
+  place-items: center;
+  min-height: var(--target);
+  max-width: 8.5em;
+  grid-column: 2;
+}
+.app .season-result::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.app .season-result .night-number,
+.app .season-ruling .night-number,
+.app .season-ticket .night-number {
+  font-size: min(1.45rem, 32px);
+  line-height: 1.2;
+  text-align: right;
+}
+.app .season-ruling del {
+  color: var(--pr-on-panel-quiet);
+  margin-inline-end: var(--pr-space-3);
+}
+.app .season-status {
+  display: inline-block;
+  font-weight: 700;
+  font-size: var(--type-detail);
+}
+.app .season-ticket {
+  border-radius: var(--pr-radius-panel);
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  padding: var(--pr-space-4);
+}
+.app .season-ticket[data-stage='teams'] {
+  background: var(--pr-c-mint);
+}
+.app .season-ticket[data-stage='agree'] {
+  background: var(--pr-c-orange);
+}
+.app .season-ticket .season-status {
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
+  padding: var(--pr-space-1) var(--pr-space-2);
+  border-radius: var(--pr-radius-cell);
+}
+.app .season-ticket .btn.soft {
+  color: var(--pr-c-night);
+  background: color-mix(in srgb, var(--pr-c-night) 10%, transparent);
+  flex: 1 1 100px;
+}
+.app .season-ticket .person-link {
+  color: inherit;
+}
+.app .season-sure .season-end {
+  color: var(--pr-c-night);
+  background: var(--pr-c-pink);
+}
+.app .season-single .season-foot {
+  position: sticky;
+  bottom: var(--pr-space-3);
+  z-index: 3;
+}
+.app .season-single .league-gold {
+  width: 40px;
+}
+.app .season-single .season-honours,
+.app .season-single .season-honours > span {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  flex-wrap: wrap;
+}
+.app .season-single .season-honours {
+  justify-content: space-between;
+}
+.app .season-single .season-tips td,
+.app .season-single .season-tips th {
+  white-space: normal;
+  padding-inline: var(--pr-space-1);
+}
+.app .season-single .season-tips .person-link {
+  color: inherit;
+}
+.app .season-history {
+  min-width: 0;
+}
+.app .season-history .call-line {
+  font-size: var(--type-detail);
+  gap: var(--pr-space-1);
+  overflow-wrap: anywhere;
+}
+@container riot (min-width: 700px) and (min-width: 34rem) {
+  .app .season-top {
+    gap: var(--pr-space-4);
+  }
+  .app .season-top .night-title {
+    font-size: min(7.5cqi, 80px);
+  }
+  .app .season-top .night-lead {
+    margin-right: 0;
+  }
+  .app .season-mobile-play,
+  .app .season-small-race {
+    display: none;
+  }
+  .app .season-wide-play {
+    display: grid;
+    align-items: center;
+  }
+  .app .season-columns,
+  .app .season-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app .season-columns .season-board {
+    grid-column: 1/-1;
+  }
+  .app .season-columns .season-race {
+    display: grid;
+  }
+  .app .season-desk .season-race .season-lane {
+    min-height: var(--pr-space-7);
+  }
+  .app .season-links .night-row {
+    min-height: var(--pr-space-8);
+  }
+}
+@container riot (min-width:1180px) and (min-width:62rem) {
+  .app .season-columns[data-live] {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+  .app .season-columns .season-board {
+    grid-column: 1;
+  }
+  .app .season-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .app .season-wide-play {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .app .season-head {
+    gap: var(--pr-space-4);
+  }
+}
+@container riot (max-width:24rem) {
+  .app .season-tracks {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: var(--pr-space-4);
+  }
+  .app .season-chooser .season-picker {
+    padding-inline: var(--pr-space-2);
+  }
+  .app .season-links .night-row {
+    padding: var(--pr-space-3);
+  }
+  .app .season-top .night-lead {
+    margin-right: 0;
+  }
+  .app .season-goal small {
+    position: static;
+    display: block;
+    text-align: center;
+    white-space: normal;
+  }
+  .app .season-tips .person-link {
+    flex-wrap: wrap;
+  }
+  .app .season-tips .avatar {
+    display: none;
+  }
+  .app .season-fixture {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .season-fixture .season-result {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+}
+@media (hover: hover) {
+  .app .season-if button:hover {
+    transform: translateY(-2px);
+  }
+  .app .season-picker:hover {
+    background: color-mix(in srgb, var(--pr-ink) 24%, transparent);
+  }
+  .app .season-links .night-row:hover,
+  .app .season-small-race .night-row:hover {
+    background: var(--pr-raise);
+  }
+  .app .season-line:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .season-lane > div,
+  .app:not(.reduced) .season-lane > i {
+    transition:
+      left var(--pr-time-settle) var(--pr-ease-settle),
+      width var(--pr-time-settle) var(--pr-ease-settle);
+  }
+}
+
+.app .season-single .season-tips tbody .season-identity {
+  width: auto;
+}
+.app .season-single .season-tips tr > *:not(.season-identity) {
+  width: 17%;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+.app .season-single .season-tips td:nth-child(2) {
+  width: 26%;
+}
+.app .season-single .season-tips .person-link {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app .season-single:has(.season-table-switch) {
+  container: standings / inline-size;
+}
+@container standings (min-width:600px) and (min-width:37.5rem) {
+  .app .season-table-switch {
+    display: none;
+  }
+}
+@container riot (max-width: 22rem) {
+  .app .season-single .season-tips :is(thead tr, tbody tr) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .app .season-single .season-tips tr > *:not(.season-identity) {
+    display: table-cell;
+    width: auto;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .app .season-single .season-tips tr > *:first-child {
+    grid-column: 1/-1;
+  }
+  .app .season-single .season-tips tr[aria-current] > * {
+    border-radius: 0;
+  }
+  .app .season-single .season-tips thead tr > *:first-child {
+    height: auto;
+  }
+}
+@container riot (min-width:700px) and (max-width:1179px) {
+  .app .season-wide-play > div + div {
+    display: flex;
+    gap: var(--pr-space-2);
+    align-items: center;
+  }
+  .app .season-wide-play > div + div button {
+    min-width: max-content;
+  }
+  .app .season-wide-play > div + div p {
+    font-size: var(--type-detail);
+    margin: 0;
+  }
+}
+
+.app .season-fixture .season-status {
+  display: block;
+}
+.app .season-fixture .season-line {
+  display: block;
+}
+.app .season-single .season-tips tr > :not(.season-identity) {
+  width: auto;
+}
+.app .season-single .season-tips tr > td:nth-child(2) {
+  width: auto;
+  white-space: nowrap;
+}
+.app .season-single .season-tips .season-identity > div {
+  gap: var(--pr-space-1);
+}
+.app .season-single .season-tips .season-identity .person-link {
+  gap: var(--pr-space-1);
+  flex-wrap: wrap;
+}
+@container riot (max-width: 30rem) {
+  .app .season-single .season-tips .admin-mark {
+    display: none;
+  }
+  .app .season-single .season-tips .season-place {
+    font-size: min(1.25rem, 25px);
+  }
+  .app .season-single .season-tips td:not(.season-identity) {
+    font-size: var(--type-detail);
+  }
+  .app .season-single .season-tips .season-identity .player-label {
+    hyphens: auto;
+  }
+}
+@container riot (max-width:22rem) {
+  .app .season-single .season-tips tr > td:nth-child(2) {
+    white-space: normal;
+  }
+  .app .season-single .season-foot {
+    position: static;
+  }
+}
+.app .season-single .night-title button.person-link,
+.app .season-single .night-title button.person-link .player-label {
+  text-transform: uppercase;
+  letter-spacing: inherit;
+  line-height: inherit;
+}
+.app .season-single .night-title button.person-link .admin-mark {
+  display: none;
+}

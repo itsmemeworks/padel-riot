@@ -671,7 +671,7 @@ a.squad-mark:hover b {
   background: center / contain no-repeat url('/racket-on-dark.svg');
   border-radius: 0;
 }
-.day .squad-mark > span.squad-racket:first-child {
+.day:not([data-moment='draw']) .squad-mark > span.squad-racket:first-child {
   background-image: url('/racket-on-light.svg');
 }
 .club-header .squad-mark {

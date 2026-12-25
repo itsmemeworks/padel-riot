@@ -10,7 +10,7 @@ import { useClub } from './context'
 import { counted, Tabs } from './ui'
 import './picks.css'
 
-function Calls({ games, bench }: { games: Game[]; bench: boolean }) {
+export function Calls({ games, bench }: { games: Game[]; bench: boolean }) {
   const { g, go, me, now } = useClub()
   const [limit, more] = useState(4)
   const { calls, run, best } = pickLog(games, me, bench, now)

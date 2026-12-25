@@ -4,7 +4,7 @@ import { name, names, history } from './display'
 import { record } from '../shared/stats'
 import { rotation } from '../shared/rotation'
 import { teamAt, restAt, beatAt, type Roles } from './draw-clock'
-const word = (n: number) =>
+export const word = (n: number) =>
   !locale().startsWith('en')
     ? String(n)
     : ([
