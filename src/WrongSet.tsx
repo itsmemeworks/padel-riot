@@ -1,4 +1,4 @@
-import { Timer } from 'lucide-react'
+import { Timer, Users } from 'lucide-react'
 import { type Game } from './display'
 import { tr, phrase } from './language'
 import { PlayerLink } from './PlayerLink'
@@ -46,6 +46,12 @@ export function WrongSet({
             title={tr('It ended another way')}
             detail={tr('A super tie-break, or you ran out of time')}
             tap={() => choose(-1)}
+          />
+          <Row
+            icon={Users}
+            title={tr('Who played?')}
+            detail={tr('Match details')}
+            to={'match/' + m.id}
           />
         </div>
       </div>

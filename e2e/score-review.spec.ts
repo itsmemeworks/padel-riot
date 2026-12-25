@@ -192,3 +192,16 @@ it('a missing pass keeps an editable local draft until all four are covered and 
     await close()
   }
 })
+test('check the four from a disputed score without changing the line-up or voting', async ({ page }) => {
+  await page.goto('/#demo/match/review/score')
+  await page.getByText('No, it wasn’t', { exact: true }).click()
+  const teams = page.getByRole('button', { name: /Who played\? Match details/ })
+  await expect(teams).toBeVisible({ timeout: 3000 })
+  await teams.click()
+  await expect(page).toHaveURL(/#demo\/match\/review$/)
+  await expect(page.locator('.wrong-set')).toHaveCount(0)
+  await page.goBack()
+  await expect(teams).toBeVisible()
+  await page.goBack()
+  await expect(page.locator('.score-stamps [data-agreed=true]')).toHaveCount(3)
+})
