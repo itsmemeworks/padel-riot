@@ -1,3 +1,4 @@
+@import '../design/tokens/tokens.css';
 @import './common.css';
 @import './site.css';
 @import './app.css';

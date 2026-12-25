@@ -38,8 +38,11 @@ export function useTheme() {
   useEffect(() => {
     const el = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     const before = el?.content
+    const root = document.documentElement
+    root.dataset.theme = dark ? 'night' : 'day'
     if (el) el.content = dark ? paint.night : paint.chalk
     return () => {
+      delete root.dataset.theme
       if (el && before !== undefined) el.content = before
     }
   }, [dark])

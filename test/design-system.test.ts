@@ -78,21 +78,7 @@ test('the limits in the design are the ones the server uses', () => {
 
 test('the app only gains colours that are in the design', () => {
   // The app’s colours from before this design. Take one out when nothing uses it. Never add one.
-  const before = new Set<string>([
-    '#7440ee',
-    '#080e32',
-    '#000000',
-    '#161e50',
-    '#222c5b',
-    '#2b376b',
-    '#354174',
-    '#a7b3de',
-    '#a9bdff',
-    '#edf0ff',
-    '#e3e8ff',
-    '#d9def5',
-    '#566488',
-  ])
+  const before = new Set<string>([])
   const design = new Set(
     Object.values(COLOUR as Record<string, string>).concat(
       Object.values(ROLE as Record<string, string[]>).flat(),
