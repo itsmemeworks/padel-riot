@@ -49,7 +49,7 @@ import { Select, Stack, Tabs, Toggle, download } from './ui.js'
 import { Page } from './Club'
 import { CourtField, courtHours, YourTime } from './TimeZone'
 import { ScoreEditor } from './ScoreEditor'
-function initialBooking(
+export function initialBooking(
   venue: string,
   now: number,
   defaultZone = zone,
@@ -613,13 +613,13 @@ export function BookingPage({
   )
 }
 
-export function HistoryPage() {
+export function HistoryPage({ given }: { given?: Booking } = {}) {
   const { g, go, move, busy, now, toast, board } = useClub()
-  const [tab, setTab] = useState('csv'),
+  const [tab, setTab] = useState(given ? 'manual' : 'csv'),
     [rows, preview] = useState<HistoryEntry[]>([]),
     [error, warn] = useState('')
-  const [b, set] = useState(() =>
-    initialBooking(g.settings.venue, now, g.settings.timeZone, undefined, true),
+  const [b, set] = useState(
+    () => given ?? initialBooking(g.settings.venue, now, g.settings.timeZone, undefined, true),
   )
   const [slots, pick] = useState(() =>
     active(g)

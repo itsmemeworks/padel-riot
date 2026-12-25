@@ -1,0 +1,489 @@
+.app .book-ticket {
+  --stub: var(--pr-c-night);
+  --edge-ink: var(--pr-c-quiet);
+  --ticket-stripe: var(--pr-sky);
+}
+[data-theme='night'] .app .book-ticket {
+  --stub: var(--pr-c-night-raised);
+}
+.app .book-ticket .ticket-intro {
+  display: grid;
+  gap: var(--pr-space-2);
+  align-content: start;
+}
+.app .book-ticket .ticket-intro p,
+.app .booked-night p {
+  font-size: 1.05rem;
+  max-width: 52ch;
+}
+.app .book-ticket .night-shout,
+.app .booked-night .night-shout {
+  font-size: clamp(2.5rem, 10cqi, 4rem);
+  line-height: 1.08;
+  max-width: 26ch;
+}
+.app .book-ticket .ticket-intro .player-link {
+  display: inline;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.08em;
+}
+.app .book-ticket .ticket-intro .player-link * {
+  font: inherit;
+  display: inline;
+  color: inherit;
+}
+.app .book-ticket .ticket-intro .player-link svg {
+  height: 0.6em;
+  width: 0.6em;
+}
+.app
+  .book-ticket
+  :is(.ticket-start, .ticket-pair, .ticket-message, .ticket-drop, .ticket-text, .ticket-other),
+.app .ticket-panel {
+  display: grid;
+  gap: var(--pr-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  align-content: start;
+}
+.app .book-ticket input[hidden] {
+  display: none;
+}
+.app .book-ticket .ticket-drop > button {
+  display: none;
+}
+.app .book-ticket .ticket-ways {
+  padding: var(--pr-space-1) var(--pr-space-3);
+  gap: 0;
+  overflow-wrap: anywhere;
+}
+.app .book-ticket .ticket-row {
+  display: grid;
+  gap: var(--pr-space-3);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  min-width: 0;
+  text-align: start;
+  text-decoration: none;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: var(--pr-space-3) var(--pr-space-2);
+  width: 100%;
+  line-height: 1.32;
+}
+.app .book-ticket .ticket-symbol {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--pr-radius-control);
+  background: var(--pr-c-raised);
+  color: var(--pr-c-white);
+}
+.app .book-ticket .ticket-row :is(b, small) {
+  display: block;
+}
+.app .book-ticket .ticket-row small {
+  color: var(--pr-c-quiet);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.app .book-ticket .ticket-row svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.app .book-ticket .ticket-ways > :not(:first-child) {
+  border-top: 1px solid var(--pr-c-raised);
+}
+.app .book-ticket .ticket-row:is(button, a):focus-visible {
+  outline: var(--pr-space-1) solid var(--pr-c-lime);
+  outline-offset: 0;
+}
+.app .attached-link {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-1);
+}
+.app .book-ticket .attached-link .icon-btn {
+  background: var(--pr-c-raised);
+  color: var(--pr-c-white);
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: none;
+}
+.app .book-ticket .ticket-other {
+  font-weight: 700;
+  justify-self: stretch;
+}
+.app .book-ticket .ticket-other summary {
+  display: list-item;
+  padding: var(--pr-space-3) 0;
+  cursor: pointer;
+  width: fit-content;
+}
+.app .book-ticket .ticket-text {
+  font-weight: 700;
+  gap: var(--pr-space-2);
+}
+.app .ticket-text textarea {
+  padding: var(--pr-space-4);
+  background: var(--pr-c-chalk);
+  color: var(--pr-c-night);
+  border-radius: var(--pr-radius-button);
+  min-height: 7rem;
+  border: 1px solid var(--pr-c-night);
+}
+.app .ticket-text textarea::placeholder {
+  color: var(--pr-c-slate);
+}
+.app .ticket-text small {
+  font-weight: 500;
+  color: inherit;
+}
+.app .ticket-stub {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--stub);
+  border-radius: var(--pr-radius-panel);
+  position: relative;
+  color: var(--pr-c-chalk);
+  overflow: hidden;
+}
+.app .ticket-stub [data-ink] {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pr-space-1);
+  padding: var(--pr-space-4);
+  text-align: start;
+  margin: 0;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+.app .ticket-stub [data-ink]:nth-child(2n + 1) {
+  padding-right: var(--pr-space-2);
+}
+.app .ticket-stub [data-ink]:nth-child(2n) {
+  padding-left: var(--pr-space-2);
+}
+.app .ticket-stub [data-ink] div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--pr-space-1);
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.app .ticket-stub [data-ink] small {
+  font-size: 0.93rem;
+  color: var(--edge-ink);
+  font-weight: 650;
+}
+.app .ticket-stub [data-ink] strong {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 7cqi, 2.25rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.app .ticket-stub [data-ink] b {
+  font-size: 1.04rem;
+  line-height: 1.25;
+}
+.app .ticket-stub [data-ink] i {
+  width: 0.8em;
+  height: 0.8em;
+  display: inline-block;
+  border-radius: var(--pr-space-1);
+  margin-right: var(--pr-space-1);
+  background: var(--ink-spot);
+}
+.app .ticket-stub [data-ink]:nth-child(n + 3) {
+  border-top: var(--pr-space-1) dashed var(--ticket-stripe);
+}
+.app .ticket-stub [data-ink]:nth-child(n + 3)::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  transform: translateY(-60%);
+  border-radius: 50%;
+  left: calc(-1 * var(--pr-space-2));
+  width: var(--pr-space-4);
+  height: var(--pr-space-4);
+  background: var(--ticket-stripe);
+}
+.app .ticket-stub [data-ink]:nth-child(4)::before {
+  left: auto;
+  right: calc(-1 * var(--pr-space-2));
+}
+.app .ticket-stub .ticket-space {
+  width: 90%;
+  height: 2rem;
+  border: 2px dashed var(--pr-c-slate);
+  border-radius: var(--pr-radius-cell);
+}
+.app .ticket-stub :nth-child(n + 3) .ticket-space {
+  width: 60%;
+  height: 1.5rem;
+}
+.app [data-ink='day'] {
+  --ink-spot: var(--pr-c-lime);
+}
+.app [data-ink='time'] {
+  --ink-spot: var(--pr-c-lilac);
+}
+.app [data-ink='venue'] {
+  --ink-spot: var(--pr-c-pink);
+}
+.app [data-ink='court'] {
+  --ink-spot: var(--pr-c-quiet);
+}
+.app .ticket-stub button:focus-visible {
+  outline: var(--pr-space-1) solid var(--ink-spot);
+  outline-offset: calc(-1 * var(--pr-space-2));
+}
+.app .book-ticket .ticket-message {
+  gap: var(--pr-space-2);
+}
+.app .ticket-paper {
+  font-size: 1.02rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 19rem;
+  overflow: auto;
+  scrollbar-width: thin;
+  border-radius: var(--pr-radius-button);
+  padding: var(--pr-space-4);
+  background: var(--pr-c-chalk);
+  font-weight: 600;
+  color: var(--pr-c-night);
+}
+.app .ticket-paper mark {
+  background: var(--ink-spot);
+  color: var(--pr-c-night);
+  line-height: 1.55;
+  border-radius: var(--pr-space-1);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: var(--pr-space-1);
+  font-weight: 750;
+}
+.app .ticket-paper s {
+  color: var(--pr-c-slate);
+  text-decoration-thickness: 0.11em;
+}
+.app .book-ticket .ask-act,
+.app .booked-night .ask-act {
+  display: grid;
+  gap: var(--pr-space-2);
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+.app .book-ticket .ask-act .btn,
+.app .booked-night .ask-act .btn {
+  justify-content: center;
+  width: 100%;
+  line-height: 1.3;
+  min-height: 56px;
+}
+.app .book-ticket .ask-act .btn[disabled] {
+  cursor: default;
+}
+.app .book-ticket .booking-edit > p[role='alert'] {
+  background: var(--stub);
+  border-radius: var(--pr-radius-control);
+  padding: var(--pr-space-3);
+  color: var(--pr-c-chalk);
+  font-weight: 700;
+}
+.app .date-ask.ticket-fix:not([open]) {
+  display: none;
+}
+.app .date-ask.ticket-fix[open] {
+  --pr-ink: var(--pr-c-chalk);
+  margin: auto auto 0;
+  position: fixed;
+  color: var(--pr-c-chalk);
+  color-scheme: dark;
+  width: min(100%, 30rem);
+  max-width: 100%;
+  max-height: 96dvh;
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  padding: 0;
+  border-radius: var(--pr-radius-sheet) var(--pr-radius-sheet) 0 0;
+  background: var(--pr-c-night);
+  border: none;
+  container-type: inline-size;
+}
+.app .ticket-fix::backdrop {
+  background: color-mix(in srgb, var(--pr-c-night) 62%, transparent);
+}
+.app .ticket-fix .ticket-panel {
+  padding: 0 var(--pr-space-4) env(safe-area-inset-bottom);
+  gap: var(--pr-space-2);
+}
+.app .ticket-fix .ticket-panel > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background: var(--pr-c-night);
+  z-index: 2;
+  gap: var(--pr-space-3);
+  padding-block: var(--pr-space-3);
+}
+.app .ticket-fix :is(.icon-btn, .ask-calendar, .when-place, .when-clock) {
+  background: var(--pr-c-night-raised);
+  color: var(--pr-c-white);
+}
+.app .ticket-fix .ticket-panel > header h2 {
+  font-size: 1.25rem;
+  color: inherit;
+}
+.app .ticket-fix .ticket-panel > .btn {
+  position: sticky;
+  bottom: 0;
+  margin-block: var(--pr-space-2) var(--pr-space-4);
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  z-index: 2;
+  justify-content: center;
+}
+.app .ticket-fix .ticket-panel .ask-calendar {
+  padding: var(--pr-space-2);
+  width: auto;
+}
+.app .date-ask.booked-night {
+  max-width: 44rem;
+  gap: var(--pr-space-4);
+}
+.app .booked-night .ask-act {
+  background: none;
+}
+.app .booked-night .icon-btn {
+  justify-self: start;
+}
+@media (min-width: 600px) {
+  .app .date-ask.ticket-fix[open] {
+    margin: auto;
+    border-radius: var(--pr-radius-panel);
+    max-height: min(90dvh, 64rem);
+  }
+}
+@container (min-width:42rem) {
+  .app .book-ticket .ticket-start {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .app .book-ticket .ticket-drop > button {
+    background: var(--smoke);
+    display: grid;
+    justify-items: center;
+    gap: var(--pr-space-2);
+    border: 2px dashed var(--pr-ink-quiet);
+    min-height: 10rem;
+    color: var(--pr-ink);
+    align-content: center;
+    border-radius: var(--pr-radius-panel);
+    padding: var(--pr-space-5);
+  }
+  .app .book-ticket .ticket-pair[data-linked] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+  .app .book-ticket .booking-split:not([data-preview]):not(.ask-detail) {
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .book-ticket .ask-act {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, max-content));
+    width: auto;
+    justify-self: flex-start;
+  }
+  .app .book-ticket .ask-act .btn {
+    min-width: 13rem;
+  }
+  .app .book-ticket:is([data-mode='again']) .booking-split {
+    max-width: 34rem !important;
+  }
+}
+@container (max-width:18rem) {
+  .app .ticket-stub {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .ticket-stub [data-ink] {
+    padding: var(--pr-space-3);
+  }
+  .app .ticket-stub [data-ink]:nth-child(n + 3)::before {
+    display: none;
+  }
+  .app .book-ticket .ticket-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (hover: hover) {
+  .app .book-ticket .ticket-row:is(button, a):hover,
+  .app .book-ticket button[data-ink]:hover {
+    background: var(--pr-c-raised);
+  }
+}
+@keyframes receipt-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--pr-space-4))) rotate(-1deg);
+  }
+}
+@keyframes receipt-mark {
+  from {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .ticket-stub {
+    animation: receipt-in var(--pr-time-settle) var(--pr-ease-settle) both;
+  }
+  .app:not(.reduced) .ticket-paper mark {
+    animation: receipt-mark var(--pr-time-quick) var(--pr-ease-settle) both;
+  }
+  .app:not(.reduced) .ticket-paper mark ~ mark {
+    animation-delay: var(--pr-time-press);
+  }
+}
+
+[data-theme='day'] .app.club:has(.booked-night) {
+  --pr-sky: var(--pr-c-lilac);
+}
+[data-theme='night'] .app.club:has(.booked-night) {
+  --pr-headline: var(--pr-c-lilac);
+}
+@media (max-width: 599px) {
+  .app .book-ticket .booking-edit,
+  .app .date-ask.booked-night {
+    min-height: calc(100svh - env(safe-area-inset-top) - var(--dock) - var(--pr-space-6));
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .app .book-ticket .booking-edit > .ask-act,
+  .app .booked-night > .ask-act {
+    margin-top: auto;
+  }
+  .app .date-ask.booked-night > .icon-btn {
+    align-self: flex-end;
+  }
+}

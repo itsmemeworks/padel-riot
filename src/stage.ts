@@ -135,6 +135,9 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     }
     case 'squad':
       return 'five'
+    case 'rematch':
+      return 'replies'
+    case 'book':
     case 'ask':
     case 'find':
       return 'find'

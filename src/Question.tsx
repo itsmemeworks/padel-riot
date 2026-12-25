@@ -24,26 +24,28 @@ import { YourTime, courtHours } from './TimeZone'
 import { Share, Stack } from './ui'
 import { PlayerLink } from './PlayerLink'
 
-type QProps = { p?: Poll; windowChoice?: { p: AvailabilityPoll; slot: GameSlot } }
+type QProps = { seed?: Booking; p?: Poll; windowChoice?: { p: AvailabilityPoll; slot: GameSlot } }
 function questionTime(day: string, time: string) {
   return dayTitle(day) + ', ' + time
 }
-export function AskOrBook({ p, windowChoice }: QProps) {
+export function AskOrBook({ seed, p, windowChoice }: QProps) {
   const { g, me, now, go, busy, status, move, toast, admin } = useClub()
   const asking = !p && !windowChoice
   const authorized = asking || admin || (p?.by ?? windowChoice?.p.by) === me
   const [b, set] = useState<Booking>(() =>
-    windowChoice
-      ? windowBooking(g, windowChoice.p, windowChoice.slot)
-      : (p && availability(g, now, p.id)) || {
-          venue: g.settings.venue,
-          day: shift(localTime(now, g.settings.timeZone).day, 1),
-          time: '19:00',
-          timeZone: g.settings.timeZone,
-          minutes: 90,
-          court: '',
-          link: '',
-        },
+    seed
+      ? { ...seed, link: '', court: '' }
+      : windowChoice
+        ? windowBooking(g, windowChoice.p, windowChoice.slot)
+        : (p && availability(g, now, p.id)) || {
+            venue: g.settings.venue,
+            day: shift(localTime(now, g.settings.timeZone).day, 1),
+            time: '19:00',
+            timeZone: g.settings.timeZone,
+            minutes: 90,
+            court: '',
+            link: '',
+          },
   )
   const [can, reply] = useState(false)
   const [confirmed, check] = useState(false)

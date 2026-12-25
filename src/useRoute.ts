@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLanguage, useNeedsDictionary, completeLanguage } from './language'
-import { followFragment, routeEvent } from './navigation'
+import { followFragment, routeEvent, keepDraft } from './navigation'
 
 // Keep back/forward navigation and secret handling identical in both apps.
 export function useRoute(defaultRoute: string, allow?: (path: string) => boolean) {
@@ -17,6 +17,7 @@ export function useRoute(defaultRoute: string, allow?: (path: string) => boolean
       // URL has been scrubbed, the second event belongs to a superseded URL.
       if (event instanceof HashChangeEvent && event.newURL !== location.href) return
       const path = location.hash.slice(1) || defaultRoute
+      if (event && keepDraft(path)) return
       if (allow && !allow(path)) {
         history.replaceState({}, '', location.pathname + '#top')
         set('top')

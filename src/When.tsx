@@ -136,6 +136,8 @@ type Props = {
   chooseCourt?: boolean
   hidePlace?: boolean
   hideClock?: boolean
+  alwaysCalendar?: boolean
+  omitLink?: boolean
 }
 export function When({
   b,
@@ -147,6 +149,8 @@ export function When({
   chooseCourt = true,
   hidePlace = false,
   hideClock = false,
+  alwaysCalendar = false,
+  omitLink = false,
 }: Props) {
   const { g, now } = useClub()
   const [more, expand] = useState(false)
@@ -180,7 +184,7 @@ export function When({
   const otherCourt = custom || (!!b.court && !current)
   const end = bookingEnd(b)
   const options = [60, 90, 120]
-  const calendar = !fixed && !hideClock && large && !past
+  const calendar = !fixed && !hideClock && (large || alwaysCalendar) && !past
   return (
     <div className="when-parts" data-calendar={calendar || undefined}>
       {calendar && <MonthPicker one today={today} from={b.day} to={b.day} change={setDay} />}
@@ -386,7 +390,7 @@ export function When({
                 </label>
               )}
               {extras}
-              {!past && (
+              {!past && !omitLink && (
                 <details className="when-link" open={!!b.link || undefined}>
                   <summary>
                     {tr('Playtomic link')} · {tr('Optional')}

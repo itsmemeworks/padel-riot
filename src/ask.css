@@ -151,6 +151,9 @@
 }
 .app .ask-dates button {
   touch-action: none;
+  display: grid;
+  place-items: center;
+  text-align: center;
   min-width: 0;
   padding: 2px 0;
   min-height: max(42px, 2em);
