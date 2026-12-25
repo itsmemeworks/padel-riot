@@ -57,7 +57,7 @@ import {
 } from '../shared/identity.js'
 import { change, dropPost, notify, message, boardFor, freeName } from '../shared/play.js'
 import { nickname, createInput, move, id } from '../shared/schema.js'
-import { shareBooking, verifyBookingDate } from '../shared/import.js'
+import { bookingReceipt } from '../shared/import.js'
 import { record, prepareCounts, type Sample, type Sender, type Category } from './usage.js'
 import { previewTag, recoveryTag, type Reply } from '../shared/protocol.js'
 
@@ -1498,8 +1498,7 @@ async function update(
         case 'preview': {
           requireOK(rt.publicBeta || rt.nativePlatform, ACCESS)
           // Read only. No Playtomic login, network fetch, roster or RSVP changes.
-          const draft = shareBooking(a.text, localTime(at, a.timeZone ?? g.settings.timeZone).day)
-          return json({ preview: draft, checkBooking: verifyBookingDate(a.text, draft) })
+          return json(bookingReceipt(a.text, localTime(at, a.timeZone ?? g.settings.timeZone).day))
         }
         case 'eraseProfile': {
           // Any signed-in member may erase only their own profile. Keep the

@@ -71,6 +71,19 @@ for (const singleInstall of [true, false]) {
           text: '*MATCH IN TEST CLUB*\n📅 2028-11-04 20:30 (90min)',
         })
         assert.equal(preview.value.preview.minutes, 90)
+        assert.deepEqual(
+          preview.value.highlights.map((mark: { field: string }) => mark.field),
+          ['venue', 'day', 'time', 'time'],
+        )
+        const next = await call(rt, 'mobile', device, {
+          op: 'preview',
+          group,
+          text: 'Friday 4 November 2028 at 20:30 (90min)\n✅ Clio (2.8)',
+        })
+        assert.equal(next.value.otherDay, '2028-11-03')
+        assert.equal(next.value.checkBooking, true)
+        assert.ok(!JSON.stringify(next.value).includes('Clio'))
+        assert.equal(next.value.highlights.at(-1).field, 'players')
         const range = await call(rt, 'mobile', device, {
           op: 'preview',
           group,
