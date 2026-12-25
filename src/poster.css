@@ -1,0 +1,85 @@
+.app .poster-layout {
+  display: grid;
+  gap: var(--pr-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  padding-bottom: var(--pr-space-4);
+}
+.app .poster-art {
+  align-self: start;
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  align-items: center;
+}
+.app .league-card {
+  width: min(100%, 56svh, 560px);
+  border-radius: var(--pr-radius-control);
+  overflow: hidden;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+}
+.app .league-card[data-tall] {
+  aspect-ratio: 9/16;
+  width: min(100%, 36svh, 440px);
+}
+.app .league-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.app .poster-tools .proof-menu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-3);
+}
+.app .poster-tools .proof-menu fieldset button {
+  min-width: 0;
+  white-space: normal;
+  min-height: var(--target);
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.app .poster-tools .proof-menu fieldset {
+  min-width: 0;
+}
+.app .poster-tools small {
+  color: var(--pr-on-panel-quiet);
+}
+.app .poster-output {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-space-2);
+  align-items: center;
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pr-space-2));
+}
+.app .poster-output > :is(button, textarea, p) {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.app .poster-output textarea {
+  height: 10rem;
+}
+@container riot (min-width:900px) and (min-width:42rem) {
+  .app .poster-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 0.6fr);
+    gap: var(--pr-space-5);
+  }
+  .app .poster-output {
+    grid-column: 1;
+    justify-content: center;
+  }
+  .app .poster-output > :is(button, textarea, p) {
+    flex-grow: 0;
+    flex-basis: auto;
+  }
+  .app .league-card {
+    width: min(100%, 70svh, 620px);
+  }
+  .app .league-card[data-tall] {
+    width: min(100%, 40svh, 426px);
+  }
+}

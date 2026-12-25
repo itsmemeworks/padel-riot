@@ -27,7 +27,9 @@ import { CupIntro, CupForm, CupPreview, CupOrganiser, CupRules } from './CupPrev
 import { CupArt, CupProgress, SeasonCap, SeasonBoard } from './SeasonBoard'
 import { outlookTitle, CupRace, OutcomePick, ForecastLink } from './SeasonOutlook'
 import { CupSchedule, CupLog, CupCalls } from './SeasonMatches'
-import { CupTitles, CupShare, CupFinish } from './SeasonEnd'
+import { CupTitles } from './SeasonEnd'
+import { CupFinish } from './CupStory'
+import { CupShare } from './CupShare'
 import './league.css'
 import './season-desk.css'
 export { CupForm } from './CupPreview'
@@ -340,7 +342,7 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
         {jump && <div className="season-foot">{jump}</div>}
       </>,
     )
-  if (panel === 'share' && played) return sub(<CupShare c={c} desk={desk} />)
+  if (panel === 'share' && played) return <CupShare c={c} desk={desk} />
   if (story?.awards && (panel === 'champions' || panel === 'awards'))
     return <CupFinish c={c} desk={desk} awards={story.awards} panel={panel} />
   return (

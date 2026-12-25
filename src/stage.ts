@@ -162,6 +162,7 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     case 'wrapped':
       return 'agree'
     case 'cups':
+      if (path.split('/')[2] === 'share') return 'replies'
       return path.split('/')[2] === 'decisions' ? 'work' : 'draw'
     default:
       return 'work'

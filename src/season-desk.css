@@ -392,6 +392,13 @@
 .app .season-single .season-honours {
   justify-content: space-between;
 }
+.app .season-single .season-honours .person-link {
+  flex: 1 1 10rem;
+  justify-content: flex-start;
+}
+.app .season-single .season-honours .league-gold {
+  width: min(9cqi, 3rem);
+}
 .app .season-single .season-tips td,
 .app .season-single .season-tips th {
   white-space: normal;

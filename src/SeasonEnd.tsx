@@ -1,13 +1,9 @@
-import type { Cup } from './display'
-import { active, name, names } from './display'
+import { active, names } from './display'
 import { tr, phrase } from './language'
 import { useClub } from './context'
-import { seasons, type Honour } from '../shared/cup-race'
-import type { SeasonDesk } from '../shared/cup-desk'
-import { CupArt, SeasonCap, SeasonBoard } from './SeasonBoard'
+import { seasons } from '../shared/cup-race'
+import { CupArt } from './SeasonBoard'
 import { PlayerLink } from './PlayerLink'
-import { StatCard } from './StatCard'
-import { Ceremony } from './CupStory'
 import { Row } from './FirstHome'
 import { Stack } from './ui'
 
@@ -68,42 +64,6 @@ export function CupTitles() {
           />
         ))}
       </div>
-    </div>
-  )
-}
-export function CupShare({ c, desk }: { c: Cup; desk: SeasonDesk }) {
-  const { g } = useClub()
-  const { rows, played, total } = desk
-  return (
-    <div className="season-flow">
-      <h1 className="night-title">{tr('Share Cup table')}</h1>
-      <SeasonBoard desk={desk} title={tr('{0} of {1} played', played, total)} />
-      <StatCard
-        key={c.id}
-        action={tr('Share Cup table')}
-        text={tr(
-          '{0} · {1}\n{2} / {3} matches\n{4}',
-          g.name,
-          c.title,
-          played,
-          total,
-          rows.map((r) => tr('{0}. {1} · {2} pts', r.place ?? '–', name(g, r.id), r.points)).join('\n'),
-        )}
-        subject={(c.format === 'mini' ? tr('Mini Cup') : tr('Full Cup')) + ' · ' + tr('Standings')}
-        ids={rows.map((r) => r.id)}
-        scores={rows.map((r) => tr('{0} pts', r.points))}
-        places={rows.map((r) => r.place ?? 0)}
-        figure=""
-        detail={tr('{0} of {1} matches', played, total)}
-      />
-    </div>
-  )
-}
-export function CupFinish({ c, awards }: { c: Cup; desk: SeasonDesk; awards: Honour[]; panel: string }) {
-  return (
-    <div className="season-page">
-      <SeasonCap title={c.title} home={'cups/' + c.id} />
-      <Ceremony awards={awards} season={c.title} />
     </div>
   )
 }

@@ -10,8 +10,8 @@ const plates: Record<string, string> = import.meta.env
       eager: true,
     })
   : {}
-const grain = new URL('../design/assets/grain.png', import.meta.url).href
-async function load(src: string) {
+export const grain = new URL('../design/assets/grain.png', import.meta.url).href
+export async function load(src: string) {
   const art = new Image()
   art.src = src
   await art.decode()
@@ -20,8 +20,8 @@ async function load(src: string) {
 type Pen = CanvasRenderingContext2D
 const font = (px: number, title = false) =>
   (title ? '400 ' : '800 ') + px + 'px ' + (title ? 'Anton' : 'DM') + ', sans-serif'
-const big = (s: string) => s.toLocaleUpperCase(locale())
-function fit(
+export const big = (s: string) => s.toLocaleUpperCase(locale())
+export function fit(
   p: Pen,
   s: string,
   x: number,
@@ -39,7 +39,7 @@ function fit(
   p.fillStyle = ink
   p.fillText(s, x, y + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2, max)
 }
-function lines(
+export function lines(
   p: Pen,
   s: string,
   x: number,

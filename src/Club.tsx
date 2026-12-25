@@ -670,7 +670,11 @@ export default function Club(props: ClubProps) {
       )
     }
   }, [g, me, now, !!props.demo])
-  const back = () => go(trail.current.at(-1)?.path || '')
+  const back = () => {
+    const [, cup, page] = path.split('/')
+    const fresh = section === 'cups' && cup && page ? 'cups/' + cup : ''
+    go(trail.current.at(-1)?.path ?? fresh)
+  }
   const toast = (s: string, bad = false) => {
     clearTimeout(timer.current)
     setMsg({ s, bad })
