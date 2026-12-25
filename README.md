@@ -180,6 +180,6 @@ The same React components drive both the website and the app. Shared TypeScript 
 
 [Report a problem](https://github.com/itsmemeworks/padel-riot/issues/new?template=bug.md), [suggest an idea](https://github.com/itsmemeworks/padel-riot/issues/new?template=idea.md) or [make your first edit](CONTRIBUTING.md#your-first-contribution) in the browser. A clearer sentence in the setup guide is a useful contribution. Leave real squad data out of public posts. For private reports, see [Security](SECURITY.md).
 
-[Meet the community](https://github.com/itsmemeworks/padel-riot/discussions/5) · [What’s new](CHANGELOG.md) · [Organiser’s guide](docs/organiser.md) · [Hosting guide](docs/self-hosting.md) · [Contributing](CONTRIBUTING.md)
+[Meet the community](https://github.com/itsmemeworks/padel-riot/discussions/5) · [What’s new](CHANGELOG.md) · [Organiser’s guide](docs/organiser.md) · [Hosting guide](docs/self-hosting.md) · [Design](design/README.md) · [Contributing](CONTRIBUTING.md)
 
 **Open source** · [AGPL-3.0-only](LICENSE) · [Third-party notices](public/notices.txt) · [Fictional portraits, artwork and fonts](docs/assets.md)

@@ -64,10 +64,20 @@ For a different port run `PORT=5200 npm run dev`. The in-memory server binds to 
 | `src/`             | React website, app pages, draw and replay components, motion and sound                  |
 | `server/`          | Per-squad permissions, API, revisions, signatures, alert delivery and database adapters |
 | `migrations/`      | Numbered SQL shared between SQLite and D1                                               |
+| `design/`          | How every screen looks, reads and moves, with the colours and sizes to use              |
 | `scripts/`         | Setup, backups, notices and disposable integration checks                               |
 | `test/` and `e2e/` | Rules and server tests, then browser journeys and accessibility checks                  |
 
 Change the shared rules and enforce permissions on the server. Add tests for allowed and rejected actions, fresh and stale revisions, and the 4, 5 and 16 player cases. Add a new numbered migration for schema changes. Never edit applied migrations in place. Keep the API response filtered for each recipient.
+
+## Changing how something looks
+
+[The design](design/README.md) is the one place colours, type, layout, movement, wording and limits are decided. [See every screen live](https://itsmemeworks.github.io/padel-riot/design/) before you start.
+
+- Building something it already shows? Match it by day and by night, on a phone and a wide window.
+- Need something different? Change the design in the same pull request, then run `npm run design`. Don’t add a one-off colour or size to the app.
+
+`npm test` checks that the app’s colours and limits agree with the design.
 
 ## Checks before review
 
