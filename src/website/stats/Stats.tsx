@@ -116,7 +116,7 @@ export function Stats({ live }: { live: boolean }) {
       <div className="rw-stats-head">
         {/* The size follows the length, so one line stays one line. */}
         <h2 style={{ '--letters': title.length } as CSSProperties}>{title}</h2>
-        <p>{tr('Every pair of you, side by side, on iPad and desktop.')}</p>
+        <p>{tr('On iPad and desktop too.')}</p>
         <Choice<Screen>
           name={tr('Screen')}
           value={screen}
