@@ -781,6 +781,9 @@ function Live({ id, path }: { id: string; path: string }) {
           bump((x) => x + 1)
         }
       }
+      // A compact action response doesn't embed a board. Keep the fresh
+      // question local to the initiating client so it can offer a separate vote.
+      if (kind === 'ask' && ref.current?.group.id === id) return { ...r, board: ref.current }
       if (r.token?.kind === 'recovery')
         setRecovery({ id, reminder: r.token.reminder, url: deepUrl(id, 'recovery', r.token.value) })
       return r

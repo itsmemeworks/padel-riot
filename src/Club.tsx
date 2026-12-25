@@ -67,7 +67,7 @@ import type { Action } from '../shared/schema.js'
 import { goto } from './navigation'
 import { Home } from './Home'
 import { Matches, TurnOrder, type ArchiveSearch } from './Nights'
-import { Proposal } from './Availability'
+import { AskOrBook, Question } from './Question'
 import { BookingPage, HistoryPage } from './Booking'
 import { MatchCard } from './ShareProof'
 import { Match } from './Match'
@@ -399,25 +399,18 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (!p) return <PollClosed />
       const slot = sub && windowResults(g, p, board.now).slots.find((s) => s.key === sub)
       if (slot && (admin || p.by === board.me))
-        return <BookingPage key={id + sub} poll={id} windowChoice={{ p, slot }} />
+        return <AskOrBook key={id + sub} windowChoice={{ p, slot }} />
       return <PollPage key={id} p={p} />
     }
-    case 'poll':
-      if (g.polls?.some((x) => x.id === id && (admin || x.by === board.me) && x.starts > board.now))
-        return <BookingPage key={'poll-' + id} poll={id} />
-      break
-    case 'ask':
-      if (id === 'detail') {
-        const candidate = g.polls?.find((p) => p.id === sub && p.starts > board.now)
-        return candidate ? (
-          <Page title={tr('Who’s free?')}>
-            <Proposal p={candidate} />
-          </Page>
-        ) : (
-          <PollClosed />
-        )
-      }
-      return <BookingPage ask />
+    case 'poll': {
+      const p = g.polls?.find((x) => x.id === id && x.starts > board.now)
+      return p && (admin || p.by === board.me) ? <AskOrBook key={p.id} p={p} /> : <PollClosed />
+    }
+    case 'ask': {
+      if (id !== 'detail') return <AskOrBook key="new-question" />
+      const p = g.polls?.find((x) => x.id === sub && x.starts > board.now)
+      return p ? <Question key={p.id} p={p} /> : <PollClosed />
+    }
     case 'book':
       return <BookingPage />
     case 'history':

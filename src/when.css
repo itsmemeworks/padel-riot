@@ -1,0 +1,458 @@
+.app .date-ask.ask-screen {
+  --book-fg: var(--pr-c-chalk);
+  --book-bg: var(--pr-c-night);
+  --book-fill: var(--pr-c-raised);
+  max-width: 78rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: start;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.app .date-ask.ask-screen .plan-info {
+  background: var(--book-bg);
+  color: var(--book-fg);
+  --fg: var(--book-fg);
+  --muted: var(--pr-c-quiet);
+  --highlight: var(--accent);
+  --ink: var(--book-fg);
+  --panel: var(--pr-c-night-raised);
+  --pr-ink: var(--book-fg);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-3);
+}
+.app .ask-screen :is(.booking-split, .booking-edit, .when-parts) {
+  display: grid;
+  gap: var(--pr-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+}
+.app .ask-screen .booking-split {
+  max-width: 50rem;
+  width: 100%;
+  margin-inline: auto;
+}
+.app .ask-screen .booking-edit > p {
+  font-size: 1.05rem;
+  max-width: 52ch;
+}
+.app .ask-screen .booking-edit > p:has(+ .when-parts) {
+  margin-top: calc(-1 * var(--pr-space-1));
+}
+.app .ask-screen :is(b, small) {
+  overflow-wrap: anywhere;
+}
+.app .ask-screen button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.app .ask-screen .booking-edit > .night-shout {
+  max-width: 24ch;
+  line-height: 1.12;
+  margin-block-end: 0;
+}
+.app .ask-screen .night-shout:is(h2) {
+  color: var(--book-fg);
+  font-size: 2rem;
+}
+.app .ask-screen :is(.when-place, .when-clock, .when-preview, .week-instead, .check-line) small {
+  font-size: 0.91rem;
+  line-height: 1.34;
+  color: var(--pr-c-quiet);
+}
+.app .ask-screen .date-strip {
+  display: flex;
+  align-items: stretch;
+  gap: var(--pr-space-2);
+  margin-right: calc(-1 * var(--pr-space-2));
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  padding-block: var(--pr-space-1);
+  overscroll-behavior-inline: contain;
+}
+.app .ask-screen .date-strip button {
+  flex: 0 0 auto;
+  min-width: 3.1rem;
+  min-height: 60px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--pr-space-1);
+  scroll-snap-align: start;
+  padding-inline: var(--pr-space-2);
+}
+.app .ask-screen .date-strip small {
+  color: inherit;
+}
+.app .ask-screen :is(.date-strip, .when-picks, .time-picks, .when-reply, .big-clock) > button {
+  background: var(--book-fill);
+  color: var(--book-fg);
+  border: 0;
+  border-radius: var(--pr-radius-control);
+  font: inherit;
+  font-weight: 750;
+  transition: background var(--pr-time-quick) ease;
+}
+.app .ask-screen .date-strip span {
+  font:
+    400 1.54rem/1.06 Anton,
+    sans-serif;
+}
+.app .ask-screen :is(.date-strip, .when-picks, .time-picks, .when-reply) > button[aria-pressed='true'] {
+  color: var(--book-bg);
+  background: var(--accent);
+}
+.app .ask-screen .big-clock {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  gap: var(--pr-space-1);
+  align-items: center;
+}
+.app .ask-screen .big-clock button {
+  border-radius: 50%;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-content: center;
+}
+.app .ask-screen .big-clock input[type='time'] {
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  text-align: center;
+  font:
+    400 clamp(1.85rem, 15cqi, 3.6rem)/1.26 Anton,
+    sans-serif;
+  border-radius: var(--pr-radius-control);
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  color-scheme: dark;
+  height: auto;
+  min-height: 52px;
+}
+.app .ask-screen input[type='time']::-webkit-datetime-edit {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+}
+.app .ask-screen input[type='time']::-webkit-calendar-picker-indicator {
+  margin: 0;
+  padding: 0;
+  width: 20px;
+  height: 26px;
+}
+.app .ask-screen input[type='time']::-webkit-date-and-time-value {
+  min-width: 0;
+  text-align: center;
+}
+.app .ask-screen .time-picks {
+  display: flex;
+  gap: var(--pr-space-1);
+  flex-wrap: wrap;
+  background: var(--pr-c-deep);
+  padding: var(--pr-space-1);
+  border-radius: var(--pr-radius-control);
+}
+.app .ask-screen .time-picks > button {
+  background: transparent;
+  min-height: 44px;
+  flex: 1 1 4.3rem;
+  font-size: 0.95rem;
+  padding: var(--pr-space-1);
+}
+.app .ask-screen .when-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pr-space-2);
+}
+.app .ask-screen .when-picks button {
+  max-width: 100%;
+  min-width: 44px;
+  padding: var(--pr-space-2) var(--pr-space-3);
+  min-height: 46px;
+}
+.app .ask-screen .when-finish {
+  font: inherit;
+  font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block: var(--pr-space-2);
+  min-height: 44px;
+  color: var(--pr-c-quiet);
+  margin-block: calc(-1 * var(--pr-space-2));
+  background: none;
+}
+.app .ask-screen .when-clock {
+  container-type: inline-size;
+}
+.app .ask-screen :is(.when-link, .when-zone) {
+  width: 100%;
+  min-width: 0;
+}
+.app .ask-screen :is(.when-link, .when-zone) > summary {
+  font: inherit;
+  cursor: pointer;
+  color: var(--pr-c-quiet);
+  padding: var(--pr-space-2) 0;
+  min-height: 44px;
+  font-weight: 650;
+  font-size: 0.92rem;
+  align-content: center;
+}
+.app .ask-screen .when-zone > summary {
+  text-align: center;
+}
+.app .ask-screen .zone-current {
+  color: var(--book-fg);
+  background: var(--book-fill);
+}
+.app .ask-screen .zone-picker {
+  position: relative;
+  color: var(--book-fg);
+  background: var(--pr-c-deep);
+  inset: auto;
+}
+.app .ask-screen .zone-picker button {
+  color: inherit;
+}
+.app .ask-screen :is(.when-parts, .plan-info) label {
+  font-weight: 700;
+  color: var(--book-fg);
+}
+.app .ask-screen .when-parts :is(input:not([type='time'], [type='checkbox']), textarea) {
+  width: 100%;
+  min-width: 0;
+  color-scheme: dark;
+  border: 1px solid var(--pr-c-edge-night);
+  background: var(--pr-c-deep);
+  color: var(--book-fg);
+  min-height: 48px;
+}
+.app .ask-screen :is(.check-line, .week-instead, .said, .agreed-line, .when-preview > div:has(> svg)) {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-3);
+  text-align: start;
+  min-height: 46px;
+}
+.app .ask-screen :is(.check-line, .week-instead) {
+  position: relative;
+  cursor: pointer;
+  background: none;
+  padding: 0;
+  color: var(--book-fg);
+  font: inherit;
+}
+.app .ask-screen .check-line input[type='checkbox'] {
+  width: 28px;
+  height: 28px;
+  position: absolute;
+  right: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  min-height: 0;
+}
+.app .ask-screen .mark-box {
+  min-width: 28px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-content: center;
+  border: 2px solid var(--pr-c-quiet);
+  border-radius: var(--pr-radius-cell);
+}
+.app .ask-screen .check-line input:checked + .mark-box {
+  color: var(--book-bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.app .ask-screen .check-line input:focus-visible + .mark-box {
+  outline: 3px solid var(--pr-c-pink);
+  outline-offset: 4px;
+}
+.app .ask-screen :is(.check-line, .week-instead, .when-preview > div) > span:first-of-type {
+  display: grid;
+  flex: 1;
+  gap: var(--pr-space-1);
+  min-width: 0;
+}
+.app .ask-screen .week-instead,
+.app .ask-screen .said + .said {
+  padding-block-start: var(--pr-space-2);
+  border-top: 1px solid color-mix(in srgb, var(--pr-c-quiet) 21%, transparent);
+}
+.app .ask-screen .said,
+.app .ask-screen .agreed-line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.app .ask-screen .said > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pr-space-1);
+  color: var(--pr-c-quiet);
+  font-size: 0.9rem;
+}
+.app .ask-screen .when-reply {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 6px;
+  gap: 6px;
+  background: var(--book-bg);
+  border-radius: var(--pr-radius-button);
+}
+.app .ask-screen .when-reply button {
+  min-height: 56px;
+  padding: var(--pr-space-2);
+}
+.app .ask-screen .booking-split > .when-preview {
+  display: none;
+}
+.app .ask-screen .plan-info .player-link {
+  color: inherit;
+}
+.app .ask-screen .plan-info .btn {
+  background: var(--accent);
+  color: var(--book-bg);
+}
+.app
+  .ask-screen
+  :is(
+    .week-instead,
+    .date-strip button,
+    .time-picks button,
+    .when-picks button,
+    .big-clock button
+  ):focus-visible {
+  outline: 2px solid var(--pr-c-pink);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .app
+    .ask-screen
+    :is(.when-picks, .date-strip, .time-picks, .big-clock, .when-reply)
+    button:not([aria-pressed='true']):hover {
+    background: var(--pr-c-raised-night);
+  }
+  .app .ask-screen :is(.when-zone, .when-link) summary:hover,
+  .app .ask-screen .when-finish:hover {
+    color: var(--accent);
+  }
+}
+@container (min-width:42rem) {
+  .app .ask-screen .when-parts[data-calendar] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app .ask-screen .when-parts[data-calendar] > .ask-calendar {
+    grid-row: span 2;
+  }
+  .app
+    .ask-screen
+    .booking-split:not(.ask-detail)
+    .when-parts:not([data-calendar]):has(> .when-place):has(> .when-clock) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app .ask-screen .booking-split.ask-detail {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    max-width: none;
+    gap: var(--pr-space-5);
+  }
+}
+@container (min-width:62rem) {
+  .app .ask-screen .booking-split:not(.ask-detail) {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 29%);
+    gap: var(--pr-space-5);
+    max-width: none;
+  }
+  .app .ask-screen .booking-split > .when-preview {
+    display: grid;
+    align-self: stretch;
+  }
+}
+
+.app .ask-screen .plan-info,
+.app .ask-screen .ask-calendar {
+  background: var(--pr-c-night);
+}
+.app[data-theme='night'] .ask-screen .plan-info,
+.app[data-theme='night'] .ask-screen .ask-calendar,
+[data-theme='night'] .app .ask-screen .plan-info,
+[data-theme='night'] .app .ask-screen .ask-calendar {
+  background: var(--pr-c-night-raised);
+}
+.app .ask-screen :is(.date-strip, .when-picks, .time-picks, .when-reply) > button {
+  text-align: center;
+  justify-content: center;
+}
+.app .ask-screen .agreed-line .player-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-space-1);
+  align-items: baseline;
+}
+.app .ask-screen .when-preview {
+  align-content: start;
+  gap: var(--pr-space-4);
+}
+.app .ask-screen .when-preview h2.night-shout {
+  font-size: clamp(2rem, 3cqi, 2.85rem);
+}
+.app .ask-screen .when-preview > strong {
+  color: var(--pr-c-quiet);
+}
+.app .ask-screen .when-clock input.pinned-day[readonly] {
+  border: none;
+  background: none;
+  color: var(--pr-c-quiet);
+  text-align: center;
+  font-weight: 700;
+  min-height: 32px;
+  padding: 0;
+}
+.app .ask-screen .big-clock input[type='time'] {
+  font-size: clamp(1.7rem, 16.5cqi, 4rem);
+}
+.app .ask-screen input[type='time']::-webkit-datetime-edit-fields-wrapper {
+  margin: auto;
+}
+.app .ask-screen input[type='time']::-webkit-calendar-picker-indicator {
+  display: none;
+}
+.app .ask-screen .when-clock {
+  gap: var(--pr-space-2);
+}
+.app .ask-screen .when-clock .when-zone summary {
+  padding: var(--pr-space-1);
+  min-height: 36px;
+}
+.app .ask-screen .when-clock .when-finish {
+  padding: var(--pr-space-1);
+  min-height: 44px;
+}
+.app .ask-screen .big-clock input:focus-visible {
+  outline: 3px solid var(--pr-c-pink);
+  outline-offset: 1px;
+}
+@container (max-width:16rem) {
+  .app .ask-screen .big-clock {
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+  }
+  .app .ask-screen .big-clock input {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .app .ask-screen .big-clock button {
+    width: 46px;
+  }
+}

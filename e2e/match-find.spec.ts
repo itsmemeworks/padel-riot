@@ -64,8 +64,8 @@ test('five people find a time, a withdrawal blocks the handoff and a confirmed b
       (await s.get()).group.players[3].courtName!,
     )
     await button(page, 'We’ve booked it').click()
-    const save = button(page, 'Add match & ask the squad')
-    const checkbox = page.getByRole('switch', { name: /I’ve booked this court/ })
+    const save = button(page, 'Tell everyone')
+    const checkbox = page.locator('.court-confirm')
     await expect(page.locator('.booking-page input[type=date]')).toHaveValue(day)
     await expect(page.locator('.booking-page input[type=time]')).toHaveValue('19:00')
     await expect(save).toBeDisabled()
@@ -169,8 +169,10 @@ test('a full poll list gives the next step before a player fills out either form
     await expect(page.locator('.night-ticket-row')).toHaveCount(8)
     await page.goto(s.paths + 'ask')
     await expect(warning).toBeVisible()
-    await expect(button(page, 'Send availability check')).toBeDisabled()
-    await button(page, 'Court booked').click()
+    await expect(button(page, 'Ask everyone')).toHaveCount(0)
+    await button(page, 'View all').click()
+    await expect(page.locator('.night-ticket-row')).toHaveCount(8)
+    await page.goto(s.paths + 'book')
     await expect(warning).toHaveCount(0)
     await expect(button(page, 'Add match & ask the squad')).toBeEnabled()
   } finally {

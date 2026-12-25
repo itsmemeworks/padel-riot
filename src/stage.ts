@@ -138,7 +138,7 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     case 'ask':
     case 'find':
     case 'poll':
-      return section === 'poll' || (section === 'find' && path.split('/')[2]) ? 'agree' : 'find'
+      return 'find'
     case 'matches':
       return 'work'
     case 'stats':

@@ -132,16 +132,37 @@ export function ZoneField({
   )
 }
 
-export function CourtField({ b, onChange }: { b: Booking; onChange: (next: Booking) => void }) {
+export function CourtField({
+  b,
+  onChange,
+  compact = false,
+  lockZone = false,
+}: {
+  b: Booking
+  compact?: boolean
+  lockZone?: boolean
+  onChange: (next: Booking) => void
+}) {
   const starts = possibleStarts(b)
+  const zoneControl = (
+    <ZoneField
+      court
+      value={b.timeZone}
+      at={starts[b.later ? 1 : 0]}
+      onChange={(timeZone) => onChange({ ...b, timeZone, later: false })}
+    />
+  )
   return (
     <>
-      <ZoneField
-        court
-        value={b.timeZone}
-        at={starts[b.later ? 1 : 0]}
-        onChange={(timeZone) => onChange({ ...b, timeZone, later: false })}
-      />
+      {!lockZone &&
+        (compact ? (
+          <details className="when-zone">
+            <summary>{tr('Court time zone')}</summary>
+            {zoneControl}
+          </details>
+        ) : (
+          zoneControl
+        ))}
       {b.day && b.time && starts.length === 0 && (
         <p className="error" role="alert">
           {tr('Check the date and time. This time may not exist after a clock change.')}

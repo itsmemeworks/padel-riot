@@ -109,7 +109,7 @@ export function PollPreview({ p }: { p: AvailabilityPoll }) {
   )
 }
 
-function PollTop({ title, action }: { title: string; action?: React.ReactNode }) {
+export function PollTop({ title, action }: { title: string; action?: React.ReactNode }) {
   const { back } = useClub()
   return (
     <header className="ask-cap">
@@ -237,7 +237,7 @@ export function needed(n: number) {
         ? tr('Two more needed')
         : tr('Three more needed')
 }
-function longSlot(s: GameSlot) {
+export function longSlot(s: GameSlot) {
   return civil(s.day, { weekday: 'long' }) + ' ' + periodLabel(s.part).toLocaleLowerCase(locale())
 }
 function Story({

@@ -27,11 +27,13 @@ function positive(e: Press) {
 }
 export function MonthPicker({
   today,
+  one = false,
   from,
   to,
   change,
 }: {
   today: string
+  one?: boolean
   from: string
   to: string
   change: (a: string, b: string) => void
@@ -63,11 +65,15 @@ export function MonthPicker({
     focus({ from, where, on: where < today ? today : where })
   }
   const span = (start: string, stop: string) => {
-    const [a, b] = editRange(start, stop)
+    const [a, b] = one ? [stop, stop] : editRange(start, stop)
     change(a, b)
     focus({ from: a, where: stop.slice(0, 7) + '-01', on: stop })
   }
   function single(key: string) {
+    if (one) {
+      span(key, key)
+      return
+    }
     if (anchor) {
       span(anchor, key)
       setAnchor('')
@@ -99,13 +105,19 @@ export function MonthPicker({
       <div className="plan-month-title">
         <strong aria-live="polite">{civil(top, { month: 'long', year: 'numeric' })}</strong>
         <button
+          type="button"
           disabled={top <= min}
           aria-label={tr('Previous')}
           onClick={() => move(stepMonth(top, -1))}
         >
           <ChevronLeft />
         </button>
-        <button disabled={top >= '2099-12-01'} aria-label={tr('Next')} onClick={() => move(end)}>
+        <button
+          type="button"
+          disabled={top >= '2099-12-01'}
+          aria-label={tr('Next')}
+          onClick={() => move(end)}
+        >
           <ChevronRight />
         </button>
       </div>
@@ -153,6 +165,7 @@ export function MonthPicker({
             <span key={d} />
           ) : (
             <button
+              type="button"
               key={d}
               data-hit={d}
               aria-pressed={d >= from && d <= to}
@@ -173,9 +186,9 @@ export function MonthPicker({
         )}
       </div>
       <details className="date-precision">
-        <summary>{tr('Change dates')}</summary>
+        <summary>{one ? tr('Date') : tr('Change dates')}</summary>
         <label>
-          {tr('From')}
+          {one ? tr('Date') : tr('From')}
           <input
             type="date"
             value={from}
@@ -185,27 +198,29 @@ export function MonthPicker({
               const d = e.target.value
               if (d && d >= today && d <= '2099-12-31') {
                 setAnchor('')
-                span(d, d > to ? d : to)
+                span(d, one || d > to ? d : to)
               }
             }}
           />
         </label>
-        <label>
-          {tr('To')}
-          <input
-            type="date"
-            value={to}
-            min={from}
-            max={shift(from, 30)}
-            onChange={(e) => {
-              const d = e.target.value
-              if (d && d >= from && d <= '2099-12-31') {
-                setAnchor('')
-                span(from, d)
-              }
-            }}
-          />
-        </label>
+        {!one && (
+          <label>
+            {tr('To')}
+            <input
+              type="date"
+              value={to}
+              min={from}
+              max={shift(from, 30)}
+              onChange={(e) => {
+                const d = e.target.value
+                if (d && d >= from && d <= '2099-12-31') {
+                  setAnchor('')
+                  span(from, d)
+                }
+              }}
+            />
+          </label>
+        )}
       </details>
     </div>
   )
