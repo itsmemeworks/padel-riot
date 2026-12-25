@@ -4,11 +4,11 @@ import { PlayerLink } from './PlayerLink'
 import { tr, phrase } from './language'
 import { useEffect, useRef, useState } from 'react'
 import { Award, Download, HeartHandshake, BadgeCheck, CalendarRange, Zap } from 'lucide-react'
-import { confirmed, upcoming, localTime, name, player, type Game } from './display.js'
+import { confirmed, localTime, name, player, type Game } from './display.js'
 import { type Period, type Stats as Line, selectPeriod, leaderboard, record } from '../shared/stats.js'
 import { exportCSV } from '../shared/csv.js'
 import { TeamBattles, CarryLeague } from './Season'
-import { FirstMatch } from './FirstMatch'
+import { FirstStats } from './FirstMatch'
 import { Page } from './Club'
 import { useClub } from './context'
 import { Avatar, useReducedMotion, Tabs, Select, download } from './ui.js'
@@ -121,12 +121,7 @@ export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
             : chosen
   const games = selectPeriod(g, chosen, now, canPreview && preview)
   if (!id && tab !== 'picks' && !g.games.some((m) => !m.cancelled && m.score)) {
-    const open = upcoming(g)
-    return (
-      <Page title={tr('Stats')} back={false}>
-        <FirstMatch match={open.find((m) => m.starts >= now) ?? open.at(-1)} />
-      </Page>
-    )
+    return <FirstStats />
   }
   const show = tab === 'teams' ? 'rivals' : tab === 'carry' ? 'pairs' : tab
   const reviews = games.filter((m) => !confirmed(m, now)).length

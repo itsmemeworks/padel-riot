@@ -39,26 +39,27 @@
   background: color-mix(in srgb, var(--pr-c-deep) 62%, transparent);
 }
 .court-aim {
-  display: block;
+  --aim: max(var(--target), var(--coin));
   position: absolute;
-  height: 0;
-  width: 0;
+  display: block;
+  width: var(--aim);
+  height: var(--aim);
+  left: calc(var(--aim) * -0.5);
+  top: calc((var(--aim) + var(--coin)) * -0.5);
   padding: 0;
   min-height: 0;
-  background: none;
   border: 0;
+  border-radius: 50%;
   color: var(--pr-c-chalk);
   text-align: center;
+  background: none;
 }
-.court-aim::after {
-  content: '';
+.court-anchor {
   position: absolute;
-  width: max(var(--target), var(--coin));
-  height: max(var(--target), var(--coin));
-  left: 0;
-  top: calc(-0.5 * var(--coin));
-  translate: -50% -50%;
-  border-radius: 50%;
+  left: 50%;
+  top: calc(50% + var(--coin) * 0.5);
+  width: 0;
+  height: 0;
 }
 .court-aim:focus-visible .court-disc {
   outline: 3px solid var(--pr-c-lime);

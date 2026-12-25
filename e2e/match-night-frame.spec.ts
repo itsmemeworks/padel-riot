@@ -26,3 +26,43 @@ test('the five tabs keep their own place and pressing the current tab returns to
   await tab(4).click()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
 })
+
+for (const lang of ['fi', 'de'])
+  test(
+    '200% text leaves five named targets and an unbroken active label in ' + lang,
+    async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 })
+      await page.addInitScript((l) => localStorage.setItem('riot:lang', l), lang)
+      await page.goto('/#demo/stats')
+      const tab = page.locator('.tab-bar [aria-current=page]')
+      await expect(tab).toBeVisible()
+      await page.evaluate(async () => {
+        document.documentElement.style.setProperty('font-size', '200%', 'important')
+        await document.fonts.ready
+      })
+      const ok = async () =>
+        page.locator('.tab-bar button').evaluateAll(
+          (btns) =>
+            btns.length === 5 &&
+            btns.every((b) => {
+              const r = b.getBoundingClientRect(),
+                labels = [...b.querySelectorAll('span')].filter((el) => el.offsetHeight)
+              return (
+                r.width >= 44 &&
+                r.height >= 44 &&
+                !!b.getAttribute('aria-label') &&
+                (!b.hasAttribute('aria-current') || labels.length === 1) &&
+                labels.every(
+                  (el) =>
+                    el.scrollWidth <= el.offsetWidth + 1 &&
+                    el.offsetHeight < 2 * parseFloat(getComputedStyle(el).fontSize),
+                )
+              )
+            }),
+        )
+      await expect.poll(ok, { timeout: 1500 }).toBe(true)
+      await page.locator('.tab-bar [data-key="2"]').click()
+      await expect(tab).toHaveAttribute('data-key', '2')
+      await expect.poll(ok, { timeout: 1500 }).toBe(true)
+    },
+  )

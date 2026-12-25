@@ -359,7 +359,7 @@
   .app *,
   .app *::before,
   .app *::after {
-    animation: none !important;
+    animation-name: none !important;
     transition: none !important;
   }
   .app :is(button, .btn):not(:disabled):active {
@@ -369,9 +369,18 @@
 .app.reduced *,
 .app.reduced *::before,
 .app.reduced *::after {
-  animation: none !important;
+  animation-name: none !important;
   transition: none !important;
 }
 .app.reduced :is(button, .btn):not(:disabled):active {
   transform: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

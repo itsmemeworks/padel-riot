@@ -36,17 +36,22 @@ export function changeTheme(dark: boolean) {
 export function useDark() {
   return useSyncExternalStore(watch, read, () => true)
 }
+// A full-screen scene can sit inside the app's existing theme. Do not
+// reset its parent on the way out.
+let mounted = 0,
+  initial: string | null | undefined
 export function useTheme() {
   const dark = useDark()
   useEffect(() => {
     const el = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    const before = el?.content
+    if (mounted++ === 0) initial = el?.content
     const root = document.documentElement
     root.dataset.theme = dark ? 'night' : 'day'
     if (el) el.content = dark ? paint.night : paint.chalk
     return () => {
+      if (--mounted > 0) return
       delete root.dataset.theme
-      if (el && before !== undefined) el.content = before
+      if (el && initial != null) el.content = initial
     }
   }, [dark])
   return dark

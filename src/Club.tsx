@@ -1,3 +1,11 @@
+import { Mates, LocalNight } from './PlayAlong'
+import { readSlate, writeSlate } from './pencil'
+import { FirstSend } from './FirstSend'
+import { firstNight } from './first-night'
+import { useReturnFromClub } from './FirstHome'
+import { FirstStats, FirstSquad, FirstCup, FirstBadges } from './FirstMatch'
+import { rematch } from '../shared/schedule'
+import { windowBooking } from '../shared/windows'
 import { ConfirmName, useCourtPrompt } from './Names'
 import { clearMessages } from './chatDraft'
 import { stageFor } from './stage'
@@ -302,6 +310,43 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       </Page>
     )
   switch (section) {
+    case 'requests':
+      if (admin)
+        return (
+          <Page title={tr('Join requests')}>
+            {board.pending.length ? <ConfirmRequests /> : <p>{tr('Nobody’s waiting.')}</p>}
+          </Page>
+        )
+      break
+    case 'first':
+      if (id === 'next') {
+        const recent = g.games.find((q) => q.id === sub && confirmed(q, board.now))
+        if (recent)
+          return (
+            <BookingPage
+              seed={{
+                ...rematch(recent, board.now),
+                venue: g.settings.venue,
+                court: '',
+                link: '',
+                minutes: 90,
+              }}
+            />
+          )
+      }
+      if (id === 'slot') {
+        const times = firstNight(board).times
+        const slot = times?.slots.find((row) => row.key === sub)
+        return <BookingPage seed={times && slot ? windowBooking(g, times.p, slot) : undefined} />
+      }
+      if (id === 'send' && admin && !demo)
+        return (
+          <>
+            <Home />
+            <FirstSend night={sub === 'night'} />
+          </>
+        )
+      return <Home />
     case '':
       return <Home />
     case 'matches':
@@ -354,17 +399,23 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (admin || g.settings.history) return <HistoryPage />
       break
     case 'stats':
+      if (!id && !g.games.some((q) => confirmed(q, board.now) && q.slots.includes(board.me)))
+        return <FirstStats />
       return <Stats tab={id} />
     case 'player':
       if (player(g, id)) return <Stats tab="player" id={id} />
       break
     case 'achievements':
+      if (!id && !g.games.some((q) => confirmed(q, board.now) && q.slots.includes(board.me)))
+        return <FirstBadges />
       return <Achievements id={id} badge={sub} />
     case 'wrapped':
       return <Wrapped />
     case 'cups':
+      if (!id && active(g).length < 4 && !g.cups?.length) return <FirstCup />
       return <Cups id={id} />
     case 'squad':
+      if (!g.games.some((m) => confirmed(m, board.now))) return <FirstSquad />
       return <Squad />
     case 'settings':
       return <Account />
@@ -494,6 +545,7 @@ export default function Club(props: ClubProps) {
     },
     [base, path],
   )
+  useReturnFromClub(board, path, go)
   const trail = useRef<{ path: string; y: number }[]>([])
   const previous = useRef(path)
   useLayoutEffect(() => {
@@ -547,7 +599,10 @@ export default function Club(props: ClubProps) {
   const locale = language()
   useLayoutEffect(() => {
     const heading = pageHeading()
-    const label = nav().find(([route]) => route === path)?.[1] || heading?.textContent || tr('Squad')
+    const label =
+      section === 'first'
+        ? tr('Your first match')
+        : nav().find(([route]) => route === path)?.[1] || heading?.textContent || tr('Squad')
     document.title = label + ' · ' + g.name
     return resetTitle
   }, [path, g.name, locale])
@@ -677,7 +732,22 @@ export default function Club(props: ClubProps) {
     if (!r || now - r.at > 8000) return
     setDraw({ r, offset: Math.max(0, now - r.at) })
   }, [board.revision])
+  const [invite, holdInvite] = useState<import('../shared/protocol').KeyResult>()
+  useEffect(() => {
+    if (demo) return
+    if (!admin || invite?.until !== board.inviteUntil) holdInvite(undefined)
+    writeSlate(board, readSlate(board))
+  }, [
+    board.revision,
+    board.inviteUntil,
+    admin,
+    me,
+    g.id,
+    board.group.games.some((m) => confirmed(m, now)),
+  ])
   const ctx: AppState = {
+    holdInvite,
+    invite: admin && invite?.until === board.inviteUntil ? invite : undefined,
     ...props,
     decide,
     offerUndo,
@@ -708,7 +778,9 @@ export default function Club(props: ClubProps) {
     props,
     !!flying ||
       busy ||
-      ['kickoff', 'welcome', 'start', 'book', 'edit', 'style', 'history', 'wrapped'].includes(section),
+      ['first', 'kickoff', 'welcome', 'start', 'book', 'edit', 'style', 'history', 'wrapped'].includes(
+        section,
+      ),
   )
   useEffect(() => {
     if (finish.game) setMsg((previous) => (previous?.bad ? previous : undefined))
@@ -770,6 +842,17 @@ export default function Club(props: ClubProps) {
         </div>
       )
     )
+  if (
+    path === 'first/practice' ||
+    path === 'first/taste' ||
+    (path === 'first/mates' && admin && !demo && !ctx.games.length)
+  ) {
+    return (
+      <Session.Provider value={ctx}>
+        {path !== 'first/mates' ? <LocalNight key={path} /> : <Mates />}
+      </Session.Provider>
+    )
+  }
   if (path === 'account/court-name')
     return (
       <Session.Provider value={ctx}>
@@ -788,7 +871,13 @@ export default function Club(props: ClubProps) {
   return (
     <Session.Provider value={ctx}>
       <div
-        data-moment={stageFor(g, path, me, now)}
+        data-moment={
+          (!path || section === 'first') && !ctx.games.some((n) => n.slots.includes(me))
+            ? firstNight(board).moment
+            : path === 'achievements' && !ctx.games.some((q) => q.slots.includes(me))
+              ? 'draw'
+              : stageFor(g, path, me, now)
+        }
         data-section={section || 'home'}
         data-palette={g.style?.palette}
         className={'app club ' + (dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
@@ -903,7 +992,7 @@ export default function Club(props: ClubProps) {
                 admin &&
                 board.pending.length &&
                 !!section &&
-                !['admin', 'inbox', 'invite'].includes(section)
+                !['admin', 'inbox', 'invite', 'requests', 'first'].includes(section)
               ) && (
                 <button className="hint pending" onClick={() => go('admin')}>
                   <MailPlus />

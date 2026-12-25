@@ -8,7 +8,7 @@ import { KeyRound, LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-re
 import { type Board } from './display.js'
 import { type Lobby, type Reply, parseSecret, recoveryProof } from '../shared/protocol.js'
 import { CreateSquad, RecoveryStep } from './Setup'
-import { Waiting } from './Waiting'
+import { Waiting, WaitingNight } from './Waiting'
 import { cloud } from './edition'
 import { OfflineSchedule } from './OfflineSchedule'
 import { forgetSchedule, lastSchedule, saveSchedule, scheduleKey } from './offline'
@@ -43,7 +43,7 @@ export function Gateway({ children }: { children: ReactNode }) {
     </main>
   )
 }
-let sensitive: { id: string; url: string; reminder?: string } | undefined
+let sensitive: { id: string; url: string; reminder?: string; creating?: boolean } | undefined
 function Launcher({ route }: { route: string }) {
   const [lobby, setLobby] = useState<Lobby>(),
     [link, setLink] = useState(
@@ -313,8 +313,13 @@ function Launcher({ route }: { route: string }) {
         onCreate={async (club, code) => {
           const r = await request({ op: 'create', data: { ...club, setup: code } })
           const id = r.board!.group.id
-          sensitive = { id, reminder: r.token!.reminder, url: deepUrl(id, 'recovery', r.token!.value) }
-          replaceRoute('s/' + id + '/welcome')
+          sensitive = {
+            id,
+            creating: true,
+            reminder: r.token!.reminder,
+            url: deepUrl(id, 'recovery', r.token!.value),
+          }
+          replaceRoute('s/' + id + '/first/mates')
         }}
       />
     )
@@ -488,6 +493,7 @@ function Launcher({ route }: { route: string }) {
 }
 function Live({ id, path }: { id: string; path: string }) {
   const [returning] = useState(path === 'rejoin')
+  const queued = useRef(false)
   const [board, setBoard] = useState<Board>(),
     [waiting, setWait] = useState<Reply['waiting']>(),
     [bad, denied] = useState(false)
@@ -569,6 +575,7 @@ function Live({ id, path }: { id: string; path: string }) {
         setWait(undefined)
       } else if (!ref.current && r.waiting) {
         forgetSchedule(id)
+        queued.current = true
         setWait(r.waiting)
       }
     },
@@ -723,6 +730,10 @@ function Live({ id, path }: { id: string; path: string }) {
     }
   }
   useEffect(() => {
+    if (queued.current && board) {
+      queued.current = false
+      if (path === 'first/taste') replaceRoute('s/' + id + '/start')
+    }
     if (path === 'rejoin' && (waiting || board)) replaceRoute('s/' + id + (waiting ? '/start' : ''))
   }, [id, path, waiting, board])
   if (bad)
@@ -741,11 +752,18 @@ function Live({ id, path }: { id: string; path: string }) {
     )
   if ((disconnected || (!online && !board)) && !waiting)
     return <OfflineSchedule id={id} retry={() => bump((x) => x + 1)} />
+  if (!board && waiting && path === 'first/taste')
+    return <WaitingNight waiting={waiting} close={() => replaceRoute('s/' + id + '/start')} />
   if (!board)
     return (
       <Gateway>
         {waiting ? (
-          <Waiting waiting={waiting} run={run} returning={!!returning} />
+          <Waiting
+            play={() => goto('s/' + id + '/first/taste')}
+            waiting={waiting}
+            run={run}
+            returning={!!returning}
+          />
         ) : (
           <div className="stack" role="status">
             {loading ? (
@@ -799,7 +817,7 @@ function Live({ id, path }: { id: string; path: string }) {
         }}
       />
     )
-  if (recovery)
+  if (recovery && !recovery.creating)
     return (
       <Gateway>
         <div className="label">

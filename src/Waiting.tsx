@@ -5,7 +5,8 @@ import type { Run } from './context'
 import { alertSupport, browserSubscription } from './browserAlerts'
 import { PhotoChoice } from './Photo'
 import { Share } from './ui'
-import { FeatureTour } from './Highlights'
+import { Pretend, chalkPlayer } from './PlayAlong'
+import { firstCourt } from '../shared/court-name'
 import { locale, phrase, problemText, tr } from './language'
 import { standalone } from './edition'
 import { tidyPhrase } from '../shared/identity'
@@ -180,11 +181,28 @@ function WaitingProfile({ waiting: w, run }: { waiting: Pending; run: Run }) {
     </form>
   )
 }
+export function WaitingNight({ waiting: w, close }: { waiting: Pending; close: () => void }) {
+  const organiser = w.organiser ? firstCourt(w.organiser) : ''
+  return (
+    <Pretend
+      you={{ id: 'you', name: w.courtName || firstCourt(w.name) }}
+      others={[
+        { id: 'organiser', name: organiser || tr('Host') },
+        chalkPlayer('Finn', 1),
+        chalkPlayer('Jay', 2),
+      ]}
+      organiser={organiser || tr('Organiser')}
+      close={close}
+    />
+  )
+}
 export function Waiting({
   waiting: w,
   run,
   returning,
+  play,
 }: {
+  play: () => void
   waiting: Pending
   run: Run
   returning: boolean
@@ -228,7 +246,9 @@ export function Waiting({
         {tr('Withdraw request')}
       </button>
       {error && <small role="alert">{error}</small>}
-      <FeatureTour start={1} />
+      <button className="btn soft" onClick={play}>
+        {tr('Try a pretend night')}
+      </button>
     </>
   )
 }

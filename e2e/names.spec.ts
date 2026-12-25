@@ -48,8 +48,9 @@ test('a long full name and personal court name save separately, then remain edit
   await expect(page).toHaveURL(/#s\/[^/]+\/(welcome|.+)/)
   const id = new URL(page.url()).hash.split('/')[1]
   expect(await current(page.context(), id)).toMatchObject({ name: player, courtName: 'RaCéß👨‍👧‍👧' })
-  await page.getByRole('button', { name: 'Remind me on Home' }).click()
-  await expect(page).toHaveURL(/kickoff/)
+  await page.getByRole('button', { name: 'Skip it' }).click()
+  await expect(page).toHaveURL(/first\/send/)
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
   await page.goto('/#s/' + id + '/settings')
   await expect(full).toHaveValue(player)
   await expect(court).toHaveValue('RaCéß👨‍👧‍👧')

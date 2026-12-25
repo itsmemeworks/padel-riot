@@ -15,8 +15,9 @@ export const when = (at: number) =>
   new Date(at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
 
 export function LinkBox({ invite }: { invite: boolean }) {
-  const { decide, board, g, demo, busy, send, now } = useClub()
-  const [key, show] = useState<KeyResult>()
+  const { decide, board, g, demo, busy, send, now, invite: live, holdInvite } = useClub()
+  const [device, show] = useState<KeyResult>()
+  const key = invite ? live : device
   const [issuing, setIssuing] = useState(false)
   const until = key?.until || (invite ? board.inviteUntil : undefined)
   const available = !!until && until > now
@@ -87,7 +88,7 @@ export function LinkBox({ invite }: { invite: boolean }) {
               setIssuing(true)
               try {
                 const r = await send({ op: 'issue', kind })
-                if (r?.token) show(r.token)
+                if (r?.token) (invite ? holdInvite : show)(r.token)
               } finally {
                 setIssuing(false)
               }

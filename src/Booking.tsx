@@ -138,11 +138,13 @@ function BookingFields({
 export function BookingPage({
   m,
   again,
+  seed,
   poll,
   windowChoice,
   ask = false,
 }: {
   m?: Game
+  seed?: Booking
   again?: Game
   poll?: string
   windowChoice?: { p: AvailabilityPoll; slot: GameSlot }
@@ -152,13 +154,15 @@ export function BookingPage({
   const [asking, askFirst] = useState(ask)
   const [base] = useState(
     () =>
+      seed ??
       (windowChoice
         ? windowBooking(g, windowChoice.p, windowChoice.slot)
         : again
           ? rematch(again, now)
           : poll
             ? availability(g, now, poll)
-            : undefined) ?? initialBooking(g.settings.venue, now, g.settings.timeZone, m),
+            : undefined) ??
+      initialBooking(g.settings.venue, now, g.settings.timeZone, m),
   )
   const [b, set] = useState(base)
   const [two, both] = useState(!!m?.secondCourt)

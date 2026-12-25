@@ -1,3 +1,4 @@
+import { forgetSlate } from './pencil'
 import { courtLabel, name, upcoming, type Board } from './display'
 
 export const scheduleKey = 'riot:offline'
@@ -58,6 +59,7 @@ export function saveSchedule(board: Board) {
   }
 }
 export function forgetSchedule(id?: string) {
+  forgetSlate(id)
   try {
     if (!id || id === lastSchedule()?.id) localStorage.removeItem(scheduleKey)
   } catch {

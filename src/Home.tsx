@@ -1,4 +1,4 @@
-import { FirstMatch } from './FirstMatch'
+import { FirstMatches } from './FirstMatch'
 import { useFirstReply } from './AfterReply'
 import { RunWatch } from './RunWatch'
 import { ChatButton } from './ChatEntry'
@@ -672,23 +672,12 @@ function MatchReplies({ m }: { m: Game }) {
 export function Matches({ archive }: { archive: ArchiveSearch }) {
   const { path, go, g, me, now, admin } = useClub()
   const tab = path.split('/')[1] || 'next'
-  if (!g.games.some((m) => !m.cancelled) && !openPolls(g, now).length && !openWindows(g, now).length)
-    return (
-      <Page
-        back={false}
-        title={tr('Matches')}
-        action={
-          active(g).length < 4 && (
-            <button className="plain" onClick={() => go('book')}>
-              <Plus />
-              {tr('Add match')}
-            </button>
-          )
-        }
-      >
-        <FirstMatch matches />
-      </Page>
-    )
+  if (
+    !g.games.some((m) => !m.cancelled) &&
+    !openPolls(g, now).length &&
+    (!openWindows(g, now).length || (!path.includes('all') && openWindows(g, now).length === 1))
+  )
+    return <FirstMatches results={tab === 'results'} />
   const next = upcoming(g)
   const review = g.games.filter((m) => !m.cancelled && m.score && !confirmed(m, now))
   return (

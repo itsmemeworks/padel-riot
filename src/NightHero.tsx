@@ -193,7 +193,7 @@ export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
     </div>
   )
 }
-export function HomeCard({ m }: { m?: Game }) {
+export function HomeCard({ m, first = false }: { m?: Game; first?: boolean }) {
   const { go, games } = useClub()
   if (!m)
     return (
@@ -220,9 +220,9 @@ export function HomeCard({ m }: { m?: Game }) {
         )}
       </>
     )
-  return <NightAction m={m} />
+  return <NightAction m={m} first={first} />
 }
-function NightAction({ m }: { m: Game }) {
+function NightAction({ m, first }: { m: Game; first: boolean }) {
   const { go, me, g, move, now, busy, status } = useClub()
   const { action, check, canLock, choose, declined, unanswered } = useNight(m)
   const open = () => go('match/' + m.id)
@@ -290,7 +290,7 @@ function NightAction({ m }: { m: Game }) {
           )}
         </small>
       )}
-      {(answer || action !== tr('View match') || check) && (
+      {!first && (answer || action !== tr('View match') || check) && (
         <button className="night-context" onClick={open}>
           {tr('View match')}
           <ChevronRight size={17} />

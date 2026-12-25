@@ -3,8 +3,6 @@ import { useState } from 'react'
 import { nextTarget } from '../shared/badges'
 import { leaderboard, record, targets, type Stats } from '../shared/stats'
 import { currentCup, cupGames, cupLength } from '../shared/rotation'
-import { openWindows } from '../shared/windows'
-import { openPolls } from '../shared/schedule'
 import { useClub } from './context'
 import { active, confirmed, player, name, pretty, scoreLine, startLabel, type Game } from './display'
 import { tr } from './language'
@@ -15,7 +13,7 @@ import { nightJobs, homeGame, type NightJob } from './stage'
 import { ReplyStep } from './AfterReply'
 import { Avatar } from './ui'
 import { Thread } from './MatchThread'
-import { FirstMatch } from './FirstMatch'
+import { FirstHome } from './FirstHome'
 import { PlayerLink } from './PlayerLink'
 import { BadgeArt } from './Prizes'
 import { hello, quip } from './SquadStyle'
@@ -272,15 +270,7 @@ export function NightHome() {
   const wide = useWidth(1180)
   const m = homeGame(g, me, now)
   const room = m && wide && g.settings.chat
-  const fresh =
-    !g.games.some((n) => !n.cancelled) && !openWindows(g, now).length && !openPolls(g, now).length
-  if (fresh)
-    return (
-      <div className="home-first">
-        <FirstMatch />
-        <YourTurn />
-      </div>
-    )
+  if (!games.some((s) => s.slots.includes(me))) return <FirstHome />
   const records = leaderboard(active(g), games)
   const mine = records.find((r) => r.id === me)
   const ready = !!mine?.total

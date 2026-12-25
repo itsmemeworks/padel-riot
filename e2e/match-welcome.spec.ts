@@ -39,18 +39,18 @@ test('theme, progress, Next and profile links work on a first visit', async ({ p
   await expect(page.locator('.app.day')).toBeVisible()
   await expect(page.locator('button button')).toHaveCount(0)
   for (const selector of [
-    '.hero-who .face-link',
-    '.rot-row',
-    '.result b .person-link .avatar',
-    '.result b .person-link .player-label',
+    '.home-game button.court-aim',
+    '.home-league .night-row',
+    '.home-league .night-row .avatar',
+    '.home-league .night-row .grow',
   ]) {
     await page.locator(selector).first().click()
     await expect(page).toHaveURL(/#demo\/player\//)
     await expect(page.locator('.player-title')).toBeVisible()
     await page.goBack()
-    await expect(page.locator('.hero-card')).toBeVisible()
+    await expect(page.locator('.night-home')).toBeVisible()
   }
-  await page.locator('.result .match-target').first().click()
+  await page.locator('.home-game').getByRole('button', { name: 'View match' }).first().click()
   await expect(page).toHaveURL(/#demo\/match\//)
   await page.getByRole('button', { name: 'Dark mode' }).click()
   await expect(page.locator('.app.day')).toHaveCount(0)
@@ -70,7 +70,7 @@ it('two members can chat about a booking before either RSVPs and choose a profil
   const h = make()
   try {
     h.advance(Date.now() - h.rt.now!())
-    const { admin, members, group } = await h.squad(2)
+    const { admin, members, group } = await h.squad(2, true)
     await admin.act({ type: 'prefs', name: data.name, settings: { ...data.settings, photos: true } })
     const booking = {
       ...localTime(h.rt.now!() + HOUR),
@@ -98,7 +98,7 @@ it('two members can chat about a booking before either RSVPs and choose a profil
     })
     const home = '/#s/' + group
     await page.goto(home + '/start')
-    await expect(page.getByRole('heading', { level: 1, name: 'You’re in, A1!' })).toHaveCount(1)
+    await expect(page.getByRole('heading', { level: 1, name: 'You’re in, Aa!' })).toHaveCount(1)
     const welcome = page.locator('.welcome-page')
     await expect(welcome.locator('h1').first()).toBeInViewport({ ratio: 1 })
     await expect(welcome.locator('.arrival .face-link')).toHaveCount(2)
@@ -130,7 +130,7 @@ it('two members can chat about a booking before either RSVPs and choose a profil
     await page.getByRole('button', { name: 'Send message' }).click()
     await expect(page.locator('.bubble')).toHaveText('Who else is free?')
     await page.goto(home)
-    await page.locator('.hero-card').getByRole('button', { name: /Chat/ }).click()
+    await page.locator('.first-scene').getByRole('button', { name: 'Start the arguing' }).click()
     await expect(page.locator('.bubble')).toHaveText('Who else is free?')
     const m = (await admin.get()).board!.group.games.find((m) => m.id === id)!
     expect(m.slots).toHaveLength(0)

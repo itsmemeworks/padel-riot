@@ -1,3 +1,4 @@
+import { FirstResult } from './FirstMatch'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, CheckCheck, Flame, Share2, Trophy, X } from 'lucide-react'
 import { confirmed, type Game } from '../shared/model'
@@ -70,7 +71,17 @@ export function useFinish({ board: { group: g, me, now }, run, status }: ClubPro
   }
 }
 
-export function Finish({ game: m, more, close }: { game: Game; more: number; close: () => void }) {
+type FinishProps = { game: Game; more: number; close: () => void }
+export function Finish(props: FinishProps) {
+  const { me, games } = useClub()
+  const [table, reveal] = useState(false)
+  const first =
+    !props.game.imported &&
+    !games.some((q) => q.id !== props.game.id && (q.imported || q.slots.includes(me)))
+  if (table && first) return <FirstResult m={props.game} exit={props.close} />
+  return <Recap {...props} done={first ? () => reveal(true) : props.close} />
+}
+function Recap({ game: m, more, close, done }: FinishProps & { done: () => void }) {
   const { g, me, now, go, quiet, sound, voices, path } = useClub()
   const dialog = useRef<HTMLDialogElement>(null)
   const here = useRef(path)
@@ -94,7 +105,15 @@ export function Finish({ game: m, more, close }: { game: Game; more: number; clo
     if (here.current !== path) close()
   }, [path])
   return (
-    <dialog ref={dialog} aria-label={tr('Score confirmed')} className="result-night" onCancel={close}>
+    <dialog
+      ref={dialog}
+      aria-label={tr('Score confirmed')}
+      className="result-night"
+      onCancel={(e) => {
+        e.preventDefault()
+        done()
+      }}
+    >
       <div className="result-stage">
         <header tabIndex={-1}>
           <div className="result-date">
@@ -106,7 +125,7 @@ export function Finish({ game: m, more, close }: { game: Game; more: number; clo
               {pretty(m.day)} · {m.day.slice(0, 4)}
             </time>
           </div>
-          <button type="button" className="icon-btn" aria-label={tr('Close')} onClick={close}>
+          <button type="button" className="icon-btn" aria-label={tr('Close')} onClick={done}>
             <X />
           </button>
         </header>

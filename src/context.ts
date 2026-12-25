@@ -26,6 +26,8 @@ export type Reversal =
 export interface AppState extends ClubProps {
   decide: Decide
   offerUndo: (step: Reversal) => void
+  invite?: import('../shared/protocol').KeyResult
+  holdInvite: (invite?: import('../shared/protocol').KeyResult) => void
   arriving: boolean
   me: ID
   g: Group

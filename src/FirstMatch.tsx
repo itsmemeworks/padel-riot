@@ -1,141 +1,612 @@
-import { CalendarDays, Grid3X3, Plus, Users } from 'lucide-react'
-import { active, type Game } from '../shared/model.js'
-import { heatColors } from './design'
-import { tr, phrase } from './language'
+import { useEffect, useRef, useState } from 'react'
+import {
+  CalendarPlus,
+  CalendarSearch,
+  Plus,
+  Play,
+  UserPlus,
+  History,
+  Settings2,
+  ChevronLeft,
+  Share2,
+  X,
+} from 'lucide-react'
+import cup from '../design/assets/cup.webp'
+import { catalogue } from '../shared/badges'
+import { targets, leaderboard } from '../shared/stats'
+import { name, player, active, type Player, type Game, counts } from './display'
 import { useClub } from './context'
-import { Stack } from './ui'
-import { PlayerLink } from './PlayerLink'
-import { pretty, startLabel } from './display'
+import { tr } from './language'
+import { Avatar } from './ui'
+import { firstNight, practiceRace } from './first-night'
+import { Scene, Row, Road, fourFor, PencilCourt, InviteAction, Chores } from './FirstHome'
+import { AdminMark, PlayerLink } from './PlayerLink'
+import { BadgeArt } from './Prizes'
+import { BallRain } from './PlayAlong'
+import { slotTitle } from './FindGame'
+import './first-tabs.css'
 
-// These are example percentages, never attributed to anyone on the squad.
-const rates = [
-  [null, 75, 40, 50],
-  [25, null, 60, 80],
-  [60, 40, null, 30],
-  [50, 20, 70, null],
-]
-const letters = ['A', 'B', 'C', 'D']
-export function RivalrySample() {
+function Before() {
+  const { g, admin, go } = useClub()
+  if (!(admin || g.settings.history) || active(g).length < 4) return null
   return (
-    <section className="card rivalry-sample">
-      <div className="card-head">
-        <h2>
-          <Grid3X3 />
-          {tr('Head-to-head')}
-        </h2>
-        <span className="flag">{tr('Sample')}</span>
-      </div>
-      <p>{tr('Yours starts after one match.')}</p>
-      <div className="sample-grid" aria-hidden="true">
-        <span>↗</span>
-        {letters.map((l) => (
-          <b key={l}>{l}</b>
-        ))}
-        {rates.map((row, index) => (
-          <div key={index}>
-            <b>{letters[index]}</b>
-            {row.map((value, i) =>
-              value === null ? (
-                <span key={i}>·</span>
-              ) : (
-                <strong
-                  key={i}
-                  style={{
-                    backgroundColor:
-                      heatColors[
-                        value < 25
-                          ? 0
-                          : value < 40
-                            ? 1
-                            : value < 50
-                              ? 2
-                              : value === 50
-                                ? 3
-                                : value < 60
-                                  ? 4
-                                  : value < 75
-                                    ? 5
-                                    : 6
-                      ],
-                  }}
-                >
-                  {value}%
-                </strong>
-              ),
-            )}
-          </div>
-        ))}
-      </div>
+    <section className="night-panel flush">
+      <Row
+        icon={History}
+        title={tr('Already been playing?')}
+        detail={tr('Bring the old scores and skip the empty table')}
+        tap={() => go('history')}
+      />
     </section>
   )
 }
 
-export function FirstMatch({ match, matches = false }: { match?: Game; matches?: boolean }) {
-  const { g, go, admin } = useClub()
-  const players = active(g)
-  const need = 4 - players.length
-  const looking = !match && need > 0
+export function FirstMatches({ results = false }: { results?: boolean }) {
+  const { board, me, go } = useClub()
+  const n = firstNight(board)
+  const people = fourFor(n, me)
+  const poll = n.times?.p
+  const asking = !!poll
+  const tab = (
+    <div className="first-switch">
+      <button aria-pressed={!results} onClick={() => go('matches')}>
+        {tr('Coming up')}
+      </button>
+      <button aria-pressed={results} onClick={() => go('matches/results')}>
+        {tr('Results')}
+      </button>
+    </div>
+  )
+  const get = asking ? 'find/' + poll.id : 'find'
   return (
-    <div className="dashboard first-match">
-      <section className="hero-card first-court">
-        <span className="label">
-          <CalendarDays />
-          {tr('Your first match')}
-        </span>
-        <h2>
-          {match ? pretty(match.day, true) : looking ? tr('Get four on court.') : tr('Get a date in.')}
-        </h2>
-        <div className="first-faces">
-          <Stack profiles g={g} list={players.map((p) => p.id)} size={42} limit={5} />
-          {looking &&
-            Array.from({ length: need }, (_, i) => (
-              <span aria-hidden="true" key={i}>
-                <Plus size={16} />
-              </span>
-            ))}
-        </div>
-        {match ? (
-          <p>{[startLabel(match), match.venue].filter(Boolean).join(' · ')}</p>
-        ) : looking ? (
-          !admin && <p>{phrase('{0} can invite the rest.', <PlayerLink id={g.owner} />)}</p>
-        ) : (
-          <p>{tr('Paste a booking or add the details yourself.')}</p>
-        )}
-        <div className="button-row">
-          {match ? (
-            <button className="btn primary" onClick={() => go('match/' + match.id)}>
-              {tr('View match')}
-            </button>
+    <Scene
+      header={tab}
+      title={
+        results
+          ? tr('The evidence goes here.')
+          : asking
+            ? tr('Nearly a match.')
+            : tr('Your first one goes here.')
+      }
+      detail={
+        results
+          ? tr('Every agreed score, for good.')
+          : n.day
+            ? slotTitle(n.day) + ' · ' + tr('{0} available', n.day.players.length)
+            : tr('It needs a night, a court and four people. You can start with any of them.')
+      }
+      picture={
+        <div className="pencilled first-ticket">
+          <div className="first-between">
+            <b className="night-ticket">
+              {results ? tr('Match') : n.day ? slotTitle(n.day) : tr('Some evening soon')}
+            </b>
+            {results ? (
+              <b className="pretend-label">{tr('Pretend')}</b>
+            ) : (
+              <b className="night-number">?</b>
+            )}
+          </div>
+          {results ? (
+            <>
+              <div className="first-between">
+                <b>{tr('You & {0}', people[1]?.courtName ?? people[1]?.name ?? 'Jay')}</b>
+                <b className="night-number">6 4 6</b>
+              </div>
+              <div className="first-between">
+                <b>
+                  {[
+                    people[2]?.courtName ?? people[2]?.name ?? 'Finn',
+                    people[3]?.courtName ?? people[3]?.name ?? 'Zoe',
+                  ].join(' & ')}
+                </b>
+                <b className="night-number">3 6 4</b>
+              </div>
+            </>
           ) : (
             <>
-              {looking ? (
-                <button className="btn primary" onClick={() => go(admin ? 'invite' : 'squad')}>
-                  <Users />
-                  {admin
-                    ? need === 1
-                      ? tr('Invite one more')
-                      : tr('Invite {0} more', need)
-                    : tr('Go to squad')}
-                </button>
-              ) : (
-                <button className="btn primary" onClick={() => go('book')}>
-                  <Plus />
-                  {tr('Add match')}
-                </button>
-              )}
-              <button className="btn ghost" onClick={() => go(matches ? 'find' : 'ask')}>
-                {matches ? tr('Find a game') : tr('Ask who’s free')}
-              </button>
+              <div className="pencil-people">
+                {people.map((p, i) =>
+                  p && !p.id.startsWith('chalk-') ? (
+                    <PlayerLink key={p.id} id={p.id} size={46} faceOnly />
+                  ) : (
+                    <span key={i} className="pencil-coin">
+                      {p?.name[0] || '?'}
+                    </span>
+                  ),
+                )}
+              </div>
+              <small>
+                {asking ? tr('Court still to book') : tr('Court still to book. People still to ask.')}
+              </small>
             </>
           )}
         </div>
+      }
+      actions={
+        <>
+          <button className="btn primary" onClick={() => go(get)}>
+            <CalendarSearch />
+            {results
+              ? tr('Find a night')
+              : asking
+                ? poll.votes[me]
+                  ? tr('See everyone’s answers')
+                  : tr('Pick your nights')
+                : tr('Start with a night')}
+          </button>
+          {!results && (
+            <button className="btn soft" onClick={() => go('book')}>
+              <Plus />
+              {tr('Start with a court')}
+            </button>
+          )}
+        </>
+      }
+    >
+      <Road night={n} />
+      <Before />
+    </Scene>
+  )
+}
+export function FirstSquad() {
+  const { board, g, me, admin, go } = useClub()
+  const n = firstNight(board),
+    size = n.players.length,
+    full = g.settings.capacity > 0 && g.settings.capacity <= size
+  const title =
+    size === 1
+      ? tr('It’s mostly chalk.')
+      : size === 2
+        ? n.pencilled.length >= 2
+          ? tr('Two real, two chalk.')
+          : tr('Two of you. Halfway.')
+        : size === 3
+          ? tr('Three in. One more.')
+          : size === 4
+            ? tr('Four of you. No excuses.')
+            : tr('{0} players', size)
+  return (
+    <Scene
+      title={title}
+      detail={
+        size === 1
+          ? tr('You’re the only one here. They turn solid when they join.')
+          : size < 4
+            ? admin
+              ? tr('Give the group chat a prod.')
+              : tr('{0} has the link', name(g, g.owner))
+            : tr(
+                'That’s a match. More can join any time, and a fifth saves you when somebody drops out.',
+              )
+      }
+      picture={<PencilCourt night={n} />}
+      actions={
+        <>
+          {size < 4 && admin ? (
+            <InviteAction night={n} />
+          ) : (
+            <button className="btn primary" onClick={() => go('find')}>
+              <CalendarSearch />
+              {tr('Find a night')}
+            </button>
+          )}
+          {size >= 4 && admin && !full && (
+            <button className="btn soft" onClick={() => go('first/send')}>
+              <UserPlus />
+              {size === 4 ? tr('Invite a fifth') : tr('Invite players')}
+            </button>
+          )}
+          <button className="btn soft" onClick={() => go(admin ? 'admin' : 'settings')}>
+            <Settings2 />
+            {admin ? tr('Organiser panel') : tr('My account')}
+          </button>
+        </>
+      }
+    >
+      <section className="first-group">
+        <h2>{tr('In')}</h2>
+        <div className="night-panel flush">
+          {n.players.map((p) => (
+            <Row
+              key={p.id}
+              title={
+                <>
+                  {name(g, p.id)}
+                  <AdminMark id={p.id} />
+                  {p.id === me ? ' · ' + tr('You') : ''}
+                </>
+              }
+              art={<Avatar size={40} p={p} decorative />}
+              detail={p.id === g.owner ? tr('Organiser') : p.alias || tr('Spotless record')}
+              to={'player/' + p.id}
+            />
+          ))}
+        </div>
       </section>
-      <RivalrySample />
-      {matches && (admin || g.settings.history) && (
-        <button className="plain" onClick={() => go('history')}>
-          {tr('Add past results')}
-        </button>
+      {admin && n.players.length < 4 && (
+        <section className="first-group">
+          <div className="first-between">
+            <h2>{tr('In chalk')}</h2>
+            <button className="plain" onClick={() => go('first/mates')}>
+              {tr('Change names')}
+            </button>
+          </div>
+          {n.pencilled.length > 0 && (
+            <div className="night-panel flush">
+              {n.pencilled.map((x, i) => (
+                <Row
+                  key={i}
+                  title={x}
+                  detail={tr('Not here yet')}
+                  art={<span className="pencil-coin">{x[0]}</span>}
+                />
+              ))}
+            </div>
+          )}
+          <p className="first-note">
+            {tr('Chalk names are only on this phone. Nobody else sees them.')}
+          </p>
+        </section>
       )}
-    </div>
+      <section className="night-panel flush">
+        <Row title={tr('Badges')} detail={tr('Track your personal goals')} to="achievements" />
+        {admin && <Row title={tr('Invite players')} to="invite" />}
+      </section>
+    </Scene>
+  )
+}
+export function FirstCup() {
+  const { me, board, go, admin } = useClub()
+  const n = firstNight(board)
+  const missing = 4 - n.players.length
+  const people = fourFor(n, me, true) as Player[]
+  const rows = [people[0], people[3], people[1], people[2]]
+  return (
+    <Scene
+      title={
+        missing === 2 ? tr('Two more and there’s a Cup.') : tr('{0} more and there’s a Cup.', missing)
+      }
+      detail={tr(
+        'You swap partners every match and keep your own points. Four people and it’s yours to start.',
+      )}
+      picture={<img src={cup} className="first-cup" alt="" />}
+      actions={
+        <>
+          <button className="btn primary" onClick={() => go('first/taste')}>
+            <Play />
+            {tr('Play a pretend Cup')}
+          </button>
+          {admin ? (
+            <button className="btn soft" onClick={() => go('first/send')}>
+              <UserPlus />
+              {tr('Invite {0} more', missing)}
+            </button>
+          ) : (
+            <button className="btn soft" onClick={() => go('squad')}>
+              {tr('{0} has the link', name(board.group, board.group.owner))}
+            </button>
+          )}
+        </>
+      }
+    >
+      <section className="pencilled">
+        <div className="first-between">
+          <h2 className="night-ticket">{tr('How it might end')}</h2>
+          <b className="pretend-label">{tr('Pretend')}</b>
+        </div>
+        {rows.map((p, i) => (
+          <div key={p.id} className="night-row">
+            <Avatar p={p} size={36} decorative />
+            <b className="grow">{p.id === me ? tr('You') : p.courtName || p.name}</b>
+            <span className="night-number">{[10, 7, 4, 1][i]}</span>
+          </div>
+        ))}
+      </section>
+      <Road night={n} />
+    </Scene>
+  )
+}
+
+export function FirstStats() {
+  const { board, g, me, quiet, go, games } = useClub()
+  const n = firstNight(board),
+    people = fourFor(n, me, true) as Player[]
+  const [k, set] = useState(0),
+    running = k > 0 && k < practiceRace.length
+  useEffect(() => {
+    if (!running) return
+    const next = window.setTimeout(() => set(k + 1), 850)
+    return () => clearTimeout(next)
+  }, [running, k])
+  const run = () =>
+    set(quiet || matchMedia('(prefers-reduced-motion: reduce)').matches ? practiceRace.length : 1)
+  const values = practiceRace[k - 1] ?? [50, 50, 50, 50]
+  const leader = people[values.indexOf(Math.max(...values))]
+  const order = people.map((p, i) => ({ p, i })).sort((a, b) => values[b.i] - values[a.i])
+  if (games.length)
+    return (
+      <Scene
+        title={tr('You’re not on it. Yet.')}
+        detail={tr('One agreed match puts you on the table.')}
+        picture={
+          <div className="night-panel flush">
+            {leaderboard(g.players, games)
+              .filter((p) => p.total > 0)
+              .slice(0, 4)
+              .map((p) => (
+                <Row
+                  key={p.id}
+                  art={<Avatar p={player(g, p.id)} decorative />}
+                  title={name(g, p.id)}
+                  detail={tr('{0} matches', p.total)}
+                  to={'player/' + p.id}
+                />
+              ))}
+            <div className="night-row">
+              <Avatar p={player(g, me)} />
+              <b className="grow">{tr('You')}</b>
+              {tr('Yet to play')}
+            </div>
+          </div>
+        }
+        actions={
+          <>
+            <button className="btn primary" onClick={() => go(n.m ? 'match/' + n.m.id : 'find')}>
+              {n.m ? tr('See the match') : tr('Find a night')}
+            </button>
+            <button className="btn soft" onClick={() => go('stats/players')}>
+              {tr('Leaderboard')}
+            </button>
+          </>
+        }
+      >
+        <Chores />
+      </Scene>
+    )
+  return (
+    <Scene
+      title={
+        !k
+          ? tr('All square. Enjoy it.')
+          : !running
+            ? tr('None of that counts.')
+            : leader.id === me
+              ? tr('You’re top.')
+              : tr('{0}’s top.', leader.courtName || leader.name)
+      }
+      detail={
+        !k
+          ? tr('Nobody’s played, so nobody’s losing. One match and this starts moving.')
+          : !running
+            ? tr('Yours starts level, on your first night.')
+            : tr('Match {0} of 7, all made up.', k)
+      }
+      picture={
+        <div className="night-panel">
+          <div className="first-between">
+            <b>{tr('Win rate')}</b>
+            {k > 0 && <b className="pretend-label">{tr('Pretend')}</b>}
+          </div>
+          <div className="first-race">
+            {order.map(({ p, i }, row) => (
+              <div
+                key={p.id}
+                className={'race-row' + (k ? ' running' : '')}
+                style={{ gridRow: 1, transform: 'translateY(' + 100 * row + '%)' }}
+              >
+                <button
+                  type="button"
+                  disabled={p.id.startsWith('chalk-') || k !== 0}
+                  onClick={() => go('player/' + p.id)}
+                  className="race-lane"
+                  style={{ width: 'calc(45% + ' + values[i] * 0.55 + '%)' }}
+                >
+                  <b>{p.id === me ? tr('You') : p.courtName || p.name}</b>
+                  <Avatar p={p} size={32} decorative />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      }
+      actions={
+        <>
+          <button className="btn primary" disabled={running} onClick={run}>
+            <Play />
+            {k ? tr('Run it again') : tr('Run a pretend season')}
+          </button>
+          {k > 0 ? (
+            <button className="btn soft" onClick={() => set(0)}>
+              {tr('Close')}
+            </button>
+          ) : (
+            <button className="btn soft" onClick={() => go('find')}>
+              <CalendarSearch />
+              {tr('Find a night')}
+            </button>
+          )}
+        </>
+      }
+    >
+      <section className="first-group">
+        <h2>{tr('What you’ll be arguing about')}</h2>
+        <div className="night-panel flush">
+          <Row
+            title={tr('Who owns who')}
+            detail={tr('After one match')}
+            art={<span className="pencil-coin" />}
+          />
+          <Row
+            title={tr('Who’s better together')}
+            detail={tr('After two or three')}
+            art={<span className="pencil-coin" />}
+          />
+          <Row
+            title={tr('Who’s carrying who')}
+            detail={tr('Give it a month. Bring tissues')}
+            art={<span className="pencil-coin" />}
+          />
+        </div>
+      </section>
+      <Before />
+      <div className="night-panel flush">
+        <Row title={tr('Badges')} detail={tr('Track your personal goals')} to="achievements" />
+      </div>
+    </Scene>
+  )
+}
+export function FirstBadges() {
+  const { me, go, back } = useClub()
+  const items = ['First serve', 'Off the mark', 'Never say die', 'Daylight robbery']
+  return (
+    <Scene
+      header={
+        <button className="plain align-start" onClick={back}>
+          <ChevronLeft />
+          {tr('Badges')}
+        </button>
+      }
+      title={catalogue.length === 70 ? tr('Nought out of 70.') : tr('0 / {0} badges', catalogue.length)}
+      detail={tr(
+        'One’s guaranteed the first time you play. The other three are there if you’re good, or lucky.',
+      )}
+      picture={
+        <div className="first-badges">
+          {items.map((title, i) => {
+            const index = catalogue.findIndex((x) => x[4] === title)
+            return (
+              <button
+                key={title}
+                className={i ? 'pencilled' : 'night-panel'}
+                onClick={() => go('achievements/' + me + '/' + index)}
+              >
+                <BadgeArt index={index} />
+                <b>{tr(title)}</b>
+                <small>{tr(catalogue[index][5], 1)}</small>
+              </button>
+            )
+          })}
+        </div>
+      }
+      actions={
+        <button className="btn primary" onClick={() => go('matches')}>
+          {tr('Get that first one')}
+        </button>
+      }
+    >
+      <section className="night-panel flush">
+        <Row
+          title={tr('See all {0}', catalogue.length)}
+          detail={tr('Some of them are insults')}
+          to={'achievements/' + me}
+        />
+      </section>
+    </Scene>
+  )
+}
+
+export function FirstResult({ m, exit }: { m: Game; exit: () => void }) {
+  const { g, me, games, go, now, quiet } = useClub()
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const node = ref.current!
+    node.showModal()
+    return () => node.close()
+  }, [])
+  const mine = Math.floor(m.slots.indexOf(me) / 2)
+  const winner = counts(m.score!).winner,
+    won = winner === mine
+  const partner = m.slots[m.slots.indexOf(me) ^ 1]
+  const rivals = m.slots.filter((_, i) => Math.floor(i / 2) !== mine)
+  const story = [name(g, partner), name(g, rivals[0]), name(g, rivals[1])] as const
+  const rows = leaderboard(active(g), games).filter((x) => x.total)
+  const earned = targets(g, me, now).filter((x) => x.game === m.id)
+  const next = (path: string) => {
+    exit()
+    go(path)
+  }
+  return (
+    <dialog
+      ref={ref}
+      className="first-result"
+      aria-label={tr('It’s official.')}
+      onCancel={exit}
+      data-theme="day"
+    >
+      <div className="app door" data-moment="agree" data-keep="">
+        {won && !quiet && <BallRain />}
+        <div className="door-page">
+          <header className="door-top">
+            <button className="door-round" aria-label={tr('Close')} onClick={exit}>
+              <X />
+            </button>
+          </header>
+          <div className="door-flow">
+            <div className="door-story">
+              <h1 className="night-title">{tr('It’s official.')}</h1>
+              <p className="night-lead">
+                {games.length > 1
+                  ? tr('First serve')
+                  : winner < 0
+                    ? tr('All square')
+                    : won
+                      ? tr(
+                          'You and {0} beat {1} and {2}. That’s one match, so it’s a league now.',
+                          ...story,
+                        )
+                      : tr(
+                          '{1} and {2} beat you and {0}. That’s one match, so it’s a league now. Sorry.',
+                          ...story,
+                        )}
+              </p>
+            </div>
+            <div className="door-court">
+              <div className="night-panel">
+                <div className="first-between">
+                  <b>{tr('The league')}</b>
+                  <small>{games.length === 1 ? tr('1 match') : tr('{0} matches', games.length)}</small>
+                </div>
+                <div>
+                  {rows.map((s) => (
+                    <div className="night-row" key={s.id}>
+                      <b className="night-number">
+                        {rows.findIndex(
+                          (q) =>
+                            q.wins * s.total === s.wins * q.total &&
+                            s.wins === q.wins &&
+                            s.setDiff === q.setDiff &&
+                            s.gameDiff === q.gameDiff,
+                        ) + 1}
+                      </b>
+                      <span className="grow">
+                        <PlayerLink id={s.id} size={36} />
+                      </span>
+                      <b className="night-number">{s.rate}%</b>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            {earned.length > 0 && (
+              <button className="door-form first-earnt" onClick={() => next('achievements/' + me)}>
+                <BadgeArt index={catalogue.findIndex((x) => x[4] === earned[0].title)} />
+                <b>{earned.map((b) => tr(b.title)).join(' · ')}</b>
+              </button>
+            )}
+            <div className="door-dock">
+              <button className="btn primary" onClick={() => next('first/next/' + m.id)}>
+                <CalendarPlus />
+                {tr('Same time next week?')}
+              </button>
+              <button className="btn soft" onClick={() => next('match/' + m.id + '/share')}>
+                <Share2 />
+                {tr('Send the proof')}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
   )
 }

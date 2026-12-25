@@ -185,7 +185,7 @@ export function NightCourt({
             const name = text[i]
             const tag = legend ? undefined : captions[i]
             const body = (
-              <>
+              <span className="court-anchor">
                 <span className="court-disc">
                   {who ? (
                     <Avatar p={who} size={seat.size} decorative />
@@ -207,7 +207,7 @@ export function NightCourt({
                     {name}
                   </b>
                 )}
-              </>
+              </span>
             )
             const style: CSSProperties = {
               left: seat.x,
