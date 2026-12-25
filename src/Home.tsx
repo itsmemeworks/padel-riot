@@ -1,18 +1,13 @@
-import { round } from '../shared/play.js'
-import { FirstMatch, RivalrySample } from './FirstMatch'
-import { ReplyStep, useFirstReply } from './AfterReply'
+import { FirstMatch } from './FirstMatch'
+import { useFirstReply } from './AfterReply'
 import { RunWatch } from './RunWatch'
-import { nextTarget } from '../shared/badges.js'
-import { BadgeArt } from './Prizes'
-import { MomentLink } from './MomentLink'
 import { ChatButton } from './ChatEntry'
 import { PlayerLink, PlayerNames, AdminMark } from './PlayerLink'
 import { useState, useMemo } from 'react'
 import { findScores, resultText, scoredGames, type ScoreView, type ScoreOrder } from '../shared/results'
-import { hello, quip } from './SquadStyle'
 import { YourTime, courtHours } from './TimeZone'
 import { courtLabel } from './display.js'
-import { playerCount, locale, tr, phrase } from './language'
+import { locale, tr, phrase } from './language'
 import {
   Activity,
   CalendarCheck,
@@ -24,11 +19,8 @@ import {
   Plus,
   RefreshCw,
   Search,
-  ShieldCheck,
   Shuffle,
   Trophy,
-  ThumbsUp,
-  Users,
   Zap,
   X,
 } from 'lucide-react'
@@ -45,12 +37,11 @@ import {
   player,
   pretty,
   responded,
-  scoreLine,
   startLabel,
   upcoming,
 } from './display.js'
-import { currentCup, cupGames, cupLength, rotation, needsLineup } from '../shared/rotation.js'
-import { type Stats, cupPlace, leaderboard, targets } from '../shared/stats.js'
+import { rotation, needsLineup } from '../shared/rotation.js'
+import { type Stats, cupPlace } from '../shared/stats.js'
 import { useClub } from './context'
 import { Avatar, Ball, Stack, FormDots, Meter, Tabs, Select } from './ui.js'
 import { Page } from './Club'
@@ -70,8 +61,8 @@ export function statusOf(g: Group, m: Game, me: ID, now: number) {
   if (available(g, m).length >= (m.secondCourt ? 8 : 4)) return tr('Draw ready')
   return tr('{0} / {1} replies', responded(g, m), active(g).length)
 }
-export function RSVP({ m }: { m: Game }) {
-  const { decide, me, move, now, busy, g } = useClub()
+export function RSVP({ m, compact = false }: { m: Game; compact?: boolean }) {
+  const { decide, me, move, now, busy, g, status } = useClub()
   const responded = useFirstReply()
   const other = m.session && g.games.find((x) => x.id === m.session?.other)
   const ans = m.answers[me]
@@ -99,20 +90,20 @@ export function RSVP({ m }: { m: Game }) {
       <button
         className={'btn ' + (ans === undefined ? 'primary' : 'ghost')}
         aria-pressed={ans === true}
-        disabled={busy}
+        disabled={busy || status === 'offline'}
         onClick={() => vote(true)}
       >
-        <Check />
+        {(!compact || ans === true) && <Check />}
         {ans ? tr('You’re in') : tr('I’m in')}
       </button>
       <button
         className="btn ghost"
         aria-pressed={ans === false}
-        disabled={busy}
+        disabled={busy || status === 'offline'}
         onClick={() => vote(false)}
       >
-        <X />
-        {tr('Can’t play')}
+        {(!compact || ans === false) && <X />}
+        {compact ? tr('Can’t') : tr('Can’t play')}
       </button>
     </div>
   )
@@ -379,259 +370,12 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
     </section>
   )
 }
-function HomeVote({ m }: { m: Game }) {
-  const { move, busy, go } = useClub()
-  // A challenge always opens both versions for comparison. A one-tap vote
-  // must never apply to a newer score that arrived after the card rendered.
-  const vote = round(m)
-  return (
-    <section className="home-votes card">
-      <Result m={m} location />
-      <div className="vote-actions">
-        {!m.review?.change && (
-          <button
-            type="button"
-            className="btn primary"
-            disabled={busy}
-            onClick={() =>
-              move({ type: 'approve', game: m.id, change: false, round: vote }, tr('Vote saved'))
-            }
-          >
-            <ThumbsUp />
-            {tr('Approve score')}
-          </button>
-        )}
-        <button type="button" className="btn soft" onClick={() => go('match/' + m.id)}>
-          {tr('View match')}
-        </button>
-      </div>
-    </section>
-  )
-}
-export function Home() {
-  const { g, games, now, me, go, admin, board, demo, arriving } = useClub()
-  const [seed, shuffleGreeting] = useState(() => Math.floor(Math.random() * 99999))
-  const lines = [
-    tr('One more lob. Then you can smash it.'),
-    tr('That was going out. Probably.'),
-    tr('The glass is on your side. Usually.'),
-    tr('Last one in brings the balls.'),
-  ]
-  const joke = quip(g, me, seed) || lines[seed % lines.length]
-  const list = upcoming(g),
-    next = list.find((m) => m.starts >= now) || list.at(-1)
-  const tasks = g.games.filter(
-    (m) =>
-      !m.cancelled &&
-      ((admin && m.id !== next?.id && needsLineup(g, m, now)) ||
-        (m.slots.includes(me) &&
-          ((m.score &&
-            !confirmed(m, now) &&
-            !m.review?.approved.includes(me) &&
-            !m.review?.change?.approved.includes(me)) ||
-            (!m.score && m.starts < now && m.paired && hasFour(m))))),
-  )
-  const vote = tasks.find((m) => m.score && m.review && m.slots.includes(me))
-  const pending = tasks.filter((m) => m !== vote)
-  const rows = leaderboard(active(g), games)
-  const badges = targets(g, me, now)
-  const target = nextTarget(badges, g.players.find((p) => p.id === me)?.pin)
-  const c = currentCup(g, now)
-  const count = active(g).length
-  const empty =
-    !g.games.some((m) => !m.cancelled) && !openPolls(g, now).length && !openWindows(g, now).length
-  const choose = !empty || count < 4
+export { NightHome as Home } from './NightHome'
+export function NightRecap() {
   return (
     <>
-      <Page
-        title={hello(g, me, seed)}
-        eyebrow={
-          g.settings.capacity
-            ? tr('{0} players', count + ' / ' + g.settings.capacity)
-            : playerCount(count)
-        }
-        subtitle={
-          <span className="club-line">
-            <span key={seed} aria-live="polite">
-              {joke}
-            </span>
-            {(g.style?.lines.length !== 1 || (g.style?.greetings.length ?? 0) > 1) && (
-              <button
-                type="button"
-                className="shuffle-line"
-                aria-label={tr('Shuffle greeting')}
-                onClick={() => shuffleGreeting(seed + 1)}
-              >
-                <Shuffle size={16} />
-              </button>
-            )}
-          </span>
-        }
-        action={
-          choose && (
-            <button className={empty ? 'plain' : 'btn primary'} onClick={() => go('book')}>
-              <Plus />
-              {tr('Add match')}
-            </button>
-          )
-        }
-        back={false}
-      >
-        {vote && <HomeVote key={vote.id} m={vote} />}
-        {!empty && admin && count < 4 && (
-          <button className="hint pending" onClick={() => go('invite')}>
-            <Users />
-            {phrase(
-              'Invite {0} more {1} to get a match going.',
-              4 - count,
-              count === 3 ? tr('player') : tr('players'),
-            )}
-          </button>
-        )}
-        {admin && !demo && board.recoveryReminder && (
-          <button className="hint pending" onClick={() => go('save-link')}>
-            <ShieldCheck />
-            {tr('Save your private link')}
-          </button>
-        )}
-        {!admin && !demo && !arriving && !board.hasBackup && (
-          <button className="hint pending" onClick={() => go('devices')}>
-            <ShieldCheck />
-            {tr('Keep access if you lose your phone')}
-          </button>
-        )}
-        {!!next && <Availability first />}
-        {empty && <FirstMatch />}
-        {!empty && (
-          <div className="dashboard">
-            {next ? (
-              <ReplyStep>
-                <Next m={next} />
-              </ReplyStep>
-            ) : openPolls(g, now).length || openWindows(g, now).length ? (
-              <Availability first />
-            ) : (
-              <section className="hero-card empty-hero">
-                <div className="court-art" aria-hidden="true">
-                  <div className="match-lines" />
-                </div>
-                <Ball className="hero-ball" />
-                <span className="label">
-                  <CalendarDays />
-                  {tr('Next match')}
-                </span>
-                <h2>{games.length ? tr('Same time next week?') : tr('Get a date in.')}</h2>
-                <span className="hero-who">
-                  <Stack profiles g={g} list={active(g).map((p) => p.id)} size={32} limit={5} />
-                  {playerCount(count)}
-                </span>
-                <p>
-                  {games.length
-                    ? tr('Book the court first. Old links, players and replies won’t carry over.')
-                    : tr('Paste a booking or add the details yourself.')}
-                </p>
-                <div className="button-row">
-                  <button
-                    className="btn primary"
-                    onClick={() => go(games.length ? 'rematch/' + games[0].id : 'book')}
-                  >
-                    {games.length ? tr('Plan a rematch') : tr('Add a match')}
-                  </button>
-                  <button className="btn ghost" onClick={() => go('ask')}>
-                    {tr('Ask who’s free')}
-                  </button>
-                </div>
-              </section>
-            )}
-            {games.length ? <RotationBox m={next} /> : <RivalrySample />}
-            {!!pending.length && (
-              <section className="span-all inline-tasks">
-                {pending.slice(0, 3).map((m) => (
-                  <button key={m.id} className="hint pending" onClick={() => go('match/' + m.id)}>
-                    {m.score ? <ShieldCheck /> : <CalendarCheck />}
-                    <span>
-                      <b>
-                        {m.score
-                          ? tr('Review {0}', scoreLine(m.score))
-                          : m.paired && hasFour(m)
-                            ? tr('Add the score')
-                            : tr('Who played?')}
-                      </b>{' '}
-                      · {pretty(m.day)}
-                    </span>
-                  </button>
-                ))}
-              </section>
-            )}
-            {!!games.length && target && (
-              <div className="card target-strip span-all touch">
-                <div className="mini-medal">
-                  <BadgeArt index={target.art} />
-                </div>
-                <div>
-                  <b>
-                    <button
-                      className="open-goal"
-                      onClick={() => go('achievements/' + me + '/' + target.art)}
-                    >
-                      {tr(target.title)}
-                    </button>
-                  </b>
-                  <small>{tr(target.desc, target.target)}</small>
-                </div>
-                <div className="goal-progress">
-                  <div className="side-by">
-                    <small>
-                      {g.players.find((p) => p.id === me)?.pin === target.key
-                        ? tr('Pinned')
-                        : tr('Next badge')}
-                    </small>
-                    <b>
-                      {target.count} / {target.target}
-                    </b>
-                  </div>
-                  <Meter value={target.fraction} />
-                </div>
-                <button className="pop" onClick={() => go('achievements/' + me)}>
-                  {tr('Achievements')}
-                </button>
-              </div>
-            )}
-            {!!games.length && (
-              <>
-                <section className="card">
-                  <div className="card-head">
-                    <h2>
-                      <Trophy />
-                      {tr('Leaderboard')}
-                    </h2>
-                    <button className="plain" onClick={() => go('stats')}>
-                      {tr('All stats')}
-                    </button>
-                  </div>
-                  <Table rows={rows.slice(0, 8)} compact />
-                </section>
-                <RecentResults />
-                <RunWatch />
-              </>
-            )}
-            <MomentLink
-              scene="cup"
-              title={c ? c.title : tr('Play for the Cup')}
-              detail={
-                c
-                  ? tr(
-                      '{0} / {1} matches confirmed',
-                      cupGames(g, c).filter((m) => confirmed(m, now)).length,
-                      cupLength(c),
-                    )
-                  : tr('Equal appearances. One champion.')
-              }
-              to="cups"
-            />
-          </div>
-        )}
-      </Page>
+      <RecentResults />
+      <RunWatch />
     </>
   )
 }

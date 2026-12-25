@@ -86,7 +86,28 @@ export function courtLayout(
     const smallest = Math.min(...targets.map((t) => t.size))
     for (const t of targets) t.size = smallest
   }
-  return { key, w, h, height, targets }
+  // Project a 200 x 400 CSS-pixel score layer along the same 10 x 20 m
+  // playing surface. Perspective is applied by the compositor, never to faces.
+  const [a, b, c, d, e, f, p, q, r] = feet
+  const surface = [
+    (a * width) / 20,
+    (d * height) / 20,
+    0,
+    p / 20,
+    (b * width) / 20,
+    (e * height) / 20,
+    0,
+    q / 20,
+    0,
+    0,
+    1,
+    0,
+    (c - 5 * a - 10 * b) * width,
+    (f - 5 * d - 10 * e) * height,
+    0,
+    r - 5 * p - 10 * q,
+  ]
+  return { key, w, h, height, targets, surface }
 }
 export const touches = (a: Rect, b: Rect, pad = 2) =>
   a.left < b.left + b.w + pad &&

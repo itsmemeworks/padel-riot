@@ -5,6 +5,7 @@ import { isEmoji } from '../shared/play.js'
 import { type Game, type ChatPost, type Group, names, player } from './display'
 import { useClub } from './context'
 import { tr } from './language'
+import { Stack } from './ui'
 import { PlayerLink } from './PlayerLink'
 
 const quick = ['😂', '🔥', '👏', '👍', '❤️', '🫡']
@@ -101,7 +102,8 @@ export function MessageTools({
               onClick={() => void select(o)}
             >
               {o}
-              <small>{voters.length}</small>
+              <Stack g={g} list={voters} size={20} limit={4} />
+              {voters.length > 4 && <small>{voters.length}</small>}
             </button>
           )
         })}

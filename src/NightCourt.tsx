@@ -38,6 +38,7 @@ type Options = {
   label?: (who: Player) => string
   select?: (who: Player) => void
   open?: () => void
+  paint?: number[]
   motion?: boolean
   children?: ReactNode
 }
@@ -59,6 +60,7 @@ export function NightCourt({
   select,
   open,
   label,
+  paint,
   motion = true,
   children,
 }: Options) {
@@ -81,7 +83,7 @@ export function NightCourt({
       observer.disconnect()
     }
   }, [])
-  const { key, w, h, height, targets } = courtLayout(
+  const { key, w, h, height, targets, surface } = courtLayout(
     camera,
     layout,
     moment,
@@ -128,6 +130,20 @@ export function NightCourt({
           height={h}
           src={art['../design/assets/court/' + key + '.webp']}
         />
+        {paint && (
+          <div
+            key={paint.join('/')}
+            className={'court-print ' + camera}
+            aria-hidden="true"
+            style={{ transform: 'matrix3d(' + surface.join(',') + ')' }}
+          >
+            {[1, 0].map((i) => (
+              <span key={i}>
+                <b>{paint[i]}</b>
+              </span>
+            ))}
+          </div>
+        )}
         {children}
         {space.width > 0 &&
           targets.map((seat, i) => {

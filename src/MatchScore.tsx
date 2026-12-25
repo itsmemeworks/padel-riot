@@ -53,11 +53,11 @@ export function PassReady({ m }: { m: Game }) {
     </section>
   )
 }
-export function Review({ m }: { m: Game }) {
+export function Review({ m, correct = false }: { m: Game; correct?: boolean }) {
   const { g, now, me, go, move, demo, busy } = useClub(),
     r = m.review
   const storage = demo ? undefined : draftKey(g.id, me, m)
-  const [edit, set] = useState(() => !!m.score && !!draft(storage))
+  const [edit, set] = useState(() => !!m.score && (correct || !!draft(storage)))
   const playing = m.slots.includes(me),
     final = confirmed(m, now)
   const [current, correction] = [m.score, r?.change?.score]

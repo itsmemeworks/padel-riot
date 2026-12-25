@@ -1,0 +1,301 @@
+import { CalendarSearch, Check, ChevronRight, Plus, Shuffle } from 'lucide-react'
+import { useClub } from './context'
+import {
+  active,
+  available,
+  confirmed,
+  counts,
+  due,
+  hasFour,
+  localTime,
+  name,
+  names,
+  player,
+  pretty,
+  scoreLine,
+  startLabel,
+  type Game,
+} from './display'
+import { tr, phrase } from './language'
+import { gameStage, needsAgreement } from './stage'
+import { lineup, needsLineup, rotation } from '../shared/rotation'
+import { round } from '../shared/play'
+import { PlayerLink, PlayerNames } from './PlayerLink'
+import { NightCourt } from './NightCourt'
+import { RSVP } from './Home'
+import { YourTime } from './TimeZone'
+import { courtLabel } from './display'
+
+export function useNight(m: Game) {
+  const { g, me, now, admin } = useClub()
+  const yes = available(g, m)
+  const cap = m.secondCourt ? 8 : 4,
+    filled = hasFour(m),
+    asked = !m.slots.length
+  const mine = m.slots.indexOf(me),
+    playing = mine >= 0,
+    part = playing && filled && m.paired ? m.slots[mine ^ 1] : undefined
+  const moment = gameStage(g, m, me, now)
+  const check = needsAgreement(m, me, now)
+  const checkLineup = needsLineup(g, m, now)
+  const canLock = asked && yes.length >= cap && (admin || m.answers[me] || m.by === me)
+  const extra = asked && yes.length > cap
+  const choose = filled && !m.paired && (admin || playing || me === m.by)
+  const score = playing && m.paired && filled && now >= m.starts && !m.score
+  const closed = confirmed(m, now)
+  const opposition =
+    m.paired && filled && playing ? m.slots.slice(mine < 2 ? 2 : 0, mine < 2 ? 4 : 2) : []
+  const result = m.score && counts(m.score).winner
+  const won = closed && playing && result === Math.floor(mine / 2)
+  const dueOut =
+    extra && !m.secondCourt && !checkLineup && yes.length === 5
+      ? lineup(g, m, false, false, now).queue[0]
+      : undefined
+  const bench = dueOut && rotation(g, m.starts).find((p) => p.id === dueOut)
+  const people = (asked ? yes : m.slots).map((id) => player(g, id))
+  const unanswered = active(g).filter((p) => m.answers[p.id] === undefined && p.id !== me)
+  const declined = active(g).filter((p) => m.answers[p.id] === false && p.id !== me)
+  const headline = m.score
+    ? check && !m.review?.change
+      ? tr('{0}. Is that right?', scoreLine(m.score).replaceAll('  ', ', '))
+      : won
+        ? tr('You won.')
+        : closed
+          ? scoreLine(m.score)
+          : m.review?.change
+            ? tr('Pick the right score')
+            : tr('Review the score')
+    : checkLineup
+      ? tr('Who played?')
+      : score
+        ? tr('So, who won?')
+        : m.day === localTime(now, m.timeZone).day
+          ? tr('Today. {0}.', startLabel(m))
+          : part
+            ? tr('You’re with {0}.', name(g, part))
+            : m.paired
+              ? tr('Teams')
+              : !asked && !filled
+                ? tr('Replacement needed')
+                : filled
+                  ? tr('Four locked')
+                  : yes.length === 5 && cap === 4
+                    ? tr('Five of you. Four places.')
+                    : yes.length === 4 && cap === 4
+                      ? tr('That’s four.')
+                      : yes.length === 3 && cap === 4
+                        ? m.answers[me] === false
+                          ? tr('Still three.')
+                          : tr('Three in. One more.')
+                        : yes.length
+                          ? tr('{0} in. {1} places.', yes.length, cap)
+                          : tr('Can you play?')
+  const action = checkLineup
+    ? tr('Who played?')
+    : score
+      ? tr('Add the score')
+      : canLock
+        ? extra
+          ? tr('Pick who sits out')
+          : tr('Pick the four')
+        : choose
+          ? tr('Sort the teams')
+          : tr('View match')
+  return {
+    moment,
+    headline,
+    action,
+    bench,
+    extra,
+    people,
+    opposition,
+    unanswered,
+    declined,
+    closed,
+    score,
+    check,
+    choose,
+    canLock,
+    checkLineup,
+    playing,
+    part,
+    yes,
+    asked,
+  }
+}
+
+export function CourtScene({ m, tall = false }: { m: Game; tall?: boolean }) {
+  const { go } = useClub()
+  const { people, extra, moment, checkLineup } = useNight(m)
+  const atNet = tall && !m.paired && people.length >= 4
+  const layout = m.score ? 'baseline' : extra || atNet ? 'net' : 'partners'
+  const team = layout !== 'net' ? people.slice(0, 4) : people.slice(0, 10)
+  if (layout === 'partners') while (team.length < 4) team.unshift(undefined)
+  return (
+    <NightCourt
+      camera={tall ? 'tall' : 'side'}
+      layout={layout}
+      players={team}
+      moment={checkLineup ? 'find' : moment}
+      turf={m.score && !tall ? 'pink' : undefined}
+      open={() => go('match/' + m.id)}
+      paint={m.score ? counts(m.score).sets : undefined}
+      scale={tall ? 1.85 : 1.85}
+    />
+  )
+}
+
+export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
+  const { g, now } = useClub()
+  const { headline, bench, check, opposition, part } = useNight(m)
+  const venue = [m.venue, courtLabel(g, m)].filter(Boolean).join(', ')
+  const deadline = localTime(due(m), m.timeZone)
+  const description =
+    check && m.review && !m.review.change ? (
+      <>
+        {phrase('{0} added the score.', <PlayerLink id={m.review.by} />)}{' '}
+        {tr('It counts once all four agree, or at {0}.', deadline.time + ' · ' + pretty(deadline.day))}
+      </>
+    ) : bench ? (
+      <>
+        {phrase('{0}’s due a rest.', <PlayerLink id={bench.id} />)}
+        {bench.run > 0 && <> {tr('{0} in a row', bench.run)}.</>}
+      </>
+    ) : !home && part && !m.score && m.starts > now ? (
+      tr('Calls close at {0} on {1}.', startLabel(m), pretty(m.day))
+    ) : (
+      <>
+        {pretty(m.day, true)}, {startLabel(m)}. {venue}
+        <YourTime b={m} />
+      </>
+    )
+  return (
+    <div className="night-hook">
+      <h1 className={home ? 'night-shout' : 'night-title'}>
+        {!home && part && !m.score
+          ? tr(
+              'You and {0}. {1} and {2}.',
+              name(g, part),
+              name(g, opposition[0]),
+              name(g, opposition[1]),
+            )
+          : !home && hasFour(m) && !m.paired
+            ? tr('You four. Who’s with who?')
+            : headline}
+      </h1>
+      <div className="night-lead">{description}</div>
+      {!home && m.score && (
+        <div className="night-lead">
+          <PlayerNames ids={m.slots.slice(0, 2)} /> · <PlayerNames ids={m.slots.slice(2)} />
+        </div>
+      )}
+      {m.starts < now && !m.score && !m.paired && <small>{tr('Who played?')}</small>}
+    </div>
+  )
+}
+export function HomeCard({ m }: { m?: Game }) {
+  const { go, games } = useClub()
+  if (!m)
+    return (
+      <>
+        <NightCourt
+          camera="side"
+          moment="find"
+          layout="partners"
+          players={[null, null, null, null]}
+          open={() => go('find')}
+        />
+        <button className="btn tall primary" onClick={() => go('find')}>
+          <CalendarSearch />
+          {tr('Find a night')}
+        </button>
+        <button className="btn tall soft" onClick={() => go('book')}>
+          <Plus />
+          {tr('I’ve got a court')}
+        </button>
+        {!!games.length && (
+          <button className="plain" onClick={() => go('rematch/' + games[0].id)}>
+            {tr('Plan a rematch')}
+          </button>
+        )}
+      </>
+    )
+  return <NightAction m={m} />
+}
+function NightAction({ m }: { m: Game }) {
+  const { go, me, g, move, now, busy, status } = useClub()
+  const { action, check, canLock, choose, declined, unanswered } = useNight(m)
+  const open = () => go('match/' + m.id)
+  const answer =
+    !m.score && m.starts > now && (m.answers[me] === undefined || (!canLock && !choose && !m.paired))
+  const vote = round(m)
+  return (
+    <>
+      <CourtScene m={m} />
+      {check && !m.review?.change ? (
+        <div className="night-choices">
+          <button
+            className="btn tall primary"
+            aria-label={tr('Approve score')}
+            disabled={busy || status === 'offline'}
+            onClick={() =>
+              move({ type: 'approve', game: m.id, change: false, round: vote }, tr('Vote saved'))
+            }
+          >
+            <Check />
+            {tr('That’s right')}
+          </button>
+          <button className="btn tall soft" onClick={() => go('match/' + m.id + '/score')}>
+            {tr('No, it wasn’t')}
+          </button>
+        </div>
+      ) : answer ? (
+        <div className="night-answer">
+          <RSVP m={m} compact />
+        </div>
+      ) : (
+        <button
+          className="btn tall primary"
+          onClick={() => go('match/' + m.id + (canLock || choose ? '/pick' : ''))}
+        >
+          {(canLock || choose) && <Shuffle />}
+          {action}
+        </button>
+      )}
+      {answer && (
+        <small className="night-replies" aria-live="polite">
+          {m.answers[me] === false ? (
+            tr('Everyone’s been told you can’t make it.')
+          ) : (
+            <>
+              {!!declined.length &&
+                tr(
+                  '{0} can’t.',
+                  names(
+                    g,
+                    declined.map((p) => p.id),
+                    ', ',
+                  ),
+                )}{' '}
+              {!!unanswered.length &&
+                tr(
+                  'No reply yet from {0}.',
+                  names(
+                    g,
+                    unanswered.map((p) => p.id),
+                    ', ',
+                  ),
+                )}
+            </>
+          )}
+        </small>
+      )}
+      {(answer || action !== tr('View match') || check) && (
+        <button className="night-context" onClick={open}>
+          {tr('View match')}
+          <ChevronRight size={17} />
+        </button>
+      )}
+    </>
+  )
+}

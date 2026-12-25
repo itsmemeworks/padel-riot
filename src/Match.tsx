@@ -1,14 +1,38 @@
+import { useWidth } from './useWidth'
+import { Thread } from './MatchThread'
+import { useNight, MatchHook, CourtScene } from './NightHero'
+import { turn } from './stage'
+import { sealedDraw, markWatched } from './matchReveal'
+import { rotation } from '../shared/rotation'
+import { messageText } from './ThreadTools'
+import { NightCourt } from './NightCourt'
+import './night-match.css'
 import { MatchExcuse } from './Excuses'
 import { ReplyStep } from './AfterReply'
 import { CupResult } from './CupDecisions'
 import { RunWatch } from './RunWatch'
-import { ChatButton, MatchConversation } from './ChatEntry'
+import { MatchConversation } from './ChatEntry'
 import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
 import { courtLabel } from './display.js'
 import { tr, phrase } from './language'
 import { cloud } from './edition'
 import { useState, type ReactNode } from 'react'
-import { CalendarDays, ChevronDown, Lock, Play, ShieldCheck, SmilePlus, Users, Zap } from 'lucide-react'
+import {
+  CalendarDays,
+  ChevronDown,
+  Lock,
+  Play,
+  ShieldCheck,
+  SmilePlus,
+  Zap,
+  ArrowLeft,
+  Ellipsis,
+  Check,
+  X,
+  Shuffle,
+  ChevronRight,
+  MessageCircle,
+} from 'lucide-react'
 import {
   active,
   available,
@@ -20,15 +44,14 @@ import {
   startLabel,
   type Game,
 } from './display.js'
-import { needsLineup } from '../shared/rotation.js'
 import { cupStory } from '../shared/cup-race'
 import { WhatIf } from './CupStory'
 import { callOptions } from '../shared/identity.js'
 import { isEmoji, round } from '../shared/play.js'
 import { seriesFor, recap } from '../shared/match-story.js'
 import { record } from '../shared/stats.js'
-import { Page } from './Club'
-import { RSVP, statusOf, RotationBox } from './Home'
+
+import { RSVP, RotationBox } from './Home'
 import { courtHours, YourTime } from './TimeZone'
 import { useClub } from './context'
 import { Share, Avatar, Stack, FormDots, counted } from './ui.js'
@@ -80,16 +103,21 @@ function Nudge({ m }: { m: Game }) {
   )
 }
 function People({ m }: { m: Game }) {
-  const { g, go, demo } = useClub(),
-    yes = available(g, m)
+  const { g, me, go, demo } = useClub()
+  const yes = available(g, m)
+  const order = rotation(g, m.starts)
+  const rank = (id: string) =>
+    m.slots.includes(id) ? 0 : m.answers[id] ? 1 : m.answers[id] === false ? 2 : 3
+  const all = active(g).sort((a, b) => rank(a.id) - rank(b.id))
+  const out = all.filter((p) => m.answers[p.id] === false).length
   return (
-    <MatchFold
-      heading={tr('Availability')}
-      icon={<Users />}
-      detail={<span className="flag">{phrase('{0} in', yes.length)}</span>}
-    >
-      <div>
-        {active(g).map((p) => {
+    <section className="match-roll">
+      <div className="match-count">
+        <b>{tr('{0} in, {1} out, {2} quiet', yes.length, out, all.length - responded(g, m))}</b>
+        <Nudge m={m} />
+      </div>
+      <div className="night-panel flush">
+        {all.map((p) => {
           const n = m.waiting.indexOf(p.id)
           const status = m.slots.includes(p.id)
             ? tr('Playing')
@@ -99,25 +127,45 @@ function People({ m }: { m: Game }) {
                 ? tr('Available')
                 : m.answers[p.id] === false
                   ? tr('Out')
-                  : tr('Waiting')
+                  : tr('Haven’t replied')
+          const run = order.find((v) => v.id === p.id)?.run || 0
           return (
-            <button className="person-row touch" key={p.id} onClick={() => go('player/' + p.id)}>
-              <Avatar p={p} />
-              <b>
-                {p.name}
-                <AdminMark id={p.id} />
-              </b>
-              <span className={'flag ' + (m.answers[p.id] ? 'ok' : 'sub')}>{status}</span>
+            <button
+              key={p.id}
+              className="night-row"
+              data-form-player={p.id}
+              onClick={() => go('player/' + p.id)}
+            >
+              <span className="reply-face">
+                <Avatar p={p} decorative />
+                {m.answers[p.id] !== undefined && (
+                  <i aria-label={status} className={m.answers[p.id] ? 'yes' : 'no'}>
+                    {m.answers[p.id] ? <Check /> : <X />}
+                  </i>
+                )}
+              </span>
+              <span className="grow">
+                <b>
+                  {p.id === me ? tr('You') : p.name}
+                  <AdminMark id={p.id} />
+                </b>
+                {m.by === p.id && <small>{tr('Booked the court')}</small>}
+              </span>
+              <small>
+                {run && m.answers[p.id] && n === -1 && !m.slots.length
+                  ? tr('{0} in a row', run)
+                  : status}
+              </small>
             </button>
           )
         })}
       </div>
-      {demo && !m.score && responded(g, m) < active(g).length && (
+      {demo && !m.score && responded(g, m) < all.length && (
         <button className="plain" onClick={() => demo('rsvp', m.id)}>
           {tr('Demo · Fill remaining replies')}
         </button>
       )}
-    </MatchFold>
+    </section>
   )
 }
 function Teams({ m, folded }: { m: Game; folded?: boolean }) {
@@ -306,18 +354,15 @@ function Tip({ m }: { m: Game }) {
 export function ReactionBar({ m }: { m: Game }) {
   const { move, me, g } = useClub()
   const [own, set] = useState('')
+  const [palette, expand] = useState(false)
   const options = Array.from(
     new Set(['🔥', '👏', '😂', '🏆', '🫡', ...callOptions(g), ...Object.values(m.reactions)]),
   )
   const react = (v: string) => move({ type: 'react', game: m.id, emoji: m.reactions[me] === v ? '' : v })
   return (
-    <section className="card stack">
-      <h2>
-        <SmilePlus />
-        {tr('Match reactions')}
-      </h2>
+    <section className="night-panel reaction-strip" aria-label={tr('Match reactions')}>
       <div className="button-row reacts">
-        {options.map((o) => {
+        {(palette ? options : [...new Set(Object.values(m.reactions))]).map((o) => {
           const voters = Object.keys(m.reactions).filter((key) => m.reactions[key] === o)
           return (
             <button
@@ -329,184 +374,407 @@ export function ReactionBar({ m }: { m: Game }) {
               onClick={() => react(o)}
             >
               {o}
-              {voters.length > 0 && <small>{voters.length}</small>}
+              {voters.length > 0 && <Stack list={voters} size={22} g={g} limit={4} />}
             </button>
           )
         })}
-      </div>
-      <form
-        className="flex"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (isEmoji(own.trim()) && own.trim()) {
-            void react(own.trim())
-            set('')
-          }
-        }}
-      >
-        <input
-          aria-label={tr('Custom reaction')}
-          placeholder={tr('Any emoji')}
-          value={own}
-          maxLength={24}
-          onChange={(e) => set(e.target.value)}
-        />
-        <button className="btn soft compact" disabled={!own.trim() || !isEmoji(own.trim())}>
-          {tr('React')}
+        <button
+          type="button"
+          className="react-trigger"
+          aria-expanded={palette}
+          aria-label={tr('Match reactions')}
+          onClick={() => expand(!palette)}
+        >
+          <SmilePlus size={20} />
+          {!palette && !Object.keys(m.reactions).length && tr('React')}
         </button>
-      </form>
+      </div>
+      {palette && (
+        <form
+          className="flex"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (isEmoji(own.trim()) && own.trim()) {
+              void react(own.trim())
+              set('')
+            }
+          }}
+        >
+          <input
+            aria-label={tr('Custom reaction')}
+            placeholder={tr('Any emoji')}
+            value={own}
+            maxLength={24}
+            onChange={(e) => set(e.target.value)}
+          />
+          <button className="btn soft compact" disabled={!own.trim() || !isEmoji(own.trim())}>
+            {tr('React')}
+          </button>
+        </form>
+      )}
     </section>
   )
 }
-export function Match({ m }: { m: Game; tab?: string }) {
-  const { decide, g, me, admin, go, move, now, replay } = useClub()
-  const full = hasFour(m),
-    canMoveCup = admin && !!m.cup && !m.score,
-    canEdit = !m.score && !m.session && (canMoveCup || (m.starts > now && (admin || me === m.by)))
+function ChatPreview({ m }: { m: Game }) {
+  const { go, g, me } = useClub()
+  const last = m.messages?.at(-1)
+  if (!g.settings.chat) return <MatchConversation m={m} />
+  return (
+    <button className="night-panel flush chat-peek" onClick={() => go('chat/' + m.id)}>
+      <span className="night-row">
+        {last ? (
+          <Avatar size={36} p={g.players.find((p) => p.id === last.by)} decorative />
+        ) : (
+          <MessageCircle />
+        )}
+        <span className="grow">
+          {last ? (
+            <>
+              <b>{names(g, [last.by])}</b> {messageText(g, last)}
+            </>
+          ) : (
+            tr('Who’s bringing the balls?')
+          )}
+        </span>
+        {last && last.by !== me && m.seen?.[me] !== last.id ? <Unread m={m} /> : <ChevronRight />}
+      </span>
+    </button>
+  )
+}
+function Unread({ m }: { m: Game }) {
+  const { me } = useClub()
+  const posts = m.messages || []
+  const after = posts.findIndex((p) => p.id === m.seen?.[me]) + 1
+  const n = posts.slice(after).filter((p) => p.by !== me).length
+  return n ? <i className="room-total">{n}</i> : null
+}
+export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?: string }) {
+  const { decide, g, me, admin, go, move, now, replay, back } = useClub()
+  const { canLock, choose, action, score, checkLineup, extra, check } = useNight(m)
+  const wide = useWidth(900)
+  const room = wide && g.settings.chat
+  const chatting = tab === 'chat' && !room
+  const page = 'match/' + m.id
+  const full = hasFour(m)
   const future = !m.score && m.starts > now
-  const canPick = !m.slots.length && available(g, m).length >= (m.secondCourt ? 8 : 4)
-  const replyFirst = m.answers[me] === undefined || (!m.slots.length && !canPick)
+  const canMoveCup = admin && !!m.cup && !m.score
+  const canEdit = !m.score && !m.session && (canMoveCup || (future && (admin || me === m.by)))
+  const random = m.records.filter((r) => ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind))
+  const seal = sealedDraw(m, me, now)
+  const [shown, show] = useState('')
+  const sealed = seal && shown !== seal.id ? seal : null
+  const reserve = turn(m, me, now)
+  const details = tab === 'details'
+  const mine = m.slots.includes(me)
+  const ready = !!m.score || score
+  const picking = tab === 'pick' && !m.paired
+  const predicting = tab === 'call' && full && m.paired && future
+  const approval = tab === 'score' && ready
+  const choosing = checkLineup || picking || approval || predicting || tab === 'reserve'
+  const tabTitle = pretty(m.day) + ', ' + startLabel(m)
+  const canAnswer = future && !choosing && !sealed && !mine && !canLock && !choose
+  const section = details ? 'details' : chatting ? 'chat' : 'court'
   const reply = future && (
     <ReplyStep key={m.id}>
-      <section className="card stack">
-        <div className="card-head">
-          <h2>{tr('Can you play?')}</h2>
-          <span className="flag">{statusOf(g, m, me, now)}</span>
-        </div>
-        <RSVP m={m} />
-      </section>
+      <div className="match-rsvp">
+        <RSVP m={m} compact />
+      </div>
     </ReplyStep>
   )
-  const random = m.records.filter((r) => ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind))
-  return (
-    <Page
-      title={pretty(m.day, true)}
-      subtitle={
-        <>
-          {courtHours(m) + ' · ' + [m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}
-          <YourTime b={m} />
-        </>
-      }
-      action={<ChatButton m={m} />}
+  const next = sealed ? (
+    <button
+      className="btn tall primary"
+      onClick={() => {
+        markWatched(sealed, me)
+        show(sealed.id)
+        replay(sealed)
+      }}
     >
-      <div className="split match-stage">
-        <div className="stack">
-          {replyFirst && reply}
-          {!full && <Reserves m={m} />}
-          {needsLineup(g, m, now) ? (
-            <Played key={m.id + ':' + m.slots.join(',')} m={m} />
-          ) : !m.slots.length ? (
-            <LockFour m={m} nudge={<Nudge m={m} />} />
-          ) : !full || !m.paired ? (
-            <Pair m={m} />
-          ) : (
-            <>
-              {(m.score || m.starts <= now) && <Review m={m} />}
-              <MatchExcuse m={m} key={m.id} />
-              {m.score && <CupResult m={m} key={m.id + ':' + round(m) + ':' + m.review?.acceptedAt} />}
-              {future && <Teams m={m} />}
-            </>
-          )}
-
-          {!replyFirst && reply}
-          {full && <Reserves m={m} />}
-          {full && m.paired && (
-            <>
-              <PassReady m={m} />
-              <RunWatch match={m} />
-              {!m.imported && <Tip m={m} />}
-              {future && <Review m={m} />}
-            </>
-          )}
-          {m.session && (
-            <button className="btn soft" onClick={() => go('match/' + m.session!.other)}>
-              {tr('View match')} · {m.session.label}
+      <Play />
+      {tr('Watch the draw')}
+    </button>
+  ) : reserve ? (
+    <button className="btn primary" onClick={() => go(page + '/reserve')}>
+      {reserve.swap ? tr('Confirm substitution') : tr('Open spot')}
+    </button>
+  ) : canAnswer ? (
+    reply
+  ) : canLock || choose ? (
+    <button className="btn tall primary" onClick={() => go(page + '/pick')}>
+      <Shuffle />
+      {action}
+    </button>
+  ) : future && m.paired && !m.imported ? (
+    <button className="btn tall primary" onClick={() => go(page + '/call')}>
+      {tr('Call the score')}
+    </button>
+  ) : score || check ? (
+    <button className="btn tall primary" onClick={() => go(page + '/score')}>
+      {score ? tr('Add the score') : tr('Review the score')}
+    </button>
+  ) : future ? (
+    reply
+  ) : null
+  const title = (
+    <div className="match-topbar">
+      <button type="button" className="icon-btn" aria-label={tr('Back')} onClick={back}>
+        <ArrowLeft />
+      </button>
+      <b>{tabTitle}</b>
+      <button
+        type="button"
+        className="icon-btn"
+        aria-label={tr('Booking')}
+        aria-pressed={details}
+        onClick={() => go(details ? page : page + '/details')}
+      >
+        <Ellipsis />
+      </button>
+    </div>
+  )
+  return (
+    <div className={'match-hub' + (room ? ' with-room' : '') + (chatting ? ' reading' : '')}>
+      <div className="match-body">
+        {title}
+        {!room && (
+          <nav className="seg match-tabs" aria-label={tr('Match')}>
+            <button aria-pressed={section === 'court'} onClick={() => go(page)}>
+              {tr('Court')}
             </button>
-          )}
-          {m.records.length > 0 && (
-            <MatchFold
-              heading={tr('Pick history')}
-              icon={<Lock />}
-              detail={<span className="flag">{m.records.length}</span>}
-            >
-              {random.map((r) => (
-                <button key={r.id} className="btn soft" onClick={() => replay(r)}>
-                  <Play />
-                  {phrase('Replay {0}', r.kind === 'lottery' ? tr('line-up') : tr('team draw'))}
-                </button>
-              ))}
-              <button className="plain" onClick={() => go('receipts/' + m.id)}>
-                {phrase('View pick records · {0}', m.records.length)}
-              </button>
-            </MatchFold>
-          )}
-        </div>
-        <div className="stack">
-          {confirmed(m, now) && (
-            <button className="btn soft" onClick={() => go('rematch/' + m.id)}>
-              <CalendarDays />
-              {tr('Same time next week?')}
+            <button aria-pressed={section === 'chat'} onClick={() => go('chat/' + m.id)}>
+              {tr('Chat')}
+              <Unread m={m} />
             </button>
-          )}
-          {!m.imported && !m.score && <People m={m} />}
-          {!future && full && m.paired && (
-            <MatchFold heading={tr('Teams')} icon={<ShieldCheck />}>
-              <Teams m={m} folded />
-            </MatchFold>
-          )}
-          <MatchConversation m={m} />
-          <ReactionBar m={m} />
-          {!m.score && !full && <RotationBox m={m} />}
-          <MatchFold heading={tr('Booking')} icon={<CalendarDays />}>
-            <p>
-              {[m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}
-              <br />
-              {phrase('{0} · {1}', m.day, courtHours(m))}
-              <br />
-              {phrase('{0} min · Added by {1}', m.minutes, <PlayerLink id={m.by} />)}
-            </p>
-            {m.link && (
-              <a href={m.link} className="btn soft" rel="noopener noreferrer" target="_blank">
-                {tr('Open Playtomic')}
-              </a>
+            <button aria-pressed={details} onClick={() => go(page + '/details')}>
+              {tr('Details')}
+            </button>
+          </nav>
+        )}
+        {chatting ? (
+          <>
+            <h1 className="sr">{tr('Match chat')}</h1>
+            {g.settings.chat ? (
+              <Thread key={m.id} m={m} review={review} inline />
+            ) : (
+              <MatchConversation m={m} />
             )}
-            {canEdit && (
-              <button className="btn soft" onClick={() => go('edit/' + m.id)}>
-                {tr('Edit booking')}
-              </button>
-            )}
-            {(m.cup ? canMoveCup : admin || (me === m.by && !m.slots.length && !m.score)) && (
-              <button
-                className="plain danger"
-                onClick={async () => {
-                  if (
-                    await decide(
-                      m.cup
+          </>
+        ) : details ? (
+          <>
+            <h1 className="night-title">{tr('Details')}</h1>
+            {reply}
+            <div className="match-details">
+              <div className="stack">
+                <section className="card stack">
+                  <h2>
+                    <CalendarDays />
+                    {tr('Booking')}
+                  </h2>
+                  <p>
+                    {[m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}
+                    <br />
+                    {phrase('{0} · {1}', m.day, courtHours(m))}
+                    <br />
+                    {phrase('{0} min · Added by {1}', m.minutes, <PlayerLink id={m.by} />)}
+                  </p>
+                  {m.link && (
+                    <a href={m.link} className="btn soft" rel="noopener noreferrer" target="_blank">
+                      {tr('Open Playtomic')}
+                    </a>
+                  )}
+                  {canEdit && (
+                    <button className="btn soft" onClick={() => go('edit/' + m.id)}>
+                      {tr('Edit booking')}
+                    </button>
+                  )}
+                  {(m.cup ? canMoveCup : admin || (me === m.by && !m.slots.length && !m.score)) && (
+                    <button
+                      className="plain danger"
+                      onClick={async () => {
+                        if (
+                          await decide(
+                            m.cup
+                              ? tr('Cancel Cup booking')
+                              : m.score
+                                ? tr('Remove result')
+                                : tr('Cancel match'),
+                            m.cup
+                              ? tr(
+                                  'Return this match to the Cup and notify the squad? Your court reservation won’t change.',
+                                )
+                              : tr(
+                                  '{0} and notify the squad? This won’t change your court reservation.',
+                                  m.score
+                                    ? tr('Remove this result from the stats')
+                                    : tr('Cancel this booking in Padel Riot'),
+                                ),
+                          )
+                        )
+                          if (await move({ type: 'remove', game: m.id }, tr('Removed'))) go('matches')
+                      }}
+                    >
+                      {m.cup
                         ? tr('Cancel Cup booking')
                         : m.score
                           ? tr('Remove result')
-                          : tr('Cancel match'),
-                      m.cup
-                        ? tr(
-                            'Return this match to the Cup and notify the squad? Your court reservation won’t change.',
-                          )
-                        : tr(
-                            '{0} and notify the squad? This won’t change your court reservation.',
-                            m.score
-                              ? tr('Remove this result from the stats')
-                              : tr('Cancel this booking in Padel Riot'),
-                          ),
-                    )
+                          : tr('Cancel match')}
+                    </button>
+                  )}
+                </section>
+
+                {!m.imported && !m.score && <People m={m} />}
+                <Reserves m={m} />
+              </div>
+              <div className="stack">
+                {m.session && (
+                  <button className="btn soft" onClick={() => go('match/' + m.session!.other)}>
+                    {tr('View match')} · {m.session.label}
+                  </button>
+                )}
+                {m.records.length > 0 && (
+                  <MatchFold
+                    heading={tr('Pick history')}
+                    icon={<Lock />}
+                    detail={<span className="flag">{m.records.length}</span>}
+                  >
+                    {random.map((r) => (
+                      <button key={r.id} className="btn soft" onClick={() => replay(r)}>
+                        <Play />
+                        {phrase('Replay {0}', r.kind === 'lottery' ? tr('line-up') : tr('team draw'))}
+                      </button>
+                    ))}
+                    <button className="plain" onClick={() => go('receipts/' + m.id)}>
+                      {phrase('View pick records · {0}', m.records.length)}
+                    </button>
+                  </MatchFold>
+                )}
+
+                {m.score && <Review m={m} />}
+                {!m.score && full && m.paired && <Teams m={m} />}
+                {!m.score && !full && <RotationBox m={m} />}
+                {!room && <ChatPreview m={m} />}
+                <ReactionBar m={m} />
+              </div>
+            </div>
+          </>
+        ) : sealed ? (
+          <>
+            <div className="night-hook">
+              <h1 className="night-title">{tr('The teams are out.')}</h1>
+              <p>
+                {phrase('{0} drew them earlier. No spoilers here.', <PlayerLink id={sealed.actor} />)}
+              </p>
+            </div>
+            <div className="night-match-plate">
+              <NightCourt
+                camera="tall"
+                moment="draw"
+                layout="partners"
+                players={[null, null, null, null]}
+              />
+            </div>
+            <div className="match-primary">{next}</div>
+          </>
+        ) : (
+          <>
+            <MatchHook m={m} />
+            {!choosing && next && <div className="match-primary">{next}</div>}
+            {choosing && (
+              <div className="match-selection">
+                {checkLineup ? (
+                  <Played key={m.id + ':' + m.slots.join(',')} m={m} />
+                ) : picking ? (
+                  !m.slots.length ? (
+                    <LockFour m={m} nudge={<Nudge m={m} />} />
+                  ) : (
+                    <Pair m={m} />
                   )
-                    if (await move({ type: 'remove', game: m.id }, tr('Removed'))) go('matches')
-                }}
-              >
-                {m.cup ? tr('Cancel Cup booking') : m.score ? tr('Remove result') : tr('Cancel match')}
-              </button>
+                ) : predicting ? (
+                  <Tip m={m} />
+                ) : approval ? (
+                  <Review m={m} />
+                ) : (
+                  <Reserves m={m} />
+                )}
+                <button className="plain" onClick={() => go(page)}>
+                  {tr('Back to the match')}
+                </button>
+              </div>
             )}
-          </MatchFold>
-        </div>
+            <div className="match-main match-stage">
+              <div className="match-primary-lane">
+                <div className="night-match-plate">
+                  <CourtScene m={m} tall />
+                </div>
+                {!room && <ChatPreview m={m} />}
+                {m.paired && full && !m.score && <Teams m={m} />}
+                <ReactionBar m={m} />
+                {future && m.paired && full && !predicting && !m.imported && <Tip m={m} />}
+              </div>
+              <div className="match-secondary">
+                {!choosing && m.score && <Review m={m} />}
+                {!m.imported && !m.score && <People m={m} />}
+                {(!canAnswer || choosing) && reply}
+                {tab !== 'reserve' && <Reserves m={m} />}
+                {!m.score && !m.slots.length && !checkLineup && !canLock && !picking && (
+                  <LockFour m={m} nudge={null} />
+                )}
+                {!m.score && m.slots.length > 0 && !full && !checkLineup && !picking && <Pair m={m} />}
+                {!!m.score && (
+                  <>
+                    <MatchExcuse m={m} key={m.id} />
+                    <CupResult m={m} key={m.id + ':' + round(m) + ':' + m.review?.acceptedAt} />
+                  </>
+                )}
+                {full && m.paired && (
+                  <>
+                    <PassReady m={m} />
+                    <RunWatch match={m} />
+                    {!future && !m.imported && <Tip m={m} />}
+                    {future && <Review m={m} />}
+                    {!future && !m.score && !mine && <Review m={m} />}
+                  </>
+                )}
+                {confirmed(m, now) && (
+                  <button className="btn soft" onClick={() => go('rematch/' + m.id)}>
+                    <CalendarDays />
+                    {tr('Same time next week?')}
+                  </button>
+                )}
+                {m.session && (
+                  <button className="btn soft" onClick={() => go('match/' + m.session!.other)}>
+                    {tr('View match')} · {m.session.label}
+                  </button>
+                )}
+                {extra && <RotationBox m={m} />}
+                <button className="night-panel flush" onClick={() => go(page + '/details')}>
+                  <span className="night-row">
+                    <CalendarDays />
+                    <span className="grow">
+                      <b>{m.venue}</b>
+                      <small>
+                        {courtLabel(g, m)} · {courtHours(m)}
+                      </small>
+                      <YourTime b={m} />
+                    </span>
+                    <ChevronRight />
+                  </span>
+                </button>
+                {m.records.length > 0 && (
+                  <button className="plain" onClick={() => go('receipts/' + m.id)}>
+                    {phrase('View pick records · {0}', m.records.length)}
+                  </button>
+                )}
+              </div>
+            </div>
+          </>
+        )}
       </div>
-    </Page>
+      {room && (
+        <aside className="chat-room">
+          <Thread key={m.id} m={m} review={review} inline />
+        </aside>
+      )}
+    </div>
   )
 }

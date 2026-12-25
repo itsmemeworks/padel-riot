@@ -1,0 +1,253 @@
+/* Small supporting conversation or full chat screen. The compose row is
+   outside the scrolling history so an arriving message cannot shift it. */
+.app .thread.room-thread {
+  position: relative;
+  container: thread / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--pr-space-2);
+  align-content: stretch;
+  padding: var(--pr-space-3);
+  border-radius: var(--pr-radius-panel);
+  min-width: 0;
+}
+.app .thread.compact-room {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: min(260px, 70svh);
+}
+.app .room-title {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pr-space-2);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.app .room-title button {
+  text-align: start;
+  line-height: 1.2;
+  font-size: var(--type-lead);
+  font-weight: 800;
+  min-height: 44px;
+  min-width: 0;
+}
+.app .room-title > .avatar-stack {
+  max-width: 45%;
+  flex-wrap: wrap;
+}
+.app .room-thread .convo {
+  padding-block: var(--pr-space-1);
+  gap: var(--pr-space-3);
+  scrollbar-width: thin;
+  overflow: auto;
+}
+.app .room-thread .post {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 8px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.app .room-thread .post > div {
+  max-width: 100%;
+  align-items: start;
+}
+.app .room-thread .post .chat-author {
+  min-height: 0;
+  gap: 6px;
+  margin: 0 0 5px;
+  line-height: 1.25;
+  font-size: var(--type-detail);
+  color: var(--muted);
+}
+.app .room-thread .post .chat-author button {
+  color: inherit;
+}
+.app .room-thread .my-post {
+  grid-template-columns: minmax(0, 1fr);
+}
+.app .room-thread .my-post > div {
+  align-items: end;
+}
+.app .room-thread .my-post > .chat-avatar {
+  display: none;
+}
+.app .room-thread .my-post .bubble {
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+  --fg: var(--pr-c-night);
+  --muted: var(--pr-c-night);
+  --accent: var(--pr-c-night);
+}
+.app .room-thread .bubble {
+  touch-action: pan-y;
+  padding: 0;
+  line-height: 1.4;
+  color: var(--fg);
+  max-width: 100%;
+  border-radius: var(--pr-radius-control);
+}
+.app .room-thread .bubble .thread-quote {
+  margin: var(--pr-space-2);
+}
+.app .room-thread .post-content {
+  display: block;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  width: 100%;
+  min-height: 44px;
+  max-width: 100%;
+  padding: var(--pr-space-2) var(--pr-space-3);
+  border-radius: inherit;
+}
+.app .post-content:focus-visible {
+  outline-offset: -3px;
+  outline-color: currentColor;
+}
+.app .post-tools:empty {
+  display: none;
+}
+.app .post .read-by {
+  grid-column: 2;
+  justify-self: end;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.app .my-post .read-by {
+  grid-column: 1;
+}
+.app .post .read-by .avatar-stack {
+  gap: 0;
+  flex-wrap: wrap;
+}
+.app .post .read-by .avatar-stack .person-link {
+  padding: 0;
+  line-height: 1;
+  min-height: 32px;
+  min-width: 32px;
+}
+.app .room-thread :is(.post-palette, .post-tools, .chat-author, .compose, .quick-icons, .quick-calls) {
+  max-width: 100%;
+  min-width: 0;
+}
+.app .room-thread .post-palette {
+  width: 100%;
+  padding: 8px;
+  gap: 8px;
+  background: var(--pr-well);
+  border-radius: var(--pr-radius-control);
+}
+.app .room-thread .post-palette form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app .room-thread .post-palette form input {
+  flex: 1;
+  min-width: 80px;
+}
+.app .room-thread .post-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+}
+.app .room-thread .post-tools {
+  flex-wrap: wrap;
+}
+.app
+  .room-thread
+  .post:not(.actions-visible, :focus-within, :hover)
+  :is(.post-tools > button:not(.message-vote), .chat-erase, .chat-author > button) {
+  position: absolute;
+  clip-path: inset(100%);
+  width: 1px;
+  height: 1px;
+  min-height: 1px;
+  padding: 0;
+}
+.app .room-thread .post-tools:not(:has(.message-vote)) {
+  margin: 0;
+  min-height: 0;
+}
+.app .room-thread .room-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+  max-height: 45dvh;
+  overflow: auto;
+}
+.app .room-thread .room-toolbar > small {
+  font-size: var(--type-detail);
+}
+.app .room-thread .compose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--pr-radius-panel);
+  background: var(--pr-raise);
+  align-items: center;
+}
+.app .room-thread .compose input {
+  border: none;
+  background: none;
+  padding: var(--pr-space-2);
+  min-width: 0;
+  height: 44px;
+  grid-column: 1;
+  grid-row: 3;
+  color: var(--fg);
+}
+.app .room-thread .compose input::placeholder {
+  color: var(--muted);
+}
+.app .room-thread .compose .icon-btn {
+  grid-column: 3;
+  grid-row: 3;
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  margin: 0;
+}
+.app .room-thread .compose .compose-tools {
+  grid-column: 2;
+  grid-row: 3;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  color: inherit;
+}
+.app .room-thread .compose .quick-calls,
+.app .room-thread .compose .thread-quote {
+  grid-column: 1/-1;
+  flex-wrap: wrap;
+}
+.app .room-thread .room-jump {
+  padding: 8px;
+  border-radius: var(--pr-radius-control);
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+}
+@container thread (width < 19em) {
+  .app .room-thread .post:not(.my-post) {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+  .app .room-thread .post .chat-avatar .avatar {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  .app .room-thread .post-palette {
+    margin-inline-start: -34px;
+    width: calc(100% + 34px);
+    max-width: none;
+  }
+}
+
+.app .room-thread .quick-icons {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--space-tap)), 1fr));
+}

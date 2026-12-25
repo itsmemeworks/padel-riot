@@ -149,3 +149,44 @@
     transform: none;
   }
 }
+
+.court-print {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  width: 200px;
+  height: 400px;
+  color: var(--pr-c-white);
+}
+.court-print span {
+  width: 200px;
+  height: 200px;
+  display: grid;
+  place-items: center;
+  rotate: -90deg;
+  overflow: hidden;
+}
+.court-print.tall span {
+  rotate: 0deg;
+}
+.court-print b {
+  font: 400 130px/1 var(--title);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arrivals .court-print b {
+    animation: score-stamp var(--pr-time-splash) var(--pr-ease-settle) both;
+  }
+  .arrivals .court-print span:first-child b {
+    animation-delay: var(--pr-time-quick);
+  }
+}
+@keyframes score-stamp {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}

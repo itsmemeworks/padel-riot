@@ -1,3 +1,4 @@
+import { clearMessages } from './chatDraft'
 import { stageFor } from './stage'
 import { SquadLinks } from './SquadLinks'
 import { sitePrefix } from './edition'
@@ -58,7 +59,7 @@ import { Home, Matches, type ArchiveSearch } from './Home'
 import { BookingPage, HistoryPage } from './Booking'
 import { MatchCard } from './ScoreCard'
 import { Match } from './Match'
-import { MatchChat } from './MatchThread'
+import { markWatched } from './matchReveal'
 import { AuditTrail } from './MatchAudit'
 import { Stats } from './Stats'
 import { Achievements } from './Achievements'
@@ -320,7 +321,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (m) return <Match m={m} tab={sub} />
       break
     case 'chat':
-      if (m) return <MatchChat key={m.id} m={m} review={sub} />
+      if (m) return <Match key={m.id} m={m} tab="chat" review={sub} />
       break
     case 'receipts':
       if (m) return <AuditTrail m={m} />
@@ -560,7 +561,14 @@ export default function Club(props: ClubProps) {
     heading.focus({ preventScroll: true })
   }, [path, g.id, me])
   useEffect(() => {
-    if (!props.demo) pruneDrafts(g.id, me, g.games, now)
+    if (!props.demo) {
+      pruneDrafts(g.id, me, g.games, now)
+      clearMessages(
+        g.id,
+        me,
+        g.games.filter((m) => m.cancelled || !g.settings.chat).map((m) => m.id),
+      )
+    }
   }, [g, me, now, !!props.demo])
   const back = () => go(trail.current.at(-1)?.path || '')
   const toast = (s: string, bad = false) => {
@@ -606,7 +614,10 @@ export default function Club(props: ClubProps) {
       if (receipt.current) await receipt.current
       const reply = await run(body)
       offerUndo(undefined)
-      if (reply.signedOut && !props.demo) pruneDrafts(g.id)
+      if (reply.signedOut && !props.demo) {
+        pruneDrafts(g.id)
+        clearMessages(g.id)
+      }
       const action = body.op === 'action' ? (body.action as Action) : undefined
       const cue = action && actionCue(action)
       const voiced =
@@ -871,7 +882,12 @@ export default function Club(props: ClubProps) {
                   {tr('Reconnecting. Recent changes may be missing.')}
                 </div>
               )}
-              {!!(admin && board.pending.length && !['admin', 'inbox', 'invite'].includes(section)) && (
+              {!!(
+                admin &&
+                board.pending.length &&
+                !!section &&
+                !['admin', 'inbox', 'invite'].includes(section)
+              ) && (
                 <button className="hint pending" onClick={() => go('admin')}>
                   <MailPlus />
                   {phrase('{0} waiting to join · Review requests', board.pending.length)}
@@ -909,6 +925,7 @@ export default function Club(props: ClubProps) {
             record={flying.r}
             offset={flying.offset}
             close={() => {
+              markWatched(flying.r, me)
               didReveal(true)
               setDraw(undefined)
             }}

@@ -21,7 +21,7 @@ test('Favourites, quoted replies and reactions stay distinct from the match and 
   await page.goto('/#demo/chat/next')
   const first = page.locator('#post-one')
   const composer = page.locator('.compose')
-  const vote = first.getByRole('button', { name: 'React to message' })
+  const vote = first.locator('.post-content')
   await expect(page.locator('#post-two .quoted-text')).toContainText('Losers')
   await vote.click()
   await first.getByRole('button', { name: 'Cheeky!' }).click()
@@ -33,6 +33,12 @@ test('Favourites, quoted replies and reactions stay distinct from the match and 
   await first.getByLabel('Custom reaction').fill('🤾🏽')
   await first.getByRole('button', { name: 'React', exact: true }).click()
   await expect(first.locator('.message-vote')).toContainText('🤾🏽')
+  await vote.focus()
+  await page.keyboard.press('Enter')
+  await expect(first.getByRole('button', { name: 'React to message' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
   await first.getByRole('button', { name: 'Reply', exact: true }).click()
   await expect(composer.locator('.quoted-text')).toContainText('Losers')
   await composer.getByRole('button', { name: 'Catchphrases' }).click()
@@ -57,7 +63,7 @@ test('Conversation actions fit the narrowest screens in all app languages', asyn
   await page.setViewportSize({ width: 320, height: 660 })
   for (const code of ['en', 'es', 'it', 'fr', 'pt', 'nl', 'de', 'sv', 'da', 'fi']) {
     await page.goto('/?lang=' + code + '#demo/chat/next')
-    await page.locator('#post-two .post-tools [aria-expanded]').click()
+    await page.locator('#post-two .post-content').click()
     await page.locator('.compose-tools').click()
     const check = async () =>
       expect(

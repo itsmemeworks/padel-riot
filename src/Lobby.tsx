@@ -1,3 +1,5 @@
+import { homeGame } from './stage'
+import { useWidth } from './useWidth'
 import { ThemeSwitch, useTheme } from './Theme'
 import { stepView } from './Plan'
 import { problemText, locale, LanguagePicker, tr, phrase } from './language'
@@ -497,12 +499,15 @@ function Live({ id, path }: { id: string; path: string }) {
     delta = useRef(0)
   // Opening a profile from a fixture keeps the underlying match and any unsent draft
   // available. A direct profile link never requests a match.
+  const wide = useWidth(1180)
   const focus =
-    path === 'wrapped'
-      ? 'wrapped'
-      : path.startsWith('player/')
-        ? board?.detail
-        : /^(?:match|chat|receipts|edit)\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
+    !path && wide && board?.group.settings.chat
+      ? homeGame(board.group, board.me, board.now)?.id
+      : path === 'wrapped'
+        ? 'wrapped'
+        : path.startsWith('player/')
+          ? board?.detail
+          : /^(?:match|chat|receipts|edit)\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
   const profile = /^player\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
   const currentProfile = useRef(profile)
   currentProfile.current = profile
