@@ -528,3 +528,28 @@
     grid-row: 2 / span 3;
   }
 }
+
+.pad-practice .set-stage {
+  max-width: 1180px;
+}
+.practice-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  flex: 1;
+}
+.practice-result .pad-sets {
+  padding: 12px;
+  border-radius: var(--pr-radius-panel);
+  background: var(--pr-c-night-raised);
+}
+.practice-result .night-title {
+  margin: 0 0 20px;
+}
+@media (min-width: 850px) {
+  .practice-result {
+    grid-template-columns: 1fr 1fr;
+    gap: 6%;
+  }
+}

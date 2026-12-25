@@ -111,3 +111,27 @@ test('keyboard actions apply outside sheets and never submit while the sheet is 
   await expect(board(1)).toHaveAccessibleName('Set 2 6–4')
   await expect(submit).toBeEnabled()
 })
+
+test('practice has the same keys and a pretend preview without any saved sets or writes', async ({
+  page,
+}) => {
+  const sent: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('/api/') && r.method() !== 'GET') sent.push(r.method())
+  })
+  await page.goto('/#demo/first/practice')
+  await expect(page.getByText('Pretend', { exact: true })).toBeVisible()
+  await page.locator('.set-teams button').first().click({ timeout: 2000 })
+  await page.getByRole('button', { name: '6–0', exact: true }).click()
+  await page.getByRole('button', { name: '6–1', exact: true }).click()
+  await page.getByText('See how it looks', { exact: true }).click()
+  await expect(page.getByText('Pretend', { exact: true })).toBeVisible()
+  await expect(page.locator('.practice-result')).toContainText('6–0, 6–1')
+  await page.getByText('Change it', { exact: true }).click()
+  await expect(page.locator('.pad-sets button').first()).toContainText('6')
+  await expect(page.getByText('Pretend', { exact: true })).toBeVisible()
+  expect(
+    await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('riot.score'))),
+  ).toEqual([])
+  expect(sent).toEqual([])
+})

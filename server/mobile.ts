@@ -11,6 +11,7 @@ import {
   active,
   available,
   confirmed,
+  due,
   hasFour,
   history,
   name,
@@ -293,6 +294,29 @@ export function view(
       recap: m === focus || g.id === 'sample' ? recap(m, done, g.players, now) : undefined,
       canScore: !scored && hasFour(m) && played && m.paired && m.starts <= now,
       canReview: scored && !accepted && played && !!m.review,
+      // Per-match votes are already visible on the web. Select the fields
+      // explicitly so private reveal bookkeeping never enters the projection.
+      scoreCheck:
+        rich && m === focus && scored && m.review
+          ? {
+              by: m.review.by,
+              at: m.review.at,
+              approved: m.review.approved,
+              due: accepted || m.review.change ? undefined : due(m),
+              change: m.review.change
+                ? {
+                    by: m.review.change.by,
+                    at: m.review.change.at,
+                    approved: m.review.change.approved,
+                    score: m.review.change.score,
+                  }
+                : undefined,
+              acceptedAt: m.review.acceptedAt,
+              settledByOrganiser: m.review.settledByOrganiser,
+              ruling: m.review.ruling,
+            }
+          : undefined,
+      historical: rich && m === focus && m.imported ? true : undefined,
       round: round(m),
       score: m.score ? scoreLine(m.score) : '',
       rematch: accepted ? rematch(m, now).day : undefined,

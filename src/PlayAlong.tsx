@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { ChevronLeft, Play, RotateCcw, Shuffle, UserPlus, X } from 'lucide-react'
+import { PracticeSets } from './PracticeSets'
 import { Door, DoorTop } from './Door'
 import { NightCourt } from './NightCourt'
 import { useClub } from './context'
@@ -435,10 +436,10 @@ export function LocalNight() {
       lineup.push(chalkPlayer(['Jay', 'Finn', 'Zoe'][lineup.length], lineup.length + 4))
     return lineup
   })
+  if (path === 'first/practice') return <PracticeSets players={[player(g, me)!, ...mates.slice(0, 3)]} />
   return (
     <Pretend
       you={player(g, me)!}
-      practice={path === 'first/practice'}
       others={mates}
       close={() => go()}
       invite={admin ? () => go('first/send') : undefined}
