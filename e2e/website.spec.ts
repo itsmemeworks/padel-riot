@@ -313,6 +313,7 @@ test('every language can be found, shared and quoted in its own words', async ({
         lang: doc.documentElement.lang,
         title: doc.title,
         heading: text(doc.querySelector('h1')),
+        words: text(doc.getElementById('root')),
         description: attr('meta[name=description]', 'content'),
         canonical: attr('link[rel=canonical]', 'href'),
         alternates: Array.from(doc.querySelectorAll('link[hreflang]'), (el) => [
@@ -359,7 +360,8 @@ test('every language can be found, shared and quoted in its own words', async ({
     seen.add(head.title).add(head.meta['og:image'])
     // Machines are told only what the page says.
     const [, , app, faq] = head.data['@graph']
-    expect(html).toContain(app.offers.description)
+    expect(head.words).toContain(app.offers.description)
+    expect(head.words).toContain(app.description)
     expect(app.offers.price).toBe('1.49')
     expect(faq.mainEntity.length).toBe(head.questions.length)
     faq.mainEntity.forEach((item: { name: string; acceptedAnswer: { text: string } }, i: number) => {
