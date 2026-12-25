@@ -1,4 +1,5 @@
 import { Fragment, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { retryUrls } from './dictionary-paths'
 import { Globe2 } from 'lucide-react'
 import { standalone, showcase, sitePrefix } from './edition'
 
@@ -29,10 +30,6 @@ const joinDictionaries: Record<string, () => Promise<Words>> =
   typeof document === 'undefined' || typeof __RIOT_COPY__ !== 'undefined' || standalone
     ? {}
     : import.meta.glob<Words>('./locales/*.json', { query: '?invite', import: 'default' })
-const retryUrls: Record<string, string[]> =
-  typeof document === 'undefined' || typeof __RIOT_COPY__ !== 'undefined' || standalone
-    ? {}
-    : import.meta.glob<string[]>('./locales/*.json', { query: '?retry', eager: true, import: 'default' })
 // Older browsers can remember a rejected import until the document closes.
 // Retry only on the next choice. A fragment gives that module a new identity
 // without changing the request path or the service worker’s offline cache key.
