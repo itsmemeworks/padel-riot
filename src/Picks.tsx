@@ -10,7 +10,15 @@ import { useClub } from './context'
 import { counted, Tabs } from './ui'
 import './picks.css'
 
-export function Calls({ games, bench }: { games: Game[]; bench: boolean }) {
+export function Calls({
+  games,
+  bench,
+  heading: Heading = 'h3',
+}: {
+  games: Game[]
+  bench: boolean
+  heading?: 'h2' | 'h3'
+}) {
   const { g, go, me, now } = useClub()
   const [limit, more] = useState(4)
   const { calls, run, best } = pickLog(games, me, bench, now)
@@ -26,10 +34,10 @@ export function Calls({ games, bench }: { games: Game[]; bench: boolean }) {
     )
   return (
     <div className="my-calls">
-      <h3>
+      <Heading>
         <Target size={18} />
         {tr('Your predictions')}
-      </h3>
+      </Heading>
       <div className="metrics">
         <div>
           <strong>{run}</strong>

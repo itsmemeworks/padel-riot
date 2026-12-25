@@ -199,7 +199,8 @@ export function SeasonBoard({
               {tr('Games')}
             </th>
             <th scope="col" className="season-form">
-              <span>{tr('Matches')}</span>
+              <span className="sr-only">{tr('Matches')}</span>
+              <span aria-hidden>{tr('Matches')}</span>
             </th>
             <th scope="col" className="season-points">
               {tr('Pts')}

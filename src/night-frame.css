@@ -267,6 +267,13 @@
   row-gap: 4px;
   flex-wrap: wrap;
 }
+.app.club .demo-bar .sel select {
+  color: var(--pr-on-panel);
+  background: var(--pr-panel);
+}
+.app.club .demo-bar .sel svg {
+  color: var(--pr-on-panel);
+}
 .app.club .demo-bar .plain,
 .app.club .demo-bar a {
   min-height: 44px;

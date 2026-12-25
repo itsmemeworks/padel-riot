@@ -284,18 +284,57 @@ test('Cup standings, forecasts, personal picks and awards have readable labels a
     })
     hits.push(...issues.map((issue: string) => state + ' · ' + issue))
   }
-  await open(page, 'demo/cups')
-  await page.getByRole('button', { name: 'Start Mini Cup' }).click()
-  await page.locator('.cup-if').getByRole('button', { name: 'Draw', exact: true }).click()
-  await page.locator('.cup-board').getByText('Tie-breaks', { exact: true }).click()
+  await open(page, 'demo/cups/start')
+  const tap = (name: string) => page.getByRole('button', { name, exact: true }).first().click()
+  await tap('Start a Mini Cup')
+  await tap('Start it and tell everyone')
+  const board = page.locator('.season-board')
+  await expect(board).toContainText('0 of 8 played')
+  await check('Season starts')
+  await tap('Play one round')
+  await expect(board).toContainText('1 of 8 played')
+  const player = page.getByLabel('Demo player')
+  const ink = await player.evaluate((s) => [
+    getComputedStyle(s).color,
+    getComputedStyle(s).backgroundColor,
+  ])
+  const luminance = (rgb: string) =>
+    rgb
+      .match(/\d+/g)!
+      .slice(0, 3)
+      .reduce((l, x, i) => {
+        const n = Number(x) / 255
+        return (
+          l + (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][i]
+        )
+      }, 0)
+  const [dim, bright] = ink.map(luminance).sort((a, b) => a - b)
+  expect.soft((bright + 0.05) / (dim + 0.05)).toBeGreaterThanOrEqual(4.5)
+  await page.locator('button[data-cup=whatif]:visible').first().click()
+  await tap('Draw')
+  await expect(board).toContainText('Not real')
   await check('First fixture')
-  await page.getByRole('button', { name: 'Finish season' }).click()
-  await page.locator('.ceremony .race-more').click()
-  await expect(page.locator('.predictions-table .call-line').nth(1)).toBeVisible()
+  if (await page.getByRole('button', { name: 'Tie-breaks', exact: true }).isVisible()) {
+    await tap('Tie-breaks')
+    await check('Tie-breaks')
+  }
+  await tap('Back')
+  await tap('Finish season')
+  await expect(board).toContainText('8 of 8 played')
   await check('Final standings')
+  await tap('Cup predictions')
+  await expect(page.locator('.my-calls .call-line').nth(1)).toBeVisible()
+  await check('Predictions')
+  await tap('Back')
   await page.evaluate(() => localStorage.setItem('riot:dark', '1'))
   await page.reload()
-  await expect(page.locator('.ceremony')).toBeVisible()
+  await expect(board).toContainText('8 of 8 played')
   await check('Final standings in dark mode')
+  await tap('Champions')
+  await expect(page.locator('.champion-board')).toBeVisible()
+  await check('Champions')
+  await tap('Now the awards')
+  await expect(page.locator('.prize-focus')).toBeVisible()
+  await check('Season awards')
   expect(hits).toEqual([])
 })

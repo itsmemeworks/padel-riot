@@ -104,7 +104,7 @@ export function CupCalls({ c, games }: { c: Cup; games: Game[] }) {
         )}
       </div>
       <div className="night-panel season-history">
-        <Calls games={played} bench={bench} key={me + view} />
+        <Calls heading="h2" games={played} bench={bench} key={me + view} />
       </div>
       {next && (
         <div className="season-foot">
@@ -183,7 +183,14 @@ function Fixture({ m, full = false }: { m: Game; full?: boolean }) {
       <button
         type="button"
         className="season-result"
-        aria-label={tr('View match') + ' · ' + pretty(m.day) + ' · ' + startLabel(m)}
+        aria-label={
+          (finished ? scoreLine(m.score!) + ' · ' : '') +
+          tr('View match') +
+          ' · ' +
+          pretty(m.day) +
+          ' · ' +
+          startLabel(m)
+        }
         onClick={() => go('match/' + m.id)}
       >
         {finished ? (
