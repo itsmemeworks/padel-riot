@@ -209,7 +209,6 @@ export const ORDER = {
     'alerts/test',
     'alerts/install',
     'support',
-    'support/storage',
     'help',
     'system/update',
     'offline',

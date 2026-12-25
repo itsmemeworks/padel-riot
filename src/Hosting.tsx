@@ -64,7 +64,13 @@ function Retention() {
         {pending ? (
           <div className="stack hint warn">
             <b>
-              {phrase('Chats marked for deletion · {0} ({1})', summary.count, fileSize(summary.bytes))}
+              {cloud
+                ? phrase('Chats marked for deletion · {0}', summary.count)
+                : phrase(
+                    'Chats marked for deletion · {0} ({1})',
+                    summary.count,
+                    fileSize(summary.bytes),
+                  )}
             </b>
             {days !== '0' && <span>{tr('This permanently deletes the chats for everyone.')}</span>}
             <button
@@ -81,7 +87,7 @@ function Retention() {
         ) : (
           Number(days) !== current && (
             <>
-              {summary && <small>{tr('Review the storage changes again.')}</small>}
+              {summary && <small>{tr('Review the chat settings again.')}</small>}
               <button className="btn soft" onClick={prepare} disabled={busy}>
                 {tr('Review changes')}
               </button>
@@ -93,8 +99,8 @@ function Retention() {
   )
 }
 function Storage() {
-  const { board, g, go } = useClub()
-  const cost = board.space
+  const { board, g } = useClub()
+  const cost = !cloud && board.space
   if (!cost) return null
   const parts = [
     [tr('Matches'), cost.gameBytes],
@@ -153,11 +159,6 @@ function Storage() {
         )}
       </small>
       {g.settings.chat && <Retention key={g.id + '-' + g.retainDays} />}
-      {cloud && (
-        <button className="btn soft" onClick={() => go('support/storage')}>
-          {tr('Request more storage')}
-        </button>
-      )}
       <details>
         <summary>{tr('How can I make more room?')}</summary>
         <p>
@@ -206,7 +207,15 @@ export function Hosting() {
       ) : (
         <div className="split">
           <div className="stack">
-            <Storage />
+            {cloud ? (
+              g.settings.chat && (
+                <section className="card stack">
+                  <Retention key={g.id + '-' + g.retainDays} />
+                </section>
+              )
+            ) : (
+              <Storage />
+            )}
             {!cloud && board.usageSharing !== undefined && (
               <section className="card stack">
                 <ShareUsage

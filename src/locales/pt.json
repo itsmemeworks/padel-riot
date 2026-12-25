@@ -1858,8 +1858,6 @@
   "Chat settings saved": "Definições guardadas",
   "Turn on match chat first.": "Ativa primeiro a conversa do jogo.",
   "Review changes": "Rever alterações",
-  "Review the storage changes again.": "Revê as alterações de armazenamento.",
-  "Request more storage": "Pedir mais espaço",
   "Server updates": "Atualizações do servidor",
   "Client protocol {0}": "Protocolo do cliente {0}",
   "Browser version {0}": "Versão web {0}",
@@ -2455,7 +2453,6 @@
   "Launch offer": "Lançamento",
   "To celebrate launch, your first month is free.": "Para celebrar o lançamento, oferecemos-te o primeiro mês.",
   "No card needed. No automatic charges.": "Sem cartão nem débitos automáticos.",
-  "16 MB per squad. At 90%, new photos, chat and imports pause. You can still book and save scores.": "16 MB por grupo. Aos 90%, pausamos novas fotos, chat e importações. Podes continuar a reservar e a guardar resultados.",
   "Your squads": "Os teus grupos",
   "Switch squads": "Mudar de grupo",
   "{0} matches waiting": "{0} jogos pendentes",
@@ -2890,5 +2887,8 @@
   "Welcome to {0}. You’re player number {1}.": "Boas-vindas a {0}. Já são {1}.",
   "Welcome to {0}. Nothing’s booked yet, so have a look round.": "Boas-vindas a {0}. Ainda não há reservas, dá uma vista de olhos.",
   "{0} are in for four places, so saying yes puts you in the running.": "Já há {0} para quatro lugares. Se disseres que sim, entras na corrida.",
-  "Go to the squad": "Ir para o grupo"
+  "Go to the squad": "Ir para o grupo",
+  "We look after it. Keep every match and all your stats.": "Nós tratamos disso. Guarda todos os jogos e as tuas estatísticas.",
+  "Chats marked for deletion · {0}": "Conversas a eliminar · {0}",
+  "Review the chat settings again.": "Revê as definições da conversa."
 }

@@ -2,7 +2,7 @@
 
 # Every screen
 
-215 screens, 967 states and 89 journeys. [See them all live](https://itsmemeworks.github.io/padel-riot/design/#screens).
+214 screens, 969 states and 89 journeys. [See them all live](https://itsmemeworks.github.io/padel-riot/design/#screens).
 
 ## Getting in and inviting
 
@@ -2310,9 +2310,9 @@ States: [Before (no Cup running)](https://itsmemeworks.github.io/padel-riot/desi
 
 It opens with whether you need to do anything. When you do, there’s one thing to press, and it shows exactly which chats go before any do.
 
-States: [Plenty of room](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=fine), [Over 80%](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=warn), [Over 90%](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=full), [How long to keep chat](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=choose), [72 chats would go](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=review), [Nothing would go](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=year), [Count’s out of date](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=stale), [Deleted](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=done), [No limit](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=host).
+States: [Plenty of room · self-hosted](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=fine), [Keep chat · Cloud](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=retention), [Confirm chat retention · Cloud](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=preview), [Chat retention saved · Cloud](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=updated), [Over 80%](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=warn), [Over 90%](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=full), [How long to keep chat](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=choose), [72 chats would go](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=review), [Nothing would go](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=year), [Count’s out of date](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=stale), [Deleted](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=done), [No limit](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=host).
 
-**Everywhere.** Warn at 80%. Past 90%, photos, chat, old results and style stop, and matches and scores don’t. Draw the 90% line on the bar. Choosing a time only asks the server for a count. Delete against the version that was counted: if it moved, show “out of date” and count again. Say when nothing would go. A spreadsheet or removing someone frees nothing.
+**Everywhere.** Only self-hosted squads with a limit see a meter. Show the configured amount. Cloud organisers choose chat retention from chat rules, with counts and confirmations only. Never show a storage target on Cloud. On a server with a limit, warn at 80%. Past 90%, photos, chat, old results and style stop, and matches and scores don’t. Draw the 90% line on the bar. Choosing a time only asks the server for a count. Delete against the version that was counted: if it moved, show “out of date” and count again. Say when nothing would go. A spreadsheet or removing someone frees nothing.
 
 **Web.** Hosting.tsx.
 
@@ -2447,16 +2447,6 @@ States: [First message](https://itsmemeworks.github.io/padel-riot/design/#s/supp
 **Everywhere.** Cloud only. 1,000 characters, last 50 messages, deleted after 90 quiet days. Status words: Waiting for us, We replied, Sorted. After a dropped send, re-read the thread before offering to send again. Refuse text that looks like an invite, recovery or device link and keep it in the box. Keep unsent text on the device.
 
 **Web.** The support view reached from Hosting.tsx and Controls.tsx. Facts sit in a side pane from 1000 px. Status changes are announced once.
-
-### Ask for more storage
-
-[`support/storage`](https://itsmemeworks.github.io/padel-riot/design/#s/support%2Fstorage)
-
-The number that caused the warning comes with you, the message is already written, and it says plainly that results always save and asking costs nothing.
-
-**Everywhere.** Organiser, Cloud. Opened from the 80% warning in Squad storage. Prefill the message, editable, and attach the current figures server-side. Never imply an automatic increase or a purchase. Self-hosted organisers get host advice instead.
-
-**Web.** Hosting.tsx, storage panel.
 
 ### Help and privacy
 

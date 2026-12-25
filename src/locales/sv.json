@@ -1858,8 +1858,6 @@
   "Chat settings saved": "Chattinställningarna sparades",
   "Turn on match chat first.": "Aktivera matchchatten först.",
   "Review changes": "Granska ändringar",
-  "Review the storage changes again.": "Granska lagringsändringarna igen.",
-  "Request more storage": "Be om mer utrymme",
   "Server updates": "Serveruppdateringar",
   "Client protocol {0}": "Klientprotokoll {0}",
   "Browser version {0}": "Webbversion {0}",
@@ -2455,7 +2453,6 @@
   "Launch offer": "Lanseringserbjudande",
   "To celebrate launch, your first month is free.": "Vi firar lanseringen med att bjuda på första månaden.",
   "No card needed. No automatic charges.": "Inget kort behövs. Inga automatiska avgifter.",
-  "16 MB per squad. At 90%, new photos, chat and imports pause. You can still book and save scores.": "16 MB per grupp. Vid 90 % pausas nya foton, chatt och importer. Du kan fortfarande boka och spara resultat.",
   "Your squads": "Dina grupper",
   "Switch squads": "Byt grupp",
   "{0} matches waiting": "{0} väntande matcher",
@@ -2890,5 +2887,8 @@
   "Welcome to {0}. You’re player number {1}.": "Välkommen till {0}. Du är spelare nummer {1}.",
   "Welcome to {0}. Nothing’s booked yet, so have a look round.": "Välkommen till {0}. Inget är bokat än. Ta en titt.",
   "{0} are in for four places, so saying yes puts you in the running.": "{0} vill ha fyra platser. Säg ja så har du chansen.",
-  "Go to the squad": "Gå till gruppen"
+  "Go to the squad": "Gå till gruppen",
+  "We look after it. Keep every match and all your stats.": "Vi sköter det. Behåll alla matcher och all din statistik.",
+  "Chats marked for deletion · {0}": "Chattar som tas bort · {0}",
+  "Review the chat settings again.": "Kontrollera chattinställningarna igen."
 }

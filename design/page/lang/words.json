@@ -70,7 +70,9 @@
     "of 8": "de 8",
     "Two": "Dos",
     "Thu 7 Jan, 19:00": "Jue 7 ene, 19:00",
-    "Up {0}": "Sube {0}"
+    "Up {0}": "Sube {0}",
+    "Members, court and chat": "Miembros, pista y chat",
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Tu chat más antiguo es de marzo de 2026. Si eliges un año, será el primero en borrarse en marzo."
   },
   "it": {
     "Three in. One more.": "Siamo in tre. Ne manca uno.",
@@ -143,7 +145,9 @@
     "of 8": "su 8",
     "Two": "due",
     "Thu 7 Jan, 19:00": "Gio 7 gen, 19:00",
-    "Up {0}": "Su di {0}"
+    "Up {0}": "Su di {0}",
+    "Members, court and chat": "Membri, campo e chat",
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "La chat più vecchia è di marzo 2026. Se scegli un anno, sarà la prima a essere eliminata a marzo."
   },
   "fr": {
     "Three in. One more.": "Déjà trois. Il en manque un.",
@@ -216,7 +220,9 @@
     "of 8": "sur 8",
     "Two": "Deux",
     "Thu 7 Jan, 19:00": "Jeu 7 janv., 19:00",
-    "Up {0}": "+{0}"
+    "Up {0}": "+{0}",
+    "Members, court and chat": "Membres, terrain et chat",
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Ta plus ancienne discussion date de mars 2026. Si tu choisis un an, elle sera la première supprimée, en mars."
   },
   "pt": {
     "Three in. One more.": "Já são três. Falta uma pessoa.",
@@ -289,7 +295,9 @@
     "of 8": "de 8",
     "Two": "duas",
     "Thu 7 Jan, 19:00": "Qui, 7 jan., 19:00",
-    "Up {0}": "Sobe {0}"
+    "Up {0}": "Sobe {0}",
+    "Members, court and chat": "Membros, campo e conversa",
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "A conversa mais antiga é de março de 2026. Se escolheres um ano, será a primeira a desaparecer, em março."
   },
   "nl": {
     "Three in. One more.": "Drie doen mee. Nog één.",
@@ -362,7 +370,9 @@
     "of 8": "van 8",
     "Two": "twee",
     "Thu 7 Jan, 19:00": "Do 7 jan, 19:00",
-    "Up {0}": "{0} omhoog"
+    "Up {0}": "{0} omhoog",
+    "Members, court and chat": "Leden, baan en chat",
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Je oudste chat is van maart 2026. Kies je een jaar, dan verdwijnt die in maart als eerste."
   },
   "de": {
     "Three in. One more.": "Drei sind dabei. Eine Person fehlt.",
@@ -435,7 +445,9 @@
     "of 8": "von 8",
     "Two": "Zwei",
     "Thu 7 Jan, 19:00": "Do., 7. Jan., 19:00",
-    "Up {0}": "{0} hoch"
+    "Up {0}": "{0} hoch",
+    "Members, court and chat": "Mitglieder, Platz und Chat",
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Dein ältester Chat ist vom März 2026. Wählst du ein Jahr, wird er im März als Erster gelöscht."
   },
   "sv": {
     "Three in. One more.": "Tre är med. En till.",
@@ -508,7 +520,9 @@
     "of 8": "av 8",
     "Two": "Två",
     "Thu 7 Jan, 19:00": "Tors 7 jan, 19:00",
-    "Up {0}": "Upp {0}"
+    "Up {0}": "Upp {0}",
+    "Members, court and chat": "Medlemmar, bana och chatt",
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Din äldsta chatt är från mars 2026. Väljer du ett år tas den bort först, i mars."
   },
   "da": {
     "Three in. One more.": "Tre er med. Én til.",
@@ -581,7 +595,9 @@
     "of 8": "af 8",
     "Two": "To",
     "Thu 7 Jan, 19:00": "Tors. 7. jan., 19:00",
-    "Up {0}": "{0} op"
+    "Up {0}": "{0} op",
+    "Members, court and chat": "Medlemmer, bane og chat",
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Din ældste chat er fra marts 2026. Vælger du ét år, bliver den slettet først til marts."
   },
   "fi": {
     "Three in. One more.": "Kolme mukana. Yksi puuttuu.",
@@ -654,6 +670,8 @@
     "of 8": "/ 8",
     "Two": "kaksi",
     "Thu 7 Jan, 19:00": "To 7.1. klo 19:00",
-    "Up {0}": "Nousu {0}"
+    "Up {0}": "Nousu {0}",
+    "Members, court and chat": "Jäsenet, kenttä ja keskustelu",
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Vanhin keskustelusi on maaliskuulta 2026. Jos valitset vuoden, se poistuu ensimmäisenä maaliskuussa."
   }
 }

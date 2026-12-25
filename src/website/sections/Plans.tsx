@@ -46,9 +46,7 @@ const hosting = () => [
   [tr('Squad size'), tr('No squad size limit'), tr('4–16 players')],
   [
     tr('Squad storage'),
-    tr(
-      '16 MB per squad. At 90%, new photos, chat and imports pause. You can still book and save scores.',
-    ),
+    tr('We look after it. Keep every match and all your stats.'),
     tr('You set the limit'),
   ],
   [tr('Membership'), tr('Play in multiple squads'), tr('One squad per installation')],

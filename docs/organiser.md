@@ -30,7 +30,7 @@ The examples and demo use fictional players. Demo changes stay in the browser an
 
 Choose a squad name and a nickname, save your private link, then create your group invite. Open **Finish setting up** below it for court times, your usual venue and house rules. Self-hosted squads start with eight places and can choose 4–16. Cloud has no player limit. Four play per booking.
 
-Each squad starts with 16 MB. We reserve the last 10% for matches. At 90%, new photos, chat messages and imports pause. You can still book and confirm scores. Check **Squad storage** in the organiser panel.
+Cloud looks after storage automatically. Your match history and stats stay until you choose to delete them. Chat retention and individual upload limits still apply.
 
 Match chat and photos start on. Anyone with a valid invite can see the squad’s photos, including a friend of a friend who received a forwarded link. Agree on this before you share. Only the organiser can add past results unless they change that setting.
 
@@ -136,7 +136,7 @@ Import at most 100 rows and 180 KB per file. The app checks duplicates and rejec
 
 ### Before you hand over
 
-- [Browse by year and player and check squad storage](archives.md) in **Squad → Organiser panel**. If your host has set an allowance, you’ll see how much you’re using.
+- On your own server, [browse by year and player and check squad storage](archives.md) in **Squad → Organiser panel**. If your host has set an allowance, you’ll see how much you’re using.
 - Export confirmed results from the organiser panel. A CSV leaves out profiles, invitations, device sessions, messages and receipts. The host needs a separate [backup](self-hosting.md#backup-and-restore).
 - Turning chat or photos off removes that content from the live squad. Removing a member signs out their devices and keeps historical results.
 - **Offer organiser role** gives the selected player 24 hours to accept. Once accepted, they receive a new recovery link. Old recovery and device links, outstanding invites and pending requests are invalidated.

@@ -1858,8 +1858,6 @@
   "Chat settings saved": "Chatinstellingen opgeslagen",
   "Turn on match chat first.": "Zet eerst de wedstrijdchat aan.",
   "Review changes": "Wijzigingen controleren",
-  "Review the storage changes again.": "Controleer de wijzigingen in de opslag opnieuw.",
-  "Request more storage": "Meer opslag aanvragen",
   "Server updates": "Serverupdates",
   "Client protocol {0}": "Clientprotocol {0}",
   "Browser version {0}": "Webversie {0}",
@@ -2455,7 +2453,6 @@
   "Launch offer": "Introductieaanbod",
   "To celebrate launch, your first month is free.": "Om de lancering te vieren krijg je de eerste maand gratis.",
   "No card needed. No automatic charges.": "Geen kaart nodig. Geen automatische afschrijvingen.",
-  "16 MB per squad. At 90%, new photos, chat and imports pause. You can still book and save scores.": "16 MB per groep. Bij 90% pauzeren nieuwe foto’s, chat en imports. Boeken en scores opslaan kan nog steeds.",
   "Your squads": "Je groepen",
   "Switch squads": "Van groep wisselen",
   "{0} matches waiting": "{0} wedstrijden in afwachting",
@@ -2890,5 +2887,8 @@
   "Welcome to {0}. You’re player number {1}.": "Welkom bij {0}. Jij bent speler {1}.",
   "Welcome to {0}. Nothing’s booked yet, so have a look round.": "Welkom bij {0}. Er is nog niets geboekt, dus kijk gerust rond.",
   "{0} are in for four places, so saying yes puts you in the running.": "Er doen al {0} mensen mee voor vier plekken. Zeg ja om kans te maken.",
-  "Go to the squad": "Naar de groep"
+  "Go to the squad": "Naar de groep",
+  "We look after it. Keep every match and all your stats.": "Wij regelen het. Je houdt alle wedstrijden en al je statistieken.",
+  "Chats marked for deletion · {0}": "Te verwijderen chats · {0}",
+  "Review the chat settings again.": "Controleer de chatinstellingen opnieuw."
 }

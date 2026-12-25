@@ -489,9 +489,9 @@ function snapshot(
     hasBackup: !owner && !!s.memberKeys?.[d.player],
     recoveryReminder: owner ? s.recoveryReminder : undefined,
     usageSharing: owner && rt.reportUsage && !rt.publicBeta ? !!s.reporting : undefined,
-    space: owner ? s.archive?.space : undefined,
+    space: owner && !rt.publicBeta ? s.archive?.space : undefined,
     host: owner && !rt.publicBeta ? { version, api: protocol } : undefined,
-    archiveBudget: owner ? allowance(rt, s.archive) : undefined,
+    archiveBudget: owner ? allowance(rt) : undefined,
     latestDraw:
       s.archive?.latestDraw && now - s.archive.latestDraw.at < 9000 ? s.archive.latestDraw : undefined,
     detail: view.detail,
@@ -688,7 +688,7 @@ async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }
     g.players[0].chosePhoto = true
     s.archive!.photosAt = 1
     s.archive!.space.photoBytes = portrait.length
-    reserveSpace(rt.archiveBudget, 0, s.archive!.space, {
+    reserveSpace(allowance(rt), 0, s.archive!.space, {
       type: 'profile',
       name: g.players[0].name,
       alias: '',
@@ -1154,7 +1154,7 @@ async function update(
               },
               409,
             )
-          if (initialBytes === undefined && rt.archiveBudget) {
+          if (initialBytes === undefined && allowance(rt)) {
             // Measure a legacy squad before its first write without mutating
             // the pending upgrade. A refused upload leaves the old row intact.
             const prior: { group: Group; archive?: Archive } = { group: g }
@@ -1602,13 +1602,13 @@ async function update(
     // Prompt them to reload before committing a change they cannot read.
     if (!paged && !reply.signedOut) checkLegacySize(s.archive!.space)
     if (a.op === 'decide' && portrait && initialBytes !== undefined)
-      reserveSpace(allowance(rt, s.archive), initialBytes, s.archive!.space, {
+      reserveSpace(allowance(rt), initialBytes, s.archive!.space, {
         type: 'starter',
         player: a.id,
         photo: portrait,
       })
     if (a.op === 'action' && initialBytes !== undefined)
-      reserveSpace(allowance(rt, s.archive), initialBytes, s.archive!.space, a.action)
+      reserveSpace(allowance(rt), initialBytes, s.archive!.space, a.action)
     if (rt.publicBeta || (rt.reportUsage && s.reporting)) {
       const feature: Category | undefined =
         a.op === 'action'

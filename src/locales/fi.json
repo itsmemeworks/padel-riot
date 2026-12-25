@@ -1858,8 +1858,6 @@
   "Chat settings saved": "Keskusteluasetukset tallennettu",
   "Turn on match chat first.": "Ota ensin ottelukeskustelu käyttöön.",
   "Review changes": "Tarkista muutokset",
-  "Review the storage changes again.": "Tarkista tallennustilan muutokset uudelleen.",
-  "Request more storage": "Pyydä lisää tilaa",
   "Server updates": "Palvelimen päivitykset",
   "Client protocol {0}": "Asiakasprotokolla {0}",
   "Browser version {0}": "Selainversio {0}",
@@ -2455,7 +2453,6 @@
   "Launch offer": "Avajaistarjous",
   "To celebrate launch, your first month is free.": "Julkaisun kunniaksi saat ensimmäisen kuukauden ilmaiseksi.",
   "No card needed. No automatic charges.": "Et tarvitse korttia. Ei automaattisia veloituksia.",
-  "16 MB per squad. At 90%, new photos, chat and imports pause. You can still book and save scores.": "16 Mt ryhmää kohti. Kun 90 % on käytössä, uudet kuvat, chat ja tuonnit jäävät tauolle. Voit yhä varata ja tallentaa tuloksia.",
   "Your squads": "Ryhmäsi",
   "Switch squads": "Vaihda ryhmää",
   "{0} matches waiting": "{0} ottelua odottaa",
@@ -2890,5 +2887,8 @@
   "Welcome to {0}. You’re player number {1}.": "Tervetuloa ryhmään {0}. Olet pelaaja numero {1}.",
   "Welcome to {0}. Nothing’s booked yet, so have a look round.": "Tervetuloa ryhmään {0}. Ei vielä varauksia, joten katso ympärillesi.",
   "{0} are in for four places, so saying yes puts you in the running.": "Neljästä paikasta kilpailee {0} pelaajaa. Ilmoittaudu, niin olet mukana valinnassa.",
-  "Go to the squad": "Siirry ryhmään"
+  "Go to the squad": "Siirry ryhmään",
+  "We look after it. Keep every match and all your stats.": "Me huolehdimme siitä. Kaikki ottelut ja tilastot säilyvät.",
+  "Chats marked for deletion · {0}": "Poistettavat keskustelut · {0}",
+  "Review the chat settings again.": "Tarkista keskusteluasetukset uudelleen."
 }

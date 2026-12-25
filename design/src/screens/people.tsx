@@ -721,7 +721,7 @@ function Squad({ is: is0 = 'organiser', who, open }: { is?: SquadIs; who?: Name;
           <Row
             icon={SlidersHorizontal}
             title={t('Run the squad')}
-            note={t('Members, court, chat, storage')}
+            note={t('Members, court and chat')}
             end={<Tag tone="lime">2</Tag>}
             to="organiser"
           />
@@ -924,15 +924,17 @@ const useIndex = (kind: 'you' | 'org', as: Who = 'organiser'): { title?: string;
           { id: 'organiser/history', icon: History, name: t('Match history'), val: fresh ? '0' : '96' },
         ],
       },
-      {
-        title: t('Behind the scenes'),
-        items: [
-          { id: 'organiser/storage', icon: Database, name: t('Storage'), val: fresh ? '0%' : '43%' },
-          ...(as === 'selfhost'
-            ? [{ id: 'organiser/hosting', icon: Server, name: t('Your server'), val: '0.3.0' }]
-            : []),
-        ],
-      },
+      ...(as === 'selfhost'
+        ? [
+            {
+              title: t('Behind the scenes'),
+              items: [
+                { id: 'organiser/storage', icon: Database, name: t('Storage'), val: '43%' },
+                { id: 'organiser/hosting', icon: Server, name: t('Your server'), val: '0.3.0' },
+              ],
+            },
+          ]
+        : []),
       {
         title: t('Stepping back'),
         items: [
@@ -2908,7 +2910,7 @@ function Organiser({ is = 'organiser' }: { is?: 'organiser' | 'selfhost' | 'fres
       </Page>
     )
   const nums = (
-    <div className="grid3">
+    <div className={is === 'selfhost' ? 'grid3' : 'grid2'}>
       <Panel>
         <Stat
           label={t('People')}
@@ -2929,9 +2931,11 @@ function Organiser({ is = 'organiser' }: { is?: 'organiser' | 'selfhost' | 'fres
           note={is === 'fresh' ? t('Not yet') : t('Since March')}
         />
       </Panel>
-      <Panel>
-        <Stat label={t('Storage')} value={is === 'fresh' ? '0' : '43'} unit="%" note={t('of 16 MB')} />
-      </Panel>
+      {is === 'selfhost' && (
+        <Panel>
+          <Stat label={t('Storage')} value="43" unit="%" note={t('of 16 MB')} />
+        </Panel>
+      )}
     </div>
   )
   return (
@@ -2986,7 +2990,7 @@ function Setup({ is = 'cloud' }: { is?: 'cloud' | 'selfhost' | 'small' | 'saved'
     <Set
       on="organiser/setup"
       kind="org"
-      as={host ? 'selfhost' : 'organiser'}
+      as="selfhost"
       h={t('Name, court and time')}
       p={t('What every new match starts with.')}
       over={is === 'saved' ? <Toast>{t('Saved for everyone')}</Toast> : undefined}
@@ -3233,7 +3237,7 @@ function Rules({ is = 'on' }: { is?: 'on' | 'chat' | 'photos' | 'stale' }) {
           icon={Clock}
           title={t('Just want less old chat?')}
           note={t('Choose how long it’s kept instead')}
-          to="organiser/storage#choose"
+          to="organiser/storage#retention"
         />
       </Rows>
     </Set>
@@ -3898,7 +3902,19 @@ const KEEP: [string, string, string][] = [
   ['year', 'One year', 'Chat goes a year after its match goes quiet'],
   ['90', '90 days', 'Chat goes 90 days after its match goes quiet'],
 ]
-type StoreIs = 'fine' | 'warn' | 'full' | 'choose' | 'review' | 'year' | 'stale' | 'done' | 'host'
+type StoreIs =
+  | 'retention'
+  | 'preview'
+  | 'updated'
+  | 'fine'
+  | 'warn'
+  | 'full'
+  | 'choose'
+  | 'review'
+  | 'year'
+  | 'stale'
+  | 'done'
+  | 'host'
 function Storage({ is = 'fine' }: { is?: StoreIs }) {
   const t = useT(),
     lvl = is === 'warn' || is === 'full' ? is : 'fine',
@@ -3909,35 +3925,53 @@ function Storage({ is = 'fine' }: { is?: StoreIs }) {
     used = l.reduce((a, x) => a + x[2], 0),
     pct = Math.round((used / 16) * 100),
     [keep, set] = useState(
-      is === 'year' ? 'year' : is === 'choose' || is === 'review' || is === 'stale' ? '90' : 'all',
+      is === 'year'
+        ? 'year'
+        : is === 'retention' || is === 'preview' || is === 'choose' || is === 'review' || is === 'stale'
+          ? '90'
+          : 'all',
     )
-  const picking = ['choose', 'review', 'year', 'stale'].includes(is)
+  const privacy = is === 'retention' || is === 'preview' || is === 'updated'
+  const picking = privacy || ['choose', 'review', 'year', 'stale'].includes(is)
   if (picking)
     return (
       <Set
         on="organiser/storage"
         kind="org"
+        as={privacy ? 'organiser' : 'selfhost'}
         h={t('How long do you keep chat?')}
         p={t('Only finished matches. Scores and draws are always kept.')}
         dock={
           <Btn
             size="lg"
             notReady={keep === 'all'}
-            to={keep === 'year' ? 'organiser/storage#year' : 'organiser/storage#review'}
+            to={
+              keep === 'year'
+                ? 'organiser/storage#year'
+                : privacy
+                  ? 'organiser/storage#preview'
+                  : 'organiser/storage#review'
+            }
           >
             {t('See what would go')}
           </Btn>
         }
         over={
-          is === 'review' ? (
+          is === 'updated' ? (
+            <Toast>{t('72 old chats deleted')}</Toast>
+          ) : is === 'review' || is === 'preview' ? (
             <Sheet
               title={t('72 chats would go')}
               foot={
                 <>
-                  <Btn danger style={{ background: 'var(--bad)' }} to="organiser/storage#done">
+                  <Btn
+                    danger
+                    style={{ background: 'var(--bad)' }}
+                    to={privacy ? 'organiser/storage#updated' : 'organiser/storage#done'}
+                  >
                     {t('Delete 72 chats')}
                   </Btn>
-                  <Btn soft to="organiser/storage#choose">
+                  <Btn soft to={privacy ? 'organiser/storage#retention' : 'organiser/storage#choose'}>
                     {t('Keep them')}
                   </Btn>
                 </>
@@ -3948,14 +3982,9 @@ function Storage({ is = 'fine' }: { is?: StoreIs }) {
                   'These are the chats from matches before 6 October. They go for everyone, now, and can’t be brought back. From then on, chat goes 90 days after its match goes quiet.',
                 )}
               </p>
-              <div className="grid2">
-                <Panel>
-                  <Stat label={t('Chats left')} value={24} note={t('October to now')} />
-                </Panel>
-                <Panel>
-                  <Stat label={t('Space back')} value="4.1" unit="MB" note={t('From 84% to 58%')} />
-                </Panel>
-              </div>
+              <Panel>
+                <Stat label={t('Chats left')} value={24} note={t('October to now')} />
+              </Panel>
               <Rows bare>
                 <Row icon={Check} title={t('All 96 results stay')} />
                 <Row icon={Check} title={t('Every draw stays')} />
@@ -3966,8 +3995,8 @@ function Storage({ is = 'fine' }: { is?: StoreIs }) {
               title={t('Nothing goes today')}
               foot={
                 <>
-                  <Btn to="organiser/storage">{t('Keep chat for a year')}</Btn>
-                  <Btn soft to="organiser/storage#choose">
+                  <Btn to="organiser/rules">{t('Keep chat for a year')}</Btn>
+                  <Btn soft to={privacy ? 'organiser/storage#retention' : 'organiser/storage#choose'}>
                     {t('Cancel')}
                   </Btn>
                 </>
@@ -3975,7 +4004,7 @@ function Storage({ is = 'fine' }: { is?: StoreIs }) {
             >
               <p>
                 {t(
-                  'Your oldest chat is from March 2026. With one year, it would be the first to go, in March. It won’t free any space before then.',
+                  'Your oldest chat is from March 2026. With one year, it would be the first to go, in March.',
                 )}
               </p>
             </Sheet>
@@ -4011,7 +4040,7 @@ function Storage({ is = 'fine' }: { is?: StoreIs }) {
     <Set
       on="organiser/storage"
       kind="org"
-      as={host ? 'selfhost' : 'organiser'}
+      as="selfhost"
       h={
         is === 'full'
           ? t('Nearly out of room.')
@@ -4032,9 +4061,6 @@ function Storage({ is = 'fine' }: { is?: StoreIs }) {
           <>
             <Btn size="lg" to="organiser/storage#choose">
               {t('Clear out old chat')}
-            </Btn>
-            <Btn soft to="support">
-              {t('Ask for more room')}
             </Btn>
           </>
         ) : undefined
@@ -4105,7 +4131,6 @@ function Storage({ is = 'fine' }: { is?: StoreIs }) {
           end={<span className="small q">{is === 'done' ? t('90 days') : t('All of it')}</span>}
           to="organiser/storage#choose"
         />
-        {!host && lvl === 'fine' && <Row icon={Database} title={t('Ask for more room')} to="support" />}
       </Rows>
       <p className="small q" style={{ padding: '0 4px' }}>
         {t('Saving a spreadsheet or removing somebody doesn’t free up space.')}
@@ -5885,7 +5910,7 @@ const JOURNEYS: Section['journeys'] = [
   },
   {
     id: 'people-storage',
-    title: 'Make some room',
+    title: 'Make some room on your own server',
     who: 'Maya',
     goal: 'Get under 80% without losing a result',
     steps: [
@@ -6741,7 +6766,10 @@ export default {
       kind: 'page',
       status: 'changed',
       states: st(
-        ['fine', 'Plenty of room'],
+        ['fine', 'Plenty of room · self-hosted'],
+        ['retention', 'Keep chat · Cloud'],
+        ['preview', 'Confirm chat retention · Cloud'],
+        ['updated', 'Chat retention saved · Cloud'],
         ['warn', 'Over 80%'],
         ['full', 'Over 90%'],
         ['choose', 'How long to keep chat', undefined],
@@ -6754,7 +6782,7 @@ export default {
       render: (p) => <Storage {...p} />,
       why: 'It opens with whether you need to do anything. When you do, there’s one thing to press, and it shows exactly which chats go before any do.',
       build: {
-        all: 'Warn at 80%. Past 90%, photos, chat, old results and style stop, and matches and scores don’t. Draw the 90% line on the bar. Choosing a time only asks the server for a count. Delete against the version that was counted: if it moved, show “out of date” and count again. Say when nothing would go. A spreadsheet or removing someone frees nothing.',
+        all: 'Only self-hosted squads with a limit see a meter. Show the configured amount. Cloud organisers choose chat retention from chat rules, with counts and confirmations only. Never show a storage target on Cloud. On a server with a limit, warn at 80%. Past 90%, photos, chat, old results and style stop, and matches and scores don’t. Draw the 90% line on the bar. Choosing a time only asks the server for a count. Delete against the version that was counted: if it moved, show “out of date” and count again. Say when nothing would go. A spreadsheet or removing someone frees nothing.',
         web: 'Hosting.tsx.',
       },
     },

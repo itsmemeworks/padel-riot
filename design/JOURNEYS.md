@@ -979,7 +979,7 @@ When it doesn’t go to plan:
 - **Changed on another device.** Shows how things are now. Nothing’s deleted. [Chat, photos and old results](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Frules?state=stale)
 - **It’s photos instead.** Same question, with how many photos. [Chat, photos and old results](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Frules?state=photos)
 
-## Make some room
+## Make some room on your own server
 
 Maya. Get under 80% without losing a result.
 
@@ -1304,7 +1304,6 @@ When it doesn’t go to plan:
 - **The message may not have sent.** Checking comes before sending again. [Private support](https://itsmemeworks.github.io/padel-riot/design/#s/support?state=unsure)
 - **She pastes an invite link.** It asks her to take it out and keeps the rest. [Private support](https://itsmemeworks.github.io/padel-riot/design/#s/support?state=blocked)
 - **The squad is self-hosted.** It sends her to the host instead. [Help and privacy](https://itsmemeworks.github.io/padel-riot/design/#s/help?state=self)
-- **Storage is nearly full.** The figures and the message are ready to send. [Ask for more storage](https://itsmemeworks.github.io/padel-riot/design/#s/support%2Fstorage)
 
 ## No signal at the court
 

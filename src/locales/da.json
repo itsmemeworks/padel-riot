@@ -1858,8 +1858,6 @@
   "Chat settings saved": "Chatindstillinger gemt",
   "Turn on match chat first.": "Slå først kampchat til.",
   "Review changes": "Gennemse ændringer",
-  "Review the storage changes again.": "Tjek lagerændringerne igen.",
-  "Request more storage": "Bed om mere plads",
   "Server updates": "Serveropdateringer",
   "Client protocol {0}": "Klientprotokol {0}",
   "Browser version {0}": "Webversion {0}",
@@ -2455,7 +2453,6 @@
   "Launch offer": "Lanceringstilbud",
   "To celebrate launch, your first month is free.": "Vi fejrer lanceringen ved at give dig den første måned gratis.",
   "No card needed. No automatic charges.": "Intet kort nødvendigt. Ingen automatiske træk.",
-  "16 MB per squad. At 90%, new photos, chat and imports pause. You can still book and save scores.": "16 MB pr. gruppe. Ved 90 % sættes nye billeder, chat og import på pause. Du kan stadig booke og gemme resultater.",
   "Your squads": "Dine grupper",
   "Switch squads": "Skift gruppe",
   "{0} matches waiting": "{0} ventende kampe",
@@ -2890,5 +2887,8 @@
   "Welcome to {0}. You’re player number {1}.": "Velkommen til {0}. Du er spiller nummer {1}.",
   "Welcome to {0}. Nothing’s booked yet, so have a look round.": "Velkommen til {0}. Der er ikke booket noget endnu, så kig dig omkring.",
   "{0} are in for four places, so saying yes puts you in the running.": "{0} vil have fire pladser. Sig ja for at få chancen.",
-  "Go to the squad": "Gå til gruppen"
+  "Go to the squad": "Gå til gruppen",
+  "We look after it. Keep every match and all your stats.": "Vi klarer det. Behold alle kampe og alle dine statistikker.",
+  "Chats marked for deletion · {0}": "Chats, der slettes · {0}",
+  "Review the chat settings again.": "Tjek chatindstillingerne igen."
 }
