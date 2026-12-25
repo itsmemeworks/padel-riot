@@ -50,6 +50,7 @@ import {
 } from './windows.js'
 import { conflict, openPolls, otherCourt } from './schedule.js'
 import { lostMatch, shortExcuse } from './excuses.js'
+import { usedCourts, validCourt, occupied } from './court-name.js'
 import { blocked, privateView, flag, activeConcerns, safePost } from './safety.js'
 import type { Action } from './schema.js'
 export function message(key: string, ...values: NoticeText['values']): NoticeText {
@@ -153,14 +154,18 @@ export function change(
   }
   requireOK(person && !person.retired, 'Rejoin the squad to continue.')
   const organiser = () => requireOK(admin, 'Only the organiser can do that.')
-  const who = person.name
+  const who = person.courtName ?? person.name
   if (
     person.limited &&
     (a.type === 'post' ||
       a.type === 'style' ||
       a.type === 'starter' ||
       (a.type === 'profile' &&
-        (a.photo || a.alias || a.phrases?.values.length || a.name !== person.name)) ||
+        (a.photo ||
+          a.alias ||
+          a.phrases?.values.length ||
+          a.name !== person.name ||
+          (a.courtName && a.courtName !== person.courtName))) ||
       (a.type === 'react' && a.emoji))
   )
     requireOK(false, 'Posting is paused for this profile.')
@@ -243,10 +248,20 @@ export function change(
     }
     case 'profile':
       requireOK(
-        safePost(a.name) && safePost(a.alias) && (a.phrases?.values ?? []).every(safePost),
+        safePost(a.name) &&
+          safePost(a.courtName ?? '') &&
+          safePost(a.alias) &&
+          (a.phrases?.values ?? []).every(safePost),
         'Check your message for private links or abusive language.',
       )
       requireOK(freeName(g, a.name, me), 'Someone already uses that nickname.')
+      if (a.courtName !== undefined) {
+        requireOK(validCourt(a.courtName), 'Check your court name.')
+        requireOK(
+          !occupied(a.courtName, usedCourts(g.players.filter((p) => p.id !== me))),
+          'That court name’s taken.',
+        )
+      }
       if (a.phrases) {
         const current = JSON.stringify([person.alias ?? '', ...(person.phrases ?? [])])
         requireOK(
@@ -262,6 +277,10 @@ export function change(
       if (a.phrases) {
         if (a.phrases.values.length) person.phrases = a.phrases.values
         else delete person.phrases
+      }
+      if (a.courtName !== undefined) {
+        person.courtName = a.courtName
+        delete person.confirmCourtName
       }
       person.name = a.name
       person.alias = a.alias
@@ -360,7 +379,7 @@ export function change(
       announce(
         g,
         'Roster changed',
-        message('{0} has left. Their past results stay on record.', p.name),
+        message('{0} has left. Their past results stay on record.', p.courtName ?? p.name),
         at,
       )
       return {}

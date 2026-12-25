@@ -2517,5 +2517,8 @@
   "Calls close at {0} on {1}.": "Voorspel voor {0} op {1}.",
   "{0} in, {1} out, {2} quiet": "{0} mee, {1} niet, {2} stil",
   "Haven’t replied": "Nog niet gereageerd",
-  "Booked the court": "Heeft de baan geboekt"
+  "Booked the court": "Heeft de baan geboekt",
+  "That court name’s taken.": "Die baannaam is al bezet.",
+  "Check your court name.": "Controleer je baannaam.",
+  "That matches two players. Use a different name for this player.": "Dat past bij twee spelers. Gebruik een andere naam voor deze speler."
 }

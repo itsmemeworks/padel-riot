@@ -2517,5 +2517,8 @@
   "Calls close at {0} on {1}.": "Palpites até às {0} de {1}.",
   "{0} in, {1} out, {2} quiet": "{0} sim, {1} não, {2} em silêncio",
   "Haven’t replied": "Sem resposta",
-  "Booked the court": "Marcou o campo"
+  "Booked the court": "Marcou o campo",
+  "That court name’s taken.": "Esse nome de campo já está em uso.",
+  "Check your court name.": "Confere o teu nome de campo.",
+  "That matches two players. Use a different name for this player.": "Corresponde a dois jogadores. Usa outro nome para este jogador."
 }

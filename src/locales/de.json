@@ -2517,5 +2517,8 @@
   "Calls close at {0} on {1}.": "Tipps bis {0} am {1}.",
   "{0} in, {1} out, {2} quiet": "{0} dabei, {1} raus, {2} offen",
   "Haven’t replied": "Noch keine Antwort",
-  "Booked the court": "Hat den Platz gebucht"
+  "Booked the court": "Hat den Platz gebucht",
+  "That court name’s taken.": "Der Platzname ist schon vergeben.",
+  "Check your court name.": "Prüfe deinen Platznamen.",
+  "That matches two players. Use a different name for this player.": "Das passt zu zwei Personen. Nimm einen anderen Namen für diese Person."
 }

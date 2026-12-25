@@ -49,6 +49,7 @@ export type Reply = {
   waiting?: {
     code: string
     name: string
+    courtName?: string
     until: number
     squad?: string
     organiser?: string
@@ -63,6 +64,7 @@ export type Reply = {
   verified?: boolean
   error?: string
   errorCode?: string
+  courtSuggestions?: string[]
   game?: ID
   windowId?: ID
   importBatch?: ID

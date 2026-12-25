@@ -2517,5 +2517,8 @@
   "Calls close at {0} on {1}.": "Pronostici fino alle {0} di {1}.",
   "{0} in, {1} out, {2} quiet": "{0} sì, {1} no, {2} in silenzio",
   "Haven’t replied": "Senza risposta",
-  "Booked the court": "Ha prenotato il campo"
+  "Booked the court": "Ha prenotato il campo",
+  "That court name’s taken.": "Quel nome in campo è già preso.",
+  "Check your court name.": "Controlla il tuo nome in campo.",
+  "That matches two players. Use a different name for this player.": "Ci sono due corrispondenze. Usa un altro nome per questa persona."
 }

@@ -2517,5 +2517,8 @@
   "Calls close at {0} on {1}.": "Gæt inden {0} den {1}.",
   "{0} in, {1} out, {2} quiet": "{0} med, {1} ude, {2} tavse",
   "Haven’t replied": "Intet svar",
-  "Booked the court": "Bookede banen"
+  "Booked the court": "Bookede banen",
+  "That court name’s taken.": "Det banenavn er taget.",
+  "Check your court name.": "Tjek dit banenavn.",
+  "That matches two players. Use a different name for this player.": "Det passer på to spillere. Brug et andet navn til denne spiller."
 }

@@ -2517,5 +2517,8 @@
   "Calls close at {0} on {1}.": "Veikkaa viimeistään klo {0}, {1}.",
   "{0} in, {1} out, {2} quiet": "{0} mukana, {1} pois, {2} hiljaa",
   "Haven’t replied": "Eivät ole vastanneet",
-  "Booked the court": "Varasi kentän"
+  "Booked the court": "Varasi kentän",
+  "That court name’s taken.": "Tämä kenttänimi on jo käytössä.",
+  "Check your court name.": "Tarkista kenttänimesi.",
+  "That matches two players. Use a different name for this player.": "Nimi sopii kahdelle pelaajalle. Käytä tälle pelaajalle toista nimeä."
 }

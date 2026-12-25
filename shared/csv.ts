@@ -1,3 +1,5 @@
+import { sameName } from './identity.js'
+import { occupied, usedCourts } from './court-name.js'
 import Papa from 'papaparse'
 import { sameCourt } from './schedule.js'
 import {
@@ -5,7 +7,7 @@ import {
   zone,
   kickoff,
   scoreError,
-  name,
+  fullName,
   requireOK,
   playtomicKey,
   scoreLine,
@@ -42,7 +44,7 @@ export function exportCSV(g: Group, games: Game[]) {
       m.minutes,
       keepLiteral(m.venue),
       keepLiteral(m.court),
-      ...m.slots.map((i) => keepLiteral(name(g, i))),
+      ...m.slots.map((i) => keepLiteral(fullName(g, i))),
       scoreLine(m.score!),
       m.score!.timed ? 'yes' : 'no',
       m.link,
@@ -145,10 +147,15 @@ export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
       const [day, time, length, venue, court, a, b, c, d, rawScore, timed, link, tz, occurrence] =
         row.map((v) => v.trim())
       const slots = [a, b, c, d].map((n) => {
-        const match = (value: string) =>
-          people.find(
-            (p) => p.name.normalize('NFKC').toLowerCase() === value.normalize('NFKC').toLowerCase(),
+        const match = (value: string) => {
+          const full = people.find((p) => sameName(p.name, value))
+          const court = people.find((p) => occupied(value, usedCourts([p])))
+          requireOK(
+            !full || !court || full.id === court.id,
+            'That matches two players. Use a different name for this player.',
           )
+          return full ?? court
+        }
         const p = match(readLiteral(n)) ?? match(n)
         requireOK(p, 'Use the exact squad nickname for each player.')
         return p.id

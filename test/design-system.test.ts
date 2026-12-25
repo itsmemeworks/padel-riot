@@ -8,6 +8,7 @@ import { generate } from '../design/generate.mjs'
 import { COLOUR, MOMENT, ROLE, TYPE, hex, ratio } from '../design/tokens/source.mjs'
 import { LIMITS } from '../design/rules/limits'
 import { call, groupName, nickname } from '../shared/identity'
+import { courtName } from '../shared/court-name'
 import { paint } from '../src/design'
 
 const read = (file: string) => readFileSync(file, 'utf8')
@@ -64,6 +65,7 @@ test('the limits in the design are the ones the server uses', () => {
     equal(schema.safeParse('a'.repeat(most)).success, true)
     equal(schema.safeParse('a'.repeat(most + 1)).success, false)
   }
+  holds(courtName, said('Court name')[0]!)
   holds(nickname, said('Full name')[0]!)
   holds(groupName, said('Squad name')[0]!)
   holds(call, said('Phrase')[0]!)

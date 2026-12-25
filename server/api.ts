@@ -1,3 +1,5 @@
+import { assignCourts, courtName, courtFeedback, usedCourts, occupied } from '../shared/court-name.js'
+import { sameName } from '../shared/identity.js'
 import { assignColours } from '../shared/avatars.js'
 import { z } from 'zod'
 import type { PushSubscription } from '@block65/webcrypto-web-push'
@@ -215,7 +217,9 @@ const input = z.discriminatedUnion('op', [
   z
     .object({ op: z.literal('previewInvite'), ...base, proof: z.string().regex(/^[A-Za-z0-9+/]{43}=$/) })
     .strict(),
-  z.object({ op: z.literal('join'), ...base, token, name: nickname }).strict(),
+  z
+    .object({ op: z.literal('join'), ...base, token, name: nickname, courtName: courtName.optional() })
+    .strict(),
   z.object({ op: z.literal('device'), ...base, token }).strict(),
   z
     .object({
@@ -295,10 +299,28 @@ const lastUse = (d: Device) => d.refreshed ?? d.created
 const renewalDue = (d: Device, at: number) => at - lastUse(d) >= dayMs
 function read(raw: string, at: number) {
   const s = decode<State>(raw)
+  if (s.group?.players)
+    assignCourts([...s.group.players, ...(s.requests ?? []).filter((r) => r.until > at)])
+
   // Also applies to native access, private routes and push recipients. Drop
   // idle devices on every read, then persist that cleanup on the next write.
   if (s.devices) s.devices = s.devices.filter((d) => at - lastUse(d) < sessionLifetime)
   return s
+}
+// Inside the existing revision check, reserve both pending and current labels.
+// Only return alternatives derived from the caller's own text.
+function checkCourt(g: Group, requests: Pending[], full: string, value?: string, except?: string) {
+  if (value === undefined) return
+  const used = usedCourts([...g.players.filter((p) => p.id !== except), ...requests])
+  if (occupied(value, used))
+    return json(
+      {
+        error: 'That court name’s taken.',
+        errorCode: 'courtTaken',
+        courtSuggestions: courtFeedback(value, full, used).suggestions,
+      },
+      400,
+    )
 }
 function loadPolls(s: State, row: Row) {
   if (
@@ -444,6 +466,7 @@ function snapshot(
     return {
       waiting: {
         name: request.name,
+        courtName: request.courtName,
         until: request.until,
         code: request.code,
         squad: s.group.name,
@@ -476,9 +499,10 @@ function snapshot(
     pending: owner
       ? s.requests
           .filter((r) => r.until > now)
-          .map(({ id, name, code, until, noticeId, photo }) => ({
+          .map(({ id, name, courtName, code, until, noticeId, photo }) => ({
             id,
             name,
+            courtName,
             code,
             until,
             noticeId,
@@ -631,7 +655,13 @@ async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }
     session = await sessionHash(rt, key),
     me = uid(),
     id = uid()
-  const g = initial(id, a.data.name, { id: me, name: a.data.admin }, a.data.settings)
+  const g = initial(
+    id,
+    a.data.name,
+    { id: me, name: a.data.admin, courtName: a.data.courtName },
+    a.data.settings,
+  )
+  assignCourts(g.players)
   const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
     'sign',
     'verify',
@@ -921,14 +951,22 @@ async function update(
         requireOK(
           s.requests.length < 32 &&
             freeName(g, a.name) &&
-            !s.requests.some((p) => p.name.toLowerCase() === a.name.toLowerCase()),
+            !s.requests.some((p) => sameName(p.name, a.name)),
           'Choose another nickname or ask the organiser to review pending requests.',
         )
+        const taken = checkCourt(g, s.requests, a.name, a.courtName)
+        if (taken) return taken
+        const member = {
+          name: a.name,
+          courtName: a.courtName,
+          confirmCourtName: undefined as true | undefined,
+        }
+        assignCourts([...g.players, ...s.requests, member])
         const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), (n) => n % 10).join('')
         const noticeId = notify(
           g,
           'Join request',
-          message('{0} asked to join.', a.name),
+          message('{0} asked to join.', member.courtName ?? a.name),
           at,
           undefined,
           [g.owner],
@@ -937,7 +975,7 @@ async function update(
           id: uid(),
           noticeId,
           session: hash,
-          name: a.name,
+          ...member,
           code,
           label: label(req),
           // The invite gates new requests. Each submitted request gets its own day.
@@ -1162,6 +1200,10 @@ async function update(
                 409,
               )
           }
+          if (action.type === 'profile') {
+            const taken = checkCourt(g, s.requests, action.name, action.courtName, me)
+            if (taken) return taken
+          }
           const result = change(g, me, action, at, turns)
           if (result.unchanged)
             return json(
@@ -1326,6 +1368,8 @@ async function update(
             g.players.push({
               id: p,
               name: r.name,
+              courtName: r.courtName,
+              confirmCourtName: r.confirmCourtName,
               alias: r.alias,
               photo: portrait,
               chosePhoto: chosen || undefined,
@@ -1337,7 +1381,7 @@ async function update(
             s.devices.push({ id: uid(), player: p, label: r.label, created: at, hash: r.session })
             notify(
               g,
-              message('{0} joined', r.name),
+              message('{0} joined', r.courtName ?? r.name),
               message('The squad has {0} active members.', active(g).length),
               at,
             )

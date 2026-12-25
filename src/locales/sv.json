@@ -2517,5 +2517,8 @@
   "Calls close at {0} on {1}.": "Tippa senast {0} den {1}.",
   "{0} in, {1} out, {2} quiet": "{0} med, {1} ute, {2} tysta",
   "Haven’t replied": "Inget svar än",
-  "Booked the court": "Bokade banan"
+  "Booked the court": "Bokade banan",
+  "That court name’s taken.": "Det bannamnet är upptaget.",
+  "Check your court name.": "Kolla ditt bannamn.",
+  "That matches two players. Use a different name for this player.": "Det matchar två spelare. Ange ett annat namn för den här spelaren."
 }
