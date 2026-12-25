@@ -85,7 +85,7 @@ function MatchFold({
     </details>
   )
 }
-function Nudge({ m }: { m: Game }) {
+export function Nudge({ m }: { m: Game }) {
   const { g, me, admin, base, demo, now } = useClub()
   if (!admin || m.score || m.starts <= now || m.slots.length || m.cancelled) return null
   const missing = active(g).filter((p) => p.id !== me && m.answers[p.id] === undefined)

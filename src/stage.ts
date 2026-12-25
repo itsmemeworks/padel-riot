@@ -107,6 +107,7 @@ export function gameStage(g: Group, m: Game, me: ID, now: number): Moment {
 export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
   const [section, id] = path.split('/')
   switch (section) {
+    case 'rotation':
     case '': {
       const next = homeGame(g, me, now)
       if (next && needsLineup(g, next, now)) return 'find'
@@ -138,7 +139,7 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     case 'find':
     case 'poll':
     case 'matches':
-      return 'find'
+      return 'work'
     case 'stats':
       return id === 'predictions' ? 'teams' : 'replies'
     case 'achievements':

@@ -9,7 +9,7 @@ import { active, pretty, type Poll } from './display'
 import { openPolls } from '../shared/schedule'
 import { courtHours, YourTime } from './TimeZone'
 
-function Proposal({ p }: { p: Poll }) {
+export function Proposal({ p }: { p: Poll }) {
   const { decide, me, g, busy, go, move, admin, base, demo } = useClub()
   const yes = active(g)
     .filter((x) => p.votes[x.id] === true)

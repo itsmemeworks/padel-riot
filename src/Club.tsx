@@ -65,7 +65,9 @@ import { Draw, enableSound, ping } from './Draw'
 import { actionCue, useVoices } from './useVoices'
 import type { Action } from '../shared/schema.js'
 import { goto } from './navigation'
-import { Home, Matches, type ArchiveSearch } from './Home'
+import { Home } from './Home'
+import { Matches, TurnOrder, type ArchiveSearch } from './Nights'
+import { Proposal } from './Availability'
 import { BookingPage, HistoryPage } from './Booking'
 import { MatchCard } from './ShareProof'
 import { Match } from './Match'
@@ -353,6 +355,13 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       return <Home />
     case '':
       return <Home />
+    case 'rotation':
+      return (
+        <>
+          <Home />
+          <TurnOrder />
+        </>
+      )
     case 'matches':
       return <Matches archive={archive} />
     case 'match':
@@ -396,6 +405,16 @@ function Content({ archive }: { archive: ArchiveSearch }) {
         return <BookingPage key={'poll-' + id} poll={id} />
       break
     case 'ask':
+      if (id === 'detail') {
+        const candidate = g.polls?.find((p) => p.id === sub && p.starts > board.now)
+        return candidate ? (
+          <Page title={tr('Who’s free?')}>
+            <Proposal p={candidate} />
+          </Page>
+        ) : (
+          <PollClosed />
+        )
+      }
       return <BookingPage ask />
     case 'book':
       return <BookingPage />
@@ -419,6 +438,13 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (!id && active(g).length < 4 && !g.cups?.length) return <FirstCup />
       return <Cups id={id} />
     case 'squad':
+      if (id === 'rotation')
+        return (
+          <>
+            <Squad />
+            <TurnOrder />
+          </>
+        )
       if (!g.games.some((m) => confirmed(m, board.now))) return <FirstSquad />
       return <Squad />
     case 'settings':
@@ -462,7 +488,7 @@ function ClubPage() {
   const profile = path.startsWith('player/')
   // Keep typed results searches in this player's in-memory view. Opening a
   // match and going back should not lose the filters or expose them in a URL.
-  const archive = useState<ArchiveSearch[0]>({ query: '', view: 'confirmed' })
+  const archive = useState<ArchiveSearch[0]>({ query: '' })
   const [source, setSource] = useState(path)
   if (!profile && source !== path) setSource(path)
   const keepSource =
@@ -475,11 +501,17 @@ function ClubPage() {
     <>
       <Activity
         key={
-          primary.startsWith('matches/results')
-            ? 'matches/results'
-            : primary.split('/')[0] === 'stats'
-              ? 'stats'
-              : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
+          primary === 'rotation'
+            ? ''
+            : primary === 'matches/rotation'
+              ? 'matches'
+              : primary === 'squad/rotation'
+                ? 'squad'
+                : primary.startsWith('matches/results')
+                  ? 'matches/results'
+                  : primary.split('/')[0] === 'stats'
+                    ? 'stats'
+                    : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
         }
         mode={keepSource ? 'hidden' : 'visible'}
       >
@@ -616,6 +648,7 @@ export default function Club(props: ClubProps) {
     const heading = pageHeading()
     if (
       !heading ||
+      document.querySelector('dialog[open]') ||
       (heading.closest('.app-section')?.contains(document.activeElement) &&
         document.activeElement?.matches('input, textarea, select'))
     )

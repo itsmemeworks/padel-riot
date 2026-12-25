@@ -18,6 +18,7 @@ import { FirstHome } from './FirstHome'
 import { PlayerLink } from './PlayerLink'
 import { BadgeArt } from './Prizes'
 import { hello, quip } from './SquadStyle'
+import { RotationLink } from './Nights'
 import { NightRecap } from './Home'
 import './night-home.css'
 
@@ -316,6 +317,9 @@ export function NightHome() {
                 {tr('Invite players')}
               </button>
             )}
+            <div className="night-panel flush turn-link-panel">
+              <RotationLink m={m} />
+            </div>
             {ready && <HomeForm rows={rows} mine={mine} />}
             <button className="night-panel flush" onClick={() => go('cups')}>
               <span className="night-row">

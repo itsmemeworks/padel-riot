@@ -31,7 +31,7 @@ import { Avatar, FormDots, Select, Toggle, isReduced } from './ui.js'
 import { Page } from './Club'
 import { AdminMark, PlayerLink } from './PlayerLink'
 import { cloud, liveEntry, standalone, sourceUrl } from './edition'
-import { RotationBox } from './Home'
+import { RotationLink } from './Nights'
 import { thumbnail } from './thumbnail'
 import { VoiceSettings } from './VoiceEditor'
 import { ping, enableSound } from './Draw'
@@ -100,7 +100,11 @@ export function Squad() {
             </button>
           ))}
         </section>
-        {hasMatch && <RotationBox full />}
+        {hasMatch && (
+          <div className="night-panel flush">
+            <RotationLink />
+          </div>
+        )}
         <MomentLink
           scene="wrapped"
           title={tr('Squad Wrapped')}

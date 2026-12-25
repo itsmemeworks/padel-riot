@@ -4,7 +4,9 @@ import { make } from '../test/host'
 import { HOUR, localTime } from '../shared/model'
 import { parseScore } from '../shared/csv'
 
-it('desktop pairs open matches with recent scores and chat with a working reply', async ({ page }) => {
+it('desktop pairs date tickets and scores with a preview, and chat with a working reply', async ({
+  page,
+}) => {
   const h = make()
   try {
     h.advance(Date.now() - h.rt.now!())
@@ -36,23 +38,22 @@ it('desktop pairs open matches with recent scores and chat with a working reply'
     })
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/#s/' + group + '/matches')
-    await expect(page.locator('.linked-match.fixture')).toContainText('Harbour Padel')
-    const results = page.getByRole('region', { name: 'Recent results' })
-    await expect(results.locator('.result')).toHaveCount(3, { timeout: 2200 })
-    expect((await results.boundingBox())!.y).toBeGreaterThan(
-      (await page.locator('.fixture').boundingBox())!.y,
-    )
+    const tickets = page.locator('.ticket-top')
+    const detail = page.locator('aside.night-brief')
+    await expect(tickets).toContainText('Harbour Padel')
+    await expect(detail).toContainText('Court 2')
+    expect((await detail.boundingBox())!.x).toBeGreaterThan((await tickets.boundingBox())!.x)
     await page.setViewportSize({ width: 390, height: 844 })
-    await expect(results).toBeHidden()
+    await expect(detail).toBeHidden()
     await page.goto('/#s/' + group + '/chat/' + game)
     const draft = page.getByRole('textbox', { name: 'Message', exact: true })
     await draft.fill('I can bring the balls')
-    const reply = page.locator('aside .rsvp')
+    const reply = page.locator('.match-body .rsvp').first()
     await expect(reply).toBeHidden()
     await page.setViewportSize({ width: 1440, height: 900 })
-    await expect(page.locator('aside')).toContainText('Harbour Padel')
-    await expect(page.locator('aside')).toContainText('Court 2')
-    expect((await reply.boundingBox())!.x).toBeGreaterThan((await draft.boundingBox())!.x)
+    await expect(page.locator('.match-body')).toContainText('Harbour Padel')
+    await expect(page.locator('.match-body')).toContainText('Court 2')
+    expect((await reply.boundingBox())!.x).toBeLessThan((await draft.boundingBox())!.x)
     await reply.getByRole('button', { name: 'I’m in' }).click()
     await expect(reply.getByRole('button', { name: 'You’re in' })).toHaveAttribute(
       'aria-pressed',
@@ -61,11 +62,14 @@ it('desktop pairs open matches with recent scores and chat with a working reply'
     await expect(draft).toHaveValue('I can bring the balls')
     await expect(page).toHaveURL(new RegExp('/chat/' + game + '$'))
     await page.goto('/#s/' + group + '/matches')
-    await results.getByRole('button', { name: 'View all' }).click()
+    await page.locator('.first-switch').getByRole('button', { name: 'Results' }).click()
     await expect(page).toHaveURL(/matches\/results$/)
-    await page.locator('.result .match-target').first().click()
-    await page.getByRole('button', { name: /^Chat/ }).first().click()
-    await expect(page.locator('aside .result')).toHaveCount(1)
+    const rows = page.locator('.set-row')
+    await expect(rows).toHaveCount(4)
+    await expect(detail.locator('.set-lines')).toHaveCount(1)
+    await rows.first().click()
+    await expect(page.locator('aside.chat-room')).toBeVisible()
+    await expect(draft).toBeVisible()
     await expect(reply).toHaveCount(0)
   } finally {
     await page.unrouteAll({ behavior: 'wait' })
