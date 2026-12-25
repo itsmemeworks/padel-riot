@@ -1,0 +1,217 @@
+/* Generated from the Padel Riot app design system. */
+:root {
+  --pr-c-night: #0c1240;
+  --pr-c-deep: #080d33;
+  --pr-c-chalk: #f5f6ff;
+  --pr-c-white: #ffffff;
+  --pr-c-lime: #d8ff3e;
+  --pr-c-court: #2148f5;
+  --pr-c-orange: #ff5b3d;
+  --pr-c-sky-orange: #ff7a45;
+  --pr-c-lilac: #cabaff;
+  --pr-c-pink: #ff9ccb;
+  --pr-c-violet: #6a3be8;
+  --pr-c-green: #1fa870;
+  --pr-c-mint: #55e2a3;
+  --pr-c-red: #b9203a;
+  --pr-c-night-raised: #1b245f;
+  --pr-c-raised: #27316b;
+  --pr-c-raised-night: #2d3878;
+  --pr-c-quiet: #bdc5e8;
+  --pr-c-slate: #4b5679;
+  --pr-c-well-day: #e1e6fb;
+  --pr-c-raise-day: #eceffd;
+  --pr-c-line-day: #c9d0ee;
+  --pr-c-edge-day: #6f7ba8;
+  --pr-c-edge-night: #8d99cc;
+  --pr-c-well-night: #0a0f38;
+  --pr-space-1: 4px;
+  --pr-space-2: 8px;
+  --pr-space-3: 12px;
+  --pr-space-4: 16px;
+  --pr-space-5: 24px;
+  --pr-space-6: 32px;
+  --pr-space-7: 48px;
+  --pr-space-8: 72px;
+  --pr-radius-cell: 9px;
+  --pr-radius-control: 14px;
+  --pr-radius-button: 20px;
+  --pr-radius-panel: 24px;
+  --pr-radius-sheet: 32px;
+  --pr-time-press: 80ms;
+  --pr-time-quick: 200ms;
+  --pr-time-settle: 350ms;
+  --pr-time-enter: 500ms;
+  --pr-time-splash: 650ms;
+  --pr-time-beat: 770ms;
+  --pr-ease-spring: cubic-bezier(0.3, 1.5, 0.4, 1);
+  --pr-ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pr-ease-gravity: cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+/* Put data-theme="day|night" on the root and data-moment on the page. "work" is the plain surface. */
+[data-theme='day'] {
+  --pr-sky: #f5f6ff;
+  --pr-ink: #0c1240;
+  --pr-ink-quiet: #4b5679;
+  --pr-headline: #0c1240;
+  --pr-panel: #ffffff;
+  --pr-on-panel: #0c1240;
+  --pr-on-panel-quiet: #4b5679;
+  --pr-raise: #eceffd;
+  --pr-well: #e1e6fb;
+  --pr-line: #c9d0ee;
+  --pr-edge: #6f7ba8;
+  --pr-go: #0c1240;
+  --pr-on-go: #d8ff3e;
+  --pr-link: #1b3ed1;
+  --pr-good: #05613b;
+  --pr-bad: #b9203a;
+  --pr-win: #d8ff3e;
+  --pr-lose: #ff5b3d;
+  --pr-sky: var(--pr-c-chalk);
+}
+[data-theme='day'] [data-moment]:not([data-moment='work']) {
+  --pr-ink: #0c1240;
+  --pr-ink-quiet: #1f2555;
+  --pr-headline: #0c1240;
+  --pr-panel: #0c1240;
+  --pr-on-panel: #f5f6ff;
+  --pr-on-panel-quiet: #bdc5e8;
+  --pr-raise: #27316b;
+  --pr-well: #080d33;
+  --pr-line: #2c3772;
+  --pr-edge: #8d99cc;
+  --pr-go: #0c1240;
+  --pr-on-go: #d8ff3e;
+  --pr-link: #d8ff3e;
+  --pr-good: #55e2a3;
+  --pr-bad: #ff9599;
+  --pr-win: #d8ff3e;
+  --pr-lose: #ff5b3d;
+}
+[data-theme='night'],
+[data-theme='night'] [data-moment] {
+  --pr-sky: #0c1240;
+  --pr-ink: #f5f6ff;
+  --pr-ink-quiet: #bdc5e8;
+  --pr-headline: #f5f6ff;
+  --pr-panel: #1b245f;
+  --pr-on-panel: #f5f6ff;
+  --pr-on-panel-quiet: #bdc5e8;
+  --pr-raise: #2d3878;
+  --pr-well: #0a0f38;
+  --pr-line: #35408a;
+  --pr-edge: #8d99cc;
+  --pr-go: #d8ff3e;
+  --pr-on-go: #0c1240;
+  --pr-link: #d8ff3e;
+  --pr-good: #55e2a3;
+  --pr-bad: #ff9599;
+  --pr-win: #d8ff3e;
+  --pr-lose: #ff5b3d;
+}
+[data-theme='day'] [data-moment='find'] {
+  --pr-sky: #ff7a45;
+}
+[data-theme='night'] [data-moment='find'] {
+  --pr-headline: #ff8f61;
+}
+/* Reveals and results keep their colour in both themes. */
+[data-moment='find'][data-keep] {
+  --pr-sky: #ff7a45;
+}
+[data-theme='day'] [data-moment='replies'] {
+  --pr-sky: #cabaff;
+}
+[data-theme='night'] [data-moment='replies'] {
+  --pr-headline: #cabaff;
+}
+/* Reveals and results keep their colour in both themes. */
+[data-moment='replies'][data-keep] {
+  --pr-sky: #cabaff;
+}
+[data-theme='day'] [data-moment='five'] {
+  --pr-sky: #ff9ccb;
+}
+[data-theme='night'] [data-moment='five'] {
+  --pr-headline: #ff9ccb;
+}
+/* Reveals and results keep their colour in both themes. */
+[data-moment='five'][data-keep] {
+  --pr-sky: #ff9ccb;
+}
+[data-theme='day'] [data-moment='teams'] {
+  --pr-sky: #1fa870;
+}
+[data-theme='night'] [data-moment='teams'] {
+  --pr-headline: #55e2a3;
+}
+/* Reveals and results keep their colour in both themes. */
+[data-moment='teams'][data-keep] {
+  --pr-sky: #1fa870;
+}
+[data-theme='day'] [data-moment='court'] {
+  --pr-sky: #0c1240;
+}
+[data-theme='day'] [data-moment='court'] {
+  --pr-ink: #f5f6ff;
+  --pr-ink-quiet: #d9dcf7;
+  --pr-headline: #f5f6ff;
+  --pr-go: #d8ff3e;
+  --pr-on-go: #0c1240;
+  --pr-panel: #1b245f;
+}
+[data-theme='night'] [data-moment='court'] {
+  --pr-headline: #f5f6ff;
+}
+/* Reveals and results keep their colour in both themes. */
+[data-moment='court'][data-keep] {
+  --pr-sky: #0c1240;
+}
+[data-theme='day'] [data-moment='draw'] {
+  --pr-sky: #6a3be8;
+}
+[data-theme='day'] [data-moment='draw'] {
+  --pr-ink: #f5f6ff;
+  --pr-ink-quiet: #d9dcf7;
+  --pr-headline: #f5f6ff;
+  --pr-go: #d8ff3e;
+  --pr-on-go: #0c1240;
+}
+[data-theme='night'] [data-moment='draw'] {
+  --pr-headline: #cabaff;
+}
+/* Reveals and results keep their colour in both themes. */
+[data-moment='draw'][data-keep] {
+  --pr-sky: #6a3be8;
+}
+[data-theme='day'] [data-moment='agree'] {
+  --pr-sky: #d8ff3e;
+}
+[data-theme='night'] [data-moment='agree'] {
+  --pr-headline: #d8ff3e;
+}
+/* Reveals and results keep their colour in both themes. */
+[data-moment='agree'][data-keep] {
+  --pr-sky: #d8ff3e;
+}
+[data-theme='day'] [data-moment='loss'] {
+  --pr-sky: #ff7a45;
+}
+[data-theme='night'] [data-moment='loss'] {
+  --pr-headline: #ff8f61;
+}
+/* Reveals and results keep their colour in both themes. */
+[data-moment='loss'][data-keep] {
+  --pr-sky: #ff7a45;
+}
+[data-theme='day'] [data-moment='work'] {
+  --pr-sky: #f5f6ff;
+}
+[data-theme='night'] [data-moment='work'] {
+  --pr-headline: #f5f6ff;
+}
+/* Reveals and results keep their colour in both themes. */
+[data-moment='work'][data-keep] {
+  --pr-sky: #f5f6ff;
+}

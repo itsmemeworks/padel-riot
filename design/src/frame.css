@@ -1,0 +1,89 @@
+.fr {
+  position: relative;
+  flex: none;
+}
+.fr-in {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background: #04061c;
+}
+.fr-in.phone.ios {
+  border-radius: 58px;
+  box-shadow: 0 0 0 2px #5b689f;
+}
+.fr-in.phone.ios .fr-screen {
+  border-radius: 47px;
+}
+.fr-in.phone.android {
+  border-radius: 44px;
+  box-shadow: 0 0 0 2px #7a86b8;
+}
+.fr-in.phone.android .fr-screen {
+  border-radius: 34px;
+}
+.fr-in.tablet {
+  border-radius: 38px;
+  box-shadow: 0 0 0 2px #5b689f;
+}
+.fr-in.tablet .fr-screen {
+  border-radius: 21px;
+}
+.fr-in.window,
+.fr-in.browser {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1.5px #5b689f;
+}
+.fr-screen {
+  position: relative;
+  overflow: hidden;
+  background: #0c1240;
+}
+.fr-island {
+  position: absolute;
+  z-index: 99;
+  top: 11px;
+  left: 50%;
+  width: 118px;
+  height: 34px;
+  margin-left: -59px;
+  border-radius: 20px;
+  background: #04061c;
+}
+.fr-hole {
+  position: absolute;
+  z-index: 99;
+  top: 11px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: #04061c;
+}
+.fr-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  background: #161e50;
+}
+.fr-bar i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #35408a;
+}
+.fr-bar span {
+  flex: 1;
+  margin: 0 40px 0 12px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  background: #0c1240;
+  color: #bdc5e8;
+  font:
+    600 14px 'DM Sans',
+    sans-serif;
+}

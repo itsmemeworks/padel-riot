@@ -1,0 +1,71 @@
+Kolme mukana. Yksi puuttuu.
+Torstai 7. tammikuuta klo 19:00. Riverside Padel, kenttä 2.
+Ruby ei pääse. Liv, Nico ja Max eivät ole vastanneet.
+Mukana
+En pääse
+Vielä {0} asiaa odottaa sinua
+Sunnuntaina kymmeneltä?
+Zoe kysyy. Kaksi pääsee tähän mennessä
+Finn haluaa pelata
+Ensi viikolla. Milloin sinulle sopii?
+Valitse ajat
+Sinä vastaan tämä porukka
+Koti
+Ottelut
+Cup
+Tilastot
+Porukka
+Kenttä
+Keskustelu
+Tiedot
+Teitä on viisi. Paikkoja on neljä.
+Liv on pelannut kuusi putkeen, joten on Livin lepovuoro.
+Valitse kuka lepää
+{0}, jalat ylös.
+Kuusi putkeen. Se on pisin putki.
+Maya arpoi klo 18:42. Uusintaa ei tule.
+Arvo joukkueet
+Takaisin otteluun
+Parisi on {0}.
+Yhdessä viisi voittoa yhdeksästä.
+Maya arpoi klo 18:44. Uusintaa ei tule.
+Sano jotain Jaylle
+Veikkaa tulosta
+Lisää tulos
+Kuka vei ensimmäisen?
+Sinä ja {0}
+{0}, erät kaksi yksi.
+Lähetä muille
+Se ei päättynyt noin
+{0}. Pitääkö paikkansa?
+Jay lisäsi sen klo 21:12.
+Pitää paikkansa
+Ei pidä
+Hyväksytty
+Astuu voimaan huomenna klo 09:12
+Aiemmin, jos kaikki hyväksyvät. {0} tuntia jäljellä.
+Voitit.
+Torstai 7. tammikuuta. Tulos on lopullinen.
+Voittoprosentti, kaikki ottelut
+Koko taulukko
+Lähetä todiste
+Parhaat kaverit. Kunnes 5–5.
+Yksityinen padelliiga porukallesi eikä kenellekään muulle.
+Perusta porukka
+Sain kutsun
+Katsele ensin
+{0} haluaa sinut mukaan.
+{0} pelaajaa, ja seuraava ottelu on torstaina.
+Mayan pitää hyväksyä. Liittyminen on ilmaista ja pelaaminen myös.
+Pyydä mukaan
+Sinä
+Nyt teitä on neljä.
+Viimeinen tuo pallot. Se olet sinä.
+Sano jotain
+Putkesi
+voittoa
+Liigassa
+/ 8
+kaksi
+To 7.1. klo 19:00
+Nousu {0}

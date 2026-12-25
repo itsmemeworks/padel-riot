@@ -1,0 +1,535 @@
+{
+  "names": ["maya", "finn", "jay", "ruby", "liv", "nico", "zoe", "max"],
+  "record": {
+    "maya": [35, 55],
+    "finn": [27, 50],
+    "jay": [39, 61],
+    "ruby": [15, 41],
+    "liv": [18, 49],
+    "nico": [16, 42],
+    "zoe": [21, 42],
+    "max": [21, 44]
+  },
+  "order": ["jay", "maya", "finn", "zoe", "max", "nico", "liv", "ruby"],
+  "versus": {
+    "maya": {
+      "maya": [0, 0],
+      "finn": [8, 9],
+      "jay": [11, 9],
+      "ruby": [9, 2],
+      "liv": [14, 4],
+      "nico": [13, 3],
+      "zoe": [6, 6],
+      "max": [9, 7]
+    },
+    "finn": {
+      "maya": [9, 8],
+      "finn": [0, 0],
+      "jay": [10, 10],
+      "ruby": [7, 7],
+      "liv": [5, 6],
+      "nico": [8, 4],
+      "zoe": [9, 5],
+      "max": [6, 6]
+    },
+    "jay": {
+      "maya": [9, 11],
+      "finn": [10, 10],
+      "jay": [0, 0],
+      "ruby": [17, 5],
+      "liv": [10, 4],
+      "nico": [12, 1],
+      "zoe": [9, 6],
+      "max": [11, 7]
+    },
+    "ruby": {
+      "maya": [2, 9],
+      "finn": [7, 7],
+      "jay": [5, 17],
+      "ruby": [0, 0],
+      "liv": [9, 7],
+      "nico": [3, 1],
+      "zoe": [3, 5],
+      "max": [1, 6]
+    },
+    "liv": {
+      "maya": [4, 14],
+      "finn": [6, 5],
+      "jay": [4, 10],
+      "ruby": [7, 9],
+      "liv": [0, 0],
+      "nico": [3, 11],
+      "zoe": [4, 7],
+      "max": [8, 6]
+    },
+    "nico": {
+      "maya": [3, 13],
+      "finn": [4, 8],
+      "jay": [1, 12],
+      "ruby": [1, 3],
+      "liv": [11, 3],
+      "nico": [0, 0],
+      "zoe": [6, 8],
+      "max": [6, 5]
+    },
+    "zoe": {
+      "maya": [6, 6],
+      "finn": [5, 9],
+      "jay": [6, 9],
+      "ruby": [5, 3],
+      "liv": [7, 4],
+      "nico": [8, 6],
+      "zoe": [0, 0],
+      "max": [5, 5]
+    },
+    "max": {
+      "maya": [7, 9],
+      "finn": [6, 6],
+      "jay": [7, 11],
+      "ruby": [6, 1],
+      "liv": [6, 8],
+      "nico": [5, 6],
+      "zoe": [5, 5],
+      "max": [0, 0]
+    }
+  },
+  "together": {
+    "maya": {
+      "finn": [5, 9],
+      "jay": [11, 14],
+      "ruby": [7, 11],
+      "liv": [3, 5],
+      "nico": [2, 4],
+      "zoe": [5, 9],
+      "max": [2, 3]
+    },
+    "finn": {
+      "maya": [5, 9],
+      "jay": [8, 9],
+      "ruby": [0, 2],
+      "liv": [3, 12],
+      "nico": [3, 5],
+      "zoe": [4, 6],
+      "max": [4, 7]
+    },
+    "jay": {
+      "maya": [11, 14],
+      "finn": [8, 9],
+      "ruby": [1, 7],
+      "liv": [6, 9],
+      "nico": [4, 9],
+      "zoe": [4, 5],
+      "max": [5, 8]
+    },
+    "ruby": {
+      "maya": [7, 11],
+      "finn": [0, 2],
+      "jay": [1, 7],
+      "liv": [1, 3],
+      "nico": [2, 5],
+      "zoe": [1, 4],
+      "max": [3, 9]
+    },
+    "liv": {
+      "maya": [3, 5],
+      "finn": [3, 12],
+      "jay": [6, 9],
+      "ruby": [1, 3],
+      "nico": [1, 7],
+      "zoe": [3, 8],
+      "max": [1, 5]
+    },
+    "nico": {
+      "maya": [2, 4],
+      "finn": [3, 5],
+      "jay": [4, 9],
+      "ruby": [2, 5],
+      "liv": [1, 7],
+      "zoe": [1, 5],
+      "max": [3, 7]
+    },
+    "zoe": {
+      "maya": [5, 9],
+      "finn": [4, 6],
+      "jay": [4, 5],
+      "ruby": [1, 4],
+      "liv": [3, 8],
+      "nico": [1, 5],
+      "max": [3, 5]
+    },
+    "max": {
+      "maya": [2, 3],
+      "finn": [4, 7],
+      "jay": [5, 8],
+      "ruby": [3, 9],
+      "liv": [1, 5],
+      "nico": [3, 7],
+      "zoe": [3, 5]
+    }
+  },
+  "bench": [
+    { "name": "maya", "points": 60 },
+    { "name": "nico", "points": 48 },
+    { "name": "ruby", "points": 45 },
+    { "name": "jay", "points": 38 },
+    { "name": "finn", "points": 34 },
+    { "name": "max", "points": 33 },
+    { "name": "zoe", "points": 29 },
+    { "name": "liv", "points": 29 }
+  ],
+  "rest": { "maya": 7, "finn": 2, "jay": 6, "ruby": 1, "liv": 1, "nico": 1, "zoe": 1, "max": 0 },
+  "form": {
+    "maya": [0, 0, 0, 1, 1, 1, 1, 1, 1, 1],
+    "finn": [1, 1, 1, 1, 1, 0, 1, 1, 0, 0],
+    "jay": [1, 1, 1, 1, 1, 0, 0, 0, 1, 1],
+    "ruby": [0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    "liv": [1, 1, 1, 0, 1, 0, 1, 0, 0, 0],
+    "nico": [0, 0, 1, 1, 1, 0, 0, 0, 0, 0],
+    "zoe": [0, 0, 0, 1, 1, 0, 1, 0, 0, 0],
+    "max": [0, 0, 0, 0, 0, 0, 1, 0, 0, 1]
+  },
+  "ranks": [
+    ["maya", "max", "jay", "ruby", "finn", "liv", "nico", "zoe"],
+    ["jay", "max", "maya", "ruby", "finn", "liv", "nico", "zoe"],
+    ["maya", "jay", "max", "finn", "ruby", "zoe", "liv", "nico"],
+    ["maya", "jay", "finn", "max", "ruby", "zoe", "liv", "nico"],
+    ["maya", "jay", "max", "finn", "zoe", "ruby", "liv", "nico"],
+    ["jay", "maya", "max", "zoe", "finn", "liv", "ruby", "nico"],
+    ["jay", "maya", "max", "zoe", "finn", "liv", "nico", "ruby"],
+    ["jay", "maya", "max", "zoe", "finn", "nico", "liv", "ruby"],
+    ["jay", "maya", "max", "zoe", "finn", "nico", "liv", "ruby"],
+    ["maya", "jay", "max", "zoe", "finn", "nico", "ruby", "liv"],
+    ["maya", "jay", "zoe", "max", "finn", "nico", "ruby", "liv"],
+    ["maya", "jay", "zoe", "finn", "max", "nico", "liv", "ruby"],
+    ["jay", "maya", "finn", "zoe", "max", "nico", "liv", "ruby"],
+    ["jay", "maya", "finn", "zoe", "max", "nico", "liv", "ruby"],
+    ["jay", "maya", "finn", "zoe", "max", "nico", "liv", "ruby"]
+  ],
+  "rates": [
+    {
+      "maya": 66.7,
+      "finn": 40,
+      "jay": 60,
+      "ruby": 55.6,
+      "liv": 40,
+      "nico": 33.3,
+      "zoe": 33.3,
+      "max": 66.7
+    },
+    {
+      "maya": 60,
+      "finn": 50,
+      "jay": 66.7,
+      "ruby": 50,
+      "liv": 37.5,
+      "nico": 33.3,
+      "zoe": 33.3,
+      "max": 66.7
+    },
+    {
+      "maya": 69.2,
+      "finn": 50,
+      "jay": 66.7,
+      "ruby": 50,
+      "liv": 33.3,
+      "nico": 23.1,
+      "zoe": 40,
+      "max": 58.3
+    },
+    {
+      "maya": 68.8,
+      "finn": 50,
+      "jay": 63.2,
+      "ruby": 46.2,
+      "liv": 38.5,
+      "nico": 31.3,
+      "zoe": 46.2,
+      "max": 50
+    },
+    {
+      "maya": 72.2,
+      "finn": 45,
+      "jay": 69.6,
+      "ruby": 42.9,
+      "liv": 36.8,
+      "nico": 33.3,
+      "zoe": 43.8,
+      "max": 50
+    },
+    {
+      "maya": 61.9,
+      "finn": 48,
+      "jay": 66.7,
+      "ruby": 35.3,
+      "liv": 38.1,
+      "nico": 35,
+      "zoe": 52.6,
+      "max": 55.6
+    },
+    {
+      "maya": 62.5,
+      "finn": 44.8,
+      "jay": 70,
+      "ruby": 35,
+      "liv": 40,
+      "nico": 36.4,
+      "zoe": 50,
+      "max": 54.5
+    },
+    {
+      "maya": 63,
+      "finn": 43.8,
+      "jay": 70.6,
+      "ruby": 36.4,
+      "liv": 38.7,
+      "nico": 40,
+      "zoe": 47.6,
+      "max": 54.2
+    },
+    {
+      "maya": 62.1,
+      "finn": 47.1,
+      "jay": 63.2,
+      "ruby": 37.5,
+      "liv": 38.2,
+      "nico": 44.4,
+      "zoe": 50,
+      "max": 53.3
+    },
+    {
+      "maya": 64.5,
+      "finn": 45.9,
+      "jay": 63.4,
+      "ruby": 37.9,
+      "liv": 34.2,
+      "nico": 44.8,
+      "zoe": 51.9,
+      "max": 56.3
+    },
+    {
+      "maya": 66.7,
+      "finn": 45.9,
+      "jay": 60.9,
+      "ruby": 35.3,
+      "liv": 35,
+      "nico": 43.3,
+      "zoe": 56.7,
+      "max": 54.3
+    },
+    {
+      "maya": 65,
+      "finn": 50,
+      "jay": 64,
+      "ruby": 33.3,
+      "liv": 38.1,
+      "nico": 39.4,
+      "zoe": 54.5,
+      "max": 50
+    },
+    {
+      "maya": 60.9,
+      "finn": 53.5,
+      "jay": 64.8,
+      "ruby": 32.4,
+      "liv": 37.2,
+      "nico": 41.7,
+      "zoe": 52.8,
+      "max": 48.8
+    },
+    {
+      "maya": 59.2,
+      "finn": 55.3,
+      "jay": 64.9,
+      "ruby": 31.6,
+      "liv": 38.3,
+      "nico": 41,
+      "zoe": 53.8,
+      "max": 47.7
+    },
+    {
+      "maya": 63.6,
+      "finn": 54,
+      "jay": 63.9,
+      "ruby": 36.6,
+      "liv": 36.7,
+      "nico": 38.1,
+      "zoe": 50,
+      "max": 47.7
+    }
+  ],
+  "last": [
+    {
+      "teams": [
+        ["zoe", "nico"],
+        ["liv", "maya"]
+      ],
+      "winner": 0,
+      "day": "2026-11-05",
+      "sets": [
+        [6, 0],
+        [6, 4]
+      ]
+    },
+    {
+      "teams": [
+        ["jay", "finn"],
+        ["maya", "ruby"]
+      ],
+      "winner": 0,
+      "day": "2026-11-08",
+      "sets": [
+        [4, 6],
+        [7, 6],
+        [7, 5]
+      ]
+    },
+    {
+      "teams": [
+        ["ruby", "max"],
+        ["finn", "jay"]
+      ],
+      "winner": 1,
+      "day": "2026-11-11",
+      "sets": [
+        [3, 6],
+        [6, 7]
+      ]
+    },
+    {
+      "teams": [
+        ["zoe", "liv"],
+        ["max", "maya"]
+      ],
+      "winner": 0,
+      "day": "2026-11-14",
+      "sets": [
+        [6, 4],
+        [6, 4]
+      ]
+    },
+    {
+      "teams": [
+        ["liv", "zoe"],
+        ["finn", "nico"]
+      ],
+      "winner": 1,
+      "day": "2026-11-17",
+      "sets": [
+        [1, 6],
+        [0, 6]
+      ]
+    },
+    {
+      "teams": [
+        ["maya", "finn"],
+        ["jay", "liv"]
+      ],
+      "winner": 1,
+      "day": "2026-11-20",
+      "sets": [
+        [2, 6],
+        [3, 6]
+      ]
+    },
+    {
+      "teams": [
+        ["max", "finn"],
+        ["jay", "nico"]
+      ],
+      "winner": 0,
+      "day": "2026-11-23",
+      "sets": [
+        [6, 1],
+        [6, 2]
+      ]
+    },
+    {
+      "teams": [
+        ["zoe", "maya"],
+        ["nico", "liv"]
+      ],
+      "winner": 0,
+      "day": "2026-11-26",
+      "sets": [
+        [4, 6],
+        [6, 0],
+        [6, 4]
+      ]
+    },
+    {
+      "teams": [
+        ["jay", "nico"],
+        ["maya", "finn"]
+      ],
+      "winner": 1,
+      "day": "2026-11-29",
+      "sets": [
+        [1, 6],
+        [3, 6]
+      ]
+    },
+    {
+      "teams": [
+        ["maya", "ruby"],
+        ["jay", "liv"]
+      ],
+      "winner": 0,
+      "day": "2026-12-02",
+      "sets": [
+        [4, 6],
+        [7, 6],
+        [7, 5]
+      ]
+    },
+    {
+      "teams": [
+        ["maya", "jay"],
+        ["nico", "zoe"]
+      ],
+      "winner": 0,
+      "day": "2026-12-05",
+      "sets": [
+        [6, 1],
+        [6, 2]
+      ]
+    },
+    {
+      "teams": [
+        ["maya", "ruby"],
+        ["zoe", "finn"]
+      ],
+      "winner": 0,
+      "day": "2026-12-08",
+      "sets": [
+        [6, 3],
+        [6, 0]
+      ]
+    },
+    {
+      "teams": [
+        ["maya", "jay"],
+        ["nico", "finn"]
+      ],
+      "winner": 0,
+      "day": "2026-12-11",
+      "sets": [
+        [6, 0],
+        [6, 0]
+      ]
+    },
+    {
+      "teams": [
+        ["maya", "ruby"],
+        ["zoe", "liv"]
+      ],
+      "winner": 0,
+      "day": "2026-12-14",
+      "sets": [
+        [6, 3],
+        [4, 6],
+        [7, 5]
+      ]
+    }
+  ],
+  "months": null
+}
