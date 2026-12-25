@@ -80,11 +80,100 @@
   line-height: 1.3;
 }
 
+/* ---------- the way in: a name for the court, and the button that takes it to Cloud */
+.rw-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: min(520px, 42vw);
+  padding: 6px;
+  border-radius: 26px;
+  background: var(--chalk);
+  color: var(--night);
+}
+.rw-name:has(input:focus) {
+  outline: 3px solid var(--night);
+  outline-offset: 2px;
+}
+.rw-name label {
+  /* Takes all the room there is. The button only fills up when it has a row to itself. */
+  flex: 100 1 150px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding-left: 14px;
+}
+.rw-name svg {
+  flex: none;
+}
+.rw-name input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 60px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font-size: 19px;
+  font-weight: 700;
+}
+.rw .rw-name input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+.rw-name input::placeholder {
+  color: #4b5178;
+  opacity: 1;
+}
+.rw .rw-name .rw-btn {
+  flex: 1 0 auto;
+  min-height: 60px;
+  padding-inline: 26px;
+  border-radius: 20px;
+  font-size: 19px;
+}
+@media (max-width: 1199px) {
+  .rw-name svg {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .rw-name input {
+    font-size: 17px;
+  }
+  .rw .rw-name .rw-btn {
+    padding-inline: 18px;
+    font-size: 18px;
+  }
+}
+.rw-own {
+  font-size: 16px;
+}
+.rw-copy > .rw-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  margin-top: -6px;
+  font-weight: 700;
+}
+/* An on-screen keyboard takes half the screen. The rest is for the name, and the court it's on. */
+@media (max-width: 900px), (max-height: 500px), (pointer: coarse) {
+  .rw-copy:has(> .rw-name :focus) > :not(.rw-name) {
+    display: none;
+  }
+  .rw-pin:has(> .rw-copy > .rw-name :focus) {
+    align-items: flex-start;
+  }
+}
+
 /* ---------- the offer */
 .rw-offer {
   display: grid;
   gap: 18px;
-  width: min(480px, 40vw);
+  width: min(520px, 42vw);
   padding: 24px;
   border-radius: 28px;
   background: var(--night);
@@ -114,74 +203,13 @@
   flex: none;
   color: var(--lime);
 }
-.rw .rw-offer .rw-btn {
-  min-height: 58px;
-  background: var(--lime);
-  color: var(--night);
-  font-size: 19px;
-}
-.rw-own {
-  width: min(480px, 40vw);
-  padding-inline: 2px;
-  font-size: 16px;
-  line-height: 1.45;
-}
-/* A name for the court, right under it. */
-.rw-paint {
-  position: absolute;
-  right: 2.5vw;
-  bottom: 12svh;
-  /* The court's own middle, which is a little left of the window's half. */
-  left: calc(var(--edge) + min(480px, 40vw) + 2.2vw);
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-.rw-paint label {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: min(100%, 290px);
-  min-height: 50px;
-  padding-inline: 17px;
-  border-radius: 18px;
-  background: var(--chalk);
-  color: var(--night);
-}
-.rw-paint label:focus-within {
-  outline: 3px solid var(--night);
-  outline-offset: 2px;
-}
-.rw-paint svg {
-  flex: none;
-}
-.rw-paint input {
-  flex: 1;
-  min-width: 0;
-  height: 50px;
-  border: 0;
-  outline: 0;
-  background: none;
-  color: inherit;
-  font-size: 17px;
-  font-weight: 700;
-}
-.rw-paint input::placeholder {
-  color: #4b5178;
-  opacity: 1;
-}
-
-/* An on-screen keyboard would push the court out of sight. */
-@media (max-width: 900px), (max-height: 500px), (pointer: coarse) {
-  .rw-paint {
-    display: none;
-  }
-}
-
 /* ---------- long reads */
 .rw-long {
   padding: 150px var(--edge) 40px;
+}
+.rw-terms {
+  margin-top: 12px;
+  font-size: 20px;
 }
 .rw-included {
   display: grid;
@@ -217,99 +245,6 @@
     background: var(--lime);
   }
 }
-.rw-compare-top {
-  display: grid;
-  gap: 14px;
-  margin-bottom: 26px;
-}
-.rw-compare .rw-title {
-  font-size: clamp(44px, 5vw, 76px);
-}
-.rw-compare-top p {
-  max-width: 26em;
-  font-size: 18px;
-  line-height: 1.45;
-}
-.rw-long > h3 {
-  margin-top: 84px;
-}
-.rw-long > h3,
-.rw-self h3 {
-  font: 400 34px/1.15 var(--title);
-}
-.rw-compare table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 17px;
-  line-height: 1.35;
-  text-align: left;
-  table-layout: fixed;
-}
-.rw-compare :is(th, td) {
-  padding: 14px 18px;
-  overflow-wrap: break-word;
-  vertical-align: top;
-}
-.rw-compare tr > :first-child {
-  width: 24%;
-  padding-left: 0;
-}
-.rw-compare tbody tr:not(:first-child, :last-child) > * {
-  border-top: 2px solid #ccd1f2;
-}
-.rw-compare thead th {
-  font: 400 27px/1.15 var(--title);
-}
-.rw-compare tbody th {
-  font-weight: 700;
-}
-/* Most people want this one, so it's the one that stands out. */
-.rw-compare tr > :nth-child(2) {
-  background: var(--lime);
-  font-weight: 700;
-}
-.rw-compare tbody tr:not(:first-child, :last-child) > :nth-child(2) {
-  border-color: #b4dc1c;
-}
-.rw-compare thead tr > * {
-  padding-top: 20px;
-}
-.rw-compare thead tr > :nth-child(2) {
-  border-radius: 26px 26px 0 0;
-  font-weight: 400;
-}
-.rw-compare tbody tr:last-child > :nth-child(2) {
-  padding-bottom: 20px;
-  border-radius: 0 0 26px 26px;
-}
-.rw .rw-compare .rw-btn {
-  width: 100%;
-  min-height: 52px;
-}
-.rw-compare td .rw-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 52px;
-}
-.rw-self {
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  gap: 24px 50px;
-  align-items: center;
-  margin-top: 72px;
-  padding: 30px;
-  border-radius: 30px;
-  background: var(--lilac);
-}
-.rw-self p {
-  margin-top: 8px;
-  max-width: 56ch;
-}
-.rw-self .rw-btn {
-  flex: 1 1 auto;
-}
-
 /* ---------- the bits you'd miss, and quick answers */
 .rw-bits {
   display: grid;
@@ -405,7 +340,7 @@
 
 /* Wide windows read in two columns, so nothing floats in the middle. */
 @media (min-width: 1200px) {
-  :is(.rw-faq, .rw-compare) {
+  .rw-faq {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: 0 5vw;
@@ -418,10 +353,6 @@
   .rw-bits {
     grid-template-columns: repeat(4, 1fr);
   }
-  .rw-compare-top {
-    position: sticky;
-    top: 110px;
-  }
 }
 
 @media (max-width: 900px) {
@@ -433,15 +364,11 @@
   .rw-total b {
     font-size: 62px;
   }
-  :is(.rw-offer, .rw-own) {
+  :is(.rw-offer, .rw-name) {
     width: min(100%, 520px);
   }
   .rw-long {
     padding-top: 120px;
-  }
-  .rw-self {
-    grid-template-columns: 1fr;
-    padding: 24px 20px;
   }
 }
 @media (max-width: 600px) {
@@ -471,12 +398,6 @@
   .rw-offer li {
     font-size: 16px;
   }
-  .rw .rw-offer .rw-btn {
-    min-height: 54px;
-  }
-  .rw-own {
-    font-size: 15px;
-  }
   .rw-bits {
     gap: 24px;
     margin: 32px 0 84px;
@@ -489,25 +410,8 @@
     gap: 8px;
     font-size: 14.5px;
   }
-  .rw-compare table {
-    font-size: 15px;
-  }
-  .rw-compare :is(th, td) {
-    padding: 11px 10px;
-    hyphens: auto;
-  }
-  .rw-compare thead th {
-    font-size: 21px;
-  }
-  .rw .rw-compare .rw-btn {
-    padding-inline: 8px;
-    font-size: 15px;
-  }
   .rw-faq summary {
     font-size: 18px;
-  }
-  .rw-self .rw-btn {
-    width: 100%;
   }
   .rw-foot-links nav {
     margin-left: 0;
@@ -539,7 +443,7 @@
   }
 }
 @media (min-width: 640px) and (max-height: 500px) and (orientation: landscape) {
-  :is(.rw-offer, .rw-own) {
+  :is(.rw-offer, .rw-name) {
     width: 100%;
   }
 }

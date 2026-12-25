@@ -57,6 +57,8 @@ let wanted = -1
 let entering = 0
 let painted = -1
 let paneOn = false
+/** Someone is naming their squad, so the court tips up to be read. */
+let naming = false
 /** Which court's caption shows where there isn't room for all five. */
 let spotlight = -1
 
@@ -97,6 +99,14 @@ export const useSolid = () =>
   )
 
 // ---------- layout
+/** Square on and from higher up, the way the offer has it. */
+const READ = { az: Math.PI / 2, el: 0.8 }
+const isNaming = (scene: Scene) => naming && (scene.id === 'top' || scene.id === 'hosting')
+/** How much of the window's foot an on-screen keyboard covers. */
+function keyboard() {
+  const seen = window.visualViewport
+  return !naming || !seen || seen.scale > 1.01 ? 0 : Math.max(0, high - seen.offsetTop - seen.height)
+}
 const barHeight = () => {
   const bar = root?.querySelector<HTMLElement>('.rw-nav')
   // On a phone it opens over the court, so only the closed pill needs room.
@@ -117,12 +127,19 @@ function besides(scene: Scene, copy: HTMLElement | null): View {
     else if (scene.id !== 'top') right(el, -0.045)
     else [...el.children].forEach((line, i) => right(line, i ? 0.015 : -0.065))
   }
-  const bar =
-    scene.id === 'top' ? 0.08 * high + 56 : scene.id === 'hosting' ? 0.12 * high + 62 : barHeight() + 10
+  const reading = isNaming(scene)
+  const keys = reading ? keyboard() : 0
+  const bar = keys
+    ? keys + 8
+    : reading || scene.id === 'hosting'
+      ? 24
+      : scene.id === 'top'
+        ? 0.08 * high + 56
+        : barHeight() + 10
   // Captions stand on top of the five courts.
   const head = (sideways ? 58 : 84) + (scene.away ? 50 : 0)
   return frameCourts(
-    scene.beside,
+    reading ? { ...scene.beside, ...READ } : scene.beside,
     wide / tall,
     {
       left: Math.min(0.6, words / wide),
@@ -146,11 +163,15 @@ function shotFor({ scene, copy, over }: Layer): View {
   // of it, and the scoreboard's tilt puts one of them right at the front.
   const under = scene.id === 'match-day' ? 0 : 26
   // The hero keeps a line of news under its court.
-  const bar = scene.id === 'top' ? 62 : scene.id === 'hosting' ? 0 : barHeight() - under
+  const reading = isNaming(scene)
+  const bar =
+    (reading && keyboard()) ||
+    (scene.id === 'top' && !reading ? 62 : reading || scene.id === 'hosting' ? 0 : barHeight() - under)
   const room = Math.max(110, high - bar - from)
   const need = scene.need ?? (scene.flood ? 19 : 14.5)
   return {
     ...scene.below,
+    ...(reading && READ),
     w: Math.max(scene.below.w, (need * wide) / room),
     sy: (from + room / 2) / tall - 0.5,
   }
@@ -451,6 +472,11 @@ export const director = {
     change()
     if (awake) director.resume()
   },
+  naming(on: boolean) {
+    if (naming === on) return
+    naming = on
+    fit()
+  },
   phone(screen: PhoneScreen | null) {
     phone = screen
     if (running) fit()
@@ -487,6 +513,10 @@ export function direct(page: HTMLElement, court: HTMLElement) {
   for (const l of layers) sizes.observe(l.copy ?? l.pin)
   addEventListener('resize', fit)
   addEventListener('scroll', soon, { passive: true })
+  const keys = () => {
+    if (naming) fit()
+  }
+  window.visualViewport?.addEventListener('resize', keys)
   page.addEventListener('focusin', onFocus)
   void document.fonts.ready.then(fit)
   const theme = document.querySelector('meta[name=theme-color]')
@@ -497,6 +527,7 @@ export function direct(page: HTMLElement, court: HTMLElement) {
     sizes.disconnect()
     removeEventListener('resize', fit)
     removeEventListener('scroll', soon)
+    window.visualViewport?.removeEventListener('resize', keys)
     page.removeEventListener('focusin', onFocus)
     document.documentElement.style.backgroundColor = ''
     if (before) theme?.setAttribute('content', before)

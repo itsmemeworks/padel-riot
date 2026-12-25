@@ -38,56 +38,45 @@
 }
 .su-work {
   grid-area: work;
-  padding-top: 44px;
+  padding-top: 12px;
 }
-.su-work > p {
-  max-width: 34em;
-  margin-top: 6px;
-  text-wrap: pretty;
-}
-
 /* ---------- the header */
 .su .rw-bar {
   gap: 10px;
 }
-.su-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
+.su .su-back {
   min-height: 44px;
+  padding: 6px 18px 7px 13px;
+  border-radius: 15px;
   font-size: 16px;
-  font-weight: 700;
+  white-space: nowrap;
 }
 
-/* Most people should stop here, so it's the loudest thing on the page. */
+/* The way back to the easy version, before anyone rolls their sleeves up. */
 .su-cloud {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
   align-items: center;
-  gap: 4px 24px;
-  margin-top: 6px;
-  padding: 24px 26px;
-  border-radius: 30px;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 4px;
+  padding: 17px 22px 18px;
+  border-radius: 24px;
   background: var(--lime);
-}
-.su .su-cloud h2,
-.su .su-work > h2 {
-  font-size: 34px;
-}
-.su-cloud p {
-  grid-column: 1;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.35;
+  transition: transform 0.3s var(--spring);
 }
-.su-cloud .rw-fine {
-  font-size: 15px;
+.su-cloud b {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
 }
-.su .su-cloud .rw-btn {
-  grid-area: 1 / 2 / 4;
-  min-height: 66px;
-  padding-inline: 34px;
-  border-radius: 21px;
-  font-size: 20px;
+.su-cloud svg {
+  flex: none;
+}
+.su-cloud:active {
+  transform: scale(0.97);
 }
 
 /* ---------- which way */
@@ -425,14 +414,57 @@
 .su-extras details .rw-link + .rw-link {
   margin-left: 14px;
 }
-@media (min-width: 901px) and (max-width: 1199px) {
-  .su-cloud {
-    grid-template-columns: 1fr;
-  }
-  .su .su-cloud .rw-btn {
-    grid-area: auto;
-    margin-block: 8px 4px;
-  }
+/* ---------- with us, or on your own */
+.su-compare {
+  display: grid;
+  gap: 14px;
+  margin-top: 30px;
+  padding: 22px;
+  border-radius: 28px;
+  background: var(--chalk);
+}
+.su .su-compare h2 {
+  font-size: 32px;
+}
+.su-compare table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: left;
+  table-layout: fixed;
+}
+.su-compare :is(th, td) {
+  padding: 11px 12px;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  vertical-align: top;
+}
+.su-compare tr > :first-child {
+  width: 26%;
+  padding-left: 0;
+}
+.su-compare thead th {
+  font: 400 22px/1.15 var(--title);
+}
+.su-compare tbody tr:not(:first-child) > * {
+  border-top: 2px solid #ccd1f2;
+}
+/* Most people want this one, so it's the one that stands out. */
+.su-compare tr > :nth-child(2) {
+  background: var(--lime);
+  font-weight: 700;
+}
+.su-compare thead tr > :nth-child(2) {
+  border-radius: 20px 20px 0 0;
+  font-weight: 400;
+}
+.su-compare tbody tr:not(:first-child) > :nth-child(2) {
+  border-color: #b4dc1c;
+}
+.su-compare tbody tr:last-child > :nth-child(2) {
+  border-radius: 0 0 20px 20px;
 }
 @media (max-width: 900px) {
   .su main {
@@ -441,7 +473,7 @@
   }
   .su-court {
     position: static;
-    height: clamp(190px, 31svh, 330px);
+    height: clamp(170px, 26svh, 330px);
     margin: 6px 0 4px;
   }
   .su[data-flat] .su-court {
@@ -455,16 +487,23 @@
     max-width: 640px;
     padding-top: 8px;
   }
-  .su-back span {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-  .su-back {
-    justify-content: center;
-    width: 44px;
-  }
 }
 @media (max-width: 600px) {
+  .su .su-back {
+    padding-inline: 15px;
+  }
+  .su-back svg {
+    display: none;
+  }
+  .su-compare {
+    padding: 18px 14px;
+  }
+  .su-compare table {
+    font-size: 14.5px;
+  }
+  .su-compare :is(th, td) {
+    padding: 9px 8px;
+  }
   .su-ways a {
     flex-direction: column;
     gap: 8px;
@@ -483,20 +522,6 @@
   }
   .su-form {
     font-size: 15px;
-  }
-  .su-cloud {
-    grid-template-columns: 1fr;
-    gap: 9px;
-    padding: 20px;
-    border-radius: 26px;
-  }
-  .su-cloud p {
-    font-size: 17px;
-  }
-  .su .su-cloud .rw-btn {
-    grid-area: auto;
-    min-height: 58px;
-    margin-top: 4px;
   }
 }
 /* The answer goes under the question. */

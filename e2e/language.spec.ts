@@ -47,7 +47,7 @@ test('the public website, setup and demo share a language without losing the set
   await expect(page.getByText('Todo listo para el sorteo')).toBeVisible()
   await page.evaluate(() => (location.hash = 'top'))
   await expect(page.locator('h1').first()).toContainText('Tu propia')
-  await expect(page.locator('.rw-offer .rw-create')).toHaveAttribute(
+  await expect(page.locator('[data-scene=hosting] .new-squad')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=es#create',
   )

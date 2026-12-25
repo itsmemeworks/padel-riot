@@ -81,7 +81,7 @@ export function assistantNotes(page: Page, pages: readonly (readonly [SiteLangua
 
 - [Start a squad](${cloudSite}#create): ${page.free}
 - [Try the demo](${website}#demo): made-up players, nothing to sign up for
-- [What’s the difference?](${website}#plans): with us, or free on your own server
+- [What’s the difference?](${website}#install): with us, or free on your own server
 - [Run it yourself](${upstream}): free and open source, AGPL-3.0
 
 ## Questions

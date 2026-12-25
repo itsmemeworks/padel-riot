@@ -46,7 +46,7 @@ export const questions = (): [string, ReactNode][] => [
         'Yes. The software is free and open source, with no subscription. You look after updates and backups, and your hosting provider may charge if you go over its limits.',
       )}{' '}
       <a className="rw-link" href="#install">
-        {tr('Set up on Cloudflare')}
+        {tr('How it works')}
       </a>
     </>,
   ],

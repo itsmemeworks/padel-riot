@@ -50,9 +50,21 @@ function board(width: number, height: number, size: number, metres: [number, num
         pen.fillStyle = colour
         pen.textAlign = 'center'
         pen.font = painted(size)
-        const fit = Math.min(1, (width - 35) / pen.measureText(text).width)
-        pen.font = painted(size * fit)
-        pen.fillText(text, width / 2, height / 2 + size * fit * 0.43)
+        const wide = (words: string) => (width - 35) / pen.measureText(words).width
+        let lines = [text]
+        let px = size * Math.min(1, wide(text))
+        // A long name reads better on two lines, broken nearest its middle.
+        const gaps = [...text.matchAll(/ /g)].map((gap) => gap.index)
+        const gap = gaps.sort((a, b) => Math.abs(a - text.length / 2) - Math.abs(b - text.length / 2))[0]
+        if (gap) {
+          const pair = [text.slice(0, gap), text.slice(gap + 1)]
+          const both = Math.min((height * 0.94) / 2.02, ...pair.map((words) => size * wide(words)))
+          if (both > px * 1.1) [lines, px] = [pair, both]
+        }
+        pen.font = painted(px)
+        lines.forEach((words, i) =>
+          pen.fillText(words, width / 2, height / 2 + px * (0.43 + (i - (lines.length - 1) / 2) * 1.02)),
+        )
         pen.globalCompositeOperation = 'destination-out'
         const x = Math.random() * (WEAR[0] - width)
         const y = Math.random() * (WEAR[1] - height)

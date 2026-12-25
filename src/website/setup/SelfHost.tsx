@@ -1,6 +1,6 @@
 // Running it yourself, one step at a time. The setup code is made here, stays in
 // this component and never reaches an address, storage or the network.
-import { ArrowLeft, Check, Clipboard, Cloud, FlaskConical, Wrench } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Clipboard, Cloud, FlaskConical, Wrench } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { newInstallCode } from '../../../shared/install'
 import { upstream } from '../../../shared/source'
@@ -11,10 +11,10 @@ import { SetupDemo } from '../../Setup'
 import { SetupCode } from '../../SetupCode'
 import { Choice, Face } from '../kit'
 import { terms } from '../launch'
-import { StartFree } from '../sections/Hero'
 import { useStage } from '../world/current'
 import { commands, hostFrom, PORT } from './commands'
 import { ARRIVALS, useSetupCourt, type Way } from './court'
+import { Comparison } from './Comparison'
 import '../website.css'
 
 const HOME = { github: '#install', cloudflare: '#install/cloudflare' } as const
@@ -127,16 +127,16 @@ function Page({
             <img className="rw-badge" src={sitePrefix + '/racket-on-light.svg'} alt="" />
           </a>
           <LanguagePicker />
-          <a className="su-back" href="#plans">
+          <a className="rw-btn su-back" href="#hosting">
             <ArrowLeft size={19} aria-hidden="true" />
-            <span>{tr('Back to site')}</span>
+            {tr('Let us run it')}
           </a>
         </div>
       </header>
       <main>
         <div className="su-intro">
           <h1 className="rw-title" ref={end} tabIndex={-1}>
-            {(all ? tr('That’s four. Game on!') : tr('We’ll run it. Or you can.'))
+            {(all ? tr('That’s four. Game on!') : tr('Run it yourself'))
               .split(/(?<=[.!])\s+/)
               .map((line) => (
                 <span key={line}>{line} </span>
@@ -145,22 +145,23 @@ function Page({
           {all ? (
             <p>{tr('Your club is live. Send the invite and get a match in.')}</p>
           ) : (
-            <section className="su-cloud" aria-label={tr('With us')}>
-              <h2>{tr('The easy way')}</h2>
-              <p>{tr('Give us a squad name and a nickname, then invite your mates.')}</p>
-              <StartFree />
-              <p className="rw-fine">{terms.short()}</p>
-            </section>
+            <>
+              <p>
+                {tr(
+                  'Same app, free for good. It’s four steps for one of you, then it’s yours to look after.',
+                )}
+              </p>
+              <a className="su-cloud" href="#hosting">
+                <span>
+                  <b>{tr('Rather just play? We’ll run it for you.')}</b> {terms.short()}
+                </span>
+                <ArrowRight size={24} aria-hidden="true" />
+              </a>
+            </>
           )}
         </div>
         <div className="su-court" ref={slot} aria-hidden="true" />
-        <section className="su-work" aria-labelledby={id + 'own'}>
-          <h2 id={id + 'own'}>{tr('Run it yourself')}</h2>
-          <p>
-            {tr(
-              'Same app, free for good. It’s four steps for one of you, then it’s yours to look after.',
-            )}
-          </p>
+        <div className="su-work">
           <nav className="su-ways" aria-label={tr('Where will it live?')}>
             <a href={HOME.github} aria-current={way === 'github' ? 'page' : undefined}>
               <GitHubMark />
@@ -213,7 +214,8 @@ function Page({
             ))}
           </ol>
           <Extras way={way} />
-        </section>
+          <Comparison />
+        </div>
       </main>
     </div>
   )

@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react'
-import { cloudSite } from '../../../shared/source'
+import { useCallback, useEffect, useState } from 'react'
 import { tr } from '../../language'
 import { sitePrefix } from '../../edition'
-import { hostedLink } from '../../siteSamples'
 import { playApp } from '../apps/play'
 import { foursome, rally, SPOT, whirl } from '../court'
 import { useLive } from '../director'
 import { capitals } from '../features/words'
 import { CHALK, LIME, useRun, useWorld } from '../kit'
 import { label, pairLabel, type Name, type Pair } from '../league'
+import { useStartLink } from '../squad'
 import type { Places } from '../world/types'
+import { NameSquad } from './NameSquad'
 import { Scene } from './Scene'
 
 const US: Pair = ['maya', 'ruby']
@@ -30,10 +30,10 @@ const news = (beat: number) =>
     tr('6–4. {0} goes top.', label('maya')),
   ][beat]
 
-export function PlayApp({ soft = true }: { soft?: boolean }) {
+export function PlayApp({ className = 'rw-btn soft' }: { className?: string }) {
   return (
     <a
-      className={'rw-btn' + (soft ? ' soft' : '')}
+      className={className}
       href="#apps"
       onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
@@ -47,11 +47,7 @@ export function PlayApp({ soft = true }: { soft?: boolean }) {
 }
 export function StartFree({ className = '' }: { className?: string }) {
   return (
-    <a
-      className={'rw-btn new-squad ' + className}
-      href={hostedLink(cloudSite, 'create')}
-      rel="noreferrer"
-    >
+    <a className={'rw-btn new-squad ' + className} href={useStartLink()} rel="noreferrer">
       {tr('Start free')}
     </a>
   )
@@ -62,8 +58,18 @@ export function Hero() {
   const world = useWorld()
   const run = useRun()
   const [beat, setBeat] = useState(0)
+  /** Someone is naming their squad, so it's their court now. */
+  const [named, setNamed] = useState(false)
+  const take = useCallback(
+    (on: boolean) => {
+      // At once: another step of the show would put its players on top of the name.
+      if (on) run.stop()
+      setNamed(on)
+    },
+    [run],
+  )
   useEffect(() => {
-    if (!live) return
+    if (!live || named) return
     if (world.still) {
       world.stand(foursome(US, THEM))
       world.paint('6', '4', LIME, CHALK)
@@ -118,7 +124,7 @@ export function Hero() {
     }
     run.later(night, 0)
     return run.stop
-  }, [live, world, run])
+  }, [live, named, world, run])
   return (
     <Scene id="top" className="rw-hero">
       <div className="rw-copy">
@@ -126,17 +132,17 @@ export function Hero() {
           <span>{tr('Your own')}</span> <span>{tr('padel league.')}</span>
         </h1>
         <p>{tr('The app that gets your mates on court, draws the teams and keeps score.')}</p>
-        <div className="rw-row">
-          <StartFree />
-          <PlayApp />
-        </div>
+        <NameSquad live={live} taken={take} />
+        <PlayApp className="rw-link" />
       </div>
-      <p className="rw-news" aria-hidden="true">
-        <span key={beat}>
-          <img src={sitePrefix + '/racket-on-dark.svg'} alt="" />
-          {news(beat)}
-        </span>
-      </p>
+      {!named && (
+        <p className="rw-news" aria-hidden="true">
+          <span key={beat}>
+            <img src={sitePrefix + '/racket-on-dark.svg'} alt="" />
+            {news(beat)}
+          </span>
+        </p>
+      )}
     </Scene>
   )
 }
