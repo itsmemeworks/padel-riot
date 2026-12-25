@@ -680,11 +680,17 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                       </button>
                     ))}
                     <button className="plain" onClick={() => go('receipts/' + m.id)}>
-                      {phrase('View pick records · {0}', m.records.length)}
+                      {tr('Pick history')} · {m.records.length}
                     </button>
                   </MatchFold>
                 )}
 
+                {!m.records.length && (
+                  <button className="btn soft" onClick={() => go('receipts/' + m.id)}>
+                    <Lock />
+                    {tr('Pick history')}
+                  </button>
+                )}
                 {m.score && <Review m={m} />}
                 {!m.score && full && m.paired && <Teams m={m} />}
                 {!m.score && !full && <RotationBox m={m} />}
@@ -806,7 +812,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                 </button>
                 {m.records.length > 0 && (
                   <button className="plain" onClick={() => go('receipts/' + m.id)}>
-                    {phrase('View pick records · {0}', m.records.length)}
+                    {tr('Pick history')} · {m.records.length}
                   </button>
                 )}
               </div>

@@ -165,3 +165,29 @@ it('Day and Night both keep the players and team button clear of navigation', as
     }
   })
 })
+it('pick history has a link for each signed record, a download and no way to redraw', async ({
+  page,
+}) => {
+  await selection(page, 5, async ({ path, locked, operations }) => {
+    const history = path.replace('/match/', '/receipts/')
+    await page.goto(history)
+    await expect(page.locator('.pick-log h1')).toHaveText('Nothing picked yet.')
+    await locked()
+    await page.reload()
+    await page.getByRole('button', { name: 'Record', exact: true }).click()
+    await expect(page).toHaveURL(/\/receipts\/[^/]+\/[^/]+$/)
+    await expect(page.locator('.pick-sign')).toContainText('Nothing’s been changed since.')
+    await expect(page.locator('.pick-facts')).toContainText('Who pressed it')
+    await expect(page.locator('.pick-facts')).toContainText('Reserves')
+    await expect(page.locator('.pick-entry .pick-run')).toHaveCount(5)
+    await page.getByRole('button', { name: 'Watch it back' }).click()
+    await expect(page.locator('dialog.stage-draw')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('dialog.stage-draw')).toHaveCount(0)
+    await page.goBack()
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Download the records' }).click()
+    expect((await download).suggestedFilename()).toEqual('pick-records.json')
+    expect(operations.filter((a) => ['pair', 'lock'].includes(a.type))).toEqual([])
+  })
+})

@@ -374,7 +374,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (m) return <Match key={m.id} m={m} tab="chat" review={sub} />
       break
     case 'receipts':
-      if (m) return <AuditTrail m={m} />
+      if (m) return <AuditTrail m={m} detail={sub} />
       break
     case 'edit':
       if (m) return <BookingPage m={m} />
