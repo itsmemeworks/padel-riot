@@ -332,7 +332,6 @@
   "Won the decider? Send proof.": "Vann ni avgörande set? Skicka bevis.",
   "Race to the top.": "Kampen om toppen.",
   "One more for the cup.": "En till för pokalen.",
-  "Start free": "Börja gratis",
   "Yours!": "Din!",
   "Your name here": "Ert namn här",
   "Two courts for eight": "Två banor för åtta",
@@ -537,5 +536,7 @@
   "Or host it yourself": "Eller hosta själv",
   "Everything’s included.": "Allt ingår.",
   "Let us run it": "Låt oss sköta det",
-  "Rather just play? We’ll run it for you.": "Vill du bara spela? Vi sköter resten."
+  "Rather just play? We’ll run it for you.": "Vill du bara spela? Vi sköter resten.",
+  "Sign in": "Logga in",
+  "Any court, any app": "Alla banor, alla appar"
 }

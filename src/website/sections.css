@@ -315,10 +315,13 @@
   font-size: 15px;
 }
 .rw-foot-links nav {
+  margin-left: auto;
+}
+.rw-foot-links nav div {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0 22px;
-  margin-left: auto;
 }
 .rw-foot-links nav a {
   display: inline-flex;
@@ -414,6 +417,9 @@
   }
   .rw-foot-links nav {
     margin-left: 0;
+  }
+  .rw-foot-links nav div {
+    justify-content: flex-start;
   }
 }
 @media (max-width: 720px) {

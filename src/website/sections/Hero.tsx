@@ -45,13 +45,14 @@ export function PlayApp({ soft = true }: { soft?: boolean }) {
   )
 }
 /** Every one of these leads to naming your squad, which is where Cloud takes over. */
-export function StartFree({ className = '' }: { className?: string }) {
+export function StartFree({ className = '', picked }: { className?: string; picked?: () => void }) {
   return (
     <a
       className={'rw-btn new-squad ' + className}
       href="#hosting"
       onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        picked?.()
         // Already there: the page has nowhere to go, so go to the field.
         if (askForName()) event.preventDefault()
       }}

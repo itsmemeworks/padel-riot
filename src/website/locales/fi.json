@@ -332,7 +332,6 @@
   "Won the decider? Send proof.": "Ratkaisuerä teille? Todisteet tänne.",
   "Race to the top.": "Kisa kärkipaikasta.",
   "One more for the cup.": "Vielä yksi ja pokaali.",
-  "Start free": "Aloita maksutta",
   "Yours!": "Sun!",
   "Your name here": "Teidän nimi tähän",
   "Two courts for eight": "Kaksi kenttää kahdeksalle",
@@ -537,5 +536,7 @@
   "Or host it yourself": "Tai isännöi itse",
   "Everything’s included.": "Kaikki sisältyy.",
   "Let us run it": "Me hoidamme sen",
-  "Rather just play? We’ll run it for you.": "Haluatko vain pelata? Me hoidamme loput."
+  "Rather just play? We’ll run it for you.": "Haluatko vain pelata? Me hoidamme loput.",
+  "Sign in": "Kirjaudu",
+  "Any court, any app": "Joka kenttä, joka äppi"
 }

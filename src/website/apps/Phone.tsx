@@ -119,6 +119,7 @@ export function Phone({
   full = false,
   camera,
   onClose,
+  start,
 }: {
   evening: Evening
   send: Dispatch<Action>
@@ -126,6 +127,7 @@ export function Phone({
   full?: boolean
   camera: PhoneCamera
   onClose?: () => void
+  start?: () => void
 }) {
   const stage = useStage()
   const root = useRef<HTMLDivElement>(null)
@@ -178,8 +180,8 @@ export function Phone({
   }, [key])
 
   const value = useMemo<PhoneValue>(
-    () => ({ world, live, full, evening, send, shoot, setLook, announce, watch }),
-    [world, live, full, evening, send, shoot, watch],
+    () => ({ world, live, full, start, evening, send, shoot, setLook, announce, watch }),
+    [world, live, full, start, evening, send, shoot, watch],
   )
   const dark = isDark(look)
   const { banner } = evening

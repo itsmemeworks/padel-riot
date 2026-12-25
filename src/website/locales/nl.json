@@ -332,7 +332,6 @@
   "Won the decider? Send proof.": "Derde set gewonnen? Stuur bewijs.",
   "Race to the top.": "Race naar de top.",
   "One more for the cup.": "Nog eentje voor de beker.",
-  "Start free": "Start gratis",
   "Yours!": "Jij!",
   "Your name here": "Jouw naam hier",
   "Two courts for eight": "Twee banen voor acht",
@@ -537,5 +536,7 @@
   "Or host it yourself": "Of host hem zelf",
   "Everything’s included.": "Alles zit erin.",
   "Let us run it": "Laat ons het doen",
-  "Rather just play? We’ll run it for you.": "Liever gewoon spelen? Wij regelen de rest."
+  "Rather just play? We’ll run it for you.": "Liever gewoon spelen? Wij regelen de rest.",
+  "Sign in": "Inloggen",
+  "Any court, any app": "Elke baan, elke app"
 }

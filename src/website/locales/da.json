@@ -332,7 +332,6 @@
   "Won the decider? Send proof.": "Vandt I sidste sæt? Send bevis.",
   "Race to the top.": "Kampen om toppen.",
   "One more for the cup.": "Én mere for pokalen.",
-  "Start free": "Start gratis",
   "Yours!": "Din!",
   "Your name here": "Jeres navn her",
   "Two courts for eight": "To baner til otte",
@@ -537,5 +536,7 @@
   "Or host it yourself": "Eller host selv",
   "Everything’s included.": "Det hele er med.",
   "Let us run it": "Lad os klare det",
-  "Rather just play? We’ll run it for you.": "Vil du bare spille? Vi klarer resten."
+  "Rather just play? We’ll run it for you.": "Vil du bare spille? Vi klarer resten.",
+  "Sign in": "Log ind",
+  "Any court, any app": "Alle baner, alle apps"
 }

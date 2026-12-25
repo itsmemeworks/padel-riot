@@ -1,30 +1,26 @@
 import { Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { cloudSite, upstream } from '../../shared/source'
+import { cloudSite } from '../../shared/source'
 import { sitePrefix } from '../edition'
-import { GitHubMark } from '../GitHubMark'
 import { LanguagePicker, tr } from '../language'
 import { hostedLink } from '../siteSamples'
 import { useShown, useSolid } from './director'
 import { SCENES } from './scenes'
 import { StartFree } from './sections/Hero'
 
+/** What it does comes first. How it came about can wait. */
 const links = () => [
-  ['#why', tr('Why we made it')],
+  ['#find-time', tr('How it works')],
   ['#apps', tr('The apps')],
   ['#stats', tr('Stats')],
+  ['#why', tr('Why we made it')],
   ['#faq', tr('Questions')],
 ]
 
-const GitHub = () => (
-  <a className="rw-tool" href={upstream} target="_blank" rel="noreferrer" aria-label="GitHub">
-    <GitHubMark />
-    <span aria-hidden="true">GitHub</span>
-  </a>
-)
-const OpenApp = () => (
+/** For people who already have a squad. */
+const SignIn = () => (
   <a className="rw-enter app-link" href={hostedLink(cloudSite, 'app')} rel="noreferrer">
-    {tr('Open app')}
+    {tr('Sign in')}
   </a>
 )
 
@@ -70,8 +66,8 @@ function SmallMenu({ initiallyOpen }: { initiallyOpen: boolean }) {
         </nav>
         <div className="rw-menu-tools">
           <LanguagePicker full />
-          <GitHub />
-          <OpenApp />
+          <SignIn />
+          <StartFree picked={() => setOpen(false)} />
         </div>
       </div>
     </details>
@@ -105,8 +101,7 @@ export function Header({ menuOpen }: { menuOpen: boolean }) {
         </nav>
         <div className="rw-head-tools">
           <LanguagePicker />
-          <GitHub />
-          <OpenApp />
+          <SignIn />
         </div>
         <StartFree className="rw-start" />
         <SmallMenu initiallyOpen={menuOpen} />

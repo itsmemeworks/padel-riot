@@ -37,9 +37,14 @@ export const questions = (): [string, ReactNode][] => [
   ],
   [
     tr('Which version should I pick?'),
-    tr(
-      'Start with us. It’s free for a month and there’s nothing to set up. If someone in your group already looks after a server, they can run it for nothing. It’s the same app.',
-    ),
+    <>
+      {tr(
+        'Start with us. It’s free for a month and there’s nothing to set up. If someone in your group already looks after a server, they can run it for nothing. It’s the same app.',
+      )}{' '}
+      <a className="rw-link" href="#hosting">
+        {tr('Start free')}
+      </a>
+    </>,
   ],
   [
     tr('Is running it yourself really free?'),
@@ -110,27 +115,33 @@ function Footer() {
         <img src={sitePrefix + '/wordmark-line-on-dark.svg'} width="150" alt="" loading="lazy" />
       </a>
       <nav aria-label={tr('More')}>
-        <a href="#demo">{tr('Try the full demo')}</a>
-        <a href="#faq">{tr('FAQs')}</a>
-        <a href="#hosting">{tr('Pricing')}</a>
-        <a href="#install">{tr('Self-host')}</a>
-        <a href="#picks">{tr('Prediction league')}</a>
-        <a href="#targets">{tr('Badges')}</a>
-        <a href={cloudSite + 'about.html' + languageQuery()} rel="noreferrer">
-          {tr('Privacy')}
-        </a>
-        <a href={cloudSite + 'about.html' + languageQuery() + '#contact'} rel="noreferrer">
-          {tr('Contact')}
-        </a>
-        <a href="#demo/admin">{tr('Try admin')}</a>
-        <a href={upstream + '/blob/main/CONTRIBUTING.md'} target="_blank" rel="noreferrer">
-          {tr('Contribute')}
-        </a>
-        {sourceUrl && (
-          <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
-            {tr('Source code')}
+        <div>
+          <a href="#find-time">{tr('How it works')}</a>
+          <a href="#apps">{tr('The apps')}</a>
+          <a href="#stats">{tr('Stats')}</a>
+          <a href="#why">{tr('Why we made it')}</a>
+          <a href="#faq">{tr('FAQs')}</a>
+          <a href="#hosting">{tr('Pricing')}</a>
+          <a href="#demo">{tr('Try the full demo')}</a>
+          <a href="#demo/admin">{tr('Try admin')}</a>
+        </div>
+        <div>
+          <a href="#install">{tr('Self-host')}</a>
+          {sourceUrl && (
+            <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+              {tr('Source code')}
+            </a>
+          )}
+          <a href={upstream + '/blob/main/CONTRIBUTING.md'} target="_blank" rel="noreferrer">
+            {tr('Contribute')}
           </a>
-        )}
+          <a href={cloudSite + 'about.html' + languageQuery()} rel="noreferrer">
+            {tr('Privacy')}
+          </a>
+          <a href={cloudSite + 'about.html' + languageQuery() + '#contact'} rel="noreferrer">
+            {tr('Contact')}
+          </a>
+        </div>
       </nav>
       <p>{tr('Sample players, scores and courts. The excuses are real.')}</p>
     </footer>

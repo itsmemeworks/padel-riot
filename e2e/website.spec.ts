@@ -115,11 +115,26 @@ test('the public website keeps the demo local and opens the right project and in
   if (small) await menu.click()
   // The links live in the bar or in the menu, whichever has room for them.
   const links = small ? nav.locator('.rw-menu') : nav
-  await expect(links.getByRole('link', { name: 'GitHub' }).first()).toHaveAttribute('href', upstream)
-  await expect(links.getByRole('link', { name: 'Open app' }).first()).toHaveAttribute(
+  await expect(links.getByRole('link', { name: 'Sign in' }).first()).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/',
   )
+  await expect(links.getByRole('link', { name: 'How it works' }).first()).toHaveAttribute(
+    'href',
+    '#find-time',
+  )
+  // The code is for people who go looking for it.
+  await expect(nav.locator(`a[href^="${upstream}"]`)).toHaveCount(0)
+  await expect(
+    page.locator('.rw-foot-links').getByRole('link', { name: 'Source code' }),
+  ).toHaveAttribute('href', upstream)
+  // Something on the page leads to every part of it.
+  const missed = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('main [data-scene]')]
+      .map((scene) => '#' + scene.dataset.scene)
+      .filter((to) => !document.querySelector(`:is(.public-nav, main) a[href="${to}"]`)),
+  )
+  expect(missed).toEqual([])
   // The price is on the page and in the footer. The bar at the top is for the app.
   await expect(nav.getByRole('link', { name: 'Pricing', includeHidden: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^Sound/ })).toHaveCount(0)
@@ -505,6 +520,11 @@ test('Spanish previews work without JavaScript and the playable demo only loads 
   await page.locator('.rw-foot-links a[href="#demo"]').click()
   await expect(page.getByRole('heading', { name: /Jugamos, Maya/ })).toBeVisible()
   expect(modules.some((v) => v.includes('/Demo-'))).toBe(true)
+  // The demo is a way in too, not only a way back.
+  await expect(page.getByRole('link', { name: 'Salir' })).toHaveAttribute('href', '#top')
+  await page.getByRole('banner').getByRole('link', { name: 'Empezar gratis' }).click()
+  await expect(page).toHaveURL(website + 'es/#hosting')
+  await expect(page.getByLabel('Nombre del grupo')).toBeInViewport()
   expect(errors).toEqual([])
 })
 
@@ -678,6 +698,9 @@ test('Maya’s phone runs a match night, full screen on a real one, and Back clo
   }).toPass()
   await tell.click()
   await expect(title).toHaveText('Sent')
+  // The bar is out of sight in full screen, so the way in comes at the end of the night.
+  const start = app.getByRole('button', { name: 'Start free' })
+  await expect(start).toHaveCount(phone ? 1 : 0)
   // Five tabs, and each one goes somewhere.
   const tabs = app.getByRole('navigation').getByRole('button')
   await expect(tabs).toHaveText(['Home', 'Matches', 'Cup', 'Stats', 'Squad'])

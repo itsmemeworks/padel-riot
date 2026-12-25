@@ -42,6 +42,8 @@ export type Phone = {
   live: boolean
   /** The full-screen app rather than the phone on the page. */
   full: boolean
+  /** Leave the full-screen app to name a squad. */
+  start?: () => void
   evening: Evening
   send: Dispatch<Action>
   shoot(shot: Shot): void

@@ -236,9 +236,6 @@ function DemoInvitation({ show }: { show: boolean }) {
       >
         {tr('Start my squad · first month free')}
       </a>
-      <a className="plain" href="#install">
-        {tr('Self-host')}
-      </a>
       <button className="plain" onClick={() => hide(true)}>
         {tr('Play on')}
       </button>
@@ -693,11 +690,16 @@ export default function Club(props: ClubProps) {
                 <SquadMark label={g.name} style={g.style} href={'#' + base} />
                 <TabBar section={section} />
                 <div className="head-tools">
-                  {demo && (
-                    <a href={liveEntry} className="live-pill demo">
-                      {tr('Exit demo')}
-                    </a>
-                  )}
+                  {demo &&
+                    (showcase ? (
+                      <a href="#hosting" className="btn primary compact demo-start">
+                        {tr('Start free')}
+                      </a>
+                    ) : (
+                      <a href={liveEntry} className="live-pill demo">
+                        {tr('Exit demo')}
+                      </a>
+                    ))}
                   {status === 'offline' && (
                     <span className="live-pill offline">
                       <WifiOff size={14} />
@@ -732,7 +734,7 @@ export default function Club(props: ClubProps) {
                     <b>{tr('Demo')}</b>
                     <span className="wide-only"> {tr('· Only on this device')}</span>
                   </span>
-                  <a href={liveEntry} className="demo-back">
+                  <a href={liveEntry} className={'demo-back' + (showcase ? ' always' : '')}>
                     {tr('Exit demo')}
                   </a>
                   <ThemeSwitch />
@@ -755,9 +757,11 @@ export default function Club(props: ClubProps) {
                     <RotateCcw />
                     <span>{tr('Reset')}</span>
                   </button>
-                  <a href="#top" className="plain wide-only">
-                    {tr('Back to site')}
-                  </a>
+                  {!showcase && (
+                    <a href="#top" className="plain wide-only">
+                      {tr('Back to site')}
+                    </a>
+                  )}
                 </div>
               )}
               {demo && (

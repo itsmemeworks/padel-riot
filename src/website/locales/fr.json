@@ -332,7 +332,6 @@
   "Won the decider? Send proof.": "Troisième set gagné ? Prouve-le.",
   "Race to the top.": "Course au sommet.",
   "One more for the cup.": "Encore un pour la Coupe.",
-  "Start free": "Commencer gratis",
   "Yours!": "À toi !",
   "Your name here": "Ton nom ici",
   "Two courts for eight": "Deux terrains à huit",
@@ -537,5 +536,7 @@
   "Or host it yourself": "Ou héberge-la toi-même",
   "Everything’s included.": "Tout est inclus.",
   "Let us run it": "On s’en occupe",
-  "Rather just play? We’ll run it for you.": "Tu veux juste jouer ? On s’occupe du reste."
+  "Rather just play? We’ll run it for you.": "Tu veux juste jouer ? On s’occupe du reste.",
+  "Sign in": "Connexion",
+  "Any court, any app": "Tout terrain, toute appli"
 }
