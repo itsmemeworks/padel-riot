@@ -82,13 +82,11 @@ test('going back after a correction keeps the edited result until the player agr
   page,
 }) => {
   await page.goto('/#demo/history')
-  await page
-    .locator('input[accept*="csv"]')
-    .setInputFiles({
-      name: 'games.csv',
-      mimeType: 'text/csv',
-      buffer: Buffer.from([header, row.replace('Ruby', 'Ruy')].join('\n')),
-    })
+  await page.locator('input[accept*="csv"]').setInputFiles({
+    name: 'games.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from([header, row.replace('Ruby', 'Ruy')].join('\n')),
+  })
   await page.getByRole('button', { name: 'It’s Ruby' }).click()
   await page.locator('.ask-cap .return').click()
   await page.getByRole('button', { name: 'Keep editing' }).click()

@@ -59,14 +59,15 @@ export function ReplyStep({ children }: { children: ReactNode }) {
   const { g, me, demo, board } = useClub()
   const [day, open] = useState<string>()
   function responded(yes: boolean, date: string) {
-    if (!yes || demo || !firstOnDevice() || g.games.some((m) => m.answers[me] === true)) return
+    if (standalone || !yes || demo || !firstOnDevice() || g.games.some((m) => m.answers[me] === true))
+      return
     remember()
     open(date)
   }
   return (
     <Responded.Provider value={responded}>
       {children}
-      {day && <FirstYes day={day} alerts={canAsk(board)} close={() => open(undefined)} />}
+      {!standalone && day && <FirstYes day={day} alerts={canAsk(board)} close={() => open(undefined)} />}
     </Responded.Provider>
   )
 }
