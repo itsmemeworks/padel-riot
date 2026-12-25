@@ -111,6 +111,7 @@ test('a mobile player sees the same result and the same single-use receipt as a 
   const c = onPhone('p0')
   assert.equal(c.finish?.id, m.id)
   assert.equal(c.finish?.result, 'W')
+  assert.deepEqual(c.finish?.slide, finishStats(g, m, 'p0', at + 12 * HOUR).slide)
   assert.deepEqual(c.finish?.sets, ['6–2', '6–4'])
   assert.deepEqual(c.finish?.sides, [m.slots.slice(0, 2), m.slots.slice(2)])
   assert.ok(c.matches.some((row) => row.id === m.id))
@@ -144,4 +145,109 @@ test('one catch-up claims all older results for just this player, with late conf
   assert.equal(change(g, me, { ...claim, game: two.id, round: two.review!.at }, now).unchanged, true)
   assert.ok(boardFor(g, other, now).pendingResults?.includes(two.id))
   assert.equal(nextFinish(g, me, now + 24 * HOUR)?.id, later.id)
+})
+
+test('the animated rows compare the all-time league immediately before and after this fixture', () => {
+  const { g, m } = posted()
+  const other = m.slots[2]
+  const prev = [-3, -2, -1].map((n) => ({
+    ...m,
+    id: 'before' + n,
+    starts: m.starts + n * HOUR,
+    review: undefined,
+  }))
+  const later = {
+    ...prev[0],
+    id: 'later',
+    starts: m.starts + 3 * HOUR,
+    score: {
+      ...score,
+      sets: [
+        [0, 6],
+        [0, 6],
+      ] as [number, number][],
+    },
+  }
+  g.games = [m, later, ...prev]
+  const now = at + 12 * HOUR
+  const win = finishStats(g, m, m.slots[0], now).slide
+  assert.equal(win.streak, 4)
+  assert.equal(win.previous, 3)
+  assert.equal(win.best, 4)
+  assert.ok(win.rows.every((x) => x.from === x.to))
+  assert.equal(win.rows.length, 4)
+  assert.ok(win.rows.every((x) => x.before === x.after))
+  assert.deepEqual(win.games, [12, 6])
+  const loss = finishStats(g, m, other, now).slide
+  assert.equal(loss.streak, -4)
+  assert.deepEqual(loss.games, [6, 12])
+  assert.equal(loss.wonSets, 0)
+  assert.equal(loss.fromCup, false)
+})
+
+test('a debut has no invented previous position and a draw ends the run without a Cup claim', () => {
+  const { g, m } = posted()
+  const now = at + 12 * HOUR
+  g.games = [m]
+  const lone = finishStats(g, m, m.slots[0], now).slide
+  assert.ok(lone.rows.every((x) => !x.from && x.before === null))
+  const tied = {
+    ...m,
+    starts: m.starts + HOUR,
+    id: 'level',
+    review: undefined,
+    score: {
+      ...score,
+      sets: [
+        [6, 1],
+        [1, 6],
+      ] as [number, number][],
+    },
+  }
+  g.games.push(tied)
+  const d = finishStats(g, tied, m.slots[0], now)
+  assert.equal(d.result, 'D')
+  assert.equal(d.slide.previous, 1)
+  assert.equal(d.slide.streak, 0)
+  assert.equal(d.slide.fromCup, false)
+  assert.equal(d.slide.wonSets, 1)
+  assert.ok(d.slide.rows.every((x) => x.after === 50 || x.after === 0))
+})
+
+test('decider points stay off the comparison of games between the two pairs', () => {
+  const { g, m } = posted()
+  m.score = {
+    sets: [
+      [6, 4],
+      [3, 6],
+      [8, 10],
+    ],
+    timed: false,
+    tiebreak: true,
+  }
+  const story = finishStats(g, m, m.slots[0], at + 12 * HOUR)
+  assert.deepEqual(story.slide.games, [9, 10])
+  assert.equal(story.slide.wonSets, 1)
+  assert.equal(story.result, 'L')
+})
+
+test('a loss highlights only a real head-to-head lead that survived the result', () => {
+  const { g, m } = posted()
+  const now = at + 12 * HOUR
+  const who = m.slots[2]
+  const win = {
+    ...m,
+    review: undefined,
+    score: {
+      ...score,
+      sets: [
+        [1, 6],
+        [1, 6],
+      ] as [number, number][],
+    },
+  }
+  g.games = [m, { ...win, id: 'a', starts: m.starts - HOUR }]
+  assert.equal(finishStats(g, m, who, now).slide.lead, undefined)
+  g.games.push({ ...win, id: 'b', starts: m.starts - 2 * HOUR })
+  assert.deepEqual(finishStats(g, m, who, now).slide.lead, { id: m.slots[0], wins: 2, losses: 1 })
 })
