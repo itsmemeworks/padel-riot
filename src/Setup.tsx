@@ -42,7 +42,7 @@ type ClubCard = {
   settings: Preferences
   photo?: string
 }
-type PracticeProps = { demo?: boolean; demoExit?: '#install' }
+type PracticeProps = { demo?: boolean; demoExit?: '#install' | '#install/cloudflare' }
 type StepProps = PracticeProps & { club: ClubCard }
 const stages = () => [tr('Squad'), shortLabel('Recovery'), tr('Invite')]
 
@@ -759,7 +759,7 @@ export function InvitesStep({
     </SetupFrame>
   )
 }
-export function SetupDemo({ exit }: { exit?: '#install' }) {
+export function SetupDemo({ exit }: { exit?: '#install' | '#install/cloudflare' }) {
   const [club, create] = useState<ClubCard>(),
     [invites, start] = useState(false),
     [sample, send] = useState(false),

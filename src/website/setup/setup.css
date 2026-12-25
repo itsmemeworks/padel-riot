@@ -1,0 +1,525 @@
+/* Running it yourself: two ways, four steps, and a court that fills up. */
+.su {
+  min-height: 100svh;
+}
+.su .rw-stage {
+  background: var(--sky);
+}
+.su main {
+  display: grid;
+  grid-template-columns: minmax(0, min(600px, 48vw)) minmax(0, 1fr);
+  grid-template-areas:
+    'intro court'
+    'work court';
+  grid-template-rows: auto 1fr;
+  column-gap: 3vw;
+  padding: 118px var(--edge) 48px;
+}
+.su-intro {
+  grid-area: intro;
+  display: grid;
+  gap: 16px;
+}
+.su-intro .rw-title {
+  font-size: clamp(48px, min(6vw, 10vh), 92px);
+}
+.su-intro > p {
+  max-width: 30em;
+  font-size: 20px;
+  text-wrap: pretty;
+}
+/* The gap the court stands in. */
+.su-court {
+  grid-area: court;
+  position: sticky;
+  top: 96px;
+  height: calc(100svh - 120px);
+  margin-right: calc(var(--edge) * -0.6);
+}
+.su-work {
+  grid-area: work;
+  padding-top: 44px;
+}
+.su-work > p {
+  max-width: 34em;
+  margin-top: 6px;
+  text-wrap: pretty;
+}
+
+/* ---------- the header */
+.su .rw-bar {
+  gap: 10px;
+}
+.su-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Most people should stop here, so it's the loudest thing on the page. */
+.su-cloud {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 24px;
+  margin-top: 6px;
+  padding: 24px 26px;
+  border-radius: 30px;
+  background: var(--lime);
+}
+.su .su-cloud h2,
+.su .su-work > h2 {
+  font-size: 34px;
+}
+.su-cloud p {
+  grid-column: 1;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.su-cloud .rw-fine {
+  font-size: 15px;
+}
+.su .su-cloud .rw-btn {
+  grid-area: 1 / 2 / 4;
+  min-height: 66px;
+  padding-inline: 34px;
+  border-radius: 21px;
+  font-size: 20px;
+}
+
+/* ---------- which way */
+.su-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 18px 0 8px;
+}
+.su-ways a {
+  display: flex;
+  gap: 12px;
+  padding: 15px 16px 16px;
+  border-radius: 22px;
+  background: rgb(245 246 255 / 62%);
+  font-size: 15.5px;
+  line-height: 1.3;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    transform 0.3s var(--spring);
+}
+.su-ways svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.su-ways b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.su-ways a[aria-current] {
+  background: var(--night);
+  color: var(--chalk);
+}
+.su-ways a[aria-current] :is(b, svg) {
+  color: var(--lime);
+}
+.su-ways a:active {
+  transform: scale(0.97);
+}
+
+/* ---------- the steps */
+.su-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.su-steps > li {
+  border-radius: 24px;
+  background: rgb(245 246 255 / 62%);
+  transition: background-color 0.25s;
+}
+.su-steps > li[data-open] {
+  background: var(--night);
+  color: var(--chalk);
+}
+.su .su-steps h2 {
+  font: inherit;
+  text-transform: none;
+}
+.su-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 9px 18px 9px 11px;
+  border-radius: 24px;
+  scroll-margin: 90px 0 40svh;
+  color: inherit;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: left;
+}
+.su-head small {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.su-seat {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--night);
+  color: var(--chalk);
+  font: 400 22px/1 var(--title);
+}
+[data-open] .su-seat {
+  background: var(--lime);
+  color: var(--night);
+}
+.su-seat .rw-face {
+  animation: su-seat 0.45s var(--spring);
+}
+.su-seat svg {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  box-sizing: content-box;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--night);
+}
+@keyframes su-seat {
+  from {
+    transform: translateY(-26px) scale(0.5);
+  }
+}
+.su-body {
+  display: grid;
+  gap: 16px;
+  padding: 4px 20px 20px 69px;
+  animation: su-body 0.3s ease-out;
+}
+@keyframes su-body {
+  from {
+    opacity: 0;
+  }
+}
+.su-body ul {
+  display: grid;
+  gap: 9px;
+  padding: 0;
+  list-style: none;
+}
+.su-body ul li {
+  position: relative;
+  padding-left: 22px;
+  line-height: 1.4;
+}
+/* A ball for every bullet. */
+.su-body ul li::before {
+  content: '';
+  position: absolute;
+  top: 0.42em;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+.su .su-body .rw-btn {
+  justify-self: start;
+  min-height: 52px;
+  background: var(--lime);
+  color: var(--night);
+}
+.su .su-body .rw-btn.soft {
+  background: #35408a;
+  color: var(--chalk);
+}
+.su-told {
+  color: var(--lime);
+  font-size: 16px;
+  font-weight: 700;
+}
+.su-told:empty {
+  display: none;
+}
+
+/* What Cloudflare asks, and what to say. */
+.su-form {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 18px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.su-form > * {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 52px;
+  padding-block: 4px;
+  line-height: 1.3;
+}
+.su-form > :nth-child(n + 3) {
+  border-top: 2px solid var(--raised);
+}
+.su-form dt {
+  margin-right: -18px;
+  padding-right: 18px;
+  color: var(--quiet);
+  font-weight: 600;
+}
+.su-form b {
+  color: var(--lime);
+}
+.su-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 4px 14px;
+  border-radius: 14px;
+  background: #35408a;
+  color: var(--chalk);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.su-commands {
+  position: relative;
+  display: grid;
+  border-radius: 18px;
+  background: var(--deep);
+}
+.su-commands pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 18px;
+  color: var(--chalk);
+  font:
+    500 14.5px/1.7 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.su-commands .su-copy {
+  justify-self: start;
+  margin: 0 10px 10px;
+}
+
+/* The app's own field, in the page's colours. */
+.su .setup-code label,
+.su-address span {
+  font-size: 16px;
+  font-weight: 700;
+}
+.su .setup-code-box :is(input, textarea),
+.su-address input {
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--raised);
+  color: var(--chalk);
+  font-size: 17px;
+}
+.su .setup-code-box :is(input, textarea) {
+  padding: 14px 58px 14px 16px;
+}
+.su .setup-code-box button {
+  top: 50%;
+  right: 5px;
+  bottom: auto;
+  color: var(--chalk);
+  transform: translateY(-50%);
+}
+.su-address {
+  display: grid;
+  gap: 8px;
+}
+.su-address input {
+  padding: 14px 16px;
+}
+.su-address input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+/* ---------- the small print */
+.su-extras {
+  display: grid;
+  gap: 4px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.su-extras > :not(.su-after) {
+  margin-inline: 4px;
+}
+.su-extras > p {
+  margin-block: 18px 8px;
+}
+/* The step that never ends. */
+.su-after {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 16px 18px 16px 22px;
+  border: 2px dashed rgb(12 18 64 / 45%);
+  border-radius: 24px;
+}
+.su-after svg {
+  flex: none;
+  margin-top: 2px;
+}
+.su-after b {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+}
+.su-extras summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.su-extras summary::-webkit-details-marker {
+  display: none;
+}
+.su-extras summary::after {
+  content: '+';
+  font: 400 26px/1 var(--title);
+}
+.su-extras details[open] summary::after {
+  content: '–';
+}
+.su-extras details {
+  border-top: 2px solid rgb(12 18 64 / 22%);
+}
+.su-extras details p {
+  padding-bottom: 14px;
+}
+.su-extras details .rw-link + .rw-link {
+  margin-left: 14px;
+}
+@media (min-width: 901px) and (max-width: 1199px) {
+  .su-cloud {
+    grid-template-columns: 1fr;
+  }
+  .su .su-cloud .rw-btn {
+    grid-area: auto;
+    margin-block: 8px 4px;
+  }
+}
+@media (max-width: 900px) {
+  .su main {
+    display: block;
+    padding-top: 92px;
+  }
+  .su-court {
+    position: static;
+    height: clamp(190px, 31svh, 330px);
+    margin: 6px 0 4px;
+  }
+  .su[data-flat] .su-court {
+    display: none;
+  }
+  .su-intro > p {
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .su-work {
+    max-width: 640px;
+    padding-top: 8px;
+  }
+  .su-back span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .su-back {
+    justify-content: center;
+    width: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .su-ways a {
+    flex-direction: column;
+    gap: 8px;
+    padding: 13px 14px 14px;
+    font-size: 15px;
+  }
+  .su-ways b {
+    font-size: 17px;
+  }
+  .su-body {
+    padding: 4px 14px 16px;
+  }
+  .su .su-body .rw-btn {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .su-form {
+    font-size: 15px;
+  }
+  .su-cloud {
+    grid-template-columns: 1fr;
+    gap: 9px;
+    padding: 20px;
+    border-radius: 26px;
+  }
+  .su-cloud p {
+    font-size: 17px;
+  }
+  .su .su-cloud .rw-btn {
+    grid-area: auto;
+    min-height: 58px;
+    margin-top: 4px;
+  }
+}
+/* The answer goes under the question. */
+@media (max-width: 380px) {
+  .su-form {
+    grid-template-columns: 1fr;
+  }
+  .su-form > * {
+    min-height: 0;
+  }
+  .su-form dt {
+    margin: 0;
+    padding: 10px 0 0;
+  }
+  .su-form dd {
+    padding: 2px 0 10px;
+  }
+  .su-form > dd:nth-child(n) {
+    border-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .su :is(.su-seat .rw-face, .su-body) {
+    animation: none;
+  }
+}

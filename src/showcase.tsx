@@ -3,11 +3,13 @@
 import { Component, lazy, Suspense, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { extendWords, prepareLanguage, tr } from './language'
+import { deployment } from './edition'
 import { renew } from './website/renew'
 import './index.css'
 import { Site } from './website/Site'
 
 const InstallGuide = lazy(async () => ({ default: (await import('./InstallGuide')).InstallGuide }))
+const SelfHost = lazy(async () => ({ default: (await import('./website/setup/SelfHost')).SelfHost }))
 const Demo = lazy(async () => ({ default: (await import('./Demo')).Demo }))
 
 class Preview extends Component<{ children: ReactNode }> {
@@ -58,7 +60,9 @@ void prepareLanguage().then(() => {
               </main>
             }
           >
-            {route === 'install' || route === 'install/practice' ? (
+            {route.startsWith('install') && deployment ? (
+              <SelfHost route={route} />
+            ) : route.startsWith('install') ? (
               <InstallGuide practice={route === 'install/practice'} />
             ) : (
               <Demo path={route.slice(5)} />

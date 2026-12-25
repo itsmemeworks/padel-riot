@@ -1,5 +1,7 @@
 # Run a private Padel Riot host
 
+**Prefer to be walked through it?** [Run it yourself](https://padelriot.app/#install) takes you through these steps one at a time and fills your address in for you.
+
 For a guided install without running a server, use [Cloudflare setup](cloudflare.md). The instructions here cover a Node.js process with a persistent SQLite directory. Use one dedicated hostname and serve the app at its root. You can run separate squads on that host.
 
 **Choose Node.js 24.** This version includes [the SQLite and snapshot APIs](https://nodejs.org/api/sqlite.html) that the host uses. The supported lower branch starts at Node.js 22.19. Node 23 is outside the supported range.

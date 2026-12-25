@@ -410,7 +410,7 @@ Two ways to do it, three steps each. You can practise the whole thing first.
 
 States: [In the browser](https://itsmemeworks.github.io/padel-riot/design/#s/host%2Finstall?state=browser), [On a computer](https://itsmemeworks.github.io/padel-riot/design/#s/host%2Finstall?state=desktop).
 
-**Web.** Hosting.tsx, HostUpdate.tsx and the installer page. The code is made in the browser, shown on press, and never sent anywhere. Warn before leaving if it hasn’t been saved.
+**Web.** Hosting.tsx, HostUpdate.tsx and the installer page. The code is made in the browser, shown on press, and never sent anywhere. Warn before leaving if it hasn’t been saved. The website has its own page for this, at padelriot.app/#install: Cloud first, then four coached steps from GitHub or on Cloudflare. It lives in src/website/setup.
 
 ### Practice run
 

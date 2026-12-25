@@ -47,7 +47,7 @@ const differences = () => [
   [
     tr('Getting started'),
     tr('Name your squad and invite your mates'),
-    tr('Set it up in your own Cloudflare account'),
+    tr('Four steps on your own server or Cloudflare account'),
   ],
   [tr('Updates and backups'), tr('We do them'), tr('You do them')],
   [tr('Help'), tr('Message us in the app'), tr('Ask the community on GitHub')],
@@ -115,7 +115,9 @@ export function Plans() {
           <div>
             <h3>{tr('Run it yourself')}</h3>
             <p>
-              {tr('Deploy one squad in your Cloudflare account. Your data stays there.')}{' '}
+              {tr(
+                'Get it from GitHub for your own server, or put it in your Cloudflare account. Your data stays there.',
+              )}{' '}
               {tr('You manage updates and backups.')}
             </p>
             <p>
@@ -131,14 +133,14 @@ export function Plans() {
             </p>
           </div>
           <div className="rw-row">
-            <a className="rw-btn" href="#install">
+            <a className="rw-btn soft" href={upstream} target="_blank" rel="noreferrer">
+              <GitHubMark /> {tr('View on GitHub')}
+            </a>
+            <a className="rw-btn soft" href="#install/cloudflare">
               <Cloud size={19} aria-hidden="true" /> {tr('Deploy to Cloudflare')}
             </a>
             <a className="rw-btn soft" href="#install/practice">
               <Play size={18} aria-hidden="true" /> {tr('Practise first')}
-            </a>
-            <a className="rw-btn soft" href={upstream} target="_blank" rel="noreferrer">
-              <GitHubMark /> {tr('View on GitHub')}
             </a>
             <a
               className="rw-btn soft"

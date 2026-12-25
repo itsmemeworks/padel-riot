@@ -22,7 +22,7 @@ test('the public website, setup and demo share a language without losing the set
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto(website + '?lang=es-MX#install')
+  await page.goto(website + '?lang=es-MX#install/cloudflare')
   const language = page.locator(selector).first()
   await expect(language).toHaveValue('es')
   await expect(page.locator('html')).toHaveAttribute('lang', /^es/i)
