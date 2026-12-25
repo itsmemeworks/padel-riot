@@ -374,6 +374,13 @@ export function view(
     formWatch: form?.home,
     goal: goals ? nextTarget(goals, pin) : undefined,
     unlocks: goals?.filter((b) => b.earned).map(({ key, art, title }) => ({ key, art, title })),
+    // Only the position and status the squad can see, in the same order as
+    // the web app. Keep the older run field as-is for clients using it on Home.
+    restOrder: rich
+      ? rotation(g, open.find((m) => !m.slots.length && m.starts > now)?.starts).map(
+          ({ id, run, last }) => ({ id, run, rested: !!last }),
+        )
+      : undefined,
     resultSearch: rich ? 1 : undefined,
     results: rich && withResults ? resultIndex(g, now) : undefined,
     season: rich && stats ? season(board, stats.badges) : undefined,

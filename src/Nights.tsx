@@ -519,7 +519,7 @@ function DateBook() {
             {first.kind === 'ask' ? <Proposal p={first.poll} /> : <PollPreview p={first.times} />}
           </aside>
         ))}
-      {path === 'matches/rotation' && <TurnOrder m={first?.kind === 'match' ? first.game : undefined} />}
+      {path === 'matches/rotation' && <TurnOrder />}
     </div>
   )
 }
