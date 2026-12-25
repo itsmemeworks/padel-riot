@@ -192,7 +192,7 @@ export function view(
         )
         pairGuide = {
           chosen: { four: chosen.four, basis: chosen.basis },
-          options: options.map((x) => x.four),
+          options: options.map(({ four, repeats }) => ({ four, repeats })),
           sample,
         }
       }

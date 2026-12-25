@@ -50,6 +50,10 @@ for (const n of [5, 9]) {
       )
       assert.equal(saved.turnGuide, undefined)
       assert.equal(saved.pairGuide?.options.length, 3)
+      assert.deepEqual(
+        saved.pairGuide?.options.map((x) => x.repeats),
+        [0, 0, 0],
+      )
       assert.equal(saved.pairGuide?.chosen.basis.variety, true)
       assert.equal(saved.pairGuide?.sample.length, 4)
       assert.deepEqual(
