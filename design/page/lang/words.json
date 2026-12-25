@@ -85,7 +85,14 @@
     "It counts towards the Cup when the four are picked.": "Cuenta para la Copa cuando se elige a los cuatro.",
     "Past Cups stay as they were. The rest order may change.": "Las Copas anteriores no cambian. Los turnos de descanso pueden cambiar.",
     "{0} matches now, back to {1}.": "Ya hay {0} partidos desde el {1}.",
-    "The court’s booked. You in?": "Pista reservada. ¿Te apuntas?"
+    "The court’s booked. You in?": "Pista reservada. ¿Te apuntas?",
+    "Check who’s in": "Mira quién se apunta",
+    "Only players can change their own replies.": "Cada jugador puede cambiar solo su respuesta.",
+    "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "A cada uno le tocan {0} partidos de Copa. Con estas respuestas no podéis jugar todos el mismo número.",
+    "Cup nights left: {0}": "Noches de Copa por jugar: {0}",
+    "Cup matches out of {0}. Solid dots are played, rings are booked.": "Partidos de Copa de {0}. Puntos llenos para los jugados, aros para los reservados.",
+    "{0} played, {1} booked, {2} left": "{0} jugados, {1} reservados, {2} por reservar",
+    "All Cup places are booked.": "Todas las plazas de Copa están reservadas."
   },
   "it": {
     "Three in. One more.": "Siamo in tre. Ne manca uno.",
@@ -173,7 +180,14 @@
     "It counts towards the Cup when the four are picked.": "Conta per la Coppa quando si scelgono i quattro.",
     "Past Cups stay as they were. The rest order may change.": "Le Coppe passate non cambiano. I turni di riposo potrebbero cambiare.",
     "{0} matches now, back to {1}.": "Ora ci sono {0} partite, dal {1}.",
-    "The court’s booked. You in?": "Campo prenotato. Ci sei?"
+    "The court’s booked. You in?": "Campo prenotato. Ci sei?",
+    "Check who’s in": "Vedi chi c’è",
+    "Only players can change their own replies.": "Ogni giocatore può cambiare solo la propria risposta.",
+    "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Ognuno ha {0} partite di Coppa. Con queste risposte non potete giocare tutti lo stesso numero di partite.",
+    "Cup nights left: {0}": "Serate di Coppa rimaste: {0}",
+    "Cup matches out of {0}. Solid dots are played, rings are booked.": "Partite di Coppa su {0}. I punti pieni sono quelle giocate, i cerchi quelle prenotate.",
+    "{0} played, {1} booked, {2} left": "{0} giocate, {1} prenotate, {2} da prenotare",
+    "All Cup places are booked.": "Tutti i posti di Coppa sono prenotati."
   },
   "fr": {
     "Three in. One more.": "Déjà trois. Il en manque un.",
@@ -261,7 +275,14 @@
     "It counts towards the Cup when the four are picked.": "Le match compte pour la Coupe une fois les quatre choisis.",
     "Past Cups stay as they were. The rest order may change.": "Les Coupes passées ne changent pas. L’ordre des repos peut changer.",
     "{0} matches now, back to {1}.": "Il y a désormais {0} matchs depuis le {1}.",
-    "The court’s booked. You in?": "Piste réservée. Tu viens ?"
+    "The court’s booked. You in?": "Piste réservée. Tu viens ?",
+    "Check who’s in": "Voir qui est partant",
+    "Only players can change their own replies.": "Chaque joueur peut uniquement modifier sa propre réponse.",
+    "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Chacun a droit à {0} matchs de Coupe. Avec ces réponses, impossible de jouer tous autant de matchs.",
+    "Cup nights left: {0}": "Soirées de Coupe restantes : {0}",
+    "Cup matches out of {0}. Solid dots are played, rings are booked.": "Matchs de Coupe sur {0}. Points pleins pour les matchs joués, cercles pour les réservations.",
+    "{0} played, {1} booked, {2} left": "{0} joués, {1} réservés, {2} restants",
+    "All Cup places are booked.": "Toutes les places de la Coupe sont réservées."
   },
   "pt": {
     "Three in. One more.": "Já são três. Falta uma pessoa.",
@@ -349,7 +370,14 @@
     "It counts towards the Cup when the four are picked.": "Conta para a Taça quando os quatro forem escolhidos.",
     "Past Cups stay as they were. The rest order may change.": "As Taças anteriores ficam como estão. A ordem das folgas pode mudar.",
     "{0} matches now, back to {1}.": "Agora são {0} jogos desde {1}.",
-    "The court’s booked. You in?": "Campo reservado. Alinhas?"
+    "The court’s booked. You in?": "Campo reservado. Alinhas?",
+    "Check who’s in": "Vê quem vai",
+    "Only players can change their own replies.": "Cada jogador só pode alterar a sua resposta.",
+    "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "São {0} jogos da Taça para cada um. Com estas respostas, não dá para todos jogarem o mesmo número.",
+    "Cup nights left: {0}": "Noites de Taça por jogar: {0}",
+    "Cup matches out of {0}. Solid dots are played, rings are booked.": "Jogos da Taça em {0}. Pontos cheios para os jogos disputados, anéis para os marcados.",
+    "{0} played, {1} booked, {2} left": "{0} disputados, {1} marcados, {2} por marcar",
+    "All Cup places are booked.": "Todos os lugares da Taça estão marcados."
   },
   "nl": {
     "Three in. One more.": "Drie doen mee. Nog één.",
@@ -437,7 +465,14 @@
     "It counts towards the Cup when the four are picked.": "De wedstrijd telt voor de beker zodra de vier zijn gekozen.",
     "Past Cups stay as they were. The rest order may change.": "Eerdere bekers blijven zoals ze waren. De rustvolgorde kan veranderen.",
     "{0} matches now, back to {1}.": "Nu {0} wedstrijden sinds {1}.",
-    "The court’s booked. You in?": "Baan geboekt. Doe je mee?"
+    "The court’s booked. You in?": "Baan geboekt. Doe je mee?",
+    "Check who’s in": "Kijk wie meedoet",
+    "Only players can change their own replies.": "Iedereen kan alleen zijn eigen antwoord wijzigen.",
+    "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Iedereen speelt {0} bekerwedstrijden. Met deze reacties kan niet iedereen even vaak spelen.",
+    "Cup nights left: {0}": "Bekeravonden over: {0}",
+    "Cup matches out of {0}. Solid dots are played, rings are booked.": "Bekerwedstrijden van de {0}. Stippen zijn gespeeld, ringen zijn geboekt.",
+    "{0} played, {1} booked, {2} left": "{0} gespeeld, {1} geboekt, {2} over",
+    "All Cup places are booked.": "Alle bekerplekken zijn geboekt."
   },
   "de": {
     "Three in. One more.": "Drei sind dabei. Eine Person fehlt.",
@@ -525,7 +560,14 @@
     "It counts towards the Cup when the four are picked.": "Das Spiel zählt für den Pokal, sobald die vier feststehen.",
     "Past Cups stay as they were. The rest order may change.": "Frühere Pokale bleiben unverändert. Die Pausenfolge kann sich ändern.",
     "{0} matches now, back to {1}.": "Jetzt {0} Spiele seit dem {1}.",
-    "The court’s booked. You in?": "Platz gebucht. Bist du dabei?"
+    "The court’s booked. You in?": "Platz gebucht. Bist du dabei?",
+    "Check who’s in": "Wer ist dabei?",
+    "Only players can change their own replies.": "Alle können nur ihre eigene Antwort ändern.",
+    "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Alle spielen {0} Pokalspiele. Mit diesen Zusagen geht es nicht für alle gleich auf.",
+    "Cup nights left: {0}": "Verbleibende Pokalabende: {0}",
+    "Cup matches out of {0}. Solid dots are played, rings are booked.": "Pokalspiele von {0}. Punkte sind gespielt, Ringe gebucht.",
+    "{0} played, {1} booked, {2} left": "{0} gespielt, {1} gebucht, {2} übrig",
+    "All Cup places are booked.": "Alle Pokalplätze sind gebucht."
   },
   "sv": {
     "Three in. One more.": "Tre är med. En till.",
@@ -613,7 +655,14 @@
     "It counts towards the Cup when the four are picked.": "Matchen räknas i cupen när de fyra har valts.",
     "Past Cups stay as they were. The rest order may change.": "Tidigare cuper ändras inte. Turordningen för vila kan ändras.",
     "{0} matches now, back to {1}.": "Nu {0} matcher sedan {1}.",
-    "The court’s booked. You in?": "Banan är bokad. Är du med?"
+    "The court’s booked. You in?": "Banan är bokad. Är du med?",
+    "Check who’s in": "Se vilka som är med",
+    "Only players can change their own replies.": "Var och en kan bara ändra sitt eget svar.",
+    "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Alla får {0} cupmatcher. Med de här svaren kan ni inte spela lika många matcher var.",
+    "Cup nights left: {0}": "Cupkvällar kvar: {0}",
+    "Cup matches out of {0}. Solid dots are played, rings are booked.": "Cupmatcher av {0}. Prickar är spelade, ringar är bokade.",
+    "{0} played, {1} booked, {2} left": "{0} spelade, {1} bokade, {2} kvar",
+    "All Cup places are booked.": "Alla cupplatser är bokade."
   },
   "da": {
     "Three in. One more.": "Tre er med. Én til.",
@@ -701,7 +750,14 @@
     "It counts towards the Cup when the four are picked.": "Kampen tæller i pokalen, når de fire er valgt.",
     "Past Cups stay as they were. The rest order may change.": "Tidligere pokaler ændres ikke. Rækkefølgen for pauser kan ændre sig.",
     "{0} matches now, back to {1}.": "Nu {0} kampe siden {1}.",
-    "The court’s booked. You in?": "Banen er booket. Er du med?"
+    "The court’s booked. You in?": "Banen er booket. Er du med?",
+    "Check who’s in": "Se hvem der er med",
+    "Only players can change their own replies.": "Alle kan kun ændre deres eget svar.",
+    "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Alle får {0} pokalkampe. Med disse svar kan I ikke spille lige mange kampe hver.",
+    "Cup nights left: {0}": "Pokalaftener tilbage: {0}",
+    "Cup matches out of {0}. Solid dots are played, rings are booked.": "Pokalkampe ud af {0}. Prikker er spillede, ringe er bookede.",
+    "{0} played, {1} booked, {2} left": "{0} spillede, {1} bookede, {2} tilbage",
+    "All Cup places are booked.": "Alle pokalpladser er booket."
   },
   "fi": {
     "Three in. One more.": "Kolme mukana. Yksi puuttuu.",
@@ -789,6 +845,13 @@
     "It counts towards the Cup when the four are picked.": "Ottelu lasketaan cupiin, kun nelikko on valittu.",
     "Past Cups stay as they were. The rest order may change.": "Aiemmat cupit säilyvät ennallaan. Lepovuorojen järjestys voi muuttua.",
     "{0} matches now, back to {1}.": "Nyt {0} ottelua alkaen {1}.",
-    "The court’s booked. You in?": "Kenttä varattu. Tuletko mukaan?"
+    "The court’s booked. You in?": "Kenttä varattu. Tuletko mukaan?",
+    "Check who’s in": "Katso ketkä pääsevät",
+    "Only players can change their own replies.": "Jokainen voi muuttaa vain omaa vastaustaan.",
+    "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Jokaiselle kuuluu {0} cup-ottelua. Näillä vastauksilla kaikki eivät voi pelata yhtä monta ottelua.",
+    "Cup nights left: {0}": "Cup-iltoja jäljellä: {0}",
+    "Cup matches out of {0}. Solid dots are played, rings are booked.": "Cup-ottelut kaikkiaan {0}. Pisteet ovat pelattuja, renkaat varattuja.",
+    "{0} played, {1} booked, {2} left": "{0} pelattu, {1} varattu, {2} jäljellä",
+    "All Cup places are booked.": "Kaikki cup-paikat on varattu."
   }
 }

@@ -746,7 +746,7 @@ Shows how many of their four each person has played, so the organiser can see wh
 
 States: [A new one](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=new), [Moving one](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=move), [It can’t count](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=friendly).
 
-**Everywhere.** The organiser sees the shortcut. Book as usual on one court. It counts only when an eligible four is picked for the Cup. The organiser, booker or anyone who is in can do that. Only the organiser can move a Cup night. Moving it keeps its draw. If the four would break the equal count, offer friendly or a different four.
+**Everywhere.** The organiser sees the shortcut. Book as usual on one court. It counts only when an eligible four is picked for the Cup. The organiser, booker or anyone who is in can do that. Only the organiser can move a Cup night. Moving it keeps its draw. Show confirmed appearances separately from places held by a draw. If a fair four is impossible, offer a friendly or a return to match replies. Only the player can change their own reply.
 
 **Web.** CupDecisions.tsx and Booking.tsx.
 
@@ -808,7 +808,7 @@ Paste is the big button, not a folded panel. The words it understood light up, a
 
 States: [Start](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=start), [Read from a message](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=read), [The day doesn’t match](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=odd), [Only a link](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=link), [Typed in](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=typed), [Two courts](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=two), [Already added](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=clash), [It’s in the past](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=past), [Leaving halfway](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=leaving), [Everyone’s asked](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=saved).
 
-**Everywhere.** Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. A squad with room for eight can add two differently named courts early. Eight yeses are needed to pick teams. Friendlies only.
+**Everywhere.** Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. At the same time and club, explain how to give each court a different name. If the first booking has no court, name that one first. A squad with room for eight can add two differently named courts early. Eight yeses are needed to pick teams. Friendlies only.
 
 **Web.** Booking.tsx. Cmd or Ctrl V anywhere on the page fills it. Firefox without clipboard access gets a focused text box.
 

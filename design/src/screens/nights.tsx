@@ -3993,13 +3993,16 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
             ? t('A Cup night keeps its draw when it moves. Everyone gets told.')
             : is === 'friendly'
               ? t(
-                  'Everybody plays four Cup matches. With this line-up Maya would play five and Max wouldn’t get to four.',
+                  'Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.',
+                  4,
                 )
               : t('It counts towards the Cup when the four are picked.')}
         </p>
       </div>
       <Panel gap={10}>
-        <b className="small q">{t('How many of their four each of you has played')}</b>
+        <b className="small q">
+          {t('Cup matches out of {0}. Solid dots are played, rings are booked.', 4)}
+        </b>
         <div
           style={{
             display: 'grid',
@@ -4011,7 +4014,12 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
             <span key={q} className="col" style={{ alignItems: 'center', gap: 6 }}>
               <Coin who={q} size={40} />
               <b className="small">{n(q)}</b>
-              <span className="row" style={{ gap: 3 }} role="img" aria-label={t('{0} left', k)}>
+              <span
+                className="row"
+                style={{ gap: 3 }}
+                role="img"
+                aria-label={t('{0} played, {1} booked, {2} left', 4 - k, 0, k)}
+              >
                 {[0, 1, 2, 3].map((i) => (
                   <i
                     key={i}
@@ -4020,7 +4028,7 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
                       height: 11,
                       borderRadius: '50%',
                       background: i < 4 - k ? 'var(--lime)' : 'none',
-                      boxShadow: i < 4 - k ? undefined : 'inset 0 0 0 2px var(--edge)',
+                      boxShadow: i < 4 - k ? undefined : 'inset 0 0 0 6px var(--edge)',
                     }}
                   />
                 ))}
@@ -4033,9 +4041,9 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
         <Rows>
           <Row
             icon={Shuffle}
-            title={t('Pick a different four')}
-            note={t('Max, Jay, Liv and Nico have the most left to play')}
-            to="draw/rest"
+            title={t('Check who’s in')}
+            note={t('Only players can change their own replies.')}
+            to="match"
           />
         </Rows>
       ) : (
@@ -5589,7 +5597,7 @@ export default {
       render: (p) => <AddMatch {...p} />,
       why: 'Paste is the big button, not a folded panel. The words it understood light up, and each one lands on the ticket in the same colour, so checking takes a second. Two presses when the message is a good one.',
       build: {
-        all: 'Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. A squad with room for eight can add two differently named courts early. Eight yeses are needed to pick teams. Friendlies only.',
+        all: 'Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. At the same time and club, explain how to give each court a different name. If the first booking has no court, name that one first. A squad with room for eight can add two differently named courts early. Eight yeses are needed to pick teams. Friendlies only.',
         web: 'Booking.tsx. Cmd or Ctrl V anywhere on the page fills it. Firefox without clipboard access gets a focused text box.',
       },
       motion: ['Ticket lands'],
@@ -5679,7 +5687,7 @@ export default {
       render: (p) => <CupNight {...p} />,
       why: 'Shows how many of their four each person has played, so the organiser can see why a line-up counts or doesn’t.',
       build: {
-        all: 'The organiser sees the shortcut. Book as usual on one court. It counts only when an eligible four is picked for the Cup. The organiser, booker or anyone who is in can do that. Only the organiser can move a Cup night. Moving it keeps its draw. If the four would break the equal count, offer friendly or a different four.',
+        all: 'The organiser sees the shortcut. Book as usual on one court. It counts only when an eligible four is picked for the Cup. The organiser, booker or anyone who is in can do that. Only the organiser can move a Cup night. Moving it keeps its draw. Show confirmed appearances separately from places held by a draw. If a fair four is impossible, offer a friendly or a return to match replies. Only the player can change their own reply.',
         web: 'CupDecisions.tsx and Booking.tsx.',
       },
     },
@@ -6022,7 +6030,7 @@ export default {
           when: 'The four would play too many',
           screen: 'nights/cup',
           state: 'friendly',
-          then: 'Play a friendly, or pick again',
+          then: 'Play a friendly or check who’s in. Players change their own replies',
         },
       ],
     },

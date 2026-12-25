@@ -405,7 +405,7 @@ Maya. A court for the Winter Cup.
 When it doesn’t go to plan:
 
 - **The club moves it.** The teams stay as drawn. [Add a Cup night](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=move)
-- **The four would play too many.** Play a friendly, or pick again. [Add a Cup night](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=friendly)
+- **The four would play too many.** Play a friendly or check who’s in. Players change their own replies. [Add a Cup night](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=friendly)
 
 ## Same time next week
 
