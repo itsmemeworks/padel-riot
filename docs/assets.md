@@ -9,6 +9,7 @@ The nine example players in [club.webp](../public/club.webp) are fictional. The 
 ## Other assets
 
 - [Ball artwork](../artwork/ball.svg) and [app icon](../public/logo.svg) are original vector drawings. The site uses local raster exports for the textured ball and installed app icons.
+- [The app design](../design/README.md) uses separate fictional portraits made with built-in image generation. Its court pictures, ball, badge and trophies were rendered for this project. It contains no real players, venues or bookings.
 - DM Sans and Anton from Fontsource are distributed under the SIL Open Font License. The [DM Sans](../public/fonts/variable-dm-sans-OFL.txt) and [Anton](../public/fonts/anton-OFL.txt) license files ship with the fonts.
 - The GitHub link uses the [Octicons](https://github.com/primer/octicons) mark-github-24 symbol under its [MIT licence](../artwork/octicons-LICENSE.txt).
 - The website's 3D court is drawn with [three.js](https://threejs.org) under its [MIT license](https://github.com/mrdoob/three.js/blob/dev/LICENSE). Its geometry, textures and lettering are made in the browser by `src/website/world`. There are no downloaded models. The dog, sunset and initials used as profile pictures are original vector drawings in `src/website/faces.ts`.

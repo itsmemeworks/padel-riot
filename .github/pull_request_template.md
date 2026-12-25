@@ -8,6 +8,10 @@
 
 <!-- Please use fictional examples. Leave out private links, codes and real player details. For interface changes, try a narrow screen and a keyboard. For stored data changes, describe the upgrade, restore and rollback checks. -->
 
+## Does it match the design?
+
+<!-- For anything people see, link the screen in design/SCREENS.md. If you changed the design, say what and why. Otherwise remove this section. -->
+
 ## Can players try it?
 
 <!-- For a new player feature, link to the updated website example and demo route. Mention any changes to onboarding, translations or the feature comparison. For other changes you can remove this section. -->
