@@ -57,7 +57,9 @@ import { useClub } from './context'
 import { Share, Avatar, Stack, FormDots, counted } from './ui.js'
 import { Reserves } from './Reserve'
 import { DrawReason } from './MatchAudit'
-import { Played, LockFour, Pair } from './MatchLineup'
+import { Played } from './MatchLineup'
+import { LockFour, PickChanged, Watching } from './Pick'
+import { PairStudio } from './Pairs'
 import { Review, PassReady } from './MatchScore'
 function MatchFold({
   heading,
@@ -471,12 +473,24 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   const details = tab === 'details'
   const mine = m.slots.includes(me)
   const ready = !!m.score || score
-  const picking = tab === 'pick' && !m.paired
+  const [opening] = useState(() => ({ stamp: m.records.at(-1)?.id, slots: m.slots.join() }))
+  const selecting = tab === 'pick' && !checkLineup && !m.score
+  if (selecting && (opening.stamp !== m.records.at(-1)?.id || opening.slots !== m.slots.join()))
+    return <PickChanged m={m} />
+  const picking = selecting && !m.paired && !sealed
+  if (picking && choose) return <PairStudio m={m} />
   const predicting = tab === 'call' && full && m.paired && future
   const approval = tab === 'score' && ready
-  const choosing = checkLineup || picking || approval || predicting || tab === 'reserve'
+  const choosing = checkLineup || approval || predicting || tab === 'reserve'
   const tabTitle = pretty(m.day) + ', ' + startLabel(m)
-  const canAnswer = future && !choosing && !sealed && !mine && !canLock && !choose
+  const canAnswer =
+    future &&
+    !choosing &&
+    !sealed &&
+    !mine &&
+    !canLock &&
+    !choose &&
+    !(future && !m.paired && (full || extra))
   const section = details ? 'details' : chatting ? 'chat' : 'court'
   const reply = future && (
     <ReplyStep key={m.id}>
@@ -508,6 +522,13 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
       <Shuffle />
       {action}
     </button>
+  ) : !m.paired && future && (full || extra) ? (
+    <>
+      <button className="btn soft" onClick={() => go(page + '/pick')}>
+        {full ? tr('Who’s with who?') : tr('Who sits out?')}
+      </button>
+      {reply}
+    </>
   ) : future && m.paired && !m.imported ? (
     <button className="btn tall primary" onClick={() => go(page + '/call')}>
       {tr('Call the score')}
@@ -538,6 +559,12 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   )
   return (
     <div className={'match-hub' + (room ? ' with-room' : '') + (chatting ? ' reading' : '')}>
+      {picking &&
+        (!m.slots.length ? (
+          <LockFour m={m} nudge={<Nudge m={m} />} />
+        ) : full ? (
+          <Watching m={m} />
+        ) : null)}
       <div className="match-body">
         {title}
         {!room && (
@@ -705,12 +732,6 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
               <div className="match-selection">
                 {checkLineup ? (
                   <Played key={m.id + ':' + m.slots.join(',')} m={m} />
-                ) : picking ? (
-                  !m.slots.length ? (
-                    <LockFour m={m} nudge={<Nudge m={m} />} />
-                  ) : (
-                    <Pair m={m} />
-                  )
                 ) : predicting ? (
                   <Tip m={m} />
                 ) : approval ? (
@@ -736,12 +757,13 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
               <div className="match-secondary">
                 {!choosing && m.score && <Review m={m} />}
                 {!m.imported && !m.score && <People m={m} />}
-                {(!canAnswer || choosing) && reply}
+                {(!canAnswer || choosing) &&
+                  (m.paired || !future || !(full || extra) || !!canLock || !!choose || choosing) &&
+                  reply}
                 {tab !== 'reserve' && <Reserves m={m} />}
-                {!m.score && !m.slots.length && !checkLineup && !canLock && !picking && (
-                  <LockFour m={m} nudge={null} />
+                {!m.score && m.slots.length > 0 && !full && !checkLineup && (
+                  <p className="night-panel">{tr('Replacement needed')}</p>
                 )}
-                {!m.score && m.slots.length > 0 && !full && !checkLineup && !picking && <Pair m={m} />}
                 {!!m.score && (
                   <>
                     <MatchExcuse m={m} key={m.id} />

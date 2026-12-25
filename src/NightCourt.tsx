@@ -41,6 +41,12 @@ type Options = {
   night?: boolean
   scale?: number
   label?: (who: Player) => string
+  seat?: (who: Player) => {
+    'data-seat': string
+    'data-over': boolean
+    'aria-label': string
+    'aria-pressed': boolean
+  }
   select?: (who: Player) => void
   open?: () => void
   paint?: number[]
@@ -66,6 +72,7 @@ export function NightCourt({
   turf,
   scale = 1.7,
   select,
+  seat: seatAction,
   open,
   label,
   paint,
@@ -238,6 +245,7 @@ export function NightCourt({
                     type="button"
                     aria-label={name || tr('Open spot')}
                     className="court-aim"
+                    {...(who && seatAction?.(who))}
                     onClick={action}
                   >
                     {body}

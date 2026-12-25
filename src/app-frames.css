@@ -246,7 +246,17 @@
 }
 .app-section {
   --section-gap: var(--space-panel);
-  animation: inUp 0.25s cubic-bezier(0.2, 0.65, 0.35, 1) both;
+  /* A transform on the page briefly makes bottom controls relative to
+     the entire page height. Only fade this containing layer. */
+  animation: enter-section var(--pr-time-quick) var(--pr-ease-settle);
+}
+@keyframes enter-section {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .page-title {
   display: flex;

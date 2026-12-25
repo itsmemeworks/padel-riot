@@ -4,6 +4,7 @@ import { tr } from './language'
 import './sheet.css'
 export function NightSheet({
   title,
+  kind,
   back,
   close,
   children,
@@ -11,6 +12,7 @@ export function NightSheet({
   wide,
 }: {
   title: string
+  kind?: string
   back?: () => void
   close: () => void
   children: ReactNode
@@ -35,12 +37,16 @@ export function NightSheet({
     <dialog
       ref={ref}
       aria-labelledby={id}
-      className={'night-sheet' + (wide ? ' wide-sheet' : '')}
+      className={'night-sheet' + (wide ? ' wide-sheet' : '') + (kind ? ' ' + kind : '')}
       onCancel={(e) => {
+        // React propagates a nested dialog's native cancel to its outer sheet.
+        e.stopPropagation()
+        if (e.target !== ref.current) return
         e.preventDefault()
         close()
       }}
       onClick={(e) => {
+        if ((e.target as Element).closest('dialog') !== ref.current) return
         if (e.target === ref.current) {
           const b = e.currentTarget.getBoundingClientRect()
           if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)

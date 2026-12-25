@@ -1,0 +1,167 @@
+import { expect, type Page } from '@playwright/test'
+import { it } from './intercepted'
+import { make } from '../test/host'
+import { HOUR, localTime } from '../shared/model'
+
+async function selection(
+  page: Page,
+  n: number,
+  run: (ctx: {
+    path: string
+    operations: { type: string; mode?: string; cutoff?: number; partner?: string }[]
+    locked: () => Promise<void>
+  }) => Promise<void>,
+) {
+  const host = make(':memory:', Math.max(8, n))
+  try {
+    host.advance(Date.now() - host.rt.now!())
+    const { admin, group, members } = await host.squad(n, true)
+    const game = (
+      await admin.act({
+        type: 'book',
+        booking: {
+          ...localTime(Date.now() + 36 * HOUR),
+          venue: 'Harbour Padel',
+          court: 'Lime',
+          minutes: 90,
+          link: '',
+        },
+        secondCourt: n > 8 ? 'Pink' : undefined,
+      })
+    ).game!
+    for (const c of members) await c.act({ type: 'answer', game, yes: true })
+    const operations: { type: string }[] = []
+    await page.route('**/api/riot**', async (r) => {
+      const req = r.request(),
+        url = new URL(req.url())
+      if (url.searchParams.has('wait')) {
+        await new Promise((ok) => setTimeout(ok, 240))
+        return r.fulfill({ json: { unchanged: true } })
+      }
+      const op = req.method() === 'POST' ? req.postDataJSON() : undefined
+      const json = await admin.hit(op, url.search)
+      await r.fulfill({ json })
+      if (op?.action) operations.push(op.action)
+    })
+    const path = '/#s/' + group + '/match/' + game
+    const locked = async () => {
+      await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    }
+    await run({ path, operations, locked })
+  } finally {
+    await page.unrouteAll({ behavior: 'wait' })
+    host.db.close()
+  }
+}
+it('Escape dismisses the draw confirmation only, with the original reserve settings intact', async ({
+  page,
+}) => {
+  await selection(page, 5, async ({ path, operations }) => {
+    await page.goto(path + '/pick')
+    const sheet = page.getByRole('dialog', { name: 'Who sits out?', exact: true })
+    await sheet.getByRole('button', { name: 'Random', exact: true }).click()
+    await sheet.getByRole('button', { name: 'Draw at random' }).click()
+    const question = page.getByRole('dialog', { name: 'Draw it at random?' })
+    await expect(question).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(question).toHaveCount(0)
+    await expect(sheet).toBeVisible({ timeout: 1400 })
+    await expect(sheet.getByRole('button', { name: 'Random', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await sheet.getByRole('button', { name: /If someone drops out/ }).click()
+    const rules = page.getByRole('dialog', { name: 'If someone drops out', exact: true })
+    await rules.getByRole('radio', { name: /Ask the reserves/ }).click()
+    await rules.getByRole('button', { name: 'An hour before' }).click()
+    await rules.getByRole('button', { name: 'Keep these' }).click()
+    await sheet.getByRole('button', { name: 'Draw at random' }).click()
+    await question.getByRole('button', { name: 'Draw it', exact: true }).click()
+    await expect
+      .poll(() => operations.filter((a) => a.type === 'lock'))
+      .toMatchObject([{ mode: 'lottery', cutoff: 60 }])
+    await expect(page).toHaveURL(new RegExp('/match/[^/]+$'))
+  })
+})
+it('manual pairs work with two presses, keyboard and dragging, then lock only once', async ({
+  page,
+}) => {
+  await selection(page, 4, async ({ path, operations, locked }) => {
+    await locked()
+    await page.goto(path + '/pick')
+    await page.getByRole('button', { name: 'You pick', exact: true }).click()
+    const avatars = page.locator('.swap-court button[data-seat]')
+    const list = () =>
+      avatars.evaluateAll((els) => els.map((button) => button.getAttribute('data-seat')!))
+    const original = await expect.poll(list).toHaveLength(4).then(list)
+    const changes = [original[0], original[2], original[1], original[3]]
+    await avatars.nth(1).focus()
+    await page.keyboard.press('Space')
+    await page.keyboard.press('ArrowRight')
+    await expect(avatars.nth(2)).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect.poll(list).toEqual(changes)
+    await avatars.nth(1).click()
+    await avatars.nth(2).click()
+    await expect.poll(list).toEqual(original)
+    await avatars.nth(1).dragTo(avatars.nth(2))
+    await expect.poll(list).toEqual(changes)
+    await page.getByRole('button', { name: 'Lock these pairs', exact: true }).click()
+    await expect
+      .poll(() => operations.filter((a) => a.type === 'pair'))
+      .toMatchObject([{ partner: original[2] }])
+    await expect(page).toHaveURL(new RegExp('/match/[^/]+$'))
+  })
+})
+
+for (const n of [8, 9]) {
+  it(
+    (n === 8 ? 'Social eight' : 'Two courts') + ' keeps the right number of players at double text',
+    async ({ page }) => {
+      await selection(page, n, async ({ path, operations }) => {
+        await page.goto(path + '/pick')
+        await page.locator('dialog.pick-sheet').waitFor()
+        await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
+        const dialog = page.locator('dialog.pick-sheet')
+        if (n === 8) await dialog.getByRole('button', { name: 'Social eight' }).click()
+        await expect(dialog.locator('.pick-faces .person-link')).toHaveCount(8)
+        const action = dialog.getByRole('button', {
+          name: n === 8 ? 'Lock all eight' : 'Fill both courts',
+        })
+        await action.scrollIntoViewIfNeeded()
+        await expect(action).toBeInViewport()
+        expect(await dialog.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(1)
+        await action.click()
+        await expect
+          .poll(() => operations.filter((a) => a.type === 'lock'))
+          .toMatchObject([{ mode: n === 8 ? 'mix' : 'rotation' }])
+        await expect(page).toHaveURL(new RegExp('/match/[^/]+$'))
+      })
+    },
+  )
+}
+it('Day and Night both keep the players and team button clear of navigation', async ({ page }) => {
+  await selection(page, 4, async ({ path, locked }) => {
+    await locked()
+    for (const dark of [false, true]) {
+      await page.addInitScript((v) => localStorage.setItem('riot:dark', v ? '1' : '0'), dark)
+      await page.goto('about:blank')
+      await page.goto(path + '/pick')
+      const cta = page.locator('.pair-submit button')
+      await expect(cta).toBeVisible()
+      const test = await cta.evaluate((el) => {
+        const style = getComputedStyle(el)
+        const r = el.getBoundingClientRect()
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+        const expected = document.createElement('span')
+        expected.style.color = 'var(--pr-c-lime)'
+        el.appendChild(expected)
+        const lime = getComputedStyle(expected).color
+        expected.remove()
+        const scroll = document.documentElement.scrollWidth - innerWidth
+        return { lime: style.backgroundColor === lime, covered: !el.contains(top), scroll }
+      })
+      expect(test).toEqual({ lime: true, covered: false, scroll: 0 })
+    }
+  })
+})

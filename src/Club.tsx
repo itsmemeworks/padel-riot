@@ -368,7 +368,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
             night={sub.endsWith('-night')}
           />
         )
-      if (m) return <Match m={m} tab={sub} />
+      if (m) return <Match key={m.id + (sub === 'pick' ? '-pick' : '')} m={m} tab={sub} />
       break
     case 'chat':
       if (m) return <Match key={m.id} m={m} tab="chat" review={sub} />

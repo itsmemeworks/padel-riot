@@ -115,6 +115,15 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     case 'match':
     case 'chat': {
       const match = g.games.find((m) => m.id === id && !m.cancelled)
+      if (
+        section === 'match' &&
+        path.split('/')[2] === 'pick' &&
+        match &&
+        hasFour(match) &&
+        !match.paired &&
+        (match.by === me || g.owner === me || match.slots.includes(me))
+      )
+        return 'draw'
       return match ? gameStage(g, match, me, now) : 'work'
     }
     case 'squad':
