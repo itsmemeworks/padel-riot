@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { tr } from '../../language'
 import { label, type Name } from '../league'
-import { buzz, pock, thud } from '../sfx'
+import { buzz } from '../buzz'
 import type { Place, Places } from '../world/types'
 import { useLook, usePhone, useScene, useShot } from './context'
 import { MATES, pairRecord } from './evening'
@@ -39,7 +39,6 @@ export function Draw() {
           world.hold(n, true)
         })
         world.stand(ringed(up), false, 1.15)
-        pock(0.8 + k * 0.09)
       })
 
     // Your partner lands last: the only name anybody's waiting for.
@@ -56,7 +55,6 @@ export function Draw() {
         world.stand({ ...places }, false)
         after(330, () => world.drop(name, 22))
         after(520, () => {
-          thud()
           buzz(25)
           world.shake(0.75)
           if (i === 3) {

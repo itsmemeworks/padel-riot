@@ -15,11 +15,10 @@ import { tr } from '../../language'
 import { Choice, Face, useWorld } from '../kit'
 import { label, type Name } from '../league'
 import { useLinked } from '../linked'
-import { pock } from '../sfx'
 import { Grid } from './Grid'
 import { Pair } from './Pair'
 import { Race } from './Race'
-import { natural, recordOf, type StatsPair } from './data'
+import { natural, type StatsPair } from './data'
 import { colourOf, pairLabel, verdict } from './words'
 
 type Screen = 'pad' | 'desk'
@@ -85,8 +84,6 @@ export function Stats({ live }: { live: boolean }) {
   const choose = (next: StatsPair) => {
     if (next.a === next.b) return
     if (next.a === pair.a && next.b === pair.b && next.together === pair.together) return
-    const [won, lost] = recordOf(next)
-    pock(won < lost ? 0.9 : 1.2)
     setPair(next)
   }
   const { a, b, together } = pair
@@ -121,7 +118,6 @@ export function Stats({ live }: { live: boolean }) {
           name={tr('Screen')}
           value={screen}
           set={(next) => {
-            pock(0.9)
             setScreen(next)
           }}
           items={[

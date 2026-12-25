@@ -2,7 +2,6 @@
 import { RotateCcw } from 'lucide-react'
 import { useEffect, useEffectEvent, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react'
 import { useRun, useWorld } from '../kit'
-import { pock } from '../sfx'
 import { idle } from '../world/idle'
 
 /** A choice the page and the phones share, so a demo picks up where you left it. */
@@ -102,7 +101,6 @@ export function Act({
   const { still } = useWorld()
   function press(e: MouseEvent<HTMLButtonElement>) {
     if (!off) return onClick()
-    pock(0.6)
     if (!still)
       e.currentTarget.animate(
         [0, -5, 5, -3, 2, 0].map((x) => ({ translate: x + 'px 0' })),

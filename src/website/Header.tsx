@@ -1,4 +1,4 @@
-import { Menu, Volume2, VolumeX, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { cloudSite, upstream } from '../../shared/source'
 import { sitePrefix } from '../edition'
@@ -8,33 +8,14 @@ import { hostedLink } from '../siteSamples'
 import { useShown, useSolid } from './director'
 import { SCENES } from './scenes'
 import { StartFree } from './sections/Hero'
-import { pock, setSound, useSound } from './sfx'
 
 const links = () => [
   ['#why', tr('Why we made it')],
   ['#apps', tr('The apps')],
   ['#stats', tr('Stats')],
-  ['#hosting', tr('Pricing')],
   ['#faq', tr('Questions')],
 ]
 
-function Sound() {
-  const on = useSound()
-  return (
-    <button
-      type="button"
-      className="rw-tool"
-      aria-label={on ? tr('Sound on') : tr('Sound off')}
-      aria-pressed={on}
-      onClick={() => {
-        setSound(!on)
-        pock()
-      }}
-    >
-      {on ? <Volume2 size={22} aria-hidden="true" /> : <VolumeX size={22} aria-hidden="true" />}
-    </button>
-  )
-}
 const GitHub = () => (
   <a className="rw-tool" href={upstream} target="_blank" rel="noreferrer" aria-label="GitHub">
     <GitHubMark />
@@ -125,7 +106,6 @@ export function Header({ menuOpen }: { menuOpen: boolean }) {
         <div className="rw-head-tools">
           <LanguagePicker />
           <GitHub />
-          <Sound />
           <OpenApp />
         </div>
         <StartFree className="rw-start" />

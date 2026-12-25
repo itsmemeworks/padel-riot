@@ -5,7 +5,6 @@ import { foursome } from '../court'
 import { CHALK, Face, LIME, ORANGE, type FeatureProps } from '../kit'
 import { label, pairLabel, type SetScore, type Teams } from '../league'
 import { theEvening, useEvening } from '../match'
-import { cheer, pock } from '../sfx'
 import { Act, Foot, Say, shared, useCourt, useShared } from './parts'
 
 const COLOURS = ['lime', 'orange', 'pink', 'blue'] as const
@@ -52,7 +51,6 @@ export function Proof({ live }: FeatureProps) {
     run.stop()
     setPhase('asking')
     setAgreed(0)
-    pock(0.8)
     teams
       .flat()
       .filter((n) => n !== lost[1])
@@ -61,7 +59,6 @@ export function Proof({ live }: FeatureProps) {
           () => {
             court.says(n, tr('Agreed'), 5000)
             court.jump(n, 9)
-            pock(1 + i * 0.15)
             setAgreed(i + 1)
           },
           300 + i * 420,
@@ -69,13 +66,11 @@ export function Proof({ live }: FeatureProps) {
       )
     run.later(() => {
       court.says(lost[1], tr('It hit the cage first.'), 1700)
-      pock(0.6)
       setPhase('objecting')
     }, 1900)
     run.later(() => {
       court.says(lost[1], tr('Fine.'), 4000)
       setPhase('agreed')
-      cheer()
       court.rain(60)
       court.shake(0.8)
       teams[won].forEach((n, i) =>
@@ -90,18 +85,15 @@ export function Proof({ live }: FeatureProps) {
   }
   function send() {
     setPhase('sent')
-    pock(1.6)
     court.shake(0.4)
   }
   function again() {
     setPhase('ready')
     setAgreed(0)
-    pock()
   }
   /** A new look deserves to be seen, even if the last one has gone. */
   function restyle(next: Partial<{ colour: Colour; hide: boolean }>) {
     look.set(next)
-    pock(1.2)
     if (phase === 'sent') setPhase('agreed')
   }
 

@@ -20,12 +20,21 @@ const bits = () => [
 const questions = (): [string, ReactNode][] => [
   [
     tr('What happens after the first month?'),
+    <>
+      {tr('Nothing is charged automatically. You choose whether to carry on.')}{' '}
+      {tr(
+        'It’s £1.49 per player a month. Joining, organising and adding bookings stay free. You only need a pass to record a match you played in, and one pass covers all your squads.',
+      )}
+    </>,
+  ],
+  [
+    tr('Which version should I pick?'),
     tr(
-      'It’s £1.49 per player a month. Joining, organising and adding bookings stay free. You only need a pass to record a match you played in, and one pass covers all your squads.',
+      'Start with us. It’s free for a month and there’s nothing to set up. If someone in your group already looks after a server, they can run it for nothing. It’s the same app.',
     ),
   ],
   [
-    tr('Is hosting it yourself really free?'),
+    tr('Is running it yourself really free?'),
     <>
       {tr(
         'Yes. The software is free and open source, with no subscription. You look after updates and backups, and your hosting provider may charge if you go over its limits.',

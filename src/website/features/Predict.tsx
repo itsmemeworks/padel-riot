@@ -5,7 +5,6 @@ import { bench, foursome, rally } from '../court'
 import { CHALK, Choice, Face, LIME, ORANGE, type FeatureProps } from '../kit'
 import { BENCH, label, pairLabel, type Name, type SetScore } from '../league'
 import { change, theEvening, useEvening } from '../match'
-import { cheer, groan, pock } from '../sfx'
 import { Act, Foot, Say, shared, useCourt, useShared } from './parts'
 import { score } from './words'
 
@@ -70,8 +69,7 @@ export function Predict({ live, next }: FeatureProps) {
     change({ sets: game.sets })
     setPlayed(0)
     setPhase('locked')
-    pock(0.8)
-    if (!court.still) rally(court, left, right, () => pock(0.6))
+    if (!court.still) rally(court, left, right)
     court.says(by, tr('{0}, easy.', score(2, dropped)), 1800)
     game.sets.forEach((set, i) =>
       run.later(
@@ -79,7 +77,6 @@ export function Predict({ live, next }: FeatureProps) {
           const ours = set[0] > set[1]
           court.paint(...set, ours ? LIME : CHALK, ours ? CHALK : ORANGE)
           for (const n of ours ? left : right) court.jump(n, 11)
-          pock(1 + i * 0.2)
           court.shake(0.4)
           setPlayed(i + 1)
         },
@@ -92,12 +89,11 @@ export function Predict({ live, next }: FeatureProps) {
         const exact = called && (game.straight ? 0 : 1) === dropped
         court.play(null)
         if (called) {
-          cheer()
           court.rain(exact ? 60 : 24)
           court.shake(1)
           court.jump(by, 18)
           court.spin(by, 3)
-        } else groan()
+        }
         court.says(
           by,
           exact ? tr('Told you!') : called ? tr('Close enough.') : tr('I was robbed.'),
@@ -115,7 +111,6 @@ export function Predict({ live, next }: FeatureProps) {
   }
   function choose(side: Side) {
     call.set({ winner: side })
-    pock(1.1)
     for (const n of teams[side]) court.jump(n, 11)
   }
 
@@ -154,7 +149,6 @@ export function Predict({ live, next }: FeatureProps) {
               set={(to) => {
                 if (locked) return
                 call.set({ dropped: to === '1' ? 1 : 0 })
-                pock(1.2)
               }}
               items={[
                 ['0', score(2, 0)],
@@ -173,7 +167,6 @@ export function Predict({ live, next }: FeatureProps) {
               again={!!done}
               onClick={() => {
                 if (!done) return lock()
-                pock()
                 reset()
               }}
             >

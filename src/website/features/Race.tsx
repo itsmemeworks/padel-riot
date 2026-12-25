@@ -4,7 +4,6 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { locale, phrase, tr } from '../../language'
 import { CHALK, LIME, type FeatureProps } from '../kit'
 import { label, NAMES, rate, SEASON, standings, STEPS, type Name } from '../league'
-import { cheer, pock } from '../sfx'
 import type { Places } from '../world/types'
 import { Say, useCourt } from './parts'
 import { percent, sentence } from './words'
@@ -56,7 +55,6 @@ export function Race({ live }: FeatureProps) {
     const [first] = standings(STEPS[match])
     if (match > 4 && lead.current !== first) {
       court.spin(first, 1, 600)
-      pock(1.4)
     }
     lead.current = first
     now.current = match
@@ -81,7 +79,6 @@ export function Race({ live }: FeatureProps) {
         return
       }
       setOn(false)
-      cheer()
       court.rain(40)
       if (lead.current) {
         court.jump(lead.current, 16)
@@ -101,7 +98,6 @@ export function Race({ live }: FeatureProps) {
           className="rw-d-round"
           aria-label={on ? tr('Pause') : tr('Play the season')}
           onClick={() => {
-            pock()
             if (on) pause()
             else play()
           }}

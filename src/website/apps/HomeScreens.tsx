@@ -5,7 +5,7 @@ import { tr } from '../../language'
 import { SPOT, foursome, rally } from '../court'
 import { CHALK, LIME } from '../kit'
 import { label, pairLabel, type SetScore } from '../league'
-import { buzz, pock, thud } from '../sfx'
+import { buzz } from '../buzz'
 import type { Places, World } from '../world/types'
 import { useLook, usePhone, useScene, useShot, type Shot } from './context'
 import { MATES, pairRecord, scoreOf, settled } from './evening'
@@ -35,10 +35,8 @@ export function Home() {
   function reply() {
     send({ type: 'in' })
     setSaid('in')
-    pock(1.2)
     court.stand(all)
     timers.after(560, () => {
-      thud()
       buzz(30)
       court.shake(0.8)
       MATES.forEach((n, i) => timers.after(i * 70, () => court.jump(n, 9)))
@@ -49,7 +47,6 @@ export function Home() {
     setSaid('shy')
     court.jump('finn', 15)
     court.spin('finn')
-    pock(0.7)
   }
   function draw() {
     send({ type: 'draw', mate: MATES[Math.floor(Math.random() * MATES.length)] })
@@ -96,7 +93,6 @@ export function Ready() {
   const [us, them] = evening.teams!
   useScene('ready', (world) => {
     world.stand(ends(us, them))
-    thud()
   })
   useLook('dusk', { light: 0.85, turf: CLAY })
   useShot(TALL)
@@ -125,7 +121,7 @@ export function Score() {
   const [us, them] = evening.teams!
   const { court } = useScene('score', (world) => {
     world.stand(ringed(foursome(us, them)))
-    rally(world, us, them, () => pock(0.6 + Math.random() * 0.2))
+    rally(world, us, them)
   })
   useLook('night', { flood: 1, light: 0.35 })
   useShot({ w: 26, el: 0.8, lit: true })
@@ -136,7 +132,6 @@ export function Score() {
     const next = { side, i: s.side === side ? (s.i + 1) % 7 : s.i }
     send({ type: 'set', set: k, side })
     paintScore(court, scoreOf(next))
-    pock(1 + k * 0.15)
     for (const n of side ? them : us) court.jump(n, 9)
   }
   return (

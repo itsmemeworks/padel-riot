@@ -18,7 +18,6 @@ import { SPOT } from '../court'
 import { FEATURES, featureNote, featureTitle } from '../features'
 import { BLUE, Choice, LIME, type FeatureId } from '../kit'
 import { NAMES, SEASON, STEPS, label, rate, standings, type Name, type Tally } from '../league'
-import { pock } from '../sfx'
 import type { World } from '../world/types'
 import { hosts } from './Connect'
 import { useLook, usePhone, useScene, useShot, useTimers } from './context'
@@ -71,7 +70,6 @@ export function Matches() {
               note={note}
               onClick={() => {
                 send({ type: 'open', feature: id })
-                pock(1.2)
               }}
             />
           ))}
@@ -100,10 +98,7 @@ function Race() {
   const [record, setRecord] = useState(before)
   useEffect(() => {
     if (!live || before === now) return
-    timers.after(700, () => {
-      setRecord(now)
-      if (standings(before).join() !== standings(now).join()) pock(1.4)
-    })
+    timers.after(700, () => setRecord(now))
     return timers.stop
   }, [live, before, now, timers])
   const order = standings(record)
@@ -142,7 +137,6 @@ function Race() {
         type="button"
         onClick={() => {
           send({ type: 'open', feature: 'replay' })
-          pock(1.2)
         }}
       >
         <i>
@@ -220,7 +214,6 @@ export function Stats() {
           value={view}
           set={(next) => {
             send({ type: 'view', view: next })
-            pock(0.9)
           }}
           items={[
             ['table', tr('Table')],
@@ -243,7 +236,6 @@ export function Stats() {
                     aria-pressed={n === foe}
                     onClick={() => {
                       send({ type: 'foe', foe: n })
-                      pock(1.2)
                     }}
                   >
                     <Coin name={n} size={36} />
@@ -255,7 +247,6 @@ export function Stats() {
                 value={together ? 'with' : 'against'}
                 set={(side) => {
                   send({ type: 'together', together: side === 'with' })
-                  pock(0.9)
                 }}
                 items={[
                   ['with', tr('With them')],
@@ -270,7 +261,6 @@ export function Stats() {
                 note={tr('Any two of you, with or against')}
                 onClick={() => {
                   send({ type: 'open', feature: 'numbers' })
-                  pock(1.2)
                 }}
               />
             </ul>
@@ -305,7 +295,6 @@ export function Squad() {
                 type="button"
                 onClick={() => {
                   send({ type: 'foe', foe: n })
-                  pock(1.2)
                 }}
               >
                 <Coin name={n} size={52} />
@@ -321,7 +310,6 @@ export function Squad() {
             note={home}
             onClick={() => {
               send({ type: 'connect' })
-              pock()
             }}
           />
         </ul>

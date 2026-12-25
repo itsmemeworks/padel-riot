@@ -5,7 +5,7 @@ import { tr } from '../../language'
 import { foursome } from '../court'
 import { BLUE, CHALK, LIME } from '../kit'
 import { NAMES, label, rate, standings, type Name, type Tally } from '../league'
-import { buzz, cheer, groan, pock, thud } from '../sfx'
+import { buzz } from '../buzz'
 import type { World } from '../world/types'
 import { useLook, usePhone, useScene, useShot, useTimers } from './context'
 import { scoreList, setsWon } from './evening'
@@ -71,10 +71,7 @@ function Score() {
     world.paint(...setsWon(sets), CHALK, CHALK)
     world.shake(1)
     buzz([40, 40, 80])
-    if (won) {
-      cheer()
-      world.rain(74)
-    } else groan()
+    if (won) world.rain(74)
     for (let k = 0; k < 3; k++)
       winners.forEach((n, i) =>
         after(k * 1000 + i * 90, () => {
@@ -111,7 +108,6 @@ function Streak() {
     court.stand({ maya: [1.5, 3.5, 0, LIME, 1.5] }, false)
     if (!won) {
       court.squash('maya', 1)
-      groan()
       return
     }
     for (let k = 1; k <= streak; k++) {
@@ -127,12 +123,10 @@ function Streak() {
             },
           )
         court.jump('maya', last ? 9 : 6)
-        pock(0.7 + k * 0.13)
         if (!last) return
         court.spin('maya', 3, 1100)
         court.shake(1)
         buzz(60)
-        thud()
       })
     }
   })
@@ -165,11 +159,10 @@ function Rivalry() {
   const { evening } = usePhone()
   const { rival } = evening.done!
   const [mine, theirs] = evening.numbers.against[rival]
-  useScene('rivalry', (world, { after }) => {
+  useScene('rivalry', (world) => {
     world.stand({ maya: [0, 8.2, 0, LIME, 1.15], [rival]: [0, -8.2, 0, RING[rival], 1.15] })
     world.paint(mine, theirs, LIME, CHALK, -1.3, 0.8)
     world.tally(mine, theirs, LIME, RING[rival])
-    for (let k = 0; k < Math.min(12, mine + theirs); k++) after(380 + k * 55, () => pock(0.8 + k * 0.05))
   })
   useLook('night', { flood: 0.75, light: 0.35 })
   useShot({ el: 0.95, w: 25.5, lit: true })
@@ -201,8 +194,7 @@ function Rank() {
   const first = rank === 1
   useScene('rank', (world, { after }) => {
     podium(world, record)
-    if (!first) return pock()
-    cheer()
+    if (!first) return
     world.rain(50)
     world.shake(1)
     after(700, () => {

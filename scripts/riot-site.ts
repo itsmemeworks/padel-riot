@@ -33,7 +33,7 @@ const copy = {
     path: '',
     title: 'Padel Riot · Your own padel league',
     description:
-      'The app that gets your mates on court, draws the teams and keeps score. First month free, or host it yourself.',
+      'The app that gets your mates on court, draws the teams and keeps score. First month free, no card needed.',
     alt: 'Maya and Ruby play Liv and Zoe on a padel court.',
   },
   es: {
@@ -42,7 +42,7 @@ const copy = {
     path: 'es/',
     title: 'Padel Riot · Tu propia liga de pádel',
     description:
-      'La app que junta a tu grupo en la pista, sortea las parejas y lleva el marcador. Primer mes gratis, o alójala tú.',
+      'La app que junta a tu grupo en la pista, sortea las parejas y lleva el marcador. Primer mes gratis, sin tarjeta.',
     alt: 'Maya y Ruby juegan contra Liv y Zoe en una pista de pádel.',
   },
 }

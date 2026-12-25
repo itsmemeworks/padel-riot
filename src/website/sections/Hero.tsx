@@ -9,7 +9,6 @@ import { useLive } from '../director'
 import { capitals } from '../features/words'
 import { CHALK, LIME, useRun, useWorld } from '../kit'
 import { label, pairLabel, type Name, type Pair } from '../league'
-import { thud } from '../sfx'
 import type { Places } from '../world/types'
 import { Scene } from './Scene'
 
@@ -82,7 +81,6 @@ export function Hero() {
       }, 1500)
       run.later(() => {
         setBeat(1)
-        thud()
         world.shake(0.6)
         world.burst(SPOT.a[0], SPOT.a[1], 0, 24)
         world.paint(4, capitals(tr('In')), LIME, CHALK)
@@ -96,7 +94,6 @@ export function Hero() {
       }, 5300)
       run.later(() => {
         setBeat(2)
-        thud()
         world.shake(0.8)
       }, 5750)
       run.later(() => rally(world, US, THEM), 6600)
@@ -106,7 +103,6 @@ export function Hero() {
         world.play(null)
         world.fly([x, 1.2, z], [0, 0.3, -7.7], 950, 3.4, () => {
           world.fly([0, 0.3, -7.7], [0.6, 0.3, -10.4], 520, 1.5)
-          thud()
         })
         THEM.forEach((n, i) => run.later(() => world.says(n, tr('Yours!'), 1700), 420 + i * 160))
       }, 11200)
