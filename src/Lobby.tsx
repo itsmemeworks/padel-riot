@@ -837,6 +837,7 @@ function Live({ id, path }: { id: string; path: string }) {
       board={{ ...board, now: Date.now() + delta.current }}
       path={path}
       run={run}
+      loadSquads={async (signal) => (await request(undefined, '', signal)).lobby?.groups}
       loadAudio={async (stamp, signal) =>
         (await request(undefined, '?group=' + id + '&audio=' + stamp, signal)).audio
       }

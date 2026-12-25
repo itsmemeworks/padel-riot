@@ -2455,5 +2455,8 @@
   "Launch offer": "Avajaistarjous",
   "To celebrate launch, your first month is free.": "Julkaisun kunniaksi saat ensimmäisen kuukauden ilmaiseksi.",
   "No card needed. No automatic charges.": "Et tarvitse korttia. Ei automaattisia veloituksia.",
-  "16 MB per squad. At 90%, new photos, chat and imports pause. You can still book and save scores.": "16 Mt ryhmää kohti. Kun 90 % on käytössä, uudet kuvat, chat ja tuonnit jäävät tauolle. Voit yhä varata ja tallentaa tuloksia."
+  "16 MB per squad. At 90%, new photos, chat and imports pause. You can still book and save scores.": "16 Mt ryhmää kohti. Kun 90 % on käytössä, uudet kuvat, chat ja tuonnit jäävät tauolle. Voit yhä varata ja tallentaa tuloksia.",
+  "Your squads": "Ryhmäsi",
+  "Switch squads": "Vaihda ryhmää",
+  "{0} matches waiting": "{0} ottelua odottaa"
 }

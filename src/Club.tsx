@@ -1,3 +1,6 @@
+import { stageFor } from './stage'
+import { SquadLinks } from './SquadLinks'
+import { sitePrefix } from './edition'
 import { Finish, useFinish } from './Finish'
 import { Unlock } from './Unlock'
 import { FormHint } from './FormHint'
@@ -80,7 +83,36 @@ const nav = () =>
   ] as const
 const roots = ['', 'matches', 'stats', 'cups', 'squad']
 function TabBar({ section }: { section: string }) {
-  const { go } = useClub()
+  const { go, g, me, now } = useClub()
+  const requests = g.games.filter(
+    (m) => !m.cancelled && !m.score && m.starts > now && m.answers[me] === undefined,
+  ).length
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if (
+        e.defaultPrevented ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        e.isComposing ||
+        !window.matchMedia('(min-width: 1100px)').matches ||
+        document.querySelector('dialog[open],[role="dialog"],[inert]')
+      )
+        return
+      if (
+        e.target instanceof HTMLElement &&
+        (e.target.isContentEditable ||
+          e.target.closest('input,textarea,select,[role=slider],[role=spinbutton]'))
+      )
+        return
+      if (!/^[1-5]$/.test(e.key)) return
+      e.preventDefault()
+      go(nav()[Number(e.key) - 1][0])
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [go])
   const selected = [
     'book',
     'history',
@@ -102,20 +134,30 @@ function TabBar({ section }: { section: string }) {
         : section
   return (
     <nav aria-label={tr('Clubhouse')} className="tab-bar">
-      {nav().map(([path, title, Icon, short]) => (
+      {nav().map(([path, title, Icon, short], index) => (
         <button
           key={path}
+          aria-label={title}
+          aria-keyshortcuts={String(index + 1)}
+          aria-description={
+            path === 'matches' && requests ? tr('{0} matches waiting', requests) : undefined
+          }
+          title={title}
+          data-key={index + 1}
           aria-current={path === selected ? 'page' : undefined}
           onClick={() => go(path)}
         >
-          <Icon />
+          <i>
+            <Icon />
+            {path === 'matches' && requests > 0 && <em aria-hidden>{requests}</em>}
+          </i>
           {short && short !== title ? (
             <>
               <span className="tab-wide">{title}</span>
               <span className="tab-short">{short}</span>
             </>
           ) : (
-            title
+            <span>{title}</span>
           )}
         </button>
       ))}
@@ -426,6 +468,18 @@ export default function Club(props: ClubProps) {
     section = path.split('/')[0]
   const voices = useVoices(g, me, preferences.sound, admin && section === 'style', props.loadAudio)
   const lastY = useRef(0)
+  const tabOffsets = useRef<Record<string, number>>({})
+  const tabKey = [g.id, me].join('/')
+  const triggers = useRef(new Map<string, HTMLElement>())
+  useEffect(() => {
+    const remember = (event: Event) => {
+      const button =
+        event.target instanceof Element ? event.target.closest('button,a,[role=button]') : null
+      if (button instanceof HTMLElement && button.closest('main')) triggers.current.set(path, button)
+    }
+    document.addEventListener('click', remember, true)
+    return () => document.removeEventListener('click', remember, true)
+  }, [path])
   const go = useCallback(
     (p = '') => {
       if (p === path) {
@@ -450,13 +504,39 @@ export default function Club(props: ClubProps) {
       else trail.current.push({ path: from, y: lastY.current })
     }
     previous.current = path
-    lastY.current = returning ? last.y : 0
+    if (roots.includes(from) && from !== path) {
+      tabOffsets.current[from] = lastY.current
+      try {
+        window.history.replaceState(
+          { ...window.history.state, riotTab: tabKey, riotOffsets: tabOffsets.current },
+          '',
+        )
+      } catch {
+        /* Local file viewers may not support history state. */
+      }
+    }
+    const remembered =
+      window.history.state?.riotTab === tabKey ? window.history.state.riotOffsets?.[path] : 0
+    lastY.current = returning
+      ? last.y
+      : roots.includes(path)
+        ? (tabOffsets.current[path] ?? remembered ?? 0)
+        : 0
     window.scrollTo(0, lastY.current)
+    let reset = 0
+    const trigger = triggers.current.get(path)
+    if (returning && trigger?.isConnected) {
+      reset = requestAnimationFrame(() => {
+        if (trigger.isConnected) trigger.focus({ preventScroll: true })
+      })
+      triggers.current.delete(path)
+    }
     const observe = () => {
       lastY.current = window.scrollY
     }
     window.addEventListener('scroll', observe, { passive: true })
     return () => {
+      cancelAnimationFrame(reset)
       window.removeEventListener('scroll', observe)
     }
   }, [path, g.id])
@@ -680,6 +760,8 @@ export default function Club(props: ClubProps) {
   return (
     <Session.Provider value={ctx}>
       <div
+        data-moment={stageFor(g, path, me, now)}
+        data-section={section || 'home'}
         data-palette={g.style?.palette}
         className={'app club ' + (dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
       >
@@ -690,8 +772,17 @@ export default function Club(props: ClubProps) {
           <div inert={!!flying}>
             <header className="club-header">
               <div className="bounds">
-                <SquadMark label={g.name} style={g.style} href={'#' + base} />
-                <TabBar section={section} />
+                <div className="squad-top">
+                  <SquadMark label={g.name} style={g.style} href={'#' + base} />
+                  <SquadLinks />
+                </div>
+                <div className="tab-dock">
+                  <a className="rail-art" href={'#' + base} aria-label={tr('Padel Riot home')}>
+                    <img src={sitePrefix + '/wordmark-line-on-dark.svg'} alt="" />
+                  </a>
+                  <TabBar section={section} />
+                  <SquadLinks rail />
+                </div>
                 <div className="head-tools">
                   {demo && (
                     <a href={liveEntry} className="live-pill demo">
@@ -710,7 +801,11 @@ export default function Club(props: ClubProps) {
                     onClick={() => go('inbox')}
                   >
                     <Bell />
-                    {unseen > 0 && <i className="notice-dot" />}
+                    {unseen > 0 && (
+                      <i aria-hidden className="notice-dot">
+                        {unseen}
+                      </i>
+                    )}
                   </button>
                   <button
                     className="account-btn"

@@ -10,6 +10,7 @@ export type DemoTool = (
   id?: string,
 ) => void
 export interface ClubProps {
+  loadSquads?: (signal: AbortSignal) => Promise<import('../shared/protocol').Lobby['groups'] | undefined>
   alreadyJoined?: boolean
   board: Board
   loadAudio?: (stamp: number, signal: AbortSignal) => Promise<string[] | undefined>

@@ -121,7 +121,7 @@ export function NightCourt({
       >
         <span className="court-measure" aria-hidden />
         <img
-          className="court-art"
+          className="court-plate"
           draggable={false}
           alt=""
           width={w}
