@@ -50,6 +50,8 @@ This repository is the open-source edition. [Start with the one-click Cloudflare
 
 **[Practise the setup](https://padelriot.app/#install/practice)** with the Thursday Club. No account, no real invites. Choose **Back to setup** when you finish. When you’re ready, one organiser needs a Cloudflare account and a GitHub or GitLab account. Everyone else just needs an invite.
 
+**[Got your own server?](https://padelriot.app/#install)** Follow four steps from GitHub, with the commands ready to copy. The [self-hosting guide](docs/self-hosting.md) has the detail.
+
 **[Get a setup code and launch Cloudflare](https://padelriot.app/#install/cloudflare)** from your browser. Keep that tab open. The installer takes you to Cloudflare to approve your private copy. Already have a code? Go straight to the template below.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot)
