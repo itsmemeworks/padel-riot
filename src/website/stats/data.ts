@@ -51,13 +51,6 @@ export function lead(met: readonly Meeting[]): number[] {
   return steps
 }
 
-export function currentRun(met: readonly Meeting[]): { won: boolean; length: number } | null {
-  if (!met.length) return null
-  const { won } = met[met.length - 1]
-  const broken = met.findLastIndex((m) => m.won !== won)
-  return { won, length: met.length - 1 - broken }
-}
-
 /** Who this player has the worst time against, or the best time with. */
 export function natural(name: Name, together: boolean): Name {
   const score = (other: Name) => {
@@ -92,35 +85,6 @@ export function leaders() {
     else runs.push({ name, from: match, length: 1 })
   }
   return runs
-}
-
-/** The first match of each month on the chart, starting with the left edge. */
-export function months(from = FROM, season: readonly Pick<Match, 'day'>[] = SEASON) {
-  const ticks: { match: number; day: string }[] = []
-  for (let match = from; match <= season.length; match++) {
-    const { day } = season[match - 1]
-    if (ticks.at(-1)?.day.slice(0, 7) !== day.slice(0, 7)) ticks.push({ match, day })
-  }
-  return ticks
-}
-
-/** Two labels as near to their lines as they can be without touching. */
-export function apart(
-  first: number,
-  second: number,
-  gap: number,
-  top: number,
-  bottom: number,
-): [number, number] {
-  const firstOnTop = first <= second
-  let [high, low] = firstOnTop ? [first, second] : [second, first]
-  const push = Math.max(0, gap - (low - high)) / 2
-  high -= push
-  low += push
-  const shift = Math.max(0, top - high) - Math.max(0, low - bottom)
-  high += shift
-  low += shift
-  return firstOnTop ? [high, low] : [low, high]
 }
 
 /**

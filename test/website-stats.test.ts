@@ -6,12 +6,10 @@ import {
   LAST,
   ORDER,
   RANGE,
-  apart,
-  currentRun,
   heat,
   lead,
+  leaders,
   meetings,
-  months,
   natural,
   rateAfter,
   recordOf,
@@ -53,7 +51,7 @@ test('the scale is symmetrical, with a neutral middle for level and unplayed pai
   }
 })
 
-test('runs and leads cope with pairs who have barely met', () => {
+test('leads cope with pairs who have barely met', () => {
   const match = (us: [Name, Name], them: [Name, Name], winner: 0 | 1) => ({
     teams: [us, them] as [[Name, Name], [Name, Name]],
     winner,
@@ -62,7 +60,6 @@ test('runs and leads cope with pairs who have barely met', () => {
   const pair = { a: 'max', b: 'zoe', together: false } as const
   assert.deepEqual(meetings(pair, []), [])
   assert.deepEqual(lead([]), [0])
-  assert.equal(currentRun([]), null)
   const met = meetings(pair, [
     match(['max', 'jay'], ['zoe', 'liv'], 0),
     match(['max', 'zoe'], ['jay', 'liv'], 0),
@@ -78,8 +75,6 @@ test('runs and leads cope with pairs who have barely met', () => {
     ],
   )
   assert.deepEqual(lead(met), [0, 1, 0, -1])
-  assert.deepEqual(currentRun(met), { won: false, length: 2 })
-  assert.deepEqual(currentRun(met.slice(0, 1)), { won: true, length: 1 })
 })
 
 test('picking one player finds the opponent or partner worth looking at', () => {
@@ -111,17 +106,17 @@ test('the season chart ends on the table and holds every line', () => {
     rates,
     [...rates].sort((a, b) => b - a),
   )
-  const ticks = months()
-  assert.equal(ticks[0].match, FROM)
-  assert.equal(new Set(ticks.map((t) => t.day.slice(0, 7))).size, ticks.length)
 })
 
-test('end labels keep their distance, their order and their place on the chart', () => {
-  assert.deepEqual(apart(20, 80, 18, 0, 100), [20, 80])
-  assert.deepEqual(apart(50, 50, 18, 0, 100), [41, 59])
-  assert.deepEqual(apart(52, 50, 18, 0, 100), [60, 42])
-  assert.deepEqual(apart(2, 3, 18, 6, 100), [6, 24])
-  assert.deepEqual(apart(99, 98, 18, 0, 96), [96, 78])
+test('the strip under the race covers the season without gaps', () => {
+  const runs = leaders()
+  assert.equal(runs[0].from, FROM)
+  assert.equal(
+    runs.reduce((n, run) => n + run.length, 0),
+    LAST - FROM + 1,
+  )
+  runs.slice(1).forEach((run, i) => assert.notEqual(run.name, runs[i].name))
+  assert.equal(runs.at(-1)!.name, ORDER[0])
 })
 
 test('arrow keys reach every cell and never the diagonal', () => {
