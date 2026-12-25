@@ -114,7 +114,7 @@ export type Runtime = {
   reportUsage?: Sender
   originKeys?: () => Promise<Keys>
   nativePlatform?: NativeSubscription['platform']
-  renderNative?: (board: Board) => Response
+  renderNative?: (board: Board) => Response | Promise<Response>
   alerts?: {
     available: (platform: NativeSubscription['platform']) => boolean
     send: (
@@ -1849,7 +1849,7 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       const result = await currentView(rt, u, id, hash, now(), () => {
         refreshed = true
       })
-      if (rt.renderNative && result.board) return rt.renderNative(result.board)
+      if (rt.renderNative && result.board) return await rt.renderNative(result.board)
       return json(
         result,
         result.error ? 409 : 200,

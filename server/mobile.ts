@@ -24,7 +24,16 @@ import {
 import { version, protocol } from '../shared/release.js'
 import { nextChange } from '../shared/clock.js'
 import { boardFor, change, round } from '../shared/play.js'
-import { rotation, currentCup, cupLength, needsLineup } from '../shared/rotation.js'
+import { pairEvidence } from '../shared/draw-options.js'
+import {
+  lineup,
+  pairs as pairChoices,
+  verifyRecords,
+  rotation,
+  currentCup,
+  cupLength,
+  needsLineup,
+} from '../shared/rotation.js'
 import { leaderboard, duos } from '../shared/stats.js'
 import type { Reply } from '../shared/protocol.js'
 import { openWindows, windowResults, pollRange } from '../shared/windows.js'
@@ -82,6 +91,13 @@ export async function localAPI(req: Request, rt: Runtime): Promise<Response> {
   return respond({ error: 'Use GET.' }, 405)
 }
 
+// Report verification for the open match only. Missing evidence is not a failed check.
+export async function checkPickChain(board: Board) {
+  const match = board.group.games.find((g) => g.id === board.detail && !g.cancelled)
+  if (!match?.records.length || board.group.id === 'sample') return
+  return !!board.group.publicKey && (await verifyRecords(match.records, board.group.publicKey))
+}
+
 export function view(
   board: Board,
   page = 0,
@@ -96,6 +112,7 @@ export function view(
   const cue = (r: NonNullable<Board['latestDraw']>) => ({
     id: r.id,
     game: r.game,
+    actor: r.actor,
     kind: r.kind,
     by: who(r.actor),
     at: r.at,
@@ -151,8 +168,40 @@ export function view(
       if (day !== localTime(now, m.timeZone).day) return day
     }
     const pendingSub = pendingSwap(m, now)
+    // Hints, never a reservation. The write still checks the current roster, permissions and Cup.
+    let turnGuide, pairGuide
+    if (m === focus && !scored && rich) {
+      const ready = available(g, m)
+      if (!m.slots.length && ready.length >= (m.secondCourt ? 8 : 4)) {
+        const friendly = lineup(g, m, false, true, now)
+        const pick = m.secondCourt ? friendly : lineup(g, m, false, false, now)
+        turnGuide = {
+          runs: rotation(g, m.starts)
+            .filter((x) => ready.includes(x.id))
+            .map(({ id, run }) => ({ id, run })),
+          order: [...pick.four, ...pick.queue],
+          friendly: [...friendly.four, ...friendly.queue],
+          cup: pick.cup,
+          reason: pick.reason,
+        }
+      }
+      if (hasFour(m) && !m.paired) {
+        const { chosen, options, sample } = pairEvidence(
+          pairChoices(m.slots),
+          done.filter((x) => x.starts < Math.min(m.starts, now)),
+        )
+        pairGuide = {
+          chosen: { four: chosen.four, basis: chosen.basis },
+          options: options.map((x) => x.four),
+          sample,
+        }
+      }
+    }
     return {
       id: m.id,
+      booker: m.by,
+      turnGuide,
+      pairGuide,
       secondCourt: m.secondCourt,
       related: m.session?.other,
       otherLabel: m.session?.label,
@@ -554,10 +603,12 @@ export async function mobile(req: Request, rt: Runtime) {
   const page = Math.max(0, Math.min(999, parseInt(url.searchParams.get('page') ?? '0', 10) || 0))
   return handle(new Request(u, { headers, signal: req.signal }), {
     ...rt,
-    renderNative: (board) =>
+    renderNative: async (board) =>
       respond({
         club: {
           nativeAlerts: !!rt.alerts?.available(platform),
+          checkedPick: board.detail,
+          checkedPicks: url.searchParams.get('lens') === '1' ? await checkPickChain(board) : undefined,
           ...view(
             board,
             page,
