@@ -19,11 +19,12 @@ export function sealedDraw(m: Game, id: string, now: number) {
   const last = m.records.at(-1)
   if (
     !last ||
-    !m.paired ||
+    (m.paired
+      ? !['shuffle', 'closer', 'mix'].includes(last.kind)
+      : !last.queue.length || !['rotation', 'lottery'].includes(last.kind)) ||
     m.score ||
     m.starts <= now ||
-    m.cancelled ||
-    !['shuffle', 'closer', 'mix'].includes(last.kind)
+    m.cancelled
   )
     return
   if (last.four.every((v, i) => m.slots[i] === v) && !hasWatched(last, id)) return last

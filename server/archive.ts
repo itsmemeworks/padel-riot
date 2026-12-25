@@ -337,7 +337,8 @@ export function track(s: Room, a?: Action) {
         delta.draws.push([m.id, body, (was?.draws ?? 0) + i])
         usage.receiptBytes += bytes(body)
         if (
-          ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind) &&
+          (['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind) ||
+            (r.kind === 'rotation' && !!r.queue.length)) &&
           (!arc.latestDraw || arc.latestDraw.at <= r.at)
         )
           arc.latestDraw = r

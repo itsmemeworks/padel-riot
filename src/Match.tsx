@@ -459,7 +459,11 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   const future = !m.score && m.starts > now
   const canMoveCup = admin && !!m.cup && !m.score
   const canEdit = !m.score && !m.session && (canMoveCup || (future && (admin || me === m.by)))
-  const random = m.records.filter((r) => ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind))
+  const random = m.records.filter(
+    (r) =>
+      ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind) ||
+      (r.kind === 'rotation' && !!r.queue.length),
+  )
   const seal = sealedDraw(m, me, now)
   const [shown, show] = useState('')
   const sealed = seal && shown !== seal.id ? seal : null
@@ -640,7 +644,12 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                     {random.map((r) => (
                       <button key={r.id} className="btn soft" onClick={() => replay(r)}>
                         <Play />
-                        {phrase('Replay {0}', r.kind === 'lottery' ? tr('line-up') : tr('team draw'))}
+                        {phrase(
+                          'Replay {0}',
+                          r.kind === 'lottery' || r.kind === 'rotation'
+                            ? tr('line-up')
+                            : tr('team draw'),
+                        )}
                       </button>
                     ))}
                     <button className="plain" onClick={() => go('receipts/' + m.id)}>
@@ -660,7 +669,9 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
         ) : sealed ? (
           <>
             <div className="night-hook">
-              <h1 className="night-title">{tr('The teams are out.')}</h1>
+              <h1 className="night-title">
+                {m.paired ? tr('The teams are out.') : tr('The draw’s done.')}
+              </h1>
               <p>
                 {phrase('{0} drew them earlier. No spoilers here.', <PlayerLink id={sealed.actor} />)}
               </p>
@@ -673,7 +684,18 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                 players={[null, null, null, null]}
               />
             </div>
-            <div className="match-primary">{next}</div>
+            <div className="match-primary">
+              {next}
+              <button
+                className="btn soft"
+                onClick={() => {
+                  markWatched(sealed, me)
+                  show(sealed.id)
+                }}
+              >
+                {tr('Just tell me')}
+              </button>
+            </div>
           </>
         ) : (
           <>

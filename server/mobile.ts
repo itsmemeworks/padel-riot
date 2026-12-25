@@ -103,6 +103,7 @@ export function view(
     four: r.four,
     queue: r.queue,
     eligible: r.eligible,
+    companion: r.companion,
     mixRound: r.mix ? (r.mix.serial % 14) + 1 : undefined,
     basis: r.basis,
   })

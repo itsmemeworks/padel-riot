@@ -517,7 +517,7 @@ export default function Club(props: ClubProps) {
   const [revealed, didReveal] = useState(false)
   const [busy, setBusy] = useState(false),
     saving = useRef(false)
-  const [flying, setDraw] = useState<{ r: RecordOfDraw; offset: number }>()
+  const [flying, setDraw] = useState<{ r: RecordOfDraw; offset: number; live?: boolean }>()
   const [msg, setMsg] = useState<{ s: string; bad: boolean }>(),
     timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [preferences, prefs] = useState(() => ({
@@ -731,12 +731,16 @@ export default function Club(props: ClubProps) {
       : g.games
           .filter((m) => !m.cancelled)
           .flatMap((m) => m.records)
-          .filter((r) => ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind))
+          .filter(
+            (r) =>
+              ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind) ||
+              (r.kind === 'rotation' && !!r.queue.length),
+          )
           .sort((a, b) => b.at - a.at)
     const r = records.find((x) => played.current && !played.current.has(x.id))
     played.current = new Set(records.map((x) => x.id))
     if (!r || now - r.at > 8000) return
-    setDraw({ r, offset: Math.max(0, now - r.at) })
+    setDraw({ r, offset: Math.max(0, now - r.at), live: true })
   }, [board.revision])
   const [invite, holdInvite] = useState<import('../shared/protocol').KeyResult>()
   useEffect(() => {
@@ -1060,6 +1064,7 @@ export default function Club(props: ClubProps) {
             key={flying.r.id}
             record={flying.r}
             offset={flying.offset}
+            live={flying.live}
             close={() => {
               markWatched(flying.r, me)
               didReveal(true)
