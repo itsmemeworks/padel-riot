@@ -3759,5 +3759,19 @@
   "Choose Add to Home screen": "Wähle „Zum Startbildschirm hinzufügen“",
   "Press Share at the bottom of Safari": "Tippe unten in Safari auf „Teilen“",
   "Choose Add to Home Screen": "Wähle „Zum Home-Bildschirm“",
-  "Press Add": "Tippe auf „Hinzufügen“"
+  "Press Add": "Tippe auf „Hinzufügen“",
+  "Check who’s in": "Wer ist dabei?",
+  "Only players can change their own replies.": "Alle können nur ihre eigene Antwort ändern.",
+  "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Alle spielen {0} Pokalspiele. Mit diesen Zusagen geht es nicht für alle gleich auf.",
+  "Cup nights left: {0}": "Verbleibende Pokalabende: {0}",
+  "Cup matches out of {0}. Solid dots are played, rings are booked.": "Pokalspiele von {0}. Punkte sind gespielt, Ringe gebucht.",
+  "{0} played, {1} booked, {2} left": "{0} gespielt, {1} gebucht, {2} übrig",
+  "All Cup places are booked.": "Alle Pokalplätze sind gebucht.",
+  "Five Cup nights left.": "Noch fünf Pokalabende.",
+  "That four can’t count.": "Mit diesen vier geht’s nicht.",
+  "A friendly. You in?": "Ein Freundschaftsspiel. Dabei?",
+  "New time. Same teams.": "Neue Zeit. Gleiche Teams.",
+  "A Cup night keeps its draw when it moves. Everyone gets told.": "Die Auslosung bleibt beim Verschieben erhalten. Alle werden benachrichtigt.",
+  "Move it, keep the teams": "Verschieben, Teams behalten",
+  "Cup night’s moved.": "Pokalabend verschoben."
 }

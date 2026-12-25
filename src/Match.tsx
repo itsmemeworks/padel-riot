@@ -4,7 +4,8 @@ import { Thread } from './MatchThread'
 import { useNight, MatchHook, CourtScene } from './NightHero'
 import { turn } from './stage'
 import { sealedDraw, markWatched } from './matchReveal'
-import { rotation } from '../shared/rotation'
+import { CupFallback } from './CupNight'
+import { currentCup, lineup, rotation } from '../shared/rotation'
 import { messageText } from './ThreadTools'
 import { NightCourt } from './NightCourt'
 import './night-match.css'
@@ -474,11 +475,24 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   const details = tab === 'details'
   const mine = m.slots.includes(me)
   const [opening] = useState(() => ({ stamp: m.records.at(-1)?.id, slots: m.slots.join() }))
+  const [friendly, setFriendly] = useState(false)
   const selecting = tab === 'pick' && !checkLineup && !m.score
   if (selecting && (opening.stamp !== m.records.at(-1)?.id || opening.slots !== m.slots.join()))
     return <PickChanged m={m} />
   const picking = selecting && !m.paired && !sealed
   if (picking && choose) return <PairStudio m={m} />
+  if (
+    picking &&
+    !friendly &&
+    !m.slots.length &&
+    !m.secondCourt &&
+    (admin || m.by === me || m.answers[me] === true) &&
+    available(g, m).length >= 4
+  ) {
+    const cup = currentCup(g, now)
+    if (cup && lineup(g, m, false, false, now).reason)
+      return <CupFallback cup={cup} m={m} close={() => go(page)} friendly={() => setFriendly(true)} />
+  }
   const predicting = tab === 'call' && full && m.paired && future
   if (['score', 'correct', 'ruling'].includes(tab) && !checkLineup)
     return <ScoreFlow key={m.id + tab} m={m} tab={tab} />
@@ -560,7 +574,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
     <div className={'match-hub' + (room ? ' with-room' : '') + (chatting ? ' reading' : '')}>
       {picking &&
         (!m.slots.length ? (
-          <LockFour m={m} nudge={<Nudge m={m} />} />
+          <LockFour m={m} friendly={friendly} setFriendly={setFriendly} nudge={<Nudge m={m} />} />
         ) : full ? (
           <Watching m={m} />
         ) : null)}

@@ -269,12 +269,18 @@ export function Cups({ id }: { id?: string }) {
             <section className="card">
               <div className="card-head">
                 <h2>{tr('Fixtures')}</h2>
-                {activeCup === c && (
-                  <button className="plain" onClick={() => go('book')}>
-                    <Plus />
-                    {tr('Book')}
-                  </button>
-                )}
+                {activeCup === c &&
+                  (admin && games.length < total ? (
+                    <button className="plain" onClick={() => go('cups/' + c.id + '/book')}>
+                      <Plus aria-hidden />
+                      {tr('Add a Cup night')}
+                    </button>
+                  ) : (
+                    <button className="plain" onClick={() => go('book')}>
+                      <Plus />
+                      {tr('Book')}
+                    </button>
+                  ))}
               </div>
               {!games.length && (
                 <p>{tr('The first eligible four locked after launch will play the opening fixture.')}</p>

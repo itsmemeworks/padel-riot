@@ -543,3 +543,35 @@
 .app .ask-screen .when-clock .date-strip button small {
   color: inherit;
 }
+/* A piece of paper in the edit column on tablet, its own lane above desktop width. */
+@container (min-width:37rem) and (width < 62rem) {
+  .app .ask-screen .booking-split[data-preview]:not(.ask-detail) .booking-edit {
+    display: contents;
+  }
+  .app .ask-screen .booking-split[data-preview]:not(.ask-detail) .ask-act {
+    order: 2;
+  }
+  .app .ask-screen .booking-split[data-preview]:not(.ask-detail) > .when-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr);
+    align-items: center;
+    column-gap: var(--pr-space-5);
+    row-gap: var(--pr-space-2);
+  }
+  .app .ask-screen .when-preview .court-wrap {
+    grid-area: 1/2 / span 4;
+  }
+  .app .ask-screen .when-preview > :not(.court-wrap) {
+    grid-column: 1;
+  }
+}
+@container (min-width:62rem) {
+  .app .ask-screen .when-preview .court-wrap {
+    width: 88%;
+    margin-inline: auto;
+  }
+  .app .ask-screen .booking-split[data-preview] > .when-preview {
+    min-height: min(48rem, calc(100dvh - 2 * var(--pr-space-5)));
+    align-self: start;
+  }
+}

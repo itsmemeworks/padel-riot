@@ -3759,5 +3759,19 @@
   "Choose Add to Home screen": "Valitse Lisää aloitusnäytölle",
   "Press Share at the bottom of Safari": "Napauta Safari-ikkunan alareunassa Jaa",
   "Choose Add to Home Screen": "Valitse Lisää Koti-valikkoon",
-  "Press Add": "Napauta Lisää"
+  "Press Add": "Napauta Lisää",
+  "Check who’s in": "Katso ketkä pääsevät",
+  "Only players can change their own replies.": "Jokainen voi muuttaa vain omaa vastaustaan.",
+  "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Jokaiselle kuuluu {0} cup-ottelua. Näillä vastauksilla kaikki eivät voi pelata yhtä monta ottelua.",
+  "Cup nights left: {0}": "Cup-iltoja jäljellä: {0}",
+  "Cup matches out of {0}. Solid dots are played, rings are booked.": "Cup-ottelut kaikkiaan {0}. Pisteet ovat pelattuja, renkaat varattuja.",
+  "{0} played, {1} booked, {2} left": "{0} pelattu, {1} varattu, {2} jäljellä",
+  "All Cup places are booked.": "Kaikki cup-paikat on varattu.",
+  "Five Cup nights left.": "Viisi cup-iltaa jäljellä.",
+  "That four can’t count.": "Tämä nelikko ei käy cupiin.",
+  "A friendly. You in?": "Höntsämatsi. Oletko mukana?",
+  "New time. Same teams.": "Uusi aika. Samat parit.",
+  "A Cup night keeps its draw when it moves. Everyone gets told.": "Kun siirrät cup-illan, arvonta pysyy voimassa. Kaikille ilmoitetaan.",
+  "Move it, keep the teams": "Siirrä, pidä parit",
+  "Cup night’s moved.": "Cup-ilta on siirretty."
 }

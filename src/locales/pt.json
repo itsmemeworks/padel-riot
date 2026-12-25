@@ -3759,5 +3759,19 @@
   "Choose Add to Home screen": "Escolhe Adicionar ao ecrã principal",
   "Press Share at the bottom of Safari": "Toca em Partilhar em baixo no Safari",
   "Choose Add to Home Screen": "Escolhe Adicionar ao ecrã principal",
-  "Press Add": "Toca em Adicionar"
+  "Press Add": "Toca em Adicionar",
+  "Check who’s in": "Vê quem vai",
+  "Only players can change their own replies.": "Cada jogador só pode alterar a sua resposta.",
+  "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "São {0} jogos da Taça para cada um. Com estas respostas, não dá para todos jogarem o mesmo número.",
+  "Cup nights left: {0}": "Noites de Taça por jogar: {0}",
+  "Cup matches out of {0}. Solid dots are played, rings are booked.": "Jogos da Taça em {0}. Pontos cheios para os jogos disputados, anéis para os marcados.",
+  "{0} played, {1} booked, {2} left": "{0} disputados, {1} marcados, {2} por marcar",
+  "All Cup places are booked.": "Todos os lugares da Taça estão marcados.",
+  "Five Cup nights left.": "Faltam cinco noites de Taça.",
+  "That four can’t count.": "Este quarteto não conta para a Taça.",
+  "A friendly. You in?": "Um amigável. Alinhas?",
+  "New time. Same teams.": "Nova hora. Mesmas duplas.",
+  "A Cup night keeps its draw when it moves. Everyone gets told.": "Ao mudar a noite da Taça, o sorteio mantém-se. Avisamos todos.",
+  "Move it, keep the teams": "Mudar e manter as duplas",
+  "Cup night’s moved.": "A noite da Taça mudou."
 }

@@ -79,15 +79,20 @@ export function WhenPreview({
   b,
   ask = false,
   extra,
+  slots,
+  cup,
   title,
 }: {
   b: Booking
   ask?: boolean
   extra?: ReactNode
+  cup?: boolean
+  slots?: string[]
   title?: string
 }) {
   const { g, me } = useClub()
   const end = bookingEnd(b)
+  const tall = useWidth(1210)
   const host = g.players.find((x) => x.id === me)
   return (
     <aside className="plan-info when-preview">
@@ -97,10 +102,15 @@ export function WhenPreview({
           (ask ? tr('{0} at {1}?', weekday(b.day), b.time) : tr('{0}’s on. You in?', weekday(b.day)))}
       </h2>
       <NightCourt
+        camera={tall ? 'tall' : 'corner'}
         turf="blue"
         layout="partners"
-        moment={ask ? 'find' : 'agree'}
-        players={[host, undefined, undefined, undefined]}
+        moment={cup ? 'draw' : ask ? 'find' : 'agree'}
+        players={
+          slots?.length === 4
+            ? slots.map((id) => g.players.find((p) => p.id === id))
+            : [host, undefined, undefined, undefined]
+        }
       />
       <div>
         <CalendarDays aria-hidden />

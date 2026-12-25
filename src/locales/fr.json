@@ -3759,5 +3759,19 @@
   "Choose Add to Home screen": "Choisis Ajouter à l’écran d’accueil",
   "Press Share at the bottom of Safari": "Touche Partager en bas de Safari",
   "Choose Add to Home Screen": "Choisis Sur l’écran d’accueil",
-  "Press Add": "Touche Ajouter"
+  "Press Add": "Touche Ajouter",
+  "Check who’s in": "Voir qui est partant",
+  "Only players can change their own replies.": "Chaque joueur peut uniquement modifier sa propre réponse.",
+  "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Chacun a droit à {0} matchs de Coupe. Avec ces réponses, impossible de jouer tous autant de matchs.",
+  "Cup nights left: {0}": "Soirées de Coupe restantes : {0}",
+  "Cup matches out of {0}. Solid dots are played, rings are booked.": "Matchs de Coupe sur {0}. Points pleins pour les matchs joués, cercles pour les réservations.",
+  "{0} played, {1} booked, {2} left": "{0} joués, {1} réservés, {2} restants",
+  "All Cup places are booked.": "Toutes les places de la Coupe sont réservées.",
+  "Five Cup nights left.": "Encore cinq soirées de Coupe.",
+  "That four can’t count.": "Ce quatuor ne peut pas compter pour la Coupe.",
+  "A friendly. You in?": "Un amical. Tu viens ?",
+  "New time. Same teams.": "Nouvel horaire. Mêmes équipes.",
+  "A Cup night keeps its draw when it moves. Everyone gets told.": "Le tirage reste le même si tu déplaces une soirée de Coupe. On prévient tout le monde.",
+  "Move it, keep the teams": "Déplacer et garder les équipes",
+  "Cup night’s moved.": "Soirée de Coupe déplacée."
 }

@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 const local = createRequire(import.meta.url)
 
 for (const [title, route, sample] of [
-  ['home and the next match', '/#demo', '.hero-open .label'],
+  ['home and the next match', '/#demo', '.night-hook .night-lead'],
   ['partner and rival stats', '/#demo/player/p0', '.profile-standouts > div > b'],
 ])
   test('every squad theme keeps ' + title + ' legible', async ({ page }) => {
@@ -21,13 +21,14 @@ for (const [title, route, sample] of [
             if (style === 'riot') delete app.dataset.palette
             else app.dataset.palette = style
             app.classList.toggle('day', day)
+            document.documentElement.dataset.theme = day ? 'day' : 'night'
             await document.fonts.ready
             await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
             const axe = await (window as any).axe.run(app, { runOnly: ['color-contrast'] })
             const heading = app.querySelector<HTMLElement>(sample)!
             const ink = getComputedStyle(heading).color
             const bg = getComputedStyle(
-              heading.closest('.hero-card') ?? heading.parentElement!,
+              sample.includes('night-lead') ? app : heading.parentElement!,
             ).backgroundColor
             function light(css: string) {
               const [r, g, b] = [...css.matchAll(/[\d.]+/g)].slice(0, 3).map(([component]) => {
@@ -63,8 +64,8 @@ test('the Cup and scoring surfaces keep their light lettering and lime action in
       theme.dataset.theme = 'day'
       const sky = document.createElement('div')
       sky.dataset.moment = moment
-      theme.append(sky)
-      document.body.append(theme)
+      theme.appendChild(sky)
+      document.body.appendChild(theme)
       const style = getComputedStyle(sky)
       const same = (a: string, b: string) =>
         style.getPropertyValue('--pr-' + a).trim() === style.getPropertyValue('--pr-c-' + b).trim()

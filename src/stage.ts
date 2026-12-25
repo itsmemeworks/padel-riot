@@ -10,7 +10,7 @@ import {
 } from '../shared/model'
 import { openWindows } from '../shared/windows'
 import { openPolls } from '../shared/schedule'
-import { needsLineup } from '../shared/rotation'
+import { currentCup, lineup, needsLineup } from '../shared/rotation'
 import { reserveTurn, pendingSwap } from '../shared/standby'
 import type { Moment } from './court-layout'
 
@@ -107,6 +107,8 @@ export function gameStage(g: Group, m: Game, me: ID, now: number): Moment {
 export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
   const [section, id] = path.split('/')
   switch (section) {
+    case 'edit':
+      return g.games.some((m) => m.id === id && m.cup && !m.cancelled) ? 'draw' : 'work'
     case 'rotation':
     case '': {
       const next = homeGame(g, me, now)
@@ -118,6 +120,15 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
       const match = g.games.find((m) => m.id === id && !m.cancelled)
       if (section === 'match' && match) {
         const panel = path.split('/')[2]
+        if (
+          panel === 'pick' &&
+          !match.slots.length &&
+          !match.secondCourt &&
+          currentCup(g, now) &&
+          available(g, match).length >= 4 &&
+          lineup(g, match, false, false, now).reason
+        )
+          return 'draw'
         if (panel === 'ruling' && g.owner === me) return 'work'
         if (panel === 'score') return !match.score ? 'court' : confirmed(match, now) ? 'teams' : 'agree'
         if (panel === 'correct' && match.score && !confirmed(match, now)) return 'court'

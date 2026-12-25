@@ -1,0 +1,147 @@
+.app .ask-screen .cup-places {
+  display: grid;
+  gap: var(--pr-space-3);
+  padding: var(--pr-space-4);
+  font-size: 0.875rem;
+  container-type: inline-size;
+}
+.app .cup-places > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--pr-space-3) var(--pr-space-1);
+  align-items: start;
+}
+.app .cup-places button {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  gap: var(--pr-space-1);
+  padding: var(--pr-space-1) 0;
+  font: inherit;
+  color: inherit;
+  border-radius: var(--pr-space-3);
+}
+.app .cup-places button b {
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.16;
+}
+.app .cup-places button [role='img'] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 0.69rem));
+  max-width: 100%;
+  gap: 3px;
+}
+.app .cup-places i {
+  border-radius: 50%;
+  aspect-ratio: 1;
+  width: 100%;
+  background: var(--pr-c-raised);
+}
+.app .cup-places [data-mark='played'] {
+  background: var(--pr-c-lime);
+}
+.app .cup-places [data-mark='held'] {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--pr-c-quiet);
+}
+.app .ask-screen .cup-check {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  text-align: start;
+}
+.app .ask-screen .cup-check small {
+  display: block;
+  color: var(--pr-c-quiet);
+}
+.app .ask-screen .cup-check svg {
+  flex: none;
+}
+@container (min-width: 34rem) {
+  .app .cup-places > div {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+@container (max-width: 16rem) {
+  .app .cup-places > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (hover: hover) {
+  .app .cup-places button:hover:not(:disabled) {
+    background: var(--pr-c-raised);
+  }
+}
+@media (forced-colors: active) {
+  .app .cup-places i {
+    border: 1px dotted CanvasText;
+  }
+  .app .cup-places [data-mark='held'] {
+    border: 2px solid CanvasText;
+  }
+  .app .cup-places [data-mark='played'] {
+    border: 4px solid CanvasText;
+  }
+}
+@media (min-width: 1100px) {
+  .app.club:has(.cup-places) .club-header :is(.squad-top, .head-tools) {
+    display: none;
+  }
+  .app.club:has(.cup-places) .club-header > .bounds {
+    min-height: var(--pr-space-4);
+    height: auto;
+  }
+}
+@media (max-width: 599px) {
+  .app.club:has(.cup-places) .club-header > .bounds {
+    display: none;
+  }
+  .app.club:has(.cup-places) .club-header {
+    padding-top: calc(env(safe-area-inset-top) + var(--pr-space-2));
+  }
+  .app.club:has(.cup-places) {
+    --dock: env(safe-area-inset-bottom);
+  }
+  .app .ask-screen:has(.cup-places) .booking-edit > :is(.ticket-intro, .night-shout) {
+    max-width: 18rem;
+  }
+  .app .ask-screen:has(.cup-places) .booking-edit h1 {
+    font-size: var(--scene-size);
+    text-wrap: balance;
+  }
+  .app .ask-screen:has(.cup-places) .booking-edit {
+    gap: var(--pr-space-3);
+  }
+  .app .ask-screen:has(.cup-places) .booking-edit > .ask-act {
+    bottom: 0;
+    padding: var(--pr-space-2) 0 calc(env(safe-area-inset-bottom) + var(--pr-space-3));
+  }
+}
+.app .cup-fallback .ticket-intro {
+  display: grid;
+  gap: var(--pr-space-2);
+}
+.app .cup-fallback .ask-act {
+  margin-top: auto;
+}
+.app .ask-screen .cup-check {
+  gap: var(--pr-space-3);
+}
+.app .ask-screen .cup-check small {
+  margin-top: var(--pr-space-1);
+}
+.app .ask-screen .cup-places > b {
+  font-weight: 600;
+  line-height: 1.3;
+}
+.app .ask-screen .cup-places .avatar {
+  box-shadow: 0 0 0 2px var(--pr-c-lime);
+}
+.app .ask-screen .cup-places button {
+  gap: var(--pr-space-2);
+}
+.app .ask-screen .cup-places button:focus-visible {
+  outline: 2px solid var(--pr-c-lime);
+  outline-offset: 1px;
+}

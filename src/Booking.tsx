@@ -10,6 +10,7 @@ import {
   Send,
   ShieldCheck,
   Upload,
+  Trophy,
   X,
 } from 'lucide-react'
 import { bookingReceipt, calendarBooking, replaceShare } from '../shared/import'
@@ -30,6 +31,9 @@ import { PlayerLink } from './PlayerLink'
 import { Share } from './ui'
 import { useClub } from './context'
 import { useDraftExit } from './useDraftExit'
+import { CupPlaces, nightsLeft } from './CupNight'
+import { type Cup } from './display'
+import { cupGames } from '../shared/rotation'
 import { HistoryPage, initialBooking } from './PastGames'
 import { AskOrBook, SecondCourt } from './Question'
 import { NightCourt } from './NightCourt'
@@ -133,7 +137,7 @@ function BookingSent({ id, b }: { id: string; b: Booking }) {
   )
 }
 
-export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
+export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking; cup?: Cup }) {
   const { admin, g, move, busy, status, back, go, now } = useClub()
   const [base] = useState(
     () =>
@@ -141,7 +145,7 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
   )
   const [b, set] = useState(base)
   const [manual, remember] = useState<Partial<Booking>>({})
-  const [scene, step] = useState<Scene>(again ? 'again' : seed ? 'typed' : 'start')
+  const [scene, step] = useState<Scene>(again ? 'again' : seed || cup ? 'typed' : 'start')
   const [part, editPart] = useState<Part>()
   const [slip, show] = useState<Recorder>()
   const [confirmed, tick] = useState(false)
@@ -174,7 +178,7 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
   const begins = possibleStarts(b)
   const at = begins[b.later ? 1 : 0]
   const past = !!at && at <= now
-  const canDouble = !g.settings.capacity || g.settings.capacity >= 8
+  const canDouble = !cup && (!g.settings.capacity || g.settings.capacity >= 8)
   const secondCourt = canDouble && two ? other.trim() : undefined
   const invalidCourts =
     two &&
@@ -211,8 +215,9 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
     leave: tr('Leave'),
     stay: tr('Stay here'),
   })
-  const title =
-    scene === 'file'
+  const title = cup
+    ? cup.title
+    : scene === 'file'
       ? tr('Calendar file')
       : scene === 'shot'
         ? tr('Read a screenshot')
@@ -229,7 +234,9 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
             ? tr('That’s been and gone.')
             : repeat
               ? tr('Same again next {0}?', weekday(b.day))
-              : heading
+              : cup
+                ? nightsLeft(cup, cupGames(g, cup).length)
+                : heading
   const words =
     two && !alternate && !clash && !havePast
       ? tr('One reply, one waiting list, a score for each court. Friendlies only.')
@@ -248,7 +255,9 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
               : tr('Choose a future time.')
             : repeat
               ? tr('Same time, same place. Teams, replies and the court number start from scratch.')
-              : lead
+              : cup
+                ? tr('It counts towards the Cup when the four are picked.')
+                : lead
   useLayoutEffect(() => {
     if (focus && area.current) {
       area.current.focus()
@@ -320,7 +329,7 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
     replace(data, link ? 'link' : 'read', read.checkBooking, { ...read, raw })
   }
   useEffect(() => {
-    if (part || saved || reading || saving || scene === 'ask' || scene === 'history') return
+    if (cup || part || saved || reading || saving || scene === 'ask' || scene === 'history') return
     function pasted(e: ClipboardEvent) {
       if (e.defaultPrevented || document.querySelector('dialog[open]')) return
       if (
@@ -609,6 +618,7 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
               </p>
             )}
           </div>
+          {cup && <CupPlaces cup={cup} />}
           {picker}
           {!standalone && (
             <input
@@ -726,7 +736,7 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
               {extras}
             </details>
           ) : (
-            typed && extras
+            typed && !cup && extras
           )}
           {two && invalidCourts && <p role="alert">{tr('Give each court a different name.')}</p>}
           {typed && past && <p role="alert">{tr('Choose a future time.')}</p>}
@@ -800,12 +810,14 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
                   aria-busy={saving}
                   onClick={send}
                 >
-                  <Send aria-hidden />
+                  {cup ? <Trophy aria-hidden /> : <Send aria-hidden />}
                   {saving
                     ? tr('Telling everyone')
-                    : repeat
-                      ? tr('It’s booked. Tell everyone')
-                      : tr('Tell everyone')}
+                    : cup
+                      ? tr('Add a Cup night')
+                      : repeat
+                        ? tr('It’s booked. Tell everyone')
+                        : tr('Tell everyone')}
                 </button>
                 {repeat && (
                   <button className="btn soft" type="button" onClick={() => step('ask')}>
@@ -816,7 +828,9 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
             )}
           </div>
         </div>
-        {preview && <WhenPreview b={b} />}
+        {preview && (
+          <WhenPreview cup={!!cup} b={b} title={cup ? tr('The court’s booked. You in?') : undefined} />
+        )}
       </div>
       {part && <TicketEdit initial={b} part={part} close={() => editPart(undefined)} save={edit} />}
     </div>

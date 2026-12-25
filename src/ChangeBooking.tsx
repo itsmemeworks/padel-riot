@@ -4,6 +4,7 @@ import { conflict } from '../shared/schedule'
 import { tr, phrase } from './language'
 import { useClub } from './context'
 import { useDraftExit } from './useDraftExit'
+import { CupPlaces } from './CupNight'
 import { Stack } from './ui'
 import { linkIsPlaytomic, possibleStarts, type Game, type Booking } from './display'
 import { When, WhenPreview, weekday } from './When'
@@ -85,6 +86,7 @@ export function ChangeBooking({ m }: { m: Game }) {
   const [other, second] = useState(m.secondCourt ?? '')
   const cancel = useCancelBooking(m)
   const [saving, send] = useState(false)
+  const cup = m.cup && admin ? g.cups.find((c) => c.id === m.cup) : undefined
   const locked = !!m.slots.length && !(m.cup && admin)
   const at = possibleStarts(b)[b.later ? 1 : 0]
   const stale = snapshot(m) !== snapshot(initial)
@@ -152,7 +154,7 @@ export function ChangeBooking({ m }: { m: Game }) {
       <button type="button" className="icon-btn return" aria-label={tr('Back')} onClick={back}>
         <ArrowLeft />
       </button>
-      <b>{tr('Change the booking')}</b>
+      <b>{cup?.title ?? tr('Change the booking')}</b>
     </header>
   )
   if (!possible || stale)
@@ -181,12 +183,20 @@ export function ChangeBooking({ m }: { m: Game }) {
         <div className="booking-edit">
           {bar}
           <h1 className="night-shout">
-            {locked
-              ? tr('The four’s picked. The time’s fixed.')
-              : moving
-                ? tr('Move it to {0}?', b.day === m.day ? b.time : weekday(b.day))
-                : tr('What’s changed?')}
+            {cup
+              ? tr('New time. Same teams.')
+              : locked
+                ? tr('The four’s picked. The time’s fixed.')
+                : moving
+                  ? tr('Move it to {0}?', b.day === m.day ? b.time : weekday(b.day))
+                  : tr('What’s changed?')}
           </h1>
+          {cup && (
+            <>
+              <p>{tr('A Cup night keeps its draw when it moves. Everyone gets told.')}</p>
+              <CupPlaces cup={cup} />
+            </>
+          )}
           <p>
             {tr(
               'Now: {0}.',
@@ -214,7 +224,7 @@ export function ChangeBooking({ m }: { m: Game }) {
             </div>
           ) : (
             moving &&
-            (m.cup ? (
+            (cup ? null : m.cup ? (
               <p className="change-locked" role="status">
                 {tr('The Cup draw stays together. The players keep their places.')}
               </p>
@@ -278,11 +288,16 @@ export function ChangeBooking({ m }: { m: Game }) {
               aria-busy={saving}
               disabled={!ready}
             >
-              {moving && !m.cup ? tr('Move it and ask again') : tr('Save')}
+              {moving ? (cup ? tr('Move it, keep the teams') : tr('Move it and ask again')) : tr('Save')}
             </button>
           </div>
         </div>
-        <WhenPreview b={b} title={moving ? tr('It’s moved. Still in?') : undefined} />
+        <WhenPreview
+          cup={!!cup}
+          b={b}
+          title={cup ? tr('Cup night’s moved.') : moving ? tr('It’s moved. Still in?') : undefined}
+          slots={cup ? m.slots : undefined}
+        />
       </div>
     </div>
   )

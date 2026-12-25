@@ -3759,5 +3759,19 @@
   "Choose Add to Home screen": "Kies Toevoegen aan startscherm",
   "Press Share at the bottom of Safari": "Tik onder in Safari op Deel",
   "Choose Add to Home Screen": "Kies Zet op beginscherm",
-  "Press Add": "Tik op Voeg toe"
+  "Press Add": "Tik op Voeg toe",
+  "Check who’s in": "Kijk wie meedoet",
+  "Only players can change their own replies.": "Iedereen kan alleen zijn eigen antwoord wijzigen.",
+  "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Iedereen speelt {0} bekerwedstrijden. Met deze reacties kan niet iedereen even vaak spelen.",
+  "Cup nights left: {0}": "Bekeravonden over: {0}",
+  "Cup matches out of {0}. Solid dots are played, rings are booked.": "Bekerwedstrijden van de {0}. Stippen zijn gespeeld, ringen zijn geboekt.",
+  "{0} played, {1} booked, {2} left": "{0} gespeeld, {1} geboekt, {2} over",
+  "All Cup places are booked.": "Alle bekerplekken zijn geboekt.",
+  "Five Cup nights left.": "Nog vijf bekeravonden.",
+  "That four can’t count.": "Met deze vier telt het niet.",
+  "A friendly. You in?": "Vriendschappelijk. Doe je mee?",
+  "New time. Same teams.": "Andere tijd. Dezelfde teams.",
+  "A Cup night keeps its draw when it moves. Everyone gets told.": "De loting blijft staan als je een bekeravond verzet. Iedereen krijgt bericht.",
+  "Move it, keep the teams": "Verzetten, teams behouden",
+  "Cup night’s moved.": "Bekeravond verzet."
 }

@@ -3759,5 +3759,19 @@
   "Choose Add to Home screen": "Välj Lägg till på startskärmen",
   "Press Share at the bottom of Safari": "Tryck på Dela längst ner i Safari",
   "Choose Add to Home Screen": "Välj Lägg till på hemskärmen",
-  "Press Add": "Tryck på Lägg till"
+  "Press Add": "Tryck på Lägg till",
+  "Check who’s in": "Se vilka som är med",
+  "Only players can change their own replies.": "Var och en kan bara ändra sitt eget svar.",
+  "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Alla får {0} cupmatcher. Med de här svaren kan ni inte spela lika många matcher var.",
+  "Cup nights left: {0}": "Cupkvällar kvar: {0}",
+  "Cup matches out of {0}. Solid dots are played, rings are booked.": "Cupmatcher av {0}. Prickar är spelade, ringar är bokade.",
+  "{0} played, {1} booked, {2} left": "{0} spelade, {1} bokade, {2} kvar",
+  "All Cup places are booked.": "Alla cupplatser är bokade.",
+  "Five Cup nights left.": "Fem cupkvällar kvar.",
+  "That four can’t count.": "De här fyra kan inte räknas.",
+  "A friendly. You in?": "Träningsmatch. Är du med?",
+  "New time. Same teams.": "Ny tid. Samma lag.",
+  "A Cup night keeps its draw when it moves. Everyone gets told.": "Lottningen står kvar när du flyttar en cupkväll. Alla får besked.",
+  "Move it, keep the teams": "Flytta, behåll lagen",
+  "Cup night’s moved.": "Cupkvällen har flyttats."
 }

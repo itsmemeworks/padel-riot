@@ -3759,5 +3759,19 @@
   "Choose Add to Home screen": "Vælg Føj til startskærm",
   "Press Share at the bottom of Safari": "Tryk på Del nederst i Safari",
   "Choose Add to Home Screen": "Vælg Føj til hjemmeskærm",
-  "Press Add": "Tryk på Tilføj"
+  "Press Add": "Tryk på Tilføj",
+  "Check who’s in": "Se hvem der er med",
+  "Only players can change their own replies.": "Alle kan kun ændre deres eget svar.",
+  "Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.": "Alle får {0} pokalkampe. Med disse svar kan I ikke spille lige mange kampe hver.",
+  "Cup nights left: {0}": "Pokalaftener tilbage: {0}",
+  "Cup matches out of {0}. Solid dots are played, rings are booked.": "Pokalkampe ud af {0}. Prikker er spillede, ringe er bookede.",
+  "{0} played, {1} booked, {2} left": "{0} spillede, {1} bookede, {2} tilbage",
+  "All Cup places are booked.": "Alle pokalpladser er booket.",
+  "Five Cup nights left.": "Fem pokalaftener tilbage.",
+  "That four can’t count.": "De fire kan ikke tælle med.",
+  "A friendly. You in?": "En venskabskamp. Er du med?",
+  "New time. Same teams.": "Ny tid. Samme hold.",
+  "A Cup night keeps its draw when it moves. Everyone gets told.": "Lodtrækningen gælder stadig, når du flytter en pokalaften. Alle får besked.",
+  "Move it, keep the teams": "Flyt og behold holdene",
+  "Cup night’s moved.": "Pokalaftenen er flyttet."
 }

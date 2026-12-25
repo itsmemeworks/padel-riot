@@ -245,10 +245,19 @@ function Places({ ids, hide = false }: { ids: string[]; hide?: boolean }) {
     </div>
   )
 }
-export function LockFour({ m, nudge }: { m: Game; nudge: ReactNode }) {
+export function LockFour({
+  m,
+  nudge,
+  friendly,
+  setFriendly,
+}: {
+  m: Game
+  nudge: ReactNode
+  friendly: boolean
+  setFriendly: (v: boolean) => void
+}) {
   const { g, me, now, busy, move, admin, status, go } = useClub()
   const [pick, set] = useState<Choice>('rotation')
-  const [friendly, setFriendly] = useState(false)
   const [panel, show] = useState<'rules' | 'confirm' | 'lost'>()
   const [cutoff, deadline] = useState<Cutoff>()
   const yes = available(g, m),

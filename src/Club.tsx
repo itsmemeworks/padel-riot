@@ -79,6 +79,7 @@ import { Stats } from './Stats'
 import { Achievements } from './Achievements'
 import { Wrapped } from './Wrapped'
 import { Cups } from './Cups'
+import { currentCup, cupGames, cupLength } from '../shared/rotation'
 import { liveEntry, standalone } from './edition'
 import { HostUpdate } from './HostUpdate'
 import { Devices } from './Devices'
@@ -433,6 +434,11 @@ function Content({ archive }: { archive: ArchiveSearch }) {
     case 'wrapped':
       return <Wrapped />
     case 'cups':
+      if (sub === 'book' && admin) {
+        const cup = currentCup(g, board.now)
+        if (cup && cup.id === id && cupGames(g, cup).length < cupLength(cup))
+          return <BookingPage key={cup.id} cup={cup} />
+      }
       if (!id && active(g).length < 4 && !g.cups?.length) return <FirstCup />
       return <Cups id={id} />
     case 'squad':
