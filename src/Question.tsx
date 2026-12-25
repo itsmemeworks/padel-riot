@@ -148,7 +148,18 @@ export function AskOrBook({ p, windowChoice }: QProps) {
   }
   return (
     <div className="date-ask ask-screen booking-page">
-      <PollTop title={title} />
+      <PollTop
+        title={
+          asking ? (
+            title
+          ) : (
+            <time dateTime={b.day} title={dayTitle(b.day)}>
+              {title}
+              {selected && <span className="sr"> · {dayTitle(b.day)}</span>}
+            </time>
+          )
+        }
+      />
       <div className="booking-split">
         <div className="booking-edit">
           <h1 className="night-shout">{heading}</h1>

@@ -109,7 +109,7 @@ export function PollPreview({ p }: { p: AvailabilityPoll }) {
   )
 }
 
-export function PollTop({ title, action }: { title: string; action?: React.ReactNode }) {
+export function PollTop({ title, action }: { title: React.ReactNode; action?: React.ReactNode }) {
   const { back } = useClub()
   return (
     <header className="ask-cap">

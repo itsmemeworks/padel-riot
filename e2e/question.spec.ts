@@ -44,6 +44,7 @@ test('the author can ask without voting or opt in, anyone can change their answe
     await fits(page)
     await button(page, 'We’ve booked it').click()
     await expect(page.locator('.app.club')).toHaveAttribute('data-moment', 'agree')
+    await expect(page.locator('.booking-page .ask-cap time')).toHaveAttribute('datetime', second.day)
     await expect(page.locator('.when-clock input[type=date]')).toHaveCount(0)
     await expect(page.locator('.when-clock input[type=time]')).toHaveValue(second.time)
     await expect(page.locator('.when-clock .date-strip')).toHaveCount(0)
