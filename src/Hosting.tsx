@@ -277,6 +277,7 @@ export function Hosting() {
                       await decide(
                         tr('Delete this squad'),
                         tr('Permanently delete {0} for everyone?', g.name),
+                        true,
                       )
                     )
                       void send({ op: 'delete', confirm: check })

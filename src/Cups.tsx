@@ -113,6 +113,7 @@ export function Cups({ id }: { id?: string }) {
     decide(
       tr('End season early'),
       tr('End this season early? No champion will be crowned. Unplayed fixtures become friendlies.'),
+      true,
     )
   return (
     <Page

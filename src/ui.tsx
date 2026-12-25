@@ -42,6 +42,7 @@ export function Avatar({
   const n = p?.avatar,
     tag = p?.name || tr('Open spot')
   const style: CSSProperties = {
+    ['--person' as string]: avatarTint(p?.colour ?? n),
     width: size,
     height: size,
     fontSize: Math.max(minimumText, size * 0.39),
@@ -66,7 +67,7 @@ export function Avatar({
       {p?.photo ? (
         <img alt="" src={p.photo} />
       ) : n === undefined ? (
-        p?.name?.slice(0, 1).toUpperCase() || '?'
+        (p?.name && Array.from(p.name)[0]?.toUpperCase()) || '?'
       ) : null}
     </span>
   )

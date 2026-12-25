@@ -3,8 +3,13 @@ import { AlertTriangle, ArrowRight, Undo2, X } from 'lucide-react'
 import { tr } from './language'
 import './decision.css'
 
-export type Decide = (action: string, message: string) => Promise<boolean>
-type Question = { action: string; message: string; answer: (accepted: boolean) => void }
+export type Decide = (action: string, message: string, destructive?: boolean) => Promise<boolean>
+type Question = {
+  destructive: boolean
+  action: string
+  message: string
+  answer: (accepted: boolean) => void
+}
 
 // The native dialog supplies the focus trap and makes everything behind it inert.
 // Only one question can own a pending action. Leaving this screen cancels it.
@@ -34,13 +39,13 @@ export function useDecision(scope: string) {
     },
     [scope],
   )
-  const decide: Decide = (action, message) => {
+  const decide: Decide = (action, message, destructive = false) => {
     if (active.current) return Promise.resolve(false)
     return new Promise<boolean>((answer) => {
       if (document.activeElement === document.body && source.current?.isConnected)
         source.current.focus({ preventScroll: true })
       source.current = null
-      const prompt = { action, message, answer }
+      const prompt = { action, message, answer, destructive }
       active.current = prompt
       set(prompt)
     })
@@ -99,7 +104,11 @@ function QuestionBox({ prompt, done }: { prompt: Question; done: (accepted: bool
         <button type="button" className="btn ghost" onClick={() => done(false)}>
           {tr('Cancel')}
         </button>
-        <button type="button" className="btn primary" onClick={() => done(true)}>
+        <button
+          type="button"
+          className={prompt.destructive ? 'btn primary danger' : 'btn primary'}
+          onClick={() => done(true)}
+        >
           {prompt.action}
           <ArrowRight aria-hidden />
         </button>

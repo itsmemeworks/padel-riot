@@ -85,7 +85,7 @@ function Moderate({ person: p }: { person: Player }) {
           disabled={busy}
           className="btn soft compact"
           onClick={async () => {
-            if (await decide(tr('Remove photo'), tr('Remove this photo for the squad?')))
+            if (await decide(tr('Remove photo'), tr('Remove this photo for the squad?'), true))
               void move({ type: 'hidePhoto', player: p.id })
           }}
         >

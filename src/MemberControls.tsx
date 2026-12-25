@@ -141,6 +141,7 @@ export function MemberControls() {
                 await decide(
                   tr('Remove {0}', current.name),
                   tr('Remove {0} from the squad? Their past results will remain.', current.name),
+                  true,
                 )
               )
                 void move({ type: 'retire', player: current.id }, tr('Member removed'))

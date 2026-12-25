@@ -33,7 +33,7 @@ export function MatchExcuse({ m }: { m: Game }) {
                 aria-label={tr('Remove message')}
                 disabled={busy}
                 onClick={async () => {
-                  if (await decide(tr('Remove message'), tr('Remove this message for the squad?')))
+                  if (await decide(tr('Remove message'), tr('Remove this message for the squad?'), true))
                     void move({ type: 'erase', game: m.id, message: post.id })
                 }}
               >

@@ -102,7 +102,7 @@ function Post({
               aria-label={tr('Remove message')}
               className="chat-erase"
               onClick={async () => {
-                if (await decide(tr('Remove message'), tr('Remove this message for the squad?')))
+                if (await decide(tr('Remove message'), tr('Remove this message for the squad?'), true))
                   void move({ type: 'erase', game: m.id, message: post.id })
               }}
             >

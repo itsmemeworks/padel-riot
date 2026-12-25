@@ -307,6 +307,7 @@ export function Account() {
                       await decide(
                         tr('Delete my profile'),
                         tr('Permanently delete your profile from {0}?', g.name),
+                        true,
                       )
                     )
                       void send({ op: 'eraseProfile', confirm: confirmName })
