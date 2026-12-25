@@ -782,7 +782,7 @@ function Live({ id, path }: { id: string; path: string }) {
   useEffect(() => {
     if (queued.current && board) {
       queued.current = false
-      if (path === 'first/taste') replaceRoute('s/' + id + '/start')
+      if (path === 'first/taste' || path === 'start/coin') replaceRoute('s/' + id + '/start')
     }
     if (path === 'rejoin' && (waiting || board)) replaceRoute('s/' + id + (waiting ? '/start' : ''))
   }, [id, path, waiting, board])
@@ -806,35 +806,38 @@ function Live({ id, path }: { id: string; path: string }) {
     return <Launch key={retry} id={id} retry={() => bump((x) => x + 1)} />
   if (!board && waiting && path === 'first/taste')
     return <WaitingNight waiting={waiting} close={() => replaceRoute('s/' + id + '/start')} />
+  if (!board && waiting)
+    return (
+      <Waiting
+        waiting={waiting}
+        run={run}
+        returning={!!returning}
+        id={id}
+        coin={path === 'start/coin'}
+        play={() => goto('s/' + id + '/first/taste')}
+        retry={!online ? () => bump((x) => x + 1) : undefined}
+      />
+    )
   if (!board)
     return (
       <Gateway>
-        {waiting ? (
-          <Waiting
-            play={() => goto('s/' + id + '/first/taste')}
-            waiting={waiting}
-            run={run}
-            returning={!!returning}
-          />
-        ) : (
-          <div className="stack" role="status">
-            {loading ? (
-              <>
-                <b>{tr('Loading your match history')}</b>
-                <progress className="history-progress" value={loading[0]} max={loading[1]} />
-                <small>
-                  {phrase(
-                    '{0} of {1} matches',
-                    loading[0].toLocaleString(locale()),
-                    loading[1].toLocaleString(locale()),
-                  )}
-                </small>
-              </>
-            ) : (
-              <p>{tr('Opening your clubhouse…')}</p>
-            )}
-          </div>
-        )}
+        <div className="stack" role="status">
+          {loading ? (
+            <>
+              <b>{tr('Loading your match history')}</b>
+              <progress className="history-progress" value={loading[0]} max={loading[1]} />
+              <small>
+                {phrase(
+                  '{0} of {1} matches',
+                  loading[0].toLocaleString(locale()),
+                  loading[1].toLocaleString(locale()),
+                )}
+              </small>
+            </>
+          ) : (
+            <p>{tr('Opening your clubhouse…')}</p>
+          )}
+        </div>
         {!online && (
           <button className="btn soft" onClick={() => bump((x) => x + 1)}>
             {tr('Offline · Retry')}

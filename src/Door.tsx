@@ -55,11 +55,13 @@ export function Door({
   top,
   children,
   kind = '',
+  backdrop,
 }: {
   moment: Moment
   keep?: boolean
   top?: ReactNode
   children: ReactNode
+  backdrop?: string
   kind?: string
 }) {
   const dark = useTheme()
@@ -70,6 +72,7 @@ export function Door({
     <div data-theme={dark && !keep ? 'night' : 'day'}>
       <div
         className={'app door ' + (!dark || keep ? 'day ' : '') + kind}
+        style={backdrop ? ({ ['--landing']: backdrop } as import('react').CSSProperties) : undefined}
         data-moment={moment}
         data-keep={keep ? '' : undefined}
       >

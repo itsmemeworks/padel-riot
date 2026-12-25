@@ -2,7 +2,13 @@
 // booking, draft request, server session or share card.
 import { confirmed, type Board, type Player } from '../shared/model'
 type Pencil = { mates: string[]; knew: string[] }
-export type Slate = Pencil & { sent?: number; out?: number; seen?: string; practised?: boolean }
+export type Slate = Pencil & {
+  sent?: number
+  out?: number
+  seen?: string
+  practised?: boolean
+  landed?: boolean
+}
 const prefix = 'riot:chalk:'
 const memory = new Map<string, Slate>()
 const split = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
@@ -56,6 +62,7 @@ export function writeSlate(b: Board, next: Slate) {
     ...(next.sent ? { sent: next.sent } : {}),
     ...(next.out ? { out: next.out } : {}),
     ...(next.seen ? { seen: next.seen } : {}),
+    ...(next.landed ? { landed: true } : {}),
     ...(next.practised ? { practised: true } : {}),
   }
   memory.set(k, item)

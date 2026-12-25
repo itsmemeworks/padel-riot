@@ -77,6 +77,7 @@ import { Cups } from './Cups'
 import { liveEntry, standalone } from './edition'
 import { HostUpdate } from './HostUpdate'
 import { Devices } from './Devices'
+import { Arrival } from './Arrival'
 import { Welcome } from './Welcome'
 import { pruneDrafts } from './scoreDraft'
 import { Squad, Account, Alerts } from './Controls'
@@ -313,8 +314,8 @@ function Content({ archive }: { archive: ArchiveSearch }) {
     case 'requests':
       if (admin)
         return (
-          <Page title={tr('Join requests')}>
-            {board.pending.length ? <ConfirmRequests /> : <p>{tr('Nobody’s waiting.')}</p>}
+          <Page title={tr('At the gate')}>
+            <ConfirmRequests hero />
           </Page>
         )
       break
@@ -434,6 +435,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       return <Alerts />
     case 'inbox':
       return <Inbox />
+    case 'tour':
     case 'start':
       return <Welcome />
   }
@@ -853,6 +855,14 @@ export default function Club(props: ClubProps) {
       </Session.Provider>
     )
   }
+  if (path === 'start' && !demo)
+    return (
+      <Session.Provider value={ctx}>
+        <Arrival />
+        {question}
+        {feedback}
+      </Session.Provider>
+    )
   if (path === 'account/court-name')
     return (
       <Session.Provider value={ctx}>
@@ -876,7 +886,9 @@ export default function Club(props: ClubProps) {
             ? firstNight(board).moment
             : path === 'achievements' && !ctx.games.some((q) => q.slots.includes(me))
               ? 'draw'
-              : stageFor(g, path, me, now)
+              : section === 'requests' && admin
+                ? 'five'
+                : stageFor(g, path, me, now)
         }
         data-section={section || 'home'}
         data-palette={g.style?.palette}

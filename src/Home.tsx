@@ -61,7 +61,7 @@ export function statusOf(g: Group, m: Game, me: ID, now: number) {
   if (available(g, m).length >= (m.secondCourt ? 8 : 4)) return tr('Draw ready')
   return tr('{0} / {1} replies', responded(g, m), active(g).length)
 }
-export function RSVP({ m, compact = false }: { m: Game; compact?: boolean }) {
+export function RSVP({ m, compact = false, arrival }: { m: Game; compact?: boolean; arrival?: string }) {
   const { decide, me, move, now, busy, g, status } = useClub()
   const responded = useFirstReply()
   const other = m.session && g.games.find((x) => x.id === m.session?.other)
@@ -93,8 +93,8 @@ export function RSVP({ m, compact = false }: { m: Game; compact?: boolean }) {
         disabled={busy || status === 'offline'}
         onClick={() => vote(true)}
       >
-        {(!compact || ans === true) && <Check />}
-        {ans ? tr('You’re in') : tr('I’m in')}
+        {!arrival && (!compact || ans === true) && <Check />}
+        {ans ? tr('You’re in') : arrival ? tr('I’m in for {0}', arrival) : tr('I’m in')}
       </button>
       <button
         className="btn ghost"
@@ -102,8 +102,8 @@ export function RSVP({ m, compact = false }: { m: Game; compact?: boolean }) {
         disabled={busy || status === 'offline'}
         onClick={() => vote(false)}
       >
-        {(!compact || ans === false) && <X />}
-        {compact ? tr('Can’t') : tr('Can’t play')}
+        {!arrival && (!compact || ans === false) && <X />}
+        {arrival ? tr('Can’t make it') : compact ? tr('Can’t') : tr('Can’t play')}
       </button>
     </div>
   )
