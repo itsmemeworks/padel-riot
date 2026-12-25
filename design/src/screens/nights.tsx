@@ -2852,6 +2852,7 @@ const ClosePoll = () => {
 function AskNew() {
   const { s } = useApp(),
     t = useT(),
+    [can, vote] = useState(false),
     [w, set] = useState<W>({ d: 10, time: '10:00', mins: 90, venue: 'Riverside Padel', court: '' })
   return (
     <Pg
@@ -2862,7 +2863,7 @@ function AskNew() {
       pre={<Preview w={w} ask />}
       title={t('Ask about one time')}
       dock={
-        <Btn size="lg" icon={Send} to="ask#yours">
+        <Btn size="lg" icon={Send} to={can ? 'ask#yours' : 'ask#sent'}>
           {t('Ask everyone')}
         </Btn>
       }
@@ -2873,6 +2874,7 @@ function AskNew() {
       </div>
       <When w={w} set={set} court={false} />
       <Rows>
+        <Row title={t('I can')} end={<Switch label={t('I can')} set={vote} />} />
         <Row
           icon={CalendarSearch}
           title={t('Not sure of the day?')}
@@ -2883,24 +2885,34 @@ function AskNew() {
     </Pg>
   )
 }
-function Ask({ is = 'open', over }: { is?: 'open' | 'four' | 'yours' | 'gone'; over?: ReactNode }) {
+function Ask({
+  is = 'open',
+  over,
+}: {
+  is?: 'open' | 'four' | 'yours' | 'sent' | 'gone'
+  over?: ReactNode
+}) {
   const { s } = useApp(),
     t = useT(),
     [v, set] = useState<'yes' | 'no' | undefined>(is === 'four' || is === 'yours' ? 'yes' : undefined),
+    mine = is === 'yours' || is === 'sent',
     room = s !== 'phone',
-    yes: Name[] =
-      is === 'yours'
+    yes: Name[] = mine
+      ? v === 'yes'
         ? ['maya']
-        : [
-            ...(v === 'yes' ? ['maya' as Name] : []),
-            'zoe',
-            'max',
-            ...(is === 'four' ? ['nico' as Name] : []),
-          ],
+        : []
+      : [
+          ...(v === 'yes' ? ['maya' as Name] : []),
+          'zoe',
+          'max',
+          ...(is === 'four' ? ['nico' as Name] : []),
+        ],
     four = yes.length > 3,
     gap = 4 - yes.length
   const people = [...yes, null, null, null].slice(0, 4) as (Name | null)[],
-    own = is === 'four' || is === 'yours'
+    own = is === 'four' || mine,
+    declined: Name[] = [...(mine ? [] : ['liv' as Name]), ...(v === 'no' ? [ME] : [])],
+    waiting = SQUAD.filter((w) => !yes.includes(w) && !declined.includes(w))
   if (is === 'gone')
     return (
       <Page back="matches" sky="page" nav={room} tab="matches" title={t('Sunday 10 January')}>
@@ -2934,22 +2946,17 @@ function Ask({ is = 'open', over }: { is?: 'open' | 'four' | 'yours' | 'gone'; o
   const rows = (
     <Group title={t('Who’s said what')} more={t('Nudge')} to="match/nudge">
       <Rows>
-        {[...yes, ...(is !== 'yours' ? ['liv' as Name] : [])].map((w) => (
+        {[...yes, ...declined].map((w) => (
           <Row
             key={w}
-            lead={<Coin who={w} size={36} mark={w === 'liv' ? 'no' : 'yes'} />}
+            lead={<Coin who={w} size={36} mark={declined.includes(w) ? 'no' : 'yes'} />}
             title={w === ME ? t('You') : n(w)}
-            note={w === 'liv' ? t('Can’t do Sunday') : w === 'zoe' ? t('Asked, so yes') : t('Free')}
+            note={declined.includes(w) ? t('Can’t do Sunday') : t('Free')}
           />
         ))}
         <Row
-          lead={
-            <Coins
-              who={SQUAD.filter((w) => !yes.includes(w) && (is === 'yours' || w !== 'liv')).slice(0, 3)}
-              size={30}
-            />
-          }
-          title={is === 'yours' ? t('The other seven') : t('Everyone else')}
+          lead={<Coins who={waiting.slice(0, 3)} size={30} />}
+          title={t('Everyone else')}
           note={t('Haven’t said')}
         />
       </Rows>
@@ -2978,6 +2985,9 @@ function Ask({ is = 'open', over }: { is?: 'open' | 'four' | 'yours' | 'gone'; o
             <Btn size="lg" icon={Share2} to="match/nudge">
               {t('Drop it in the group chat')}
             </Btn>
+            <Btn soft to="ask/book">
+              {t('We’ve booked it')}
+            </Btn>
             <Btn soft to="ask/close">
               {t('Close it')}
             </Btn>
@@ -2989,8 +2999,10 @@ function Ask({ is = 'open', over }: { is?: 'open' | 'four' | 'yours' | 'gone'; o
         <h1 className="scene">
           {four
             ? t('Four for Sunday. Get a court.')
-            : is === 'yours'
-              ? t('Asked. You make one.')
+            : mine
+              ? v === 'yes'
+                ? t('Asked. You make one.')
+                : t('Who’s free?')
               : t(gap === 2 ? 'Two can. Two to go.' : 'Three can. One to go.')}
         </h1>
         <p className="lead">
@@ -3000,11 +3012,9 @@ function Ask({ is = 'open', over }: { is?: 'open' | 'four' | 'yours' | 'gone'; o
       <div className={s === 'wide' ? 'cols wide-left' : 'col g16'}>
         <div className="col g16">
           <Court view={room ? 'corner' : 'side'} people={seats(people)} coin={2} motion="drop" />
-          {!own && (
-            <div style={{ maxWidth: 520 }}>
-              <YesNo value={v} set={set} yes="I can" no="I can’t" said="You can" saidNo="You can’t" />
-            </div>
-          )}
+          <div style={{ maxWidth: 520 }}>
+            <YesNo value={v} set={set} yes="I can" no="I can’t" said="You can" saidNo="You can’t" />
+          </div>
         </div>
         {rows}
       </div>
@@ -5528,7 +5538,7 @@ export default {
       render: () => <AskNew />,
       why: 'The question you’re about to send is the headline, and it changes as you pick.',
       build: {
-        all: 'One future time, no court. It closes itself at the start time. Counts towards the eight open polls.',
+        all: 'One future time, no court. I can is off to start. If chosen, send a separate yes after creating the question. If the reply fails, keep the question and offer to retry just the reply. It closes itself at the start time. Counts towards the eight open polls.',
         web: 'ask route in Booking.tsx.',
       },
     },
@@ -5538,11 +5548,17 @@ export default {
       section: 'Nights',
       kind: 'page',
       status: 'changed',
-      states: st({ open: 'Zoe’s asking', four: 'Four can', yours: 'You asked', gone: 'It passed' }),
+      states: st({
+        open: 'Zoe’s asking',
+        four: 'Four can',
+        yours: 'You asked and can play',
+        sent: 'Asked without a reply',
+        gone: 'It passed',
+      }),
       render: (p) => <Ask {...p} />,
       why: 'The people who can are standing on the court, and the gaps are the point. Same picture as a real match, so it’s obvious what’s missing.',
       build: {
-        all: 'Yes or no, changeable until the start. Show who hasn’t said separately from who can’t. At four, the author and organiser get We’ve booked it. Reaching four does not lock or book anything.',
+        all: 'Yes or no, changeable until the start. Show who hasn’t said separately from who can’t. Only explicit replies count, including the author’s. The author and organiser can add a real booking with any number of replies. At four, We’ve booked it becomes the main action. Reaching four does not lock or book anything.',
         web: 'Availability.tsx.',
       },
       motion: ['Drop in'],

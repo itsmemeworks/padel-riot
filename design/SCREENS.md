@@ -2,7 +2,7 @@
 
 # Every screen
 
-214 screens, 969 states and 89 journeys. [See them all live](https://itsmemeworks.github.io/padel-riot/design/#screens).
+214 screens, 970 states and 89 journeys. [See them all live](https://itsmemeworks.github.io/padel-riot/design/#screens).
 
 ## Getting in and inviting
 
@@ -702,7 +702,7 @@ Says how many answers go with it, and that nothing gets booked.
 
 The question you’re about to send is the headline, and it changes as you pick.
 
-**Everywhere.** One future time, no court. It closes itself at the start time. Counts towards the eight open polls.
+**Everywhere.** One future time, no court. I can is off to start. If chosen, send a separate yes after creating the question. If the reply fails, keep the question and offer to retry just the reply. It closes itself at the start time. Counts towards the eight open polls.
 
 **Web.** ask route in Booking.tsx.
 
@@ -712,9 +712,9 @@ The question you’re about to send is the headline, and it changes as you pick.
 
 The people who can are standing on the court, and the gaps are the point. Same picture as a real match, so it’s obvious what’s missing.
 
-States: [Zoe’s asking](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=open), [Four can](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=four), [You asked](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=yours), [It passed](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=gone).
+States: [Zoe’s asking](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=open), [Four can](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=four), [You asked and can play](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=yours), [Asked without a reply](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=sent), [It passed](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=gone).
 
-**Everywhere.** Yes or no, changeable until the start. Show who hasn’t said separately from who can’t. At four, the author and organiser get We’ve booked it. Reaching four does not lock or book anything.
+**Everywhere.** Yes or no, changeable until the start. Show who hasn’t said separately from who can’t. Only explicit replies count, including the author’s. The author and organiser can add a real booking with any number of replies. At four, We’ve booked it becomes the main action. Reaching four does not lock or book anything.
 
 **Web.** Availability.tsx.
 
@@ -1260,7 +1260,7 @@ You start from the score that was sent and touch only the set that’s wrong. Be
 
 States: [Which set?](https://itsmemeworks.github.io/padel-riot/design/#s/score%2Fdispute?state=which), [Put it right](https://itsmemeworks.github.io/padel-riot/design/#s/score%2Fdispute?state=fix), [Set three is the only difference](https://itsmemeworks.github.io/padel-riot/design/#s/score%2Fdispute?state=ready).
 
-**Everywhere.** Prefill from the current version. Same pad and rules as Add the score. Send is off until something is different, and the button says the new set. Sending pauses the 12 hours, starts a second version with your vote on it, and takes your vote off the first.
+**Everywhere.** Who played? opens the match to check the teams. The line-up cannot be changed once a score has been sent. Prefill from the current version. Same pad and rules as Add the score. Send is off until something is different, and the button says the new set. Sending pauses the 12 hours, starts a second version with your vote on it, and takes your vote off the first.
 
 **Web.** ScoreEditor.tsx from Review. The pad sits beside the court on a wide screen.
 

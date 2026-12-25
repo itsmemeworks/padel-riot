@@ -6,7 +6,7 @@ This is the one place the app’s look, words and rules are decided: iPhone, iPa
 
 <!-- counts -->
 
-214 screens, 969 states and 89 journeys.
+214 screens, 970 states and 89 journeys.
 
 <!-- /counts -->
 

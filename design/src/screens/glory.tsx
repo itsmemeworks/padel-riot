@@ -1492,12 +1492,7 @@ function Dispute({ at, sets = SETS }: { at?: number; sets?: V[] }) {
               note={t('A super tie-break, or you ran out of time')}
               to="score/other"
             />
-            <Row
-              icon={Users}
-              title={t('The teams are wrong')}
-              note={t('Maya can record who really played')}
-              to="match/more"
-            />
+            <Row icon={Users} title={t('Who played?')} note={t('Match details')} to="match" />
           </Rows>
         ) : (
           <>
@@ -6686,7 +6681,7 @@ export default {
       render: (p) => <Dispute key={JSON.stringify(p ?? {})} {...p} />,
       why: 'You start from the score that was sent and touch only the set that’s wrong. Before it goes, you see the old and new set side by side and what it does to the clock.',
       build: {
-        all: 'Prefill from the current version. Same pad and rules as Add the score. Send is off until something is different, and the button says the new set. Sending pauses the 12 hours, starts a second version with your vote on it, and takes your vote off the first.',
+        all: 'Who played? opens the match to check the teams. The line-up cannot be changed once a score has been sent. Prefill from the current version. Same pad and rules as Add the score. Send is off until something is different, and the button says the new set. Sending pauses the 12 hours, starts a second version with your vote on it, and takes your vote off the first.',
         web: 'ScoreEditor.tsx from Review. The pad sits beside the court on a wide screen.',
       },
       before: P('i 28-correct', 'w 28-correct'),

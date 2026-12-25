@@ -72,7 +72,12 @@
     "Thu 7 Jan, 19:00": "Jue 7 ene, 19:00",
     "Up {0}": "Sube {0}",
     "Members, court and chat": "Miembros, pista y chat",
-    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Tu chat más antiguo es de marzo de 2026. Si eliges un año, será el primero en borrarse en marzo."
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Tu chat más antiguo es de marzo de 2026. Si eliges un año, será el primero en borrarse en marzo.",
+    "I can": "Puedo",
+    "Who played?": "¿Quién jugó?",
+    "Match details": "Datos del partido",
+    "We’ve booked it": "Ya hemos reservado",
+    "Who’s free?": "¿Quién puede?"
   },
   "it": {
     "Three in. One more.": "Siamo in tre. Ne manca uno.",
@@ -147,7 +152,12 @@
     "Thu 7 Jan, 19:00": "Gio 7 gen, 19:00",
     "Up {0}": "Su di {0}",
     "Members, court and chat": "Membri, campo e chat",
-    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "La chat più vecchia è di marzo 2026. Se scegli un anno, sarà la prima a essere eliminata a marzo."
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "La chat più vecchia è di marzo 2026. Se scegli un anno, sarà la prima a essere eliminata a marzo.",
+    "I can": "Ci sono",
+    "Who played?": "Chi ha giocato?",
+    "Match details": "Dettagli partita",
+    "We’ve booked it": "Abbiamo prenotato",
+    "Who’s free?": "Chi è disponibile?"
   },
   "fr": {
     "Three in. One more.": "Déjà trois. Il en manque un.",
@@ -222,7 +232,12 @@
     "Thu 7 Jan, 19:00": "Jeu 7 janv., 19:00",
     "Up {0}": "+{0}",
     "Members, court and chat": "Membres, terrain et chat",
-    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Ta plus ancienne discussion date de mars 2026. Si tu choisis un an, elle sera la première supprimée, en mars."
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Ta plus ancienne discussion date de mars 2026. Si tu choisis un an, elle sera la première supprimée, en mars.",
+    "I can": "Dispo",
+    "Who played?": "Qui a joué ?",
+    "Match details": "Détails du match",
+    "We’ve booked it": "On a réservé",
+    "Who’s free?": "Qui est dispo ?"
   },
   "pt": {
     "Three in. One more.": "Já são três. Falta uma pessoa.",
@@ -297,7 +312,12 @@
     "Thu 7 Jan, 19:00": "Qui, 7 jan., 19:00",
     "Up {0}": "Sobe {0}",
     "Members, court and chat": "Membros, campo e conversa",
-    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "A conversa mais antiga é de março de 2026. Se escolheres um ano, será a primeira a desaparecer, em março."
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "A conversa mais antiga é de março de 2026. Se escolheres um ano, será a primeira a desaparecer, em março.",
+    "I can": "Posso",
+    "Who played?": "Quem jogou?",
+    "Match details": "Detalhes do jogo",
+    "We’ve booked it": "Já reservámos",
+    "Who’s free?": "Quem pode?"
   },
   "nl": {
     "Three in. One more.": "Drie doen mee. Nog één.",
@@ -372,7 +392,12 @@
     "Thu 7 Jan, 19:00": "Do 7 jan, 19:00",
     "Up {0}": "{0} omhoog",
     "Members, court and chat": "Leden, baan en chat",
-    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Je oudste chat is van maart 2026. Kies je een jaar, dan verdwijnt die in maart als eerste."
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Je oudste chat is van maart 2026. Kies je een jaar, dan verdwijnt die in maart als eerste.",
+    "I can": "Ik kan",
+    "Who played?": "Wie speelde er mee?",
+    "Match details": "Wedstrijdinfo",
+    "We’ve booked it": "We hebben geboekt",
+    "Who’s free?": "Wie kan er?"
   },
   "de": {
     "Three in. One more.": "Drei sind dabei. Eine Person fehlt.",
@@ -447,7 +472,12 @@
     "Thu 7 Jan, 19:00": "Do., 7. Jan., 19:00",
     "Up {0}": "{0} hoch",
     "Members, court and chat": "Mitglieder, Platz und Chat",
-    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Dein ältester Chat ist vom März 2026. Wählst du ein Jahr, wird er im März als Erster gelöscht."
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Dein ältester Chat ist vom März 2026. Wählst du ein Jahr, wird er im März als Erster gelöscht.",
+    "I can": "Kann",
+    "Who played?": "Wer hat gespielt?",
+    "Match details": "Spieldetails",
+    "We’ve booked it": "Wir haben gebucht",
+    "Who’s free?": "Wer hat Zeit?"
   },
   "sv": {
     "Three in. One more.": "Tre är med. En till.",
@@ -522,7 +552,12 @@
     "Thu 7 Jan, 19:00": "Tors 7 jan, 19:00",
     "Up {0}": "Upp {0}",
     "Members, court and chat": "Medlemmar, bana och chatt",
-    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Din äldsta chatt är från mars 2026. Väljer du ett år tas den bort först, i mars."
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Din äldsta chatt är från mars 2026. Väljer du ett år tas den bort först, i mars.",
+    "I can": "Kan",
+    "Who played?": "Vilka spelade?",
+    "Match details": "Matchinfo",
+    "We’ve booked it": "Vi har bokat",
+    "Who’s free?": "Vem kan?"
   },
   "da": {
     "Three in. One more.": "Tre er med. Én til.",
@@ -597,7 +632,12 @@
     "Thu 7 Jan, 19:00": "Tors. 7. jan., 19:00",
     "Up {0}": "{0} op",
     "Members, court and chat": "Medlemmer, bane og chat",
-    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Din ældste chat er fra marts 2026. Vælger du ét år, bliver den slettet først til marts."
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Din ældste chat er fra marts 2026. Vælger du ét år, bliver den slettet først til marts.",
+    "I can": "Kan",
+    "Who played?": "Hvem spillede?",
+    "Match details": "Kampinfo",
+    "We’ve booked it": "Vi har booket",
+    "Who’s free?": "Hvem kan?"
   },
   "fi": {
     "Three in. One more.": "Kolme mukana. Yksi puuttuu.",
@@ -672,6 +712,11 @@
     "Thu 7 Jan, 19:00": "To 7.1. klo 19:00",
     "Up {0}": "Nousu {0}",
     "Members, court and chat": "Jäsenet, kenttä ja keskustelu",
-    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Vanhin keskustelusi on maaliskuulta 2026. Jos valitset vuoden, se poistuu ensimmäisenä maaliskuussa."
+    "Your oldest chat is from March 2026. With one year, it would be the first to go, in March.": "Vanhin keskustelusi on maaliskuulta 2026. Jos valitset vuoden, se poistuu ensimmäisenä maaliskuussa.",
+    "I can": "Pääsen",
+    "Who played?": "Ketkä pelasivat?",
+    "Match details": "Ottelutiedot",
+    "We’ve booked it": "Kenttä on varattu",
+    "Who’s free?": "Kuka pääsee?"
   }
 }
