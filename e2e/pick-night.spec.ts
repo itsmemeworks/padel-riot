@@ -191,3 +191,29 @@ it('pick history has a link for each signed record, a download and no way to red
     expect(operations.filter((a) => ['pair', 'lock'].includes(a.type))).toEqual([])
   })
 })
+
+it.describe('Compact record buttons', () => {
+  it.use({ locale: 'de-DE', hasTouch: true, isMobile: false })
+  it('German pick records wrap both actions at double text on a narrow phone', async ({ page }) => {
+    await selection(page, 5, async ({ path, locked }) => {
+      await locked()
+      await page.setViewportSize({ width: 320, height: 680 })
+      await page.addInitScript(() => {
+        localStorage.setItem('riot:lang', 'de')
+        localStorage.setItem('riot:quiet', '1')
+        document.addEventListener('DOMContentLoaded', () =>
+          document.documentElement.style.setProperty('font-size', '200%', 'important'),
+        )
+      })
+      await page.goto(path.replace('/match/', '/receipts/'))
+      await expect(page.locator('.pick-line-actions')).toBeVisible()
+      await page.evaluate(async () => {
+        document.documentElement.style.setProperty('font-size', '200%', 'important')
+        await document.fonts.ready
+      })
+      await expect(page.locator('.pick-line-actions > div button')).toHaveCount(2)
+      await expect(page.locator('.match-topbar')).toContainText('Auswahlverlauf')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    })
+  })
+})
