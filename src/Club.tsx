@@ -977,6 +977,7 @@ export default function Club(props: ClubProps) {
                 <SquadLinks rail />
               </div>
               <div className="head-tools">
+                <span id="screen-tools" />
                 {demo && (
                   <a href={liveEntry} className="live-pill demo">
                     {tr('Exit demo')}

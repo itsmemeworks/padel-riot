@@ -63,7 +63,19 @@ function Overview({ rows, games }: { rows: Line[]; games: Game[] }) {
     </div>
   )
 }
-export function Stats({ tab = 'players', id }: { tab?: string; id?: string }) {
+import { StatsDesk } from './StatsDesk'
+import { LeagueRace } from './LeagueRace'
+
+export function Stats({ tab, id }: { tab?: string; id?: string }) {
+  if (!tab || tab === 'players')
+    return (
+      <StatsDesk>
+        <LeagueRace />
+      </StatsDesk>
+    )
+  return <OldStats tab={tab === 'guess' ? 'picks' : tab} id={id} />
+}
+function OldStats({ tab = 'players', id }: { tab?: string; id?: string }) {
   const { g, me, go, now, quiet, games: confirmedGames } = useClub()
   const reduceMotion = useReducedMotion()
   const revealGrid = useRef(false)
