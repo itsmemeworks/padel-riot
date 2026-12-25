@@ -295,7 +295,7 @@ export function weekday(day: string) {
 }
 function FirstBooking({ m, n }: { m: Game; n: Night }) {
   const { go, g, me, now } = useClub()
-  const { score, playing, choose, canLock } = useNight(m)
+  const { score, playing, choose, canLock, headline } = useNight(m)
   const yes = available(g, m).length
   const ready = n.scene === 'booked' && ((yes >= 4 && m.answers[me] === true) || m.slots.includes(me))
   const matchLink = 'match/' + m.id
@@ -306,11 +306,13 @@ function FirstBooking({ m, n }: { m: Game; n: Night }) {
       ? tr('First one. Tonight.')
       : n.mine
         ? tr('It’s on. {0}, {1}.', weekday(m.day), startLabel(m))
-        : yes === 4 && m.answers[me]
+        : !m.secondCourt && !m.slots.length && yes === 4 && m.answers[me]
           ? tr('That’s four. It’s on.')
-          : yes === 3 && m.answers[me] === undefined
-            ? tr('They’re one short. Hello.')
-            : tr('Can you play?')
+          : m.slots.length || m.answers[me] !== undefined
+            ? headline
+            : yes === 3 && !m.secondCourt
+              ? tr('They’re one short. Hello.')
+              : tr('Can you play?')
   const detail = score
     ? tr('Any of the four can add it. When the others agree, you’ve got a league.')
     : n.scene === 'tonight' && !m.paired

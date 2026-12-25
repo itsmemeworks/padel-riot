@@ -209,3 +209,28 @@ it('a second unnamed booking explains how to keep two courts at the same time', 
     await expect(message).not.toBeVisible()
   })
 })
+
+it('once a new player has replied the court shows numbers rather than asking again', async ({
+  page,
+}) => {
+  await fresh(page, 6, async ({ admin, members }, open) => {
+    const game = (
+      await admin.act({
+        type: 'book',
+        booking: {
+          ...localTime(Date.now() + 60 * HOUR),
+          venue: 'Harbour Padel',
+          court: 'Lime',
+          minutes: 90,
+          link: '',
+        },
+      })
+    ).game!
+    for (const member of members) await member.act({ type: 'answer', game, yes: true })
+    await open('', 2)
+    await expect(page.getByRole('heading', { name: '6 in. 4 places.', exact: true })).toBeVisible({
+      timeout: 3000,
+    })
+    await expect(page.getByRole('heading', { name: 'Can you play?' })).toHaveCount(0)
+  })
+})
