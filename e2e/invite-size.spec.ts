@@ -83,7 +83,13 @@ it('switching on an invite keeps the small dictionary until the next page', asyn
     const field = page.locator('.join-page input').first()
     await field.fill('Ama')
     const select = page.locator('.language-control select').first()
+    await page.route('**/assets/_riot-invite-nl-*.js', (route) => route.abort(), { times: 1 })
     await select.selectOption('nl')
+    const alert = page.locator('.language [role=alert]')
+    await expect(alert.first()).toBeVisible()
+    await expect(field).toHaveValue('Ama')
+    await select.selectOption('nl')
+    await expect(alert).toHaveCount(0)
     await expect(page.locator('html')).toHaveAttribute('lang', /^nl/)
     await expect(field).toHaveValue('Ama')
     expect.soft(files.some((path) => path.startsWith('/assets/_riot-invite-nl-'))).toBe(true)
@@ -102,13 +108,22 @@ it('switching on an invite keeps the small dictionary until the next page', asyn
 
 it('only the latest language choice can show a download error', async ({ page }) => {
   const pt = /\/assets\/pt-[\w-]+\.js$/
+  let attempts = 0
+  page.on('request', (req) => {
+    if (pt.test(new URL(req.url()).pathname)) attempts++
+  })
   let release!: () => void
   const hold = new Promise<void>((resolve) => {
     release = resolve
   })
   await page.route(pt, async (r) => {
     await hold
-    await r.abort()
+    // A partial script served by a recovering connection can also fail
+    // during evaluation. Engines cache that failure by module identity.
+    await r.fulfill({
+      contentType: 'text/javascript',
+      body: "throw new Error('Language module unavailable')",
+    })
   })
   try {
     await page.goto('/#demo/cups')
@@ -141,9 +156,13 @@ it('only the latest language choice can show a download error', async ({ page })
     await select.selectOption('pt')
     await expect(alert.first()).toBeVisible()
     await expect(select).toHaveValue('nl')
+    // Some engines retain the failure for the life of a module URL. Each
+    // explicit retry must make a real request without leaving the Cup.
+    expect(attempts).toBe(2)
     await page.unroute(pt)
     await select.selectOption('pt')
     await expect(page.locator('html')).toHaveAttribute('lang', /^pt/)
+    expect(attempts).toBe(3)
     await expect(alert).toHaveCount(0)
     await expect(preview.locator('.cup-celebration')).toBeVisible()
   } finally {

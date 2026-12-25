@@ -19,15 +19,34 @@ const sources = [
   'shared/model.ts',
   'server/api.ts',
 ]
-export function inviteCopy(): Plugin {
+export function inviteCopy(site = false): Plugin {
+  let external = false
   return {
     name: 'riot-invite-copy',
     enforce: 'pre',
+    configResolved(config) {
+      external = config.command === 'build' && !config.build.lib && !config.build.ssr
+    },
     resolveId(id) {
+      const retry = /\/locales\/([a-z]{2})\.json\?retry(?:&|$)/.exec(id)?.[1]
+      if (retry) return '\0riot-retry-' + retry
       const lang = /\/locales\/([a-z]{2})\.json\?invite(?:&|$)/.exec(id)?.[1]
       if (lang) return '\0riot-invite-' + lang
     },
     load(id) {
+      const retry = /^\0riot-retry-([a-z]{2})$/.exec(id)?.[1]
+      if (retry) {
+        if (!external) return 'export default []'
+        // Reference the same hashed modules as the lazy imports. Keep file
+        // downloads and the server renderer free of web-only entry points.
+        const file = resolve('src/locales', retry + '.json')
+        const url = (id: string) =>
+          'import.meta.ROLLUP_FILE_URL_' +
+          this.emitFile({ type: 'chunk', id, preserveSignature: 'strict' })
+        const paths = [url(file)]
+        if (!site) paths.push(url(file + '?invite'))
+        return 'export default [' + paths.join(',') + ']'
+      }
       const lang = /^\0riot-invite-([a-z]{2})$/.exec(id)?.[1]
       if (!lang) return
       const file = resolve('src/locales', lang + '.json')

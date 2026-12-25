@@ -29,9 +29,31 @@ const joinDictionaries: Record<string, () => Promise<Words>> =
   typeof document === 'undefined' || typeof __RIOT_COPY__ !== 'undefined' || standalone
     ? {}
     : import.meta.glob<Words>('./locales/*.json', { query: '?invite', import: 'default' })
+const retryUrls: Record<string, string[]> =
+  typeof document === 'undefined' || typeof __RIOT_COPY__ !== 'undefined'
+    ? {}
+    : import.meta.glob<string[]>('./locales/*.json', { query: '?retry', eager: true, import: 'default' })
+// Older browsers can remember a rejected import until the document closes.
+// Retry only on the next choice. A fragment gives that module a new identity
+// without changing the request path or the service worker’s offline cache key.
+const failedImports = new Map<string, number>()
+async function download(code: Language, brief: boolean): Promise<Words> {
+  const file = './locales/' + code + '.json'
+  const url = retryUrls[file]?.[brief ? 1 : 0]
+  const failures = failedImports.get(url) ?? 0
+  try {
+    if (!failures) return await (brief ? joinDictionaries : dictionaries)[file]()
+    // The build supplies the path. Never import URLs from an error message.
+    const retry = sitePrefix + url + '#retry-' + failures
+    return (await import(/* @vite-ignore */ retry)).default
+  } catch (err) {
+    if (url) failedImports.set(url, failures + 1)
+    throw err
+  }
+}
 function loadWords(code: Language, brief = false): Words | Promise<Words> {
   if (code === 'en') return {}
-  if (!bundled) return (brief ? joinDictionaries : dictionaries)['./locales/' + code + '.json']()
+  if (!bundled) return download(code, brief)
   const column = bundled.columns[code]
   return Object.fromEntries(bundled.keys.map((key, i) => [key, column[i]]))
 }
