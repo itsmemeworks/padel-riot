@@ -28,8 +28,12 @@ const watch = (update: () => void) => {
     window.removeEventListener('storage', storage)
   }
 }
-export function changeTheme(dark: boolean) {
-  const value = dark ? '1' : '0'
+export function followsDevice() {
+  const held = fallback ?? stash('dark')
+  return held !== '0' && held !== '1'
+}
+export function changeTheme(dark: boolean | null) {
+  const value = dark === null ? null : dark ? '1' : '0'
   fallback = stash('dark', value) === value ? null : value
   window.dispatchEvent(new Event(change))
 }

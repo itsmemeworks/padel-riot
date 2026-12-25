@@ -35,8 +35,26 @@
       // A blocked request or inaccessible tab storage leaves a manual retry.
     }
   }
+  // Leave the static site and private invite fast path alone. A cold app
+  // can still show its identity if the entry bundle takes a while to arrive.
+  const arriving =
+    /^#(?:start|app|s\/|enter|create)/.test(location.hash) ||
+    (!location.hash && document.documentElement.dataset.install === 'single')
+  const waiting = arriving
+    ? setTimeout(() => {
+        const mount = document.getElementById('root')
+        if (!mount || mount.hidden || mount.childElementCount) return
+        const mark = document.createElement('img')
+        mark.alt = 'Padel Riot'
+        mark.src = '/wordmark-line-on-dark.svg'
+        mark.width = 160
+        mark.style.cssText = 'display:block;position:fixed;inset:0;margin:auto;max-width:68vw'
+        mount.append(mark)
+      }, 200)
+    : undefined
   let missing = false
   function show() {
+    clearTimeout(waiting)
     const template = document.getElementById('load-error')
     if (!template) return
     const screen = template.content.firstElementChild
@@ -89,6 +107,7 @@
     'riot:opened',
     () => {
       try {
+        clearTimeout(waiting)
         sessionStorage.removeItem(retryKey)
       } catch {
         /* Storage is optional. */

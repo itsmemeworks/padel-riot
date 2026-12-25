@@ -129,7 +129,7 @@ export async function completeLanguage() {
     for (const render of subscribers) render()
   }
 }
-async function changeLanguage(next: Language, remember = true) {
+export async function changeLanguage(next: Language, remember = true) {
   const token = ++revision
   let brief = onInvitation()
   let nextWords: Words

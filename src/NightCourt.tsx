@@ -47,6 +47,7 @@ type Options = {
   inscription?: string
   chalk?: string[]
   motion?: boolean
+  marker?: (who: Player | undefined | null, i: number) => ReactNode
   children?: ReactNode
 }
 function sizeCourt(container: HTMLDivElement) {
@@ -71,6 +72,7 @@ export function NightCourt({
   inscription,
   chalk,
   motion = true,
+  marker,
   children,
 }: Options) {
   const app = useContext(Session)
@@ -193,6 +195,7 @@ export function NightCourt({
                     <span className="court-gap">?</span>
                   )}
                 </span>
+                {marker?.(who, i)}
                 {tag && (
                   <b
                     className="court-tag"

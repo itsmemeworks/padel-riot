@@ -1,3 +1,4 @@
+import { Launch, FirstOpen, EnterLink } from './Opening'
 import { homeGame } from './stage'
 import { useWidth } from './useWidth'
 import { ThemeSwitch, useTheme } from './Theme'
@@ -208,6 +209,55 @@ function Launcher({ route }: { route: string }) {
     } finally {
       setBusy(false)
     }
+  }
+  if (
+    !deep &&
+    !setup &&
+    (route === 'app' || route === 'start' || route === 'create' || route === 'enter')
+  ) {
+    if (!lobby && disconnected && route === 'start' && !lastSchedule())
+      return (
+        <FirstOpen
+          offline
+          retry={() => {
+            disconnect(false)
+            setError('')
+            retry((x) => x + 1)
+          }}
+        />
+      )
+    if (!lobby && (!disconnected || route === 'create' || route === 'enter'))
+      return (
+        <Launch
+          key={tries}
+          failed={!!error}
+          retry={() => {
+            setError('')
+            retry((x) => x + 1)
+          }}
+        />
+      )
+    if (route === 'enter') return <EnterLink open={setLink} previous={!!lobby?.groups.length} />
+    if (
+      lobby &&
+      !lobby.groups.length &&
+      route === 'start' &&
+      (!single || single === 'claimed' || single === 'ready')
+    )
+      return (
+        <FirstOpen
+          host={
+            single === 'ready'
+              ? 'fresh'
+              : single === 'claimed'
+                ? 'claimed'
+                : !lobby.operator
+                  ? 'claimed'
+                  : undefined
+          }
+          retry={() => retry((x) => x + 1)}
+        />
+      )
   }
   if (disconnected && (route === 'app' || route === 'start'))
     return <OfflineSchedule retry={() => retry((x) => x + 1)} />
@@ -752,6 +802,8 @@ function Live({ id, path }: { id: string; path: string }) {
     )
   if ((disconnected || (!online && !board)) && !waiting)
     return <OfflineSchedule id={id} retry={() => bump((x) => x + 1)} />
+  if (!board && !waiting && !loading)
+    return <Launch key={retry} id={id} retry={() => bump((x) => x + 1)} />
   if (!board && waiting && path === 'first/taste')
     return <WaitingNight waiting={waiting} close={() => replaceRoute('s/' + id + '/start')} />
   if (!board)
