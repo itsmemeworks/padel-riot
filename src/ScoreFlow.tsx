@@ -30,6 +30,9 @@ export function ScoreFlow({ m, tab }: { m: Game; tab: string }) {
   const conflict =
     !sent &&
     !sending.current &&
+    // A completed vote replaces its voting round. This screen was watching,
+    // not editing, so the result is the update the player was waiting for.
+    !(final && opening.scored && tab === 'score' && !lineChanged) &&
     (lineChanged || round(m) !== opening.round || opening.scored !== !!m.score)
   const storage = demo ? undefined : draftKey(g.id, me, m)
   const pass = board.passes?.ready[m.id]

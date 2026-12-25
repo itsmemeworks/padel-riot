@@ -265,7 +265,7 @@
 }
 .shared-set {
   justify-content: space-between;
-  color: var(--pr-c-quiet);
+  color: var(--fg);
 }
 .shared-set b {
   font: 400 min(1.5rem, 32px)/1 var(--title);

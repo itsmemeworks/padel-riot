@@ -100,6 +100,9 @@ test('changing one set pauses the vote and both versions remain visible', async 
   await choices.first().click()
   await page.getByRole('button', { name: 'It was 6–4', exact: true }).click()
   await expect(choices.first()).toHaveAttribute('aria-checked', 'true')
+  await page.locator('.score-main > .btn.soft').click()
+  await expect(page.locator('.score-recap')).toBeVisible()
+  await expect(page.getByText('That score’s changed', { exact: true })).toHaveCount(0)
 })
 
 it('a late second score is intercepted before it can replace the first, even across tabs', async ({
@@ -149,6 +152,14 @@ test('a ruling is a neutral decision and the four have one shared voting screen'
   await page.getByRole('button', { name: 'Say it was 6–2', exact: true }).click()
   await page.getByText('Settle it', { exact: true }).click()
   await expect(page.locator('.app.club')).toHaveAttribute('data-moment', 'work')
+  const shade = await page
+    .locator('.shared-set')
+    .first()
+    .evaluate((el) => {
+      const card = el.closest('.score-version')!.children[0]
+      return [getComputedStyle(el).color, getComputedStyle(card).color]
+    })
+  expect(shade[0]).toBe(shade[1])
 })
 
 it('a missing pass keeps an editable local draft until all four are covered and the player sends it', async ({
