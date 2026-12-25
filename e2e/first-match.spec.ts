@@ -202,21 +202,36 @@ it('a second unnamed booking explains how to keep two courts at the same time', 
     const game = (await admin.act({ type: 'book', booking: slot })).game!
     const attempt = async () => {
       await open('/book')
-      await page.locator('.booking-page input[type=date]').first().fill(slot.day)
-      await page.locator('.booking-page input[type=time]').first().fill('19:00')
-      await page.getByLabel('Venue', { exact: true }).fill(slot.venue)
+      await page.getByRole('button', { name: /Type it in/ }).click()
+      const form = page.locator('.booking-page')
+      const month = form.locator('.ask-calendar')
+      if (await month.count()) {
+        const day = month.locator('[data-hit="' + slot.day + '"]')
+        if (!(await day.count())) await month.getByRole('button', { name: 'Next' }).click()
+        await day.click()
+      } else {
+        await form.locator('.date-strip').getByRole('button', { name: 'More' }).click()
+        await form.locator('input[type=date]').fill(slot.day)
+      }
+      await form.locator('input[type=time]').fill('19:00')
+      const place = form.locator('.when-place')
+      if (await place.getByRole('button', { name: 'Club', exact: true }).count())
+        await place.getByRole('button', { name: 'Club', exact: true }).click()
+      else await place.getByLabel('Venue', { exact: true }).fill(slot.venue)
     }
     await attempt()
-    const message = page
-      .locator('.hint.stack')
-      .filter({ hasText: 'This booking is already in the calendar.' })
-    await expect(message).toBeVisible()
+    const message = page.locator('.ticket-intro')
+    await expect(message).toContainText('This booking is already in the calendar.')
     await expect(message).toContainText('different name', { timeout: 1200 })
     await expect(message).toContainText('first booking')
     await admin.act({ type: 'edit', game, booking: { ...slot, court: 'West' } })
     await attempt()
-    await page.getByPlaceholder('Court 2', { exact: true }).first().fill('East')
-    await expect(message).not.toBeVisible()
+    await expect(message).toContainText('different name')
+    await expect(message).not.toContainText('first booking')
+    await page.getByRole('button', { name: 'Mine’s a different court' }).click()
+    await page.locator('.when-place').getByRole('button', { name: '2', exact: true }).click()
+    await expect(message).not.toContainText('This booking is already in the calendar.')
+    await expect(page.getByRole('button', { name: 'Tell everyone', exact: true })).toBeEnabled()
   })
 })
 

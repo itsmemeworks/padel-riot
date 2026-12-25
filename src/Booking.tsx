@@ -599,6 +599,15 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
               {h1}
             </h1>
             <p>{words}</p>
+            {clash && clash.starts === at && !alternate && (
+              <p>
+                {clash.court.trim()
+                  ? tr('Another court at the same time? Give each court a different name.')
+                  : tr(
+                      'Another court at the same time? Name the court on the first booking, then use a different name here.',
+                    )}
+              </p>
+            )}
           </div>
           {picker}
           {!standalone && (
