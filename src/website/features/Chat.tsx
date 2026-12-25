@@ -6,7 +6,6 @@ import { SPOT } from '../court'
 import { LIME, type FeatureProps } from '../kit'
 import { label, type Name } from '../league'
 import { lineText, onLine, say, theEvening, useEvening, type Line } from '../match'
-import { pock } from '../sfx'
 import { useCourt } from './parts'
 
 export const QUICK_LINES = [
@@ -76,7 +75,6 @@ export function Chat({ live }: FeatureProps) {
 
   function send(text: string, answers: Answer[], own = false) {
     say('maya', text, own)
-    pock(1.3)
     answers.forEach(([by, answer], i) =>
       run.later(
         () => {
@@ -85,7 +83,6 @@ export function Chat({ live }: FeatureProps) {
           run.later(() => {
             setTyping(null)
             say(by, answer)
-            pock(0.9)
           }, 850)
         },
         350 + i * 1500,
@@ -103,7 +100,6 @@ export function Chat({ live }: FeatureProps) {
   function laugh(line: Line) {
     const on = !laughs.includes(line.id)
     setLaughs(on ? [...laughs, line.id] : laughs.filter((id) => id !== line.id))
-    pock(1.5)
     if (on) court.jump(line.by, 12)
   }
 

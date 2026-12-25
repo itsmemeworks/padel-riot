@@ -3,7 +3,6 @@ import { locale, tr } from '../../language'
 import { courtAt, director, useLive } from '../director'
 import { useRun, useWorld } from '../kit'
 import { SEASON } from '../league'
-import { pock, thud } from '../sfx'
 import { stage } from '../world/current'
 import { Scene, Title } from './Scene'
 
@@ -118,7 +117,6 @@ export function AnyCourt() {
 
   function book(i: number) {
     setWay(i)
-    pock(1.3)
     run.stop()
     count(SEASON.length, SEASON.length)
     const me = ++tour.current
@@ -128,7 +126,6 @@ export function AnyCourt() {
       if (me !== tour.current) return
       land(court, 40)
       world.shake(0.5)
-      thud()
       // The tour never ends, so it's only for people who like things moving.
       if (!world.still) run.later(() => visit(court + 6, SEASON.length, me), 700)
     })

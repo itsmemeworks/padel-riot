@@ -4,7 +4,7 @@ import { SPOT } from '../court'
 import { CHALK, LIME, type FeatureProps } from '../kit'
 import { NAMES, type Name, type Pair } from '../league'
 import { change } from '../match'
-import { buzz, cheer, pock } from '../sfx'
+import { buzz } from '../buzz'
 import type { Place, Places } from '../world/types'
 import { Act, Foot, Say, shared, useCourt, useShared } from './parts'
 import { capitals, dayName, list, partName, sentence, slotName } from './words'
@@ -87,7 +87,6 @@ export function FindTime({ live, next }: FeatureProps) {
     if (!tap) return
     run.stop()
     if (isOn(slot)) {
-      cheer()
       buzz([30, 30, 60])
       court.shake(0.7)
       court.rain(26)
@@ -114,7 +113,6 @@ export function FindTime({ live, next }: FeatureProps) {
     const all = keys.every((k) => now.includes(k))
     const mineNow = now.filter((k) => !keys.includes(k)).concat(all ? [] : keys)
     poll.set({ mine: mineNow, last: slot, tapped: true })
-    pock(1 + mates(slot).length * 0.12)
     if (isOn(slot)) {
       const yes = free(slot)
       const bench: Name[] = [yes.length > 4 ? 'maya' : NAMES.find((n) => !yes.includes(n))!]

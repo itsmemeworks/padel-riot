@@ -8,8 +8,6 @@ import {
   House,
   Trophy,
   UsersRound,
-  Volume2,
-  VolumeX,
   Wifi,
   X,
 } from 'lucide-react'
@@ -27,7 +25,6 @@ import {
 import { shortLabel, tr } from '../../language'
 import { sitePrefix } from '../../edition'
 import { WorldContext } from '../kit'
-import { pock, setSound, useSound } from '../sfx'
 import { useStage } from '../world/current'
 import type { View } from '../world/types'
 import { Connect, ADDRESS } from './Connect'
@@ -131,7 +128,6 @@ export function Phone({
   onClose?: () => void
 }) {
   const stage = useStage()
-  const sound = useSound()
   const root = useRef<HTMLDivElement>(null)
   const shot = useRef<Shot>({ w: 26 })
   const [look, setLook] = useState<Look>('day')
@@ -214,7 +210,6 @@ export function Phone({
                 className="rw-m-round"
                 aria-label={tr('Back')}
                 onClick={() => {
-                  pock(0.9)
                   send({ type: 'tab', tab: evening.tab })
                 }}
               >
@@ -227,7 +222,6 @@ export function Phone({
               type="button"
               className="rw-m-where"
               onClick={() => {
-                pock()
                 send({ type: 'connect' })
               }}
             >
@@ -235,22 +229,6 @@ export function Phone({
               <ChevronDown size={18} strokeWidth={2.6} aria-hidden="true" />
               {evening.joined === 'own' && <span>{ADDRESS}</span>}
               <span className="rw-sr">{tr('Change squad')}</span>
-            </button>
-            <button
-              type="button"
-              className="rw-m-round"
-              aria-pressed={sound}
-              aria-label={sound ? tr('Sound on') : tr('Sound off')}
-              onClick={() => {
-                setSound(!sound)
-                pock()
-              }}
-            >
-              {sound ? (
-                <Volume2 size={21} aria-hidden="true" />
-              ) : (
-                <VolumeX size={21} aria-hidden="true" />
-              )}
             </button>
             <Coin name="maya" size={38} />
             {onClose && (
@@ -287,7 +265,6 @@ export function Phone({
                   aria-label={short === name ? undefined : name}
                   aria-current={evening.tab === tab && !evening.connecting ? 'page' : undefined}
                   onClick={() => {
-                    pock(1.1)
                     send({ type: 'tab', tab })
                   }}
                 >

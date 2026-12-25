@@ -12,15 +12,11 @@ import {
 } from 'react'
 import { tr } from '../../language'
 import { director } from '../director'
-import { Choice } from '../kit'
-import { terms } from '../launch'
 import { onLine, say } from '../match'
 import { Title } from '../sections/Scene'
-import { pock } from '../sfx'
 import { StoreButtons } from '../StoreButtons'
 import { useStage } from '../world/current'
-import { hosts } from './Connect'
-import { fresh, reduce, type Server } from './evening'
+import { fresh, reduce } from './evening'
 import { Finn } from './Finn'
 import { FullApp } from './FullApp'
 import { Phone } from './Phone'
@@ -105,7 +101,6 @@ export function Apps({ live }: { live: boolean }) {
   const speak = useEffectEvent(() => {
     const next = resultLines(evening)[said]
     say(next.by, next.text, false, next.args)
-    pock(said ? 0.9 : 1.3)
     send({ type: 'said' })
   })
   useEffect(() => {
@@ -132,22 +127,6 @@ export function Apps({ live }: { live: boolean }) {
       <div className="rw-copy rw-apps-copy" ref={words}>
         <Title id="apps" text={tr('Same group. Any phone.')} />
         <p>{tr('Tap either one. Finn’s phone hears about everything Maya does.')}</p>
-        <div className="rw-where-lives">
-          <Choice<Server>
-            name={tr('Where your squad lives')}
-            value={evening.server}
-            set={(server) => {
-              pock(1.1)
-              send({ type: 'connect', server })
-            }}
-            items={hosts()}
-          />
-          <p className="rw-say" aria-live="polite">
-            {evening.server === 'own'
-              ? tr('Your server, your data and no subscription. Same app.')
-              : terms.short()}
-          </p>
-        </div>
         <button type="button" className="rw-btn rw-open-app" onClick={(e) => playApp(e.currentTarget)}>
           {tr('Try the app')}
         </button>

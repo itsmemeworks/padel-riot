@@ -5,7 +5,7 @@ import { locale, tr } from '../../language'
 import { sitePrefix } from '../../edition'
 import { label, type Name } from '../league'
 import { lineText, say, theEvening, useEvening } from '../match'
-import { buzz, groan, pock } from '../sfx'
+import { buzz } from '../buzz'
 import { useStage } from '../world/current'
 import { useTimers } from './context'
 import type { Action, Evening, Note } from './evening'
@@ -66,13 +66,11 @@ export function Finn({
   }, [room])
   function go(open: boolean) {
     moved.current = true
-    pock(open ? 1.1 : 0.9)
     send({ type: 'room', open })
   }
   function answer(right: boolean) {
     send({ type: 'answer', right })
-    if (right) return pock(1.3)
-    groan()
+    if (right) return
     timers.after(2600, () => send({ type: 'fine' }))
   }
   /** What Finn says turns up on Maya's phone, and on her court. */
@@ -80,13 +78,11 @@ export function Finn({
     say('finn', text, typed)
     send({ type: 'heard', line: theEvening().chat.at(-1)! })
     if (evening.feature !== 'chat') stage.jump('finn', 13)
-    pock(0.8)
     const i = typed ? -1 : FINN_LINES.findIndex((line) => line === text)
     if (i < 0) return
     timers.after(1500, () => {
       say(ANSWERED_BY[i], FINN_ANSWER_LINES[i])
       send({ type: 'heard', line: theEvening().chat.at(-1)! })
-      pock(0.9)
     })
   }
 

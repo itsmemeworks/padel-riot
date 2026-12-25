@@ -1,7 +1,6 @@
 import {
   CalendarDays,
   ChartNoAxesColumn,
-  Check,
   Cloud,
   Flame,
   Gauge,
@@ -9,18 +8,17 @@ import {
   MessagesSquare,
   Palette,
   Play,
-  Server,
   Share2,
   Shuffle,
   Trophy,
   Users,
   Zap,
 } from 'lucide-react'
-import { useState } from 'react'
 import { upstream } from '../../../shared/source'
 import { GitHubMark } from '../../GitHubMark'
 import { tr } from '../../language'
-import { Choice } from '../kit'
+import { terms } from '../launch'
+import { StartFree } from './Hero'
 import { Scene, Title } from './Scene'
 
 const included = () =>
@@ -42,89 +40,59 @@ const included = () =>
     [Gauge, tr('Who’s carrying who?'), '#demo/stats/carry'],
     [Medal, tr('Squad records'), '#demo/stats/records'],
   ] as const
-const hosting = () => [
-  [tr('Squad size'), tr('No squad size limit'), tr('4–16 players')],
+/** What's asked, then the answer with us, then on your own server. */
+const differences = () => [
+  [tr('Best for'), tr('Everyone'), tr('Someone who already looks after a server')],
+  [tr('Cost'), terms.short(), tr('Free. Your hosting provider may charge for heavy use.')],
   [
     tr('Squad storage'),
     tr('We look after it. Keep every match and all your stats.'),
     tr('You set the limit'),
   ],
-  [tr('Membership'), tr('Play in multiple squads'), tr('One squad per installation')],
-  [tr('Hosting'), tr('We run it for you'), tr('Your Cloudflare account')],
-  [tr('Upgrades'), tr('Unlimited, installed automatically'), tr('You install each release')],
-  [tr('Backups'), tr('Managed by Padel Riot'), tr('You manage and restore them')],
-  [tr('Support'), tr('Private support and replies in the app'), 'GitHub Discussions'],
   [
-    tr('After the first month'),
-    tr('£1.49 a month per player across linked squads'),
-    tr('No Padel Riot subscription.'),
+    tr('Getting started'),
+    tr('Name your squad and invite your mates'),
+    tr('Set it up in your own Cloudflare account'),
   ],
-]
-const features = () => [
-  tr('Find a time'),
-  tr('Playtomic imports, bookings and availability'),
-  tr('Sit-out rotation and live team draws'),
-  tr('Two courts, reserves and standby'),
-  tr('Balanced pairs and Social eight'),
-  tr('Match chat, reactions and predictions'),
-  tr('Score approval and corrections'),
-  tr('WhatsApp scorecards and rematches'),
-  tr('Partner stats, form and head-to-head'),
-  tr('Cups, achievements and Wrapped'),
-  tr('Device linking and match alerts'),
-  tr('Squad colours, logo and sounds'),
-  tr('Match history and CSV export'),
+  [tr('Updates and backups'), tr('We do them'), tr('You do them')],
+  [tr('Help'), tr('Message us in the app'), tr('Ask the community on GitHub')],
+  [tr('Squads'), tr('Any size, and you can join more than one'), tr('One squad of 4 to 16 players')],
 ]
 
 function Comparison() {
-  const [table, show] = useState<'hosting' | 'features'>('hosting')
-  const name = table === 'features' ? tr('Match features') : tr('Hosting')
   return (
     <div className="rw-compare">
       <div className="rw-compare-top">
-        <h3>{tr('Compare plans')}</h3>
-        <Choice
-          name={tr('Compare plans')}
-          value={table}
-          set={show}
-          items={[
-            ['hosting', tr('Hosting')],
-            ['features', tr('Match features')],
-          ]}
-        />
+        <Title id="plans" text={tr('What’s the difference?')} em={6} />
+        <p>{tr('It’s the same app. The only question is who looks after it.')}</p>
       </div>
-      <table aria-label={name}>
+      <table aria-labelledby="plans-title">
         <thead>
           <tr>
-            <th scope="col">{name}</th>
-            <th scope="col">
-              <Cloud size={18} aria-hidden="true" /> Cloud
-            </th>
-            <th scope="col">
-              <Server size={18} aria-hidden="true" /> {tr('Self-host')}
-            </th>
+            <td />
+            <th scope="col">{tr('With us')}</th>
+            <th scope="col">{tr('On your own server')}</th>
           </tr>
         </thead>
         <tbody>
-          {table === 'hosting'
-            ? hosting().map(([label, managed, own]) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  <td>{managed}</td>
-                  <td>{own}</td>
-                </tr>
-              ))
-            : features().map((label) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  <td>
-                    <Check role="img" aria-label={tr('Included in both')} size={20} />
-                  </td>
-                  <td>
-                    <Check role="img" aria-label={tr('Included in both')} size={20} />
-                  </td>
-                </tr>
-              ))}
+          {differences().map(([label, us, own]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{us}</td>
+              <td>{own}</td>
+            </tr>
+          ))}
+          <tr>
+            <td />
+            <td>
+              <StartFree />
+            </td>
+            <td>
+              <a className="rw-link" href="#install">
+                {tr('Set it up')}
+              </a>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -136,7 +104,8 @@ export function Plans() {
   return (
     <Scene id="plans">
       <div className="rw-long">
-        <Title id="plans" text={tr('Included in both')} em={9} />
+        <Comparison />
+        <h3>{tr('Every feature, either way')}</h3>
         <ul className="rw-included">
           {included().map(([Icon, label, to]) => (
             <li key={label}>
@@ -147,10 +116,9 @@ export function Plans() {
             </li>
           ))}
         </ul>
-        <Comparison />
         <div className="rw-self">
           <div>
-            <h3>{tr('Free self-hosting')}</h3>
+            <h3>{tr('Run it yourself')}</h3>
             <p>
               {tr('Deploy one squad in your Cloudflare account. Your data stays there.')}{' '}
               {tr('You manage updates and backups.')}

@@ -35,17 +35,6 @@
 .rw-apps .rw-apps-copy .rw-title {
   font-size: clamp(42px, 4.75vw, 78px);
 }
-.rw-where-lives {
-  width: min(100%, 370px);
-  padding: 10px 10px 12px;
-  border-radius: 22px;
-  background: var(--night);
-  color: var(--chalk);
-}
-.rw-where-lives .rw-say {
-  padding: 9px 6px 0;
-  font-size: 15.5px;
-}
 .rw-full-demo {
   display: inline-flex;
   align-items: center;
@@ -1737,9 +1726,6 @@
   .rw-apps .rw-apps-copy > * {
     grid-column: 1;
   }
-  .rw-apps .rw-apps-copy > .rw-where-lives {
-    grid-area: 1 / 2 / 3 / 3;
-  }
   .rw-apps .rw-apps-copy > .rw-stores {
     grid-column: 1 / -1;
     grid-row: 3;
@@ -1800,8 +1786,7 @@
   .rw-apps .rw-apps-copy .rw-title {
     font-size: clamp(38px, 12vw, 56px);
   }
-  .rw-apps .rw-apps-copy > p,
-  .rw-apps .rw-apps-copy > .rw-where-lives {
+  .rw-apps .rw-apps-copy > p {
     display: none;
   }
   .rw-apps .rw-apps-copy .rw-stores {
@@ -1860,8 +1845,7 @@
     padding: 4px 12px 5px 9px;
     border-radius: 14px;
   }
-  .rw-apps .rw-apps-copy > p,
-  .rw-apps .rw-apps-copy > .rw-where-lives {
+  .rw-apps .rw-apps-copy > p {
     display: none;
   }
 }

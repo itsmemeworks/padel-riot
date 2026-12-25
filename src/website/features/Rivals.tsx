@@ -8,7 +8,6 @@ import { SPOT } from '../court'
 import { CHALK, Choice, Face, LIME, ORANGE, type FeatureProps } from '../kit'
 import { label, memberOf, nameOf, NAMES, partners, VERSUS, type Name } from '../league'
 import { linkPair, useLinked, type LinkedPair } from '../linked'
-import { pock } from '../sfx'
 import { Say, shared, useCourt, useShared } from './parts'
 import { score } from './words'
 
@@ -85,8 +84,6 @@ export function Rivals({ live }: FeatureProps) {
     )
     court.paint(won, lost, LIME, CHALK, -1.3, 0.8)
     court.tally(won, lost, LIME, to.together ? CHALK : ORANGE)
-    for (let i = 0; i < Math.min(10, won + lost); i++)
-      run.later(() => pock(0.8 + i * 0.06), 380 + i * 55)
     chatter(to).forEach(({ name, text }, i) =>
       run.later(() => court.says(name, text, 3200 - i * 400), 1300 + i * 1500),
     )
@@ -99,10 +96,8 @@ export function Rivals({ live }: FeatureProps) {
   function face(n: Name) {
     if (n === a || n === b) {
       court.jump(n, 11)
-      pock(0.9)
       return
     }
-    pock(1.2)
     choose({ a: b, b: n, together })
   }
 
@@ -129,7 +124,6 @@ export function Rivals({ live }: FeatureProps) {
           name={tr('Which side')}
           value={together ? 'w' : 'v'}
           set={(to) => {
-            pock(0.9)
             choose({ a, b, together: to === 'w' })
           }}
           items={[

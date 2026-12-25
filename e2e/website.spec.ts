@@ -97,15 +97,24 @@ test('the public website keeps the demo local and opens the right project and in
     'href',
     'https://cloud.padelriot.app/',
   )
-  await links.getByRole('link', { name: 'Pricing' }).click()
+  // The price is on the page and in the footer. The bar at the top is for the app.
+  await expect(nav.getByRole('link', { name: 'Pricing', includeHidden: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Sound/ })).toHaveCount(0)
+  if (small) await page.keyboard.press('Escape')
+  await page.locator('.rw-foot-links a[href="#hosting"]').click()
   await expect(page).toHaveURL(website + '#hosting')
   const plans = page.locator('[data-scene=hosting]')
   await expect(plans).toBeInViewport()
-  await expect(plans.locator('.rw-cloud')).toContainText('First month free')
-  await expect(plans.locator('.rw-cloud')).toContainText('£1.49 per player a month')
-  await expect(plans.locator('.rw-cloud')).toContainText('four on court')
-  await expect(plans.locator('.rw-own')).toContainText('Free for good')
-  await expect(plans.getByRole('link', { name: 'Get the code' })).toHaveAttribute('href', upstream)
+  await expect(plans.getByRole('heading')).toHaveText('First month free.')
+  await expect(plans.locator('.rw-offer')).toContainText('£1.49 per player a month')
+  await expect(plans.locator('.rw-offer')).toContainText('four on court')
+  await expect(plans.locator('.rw-offer')).toContainText('No card needed')
+  // One button. Running it yourself is a line underneath.
+  await expect(plans.locator('.rw-btn')).toHaveCount(1)
+  await expect(plans.locator('.rw-btn')).toHaveAttribute('href', 'https://cloud.padelriot.app/#create')
+  await expect(plans.locator('.rw-own')).toContainText('free for good')
+  await plans.getByRole('link', { name: 'How it works' }).click()
+  await expect(page).toHaveURL(website + '#plans')
   // Until the apps are out, the store buttons say so and go nowhere.
   await expect(page.locator('a[href*="apps.apple.com"],a[href*="play.google.com"]')).toHaveCount(0)
   const choices = page.locator('[data-scene=plans]')
@@ -118,13 +127,14 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(comparison).toContainText('We look after it. Keep every match and all your stats.')
   await expect(comparison).toContainText('You set the limit')
   await expect(comparison).not.toContainText(/16 MB|90%/)
-  await expect(comparison).toContainText('Private support and replies in the app')
-  await expect(comparison).toContainText('One squad per installation')
-  await expect(comparison).toContainText('across linked squads')
-  await comparison.getByRole('button', { name: 'Match features' }).click()
-  await expect(comparison.locator('tbody tr')).toHaveCount(13)
-  await expect(comparison).toContainText('Partner stats, form and head-to-head')
-  await comparison.getByRole('button', { name: 'Hosting' }).click()
+  await expect(comparison.getByRole('row', { name: /^Cost/ })).toContainText(
+    /First month free, then £1\.49 per player a month.*Free\. Your hosting provider may charge/,
+  )
+  await expect(comparison.getByRole('link', { name: 'Start free' })).toHaveAttribute(
+    'href',
+    'https://cloud.padelriot.app/#create',
+  )
+  await expect(comparison.getByRole('link', { name: 'Set it up' })).toHaveAttribute('href', '#install')
   await expect(choices).toContainText('You manage updates and backups.')
   await expect(choices.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', upstream)
   const community = choices.getByRole('link', { name: 'Join the discussion' })
@@ -236,7 +246,7 @@ test('the hosting comparison opens a local rehearsal and every highlight preserv
   await page.goto(website)
   await page.locator('.rw-foot-links a[href="#hosting"]').click()
   await expect(page).toHaveURL(website + '#hosting')
-  await expect(page.locator('[data-scene=plans]')).toContainText('No Padel Riot subscription.')
+  await expect(page.locator('[data-scene=plans]')).toContainText('Your hosting provider may charge')
   await page.locator('[data-scene=plans] a[href="#install/practice"]').click()
   const tour = page.locator('.feature-tour')
   const form = page.locator('form.door-flow')
@@ -366,12 +376,19 @@ test('the rest of the season plays, and naming a squad leads to the real thing',
   await expect(cup).toBeInViewport()
   await expect(cup.getByRole('button', { name: 'Badges' })).toHaveAttribute('aria-pressed', 'true')
   await page.goto(website + '#hosting')
-  const plan = page.locator('.rw-cloud')
-  await plan.getByLabel('Squad name').fill('The Net Cords')
-  await page.keyboard.press('Enter')
-  const real = plan.getByRole('link', { name: 'Create it for real' })
-  await expect(real).toBeFocused()
-  await expect(real).toHaveAttribute('href', 'https://cloud.padelriot.app/#create')
+  // The name is only for the court on the page. It never goes into the link.
+  const offer = page.locator('[data-scene=hosting]')
+  const name = offer.getByLabel('Squad name')
+  if (page.viewportSize()!.width > 900) {
+    await name.fill('The Net Cords')
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(website + '#hosting')
+    await expect(name).toHaveValue('The Net Cords')
+  } else await expect(name).toBeHidden()
+  await expect(offer.getByRole('link', { name: 'Start free' })).toHaveAttribute(
+    'href',
+    'https://cloud.padelriot.app/#create',
+  )
   expect(errors).toEqual([])
 })
 
@@ -568,7 +585,7 @@ async function spills(page: Page) {
     await document.fonts.ready
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
     const boxes = document.querySelectorAll<HTMLElement>(
-      'html,.public-nav,.rw-feat,.rw-btn,.rw-choice button,.rw-plan,.rw-long,.rw-compare,.rw-stats',
+      'html,.public-nav,.rw-feat,.rw-btn,.rw-choice button,.rw-offer,.rw-long,.rw-compare,.rw-stats',
     )
     return (
       [...boxes]

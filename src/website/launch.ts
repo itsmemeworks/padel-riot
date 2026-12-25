@@ -7,11 +7,9 @@ export const stores = {
   google: '',
 }
 
-/** The offer in one sentence, for the hosting choice and the apps. */
+/** What it costs, for as long as the launch offer runs. */
 export const terms = {
-  /** Cloud, for as long as the launch offer runs. */
-  offer: () => tr('First month free'),
+  offer: () => tr('First month free.'),
   after: () => tr('Then £1.49 per player a month. Only the four on court need a pass.'),
   short: () => tr('First month free, then £1.49 per player a month.'),
-  own: () => tr('Free for good'),
 }
