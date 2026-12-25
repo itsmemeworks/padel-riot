@@ -9,6 +9,7 @@ import { tr } from './language'
 import { YourTime } from './TimeZone'
 import { useWidth } from './useWidth'
 import { HomeCard, MatchHook } from './NightHero'
+import { readSlate } from './pencil'
 import { nightJobs, homeGame, type NightJob } from './stage'
 import { ReplyStep } from './AfterReply'
 import { Avatar } from './ui'
@@ -121,7 +122,12 @@ function Job({ job: j }: { job: NightJob }) {
 }
 export function YourTurn({ hero }: { hero?: Game }) {
   const { board, now, arriving, demo } = useClub()
-  const jobs = nightJobs(board, hero, now).filter((j) => !((demo || arriving) && j.kind === 'access'))
+  const snoozed = !demo && Number(readSlate(board).remind) > now
+  const jobs = nightJobs(board, hero, now).filter(
+    (j) =>
+      !(snoozed && (j.kind === 'access' || j.kind === 'backup')) &&
+      !((demo || arriving) && j.kind === 'access'),
+  )
   if (!jobs.length) return null
   return (
     <section className="turns">

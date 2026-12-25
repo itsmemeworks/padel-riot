@@ -275,7 +275,7 @@
     position: sticky;
     bottom: 0;
   }
-  .door-flow:focus-within .door-dock {
+  .door-flow:has(input:focus, textarea:focus, select:focus) .door-dock {
     position: static;
   }
 }

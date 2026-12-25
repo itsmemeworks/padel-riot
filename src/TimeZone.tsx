@@ -46,11 +46,13 @@ export function ZoneField({
   value = zone,
   onChange,
   at = Date.now(),
+  label,
   court = false,
 }: {
   value?: string
   onChange: (timeZone: string) => void
   at?: number
+  label?: string
   court?: boolean
 }) {
   const [open, toggle] = useState(false)
@@ -82,7 +84,7 @@ export function ZoneField({
         }
       }}
     >
-      <span id={id}>{court ? tr('Court time zone') : tr('Squad time zone')}</span>
+      <span id={id}>{label ?? (court ? tr('Court time zone') : tr('Squad time zone'))}</span>
       <button
         ref={trigger}
         type="button"

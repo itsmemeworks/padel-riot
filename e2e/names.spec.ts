@@ -134,3 +134,71 @@ for (const l of ['de', 'fi'])
     await expect(save).toBeEnabled()
     await fits(page)
   })
+
+test('the organiser private link can be saved without exposing it, then can only be replaced', async ({
+  page,
+}) => {
+  await page.goto('/#create')
+  await page.getByLabel('Squad name').fill('The First Four')
+  await form(page).full.fill('Nell')
+  await form(page).save.click()
+  await expect(page).toHaveURL(/\/first\/mates/)
+  const id = new URL(page.url()).hash.split('/')[1]
+  const root = '/#s/' + id
+  await page.goto(root + '/welcome')
+  const dialog = page.getByRole('dialog')
+  const press = async (name: string) => page.getByRole('button', { name, exact: true }).click()
+  await page.getByRole('button', { name: /Save your way back in/ }).click()
+  await expect(dialog).toContainText('Private link for Nell')
+  await expect(page.locator('body')).not.toContainText('#recover/')
+  expect(await page.evaluate(() => JSON.stringify(localStorage).includes('#recover/'))).toBe(false)
+  await press('Remind me tomorrow')
+  await expect(dialog).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Save your way back in/ })).toHaveCount(0)
+  await page.goto(root + '/save-link')
+  await expect(dialog).toContainText('That link only shows once')
+  await press('Make a new link')
+  // Native file chooser isn't controllable by WebDriver. Exercise the download path.
+  await page.evaluate(() => Object.defineProperty(window, 'showSaveFilePicker', { value: undefined }))
+  const file = page.waitForEvent('download')
+  await press('Download the file')
+  const retrieved = await file
+  expect(retrieved.suggestedFilename()).toBe('padel-riot.txt')
+  await retrieved.delete()
+  if (await dialog.getByRole('button', { name: 'I’ve saved it' }).isVisible())
+    await press('I’ve saved it')
+  await expect(dialog).toContainText('We’ll stop reminding you')
+  await fits(page)
+  await press('Done')
+  await expect
+    .poll(
+      async () =>
+        ((await (await page.context().request.get(origin() + '/api/riot?group=' + id)).json()) as Reply)
+          .board!.recoveryReminder,
+    )
+    .toBeFalsy()
+})
+test('house rules keep an unfinished draft and protect everyone’s photos', async ({ page }) => {
+  const { board } = await submit(page.context(), {
+    op: 'create',
+    data: {
+      name: 'Half Volley',
+      admin: 'Nell',
+      settings: { capacity: 6, photos: true, chat: true, history: false, venue: '' },
+    },
+  })
+  const id = board!.group.id
+  await page.goto('/#s/' + id + '/start/finish')
+  const where = page.getByLabel('Where do you usually play?')
+  await where.fill('Four Walls')
+  const switcher = page.getByRole('switch', { name: /Photos on coins/ })
+  await switcher.click()
+  await page.getByRole('button', { name: 'Keep photos' }).click()
+  await expect(switcher).toHaveAttribute('aria-checked', 'true')
+  await expect(where).toHaveValue('Four Walls')
+  await page.getByRole('button', { name: 'Save the house rules' }).click()
+  await expect(page).not.toHaveURL(/finish/)
+  const saved = await (await page.context().request.get(origin() + '/api/riot?group=' + id)).json()
+  expect(saved.board.group.settings).toMatchObject({ photos: true, venue: 'Four Walls', capacity: 6 })
+})

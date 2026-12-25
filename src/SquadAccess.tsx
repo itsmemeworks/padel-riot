@@ -1,20 +1,15 @@
 import { tr } from './language'
-import { useState, type ReactNode } from 'react'
-import { Check, ChevronDown, Palette, ShieldCheck, UserPlus } from 'lucide-react'
-import { name, active } from './display.js'
+import { useState } from 'react'
+import { Check, ChevronDown, Palette, UserPlus } from 'lucide-react'
+import { active } from './display.js'
 import { freeName } from '../shared/play'
 import { NightCourt } from './NightCourt'
 import { NightSheet } from './NightSheet'
 import { GateRow, NumberCheck } from './Gate'
 import { Avatar } from './ui'
 import { useClub } from './context'
-import { useSaveSettings } from './useSaveSettings'
-import { Page } from './Club'
-import { FinishSetup, InvitesStep } from './Setup'
-import { ShareUsage } from './Plan'
-import { cloud } from './edition'
 import { PhotoChoice } from './Photo'
-import { LinkBox, when } from './Devices'
+import { when } from './Devices'
 
 export function ConfirmRequests({ hero = false }: { hero?: boolean }) {
   const { board, send, busy, g, dark, go, status } = useClub()
@@ -186,99 +181,5 @@ export function StyleLink({ setup = false }: { setup?: boolean }) {
       </span>
       <ChevronDown />
     </button>
-  )
-}
-export function Kickoff({ feedback }: { feedback: ReactNode }) {
-  const save = useSaveSettings()
-  const { decide, g, me, base, status, board, busy, send } = useClub()
-  const club = { name: g.name, admin: name(g, me), settings: g.settings }
-  return (
-    <InvitesStep
-      busy={busy}
-      club={club}
-      base={'#' + base}
-      more={
-        <>
-          {feedback}
-          <ConfirmRequests />
-          <FinishSetup
-            club={club}
-            busy={busy}
-            save={async (settings) => {
-              if (
-                ((g.settings.photos && !settings.photos) || (g.settings.chat && !settings.chat)) &&
-                !(await decide(
-                  tr('Save settings'),
-                  tr(
-                    'Turning off photos or chat permanently removes that content for the squad. Continue?',
-                  ),
-                ))
-              )
-                return false
-              return save(g.name, settings)
-            }}
-            usage={
-              !cloud &&
-              board.usageSharing !== undefined && (
-                <ShareUsage
-                  enabled={board.usageSharing}
-                  disabled={busy}
-                  change={(enabled) => {
-                    void send({ op: 'reporting', enabled }, tr('Usage preference saved'))
-                  }}
-                />
-              )
-            }
-          />
-          <StyleLink setup />
-        </>
-      }
-    >
-      {status === 'offline' && (
-        <div role="status" className="hint warn">
-          {tr('Reconnecting. New requests may take a moment.')}
-        </div>
-      )}
-      <LinkBox invite />
-    </InvitesStep>
-  )
-}
-export function Invite() {
-  const { go } = useClub()
-  return (
-    <Page title={tr('Invite players')}>
-      <div className="split">
-        <div className="stack">
-          <LinkBox invite />
-          <ConfirmRequests />
-        </div>
-        <aside className="card stack">
-          <h2>
-            <ShieldCheck />
-            {tr('How it works')}
-          </h2>
-          {!cloud && (
-            <p>
-              {tr(
-                'If the host restricts access, each player needs permission to open the site before they can use your invite.',
-              )}
-            </p>
-          )}
-          <p>
-            {tr(
-              'Approve friends here or in Notifications. If you’re unsure, check their code privately first.',
-            )}
-          </p>
-          <p>
-            {tr(
-              'Already joined on another phone or laptop? Create your own one-use sign-in link instead.',
-            )}
-          </p>
-          <button className="btn soft" onClick={() => go('devices')}>
-            {tr('My devices')}
-          </button>
-        </aside>
-      </div>
-    </Page>
   )
 }

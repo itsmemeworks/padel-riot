@@ -233,10 +233,10 @@ test('an organiser sends one private reconnect link that works in a fresh browse
     await fresh.goto(link)
     await expect(fresh.getByRole('heading', { name: 'Recover access' })).toBeVisible()
     await fresh.locator('form button.primary').first().click()
-    await expect(
-      fresh.getByRole('heading', { name: 'Save your private link.', exact: true }),
-    ).toBeVisible()
-    await expect(fresh.getByText('Personal recovery link', { exact: true })).toBeVisible()
+    await expect(fresh.getByRole('heading', { name: 'Welcome back, Zoe.' })).toBeVisible()
+    await fresh.getByRole('button', { name: 'Save my new link' }).click()
+    await expect(fresh.getByRole('dialog')).toContainText('Private link for Zoe')
+    await expect(fresh.getByRole('dialog')).toContainText('Anyone who has it can sign in as you')
     await expect.poll(async () => (await old.request.get('/api/riot?group=' + group)).status()).toBe(403)
     await expect(btn('Reconnect Zoe')).toBeVisible()
   } finally {
@@ -371,5 +371,41 @@ test('numbers stay private through a switch and withdrawal needs a second tap', 
     await expect(organiser.locator('.confirm-code')).toHaveCount(0)
   } finally {
     await host.close()
+  }
+})
+
+test('an organiser reviews a ticket and can replace it without losing a waiting player', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const { group, token } = await invite(page.context())
+  const guest = await browser.newContext({ baseURL })
+  try {
+    await send(guest, { op: 'join', group, token, name: 'Indi', courtName: 'Indi' })
+    await page.goto('/#s/' + group + '/invite')
+    const popup = page.getByRole('dialog')
+    await expect(page.getByRole('heading', { name: /Who’s missing/i })).toBeVisible()
+    await expect(page.locator('body')).not.toContainText('#join/')
+    await page.getByRole('button', { name: /Swap it for a new link/ }).click()
+    await expect(popup).toContainText('Indi keeps their place at the gate.')
+    await expect(popup.getByRole('button', { name: 'Keep this one' })).toBeFocused()
+    await popup.getByRole('button', { name: 'Stop the old link' }).click()
+    await expect(page.locator('.entry-ticket')).toContainText('Tuesday Smashers')
+    await expect(page.locator('.entry-ticket')).toContainText('1 player so far')
+    await expect(page.locator('.entry-ticket')).not.toContainText('Secret court')
+    await expect(page.getByText(/Indi wants in/)).toBeVisible()
+    await page.getByRole('button', { name: 'Send the invite' }).click()
+    await expect(popup).toContainText('Your private link goes here')
+    await expect(popup).not.toContainText('#join/')
+    await popup.getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('button', { name: /Cancel the invite/ }).click()
+    await popup.getByRole('button', { name: 'Keep the invite' }).click()
+    await page.getByRole('button', { name: /Cancel the invite/ }).click()
+    await popup.getByRole('button', { name: 'Cancel it and turn Indi away' }).click()
+    await expect(page.getByRole('button', { name: 'Make an invite' })).toBeVisible()
+    await expect(page.getByText(/Indi wants in/)).toHaveCount(0)
+  } finally {
+    await guest.close()
   }
 })

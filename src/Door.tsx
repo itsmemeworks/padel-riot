@@ -57,18 +57,27 @@ export function Door({
   children,
   kind = '',
   backdrop,
+  embedded,
 }: {
   moment: Moment
   keep?: boolean
   top?: ReactNode
   children: ReactNode
   backdrop?: string
+  embedded?: boolean
   kind?: string
 }) {
   const dark = useTheme()
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
+  if (embedded)
+    return (
+      <div className={kind + ' entry-campus'}>
+        {top}
+        {children}
+      </div>
+    )
   return (
     <div data-theme={dark && !keep ? 'night' : 'day'}>
       <div

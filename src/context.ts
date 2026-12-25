@@ -10,6 +10,8 @@ export type DemoTool = (
   id?: string,
 ) => void
 export interface ClubProps {
+  recovery?: { url: string; reminder?: string; creating?: boolean; restored?: boolean }
+  forgetKey?: () => void
   loadSquads?: (signal: AbortSignal) => Promise<import('../shared/protocol').Lobby['groups'] | undefined>
   alreadyJoined?: boolean
   board: Board

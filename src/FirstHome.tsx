@@ -222,7 +222,9 @@ export function Road({ night: n }: { night: Night }) {
 export function Chores() {
   const { g, me, admin, board } = useClub()
   const photo = g.settings.photos && !player(g, me)?.photo
-  const save = admin ? !!board.recoveryReminder : !board.hasBackup
+  const save =
+    !(Number(readSlate(board).remind) > board.now) &&
+    (admin ? !!board.recoveryReminder : !board.hasBackup)
   const venue = admin && !g.settings.venue
   return (
     <section className="first-group">
@@ -248,7 +250,7 @@ export function Chores() {
           <Row
             title={tr('Where do you play?')}
             detail={tr('Saves typing it for every match')}
-            to="admin"
+            to="start/finish"
             icon={MapPin}
           />
         )}

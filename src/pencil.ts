@@ -3,6 +3,7 @@
 import { confirmed, type Board, type Player } from '../shared/model'
 type Pencil = { mates: string[]; knew: string[] }
 export type Slate = Pencil & {
+  remind?: number
   sent?: number
   out?: number
   seen?: string
@@ -59,6 +60,7 @@ export function writeSlate(b: Board, next: Slate) {
   const item: Slate = {
     mates: hasResult(b) ? [] : next.mates.slice(0, 4).map(tidyMate),
     knew: next.knew,
+    ...(next.remind ? { remind: next.remind } : {}),
     ...(next.sent ? { sent: next.sent } : {}),
     ...(next.out ? { out: next.out } : {}),
     ...(next.seen ? { seen: next.seen } : {}),

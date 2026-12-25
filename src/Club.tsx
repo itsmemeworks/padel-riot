@@ -1,3 +1,4 @@
+import { useWidth } from './useWidth'
 import { Mates, LocalNight } from './PlayAlong'
 import { readSlate, writeSlate } from './pencil'
 import { FirstSend } from './FirstSend'
@@ -82,7 +83,9 @@ import { Welcome } from './Welcome'
 import { pruneDrafts } from './scoreDraft'
 import { Squad, Account, Alerts } from './Controls'
 import { Organiser } from './Organiser'
-import { Invite, Kickoff, ConfirmRequests } from './SquadAccess'
+import { Filling, HouseRules, WayBack } from './StayIn'
+import { InviteGate } from './InviteGate'
+import { ConfirmRequests } from './SquadAccess'
 
 const nav = () =>
   [
@@ -427,7 +430,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (admin) return <Organiser />
       break
     case 'invite':
-      if (admin) return <Invite />
+      if (admin) return <InviteGate />
       break
     case 'devices':
       return <Devices />
@@ -501,6 +504,7 @@ function pageHeading() {
 }
 export default function Club(props: ClubProps) {
   useCourtPrompt(props)
+  const desk = useWidth(1080)
   const { board, path, run, status } = props,
     { group: g, me, now } = board,
     admin = g.owner === me
@@ -855,6 +859,24 @@ export default function Club(props: ClubProps) {
       </Session.Provider>
     )
   }
+  const gate =
+    !demo && (path === 'save-link' || (props.recovery && !props.recovery.creating)) ? (
+      <WayBack />
+    ) : !admin ? null : path === 'invite' && !desk ? (
+      <InviteGate />
+    ) : demo ? null : path === 'start/finish' ? (
+      <HouseRules />
+    ) : path === 'kickoff' || path === 'welcome' ? (
+      <Filling />
+    ) : null
+  if (gate)
+    return (
+      <Session.Provider value={ctx}>
+        {gate}
+        {question}
+        {feedback}
+      </Session.Provider>
+    )
   if (path === 'start' && !demo)
     return (
       <Session.Provider value={ctx}>
@@ -886,7 +908,7 @@ export default function Club(props: ClubProps) {
             ? firstNight(board).moment
             : path === 'achievements' && !ctx.games.some((q) => q.slots.includes(me))
               ? 'draw'
-              : section === 'requests' && admin
+              : (section === 'requests' || section === 'invite') && admin
                 ? 'five'
                 : stageFor(g, path, me, now)
         }
@@ -895,134 +917,130 @@ export default function Club(props: ClubProps) {
         className={'app club ' + (dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
       >
         {question}
-        {section === 'kickoff' && admin && !demo ? (
-          <Kickoff feedback={feedback} />
-        ) : (
-          <div inert={!!flying}>
-            <header className="club-header">
-              <div className="bounds">
-                <div className="squad-top">
-                  <SquadMark label={g.name} style={g.style} href={'#' + base} />
-                  <SquadLinks />
-                </div>
-                <div className="tab-dock">
-                  <a className="rail-art" href={'#' + base} aria-label={tr('Padel Riot home')}>
-                    <img src={sitePrefix + '/wordmark-line-on-dark.svg'} alt="" />
-                  </a>
-                  <TabBar section={section} />
-                  <SquadLinks rail />
-                </div>
-                <div className="head-tools">
-                  {demo && (
-                    <a href={liveEntry} className="live-pill demo">
-                      {tr('Exit demo')}
-                    </a>
-                  )}
-                  {status === 'offline' && (
-                    <span className="live-pill offline">
-                      <WifiOff size={14} />
-                      {tr('Offline')}
-                    </span>
-                  )}
-                  <button
-                    className="icon-btn alarm"
-                    aria-label={tr('Notifications, {0} unread', unseen)}
-                    onClick={() => go('inbox')}
-                  >
-                    <Bell />
-                    {unseen > 0 && (
-                      <i aria-hidden className="notice-dot">
-                        {unseen}
-                      </i>
-                    )}
-                  </button>
-                  <button
-                    className="account-btn"
-                    aria-label={tr('My account')}
-                    onClick={() => go('settings')}
-                  >
-                    <Avatar p={player(g, me)} size={37} />
-                  </button>
-                </div>
+        <div inert={!!flying}>
+          <header className="club-header">
+            <div className="bounds">
+              <div className="squad-top">
+                <SquadMark label={g.name} style={g.style} href={'#' + base} />
+                <SquadLinks />
               </div>
-              {feedback}
-            </header>
-            <main className="bounds main-body">
-              {!standalone && !demo && <HostUpdate />}
-              {demo && (
-                <div className="demo-bar">
-                  <span>
-                    <FlaskConical size={16} />
-                    <b>{tr('Demo')}</b>
-                    <span className="wide-only"> {tr('· Only on this device')}</span>
-                  </span>
-                  <a href={liveEntry} className="demo-back">
+              <div className="tab-dock">
+                <a className="rail-art" href={'#' + base} aria-label={tr('Padel Riot home')}>
+                  <img src={sitePrefix + '/wordmark-line-on-dark.svg'} alt="" />
+                </a>
+                <TabBar section={section} />
+                <SquadLinks rail />
+              </div>
+              <div className="head-tools">
+                {demo && (
+                  <a href={liveEntry} className="live-pill demo">
                     {tr('Exit demo')}
                   </a>
-                  <ThemeSwitch />
-                  <LanguagePicker />
-                  <Select
-                    label={tr('Demo player')}
-                    value={me}
-                    onChange={(id) => demo('switch', id)}
-                    options={active(g).map((p) => [p.id, tr('Play as {0}', p.courtName ?? p.name)])}
-                  />
-                  <button
-                    className="plain"
-                    aria-label={tr('Reset')}
-                    title={tr('Reset')}
-                    onClick={async () => {
-                      if (await decide(tr('Reset demo'), tr('Reset the demo to its original matches?')))
-                        demo('reset', String(Math.max(4, active(g).length)))
-                    }}
-                  >
-                    <RotateCcw />
-                    <span>{tr('Reset')}</span>
-                  </button>
-                  <a href="#top" className="plain wide-only">
-                    {tr('Back to site')}
-                  </a>
-                </div>
-              )}
-              {demo && (
-                <DemoInvitation
-                  show={
-                    revealed ||
-                    section === 'wrapped' ||
-                    (section === 'match' &&
-                      g.games.some((m) => m.id === path.split('/')[1] && confirmed(m, now)))
-                  }
-                />
-              )}
-              {status === 'offline' && (
-                <div className="hint warn">
-                  <WifiOff />
-                  {tr('Reconnecting. Recent changes may be missing.')}
-                </div>
-              )}
-              {!!(
-                admin &&
-                board.pending.length &&
-                !!section &&
-                !['admin', 'inbox', 'invite', 'requests', 'first'].includes(section)
-              ) && (
-                <button className="hint pending" onClick={() => go('admin')}>
-                  <MailPlus />
-                  {phrase('{0} waiting to join · Review requests', board.pending.length)}
+                )}
+                {status === 'offline' && (
+                  <span className="live-pill offline">
+                    <WifiOff size={14} />
+                    {tr('Offline')}
+                  </span>
+                )}
+                <button
+                  className="icon-btn alarm"
+                  aria-label={tr('Notifications, {0} unread', unseen)}
+                  onClick={() => go('inbox')}
+                >
+                  <Bell />
+                  {unseen > 0 && (
+                    <i aria-hidden className="notice-dot">
+                      {unseen}
+                    </i>
+                  )}
                 </button>
-              )}
-              {board.handover?.to === me && (
-                <div className="hint">
-                  {tr('You’ve been offered the organiser role.')}
-                  <button className="btn primary compact" onClick={() => send({ op: 'accept' })}>
-                    {tr('Accept')}
-                  </button>
-                </div>
-              )}
-              <ClubPage key={g.id + ':' + me} />
-            </main>
-          </div>
-        )}
+                <button
+                  className="account-btn"
+                  aria-label={tr('My account')}
+                  onClick={() => go('settings')}
+                >
+                  <Avatar p={player(g, me)} size={37} />
+                </button>
+              </div>
+            </div>
+            {feedback}
+          </header>
+          <main className="bounds main-body">
+            {!standalone && !demo && <HostUpdate />}
+            {demo && (
+              <div className="demo-bar">
+                <span>
+                  <FlaskConical size={16} />
+                  <b>{tr('Demo')}</b>
+                  <span className="wide-only"> {tr('· Only on this device')}</span>
+                </span>
+                <a href={liveEntry} className="demo-back">
+                  {tr('Exit demo')}
+                </a>
+                <ThemeSwitch />
+                <LanguagePicker />
+                <Select
+                  label={tr('Demo player')}
+                  value={me}
+                  onChange={(id) => demo('switch', id)}
+                  options={active(g).map((p) => [p.id, tr('Play as {0}', p.courtName ?? p.name)])}
+                />
+                <button
+                  className="plain"
+                  aria-label={tr('Reset')}
+                  title={tr('Reset')}
+                  onClick={async () => {
+                    if (await decide(tr('Reset demo'), tr('Reset the demo to its original matches?')))
+                      demo('reset', String(Math.max(4, active(g).length)))
+                  }}
+                >
+                  <RotateCcw />
+                  <span>{tr('Reset')}</span>
+                </button>
+                <a href="#top" className="plain wide-only">
+                  {tr('Back to site')}
+                </a>
+              </div>
+            )}
+            {demo && (
+              <DemoInvitation
+                show={
+                  revealed ||
+                  section === 'wrapped' ||
+                  (section === 'match' &&
+                    g.games.some((m) => m.id === path.split('/')[1] && confirmed(m, now)))
+                }
+              />
+            )}
+            {status === 'offline' && (
+              <div className="hint warn">
+                <WifiOff />
+                {tr('Reconnecting. Recent changes may be missing.')}
+              </div>
+            )}
+            {!!(
+              admin &&
+              board.pending.length &&
+              !!section &&
+              !['admin', 'inbox', 'invite', 'requests', 'first'].includes(section)
+            ) && (
+              <button className="hint pending" onClick={() => go('admin')}>
+                <MailPlus />
+                {phrase('{0} waiting to join · Review requests', board.pending.length)}
+              </button>
+            )}
+            {board.handover?.to === me && (
+              <div className="hint">
+                {tr('You’ve been offered the organiser role.')}
+                <button className="btn primary compact" onClick={() => send({ op: 'accept' })}>
+                  {tr('Accept')}
+                </button>
+              </div>
+            )}
+            <ClubPage key={g.id + ':' + me} />
+          </main>
+        </div>
         {finish.game && (
           <Finish key={finish.game.id} game={finish.game} more={finish.more} close={finish.close} />
         )}

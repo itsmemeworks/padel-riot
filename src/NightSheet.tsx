@@ -23,7 +23,9 @@ export function NightSheet({
     const node = ref.current!
     const last = document.activeElement
     if (!node.open) node.showModal()
-    node.querySelector('h2')?.focus({ preventScroll: true })
+    ;(node.querySelector<HTMLElement>('[data-focus-first]') ?? node.querySelector('h2'))?.focus({
+      preventScroll: true,
+    })
     return () => {
       node.close()
       if (last instanceof HTMLElement && last.isConnected) last.focus({ preventScroll: true })

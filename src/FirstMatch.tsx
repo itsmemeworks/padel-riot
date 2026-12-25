@@ -150,7 +150,7 @@ export function FirstMatches({ results = false }: { results?: boolean }) {
   )
 }
 export function FirstSquad() {
-  const { board, g, me, admin, go } = useClub()
+  const { board, g, me, admin, go, demo } = useClub()
   const n = firstNight(board),
     size = n.players.length,
     full = g.settings.capacity > 0 && g.settings.capacity <= size
@@ -252,6 +252,9 @@ export function FirstSquad() {
       <section className="night-panel flush">
         <Row title={tr('Badges')} detail={tr('Track your personal goals')} to="achievements" />
         {admin && <Row title={tr('Invite players')} to="invite" />}
+        {admin && !demo && active(g).length < 4 && (
+          <Row title={tr('Your squad, filling up')} to="kickoff" />
+        )}
       </section>
     </Scene>
   )

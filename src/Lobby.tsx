@@ -5,16 +5,15 @@ import { ThemeSwitch, useTheme } from './Theme'
 import { stepView } from './Plan'
 import { problemText, locale, LanguagePicker, tr, phrase } from './language'
 import { lazy, useEffect, useState, useRef, useCallback, type FormEvent, type ReactNode } from 'react'
-import { KeyRound, LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-react'
+import { LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-react'
 import { type Board } from './display.js'
 import { type Lobby, type Reply, parseSecret, recoveryProof } from '../shared/protocol.js'
-import { CreateSquad, RecoveryStep } from './Setup'
+import { CreateSquad } from './Setup'
 import { Waiting, WaitingNight } from './Waiting'
 import { cloud } from './edition'
 import { OfflineSchedule } from './OfflineSchedule'
 import { forgetSchedule, lastSchedule, saveSchedule, scheduleKey } from './offline'
-import { active, name } from './display.js'
-import { Brand, Share } from './ui.js'
+import { Brand } from './ui.js'
 import { deepUrl, Problem, request } from './api'
 import { goto, replaceRoute } from './navigation'
 import { readClub } from './history'
@@ -44,7 +43,9 @@ export function Gateway({ children }: { children: ReactNode }) {
     </main>
   )
 }
-let sensitive: { id: string; url: string; reminder?: string; creating?: boolean } | undefined
+let sensitive:
+  | { id: string; url: string; reminder?: string; creating?: boolean; restored?: boolean }
+  | undefined
 function Launcher({ route }: { route: string }) {
   const [lobby, setLobby] = useState<Lobby>(),
     [link, setLink] = useState(
@@ -192,6 +193,7 @@ function Launcher({ route }: { route: string }) {
         if (r.token)
           sensitive = {
             id: deep.group,
+            restored: true,
             reminder: r.token.reminder,
             url: deepUrl(deep.group, 'recovery', r.token.value),
           }
@@ -551,6 +553,13 @@ function Live({ id, path }: { id: string; path: string }) {
     [retry, bump] = useState(0),
     [, setTick] = useState(0)
   const [recovery, setRecovery] = useState(() => (sensitive?.id === id ? sensitive : undefined))
+  const leaveKey = useCallback(() => setRecovery(undefined), [])
+  const keyOpen = useRef(false)
+  useEffect(() => {
+    const open = path === 'save-link' || (!!recovery && !recovery.creating)
+    if (keyOpen.current && !open) setRecovery(undefined)
+    keyOpen.current = open
+  }, [path, recovery])
   const ref = useRef<Board | undefined>(undefined),
     delta = useRef(0)
   // Opening a profile from a fixture keeps the underlying match and any unsent draft
@@ -845,72 +854,10 @@ function Live({ id, path }: { id: string; path: string }) {
         )}
       </Gateway>
     )
-  const revisit = path === 'save-link'
-  const saved = async () => {
-    if (recovery?.reminder) await run({ op: 'savedRecovery', stamp: recovery.reminder })
-  }
-  if ((path === 'welcome' || revisit) && board.me === board.group.owner)
-    return (
-      <RecoveryStep
-        club={{
-          name: board.group.name,
-          admin: name(board.group, board.me),
-          memberCount: active(board.group).length,
-          settings: board.group.settings,
-        }}
-        key={recovery?.reminder ?? 'empty'}
-        link={recovery?.url ?? ''}
-        revisit={revisit}
-        savedBefore={!board.recoveryReminder && !recovery}
-        onSaved={saved}
-        next={() => {
-          setRecovery(undefined)
-          replaceRoute('s/' + id + (revisit ? '' : '/kickoff'))
-        }}
-        refresh={async () => {
-          await run({ op: 'issue', kind: 'recovery' })
-        }}
-      />
-    )
-  if (recovery && !recovery.creating)
-    return (
-      <Gateway>
-        <div className="label">
-          <KeyRound />{' '}
-          {board.me === board.group.owner ? tr('Organiser recovery') : tr('Personal recovery link')}
-        </div>
-        <h1>{tr('Save your private link.')}</h1>
-        <p>
-          {board.me !== board.group.owner
-            ? tr(
-                'Save this in your password manager. If you lose every device, it restores your profile and signs out the old devices. Never share it.',
-              )
-            : tr(
-                'If you lose your last device, this is how you get back in. Anyone with this link can become the organiser. Save it in your password manager and keep it out of the group chat.',
-              )}
-        </p>
-        <Share
-          copy
-          text={recovery.url}
-          label={tr('Copy recovery link')}
-          onSaved={() => {
-            void saved().catch(() => {
-              /* Home keeps the reminder until a save is confirmed. */
-            })
-          }}
-        />
-        <button
-          className="btn primary"
-          onClick={() => {
-            setRecovery(undefined)
-          }}
-        >
-          {tr('Continue')}
-        </button>
-      </Gateway>
-    )
   return (
     <Club
+      recovery={recovery}
+      forgetKey={leaveKey}
       alreadyJoined={returning && !waiting && path !== 'start'}
       board={{ ...board, now: Date.now() + delta.current }}
       path={path}
