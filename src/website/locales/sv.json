@@ -467,5 +467,6 @@
   "Nothing is charged automatically. You choose whether to carry on.": "Inget dras automatiskt. Du väljer själv om du vill fortsätta.",
   "Which version should I pick?": "Vilken version ska jag välja?",
   "Start with us. It’s free for a month and there’s nothing to set up. If someone in your group already looks after a server, they can run it for nothing. It’s the same app.": "Börja hos oss. Det är gratis i en månad och det finns inget att installera. Om någon i gruppen redan sköter en server kan appen köras där gratis. Det är samma app.",
-  "Is running it yourself really free?": "Är det verkligen gratis att köra på egen server?"
+  "Is running it yourself really free?": "Är det verkligen gratis att köra på egen server?",
+  "You set the limit": "Du bestämmer gränsen"
 }
