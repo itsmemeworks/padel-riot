@@ -10,7 +10,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  max-width: var(--space-max, 1600px);
+  max-width: calc(1560px + 2 * var(--gutter));
   margin-inline: auto;
   gap: var(--pr-space-3);
   padding: max(env(safe-area-inset-top), var(--pr-space-2))

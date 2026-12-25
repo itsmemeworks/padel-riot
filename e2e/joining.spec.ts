@@ -7,7 +7,7 @@ import type { Reply } from '../shared/protocol.js'
 // the real anonymous invite rate limit across otherwise unrelated actors.
 let origin: string
 const test = shared.extend({
-  baseURL: async ({}, use, info) => {
+  baseURL: async ({ browserName }, use, info) => {
     const worker = info.config.metadata.workerFixture
     const server = fork(
       worker ? 'scripts/riot-fixture.mjs' : 'build/server/node.js',
@@ -21,7 +21,8 @@ const test = shared.extend({
       const [hello] = await once(server, 'message', {
         signal: AbortSignal.timeout(worker ? 50000 : 15000),
       })
-      if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(hello.origin)) throw Error('Local server required')
+      if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(hello.origin))
+        throw Error(browserName + ' requires a local test server')
       origin = hello.origin
       await use(origin)
     } finally {

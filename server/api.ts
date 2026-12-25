@@ -1364,7 +1364,7 @@ async function update(
             const p = uid()
             if (a.photo) requireOK(g.settings.photos, 'The organiser has turned off profile uploads.')
             const chosen = g.settings.photos && !!r.photo
-            portrait = chosen ? r.photo : a.photo
+            portrait = chosen ? await rt.store.requestPhoto(g.id, r.id, r.photo!) : a.photo
             g.players.push({
               id: p,
               name: r.name,
