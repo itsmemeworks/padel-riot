@@ -115,6 +115,12 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     case 'match':
     case 'chat': {
       const match = g.games.find((m) => m.id === id && !m.cancelled)
+      if (section === 'match' && match) {
+        const panel = path.split('/')[2]
+        if (panel === 'ruling' && g.owner === me) return 'work'
+        if (panel === 'score') return !match.score ? 'court' : confirmed(match, now) ? 'teams' : 'agree'
+        if (panel === 'correct' && match.score && !confirmed(match, now)) return 'court'
+      }
       if (
         section === 'match' &&
         path.split('/')[2] === 'pick' &&

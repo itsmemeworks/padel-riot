@@ -132,6 +132,7 @@ export function step(p: Pad, key: Input): Pad {
     case 'stop':
     case 'level':
     case 'one': {
+      if (key === 'one' && !sets.length) return { ...begin(), stopped: true }
       const n = key === 'stop' ? sets.length : key === 'one' ? 1 : 2
       if (!n || n > sets.length || (key === 'level' && !canPlayTie(p))) return p
       return begin(

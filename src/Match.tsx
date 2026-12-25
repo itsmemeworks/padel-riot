@@ -60,6 +60,7 @@ import { DrawReason } from './MatchAudit'
 import { Played } from './MatchLineup'
 import { LockFour, PickChanged, Watching } from './Pick'
 import { PairStudio } from './Pairs'
+import { ScoreFlow } from './ScoreFlow'
 import { Review, PassReady } from './MatchScore'
 function MatchFold({
   heading,
@@ -472,7 +473,6 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   const reserve = turn(m, me, now)
   const details = tab === 'details'
   const mine = m.slots.includes(me)
-  const ready = !!m.score || score
   const [opening] = useState(() => ({ stamp: m.records.at(-1)?.id, slots: m.slots.join() }))
   const selecting = tab === 'pick' && !checkLineup && !m.score
   if (selecting && (opening.stamp !== m.records.at(-1)?.id || opening.slots !== m.slots.join()))
@@ -480,8 +480,9 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   const picking = selecting && !m.paired && !sealed
   if (picking && choose) return <PairStudio m={m} />
   const predicting = tab === 'call' && full && m.paired && future
-  const approval = tab === 'score' && ready
-  const choosing = checkLineup || approval || predicting || tab === 'reserve'
+  if (['score', 'correct', 'ruling'].includes(tab) && !checkLineup)
+    return <ScoreFlow key={m.id + tab} m={m} tab={tab} />
+  const choosing = checkLineup || predicting || tab === 'reserve'
   const tabTitle = pretty(m.day) + ', ' + startLabel(m)
   const canAnswer =
     future &&
@@ -740,8 +741,6 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   <Played key={m.id + ':' + m.slots.join(',')} m={m} />
                 ) : predicting ? (
                   <Tip m={m} />
-                ) : approval ? (
-                  <Review m={m} />
                 ) : (
                   <Reserves m={m} />
                 )}

@@ -1,0 +1,183 @@
+import { test, expect } from '@playwright/test'
+
+import { it } from './intercepted'
+import { make } from '../test/host'
+import { parseScore } from '../shared/csv'
+import { localTime, HOUR } from '../shared/model'
+
+async function stage(page: import('@playwright/test').Page, n: number, available?: () => number) {
+  const h = make(':memory:', n)
+  h.advance(Date.now() - h.rt.now!())
+  const { members, admin, group } = await h.squad(n)
+  const game = (
+    await admin.act({
+      type: 'book',
+      booking: {
+        ...localTime(h.rt.now!() + 36 * HOUR),
+        venue: 'Rally',
+        court: 'Court 2',
+        minutes: 90,
+        link: '',
+      },
+    })
+  ).game!
+  let visitor = admin
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/api/riot**', async (r) => {
+    const req = r.request(),
+      url = new URL(req.url())
+    if (url.searchParams.has('wait')) return r.fulfill({ json: { unchanged: true } })
+    const json = await visitor.hit(req.method() === 'POST' ? req.postDataJSON() : undefined, url.search)
+    if (available && json.board) json.board.passes = { mine: true, ready: { [game]: available() } }
+    await r.fulfill({ json })
+  })
+  const open = async (i = 0, home = false) => {
+    visitor = members[i]
+    await page.goto('about:blank')
+    await page.goto('/#s/' + group + (home ? '' : '/match/' + game))
+    await expect(page.locator('.main-body h1').first()).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+  }
+  const reply = (i: number, yes = true) => members[i].act({ type: 'answer', game, yes })
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  return {
+    h,
+    game,
+    group,
+    open,
+    admin,
+    button,
+    members,
+    reply,
+    close: async () => {
+      await page.unrouteAll({ behavior: 'wait' })
+      h.db.close()
+    },
+  }
+}
+
+test('a sent score records the poster’s vote and keeps it visible after leaving the screen', async ({
+  page,
+}) => {
+  await page.goto('/#demo/match/score/score')
+  const pad = page.locator('.set-teams')
+  await pad.locator('button').first().click()
+  await page.getByRole('button', { name: '6–2', exact: true }).click()
+  await page.getByRole('button', { name: '6–0', exact: true }).click()
+  await page.getByText('Send it to the others', { exact: true }).click()
+  const stamps = page.locator('.score-stamps [data-agreed=true]')
+  await expect(stamps).toHaveCount(1)
+  await expect(page.locator('.approve-countdown')).toContainText(/Counts at/)
+  await page.getByRole('button', { name: 'Back', exact: true }).click()
+  await page.goBack()
+  await expect(stamps).toHaveCount(1)
+  await page.getByText('Say something in the chat').first().click()
+  await expect(page).toHaveURL(/chat\/score/)
+})
+test('the vote from the last player closes the clock and the score can no longer be amended', async ({
+  page,
+}) => {
+  await page.goto('/#demo/match/review/score')
+  await expect(page.locator('.score-stamps [data-agreed=true]')).toHaveCount(3)
+  await page.getByRole('button', { name: 'That’s right', exact: true }).click()
+  await expect(page.locator('.score-recap')).toContainText('All four agreed')
+  await expect(page.locator('.approve-countdown')).toHaveCount(0)
+  await expect(page.getByText('No, it wasn’t', { exact: true })).toHaveCount(0)
+})
+test('changing one set pauses the vote and both versions remain visible', async ({ page }) => {
+  await page.goto('/#demo/match/review/score')
+  await page.getByText('No, it wasn’t', { exact: true }).click()
+  await page.locator('.wrong-set button').last().click()
+  await page.getByRole('button', { name: '6–2', exact: true }).click()
+  await page.getByRole('button', { name: 'Say it was 6–2', exact: true }).click()
+  await expect(page.getByText('The clock’s stopped')).toBeVisible()
+  const choices = page.locator('.both-scores [role=radio]')
+  await expect(choices).toHaveCount(2)
+  await expect(choices.last()).toHaveAttribute('aria-checked', 'true')
+  await expect(page.locator('.both-scores .at-issue')).toHaveCount(2)
+  await expect(page.locator('.both-scores')).toContainText('0 of 4')
+  await choices.first().click()
+  await page.getByRole('button', { name: 'It was 6–4', exact: true }).click()
+  await expect(choices.first()).toHaveAttribute('aria-checked', 'true')
+})
+
+it('a late second score is intercepted before it can replace the first, even across tabs', async ({
+  page,
+}) => {
+  const { h, admin, members, reply, game, open, button, close } = await stage(page, 4)
+  try {
+    for (let i = 0; i < 4; i++) await reply(i)
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    await admin.act({ type: 'pair', game })
+    h.advance(37 * HOUR)
+    await open(0)
+    await button('Add the score').first().click()
+    await page.locator('.set-teams button').first().click()
+    await button('6–2').click()
+    await button('6–4').click()
+    await members[1].act({ type: 'score', game, score: parseScore('6-0 6-1') })
+    await page.evaluate(() => window.dispatchEvent(new Event('pageshow')))
+    await expect(page.getByText('That score’s changed', { exact: true })).toBeVisible()
+    await expect(button('Send it to the others')).toHaveCount(0)
+    await button('Show me the new one').click()
+    await expect(page.locator('.score-split')).toContainText('6–0, 6–1')
+    await button('That’s right').click()
+    for (let i = 2; i < 4; i++)
+      await members[i].act({
+        type: 'approve',
+        game,
+        round: (await admin.get()).board!.group.games[0].review!.at,
+        change: false,
+      })
+    await page.evaluate(() => window.dispatchEvent(new Event('pageshow')))
+    await expect(page.locator('.score-recap')).toBeVisible()
+    await expect(page.locator('.app.club')).toHaveAttribute('data-moment', 'teams')
+  } finally {
+    await close()
+  }
+})
+
+test('a ruling is a neutral decision and the four have one shared voting screen', async ({ page }) => {
+  await page.goto('/#demo/match/review')
+  await expect(page.getByRole('button', { name: 'Review the score', exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Approve score', exact: true })).toHaveCount(0)
+  await page.goto('/#demo/match/review/score')
+  await page.getByText('No, it wasn’t', { exact: true }).click()
+  await page.locator('.wrong-set button').last().click()
+  await page.getByRole('button', { name: '6–2', exact: true }).click()
+  await page.getByRole('button', { name: 'Say it was 6–2', exact: true }).click()
+  await page.getByText('Settle it', { exact: true }).click()
+  await expect(page.locator('.app.club')).toHaveAttribute('data-moment', 'work')
+})
+
+it('a missing pass keeps an editable local draft until all four are covered and the player sends it', async ({
+  page,
+}) => {
+  let n = 3
+  const { h, admin, members, reply, game, open, button, close } = await stage(page, 4, () => n)
+  try {
+    for (let i = 0; i < 4; i++) await reply(i)
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    await admin.act({ type: 'pair', game })
+    h.advance(37 * HOUR)
+    await open(0)
+    await button('Add the score').first().click()
+    await page.locator('.set-teams button').first().click({ timeout: 2500 })
+    await button('6–2').click()
+    await button('6–4').click()
+    await button('Send it to the others').click()
+    await expect(page.locator('.pass-ready')).toContainText('3 / 4')
+    await expect(page.locator('.pad-sets')).toContainText('2')
+    expect((await members[0].get()).board!.group.games[0].score).toBeUndefined()
+    n = 4
+    await button('Check again').click()
+    await expect(page.getByText('All four ready.', { exact: true })).toBeVisible()
+    expect((await members[0].get()).board!.group.games[0].score).toBeUndefined()
+    await button('Send it to the others').click()
+    await expect(page.locator('.score-stamps')).toBeVisible()
+    expect((await members[0].get()).board!.group.games[0].score).toEqual(parseScore('6-2 6-4'))
+  } finally {
+    await close()
+  }
+})

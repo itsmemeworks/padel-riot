@@ -111,7 +111,7 @@ function TabBar({ section }: { section: string }) {
         e.shiftKey ||
         e.isComposing ||
         !window.matchMedia('(min-width: 1100px)').matches ||
-        document.querySelector('dialog[open],[role="dialog"],[inert]')
+        document.querySelector('dialog[open],[role="dialog"],[inert],.set-stage,.book-end')
       )
         return
       if (
@@ -729,7 +729,7 @@ export default function Club(props: ClubProps) {
         ? [board.latestDraw]
         : []
       : g.games
-          .filter((m) => !m.cancelled)
+          .filter((m) => !m.cancelled && !m.score)
           .flatMap((m) => m.records)
           .filter(
             (r) =>

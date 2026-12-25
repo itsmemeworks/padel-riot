@@ -245,7 +245,7 @@ function NightAction({ m, first }: { m: Game; first: boolean }) {
             <Check />
             {tr('That’s right')}
           </button>
-          <button className="btn tall soft" onClick={() => go('match/' + m.id + '/score')}>
+          <button className="btn tall soft" onClick={() => go('match/' + m.id + '/correct')}>
             {tr('No, it wasn’t')}
           </button>
         </div>

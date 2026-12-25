@@ -49,7 +49,7 @@ type Options = {
   }
   select?: (who: Player) => void
   open?: () => void
-  paint?: number[]
+  paint?: (number | undefined)[]
   inscription?: string
   chalk?: string[]
   motion?: boolean

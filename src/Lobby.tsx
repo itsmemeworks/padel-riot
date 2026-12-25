@@ -708,6 +708,7 @@ function Live({ id, path }: { id: string; path: string }) {
     }
     window.addEventListener('online', restart)
     window.addEventListener('pageshow', restart)
+    window.addEventListener('riot:refresh', restart)
     document.addEventListener('visibilitychange', restart)
     void poll()
     return () => {
@@ -716,6 +717,7 @@ function Live({ id, path }: { id: string; path: string }) {
       clearTimeout(next)
       window.removeEventListener('online', restart)
       window.removeEventListener('pageshow', restart)
+      window.removeEventListener('riot:refresh', restart)
       document.removeEventListener('visibilitychange', restart)
     }
   }, [id, focus, profile, retry, receive, revoked])

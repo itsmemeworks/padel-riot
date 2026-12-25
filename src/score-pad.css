@@ -1,0 +1,530 @@
+/* Scoring always takes place under the floodlights. Retain app-level feedback and focus management. */
+.app.club:has(.set-stage) {
+  --rail: 0px;
+  --pr-ink: var(--pr-c-chalk);
+  --pr-headline: var(--pr-c-chalk);
+  --pr-sky: var(--pr-c-night);
+  --pr-go: var(--pr-c-lime);
+  --pr-on-go: var(--pr-c-night);
+  --pr-ink-quiet: var(--pr-c-quiet);
+  --pr-link: var(--pr-c-lime);
+  --bg: var(--pr-c-night);
+  --fg: var(--pr-c-chalk);
+  --muted: var(--pr-c-quiet);
+  --panel: var(--pr-c-night-raised);
+  color-scheme: dark;
+}
+.app.club:has(.set-stage) .club-header > .bounds,
+.app.club:has(.set-stage) .main-body > :is(.demo-bar, .hint, .demo-invitation, .demo-again) {
+  display: none;
+}
+.app.club:has(.set-stage) .club-header {
+  border: 0;
+  padding: 0;
+}
+.app.club:has(.set-stage) .main-body {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.app.club:has(.set-stage) > div > .main-body {
+  margin-inline: auto;
+}
+.set-stage {
+  width: 100%;
+  max-width: 1660px;
+  min-height: 100svh;
+  min-height: 100dvh;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  outline: none;
+}
+.set-top,
+.pad-options,
+.pad-hint,
+.set-top button,
+.set-stage .pad-options button,
+.pad-duos > div,
+.set-teams button,
+.set-keys button,
+.timed-keys button,
+.pad-submit {
+  display: flex;
+  align-items: center;
+}
+.set-top {
+  gap: 10px;
+  margin-bottom: 10px;
+  font-weight: 800;
+}
+.set-top button,
+.set-stage .pad-options button {
+  gap: 6px;
+  background: var(--pr-c-night-raised);
+  color: var(--fg);
+  font-weight: 700;
+  min-height: var(--target);
+  padding: 0 12px;
+  border-radius: var(--pr-radius-control);
+  justify-content: center;
+}
+.set-top button {
+  padding: 0;
+  min-width: var(--target);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+}
+.set-top button svg {
+  width: 21px;
+}
+.set-practice {
+  margin-inline-start: auto;
+  color: var(--pr-c-lime);
+}
+.set-live {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'title' 'status' 'sets' '.' 'controls' 'options' 'send';
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto;
+  align-content: start;
+  --pgap: 13px;
+  --pad-height: 66px;
+  --pair-height: 104px;
+  --pad-title: min(2.625rem, 55px);
+  --pad-title-space: calc(var(--pad-title) * 2.12);
+}
+.set-live > * {
+  min-width: 0;
+}
+.app .set-live .night-title {
+  grid-area: title;
+  text-align: start;
+  text-wrap: pretty;
+  font-size: var(--pad-title);
+  min-height: var(--pad-title-space);
+  padding-bottom: var(--pr-space-2);
+}
+.pad-court,
+.set-live .pad-hint {
+  display: none;
+}
+.pad-note {
+  grid-area: status;
+  margin: 0 0 var(--pgap);
+  padding: 12px 16px;
+  background: var(--pr-c-raised-night);
+  border-radius: var(--pr-radius-control);
+  overflow-wrap: anywhere;
+}
+.pad-note button {
+  color: var(--pr-c-lime);
+  font-weight: 700;
+  text-decoration: underline;
+  min-height: 44px;
+}
+.pad-sets {
+  grid-area: sets;
+  background: var(--pr-c-night-raised);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, minmax(44px, 14%));
+  gap: 5px;
+  padding: 15px;
+  border-radius: var(--pr-radius-panel);
+  align-self: start;
+}
+.pad-sets > button,
+.pad-sets > .fixed-set,
+.pad-duos {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(52px, auto));
+  gap: 5px;
+  color: inherit;
+  padding: 0;
+  min-width: 0;
+}
+.pad-sets > button {
+  background: none;
+  border: 0;
+  border-radius: var(--pr-radius-control);
+  opacity: 1;
+}
+.pad-sets > button > b,
+.pad-sets > .fixed-set > b {
+  display: grid;
+  place-items: center;
+  border-radius: var(--pr-radius-control);
+  background: var(--pr-c-raised-night);
+  min-width: 0;
+  font: 400 min(2.125rem, 38px)/1 var(--title);
+}
+.pad-sets > button[aria-pressed='true'] > b {
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+.pad-duos > div {
+  gap: 10px;
+  font-size: min(0.94rem, 21px);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.pad-duos > div b {
+  min-width: 0;
+}
+.pad-controls {
+  grid-area: controls;
+  display: grid;
+  gap: var(--pgap);
+  margin-block-start: var(--pgap);
+  align-self: start;
+}
+.set-teams,
+.set-keys,
+.timed-keys > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.set-teams button,
+.set-keys button,
+.timed-keys button {
+  font: 400 min(2rem, 41.6px)/1 var(--title);
+  background: var(--pr-c-chalk);
+  color: var(--pr-c-night);
+  min-height: var(--pad-height);
+  width: 100%;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--pr-radius-control);
+  transition:
+    transform var(--pr-time-quick) var(--pr-ease-spring),
+    background var(--pr-time-quick);
+}
+.set-teams button {
+  min-height: var(--pair-height);
+  padding: 10px 6px;
+  flex-direction: column;
+  gap: 7px;
+  border-radius: var(--pr-radius-panel);
+  font: 800 1rem/1.1 var(--font);
+  overflow-wrap: anywhere;
+}
+.set-teams[data-compact='true'] button {
+  min-height: 60px;
+  flex-direction: row;
+  column-gap: 4px;
+}
+.set-teams[data-compact='true'] .avatar-stack {
+  --gap: -6px !important;
+}
+.set-teams[data-compact='true'] .avatar-stack .avatar {
+  width: 24px !important;
+  height: 24px !important;
+}
+.set-teams[data-compact='true'] b {
+  min-width: 0;
+  font-size: 0.83em;
+}
+.set-keys {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.set-keys[data-tie='true'] .pad-undo {
+  grid-column: span 2;
+}
+.set-stage .set-keys button:disabled,
+.set-teams button[data-low='true'],
+.set-keys button.pad-undo {
+  background: var(--pr-c-night-raised);
+  color: var(--pr-c-quiet);
+  opacity: 1;
+}
+.set-keys button.pad-undo:not(:disabled) {
+  color: var(--fg);
+}
+.set-stage .set-live button:focus-visible {
+  outline: 3px solid var(--pr-c-pink);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .set-stage :is(.set-keys, .set-teams, .timed-keys, .pad-options) button:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 2px var(--pr-c-lilac);
+  }
+}
+.set-stage :is(.set-keys, .set-teams, .timed-keys, .pad-options) button:not(:disabled):active {
+  transform: scale(0.94);
+  transition-duration: var(--pr-time-press);
+}
+.set-live :is(.set-teams, .set-keys, .timed-keys) button[aria-pressed='true'],
+.pad-sets b[data-won='true'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.set-stage .timed-keys {
+  display: grid;
+  gap: 8px;
+}
+.timed-keys > div {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.timed-keys b {
+  font-size: 0.94rem;
+}
+.timed-keys button {
+  border-radius: var(--pr-radius-control);
+}
+.pad-options {
+  grid-area: options;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-self: start;
+  margin-block: var(--pgap);
+  min-height: 44px;
+}
+.set-stage .pad-options button {
+  padding: 7px 11px;
+  font-size: 0.9rem;
+  line-height: 1.18;
+}
+.pad-options svg {
+  width: 18px;
+  flex: none;
+}
+.pad-submit {
+  grid-area: send;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: end;
+}
+.set-stage .pad-submit .btn {
+  width: 100%;
+  min-height: 62px;
+  font-size: 1.06rem;
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.set-stage .pad-submit .btn:disabled {
+  background: var(--pr-c-raised-night);
+  color: var(--pr-c-quiet);
+  opacity: 1;
+}
+.set-live[data-dense='true'] {
+  --pgap: 10px;
+  --pad-height: 60px;
+  --pair-height: 94px;
+  --pad-title: min(2.36rem, 50px);
+}
+@media (max-height: 735px) {
+  .set-live,
+  .set-live[data-dense='true'] {
+    --pgap: 8px;
+    --pad-height: clamp(44px, 7.5dvh, 55px);
+    --pair-height: 80px;
+    --pad-title: min(2.125rem, 45px);
+  }
+  .set-live .pad-sets {
+    padding: 9px;
+  }
+  .set-live .pad-sets > button,
+  .set-live .pad-duos {
+    grid-template-rows: repeat(2, minmax(44px, auto));
+  }
+  .set-stage .pad-submit .btn {
+    min-height: 52px;
+  }
+  .set-teams button {
+    gap: 4px;
+    padding-block: 6px;
+  }
+}
+@container riot (max-width:370px) {
+  .set-stage {
+    padding-inline: 10px;
+  }
+  .set-live .pad-sets {
+    padding: 10px;
+    gap: 4px;
+  }
+  .pad-duos .avatar-stack .avatar {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  .pad-duos > div {
+    gap: 4px;
+  }
+  .timed-keys > div {
+    gap: 3px;
+  }
+  .set-stage .pad-options button {
+    font-size: 0.825rem;
+    padding-inline: 8px;
+  }
+  .set-teams[data-compact='true'] .avatar-stack {
+    display: none;
+  }
+}
+@container riot (max-width:355px) {
+  .timed-keys > div {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pad-duos .avatar-stack {
+    display: none;
+  }
+}
+@container riot (min-width:680px) {
+  .set-stage {
+    padding-inline: 24px;
+  }
+  .set-live {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    grid-template-areas: 'title title' 'status status' 'court court' 'sets controls' 'options controls' '. .' 'send send';
+    grid-template-rows: auto auto auto auto auto 1fr auto;
+    --pad-title-space: 0;
+  }
+  .set-live .pad-controls {
+    margin: 0;
+    --pad-height: 64px;
+  }
+  .set-live .set-teams button {
+    padding-inline: 5px;
+  }
+  .set-live .pad-options {
+    margin-top: 12px;
+  }
+  .set-live .pad-court {
+    display: block;
+    grid-area: court;
+    align-self: center;
+    width: 100%;
+    max-height: 48dvh;
+    aspect-ratio: 1.45;
+    min-height: 240px;
+    position: relative;
+  }
+  .set-live .pad-submit {
+    align-items: start;
+  }
+  .set-live .pad-submit .btn {
+    width: auto;
+    min-width: 260px;
+  }
+  .win-half {
+    position: absolute;
+    z-index: 999;
+    top: 34%;
+    bottom: 5%;
+    width: 49%;
+    background: none;
+    border: 0;
+    border-radius: 16px;
+  }
+  .win-half:first-of-type {
+    left: 1%;
+  }
+  .win-half:last-of-type {
+    right: 1%;
+  }
+}
+@container riot (min-width:1000px) {
+  .set-stage {
+    padding-inline: 28px;
+  }
+  .set-live {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: 28px;
+    grid-template-areas: 'title sets' 'status sets' 'court controls' 'court options' 'court hint' 'send .' '. .';
+    grid-template-rows: auto auto auto auto auto auto 1fr;
+    align-content: start;
+    align-items: start;
+  }
+  .set-live .pad-court {
+    max-height: none;
+    align-self: start;
+    min-height: 300px;
+  }
+  .set-live .pad-sets {
+    margin-top: 8px;
+  }
+  .set-live .pad-controls {
+    margin-top: 16px;
+  }
+  .set-live .set-teams button {
+    flex-direction: row;
+    gap: 10px;
+    min-height: 62px;
+  }
+  .set-live .set-teams .avatar-stack .avatar {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .set-live .pad-hint {
+    display: flex;
+    grid-area: hint;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0;
+  }
+  .set-live .pad-submit {
+    margin-block: 20px;
+  }
+}
+.app.club:has(.set-stage)::before {
+  opacity: 0.45;
+}
+
+.ask-score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.ask-score header {
+  display: grid;
+  gap: 12px;
+}
+.ask-score header p {
+  font-size: 1.125rem;
+  margin: 0;
+}
+.wrong-set {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(27%, 1fr));
+  gap: 8px;
+}
+.wrong-set button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  background: var(--pr-c-chalk);
+  color: var(--pr-c-night);
+  border-radius: var(--pr-radius-panel);
+  font-weight: 800;
+}
+.wrong-set b {
+  font: 400 min(3rem, 11cqi)/1 var(--title);
+}
+.wrong-set button:is(:focus-visible, :active) {
+  background: var(--pr-c-lime);
+}
+.set-live .pad-submit small {
+  text-align: center;
+  font-weight: 700;
+}
+@container riot (min-width:880px) {
+  .ask-score {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 24px;
+  }
+  .ask-score .recap-court {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+  }
+}
