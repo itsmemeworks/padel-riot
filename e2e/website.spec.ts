@@ -140,7 +140,7 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(own).toHaveAttribute('href', '#install')
   // Until the apps are out, the store buttons say so and go nowhere.
   await expect(page.locator('a[href*="apps.apple.com"],a[href*="play.google.com"]')).toHaveCount(0)
-  const choices = page.locator('[data-scene=plans]')
+  const choices = page.locator('[data-scene=faq]')
   const examples = choices.locator('.rw-included a')
   await expect(examples).toHaveCount(16)
   for (const link of await examples.evaluateAll((all) => all.map((a) => a.getAttribute('href')!)))

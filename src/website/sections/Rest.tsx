@@ -3,8 +3,10 @@ import type { ReactNode } from 'react'
 import { cloudSite, upstream } from '../../../shared/source'
 import { sitePrefix, sourceUrl } from '../../edition'
 import { languageQuery, tr } from '../../language'
+import { terms } from '../launch'
 import { StoreButtons } from '../StoreButtons'
 import { PlayApp, StartFree } from './Hero'
+import { Included } from './Included'
 import { Scene, Title } from './Scene'
 
 const bits = () => [
@@ -139,6 +141,7 @@ export function Rest() {
   return (
     <Scene id="faq" anchor="more">
       <div className="rw-long">
+        <Included />
         <Title id="faq" text={tr('And the bits you’d miss.')} em={5} />
         <ul className="rw-bits">
           {bits().map(([title, text]) => (
@@ -166,6 +169,7 @@ export function Rest() {
           <StartFree />
           <PlayApp />
         </div>
+        <p className="rw-terms">{terms.short()}</p>
         <StoreButtons />
         <Footer />
       </div>

@@ -13,8 +13,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { tr } from '../../language'
-import { terms } from '../launch'
-import { Scene, Title } from './Scene'
+import { Title } from './Scene'
 
 const included = () =>
   [
@@ -36,24 +35,21 @@ const included = () =>
     [Medal, tr('Squad records'), '#demo/stats/records'],
   ] as const
 
-/** The whole app, whoever runs it. */
-export function Plans() {
+/** The whole app at a glance. Each one opens where you can try it. */
+export function Included() {
   return (
-    <Scene id="plans">
-      <div className="rw-long">
-        <Title id="plans" text={tr('Everything’s included.')} em={8} />
-        <p className="rw-terms">{terms.short()}</p>
-        <ul className="rw-included">
-          {included().map(([Icon, label, to]) => (
-            <li key={label}>
-              <a href={to}>
-                <Icon size={19} aria-hidden="true" />
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Scene>
+    <>
+      <Title id="included" text={tr('Everything’s included.')} em={12} />
+      <ul className="rw-included">
+        {included().map(([Icon, label, to]) => (
+          <li key={label}>
+            <a href={to}>
+              <Icon size={19} aria-hidden="true" />
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }

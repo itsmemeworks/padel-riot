@@ -208,8 +208,7 @@
   padding: 150px var(--edge) 40px;
 }
 .rw-terms {
-  margin-top: 12px;
-  font-size: 20px;
+  margin-top: 14px;
 }
 .rw-included {
   display: grid;
@@ -227,7 +226,7 @@
   min-height: 52px;
   padding: 9px 15px;
   border-radius: 16px;
-  background: #e2e5fb;
+  background: var(--raised);
   hyphens: auto;
   overflow-wrap: anywhere;
   font-weight: 700;
@@ -238,11 +237,11 @@
     transform 0.3s var(--spring);
 }
 .rw-included svg {
-  color: var(--violet);
+  color: var(--lime);
 }
 @media (hover: hover) {
   .rw-included a:hover {
-    background: var(--lime);
+    background: #35408a;
   }
 }
 /* ---------- the bits you'd miss, and quick answers */
