@@ -1,6 +1,30 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { players, fits } from './match-players'
 import { version } from '../shared/release'
+
+const tap = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
+async function start(p: Page, booking: { day: string; time: string; venue: string }) {
+  await tap(p, 'Type it in').click()
+  const when = p.locator('.when-parts')
+  await expect(when).toBeVisible()
+  const d = new Date(booking.day + 'T12:00Z').toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  })
+  const day = when.getByRole('button', { name: d, exact: true })
+  if (!(await day.isVisible()) && (await when.locator('[data-hit]').count()))
+    await when.getByRole('button', { name: 'Next', exact: true }).click()
+  await day.click()
+  await when.getByLabel('Start time', { exact: true }).fill(booking.time)
+  await expect(when.getByRole('button', { name: booking.venue, exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await when.getByRole('button', { name: 'Other', exact: true }).click()
+  return when.getByLabel('Court', { exact: true })
+}
 
 test('one booking opens two distinct courts and the player can leave from the other page', async ({
   page,
@@ -9,55 +33,63 @@ test('one booking opens two distinct courts and the player can leave from the ot
   const s = await players(browser, page, 9)
   try {
     await s.via(0, 'book')
-    await page.locator('.booking-page input[type=date]').fill(s.booking.day)
-    await page.locator('.booking-page input[type=time]').fill(s.booking.time)
-    await page.getByPlaceholder('Court 2', { exact: true }).fill('West')
-    await page.getByRole('switch', { name: /Two courts/ }).click()
+    const court = await start(page, s.booking)
+    await court.fill('West')
+    await page.getByLabel('Two courts', { exact: true }).click()
     const other = page.getByLabel('Second court', { exact: true })
     await other.fill('WEST')
-    const book = page.getByRole('button', { name: 'Add match & ask the squad' })
+    const book = tap(page, 'Tell everyone')
     await expect(book).toBeDisabled()
     await other.fill('East')
     await fits(page)
     await book.click()
+    await tap(page, 'See the match').click()
     await expect(page).toHaveURL(/\/match\//)
     const game = (await s.get()).group.games[0].id
     for (let i = 0; i < 9; i++) await s.act(i, { type: 'answer', game, yes: true })
     // Eight replies already enable locking. Wait for the organiser to see the
     // ninth too. A late change correctly invalidates the eight-player draw.
-    await expect(page.getByText(/Reserves in order ·/)).toBeVisible()
-    await page.getByRole('button', { name: 'Lock both courts' }).click()
+    await expect(page.locator('.match-count')).toContainText('9 in, 0 out, 0 quiet', { timeout: 18000 })
+    await tap(page, 'Pick who sits out').click()
+    await tap(page, 'Fill both courts').click()
+    await tap(page, 'Close draw').click()
     await expect(page.getByRole('button', { name: /View match · East/ })).toBeVisible()
     const west = (await s.get()).group.games.find((m) => m.id === game)!
     const east = (await s.get()).group.games.find((m) => m.id === west.session?.other)!
     expect(new Set([...west.slots, ...east.slots]).size).toBe(8)
-    // A name opens form. The separate choice stays selected on return and is never locked by this tap.
-    await page.getByRole('button', { name: 'Choose pairs', exact: true }).click()
-    const option = page.locator('.pair-choice:visible').nth(1)
-    await option.locator('.match-target').click()
-    await expect(option.locator('.match-target')).toHaveAttribute('aria-pressed', 'true')
-    await option.locator('b .person-link').first().click()
+    // The reveal covers the other court too. Viewing form must never commit a pair.
+    await page.locator('.match-roll [data-form-player]').nth(1).click()
     await expect(page.locator('.player-title')).toBeVisible()
-    await page.getByRole('button', { name: 'Back', exact: true }).click()
-    await expect(option.locator('.match-target')).toHaveAttribute('aria-pressed', 'true')
+    await tap(page, 'Back').click()
+    await tap(page, 'Sort the teams').click()
+    await tap(page, 'You pick').click()
+    const option = page.locator('.pair-item').nth(1)
+    await option.click()
+    await expect(option).toHaveAttribute('aria-pressed', 'true')
+    await tap(page, 'Back').click()
     expect((await s.get()).group.games.find((m) => m.id === game)!.paired).toBeFalsy()
-    await page.getByRole('button', { name: 'Close game', exact: true }).click()
-    await page.getByRole('button', { name: 'Draw & lock teams' }).click()
-    await page.locator('.arena-overlay').getByRole('button', { name: 'View match' }).click()
-    await expect(page.getByRole('button', { name: 'Draw & lock teams' })).toHaveCount(0)
+    await tap(page, 'Sort the teams').click()
+    await tap(page, 'Draw the teams').click()
+    await tap(page, 'Draw them').click()
+    await page.locator('dialog.stage-draw').getByRole('button', { name: 'Close draw' }).click()
+    await expect(tap(page, 'Sort the teams')).toHaveCount(0)
+    await expect
+      .poll(async () => (await s.get()).group.games.find((m) => m.id === game)!.paired)
+      .toBe(true)
     await fits(page)
     await page.getByRole('button', { name: /View match · East/ }).click()
     await expect(page).toHaveURL(s.paths + 'match/' + east.id)
     const player = east.slots.find((id) => id !== s.roster[0])!
     const visitor = await s.via(s.roster.indexOf(player), 'match/' + game)
-    await visitor.getByRole('button', { name: 'Can’t play', exact: true }).first().click()
+    await tap(visitor, 'Just tell me').or(tap(visitor, 'Can’t')).first().waitFor()
+    if (await tap(visitor, 'Just tell me').isVisible()) await tap(visitor, 'Just tell me').click()
+    if (!(await tap(visitor, 'Can’t').first().isVisible())) await tap(visitor, 'Booking').click()
+    await tap(visitor, 'Can’t').first().click()
     await visitor
       .getByRole('alertdialog', { name: 'Give up my place' })
       .getByRole('button', { name: 'Give up my place', exact: true })
       .click()
-    await expect(
-      visitor.getByRole('button', { name: 'Can’t play', exact: true }).first(),
-    ).toHaveAttribute('aria-pressed', 'true')
+    await expect(tap(visitor, 'Can’t').first()).toHaveAttribute('aria-pressed', 'true')
     await expect
       .poll(async () => (await s.get()).group.games.find((m) => m.id === east.id)?.slots)
       .toContain(west.waiting[0])
@@ -80,14 +112,19 @@ test('opted-in reserves get exactly one live offer when a player withdraws', asy
     const game = (await s.act(0, { type: 'book', booking: s.booking })).game!
     for (let i = 0; i < 6; i++) await s.act(i, { type: 'answer', game, yes: true })
     await s.via(0, 'match/' + game)
-    await page.getByText('Reserve rules', { exact: true }).click()
-    await page.getByRole('switch', { name: /Ask reserves first/ }).click()
-    await page.getByLabel(/Stop offers/).selectOption('30')
-    await page.getByRole('button', { name: 'Lock the four' }).click()
-    await expect(page.getByRole('heading', { name: 'Four locked' })).toBeVisible()
+    await tap(page, 'Pick who sits out').click()
+    await page.getByRole('button', { name: /If someone drops out/ }).click()
+    const rules = page.getByRole('dialog', { name: 'If someone drops out', exact: true })
+    await rules.getByRole('radio', { name: /Ask the reserves/ }).click()
+    await tap(page, '30 min before').click()
+    await tap(page, 'Keep these').click()
+    await tap(page, 'Lock four, rest 2').click()
+    await tap(page, 'Close draw').click()
+    await expect(tap(page, 'Sort the teams')).toBeVisible()
     const match = (await s.get()).group.games[0]
     const reserve = match.waiting.find((p) => p !== s.roster[0])!
     const standby = await s.via(s.roster.indexOf(reserve), 'match/' + game)
+    await tap(standby, 'Just tell me').click()
     await standby.getByRole('button', { name: 'Join standby' }).click()
     await expect(standby.getByRole('button', { name: 'Leave standby' })).toBeVisible()
     await s.act(s.roster.indexOf(match.slots[1]), { type: 'answer', game, yes: false })
@@ -97,7 +134,7 @@ test('opted-in reserves get exactly one live offer when a player withdraws', asy
     await take.click()
     await expect(take).toHaveCount(0)
     await expect.poll(async () => (await s.get()).group.games[0].slots[1]).toEqual(reserve)
-    await expect(page.getByRole('heading', { name: 'Four locked' })).toBeVisible()
+    await expect(tap(page, 'Sort the teams')).toBeVisible()
     expect((await s.get()).group.games[0].waiting).not.toContain(reserve)
   } finally {
     await s.cleanup()
@@ -114,6 +151,7 @@ test('before four are in, a player can report and block a poster and the organis
     await s.act(1, { type: 'post', game, text: 'Example report for review' })
     const reporter = await s.via(2, 'chat/' + game)
     await s.via(0, 'admin')
+    await reporter.locator('.post-content').click()
     await reporter.getByRole('button', { name: 'Report message' }).click()
     await reporter
       .getByRole('alertdialog', { name: 'Report message' })
@@ -179,8 +217,10 @@ test('a two-player booking explains disabled chat, then opens it for both withou
     await fits(guest)
     await s.via(0, 'match/' + game)
     await page.getByRole('button', { name: turnOn }).click()
-    await expect(page.locator('.conversation')).toContainText('Match chat')
-    await page.getByRole('button', { name: 'Chat', exact: true }).click()
+    await expect(page.locator('.chat-off')).toHaveCount(0)
+    await expect(page.locator('.room-thread, .chat-peek').first()).toBeVisible()
+    if (await page.locator('.match-tabs').count()) await tap(page, 'Chat').click()
+    else await expect(page.locator('.room-title')).toContainText('chat')
     const message = guest.getByLabel('Message', { exact: true })
     await expect(message).toBeVisible({ timeout: 18000 })
     await message.fill('Can we find two more?')
@@ -194,18 +234,20 @@ test('a two-player booking explains disabled chat, then opens it for both withou
     expect(latest.games[0].slots).toEqual([])
     expect(latest.games[0].answers).toEqual({})
     await guest.goto(s.paths + 'match/' + game)
-    await expect(guest.locator('.conversation .flag')).toHaveText('2')
+    // The last author has nothing unread. Both lines remain accessible in the split chat or the preview.
+    await expect(guest.locator('.room-thread,.chat-peek').first()).toContainText('I’ll ask.')
+    expect(latest.games[0].messages).toHaveLength(2)
     await guest.goto(s.paths)
-    await expect(guest.locator('.hero-card')).toBeVisible()
-    await expect(guest.locator('.app-section > .pending')).toBeVisible()
+    await expect(guest.locator('.first-scene')).toBeVisible()
+    await expect(guest.locator('.first-side')).toBeVisible()
     const space = await guest.evaluate(() => {
-      const hint = document.querySelector('.app-section > .pending')!.getBoundingClientRect()
-      const hero = document.querySelector('.hero-card')!.getBoundingClientRect()
-      return hero.top - hint.bottom
+      const next = document.querySelector('.first-side')!.getBoundingClientRect()
+      const main = document.querySelector('.first-main')!.getBoundingClientRect()
+      return Math.max(next.left - main.right, next.top - main.bottom)
     })
     expect(space).toBeGreaterThanOrEqual(13)
     await fits(guest)
-    await guest.locator('.hero-card').getByRole('button', { name: /Chat/ }).click()
+    await tap(guest, 'Start the arguing').click()
     await expect(guest.locator('.bubble')).toHaveCount(2)
     if (test.info().config.metadata.workerFixture === 'cloud') {
       await guest.goto(s.paths + 'settings')
@@ -231,31 +273,31 @@ test('separate bookings at one time keep distinct court pages and guard both cou
   try {
     const first = await s.act(0, { type: 'book', booking: s.booking })
     await s.via(0, 'book')
-    await page.locator('.booking-page input[type=date]').fill(s.booking.day)
-    await page.locator('.booking-page input[type=time]').fill(s.booking.time)
-    await page.getByPlaceholder('Club name').fill(s.booking.venue)
-    const court = page.getByPlaceholder('Court 2', { exact: true })
-    const book = page.getByRole('button', { name: 'Add match & ask the squad' })
+    const court = await start(page, s.booking)
+    const book = tap(page, 'Tell everyone')
     await court.fill('WEST')
-    await expect(book).toBeDisabled()
+    await expect(tap(page, 'Mine’s a different court')).toBeVisible()
+    await expect(book).toHaveCount(0)
     await court.fill('East')
     await expect(book).toBeEnabled()
-    const both = page.getByRole('switch', { name: /Two courts/ })
+    const both = page.getByLabel('Two courts', { exact: true })
     await both.click()
     await page.getByLabel('Second court', { exact: true }).fill('West')
-    await expect(book).toBeDisabled()
+    await expect(tap(page, 'Mine’s a different court')).toBeVisible()
+    await expect(book).toHaveCount(0)
     await both.click()
     await fits(page)
     await book.click()
+    await tap(page, 'See the match').click()
     await expect.poll(async () => (await s.get()).group.games.length).toBe(2)
     const g = (await s.get()).group
     const east = g.games.find((m) => m.court === 'East')!
     expect(east.starts).toBe(g.games.find((m) => m.id === first.game)!.starts)
     expect(east.session).toBeUndefined()
     await expect(page).toHaveURL(s.paths + 'match/' + east.id)
-    await expect(page.getByText(/Harbour · East/).first()).toBeVisible()
+    await expect(page.getByText(/Harbour, East/).first()).toBeVisible()
     await page.goto(s.paths + 'match/' + first.game)
-    await expect(page.getByText(/Harbour · West/).first()).toBeVisible()
+    await expect(page.getByText(/Harbour, West/).first()).toBeVisible()
   } finally {
     await s.cleanup()
   }

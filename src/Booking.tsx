@@ -548,7 +548,7 @@ export function BookingPage({ again, seed }: { again?: Game; seed?: Booking }) {
   )
   const pasted = slip && <PrintedMessage text={slip.raw} marks={slip.highlights} />
   const choice =
-    canDouble && !repeat && !alternate && !clash && !havePast ? (
+    canDouble && !repeat && !alternate && (!clash || two) && !havePast ? (
       <SecondCourt
         first={b.court}
         two={two}

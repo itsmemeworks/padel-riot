@@ -3,6 +3,22 @@ import assert from 'node:assert/strict'
 import { closerTeams, pairEvidence, type PastGame } from '../shared/draw-options'
 import { pairs } from '../shared/rotation'
 import { oppositePair, swap } from '../src/pick-tools'
+import { viewingKey } from '../src/matchReveal'
+test('two receipts show the same reveal without opening another draw', () => {
+  const left = {
+    id: 'one',
+    game: 'left',
+    at: 42,
+    companion: { id: 'right', four: [] },
+    kind: 'rotation' as const,
+  }
+  const right = { ...left, id: 'two', game: 'right', companion: { id: 'left', four: [] } }
+  const watched = viewingKey(left)
+  assert.equal(watched, viewingKey(right))
+  assert.notEqual(watched, viewingKey({ ...right, at: 43 }))
+  assert.notEqual(watched, viewingKey({ ...right, kind: 'shuffle' }))
+  assert.equal(viewingKey({ ...right, companion: undefined }), 'two')
+})
 const slots = ['Liv', 'Juno', 'Gio', 'Tavi']
 test('pressing and dragging offer exactly the three teams the server can save', () => {
   const possible = pairs(slots)
