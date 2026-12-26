@@ -239,6 +239,7 @@
   flex-wrap: wrap;
 }
 .app .seg button {
+  min-width: var(--target);
   font-weight: 800;
   border-radius: var(--pr-radius-cell);
   line-height: 1.25;
@@ -261,9 +262,12 @@
   outline: 2px solid var(--ring, var(--surface));
   outline-offset: -1px;
 }
+/* Names can be just one letter. Keep the whole control large enough
+   without displacing the separator sewn to the preceding name. */
 .app .person-link {
   max-width: 100%;
-  min-width: 0;
+  min-width: var(--target);
+  min-height: var(--target);
 }
 .app .person-link .player-label {
   min-width: 0;

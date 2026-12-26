@@ -352,7 +352,7 @@
   font-size: min(3.7rem, 14.4vw, 76px);
 }
 .app .night-hook .night-lead .person-link {
-  min-height: 0;
+  min-height: var(--target);
   padding: 0;
 }
 @media (min-width: 690px) {

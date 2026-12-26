@@ -119,7 +119,7 @@ export function Matrix({
     if (ref.current) observer.observe(ref.current)
     return () => observer.disconnect()
   }, [ref])
-  const min = Math.max(32, scale * 1.93)
+  const min = Math.max(44, scale * 1.93)
   const width = Math.min(10, Math.max(1, Math.floor(((w || 355) - min - 3) / (min + 3))))
   const per = Math.min(width, list.length)
   const from = Math.min(left, Math.max(0, list.length - per))

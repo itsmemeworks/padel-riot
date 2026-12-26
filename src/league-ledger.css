@@ -113,8 +113,8 @@
   column-gap: 2px;
 }
 .app .record-holder .person-link {
-  min-height: 40px;
-  min-width: 40px;
+  min-height: var(--target);
+  min-width: var(--target);
   display: grid;
   place-content: center;
 }

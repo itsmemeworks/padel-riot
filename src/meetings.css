@@ -38,7 +38,7 @@
   max-width: 100%;
   min-width: 0;
   width: 100%;
-  min-height: 40px;
+  min-height: var(--target);
 }
 .app .win-grid .person-link small {
   font-size: 0.75rem;

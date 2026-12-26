@@ -43,6 +43,7 @@
   overflow: auto;
 }
 .app .room-thread .post {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
@@ -126,8 +127,8 @@
 .app .post .read-by .avatar-stack .person-link {
   padding: 0;
   line-height: 1;
-  min-height: 32px;
-  min-width: 32px;
+  min-height: var(--target);
+  min-width: var(--target);
 }
 .app .room-thread :is(.post-palette, .post-tools, .chat-author, .compose, .quick-icons, .quick-calls) {
   max-width: 100%;
@@ -153,7 +154,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 36px;
+  min-height: var(--target);
+  min-width: var(--target);
 }
 .app .room-thread .post-tools {
   flex-wrap: wrap;
@@ -162,12 +164,15 @@
   .room-thread
   .post:not(.actions-visible, :focus-within, :hover)
   :is(.post-tools > button:not(.message-vote), .chat-erase, .chat-author > button) {
+  /* Keep keyboard entry and a full target when controls are revealed.
+     Anchor to the message so the hidden controls cannot widen the thread. */
   position: absolute;
-  clip-path: inset(100%);
-  width: 1px;
-  height: 1px;
-  min-height: 1px;
+  inset: 0 auto auto 0;
+  width: var(--target);
+  height: var(--target);
   padding: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 .app .room-thread .post-tools:not(:has(.message-vote)) {
   margin: 0;

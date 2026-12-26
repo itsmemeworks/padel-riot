@@ -138,7 +138,7 @@
   padding-inline: 10px;
   font-size: var(--type-detail);
   overflow-wrap: anywhere;
-  min-width: 0;
+  min-width: var(--target);
   flex: 1 1 auto;
 }
 .app .night-panel .seg button[aria-pressed='true'] {

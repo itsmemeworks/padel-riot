@@ -56,7 +56,7 @@
   font-size: inherit;
   vertical-align: baseline;
   line-height: inherit;
-  min-height: 0;
+  min-height: var(--target);
 }
 .app .pick-line {
   display: grid;

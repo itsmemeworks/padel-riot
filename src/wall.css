@@ -95,7 +95,7 @@
 }
 .app .wall .seg button {
   flex: 1 1 0;
-  min-width: 0;
+  min-width: var(--target);
   padding-inline: 8px;
   font-size: var(--type-detail);
   overflow-wrap: anywhere;
