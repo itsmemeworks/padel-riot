@@ -189,9 +189,6 @@ const frameTones = {
 }
 
 const playTones = {
-  onboardFill: brand.court,
-  onboardFill2: '#301bb6',
-  welcomeStoryText: '#f1f3ff',
   postPaletteShadow: '#101a3a',
   threadQuoteFill: '#111c32',
 }

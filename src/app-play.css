@@ -362,50 +362,6 @@
   background: var(--lime);
   color: var(--ink);
 }
-.onboard {
-  margin-top: calc(var(--space-xs) * 7.5);
-  display: grid;
-  align-items: stretch;
-  background: linear-gradient(141deg, var(--play-onboard-fill), var(--play-onboard-fill2));
-  padding: calc(var(--space-xs) * 8.5);
-  gap: var(--space-panel);
-}
-.onboard .icon-btn {
-  background: var(--color-white-a33);
-}
-.welcome-story {
-  animation: inUp 0.28s both;
-  min-height: 250px;
-  align-self: center;
-}
-.welcome-story > svg {
-  width: 67px;
-  height: 67px;
-  color: var(--lime);
-  margin-bottom: var(--space-xl);
-}
-.welcome-story p {
-  font-size: calc(var(--type-body) * 1.11);
-  color: var(--play-welcome-story-text);
-  max-width: 500px;
-}
-.onboard .progress-pips {
-  margin-bottom: var(--space-block);
-}
-.progress-pips {
-  display: flex;
-  width: 100%;
-  gap: calc(var(--space-xs) * 1.25);
-}
-.progress-pips i {
-  height: 4px;
-  flex: 1;
-  background: var(--color-white-a68);
-  border-radius: var(--radius-xs);
-}
-.progress-pips i.filled {
-  background: var(--lime);
-}
 @media (hover: hover) {
   .reacts button:hover,
   .quick-sets button:not([aria-pressed='true']):hover,
@@ -423,12 +379,6 @@
   }
   .chat-author {
     gap: var(--space-sm);
-  }
-  .onboard {
-    padding: var(--space-xl);
-  }
-  .welcome-story {
-    min-height: 0;
   }
   .booking-sample,
   .cup-banner {

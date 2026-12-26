@@ -410,9 +410,6 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       return <Alerts />
     case 'inbox':
       return <Inbox />
-    case 'tour':
-    case 'start':
-      return <Welcome />
   }
   // Never distinguish a private URL from an unknown one. Only use a
   // cancellation that this member can already see in the returned squad.
@@ -837,9 +834,18 @@ export default function Club(props: ClubProps) {
     props,
     !!flying ||
       busy ||
-      ['first', 'kickoff', 'welcome', 'start', 'book', 'edit', 'style', 'history', 'wrapped'].includes(
-        section,
-      ),
+      [
+        'first',
+        'kickoff',
+        'welcome',
+        'start',
+        'tour',
+        'book',
+        'edit',
+        'style',
+        'history',
+        'wrapped',
+      ].includes(section),
   )
   useEffect(() => {
     if (finish.game) setMsg((previous) => (previous?.bad ? previous : undefined))
@@ -968,6 +974,15 @@ export default function Club(props: ClubProps) {
         {gate}
         {question}
         {feedback}
+      </Session.Provider>
+    )
+  if (path === 'tour' || (path === 'start' && demo))
+    return (
+      <Session.Provider value={ctx}>
+        <Welcome>
+          {question}
+          {feedback}
+        </Welcome>
       </Session.Provider>
     )
   if (path === 'start' && !demo)

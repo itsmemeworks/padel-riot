@@ -189,7 +189,7 @@ export function HelpBook({ hasPass }: { hasPass: boolean }) {
         </>
       ) : null}
       <SettingsBlock
-        group={{ items: [{ key: 'tour', label: tr('Show me around'), Icon: Play, to: 'start' }] }}
+        group={{ items: [{ key: 'tour', label: tr('Show me around'), Icon: Play, to: 'tour' }] }}
       />
       {!standalone && (
         <HelpNotes

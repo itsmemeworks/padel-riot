@@ -88,3 +88,19 @@ test('slow starts offer a saved schedule, then a retry with the address intact',
   await expect(page.getByRole('link', { name: 'Start a squad' })).toBeVisible()
   await expect(page).toHaveURL(/#start$/)
 })
+
+test('appearance choices make room for a Finnish label at double size', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/riot', (r) => r.fulfill({ json: { lobby: { operator: true, groups: [] } } }))
+  await page.goto('/?lang=fi#start')
+  await page.locator('[data-preferences]').click()
+  const word = page.getByRole('button', { name: 'Automaattinen', exact: true })
+  await expect(word).toBeVisible()
+  await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'))
+  const lines = await word.evaluate((button) => {
+    const range = document.createRange()
+    range.selectNodeContents(button)
+    return range.getClientRects().length
+  })
+  expect(lines).toBe(1)
+})

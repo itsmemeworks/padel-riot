@@ -321,9 +321,10 @@ dialog.guest-tools::backdrop {
   background: var(--pr-well);
 }
 .guest-tools .opening-looks .btn {
-  flex: 1 0 5rem;
+  flex: 1 0 max-content;
   font-weight: 700;
   min-width: min(100%, 5rem);
+  max-width: 100%;
   min-height: var(--control-height);
   white-space: normal;
   font-size: 1rem;

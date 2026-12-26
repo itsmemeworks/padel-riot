@@ -1,8 +1,7 @@
 .hero-card,
 .booking-sample,
 .cup-banner,
-.badge-hero,
-.onboard {
+.badge-hero {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -115,8 +114,7 @@
 .hero-open strong,
 .hero-card h2,
 .booking-sample h2,
-.cup-banner h2,
-.onboard h1 {
+.cup-banner h2 {
   font-family: var(--title);
   text-transform: uppercase;
   font-weight: 400;
@@ -135,13 +133,11 @@
   gap: calc(var(--space-xs) * 3.25);
   margin-top: var(--space-md);
 }
-.hero-card .btn.ghost,
-.onboard .ghost {
+.hero-card .btn.ghost {
   background: var(--match-ghost-fill-a72);
   border-color: var(--color-white-a115);
 }
-.hero-card .btn.ghost:hover,
-.onboard .ghost:hover {
+.hero-card .btn.ghost:hover {
   background: var(--match-ghost-hover-fill-a171);
 }
 .hero-card .btn {
