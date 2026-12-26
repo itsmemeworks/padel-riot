@@ -140,6 +140,9 @@ export function QuestionBox({
 // count actions in a dialog or a wide screen's in-flow alternative.
 const actionBars = [
   '.season-foot',
+  '.champion-skip',
+  '.confirm-played',
+  '.door-dock',
   '.setting-foot',
   '.ask-act',
   '.match-primary',

@@ -1,10 +1,11 @@
 import { test, expect, type Page } from '@playwright/test'
 import { fits } from './match-players'
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
-async function season(p: Page) {
+async function season(p: Page, hold = false) {
   await p.goto('/#demo/cups/start')
   await button(p, 'Start a Mini Cup').click()
   await button(p, 'Start it and tell everyone').click()
+  if (hold) await p.clock.pauseAt(new Date(2028, 0, 10, 10, 1))
   await button(p, 'Finish season').click()
   await expect(p.locator('.season-board')).toContainText('8 of 8 played')
   await button(p, 'Champions').click()
@@ -109,5 +110,22 @@ test('a Cup export defaults to the top five, offers all eight, and never copies 
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.testCopy)).toBe(secret)
   await fits(page)
   await button(page, 'Close').first().click()
+  await expect(button(page, 'Watch it again')).toBeVisible()
+})
+
+test('a quick visit to Champions cannot put the previous success notice over Skip', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // Hold both clocks still. Neither the short notice nor the crowning should disappear to make this pass.
+  await page.clock.install({ time: new Date(2028, 0, 10, 10) })
+  await season(page, true)
+  const skip = button(page, 'Skip')
+  await expect(skip).toBeVisible()
+  const accessible = await skip.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+  })
+  expect(accessible).toBe(true)
+  await skip.click({ timeout: 3500 })
   await expect(button(page, 'Watch it again')).toBeVisible()
 })
