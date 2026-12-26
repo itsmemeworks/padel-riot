@@ -30,6 +30,16 @@ test('six manual beats, appearance reset and a clean route to the invite', async
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
   await dialog.getByText('Language', { exact: true }).click()
   await expect(dialog.locator('[lang]')).toHaveCount(10)
+  const columns = await dialog.locator('.language-list').evaluate((group) => {
+    const first = group.firstElementChild!.getBoundingClientRect()
+    return Array.from(group.children).filter(
+      (c) => Math.abs(c.getBoundingClientRect().top - first.top) < 1,
+    ).length
+  })
+  expect(columns).toBe((page.viewportSize()?.width ?? 0) >= 700 ? 3 : 2)
+  await expect(
+    dialog.getByText('Names and anything your mates have typed stay as they are.'),
+  ).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await page.getByRole('link', { name: 'I’ve been invited' }).click()

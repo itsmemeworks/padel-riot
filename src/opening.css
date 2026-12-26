@@ -265,12 +265,123 @@
   display: grid;
   min-width: 0;
 }
-.language-list .night-row[aria-pressed='true'] {
-  font-weight: 800;
+.app dialog.night-sheet.guest-tools {
+  --pr-panel: var(--pr-c-night-raised);
+  --pr-on-panel: var(--pr-c-chalk);
+  --pr-on-panel-quiet: var(--pr-c-quiet);
+  --pr-link: var(--pr-c-chalk);
+  --pr-ink: var(--pr-c-chalk);
+  --pr-ink-quiet: var(--pr-c-quiet);
+  --pr-raise: var(--pr-c-raised-night);
+  --pr-well: var(--pr-c-night);
+  --pr-line: color-mix(in srgb, var(--pr-c-chalk) 16%, transparent);
+  --pr-edge: var(--pr-c-edge-night);
+  --edge: var(--pr-line);
+  --fg: var(--pr-on-panel);
+  --muted: var(--pr-on-panel-quiet);
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  gap: var(--pr-space-3);
+  min-height: 0;
 }
-.language-list .night-row svg,
-.entry-links .night-row span {
+dialog.guest-tools::backdrop {
+  background: color-mix(in srgb, var(--pr-c-deep) 63%, transparent);
+}
+.guest-tools .entry-links {
+  background: var(--pr-c-night);
+  border-radius: var(--pr-radius-control);
+}
+.guest-tools .night-row {
+  font-size: 1rem;
+  font-weight: 700;
+  padding-inline: var(--pr-space-3);
+}
+.guest-tools .entry-links .night-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--pr-space-3);
+  row-gap: var(--pr-space-1);
+  line-height: 1.22;
+}
+.guest-tools .entry-links .night-row svg {
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--pr-raise);
+}
+.guest-tools .entry-links span {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--pr-on-panel-quiet);
+}
+.guest-tools .opening-looks > div {
+  background: var(--pr-well);
+}
+.guest-tools .opening-looks .btn {
+  flex: 1 0 5rem;
+  font-weight: 700;
+  min-width: min(100%, 5rem);
+  min-height: var(--control-height);
+  white-space: normal;
+  font-size: 1rem;
+  padding-inline: var(--pr-space-1);
+}
+.guest-tools .opening-looks .btn[aria-pressed='true'],
+.app .guest-tools .language-list .night-row[aria-pressed='true'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.guest-tools .language-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(42%, 8rem)), 1fr));
+  gap: var(--pr-space-2);
+}
+.app .guest-tools .language-list .night-row {
+  border: 0;
+  background-color: var(--pr-raise);
+  min-height: max(var(--target), 3.625rem);
+  border-radius: 18px;
+  justify-content: space-between;
+  gap: var(--pr-space-1);
+  padding-inline: var(--pr-space-4);
+}
+.guest-tools .language-list svg {
   margin-inline-start: auto;
+  width: 1.125rem;
+  flex: none;
+}
+.guest-tools .language-foot {
+  color: var(--pr-on-panel-quiet);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  margin: var(--pr-space-1) 0 0;
+}
+.guest-tools :is(a, button):focus-visible {
+  outline: 3px solid var(--pr-c-lilac);
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .app
+    .guest-tools
+    :is(.entry-links .night-row, .opening-looks .btn, .language-list .night-row):not(
+      [aria-pressed='true']
+    ):hover {
+    background: color-mix(in srgb, var(--pr-c-chalk) 24%, var(--pr-panel));
+  }
+}
+@media (min-width: 700px) {
+  .app dialog.night-sheet.guest-tools {
+    margin: auto;
+    max-height: 90dvh;
+    border-radius: var(--pr-radius-panel);
+    width: min(36rem, 90%);
+    animation-name: none;
+  }
+  .guest-tools .language-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(28%, 8rem)), 1fr));
+  }
 }
 .entry-links a {
   text-decoration: none;

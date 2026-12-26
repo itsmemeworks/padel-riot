@@ -229,6 +229,7 @@ export function LanguageList({ done }: { done: () => void }) {
           </button>
         ))}
       </div>
+      <p className="language-foot">{tr('Names and anything your mates have typed stay as they are.')}</p>
     </>
   )
 }
@@ -275,7 +276,7 @@ function WelcomeTop() {
       <div className="door-tools">
         <button type="button" onClick={() => set('lang')} aria-label={tr('Language')}>
           <Globe2 aria-hidden />
-          <span>{languages[lang]}</span>
+          <span lang={lang}>{languages[lang]}</span>
         </button>
         <button
           type="button"
@@ -293,6 +294,7 @@ function WelcomeTop() {
       {panel && (
         <NightSheet
           key={panel}
+          kind="guest-tools"
           title={panel === 'more' ? tr('Before you start') : tr('Language')}
           close={close}
           back={panel === 'language' ? () => set('more') : undefined}
@@ -306,7 +308,7 @@ function WelcomeTop() {
                 <button className="night-row" onClick={() => set('language')}>
                   <Languages />
                   <b>{tr('Language')}</b>
-                  <span>{languages[lang]}</span>
+                  <span lang={lang}>{languages[lang]}</span>
                 </button>
                 <a href={cloud ? '#help' : '#about'} className="night-row">
                   <HandHelping />
