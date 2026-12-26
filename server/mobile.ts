@@ -601,6 +601,8 @@ export function nativeRequest(req: Request, rt: Runtime) {
   if (req.method === 'POST') {
     if (req.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return
     headers.set('content-type', 'application/json')
+    const condition = req.headers.get('If-Match')
+    if (condition !== null) headers.set('If-Match', condition)
   }
   return headers
 }

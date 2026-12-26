@@ -18,7 +18,7 @@ import { Brand } from './ui'
 import { Door, DoorTop } from './Door'
 import { NightCourt } from './NightCourt'
 import { NightSheet } from './NightSheet'
-import { OfflineSchedule } from './OfflineSchedule'
+import { OfflineSchedule, QuietCourt } from './OfflineSchedule'
 import { lastSchedule } from './offline'
 import { cloud, sitePrefix } from './edition'
 import { parseSecret } from '../shared/protocol'
@@ -47,8 +47,19 @@ export function MatchBall() {
   )
 }
 
-export function Launch({ retry, failed, id }: { retry?: () => void; failed?: boolean; id?: string }) {
-  useTheme()
+export function Launch({
+  retry,
+  failed,
+  id,
+  server,
+}: {
+  retry?: () => void
+  failed?: boolean
+  id?: string
+  server?: boolean
+}) {
+  const dark = useTheme()
+  const saved = id ? lastSchedule(id) : undefined
   const [state, set] = useState<'start' | 'ball' | 'slow' | 'late' | 'saved'>('start')
   useEffect(() => {
     if (state === 'saved' || failed) return
@@ -66,13 +77,61 @@ export function Launch({ retry, failed, id }: { retry?: () => void; failed?: boo
     else location.reload()
   }
   if (state === 'saved') return <OfflineSchedule id={id} retry={again} />
+  if (id && !broken) {
+    if (saved?.games.length)
+      return <OfflineSchedule id={id} retry={again} opening slow={state === 'slow'} />
+    return (
+      <div data-theme={dark ? 'night' : 'day'}>
+        <main
+          className={'app offline-schedule reading-squad' + (dark ? '' : ' day')}
+          data-moment="work"
+          data-squad-mark={saved?.palette}
+        >
+          <div className="offline-wrap">
+            <header>
+              <b>{saved?.squad ?? 'Padel Riot'}</b>
+            </header>
+            <div role="status" className={state === 'slow' ? 'signal-strip' : 'sr'}>
+              {state === 'slow' ? tr('Slow connection. Still trying.') : tr('Opening your clubhouse…')}
+            </div>
+            <div aria-busy="true" className="reading-slate" data-show={state !== 'start' || undefined}>
+              <div className="reading-stage">
+                <div className="reading-head" aria-hidden>
+                  <i />
+                  <i />
+                </div>
+                <QuietCourt loading />
+                <i />
+              </div>
+              <div className="reading-side" aria-hidden>
+                <i />
+                <i />
+                <i />
+                <i />
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    )
+  }
   const show = broken || state !== 'start'
   return (
     <div data-theme="night">
       <main className="app kick-off" data-moment="court" aria-busy={!broken && state !== 'slow'}>
         {show && (
           <div>
-            {broken && <h1 className="night-title">{tr('Your squad won’t open.')}</h1>}
+            {broken && (
+              <h1
+                className="night-title"
+                tabIndex={-1}
+                ref={(n) => {
+                  if (n && document.activeElement === document.body) n.focus()
+                }}
+              >
+                {server ? tr('That’s us, not you.') : tr('The server isn’t answering.')}
+              </h1>
+            )}
             <NightCourt layout="empty" moment="court" night>
               <MatchBall />
             </NightCourt>
@@ -85,9 +144,11 @@ export function Launch({ retry, failed, id }: { retry?: () => void; failed?: boo
             )}
             <p className="night-lead" role={broken ? 'alert' : 'status'}>
               {broken
-                ? tr(
-                    'Your squad is safe. Padel Riot isn’t answering at the moment, so try again in a minute.',
-                  )
+                ? server
+                  ? tr(
+                      'Something broke at our end. Nothing you’ve saved is lost. Try again, and if it keeps happening, tell us.',
+                    )
+                  : tr('Try again in a minute.')
                 : state === 'slow'
                   ? tr('Still looking for your squad. The signal isn’t great here.')
                   : null}
@@ -97,6 +158,11 @@ export function Launch({ retry, failed, id }: { retry?: () => void; failed?: boo
                 <RefreshCw />
                 {tr('Try again')}
               </button>
+            )}
+            {broken && (
+              <a href="#help" className="btn soft">
+                {tr('Help')}
+              </a>
             )}
             {(state === 'slow' || (broken && !!lastSchedule(id))) && (
               <button className="btn soft" onClick={() => set('saved')}>

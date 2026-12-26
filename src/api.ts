@@ -11,7 +11,7 @@ export class Problem extends Error {
     super(msg)
   }
 }
-export async function request(body?: object, query = '', signal?: AbortSignal) {
+export async function request(body?: object, query = '', signal?: AbortSignal, before?: number) {
   let r: Response
   const ctl = new AbortController(),
     cancel = () => ctl.abort()
@@ -22,20 +22,36 @@ export async function request(body?: object, query = '', signal?: AbortSignal) {
       method: body ? 'POST' : 'GET',
       body: body ? JSON.stringify(body) : undefined,
       headers: body
-        ? { 'Content-Type': 'application/json', 'X-Riot': '1', 'Accept-Language': language() }
+        ? {
+            'Content-Type': 'application/json',
+            'X-Riot': '1',
+            'Accept-Language': language(),
+            ...(before === undefined ? {} : { 'If-Match': '"' + before + '"' }),
+          }
         : undefined,
       cache: 'no-store',
       signal: ctl.signal,
       credentials: 'same-origin',
     })
+    if (
+      r.status >= 500 &&
+      r.status < 600 &&
+      !r.headers.get('Content-Type')?.includes('application/json')
+    )
+      throw new Problem(tr('The server isn’t answering.'), 'server')
     if (!r.headers.get('Content-Type')?.includes('application/json'))
-      throw new Problem(tr('The app couldn’t reach your squad. Reopen the private site and try again.'))
+      throw new Problem(
+        tr('The app couldn’t reach your squad. Reopen the private site and try again.'),
+        'network',
+      )
     // This includes unchanged live reads. The header only prompts a check
     // of this host's bundle, never a forced reload or an upstream lookup.
     const release = r.headers.get('X-Riot-Version')
     if (release && release !== version && typeof window !== 'undefined')
       window.dispatchEvent(new Event('riot:release'))
     const reply = (await r.json()) as Reply
+    if (r.status >= 500 && r.status < 600 && !reply.errorCode)
+      throw new Problem(reply.error || tr('The server isn’t answering.'), 'server')
     if (reply.error) throw new Problem(reply.error, reply.errorCode, reply.courtSuggestions)
     if (!r.ok) throw new Problem(tr('The server couldn’t save that change.'))
     return reply

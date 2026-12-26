@@ -1,3 +1,4 @@
+import { combineEdits } from './last-word'
 import { useState } from 'react'
 import { ArrowLeft, Link2 } from 'lucide-react'
 import { conflict } from '../shared/schedule'
@@ -157,7 +158,19 @@ export function ChangeBooking({ m }: { m: Game }) {
       <b>{cup?.title ?? tr('Change the booking')}</b>
     </header>
   )
-  if (!possible || stale)
+  if (!possible || stale) {
+    const today = { booking: form(m), second: m.secondCourt ?? '' }
+    const yours = { booking: b, second: two ? other : '' }
+    const merge =
+      possible &&
+      changed &&
+      combineEdits({ booking: form(initial), second: initial.secondCourt ?? '' }, today, yours)
+    const combine =
+      merge &&
+      (!locked ||
+        (possibleStarts(merge.booking)[merge.booking.later ? 1 : 0] === m.starts &&
+          merge.second === today.second)) &&
+      (!merge.second || !!m.secondCourt || (!m.cup && !small))
     return (
       <div className="date-ask ask-screen change-booking">
         {bar}
@@ -167,9 +180,36 @@ export function ChangeBooking({ m }: { m: Game }) {
             ? tr('The booking changed while you were here.')
             : tr('You can’t change this booking.')}
         </p>
+        {possible && changed && (
+          <div className="edit-compare">
+            {[today, yours].map(({ booking: q, second: c }, index) => (
+              <article key={index}>
+                <b>{index ? tr('Yours, not saved') : tr('Saved')}</b>
+                <strong>
+                  {dayTitle(q.day)} · {q.time} · {tr('{0} min', q.minutes)}
+                </strong>
+                <span>{[q.venue, q.court, c].filter(Boolean).join(' · ')}</span>
+                {q.link && today.booking.link !== yours.booking.link && <span dir="ltr">{q.link}</span>}
+              </article>
+            ))}
+          </div>
+        )}
+        {combine && merge && (
+          <button
+            className="btn primary"
+            onClick={() => {
+              reset(m)
+              set(merge.booking)
+              both(!!merge.second)
+              second(merge.second)
+            }}
+          >
+            {tr('Review both changes')}
+          </button>
+        )}
         {possible && (
-          <button className="btn primary" onClick={refresh}>
-            {tr('Load latest details')}
+          <button className={combine ? 'btn soft' : 'btn primary'} onClick={refresh}>
+            {changed ? tr('Drop my change') : tr('Load latest details')}
           </button>
         )}
         <button className="btn soft" onClick={() => go(destination)}>
@@ -177,6 +217,7 @@ export function ChangeBooking({ m }: { m: Game }) {
         </button>
       </div>
     )
+  }
   return (
     <div className="date-ask ask-screen change-booking">
       <div className="booking-split" data-preview>

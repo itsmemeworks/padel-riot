@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AlertTriangle, ArrowRight, Undo2, X } from 'lucide-react'
 import { tr } from './language'
 import './decision.css'
@@ -123,6 +123,64 @@ function QuestionBox({ prompt, done }: { prompt: Question; done: (accepted: bool
         </button>
       </div>
     </dialog>
+  )
+}
+
+// Use elapsed time, not a fresh four seconds every time a long poll
+// completes. Keyboard users can stay on an action for as long as they need.
+export function Feedback({
+  message,
+  bad,
+  action,
+  close,
+  children,
+}: {
+  message: object
+  bad?: boolean
+  action: boolean
+  close: () => void
+  children: import('react').ReactNode
+}) {
+  const node = useRef<HTMLDivElement>(null)
+  const end = useRef(close)
+  useLayoutEffect(() => {
+    end.current = close
+  })
+  useEffect(() => {
+    const bar = node.current
+    if (!bar || bad) return
+    let start = 0,
+      remaining = action ? 8000 : 4000
+    let timer: number | undefined
+    function update() {
+      if (timer !== undefined) {
+        window.clearTimeout(timer)
+        remaining -= performance.now() - start
+        timer = undefined
+      }
+      if (document.hidden || bar?.contains(document.activeElement)) return
+      start = performance.now()
+      timer = window.setTimeout(() => end.current(), Math.max(0, remaining))
+    }
+    const after = () =>
+      queueMicrotask(() => {
+        if (bar?.isConnected) update()
+      })
+    bar.addEventListener('focusin', update)
+    bar.addEventListener('focusout', after)
+    document.addEventListener('visibilitychange', update)
+    update()
+    return () => {
+      window.clearTimeout(timer)
+      bar.removeEventListener('focusin', update)
+      bar.removeEventListener('focusout', after)
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [message, bad, action])
+  return (
+    <div ref={node} className="one-message">
+      {children}
+    </div>
   )
 }
 

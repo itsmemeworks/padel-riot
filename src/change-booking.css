@@ -179,3 +179,28 @@
 .app .ask-screen.change-booking .booking-edit .change-link > b {
   color: var(--pr-on-panel);
 }
+
+.edit-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--pr-space-3);
+  margin-block: var(--pr-space-4);
+}
+.edit-compare article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: var(--pr-space-2);
+  padding: var(--pr-space-4);
+  border-radius: var(--pr-space-4);
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+}
+.edit-compare article:first-child {
+  background: var(--pr-c-lilac);
+  color: var(--pr-c-night);
+}
+.edit-compare strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}

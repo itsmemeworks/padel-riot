@@ -327,6 +327,13 @@ export function ScorePad({
       <h1 className="night-title" aria-live="polite" aria-atomic="true">
         {question}
       </h1>
+      {!practice && status === 'offline' && storage && !failed && (saved || forDraft(p)) && (
+        <div role="status" className="pad-note">
+          {tr(
+            'There’s no signal, so the score is only on this device. It’s kept for seven days. Send it when you’re back.',
+          )}
+        </div>
+      )}
       {info && (
         <div role="status" className="pad-note">
           {info}

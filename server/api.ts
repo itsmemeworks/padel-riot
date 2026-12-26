@@ -1106,6 +1106,20 @@ async function update(
           break
         }
         case 'action': {
+          // Undo asks to restore a reply *only* on the revision the player
+          // can see. Never race a line-up pick, even after a lost write.
+          if (
+            a.action.type === 'answer' &&
+            req.headers.has('If-Match') &&
+            req.headers.get('If-Match') !== '"' + row.rev + '"'
+          )
+            return json(
+              {
+                error: 'Someone made a change. Check the updated details and try again.',
+                errorCode: 'conflict',
+              },
+              412,
+            )
           if (a.action.type === 'prefs') {
             if (rt.publicBeta) a.action.settings.capacity = 0
             else requireOK(a.action.settings.capacity >= 4, 'Choose a squad size.')

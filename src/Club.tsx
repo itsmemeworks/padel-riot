@@ -47,7 +47,8 @@ import {
   MailPlus,
 } from 'lucide-react'
 import { active, player, history, confirmed, type RecordOfDraw } from './display.js'
-import { useDecision, UndoNotice } from './Decision'
+import { replyStillReversible } from './last-word'
+import { Feedback, useDecision, UndoNotice } from './Decision'
 import { Session, useClub, type Reversal, type AppState, type ClubProps } from './context'
 import { SquadMark, SquadStyle } from './SquadStyle'
 import { Avatar, Select, stash } from './ui.js'
@@ -71,6 +72,8 @@ import { Wrapped } from './Wrapped'
 import { Cups } from './Cups'
 import { currentCup, cupGames, cupLength } from '../shared/rotation'
 import { liveEntry, standalone } from './edition'
+import { NightCourt } from './NightCourt'
+import { NetworkStrip } from './OfflineSchedule'
 import { HostUpdate } from './HostUpdate'
 import { Arrival } from './Arrival'
 import { Inbox, useOpened } from './Inbox'
@@ -403,15 +406,41 @@ function Content({ archive }: { archive: ArchiveSearch }) {
     case 'start':
       return <Welcome />
   }
+  // Never distinguish a private URL from an unknown one. Only use a
+  // cancellation that this member can already see in the returned squad.
+  const off =
+    ['match', 'chat', 'edit', 'receipts'].includes(section) &&
+    g.games.some((x) => x.id === id && x.cancelled)
   return (
-    <Page title={tr('Unavailable')}>
-      <div className="card stack narrow">
-        <p>{tr('This page may have moved, or you don’t have access.')}</p>
-        <button className="btn primary" onClick={() => go()}>
-          {tr('Go home')}
-        </button>
+    <section className="missing-night">
+      <div className="stack">
+        <h1
+          tabIndex={-1}
+          className="night-title"
+          ref={(n) => {
+            if (n && document.activeElement === document.body) n.focus({ preventScroll: true })
+          }}
+        >
+          {off ? tr('This one’s off.') : tr('That’s gone, or never was.')}
+        </h1>
+        <p>
+          {off
+            ? tr('It won’t count in anyone’s stats.')
+            : tr('The page has moved, or it isn’t yours to see. The link can’t tell us which.')}
+        </p>
       </div>
-    </Page>
+      <NightCourt camera="low" moment="court" layout="empty" motion={false} />
+      <div className="stack">
+        <button className="btn primary" onClick={() => go(off ? 'find' : '')}>
+          {off ? tr('Find another night') : tr('Go Home')}
+        </button>
+        {off && (
+          <button className="btn soft" onClick={() => go('matches')}>
+            {tr('See what’s left')}
+          </button>
+        )}
+      </div>
+    </section>
   )
 }
 // An in-page player link should not throw away an unsaved form, a comparison or
@@ -499,8 +528,7 @@ export default function Club(props: ClubProps) {
   const [busy, setBusy] = useState(false),
     saving = useRef(false)
   const [flying, setDraw] = useState<{ r: RecordOfDraw; offset: number; live?: boolean }>()
-  const [msg, setMsg] = useState<{ s: string; bad: boolean }>(),
-    timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const [msg, setMsg] = useState<{ s: string; bad: boolean; path: string }>()
   const [preferences, prefs] = useState(() => ({
     quiet: stash('quiet') === '1',
     sound: stash('sound') === '1',
@@ -657,16 +685,14 @@ export default function Club(props: ClubProps) {
     go(trail.current.at(-1)?.path ?? fresh)
   }
   const toast = (s: string, bad = false) => {
-    clearTimeout(timer.current)
-    setMsg({ s, bad })
-    timer.current = setTimeout(() => setMsg(undefined), bad ? 6800 : 3150)
+    setMsg({ s, bad, path })
+    offerUndo(undefined)
   }
   useEffect(() => {
     if (props.alreadyJoined) toast(tr('You’re already in {0}.', g.name))
     const original = window.history.scrollRestoration
     window.history.scrollRestoration = 'manual'
     return () => {
-      clearTimeout(timer.current)
       window.history.scrollRestoration = original
     }
   }, [])
@@ -674,7 +700,7 @@ export default function Club(props: ClubProps) {
   // composer. A deliberate action takes the busy lock immediately, then
   // waits for this receipt (including its refresh) before using the revision.
   const receipt = useRef<Promise<void> | undefined>(undefined)
-  const send: AppState['send'] = async (body, success) => {
+  const send: AppState['send'] = async (body, success, before) => {
     if (saving.current) return
     if (body.op === 'action' && (body.action as Action).type === 'seen') {
       if (receipt.current) return
@@ -697,8 +723,9 @@ export default function Club(props: ClubProps) {
     if (preferences.sound) enableSound()
     try {
       if (receipt.current) await receipt.current
-      const reply = await run(body)
+      const reply = await run(body, before)
       offerUndo(undefined)
+      setMsg(undefined)
       if (reply.signedOut && !props.demo) {
         pruneDrafts(g.id)
         clearMessages(g.id)
@@ -824,6 +851,20 @@ export default function Club(props: ClubProps) {
   // newer squad style or withdraw a different handover.
   useEffect(() => {
     if (!undo) return
+    if (undo.type === 'reply') {
+      if (
+        !replyStillReversible(
+          g.games.find((x) => x.id === undo.game),
+          undo,
+          g.id,
+          me,
+          now,
+        ) ||
+        status === 'offline'
+      )
+        offerUndo(undefined)
+      return
+    }
     if (
       !admin ||
       (undo.type === 'style'
@@ -831,7 +872,7 @@ export default function Club(props: ClubProps) {
         : board.handover?.to !== undo.player)
     )
       offerUndo(undefined)
-  }, [admin, undo, g.styleAt, g.name, board.handover?.to])
+  }, [admin, undo, g.styleAt, g.name, board.handover?.to, status, g.games, g.id, me, now])
   const cancelUndo = () => {
     setMsg(undefined)
     offerUndo(undefined)
@@ -840,20 +881,40 @@ export default function Club(props: ClubProps) {
   const revert = async () => {
     if (busy) return
     if (props.resetUndo) props.resetUndo.restore()
-    else if (undo?.type === 'style') await move(undo.action, tr('Squad style saved'))
+    else if (undo?.type === 'reply') {
+      if (
+        status !== 'offline' &&
+        replyStillReversible(
+          g.games.find((x) => x.id === undo.game),
+          undo,
+          g.id,
+          me,
+          now,
+        )
+      )
+        await send(
+          { op: 'action', action: { type: 'answer', game: undo.game, yes: undo.prior } },
+          undo.prior ? tr('You’re in!') : tr('Marked unavailable'),
+          board.revision,
+        )
+    } else if (undo?.type === 'style') await move(undo.action, tr('Squad style saved'))
     else if (undo?.type === 'handover' && board.handover?.to === undo.player)
       await send({ op: 'cancel', kind: 'handover' }, tr('Offer cancelled'))
     offerUndo(undefined)
   }
-  const feedback =
+  const notice =
     !finish.game && (undo || props.resetUndo) && !msg?.bad ? (
       <UndoNotice
         label={
           props.resetUndo
             ? tr('Fresh demo ready')
-            : undo?.type === 'style'
-              ? tr('Squad style reset')
-              : tr('Handover offered')
+            : undo?.type === 'reply'
+              ? undo.current
+                ? tr('You’re in!')
+                : tr('Marked unavailable')
+              : undo?.type === 'style'
+                ? tr('Squad style reset')
+                : tr('Handover offered')
         }
         undo={revert}
         close={cancelUndo}
@@ -876,6 +937,12 @@ export default function Club(props: ClubProps) {
         </div>
       )
     )
+  const signal = undo ?? msg ?? props.resetUndo
+  const feedback = signal && notice && (!msg?.bad || msg.path === path) && (
+    <Feedback message={signal} action={!!(undo || props.resetUndo)} close={cancelUndo} bad={msg?.bad}>
+      {notice}
+    </Feedback>
+  )
   if (
     path === 'first/practice' ||
     path === 'first/taste' ||
@@ -941,6 +1008,7 @@ export default function Club(props: ClubProps) {
                 : stageFor(g, path, me, now)
         }
         data-section={section || 'home'}
+        data-stale={status === 'offline' || undefined}
         data-squad-mark={g.style?.palette}
         className={'app club ' + (dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
       >
@@ -994,8 +1062,8 @@ export default function Club(props: ClubProps) {
                 </button>
               </div>
             </div>
-            {feedback}
           </header>
+          {feedback}
           <main className="bounds main-body">
             {!standalone && !demo && <HostUpdate />}
             {demo && (
@@ -1044,10 +1112,7 @@ export default function Club(props: ClubProps) {
               />
             )}
             {status === 'offline' && (
-              <div className="hint warn">
-                <WifiOff />
-                {tr('Reconnecting. Recent changes may be missing.')}
-              </div>
+              <NetworkStrip updated={props.lastRead ?? board.now} message={props.networkNote} />
             )}
             {!!(
               admin &&

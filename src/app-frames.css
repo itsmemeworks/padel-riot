@@ -642,29 +642,6 @@
 .main-body > .hint {
   margin-top: var(--space-lg);
 }
-.app .hint.host-update {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: calc(var(--space-xs) * 2.25);
-  padding: calc(var(--space-xs) * 2.25) var(--space-block) calc(var(--space-xs) * 2.25)
-    calc(var(--space-xs) * 4.5);
-  font-weight: 720;
-}
-.host-update .btn {
-  min-height: 44px;
-}
-@media (max-width: 530px) {
-  .app .hint.host-update {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: var(--space-block) var(--space-row);
-  }
-  .host-update .icon-btn {
-    grid-area: 1/2;
-  }
-  .host-update .btn {
-    grid-column: 1/-1;
-  }
-}
 .app .pending {
   font-weight: 700;
 }

@@ -586,6 +586,19 @@ function Live({ id, path }: { id: string; path: string }) {
   const blocked = useRef(false)
   const [disconnected, disconnect] = useState(!navigator.onLine)
   const networkGeneration = useRef(0)
+  // A transport failure may happen after a successful write. Invalidate
+  // in-flight polls and allow another action only after a fresh read.
+  const checkingWrite = useRef(false)
+  const [networkNote, note] = useState('')
+  const [serverTrouble, trouble] = useState(false)
+  function readAfterWrite(message: string) {
+    networkGeneration.current++
+    checkingWrite.current = true
+    refreshAll.current = true
+    connection(false)
+    note(message)
+    bump((n) => n + 1)
+  }
   const revoked = useCallback(
     (reason: EndedAccess['reason'] = 'ended') => {
       blocked.current = true
@@ -612,6 +625,7 @@ function Live({ id, path }: { id: string; path: string }) {
     }
     function lost() {
       networkGeneration.current++
+      connection(false)
       disconnect(true)
     }
     window.addEventListener('offline', lost)
@@ -626,7 +640,13 @@ function Live({ id, path }: { id: string; path: string }) {
       if (blocked.current) return
       // A long poll may complete after going offline. Keep any newer fixture
       // data, but only a request made after the loss can restore controls.
-      if (generation === networkGeneration.current) {
+      if (
+        generation === networkGeneration.current &&
+        (!checkingWrite.current || (r.board && r.board.detail === currentFocus.current) || r.waiting)
+      ) {
+        checkingWrite.current = false
+        note('')
+        trouble(false)
         disconnect(false)
         connection(true)
       }
@@ -709,6 +729,7 @@ function Live({ id, path }: { id: string; path: string }) {
           revoked()
           return
         }
+        trouble(e instanceof Problem && e.code === 'server')
         if (e instanceof Problem && e.code === 'history') refreshAll.current = true
         connection(false)
         next = setTimeout(() => poll(), Math.min(15000, 1200 * 2 ** fail++))
@@ -735,7 +756,18 @@ function Live({ id, path }: { id: string; path: string }) {
       document.removeEventListener('visibilitychange', restart)
     }
   }, [bad, id, focus, profile, retry, receive, revoked])
-  const run: Run = async (body) => {
+  const run: Run = async (body, before) => {
+    if (checkingWrite.current || (board && !online))
+      throw new Problem(
+        tr(
+          'No connection. This is from {0}.',
+          new Date(board?.now ?? Date.now()).toLocaleTimeString(locale(), {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        ),
+        'network',
+      )
     try {
       const kind = body.op === 'action' ? (body.action as { type?: string })?.type : undefined
       const payload = {
@@ -748,7 +780,8 @@ function Live({ id, path }: { id: string; path: string }) {
               ? ref.current?.revision
               : undefined,
       }
-      const send = () => request(payload, kind === 'style' ? '?sync=2&kit=' + id : '?sync=2')
+      const send = () =>
+        request(payload, kind === 'style' ? '?sync=2&kit=' + id : '?sync=2', undefined, before)
       // A lost response might already be committed. Only repeat an explicit
       // contention refusal, with the original squad, answer and revision.
       const r = await send().catch(async (error) => {
@@ -794,9 +827,11 @@ function Live({ id, path }: { id: string; path: string }) {
       } catch (e) {
         if (e instanceof Problem && e.code === 'access') revoked()
         else {
-          connection(false)
-          refreshAll.current = true
-          bump((x) => x + 1)
+          readAfterWrite(
+            kind === 'answer'
+              ? tr('Your reply’s saved. Reconnecting for the rest.')
+              : tr('Saved. Reconnecting for the rest.'),
+          )
         }
       }
       // A compact action response doesn't embed a board. Keep the fresh
@@ -807,7 +842,27 @@ function Live({ id, path }: { id: string; path: string }) {
       return r
     } catch (e) {
       if (e instanceof Problem && e.code === 'access') revoked()
-      else bump((x) => x + 1)
+      else if (
+        board &&
+        e instanceof Problem &&
+        (e.code === 'network' || e.code === 'server' || e.code === 'conflict')
+      ) {
+        const changed = e.code === 'conflict'
+        readAfterWrite(
+          changed
+            ? tr('Someone made a change. Check the updated details and try again.')
+            : tr('We don’t know if that sent.'),
+        )
+        if (!changed && body.op === 'action' && (body.action as { type?: string })?.type !== 'seen')
+          throw new Problem(
+            tr('We don’t know if that sent.') +
+              ' ' +
+              tr(
+                'The connection dropped halfway. Check before you send it again, so it only goes in once.',
+              ),
+            e.code,
+          )
+      } else bump((x) => x + 1)
       throw e
     }
   }
@@ -819,7 +874,20 @@ function Live({ id, path }: { id: string; path: string }) {
     if (path === 'rejoin' && (waiting || board)) replaceRoute('s/' + id + (waiting ? '/start' : ''))
   }, [id, path, waiting, board])
   if (bad) return <Ended id={id} exit={bad} />
-  if ((disconnected || (!online && !board)) && !waiting)
+  if (serverTrouble && !board && !waiting)
+    return (
+      <Launch
+        failed
+        server
+        id={id}
+        retry={() => {
+          trouble(false)
+          connection(true)
+          bump((x) => x + 1)
+        }}
+      />
+    )
+  if ((disconnected || !online) && !board && !waiting)
     return (
       <OfflineSchedule
         id={id}
@@ -882,6 +950,8 @@ function Live({ id, path }: { id: string; path: string }) {
       loadAudio={async (stamp, signal) =>
         (await request(undefined, '?group=' + id + '&audio=' + stamp, signal)).audio
       }
+      lastRead={board.now}
+      networkNote={networkNote || (serverTrouble ? tr('The server isn’t answering.') : undefined)}
       status={online ? 'live' : 'offline'}
     />
   )

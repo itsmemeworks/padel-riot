@@ -60,7 +60,7 @@ export function RSVP({
   ticket?: boolean
   arrival?: string
 }) {
-  const { decide, me, move, now, busy, g, status } = useClub()
+  const { decide, me, move, now, busy, g, status, offerUndo } = useClub()
   const responded = useFirstReply()
   const other = m.session && g.games.find((x) => x.id === m.session?.other)
   const ans = m.answers[me]
@@ -80,8 +80,11 @@ export function RSVP({
       return
     if (
       await move({ type: 'answer', game: m.id, yes }, yes ? tr('You’re in!') : tr('Marked unavailable'))
-    )
+    ) {
+      if (typeof ans === 'boolean' && !m.slots.length && !m.paired && !m.session && m.starts > now)
+        offerUndo({ type: 'reply', game: m.id, me, squad: g.id, current: yes, prior: ans })
       responded(yes, m.day)
+    }
   }
   return (
     <div className="rsvp">

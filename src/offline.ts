@@ -1,5 +1,5 @@
 import { forgetSlate } from './pencil'
-import { courtLabel, name, upcoming, type Board } from './display'
+import { available, courtLabel, name, upcoming, type Board } from './display'
 
 export const scheduleKey = 'riot:offline'
 
@@ -10,6 +10,7 @@ export function fixtures({ group, now }: Board) {
   return {
     id: group.id,
     squad: group.name,
+    palette: group.style?.palette,
     updated: now,
     games: games.slice(0, 4).map((m) => ({
       day: m.day,
@@ -19,7 +20,7 @@ export function fixtures({ group, now }: Board) {
       minutes: m.minutes,
       venue: m.venue,
       court: courtLabel(group, m),
-      players: m.slots.map((id) => name(group, id)),
+      players: (m.slots.length ? m.slots : available(group, m)).map((id) => name(group, id)),
       paired: m.paired,
     })),
   }
@@ -41,6 +42,7 @@ export function lastSchedule(id?: string): Schedule | undefined {
           !m ||
           !Number.isFinite(m.starts) ||
           !Array.isArray(m.players) ||
+          m.players.length > 24 ||
           !m.players.every((p) => typeof p === 'string') ||
           ![m.day, m.time, m.court, m.venue].every((s) => typeof s === 'string'),
       )

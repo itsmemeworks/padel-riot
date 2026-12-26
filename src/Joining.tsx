@@ -9,7 +9,7 @@ import { replaceRoute } from './navigation'
 import { stepView } from './Plan'
 
 import { ThemeSwitch, useTheme } from './Theme'
-import { Brand } from './ui'
+import { Brand, Share } from './ui'
 import './joining.css'
 
 function JoinError({ message }: { message: string }) {
@@ -130,8 +130,36 @@ export function Invitation({ route }: { route: string }) {
       <div className="join-panel join-check">
         {error ? (
           <>
-            <h1>{tr('Join the squad')}</h1>
-            <JoinError message={error} />
+            {error === invalid ? (
+              <>
+                <h1
+                  tabIndex={-1}
+                  ref={(n) => {
+                    if (n && document.activeElement === document.body) n.focus()
+                  }}
+                  className="night-title"
+                >
+                  {tr('This invite’s run out.')}
+                </h1>
+                <p>
+                  {tr(
+                    'Invites last 48 hours. Ask whoever sent it for a new one. It takes them a second.',
+                  )}
+                </p>
+                <Share
+                  label={tr('Ask for a new link')}
+                  text={tr('My Padel Riot invite’s run out. Can you send me a fresh one?')}
+                />
+                <a href="#demo" className="btn soft">
+                  {tr('Have a look round first')}
+                </a>
+              </>
+            ) : (
+              <>
+                <h1>{tr('Join the squad')}</h1>
+                <JoinError message={error} />
+              </>
+            )}
             {error !== invalid && (
               <button
                 className="btn primary"

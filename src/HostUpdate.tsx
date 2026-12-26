@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { RefreshCw, X } from 'lucide-react'
 import { tr } from './language'
 import { useClub } from './context'
@@ -10,10 +10,58 @@ const entry = /^\/assets\/index-[\w-]+\.js$/
 // Also catch a host rebuilding the same release, or rolling back the frontend.
 const interval = 2 * 60_000
 const foreground = 20_000
+const remembered = 'riot:later'
+function deferred() {
+  try {
+    return localStorage.getItem(remembered) || ''
+  } catch {
+    return ''
+  }
+}
+
+// Use only the current entry. There is no need to save a route, squad or identity.
+// The lazy page can arrive after the frame, so wait for the scroll range to grow.
+function useReadingPlace(path: string) {
+  useLayoutEffect(() => {
+    const { riotReadingPlace: y, ...rest } = window.history.state ?? {}
+    if (!Number.isFinite(y) || y < 1) return
+    let stopped = false
+    const restore = () => {
+      if (stopped) return
+      window.scrollTo(0, y)
+      if (Math.abs(window.scrollY - y) < 2) stop()
+    }
+    const observer = new ResizeObserver(restore)
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+    const timer = setTimeout(stop, 5000)
+    function stop() {
+      if (stopped) return
+      stopped = true
+      observer.disconnect()
+      clearTimeout(timer)
+      for (const event of events) window.removeEventListener(event, stop)
+    }
+    const frame = requestAnimationFrame(() => {
+      try {
+        window.history.replaceState(rest, '')
+      } catch {
+        /* browsing in a restricted frame */
+      }
+      observer.observe(document.body)
+      restore()
+    })
+    for (const event of events) window.addEventListener(event, stop, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      stop()
+    }
+  }, [path])
+}
 export function HostUpdate() {
   const { path, busy, status } = useClub()
   const [next, ready] = useState('')
-  const [later, dismiss] = useState('')
+  useReadingPlace(path)
+  const [later, dismiss] = useState(deferred)
   const [editing, setEditing] = useState(false)
   useEffect(() => {
     setEditing(false)
@@ -49,7 +97,11 @@ export function HostUpdate() {
         if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) return
         const html = await response.text()
         const candidate = html.match(/<script\b[^>]*\ssrc=["'](\/assets\/index-[\w-]+\.js)["']/)?.[1]
-        if (active && candidate) ready(candidate === current ? '' : candidate)
+        if (active && candidate) {
+          ready(candidate === current ? '' : candidate)
+          const seen = deferred()
+          if (seen) dismiss(seen)
+        }
       } catch {
         // During an outage keep the working app usable. Retry on the next check.
       } finally {
@@ -83,20 +135,47 @@ export function HostUpdate() {
       window.removeEventListener('online', visible)
     }
   }, [])
-  // Keep the prompt off editors. A draft in chat or the match view defers
-  // it until navigation. Never replace the running app without a tap.
+  // A score can change without any native input event. Keep the offer
+  // read-only in editors even when a hardware keyboard or a stepper is used.
+  const score = /^(score|correct|dispute)(\/|$)/.test(path)
   const reading =
-    !path || /^(matches|match|chat|stats|squad|player|achievements|wrapped|inbox)(\/|$)/.test(path)
-  if (!reading || editing || busy || status !== 'live' || !next || later === next) return null
+    !path ||
+    /^(matches|match|chat|stats|squad|player|achievements|wrapped|inbox|cup|alerts)(\/|$)/.test(path)
+  const wait = editing || !reading || busy
+  if (status !== 'live' || !next || later === next) return null
+  function laterOn() {
+    dismiss(next)
+    try {
+      localStorage.setItem(remembered, next)
+    } catch {
+      /* Stay dismissed for this session. */
+    }
+  }
+  function reload() {
+    if (wait || document.querySelector('dialog[open]')) return
+    try {
+      history.replaceState({ ...history.state, riotReadingPlace: window.scrollY }, '')
+    } catch {
+      /* Keep this URL. */
+    }
+    location.reload()
+  }
   return (
-    <div className="hint host-update" role="status">
-      <span>{tr('A Padel Riot update is ready.')}</span>
-      <button type="button" className="btn primary compact" onClick={() => location.reload()}>
-        <RefreshCw aria-hidden="true" />
-        {tr('Reload app')}
-      </button>
-      <button type="button" className="icon-btn" aria-label={tr('Close')} onClick={() => dismiss(next)}>
-        <X aria-hidden="true" />
+    <div className="signal-strip host-update" role="status">
+      <span>
+        {score
+          ? tr('There’s a new version. We’ll wait till your score’s sent.')
+          : wait
+            ? tr('There’s a new version. Finish here first.')
+            : tr('There’s a new version.')}
+      </span>
+      {!wait && (
+        <button type="button" aria-label={tr('Reload app')} onClick={reload}>
+          {tr('Reload')}
+        </button>
+      )}
+      <button type="button" aria-label={tr('Close')} onClick={laterOn}>
+        <X aria-hidden />
       </button>
     </div>
   )
