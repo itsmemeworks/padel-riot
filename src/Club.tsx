@@ -72,7 +72,7 @@ import { Wrapped } from './Wrapped'
 import { Cups } from './Cups'
 import { currentCup, cupGames, cupLength } from '../shared/rotation'
 import { liveEntry, standalone } from './edition'
-import { NightCourt } from './NightCourt'
+import { EmptyCourt } from './EmptyCourt'
 import { NetworkStrip } from './OfflineSchedule'
 import { HostUpdate } from './HostUpdate'
 import { Arrival } from './Arrival'
@@ -237,7 +237,7 @@ function DemoInvitation({ show }: { show: boolean }) {
   )
 }
 function Content({ archive }: { archive: ArchiveSearch }) {
-  const { path, g, admin, go, board, demo, status } = useClub()
+  const { path, g, admin, go, back, board, demo, status } = useClub()
   const [section, id, sub] = path.split('/')
   const m = g.games.find((x) => x.id === id && !x.cancelled)
   if (!demo && m && ['match', 'chat', 'receipts', 'edit'].includes(section) && board.detail !== m.id)
@@ -420,35 +420,25 @@ function Content({ archive }: { archive: ArchiveSearch }) {
     ['match', 'chat', 'edit', 'receipts'].includes(section) &&
     g.games.some((x) => x.id === id && x.cancelled)
   return (
-    <section className="missing-night">
-      <div className="stack">
-        <h1
-          tabIndex={-1}
-          className="night-title"
-          ref={(n) => {
-            if (n && document.activeElement === document.body) n.focus({ preventScroll: true })
-          }}
-        >
-          {off ? tr('This one’s off.') : tr('That’s gone, or never was.')}
-        </h1>
-        <p>
-          {off
-            ? tr('It won’t count in anyone’s stats.')
-            : tr('The page has moved, or it isn’t yours to see. The link can’t tell us which.')}
-        </p>
-      </div>
-      <NightCourt camera="low" moment="court" layout="empty" motion={false} />
-      <div className="stack">
-        <button className="btn primary" onClick={() => go(off ? 'find' : '')}>
-          {off ? tr('Find another night') : tr('Go Home')}
+    <EmptyCourt
+      kind={off ? 'cancelled' : 'missing'}
+      back={back}
+      title={off ? tr('This one’s off.') : tr('That’s gone, or never was.')}
+      reason={
+        off
+          ? tr('It won’t count in anyone’s stats.')
+          : tr('The page has moved, or it isn’t yours to see. The link can’t tell us which.')
+      }
+    >
+      <button className="btn primary" onClick={() => go(off ? 'find' : '')}>
+        {off ? tr('Find another night') : tr('Go Home')}
+      </button>
+      {off && (
+        <button className="btn soft" onClick={() => go('matches')}>
+          {tr('See what’s left')}
         </button>
-        {off && (
-          <button className="btn soft" onClick={() => go('matches')}>
-            {tr('See what’s left')}
-          </button>
-        )}
-      </div>
-    </section>
+      )}
+    </EmptyCourt>
   )
 }
 // An in-page player link should not throw away an unsaved form, a comparison or

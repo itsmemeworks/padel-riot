@@ -1,0 +1,145 @@
+.app.break-in-play {
+  --gutter: var(--pr-space-4);
+  min-height: 100dvh;
+  padding: calc(var(--pr-space-3) + env(safe-area-inset-top)) var(--gutter)
+    calc(var(--pr-space-4) + env(safe-area-inset-bottom));
+}
+.break-in-play header {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.break-in-play header img {
+  width: 24px;
+}
+.app .missing-night {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 1fr;
+  grid-template-areas: 'back' 'reason' 'art' 'next';
+  grid-template-rows: max-content auto 1fr auto;
+  gap: var(--pr-space-3);
+  min-height: calc(100dvh - var(--top, 72px) - var(--dock, 0px) - 32px - env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+  align-items: start;
+}
+.missing-night > .return {
+  grid-area: back;
+}
+.empty-reason {
+  grid-area: reason;
+}
+.missing-night h1 {
+  margin: 0;
+  max-width: 15ch;
+  text-wrap: balance;
+}
+.missing-night h1:focus,
+.offline-message h1[tabindex='-1']:focus {
+  /* Reading targets, never controls. Tab goes to the next real action. */
+  outline: none;
+}
+.empty-reason p {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  max-width: 42ch;
+  margin: var(--pr-space-2) 0 0;
+  color: var(--pr-ink-quiet);
+}
+.empty-art {
+  grid-area: art;
+  justify-self: center;
+  width: min(100%, 42dvh);
+  min-width: 0;
+}
+.empty-ball {
+  position: absolute;
+  width: 7%;
+  top: 47%;
+  left: 46%;
+}
+[data-reason='missing'] .empty-ball {
+  left: 93%;
+  top: 39%;
+}
+[data-reason='cancelled'] .empty-ball {
+  left: 8%;
+  top: 19%;
+  width: 5%;
+}
+[data-reason='cancelled'] .empty-art {
+  width: 100%;
+}
+.empty-next {
+  grid-area: next;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--pr-space-2);
+}
+@media (max-width: 599px) {
+  .app.club:has(.app-section > .missing-night) .club-header {
+    display: none;
+  }
+  .app.club:has(.app-section > .missing-night) .main-body {
+    padding-block: calc(var(--pr-space-3) + env(safe-area-inset-top))
+      calc(var(--pr-space-3) + env(safe-area-inset-bottom));
+  }
+  .app.club .app-section > .missing-night {
+    min-height: calc(
+      100dvh - 2 * var(--pr-space-3) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+  }
+}
+@media (min-width: 600px) {
+  .app .missing-night {
+    grid-template-areas: 'back' 'reason' 'next' 'art';
+    grid-template-rows: auto auto auto auto;
+    align-content: center;
+    gap: var(--pr-space-5);
+  }
+  .empty-next {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .app .empty-next .btn {
+    width: auto;
+    max-width: 100%;
+  }
+  .missing-night .empty-art {
+    width: min(100%, 54rem);
+  }
+  .missing-night .empty-ball {
+    width: 4%;
+    left: 47%;
+  }
+  .missing-night[data-reason='missing'] .empty-ball {
+    left: 70%;
+    top: 85%;
+  }
+  .missing-night[data-reason='cancelled'] .empty-ball {
+    left: 11%;
+    top: 45%;
+  }
+}
+@media (min-width: 1100px) {
+  .app .missing-night {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas: 'back art' 'reason art' 'next art';
+    grid-template-rows: auto auto auto;
+    gap: var(--pr-space-5) var(--pr-space-6);
+  }
+  .empty-art {
+    align-self: center;
+  }
+  .app.break-in-play {
+    padding-inline: var(--pr-space-6);
+  }
+  .break-in-play .missing-night,
+  .break-in-play header {
+    margin-inline: auto;
+    max-width: 1560px;
+  }
+}

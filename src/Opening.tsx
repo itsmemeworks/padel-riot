@@ -19,6 +19,7 @@ import { Door, DoorTop } from './Door'
 import { NightCourt } from './NightCourt'
 import { NightSheet } from './NightSheet'
 import { OfflineSchedule, QuietCourt } from './OfflineSchedule'
+import { EmptyCourt } from './EmptyCourt'
 import { lastSchedule } from './offline'
 import { cloud, sitePrefix } from './edition'
 import { parseSecret } from '../shared/protocol'
@@ -82,9 +83,17 @@ export function Launch({
       return <OfflineSchedule id={id} retry={again} opening slow={state === 'slow'} />
     return (
       <div data-theme={dark ? 'night' : 'day'}>
-        <main className={'app offline-schedule reading-squad' + (dark ? '' : ' day')} data-moment="work">
+        <main
+          className={'app offline-schedule reading-squad' + (dark ? '' : ' day')}
+          data-moment="replies"
+        >
           <div className="offline-wrap">
             <header>
+              <img
+                src={sitePrefix + (dark ? '/racket-on-dark.svg' : '/racket-on-light.svg')}
+                width="24"
+                alt=""
+              />
               <b>{saved?.squad ?? 'Padel Riot'}</b>
             </header>
             <div role="status" className={state === 'slow' ? 'signal-strip' : 'sr'}>
@@ -111,56 +120,64 @@ export function Launch({
       </div>
     )
   }
-  const show = broken || state !== 'start'
+  if (broken)
+    return (
+      <div data-theme={dark ? 'night' : 'day'}>
+        <main className={'app break-in-play' + (dark ? '' : ' day')} data-moment="work">
+          <header>
+            <img
+              src={sitePrefix + (dark ? '/racket-on-dark.svg' : '/racket-on-light.svg')}
+              width="24"
+              alt=""
+            />
+            <b>{saved?.squad ?? 'Padel Riot'}</b>
+          </header>
+          <EmptyCourt
+            title={server ? tr('That’s us, not you.') : tr('The server isn’t answering.')}
+            kind={server ? 'server' : 'host'}
+            reason={
+              server
+                ? tr(
+                    'Something broke at our end. Nothing you’ve saved is lost. Try again, and if it keeps happening, tell us.',
+                  )
+                : tr('Try again in a minute.')
+            }
+          >
+            <button className="btn primary" onClick={again}>
+              <RefreshCw />
+              {tr('Try again')}
+            </button>
+            <a href="#help" className="btn soft">
+              {tr('Help')}
+            </a>
+            {saved && (
+              <button className="btn soft" onClick={() => set('saved')}>
+                {tr('Show what’s saved')}
+              </button>
+            )}
+          </EmptyCourt>
+        </main>
+      </div>
+    )
   return (
     <div data-theme="night">
-      <main className="app kick-off" data-moment="court" aria-busy={!broken && state !== 'slow'}>
-        {show && (
+      <main className="app kick-off" data-moment="court" aria-busy={state !== 'slow'}>
+        {state !== 'start' && (
           <div>
-            {broken && (
-              <h1
-                className="night-title"
-                tabIndex={-1}
-                ref={(n) => {
-                  if (n && document.activeElement === document.body) n.focus()
-                }}
-              >
-                {server ? tr('That’s us, not you.') : tr('The server isn’t answering.')}
-              </h1>
-            )}
             <NightCourt layout="empty" moment="court" night>
               <MatchBall />
             </NightCourt>
-            {!broken && (
-              <img
-                className="opening-logo"
-                src={sitePrefix + '/wordmark-line-on-dark.svg'}
-                alt="Padel Riot"
-              />
-            )}
-            <p className="night-lead" role={broken ? 'alert' : 'status'}>
-              {broken
-                ? server
-                  ? tr(
-                      'Something broke at our end. Nothing you’ve saved is lost. Try again, and if it keeps happening, tell us.',
-                    )
-                  : tr('Try again in a minute.')
-                : state === 'slow'
-                  ? tr('Still looking for your squad. The signal isn’t great here.')
-                  : null}
+            <img
+              className="opening-logo"
+              src={sitePrefix + '/wordmark-line-on-dark.svg'}
+              alt="Padel Riot"
+            />
+            <p className="night-lead" role="status">
+              {state === 'slow'
+                ? tr('Still looking for your squad. The signal isn’t great here.')
+                : null}
             </p>
-            {broken && (
-              <button className="btn primary" onClick={again}>
-                <RefreshCw />
-                {tr('Try again')}
-              </button>
-            )}
-            {broken && (
-              <a href="#help" className="btn soft">
-                {tr('Help')}
-              </a>
-            )}
-            {(state === 'slow' || (broken && !!lastSchedule(id))) && (
+            {state === 'slow' && (
               <button className="btn soft" onClick={() => set('saved')}>
                 {tr('Show what’s saved')}
               </button>

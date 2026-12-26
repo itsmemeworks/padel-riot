@@ -83,3 +83,66 @@ it('a dropped connection leaves the current page intact with a stamped read-only
     await s.cleanup()
   }
 })
+
+it('a missing destination starts with Back and places the next action after the court on a phone', async ({
+  browser,
+  page,
+}) => {
+  const s = await players(browser, page, 4)
+  try {
+    await s.via(0, 'match/ef8fbe53-0bea-425e-a86a-8d2593f9aad3')
+    const block = page.locator('.missing-night')
+    await expect(block.getByRole('heading')).toBeFocused()
+    await expect(block.getByRole('button', { name: 'Back', exact: true })).toBeVisible()
+    await expect(block.getByRole('button', { name: 'Go Home' })).toBeVisible()
+    if (page.viewportSize()!.width < 600) {
+      await expect(page.locator('.tab-bar:visible')).toHaveCount(0)
+      const art = (await block.locator('.court-plate').boundingBox())!
+      expect(art.height).toBeGreaterThan(art.width)
+      await expect(block.getByRole('button', { name: 'Go Home' })).toBeInViewport()
+    }
+    await fits(page)
+    await block.getByRole('button', { name: 'Go Home' }).click()
+    await expect(block).toHaveCount(0)
+    const id = (await s.act(0, { type: 'book', booking: s.booking })).game!
+    await s.act(0, { type: 'remove', game: id })
+    await s.via(0, 'match/' + id)
+    await expect(block.getByRole('heading')).toContainText('This one’s off.')
+    await expect(block.getByRole('button', { name: 'Find another night' })).toBeVisible()
+    await expect(block.getByRole('button', { name: 'See what’s left' })).toBeVisible()
+    await fits(page)
+  } finally {
+    await s.cleanup()
+  }
+})
+
+it('the server error keeps Day mode, a reading order and a retry without losing the match', async ({
+  browser,
+  page,
+}) => {
+  const s = await players(browser, page, 4)
+  try {
+    const id = (await s.act(0, { type: 'book', booking: s.booking })).game!
+    await page.addInitScript(() => localStorage.setItem('riot:dark', '0'))
+    await s.via(0, 'match/' + id)
+    await expect(page.locator('.match-hub')).toBeVisible()
+    const api = '**/api/riot**'
+    await page.route(api, (r) =>
+      r.fulfill({ status: 503, contentType: 'text/plain', body: 'unavailable' }),
+    )
+    await page.reload()
+    const heading = page.getByRole('heading', { name: 'That’s us, not you.' })
+    await expect(heading).toBeFocused()
+    await expect(heading.locator('xpath=ancestor::*[@data-theme][1]')).toHaveAttribute(
+      'data-theme',
+      'day',
+    )
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+    await fits(page)
+    await page.unroute(api)
+    await page.getByRole('button', { name: 'Try again' }).click()
+    await expect(page.locator('.match-hub')).toBeVisible()
+  } finally {
+    await s.cleanup()
+  }
+})
