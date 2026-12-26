@@ -235,13 +235,13 @@ test('fresh Cloudflare installation, recovery after refresh, first booking and p
     await sandboxClipboard(page)
     await page.goto(root)
     await page.getByRole('link', { name: 'Set up the first squad' }).click()
-    await expect(page.getByRole('heading', { name: 'Unlock your clubhouse.' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Prove it’s your server.' })).toBeVisible()
     await page.getByLabel('Setup code', { exact: true }).fill('wrong')
     await press(page, 'Unlock setup')
-    await expect(page.getByRole('alert')).toContainText('didn’t match')
+    await expect(page.getByRole('alert')).toContainText('Check for a missing character at either end.')
     const entry = page.getByLabel('Setup code', { exact: true })
     await entry.fill(setup)
-    await press(page, 'Show code')
+    await press(page, 'Show it')
     await expect(entry).toHaveValue(setup)
     expect(
       await entry.evaluate(

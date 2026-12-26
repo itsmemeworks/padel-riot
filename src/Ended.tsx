@@ -72,7 +72,7 @@ export function Ended({ id, exit }: { id: string; exit: EndedAccess }) {
             layout={deleted ? 'empty' : 'outside'}
             night={night}
             players={deleted ? [] : [{ id: 'you', name: tr('You'), colour: 1 }]}
-            squad="blue"
+            turf="blue"
             motion={false}
           />
         </div>

@@ -157,7 +157,7 @@ test('the offline installer makes a unique ZIP, boots on Pages and protects the 
     expect(outgoing).toEqual([])
     const empty = await makeServer(false)
     await page.goto(empty)
-    await expect(page.getByRole('heading', { name: 'Connect your database.' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Nowhere to keep score.' })).toBeVisible()
     const root = await makeServer(true)
     const first = await Promise.all([request.get(root + '/api/riot'), request.get(root + '/api/riot')])
     for (const response of first) expect((await response.json()).lobby.installation).toBe('ready')
@@ -208,7 +208,7 @@ test('the offline installer makes a unique ZIP, boots on Pages and protects the 
       database.close()
       const unknown = await makeServer(true)
       await page.goto(unknown)
-      await expect(page.getByRole('heading', { name: 'Choose an empty database.' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'That database isn’t ours.' })).toBeVisible()
     }
   } finally {
     await stop()

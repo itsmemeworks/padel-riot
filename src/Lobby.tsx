@@ -11,6 +11,7 @@ import { lazy, useEffect, useState, useRef, useCallback, type ReactNode } from '
 import { LockKeyhole, Play, Plus, Users } from 'lucide-react'
 import { type Board } from './display.js'
 import { type Lobby, type Reply, parseSecret } from '../shared/protocol.js'
+import { ServerTrouble, UsedSetup, alreadySetUp, setupProblem } from './ServerSetup'
 import { CreateSquad } from './Setup'
 import { Waiting, WaitingNight } from './Waiting'
 import { cloud } from './edition'
@@ -76,7 +77,8 @@ function Launcher({ route }: { route: string }) {
   const setup = link.match(/#setup\/([A-Za-z0-9_-]{43})/)?.[1]
   const single = lobby?.installation
   const previewSetup = !!(setup && lobby && !lobby.operator && (!single || single === 'ready'))
-  const [checked, setChecked] = useState<{ code: string; failure?: string }>()
+  const [checking, recheck] = useState(false)
+  const [checked, setChecked] = useState<{ code: string; failure?: string; taken?: boolean }>()
   useEffect(() => {
     if (!previewSetup || !setup) return
     const ctl = new AbortController()
@@ -88,11 +90,16 @@ function Launcher({ route }: { route: string }) {
         setChecked({ code: setup })
       })
       .catch((error) => {
-        if (!ctl.signal.aborted) setChecked({ code: setup, failure: problemText(error.message) })
+        if (!ctl.signal.aborted)
+          setChecked({
+            code: setup,
+            failure: setupProblem(error.message),
+            taken: alreadySetUp(error.message),
+          })
       })
     return () => ctl.abort()
   }, [previewSetup, setup, tries])
-  const fresh = (route === 'create' || route === 'start') && (single === 'ready' || single === 'missing')
+  const fresh = (route === 'create' || route === 'start') && single === 'ready'
   useEffect(() => {
     window.scrollTo(0, 0)
     if (route === 'create') stepView('start')
@@ -101,6 +108,7 @@ function Launcher({ route }: { route: string }) {
     request(undefined, '', ctl.signal)
       .then((r) => {
         if (ctl.signal.aborted) return
+        recheck(false)
         disconnect(false)
         if (tries) setError('')
         if (r.lobby) pruneNights(r.lobby.groups)
@@ -115,6 +123,7 @@ function Launcher({ route }: { route: string }) {
       })
       .catch((e) => {
         if (ctl.signal.aborted) return
+        recheck(false)
         const offline = e instanceof Problem && e.code === 'network'
         disconnect(offline)
         setError(problemText(e.message))
@@ -211,63 +220,32 @@ function Launcher({ route }: { route: string }) {
   }
   if (disconnected && (route === 'app' || route === 'start'))
     return <OfflineSchedule retry={() => retry((x) => x + 1)} />
-  if (single === 'database' || single === 'wrong-database' || single === 'unavailable') {
-    return (
-      <Gateway>
-        <div className="label">
-          <LockKeyhole />
-          {tr('Cloudflare setup')}
-        </div>
-        <h1>
-          {single === 'database'
-            ? tr('Connect your database.')
-            : single === 'wrong-database'
-              ? tr('Choose an empty database.')
-              : tr('Check the connection.')}
-        </h1>
-        <p>
-          {single === 'database'
-            ? tr('The app is online. Connect a new D1 database to store this squad’s matches.')
-            : single === 'wrong-database'
-              ? tr(
-                  'This database belongs to another project or a newer version. Nothing was changed. Use a new, empty D1 database for this installation.',
-                )
-              : tr(
-                  'We couldn’t open storage just now. Check the D1 connection and retry before changing anything.',
-                )}
-        </p>
-        <p>
-          {phrase(
-            'In your Pages project, open {0}. Add a D1 database with the variable name {1}, choose the database and save. Deploy the same ZIP again to apply the connection.',
-            <b>{tr('Settings → Bindings')}</b>,
-            <b>DB</b>,
-          )}
-        </p>
-        <a
-          href="https://dash.cloudflare.com/?to=/:account/workers-and-pages"
-          rel="noreferrer"
-          target="_blank"
-          className="btn soft"
-        >
-          {tr('Open Cloudflare')}
-        </a>
-        <button className="btn primary" onClick={() => location.reload()}>
-          {tr('Check connection')}
-        </button>
-      </Gateway>
-    )
-  }
   if (
-    setup &&
+    single === 'database' ||
+    single === 'wrong-database' ||
+    single === 'unavailable' ||
+    single === 'missing'
+  )
+    return (
+      <ServerTrouble
+        status={single}
+        busy={checking}
+        error={error}
+        retry={() => {
+          setError('')
+          recheck(true)
+          retry((x) => x + 1)
+        }}
+      />
+    )
+  if (
     !deep &&
-    (single === 'claimed' || (previewSetup && (checked?.code !== setup || checked.failure)))
-  ) {
-    const reason =
-      single === 'claimed'
-        ? tr('This setup link was already used. Try a device or recovery link.')
-        : checked?.code === setup
-          ? checked.failure
-          : undefined
+    ((single === 'claimed' && (setup || route === 'create')) ||
+      (setup && checked?.code === setup && checked.taken))
+  )
+    return <UsedSetup clear={() => setLink('')} />
+  if (setup && !deep && previewSetup && (checked?.code !== setup || checked.failure)) {
+    const reason = checked?.code === setup ? checked.failure : undefined
     return (
       <Gateway>
         <h1>{tr('Set up a squad')}</h1>
@@ -279,11 +257,9 @@ function Launcher({ route }: { route: string }) {
             <a href="#enter" className="btn primary" onClick={() => setLink('')}>
               {tr('Open your squad')}
             </a>
-            {single !== 'claimed' && (
-              <button className="btn soft" onClick={() => retry((v) => v + 1)}>
-                {tr('Check again')}
-              </button>
-            )}
+            <button className="btn soft" onClick={() => retry((v) => v + 1)}>
+              {tr('Check again')}
+            </button>
           </>
         ) : (
           <p role="status">{tr('Checking…')}</p>
@@ -294,14 +270,11 @@ function Launcher({ route }: { route: string }) {
   if (
     lobby &&
     !deep &&
-    ((setup && single !== 'claimed' && single !== 'missing') ||
-      (route === 'create' && lobby.operator) ||
-      fresh)
+    ((setup && single !== 'claimed') || (route === 'create' && lobby.operator) || fresh)
   ) {
     return (
       <CreateSquad
         initialCode={setup}
-        missing={single === 'missing'}
         check={
           single
             ? async (setup) => {
@@ -405,7 +378,7 @@ function Launcher({ route }: { route: string }) {
               </>
             ) : null}
             {(deep || link) && <button className="btn primary">{tr('Check link')}</button>}
-            {!deep && !link && (lobby.operator || single === 'ready' || single === 'missing') && (
+            {!deep && !link && (lobby.operator || single === 'ready') && (
               <a className="btn primary" href="#create">
                 <Plus />
                 {single ? tr('Set up your squad') : tr('Create a squad')}

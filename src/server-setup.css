@@ -1,0 +1,228 @@
+.server-page .door-story .night-title {
+  font-size: clamp(2.75rem, 13.8vw, 3.625rem);
+  line-height: 0.98;
+  max-width: 8.1em;
+}
+.server-page .court-gap {
+  color: var(--pr-c-chalk);
+  opacity: 0.75;
+}
+.server-page .court-print.inscription {
+  opacity: 0.44;
+}
+.setup-column {
+  display: contents;
+}
+.server-page .setup-code,
+.server-page label[for='install-code'] {
+  min-width: 0;
+}
+.server-page .door-flow {
+  gap: var(--pr-space-3);
+}
+.server-page .setup-code label {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.server-page .setup-code-box {
+  margin-top: 8px;
+}
+.app.server-page .setup-code-box :is(input, textarea) {
+  width: 100%;
+  padding: 14px 54px 14px 15px;
+  margin: 0;
+  min-width: 0;
+  min-height: 56px;
+  border-radius: var(--pr-radius-button);
+  border: 1.5px solid var(--pr-ink-quiet);
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  font: inherit;
+  line-height: 1.42;
+}
+.server-page .setup-code-box button {
+  color: var(--pr-on-panel);
+  right: 6px;
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  border-radius: 50%;
+}
+.server-page .setup-code-box :is(input, textarea):focus-visible {
+  outline: 3px solid var(--pr-ink);
+  outline-offset: 2px;
+}
+.server-page .server-steps,
+.server-page .server-options {
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  border-radius: var(--pr-radius-panel);
+  margin: 0;
+}
+.server-page .server-steps {
+  display: grid;
+  list-style: none;
+  padding: calc(var(--pr-space-3) + var(--pr-space-2));
+  gap: 22px;
+}
+.server-steps li {
+  display: grid;
+  align-items: start;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  line-height: 1.45;
+}
+.server-steps li b {
+  display: block;
+  padding-top: 4px;
+}
+.server-steps li span {
+  background: var(--pr-well);
+  color: var(--pr-on-panel);
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  min-width: 2.25rem;
+  aspect-ratio: 1;
+}
+.server-page .server-options > :is(summary, a) {
+  position: relative;
+  list-style: none;
+  min-height: 60px;
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.4;
+  padding: var(--pr-space-4) var(--pr-space-3);
+  cursor: pointer;
+  font-weight: 800;
+}
+.server-options summary::-webkit-details-marker {
+  display: none;
+}
+.server-options > :is(summary, a) svg:first-child {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--pr-well);
+}
+.server-options > :is(summary, a) svg:last-child {
+  width: 18px;
+}
+.server-options[open] summary svg:last-child {
+  transform: rotate(90deg);
+}
+.server-options > :is(summary, a) small {
+  display: block;
+  font-weight: 500;
+}
+.server-options > a + a {
+  border-top: 1px solid var(--pr-line);
+}
+.server-options > p {
+  margin: 0;
+  line-height: 1.5;
+  padding: 0 18px 18px;
+}
+.server-options > p:has(+ ol) {
+  padding-bottom: 0;
+}
+.server-page
+  :is(.server-steps li p, .server-options small, .door-form .door-note, .door-story .door-note) {
+  color: var(--pr-ink-quiet);
+  font-size: 0.925rem;
+  line-height: 1.45;
+  margin: 4px 0 0;
+}
+.server-page .door-dock {
+  position: static;
+}
+.server-page :is(.setup-code-box button, .server-options > a, .server-options summary):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -4px;
+}
+.server-options > :is(summary, a) {
+  overflow-wrap: anywhere;
+  border-radius: inherit;
+}
+.server-options > a:first-child:not(:only-child),
+.server-options[open] summary {
+  border-radius: var(--pr-radius-panel) var(--pr-radius-panel) 0 0;
+}
+.server-options > a:last-child:not(:only-child) {
+  border-radius: 0 0 var(--pr-radius-panel) var(--pr-radius-panel);
+}
+.server-page .setup-ball {
+  position: absolute;
+  width: 3%;
+  aspect-ratio: 1;
+  left: 30%;
+  bottom: 25%;
+  border-radius: 50%;
+  background: var(--pr-c-lime);
+  box-shadow: 0 3px 3px color-mix(in srgb, var(--pr-c-night) 20%, transparent);
+}
+@media (hover: hover) {
+  .server-page :is(.setup-code-box button, .server-options > a, .server-options summary):hover {
+    background: var(--pr-well);
+  }
+}
+@media (max-width: 699px) {
+  .server-problem:not(.unavailable) .door-court,
+  .server-page .door-flow:has(details[open]) .door-court {
+    display: none;
+  }
+  .server-page .door-flow:has(details[open]) .door-story .night-title {
+    font-size: 2.625rem;
+  }
+  .server-page .door-dock {
+    padding-top: 0;
+  }
+}
+@media (min-width: 700px) {
+  .server-page .door-flow {
+    grid-template-areas: 'story entry' 'plate entry';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    column-gap: clamp(24px, 5vw, 90px);
+    align-items: start;
+    row-gap: 22px;
+  }
+  .server-page .door-story .night-title {
+    font-size: clamp(3rem, 6vw, 5.25rem);
+  }
+  .server-page .door-court {
+    align-self: start;
+  }
+  .server-page .setup-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pr-space-3);
+    min-width: 0;
+    grid-area: entry;
+    align-self: start;
+  }
+  .server-page .slim-note {
+    display: none;
+  }
+  .server-page .door-dock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .server-page .door-flow .door-dock > .btn {
+    min-width: 0;
+  }
+}
+@media (min-width: 1080px) {
+  .server-page .door-flow {
+    padding-top: min(9vh, 6rem);
+    align-content: start;
+  }
+}

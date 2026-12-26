@@ -216,6 +216,12 @@
     transform var(--pr-time-settle) var(--pr-ease-spring),
     background-color var(--pr-time-quick);
 }
+.app .btn.primary:disabled,
+[data-theme] .app[data-moment] :is(.night-panel, .card, .decision, .night-sheet) .btn.primary:disabled {
+  background: var(--pr-raise);
+  color: var(--pr-on-panel-quiet);
+  opacity: 1;
+}
 .app :is(button, .btn):not(:disabled):active {
   transform: scale(0.94);
   transition-duration: var(--pr-time-press);

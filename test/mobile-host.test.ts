@@ -20,6 +20,25 @@ async function call(rt: Runtime, path: string, key = '', value?: object, platfor
   assert.match(res.headers.get('cache-control') || '', /no-store/)
   return { status: res.status, value: (await res.json()) as any }
 }
+test('Private multi-squad hosts still accept older raw setup keys at the create step', async () => {
+  const { rt, db } = make()
+  try {
+    const setup = 'legacy-test-value'.repeat(3)
+    Object.assign(rt, { operator: false, singleInstall: false, setupHash: await digest(setup) })
+    const preview = await call(rt, 'mobile', '', { op: 'verifySetup', setup, link: true })
+    assert.ok(preview.status >= 400)
+    assert.equal(preview.value.error, 'Use a private setup link on this host.')
+    assert.ok(
+      (await call(rt, 'mobile', '', { op: 'create', data: { ...data, setup: 'expired'.repeat(5) } }))
+        .status >= 400,
+    )
+    const created = await call(rt, 'mobile', '', { op: 'create', data: { ...data, setup } })
+    assert.equal(created.status, 201)
+    assert.ok((await call(rt, 'mobile', '', { op: 'create', data: { ...data, setup } })).status >= 400)
+  } finally {
+    db.close()
+  }
+})
 for (const singleInstall of [true, false]) {
   test(
     'A native client respects ' +
@@ -28,7 +47,7 @@ for (const singleInstall of [true, false]) {
     async () => {
       const { rt, db, client } = make()
       try {
-        const code = 'test-token-for-the-operator-only-00000000001'
+        const code = 'test-token-for-the-operator-only-0000000001'
         Object.assign(rt, { operator: false, singleInstall })
         assert.equal((await call(rt, 'config')).value.registration, 'missing')
         rt.setupHash = await digest(code)
@@ -47,9 +66,23 @@ for (const singleInstall of [true, false]) {
           (await call(rt, 'mobile', '', { op: 'create', data: { ...data, setup: 'wrong' } })).status >=
             400,
         )
+        const verify = { op: 'verifySetup', setup: code, link: true }
+        // Unlocking the first form is a read. Neither device may spend the key
+        // until the organiser actually saves a squad.
+        for (const os of ['iOS', 'Android']) {
+          const first = await call(rt, 'mobile', '', verify, os)
+          assert.equal(first.status, 200)
+          assert.deepEqual(first.value, { verified: true })
+          const wrong = await call(rt, 'mobile', '', { ...verify, setup: 'x'.repeat(43) }, os)
+          assert(wrong.status >= 400)
+          assert.equal(wrong.value.device, undefined)
+          assert.equal(wrong.value.verified, undefined)
+        }
+        assert.equal((await call(rt, 'config')).value.registration, 'setup')
         const a = await call(rt, 'mobile', '', { op: 'create', data: { ...data, setup: code } })
         assert.equal(a.status, 201)
         const { device, group } = a.value
+        assert((await call(rt, 'mobile', '', verify)).status >= 400)
         assert.equal((await call(rt, 'config')).value.registration, singleInstall ? 'claimed' : 'setup')
         assert(
           (await call(rt, 'mobile', '', { op: 'create', data: { ...data, setup: code } })).status >= 400,
