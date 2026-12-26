@@ -14,6 +14,7 @@ import { cloud } from './edition'
 import { OfflineSchedule } from './OfflineSchedule'
 import { forgetSchedule, lastSchedule, saveSchedule, scheduleKey } from './offline'
 import { Brand } from './ui.js'
+import { Ended, type EndedAccess } from './Ended'
 import { deepUrl, Problem, request } from './api'
 import { goto, replaceRoute } from './navigation'
 import { readClub } from './history'
@@ -548,7 +549,7 @@ function Live({ id, path }: { id: string; path: string }) {
   const queued = useRef(false)
   const [board, setBoard] = useState<Board>(),
     [waiting, setWait] = useState<Reply['waiting']>(),
-    [bad, denied] = useState(false)
+    [bad, denied] = useState<EndedAccess>()
   const [online, connection] = useState(true),
     [retry, bump] = useState(0),
     [, setTick] = useState(0)
@@ -583,11 +584,21 @@ function Live({ id, path }: { id: string; path: string }) {
   const blocked = useRef(false)
   const [disconnected, disconnect] = useState(!navigator.onLine)
   const networkGeneration = useRef(0)
-  const revoked = useCallback(() => {
-    blocked.current = true
-    forgetSchedule(id)
-    denied(true)
-  }, [id])
+  const revoked = useCallback(
+    (reason: EndedAccess['reason'] = 'ended') => {
+      blocked.current = true
+      const name = ref.current?.group.name
+      ref.current = undefined
+      forgetSchedule(id)
+      setBoard(undefined)
+      setWait(undefined)
+      setRecovery(undefined)
+      denied((previous) =>
+        previous && reason === 'ended' ? previous : { reason, name: name ?? previous?.name },
+      )
+    },
+    [id],
+  )
   useEffect(() => {
     function onStorage(e: StorageEvent) {
       if (e.key !== scheduleKey || !e.oldValue || e.newValue !== null) return
@@ -646,12 +657,13 @@ function Live({ id, path }: { id: string; path: string }) {
     return () => clearInterval(step)
   }, [])
   useEffect(() => {
+    if (bad) return
     let live = true,
       fail = 0,
       next: ReturnType<typeof setTimeout> | undefined
     let ctl = new AbortController()
     async function poll(wait = false) {
-      if (!live || document.hidden) return
+      if (blocked.current || !live || document.hidden) return
       const signal = ctl.signal
       const generation = networkGeneration.current
       try {
@@ -669,7 +681,7 @@ function Live({ id, path }: { id: string; path: string }) {
           },
           profile,
         )
-        if (!live || signal.aborted) return
+        if (blocked.current || !live || signal.aborted) return
         if (
           r.unchanged &&
           ref.current?.group.games.some((m) => m.picked && m.starts <= Date.now() + delta.current)
@@ -690,7 +702,7 @@ function Live({ id, path }: { id: string; path: string }) {
         fail = 0
         if (!signal.aborted && live) next = setTimeout(() => poll(true), r.waiting ? 1850 : 130)
       } catch (e) {
-        if (!live || signal.aborted) return
+        if (blocked.current || !live || signal.aborted) return
         if (e instanceof Problem && e.code === 'access') {
           revoked()
           return
@@ -720,7 +732,7 @@ function Live({ id, path }: { id: string; path: string }) {
       window.removeEventListener('riot:refresh', restart)
       document.removeEventListener('visibilitychange', restart)
     }
-  }, [id, focus, profile, retry, receive, revoked])
+  }, [bad, id, focus, profile, retry, receive, revoked])
   const run: Run = async (body) => {
     try {
       const kind = body.op === 'action' ? (body.action as { type?: string })?.type : undefined
@@ -750,9 +762,13 @@ function Live({ id, path }: { id: string; path: string }) {
         return send()
       })
       if (r.signedOut) {
-        blocked.current = true
-        forgetSchedule(id)
-        goto('app')
+        if (body.op === 'eraseProfile' || body.op === 'delete')
+          revoked(body.op === 'delete' ? 'squad' : 'profile')
+        else {
+          blocked.current = true
+          forgetSchedule(id)
+          goto('app')
+        }
         return r
       }
       // A failed refresh must never turn a successful write into a retry of
@@ -800,22 +816,15 @@ function Live({ id, path }: { id: string; path: string }) {
     }
     if (path === 'rejoin' && (waiting || board)) replaceRoute('s/' + id + (waiting ? '/start' : ''))
   }, [id, path, waiting, board])
-  if (bad)
-    return (
-      <Gateway>
-        <h1>{tr('Access has ended')}</h1>
-        <p>
-          {tr(
-            'This device may have been signed out, or your request was declined or expired. Ask your organiser for a fresh invite or use a device link.',
-          )}
-        </p>
-        <a className="btn primary" href="#app">
-          {tr('Your clubhouses')}
-        </a>
-      </Gateway>
-    )
+  if (bad) return <Ended id={id} exit={bad} />
   if ((disconnected || (!online && !board)) && !waiting)
-    return <OfflineSchedule id={id} retry={() => bump((x) => x + 1)} />
+    return (
+      <OfflineSchedule
+        id={id}
+        signingOut={path === 'account/sign-out' || path === 'settings/sign-out'}
+        retry={() => bump((x) => x + 1)}
+      />
+    )
   if (!board && !waiting && !loading)
     return <Launch key={retry} id={id} retry={() => bump((x) => x + 1)} />
   if (!board && waiting && path === 'first/taste')

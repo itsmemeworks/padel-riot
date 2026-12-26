@@ -7,7 +7,7 @@ import { standalone } from './edition'
 import { NightSheet } from './NightSheet'
 import { NightCourt } from './NightCourt'
 import { tr } from './language'
-import { Share } from './ui'
+import { PrivateCopy } from './PrivateCopy'
 import { deepUrl } from './api'
 import { alertSupport, browserSubscription } from './browserAlerts'
 import { alreadyAdded, requestInstall } from './installPrompt'
@@ -298,7 +298,7 @@ function SafariSteps({ create, quick = false }: { create: boolean; quick?: boole
       </p>
       {create &&
         (usable && link ? (
-          <Share copy text={deepUrl(g.id, link.kind, link.value)} label={tr('Copy link')} />
+          <PrivateCopy text={deepUrl(g.id, link.kind, link.value)} label={tr('Copy link')} />
         ) : (
           <button
             type="button"

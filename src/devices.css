@@ -1,0 +1,121 @@
+.app .here-chip {
+  display: inline-flex;
+  border-radius: var(--pr-radius-control);
+  padding: var(--pr-space-1) var(--pr-space-2);
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+  font-weight: 700;
+}
+.app .checked-device,
+.app .device-steps li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--pr-space-3);
+  padding: var(--pr-space-3) var(--pr-space-4);
+  color: var(--pr-on-panel);
+  overflow-wrap: anywhere;
+}
+.app .checked-device + .checked-device,
+.app .device-steps li + li {
+  border-top: 1px solid var(--pr-line);
+}
+.app .checked-device > div {
+  flex: 1 1 7rem;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.app .checked-device small,
+.app .device-time small {
+  color: var(--pr-on-panel-quiet);
+}
+.app .checked-device p {
+  flex: 1 0 100%;
+  color: var(--pr-bad);
+}
+.app .device-steps,
+.app .device-uses {
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+.app .device-steps li {
+  flex-wrap: nowrap;
+  font-weight: 700;
+}
+.app .device-steps b {
+  font-size: 2.5rem;
+  line-height: 1.2;
+  color: var(--pr-on-panel);
+}
+.app .device-uses {
+  display: grid;
+  gap: var(--pr-space-3);
+  padding: var(--pr-space-4);
+}
+.app .device-uses li,
+.app .access-tip {
+  display: flex;
+  gap: var(--pr-space-3);
+  align-items: baseline;
+}
+.app .device-uses li:before {
+  content: '';
+  flex: 0 0 0.4rem;
+  height: 0.4rem;
+  align-self: flex-start;
+  margin-top: 0.5em;
+  background: currentColor;
+  border-radius: 50%;
+}
+.app .device-time {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: var(--pr-space-5);
+  gap: var(--pr-space-2);
+}
+.app .device-time .night-title {
+  font-size: clamp(2.75rem, 15vw, 5rem);
+  line-height: 1.2;
+  color: var(--pr-on-panel);
+  font-variant-numeric: tabular-nums;
+}
+.app .access-tip {
+  background: var(--pr-well);
+  color: var(--pr-ink);
+  font-size: var(--type-detail);
+  align-items: flex-start;
+  padding: var(--pr-space-4);
+  border-radius: var(--pr-radius-panel);
+}
+.app .access-tip svg {
+  flex-shrink: 0;
+}
+.app .access-tip button {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.app .delete-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--pr-space-3);
+}
+.app .delete-lists .device-uses li:before {
+  display: none;
+}
+.app .delete-lists svg {
+  align-self: flex-start;
+  margin-top: 0.18em;
+  flex-shrink: 0;
+  width: 1.18em;
+  height: 1.18em;
+  color: var(--pr-good);
+}
+.app .delete-lists .risk svg {
+  color: var(--pr-bad);
+}

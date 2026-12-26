@@ -7,7 +7,15 @@ import { city, clockLabel, pretty, timeLabel } from './display'
 import { lastSchedule, scheduleKey } from './offline'
 import './offline.css'
 
-export function OfflineSchedule({ id, retry }: { id?: string; retry: () => void }) {
+export function OfflineSchedule({
+  id,
+  retry,
+  signingOut = false,
+}: {
+  id?: string
+  retry: () => void
+  signingOut?: boolean
+}) {
   const dark = useTheme()
   const [, refresh] = useState(0)
   useEffect(() => {
@@ -35,6 +43,11 @@ export function OfflineSchedule({ id, retry }: { id?: string; retry: () => void 
           </span>
           {saved && <span>{tr('Last updated {0}', clockLabel(saved.updated, localClock))}</span>}
         </div>
+        {signingOut && (
+          <p role="alert">
+            {tr('This device is still signed in on the server. Check your signal and try again.')}
+          </p>
+        )}
         {saved && <h1>{saved.squad}</h1>}
         {saved?.games.length ? (
           <div className="offline-fixtures">

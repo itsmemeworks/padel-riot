@@ -287,6 +287,7 @@ export function WayBack() {
   const label = name(g, me)
   const leave = () => {
     forgetKey?.()
+    if (path === 'account/recovery') return
     if (path === 'save-link') back()
     else if (path === 'welcome') go('kickoff')
     else go()

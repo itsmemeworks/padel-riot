@@ -27,6 +27,7 @@ test('the court and both teams survive an offline reload without alerts, and dis
         })
     })
     await s.via(0, 'match/' + game)
+    await page.getByRole('button', { name: 'Just tell me' }).click()
     await expect(page.getByText(/Harbour/).first()).toBeVisible()
     await expect
       .poll(() =>
@@ -58,9 +59,9 @@ test('the court and both teams survive an offline reload without alerts, and dis
       'West',
       'Harbour',
       'Maya',
-      'Mate 1',
-      'Mate 2',
-      'Mate 3',
+      'Finn',
+      'Jay',
+      'Zoe',
       'Last updated',
     ])
       await expect(schedule).toContainText(word)
@@ -79,10 +80,7 @@ test('the court and both teams survive an offline reload without alerts, and dis
     await expect(schedule).toHaveCount(0)
     await page.goto(s.paths + 'devices')
     await page.getByRole('button', { name: 'Sign out here', exact: true }).click()
-    await page
-      .getByRole('alertdialog', { name: 'Sign out here' })
-      .getByRole('button', { name: 'Sign out here', exact: true })
-      .click()
+    await page.getByRole('button', { name: 'Sign out anyway', exact: true }).click()
     await expect.poll(() => page.evaluate(() => localStorage.getItem('riot:offline'))).toBeNull()
     await context.setOffline(true)
     await page.reload()

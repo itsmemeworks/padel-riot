@@ -82,7 +82,6 @@ import { Cups } from './Cups'
 import { currentCup, cupGames, cupLength } from '../shared/rotation'
 import { liveEntry, standalone } from './edition'
 import { HostUpdate } from './HostUpdate'
-import { Devices } from './Devices'
 import { Arrival } from './Arrival'
 import { ReplyStep } from './AfterReply'
 import { Welcome } from './Welcome'
@@ -455,6 +454,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (!id && !g.games.some((m) => confirmed(m, board.now))) return <FirstSquad />
       return <Squad />
     case 'account':
+    case 'devices':
     case 'settings':
       return <Account />
     case 'style':
@@ -466,8 +466,6 @@ function Content({ archive }: { archive: ArchiveSearch }) {
     case 'invite':
       if (admin) return <InviteGate />
       break
-    case 'devices':
-      return <Devices />
     case 'alerts':
       return <Alerts />
     case 'inbox':
@@ -503,7 +501,7 @@ function ClubPage() {
   if (!profile && source !== path) setSource(path)
   const keepSource =
     profile &&
-    /^(cups|book|rematch|edit|history|settings|account|admin|stats|find|style|wrapped|achievements|ask|poll|matches|match|chat|receipts|squad)(\/|$)/.test(
+    /^(cups|book|rematch|edit|history|devices|settings|account|admin|stats|find|style|wrapped|achievements|ask|poll|matches|match|chat|receipts|squad)(\/|$)/.test(
       source,
     )
   const primary = keepSource ? source : path
@@ -699,7 +697,9 @@ export default function Club(props: ClubProps) {
       (section === 'settings' || section === 'account') && cup
         ? ['photo', 'phrases'].includes(cup)
           ? 'account/profile'
-          : 'account'
+          : cup === 'device-add'
+            ? 'account/devices'
+            : 'account'
         : section === 'squad' && cup
           ? 'squad'
           : section === 'wrapped' && cup

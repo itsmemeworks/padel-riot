@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import {
+  Check,
+  X,
   ArrowUpRight,
   Globe,
   Bell,
@@ -40,6 +42,7 @@ import { YourCard, cardColour } from './YourCard'
 import { Appearance, LanguageList, SoundPage, useAppearance } from './DevicePrefs'
 import { version } from '../shared/release'
 const TrySquad = lazy(() => import('./TrySquad'))
+import { Devices, AddDevice, Recovery, SignOut } from './Devices'
 import './account.css'
 
 type ServiceOptions = {
@@ -54,9 +57,9 @@ export function AccountRoot(options: ServiceOptions) {
   const p = player(g, me)!
   const lang = useLanguage()
   const mode = useAppearance()
-  const page = path.split('/')[1]
+  const page = path === 'devices' ? 'devices' : path.split('/')[1]
   const profile = !page || page === 'profile' || page === 'phrases' || page === 'photo'
-  const focus = profile ? 'profile' : page
+  const focus = profile ? 'profile' : page === 'device-add' ? 'devices' : page
   const top = (
     <button
       type="button"
@@ -97,14 +100,14 @@ export function AccountRoot(options: ServiceOptions) {
           key: 'devices',
           label: tr('Signed-in devices'),
           Icon: Smartphone,
-          to: 'devices',
+          to: 'account/devices',
           value: demo ? 1 : board.devices.length,
         },
         !demo && {
           key: 'recovery',
           label: tr('A way back in'),
           Icon: KeyRound,
-          to: 'devices',
+          to: 'account/recovery',
           value: saved ? tr('Saved') : tr('Not saved'),
         },
       ],
@@ -180,8 +183,8 @@ export function AccountRoot(options: ServiceOptions) {
       title: tr('Leaving'),
       items: [
         demo
-          ? { key: 'exit', label: tr('End the demo'), Icon: LogOut, href: liveEntry }
-          : { key: 'sign-out', label: tr('Sign out here'), Icon: LogOut, to: 'devices' },
+          ? { key: 'exit', label: tr('End the demo'), Icon: LogOut, to: 'account/sign-out' }
+          : { key: 'sign-out', label: tr('Sign out here'), Icon: LogOut, to: 'account/sign-out' },
         !demo && {
           key: 'delete',
           risk: true,
@@ -194,6 +197,14 @@ export function AccountRoot(options: ServiceOptions) {
   ]
   function show() {
     switch (page) {
+      case 'devices':
+        return <Devices />
+      case 'device-add':
+        return demo ? <Devices /> : <AddDevice />
+      case 'recovery':
+        return demo ? <Devices /> : <Recovery />
+      case 'sign-out':
+        return <SignOut />
       case 'look':
         return <Appearance />
       case 'language':
@@ -307,62 +318,118 @@ function Host() {
   )
 }
 
+export function DeleteLists({ remove, keep }: { remove: string[]; keep: string[] }) {
+  return (
+    <div className="delete-lists">
+      {[remove, keep].map((lines, index) => {
+        const Mark = index ? Check : X
+        return (
+          <section className="settings-block" key={index}>
+            <h2>{index ? tr('What stays') : tr('What goes')}</h2>
+            <ul className={'settings-box device-uses' + (index ? '' : ' risk')}>
+              {lines.map((text, i) => (
+                <li key={i}>
+                  <Mark aria-hidden />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      })}
+    </div>
+  )
+}
 function DeleteMe() {
-  const { decide, admin, demo, g, me, busy, send, go, status } = useClub()
+  const { decide, admin, demo, g, me, busy, send, go, back, status } = useClub()
+  const [failed, fail] = useState(false)
   const [confirm, set] = useState('')
   const p = player(g, me)!
+  if (demo) return <SignOut />
+  if (admin)
+    return (
+      <section className="setting-series">
+        <SettingTitle label={tr('Hand over the squad first')}>
+          {tr('Hand over the squad before deleting your profile.')}
+        </SettingTitle>
+        <SettingsFoot>
+          <button className="btn primary" onClick={() => go('admin/handover')}>
+            {tr('Choose who takes over')}
+          </button>
+          <button className="btn soft" onClick={() => go('admin/delete')}>
+            {tr('Delete the whole squad instead')}
+          </button>
+        </SettingsFoot>
+      </section>
+    )
+  async function erase() {
+    if (
+      confirm !== p.name ||
+      !(await decide(
+        tr('Delete my profile'),
+        tr(
+          'Delete {0} from {1}? This happens now, on every device, and can’t be undone.',
+          p.name,
+          g.name,
+        ),
+        true,
+        tr('Keep my profile'),
+      ))
+    )
+      return
+    if (!(await send({ op: 'eraseProfile', confirm }))) fail(true)
+  }
   return (
     <section className="setting-series">
-      <SettingTitle label={tr('Delete your profile')} />
-      {demo ? (
-        <a className="btn soft" href={liveEntry}>
-          {tr('End the demo')}
-        </a>
-      ) : admin ? (
-        <>
-          <p>{tr('Hand over the squad before deleting your profile.')}</p>
-          <button className="btn primary" onClick={() => go('admin/handover')}>
-            {tr('Hand over the squad')}
+      <SettingTitle label={tr('Delete your profile')}>
+        {phrase('From {0}, for good. It can’t be brought back.', g.name)}
+      </SettingTitle>
+      <DeleteLists
+        remove={[
+          tr('Your name, photo and phrases'),
+          tr('Every message you’ve written here'),
+          tr('Your predictions and points'),
+          tr('Your way in, on every device'),
+        ]}
+        keep={[
+          tr('Past results stay under “Former player”.'),
+          tr('The draws you were in'),
+          tr('Your profile in any other squad'),
+        ]}
+      />
+      {cloud && (
+        <p>
+          {tr('This doesn’t cancel a pass. Do that where you bought it.')}{' '}
+          <button className="plain" onClick={() => go('account/pass')}>
+            {tr('Your pass')}
           </button>
-        </>
-      ) : (
-        <>
-          <p>
-            {tr(
-              'This removes your profile, photo, messages and access on every device for this squad. Past results stay under “Former player”.',
-            )}
-          </p>
-          {cloud && <p>{tr('Deleting your profile doesn’t cancel your pass.')}</p>}
-          <label className="door-field">
-            <b>{phrase('Type “{0}” to confirm', p.name)}</b>
-            <input
-              autoComplete="off"
-              value={confirm}
-              onChange={(e) => set(e.target.value)}
-              spellCheck={false}
-              autoCapitalize="off"
-            />
-          </label>
-          <SettingsFoot>
-            <button
-              className="btn negative"
-              disabled={busy || confirm !== p.name || status === 'offline'}
-              onClick={async () => {
-                if (
-                  await decide(
-                    tr('Delete your profile'),
-                    tr('Permanently delete your profile from {0}?', g.name),
-                    true,
-                  )
-                )
-                  void send({ op: 'eraseProfile', confirm })
-              }}
-            >
-              {tr('Delete your profile')}
-            </button>
-          </SettingsFoot>
-        </>
+        </p>
       )}
+      <label className="door-field">
+        <b>{phrase('Type your name to confirm: {0}', p.name)}</b>
+        <input
+          autoComplete="off"
+          value={confirm}
+          onChange={(e) => set(e.target.value)}
+          spellCheck={false}
+          autoCapitalize="off"
+        />
+      </label>
+      {failed && (
+        <p role="alert">{tr('Your profile hasn’t been deleted. Check your signal and try again.')}</p>
+      )}
+      <SettingsFoot>
+        <button
+          className="btn negative"
+          disabled={busy || confirm !== p.name || status === 'offline'}
+          onClick={erase}
+        >
+          {busy ? tr('Deleting…') : tr('Delete my profile')}
+        </button>
+        <button className="btn soft" onClick={back}>
+          {tr('Keep my profile')}
+        </button>
+      </SettingsFoot>
     </section>
   )
 }
