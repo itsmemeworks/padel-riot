@@ -57,7 +57,13 @@ test('a waiting screen names only the squad and organiser, with personal choices
     assert.equal(p.alias, 'Vamos')
     assert.equal(p.photo, picture)
     assert.ok(p.chosePhoto)
-    assert.equal((await admin.get()).board!.space?.photoBytes, picture.length)
+    assert.equal((await admin.get()).board!.space, undefined)
+    const usage = db
+      .prepare(
+        "SELECT json_extract(body, '$.archive.space.photoBytes') AS bytes FROM riot_groups WHERE id=?",
+      )
+      .get(group)
+    assert.equal(usage!.bytes, picture.length)
     await writes(avatar, 400)
   } finally {
     db.close()

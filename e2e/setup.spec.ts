@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { backup, privateCopy, sandboxClipboard, clipboard } from './entry'
 import { randomBytes } from 'node:crypto'
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
@@ -29,21 +30,23 @@ test('an organiser rehearses every step with long names, optional settings and n
     document.addEventListener(
       'click',
       () => {
-        document.body.dataset.visibleForm = document.querySelector('form.setup-fields')
-          ? 'wizard'
-          : 'admin'
+        document.body.dataset.visibleForm = document.querySelector('form.door-flow') ? 'wizard' : 'admin'
       },
       { once: true },
     )
   })
   await open.click()
   expect(await page.locator('body').getAttribute('data-visible-form')).toBe('wizard')
-  await expect(page.getByRole('heading', { name: 'Name your squad.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /What do you lot|Now that’s a club/ })).toBeVisible()
   const name = page.getByLabel('Squad name')
-  const nickname = page.getByLabel('Your nickname')
+  const nickname = page.locator('.two-names input').first()
   await name.fill('W'.repeat(42))
   await nickname.fill('A'.repeat(22))
   await expect(name).toHaveValue('W'.repeat(42))
+  await expect(nickname).toHaveValue('A'.repeat(22))
+  await expect(page.locator('.two-names input').last()).toHaveValue('')
+  await page.locator('.two-names input').last().fill('AAAAAA')
+  await expect(page.locator('.two-names input').last()).toHaveValue('AAAAAA')
   await fits(page)
   await press(page, 'Preview squad')
   await fits(page)
@@ -83,7 +86,7 @@ test('an organiser rehearses every step with long names, optional settings and n
   await page.waitForTimeout(400)
   await fits(page)
   await page.getByRole('link', { name: 'Try a booking' }).click()
-  await expect(page.getByLabel('Playtomic share')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Type it in/ })).toBeVisible()
   expect(live).toEqual([])
 })
 
@@ -151,7 +154,10 @@ test('self-hosting keeps the code local and offers a rehearsal and alternative i
   await fits(page)
   await page.getByRole('link', { name: 'Try organiser setup first' }).click()
   await expect(page.getByText('Practice run', { exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Exit', exact: true })).toHaveAttribute('href', '#install')
+  await expect(page.getByRole('link', { name: 'Back · Start a squad', exact: true })).toHaveAttribute(
+    'href',
+    '#install',
+  )
   await page.evaluate(() => {
     document.documentElement.dataset.riotKit = 'on'
     location.hash = '#install'
@@ -226,7 +232,9 @@ test('fresh Cloudflare installation, recovery after refresh, first booking and p
         { timeout: 22000 },
       )
       .toBe(true)
+    await sandboxClipboard(page)
     await page.goto(root)
+    await page.getByRole('link', { name: 'Set up the first squad' }).click()
     await expect(page.getByRole('heading', { name: 'Unlock your clubhouse.' })).toBeVisible()
     await page.getByLabel('Setup code', { exact: true }).fill('wrong')
     await press(page, 'Unlock setup')
@@ -242,25 +250,34 @@ test('fresh Cloudflare installation, recovery after refresh, first booking and p
     ).toBe(true)
     await entry.press('Enter')
     await page.getByLabel('Squad name').fill('Extra time')
-    await page.getByLabel('Your nickname').fill('Rae')
-    await press(page, 'Create squad')
-    await expect(page.getByText('Save your private link.')).toBeVisible()
-    await expect(page).toHaveURL(/\/welcome$/)
+    await page.locator('.two-names input').first().fill('Rae')
+    await press(page, 'Start the squad')
+    await expect(page).toHaveURL(/\/first\/mates$/)
     expect(
       await page.evaluate(() => JSON.stringify([localStorage, sessionStorage, location.href])),
     ).not.toContain(setup)
+    const path = root + '/#s/' + new URL(page.url()).hash.split('/')[1]
+    await page.goto(path + '/kickoff')
+    await backup(page).click()
+    await expect(privateCopy(page)).toBeVisible()
     await page.reload()
-    await expect(page.getByText('Did you save it?')).toBeVisible()
-    await press(page, 'Replace recovery link')
-    await expect(page.getByRole('button', { name: 'Copy recovery link' })).toBeVisible()
-    await press(page, 'Remind me on Home')
-    await press(page, 'Create invite')
-    const invite = await page.getByLabel('Invite link').inputValue()
-    expect(invite).toContain('/#join/')
-    expect(invite).not.toContain(setup)
-    await page.getByText('Finish setting up', { exact: true }).click()
-    await page.getByLabel('Squad size').selectOption('5')
-    await page.getByLabel('Usual venue').fill('Riverside')
+    await expect(page.getByText('That link only shows once')).toBeVisible()
+    await press(page, 'Make a new link')
+    await privateCopy(page).click()
+    const restored = await clipboard(page)
+    expect(restored.includes('#recover/') && !restored.includes(setup)).toBe(true)
+    await press(page, 'I’ve saved it')
+    await press(page, 'Done')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.goto(path + '/invite')
+    await press(page, 'Make an invite')
+    await press(page, 'Copy link')
+    const invite = await clipboard(page)
+    expect(invite.includes('#join/') && !invite.includes(setup)).toBe(true)
+    await page.goto(path + '/kickoff')
+    await page.getByRole('button', { name: /Where do you play/ }).click()
+    await page.getByLabel('Player limit').selectOption('5')
+    await page.getByLabel('Where do you usually play?').fill('Riverside')
     const counts = page.getByRole('switch', { name: /Share usage counts/ })
     await expect(counts).toHaveAttribute('aria-checked', 'false')
     await counts.click()
@@ -268,23 +285,26 @@ test('fresh Cloudflare installation, recovery after refresh, first booking and p
     await fits(page)
     await counts.click()
     await expect(counts).toHaveAttribute('aria-checked', 'false')
-    await press(page, 'Save settings')
-    await expect(page.getByText('Squad settings saved').first()).toBeVisible()
-    await page.getByRole('link', { name: 'Add first match' }).click()
-    await expect(page.getByLabel('Venue', { exact: true })).toHaveValue('Riverside')
+    await press(page, 'Save the house rules')
+    await expect(page).toHaveURL(path)
+    await page.goto(path + '/book')
+    await page.getByRole('button', { name: /Type it in/ }).click()
+    await expect(page.locator('.when-place')).toContainText('Riverside')
     await page.goto(root)
-    await expect(page.getByRole('button', { name: 'Add match', exact: true })).toBeVisible()
+    await expect(page.locator('.squad-mark[title="Extra time"]').first()).toBeAttached()
     const guest = await browser.newPage()
     guest.setDefaultTimeout(9500)
     try {
       await guest.goto(root)
-      await expect(guest.getByText(/Your clubhouse is ready/)).toBeVisible()
+      await expect(guest.getByRole('heading', { name: 'This court’s taken.' })).toBeVisible()
       await expect(guest.getByText('Extra time', { exact: true })).toHaveCount(0)
       await expect(guest.getByRole('button', { name: 'Unlock setup' })).toHaveCount(0)
       await guest.goto(invite)
-      await guest.getByLabel('What do they call you?').fill('Kim')
-      await press(guest, 'Join Extra time')
-      await expect(guest.locator('.join-check-code')).toBeVisible()
+      await expect(guest.getByRole('heading', { name: 'Rae wants you in.' })).toBeVisible()
+      await guest.locator('input[autocomplete=name]').fill('Kim')
+      await press(guest, 'Ask to join')
+      await expect(guest.getByText('You’ve got a check number for that')).toBeVisible()
+      await expect(guest.locator('.big-code')).toBeHidden()
     } finally {
       await guest.close()
     }
@@ -306,7 +326,7 @@ test('opening private links in an existing tab keeps the correct screen and clea
   for (const [type, heading] of [
     ['device', 'Link this device'],
     ['recover', 'Recover access'],
-    ['setup', 'Name your squad.'],
+    ['setup', 'What do you lot call yourselves?'],
   ]) {
     await page.goto('/#' + type + '/' + (type === 'setup' ? '' : group + '/') + key)
     await expect(page.getByRole('heading', { name: heading })).toBeVisible()
@@ -332,7 +352,7 @@ test('a join fragment survives reload without being stored or sent to the server
   await page.addInitScript(() => {
     function observe() {
       if (document.querySelector('.lead')) document.documentElement.dataset.marketing = 'shown'
-      if (document.querySelector('.app-loader, .entry-card')) {
+      if (document.querySelector('.app-loader, .entry-card, .join-check')) {
         document.documentElement.dataset.privateEntry =
           location.hash === '#access' ? 'masked' : 'visible'
         return
@@ -342,12 +362,12 @@ test('a join fragment survives reload without being stored or sent to the server
     requestAnimationFrame(observe)
   })
   await page.goto(path)
-  await expect(page.getByRole('heading', { name: 'Join the squad' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'This invite’s run out.' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-private-entry', 'visible')
   await expect(page.locator('html')).not.toHaveAttribute('data-marketing', 'shown')
   expect(leaked).toBe(false)
   await page.reload()
-  await expect(page.getByRole('alert')).toContainText('Ask for a new link.')
+  await expect(page.getByRole('button', { name: 'Ask for a new link' })).toBeVisible()
   expect(page.url()).toContain(key)
   expect(leaked).toBe(false)
   expect(

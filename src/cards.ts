@@ -28,7 +28,12 @@ const white = paint.white
 const ink = paint.shareInk
 export type Face = Pick<Player, 'name' | 'photo' | 'avatar' | 'colour'> & { number?: number }
 export function face(p?: Player): Face {
-  return { name: p?.name || tr('Former player'), photo: p?.photo, avatar: p?.avatar, colour: p?.colour }
+  return {
+    name: p?.courtName || p?.name || tr('Former player'),
+    photo: p?.photo,
+    avatar: p?.avatar,
+    colour: p?.colour,
+  }
 }
 function picture(src: string) {
   return new Promise<HTMLImageElement | undefined>((resolve) => {
@@ -81,7 +86,7 @@ export async function portraits(faces: Face[]) {
             2 * r,
           )
         } else {
-          pen.fillStyle = avatarTint(p.number ? p.number - 1 : p.colour)
+          pen.fillStyle = avatarTint(p.colour ?? (p.number ? p.number - 1 : undefined))
           pen.fillRect(x - r, y - r, 2 * r, 2 * r)
           fit(
             pen,

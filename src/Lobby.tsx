@@ -1,17 +1,20 @@
+import { Launch, FirstOpen, EnterLink } from './Opening'
+import { homeGame } from './stage'
+import { useWidth } from './useWidth'
 import { ThemeSwitch, useTheme } from './Theme'
 import { stepView } from './Plan'
 import { problemText, locale, LanguagePicker, tr, phrase } from './language'
 import { lazy, useEffect, useState, useRef, useCallback, type FormEvent, type ReactNode } from 'react'
-import { KeyRound, LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-react'
+import { LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-react'
 import { type Board } from './display.js'
 import { type Lobby, type Reply, parseSecret, recoveryProof } from '../shared/protocol.js'
-import { CreateSquad, RecoveryStep } from './Setup'
-import { Waiting } from './Waiting'
+import { CreateSquad } from './Setup'
+import { Waiting, WaitingNight } from './Waiting'
 import { cloud } from './edition'
 import { OfflineSchedule } from './OfflineSchedule'
 import { forgetSchedule, lastSchedule, saveSchedule, scheduleKey } from './offline'
-import { active, name } from './display.js'
-import { Brand, Share } from './ui.js'
+import { Brand } from './ui.js'
+import { Ended, type EndedAccess } from './Ended'
 import { deepUrl, Problem, request } from './api'
 import { goto, replaceRoute } from './navigation'
 import { readClub } from './history'
@@ -41,7 +44,9 @@ export function Gateway({ children }: { children: ReactNode }) {
     </main>
   )
 }
-let sensitive: { id: string; url: string; reminder?: string } | undefined
+let sensitive:
+  | { id: string; url: string; reminder?: string; creating?: boolean; restored?: boolean }
+  | undefined
 function Launcher({ route }: { route: string }) {
   const [lobby, setLobby] = useState<Lobby>(),
     [link, setLink] = useState(
@@ -189,6 +194,7 @@ function Launcher({ route }: { route: string }) {
         if (r.token)
           sensitive = {
             id: deep.group,
+            restored: true,
             reminder: r.token.reminder,
             url: deepUrl(deep.group, 'recovery', r.token.value),
           }
@@ -206,6 +212,55 @@ function Launcher({ route }: { route: string }) {
     } finally {
       setBusy(false)
     }
+  }
+  if (
+    !deep &&
+    !setup &&
+    (route === 'app' || route === 'start' || route === 'create' || route === 'enter')
+  ) {
+    if (!lobby && disconnected && route === 'start' && !lastSchedule())
+      return (
+        <FirstOpen
+          offline
+          retry={() => {
+            disconnect(false)
+            setError('')
+            retry((x) => x + 1)
+          }}
+        />
+      )
+    if (!lobby && (!disconnected || route === 'create' || route === 'enter'))
+      return (
+        <Launch
+          key={tries}
+          failed={!!error}
+          retry={() => {
+            setError('')
+            retry((x) => x + 1)
+          }}
+        />
+      )
+    if (route === 'enter') return <EnterLink open={setLink} previous={!!lobby?.groups.length} />
+    if (
+      lobby &&
+      !lobby.groups.length &&
+      route === 'start' &&
+      (!single || single === 'claimed' || single === 'ready')
+    )
+      return (
+        <FirstOpen
+          host={
+            single === 'ready'
+              ? 'fresh'
+              : single === 'claimed'
+                ? 'claimed'
+                : !lobby.operator
+                  ? 'claimed'
+                  : undefined
+          }
+          retry={() => retry((x) => x + 1)}
+        />
+      )
   }
   if (disconnected && (route === 'app' || route === 'start'))
     return <OfflineSchedule retry={() => retry((x) => x + 1)} />
@@ -311,8 +366,13 @@ function Launcher({ route }: { route: string }) {
         onCreate={async (club, code) => {
           const r = await request({ op: 'create', data: { ...club, setup: code } })
           const id = r.board!.group.id
-          sensitive = { id, reminder: r.token!.reminder, url: deepUrl(id, 'recovery', r.token!.value) }
-          replaceRoute('s/' + id + '/welcome')
+          sensitive = {
+            id,
+            creating: true,
+            reminder: r.token!.reminder,
+            url: deepUrl(id, 'recovery', r.token!.value),
+          }
+          replaceRoute('s/' + id + '/first/mates')
         }}
       />
     )
@@ -486,23 +546,36 @@ function Launcher({ route }: { route: string }) {
 }
 function Live({ id, path }: { id: string; path: string }) {
   const [returning] = useState(path === 'rejoin')
+  const queued = useRef(false)
   const [board, setBoard] = useState<Board>(),
     [waiting, setWait] = useState<Reply['waiting']>(),
-    [bad, denied] = useState(false)
+    [bad, denied] = useState<EndedAccess>()
   const [online, connection] = useState(true),
     [retry, bump] = useState(0),
     [, setTick] = useState(0)
   const [recovery, setRecovery] = useState(() => (sensitive?.id === id ? sensitive : undefined))
+  const leaveKey = useCallback(() => setRecovery(undefined), [])
+  const keyOpen = useRef(false)
+  useEffect(() => {
+    const open = path === 'save-link' || (!!recovery && !recovery.creating)
+    if (keyOpen.current && !open) setRecovery(undefined)
+    keyOpen.current = open
+  }, [path, recovery])
   const ref = useRef<Board | undefined>(undefined),
     delta = useRef(0)
   // Opening a profile from a fixture keeps the underlying match and any unsent draft
   // available. A direct profile link never requests a match.
+  const wide = useWidth(1180)
   const focus =
-    path === 'wrapped'
-      ? 'wrapped'
-      : path.startsWith('player/')
-        ? board?.detail
-        : /^(?:match|chat|receipts|edit)\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
+    !path && wide && board?.group.settings.chat
+      ? homeGame(board.group, board.me, board.now)?.id
+      : path === 'wrapped'
+        ? 'wrapped'
+        : path.startsWith('player/')
+          ? board?.detail
+          : /^(?:match|chat|receipts|edit|admin\/reports|organiser\/reports)\/([a-f0-9-]{36})(?:\/|$)/.exec(
+              path,
+            )?.[1]
   const profile = /^player\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
   const currentProfile = useRef(profile)
   currentProfile.current = profile
@@ -513,11 +586,34 @@ function Live({ id, path }: { id: string; path: string }) {
   const blocked = useRef(false)
   const [disconnected, disconnect] = useState(!navigator.onLine)
   const networkGeneration = useRef(0)
-  const revoked = useCallback(() => {
-    blocked.current = true
-    forgetSchedule(id)
-    denied(true)
-  }, [id])
+  // A transport failure may happen after a successful write. Invalidate
+  // in-flight polls and allow another action only after a fresh read.
+  const checkingWrite = useRef(false)
+  const [networkNote, note] = useState('')
+  const [serverTrouble, trouble] = useState(false)
+  function readAfterWrite(message: string) {
+    networkGeneration.current++
+    checkingWrite.current = true
+    refreshAll.current = true
+    connection(false)
+    note(message)
+    bump((n) => n + 1)
+  }
+  const revoked = useCallback(
+    (reason: EndedAccess['reason'] = 'ended') => {
+      blocked.current = true
+      const name = ref.current?.group.name
+      ref.current = undefined
+      forgetSchedule(id)
+      setBoard(undefined)
+      setWait(undefined)
+      setRecovery(undefined)
+      denied((previous) =>
+        previous && reason === 'ended' ? previous : { reason, name: name ?? previous?.name },
+      )
+    },
+    [id],
+  )
   useEffect(() => {
     function onStorage(e: StorageEvent) {
       if (e.key !== scheduleKey || !e.oldValue || e.newValue !== null) return
@@ -529,6 +625,7 @@ function Live({ id, path }: { id: string; path: string }) {
     }
     function lost() {
       networkGeneration.current++
+      connection(false)
       disconnect(true)
     }
     window.addEventListener('offline', lost)
@@ -543,7 +640,13 @@ function Live({ id, path }: { id: string; path: string }) {
       if (blocked.current) return
       // A long poll may complete after going offline. Keep any newer fixture
       // data, but only a request made after the loss can restore controls.
-      if (generation === networkGeneration.current) {
+      if (
+        generation === networkGeneration.current &&
+        (!checkingWrite.current || (r.board && r.board.detail === currentFocus.current) || r.waiting)
+      ) {
+        checkingWrite.current = false
+        note('')
+        trouble(false)
         disconnect(false)
         connection(true)
       }
@@ -564,6 +667,7 @@ function Live({ id, path }: { id: string; path: string }) {
         setWait(undefined)
       } else if (!ref.current && r.waiting) {
         forgetSchedule(id)
+        queued.current = true
         setWait(r.waiting)
       }
     },
@@ -575,12 +679,13 @@ function Live({ id, path }: { id: string; path: string }) {
     return () => clearInterval(step)
   }, [])
   useEffect(() => {
+    if (bad) return
     let live = true,
       fail = 0,
       next: ReturnType<typeof setTimeout> | undefined
     let ctl = new AbortController()
     async function poll(wait = false) {
-      if (!live || document.hidden) return
+      if (blocked.current || !live || document.hidden) return
       const signal = ctl.signal
       const generation = networkGeneration.current
       try {
@@ -598,7 +703,7 @@ function Live({ id, path }: { id: string; path: string }) {
           },
           profile,
         )
-        if (!live || signal.aborted) return
+        if (blocked.current || !live || signal.aborted) return
         if (
           r.unchanged &&
           ref.current?.group.games.some((m) => m.picked && m.starts <= Date.now() + delta.current)
@@ -619,11 +724,12 @@ function Live({ id, path }: { id: string; path: string }) {
         fail = 0
         if (!signal.aborted && live) next = setTimeout(() => poll(true), r.waiting ? 1850 : 130)
       } catch (e) {
-        if (!live || signal.aborted) return
+        if (blocked.current || !live || signal.aborted) return
         if (e instanceof Problem && e.code === 'access') {
           revoked()
           return
         }
+        trouble(e instanceof Problem && e.code === 'server')
         if (e instanceof Problem && e.code === 'history') refreshAll.current = true
         connection(false)
         next = setTimeout(() => poll(), Math.min(15000, 1200 * 2 ** fail++))
@@ -637,6 +743,7 @@ function Live({ id, path }: { id: string; path: string }) {
     }
     window.addEventListener('online', restart)
     window.addEventListener('pageshow', restart)
+    window.addEventListener('riot:refresh', restart)
     document.addEventListener('visibilitychange', restart)
     void poll()
     return () => {
@@ -645,10 +752,22 @@ function Live({ id, path }: { id: string; path: string }) {
       clearTimeout(next)
       window.removeEventListener('online', restart)
       window.removeEventListener('pageshow', restart)
+      window.removeEventListener('riot:refresh', restart)
       document.removeEventListener('visibilitychange', restart)
     }
-  }, [id, focus, profile, retry, receive, revoked])
-  const run: Run = async (body) => {
+  }, [bad, id, focus, profile, retry, receive, revoked])
+  const run: Run = async (body, before) => {
+    if (checkingWrite.current || (board && !online))
+      throw new Problem(
+        tr(
+          'No connection. This is from {0}.',
+          new Date(board?.now ?? Date.now()).toLocaleTimeString(locale(), {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        ),
+        'network',
+      )
     try {
       const kind = body.op === 'action' ? (body.action as { type?: string })?.type : undefined
       const payload = {
@@ -661,7 +780,8 @@ function Live({ id, path }: { id: string; path: string }) {
               ? ref.current?.revision
               : undefined,
       }
-      const send = () => request(payload, kind === 'style' ? '?sync=2&kit=' + id : '?sync=2')
+      const send = () =>
+        request(payload, kind === 'style' ? '?sync=2&kit=' + id : '?sync=2', undefined, before)
       // A lost response might already be committed. Only repeat an explicit
       // contention refusal, with the original squad, answer and revision.
       const r = await send().catch(async (error) => {
@@ -677,9 +797,13 @@ function Live({ id, path }: { id: string; path: string }) {
         return send()
       })
       if (r.signedOut) {
-        blocked.current = true
-        forgetSchedule(id)
-        goto('app')
+        if (body.op === 'eraseProfile' || body.op === 'delete')
+          revoked(body.op === 'delete' ? 'squad' : 'profile')
+        else {
+          blocked.current = true
+          forgetSchedule(id)
+          goto('app')
+        }
         return r
       }
       // A failed refresh must never turn a successful write into a retry of
@@ -703,63 +827,110 @@ function Live({ id, path }: { id: string; path: string }) {
       } catch (e) {
         if (e instanceof Problem && e.code === 'access') revoked()
         else {
-          connection(false)
-          refreshAll.current = true
-          bump((x) => x + 1)
+          readAfterWrite(
+            kind === 'answer'
+              ? tr('Your reply’s saved. Reconnecting for the rest.')
+              : tr('Saved. Reconnecting for the rest.'),
+          )
         }
       }
+      // A compact action response doesn't embed a board. Keep the fresh
+      // question local to the initiating client so it can offer a separate vote.
+      if (kind === 'ask' && ref.current?.group.id === id) return { ...r, board: ref.current }
       if (r.token?.kind === 'recovery')
         setRecovery({ id, reminder: r.token.reminder, url: deepUrl(id, 'recovery', r.token.value) })
       return r
     } catch (e) {
       if (e instanceof Problem && e.code === 'access') revoked()
-      else bump((x) => x + 1)
+      else if (
+        board &&
+        e instanceof Problem &&
+        (e.code === 'network' || e.code === 'server' || e.code === 'conflict')
+      ) {
+        const changed = e.code === 'conflict'
+        readAfterWrite(
+          changed
+            ? tr('Someone made a change. Check the updated details and try again.')
+            : tr('We don’t know if that sent.'),
+        )
+        if (!changed && body.op === 'action' && (body.action as { type?: string })?.type !== 'seen')
+          throw new Problem(
+            tr('We don’t know if that sent.') +
+              ' ' +
+              tr(
+                'The connection dropped halfway. Check before you send it again, so it only goes in once.',
+              ),
+            e.code,
+          )
+      } else bump((x) => x + 1)
       throw e
     }
   }
   useEffect(() => {
+    if (queued.current && board) {
+      queued.current = false
+      if (path === 'first/taste' || path === 'start/coin') replaceRoute('s/' + id + '/start')
+    }
     if (path === 'rejoin' && (waiting || board)) replaceRoute('s/' + id + (waiting ? '/start' : ''))
   }, [id, path, waiting, board])
-  if (bad)
+  if (bad) return <Ended id={id} exit={bad} />
+  if (serverTrouble && !board && !waiting)
     return (
-      <Gateway>
-        <h1>{tr('Access has ended')}</h1>
-        <p>
-          {tr(
-            'This device may have been signed out, or your request was declined or expired. Ask your organiser for a fresh invite or use a device link.',
-          )}
-        </p>
-        <a className="btn primary" href="#app">
-          {tr('Your clubhouses')}
-        </a>
-      </Gateway>
+      <Launch
+        failed
+        server
+        id={id}
+        retry={() => {
+          trouble(false)
+          connection(true)
+          bump((x) => x + 1)
+        }}
+      />
     )
-  if ((disconnected || (!online && !board)) && !waiting)
-    return <OfflineSchedule id={id} retry={() => bump((x) => x + 1)} />
+  if ((disconnected || !online) && !board && !waiting)
+    return (
+      <OfflineSchedule
+        id={id}
+        signingOut={path === 'account/sign-out' || path === 'settings/sign-out'}
+        retry={() => bump((x) => x + 1)}
+      />
+    )
+  if (!board && !waiting && !loading)
+    return <Launch key={retry} id={id} retry={() => bump((x) => x + 1)} />
+  if (!board && waiting && path === 'first/taste')
+    return <WaitingNight waiting={waiting} close={() => replaceRoute('s/' + id + '/start')} />
+  if (!board && waiting)
+    return (
+      <Waiting
+        waiting={waiting}
+        run={run}
+        returning={!!returning}
+        id={id}
+        coin={path === 'start/coin'}
+        play={() => goto('s/' + id + '/first/taste')}
+        retry={!online ? () => bump((x) => x + 1) : undefined}
+      />
+    )
   if (!board)
     return (
       <Gateway>
-        {waiting ? (
-          <Waiting waiting={waiting} run={run} returning={!!returning} />
-        ) : (
-          <div className="stack" role="status">
-            {loading ? (
-              <>
-                <b>{tr('Loading your match history')}</b>
-                <progress className="history-progress" value={loading[0]} max={loading[1]} />
-                <small>
-                  {phrase(
-                    '{0} of {1} matches',
-                    loading[0].toLocaleString(locale()),
-                    loading[1].toLocaleString(locale()),
-                  )}
-                </small>
-              </>
-            ) : (
-              <p>{tr('Opening your clubhouse…')}</p>
-            )}
-          </div>
-        )}
+        <div className="stack" role="status">
+          {loading ? (
+            <>
+              <b>{tr('Loading your match history')}</b>
+              <progress className="history-progress" value={loading[0]} max={loading[1]} />
+              <small>
+                {phrase(
+                  '{0} of {1} matches',
+                  loading[0].toLocaleString(locale()),
+                  loading[1].toLocaleString(locale()),
+                )}
+              </small>
+            </>
+          ) : (
+            <p>{tr('Opening your clubhouse…')}</p>
+          )}
+        </div>
         {!online && (
           <button className="btn soft" onClick={() => bump((x) => x + 1)}>
             {tr('Offline · Retry')}
@@ -767,79 +938,20 @@ function Live({ id, path }: { id: string; path: string }) {
         )}
       </Gateway>
     )
-  const revisit = path === 'save-link'
-  const saved = async () => {
-    if (recovery?.reminder) await run({ op: 'savedRecovery', stamp: recovery.reminder })
-  }
-  if ((path === 'welcome' || revisit) && board.me === board.group.owner)
-    return (
-      <RecoveryStep
-        club={{
-          name: board.group.name,
-          admin: name(board.group, board.me),
-          memberCount: active(board.group).length,
-          settings: board.group.settings,
-        }}
-        key={recovery?.reminder ?? 'empty'}
-        link={recovery?.url ?? ''}
-        revisit={revisit}
-        savedBefore={!board.recoveryReminder && !recovery}
-        onSaved={saved}
-        next={() => {
-          setRecovery(undefined)
-          replaceRoute('s/' + id + (revisit ? '' : '/kickoff'))
-        }}
-        refresh={async () => {
-          await run({ op: 'issue', kind: 'recovery' })
-        }}
-      />
-    )
-  if (recovery)
-    return (
-      <Gateway>
-        <div className="label">
-          <KeyRound />{' '}
-          {board.me === board.group.owner ? tr('Organiser recovery') : tr('Personal recovery link')}
-        </div>
-        <h1>{tr('Save your private link.')}</h1>
-        <p>
-          {board.me !== board.group.owner
-            ? tr(
-                'Save this in your password manager. If you lose every device, it restores your profile and signs out the old devices. Never share it.',
-              )
-            : tr(
-                'If you lose your last device, this is how you get back in. Anyone with this link can become the organiser. Save it in your password manager and keep it out of the group chat.',
-              )}
-        </p>
-        <Share
-          copy
-          text={recovery.url}
-          label={tr('Copy recovery link')}
-          onSaved={() => {
-            void saved().catch(() => {
-              /* Home keeps the reminder until a save is confirmed. */
-            })
-          }}
-        />
-        <button
-          className="btn primary"
-          onClick={() => {
-            setRecovery(undefined)
-          }}
-        >
-          {tr('Continue')}
-        </button>
-      </Gateway>
-    )
   return (
     <Club
+      recovery={recovery}
+      forgetKey={leaveKey}
       alreadyJoined={returning && !waiting && path !== 'start'}
       board={{ ...board, now: Date.now() + delta.current }}
       path={path}
       run={run}
+      loadSquads={async (signal) => (await request(undefined, '', signal)).lobby?.groups}
       loadAudio={async (stamp, signal) =>
         (await request(undefined, '?group=' + id + '&audio=' + stamp, signal)).audio
       }
+      lastRead={board.now}
+      networkNote={networkNote || (serverTrouble ? tr('The server isn’t answering.') : undefined)}
       status={online ? 'live' : 'offline'}
     />
   )

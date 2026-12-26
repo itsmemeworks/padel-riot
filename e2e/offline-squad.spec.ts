@@ -27,6 +27,7 @@ test('the court and both teams survive an offline reload without alerts, and dis
         })
     })
     await s.via(0, 'match/' + game)
+    await page.getByRole('button', { name: 'Just tell me' }).click()
     await expect(page.getByText(/Harbour/).first()).toBeVisible()
     await expect
       .poll(() =>
@@ -52,24 +53,14 @@ test('the court and both teams survive an offline reload without alerts, and dis
     await page.reload()
     const schedule = page.locator('.offline-schedule')
     await expect(schedule).toBeVisible()
-    for (const word of [
-      'Nine Lobs',
-      '14:00',
-      'West',
-      'Harbour',
-      'Maya',
-      'Mate 1',
-      'Mate 2',
-      'Mate 3',
-      'Last updated',
-    ])
+    for (const word of ['Nine Lobs', '14:00', 'West', 'Harbour', 'Maya', 'Finn', 'Jay', 'Zoe', 'Saved'])
       await expect(schedule).toContainText(word)
-    await expect(schedule.getByRole('button', { name: 'Retry connection' })).toBeVisible()
+    await expect(schedule.getByRole('button', { name: 'Try again' })).toBeVisible()
     await expect(page.locator('form')).toHaveCount(0)
     await fits(page)
     const other = new URL('/#s/00000000-1111-2222-3333-444444444444/', s.paths).href
     await page.goto(other)
-    await expect(schedule).toContainText('No matches saved')
+    await expect(schedule).toContainText('No signal, and nothing saved.')
     await expect(schedule).not.toContainText('Nine Lobs')
     const entry = new URL('/#app', s.paths).href
     await page.goto(entry)
@@ -79,14 +70,11 @@ test('the court and both teams survive an offline reload without alerts, and dis
     await expect(schedule).toHaveCount(0)
     await page.goto(s.paths + 'devices')
     await page.getByRole('button', { name: 'Sign out here', exact: true }).click()
-    await page
-      .getByRole('alertdialog', { name: 'Sign out here' })
-      .getByRole('button', { name: 'Sign out here', exact: true })
-      .click()
+    await page.getByRole('button', { name: 'Sign out anyway', exact: true }).click()
     await expect.poll(() => page.evaluate(() => localStorage.getItem('riot:offline'))).toBeNull()
     await context.setOffline(true)
     await page.reload()
-    await expect(schedule).toContainText('No matches saved')
+    await expect(schedule).toContainText('No signal, and nothing saved.')
     await expect(page.locator('body')).not.toContainText('Harbour')
     await expect(page.locator('body')).not.toContainText('Nine Lobs')
   } finally {
@@ -111,20 +99,20 @@ test('a switched language survives an offline restart on the same worker', async
 }) => {
   const s = await players(browser, page, 4)
   try {
-    await s.via(0, 'settings')
-    const language = page.locator('main .language-control select').first()
-    await expect(language).toHaveValue('en')
+    await s.via(0, 'account/language')
+    const choiceOf = (code: string) => page.locator('.languages-list button[lang="' + code + '"]')
+    await expect(choiceOf('en')).toHaveAttribute('aria-pressed', 'true')
     await expect.poll(() => savedLanguage(page)).toBe('en')
     const worker = () =>
       page.evaluate(async () => (await navigator.serviceWorker.ready).active?.scriptURL)
     const before = await worker()
-    await language.selectOption('es')
-    await expect(language).toHaveValue('es')
+    await choiceOf('es').click()
+    await expect(choiceOf('es')).toHaveAttribute('aria-pressed', 'true')
     await expect.poll(() => savedLanguage(page)).toBe('es')
     expect(await worker()).toBe(before)
     await context.setOffline(true)
     await page.reload()
-    await expect(page.locator('.offline-schedule')).toContainText('Volver a conectar')
+    await expect(page.locator('.offline-schedule')).toContainText('Reintentar')
   } finally {
     await context.setOffline(false)
     await s.cleanup()
@@ -138,10 +126,10 @@ test('losing the network during a language change keeps the last complete offlin
 }) => {
   const s = await players(browser, page, 4)
   try {
-    await s.via(0, 'settings')
-    const language = page.locator('main .language-control select').first()
-    await expect(language).toHaveValue('en')
-    await language.selectOption('es')
+    await s.via(0, 'account/language')
+    const choiceOf = (code: string) => page.locator('.languages-list button[lang="' + code + '"]')
+    await expect(choiceOf('en')).toHaveAttribute('aria-pressed', 'true')
+    await choiceOf('es').click()
     await expect.poll(() => savedLanguage(page)).toBe('es')
     // The demo can switch back to built-in English when the live squad
     // is already read-only. The replacement shell cannot download yet.
@@ -153,7 +141,7 @@ test('losing the network during a language change keeps the last complete offlin
     await expect(choice).toHaveValue('en')
     await page.goto(s.paths)
     await page.reload()
-    await expect(page.locator('.offline-schedule')).toContainText('Retry connection')
+    await expect(page.locator('.offline-schedule')).toContainText('Try again')
   } finally {
     await context.setOffline(false)
     await s.cleanup()

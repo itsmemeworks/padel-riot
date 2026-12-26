@@ -1,0 +1,33 @@
+.app .prize-track {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-1);
+  margin-block: var(--pr-space-1);
+}
+.app .prize-track > span {
+  height: var(--pr-space-1);
+  flex: 1;
+  background: color-mix(in srgb, currentColor 28%, transparent);
+  overflow: hidden;
+  border-radius: var(--pr-radius-cell);
+}
+.app .prize-track i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(var(--fraction));
+}
+.app .story-buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+}
+.app .story-buttons .icon-btn {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: inherit;
+}
+.app .story-buttons .icon-btn:disabled {
+  opacity: 0.55;
+}

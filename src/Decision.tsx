@@ -1,10 +1,23 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AlertTriangle, ArrowRight, Undo2, X } from 'lucide-react'
 import { tr } from './language'
 import './decision.css'
 
-export type Decide = (action: string, message: string) => Promise<boolean>
-type Question = { action: string; message: string; answer: (accepted: boolean) => void }
+export type Decide = (
+  action: string,
+  message: string,
+  destructive?: boolean,
+  cancel?: string,
+  layout?: 'compact',
+) => Promise<boolean>
+type Question = {
+  destructive: boolean
+  action: string
+  message: string
+  cancel?: string
+  layout?: 'compact'
+  answer: (accepted: boolean) => void
+}
 
 // The native dialog supplies the focus trap and makes everything behind it inert.
 // Only one question can own a pending action. Leaving this screen cancels it.
@@ -34,13 +47,13 @@ export function useDecision(scope: string) {
     },
     [scope],
   )
-  const decide: Decide = (action, message) => {
+  const decide: Decide = (action, message, destructive = false, cancel, layout) => {
     if (active.current) return Promise.resolve(false)
     return new Promise<boolean>((answer) => {
       if (document.activeElement === document.body && source.current?.isConnected)
         source.current.focus({ preventScroll: true })
       source.current = null
-      const prompt = { action, message, answer }
+      const prompt = { action, message, answer, destructive, cancel, layout }
       active.current = prompt
       set(prompt)
     })
@@ -54,7 +67,15 @@ export function useDecision(scope: string) {
   return { decide, question: question && <QuestionBox prompt={question} done={finish} /> }
 }
 
-function QuestionBox({ prompt, done }: { prompt: Question; done: (accepted: boolean) => void }) {
+export function QuestionBox({
+  prompt,
+  done,
+  locked,
+}: {
+  prompt: Omit<Question, 'answer'>
+  done: (accepted: boolean) => void
+  locked?: boolean
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const el = ref.current!
@@ -69,6 +90,7 @@ function QuestionBox({ prompt, done }: { prompt: Question; done: (accepted: bool
     <dialog
       ref={ref}
       className="decision"
+      data-layout={prompt.layout}
       role="alertdialog"
       aria-label={prompt.action}
       aria-describedby="decision-copy"
@@ -97,14 +119,149 @@ function QuestionBox({ prompt, done }: { prompt: Question; done: (accepted: bool
       </div>
       <div className="decision-actions">
         <button type="button" className="btn ghost" onClick={() => done(false)}>
-          {tr('Cancel')}
+          {prompt.cancel ?? tr('Cancel')}
         </button>
-        <button type="button" className="btn primary" onClick={() => done(true)}>
+        <button
+          type="button"
+          disabled={locked}
+          className={prompt.destructive ? 'btn primary danger' : 'btn primary'}
+          onClick={() => done(true)}
+        >
           {prompt.action}
           <ArrowRight aria-hidden />
         </button>
       </div>
     </dialog>
+  )
+}
+
+// A message can outlive the page that raised it. Keep the notice above the
+// current pinned controls, including when a translated label wraps. Never
+// count actions in a dialog or a wide screen's in-flow alternative.
+const actionBars = [
+  '.season-foot',
+  '.setting-foot',
+  '.ask-act',
+  '.match-primary',
+  '.signal-actions',
+  '.pair-submit',
+  '.send-score.ready',
+  '.proof-foot',
+  '.unlock-note',
+  '.call-back',
+  '.book-end .score-foot',
+  '.ticket-fix .ticket-panel > .btn',
+].join(',')
+
+function clearActions(message: HTMLElement) {
+  const root = message.closest('.app')
+  if (!root) return
+  const bars = new Set<Element>()
+  function place() {
+    let height = 0
+    for (const bar of bars) {
+      if (bar.closest('dialog')) continue
+      const { position, bottom } = getComputedStyle(bar)
+      if ((position !== 'sticky' && position !== 'fixed') || bottom === 'auto') continue
+      const box = bar.getBoundingClientRect()
+      if (box.height) height = Math.max(height, box.height + parseFloat(bottom))
+    }
+    message.style.setProperty('--message-floor', Math.ceil(height) + 'px')
+  }
+  const sizes = new ResizeObserver(place)
+  const find = () => {
+    const next = new Set(root.querySelectorAll(actionBars))
+    for (const bar of bars)
+      if (!next.has(bar)) {
+        sizes.unobserve(bar)
+        bars.delete(bar)
+      }
+    for (const bar of next)
+      if (!bars.has(bar)) {
+        sizes.observe(bar)
+        bars.add(bar)
+      }
+    place()
+  }
+  find()
+  // Panels may arrive after the frame while a bundle or a match loads.
+  const changes = new MutationObserver((records) => {
+    if (
+      records.some((r) =>
+        [...r.addedNodes, ...r.removedNodes].some(
+          (n) => n instanceof Element && (n.matches(actionBars) || n.querySelector(actionBars)),
+        ),
+      )
+    )
+      find()
+  })
+  changes.observe(root, { childList: true, subtree: true })
+  window.addEventListener('resize', place)
+  return () => {
+    window.removeEventListener('resize', place)
+    sizes.disconnect()
+    changes.disconnect()
+  }
+}
+
+// Use elapsed time, not a fresh four seconds every time a long poll
+// completes. Keyboard users can stay on an action for as long as they need.
+export function Feedback({
+  message,
+  bad,
+  action,
+  close,
+  children,
+}: {
+  message: object
+  bad?: boolean
+  action: boolean
+  close: () => void
+  children: import('react').ReactNode
+}) {
+  const node = useRef<HTMLDivElement>(null)
+  const end = useRef(close)
+  useLayoutEffect(() => {
+    if (node.current) return clearActions(node.current)
+  }, [])
+  useLayoutEffect(() => {
+    end.current = close
+  })
+  useEffect(() => {
+    const bar = node.current
+    if (!bar || bad) return
+    let start = 0,
+      remaining = action ? 8000 : 4000
+    let timer: number | undefined
+    function update() {
+      if (timer !== undefined) {
+        window.clearTimeout(timer)
+        remaining -= performance.now() - start
+        timer = undefined
+      }
+      if (document.hidden || bar?.contains(document.activeElement)) return
+      start = performance.now()
+      timer = window.setTimeout(() => end.current(), Math.max(0, remaining))
+    }
+    const after = () =>
+      queueMicrotask(() => {
+        if (bar?.isConnected) update()
+      })
+    bar.addEventListener('focusin', update)
+    bar.addEventListener('focusout', after)
+    document.addEventListener('visibilitychange', update)
+    update()
+    return () => {
+      window.clearTimeout(timer)
+      bar.removeEventListener('focusin', update)
+      bar.removeEventListener('focusout', after)
+      document.removeEventListener('visibilitychange', update)
+    }
+  }, [message, bad, action])
+  return (
+    <div ref={node} className="one-message">
+      {children}
+    </div>
   )
 }
 

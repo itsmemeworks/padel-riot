@@ -7,6 +7,7 @@ import {
   kickoff,
   localTime,
   possibleStarts,
+  clockGap,
   timeLabel,
   utcLabel,
   wallAt,
@@ -181,4 +182,19 @@ test('organiser changes defaults without moving matches and the archive deduplic
   } finally {
     db.close()
   }
+})
+
+test('a missing minute offers two real starts even when the clock only jumps half an hour', () => {
+  const spring = { day: '2038-03-28', time: '01:30', timeZone: 'Europe/London' }
+  assert.deepEqual(clockGap(spring), { from: '01:00', until: '02:00', before: '00:30' })
+  assert.deepEqual(clockGap({ day: '2038-10-03', time: '02:10', timeZone: 'Australia/Lord_Howe' }), {
+    from: '02:00',
+    until: '02:30',
+    before: '01:30',
+  })
+  assert.equal(clockGap({ ...spring, time: '02:00' }), undefined)
+  assert.equal(clockGap({ ...spring, time: '99:00' }), undefined)
+  assert.equal(clockGap({ ...spring, timeZone: 'No/Such' }), undefined)
+  assert.equal(clockGap({ ...spring, day: '2038-10-31' }), undefined)
+  assert.equal(clockGap({ ...spring, day: '2011-12-30', timeZone: 'Pacific/Apia' }), undefined)
 })

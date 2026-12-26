@@ -392,20 +392,20 @@ Maya. Change the time without surprising anyone.
 When it doesn’t go to plan:
 
 - **That court’s taken.** Says who has it. [Change a booking](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=clash)
-- **The four’s already picked.** Explains why, and offers a new booking. [Change a booking](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=locked)
+- **The four’s already picked.** Locks the time and keeps all replies while the place, court or link changes. [Change a booking](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=locked)
 - **It’s off altogether.** Names what’s lost, and that the club still needs telling. [Cancel a match](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fcancel)
 
 ## Add a Cup night
 
 Maya. A court for the Winter Cup.
 
-1. Sees who has most left to play, then adds the court. [Add a Cup night](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=new)
+1. Checks who has places left and adds the court. It counts when the four are picked. [Add a Cup night](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=new)
 2. Everyone’s asked. [Add a booking](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=saved)
 
 When it doesn’t go to plan:
 
 - **The club moves it.** The teams stay as drawn. [Add a Cup night](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=move)
-- **The four would play too many.** Play a friendly, or pick again. [Add a Cup night](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=friendly)
+- **The four would play too many.** Play a friendly or check who’s in. Players change their own replies. [Add a Cup night](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=friendly)
 
 ## Same time next week
 
@@ -519,7 +519,7 @@ Maya and Liv, at the club. Get Liv on court.
 1. Maya presses Someone can’t play. [The match](https://itsmemeworks.github.io/padel-riot/design/#s/match?state=playing)
 2. Zoe, hurt, ask Liv. [Someone can’t play](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=form)
 3. Liv says yes from the bench. [Someone can’t play](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=asked)
-4. Teams get sorted again. [Someone can’t play](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=done)
+4. Liv takes Zoe’s spot. The other players keep their places and score calls are cleared. [Someone can’t play](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=done)
 
 When it doesn’t go to plan:
 
@@ -979,7 +979,7 @@ When it doesn’t go to plan:
 - **Changed on another device.** Shows how things are now. Nothing’s deleted. [Chat, photos and old results](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Frules?state=stale)
 - **It’s photos instead.** Same question, with how many photos. [Chat, photos and old results](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Frules?state=photos)
 
-## Make some room
+## Make some room on your own server
 
 Maya. Get under 80% without losing a result.
 
@@ -1304,7 +1304,6 @@ When it doesn’t go to plan:
 - **The message may not have sent.** Checking comes before sending again. [Private support](https://itsmemeworks.github.io/padel-riot/design/#s/support?state=unsure)
 - **She pastes an invite link.** It asks her to take it out and keeps the rest. [Private support](https://itsmemeworks.github.io/padel-riot/design/#s/support?state=blocked)
 - **The squad is self-hosted.** It sends her to the host instead. [Help and privacy](https://itsmemeworks.github.io/padel-riot/design/#s/help?state=self)
-- **Storage is nearly full.** The figures and the message are ready to send. [Ask for more storage](https://itsmemeworks.github.io/padel-riot/design/#s/support%2Fstorage)
 
 ## No signal at the court
 

@@ -1,3 +1,17 @@
+import { useWidth } from './useWidth'
+import { Mates, LocalNight } from './PlayAlong'
+import { readSlate, writeSlate } from './pencil'
+import { FirstSend } from './FirstSend'
+import { firstNight } from './first-night'
+import { useReturnFromClub } from './FirstHome'
+import { FirstStats, FirstSquad, FirstCup, FirstBadges } from './FirstMatch'
+import { rematch } from '../shared/schedule'
+import { windowBooking } from '../shared/windows'
+import { ConfirmName, useCourtPrompt } from './Names'
+import { clearMessages } from './chatDraft'
+import { stageFor } from './stage'
+import { SquadLinks } from './SquadLinks'
+import { sitePrefix } from './edition'
 import { Finish, useFinish } from './Finish'
 import { Unlock } from './Unlock'
 import { FormHint } from './FormHint'
@@ -6,16 +20,7 @@ import { openWindows, windowResults } from '../shared/windows'
 import { ThemeSwitch, useTheme, changeTheme } from './Theme'
 import { cloudSite } from '../shared/source'
 import { showcase } from './edition'
-import {
-  language,
-  shortLabel,
-  problemText,
-  locale,
-  resetTitle,
-  LanguagePicker,
-  tr,
-  phrase,
-} from './language'
+import { language, shortLabel, problemText, resetTitle, LanguagePicker, tr, phrase } from './language'
 import {
   Activity,
   useCallback,
@@ -39,11 +44,11 @@ import {
   ChevronLeft,
   FlaskConical,
   WifiOff,
-  CheckCheck,
   MailPlus,
 } from 'lucide-react'
-import { noticeText, active, player, history, confirmed, type RecordOfDraw } from './display.js'
-import { useDecision, UndoNotice } from './Decision'
+import { active, player, history, confirmed, type RecordOfDraw } from './display.js'
+import { replyStillReversible } from './last-word'
+import { Feedback, useDecision, UndoNotice } from './Decision'
 import { Session, useClub, type Reversal, type AppState, type ClubProps } from './context'
 import { SquadMark, SquadStyle } from './SquadStyle'
 import { Avatar, Select, stash } from './ui.js'
@@ -51,24 +56,37 @@ import { Draw, enableSound, ping } from './Draw'
 import { actionCue, useVoices } from './useVoices'
 import type { Action } from '../shared/schema.js'
 import { goto } from './navigation'
-import { Home, Matches, type ArchiveSearch } from './Home'
-import { BookingPage, HistoryPage } from './Booking'
-import { MatchCard } from './ScoreCard'
+import { Home } from './Home'
+import { Matches, TurnOrder, type ArchiveSearch } from './Nights'
+import { AskOrBook, Question } from './Question'
+import { HistoryPage } from './PastGames'
+import { BookingPage } from './Booking'
+import { ChangeBooking } from './ChangeBooking'
+import { MatchCard } from './ShareProof'
 import { Match } from './Match'
-import { MatchChat } from './MatchThread'
+import { markWatched } from './matchReveal'
 import { AuditTrail } from './MatchAudit'
 import { Stats } from './Stats'
 import { Achievements } from './Achievements'
 import { Wrapped } from './Wrapped'
 import { Cups } from './Cups'
+import { currentCup, cupGames, cupLength } from '../shared/rotation'
 import { liveEntry, standalone } from './edition'
+import { NightCourt } from './NightCourt'
+import { NetworkStrip } from './OfflineSchedule'
 import { HostUpdate } from './HostUpdate'
-import { Devices } from './Devices'
+import { Arrival } from './Arrival'
+import { Inbox, useOpened } from './Inbox'
+import { ReplyStep } from './AfterReply'
 import { Welcome } from './Welcome'
 import { pruneDrafts } from './scoreDraft'
-import { Squad, Account, Alerts } from './Controls'
+import { Account, Alerts } from './Controls'
+import { Squad } from './Squad'
+import { Safety, Report } from './Safety'
 import { Organiser } from './Organiser'
-import { Invite, Kickoff, ConfirmRequests } from './SquadAccess'
+import { Filling, HouseRules, WayBack } from './StayIn'
+import { InviteGate } from './InviteGate'
+import { ConfirmRequests } from './SquadAccess'
 
 const nav = () =>
   [
@@ -80,7 +98,36 @@ const nav = () =>
   ] as const
 const roots = ['', 'matches', 'stats', 'cups', 'squad']
 function TabBar({ section }: { section: string }) {
-  const { go } = useClub()
+  const { go, g, me, now } = useClub()
+  const requests = g.games.filter(
+    (m) => !m.cancelled && !m.score && m.starts > now && m.answers[me] === undefined,
+  ).length
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if (
+        e.defaultPrevented ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        e.isComposing ||
+        !window.matchMedia('(min-width: 1100px)').matches ||
+        document.querySelector('dialog[open],[role="dialog"],[inert],.set-stage,.book-end')
+      )
+        return
+      if (
+        e.target instanceof HTMLElement &&
+        (e.target.isContentEditable ||
+          e.target.closest('input,textarea,select,[role=slider],[role=spinbutton]'))
+      )
+        return
+      if (!/^[1-5]$/.test(e.key)) return
+      e.preventDefault()
+      go(nav()[Number(e.key) - 1][0])
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [go])
   const selected = [
     'book',
     'history',
@@ -97,25 +144,39 @@ function TabBar({ section }: { section: string }) {
     ? 'matches'
     : ['compare', 'achievements', 'wrapped', 'player'].includes(section)
       ? 'stats'
-      : ['admin', 'style', 'invite', 'settings', 'devices', 'alerts', 'order'].includes(section)
+      : ['admin', 'style', 'invite', 'account', 'settings', 'devices', 'alerts', 'order'].includes(
+            section,
+          )
         ? 'squad'
         : section
   return (
     <nav aria-label={tr('Clubhouse')} className="tab-bar">
-      {nav().map(([path, title, Icon, short]) => (
+      {nav().map(([path, title, Icon, short], index) => (
         <button
           key={path}
+          aria-label={
+            short && !title.toLowerCase().includes(short.toLowerCase()) ? short + ' · ' + title : title
+          }
+          aria-keyshortcuts={String(index + 1)}
+          aria-description={
+            path === 'matches' && requests ? tr('{0} matches waiting', requests) : undefined
+          }
+          title={title}
+          data-key={index + 1}
           aria-current={path === selected ? 'page' : undefined}
           onClick={() => go(path)}
         >
-          <Icon />
+          <i>
+            <Icon />
+            {path === 'matches' && requests > 0 && <em aria-hidden>{requests}</em>}
+          </i>
           {short && short !== title ? (
             <>
               <span className="tab-wide">{title}</span>
               <span className="tab-short">{short}</span>
             </>
           ) : (
-            title
+            <span>{title}</span>
           )}
         </button>
       ))}
@@ -157,73 +218,6 @@ export function Page({
     </>
   )
 }
-function Inbox() {
-  const { g, me, go, move, admin, board } = useClub()
-  const open = new Set(board.pending.map((p) => p.noticeId))
-  return (
-    <Page
-      title={tr('Notifications')}
-      action={
-        <button className="plain" onClick={() => go('alerts')}>
-          {tr('Alert settings')}
-        </button>
-      }
-    >
-      {admin && board.pending.length > 0 && (
-        <div className="narrow join-inbox">
-          <ConfirmRequests />
-        </div>
-      )}
-      <section className="card narrow">
-        <div className="side-by">
-          <b>{phrase('{0} unread', g.notices.filter((n) => !n.read.includes(me)).length)}</b>
-          <button className="plain" onClick={() => move({ type: 'read' }, tr('All caught up'))}>
-            <CheckCheck />
-            {tr('Mark all read')}
-          </button>
-        </div>
-        {!g.notices.length && <p>{tr('Bookings, replies and scores will appear here.')}</p>}
-        {g.notices
-          .filter((n) => !open.has(n.id))
-          .map((n) => {
-            const game = g.games.find((m) => m.id === n.game && !m.cancelled)
-            const to = game
-              ? (n.title.includes('match chat') && g.settings.chat ? 'chat/' : 'match/') + game.id
-              : n.windowId
-                ? 'find/' + n.windowId
-                : n.title === 'Availability check'
-                  ? 'matches'
-                  : n.title === 'Join request' && admin
-                    ? 'admin'
-                    : n.title === 'Admin handover'
-                      ? 'settings'
-                      : null
-            const contents = (
-              <>
-                <b>
-                  {noticeText(n, 'title')}
-                  {!n.read.includes(me) && <i className="notice-dot" />}
-                </b>
-                <p>{noticeText(n, 'body')}</p>
-                <small>
-                  {new Date(n.at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}
-                </small>
-              </>
-            )
-            return to ? (
-              <button key={n.id} className="notice" onClick={() => go(to)}>
-                {contents}
-              </button>
-            ) : (
-              <div key={n.id} className="notice">
-                {contents}
-              </div>
-            )
-          })}
-      </section>
-    </Page>
-  )
-}
 function DemoInvitation({ show }: { show: boolean }) {
   const [hidden, hide] = useState(false)
   if (!showcase || !show || hidden) return null
@@ -255,8 +249,52 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       </Page>
     )
   switch (section) {
+    case 'requests':
+      if (admin)
+        return (
+          <Page title={tr('At the gate')}>
+            <ConfirmRequests hero />
+          </Page>
+        )
+      break
+    case 'first':
+      if (id === 'next') {
+        const recent = g.games.find((q) => q.id === sub && confirmed(q, board.now))
+        if (recent)
+          return (
+            <BookingPage
+              seed={{
+                ...rematch(recent, board.now),
+                venue: g.settings.venue,
+                court: '',
+                link: '',
+                minutes: 90,
+              }}
+            />
+          )
+      }
+      if (id === 'slot') {
+        const times = firstNight(board).times
+        const slot = times?.slots.find((row) => row.key === sub)
+        return <BookingPage seed={times && slot ? windowBooking(g, times.p, slot) : undefined} />
+      }
+      if (id === 'send' && admin && !demo)
+        return (
+          <>
+            <Home />
+            <FirstSend night={sub === 'night'} />
+          </>
+        )
+      return <Home />
     case '':
       return <Home />
+    case 'rotation':
+      return (
+        <>
+          <Home />
+          <TurnOrder />
+        </>
+      )
     case 'matches':
       return <Matches archive={archive} />
     case 'match':
@@ -272,16 +310,28 @@ function Content({ archive }: { archive: ArchiveSearch }) {
             night={sub.endsWith('-night')}
           />
         )
-      if (m) return <Match m={m} tab={sub} />
+      if (m && sub === 'again' && !m.score && m.starts > board.now)
+        return <BookingPage key={'next-' + id} seed={rematch(m, board.now)} />
+      if (m) return <Match key={m.id + (sub === 'pick' ? '-pick' : '')} m={m} tab={sub} />
       break
     case 'chat':
-      if (m) return <MatchChat key={m.id} m={m} review={sub} />
+      if (m && sub === 'report')
+        return (
+          <Report
+            key={path}
+            id=""
+            m={m}
+            post={path.split('/')[3] || ''}
+            behind={<Match key={m.id} m={m} tab="chat" />}
+          />
+        )
+      if (m) return <Match key={m.id} m={m} tab="chat" review={sub} />
       break
     case 'receipts':
-      if (m) return <AuditTrail m={m} />
+      if (m) return <AuditTrail m={m} detail={sub} />
       break
     case 'edit':
-      if (m) return <BookingPage m={m} />
+      if (m) return <ChangeBooking key={m.id} m={m} />
       break
     case 'rematch':
       if (m && confirmed(m, board.now)) return <BookingPage key={'again-' + id} again={m} />
@@ -292,79 +342,132 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (!p) return <PollClosed />
       const slot = sub && windowResults(g, p, board.now).slots.find((s) => s.key === sub)
       if (slot && (admin || p.by === board.me))
-        return <BookingPage key={id + sub} poll={id} windowChoice={{ p, slot }} />
+        return <AskOrBook key={id + sub} windowChoice={{ p, slot }} />
       return <PollPage key={id} p={p} />
     }
-    case 'poll':
-      if (g.polls?.some((x) => x.id === id && (admin || x.by === board.me) && x.starts > board.now))
-        return <BookingPage key={'poll-' + id} poll={id} />
-      break
-    case 'ask':
-      return <BookingPage ask />
+    case 'poll': {
+      const p = g.polls?.find((x) => x.id === id && x.starts > board.now)
+      return p && (admin || p.by === board.me) ? <AskOrBook key={p.id} p={p} /> : <PollClosed />
+    }
+    case 'ask': {
+      if (id !== 'detail') return <AskOrBook key="new-question" />
+      const p = g.polls?.find((x) => x.id === sub && x.starts > board.now)
+      return p ? <Question key={p.id} p={p} /> : <PollClosed />
+    }
     case 'book':
       return <BookingPage />
     case 'history':
-      if (admin || g.settings.history) return <HistoryPage />
+      if (admin || g.settings.history) return <HistoryPage key={id} />
       break
     case 'stats':
+      if (!id && !g.games.some((q) => confirmed(q, board.now) && q.slots.includes(board.me)))
+        return <FirstStats />
       return <Stats tab={id} />
     case 'player':
       if (player(g, id)) return <Stats tab="player" id={id} />
       break
     case 'achievements':
+      if (!id && !g.games.some((q) => confirmed(q, board.now) && q.slots.includes(board.me)))
+        return <FirstBadges />
       return <Achievements id={id} badge={sub} />
     case 'wrapped':
       return <Wrapped />
     case 'cups':
-      return <Cups id={id} />
+      if (sub === 'book' && admin) {
+        const cup = currentCup(g, board.now)
+        if (cup && cup.id === id && cupGames(g, cup).length < cupLength(cup))
+          return <BookingPage key={cup.id} cup={cup} />
+      }
+      if (!id && active(g).length < 3 && !g.cups?.length) return <FirstCup />
+      return <Cups id={id} panel={sub} />
     case 'squad':
+      if (id === 'safety') return <Safety key={sub} id={sub} />
+      if (id === 'report') return <Report key={path} id={sub} photo={path.split('/')[3] === 'photo'} />
+      if (id === 'report-organiser') return <Report key={path} id={g.owner} />
+      if (id === 'rotation')
+        return (
+          <>
+            <Squad />
+            <TurnOrder />
+          </>
+        )
+      if (!id && !g.games.some((m) => confirmed(m, board.now))) return <FirstSquad />
       return <Squad />
+    case 'account':
+    case 'devices':
     case 'settings':
       return <Account />
     case 'style':
       if (admin) return <SquadStyle />
       break
+    case 'organiser':
     case 'admin':
-      if (admin) return <Organiser />
-      break
+      return <Organiser />
     case 'invite':
-      if (admin) return <Invite />
+      if (admin) return <InviteGate />
       break
-    case 'devices':
-      return <Devices />
     case 'alerts':
       return <Alerts />
     case 'inbox':
       return <Inbox />
+    case 'tour':
     case 'start':
       return <Welcome />
   }
+  // Never distinguish a private URL from an unknown one. Only use a
+  // cancellation that this member can already see in the returned squad.
+  const off =
+    ['match', 'chat', 'edit', 'receipts'].includes(section) &&
+    g.games.some((x) => x.id === id && x.cancelled)
   return (
-    <Page title={tr('Unavailable')}>
-      <div className="card stack narrow">
-        <p>{tr('This page may have moved, or you don’t have access.')}</p>
-        <button className="btn primary" onClick={() => go()}>
-          {tr('Go home')}
-        </button>
+    <section className="missing-night">
+      <div className="stack">
+        <h1
+          tabIndex={-1}
+          className="night-title"
+          ref={(n) => {
+            if (n && document.activeElement === document.body) n.focus({ preventScroll: true })
+          }}
+        >
+          {off ? tr('This one’s off.') : tr('That’s gone, or never was.')}
+        </h1>
+        <p>
+          {off
+            ? tr('It won’t count in anyone’s stats.')
+            : tr('The page has moved, or it isn’t yours to see. The link can’t tell us which.')}
+        </p>
       </div>
-    </Page>
+      <NightCourt camera="low" moment="court" layout="empty" motion={false} />
+      <div className="stack">
+        <button className="btn primary" onClick={() => go(off ? 'find' : '')}>
+          {off ? tr('Find another night') : tr('Go Home')}
+        </button>
+        {off && (
+          <button className="btn soft" onClick={() => go('matches')}>
+            {tr('See what’s left')}
+          </button>
+        )}
+      </div>
+    </section>
   )
 }
 // An in-page player link should not throw away an unsaved form, a comparison or
 // the current Cup preview. Keep one source page for this member only. Hidden
 // Activity content stops effects and can't be focused or read by assistive tech.
+// It stays in the DOM. Scope :has() rules that shape the header or dock to
+// the current section so a hidden Cup, score or chat never hides player tools.
 function ClubPage() {
   const session = useClub()
   const { path } = session
   const profile = path.startsWith('player/')
   // Keep typed results searches in this player's in-memory view. Opening a
   // match and going back should not lose the filters or expose them in a URL.
-  const archive = useState<ArchiveSearch[0]>({ query: '', view: 'confirmed' })
+  const archive = useState<ArchiveSearch[0]>({ query: '' })
   const [source, setSource] = useState(path)
   if (!profile && source !== path) setSource(path)
   const keepSource =
     profile &&
-    /^(cups|book|rematch|edit|history|settings|admin|stats|find|style|wrapped|achievements|ask|poll|matches|match|chat|receipts|squad)(\/|$)/.test(
+    /^(cups|book|rematch|edit|history|devices|settings|account|admin|stats|find|style|wrapped|achievements|ask|poll|matches|match|chat|receipts|squad)(\/|$)/.test(
       source,
     )
   const primary = keepSource ? source : path
@@ -372,11 +475,29 @@ function ClubPage() {
     <>
       <Activity
         key={
-          primary.startsWith('matches/results')
-            ? 'matches/results'
-            : primary.split('/')[0] === 'stats'
-              ? 'stats'
-              : primary
+          ['admin/setup', 'admin/zone', 'organiser/setup', 'organiser/zone'].includes(primary)
+            ? 'admin/setup'
+            : primary.startsWith('admin/members')
+              ? 'admin/members'
+              : primary.split('/')[0] === 'style'
+                ? 'studio'
+                : ['account', 'settings'].includes(primary.split('/')[0])
+                  ? 'account'
+                  : primary === 'rotation'
+                    ? ''
+                    : primary === 'matches/rotation'
+                      ? 'matches'
+                      : primary.startsWith('squad/')
+                        ? 'squad'
+                        : primary.startsWith('matches/results')
+                          ? 'matches/results'
+                          : primary.split('/')[0] === 'wrapped'
+                            ? 'wrapped'
+                            : primary.split('/')[0] === 'achievements'
+                              ? 'achievements'
+                              : primary.split('/')[0] === 'stats'
+                                ? 'stats'
+                                : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
         }
         mode={keepSource ? 'hidden' : 'visible'}
       >
@@ -400,6 +521,8 @@ function pageHeading() {
   )
 }
 export default function Club(props: ClubProps) {
+  useCourtPrompt(props)
+  const desk = useWidth(1080)
   const { board, path, run, status } = props,
     { group: g, me, now } = board,
     admin = g.owner === me
@@ -412,9 +535,8 @@ export default function Club(props: ClubProps) {
   const [revealed, didReveal] = useState(false)
   const [busy, setBusy] = useState(false),
     saving = useRef(false)
-  const [flying, setDraw] = useState<{ r: RecordOfDraw; offset: number }>()
-  const [msg, setMsg] = useState<{ s: string; bad: boolean }>(),
-    timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const [flying, setDraw] = useState<{ r: RecordOfDraw; offset: number; live?: boolean }>()
+  const [msg, setMsg] = useState<{ s: string; bad: boolean; path: string }>()
   const [preferences, prefs] = useState(() => ({
     quiet: stash('quiet') === '1',
     sound: stash('sound') === '1',
@@ -423,6 +545,18 @@ export default function Club(props: ClubProps) {
     section = path.split('/')[0]
   const voices = useVoices(g, me, preferences.sound, admin && section === 'style', props.loadAudio)
   const lastY = useRef(0)
+  const tabOffsets = useRef<Record<string, number>>({})
+  const tabKey = [g.id, me].join('/')
+  const triggers = useRef(new Map<string, HTMLElement>())
+  useEffect(() => {
+    const remember = (event: Event) => {
+      const button =
+        event.target instanceof Element ? event.target.closest('button,a,[role=button]') : null
+      if (button instanceof HTMLElement && button.closest('main')) triggers.current.set(path, button)
+    }
+    document.addEventListener('click', remember, true)
+    return () => document.removeEventListener('click', remember, true)
+  }, [path])
   const go = useCallback(
     (p = '') => {
       if (p === path) {
@@ -434,6 +568,7 @@ export default function Club(props: ClubProps) {
     },
     [base, path],
   )
+  useReturnFromClub(board, path, go)
   const trail = useRef<{ path: string; y: number }[]>([])
   const previous = useRef(path)
   useLayoutEffect(() => {
@@ -447,13 +582,50 @@ export default function Club(props: ClubProps) {
       else trail.current.push({ path: from, y: lastY.current })
     }
     previous.current = path
-    lastY.current = returning ? last.y : 0
+    if (roots.includes(from) && from !== path) {
+      tabOffsets.current[from] = lastY.current
+      try {
+        window.history.replaceState(
+          { ...window.history.state, riotTab: tabKey, riotOffsets: tabOffsets.current },
+          '',
+        )
+      } catch {
+        /* Local file viewers may not support history state. */
+      }
+    }
+    const remembered =
+      window.history.state?.riotTab === tabKey ? window.history.state.riotOffsets?.[path] : 0
+    lastY.current = returning
+      ? last.y
+      : roots.includes(path)
+        ? (tabOffsets.current[path] ?? remembered ?? 0)
+        : 0
+    if (from.split('/')[0] === 'squad' && path.split('/')[0] === 'squad' && !returning)
+      lastY.current = window.scrollY
+    if (from.split('/')[0] === 'wrapped' && path.split('/')[0] === 'wrapped' && !returning)
+      lastY.current = window.scrollY
+    if (
+      from.split('/')[0] === 'achievements' &&
+      path.split('/')[0] === 'achievements' &&
+      from.split('/')[1] === path.split('/')[1] &&
+      !returning
+    )
+      lastY.current = window.scrollY
     window.scrollTo(0, lastY.current)
+    let reset = 0
+    const trigger = triggers.current.get(path)
+    if (returning && trigger?.isConnected) {
+      reset = requestAnimationFrame(() => {
+        if (trigger.isConnected) trigger.focus({ preventScroll: true })
+      })
+      triggers.current.delete(path)
+    }
     const observe = () => {
       lastY.current = window.scrollY
     }
     window.addEventListener('scroll', observe, { passive: true })
     return () => {
+      cancelAnimationFrame(reset)
       window.removeEventListener('scroll', observe)
     }
   }, [path, g.id])
@@ -461,7 +633,10 @@ export default function Club(props: ClubProps) {
   const locale = language()
   useLayoutEffect(() => {
     const heading = pageHeading()
-    const label = nav().find(([route]) => route === path)?.[1] || heading?.textContent || tr('Squad')
+    const label =
+      section === 'first'
+        ? tr('Your first match')
+        : nav().find(([route]) => route === path)?.[1] || heading?.textContent || tr('Squad')
     document.title = label + ' · ' + g.name
     return resetTitle
   }, [path, g.name, locale])
@@ -469,6 +644,7 @@ export default function Club(props: ClubProps) {
     const heading = pageHeading()
     if (
       !heading ||
+      document.querySelector('dialog[open]') ||
       (heading.closest('.app-section')?.contains(document.activeElement) &&
         document.activeElement?.matches('input, textarea, select'))
     )
@@ -477,20 +653,54 @@ export default function Club(props: ClubProps) {
     heading.focus({ preventScroll: true })
   }, [path, g.id, me])
   useEffect(() => {
-    if (!props.demo) pruneDrafts(g.id, me, g.games, now)
+    if (!props.demo) {
+      pruneDrafts(g.id, me, g.games, now)
+      clearMessages(
+        g.id,
+        me,
+        g.games.filter((m) => m.cancelled || !g.settings.chat).map((m) => m.id),
+      )
+    }
   }, [g, me, now, !!props.demo])
-  const back = () => go(trail.current.at(-1)?.path || '')
+  const back = () => {
+    const [, cup, page] = path.split('/')
+    const fresh =
+      section === 'alerts' && cup
+        ? 'alerts'
+        : (section === 'admin' || section === 'organiser') && cup
+          ? page && ['members', 'reconnect', 'handover', 'remove'].includes(cup)
+            ? 'admin/members'
+            : cup === 'zone'
+              ? 'admin/setup'
+              : cup === 'storage' && page
+                ? 'admin/storage'
+                : 'admin'
+          : (section === 'settings' || section === 'account') && cup
+            ? ['photo', 'phrases'].includes(cup)
+              ? 'account/profile'
+              : cup === 'device-add'
+                ? 'account/devices'
+                : 'account'
+            : section === 'squad' && cup
+              ? 'squad'
+              : section === 'wrapped' && cup
+                ? 'wrapped'
+                : section === 'cups' && cup && page
+                  ? 'cups/' + cup
+                  : section === 'achievements' && cup && page
+                    ? 'achievements/' + cup
+                    : ''
+    go(trail.current.at(-1)?.path ?? fresh)
+  }
   const toast = (s: string, bad = false) => {
-    clearTimeout(timer.current)
-    setMsg({ s, bad })
-    timer.current = setTimeout(() => setMsg(undefined), bad ? 6800 : 3150)
+    setMsg({ s, bad, path })
+    offerUndo(undefined)
   }
   useEffect(() => {
     if (props.alreadyJoined) toast(tr('You’re already in {0}.', g.name))
     const original = window.history.scrollRestoration
     window.history.scrollRestoration = 'manual'
     return () => {
-      clearTimeout(timer.current)
       window.history.scrollRestoration = original
     }
   }, [])
@@ -498,7 +708,7 @@ export default function Club(props: ClubProps) {
   // composer. A deliberate action takes the busy lock immediately, then
   // waits for this receipt (including its refresh) before using the revision.
   const receipt = useRef<Promise<void> | undefined>(undefined)
-  const send: AppState['send'] = async (body, success) => {
+  const send: AppState['send'] = async (body, success, before) => {
     if (saving.current) return
     if (body.op === 'action' && (body.action as Action).type === 'seen') {
       if (receipt.current) return
@@ -521,9 +731,13 @@ export default function Club(props: ClubProps) {
     if (preferences.sound) enableSound()
     try {
       if (receipt.current) await receipt.current
-      const reply = await run(body)
+      const reply = await run(body, before)
       offerUndo(undefined)
-      if (reply.signedOut && !props.demo) pruneDrafts(g.id)
+      setMsg(undefined)
+      if (reply.signedOut && !props.demo) {
+        pruneDrafts(g.id)
+        clearMessages(g.id)
+      }
       const action = body.op === 'action' ? (body.action as Action) : undefined
       const cue = action && actionCue(action)
       const voiced =
@@ -572,16 +786,37 @@ export default function Club(props: ClubProps) {
         ? [board.latestDraw]
         : []
       : g.games
-          .filter((m) => !m.cancelled)
+          .filter((m) => !m.cancelled && !m.score)
           .flatMap((m) => m.records)
-          .filter((r) => ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind))
+          .filter(
+            (r) =>
+              ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind) ||
+              (r.kind === 'rotation' && !!r.queue.length),
+          )
           .sort((a, b) => b.at - a.at)
     const r = records.find((x) => played.current && !played.current.has(x.id))
     played.current = new Set(records.map((x) => x.id))
     if (!r || now - r.at > 8000) return
-    setDraw({ r, offset: Math.max(0, now - r.at) })
+    setDraw({ r, offset: Math.max(0, now - r.at), live: true })
   }, [board.revision])
+  const [invite, holdInvite] = useState<import('../shared/protocol').KeyResult>()
+  useEffect(() => {
+    if (demo) return
+    if (!admin || invite?.until !== board.inviteUntil) holdInvite(undefined)
+    writeSlate(board, readSlate(board))
+  }, [
+    board.revision,
+    board.inviteUntil,
+    admin,
+    me,
+    g.id,
+    board.group.games.some((m) => confirmed(m, now)),
+  ])
+  const shelf = useOpened(g, me)
   const ctx: AppState = {
+    shelf,
+    holdInvite,
+    invite: admin && invite?.until === board.inviteUntil ? invite : undefined,
     ...props,
     decide,
     offerUndo,
@@ -612,16 +847,32 @@ export default function Club(props: ClubProps) {
     props,
     !!flying ||
       busy ||
-      ['kickoff', 'welcome', 'start', 'book', 'edit', 'style', 'history', 'wrapped'].includes(section),
+      ['first', 'kickoff', 'welcome', 'start', 'book', 'edit', 'style', 'history', 'wrapped'].includes(
+        section,
+      ),
   )
   useEffect(() => {
     if (finish.game) setMsg((previous) => (previous?.bad ? previous : undefined))
   }, [finish.game?.id])
-  const unseen = g.notices.filter((n) => !n.read.includes(me)).length
+  const unseen = g.notices.filter(shelf.fresh).length
   // A reversal is only valid for the change we made. Never replace a
   // newer squad style or withdraw a different handover.
   useEffect(() => {
     if (!undo) return
+    if (undo.type === 'reply') {
+      if (
+        !replyStillReversible(
+          g.games.find((x) => x.id === undo.game),
+          undo,
+          g.id,
+          me,
+          now,
+        ) ||
+        status === 'offline'
+      )
+        offerUndo(undefined)
+      return
+    }
     if (
       !admin ||
       (undo.type === 'style'
@@ -629,7 +880,7 @@ export default function Club(props: ClubProps) {
         : board.handover?.to !== undo.player)
     )
       offerUndo(undefined)
-  }, [admin, undo, g.styleAt, g.name, board.handover?.to])
+  }, [admin, undo, g.styleAt, g.name, board.handover?.to, status, g.games, g.id, me, now])
   const cancelUndo = () => {
     setMsg(undefined)
     offerUndo(undefined)
@@ -638,20 +889,40 @@ export default function Club(props: ClubProps) {
   const revert = async () => {
     if (busy) return
     if (props.resetUndo) props.resetUndo.restore()
-    else if (undo?.type === 'style') await move(undo.action, tr('Squad style saved'))
+    else if (undo?.type === 'reply') {
+      if (
+        status !== 'offline' &&
+        replyStillReversible(
+          g.games.find((x) => x.id === undo.game),
+          undo,
+          g.id,
+          me,
+          now,
+        )
+      )
+        await send(
+          { op: 'action', action: { type: 'answer', game: undo.game, yes: undo.prior } },
+          undo.prior ? tr('You’re in!') : tr('Marked unavailable'),
+          board.revision,
+        )
+    } else if (undo?.type === 'style') await move(undo.action, tr('Squad style saved'))
     else if (undo?.type === 'handover' && board.handover?.to === undo.player)
       await send({ op: 'cancel', kind: 'handover' }, tr('Offer cancelled'))
     offerUndo(undefined)
   }
-  const feedback =
+  const notice =
     !finish.game && (undo || props.resetUndo) && !msg?.bad ? (
       <UndoNotice
         label={
           props.resetUndo
             ? tr('Fresh demo ready')
-            : undo?.type === 'style'
-              ? tr('Squad style reset')
-              : tr('Handover offered')
+            : undo?.type === 'reply'
+              ? undo.current
+                ? tr('You’re in!')
+                : tr('Marked unavailable')
+              : undo?.type === 'style'
+                ? tr('Squad style reset')
+                : tr('Handover offered')
         }
         undo={revert}
         close={cancelUndo}
@@ -674,130 +945,211 @@ export default function Club(props: ClubProps) {
         </div>
       )
     )
+  const signal = undo ?? msg ?? props.resetUndo
+  const feedback = signal && notice && (!msg?.bad || msg.path === path) && (
+    <Feedback message={signal} action={!!(undo || props.resetUndo)} close={cancelUndo} bad={msg?.bad}>
+      {notice}
+    </Feedback>
+  )
+  if (
+    path === 'first/practice' ||
+    path === 'first/taste' ||
+    (path === 'first/mates' && admin && !demo && !ctx.games.length)
+  ) {
+    return (
+      <Session.Provider value={ctx}>
+        {path !== 'first/mates' ? <LocalNight key={path} /> : <Mates />}
+      </Session.Provider>
+    )
+  }
+  const gate =
+    !demo && (path === 'save-link' || (props.recovery && !props.recovery.creating)) ? (
+      <WayBack />
+    ) : !admin ? null : path === 'invite' && !desk ? (
+      <InviteGate />
+    ) : demo ? null : path === 'start/finish' ? (
+      <HouseRules />
+    ) : path === 'kickoff' || path === 'welcome' ? (
+      <Filling />
+    ) : null
+  if (gate)
+    return (
+      <Session.Provider value={ctx}>
+        {gate}
+        {question}
+        {feedback}
+      </Session.Provider>
+    )
+  if (path === 'start' && !demo)
+    return (
+      <Session.Provider value={ctx}>
+        <ReplyStep key={g.id + ':' + me} onPrompt={() => setMsg(undefined)}>
+          <Arrival />
+        </ReplyStep>
+        {question}
+        {feedback}
+      </Session.Provider>
+    )
+  if (path === 'account/court-name')
+    return (
+      <Session.Provider value={ctx}>
+        <div data-theme="day">
+          <div
+            className={'app door' + (preferences.quiet ? ' reduced' : '')}
+            data-section="confirm-name"
+            data-moment="agree"
+            data-keep=""
+          >
+            <ConfirmName />
+          </div>
+        </div>
+      </Session.Provider>
+    )
   return (
     <Session.Provider value={ctx}>
       <div
-        data-palette={g.style?.palette}
+        data-moment={
+          (!path || section === 'first') && !ctx.games.some((n) => n.slots.includes(me))
+            ? firstNight(board).moment
+            : path === 'achievements' && !ctx.games.some((q) => q.slots.includes(me))
+              ? 'draw'
+              : (section === 'requests' || section === 'invite') && admin
+                ? 'five'
+                : stageFor(g, path, me, now)
+        }
+        data-section={section || 'home'}
+        data-stale={status === 'offline' || undefined}
+        data-squad-mark={g.style?.palette}
         className={'app club ' + (dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
       >
         {question}
-        {section === 'kickoff' && admin && !demo ? (
-          <Kickoff feedback={feedback} />
-        ) : (
-          <div inert={!!flying}>
-            <header className="club-header">
-              <div className="bounds">
+        <div inert={!!flying}>
+          <header className="club-header">
+            <div className="bounds">
+              <span id="screen-name" />
+              <div className="squad-top">
                 <SquadMark label={g.name} style={g.style} href={'#' + base} />
-                <TabBar section={section} />
-                <div className="head-tools">
-                  {demo &&
-                    (showcase ? (
-                      <a href="#hosting" className="btn primary compact demo-start">
-                        {tr('Start free')}
-                      </a>
-                    ) : (
-                      <a href={liveEntry} className="live-pill demo">
-                        {tr('Exit demo')}
-                      </a>
-                    ))}
-                  {status === 'offline' && (
-                    <span className="live-pill offline">
-                      <WifiOff size={14} />
-                      {tr('Offline')}
-                    </span>
-                  )}
-                  <button
-                    className="icon-btn alarm"
-                    aria-label={tr('Notifications, {0} unread', unseen)}
-                    onClick={() => go('inbox')}
-                  >
-                    <Bell />
-                    {unseen > 0 && <i className="notice-dot" />}
-                  </button>
-                  <button
-                    className="account-btn"
-                    aria-label={tr('My account')}
-                    onClick={() => go('settings')}
-                  >
-                    <Avatar p={player(g, me)} size={37} />
-                  </button>
-                </div>
+                <SquadLinks />
               </div>
-              {feedback}
-            </header>
-            <main className="bounds main-body">
-              {!standalone && !demo && <HostUpdate />}
-              {demo && (
-                <div className="demo-bar">
-                  <span>
-                    <FlaskConical size={16} />
-                    <b>{tr('Demo')}</b>
-                    <span className="wide-only"> {tr('· Only on this device')}</span>
-                  </span>
-                  <a href={liveEntry} className={'demo-back' + (showcase ? ' always' : '')}>
-                    {tr('Exit demo')}
+              <div className="tab-dock">
+                <a className="rail-art" href={'#' + base} aria-label={tr('Padel Riot home')}>
+                  <img src={sitePrefix + '/wordmark-line-on-dark.svg'} alt="" />
+                </a>
+                <TabBar section={section} />
+                <SquadLinks rail />
+              </div>
+              <div className="head-tools">
+                <span id="screen-tools" />
+                {demo && showcase && (
+                  <a href="#hosting" className="btn primary compact demo-start">
+                    {tr('Start free')}
                   </a>
-                  <ThemeSwitch />
-                  <LanguagePicker />
-                  <Select
-                    label={tr('Demo player')}
-                    value={me}
-                    onChange={(id) => demo('switch', id)}
-                    options={active(g).map((p) => [p.id, tr('Play as {0}', p.name)])}
-                  />
-                  <button
-                    className="plain"
-                    aria-label={tr('Reset')}
-                    title={tr('Reset')}
-                    onClick={async () => {
-                      if (await decide(tr('Reset demo'), tr('Reset the demo to its original matches?')))
-                        demo('reset', String(Math.max(4, active(g).length)))
-                    }}
-                  >
-                    <RotateCcw />
-                    <span>{tr('Reset')}</span>
-                  </button>
-                  {!showcase && (
-                    <a href="#top" className="plain wide-only">
-                      {tr('Back to site')}
-                    </a>
+                )}
+                {status === 'offline' && (
+                  <span className="live-pill offline">
+                    <WifiOff size={14} />
+                    {tr('Offline')}
+                  </span>
+                )}
+                <button
+                  className="icon-btn alarm"
+                  aria-label={tr('Notifications, {0} unread', unseen)}
+                  onClick={() => go('inbox')}
+                >
+                  <Bell />
+                  {unseen > 0 && (
+                    <i aria-hidden className="notice-dot">
+                      {unseen}
+                    </i>
                   )}
-                </div>
-              )}
-              {demo && (
-                <DemoInvitation
-                  show={
-                    revealed ||
-                    section === 'wrapped' ||
-                    (section === 'match' &&
-                      g.games.some((m) => m.id === path.split('/')[1] && confirmed(m, now)))
-                  }
-                />
-              )}
-              {status === 'offline' && (
-                <div className="hint warn">
-                  <WifiOff />
-                  {tr('Reconnecting. Recent changes may be missing.')}
-                </div>
-              )}
-              {!!(admin && board.pending.length && !['admin', 'inbox', 'invite'].includes(section)) && (
-                <button className="hint pending" onClick={() => go('admin')}>
-                  <MailPlus />
-                  {phrase('{0} waiting to join · Review requests', board.pending.length)}
                 </button>
-              )}
-              {board.handover?.to === me && (
-                <div className="hint">
-                  {tr('You’ve been offered the organiser role.')}
-                  <button className="btn primary compact" onClick={() => send({ op: 'accept' })}>
-                    {tr('Accept')}
-                  </button>
-                </div>
-              )}
-              <ClubPage key={g.id + ':' + me} />
-            </main>
-          </div>
-        )}
+                <button
+                  className="account-btn"
+                  aria-label={tr('My account')}
+                  onClick={() => go('account')}
+                >
+                  <Avatar p={player(g, me)} size={37} />
+                </button>
+              </div>
+            </div>
+          </header>
+          {feedback}
+          <main className="bounds main-body">
+            {!standalone && !demo && <HostUpdate />}
+            {demo && (
+              <div className="demo-bar">
+                <span>
+                  <FlaskConical size={16} />
+                  <b>{tr('Demo')}</b>
+                  <span className="wide-only"> {tr('· Only on this device')}</span>
+                </span>
+                <a href={liveEntry} className="demo-back">
+                  {tr('Exit demo')}
+                </a>
+                <ThemeSwitch />
+                <LanguagePicker />
+                <Select
+                  label={tr('Demo player')}
+                  value={me}
+                  onChange={(id) => demo('switch', id)}
+                  options={active(g).map((p) => [p.id, tr('Play as {0}', p.courtName ?? p.name)])}
+                />
+                <button
+                  className="plain"
+                  aria-label={tr('Reset')}
+                  title={tr('Reset')}
+                  onClick={async () => {
+                    if (await decide(tr('Reset demo'), tr('Reset the demo to its original matches?')))
+                      demo('reset', String(Math.max(4, active(g).length)))
+                  }}
+                >
+                  <RotateCcw />
+                  <span>{tr('Reset')}</span>
+                </button>
+                {!showcase && (
+                  <a href="#top" className="plain wide-only">
+                    {tr('Back to site')}
+                  </a>
+                )}
+              </div>
+            )}
+            {demo && (
+              <DemoInvitation
+                show={
+                  revealed ||
+                  section === 'wrapped' ||
+                  (section === 'match' &&
+                    g.games.some((m) => m.id === path.split('/')[1] && confirmed(m, now)))
+                }
+              />
+            )}
+            {status === 'offline' && (
+              <NetworkStrip updated={props.lastRead ?? board.now} message={props.networkNote} />
+            )}
+            {!!(
+              admin &&
+              board.pending.length &&
+              !!section &&
+              !['admin', 'inbox', 'alerts', 'support', 'invite', 'requests', 'first'].includes(section)
+            ) && (
+              <button className="hint pending" onClick={() => go('requests')}>
+                <MailPlus />
+                {phrase('{0} waiting to join · Review requests', board.pending.length)}
+              </button>
+            )}
+            {board.handover?.to === me && path !== 'admin/handover' && (
+              <div className="hint">
+                {tr('You’ve been offered the organiser role.')}
+                <button className="btn primary compact" onClick={() => go('admin/handover')}>
+                  {tr('View offer')}
+                </button>
+              </div>
+            )}
+            <ReplyStep key={g.id + ':' + me} onPrompt={() => setMsg(undefined)}>
+              <ClubPage />
+            </ReplyStep>
+          </main>
+        </div>
         {finish.game && (
           <Finish key={finish.game.id} game={finish.game} more={finish.more} close={finish.close} />
         )}
@@ -817,7 +1169,9 @@ export default function Club(props: ClubProps) {
             key={flying.r.id}
             record={flying.r}
             offset={flying.offset}
+            live={flying.live}
             close={() => {
+              markWatched(flying.r, me)
               didReveal(true)
               setDraw(undefined)
             }}

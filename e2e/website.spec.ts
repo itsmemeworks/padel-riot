@@ -168,7 +168,10 @@ test('the public website keeps the demo local and opens the right project and in
   // The way back to the easy version comes before any of the steps.
   await expect(page.locator('main').getByRole('link').first()).toHaveAttribute('href', '#hosting')
   const comparison = page.locator('.su-compare')
-  await expect(comparison.locator('tbody tr')).toHaveCount(6)
+  await expect(comparison.locator('tbody tr')).toHaveCount(7)
+  await expect(comparison).toContainText('We look after it. Keep every match and all your stats.')
+  await expect(comparison).toContainText('You set the limit')
+  await expect(comparison).not.toContainText(/16 MB|90%/)
   await expect(comparison.getByRole('row', { name: /^Cost/ })).toContainText(
     /First month free, then £1\.49 per player a month.*Free\. Your hosting provider may charge/,
   )
@@ -198,7 +201,7 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(page.getByText('Practice run', { exact: true })).toBeVisible()
   await expect(code).toHaveCount(0)
   await expect(page).toHaveURL(website + '#install/practice')
-  await page.getByRole('link', { name: 'Exit', exact: true }).click()
+  await page.getByRole('link', { name: 'Back · Start a squad', exact: true }).click()
   await expect(page).toHaveURL(website + '#install/cloudflare')
   await step('Save your setup code').click()
   await expect(code).toHaveAttribute('type', 'password')
@@ -335,7 +338,7 @@ test('running it yourself is coached step by step, on your own server or Cloudfl
   await next.click()
   await expect(code).toContainText('padel.example.com {')
   await own.getByRole('link', { name: 'Practise first' }).click()
-  await page.getByRole('link', { name: 'Exit', exact: true }).click()
+  await page.getByRole('link', { name: 'Back · Start a squad', exact: true }).click()
   await expect(page).toHaveURL(website + '#install')
   // The other way keeps its own place.
   if (oneAtATime) {
@@ -416,7 +419,7 @@ test('the hosting comparison opens a local rehearsal and every highlight preserv
   await page.getByRole('button', { name: 'Open your new address' }).click()
   await page.getByRole('link', { name: 'Practise first' }).click()
   const tour = page.locator('.feature-tour')
-  const form = page.locator('form.setup-fields')
+  const form = page.locator('form.door-flow')
   await expect(form.locator('.setup-pricing')).toHaveCount(0)
   await form.locator('input').first().fill('Thursday 7pm')
   for (const [i, title] of [
@@ -437,7 +440,7 @@ test('the hosting comparison opens a local rehearsal and every highlight preserv
       'highlight ' + i,
     ).toBeLessThanOrEqual(1)
   }
-  await form.locator('.setup-actions .primary').click()
+  await form.getByRole('button', { name: 'Preview squad', exact: true }).click()
   await expect(tour.locator('strong')).toHaveText('Live stats')
   await page.getByRole('button', { name: 'Try saving the link' }).click()
   await page.getByRole('button', { name: 'Continue to invites' }).click()
@@ -549,7 +552,9 @@ test('Spanish previews work without JavaScript and the playable demo only loads 
   expect(modules.some((v) => v.includes('/es-'))).toBe(true)
   expect(modules.some((v) => /\/(?:fr|de|it|pt|da|sv|nl|fi)-/.test(v))).toBe(false)
   await page.locator('.rw-foot-links a[href="#demo"]').click()
-  await expect(page.getByRole('heading', { name: /Jugamos, Maya/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'La liga', exact: true })).toBeVisible()
+  await expect(page.locator('.turns h2')).toHaveText('Una cosa más te espera')
+  await expect(page.getByRole('heading', { name: /¿Es correcto\?/ })).toBeVisible()
   expect(modules.some((v) => v.includes('/Demo-'))).toBe(true)
   // The demo is a way in too, not only a way back.
   await expect(page.getByRole('link', { name: 'Salir' })).toHaveAttribute('href', '#top')

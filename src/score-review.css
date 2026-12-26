@@ -1,0 +1,424 @@
+/* The score and its votes form one page, with no competing tab bar. */
+.app.club:where(:not([data-section='player'])):has(.book-end) {
+  --rail: 0px;
+}
+.app.club:where(:not([data-section='player'])):has(.book-end) .club-header > .bounds,
+.app.club:where(:not([data-section='player'])):has(.book-end)
+  .main-body
+  > :is(.demo-bar, .hint, .demo-invite) {
+  display: none;
+}
+.app.club:where(:not([data-section='player'])):has(.book-end) .club-header {
+  padding: 0;
+}
+.app.club:where(:not([data-section='player'])):has(.book-end) .main-body {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.book-end {
+  max-width: 1600px;
+  margin: auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0
+    max(16px, env(safe-area-inset-left));
+}
+.book-end .set-top button {
+  color: var(--fg);
+}
+.book-end .proof {
+  margin-inline-start: auto;
+}
+.book-end .score-split,
+.score-welcome,
+.score-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pr-space-3);
+  min-width: 0;
+}
+.book-end :is(.night-title, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.book-end .score-split {
+  flex: 1 0 auto;
+  margin-bottom: 16px;
+}
+.book-end .night-title {
+  font-size: min(2.65rem, 56px);
+  text-wrap: pretty;
+}
+.book-end .score-welcome {
+  gap: 8px;
+}
+.book-end .score-welcome .night-lead {
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+.score-main .night-panel:empty {
+  display: none;
+}
+.book-end .score-foot {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  padding-block: 10px max(16px, env(safe-area-inset-bottom));
+  background: var(--bg);
+  flex-wrap: wrap;
+}
+.book-end .score-foot .btn {
+  flex: 1 1 125px;
+  min-height: 62px;
+  padding-inline: 10px;
+}
+.book-end .pad-sets,
+.approve-countdown,
+.yes-box,
+.both-scores .score-version > button,
+.both-scores .score-version > div:not(.vote-names) {
+  border-radius: var(--pr-radius-panel);
+  color: var(--pr-c-chalk);
+  background: var(--pr-c-night);
+  --fg: var(--pr-c-chalk);
+  --accent: var(--pr-c-lime);
+  --muted: var(--pr-c-quiet);
+  --edge: var(--pr-c-raised-night);
+}
+[data-theme='night']
+  .book-end
+  :is(
+    .pad-sets,
+    .approve-countdown,
+    .yes-box,
+    .score-version > button,
+    .score-version > div:not(.vote-names)
+  ) {
+  background: var(--pr-c-night-raised);
+}
+.book-end .pad-sets {
+  width: 100%;
+  padding: 14px;
+}
+.yes-box {
+  padding: 16px;
+}
+.score-stamps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.score-stamps > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.score-stamps .face-link,
+.score-stamps .face-link .avatar {
+  width: min(100%, 70px) !important;
+  max-width: 100%;
+  height: auto !important;
+  aspect-ratio: 1;
+  padding: 0;
+  min-width: min(44px, 100%);
+}
+.score-stamps .face-link .avatar {
+  width: 100% !important;
+}
+.score-stamps > div[data-agreed='false'] .face-link {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.score-stamps > div > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.91rem;
+  margin-top: 4px;
+  min-height: 42px;
+  width: 100%;
+  font-weight: 800;
+  text-align: center;
+}
+.score-stamps > div .person-link:not(.face-link) {
+  font-size: inherit;
+  padding-inline: 0;
+  max-width: 100%;
+  color: inherit;
+}
+.score-stamps .player-label {
+  overflow-wrap: anywhere;
+}
+.score-stamps > div > b {
+  position: absolute;
+  top: clamp(30px, 14cqi, 56px);
+  transform: rotate(-6deg);
+  max-width: calc(100% - 3px);
+  border-radius: 3px;
+  padding: 3px 4px;
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  line-height: 1;
+  font: 400 min(1rem, 19px)/1 var(--title);
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .score-stamps .fresh {
+    animation: stamp-yes 320ms var(--pr-ease-spring);
+  }
+}
+@keyframes stamp-yes {
+  from {
+    transform: rotate(-12deg) scale(1.6);
+    opacity: 0;
+  }
+}
+.approve-countdown {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+}
+.yes-box .approve-countdown {
+  border-top: 1px solid var(--pr-c-raised-night);
+  padding: 14px 0 0;
+  margin-top: 6px;
+  border-radius: 0;
+  background: none;
+}
+.approve-countdown > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  flex: none;
+  font: 400 min(1.34rem, 25px)/1 var(--title);
+  color: var(--pr-c-lime);
+}
+.approve-countdown > span > svg:first-child:last-child:not(.lucide) {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  stroke-width: 5;
+  fill: none;
+  stroke: var(--pr-c-raised-night);
+}
+.approve-countdown circle + circle {
+  stroke: var(--pr-c-lime);
+  stroke-linecap: round;
+}
+.approve-countdown > span:has(.lucide) {
+  background: var(--pr-c-raised-night);
+  border-radius: 50%;
+}
+.approve-countdown p {
+  font-size: 0.9rem;
+  line-height: 1.3;
+  margin-top: 3px;
+  color: var(--pr-c-quiet);
+}
+.both-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.score-version {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.score-version > button,
+.score-version > div:not(.vote-names) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: start;
+  text-align: start;
+  gap: 10px;
+  padding: 14px;
+  font-weight: 700;
+  border: none;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.score-version > button[aria-checked='true'] {
+  box-shadow: inset 0 0 0 3px var(--pr-c-court);
+}
+.score-source,
+.score-votes,
+.vote-names,
+.shared-set {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  line-height: 1.2;
+}
+.shared-set {
+  justify-content: space-between;
+  color: var(--fg);
+}
+.shared-set b {
+  font: 400 min(1.5rem, 32px)/1 var(--title);
+}
+.at-issue {
+  background: var(--pr-c-lilac);
+  color: var(--pr-c-night);
+  padding: 10px 12px;
+  border-radius: var(--pr-radius-control);
+  display: grid;
+  gap: 3px;
+  font-weight: 800;
+}
+.at-issue b {
+  font: 400 min(3.75rem, 16cqi)/1 var(--title);
+}
+[aria-checked='true'] .at-issue {
+  background: var(--pr-c-lime);
+}
+.score-votes {
+  margin-top: auto;
+  font-size: 0.88rem;
+}
+.vote-names {
+  justify-content: center;
+  gap: 5px;
+}
+.vote-names .person-link {
+  font-size: 0.88rem;
+  min-height: 44px;
+}
+.app.club:where(:not([data-section='player'])):has(.book-end:not(.score-recap))
+  .book-end
+  .pad-sets
+  > div {
+  grid-template-rows: repeat(2, minmax(48px, auto));
+}
+@media (max-height: 620px) {
+  .book-end .score-foot {
+    position: static;
+  }
+}
+@container riot (max-width:370px) {
+  .book-end {
+    padding-inline: 12px;
+  }
+  .book-end .pad-sets,
+  .yes-box,
+  .score-version > button,
+  .score-version > div:not(.vote-names) {
+    padding: 10px;
+  }
+  .book-end .night-title {
+    font-size: min(2.35rem, 46px);
+  }
+  .score-stamps > div > b {
+    font-size: 0.85rem;
+  }
+}
+@container riot (min-width:700px) {
+  .book-end {
+    padding-inline: 24px;
+  }
+  .book-end .night-title {
+    font-size: min(3.75rem, 78px);
+  }
+  .score-main {
+    gap: 16px;
+  }
+  .score-main .yes-box,
+  .book-end .pad-sets {
+    padding: 20px;
+  }
+  .book-end .score-foot {
+    justify-content: flex-start;
+  }
+  .book-end .score-foot .btn {
+    flex: 0 1 auto;
+    min-width: min(230px, 100%);
+    padding-inline: 24px;
+  }
+  .score-welcome .recap-court {
+    width: 100%;
+    max-width: 650px;
+    margin-inline: auto;
+  }
+  .book-end .score-main {
+    display: grid;
+    align-items: start;
+    align-content: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container riot (min-width:1000px) {
+  .book-end .score-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+    flex-grow: 0;
+  }
+  .book-end .score-main {
+    display: flex;
+    align-items: stretch;
+  }
+  .book-end .score-foot {
+    margin-block-start: 8px;
+  }
+  .book-end .score-split .score-welcome {
+    gap: 16px;
+  }
+  .book-end .night-title {
+    font-size: min(3.875rem, 80px);
+  }
+  .book-end .recap-court {
+    max-width: none;
+  }
+  .both-scores {
+    gap: 16px;
+  }
+}
+
+.score-tile .pad-sets {
+  --fg: var(--pr-c-chalk);
+  --accent: var(--pr-c-lime);
+  padding: var(--pr-space-3);
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
+  border-radius: var(--pr-radius-panel);
+}
+[data-theme='day']
+  .app[data-moment='work']
+  .book-end
+  :is(.score-version > button, .score-version > div:not(.vote-names)) {
+  background: var(--pr-c-white);
+  --fg: var(--pr-c-night);
+  --muted: var(--pr-c-night);
+  color: var(--pr-c-night);
+}
+[data-theme='day'] .app[data-moment='work'] .score-version > button[aria-checked='true'] {
+  box-shadow: inset 0 0 0 3px var(--pr-c-night);
+}
+.score-stamps > div {
+  container-type: inline-size;
+}
+.score-stamps > div > b {
+  top: min(62%, 47px);
+}
+@media (max-width: 360px) {
+  .score-stamps > div > b {
+    font-size: min(1rem, 15px);
+    padding: 2px;
+  }
+}

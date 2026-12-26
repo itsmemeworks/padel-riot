@@ -18,7 +18,7 @@ function readable(foreground: string, background: string) {
 test('the court, brand, splash and share palette use the same swatches', () => {
   assert.deepEqual(
     [paint.court, paint.ball, paint.night, paint.chalk, paint.orange, paint.violet],
-    ['#2148f5', '#d8ff3e', '#0c1240', '#f5f6ff', '#ff5b3d', '#7440ee'],
+    ['#2148f5', '#d8ff3e', '#0c1240', '#f5f6ff', '#ff5b3d', '#6a3be8'],
   )
   for (const ink of [paint.ink, paint.website, paint.textDay, paint.shareInk])
     assert.equal(ink, paint.night)

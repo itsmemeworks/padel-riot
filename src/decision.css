@@ -81,3 +81,101 @@
     animation: none;
   }
 }
+
+.decision[data-layout='compact'] {
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  border: 0;
+  border-radius: var(--pr-radius-panel);
+  padding: var(--pr-space-5);
+}
+.decision[data-layout='compact'] .decision-symbol,
+.decision[data-layout='compact'] button svg {
+  display: none;
+}
+.decision[data-layout='compact'] h2 {
+  font-size: 1.28rem;
+  line-height: 1.2;
+}
+.decision[data-layout='compact'] p {
+  color: var(--pr-on-panel-quiet);
+  font-size: 1rem;
+  line-height: 1.38;
+}
+.decision[data-layout='compact'] .decision-actions {
+  gap: var(--pr-space-2);
+}
+.decision[data-layout='compact'] .btn {
+  flex: 1 1 8rem;
+  min-height: 54px;
+  line-height: 1.29;
+  justify-content: center;
+  padding: var(--pr-space-3);
+}
+.decision[data-layout='compact'] .btn.ghost {
+  background: var(--pr-raise);
+  color: var(--pr-on-panel);
+  border: none;
+}
+.decision[data-layout='compact'] .btn.primary.danger {
+  background: var(--pr-c-red);
+  color: var(--pr-c-white);
+}
+
+.one-message {
+  position: fixed;
+  z-index: 60;
+  inset-inline: var(--rail, 0px) 0;
+
+  --message-y: calc(
+    max(var(--dock, env(safe-area-inset-bottom)), var(--message-floor, 0px)) + var(--pr-space-3)
+  );
+  bottom: var(--message-y);
+  pointer-events: none;
+}
+.one-message > * {
+  min-width: 0;
+}
+.one-message .undo-notice,
+.one-message .toast {
+  pointer-events: auto;
+  max-height: min(
+    46dvh,
+    max(
+      3.5rem,
+      calc(100dvh - var(--message-y) - var(--top, env(safe-area-inset-top)) - var(--pr-space-3))
+    )
+  );
+  overflow-y: auto;
+  max-width: min(94%, 35rem);
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  overflow-wrap: anywhere;
+  border-radius: var(--pr-space-4);
+  margin: 0 auto;
+  box-shadow: 0 var(--pr-space-2) var(--pr-space-6)
+    color-mix(in srgb, var(--pr-c-night) 22%, transparent);
+}
+.one-message .undo-notice {
+  padding: var(--pr-space-2) var(--pr-space-2) var(--pr-space-2) var(--pr-space-4);
+}
+.one-message .undo-notice .btn {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .one-message .toast:not(.bad) {
+  background: var(--pr-c-mint);
+  color: var(--pr-c-night);
+}
+.app .one-message .toast.bad {
+  background: var(--pr-c-red);
+  color: var(--pr-c-white);
+}
+.one-message button:focus-visible {
+  outline-offset: -4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .one-message .toast {
+    animation: none;
+  }
+}

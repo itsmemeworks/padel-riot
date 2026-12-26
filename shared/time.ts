@@ -64,6 +64,45 @@ export function possibleStarts({ day, time, timeZone = zone }: CourtTime) {
     })
     .sort((a, b) => a - b)
 }
+// Find the actual edges of a skipped interval, rather than guessing +1h.
+// Only offer times on the requested date. Skipped days and malformed fields
+// must go back to the date picker.
+export function clockGap(b: CourtTime) {
+  const t = asUTC(b)
+  const tz = b.timeZone ?? zone
+  if (
+    !Number.isFinite(t) ||
+    !validZone(tz) ||
+    possibleStarts(b).length ||
+    new Date(t).toISOString().slice(0, 16) !== b.day + 'T' + b.time
+  )
+    return
+  const early = offset(t - 86400000, tz)
+  const late = offset(t + 86400000, tz)
+  if (early >= late) return
+  let l = (t - late) / 60000
+  let r = (t - early) / 60000
+  while (r - l > 1) {
+    const mid = Math.floor((l + r) / 2)
+    if (offset(mid * 60000, tz) === early) l = mid
+    else r = mid
+  }
+  const edge = r * 60000
+  const hm = (ms: number) => new Date(ms).toISOString().slice(11, 16)
+  const from = hm(edge + early)
+  const until = hm(edge + late)
+  const before = hm(edge + early - 1800000)
+  if (
+    from > until ||
+    b.time < from ||
+    b.time >= until ||
+    before >= from ||
+    !possibleStarts({ ...b, time: before }).length ||
+    !possibleStarts({ ...b, time: until }).length
+  )
+    return
+  return { from, until, before }
+}
 export function wallAt(at: number, timeZone = zone): CourtTime {
   const wall = { ...localTime(at, timeZone), timeZone }
   return possibleStarts(wall)[1] === Math.floor(at / 60000) * 60000 ? { ...wall, later: true } : wall

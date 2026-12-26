@@ -1,0 +1,44 @@
+dialog.night-sheet.q-picture[open] {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+}
+dialog.night-sheet.q-picture .sheet-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-inline: 4px;
+  margin-inline: -4px;
+}
+dialog.night-sheet.q-picture .q-col {
+  gap: 10px;
+  align-content: start;
+}
+dialog.night-sheet.q-picture .q-col > [role='status']:empty {
+  display: none;
+}
+dialog.night-sheet.q-picture .seg button {
+  flex: 1 1 5em;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  padding: 6px 8px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  hyphens: auto;
+}
+dialog.night-sheet.q-picture .seg {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+dialog.night-sheet.q-picture .sheet-scroll {
+  container-type: inline-size;
+}
+@container (max-width: 16rem) {
+  dialog.night-sheet.q-picture .seg {
+    grid-template-columns: 1fr;
+  }
+}
+dialog.night-sheet.q-picture .q-print {
+  width: min(76%, 31dvh, 360px);
+}

@@ -1,299 +1,499 @@
-import { useEffect, useState } from 'react'
-import {
-  Award,
-  ChartNoAxesColumnIncreasing,
-  ChevronLeft,
-  ChevronRight,
-  ListOrdered,
-  Pause,
-  Play,
-  RotateCcw,
-  Split,
-} from 'lucide-react'
-import type { CupProjection, CupStory, Honour } from '../shared/cup-race'
-import { StatCard } from './StatCard'
-import type { Stats } from '../shared/stats'
-import { tr } from './language'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Check, ChevronLeft, Play, RotateCcw, Share2, X } from 'lucide-react'
+import type { CupProjection, Honour } from '../shared/cup-race'
+import type { SeasonDesk } from '../shared/cup-desk'
+import { tr, phrase } from './language'
 import { useClub } from './context'
 import { PlayerLink, PlayerNames } from './PlayerLink'
-import { Burst, Stack, Tabs, useReducedMotion } from './ui'
-import { name } from './display'
-import { CupMedal } from './Prizes'
+import { Stack, stash, useReducedMotion } from './ui'
+import { useWidth } from './useWidth'
+import { type Cup, name, names } from './display'
+import { NightCourt } from './NightCourt'
+import { OutcomePick } from './SeasonOutlook'
+import { beat } from './sound'
+import { delta, CupArt } from './SeasonBoard'
+import { CupShare } from './CupShare'
+import { Beats, StoryControls, advanceStory, useStorySteps } from './StorySteps'
+import ball from '../design/assets/ball.webp'
+import spoon from '../design/assets/spoon.webp'
 import './cup-story.css'
 
-export function WhatIf({ preview, inline = false }: { preview: CupProjection; inline?: boolean }) {
-  const { g, go } = useClub()
-  const [choice, pick] = useState('0')
-  const outcome = preview.scenarios[Number(choice)]
-  const headline = preview.final ? tr('Projected champions') : tr('Projected lead')
+export function WhatIf({ preview }: { preview: CupProjection; inline?: boolean }) {
+  const [index, pick] = useState<number>()
+  const outcome = index === undefined ? null : preview.scenarios[index]
   return (
-    <section className={'cup-if ' + (inline ? 'inside' : 'card')}>
-      <div className="card-head">
-        <h2>
-          <Split />
-          {tr('What if?')}
-        </h2>
-        {preview.sample ? (
-          <small className="flag">{tr('Example teams')}</small>
-        ) : !inline && preview.fixture ? (
-          <button type="button" className="plain" onClick={() => go('match/' + preview.fixture)}>
-            {tr('View match')}
-            <ChevronRight size={16} />
-          </button>
-        ) : null}
+    <section className="night-panel cup-if">
+      <div className="season-board-label">
+        <b>{tr('What if?')}</b>
+        {preview.sample && <small>{tr('Example teams')}</small>}
       </div>
-      {!inline && (
-        <div className="if-draw">
-          {[0, 1].map((i) => {
-            const side = preview.teams.slice(i * 2, i * 2 + 2)
-            return (
-              <div key={i}>
-                <b>{i ? 'B' : 'A'}</b>
-                <Stack profiles g={g} list={side} size={27} />
-                <span>
-                  <PlayerNames ids={side} />
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      )}
-      <Tabs
-        label={tr('What if?')}
-        value={choice}
-        onChange={pick}
-        options={[
-          ['0', tr('A wins')],
-          ['1', tr('Draw')],
-          ['2', tr('B wins')],
-        ]}
-      />
-      <div className="if-live" role="status" aria-atomic="true">
-        <div key={choice} className="if-board">
-          <div>
-            <b>{headline}</b>
-            <strong>{outcome.score}</strong>
-          </div>
-          <div>
-            <span className="if-top">
-              <PlayerNames ids={outcome.leaders} separator=", " />
-            </span>
-            <strong>{outcome.points === 1 ? tr('1 pt') : tr('{0} pts', outcome.points)}</strong>
-          </div>
-          {outcome.tiebreak && (
-            <small>
-              {outcome.tiebreak === 'sets'
-                ? tr('Ahead on set difference')
-                : tr('Ahead on game difference')}
-            </small>
-          )}
-          {outcome.knocked.length > 0 && !preview.final && (
-            <small>
-              <b>{tr('Out of the race')}</b> · <PlayerNames ids={outcome.knocked} separator=", " />
-            </small>
-          )}
-        </div>
+      <OutcomePick preview={preview} current={index} pick={pick} />
+      <div role="status" aria-live="polite">
+        {outcome && (
+          <>
+            <div className="season-buttons">
+              <b>{tr('If it finished {0}', outcome.score)}</b>
+              <span className="season-tag">{tr('Not real')}</span>
+            </div>
+            <b>{preview.final ? tr('Projected champions') : tr('Projected lead')}</b>
+            <p>
+              <PlayerNames ids={outcome.leaders} separator=", " /> · {tr('{0} pts', outcome.points)}
+            </p>
+            {outcome.tiebreak && (
+              <span>
+                {outcome.tiebreak === 'sets'
+                  ? tr('Ahead on set difference')
+                  : tr('Ahead on game difference')}
+              </span>
+            )}
+            {!!outcome.knocked.length && (
+              <p>
+                {tr('Out of the race')} · <PlayerNames ids={outcome.knocked} separator=", " />
+              </p>
+            )}
+          </>
+        )}
       </div>
-      <small className="help">{tr('Sample scores only. Your stats stay the same.')}</small>
+      <small>{tr('Sample scores only. Your stats stay the same.')}</small>
     </section>
   )
 }
+type Show = { c: Cup; desk: SeasonDesk; awards: Honour[] }
 
-export function Race({ rows, race }: { rows: Stats[]; race: NonNullable<CupStory['race']> }) {
-  const [all, open] = useState(false)
-  const high = Math.max(...race.limits.map((r) => r.max), 1)
-  const out = new Set(race.out)
+function haptic(ms: number) {
+  try {
+    if (!document.hidden) navigator.vibrate?.(ms)
+  } catch {
+    /* Optional on the web. */
+  }
+}
+function Rain() {
+  const large = useWidth(700)
   return (
-    <section className="card race">
-      <div className="card-head">
-        <h2>
-          <ChartNoAxesColumnIncreasing />
-          {tr('Title race')}
-        </h2>
-      </div>
-      <p>{tr('Maximum points if each player wins every remaining match.')}</p>
-      <div className="race-line key">
-        <span>{tr('Player')}</span>
-        <span />
-        <b>{tr('Pts')}</b>
-        <b>{tr('Max')}</b>
-      </div>
-      {rows.slice(0, all ? undefined : 6).map((row, index) => {
-        const max = race.limits[index].max
-        return (
-          <div key={row.id} className={'race-line' + (out.has(row.id) ? ' away' : '')}>
-            <div>
-              <PlayerLink id={row.id} size={26} />
-              {out.has(row.id) && <small>{tr('Out of the race')}</small>}
-            </div>
-            <div className="race-track" aria-hidden="true">
-              <i style={{ width: (max / high) * 100 + '%' }} />
-              <i style={{ width: (row.points / high) * 100 + '%' }} />
-            </div>
-            <b>{row.points}</b>
-            <b>{max}</b>
+    <div className="champion-rain" aria-hidden>
+      {Array.from({ length: large ? 60 : 34 }, (_, i) => (
+        <img
+          key={i}
+          src={ball}
+          alt=""
+          style={
+            {
+              '--left': ((i * 41) % 100) + '%',
+              '--ball': 12 + ((i * 13) % 23) + 'px',
+              '--lag': ((i * 157) % 810) + 'ms',
+              '--drift': (i % 2 ? 1 : -1) * (12 + (i % 4) * 8) + 'px',
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  )
+}
+type Phase = 'night' | 'land' | 'lights' | 'winner' | 'rain' | 'spoon' | 'done'
+function useCrowning(c: Cup) {
+  const { g, me, sound, quiet, voices } = useClub()
+  const reduce = useReducedMotion() || quiet
+  const key = 'crowned/' + [g.id, c.id, me].join('/')
+  const [watch, again] = useState(0)
+  const [rolling, play] = useState(() => !reduce && stash(key) !== '1')
+  const [phase, show] = useState<Phase>(() => (rolling ? 'night' : 'done'))
+  const prefs = useRef({ sound, voices })
+  prefs.current = { sound, voices }
+  useEffect(() => {
+    const first = stash(key) !== '1'
+    stash(key, '1')
+    if (reduce || !rolling) {
+      if (first && reduce) haptic(16)
+      show('done')
+      return
+    }
+    const timers: number[] = []
+    const after = (ms: number, call: () => void) => timers.push(window.setTimeout(call, ms))
+    const stop = () => {
+      timers.forEach(clearTimeout)
+      play(false)
+      show('done')
+    }
+    const hidden = () => {
+      if (document.hidden) stop()
+    }
+    const emit = (tone: 'tick' | 'land' | 'payoff') => {
+      if (document.hidden || !prefs.current.sound || !navigator.userActivation?.hasBeenActive) return
+      if (tone === 'payoff' && prefs.current.voices.play('win', c.id)) return
+      beat(tone)
+    }
+    show('night')
+    after(0, () => emit('tick'))
+    after(700, () => show('land'))
+    after(1220, () => {
+      haptic(36)
+      emit('land')
+    })
+    after(1300, () => show('lights'))
+    after(1900, () => {
+      show('winner')
+      haptic(20)
+      emit('payoff')
+    })
+    after(3000, () => show('rain'))
+    after(3900, () => {
+      show('spoon')
+      haptic(8)
+    })
+    after(4350, stop)
+    document.addEventListener('visibilitychange', hidden)
+    return () => {
+      timers.forEach(clearTimeout)
+      document.removeEventListener('visibilitychange', hidden)
+    }
+  }, [key, c.id, watch, reduce, rolling])
+  return {
+    watch,
+    reduce,
+    phase,
+    skip: () => {
+      play(false)
+      show('done')
+    },
+    replay: () => {
+      if (reduce) {
+        haptic(16)
+        again((i) => i + 1)
+        return
+      }
+      show('night')
+      play(true)
+      again((i) => i + 1)
+    },
+  }
+}
+
+function Champs({ c, desk, awards }: Show) {
+  const { go, back, g } = useClub()
+  const root = 'cups/' + c.id
+  const { watch, reduce, phase, skip, replay } = useCrowning(c)
+  const isDone = phase === 'done'
+  const lifted = ['winner', 'rain', 'spoon', 'done'].includes(phase)
+  const top = awards[0].players
+  const extra = awards.find((a) => a.kind === 'spoon')
+  const joint = top.length > 1
+  const champion = desk.rows[0],
+    second = desk.rows[1]
+  const set = !!second && champion.points === second.points && champion.setDiff - second.setDiff === 1
+  const copy = joint
+    ? tr('Level on points, sets and games, so they share it.')
+    : set
+      ? tr(
+          'Level with {0} on {1} points. {2} sets up against {3}.',
+          name(g, second.id),
+          second.points,
+          delta(champion.setDiff),
+          delta(second.setDiff),
+        )
+      : tr('{0} pts · Wins {1}', champion.points, champion.wins)
+  const winner = joint
+    ? top.length === 2
+      ? tr('{0} and {1}. Share it.', name(g, top[0]), name(g, top[1]))
+      : tr('Joint champions')
+    : set
+      ? tr('{0}. By one set.', name(g, champion.id))
+      : tr('{0} takes it.', name(g, champion.id))
+  const deck = desk.rows.filter((row) => row.place !== null && row.place <= 3)
+  return (
+    <div
+      key={watch}
+      className="champion-room prize-show"
+      data-phase={phase}
+      data-short={reduce || undefined}
+      data-done={isDone || undefined}
+    >
+      <div className="champion-inner">
+        <header className="season-cap">
+          <button className="icon-btn" type="button" aria-label={tr('Close')} onClick={back}>
+            <X aria-hidden />
+          </button>
+        </header>
+        <div className="champion-studio">
+          <div className="champion-head" aria-live="polite">
+            <h1 key={lifted ? 'winner' : 'cup'} className="night-shout">
+              {lifted ? winner : tr('The {0} goes to…', c.title)}
+            </h1>
+            {lifted && <p>{copy}</p>}
           </div>
+          <div className="champion-stage">
+            <NightCourt moment="find" layout="empty" camera="side" night turf="clay" motion={false} />
+            <div className="champion-trophy">
+              <CupArt />
+              {lifted && (
+                <div className="champion-coins" data-many={top.length > 2 || undefined}>
+                  {top.slice(0, 4).map((id) => (
+                    <PlayerLink
+                      key={id}
+                      id={id}
+                      faceOnly
+                      size={top.length === 1 ? 120 : top.length === 2 ? 96 : 60}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+            {lifted &&
+              deck
+                .filter((p) => !top.includes(p.id))
+                .slice(0, 2)
+                .map((r, i) => (
+                  <span key={r.id} className={'champion-place place-' + i}>
+                    <PlayerLink id={r.id} size={54} faceOnly />
+                  </span>
+                ))}
+            {(phase === 'spoon' || isDone) && extra && (
+              <div className="champion-wood">
+                <img src={spoon} alt="" />
+                <PlayerLink faceOnly size={42} id={extra.players[0]} />
+              </div>
+            )}
+          </div>
+        </div>
+        {!isDone ? (
+          <div className="champion-skip">
+            <button className="btn soft" onClick={skip}>
+              {tr('Skip')}
+            </button>
+          </div>
+        ) : (
+          <div className="champion-board season-flow">
+            <div className="night-panel champion-deck">
+              {deck.map((r) => (
+                <div key={r.id} data-top={r.place === 1 || undefined}>
+                  <b className="night-number">{r.place}</b>
+                  <PlayerLink
+                    id={r.id}
+                    size={38}
+                    caption={tr('{0} sets, {1} games', delta(r.setDiff), delta(r.gameDiff))}
+                  />
+                  <b className="night-number">{r.points}</b>
+                </div>
+              ))}
+            </div>
+            <div className="season-buttons">
+              <button className="season-line" onClick={() => go(root + '/table')}>
+                {tr('The whole table')}
+              </button>
+              <button className="season-line" type="button" onClick={replay}>
+                <RotateCcw aria-hidden size={16} /> {tr('Watch it again')}
+              </button>
+            </div>
+            {extra && (
+              <div className="night-panel champion-spoon">
+                <img src={spoon} alt="" />
+                <div>
+                  <b>
+                    {phrase('{0} takes the spoon', <PlayerNames ids={extra.players} separator=", " />)}
+                  </b>
+                  <small>{tr('Last place, first to laugh about it')}</small>
+                </div>
+              </div>
+            )}
+            <button className="btn primary" onClick={() => go(root + '/share')}>
+              <Share2 aria-hidden />
+              {tr('Send the proof')}
+            </button>
+            <button className="btn soft" onClick={() => go(root + '/awards')}>
+              {tr('Now the awards')}
+            </button>
+          </div>
+        )}
+      </div>
+      {(phase === 'rain' || phase === 'spoon') && <Rain />}
+    </div>
+  )
+}
+export function awardWords(a: Honour, desk: SeasonDesk) {
+  const exact = tr(a.metric, a.value, a.extra ?? '')
+  const full = desk.quota
+  switch (a.kind) {
+    case 'champion':
+      return [
+        tr(a.title),
+        a.extra === full ? tr('Every match, a win. Annoying, really.') : tr('Cup champion'),
+        exact,
+      ]
+    case 'second':
+      return [tr(a.title), tr('So close.'), exact]
+    case 'pair':
+      return [tr('Best pair'), tr('Book them again.'), exact]
+    case 'calls':
+      return [tr(a.title), tr('Saw it coming.'), exact]
+    case 'margin':
+      return [tr(a.title), tr('Games up over the season.'), exact]
+    case 'rise':
+      return [tr(a.title), tr('Saved the best for later.'), exact]
+    case 'bottle':
+      return [tr(a.title), tr('It was looking good. Then it wasn’t.'), exact]
+    case 'spoon':
+      return [
+        tr('The wooden spoon'),
+        tr('Turned up for every one of them. That’s the hard part.'),
+        tr('{0} points, {1} matches', a.value, full),
+      ]
+  }
+}
+
+function Awards({ awards, c, desk }: Show) {
+  const { g, back } = useClub()
+  const [list, open] = useState(false)
+  const big = useWidth(900)
+  const [share, setShare] = useState(false)
+  const steps = useStorySteps(
+    awards.length,
+    share ? () => setShare(false) : list ? () => open(false) : back,
+  )
+  const { step, play, pause, seek } = steps
+  const active = awards[step]
+  const [title, joke, figure] = awardWords(active, desk)
+  const art = active.kind === 'champion' || active.kind === 'spoon'
+  const show = list && !big
+  const side = (
+    <div className="prize-list night-panel">
+      {awards.map((a, i) => {
+        const [label, , detail] = awardWords(a, desk)
+        return (
+          <button
+            type="button"
+            key={a.kind + a.players.join()}
+            aria-pressed={i === step}
+            onClick={() => {
+              seek(i)
+              open(false)
+            }}
+          >
+            <Stack g={g} list={a.players} size={42} limit={2} />
+            <span>
+              <b>{label}</b>
+              <small>
+                {names(g, a.players, ', ')} · {detail}
+              </small>
+            </span>
+            {step === i && <Check aria-hidden />}
+          </button>
         )
       })}
-      {rows.length > 6 && (
-        <button className="plain race-more" aria-expanded={all} onClick={() => open(!all)}>
-          {all ? tr('Show less') : tr('View all')}
-        </button>
-      )}
-    </section>
+    </div>
   )
-}
-
-export function Ceremony({ awards, season }: { awards: Honour[]; season: string }) {
-  const { g } = useClub()
-  const [pos, set] = useState(0),
-    [playing, run] = useState(false),
-    [list, toggle] = useState(false)
-  const reduce = useReducedMotion()
-  const index = Math.min(pos, awards.length - 1)
-  const prize = awards[index],
-    last = index === awards.length - 1
-  const metric = (a: Honour) => tr(a.metric, a.value, a.extra ?? '')
-  function step(next: number) {
-    run(false)
-    set(next)
-  }
-  useEffect(() => {
-    if (!playing) return
-    const stop = () => {
-      if (document.hidden) run(false)
-    }
-    const timer = window.setTimeout(() => {
-      if (last) run(false)
-      else set(index + 1)
-    }, 6000)
-    document.addEventListener('visibilitychange', stop)
-    return () => {
-      clearTimeout(timer)
-      document.removeEventListener('visibilitychange', stop)
-    }
-  }, [playing, last, index])
-  const heading = tr('Season awards')
+  if (share) return <CupShare c={c} desk={desk} award={active} close={() => setShare(false)} />
   return (
-    <section className="card ceremony">
-      <div className="card-head">
-        <h2>
-          <Award />
-          {heading}
-        </h2>
-      </div>
-      <div className="reel-dashes" key={index} aria-hidden="true">
-        {awards.map((_, i) => (
-          <i
-            key={i}
-            className={i < index ? 'done' : i === index ? (playing && !reduce ? 'counting' : 'on') : ''}
-          />
-        ))}
-      </div>
-      <div
-        className="cup-stage"
-        aria-live={playing ? 'off' : 'polite'}
-        aria-atomic="true"
-        onPointerDown={() => run(false)}
-        onFocus={() => run(false)}
-      >
-        <div className="award-page" key={index}>
-          {!reduce && <Burst count={18} />}
-          <CupMedal kind={prize.kind} />
-          <h3>{tr(prize.title)}</h3>
-          <div>
-            {prize.players.map((id) => (
-              <PlayerLink key={id} id={id} size={30} />
-            ))}
-          </div>
-          <small>{metric(prize)}</small>
-        </div>
-      </div>
-      <div className="ceremony-keys">
-        <button
-          aria-label={tr('Previous')}
-          type="button"
-          className="icon-btn"
-          disabled={!index}
-          onClick={() => step(index - 1)}
-        >
-          <ChevronLeft />
-        </button>
-        <button
-          className="btn soft"
-          onClick={() => {
-            if (!playing && last) set(0)
-            run(!playing)
-          }}
-        >
-          {playing ? <Pause /> : last ? <RotateCcw /> : <Play />}
-          {playing ? tr('Pause') : last ? tr('Replay') : tr('Play')}
-          <span>
-            {index + 1}/{awards.length}
-          </span>
-        </button>
-        <button
-          aria-label={tr('Next')}
-          type="button"
-          className="icon-btn"
-          disabled={last}
-          onClick={() => step(index + 1)}
-        >
-          <ChevronRight />
-        </button>
-      </div>
-      {!playing && (
-        <StatCard
-          key={index}
-          ids={prize.players}
-          subject={tr('Season awards')}
-          text={[
-            g.name,
-            season,
-            tr(prize.title),
-            prize.players.map((p) => name(g, p)).join(' & '),
-            metric(prize),
-          ].join('\n')}
-          figure={tr(prize.title)}
-          detail={metric(prize)}
-        />
-      )}
-      <button
-        type="button"
-        className="plain race-more"
-        aria-expanded={list}
-        onClick={() => {
-          run(false)
-          toggle(!list)
-        }}
-      >
-        <ListOrdered />
-        {list ? tr('Show less') : tr('View all')}
-      </button>
-      {list && (
-        <div className="award-list">
-          {awards.map((a, i) => (
-            <div key={i}>
+    <div
+      className="prize-show award-show"
+      data-kind={show ? 'champion' : active.kind}
+      onClickCapture={(e) => {
+        if (!(e.target as Element).closest('.story-buttons')) pause()
+      }}
+    >
+      <div className="award-stage">
+        <section className="season-flow prize-column">
+          <header className="season-cap">
+            <button
+              className="icon-btn"
+              type="button"
+              aria-label={show ? tr('Back') : tr('Close')}
+              onClick={show ? () => open(false) : back}
+            >
+              {show ? <ChevronLeft aria-hidden /> : <X aria-hidden />}
+            </button>
+            <b>{c.title}</b>
+          </header>
+          {show ? (
+            <>
+              <h1 className="night-title">{tr('{0} awards. No speeches.', awards.length)}</h1>
+              {side}
               <button
                 type="button"
-                className="award-badge"
-                aria-label={tr(a.title)}
-                aria-pressed={index === i}
-                onClick={() => step(i)}
+                className="btn primary"
+                onClick={() => {
+                  open(false)
+                  seek(0, true)
+                }}
               >
-                <CupMedal kind={a.kind} />
+                <Play aria-hidden />
+                {tr('Play them')}
               </button>
-              <div>
-                <b>{tr(a.title)}</b>
-                <div>
-                  <PlayerNames ids={a.players} separator=", " />
+            </>
+          ) : (
+            <>
+              <Beats steps={steps} />
+              <div
+                key={step}
+                className="prize-focus"
+                aria-live={play ? 'off' : 'polite'}
+                onClick={(e) => advanceStory(e, steps)}
+              >
+                <h1 className="night-shout">{title}</h1>
+                <div className="prize-art" data-many={active.players.length > 2 || undefined}>
+                  {active.players.map((id) => (
+                    <PlayerLink key={id} id={id} size={active.players.length > 2 ? 76 : 128} />
+                  ))}
+                  {art &&
+                    (active.kind === 'champion' ? (
+                      <CupArt />
+                    ) : (
+                      <img className="league-gold" src={spoon} alt="" />
+                    ))}
                 </div>
-                <small>{metric(a)}</small>
+                <div className="prize-fact">
+                  <b className="night-number">
+                    {active.kind === 'margin' || active.kind === 'rise' ? '+' : ''}
+                    {active.value}
+                  </b>
+                  <b>{figure.replace(/^\+?\d+\s+/, '')}</b>
+                </div>
+                <p className="night-lead">{joke}</p>
               </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </section>
+              <footer className="prize-actions">
+                <StoryControls steps={steps} />
+                {!big && (
+                  <button type="button" className="season-line" onClick={() => open(true)}>
+                    {tr('See them all')}
+                  </button>
+                )}
+                <button
+                  className="btn primary"
+                  onClick={() => {
+                    steps.pause()
+                    setShare(true)
+                  }}
+                >
+                  <Share2 aria-hidden />
+                  {tr('Send this one')}
+                </button>
+              </footer>
+            </>
+          )}
+        </section>
+        {big && <aside>{side}</aside>}
+      </div>
+    </div>
+  )
+}
+export function CupFinish({ panel, ...data }: Show & { panel: string }) {
+  const { back } = useClub()
+  const scope = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (panel !== 'champions') return
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) {
+        e.preventDefault()
+        back()
+      }
+    }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [back, panel])
+  useEffect(() => {
+    scope.current?.focus({ preventScroll: true })
+  }, [panel])
+  return (
+    <div ref={scope} tabIndex={-1} className="season-takeover">
+      {panel === 'champions' ? <Champs {...data} /> : <Awards {...data} />}
+    </div>
   )
 }

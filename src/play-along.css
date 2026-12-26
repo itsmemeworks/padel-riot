@@ -1,0 +1,206 @@
+.app.mates .pencil-field {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  min-height: var(--control-height);
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
+  border-radius: var(--pr-radius-control);
+  padding-inline: var(--pr-space-3);
+  min-width: 0;
+}
+[data-theme='night'] .app.mates .pencil-field {
+  background: var(--pr-raise);
+}
+.pencil-field:focus-within {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+.app.mates .door-form {
+  gap: var(--pr-space-2);
+}
+.app.mates .pencil-field input {
+  background: none;
+  border: 0;
+  outline: none;
+  min-width: 0;
+  box-shadow: none;
+  padding: 0;
+  color: inherit;
+  font-size: 1rem;
+}
+.pencil-field input::placeholder {
+  color: var(--pr-c-quiet);
+}
+.pencil-coin {
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  border: 2px dashed currentColor;
+  flex: none;
+  font-weight: 800;
+}
+.practice .door-page {
+  --shout-size: min(3.625rem, 75.4px);
+}
+.app .pretend-line {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--pr-sky);
+  padding-block: var(--pr-space-1);
+}
+.app .beat-steps {
+  display: flex;
+  flex: 1;
+  gap: var(--pr-space-1);
+  min-width: 5rem;
+}
+.beat-steps i {
+  flex: 1;
+  background: currentColor;
+  opacity: 0.2;
+  border-radius: var(--pr-radius-cell);
+  height: var(--pr-space-1);
+}
+.beat-steps i.lit {
+  opacity: 1;
+}
+.app .pretend-label {
+  display: inline-block;
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+  border-radius: var(--pr-radius-cell);
+  padding: var(--pr-space-1) var(--pr-space-2);
+  font-size: var(--type-detail);
+  width: fit-content;
+  max-width: 100%;
+}
+.app[data-moment='agree'] .pretend-label {
+  background: var(--pr-c-night);
+  color: var(--pr-c-lime);
+}
+.app .practice-pairs {
+  display: grid;
+  gap: var(--pr-space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  width: 100%;
+  max-width: 32rem;
+}
+.app .practice-pairs .btn {
+  flex-direction: column;
+  gap: var(--pr-space-2);
+  padding: var(--pr-space-4) var(--pr-space-1);
+  overflow-wrap: anywhere;
+}
+.practice-pairs span {
+  display: flex;
+  gap: var(--pr-space-1);
+}
+.practice .door-flow {
+  gap: var(--pr-space-3);
+}
+.practice .night-shout:focus {
+  outline: none;
+}
+.app .feet-up {
+  width: fit-content;
+  margin: var(--pr-space-4) auto;
+}
+.practice .practice-tall:not(:has(.night-panel)) {
+  width: min(80%, calc((100dvh - 390px) * 0.62));
+  margin-inline: auto;
+}
+.practice:has(.practice-pairs, .door-dock .btn.soft) .practice-tall {
+  width: min(80%, calc((100dvh - 470px) * 0.62));
+}
+.ball-rain {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 20;
+}
+.ball-rain i {
+  position: absolute;
+  top: 0;
+  left: var(--left);
+  width: var(--size);
+  aspect-ratio: 1;
+  background: var(--pr-c-lime);
+  border: 1px solid var(--pr-c-night);
+  border-radius: 50%;
+  overflow: hidden;
+  transform: translateY(-100%);
+}
+.ball-rain i:before,
+.ball-rain i:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  left: -68%;
+  width: 90%;
+  border-radius: 50%;
+  border: 1px solid var(--pr-c-night);
+}
+.ball-rain i:after {
+  left: 72%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .ball-rain i {
+    animation: ball-storm calc(var(--pr-time-beat) * 2) var(--pr-ease-gravity) var(--delay) both;
+  }
+  .practice:not(.reduced) .night-shout {
+    animation: night-slide var(--pr-time-settle) var(--pr-ease-settle) both;
+  }
+}
+@keyframes ball-storm {
+  from {
+    transform: translateY(-120%) rotate(var(--tilt));
+  }
+  to {
+    transform: translateY(105dvh) rotate(calc(var(--tilt) + 360deg));
+  }
+}
+@media (min-width: 700px) and (max-width: 1023px) {
+  .practice .door-flow,
+  .mates .door-flow {
+    display: flex;
+    flex-direction: column;
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+  .mates .door-court,
+  .practice .door-court {
+    width: 100%;
+  }
+  .practice .door-dock,
+  .mates .door-dock {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-self: center;
+    max-width: 100%;
+    margin-top: auto;
+  }
+  .practice .door-form,
+  .mates .door-form {
+    width: 100%;
+  }
+}
+@media (min-width: 1024px) {
+  .practice .door-page {
+    --shout-size: min(6.5rem, 7cqw);
+  }
+  .practice .door-flow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+}
+@media (max-height: 739px) and (max-width: 699px) {
+  .mates .door-court {
+    width: 62%;
+    margin: auto;
+  }
+}

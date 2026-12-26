@@ -12,7 +12,7 @@ function read() {
   return !systemLight?.matches
 }
 const change = 'riot:appearance'
-const watch = (update: () => void) => {
+export const watch = (update: () => void) => {
   const storage = (event: StorageEvent) => {
     if (event.key === 'riot:dark' || event.key === null) {
       fallback = null
@@ -28,19 +28,34 @@ const watch = (update: () => void) => {
     window.removeEventListener('storage', storage)
   }
 }
-export function changeTheme(dark: boolean) {
-  const value = dark ? '1' : '0'
+export function followsDevice() {
+  const held = fallback ?? stash('dark')
+  return held !== '0' && held !== '1'
+}
+export function changeTheme(dark: boolean | null) {
+  const value = dark === null ? null : dark ? '1' : '0'
   fallback = stash('dark', value) === value ? null : value
   window.dispatchEvent(new Event(change))
 }
+export function useDark() {
+  return useSyncExternalStore(watch, read, () => true)
+}
+// A full-screen scene can sit inside the app's existing theme. Do not
+// reset its parent on the way out.
+let mounted = 0,
+  initial: string | null | undefined
 export function useTheme() {
-  const dark = useSyncExternalStore(watch, read, () => true)
+  const dark = useDark()
   useEffect(() => {
     const el = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-    const before = el?.content
+    if (mounted++ === 0) initial = el?.content
+    const root = document.documentElement
+    root.dataset.theme = dark ? 'night' : 'day'
     if (el) el.content = dark ? paint.night : paint.chalk
     return () => {
-      if (el && before !== undefined) el.content = before
+      if (--mounted > 0) return
+      delete root.dataset.theme
+      if (el && initial != null) el.content = initial
     }
   }, [dark])
   return dark

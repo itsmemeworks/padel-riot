@@ -1,0 +1,144 @@
+import { test, expect } from '@playwright/test'
+import { it } from './intercepted'
+import { fits } from './match-players'
+test('profile, phrases and photo are one draft with local keyboard cropping', async ({ page }) => {
+  await page.goto('/#demo/account/profile')
+  const pageRoot = page.locator('.account-view'),
+    court = pageRoot.locator('input[name=courtName]')
+  await expect(pageRoot).toBeVisible()
+  await court.fill('Zazu')
+  await expect(pageRoot.locator('.card-rehearsal')).toContainText('Zazu')
+  await pageRoot.getByRole('button', { name: /Change them/ }).click()
+  await expect(page).toHaveURL(/\/account\/phrases$/)
+  const form = page.locator('.player-sayings')
+  const first = form.locator('input').first()
+  await first.fill('Yep')
+  if ((await form.locator('input').count()) === 1)
+    await form.getByRole('button', { name: /Add/ }).click()
+  const last = form.locator('input').last()
+  await last.fill('yep')
+  await expect(last).toHaveAttribute('aria-invalid', 'true')
+  await last.fill('a b c')
+  await expect(last).toHaveAttribute('aria-invalid', 'true')
+  await last.fill('Gooooo')
+  await pageRoot.getByRole('button', { name: 'Save your phrases', exact: true }).click()
+  await expect(court).toHaveValue('Zazu')
+  await pageRoot.locator('[data-account="photo"]').first().click()
+  const pick = page.locator('.photo-choice input[type=file]')
+  const img = await page.evaluate(() => {
+    const c = document.createElement('canvas')
+    c.width = 360
+    c.height = 210
+    const ctx = c.getContext('2d')!
+    ctx.fillStyle = 'green'
+    ctx.fillRect(0, 0, 360, 210)
+    ctx.fillStyle = 'orange'
+    ctx.fillRect(120, 40, 80, 120)
+    return c.toDataURL()
+  })
+  await pick.setInputFiles({
+    name: 'day.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(img.split(',')[1], 'base64'),
+  })
+  const crop = page.locator('.photo-crop canvas')
+  await expect(crop).toBeVisible()
+  const before = await crop.evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  await crop.press('+')
+  await crop.press('ArrowRight')
+  await expect.poll(() => crop.evaluate((c: HTMLCanvasElement) => c.toDataURL())).not.toBe(before)
+  await page.getByRole('button', { name: 'Use this photo' }).click()
+  await expect(court).toHaveValue('Zazu')
+  await pageRoot.getByRole('button', { name: 'Save your card' }).click()
+  // Wait for the signed-in identity to change. A transient toast can be
+  // gone by the time a slow device releases the software keyboard.
+  await expect(page.getByLabel('Demo player', { exact: true }).locator('option:checked')).toHaveText(
+    'Play as Zazu',
+  )
+  await page.reload()
+  await expect(pageRoot).toBeVisible()
+  if (!(await court.isVisible()))
+    await pageRoot.locator('[data-account=profile]:visible').first().click()
+  await expect(court).toHaveValue('Zazu')
+  await expect(pageRoot.locator('.card-rehearsal')).toContainText('Yep')
+  await expect(pageRoot.locator('.card-rehearsal img[src^="data:"]').first()).toBeVisible()
+  await fits(page)
+})
+test('a saved display choice can follow this device again and honours less movement', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await page.goto('/#demo/account/look')
+  const display = page.locator('.setting-appearance')
+  await display.getByRole('button', { name: 'Light', exact: true }).click({ timeout: 5500 })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'day')
+  await display.getByRole('button', { name: 'System', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'day')
+  await expect(display.getByRole('switch')).toBeDisabled()
+  await expect(display.getByRole('switch')).toHaveAttribute('aria-checked', 'true')
+  await fits(page)
+})
+test('phone has pushed pages, wide screens keep the settings destinations beside your card', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#demo/account')
+  const section = page.locator('.account-view'),
+    profile = section.locator('[data-account=profile]:visible')
+  await expect(profile.first()).toBeVisible({ timeout: 6000 })
+  await expect(page.locator('main input[name=name]')).not.toBeVisible()
+  await profile.first().click()
+  await expect(section.locator('input[name=name]')).toBeVisible()
+  await page.goBack()
+  await expect(profile.first()).toBeVisible()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(section.locator('input[name=name]')).toBeVisible()
+  await expect(profile.first()).toBeVisible()
+  await section.locator('[data-account=language]').first().click()
+  await expect(section.locator('.languages-list button')).toHaveCount(10)
+  await fits(page)
+})
+
+it('you can leave a slow language behind without a late failure replacing the latest choice', async ({
+  page,
+}) => {
+  let release!: () => void
+  const hold = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const pt = /\/assets\/pt-[\w-]+\.js$/
+  const list = page.locator('.languages-list')
+  const pick = (code: string) => list.locator('button[lang=' + code + ']')
+  await page.route(pt, async (r) => {
+    await hold
+    await r.abort('failed')
+  })
+  try {
+    await page.goto('/#demo/account/language')
+    const flight = page.waitForRequest(pt)
+    await pick('pt').click()
+    await flight
+    await expect(pick('pt')).toBeDisabled()
+    await expect(pick('nl')).toBeEnabled()
+    await pick('nl').click()
+    await expect(page.locator('html')).toHaveAttribute('lang', /^nl/)
+    const failed = page.waitForEvent('requestfailed', {
+      predicate: (r) => pt.test(new URL(r.url()).pathname),
+    })
+    release()
+    await failed
+    await expect(pick('nl')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.setting-alert')).toHaveCount(0)
+    await pick('pt').click()
+    await expect(page.locator('.setting-alert')).toBeVisible()
+    await page.unroute(pt)
+    await page.locator('.setting-alert button').click()
+    await expect(pick('pt')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.setting-alert')).toHaveCount(0)
+  } finally {
+    release()
+    await page.unrouteAll({ behavior: 'wait' })
+  }
+})

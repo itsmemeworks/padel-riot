@@ -5,12 +5,27 @@ import { flushSync } from 'react-dom'
 // the browser keep the URL, shareable links and Back/Forward history.
 export const routeEvent = 'riot:visit'
 
+// Ask an active editor before committing a visit. A synthetic event after
+// pushState is too late if another listener has already rendered the route.
+const draftGuards = new Set<(next: string) => boolean>()
+
+export function duringDraft(guard: (next: string) => boolean) {
+  draftGuards.add(guard)
+  return () => {
+    draftGuards.delete(guard)
+  }
+}
+export function keepDraft(next: string) {
+  return [...draftGuards].some((guard) => guard(next))
+}
+
 export function goto(path: string) {
   const hash = path.startsWith('#') ? path : '#' + path
   if (location.hash === hash) {
     document.getElementById(hash.slice(1))?.scrollIntoView()
     return
   }
+  if (keepDraft(hash.slice(1))) return
   try {
     history.pushState(history.state, '', hash)
   } catch {

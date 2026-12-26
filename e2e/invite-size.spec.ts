@@ -35,11 +35,15 @@ it('a cold invite loads less than 140 kB of script and no sample portraits', asy
       const copy = (key: string) => dictionary[key] ?? key
       files.clear()
       await page.goto('/?lang=' + language + '#join/' + group + '/' + token)
-      const field = page.locator('.join-page input').first()
-      await expect(field).toHaveAttribute('placeholder', copy('Name on the leaderboard'))
+      const field = page.locator('.door[data-moment=five] input').first()
+      await expect(field).toHaveAttribute('placeholder', copy('Alba de la Fuente'))
       await field.fill('Ama')
       await expect(
-        page.locator('.join-page form button[type=submit], .join-page form .primary').first(),
+        page
+          .locator(
+            '.door[data-moment=five] form button[type=submit], .door[data-moment=five] form .primary',
+          )
+          .first(),
       ).toBeEnabled()
       await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + language))
       const bytes = [...files].reduce((sum, [key, n]) => sum + (key.endsWith('.js') ? n : 0), 0)
@@ -80,10 +84,16 @@ it('switching on an invite keeps the small dictionary until the next page', asyn
       if (path.startsWith('/assets/')) files.push(path)
     })
     await page.goto('/#join/' + group + '/' + token)
-    const field = page.locator('.join-page input').first()
+    const field = page.locator('.door[data-moment=five] input').first()
     await field.fill('Ama')
     const select = page.locator('.language-control select').first()
+    await page.route('**/assets/_riot-invite-nl-*.js', (route) => route.abort(), { times: 1 })
     await select.selectOption('nl')
+    const alert = page.locator('.language [role=alert]')
+    await expect(alert.first()).toBeVisible()
+    await expect(field).toHaveValue('Ama')
+    await select.selectOption('nl')
+    await expect(alert).toHaveCount(0)
     await expect(page.locator('html')).toHaveAttribute('lang', /^nl/)
     await expect(field).toHaveValue('Ama')
     expect.soft(files.some((path) => path.startsWith('/assets/_riot-invite-nl-'))).toBe(true)
@@ -102,19 +112,28 @@ it('switching on an invite keeps the small dictionary until the next page', asyn
 
 it('only the latest language choice can show a download error', async ({ page }) => {
   const pt = /\/assets\/pt-[\w-]+\.js$/
+  let attempts = 0
+  page.on('request', (req) => {
+    if (pt.test(new URL(req.url()).pathname)) attempts++
+  })
   let release!: () => void
   const hold = new Promise<void>((resolve) => {
     release = resolve
   })
   await page.route(pt, async (r) => {
     await hold
-    await r.abort()
+    // A partial script served by a recovering connection can also fail
+    // during evaluation. Engines cache that failure by module identity.
+    await r.fulfill({
+      contentType: 'text/javascript',
+      body: "throw new Error('Language module unavailable')",
+    })
   })
   try {
-    await page.goto('/#demo/cups')
-    const preview = page.locator('.cup-preview')
-    await preview.getByRole('button', { name: 'Full Cup', exact: true }).click()
-    await preview.getByRole('button', { name: 'Final table' }).click()
+    await page.goto('/#demo/cups/preview')
+    const preview = page.locator('.pretend-season')
+    await preview.getByRole('button', { name: 'Full, 24 matches', exact: true }).click()
+    await preview.getByRole('button', { name: 'Skip to the end' }).click()
     const select = page.locator('.language-control select').first()
     const slow = page.waitForRequest(pt)
     await select.selectOption('pt')
@@ -137,15 +156,19 @@ it('only the latest language choice can show a download error', async ({ page })
     await expect(page.locator('body')).toHaveAttribute('data-settled', 'yes')
     const alert = page.locator('.language [role=alert]')
     await expect(alert).toHaveCount(0)
-    await expect(preview.locator('.cup-celebration')).toBeVisible()
+    await expect(preview.locator('tbody .season-p')).toHaveText(Array(8).fill('12'))
     await select.selectOption('pt')
     await expect(alert.first()).toBeVisible()
     await expect(select).toHaveValue('nl')
+    // Some engines retain the failure for the life of a module URL. Each
+    // explicit retry must make a real request without leaving the Cup.
+    expect(attempts).toBe(2)
     await page.unroute(pt)
     await select.selectOption('pt')
     await expect(page.locator('html')).toHaveAttribute('lang', /^pt/)
+    expect(attempts).toBe(3)
     await expect(alert).toHaveCount(0)
-    await expect(preview.locator('.cup-celebration')).toBeVisible()
+    await expect(preview.locator('tbody .season-p')).toHaveText(Array(8).fill('12'))
   } finally {
     release()
     await page.unrouteAll({ behavior: 'wait' })

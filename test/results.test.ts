@@ -1,3 +1,4 @@
+import { rotation } from '../shared/rotation.js'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { makeDemo } from '../shared/demo.js'
@@ -78,6 +79,14 @@ test('only an explicit native Results request gets the full local match index, w
   assert.equal(view(b, 0, 24, true, false, true).results, undefined)
   const response = view(b, 0, 24, false, true, true)
   assert.equal(response.season, undefined)
+  const next = response.matches.find((m) => !m.confirmed && !m.slots.length && m.starts > now)
+  assert.deepEqual(
+    response.restOrder,
+    rotation(g, next?.starts).map(({ id, run, last }) => ({ id, run, rested: !!last })),
+  )
+  assert.equal(view(b, 0, 24, true, false).restOrder, undefined)
+  assert(!response.restOrder?.some((row) => row.id === who.id))
+
   assert.equal(response.matches.filter((m) => m.confirmed).length, 24)
   const data = response.results!
   const safeFields = [

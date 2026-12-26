@@ -35,6 +35,8 @@ export type Reply = {
   storage?: StoragePreview
   board?: Board
   preview?: Partial<Booking>
+  highlights?: import('./booking-text.js').BookingHighlight[]
+  otherDay?: string
   checkBooking?: boolean
   editingKit?: import('./identity.js').SquadKit
   audio?: string[]
@@ -49,6 +51,7 @@ export type Reply = {
   waiting?: {
     code: string
     name: string
+    courtName?: string
     until: number
     squad?: string
     organiser?: string
@@ -63,6 +66,7 @@ export type Reply = {
   verified?: boolean
   error?: string
   errorCode?: string
+  courtSuggestions?: string[]
   game?: ID
   windowId?: ID
   importBatch?: ID

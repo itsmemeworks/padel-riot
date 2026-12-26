@@ -1,0 +1,45 @@
+.club-medal {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  --metal: var(--pr-c-medal-blue);
+  color: var(--pr-c-night);
+  isolation: isolate;
+}
+.club-medal[data-dots='2'] {
+  --metal: var(--pr-c-mint);
+}
+.club-medal[data-dots='3'] {
+  --metal: var(--pr-c-medal-gold);
+}
+.club-medal[data-dots='4'] {
+  --metal: var(--pr-c-pink);
+}
+.club-medal[data-want='true'] {
+  color: var(--pr-on-panel-quiet);
+}
+.club-medal .medal-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: -1;
+}
+.club-medal > b {
+  font: 400 1.4rem/1 var(--title);
+  color: inherit;
+}
+.club-medal .medal-dots {
+  display: flex;
+  gap: 3px;
+  position: absolute;
+  top: calc(100% + 3px);
+}
+.club-medal .medal-dots i {
+  border-radius: 50%;
+  width: 5px;
+  height: 5px;
+  background-color: var(--metal);
+}

@@ -7,7 +7,7 @@ it('identity and focus follow all five squad screens and the two preference cont
 }) => {
   const h = make()
   try {
-    const { admin, group, members } = await h.squad(2)
+    const { admin, group, members } = await h.squad(2, true)
     let user = admin
     await page.route('**/api/riot**', async (r) => {
       const req = r.request(),
@@ -30,20 +30,34 @@ it('identity and focus follow all five squad screens and the two preference cont
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     }
     await header.getByRole('button', { name: 'My account' }).click()
-    await expect(page.locator('main .language-control select')).toBeVisible()
-    const theme = page.getByRole('switch', { name: 'Dark mode' })
-    const mode = await theme.getAttribute('aria-checked')
-    await theme.click()
-    await expect(theme).not.toHaveAttribute('aria-checked', mode!)
+    const list = page.locator('main')
+    await expect(list.getByRole('button', { name: /Language English/ })).toBeVisible()
+    await list.getByRole('button', { name: /Light, dark and movement/ }).click()
+    const theme = page.getByRole('button', { name: 'Dark', exact: true })
+    const target =
+      (await theme.getAttribute('aria-pressed')) === 'true'
+        ? page.getByRole('button', { name: 'Light', exact: true })
+        : theme
+    await target.click()
+    await expect(target).toHaveAttribute('aria-pressed', 'true')
+    if (!(await tabs.nth(2).isVisible())) await page.goBack()
+    if (!(await tabs.nth(2).isVisible())) await page.goBack()
     await tabs.nth(2).click()
-    const official = page.locator('.cup-official').first()
-    await expect(official).toContainText('You start and end the season.')
-    await expect(official).toContainText('Organiser · You')
+    const banner = page.locator('.first-story')
+    await expect(banner).toContainText('Four people and it’s yours to start.')
+    await expect(page.getByRole('button', { name: 'Get two more in' })).toBeVisible()
+    const board = page.locator('.first-scene .pencilled')
+    await expect(board.getByText('Pretend', { exact: true })).toBeVisible()
+    await expect(board.locator('.night-row')).toHaveCount(4)
+    await expect(board.locator('.night-row button')).toHaveCount(2)
+    await expect(page.getByText('Champion. Your partner gets nothing.')).toBeVisible()
     user = members[1]
     await page.reload()
-    await expect(official).toContainText('Liv starts and ends the season.')
-    await expect(official).not.toContainText('admin')
-    await official.getByRole('button', { name: /Liv/ }).first().click()
+    await expect(banner).toContainText('Liv starts it once there are four of you.')
+    await expect(banner).not.toContainText('yours to start')
+    await expect(page.getByRole('button', { name: 'Get two more in' })).toHaveCount(0)
+    await expect(board.locator('.night-row').nth(1)).toContainText('Liv')
+    await banner.getByRole('button', { name: /Liv/ }).click()
     await expect(page).toHaveURL(/\/player\//)
   } finally {
     await page.unrouteAll({ behavior: 'wait' })
@@ -54,8 +68,8 @@ it('identity and focus follow all five squad screens and the two preference cont
 it('changing squads updates the label and title even on the same tab', async ({ page }) => {
   const h = make()
   try {
-    const first = await h.squad(4),
-      second = await h.squad(4)
+    const first = await h.squad(4, true),
+      second = await h.squad(4, true)
     const g = (await second.admin.get()).board!.group
     await second.admin.act({ type: 'prefs', name: 'Harbour Smashers', settings: g.settings })
     await page.route('**/api/riot**', async (r) => {
@@ -91,13 +105,13 @@ it('demo player, exit and preferences remain reachable across phone widths', asy
   }
 })
 
-it('court art leaves the headline and venue clear and the six-player count fits in both languages', async ({
+it('the venue and five outstanding replies fit the first booking in a six-player squad in both languages', async ({
   page,
 }) => {
   const h = make()
   try {
     h.advance(Date.now() - h.rt.now!())
-    const { admin, group } = await h.squad(6)
+    const { admin, group } = await h.squad(6, true)
     const g = (await admin.get()).board!.group
     await admin.act({ type: 'prefs', name: 'Tuesday Smashers', settings: g.settings })
     await admin.act({
@@ -125,32 +139,32 @@ it('court art leaves the headline and venue clear and the six-player count fits 
       await page.reload()
       await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + language))
       await expect(page.locator('.club-header .squad-mark b')).toHaveText('Tuesday Smashers')
-      await expect(page.locator('.club-intro')).toContainText('6 / 8')
-      await expect(page.locator('.hero-open strong')).toBeVisible()
-      for (const width of [360, 390, 1440]) {
+      const story = page.locator('.first-main')
+      await expect(story.locator('.first-story h1')).toBeVisible()
+      await expect(story.locator('.night-lead').first()).toContainText(/Harbour Padel.*2/)
+      for (const person of ['Aa', 'Ab', 'Ac', 'Ad', 'Ae'])
+        await expect(story.locator('.night-replies')).toContainText(person)
+      for (const width of [320, 360, 390, 768, 1440]) {
         await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 })
-        const gaps = await page.evaluate(async () => {
-          await document.fonts.ready
-          const count = document.querySelector('.club-intro')!
-          const range = document.createRange()
-          range.selectNodeContents(count)
-          const lines = document.querySelector('.hero-card .match-lines')!
-          let left = lines.getBoundingClientRect().left
-          for (let el = lines.parentElement; el; el = el.parentElement) {
-            if (['hidden', 'clip'].includes(getComputedStyle(el).overflowX))
-              left = Math.max(left, el.getBoundingClientRect().left)
-          }
-          const content = Array.from(document.querySelectorAll('.hero-open > *'), (el) => {
-            range.selectNodeContents(el)
-            return range.getBoundingClientRect().right
-          })
-          return {
-            count: count.getBoundingClientRect().height / parseFloat(getComputedStyle(count).lineHeight),
-            gap: left - Math.max(...content),
-          }
-        })
-        expect.soft(gaps.count, language + ' ' + width).toBeLessThan(1.25)
-        expect.soft(gaps.gap, language + ' ' + width).toBeGreaterThanOrEqual(4)
+        await expect
+          .poll(() =>
+            story.evaluate(async (el) => {
+              await document.fonts.ready
+              const lead = el.querySelector('.first-story')!.getBoundingClientRect()
+              const replies = el.querySelector('.night-replies')!.getBoundingClientRect()
+              const choice = el.querySelector('.night-answer')!.getBoundingClientRect()
+              const content = el.querySelectorAll<HTMLElement>(
+                '.first-story h1,.night-lead,.night-replies,.night-answer',
+              )
+              return (
+                document.documentElement.scrollWidth <= innerWidth &&
+                [...content].every((node) => node.scrollWidth <= node.clientWidth + 1) &&
+                lead.bottom <= choice.top &&
+                choice.bottom <= replies.top + 1
+              )
+            }),
+          )
+          .toBe(true)
       }
     }
   } finally {

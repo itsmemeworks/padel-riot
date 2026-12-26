@@ -1,0 +1,390 @@
+.app .account-coin {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-3);
+  padding: var(--pr-space-4);
+  text-align: left;
+  width: 100%;
+  min-height: 100px;
+  border-radius: var(--pr-radius-panel);
+  background: var(--paint);
+  color: var(--pr-c-night);
+}
+.app .account-coin .avatar {
+  box-shadow: 0 0 0 3px var(--pr-c-night);
+  flex: none;
+}
+.app .account-coin > span:not(.avatar) {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app .account-coin strong {
+  font: 400 2.4rem/1.1 var(--title);
+  text-transform: uppercase;
+}
+.app .account-coin b {
+  font-size: 1rem;
+}
+.app .account-coin small {
+  font-size: var(--type-detail);
+  color: inherit;
+  font-weight: 600;
+}
+.app .account-coin svg {
+  flex-shrink: 0;
+}
+.app .account-view .card-editor {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--pr-space-4);
+}
+.app .account-view .card-rehearsal {
+  background: var(--paint);
+  color: var(--pr-c-night);
+  border-radius: var(--pr-radius-panel);
+  margin: 0;
+  padding: var(--pr-space-4) var(--pr-space-3) var(--pr-space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-2);
+  text-align: center;
+  align-items: end;
+}
+.app .account-view .card-rehearsal > b {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  justify-self: center;
+  background-color: var(--pr-c-chalk);
+  color: var(--pr-c-night);
+  padding: 8px 12px;
+  border-radius: var(--pr-radius-control);
+  font-size: 0.875rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  transform: translateX(12%) rotate(-4deg);
+}
+.app .account-view .card-rehearsal small {
+  font-size: var(--type-detail);
+  font-weight: 750;
+  color: inherit;
+}
+.app .account-view .card-rehearsal:not(:has(> b)) {
+  padding-top: 2.5rem;
+}
+.app .photo-note,
+.app .account-view .phrase-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-3);
+  justify-content: space-between;
+}
+.app .account-view .phrase-actions {
+  flex-wrap: wrap;
+}
+.app .account-view .phrase-actions .plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  min-height: var(--target);
+  color: var(--pr-link);
+}
+.app .phrase-summary {
+  display: grid;
+  gap: var(--pr-space-2);
+}
+.app .phrase-summary > div:nth-child(2) {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.app .phrase-summary > div:nth-child(2) > span {
+  padding: 0.5rem 0.7rem;
+  line-height: 1.2;
+  font-size: var(--type-detail);
+  background: var(--pr-raise);
+  color: var(--pr-on-panel);
+  border-radius: 99px;
+  font-weight: 650;
+}
+.app .phrase-summary > div:nth-child(2) > span:first-child {
+  background: var(--pr-go);
+  color: var(--pr-on-go);
+}
+.app .account-view .phrase-summary > small {
+  font-size: var(--type-detail);
+  color: var(--pr-ink-quiet);
+}
+.app .account-view .player-sayings,
+.app .phrase-line {
+  min-width: 0;
+  display: grid;
+  gap: var(--pr-space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+.app .phrase-line {
+  gap: 6px;
+}
+.app .phrase-box {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  position: relative;
+}
+.app .phrase-box input {
+  min-width: 0;
+  flex: 1;
+  min-height: 52px;
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  border-radius: var(--pr-radius-control);
+  border: 1px solid var(--pr-edge);
+  padding: 10px 4.75rem 10px 14px;
+}
+.app .phrase-box input[aria-invalid='true'] {
+  border: 2px solid var(--pr-bad);
+}
+.app .phrase-box > small {
+  position: absolute;
+  right: 1rem;
+  max-width: 4.5rem;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--type-detail);
+  color: var(--pr-on-panel-quiet);
+  pointer-events: none;
+}
+.app .phrase-box:has(button) > small {
+  right: calc(var(--target) + 1.25rem);
+}
+.app .phrase-line [aria-live]:empty {
+  display: none;
+}
+.app .phrase-line [aria-live] small {
+  font-size: var(--type-detail);
+  color: var(--pr-bad);
+}
+.app .appearance-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pr-space-3);
+}
+.app .appearance-modes button {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 12px 6px;
+  place-content: start stretch;
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  border-radius: var(--pr-radius-control);
+  overflow-wrap: anywhere;
+  border: 2px solid transparent;
+}
+.app .appearance-modes button > div {
+  min-width: 0;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 12rem;
+  pointer-events: none;
+}
+.app .appearance-modes button > b {
+  font-size: var(--type-detail);
+  line-height: 1.3;
+}
+.app .appearance-modes button[aria-pressed='true'] {
+  border-color: var(--pr-link);
+}
+.app .appearance-modes button svg {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--pr-go);
+  color: var(--pr-on-go);
+  height: 24px;
+  width: 24px;
+}
+.app .account-view .languages-list [aria-pressed='true'] {
+  background: var(--pr-go);
+  color: var(--pr-on-go);
+}
+.app .account-view .settings-box .sound-board {
+  padding: var(--pr-space-3);
+}
+@media (min-width: 46rem) {
+  .app .twin-settings .account-coin {
+    display: none;
+  }
+  .app .account-view .card-editor {
+    max-width: 43rem;
+  }
+  .app .account-view .card-rehearsal {
+    width: min(100%, 26rem);
+    justify-self: center;
+  }
+  .app .languages-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app .languages-list .setting-line:nth-child(2) {
+    border-top: none;
+  }
+}
+@media (min-width: 72rem) {
+  .app .account-view .card-editor {
+    max-width: none;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: var(--pr-space-5);
+  }
+  .app .account-view .card-rehearsal {
+    grid-column: 2;
+    grid-row: 1/3;
+    position: sticky;
+    top: calc(var(--header-height) + 2.5rem);
+  }
+}
+@media (max-width: 23rem) {
+  .app .account-view .appearance-modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .account-view .appearance-modes button {
+    display: flex;
+    align-items: center;
+  }
+  .app .account-view .appearance-modes button > div {
+    width: 6rem;
+    flex: none;
+    margin: 0;
+  }
+}
+@media (hover: hover) {
+  .app .appearance-modes button:hover,
+  .app .account-coin:hover {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+}
+
+.app .setting-demo {
+  display: grid;
+  gap: var(--pr-space-4);
+  padding: var(--pr-space-4);
+  border-radius: var(--pr-radius-panel);
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+}
+.app .setting-demo .count-team,
+.app .setting-demo .count-team > div,
+.app .setting-demo > div:nth-child(2) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--pr-space-2);
+}
+.app .setting-demo .count-team {
+  justify-content: space-between;
+}
+.app .setting-demo .count-team b {
+  font-size: 1.2rem;
+}
+.app .setting-demo output {
+  font: 400 2.8rem/1.05 var(--title);
+  min-width: 1.1em;
+  text-align: center;
+}
+.app .setting-demo small,
+.app .settings-block > small {
+  font-size: var(--type-detail);
+  color: inherit;
+}
+.app .settings-box .sound-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  gap: 0;
+  border: 0;
+}
+.app .settings-box .sound-board button {
+  border-radius: 0;
+  margin: 0;
+  padding: var(--pr-space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  text-align: left;
+  gap: 10px;
+  background: transparent;
+  color: inherit;
+  width: 100%;
+  min-height: var(--target);
+}
+.app .settings-box .sound-board button + button {
+  border-top: 1px solid var(--pr-line);
+}
+.app .settings-box .sound-board button:hover {
+  background: var(--pr-raise);
+}
+.app .photo-choice .photo-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--pr-space-4);
+}
+.app .photo-choice .photo-note > span:last-child {
+  flex: 1 1 8rem;
+}
+.photo-choice .pick-photo {
+  grid-row: auto;
+}
+.photo-choice .settings-block {
+  order: 2;
+}
+.app .picture-edit .sheet-scroll .settings-box {
+  background: var(--pr-raise);
+  color: var(--pr-on-panel);
+}
+.app .picture-edit .sheet-scroll .setting-line .setting-icon {
+  background: var(--pr-panel);
+}
+.app .picture-edit .sheet-scroll .setting-line:hover {
+  background: var(--pr-well);
+}
+.app .setting-series :is(.phrase-summary, .names-block) {
+  scroll-margin-block: calc(var(--header-height) + 1rem) 11rem;
+}
+.app .settings-block:has(.setting-line:focus-visible) {
+  scroll-margin: 10px;
+}
+@media (min-width: 46rem) and (max-width: 62rem) {
+  .app .twin-settings .setting-nav {
+    max-height: calc(100dvh - var(--header-height) - 6.5rem);
+  }
+}
+
+.app .settings-back h1 {
+  font: inherit;
+  font-weight: 750;
+  line-height: 1.3;
+  margin: 0;
+  letter-spacing: normal;
+}
+.app .count-team > div {
+  margin-inline-start: auto;
+}
+.app .account-view .setting-demo {
+  container-type: inline-size;
+}
+@media (max-width: 45.99rem) {
+  .app .account-view .setting-series:has(> .setting-demo, .decade-start) {
+    min-height: calc(100dvh - var(--header-height) - 12rem - env(safe-area-inset-bottom));
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  .app .account-view .setting-series:has(.decade-start) > .setting-foot {
+    grid-row: 4;
+  }
+}

@@ -1,0 +1,743 @@
+.app .night-book,
+.app .dates-list,
+.app .calendar-feed,
+.app .past-feed,
+.app .date-heading,
+.app .night-month {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  align-content: start;
+  gap: var(--pr-space-4);
+}
+.app .night-book {
+  align-items: start;
+}
+.app .date-heading {
+  gap: var(--pr-space-3);
+}
+.app .date-heading .night-shout {
+  font-size: min(3.125rem, 13vw, 65px);
+  text-wrap: pretty;
+  max-width: 22ch;
+}
+.app .calendar-add {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pr-space-2);
+}
+.app .calendar-add .btn,
+.app .past-link {
+  padding-inline: var(--pr-space-2);
+}
+.app .calendar-feed {
+  gap: var(--pr-space-3);
+}
+.app .night-ticket-row {
+  --ticket: var(--pr-c-lilac);
+  --text: var(--pr-c-night);
+  --fg: var(--text);
+  --muted: var(--text);
+  color: var(--text);
+  background: var(--ticket);
+  border-radius: var(--pr-radius-panel);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  position: relative;
+  scroll-margin-block: var(--top) var(--dock);
+  transition: box-shadow var(--pr-time-quick) ease;
+}
+.app .night-ticket-row.t-violet {
+  --ticket: var(--pr-c-violet);
+  --text: var(--pr-c-white);
+}
+.app .night-ticket-row.t-orange {
+  --ticket: var(--pr-c-sky-orange);
+}
+.app .night-ticket-row.t-lime {
+  --ticket: var(--pr-c-lime);
+}
+.app .night-ticket-row.t-pink {
+  --ticket: var(--pr-c-pink);
+}
+.app .night-ticket-row :is(button, small, .btn) {
+  color: inherit;
+}
+.app .ticket-top,
+.app .ticket-foot {
+  display: flex;
+  gap: var(--pr-space-3);
+  align-items: center;
+  width: 100%;
+  padding: var(--pr-space-4);
+  text-align: start;
+  flex-wrap: wrap;
+}
+.app .ticket-top {
+  background: none;
+  padding-bottom: var(--pr-space-2);
+  border-radius: inherit;
+  align-items: flex-start;
+}
+.app .ticket-top:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: -5px;
+}
+.app .ticket-top .grow {
+  min-width: min(40%, 9rem);
+}
+.app .ticket-top svg {
+  align-self: center;
+}
+.app .ticket-day {
+  display: grid;
+  gap: var(--pr-space-1);
+  justify-items: center;
+  min-width: 2.5rem;
+  line-height: 1.05;
+  max-width: 6.25em;
+}
+.app .ticket-day b,
+.app .ticket-top strong,
+.app .night-brief h2,
+.app .month-label h2 {
+  font: 400 min(1.75rem, 36.4px)/1.1 var(--title);
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  color: inherit;
+}
+.app .ticket-day b {
+  font-size: min(3rem, 3.9rem);
+  line-height: 1;
+}
+.app .ticket-top small,
+.app .ticket-day small {
+  display: block;
+  font-size: var(--type-detail);
+  line-height: 1.2;
+}
+.app .ticket-top small {
+  margin-top: var(--pr-space-1);
+}
+.app .ticket-foot {
+  justify-content: space-between;
+  padding-top: 0;
+  padding-bottom: var(--pr-space-3);
+  gap: var(--pr-space-2);
+}
+.app .ticket-foot .avatar-stack {
+  --bg: var(--ticket);
+  flex-wrap: wrap;
+}
+.app .ticket-foot .rsvp {
+  display: flex;
+  gap: var(--pr-space-2);
+  margin-inline-start: auto;
+  flex-wrap: wrap;
+}
+.app .ticket-foot :is(.rsvp button, .ticket-action, .ticket-mark) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pr-space-1);
+  min-height: var(--target);
+  background: color-mix(in srgb, var(--pr-c-night) 14%, transparent);
+  border: 0;
+  padding: var(--pr-space-2) var(--pr-space-4);
+  font-size: var(--type-detail);
+  font-weight: 800;
+  border-radius: var(--pr-radius-control);
+  max-width: 100%;
+  box-shadow: none;
+  width: auto;
+  height: auto;
+  overflow-wrap: anywhere;
+}
+.app .ticket-foot button[aria-pressed='true'] {
+  background: var(--pr-c-night);
+  color: var(--pr-c-lime);
+}
+.app .ticket-foot .ticket-mark {
+  background: none;
+  padding-inline: 0;
+}
+.app .ticket-foot svg {
+  width: 1.25em;
+}
+.app .calendar-extras {
+  display: flex;
+  gap: var(--pr-space-4);
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.app .calendar-extras .night-row {
+  width: auto;
+  flex: 1;
+}
+.app .turn-order {
+  margin: var(--pr-space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+.app .turn-order .night-row {
+  padding: var(--pr-space-2) 0;
+  gap: var(--pr-space-3);
+  border-radius: 0;
+  display: flex;
+  flex-wrap: wrap;
+}
+.app .turn-order li + li {
+  border-top: 1px solid var(--edge);
+}
+.app .turn-order .night-row strong {
+  font: 400 1.5rem/1 var(--title);
+  min-width: 1.2em;
+  text-align: center;
+}
+.app .turn-order .night-row[data-next] {
+  --fg: var(--pr-c-night);
+  --muted: var(--fg);
+  color: var(--fg);
+  background: var(--pr-c-lime);
+  padding-right: var(--pr-space-2);
+}
+.app .turn-state {
+  padding: var(--pr-space-1) var(--pr-space-2);
+  border-radius: var(--pr-radius-cell);
+  background: var(--panel);
+  font-weight: 800;
+}
+.app .turn-state.in {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .turn-order [data-next] .turn-state {
+  background: var(--pr-c-night);
+  color: var(--pr-c-lime);
+}
+.app .turn-link-panel:empty {
+  display: none;
+}
+.app .night-book :is(.set-row, .set-side, .night-brief, .archive-field),
+.app .night-filters {
+  --fg: var(--pr-c-chalk);
+  --muted: var(--pr-c-quiet);
+  --surface: var(--pr-c-night);
+  --panel: var(--pr-c-raised);
+  --edge: var(--pr-c-raised);
+  --accent: var(--pr-c-lime);
+  color: var(--fg);
+}
+.app .night-book .night-brief,
+.app .night-filters {
+  background: var(--pr-c-night);
+  --pr-on-panel: var(--pr-c-chalk);
+  --pr-on-panel-quiet: var(--pr-c-quiet);
+  --pr-raise: var(--pr-c-raised);
+  --pr-panel: var(--pr-c-night);
+  --pr-link: var(--pr-c-lime);
+  --pr-go: var(--pr-c-lime);
+  --pr-on-go: var(--pr-c-night);
+}
+.app .night-book .night-brief:not(.night-panel) {
+  padding: 0;
+  border-radius: var(--pr-radius-panel);
+}
+.app .night-brief .btn {
+  margin-top: auto;
+}
+.app .night-book .night-brief .night-row {
+  padding-inline: 0;
+}
+.app .night-book .night-brief .night-row .grow {
+  overflow-wrap: anywhere;
+}
+.app .night-brief .set-side {
+  font-size: 1rem;
+  padding-block: var(--pr-space-1);
+}
+.app .archive-bar.find-night {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  gap: var(--pr-space-2);
+  padding: 0;
+  border: none;
+  background: none;
+  margin: 0;
+}
+.app .archive-bar.find-night .archive-field {
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: center;
+  background: var(--pr-c-night);
+  padding-inline: var(--pr-space-3);
+  border-radius: var(--pr-radius-control);
+  min-height: var(--control-height);
+}
+.app .find-night .archive-field input {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  flex: 1;
+  height: auto;
+  line-height: 1.4;
+  box-shadow: none;
+}
+.app .find-night .archive-field input::placeholder {
+  color: var(--pr-c-quiet);
+  opacity: 1;
+}
+.app .find-night .archive-field svg {
+  position: static;
+  transform: none;
+}
+.app .find-night .archive-field .icon-btn {
+  position: static;
+  transform: none;
+  color: inherit;
+}
+.app .round-filters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pr-space-1);
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  background: var(--panel);
+  color: var(--fg);
+  border-radius: var(--pr-radius-button);
+  padding: var(--pr-space-2);
+}
+.date-sr {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.app .quick-picks,
+.app .filter-choices {
+  display: flex;
+  gap: var(--pr-space-2);
+  padding: var(--pr-space-1);
+  margin: -4px;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.app .quick-picks button,
+.app .filter-choices button,
+.app .face-choice button,
+.app .pending-dates {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--pr-space-1);
+  min-height: var(--target);
+  color: inherit;
+  background: var(--panel);
+  font-size: var(--type-detail);
+  font-weight: 800;
+  padding: var(--pr-space-2) var(--pr-space-3);
+  border-radius: var(--pr-radius-control);
+  flex: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.app .quick-picks button[aria-pressed='true'] {
+  background: var(--pr-ink);
+  color: var(--pr-sky);
+}
+.app .pending-dates {
+  justify-self: start;
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .night-month {
+  gap: var(--pr-space-1);
+}
+.app .month-label {
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  background: var(--pr-sky);
+  padding-block: var(--pr-space-1);
+  position: sticky;
+  top: env(safe-area-inset-top);
+  z-index: 2;
+}
+.app .month-label small {
+  font-size: var(--type-detail);
+  color: inherit;
+}
+.app .set-list {
+  background: var(--pr-c-night);
+  border-radius: var(--pr-radius-panel);
+  padding: 0 var(--pr-space-3);
+}
+.app .set-row {
+  width: 100%;
+  background: transparent;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 1.75em;
+  align-items: center;
+  gap: var(--pr-space-2);
+  padding: var(--pr-space-2) 0;
+  text-align: start;
+  scroll-margin-block: calc(5rem + var(--top)) var(--dock);
+  overflow-wrap: anywhere;
+}
+.app .set-row + .set-row {
+  border-block-start: 1px solid var(--pr-c-raised);
+}
+.app .set-row .ticket-day {
+  min-width: 2em;
+}
+.app .set-row .ticket-day b {
+  font-size: min(1.5rem, 32px);
+}
+.app .set-row .ticket-day small {
+  font-size: 0.75em;
+}
+.app .set-lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-1);
+}
+.app .set-side {
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: center;
+  text-align: left;
+  line-height: 1.22;
+  font-weight: 500;
+  font-size: var(--type-detail);
+  min-width: 0;
+}
+.app .set-side[data-won='true'] {
+  font-weight: 850;
+}
+.app .set-side b {
+  font: 400 min(1.25rem, 26px)/1 var(--title);
+  width: 1em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.app .set-side .grow {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.app .set-side .avatar-stack {
+  flex: none;
+  min-width: 2.25em;
+}
+.app .set-outcome {
+  justify-self: end;
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  padding: var(--pr-space-1);
+  font-size: var(--type-detail);
+  min-width: 1.65em;
+  text-align: center;
+  font-weight: 900;
+  border-radius: var(--pr-radius-cell);
+}
+.app .set-outcome[data-end='L'] {
+  background: var(--pr-c-sky-orange);
+}
+.app .set-outcome[data-end='D'] {
+  background: var(--pr-c-lilac);
+}
+.app .set-outcome:empty {
+  visibility: hidden;
+}
+.app .set-row:focus-visible {
+  outline-offset: 2px;
+  outline: 2px solid var(--pr-c-lime);
+  border-radius: var(--pr-radius-cell);
+}
+.app .night-filters .sheet-scroll,
+.app .night-filters .date-advanced {
+  display: grid;
+  gap: var(--pr-space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+.app .night-filters .date-advanced {
+  gap: var(--pr-space-2);
+}
+.app .night-filters fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+  display: block;
+}
+.app .night-filters legend {
+  margin: 0 0 var(--pr-space-2);
+  font-weight: 750;
+  padding: 0;
+}
+.app .face-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(68px, 4.5em)), 1fr));
+  gap: var(--pr-space-2);
+}
+.app .face-choice button {
+  flex-direction: column;
+  padding-inline: var(--pr-space-1);
+}
+.app .filter-choices {
+  flex-wrap: wrap;
+}
+.app .night-filters button[aria-pressed='true'] {
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+}
+.app .night-filters select {
+  background: var(--pr-c-raised);
+  color: var(--pr-c-chalk);
+}
+@media (hover: hover) {
+  .app .night-ticket-row:hover {
+    box-shadow: 0 0 0 2px var(--pr-ink);
+  }
+  .app .ticket-foot button:hover {
+    background: var(--pr-c-night);
+    color: var(--pr-c-lime);
+  }
+  .app .set-row:hover,
+  .app .set-row[aria-current='true'] {
+    background: var(--pr-c-raised);
+    box-shadow:
+      12px 0 0 var(--pr-c-raised),
+      -12px 0 0 var(--pr-c-raised);
+  }
+  .app .set-row:first-child {
+    border-start-start-radius: var(--pr-radius-control);
+    border-start-end-radius: var(--pr-radius-control);
+  }
+  .app .set-row:last-child {
+    border-end-start-radius: var(--pr-radius-control);
+    border-end-end-radius: var(--pr-radius-control);
+  }
+}
+@media (min-width: 650px) {
+  .app .night-book {
+    max-width: 860px;
+    margin: auto;
+  }
+  .app .date-heading {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .app .date-heading .night-shout {
+    grid-column: 1/-1;
+  }
+  .app .date-heading .first-switch {
+    justify-self: start;
+    min-width: 15rem;
+  }
+  .app .date-heading .night-shout {
+    font-size: var(--shout-size);
+  }
+  .app .set-side {
+    font-size: 1rem;
+  }
+  .app .calendar-feed {
+    gap: var(--pr-space-3);
+  }
+  .app .ticket-top,
+  .app .ticket-foot {
+    padding-inline: var(--pr-space-5);
+  }
+  .app .set-row {
+    padding: var(--pr-space-3) var(--pr-space-2);
+    gap: var(--pr-space-4);
+  }
+  .app .ticket-foot .avatar-stack .avatar {
+    width: 38px;
+    height: 38px;
+  }
+  .app .past-feed {
+    gap: var(--pr-space-5);
+  }
+}
+@media (min-width: 1180px) {
+  .app .night-book:has(.night-brief) {
+    grid-template-columns: minmax(0, 1fr) clamp(304px, 27vw, 416px);
+    gap: var(--pr-space-5);
+    max-width: none;
+  }
+  .app .night-brief {
+    position: sticky;
+    top: var(--pr-space-4);
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    align-content: start;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+  }
+  .app .night-brief > * {
+    flex-shrink: 0;
+  }
+  .app .date-heading .night-shout {
+    font-size: min(4.5vw, 4.25rem);
+    margin-bottom: var(--pr-space-3);
+  }
+  .app .dates-list {
+    gap: var(--pr-space-4);
+  }
+  .app .night-book .night-brief {
+    min-height: min(75dvh, 810px);
+  }
+  .app .night-book .night-brief:not(.night-panel) {
+    min-height: 0;
+  }
+  .app .set-side .avatar-stack .avatar {
+    height: 1.65em !important;
+    width: 1.65em !important;
+  }
+}
+@container riot (max-width:23rem) {
+  .app .calendar-add .btn {
+    padding-inline: var(--pr-space-1);
+    gap: var(--pr-space-1);
+  }
+  .app .set-side {
+    gap: var(--pr-space-1);
+  }
+  .app .set-row {
+    gap: var(--pr-space-1);
+  }
+}
+@container riot (max-width:18rem) {
+  .app .calendar-add,
+  .app .date-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .ticket-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .app .ticket-top > svg {
+    display: none;
+  }
+  .app .set-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--pr-space-2);
+  }
+  .app .set-row .ticket-day {
+    display: flex;
+    align-items: center;
+    gap: var(--pr-space-1);
+    grid-column: 1/-1;
+  }
+  .app .set-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+  .app .set-side .avatar-stack {
+    display: none;
+  }
+  .app .night-brief .set-side .grow {
+    grid-column: 1/-1;
+  }
+}
+
+.app .night-book .grow {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.app .night-book .ticket-top .grow {
+  min-width: min(42%, 9rem);
+}
+.app .night-book .set-side b {
+  font-variant-numeric: tabular-nums;
+}
+.app .set-row .set-lines {
+  padding-block: var(--pr-space-1);
+}
+.app .night-book .quick-picks .pending-dates[aria-pressed='false'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .night-book .night-ticket-row .ticket-day {
+  max-width: 6em;
+}
+.app .night-book .ticket-day small {
+  font-weight: 750;
+}
+.app .night-filters.night-sheet[open] footer button.btn.primary {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .night-filters .sheet-scroll {
+  max-height: none;
+  overflow-y: auto;
+  padding: var(--pr-space-1);
+  margin: -4px;
+}
+.app .night-filters[open] {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.app .date-advanced .sel select {
+  width: 100%;
+}
+.app .night-book .ticket-foot .rsvp button {
+  flex: 1 1 auto;
+}
+.app .night-book .ticket-foot .rsvp {
+  grid-template-columns: none;
+}
+@media (min-width: 650px) {
+  .app .past-book .dates-list {
+    position: relative;
+  }
+  .app .past-book .past-link {
+    grid-area: 1/1;
+    justify-self: end;
+    align-self: start;
+    max-width: 32%;
+    font-size: var(--type-detail);
+    min-height: var(--target);
+    padding: var(--pr-space-2) var(--pr-space-3);
+  }
+  .app .past-book:has(.past-link) .date-heading {
+    grid-area: 1/1;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+  }
+  .app .past-book:has(.past-link) .date-heading h1 {
+    max-width: 66%;
+  }
+}
+@container riot (max-width:36rem) {
+  .app .past-book .dates-list .past-link,
+  .app .past-book:has(.past-link) .dates-list .date-heading {
+    grid-area: auto;
+    max-width: none;
+  }
+  .app .past-book:has(.past-link) .date-heading h1 {
+    max-width: none;
+  }
+  .app .night-book .ticket-day b {
+    font-size: min(3rem, 56px);
+  }
+  .app .past-book .set-row .ticket-day b {
+    font-size: min(1.5rem, 32px);
+  }
+}

@@ -2,7 +2,7 @@
 
 # Every screen
 
-215 screens, 967 states and 89 journeys. [See them all live](https://itsmemeworks.github.io/padel-riot/design/#screens).
+214 screens, 970 states and 89 journeys. [See them all live](https://itsmemeworks.github.io/padel-riot/design/#screens).
 
 ## Getting in and inviting
 
@@ -702,7 +702,7 @@ Says how many answers go with it, and that nothing gets booked.
 
 The question you’re about to send is the headline, and it changes as you pick.
 
-**Everywhere.** One future time, no court. It closes itself at the start time. Counts towards the eight open polls.
+**Everywhere.** One future time, no court. I can is off to start. If chosen, send a separate yes after creating the question. If the reply fails, keep the question and offer to retry just the reply. It closes itself at the start time. Counts towards the eight open polls.
 
 **Web.** ask route in Booking.tsx.
 
@@ -712,9 +712,9 @@ The question you’re about to send is the headline, and it changes as you pick.
 
 The people who can are standing on the court, and the gaps are the point. Same picture as a real match, so it’s obvious what’s missing.
 
-States: [Zoe’s asking](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=open), [Four can](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=four), [You asked](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=yours), [It passed](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=gone).
+States: [Zoe’s asking](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=open), [Four can](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=four), [You asked and can play](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=yours), [Asked without a reply](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=sent), [It passed](https://itsmemeworks.github.io/padel-riot/design/#s/ask?state=gone).
 
-**Everywhere.** Yes or no, changeable until the start. Show who hasn’t said separately from who can’t. At four, the author and organiser get We’ve booked it. Reaching four does not lock or book anything.
+**Everywhere.** Yes or no, changeable until the start. Show who hasn’t said separately from who can’t. Only explicit replies count, including the author’s. The author and organiser can add a real booking with any number of replies. At four, We’ve booked it becomes the main action. Reaching four does not lock or book anything.
 
 **Web.** Availability.tsx.
 
@@ -746,7 +746,7 @@ Shows how many of their four each person has played, so the organiser can see wh
 
 States: [A new one](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=new), [Moving one](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=move), [It can’t count](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fcup?state=friendly).
 
-**Everywhere.** Organiser only. Moving a Cup night keeps its draw. If the four would break the equal count, offer friendly or a different four.
+**Everywhere.** The organiser sees the shortcut. Book as usual on one court. It counts only when an eligible four is picked for the Cup. The organiser, booker or anyone who is in can do that. Only the organiser can move a Cup night. Moving it keeps its draw. Show confirmed appearances separately from places held by a draw. If a fair four is impossible, offer a friendly or a return to match replies. Only the player can change their own reply.
 
 **Web.** CupDecisions.tsx and Booking.tsx.
 
@@ -782,7 +782,7 @@ Problems are fixed on the row they’re on. Before, one bad score meant editing 
 
 States: [Start](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fimport?state=start), [Two to fix](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fimport?state=check), [Ready](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fimport?state=ready), [Wrong kind of file](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fimport?state=unreadable), [Passes missing](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fimport?state=cover), [Done](https://itsmemeworks.github.io/padel-riot/design/#s/nights%2Fimport?state=done).
 
-**Everywhere.** Up to 100 rows. Nothing is saved until the last button. A repeat is skipped and shown. Coverage is a count, never names.
+**Everywhere.** Up to 100 rows. Nothing is saved until the last button. A repeat is skipped and shown. Imports can affect the rest order, never past Cups. Show a coverage count only where supplied, never expose individual passes.
 
 **Web.** HistoryPage in Booking.tsx, with shared/csv.ts. New: return every row error at once with its row number, and offer the closest nickname.
 
@@ -808,7 +808,7 @@ Paste is the big button, not a folded panel. The words it understood light up, a
 
 States: [Start](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=start), [Read from a message](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=read), [The day doesn’t match](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=odd), [Only a link](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=link), [Typed in](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=typed), [Two courts](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=two), [Already added](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=clash), [It’s in the past](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=past), [Leaving halfway](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=leaving), [Everyone’s asked](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fnew?state=saved).
 
-**Everywhere.** Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. Two courts need eight active players, two different names, and are friendlies.
+**Everywhere.** Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. At the same time and club, explain how to give each court a different name. If the first booking has no court, name that one first. A squad with room for eight can add two differently named courts early. Eight yeses are needed to pick teams. Friendlies only.
 
 **Web.** Booking.tsx. Cmd or Ctrl V anywhere on the page fills it. Firefox without clipboard access gets a focused text box.
 
@@ -854,9 +854,9 @@ States: [Pick](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fwhen?
 
 Moving a match wipes everyone’s replies. That used to be a surprise. Now you see the faces and the number before you press.
 
-States: [Open](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=edit), [A new time](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=moved), [Court’s taken](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=clash), [Too late to move](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=locked).
+States: [Open](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=edit), [A new time](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=moved), [Court’s taken](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=clash), [Fixed time, editable details](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fedit?state=locked).
 
-**Everywhere.** Organiser or whoever added it, before the start and before the four are picked. Only a change of time clears replies: a new court or link keeps them, so the warning goes away.
+**Everywhere.** Organiser or booker before the start. Locking the four fixes the start, but place, court and link can still change on a single booking. Only moving the start clears replies. A Cup move stays with the organiser and keeps its draw.
 
 **Web.** Booking.tsx in edit mode.
 
@@ -914,7 +914,7 @@ It says who gets the place, by name, and that coming back means the end of the q
 
 States: [First reserve goes straight in](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fleave?state=next), [Reserves get asked](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fleave?state=asked), [Nobody in reserve](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fleave?state=nobody).
 
-**Everywhere.** The wording follows the reserve rule locked with the four and whether anyone’s in reserve. The server already swaps the reserve in, voids the teams and wipes the calls.
+**Everywhere.** The wording follows the reserve rule locked with the four and whether anyone’s in reserve. An automatic replacement takes the same place. Timed reserves must opt in and accept before the cutoff. The other players stay where they are. Score calls are cleared.
 
 **Web.** Match.tsx. Keep the route, change the words.
 
@@ -1052,7 +1052,7 @@ One question, one clock. Overnight it stops, and it says so, because losing a pl
 
 States: [Your turn](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=turn), [Your turn, overnight](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=paused), [Open to everyone in reserve](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=shared), [You missed it](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=missed), [Someone else took it](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=filled), [Past the cut-off](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=late), [Want to be on call?](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=join), [You’re on call](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=joined), [The organiser’s view](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=watch), [Nobody in reserve](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=none).
 
-**Everywhere.** The clock counts to the server’s deadline. Turns are 1 h, 30 min or 5 min, stopped from 22:00 to 08:00. Saying no is final for that vacancy, missing a turn isn’t. Never show an offer to someone who’s already playing (the current build can). This is one of the few things that sends a push.
+**Everywhere.** The clock counts to the server’s deadline. Turns are 1 h, 30 min or 5 min, stopped from 22:00 to 08:00. Saying no is final for that vacancy, missing a turn isn’t. Never show an offer to someone who’s already playing. Count in squad time. A shared offer or a cutoff before the clock restarts still ends at the real cutoff. This is one of the few things that sends a push.
 
 **Web.** Reserve.tsx.
 
@@ -1064,7 +1064,7 @@ It’s used in a car park with one hand, so it’s three presses: who, why, ask.
 
 States: [Who and why](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=form), [Waiting for Liv](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=waiting), [On Liv’s phone](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=asked), [Liv didn’t answer](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=expired), [Everyone else’s view](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=others), [Liv’s on](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=done).
 
-**Everywhere.** After the start, before the end, teams set, no score, one per match. The named reserve has ten minutes. Teams and calls are voided when it goes through.
+**Everywhere.** After the start, before the end, teams set, no score, one per match. The named reserve has ten minutes. The named reserve takes the same spot. The other players keep their places and the score calls are cleared.
 
 **Web.** MatchLineup.tsx.
 
@@ -1076,7 +1076,7 @@ Press faces onto a court instead of filling in four dropdowns. It’s orange bec
 
 States: [One still to find](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fplayed?state=three), [Four on court](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fplayed?state=full), [Sure?](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fplayed?state=sure).
 
-**Everywhere.** Organiser only, after the start, when fewer than four said yes. Saves a friendly. Nobody new to the squad can be added here.
+**Everywhere.** Organiser only, after the start. With too few replies, record a friendly for four or eight. For a vacancy, retain the other players, any locked pairs and the Cup rules. Use existing members only. If the organiser is off court, a player adds the score.
 
 **Web.** MatchLineup.tsx.
 
@@ -1260,7 +1260,7 @@ You start from the score that was sent and touch only the set that’s wrong. Be
 
 States: [Which set?](https://itsmemeworks.github.io/padel-riot/design/#s/score%2Fdispute?state=which), [Put it right](https://itsmemeworks.github.io/padel-riot/design/#s/score%2Fdispute?state=fix), [Set three is the only difference](https://itsmemeworks.github.io/padel-riot/design/#s/score%2Fdispute?state=ready).
 
-**Everywhere.** Prefill from the current version. Same pad and rules as Add the score. Send is off until something is different, and the button says the new set. Sending pauses the 12 hours, starts a second version with your vote on it, and takes your vote off the first.
+**Everywhere.** Who played? opens the match to check the teams. The line-up cannot be changed once a score has been sent. Prefill from the current version. Same pad and rules as Add the score. Send is off until something is different, and the button says the new set. Sending pauses the 12 hours, starts a second version with your vote on it, and takes your vote off the first.
 
 **Web.** ScoreEditor.tsx from Review. The pad sits beside the court on a wide screen.
 
@@ -1389,7 +1389,7 @@ The tab tells you where you stand and what the next match does to it. On a table
 
 States: [Three played, five to go](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=now), [What if you win on Thursday?](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=if), [You’ve finished yours](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=after), [Before there is one](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=before), [Before, not the organiser](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=member), [Three of you](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=few), [Started, none played](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=zero), [Try a Cup, in the demo](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=demo), [Ended early](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=closed), [An old season](https://itsmemeworks.github.io/padel-riot/design/#s/cup?state=old).
 
-**Everywhere.** The headline comes from the table: leading, chasing, finished, out or not started. The balls are matches played out of the total. Each row shows its matches as marks: tall for a win, low for a loss, middle for a draw, a ring for still to play. Someone who hasn’t played has a dash and no rank. “Out” is written, not only faded, and only when the most they can reach is below the leader. A row that changes place slides there, 600 ms, spring; reduced motion swaps it at once. Before launch, show the trophy and one button, and three rules in plain words. Members get the pretend Cup, not a button that won’t work.
+**Everywhere.** The headline comes from the table: leading, chasing, finished, out or not started. The balls are matches played out of the total. Each row shows its matches as marks: tall for a win, low for a loss, middle for a draw, a ring for still to play. Someone who hasn’t played has a dash and no rank. “Out” is written, not only faded, when the most they can reach is below the leader. If the locked pairs rule them out, explain why instead. A row that changes place slides there, 600 ms, spring; reduced motion swaps it at once. Before launch, show the trophy and one button, and three rules in plain words. Members get the pretend Cup, not a button that won’t work.
 
 **Web.** Cups.tsx with Race and WhatIf from CupStory.tsx. Three columns from 1180 px. A real table element with row headers. Routes /cup and /cup/:id.
 
@@ -1465,7 +1465,7 @@ Your coin is on your points and the line runs to the most you can still get. If 
 
 States: [Six still in it](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Frace?state=now), [Two left](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Frace?state=after).
 
-**Everywhere.** Most points is points plus three for each match left. Out only when that is below the leader’s points; level is still in. Never call it a chance or a percentage.
+**Everywhere.** Most points is points plus three for each match left. Use “Out” when that is below the leader’s points. A tie on points is possible unless the locked teams make it impossible. In that case say “Out with these teams”. Never call it a chance or a percentage.
 
 **Web.** Race in CupStory.tsx.
 
@@ -1503,7 +1503,7 @@ You see the old time, the new time and what stays the same. Cancelling says plai
 
 States: [A new time](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fmove?state=move), [The clocks go back](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fmove?state=clock), [That’s already gone](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fmove?state=past), [Cancel it?](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fmove?state=cancel), [Moved](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fmove?state=done).
 
-**Everywhere.** The four and the teams stay. Drop old standby offers. A new time has to be in the future. Ask which one when the clock repeats an hour. Cancelling gives all four their Cup match back and leaves a line in the decisions.
+**Everywhere.** The four and the teams stay. Drop old standby offers. A new time has to be in the future. Ask which one when the clock repeats an hour. Cancelling gives all four their Cup match back. It appears in the squad alerts. Only show it as a cancellation in Decisions when the match record is available.
 
 **Web.** CupDecisions.tsx. Native date and time inputs in a side panel.
 
@@ -1527,7 +1527,7 @@ If the table changed and nobody played, this is why. Old score crossed out, new 
 
 States: [One so far](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fdecisions?state=one), [A voided result](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fdecisions?state=void), [A cancelled match](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fdecisions?state=cancelled), [None](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fdecisions?state=none).
 
-**Everywhere.** Newest first. Keep the previous score, the suggested one, the person, the time, and whether they played in it. A cancelled match reads as not played, never as a result.
+**Everywhere.** Newest first. Keep the previous score, the suggested one, the person, the time, and whether they played in it where the match record is still available. A cancelled match reads as not played, never as a result.
 
 **Web.** CupDecisions.tsx.
 
@@ -1539,7 +1539,7 @@ It tells you exactly what goes and what stays before you do it. There’s no cha
 
 States: [End it?](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fend?state=ask), [Not the organiser](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fend?state=member).
 
-**Everywhere.** Only the website can do this today. Add it to both apps so an organiser on a phone isn’t stuck. Unplayed Cup matches become friendlies; finished ones keep counting in stats.
+**Everywhere.** Only the website can do this today. Add it to both apps so an organiser on a phone isn’t stuck. Unscored Cup matches become friendlies. Posted scores still need agreement. Confirmed results still count in stats. Use the closing date without naming the organiser unless the decision records who closed it.
 
 **Web.** Cups.tsx.
 
@@ -1872,7 +1872,7 @@ Share the whole year or one frame of it, starting from the frame you were lookin
 
 States: [All of it](https://itsmemeworks.github.io/padel-riot/design/#s/wrapped%2Fshare?state=all), [One fact](https://itsmemeworks.github.io/padel-riot/design/#s/wrapped%2Fshare?state=one), [Names and faces off](https://itsmemeworks.github.io/padel-riot/design/#s/wrapped%2Fshare?state=private).
 
-**Everywhere.** Poster of the frame in its own colour, or a list of the year. Same names and faces switches as every other poster. Excuses have a separate poster because they come from match chat.
+**Everywhere.** Poster of the frame in its own colour, or a list of the year. Same names and faces switches as every other poster. Excuses have a separate poster showing reaction totals only. The quotes stay in the squad.
 
 **Web.** Wrapped.tsx with StatCard.tsx.
 
@@ -2310,9 +2310,9 @@ States: [Before (no Cup running)](https://itsmemeworks.github.io/padel-riot/desi
 
 It opens with whether you need to do anything. When you do, there’s one thing to press, and it shows exactly which chats go before any do.
 
-States: [Plenty of room](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=fine), [Over 80%](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=warn), [Over 90%](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=full), [How long to keep chat](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=choose), [72 chats would go](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=review), [Nothing would go](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=year), [Count’s out of date](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=stale), [Deleted](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=done), [No limit](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=host).
+States: [Plenty of room · self-hosted](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=fine), [Keep chat · Cloud](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=retention), [Confirm chat retention · Cloud](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=preview), [Chat retention saved · Cloud](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=updated), [Over 80%](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=warn), [Over 90%](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=full), [How long to keep chat](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=choose), [72 chats would go](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=review), [Nothing would go](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=year), [Count’s out of date](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=stale), [Deleted](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=done), [No limit](https://itsmemeworks.github.io/padel-riot/design/#s/organiser%2Fstorage?state=host).
 
-**Everywhere.** Warn at 80%. Past 90%, photos, chat, old results and style stop, and matches and scores don’t. Draw the 90% line on the bar. Choosing a time only asks the server for a count. Delete against the version that was counted: if it moved, show “out of date” and count again. Say when nothing would go. A spreadsheet or removing someone frees nothing.
+**Everywhere.** Only self-hosted squads with a limit see a meter. Show the configured amount. Cloud organisers choose chat retention from chat rules, with counts and confirmations only. Never show a storage target on Cloud. On a server with a limit, warn at 80%. Past 90%, photos, chat, old results and style stop, and matches and scores don’t. Draw the 90% line on the bar. Choosing a time only asks the server for a count. Delete against the version that was counted: if it moved, show “out of date” and count again. Say when nothing would go. A spreadsheet or removing someone frees nothing.
 
 **Web.** Hosting.tsx.
 
@@ -2447,16 +2447,6 @@ States: [First message](https://itsmemeworks.github.io/padel-riot/design/#s/supp
 **Everywhere.** Cloud only. 1,000 characters, last 50 messages, deleted after 90 quiet days. Status words: Waiting for us, We replied, Sorted. After a dropped send, re-read the thread before offering to send again. Refuse text that looks like an invite, recovery or device link and keep it in the box. Keep unsent text on the device.
 
 **Web.** The support view reached from Hosting.tsx and Controls.tsx. Facts sit in a side pane from 1000 px. Status changes are announced once.
-
-### Ask for more storage
-
-[`support/storage`](https://itsmemeworks.github.io/padel-riot/design/#s/support%2Fstorage)
-
-The number that caused the warning comes with you, the message is already written, and it says plainly that results always save and asking costs nothing.
-
-**Everywhere.** Organiser, Cloud. Opened from the 80% warning in Squad storage. Prefill the message, editable, and attach the current figures server-side. Never imply an automatic increase or a purchase. Self-hosted organisers get host advice instead.
-
-**Web.** Hosting.tsx, storage panel.
 
 ### Help and privacy
 

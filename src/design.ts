@@ -11,7 +11,7 @@ const brand = {
   night: '#0c1240',
   chalk: '#f5f6ff',
   orange: '#ff5b3d',
-  violet: '#7440ee',
+  violet: '#6a3be8',
 } as const
 export const avatarInk = brand.night
 export const avatarSwatches = playerColours.map((rgb) => '#' + rgb.toString(16).padStart(6, '0'))
@@ -100,29 +100,29 @@ const shadow = {
 export const paint = {
   ...brand,
   lilac: '#cabaff',
-  overlay: '#080e32',
+  overlay: '#080d33',
   website: brand.night,
   returnLink: brand.ball,
   ink: brand.night,
   white: '#ffffff',
-  black: '#000000',
+  black: '#080d33',
   launch: brand.court,
   shareInk: brand.night,
-  surface: '#161e50',
-  panel: '#222c5b',
-  tint: '#2b376b',
-  edge: '#354174',
+  surface: '#1b245f',
+  panel: '#27316b',
+  tint: '#2d3878',
+  edge: '#35408a',
   muted: '#bdc5e8',
-  low: '#a7b3de',
+  low: '#bdc5e8',
   text: brand.chalk,
-  win: '#55e2a3',
-  accent: '#a9bdff',
+  win: brand.ball,
+  accent: '#cabaff',
   alert: '#ff9599',
-  panelDay: '#edf0ff',
-  tintDay: '#e3e8ff',
-  edgeDay: '#d9def5',
+  panelDay: '#eceffd',
+  tintDay: '#e1e6fb',
+  edgeDay: '#c9d0ee',
   mutedDay: '#4b5679',
-  lowDay: '#566488',
+  lowDay: '#4b5679',
   textDay: brand.night,
   actionDay: brand.court,
   accentDay: '#1b3ed1',
@@ -205,8 +205,8 @@ const controlTones = {
   primaryOutline: '#6485ff',
   primaryHoverFill: '#e2ff7a',
   primaryHoverShadow: '#bcfc20',
-  fWFill: '#2bd89c',
-  fLFill: '#fa635c',
+  fWFill: brand.ball,
+  fLFill: brand.orange,
 }
 
 const cupTones = {
@@ -532,21 +532,6 @@ const siteTones = {
   lastButtonsOutline: '#2145e7',
 }
 
-const squadTones = {
-  ghostFill: '#001123',
-  tabBarFill: brand.court,
-  detailBg: brand.night,
-  detailSurface: '#161e50',
-  detailPanel: '#222c5b',
-  detailEdge: '#354174',
-  detailDayBg: brand.chalk,
-  detailDayPanel: '#edf0ff',
-  detailDayPop: '#1b3ed1',
-  squadMarkText: brand.night,
-  palettePicksFill: brand.court,
-  palettePicksFill2: '#171c27',
-}
-
 const storiesTones = {
   storyArtFill: '#82b4ff',
   storyArtFill2: '#1537b8',
@@ -841,7 +826,6 @@ export function designVariables(source: string) {
     season: seasonTones,
     setup: setupTones,
     site: siteTones,
-    squad: squadTones,
     stories: storiesTones,
     draw: drawTones,
     guide: guideTones,

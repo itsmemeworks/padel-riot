@@ -1,0 +1,221 @@
+.gate-box {
+  display: grid;
+  overflow: clip;
+  border-radius: var(--pr-radius-panel);
+  color: var(--pr-on-panel);
+}
+.gate-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--pr-space-3);
+  padding: var(--pr-space-3) var(--pr-space-4);
+  min-height: var(--control-height);
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  background: transparent;
+}
+.gate-row:focus-visible {
+  outline-offset: -4px;
+}
+.gate-row + .gate-row,
+.gate-row + div + .gate-row {
+  border-top: 1px solid var(--pr-line);
+}
+.gate-row small,
+.gate-row strong {
+  display: block;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.gate-row small {
+  font-size: 0.875rem;
+  margin-top: var(--pr-space-1);
+  font-weight: 500;
+}
+.gate-row svg {
+  width: var(--pr-space-5);
+  height: var(--pr-space-5);
+}
+.gate-row > svg:first-child {
+  color: var(--pr-link);
+  padding: var(--pr-space-2);
+  border-radius: 50%;
+  background: var(--pr-raise);
+  width: 40px;
+  height: 40px;
+}
+@media (hover: hover) {
+  .gate-row:hover {
+    background: var(--pr-raise);
+  }
+}
+.check-number,
+.gate-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pr-space-3);
+  flex-wrap: wrap;
+}
+.check-number {
+  padding: var(--pr-space-4);
+  border-radius: var(--pr-radius-control);
+  background: var(--pr-raise);
+}
+.check-number .confirm-code,
+.check-number .big-code {
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: 0.2em;
+  color: inherit;
+}
+.gate-time small {
+  color: inherit;
+}
+.gate-time button {
+  font: inherit;
+  min-height: var(--target);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  color: inherit;
+  font-weight: 800;
+}
+.gate-page .waiting-alert {
+  display: grid;
+  gap: var(--pr-space-2);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+.gate-page .waiting-alert small {
+  color: inherit;
+}
+.gate-page .waiting-alert .btn {
+  width: 100%;
+}
+.gate-page .door-form {
+  gap: var(--pr-space-2);
+}
+.gate-page .waiting-profile {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--pr-space-4);
+  background: none;
+}
+.waiting-coin {
+  display: grid;
+  place-items: center;
+  gap: var(--pr-space-3);
+}
+.waiting-coin > .avatar {
+  box-shadow: 0 0 0 var(--pr-space-1) var(--pr-ink);
+}
+.waiting-coin q {
+  word-break: break-word;
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  border-radius: var(--pr-radius-button);
+  padding: var(--pr-space-2) var(--pr-space-4);
+  font-weight: 800;
+}
+.waiting-coin .side-by {
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.gate-requests {
+  display: grid;
+  gap: var(--pr-space-4);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.gate-person {
+  display: flex;
+  gap: var(--pr-space-3);
+  align-items: center;
+}
+.gate-person span,
+.gate-person b,
+.gate-person small {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gate-card {
+  display: grid;
+  gap: var(--pr-space-3);
+}
+.gate-story h1 {
+  margin-bottom: var(--pr-space-2);
+}
+.gate-story .court-wrap {
+  margin-block: var(--pr-space-3);
+}
+.gate-card .gate-row {
+  padding-inline: var(--pr-space-2);
+}
+.app .gate-actions {
+  display: grid;
+  gap: var(--pr-space-2);
+}
+.gate-actions button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@container riot (min-width: 760px) {
+  .gate-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--pr-space-6);
+    align-items: start;
+  }
+  .gate-hero .gate-story {
+    position: sticky;
+    top: var(--pr-space-6);
+  }
+}
+
+.waiting-coin .side-by strong {
+  margin-inline-end: auto;
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+.waiting-coin {
+  grid-area: plate;
+  align-self: center;
+  width: 100%;
+}
+.waiting-coin > .avatar {
+  border: 4px solid var(--pr-c-night);
+  background: var(--pr-sky) !important;
+}
+.gate-hero .gate-card {
+  gap: var(--pr-space-2);
+}
+.gate-hero .gate-row {
+  min-height: var(--target);
+}
+.gate-hero .gate-story .night-shout {
+  font-size: clamp(2.75rem, 12vw, 5rem);
+}
+@media (min-width: 700px) {
+  .waiting-coin > .avatar {
+    height: auto !important;
+    aspect-ratio: 1;
+    width: min(72%, 21rem) !important;
+    font: 400 7rem/1 var(--title);
+  }
+}

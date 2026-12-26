@@ -4,13 +4,9 @@ import { tr } from './language'
 import { Share } from './ui'
 
 export function invitation(name: string) {
-  return (
-    tr(
-      '🎾 Join {0} on Padel Riot! Let’s pick teams, track our scores and settle who’s carrying who.',
-      name,
-    ) +
-    '\n\n' +
-    tr('Pick a nickname and I’ll let you in.')
+  return tr(
+    'Join {0} on Padel Riot. We pick the teams, keep the score and settle who’s carrying who. Pick your court name and I’ll let you in.',
+    name,
   )
 }
 

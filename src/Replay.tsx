@@ -422,7 +422,7 @@ export function Replay({
                 delta = r.move
               const followProps = {
                 className: 'sprint-follow',
-                'aria-label': tr('Follow') + ' ' + p.name,
+                'aria-label': tr('Follow') + ' ' + (p.courtName ?? p.name),
                 'aria-description': !r.total
                   ? tr('before first match')
                   : tr(

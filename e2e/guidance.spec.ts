@@ -2,12 +2,15 @@ import { test, expect } from '@playwright/test'
 import { columns } from '../shared/csv'
 
 test('a damaged player portrait offers a way forward', async ({ page }) => {
-  await page.goto('/#demo/settings')
+  await page.goto('/#demo/account/profile')
+  await page.locator('.account-view [data-account=photo]').first().click()
   await page
-    .locator('input[accept*="image"]')
+    .locator('.photo-choice input[accept*="image"]')
     .first()
     .setInputFiles({ name: 'corrupt.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('damaged') })
-  await expect(page.locator('.toast')).toContainText('Choose another photo', { timeout: 2000 })
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('alert')).toContainText('Choose another photo')
+  await expect(dialog.locator('input[type=file]').first()).toBeEnabled()
 })
 
 test('an oversized history file explains the batch limit', async ({ page }) => {

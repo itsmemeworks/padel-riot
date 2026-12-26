@@ -1,21 +1,14 @@
-import { ReplyStep } from './AfterReply'
-import { playerCount, tr } from './language'
+import { tr } from './language'
 import { useEffect, useState, useRef } from 'react'
 import { Bell, Pause, Play, Shuffle, Users, Zap } from 'lucide-react'
-import { active, player, name, upcoming, pretty, startLabel } from './display.js'
+import { active, name } from './display.js'
 import { useClub } from './context'
-import { Burst, Stack, isReduced, useReducedMotion } from './ui.js'
-import { PlayerNames } from './PlayerLink'
+import { isReduced } from './ui.js'
 import { highlights, StoryArt } from './Highlights'
-import { RSVP } from './Home'
-import { IntroPhoto } from './Photo'
 
 export function Welcome() {
-  const { g, go, me, quiet, now, demo } = useClub()
-  const reduceMotion = useReducedMotion()
+  const { g, go, me, quiet, demo } = useClub()
   const greeting = tr('You’re in, {0}!', name(g, me))
-  const next = upcoming(g).find((m) => m.starts > now && m.answers[me] === undefined)
-  const replied = upcoming(g).some((m) => m.starts > now && m.answers[me] !== undefined)
   const [at, set] = useState(0),
     [pause, toggle] = useState(quiet || isReduced())
   const tour = highlights()
@@ -66,7 +59,6 @@ export function Welcome() {
     io.observe(stories.current)
     return () => io.disconnect()
   }, [])
-  const person = player(g, me)
   useEffect(() => {
     const onVisibility = () => suspend(document.hidden)
     document.addEventListener('visibilitychange', onVisibility)
@@ -81,64 +73,6 @@ export function Welcome() {
   const advance = () => set((v) => Math.min(v + 1, scenes.length - 1))
   return (
     <div className="narrow stack welcome-page">
-      {!demo && (
-        <>
-          <section className="arrival">
-            {!quiet && !reduceMotion && <Burst count={26} />}
-            <h1>{greeting}</h1>
-            <div className="arrival-squad">
-              <Stack profiles g={g} list={people.map((p) => p.id)} size={43} />
-              <strong>{g.name}</strong>
-            </div>
-          </section>
-          <ReplyStep>
-            <section className="card stack first-step">
-              {next ? (
-                <>
-                  <h2>{tr('Can you play?')}</h2>
-                  <b>
-                    {pretty(next.day, true)} · {startLabel(next)}
-                  </b>
-                  <p>{[next.venue, next.court].filter(Boolean).join(' · ')}</p>
-                  <div className="button-row">
-                    <RSVP m={next} />
-                    {g.settings.chat && (
-                      <button className="btn soft" onClick={() => go('chat/' + next.id)}>
-                        {tr('Match chat')}
-                      </button>
-                    )}
-                  </div>
-                </>
-              ) : replied ? (
-                <button className="btn primary" onClick={() => go('alerts')}>
-                  <Bell />
-                  {tr('Alert settings')}
-                </button>
-              ) : (
-                <>
-                  <b>
-                    {playerCount(active(g).length)} ·{' '}
-                    <PlayerNames
-                      ids={active(g)
-                        .slice(0, 6)
-                        .map((p) => p.id)}
-                      separator=", "
-                    />
-                  </b>
-                  <button className="btn primary" onClick={() => go('ask')}>
-                    {tr('Ask who’s free')}
-                  </button>
-                </>
-              )}
-            </section>
-          </ReplyStep>
-          {person && g.settings.photos && (
-            <section className="card welcome-photo">
-              <IntroPhoto p={person} />
-            </section>
-          )}
-        </>
-      )}
       <section ref={stories} className="onboard stack" aria-label={tr('Inside Padel Riot')}>
         <div className="side-by">
           <div className="label">{g.name}</div>
@@ -173,7 +107,7 @@ export function Welcome() {
         <div className="story-words" aria-live={pause ? 'polite' : 'off'}>
           {scenes.map(([, title, body], i) => (
             <div key={i} className="welcome-story" aria-hidden={i !== step}>
-              {demo ? <h1>{title}</h1> : <h2>{title}</h2>}
+              <h1>{title}</h1>
               <p>{body}</p>
             </div>
           ))}

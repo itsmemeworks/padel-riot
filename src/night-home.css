@@ -1,0 +1,368 @@
+/* Court first. On larger screens the actions sit level with the court.
+   Match chat has its own scrolling container, apart from the page. */
+.app.club {
+  --room-width: clamp(316px, 26vw, 400px);
+}
+.night-home,
+.home-stage,
+.home-lanes,
+.home-lane,
+.night-hook,
+.home-first,
+.home-first > section {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.home-lanes,
+.home-lane,
+.night-home,
+.home-first {
+  gap: var(--pr-space-4);
+}
+.app .night-hook {
+  gap: var(--pr-space-2);
+  padding-block-start: var(--pr-space-1);
+}
+.app .night-hook .night-shout {
+  font-size: min(4rem, 15.6vw, 83.2px);
+  line-height: 1.04;
+  max-inline-size: 22ch;
+  text-wrap: pretty;
+}
+.app .night-hook .night-lead {
+  color: inherit;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.app .night-context {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  text-align: start;
+  font-weight: 700;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.app .night-context svg {
+  flex-shrink: 0;
+}
+.app .home-game {
+  gap: var(--pr-space-2);
+  min-width: 0;
+}
+.home-game > .court-wrap {
+  margin-bottom: var(--pr-space-1);
+}
+.app .night-choices {
+  display: grid;
+  gap: var(--pr-space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+}
+.app .night-choices .btn {
+  padding-inline: 12px;
+}
+.night-replies {
+  color: var(--fg);
+  font-size: var(--type-detail);
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+}
+.night-home h2 {
+  line-height: 1.3;
+  font-size: var(--type-lead);
+  letter-spacing: -0.015em;
+  font-weight: 800;
+}
+.home-section-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.home-section-top .plain {
+  text-decoration: underline;
+  color: var(--fg);
+}
+.home-turn .turns > h2,
+.home-league .home-section-top {
+  margin-block-end: var(--pr-space-2);
+}
+.home-turn button {
+  overflow-wrap: anywhere;
+}
+.app .home-stage .night-row {
+  flex-wrap: wrap;
+  border: none;
+  gap: var(--pr-space-2);
+  font-size: 1rem;
+}
+.app .home-stage .night-row + .night-row,
+.home-first .night-row + .night-row {
+  border-top: 1px solid var(--pr-line);
+}
+.app .home-stage .night-row > .grow,
+.turns .night-row > .grow {
+  flex: 1 1 5rem;
+  overflow-wrap: anywhere;
+  text-align: start;
+  min-width: 0;
+}
+.app .home-stage .night-row :is(button, b) {
+  max-width: 100%;
+  white-space: normal;
+}
+.app .home-turn button.night-panel:not(.flush) {
+  display: flex;
+}
+.app .home-stage .night-row > .grow b {
+  font-size: var(--type-lead);
+}
+.turn-votes {
+  display: flex;
+  gap: var(--pr-space-1);
+  margin-left: auto;
+}
+.turn-votes button,
+.turns .night-pick {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 16px;
+  color: var(--pr-on-panel);
+  background: var(--pr-raise);
+}
+.turns .night-pick {
+  font-size: var(--type-detail);
+  padding-inline: 12px;
+  max-width: 45%;
+}
+.turn-votes button svg {
+  width: 20px;
+  height: 20px;
+}
+.app .home-league .night-row {
+  padding: var(--pr-space-2) var(--pr-space-3);
+  gap: var(--pr-space-2);
+}
+.app .home-league .night-number:first-child {
+  text-align: center;
+  min-width: 24px;
+  font-size: min(1.5rem, 32px);
+}
+.app .home-league .night-number:last-child {
+  text-align: right;
+  min-width: 2.6ch;
+  font-size: min(1.85rem, 38px);
+}
+.app .home-league .night-row[aria-current='true'] {
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+  --muted: var(--pr-c-night);
+}
+.app .home-league .night-row small {
+  font-weight: 550;
+  margin: 0;
+}
+.app .home-stage .versus-line {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr 1.5fr 1fr;
+  gap: var(--pr-space-2);
+  min-height: 44px;
+  text-align: left;
+}
+.versus-line .night-number {
+  text-align: right;
+}
+.versus-line b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.versus-line i {
+  display: block;
+  height: 9px;
+  border-radius: 9px;
+  background: var(--pr-raise);
+}
+.versus-line i > i {
+  background: var(--pr-c-lime);
+}
+.versus-line i > i.behind {
+  background: var(--pr-c-orange);
+}
+.app .home-marks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: var(--pr-space-2);
+}
+.app .home-marks:empty {
+  display: none;
+}
+.app .home-marks > button {
+  display: grid;
+  gap: var(--pr-space-1);
+  padding: var(--pr-space-4);
+  border-radius: var(--pr-radius-panel);
+  text-align: left;
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  min-height: 130px;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+.app .home-marks > button.down {
+  background: var(--pr-c-sky-orange);
+}
+.app .home-marks > .league-mark {
+  background: var(--pr-c-violet);
+  color: var(--pr-c-white);
+}
+.app .home-marks button small {
+  color: inherit;
+  font: 600 var(--type-detail)/1.3 var(--font);
+}
+.app .home-marks button .night-number {
+  font-size: min(2.8rem, 58px);
+}
+.app .home-turn .night-row > .medal-art {
+  width: 50px;
+  height: 50px;
+  flex: none;
+}
+.app .home-lane,
+.app .turns {
+  container: lane / inline-size;
+}
+@container lane (max-width:20em) {
+  .app .home-league .night-row small {
+    display: none;
+  }
+  .app .home-stage .night-row {
+    padding-inline: 10px;
+    gap: 6px;
+    row-gap: 8px;
+  }
+  .app .turns :is(.turn-votes, .night-pick) {
+    margin-left: auto;
+    max-width: 100%;
+  }
+  .app .home-stage .versus-line {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .app .home-stage .versus-line > i {
+    display: none;
+  }
+}
+@media (min-width: 690px) {
+  .app .night-hook .night-shout {
+    font-size: clamp(60px, 6.4vw, 100px);
+    max-inline-size: none;
+    text-wrap: balance;
+  }
+  .home-lanes {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: min-content 1fr;
+    gap: var(--pr-space-5);
+    align-items: start;
+  }
+  .home-turn {
+    grid-area: 1/2/3/3;
+  }
+  .home-record {
+    grid-area: 2/1;
+  }
+  .night-home {
+    align-self: start;
+  }
+}
+@media (min-width: 1180px) {
+  .home-stage.with-room,
+  .match-hub.with-room {
+    grid-template-columns: minmax(0, 1fr) var(--room-width);
+    gap: 32px;
+  }
+  .home-stage .chat-room {
+    margin-top: calc(-1 * var(--top) + 24px);
+  }
+  .with-room .chat-room {
+    min-width: 0;
+    align-self: start;
+    position: sticky;
+    top: 24px;
+    height: calc(100dvh - 48px);
+  }
+  .app.club:where(:not([data-section='player'])):has(.with-room)
+    :is(.demo-bar, .demo-invite, .hint.pending:not(.night-home *)) {
+    margin-inline-end: calc(var(--room-width) + 32px);
+  }
+  .app.club:has(.demo-bar) .home-stage .chat-room {
+    margin-top: 0;
+    height: calc(100dvh - 132px);
+  }
+}
+@media (hover: hover) {
+  .app
+    :is(
+      .turn-votes button,
+      .home-stage button.night-row,
+      .home-stage .night-panel button,
+      .home-stage button.night-panel
+    ):not(:disabled):not([aria-current]):hover {
+    background: var(--pr-raise);
+    color: var(--pr-on-panel);
+  }
+  .home-stage .home-marks button:hover {
+    transform: translateY(-3px);
+  }
+  .app .night-context:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .night-hook h1 {
+    animation: night-drop var(--pr-time-enter) var(--pr-ease-settle);
+  }
+  .app:not(.reduced) .night-answer .btn[aria-pressed='true'] svg {
+    animation: night-drop var(--pr-time-settle) var(--pr-ease-spring);
+  }
+}
+@keyframes night-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.app .night-hook .night-shout {
+  text-wrap: balance;
+  font-size: min(3.7rem, 14.4vw, 76px);
+}
+.app .night-hook .night-lead .person-link {
+  min-height: var(--target);
+  padding: 0;
+}
+@media (min-width: 690px) {
+  .app .night-hook .night-shout {
+    font-size: clamp(54px, 6vw, 100px);
+  }
+}
+.app.club:not(:has(.demo-bar)) .home-stage .chat-room {
+  margin-top: calc(-1 * var(--top) + 24px);
+}
+.app .turns .night-row > svg {
+  flex: none;
+}

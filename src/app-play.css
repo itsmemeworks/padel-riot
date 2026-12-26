@@ -487,18 +487,49 @@
   color: var(--accent);
   white-space: nowrap;
 }
-.pass-bars {
+.pass-self {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-sm);
+  gap: var(--pr-space-4);
+  overflow-wrap: anywhere;
 }
-.pass-bars i {
-  height: 6px;
-  background: var(--edge);
-  border-radius: var(--radius-field);
+.pass-balls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 56px));
+  gap: var(--pr-space-2);
+  width: 100%;
 }
-.pass-bars .paid {
-  background: var(--accent);
+.pass-balls > * {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.pass-balls i {
+  border-radius: 50%;
+  border: 3px dashed var(--pr-edge);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pass-balls img {
+    animation: pass-in var(--pr-time-settle) var(--pr-ease-spring) both;
+  }
+  .pass-balls img:nth-child(2) {
+    animation-delay: var(--pr-time-press);
+  }
+  .pass-balls img:nth-child(3) {
+    animation-delay: calc(2 * var(--pr-time-press));
+  }
+  .pass-balls img:nth-child(4) {
+    animation-delay: calc(3 * var(--pr-time-press));
+  }
+}
+@keyframes pass-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .pass-ready p {
   margin: 0;
@@ -575,7 +606,6 @@
   line-height: 1.45;
 }
 .post-tools,
-.post-palette,
 .thread-quote,
 .quick-calls,
 .compose {
@@ -593,7 +623,6 @@
   justify-content: flex-end;
 }
 .post-tools button,
-.quick-icons button,
 .quick-calls button,
 .app .compose .compose-tools,
 .app .quote-close {
@@ -629,52 +658,11 @@
 }
 .post-tools button[aria-pressed='true'],
 .post-tools button[aria-expanded='true'],
-.quick-icons button[aria-pressed='true'],
 .quick-calls button[aria-pressed='true'],
 .app .compose .compose-tools[aria-expanded='true'] {
   background: color-mix(in srgb, var(--accent) 13%, var(--surface));
   color: var(--pop);
   box-shadow: var(--shadow-inner) currentColor;
-}
-.post-palette {
-  padding: calc(var(--space-xs) * 2.25);
-  margin: var(--space-xs) 0;
-  display: grid;
-  gap: calc(var(--space-xs) * 2.25);
-  width: min(325px, 100%);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-block);
-  background: var(--surface);
-  box-shadow: 0 8px 22px var(--play-post-palette-shadow-a12);
-  scroll-margin-block: 12px;
-}
-.post > div:has(.post-palette) {
-  width: 100%;
-}
-.post-palette form {
-  display: flex;
-  gap: calc(var(--space-xs) * 1.25);
-  align-items: center;
-  min-width: 0;
-}
-.app .post-palette form input:not([type='file'], [type='range']) {
-  padding: var(--space-inline);
-  min-width: 0;
-}
-.post-palette form button {
-  flex: none;
-  max-width: 52%;
-  padding-inline: var(--space-block);
-  white-space: normal;
-}
-.quick-icons {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(37px, 1fr));
-  gap: calc(var(--space-xs) * 0.75);
-}
-.quick-icons button {
-  font-size: calc(var(--type-body) * 1.3);
-  min-height: var(--space-tap);
 }
 .quick-calls {
   display: flex;
@@ -773,7 +761,6 @@
 }
 @media (hover: hover) {
   .post-tools > button:hover,
-  .quick-icons button:hover,
   .quick-calls button:hover,
   .app .compose .compose-tools:hover,
   .app .quote-close:hover {
@@ -787,13 +774,9 @@
 }
 @media (pointer: coarse) {
   .post-tools > button,
-  .quick-calls button,
-  .quick-icons button {
+  .quick-calls button {
     min-width: var(--space-tap);
     min-height: var(--space-tap);
-  }
-  .quick-icons {
-    grid-template-columns: repeat(auto-fit, minmax(42px, 1fr));
   }
 }
 @media (max-width: 480px) {
@@ -802,9 +785,6 @@
   }
   .post > div {
     max-width: calc(100% - 45px);
-  }
-  .post-palette {
-    padding: var(--space-sm);
   }
   .bubble {
     padding: var(--space-inline) var(--space-block);

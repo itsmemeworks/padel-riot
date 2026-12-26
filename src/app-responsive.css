@@ -232,8 +232,7 @@
   .app .dashboard,
   .app .split,
   .app .list-grid,
-  .app .badge-grid,
-  .app .wrapped-layout {
+  .app .badge-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--section-gap, var(--space-row));
   }

@@ -1,0 +1,285 @@
+/* A match keeps its own subnavigation. The court cannot scroll the chat,
+   and its sticky action stays out of the way of the last row. */
+.app .match-hub,
+.match-body,
+.match-main,
+.match-primary-lane,
+.match-secondary,
+.match-selection,
+.match-details {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--pr-space-4);
+  align-content: start;
+}
+.match-body {
+  container: match / inline-size;
+}
+.match-topbar {
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: center;
+  min-width: 0;
+  padding-top: var(--pr-space-3);
+}
+.match-topbar b {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--type-lead);
+}
+.app .match-topbar .icon-btn {
+  flex: none;
+  background: var(--panel);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.app .match-topbar svg {
+  width: 22px;
+  height: 22px;
+}
+.app .match-tabs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--panel);
+  color: var(--fg);
+}
+.app .match-tabs button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px;
+  border-radius: 14px;
+  color: inherit;
+}
+.app .match-tabs button[aria-pressed='true'] {
+  background: var(--pr-c-night);
+  color: var(--pr-sky);
+}
+[data-theme='night'] .app .match-tabs button[aria-pressed='true'],
+.app[data-moment='court'] .match-tabs button[aria-pressed='true'],
+.app[data-moment='draw'] .match-tabs button[aria-pressed='true'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .room-total {
+  display: inline-grid;
+  place-items: center;
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-style: normal;
+  min-width: 22px;
+  padding: 2px;
+  font-weight: 800;
+}
+.app .night-match-plate {
+  width: min(100%, 410px);
+  min-width: 0;
+  margin-inline: auto;
+}
+.app .match-primary {
+  display: grid;
+  justify-items: start;
+}
+.match-primary .match-rsvp {
+  width: min(100%, 460px);
+}
+.match-body .night-title {
+  line-height: 1.04;
+  font-size: clamp(36px, min(10cqi, 4rem), 84px);
+  text-wrap: pretty;
+}
+.match-roll .match-count {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.app .match-count .nudge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+.app .match-count .nudge .btn {
+  font-size: var(--type-detail);
+  min-height: 44px;
+  padding: 8px;
+}
+.app .match-roll .night-row {
+  min-height: 50px;
+  gap: 8px;
+  padding: 8px 12px;
+  flex-wrap: wrap;
+}
+.app .match-roll .night-row > .grow {
+  flex: 1 1 5em;
+}
+.app .match-roll .night-row > small {
+  max-width: 44%;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.reply-face {
+  position: relative;
+  display: grid;
+}
+.reply-face i {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  width: 18px;
+  height: 18px;
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  border: 2px solid var(--surface);
+}
+.reply-face i.no {
+  background: var(--pr-c-orange);
+}
+.reply-face i svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3;
+}
+.app .match-hub .reaction-strip {
+  padding: var(--pr-space-2) var(--pr-space-3);
+  gap: var(--pr-space-2);
+}
+.app .reaction-strip .reacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.app .reaction-strip .reacts > button {
+  padding: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--fg);
+  background: var(--panel);
+  max-width: 100%;
+  border-radius: var(--pr-radius-control);
+}
+.app .reaction-strip .reacts > button[aria-pressed='true'] {
+  outline: 2px solid var(--pr-link);
+  outline-offset: -2px;
+}
+.app .chat-peek .grow {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.app .match-hub.with-room {
+  grid-template-columns: minmax(0, 1fr) var(--room-width);
+  gap: var(--pr-space-5);
+}
+.app .match-hub.with-room .chat-room {
+  min-width: 0;
+  position: sticky;
+  top: var(--pr-space-5);
+  height: calc(100dvh - 48px);
+}
+.app .match-hub.reading .thread {
+  height: max(325px, calc(100dvh - 238px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+}
+.app .match-hub.reading .room-title {
+  display: none;
+}
+.app .match-hub.reading .room-thread {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+@container match (min-width:610px) {
+  .match-main,
+  .match-details {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  .match-primary-lane .night-match-plate {
+    width: min(100%, 360px);
+  }
+  .match-body .night-title {
+    font-size: min(4.2rem, 80px);
+  }
+}
+@container match (width < 460px) {
+  .app .match-body .night-match-plate {
+    width: min(69cqw, 34svh, 280px);
+  }
+  .app .match-body .night-title {
+    font-size: min(3.125rem, 14.5cqw);
+  }
+}
+@media (max-width: 599px) {
+  .app .match-body {
+    gap: 10px;
+  }
+  .app .match-body:has(.match-primary) {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  }
+  .app .match-primary {
+    position: fixed;
+    z-index: 25;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 10px var(--gutter) calc(14px + env(safe-area-inset-bottom));
+    background: var(--pr-sky);
+    max-height: 38dvh;
+    overflow: auto;
+  }
+  .app .match-primary > * {
+    width: 100%;
+  }
+  .app .match-hub.reading .thread {
+    height: max(238px, calc(100dvh - 156px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  }
+  .app .match-rsvp {
+    width: 100%;
+  }
+  .app .match-body * {
+    scroll-margin-block-end: 110px;
+  }
+}
+@media (max-height: 479px) {
+  .app .match-body .match-primary {
+    position: static;
+    padding: 0;
+    max-height: none;
+  }
+}
+@media (min-width: 1100px) {
+  .app.club:where(:not([data-section='player'])):has(.match-hub) .club-header .squad-top,
+  .app.club:where(:not([data-section='player'])):has(.match-hub) .club-header .head-tools {
+    display: none;
+  }
+  .app.club:where(:not([data-section='player'])):has(.match-hub) .club-header > .bounds {
+    min-height: 0;
+  }
+  .app .match-hub.with-room .chat-room {
+    margin-top: 24px;
+  }
+}

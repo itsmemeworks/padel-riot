@@ -4,7 +4,9 @@ import { createRequire } from 'node:module'
 const local = createRequire(import.meta.url)
 const paths = [
   'demo',
-  'demo/settings',
+  'demo/account',
+  'demo/account/profile',
+  'demo/admin/members',
   'demo/admin',
   'demo/style',
   'demo/devices',
@@ -49,8 +51,10 @@ async function open(page: Page, path: string) {
         : path === 'top'
           ? '.site-nav'
           : path.startsWith('demo')
-            ? '.app-section'
-            : '.entry-card form',
+            ? '.app-section:visible, .door-flow:visible, [role=dialog]:visible, dialog[open]'
+            : path === 'create'
+              ? '.door-form'
+              : '.entry-card form, .door, .gate, main h1',
     )
     .first()
     .waitFor()
@@ -62,10 +66,12 @@ test('compact and split screens stay within the viewport, including long nicknam
 }, info) => {
   test.setTimeout(155000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await open(page, 'demo/settings')
-  await page.getByLabel('Nickname', { exact: true }).fill('ExtraLongPlayerName101')
-  await page.getByRole('button', { name: 'Save profile' }).click()
-  await expect(page.getByText('Profile saved')).toBeVisible()
+  await open(page, 'demo/account/profile')
+  await page.locator('.account-view input[name=name]').fill('ExtraLongPlayerName101')
+  await page.getByRole('button', { name: 'Save your card' }).click()
+  await expect(page.locator('.account-view')).toBeVisible()
+  // Court names stay short even when a full name is at the limit.
+  await expect(page.getByLabel('Demo player').locator('option:checked')).toHaveText('Play as Maya')
   const issues: string[] = []
   for (const path of paths) {
     await open(page, path)
@@ -112,9 +118,8 @@ test('keyboard names, contrast and semantic checks', async ({ page }) => {
   const hits: string[] = []
   for (const path of paths) {
     await open(page, path)
-    // Wait for both the canvas and the enabled controls before sampling contrast.
-    if (path === 'demo/wrapped')
-      await expect(page.getByRole('button', { name: 'Save card' })).toBeEnabled()
+    // Wait for the year book to finish before sampling contrast.
+    if (path === 'demo/wrapped') await expect(page.locator('.play-year')).toBeEnabled()
     if (!(await page.evaluate(() => !!(window as any).axe)))
       await page
         .addScriptTag({
@@ -193,8 +198,9 @@ test('list highlights leave breathing room on both sides and line up with divide
   for (const theme of ['0', '1']) {
     await page.addInitScript((value) => localStorage.setItem('riot:dark', value), theme)
     await page.goto('/')
-    await open(page, 'demo/squad')
-    const row = page.locator('button.person-row').first()
+    await open(page, 'demo/admin/members')
+    const choices = page.locator('.member-controls .member-choice:not([aria-pressed=true])')
+    const row = choices.first()
     await expect(row).toBeVisible()
     const metrics = await row.evaluate((el) => {
       const rect = el.getBoundingClientRect(),
@@ -221,24 +227,27 @@ test('list highlights leave breathing room on both sides and line up with divide
       await page.mouse.move(1, 1)
       await row.focus()
       await page.keyboard.press('Tab')
-      const other = page.locator('button.person-row').nth(1)
+      const other = choices.nth(1)
       await expect(other).toBeFocused()
       await expect(other).toHaveCSS('outline-style', 'solid')
       await expect(other).toHaveCSS('border-radius', '0px')
     }
-    for (const variant of ['wrapped', 'badges']) {
-      const card = page.locator('.poster-link:has(.art-' + variant + ')')
+    if (!desktop) {
+      await row.tap()
+      await expect(page).toHaveURL(/#demo\/admin\/members\//)
+      await expect(page.getByRole('dialog', { name: 'Members' })).toBeVisible()
+      await page.keyboard.press('Escape')
+    }
+    await open(page, 'demo/squad')
+    for (const variant of ['Wrapped', 'Badges']) {
+      const card = page.locator('.club-tiles button').filter({ hasText: variant })
       await expect(card).toBeVisible()
       await expect(card).toHaveCSS('background-image', 'none')
       if (desktop) await card.hover()
-      await expect(card.locator('.glint').first()).toHaveCSS('transform', 'none')
+      await expect(card).toHaveCSS('transform', 'none')
     }
-    if (!desktop) {
-      await row.tap()
-      await expect(page).toHaveURL(/#demo\/player\//)
-    }
-    await open(page, 'demo/settings')
-    const links = page.locator('.options > a')
+    await open(page, 'demo/account')
+    const links = page.locator('.setting-nav .setting-line')
     await expect(links.first()).toBeVisible()
     expect(
       await links.evaluateAll((rows) =>
@@ -256,9 +265,9 @@ test('list highlights leave breathing room on both sides and line up with divide
   if (desktop) {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await open(page, 'demo/squad')
-    const deck = page.locator('.poster-link:has(.art-wrapped)')
+    const deck = page.locator('.club-tiles button').first()
     await deck.hover()
-    await expect(deck.locator('.story-cover')).not.toHaveCSS('transform', 'none')
+    await expect(deck).not.toHaveCSS('transform', 'none')
   }
 })
 
@@ -284,18 +293,57 @@ test('Cup standings, forecasts, personal picks and awards have readable labels a
     })
     hits.push(...issues.map((issue: string) => state + ' · ' + issue))
   }
-  await open(page, 'demo/cups')
-  await page.getByRole('button', { name: 'Start Mini Cup' }).click()
-  await page.locator('.cup-if').getByRole('button', { name: 'Draw', exact: true }).click()
-  await page.locator('.cup-board').getByText('Tie-breaks', { exact: true }).click()
+  await open(page, 'demo/cups/start')
+  const tap = (name: string) => page.getByRole('button', { name, exact: true }).first().click()
+  await tap('Start a Mini Cup')
+  await tap('Start it and tell everyone')
+  const board = page.locator('.season-board')
+  await expect(board).toContainText('0 of 8 played')
+  await check('Season starts')
+  await tap('Play one round')
+  await expect(board).toContainText('1 of 8 played')
+  const player = page.getByLabel('Demo player')
+  const ink = await player.evaluate((s) => [
+    getComputedStyle(s).color,
+    getComputedStyle(s).backgroundColor,
+  ])
+  const luminance = (rgb: string) =>
+    rgb
+      .match(/\d+/g)!
+      .slice(0, 3)
+      .reduce((l, x, i) => {
+        const n = Number(x) / 255
+        return (
+          l + (n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][i]
+        )
+      }, 0)
+  const [dim, bright] = ink.map(luminance).sort((a, b) => a - b)
+  expect.soft((bright + 0.05) / (dim + 0.05)).toBeGreaterThanOrEqual(4.5)
+  await page.locator('button[data-cup=whatif]:visible').first().click()
+  await tap('Draw')
+  await expect(board).toContainText('Not real')
   await check('First fixture')
-  await page.getByRole('button', { name: 'Finish season' }).click()
-  await page.locator('.ceremony .race-more').click()
-  await expect(page.locator('.predictions-table .call-line').nth(1)).toBeVisible()
+  if (await page.getByRole('button', { name: 'Tie-breaks', exact: true }).isVisible()) {
+    await tap('Tie-breaks')
+    await check('Tie-breaks')
+  }
+  await tap('Back')
+  await tap('Finish season')
+  await expect(board).toContainText('8 of 8 played')
   await check('Final standings')
+  await tap('Cup predictions')
+  await expect(page.locator('.my-calls .call-line').nth(1)).toBeVisible()
+  await check('Predictions')
+  await tap('Back')
   await page.evaluate(() => localStorage.setItem('riot:dark', '1'))
   await page.reload()
-  await expect(page.locator('.ceremony')).toBeVisible()
+  await expect(board).toContainText('8 of 8 played')
   await check('Final standings in dark mode')
+  await tap('Champions')
+  await expect(page.locator('.champion-board')).toBeVisible()
+  await check('Champions')
+  await tap('Now the awards')
+  await expect(page.locator('.prize-focus')).toBeVisible()
+  await check('Season awards')
   expect(hits).toEqual([])
 })

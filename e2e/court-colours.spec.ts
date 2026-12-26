@@ -4,8 +4,8 @@ import { createRequire } from 'node:module'
 const local = createRequire(import.meta.url)
 
 for (const [title, route, sample] of [
-  ['home and the next match', '/#demo', '.hero-open .label'],
-  ['partner and rival stats', '/#demo/player/p0', '.profile-standouts > div > b'],
+  ['home and the next match', '/#demo', '.night-hook .night-lead'],
+  ['partner and rival stats', '/#demo/player/p2', '.player-duel > h2'],
 ])
   test('every squad theme keeps ' + title + ' legible', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -21,13 +21,14 @@ for (const [title, route, sample] of [
             if (style === 'riot') delete app.dataset.palette
             else app.dataset.palette = style
             app.classList.toggle('day', day)
+            document.documentElement.dataset.theme = day ? 'day' : 'night'
             await document.fonts.ready
             await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
             const axe = await (window as any).axe.run(app, { runOnly: ['color-contrast'] })
             const heading = app.querySelector<HTMLElement>(sample)!
             const ink = getComputedStyle(heading).color
             const bg = getComputedStyle(
-              heading.closest('.hero-card') ?? heading.parentElement!,
+              sample.includes('night-lead') ? app : heading.parentElement!,
             ).backgroundColor
             function light(css: string) {
               const [r, g, b] = [...css.matchAll(/[\d.]+/g)].slice(0, 3).map(([component]) => {
@@ -51,3 +52,32 @@ for (const [title, route, sample] of [
     }
     expect(issues).toEqual([])
   })
+
+test('the Cup and scoring surfaces keep their light lettering and lime action in Day', async ({
+  page,
+}) => {
+  await page.goto('/#demo')
+  await page.locator('.app.club').waitFor()
+  for (const moment of ['draw', 'court']) {
+    const contrast = await page.evaluate((moment) => {
+      const theme = document.createElement('section')
+      theme.dataset.theme = 'day'
+      const sky = document.createElement('div')
+      sky.dataset.moment = moment
+      theme.appendChild(sky)
+      document.body.appendChild(theme)
+      const style = getComputedStyle(sky)
+      const same = (a: string, b: string) =>
+        style.getPropertyValue('--pr-' + a).trim() === style.getPropertyValue('--pr-c-' + b).trim()
+      const value = {
+        headline: same('headline', 'chalk'),
+        body: same('ink', 'chalk'),
+        button: same('go', 'lime'),
+        text: same('on-go', 'night'),
+      }
+      theme.remove()
+      return value
+    }, moment)
+    expect(contrast, moment).toEqual({ headline: true, body: true, button: true, text: true })
+  }
+})

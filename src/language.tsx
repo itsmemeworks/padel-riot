@@ -1,4 +1,5 @@
 import { Fragment, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { retryUrls } from './dictionary-paths'
 import { Globe2 } from 'lucide-react'
 import { pageLanguage, pagePath } from '../shared/pages'
 import { standalone, showcase, sitePrefix } from './edition'
@@ -30,6 +31,24 @@ const joinDictionaries: Record<string, () => Promise<Words>> =
   typeof document === 'undefined' || typeof __RIOT_COPY__ !== 'undefined' || standalone
     ? {}
     : import.meta.glob<Words>('./locales/*.json', { query: '?invite', import: 'default' })
+// Older browsers can remember a rejected import until the document closes.
+// Retry only on the next choice. A fragment gives that module a new identity
+// without changing the request path or the service worker’s offline cache key.
+const failedImports = new Map<string, number>()
+async function download(code: Language, brief: boolean): Promise<Words> {
+  const file = './locales/' + code + '.json'
+  const url = retryUrls[file]?.[brief ? 1 : 0]
+  const failures = failedImports.get(url) ?? 0
+  try {
+    if (!failures) return await (brief ? joinDictionaries : dictionaries)[file]()
+    // The build supplies the path. Never import URLs from an error message.
+    const retry = sitePrefix + url + '#retry-' + failures
+    return (await import(/* @vite-ignore */ retry)).default
+  } catch (err) {
+    if (url) failedImports.set(url, failures + 1)
+    throw err
+  }
+}
 // The public website has copy of its own, which no other edition ships.
 let moreWords: ((code: string) => Promise<Words>) | undefined
 /** Starts the page again in a language whose file has gone. False if it can't. */
@@ -48,7 +67,7 @@ function loadWords(code: Language, brief = false): Words | Promise<Words> {
     return Promise.all([dictionaries['./locales/' + code + '.json'](), moreWords(code)]).then(
       ([app, site]) => ({ ...app, ...site }),
     )
-  if (!bundled) return (brief ? joinDictionaries : dictionaries)['./locales/' + code + '.json']()
+  if (!bundled) return download(code, brief)
   const column = bundled.columns[code]
   return Object.fromEntries(bundled.keys.map((key, i) => [key, column[i]]))
 }
@@ -128,7 +147,7 @@ export async function completeLanguage() {
     for (const render of subscribers) render()
   }
 }
-async function changeLanguage(next: Language, remember = true) {
+export async function changeLanguage(next: Language, remember = true) {
   const token = ++revision
   let brief = onInvitation()
   let nextWords: Words

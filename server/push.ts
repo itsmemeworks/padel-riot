@@ -119,6 +119,33 @@ export function notificationLabel(notice: Notice) {
   if (title === '{0} is in' || title === '{0} can’t play') return 'Line-up changed'
   return headings.has(title) ? title : 'Your squad has an update'
 }
+// Keep the wire vocabulary finite, including if a newer sender meets
+// an older service worker. Never use a notice's title or arguments verbatim.
+const lockCopy: Record<string, string> = {
+  'You’re playing!': 'You’re playing. See who you’re with.',
+  'Teams are locked': 'Teams are locked',
+  'You’re in!': 'You’re in. Come and meet everyone.',
+  'New match': 'There’s a new booking. Are you in?',
+  'Your test alert arrived': 'This is the test. It got here.',
+  'Your squad has an update': 'Your squad has an update',
+  'Booking updated': 'Booking updated',
+  'Match cancelled': 'Match cancelled',
+  'Join request': 'Join request',
+  'Admin handover': 'Admin handover',
+  'A new device joined': 'A new device joined',
+  'Availability check': 'Availability check',
+  'Score posted': 'Score posted',
+  'Score challenged': 'Score challenged',
+  'Reserve place open': 'Reserve place open',
+  'You’re resting this one.': 'You’re resting this one.',
+  'You’re resting this one. Want to be on standby?': 'You’re resting this one. Want to be on standby?',
+  'Line-up changed': 'Line-up changed',
+}
+export const lockLines = Object.values(lockCopy)
+export function lockLabel(notice: Notice) {
+  const id = notificationLabel(notice)
+  return Object.hasOwn(lockCopy, id) ? lockCopy[id] : 'Your squad has an update'
+}
 // Approval can happen hours later. Keep time-sensitive match updates short-lived.
 export function alertTTL(notice: Notice) {
   return notice.welcome ? 86400 : 3600
@@ -135,7 +162,7 @@ export async function sendPush(
     {
       data: {
         title: 'Padel Riot',
-        body: notificationLabel(notice),
+        body: lockLabel(notice),
         ...(notice.welcome ? { welcome: true } : {}),
         game: notice.game || '',
         ...(notice.windowId ? { windowId: notice.windowId } : {}),

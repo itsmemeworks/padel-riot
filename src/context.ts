@@ -4,12 +4,15 @@ import type { Voices } from './useVoices'
 import type { Action } from '../shared/schema'
 import type { Board, Group, ID, Game, RecordOfDraw } from '../shared/model'
 import type { Reply } from '../shared/protocol'
-export type Run = (body: Record<string, unknown> & { op: string }) => Promise<Reply>
+export type Run = (body: Record<string, unknown> & { op: string }, before?: number) => Promise<Reply>
 export type DemoTool = (
   command: 'reset' | 'decade' | 'switch' | 'cup' | 'round' | 'play' | 'approve' | 'rsvp' | 'replies',
   id?: string,
 ) => void
 export interface ClubProps {
+  recovery?: { url: string; reminder?: string; creating?: boolean; restored?: boolean }
+  forgetKey?: () => void
+  loadSquads?: (signal: AbortSignal) => Promise<import('../shared/protocol').Lobby['groups'] | undefined>
   alreadyJoined?: boolean
   board: Board
   loadAudio?: (stamp: number, signal: AbortSignal) => Promise<string[] | undefined>
@@ -18,13 +21,19 @@ export interface ClubProps {
   demo?: DemoTool
   resetUndo?: { restore: () => void; discard: () => void }
   status: 'demo' | 'live' | 'offline'
+  lastRead?: number
+  networkNote?: string
 }
 export type Reversal =
+  | ({ type: 'reply' } & import('./last-word').PriorReply)
   | { type: 'style'; action: Extract<Action, { type: 'style' }> }
   | { type: 'handover'; player: string }
 export interface AppState extends ClubProps {
+  shelf: ReturnType<typeof import('./Inbox').useOpened>
   decide: Decide
   offerUndo: (step: Reversal) => void
+  invite?: import('../shared/protocol').KeyResult
+  holdInvite: (invite?: import('../shared/protocol').KeyResult) => void
   arriving: boolean
   me: ID
   g: Group
@@ -36,7 +45,7 @@ export interface AppState extends ClubProps {
   back: () => void
   busy: boolean
   move: (action: Action, success?: string) => Promise<Reply | undefined>
-  send: (body: Parameters<Run>[0], success?: string) => Promise<Reply | undefined>
+  send: (body: Parameters<Run>[0], success?: string, before?: number) => Promise<Reply | undefined>
   toast: (msg: string, bad?: boolean) => void
   replay: (r: RecordOfDraw) => void
   dark: boolean

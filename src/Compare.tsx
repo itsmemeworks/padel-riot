@@ -29,7 +29,7 @@ export function Compare({
   const vs = record(games, a, b, 'against'),
     r = friends ? results.pair : vs
   const all = duos(members, games)
-  const people = members.map((p) => [p.id, p.name] as const)
+  const people = members.map((p) => [p.id, p.courtName ?? p.name] as const)
   return (
     <>
       <RivalryGrid

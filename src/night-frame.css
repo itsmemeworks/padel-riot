@@ -1,0 +1,568 @@
+/* One frame, kept in the document while the user follows a route. */
+.app.club {
+  --rail: 0px;
+  --dock: calc(84px + env(safe-area-inset-bottom));
+  --top: calc(60px + env(safe-area-inset-top));
+  --gutter: var(--pr-space-4);
+  min-height: 100dvh;
+  padding-inline-start: var(--rail);
+}
+.app.club .club-header {
+  position: relative;
+  background: transparent;
+  border: 0;
+  padding: env(safe-area-inset-top) 0 0;
+  z-index: 28;
+}
+.app.club .club-header > .bounds,
+.app.club .main-body {
+  width: min(calc(100% - 2 * var(--gutter)), 1560px);
+  margin-inline: auto;
+}
+.app.club .club-header > .bounds {
+  height: auto;
+  min-height: 60px;
+  gap: var(--pr-space-2);
+}
+.app.club .main-body {
+  padding-top: 0;
+  padding-bottom: calc(var(--dock) + 32px);
+}
+.app.club .head-tools {
+  gap: var(--pr-space-1);
+  flex-shrink: 0;
+}
+.app.club .head-tools button,
+.app .change-squad {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--fg);
+  background: none;
+}
+.app.club .alarm {
+  position: relative;
+  background: var(--panel);
+}
+.app.club .alarm .notice-dot,
+.tab-dock .tab-bar em {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--pr-c-night);
+  font-style: normal;
+  font-size: max(12px, 0.8125rem);
+  font-weight: 800;
+  line-height: 1;
+  width: auto;
+  height: auto;
+  min-width: 24px;
+  min-height: 24px;
+  padding: var(--pr-space-1);
+  border-radius: 100px;
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app.club .account-btn .avatar {
+  display: grid;
+  flex-shrink: 0;
+}
+.app.club .squad-top {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.app.club .squad-top .squad-mark {
+  max-width: 100%;
+  min-height: 44px;
+  gap: 12px;
+  color: var(--fg);
+}
+.app.club .squad-top .squad-mark small,
+.tab-dock .rail-art,
+.tab-dock .rail-person {
+  display: none;
+}
+.app.club .squad-top .squad-mark b {
+  font-size: 1rem;
+  letter-spacing: -0.015em;
+}
+.app.club .squad-top .squad-mark > :first-child {
+  width: 24px;
+  height: 28px;
+}
+.app.club .squad-picker {
+  position: relative;
+}
+.app.club .change-squad {
+  margin-inline-start: -8px;
+}
+.rail-person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  font-size: 1rem;
+  color: var(--pr-c-chalk);
+}
+.squad-picker .rail-person {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  top: 100%;
+  width: min(320px, calc(100vw - 32px));
+  max-height: 60dvh;
+  overflow: auto;
+  background: var(--pr-c-night);
+  padding: 16px;
+  border-radius: var(--pr-radius-panel);
+  box-shadow: 0 16px 44px color-mix(in srgb, var(--pr-c-night) 28%, transparent);
+}
+.rail-person > b {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  padding: 8px 12px;
+  color: var(--pr-c-quiet);
+}
+.rail-person > a,
+.rail-person > button,
+.rail-art {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  gap: 12px;
+  line-height: 1.25;
+  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: var(--pr-radius-control);
+  text-align: left;
+  color: inherit;
+}
+.rail-person > a > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--pr-c-pink);
+  color: var(--pr-c-night);
+  font-style: normal;
+  border-radius: var(--pr-radius-cell);
+}
+.rail-person a[aria-current] {
+  background: var(--pr-c-night-raised);
+}
+.rail-person a[aria-current] i {
+  background: var(--pr-c-lime);
+}
+.rail-person > a > span,
+.rail-person > button > span:last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rail-person a:last-of-type:not([aria-current]) {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.tab-dock {
+  display: contents;
+}
+.club .club-header .tab-dock .tab-bar {
+  display: grid;
+  position: fixed;
+  inset: auto max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  padding: var(--pr-space-1);
+  gap: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: color-mix(in srgb, var(--pr-sky) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pr-ink) 20%, transparent);
+  border-radius: var(--pr-radius-panel);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--pr-c-night) 10%, transparent);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+.club .club-header .tab-dock .tab-bar button {
+  display: flex;
+  position: relative;
+  gap: 4px !important;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  height: auto;
+  max-width: none;
+  width: 100%;
+  padding: 4px 0;
+  color: var(--fg);
+  font-weight: 650;
+  font-size: clamp(12px, 0.8125rem, 1rem);
+  line-height: 1.15;
+  border-radius: var(--pr-radius-button);
+}
+.club .tab-dock .tab-bar i {
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex: none;
+}
+.club .tab-dock .tab-bar i em {
+  top: -9px;
+  right: -14px;
+}
+.club .tab-dock .tab-bar button svg {
+  width: 22px;
+  height: 22px;
+  color: inherit;
+  stroke-width: 2.2;
+}
+.club .club-header .tab-dock button[aria-current='page'] {
+  color: var(--pr-sky);
+  background: var(--pr-ink);
+  font-weight: 800;
+}
+.club .club-header .tab-dock .tab-bar button::after {
+  display: none;
+}
+.app.club .app-section > .page-title {
+  margin-top: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.app.club .app-section > .page-title h1 {
+  font: 400 var(--scene-size)/1.06 var(--title);
+  color: var(--pr-headline);
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+.app.club .page-title h1:focus {
+  outline: 0;
+}
+.app.club .app-section > .page-title .return {
+  border-radius: 50%;
+  width: 44px;
+  flex: none;
+}
+.app.club .demo-bar {
+  margin: 0 0 12px;
+  min-height: 44px;
+  border: 0;
+  background: var(--panel);
+  color: var(--fg);
+  padding: 4px 8px;
+  border-radius: var(--pr-radius-control);
+  column-gap: 8px;
+  row-gap: 4px;
+  flex-wrap: wrap;
+}
+.app.club .demo-bar .sel select {
+  color: var(--pr-on-panel);
+  background: var(--pr-panel);
+}
+.app.club .demo-bar .sel svg {
+  color: var(--pr-on-panel);
+}
+.app.club .demo-bar .plain,
+.app.club .demo-bar a {
+  min-height: 44px;
+}
+.app.club .main-body > .hint {
+  margin: 0 0 16px;
+}
+.app.club :where(button, a, summary, input, select, textarea) {
+  scroll-margin-block: calc(var(--top) + 16px) calc(var(--dock) + 24px);
+}
+@media (max-width: 599px) {
+  .app.club .squad-picker {
+    position: static;
+  }
+  .app.club .squad-picker .rail-person {
+    left: 16px;
+  }
+  .app.club .head-tools .live-pill {
+    display: none;
+  }
+  .app.club:where(:not([data-section='player'])):has(.match-hub, .date-ask) .club-header > .bounds {
+    display: none;
+  }
+  .app.club:where(:not([data-section='player'])):has(.match-hub, .date-ask) {
+    --dock: env(safe-area-inset-bottom);
+  }
+  .app.club .demo-bar .wide-only {
+    display: none;
+  }
+  .app.club .demo-bar {
+    column-gap: 4px;
+    padding: 0 4px;
+  }
+}
+@media (min-width: 600px) {
+  .app.club {
+    --gutter: 24px;
+    --dock: env(safe-area-inset-bottom);
+  }
+  .club .club-header .tab-dock .tab-bar {
+    position: static;
+    display: flex;
+    gap: 0;
+    min-width: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    border-radius: var(--pr-radius-control);
+    padding: 4px;
+  }
+  .club .club-header .tab-dock .tab-bar button {
+    flex-flow: row;
+    min-width: 44px;
+    min-height: 44px;
+    gap: 6px !important;
+    padding-inline: 8px;
+    border-radius: var(--pr-radius-cell);
+    width: auto;
+    white-space: nowrap;
+    flex: 1 1 auto;
+  }
+  .club .club-header .tab-dock .tab-bar button svg {
+    width: 18px;
+    height: 18px;
+  }
+  .club .tab-dock .tab-bar i em {
+    font-size: 12px;
+    min-width: 18px;
+    min-height: 18px;
+    padding: 2px;
+    top: -10px;
+    right: -6px;
+  }
+  .app.club .club-header > .bounds {
+    min-height: 68px;
+    gap: 12px;
+  }
+}
+@media (min-width: 600px) and (max-width: 1099px) {
+  .app.club .squad-top .squad-mark > :last-child {
+    display: none;
+  }
+  .app.club .squad-picker {
+    position: static;
+  }
+  .app.club .squad-picker .rail-person {
+    left: 24px;
+  }
+  .app.club .squad-top {
+    margin-right: auto;
+    flex-shrink: 0;
+    min-width: 44px;
+  }
+  .app.club .head-tools {
+    margin-left: auto;
+  }
+  .app.club .change-squad {
+    margin-left: -12px;
+  }
+}
+@media (min-width: 600px) and (max-width: 749px) {
+  .app.club .tab-dock .tab-bar button span {
+    display: none;
+  }
+}
+@media (min-width: 1100px) {
+  .app.club {
+    --rail: clamp(204px, 16.4vw, 248px);
+    --gutter: 28px;
+  }
+  .app.club .tab-dock {
+    position: fixed;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    inset: 0 auto 0 0;
+    overflow: auto;
+    background: var(--pr-c-night);
+    color: var(--pr-c-chalk);
+    width: var(--rail);
+    padding: 12px;
+    border-right: 1px solid var(--pr-c-night-raised);
+    --fg: var(--pr-c-chalk);
+  }
+  .app.club .tab-dock .rail-person {
+    display: grid;
+    margin-top: auto;
+  }
+  .app.club .tab-dock .rail-art {
+    display: flex;
+    min-height: 40px;
+    padding: 8px;
+  }
+  .rail-art img {
+    width: 120px;
+  }
+  .club .club-header .tab-dock .tab-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    background: none;
+    border: none;
+    gap: 4px;
+  }
+  .club .club-header .tab-dock .tab-bar button {
+    font-size: 1rem;
+    line-height: 1.25;
+    justify-content: start;
+    gap: 12px !important;
+    min-height: 46px;
+    padding: 8px 12px;
+    color: var(--pr-c-quiet);
+    border-radius: var(--pr-radius-control);
+    white-space: normal;
+    text-align: left;
+  }
+  .club .club-header .tab-dock .tab-bar button svg {
+    width: 20px;
+    height: 20px;
+  }
+  .club .club-header .tab-dock .tab-bar button::after {
+    content: attr(data-key);
+    display: inline-block;
+    font-size: 0.8125rem;
+    margin-left: auto;
+    opacity: 0.72;
+  }
+  .club .club-header .tab-dock .tab-bar i {
+    position: static;
+  }
+  .club .club-header .tab-dock .tab-bar i em {
+    top: 50%;
+    right: 12px;
+    translate: 0 -50%;
+    min-height: 24px;
+    min-width: 24px;
+    font-size: 0.8125rem;
+  }
+  .club .club-header .tab-dock .tab-bar button:has(em)::after {
+    display: none;
+  }
+  .club .club-header .tab-dock .tab-bar button[aria-current='page'] {
+    background: var(--pr-c-lime);
+    color: var(--pr-c-night);
+  }
+  .app.club .tab-dock :focus-visible {
+    outline-color: var(--pr-c-chalk);
+  }
+  .app.club .tab-dock .tab-short {
+    display: none;
+  }
+  .app.club .tab-dock .tab-wide {
+    display: inline;
+  }
+  .app.club:where(:not([data-section='player'])):has(.chat-room) .head-tools {
+    margin-inline-end: calc(var(--room-width) + var(--gutter));
+  }
+}
+@media (hover: hover) {
+  .rail-person > :is(a, button):hover,
+  .club .club-header .tab-dock .tab-bar button:not([aria-current]):hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: inherit;
+  }
+  .app.club .squad-picker button:hover {
+    background: var(--panel);
+  }
+}
+
+/* Browser text scaling can change the root font independently of viewport
+   media queries. Keep the selected label, borrowing room from its neighbours. */
+@container riot (width < 600px) and (width < 19rem) {
+  .club .club-header .tab-dock .tab-bar {
+    display: flex;
+  }
+  .club .club-header .tab-dock .tab-bar button {
+    width: 0;
+    min-width: 44px;
+    flex: 1 1 0;
+  }
+  .club .club-header .tab-dock .tab-bar button[aria-current] {
+    flex: 2.5 1 0;
+  }
+  .club .club-header .tab-dock .tab-bar button:not([aria-current]) span {
+    display: none;
+  }
+}
+@container riot (600px <= width < 1100px) and (width < 49rem) {
+  .club .club-header .tab-dock .tab-bar button span {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .app.club .tab-dock .tab-bar button span {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+}
+/* Focused phone screens have their own back button. Keeping the tab dock
+   here would put it over the action at the bottom of the reading area. */
+@media (max-width: 45.99rem) {
+  .app.club:is([data-section='inbox'], [data-section='alerts'], [data-section='support']):has(
+      .app-section > .page-title .return
+    ) {
+    --top: env(safe-area-inset-top);
+    --dock: env(safe-area-inset-bottom);
+    padding-top: calc(var(--pr-space-2) + env(safe-area-inset-top));
+  }
+  .app.club:is([data-section='inbox'], [data-section='alerts'], [data-section='support']):has(
+      .app-section > .page-title .return
+    )
+    .club-header {
+    display: none;
+  }
+  .app.club:is([data-section='inbox'], [data-section='alerts'], [data-section='support'])
+    .app-section
+    > .page-title {
+    display: flex;
+    align-items: center;
+    gap: var(--pr-space-2);
+    margin-block: 0 var(--pr-space-4);
+    min-height: var(--target);
+  }
+  .app.club:is([data-section='inbox'], [data-section='alerts'], [data-section='support'])
+    .app-section
+    > .page-title
+    > div:not(.page-action) {
+    flex: 1 1 5rem;
+    min-width: 0;
+  }
+  .app.club:is([data-section='inbox'], [data-section='alerts'], [data-section='support'])
+    .app-section
+    > .page-title
+    h1 {
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+    overflow-wrap: anywhere;
+    color: var(--pr-ink);
+  }
+  .app.club:is([data-section='inbox'], [data-section='alerts'], [data-section='support'])
+    .app-section
+    > .page-title
+    > .page-action {
+    flex: none;
+    margin: 0 0 0 auto;
+  }
+}
+@media (max-width: 46rem) and (max-height: 31rem) {
+  .app.club .signal-actions {
+    position: static;
+  }
+}

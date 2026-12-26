@@ -1,0 +1,109 @@
+html:has(dialog.night-sheet[open]) {
+  overflow: hidden;
+}
+dialog.night-sheet {
+  border: 0;
+  padding: 0;
+  max-width: none;
+  width: 100%;
+  margin: auto 0 0;
+  border-radius: var(--pr-radius-panel) var(--pr-radius-panel) 0 0;
+  max-height: calc(100dvh - max(env(safe-area-inset-top), var(--pr-space-4)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+}
+dialog.night-sheet[open] {
+  display: grid;
+  gap: var(--pr-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  padding: var(--gutter);
+  padding-bottom: max(var(--gutter), env(safe-area-inset-bottom));
+}
+dialog.night-sheet::backdrop {
+  background: color-mix(in srgb, var(--pr-c-night) 46%, transparent);
+}
+dialog.night-sheet > header {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+}
+dialog.night-sheet > header h2 {
+  flex: 1;
+  color: inherit;
+  font-size: var(--type-lead);
+  line-height: 1.24;
+}
+.sheet-scroll,
+dialog.night-sheet > footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-3);
+}
+dialog.night-sheet .door-round {
+  color: inherit;
+  background: var(--pr-raise);
+}
+@media (min-width: 700px) {
+  dialog.night-sheet {
+    width: min(32rem, 90%);
+    margin: auto;
+    border-radius: var(--pr-radius-panel);
+    max-height: 90dvh;
+  }
+}
+@media (min-width: 1080px) {
+  dialog.night-sheet {
+    margin: 0 0 0 auto;
+    border-radius: 0;
+    min-height: 100dvh;
+    max-height: 100dvh;
+  }
+  dialog.night-sheet.wide-sheet {
+    width: min(46rem, 60%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .night-sheet[open] {
+    animation: night-slide var(--pr-time-enter, 0s) both;
+  }
+}
+@keyframes night-slide {
+  from {
+    opacity: 0;
+    transform: translateY(var(--pr-space-4));
+  }
+}
+
+.chip-line {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  flex-wrap: wrap;
+}
+.app .invite-bubble {
+  background: var(--pr-raise);
+  color: var(--pr-on-panel);
+  margin: 0;
+  padding: var(--pr-space-4);
+  border-radius: var(--pr-radius-button) var(--pr-radius-button) var(--pr-radius-cell)
+    var(--pr-radius-button);
+}
+
+dialog.night-sheet h2[tabindex='-1']:focus {
+  outline: none;
+}
+
+@media (min-width: 700px) and (pointer: fine) {
+  dialog.night-sheet.by-message {
+    inset: var(--menu-top, auto) auto auto var(--menu-left, auto);
+    margin: 0;
+    width: min(26rem, 90%);
+    min-height: 0;
+    max-height: 90dvh;
+    border-radius: var(--pr-radius-panel);
+  }
+}

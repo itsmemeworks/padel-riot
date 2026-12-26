@@ -8,7 +8,8 @@ type Value = string | number | null
 type Query = { sql: string; args: Value[] }
 type Driver = {
   all: <T>(query: Query) => Promise<T[]>
-  // Return the change count of the final statement.
+  // The final statement targets at most one row. D1 also counts writes
+  // made by AFTER triggers. Only zero denotes a missed guard.
   batch: (queries: Query[]) => Promise<number>
 }
 export type Changes = {
@@ -189,6 +190,9 @@ function commit(id: string, rev: number, body: string, delta: Changes) {
 export function groupStore(driver: Driver) {
   const one = async <T>(q: Query): Promise<T | undefined> => (await driver.all<T>(q))[0]
   return {
+    // A waiting photo is private until the organiser accepts the request.
+    // Read its contents only on that path, never on every board refresh.
+    requestPhoto: async (_id: string, _request: string, value: string) => value,
     dueChanges: (at: number) =>
       driver.all<{ squad: string }>(
         query('SELECT squad FROM riot_wakes WHERE due<=? ORDER BY due LIMIT 12', at),
@@ -272,9 +276,9 @@ export function groupStore(driver: Driver) {
               ),
             ]
           : []),
-      ])) === 1,
+      ])) > 0,
     save: async (id: string, rev: number, body: string, delta = changes()) =>
-      (await driver.batch(commit(id, rev, body, delta))) === 1,
+      (await driver.batch(commit(id, rev, body, delta))) > 0,
     page: (id: string, cursor: Cursor, limit = PAGE) =>
       driver.all<StoredGame>(
         query(

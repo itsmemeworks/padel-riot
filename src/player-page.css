@@ -1,0 +1,461 @@
+.app .player-page {
+  container: players/inline-size;
+}
+.player-page :is(p, h2) {
+  margin: 0;
+}
+.player-data {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(162px, 0.34fr) minmax(0, 1fr);
+  row-gap: var(--gap);
+  column-gap: 14px;
+}
+.app .player-choose {
+  padding: 8px;
+  display: grid;
+  gap: 3px;
+  grid-row: span 2;
+  min-width: 0;
+}
+.app .player-choose > button {
+  min-height: 44px;
+  font-size: var(--type-detail);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-weight: 700;
+  padding: 5px;
+  border-radius: 14px;
+  min-width: 0;
+}
+.player-choose button small {
+  width: 1.1em;
+  text-align: center;
+  color: inherit;
+}
+.player-choose button > b {
+  margin-inline-start: auto;
+  font-weight: 780;
+}
+.app .player-choose > button[aria-pressed='true'] {
+  background: var(--player-paint);
+  color: var(--pr-c-night);
+}
+.app .player-page .night-number {
+  color: inherit;
+}
+.player-page .player-data .profile-right {
+  min-width: 0;
+  grid-column: 2;
+}
+.pass-card {
+  container: season/inline-size;
+  display: grid;
+  gap: var(--gap);
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding: 18px 18px 16px;
+  background: var(--player-paint);
+  color: var(--pr-c-night);
+  border-radius: 30px;
+}
+.pass-card .pass-lines {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.16;
+  width: 100%;
+  height: 100%;
+  color: var(--pr-c-night);
+}
+.pass-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 14px;
+}
+.pass-identity > div {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  align-content: end;
+  min-width: 0;
+}
+.app .pass-card .pass-identity h1 {
+  margin: 0;
+  font: 400 clamp(2rem, calc(94cqi / var(--letters)), 8.6rem)/1 var(--title);
+  text-transform: none;
+  color: inherit;
+  max-width: 100%;
+  letter-spacing: -0.022em;
+}
+.pass-identity > div > b {
+  display: flex;
+  align-items: center;
+  font-size: var(--type-detail);
+  gap: 5px;
+  max-width: 100%;
+}
+.pass-card .pass-identity .admin-mark {
+  color: var(--pr-c-night);
+}
+.pass-identity > div > span {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  rotate: -2deg;
+  background: var(--pr-c-night);
+  color: var(--player-paint);
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  font-weight: 750;
+  padding: 7px 13px 8px;
+  border-radius: 14px 14px 14px 4px;
+}
+.app .pass-card .avatar {
+  width: min(38cqi, 150px) !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 5px var(--pr-c-night);
+  font-size: clamp(1rem, 15cqi, 58px) !important;
+  margin: 5px;
+}
+.app .pass-card .avatar img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.pass-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+.pass-figures > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.pass-figures b {
+  font: 400 min(10cqi, 3rem)/1.1 var(--title);
+  letter-spacing: -0.01em;
+}
+.app .pass-figures small {
+  color: inherit;
+  font-size: max(0.85rem, 13px);
+  font-weight: 700;
+}
+.pass-form {
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--pr-c-night);
+  width: fit-content;
+}
+.app .pass-card .q-chip {
+  background: transparent;
+  color: inherit;
+  min-height: 44px;
+  padding: 4px;
+  font-size: var(--type-detail);
+  text-align: start;
+}
+.app .pass-card .q-chip svg:first-child {
+  display: none;
+}
+.app .pass-card :focus-visible {
+  outline-color: var(--pr-c-night);
+}
+.app .player-page .seg {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  width: 100%;
+}
+.app .player-page .seg button {
+  flex: 1 1 0;
+  padding: 5px;
+  min-height: 44px;
+  text-wrap: balance;
+  white-space: normal;
+  min-width: min(100%, 3.25rem);
+}
+.app .player-page .player-sections .seg button {
+  font-size: var(--type-detail);
+}
+.player-blank h2,
+.player-duel h2 {
+  font-size: min(2.3rem, 48px);
+  color: inherit;
+}
+.duel-actions,
+.turn-key,
+.player-plans {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.duel-track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.duel-track > div {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  grid-template-columns: repeat(auto-fit, minmax(8px, 1fr));
+}
+.duel-track i {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+}
+.player-duel small {
+  color: var(--muted);
+}
+.app .pass-ticket,
+.player-range {
+  display: grid;
+  gap: 6px;
+  border-radius: var(--pr-radius-panel);
+  text-align: left;
+  align-content: center;
+  min-height: 92px;
+  padding: 14px;
+  font-size: var(--type-detail);
+}
+.app .pass-ticket {
+  background: var(--player-paint);
+  color: var(--pr-c-night);
+}
+.app .pass-ticket small {
+  color: inherit;
+}
+.app .player-plans .night-number {
+  font-size: 1.85rem;
+}
+.app .player-range .q-chip {
+  font-size: var(--type-caption);
+  padding: 4px;
+  max-width: 100%;
+  min-height: 44px;
+  justify-self: start;
+}
+.turn-shapes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13px, 1fr));
+  gap: 4px;
+  grid-auto-rows: 14px;
+}
+.turn-key > small {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.player-turns [data-played] {
+  display: block;
+  width: 100%;
+  height: 14px;
+  align-self: center;
+  border-radius: 3px;
+  flex: none;
+  background: var(--pr-c-lime);
+}
+.player-turns .turn-key [data-played] {
+  width: 14px;
+}
+.player-turns [data-played='L'] {
+  height: 7px;
+  background: var(--pr-c-orange);
+}
+.player-turns [data-played='D'] {
+  height: 9px;
+  border-left: 4px solid var(--pr-c-chalk);
+  background: var(--pr-c-lilac);
+}
+.player-turns [data-played='rest'] {
+  background: transparent;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  width: 14px;
+  justify-self: center;
+}
+.player-turns [data-played='away'] {
+  background: none;
+  display: grid;
+  place-content: center;
+}
+.player-turns [data-played='away']::after {
+  content: '';
+  height: 5px;
+  width: 5px;
+  border-radius: 50%;
+  background: var(--pr-c-quiet);
+}
+.app .player-finishes > .q-trio {
+  padding: 14px;
+}
+.app .player-finishes .record-case {
+  border-top: 1px solid var(--edge);
+}
+.app .player-finishes .record-case > button {
+  font-size: var(--type-detail);
+  line-height: 1.35;
+}
+.app .player-finishes .record-case > button > b {
+  max-width: 48%;
+  text-align: right;
+}
+.player-page :is(.player-form, .player-finishes) {
+  container: breaks/inline-size;
+}
+.app .player-page .q-trio .night-number {
+  font-size: min(2rem, 9cqi);
+}
+.app .player-form .q-rolling svg polyline,
+.app .player-form .q-rolling svg path {
+  stroke: var(--player-paint);
+}
+.app .player-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.player-main > span:not(.avatar) {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+  flex: 1;
+  gap: 5px;
+  min-width: min(9ch, 100%);
+}
+.player-main small {
+  font-size: var(--type-detail);
+}
+.app .player-main .night-number {
+  font-size: min(2rem, 44px);
+}
+.app .player-main > b.night-number {
+  font-size: min(2.85rem, 58px);
+  margin-left: auto;
+}
+.medal-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+  gap: 6px;
+  justify-content: space-between;
+}
+.medal-row button {
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+}
+.app .player-steps {
+  display: grid;
+  gap: 8px;
+}
+.app .player-steps button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  text-align: left;
+}
+.player-steps button > span + span {
+  display: grid;
+  gap: 3px;
+}
+.personal-actions {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.personal-actions:empty {
+  display: none;
+}
+.personal-actions details > summary {
+  min-height: 44px;
+  cursor: pointer;
+}
+@container players (min-width: 970px) {
+  .player-data {
+    grid-template-columns: 244px minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+  .app .player-choose {
+    grid-row: auto;
+  }
+  .player-page .player-data .profile-right {
+    grid-column: 3;
+  }
+  .app .player-choose > button {
+    padding: 6px 9px;
+    font-size: var(--type-body);
+    gap: 10px;
+  }
+}
+@container players (max-width: 630px) {
+  .player-data {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .player-choose {
+    grid-row: auto;
+    display: flex;
+    overflow-x: auto;
+  }
+  .app .player-choose > button {
+    flex: 0 0 135px;
+  }
+  .player-page .player-data .profile-right {
+    grid-column: 1;
+  }
+}
+@container players (max-width: 20rem) {
+  .app .duel-actions,
+  .app .player-plans {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .player-main .night-number {
+    font-size: min(1.625rem, 32px);
+  }
+}
+@container season (max-width: 15rem) {
+  .app .pass-identity {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .pass-identity .avatar {
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    width: clamp(52px, 21cqi, 72px) !important;
+  }
+  .app .pass-card .pass-identity h1 {
+    max-width: 69%;
+  }
+  .pass-identity > div > b {
+    margin-right: 25%;
+  }
+  .app .pass-figures {
+    grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  }
+}
+@media (hover: hover) {
+  .app .player-choose > button:hover {
+    background: var(--pr-raise);
+  }
+  .pass-card .q-chip:hover {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+  .app .player-main:hover {
+    outline: 2px solid var(--pr-c-lime);
+  }
+}

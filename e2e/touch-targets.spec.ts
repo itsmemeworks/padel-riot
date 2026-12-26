@@ -30,9 +30,11 @@ async function targets(page: Page, scene: string) {
         )
     }
     for (const row of document.querySelectorAll(
-      '.avatar-stack, .head-tools, .heat-table tr, .seg, .post-tools, .grid-pages, .race-track',
+      '.net-pair, .avatar-stack, .head-tools, .heat-table tr, .seg, .post-tools, .grid-pages, .race-track',
     )) {
       const children = [...row.querySelectorAll('button')]
+        // Reveal-on-focus controls have no active hit area at rest.
+        .filter((node) => getComputedStyle(node).pointerEvents !== 'none')
         .map((node) => node.getBoundingClientRect())
         .filter((r) => r.width && r.height)
       for (let i = 1; i < children.length; i++) {
@@ -78,8 +80,16 @@ test('buttons and player actions have 44px targets across the squad', async ({ p
     'achievements/p0',
   ]) {
     await page.goto('/#demo' + (route ? '/' + route : ''))
-    await page.locator('.app-section:visible').first().waitFor()
+    await page.locator('.app-section:visible, .door-flow:visible').first().waitFor()
     await targets(page, route || 'home')
+    if (route === 'chat/next') {
+      await page.locator('.post-content').first().focus()
+      await expect(page.locator('.post-tools').first().getByRole('button').last()).toHaveCSS(
+        'pointer-events',
+        'auto',
+      )
+      await targets(page, 'message in focus')
+    }
   }
 })
 test('homepage controls and narrow rivalry grids keep the same tap area', async ({ page }, info) => {
@@ -89,7 +99,7 @@ test('homepage controls and narrow rivalry grids keep the same tap area', async 
     for (const route of ['numbers', 'replay', 'targets', 'demo/stats/pairs']) {
       await page.goto('/#' + route)
       await page
-        .locator(route.startsWith('demo') ? '.detailed-matrix' : '#' + route)
+        .locator(route.startsWith('demo') ? '.win-grid' : '#' + route)
         .first()
         .waitFor()
       await targets(page, route + ' ' + width)
@@ -104,14 +114,18 @@ test('C5 NEW-02 · the comma hugs a short name and every player keeps a separate
   const s = await players(browser, page, 5)
   try {
     const { game } = await s.act(0, { type: 'book', booking: s.booking })
-    for (const [i, name] of ['Lex', 'Zoe', 'Cam', 'Sky'].entries()) {
-      await s.act(i + 1, { type: 'profile', name, alias: '' })
+    for (const [i, name] of ['Lex', 'Rio', 'Cam', 'Sky'].entries()) {
+      await s.act(i + 1, { type: 'profile', name, courtName: name, alias: '' })
       await s.act(i + 1, { type: 'answer', game: game!, yes: true })
     }
     await s.act(0, { type: 'answer', game: game!, yes: false })
-    await s.via(0, 'match/' + game)
-    const line = page.locator('.choice-block b').filter({ hasText: 'Sky' })
-    await expect(line).toHaveText('Sky, Cam, Zoe, Lex')
+    await s.act(0, { type: 'lock', game: game!, mode: 'rotation', friendly: false })
+    const row = (await s.get()).group.games.find((m) => m.id === game)!.records[0]
+    await s.via(0, 'receipts/' + game + '/' + row.id)
+    const line = page.locator('.pick-facts dd').filter({ hasText: 'Sky' }).first()
+    const labels = ['Maya', 'Lex', 'Rio', 'Cam', 'Sky']
+    expect(row.eligible).toHaveLength(4)
+    await expect(line).toHaveText(row.eligible.map((id) => labels[s.roster.indexOf(id)]).join(', '))
     await line.scrollIntoViewIfNeeded()
     const gaps = await line.evaluate(async (node) => {
       await document.fonts.ready
@@ -137,7 +151,7 @@ test('C5 NEW-02 · the comma hugs a short name and every player keeps a separate
     ).toBe(1)
     expect(gaps).toHaveLength(3)
     for (const gap of gaps) expect(Math.abs(gap)).toBeLessThan(2)
-    for (const name of ['Sky', 'Cam', 'Zoe', 'Lex']) {
+    for (const name of ['Sky', 'Cam', 'Rio', 'Lex']) {
       const chip = line.getByRole('button', { name, exact: true })
       await expect(chip).toBeVisible()
       const bounds = await chip.boundingBox()
@@ -146,5 +160,21 @@ test('C5 NEW-02 · the comma hugs a short name and every player keeps a separate
     }
   } finally {
     await s.cleanup()
+  }
+})
+
+test('each portrait has room for a finger in head-to-head and carrying, even on a compact phone', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const screen of ['teams', 'carry', 'rivals']) {
+      await page.goto('/#demo/stats/' + screen)
+      const diagram = page.locator(screen === 'carry' ? '.lift-scale' : '.net-pair').first()
+      await expect(diagram).toBeVisible()
+      await diagram.scrollIntoViewIfNeeded()
+      await targets(page, screen + ' at ' + width)
+    }
   }
 })

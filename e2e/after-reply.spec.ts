@@ -13,7 +13,7 @@ async function fixture(
   const h = make()
   try {
     h.advance(Date.now() - h.rt.now!())
-    const squad = await h.squad(4),
+    const squad = await h.squad(4, true),
       { admin, group, members } = squad
     const game = (
       await admin.act({
@@ -30,6 +30,37 @@ async function fixture(
     let issued = 0
     await page.addInitScript((d) => {
       Object.defineProperty(navigator, 'userAgent', { value: d })
+      if (d.includes('opt-in')) {
+        if (!('PushManager' in window)) Object.defineProperty(window, 'PushManager', { value: class {} })
+        if (!('serviceWorker' in navigator) && !d.includes('approve'))
+          Object.defineProperty(navigator, 'serviceWorker', { value: new EventTarget() })
+        if (d.includes('approve')) {
+          Object.defineProperty(navigator, 'serviceWorker', {
+            value: Object.assign(new EventTarget(), {
+              register: async () => undefined,
+              ready: Promise.resolve({
+                pushManager: {
+                  getSubscription: async () => null,
+                  subscribe: async () => ({ toJSON: () => ({ fixture: true }) }),
+                },
+              }),
+            }),
+            configurable: true,
+          })
+        }
+        Reflect.set(window, 'asked', Number(sessionStorage.getItem('asked') || 0))
+        Object.defineProperty(window, 'Notification', {
+          value: {
+            permission: 'default',
+            requestPermission: async () => {
+              Reflect.set(window, 'asked', 1 + (Reflect.get(window, 'asked') ?? 0))
+              sessionStorage.setItem('asked', String(Reflect.get(window, 'asked')))
+              return d.includes('approve') ? 'granted' : 'denied'
+            },
+          },
+          configurable: true,
+        })
+      }
       Object.defineProperty(navigator, 'standalone', { value: d.includes('installed') })
       Object.defineProperty(navigator, 'clipboard', {
         value: {
@@ -60,7 +91,13 @@ async function fixture(
         return route.fulfill({ json: { unchanged: true } })
       const b = req.method() === 'POST' ? req.postDataJSON() : undefined
       if (b?.op === 'issue' && b.kind === 'link') issued++
-      await route.fulfill({ json: await members[1].hit(b, u.search) })
+      if (b?.op === 'push' && b.subscription?.fixture === true) {
+        await page.evaluate(() => Reflect.set(window, 'subscribed', true))
+        return route.fulfill({ json: {} })
+      }
+      const json = await members[1].hit(b, u.search)
+      if (json.board && device.includes('opt-in')) json.board.vapid = 'fixture-only'
+      await route.fulfill({ json })
     })
     await page.goto('/#s/' + group + '/match/' + game)
     await expect(page.locator('.rsvp')).toBeVisible()
@@ -72,17 +109,19 @@ async function fixture(
   }
 }
 const yes = (p: Page) => p.locator('.rsvp').getByRole('button', { name: 'I’m in', exact: true }).click()
-const no = (p: Page) =>
-  p.locator('.rsvp').getByRole('button', { name: 'Can’t play', exact: true }).click()
-const add = (p: Page) => p.getByRole('button', { name: 'Add to your phone', exact: true })
+const no = (p: Page) => p.locator('.rsvp').getByRole('button', { name: 'Can’t', exact: true }).click()
+const add = (p: Page) => p.getByRole('button', { name: /Put it on your home screen/ })
+const skip = (p: Page) =>
+  p.getByRole('dialog').getByRole('button', { name: 'Skip', exact: true }).click()
+
 it('Safari offers a private device link before installation and never creates one unattended', async ({
   page,
 }) => {
   await fixture(page, 'iPhone', async ({ issued, group }) => {
     await expect(add(page)).toHaveCount(0)
     await no(page)
-    await page.getByRole('button', { name: 'Skip', exact: true }).click()
-    await expect(add(page)).toHaveCount(0)
+    await expect(page.locator('.rsvp [aria-pressed=true]')).toContainText('Can’t')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
     await yes(page)
     await add(page).click()
     await expect(page.getByText(/Add to Home Screen/).first()).toBeVisible()
@@ -100,7 +139,8 @@ it('Safari offers a private device link before installation and never creates on
       )
     }, group)
     expect(used).toBe(true)
-    await page.locator('.phone-install').getByRole('button', { name: 'Close', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).click()
+    await skip(page)
     await page.reload()
     await expect(page.locator('.rsvp')).toBeVisible()
     await expect(add(page)).toHaveCount(0)
@@ -122,15 +162,19 @@ it('Android uses the browser prompt once, offers menu steps and hides after inst
     expect(issued()).toBe(0)
   })
 })
-it('a first reply offers three short calls and saves the chosen one for the draw', async ({ page }) => {
+it('a first yes previews four calls without saving one until the player confirms', async ({ page }) => {
   await fixture(page, 'iPhone installed', async ({ admin, members, game }) => {
     await yes(page)
-    await expect(page.getByText('What do you shout when you win?')).toBeVisible()
+    await expect(page.getByText('What do you shout?')).toBeVisible()
     await expect(add(page)).toHaveCount(0)
     const choices = page.locator('.shout-picks button')
-    await expect(choices).toHaveCount(3)
-    const chosen = await choices.first().innerText()
-    await choices.first().click()
+    await expect(choices).toHaveCount(4)
+    const chosen = await choices.nth(1).innerText()
+    await choices.nth(1).click()
+    await expect(choices.nth(1)).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.reply-shout .court-tag')).toContainText(chosen)
+    expect((await admin.get()).board!.group.players.find((p) => p.name === 'A1')?.alias).toBeFalsy()
+    await page.getByRole('button', { name: 'That’s mine' }).click()
     await expect(choices).toHaveCount(0)
     expect((await admin.get()).board!.group.players.find((p) => p.name === 'A1')?.alias).toBe(chosen)
     for (const p of [members[0], members[2], members[3]])
@@ -148,9 +192,62 @@ it('desktop skips installation and does not repeat a dismissed suggestion on a c
   await fixture(page, 'Desktop', async () => {
     await yes(page)
     await expect(add(page)).toHaveCount(0)
-    await page.getByRole('button', { name: 'Skip', exact: true }).click()
+    await skip(page)
     await no(page)
     await expect(page.locator('.rsvp [aria-pressed=true]')).toContainText('Can’t')
     await expect(page.locator('.shout-picks')).toHaveCount(0)
+  })
+})
+
+it('the alert question needs a tap, stays separate from the call and remembers a refusal', async ({
+  page,
+}) => {
+  await fixture(page, 'Desktop opt-in', async () => {
+    const asked = () => page.evaluate(() => Reflect.get(window, 'asked') ?? 0)
+    await yes(page)
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('We’ll only ask here once.')
+    await expect(page.locator('.shout-picks')).toHaveCount(0)
+    expect(await asked()).toBe(0)
+    await dialog.getByRole('button', { name: 'Tell me', exact: true }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect(page.getByText('No alerts, then. It’s all in the inbox.')).toBeVisible()
+    expect(await asked()).toBe(1)
+    await page.reload()
+    await no(page)
+    await yes(page)
+    await expect(page.locator('.rsvp [aria-pressed=true]')).toContainText('You’re in')
+    await expect(dialog).toHaveCount(0)
+    expect(await asked()).toBe(1)
+  })
+})
+it('skip every suggestion without asking the system to install or notify', async ({ page }) => {
+  await fixture(page, 'Android opt-in', async ({ issued }) => {
+    await yes(page)
+    await expect(add(page)).toHaveCount(1)
+    await page.getByRole('dialog').getByRole('button', { name: 'Not now' }).click()
+    await skip(page)
+    expect(issued()).toBe(0)
+    expect(
+      await page.evaluate(() => [
+        Reflect.get(window, 'asked') ?? 0,
+        Reflect.get(window, 'requests') ?? 0,
+      ]),
+    ).toEqual([0, 0])
+  })
+})
+
+it('a simulated permission grant registers only on an explicit click and advances to the call', async ({
+  page,
+}) => {
+  await fixture(page, 'Desktop opt-in approve', async () => {
+    await yes(page)
+    const dialog = page.getByRole('dialog')
+    const requested = () => page.evaluate(() => !!Reflect.get(window, 'subscribed'))
+    expect(await requested()).toBe(false)
+    await dialog.getByRole('button', { name: 'Tell me', exact: true }).click()
+    await expect(dialog).toContainText('What do you shout?')
+    expect(await requested()).toBe(true)
+    await skip(page)
   })
 })

@@ -1,6 +1,7 @@
 import { active, confirmed, localTime, name, names, type Board, type Game } from '../shared/model.js'
 import { recapExcuses } from '../shared/excuses.js'
 import { cupStory, seasons } from '../shared/cup-race.js'
+import { cupDays, replayTable, seasonPace } from '../shared/cup-desk.js'
 import { cupGames, cupLength, currentCup } from '../shared/rotation.js'
 import {
   comparePair,
@@ -100,6 +101,39 @@ export function insights(
   const played = c ? cupGames(g, c).filter((m) => confirmed(m, now)).length : 0
   const championIds =
     c && !c.endedEarly && played === cupLength(c) ? podium(tableRows).map((r) => r.id) : []
+  const story = c ? cupStory(g, c, now, tableRows) : undefined
+  const desk = withDecisions && c ? cupDays(g, c, now, tableRows, story) : undefined
+  const preview = story?.preview
+  // Derived from the signed-in board, never the currently loaded page of matches.
+  // A website and a phone must agree about a tie, including a three-way tie.
+  // All three samples travel together. Exploring one never makes a request.
+  const detail =
+    c && desk
+      ? {
+          rows: desk.rows,
+          out: desk.out,
+          scenes:
+            preview && (played > 0 || preview.fixture)
+              ? preview.scenarios.map((_, i) => {
+                  const { rows, out } = replayTable(desk, preview, i)
+                  return { rows, out }
+                })
+              : undefined,
+          cancelled: g.games
+            .filter((m) => m.cup === c.id && m.cancelled && !m.score)
+            .map(({ day }) => ({ day })),
+          earlier: g.games
+            .filter(
+              (m) =>
+                m.starts >= c.at &&
+                m.starts <= (c.closed ?? Infinity) &&
+                !m.cup &&
+                !m.cancelled &&
+                m.records[0]?.at < c.at,
+            )
+            .map(({ id, day, time }) => ({ id, day, time })),
+        }
+      : undefined
   const cup = c
     ? {
         title: c.title,
@@ -111,7 +145,8 @@ export function insights(
         endedEarly: !!c.endedEarly,
         id: c.id,
         decisions: withDecisions ? c.decisions : undefined,
-        story: cupStory(g, c, now, tableRows),
+        story,
+        detail,
         archive: g.cups.length > 1 ? seasons(g, now) : undefined,
         latest: c === g.cups[0],
         canStart: !currentCup(g, now),
@@ -120,6 +155,7 @@ export function insights(
           .map((m) => ({
             id: m.id,
             day: m.day,
+            ...(withDecisions ? { time: m.time, starts: m.starts, timeZone: m.timeZone } : {}),
             paired: m.paired,
             slots: m.slots,
             pending: !!m.score && !confirmed(m, now),
@@ -139,6 +175,9 @@ export function insights(
       }
     : undefined
   return {
+    pace: withDecisions
+      ? { mini: seasonPace(done, now, people.length), full: seasonPace(done, now, people.length * 3) }
+      : undefined,
     rivals,
     wraps,
     excuses: recapExcuses(board, done),

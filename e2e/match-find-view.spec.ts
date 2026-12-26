@@ -26,7 +26,7 @@ async function onScreen(page: Page, stage: string) {
   await fits(page)
   const clipped = await page
     .locator(
-      '.find-grid button:visible, .find-save button:visible,.find-result:visible,.find-dates button:visible,.find-mobile-tabs button:visible',
+      '.paint-choices button:visible, .find-save button:visible,.find-result:visible,.ask-dates button:visible,.find-mobile-tabs button:visible',
     )
     .evaluateAll((items) =>
       items.filter((el) => el.scrollWidth > el.clientWidth + 2).map((el) => el.textContent),
@@ -47,19 +47,22 @@ test('a demo poll works in all ten languages, including narrow phones, without t
   for (const [i, code] of Object.keys(languages).entries()) {
     const word = (key: string) => (code === 'en' ? key : load('../src/locales/' + code + '.json')[key])
     await page.goto('/?lang=' + code + '#demo/find')
-    await expect(page.locator('h1')).toHaveText(word('Find a game'))
+    await expect(page.locator('h1')).toHaveText(word('Which nights?'))
     await expect(page.locator('.find-cell')).toHaveCount(21)
-    if (i % 2 === 1) await page.locator('.theme-switch').first().click()
-    await page.locator('.find-col.eve').click()
+    if (i % 2 === 1) {
+      await page.evaluate(() => localStorage.setItem('riot:dark', '1'))
+      await page.reload()
+    }
+    await page.locator('.ask-presets').last().locator('button').first().click()
     await expect(page.locator('.find-cell[aria-pressed=true]')).toHaveCount(7)
     await onScreen(page, code + ' create')
     if (i <= 1) await accessible(page)
     await page.locator('.find-save button').click()
     await page.getByRole('button', { name: word('Simulate replies') }).click()
-    const first = page.locator('.find-result.ready').first()
+    const first = page.locator('.find-result[data-choice]').first()
     await expect(first).toBeVisible()
-    await expect(first).toContainText(word('Evening'))
-    await expect(first).toContainText(word('Add booking'))
+    await expect(first).toContainText(word('Evening'), { ignoreCase: true })
+    await expect(page.locator('.find-results .btn.primary')).toContainText(word('We’ve booked it'))
     await onScreen(page, code + ' results')
     if (i <= 1) await accessible(page)
     await page.evaluate(() => localStorage.clear())

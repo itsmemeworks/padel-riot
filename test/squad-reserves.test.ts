@@ -348,3 +348,111 @@ test('the shared clock and mobile views wake former and future reserves, even wi
     h.db.close()
   }
 })
+
+test('before a player gives up their place, preview the actual queue, not a new draw', async () => {
+  const h = make()
+  try {
+    const { game, admin, clients, slots, waiting, bench } = await prepare(h, false, 30)
+    const packet = async (id: string) => {
+      const board = (await clients[id].get()).board!
+      return view(board, 0, 24, false, true).matches.find((m) => m.id === game)!
+    }
+    assert.equal((await packet(waiting[0])).departure, undefined)
+    assert.deepEqual((await packet(slots[0])).departure, { kind: 'idle' })
+    await bench[1].act({ type: 'standby', game, willing: true })
+    assert.deepEqual((await packet(slots[0])).departure, { kind: 'ask', next: waiting[1] })
+    const board = (await admin.get()).board!
+    const g = board.group.games.find((m) => m.id === game)!
+    const preview = () =>
+      view({ ...board, me: slots[0] }, 0, 24, false, true).matches.find((r) => r.id === game)!.departure
+    board.now = g.starts - 15 * 60_000
+    assert.deepEqual(preview(), { kind: 'closed' })
+    delete g.reserve
+    assert.deepEqual(preview(), { kind: 'replace', next: waiting[0] })
+    g.waiting = []
+    assert.deepEqual(preview(), { kind: 'empty' })
+    board.now = g.starts
+    assert.equal(preview(), undefined)
+    await clients[slots[0]].act({ type: 'answer', game, yes: false })
+    const changed = (await admin.get()).board!.group.games.find((m) => m.id === game)!
+    assert.equal(changed.paired, true)
+    assert.deepEqual(changed.slots, ['', ...slots.slice(1)])
+    assert.deepEqual(changed.predictions, {})
+    assert.equal(changed.reserve?.offer?.queue[0], waiting[1])
+  } finally {
+    h.db.close()
+  }
+})
+
+test('a player on court never sees standby or a live offer from a stale reserve queue', async () => {
+  const h = make()
+  try {
+    const { game, clients, slots, bench, waiting } = await prepare(h)
+    await bench[0].act({ type: 'standby', game, willing: true })
+    await clients[slots[1]].act({ type: 'answer', game, yes: false })
+    const b = (await bench[0].get()).board!
+    const m = b.group.games.find((m) => m.id === game)!
+    assert(windowFor(m, b.now, waiting[0]))
+    m.slots[0] = waiting[0]
+    // A delayed update can still show this member in both lists.
+    assert.equal(windowFor(m, b.now, waiting[0]), undefined)
+    assert.equal(view(b, 0, 24, false, true).matches.find((x) => x.id === game)?.standby, undefined)
+  } finally {
+    h.db.close()
+  }
+})
+
+test('a timer follows the actual offer over both clock changes and never pauses an open round', async () => {
+  const { turnClock, secondsLeft } = await import('../shared/standby.js')
+  for (const [evening, morning] of [
+    ['2026-03-28T21:50Z', '2026-03-29T07:00Z'],
+    ['2026-10-24T20:50Z', '2026-10-25T08:00Z'],
+  ]) {
+    const t = Date.parse(evening),
+      dawn = Date.parse(morning),
+      end = dawn + 20 * 60000
+    const exclusive = turnClock(t, end, 'Europe/London', false)
+    assert.equal(secondsLeft(exclusive, t), 1800)
+    assert.equal(secondsLeft(exclusive, t + 3600000), 1200)
+    assert.equal(secondsLeft(exclusive, dawn - 1000), 1200)
+    assert.equal(secondsLeft(exclusive, dawn + 1), 1200)
+    assert.equal(secondsLeft(exclusive, end - 65000), 65)
+    assert.equal(secondsLeft(exclusive, end + 2000), 0)
+    const alreadyNight = turnClock(t + 3600000, end, 'Europe/London', false)
+    assert.equal(secondsLeft(alreadyNight, t + 3600000), 1200)
+    assert.equal(secondsLeft(turnClock(t, end, 'Europe/London', true), t), (end - t) / 1000)
+    // A real cutoff before breakfast must not promise more time.
+    assert.equal(secondsLeft(turnClock(t, dawn - 60000, 'Europe/London', false), dawn - 120000), 60)
+    assert.equal(secondsLeft(turnClock(t, t + 60000, 'Europe/London', false), t), 60)
+  }
+})
+
+test('a focused match shows a clock to its organiser but never grants the offer to them', async () => {
+  const h = make()
+  try {
+    const { game, slots, clients, bench, waiting, admin } = await prepare(h, false, 30)
+    for (const c of bench) await c.act({ type: 'standby', game, willing: true })
+    const b = (await admin.get()).board!
+    await clients[slots[2]].act({ type: 'answer', game, yes: false })
+    const state = async (c: typeof admin) => {
+      const board = (await c.get()).board!
+      return view({ ...board, detail: game }, 0, 24, false, true).matches.find((m) => m.id === game)!
+    }
+    const owner = await state(admin),
+      first = await state(bench[0])
+    assert.equal(first.benchWatch?.former, slots[2])
+    assert.equal(first.benchWatch?.holder, waiting[0])
+    assert.equal(first.benchWatch?.clock?.until, at + windowMs)
+    assert(first.standby?.key)
+    assert.deepEqual(owner.benchWatch?.order, waiting)
+    if (b.me !== waiting[0]) assert.equal(owner.standby?.key, undefined)
+    assert(!JSON.stringify(owner.benchWatch).includes(first.standby.key))
+    h.advance(windowMs)
+    assert.equal((await state(bench[0])).benchWatch?.holder, waiting[1])
+    await bench[1].act({ type: 'acceptReserve', game, offer: first.standby.key })
+    assert.equal((await state(bench[1])).standby, undefined)
+    assert.equal((await state(bench[0])).benchWatch?.clock, undefined)
+  } finally {
+    h.db.close()
+  }
+})

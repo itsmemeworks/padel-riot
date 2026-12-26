@@ -1,0 +1,223 @@
+.court-wrap,
+.court-scene {
+  width: 100%;
+  min-width: 0;
+}
+.court-scene {
+  position: relative;
+  isolation: isolate;
+  font-size: 1rem;
+  user-select: none;
+  flex-shrink: 0;
+}
+.court-measure {
+  position: absolute;
+  visibility: hidden;
+  width: 1em;
+  height: 1em;
+}
+.court-plate {
+  width: 100%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+.court-spot {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.court-spot:not(.vacant)::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  width: var(--coin);
+  height: calc(var(--coin) * 0.24);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--pr-c-deep) 62%, transparent);
+}
+.court-aim {
+  --aim: max(var(--target), var(--coin));
+  position: absolute;
+  display: block;
+  width: var(--aim);
+  height: var(--aim);
+  left: calc(var(--aim) * -0.5);
+  top: calc((var(--aim) + var(--coin)) * -0.5);
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--pr-c-chalk);
+  text-align: center;
+  background: none;
+}
+.court-anchor {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + var(--coin) * 0.5);
+  width: 0;
+  height: 0;
+}
+.court-aim:focus-visible .court-disc {
+  outline: 3px solid var(--pr-c-lime);
+  outline-offset: 2px;
+}
+.court-disc,
+.court-gap {
+  width: var(--coin);
+  height: var(--coin);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.court-disc {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  translate: -50% 0;
+}
+.court-gap {
+  border: 2px dashed var(--pr-c-chalk);
+  background: color-mix(in srgb, var(--pr-c-white) 14%, transparent);
+  font-weight: 800;
+  font-size: max(12px, calc(var(--coin) * 0.5));
+}
+.court-tag {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  color: var(--pr-c-chalk);
+  background: var(--pr-c-night);
+  border-radius: var(--pr-radius-cell);
+  line-height: 1.22;
+  white-space: nowrap;
+  font-weight: 800;
+}
+.court-scene.arrivals .court-aim {
+  animation: coin-arrival 0.9s var(--when) both;
+}
+.court-scene.arrivals .court-spot::before {
+  animation: coin-shadow 0.9s var(--when) both;
+}
+.court-key,
+.court-key span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pr-space-2);
+}
+.court-key {
+  justify-content: center;
+  margin-block: var(--pr-space-2);
+  column-gap: var(--pr-space-4);
+  font-weight: 800;
+}
+@keyframes coin-shadow {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+  55%,
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@keyframes coin-arrival {
+  0% {
+    opacity: 0;
+    transform: translateY(-110px);
+  }
+  12% {
+    opacity: 1;
+  }
+  51% {
+    transform: translateY(0) scale(1.12, 0.84);
+  }
+  66% {
+    transform: translateY(-16px);
+  }
+  78% {
+    transform: translateY(0);
+  }
+  89% {
+    transform: translateY(-4px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.court-print {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  width: 200px;
+  height: 400px;
+  color: var(--pr-c-white);
+}
+.court-print span {
+  width: 200px;
+  height: 200px;
+  display: grid;
+  place-items: center;
+  rotate: -90deg;
+  overflow: hidden;
+}
+.court-print.tall span {
+  rotate: 0deg;
+}
+.court-print b {
+  font: 400 130px/1 var(--title);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arrivals .court-print b {
+    animation: score-stamp var(--pr-time-splash) var(--pr-ease-settle) both;
+  }
+  .arrivals .court-print span:first-child b {
+    animation-delay: var(--pr-time-quick);
+  }
+}
+@keyframes score-stamp {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.court-print.inscription span:first-child {
+  padding-right: 40px;
+}
+.court-print.inscription span:last-child {
+  padding-left: 40px;
+}
+.court-print.inscription b {
+  line-height: 1.08;
+  text-align: center;
+  display: block;
+  text-transform: uppercase;
+}
+.court-print.inscription i {
+  display: block;
+  font-style: normal;
+}
+.court-spot.pencil .court-disc {
+  border-style: dashed;
+  background: transparent;
+}
+.court-spot.pencil .avatar {
+  background: none !important;
+  color: var(--pr-c-white) !important;
+}
+.court-spot.pencil .court-tag {
+  border: 1px dashed currentColor;
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
+}

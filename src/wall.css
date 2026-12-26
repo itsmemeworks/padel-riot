@@ -1,0 +1,316 @@
+.app .wall {
+  --wall-pitch: 16px;
+  overflow-wrap: anywhere;
+}
+.app .wall .night-title {
+  font-size: clamp(2.375rem, 13.1vw, 4.625rem);
+  line-height: 1.08;
+  text-align: left;
+}
+.wall-columns {
+  display: grid;
+  gap: var(--wall-pitch);
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wall-faces,
+.wall-families {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scroll-padding-inline: 6px;
+  max-width: 100%;
+}
+.wall-faces button {
+  display: grid;
+  gap: 8px;
+  flex: none;
+  justify-items: center;
+  font-size: var(--type-detail);
+  font-weight: 700;
+  padding: 2px 6px 0;
+  min-width: 54px;
+  color: inherit;
+}
+.wall-faces button::after {
+  height: 4px;
+  width: 18px;
+  border-radius: 8px;
+  content: '';
+}
+.wall-faces button[aria-pressed='true']::after {
+  background: currentColor;
+}
+.wall-faces button .avatar {
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 20%, transparent);
+}
+.wall-faces button[aria-pressed='true'] .avatar {
+  box-shadow: 0 0 0 3px var(--pr-c-lime);
+}
+.app .wall-target {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  width: 100%;
+  gap: 16px;
+  padding: 16px;
+}
+.app .wall-target > span:last-child {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 1rem;
+}
+.app .wall-target b {
+  font-size: var(--type-detail);
+  font-weight: 750;
+  color: var(--muted);
+}
+.app .wall-target .night-number {
+  font-size: 1.88rem;
+  text-transform: uppercase;
+}
+.app .wall-pick {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wall-family {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.app .wall-family h2 {
+  font-size: 1.69rem;
+  text-transform: uppercase;
+}
+.app .wall-family > .q-line b {
+  font-size: var(--type-detail);
+}
+.app .wall-families .q-chip {
+  flex: none;
+}
+.app .wall .seg button {
+  flex: 1 1 0;
+  min-width: var(--target);
+  padding-inline: 8px;
+  font-size: var(--type-detail);
+  overflow-wrap: anywhere;
+}
+.app .wall .wall-shelf {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(96px, 5.75rem)), 1fr));
+  gap: 12px 0;
+  padding: 14px 10px;
+}
+.app .wall-medal {
+  display: grid;
+  position: relative;
+  justify-items: center;
+  align-content: start;
+  gap: 12px;
+  color: inherit;
+  text-align: center;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 90px;
+  padding: 6px;
+  border-radius: var(--pr-radius-control);
+  font-size: var(--type-detail);
+  font-weight: 700;
+  line-height: 1.16;
+}
+.wall-medal .club-medal[data-want='true'] + span {
+  color: var(--muted);
+}
+.wall-medal[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--pr-c-lime);
+}
+.wall-faces button .avatar,
+.wall-medal .club-medal {
+  transition: transform var(--pr-time-quick) ease-out;
+}
+.app .wall-side {
+  position: sticky;
+  top: calc(70px + var(--pr-space-2));
+  min-width: 0;
+}
+.app .wall .wall-scroll {
+  max-height: max(20rem, calc(100dvh - 120px));
+  overflow: auto;
+  scroll-padding-block: 16px;
+}
+.app .medal-detail {
+  gap: 16px;
+  line-height: 1.35;
+  font-size: 1rem;
+  padding-top: 4px;
+}
+.app .medal-detail header {
+  text-align: center;
+  justify-items: center;
+  gap: 9px;
+  white-space: normal;
+}
+.app .medal-detail header .club-medal {
+  margin-bottom: 4px;
+}
+.app .medal-detail header h2 {
+  font-size: 2.75rem;
+  color: var(--fg);
+  text-transform: uppercase;
+}
+.medal-detail p {
+  margin: 0;
+  color: inherit;
+}
+.app .medal-detail small,
+.app .wall-note {
+  font-size: var(--type-detail);
+  color: var(--muted);
+  line-height: 1.4;
+}
+.medal-progress {
+  display: grid;
+  gap: 9px;
+}
+.app .medal-progress .night-number {
+  font-size: 2.6rem;
+}
+.app .medal-progress p {
+  color: var(--muted);
+}
+.wall-track {
+  height: 12px;
+  background: var(--panel);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.wall-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pr-c-lime);
+}
+.wall-owners {
+  padding-top: 16px;
+  border-top: 1px solid var(--edge);
+}
+.wall-rare {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--type-detail);
+  font-weight: 700;
+}
+.wall-rare > span {
+  display: flex;
+  gap: 3px;
+  --dot: var(--pr-c-medal-blue);
+}
+.wall-rare > span[data-count='4'] {
+  --dot: var(--pr-c-pink);
+}
+.wall-rare > span[data-count='3'] {
+  --dot: var(--pr-c-medal-gold);
+}
+.wall-rare > span[data-count='2'] {
+  --dot: var(--pr-c-mint);
+}
+.wall-rare i {
+  background: var(--edge);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.wall-rare i[data-on='true'] {
+  background: var(--dot);
+}
+.app .wall-legend {
+  gap: 12px;
+}
+.app .wall-sheet > header {
+  position: relative;
+  z-index: 1;
+  float: right;
+  justify-content: end;
+}
+.app .wall-sheet > header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 40px;
+  height: 4px;
+  border-radius: 10px;
+  transform: translateX(-50%);
+  background: var(--muted);
+}
+.app .wall-sheet > header h2 {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.app .wall-sheet .sheet-scroll {
+  margin-top: -40px;
+}
+.app .wall-sheet .club-medal {
+  max-width: 65vw;
+}
+@media (min-width: 768px) {
+  .wall-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 330px);
+  }
+  .app .wall .seg {
+    width: fit-content;
+  }
+  .app .wall .seg button {
+    flex: auto;
+    padding-inline: 12px;
+  }
+  .app .wall .wall-shelf {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(92px, 5.75rem)), 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .wall-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+  }
+}
+@media (hover: hover) {
+  .wall-faces button:hover .avatar,
+  .wall-medal:hover .club-medal {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+  .app .wall-medal:hover {
+    background-color: var(--panel);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .medal-detail header .club-medal {
+    animation: wall-pop var(--pr-time-settle) var(--pr-ease-spring) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-faces button:hover .avatar,
+  .wall-medal:hover .club-medal {
+    transform: none;
+  }
+}
+.app.reduced .wall-faces button:hover .avatar,
+.app.reduced .wall-medal:hover .club-medal {
+  transform: none;
+}
+@keyframes wall-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.82) rotate(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

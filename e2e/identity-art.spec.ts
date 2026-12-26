@@ -3,8 +3,9 @@ import { makeDemo } from '../shared/demo'
 
 test('the full wordmark responds to the header width and the chosen surface', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
-  await page.goto('/#create')
-  const area = page.locator('.setup-mast .brand')
+  await page.route('**/api/riot', (r) => r.fulfill({ json: { lobby: { operator: true, groups: [] } } }))
+  await page.goto('/#start')
+  const area = page.locator('.opening-top .brand')
   await expect(area).toBeVisible()
   const art = area.locator('img:visible')
   for (const theme of ['dark', 'light']) {
@@ -16,14 +17,25 @@ test('the full wordmark responds to the header width and the chosen surface', as
       return r.width / r.height
     })
     expect(ratio).toBeCloseTo(740.3 / 204, 1)
-    if (theme === 'dark') await page.getByRole('button', { name: 'Light mode', exact: true }).click()
+    if (theme === 'dark') {
+      await page.locator('[data-preferences]').click()
+      await page.getByRole('dialog').getByText('Day', { exact: true }).click()
+      await page.keyboard.press('Escape')
+    }
   }
   await page.setViewportSize({ width: 320, height: 760 })
-  await expect(art).toHaveAttribute('src', '/racket-on-light.svg')
+  // The opening keeps the supplied wordmark. Narrow utility headers
+  // switch to the racket when the navigation no longer fits.
+  await expect(art).toHaveAttribute('src', '/wordmark-line-on-light.svg')
+  await page.goto('/#install')
+  const compact = page.locator('.setup-mast .brand')
+  await expect(compact).toBeVisible()
+  await compact.evaluate((n) => (n.style.width = '94px'))
+  await expect(compact.locator('img:visible')).toHaveAttribute('src', '/racket-on-light.svg')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 })
 
-test('an exported scorecard uses the supplied two-line artwork', async ({ page }) => {
+test('an exported scorecard uses the supplied horizontal wordmark', async ({ page }) => {
   const match = makeDemo().group.games.find((g) => g.id.startsWith('demo-') && g.score)!
   await page.addInitScript(() => {
     const images: string[] = []
@@ -43,6 +55,6 @@ test('an exported scorecard uses the supplied two-line artwork', async ({ page }
   await page.getByRole('button', { name: 'Share result' }).click()
   await expect(page.locator('.card-art img')).toBeVisible()
   expect(await page.evaluate(() => Reflect.get(window, '__cardDraws'))).toContain(
-    'wordmark-stacked-on-dark.svg',
+    'wordmark-line-on-light.svg',
   )
 })

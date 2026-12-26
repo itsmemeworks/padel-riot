@@ -71,6 +71,19 @@ for (const singleInstall of [true, false]) {
           text: '*MATCH IN TEST CLUB*\n📅 2028-11-04 20:30 (90min)',
         })
         assert.equal(preview.value.preview.minutes, 90)
+        assert.deepEqual(
+          preview.value.highlights.map((mark: { field: string }) => mark.field),
+          ['venue', 'day', 'time', 'time'],
+        )
+        const next = await call(rt, 'mobile', device, {
+          op: 'preview',
+          group,
+          text: 'Friday 4 November 2028 at 20:30 (90min)\n✅ Clio (2.8)',
+        })
+        assert.equal(next.value.otherDay, '2028-11-03')
+        assert.equal(next.value.checkBooking, true)
+        assert.ok(!JSON.stringify(next.value).includes('Clio'))
+        assert.equal(next.value.highlights.at(-1).field, 'players')
         const range = await call(rt, 'mobile', device, {
           op: 'preview',
           group,
@@ -82,7 +95,10 @@ for (const singleInstall of [true, false]) {
           .token.value
         const web = client()
         const pending = await web.post({ op: 'join', group, name: 'Jay', token: invite })
-        const req = (await call(rt, p, device)).value.club.pending[0]
+        const account = (await call(rt, p, device)).value.club
+        const req = account.pending[0]
+        assert.ok(account.inviteUntil > rt.now!())
+        assert.ok(!JSON.stringify(account).includes(invite))
         assert.equal(req.code, pending.waiting?.code)
         assert.equal(
           (await call(rt, 'mobile', device, { op: 'decide', group, id: req.id, accept: true })).status,
@@ -93,6 +109,7 @@ for (const singleInstall of [true, false]) {
         const android = await call(rt, p, member, undefined, 'Android')
         assert.equal(android.value.club.nickname, 'Jay')
         assert.equal(android.value.club.admin, false)
+        assert.equal(android.value.club.inviteUntil, undefined)
         assert.equal(android.value.club.recoveryReminder, undefined)
         assert.equal(android.value.club.historyOpen, undefined)
         assert.ok(

@@ -1072,37 +1072,36 @@ body:has(.app.day) {
     box-shadow: none;
   }
 }
+.club-header:has(.demo-start) .head-tools {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.club-header .demo-start {
+  min-height: 44px;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 749px) {
+  .club-header:has(.demo-start) .squad-mark > span:last-child {
+    display: none;
+  }
+  .club-header:has(.demo-start) > .bounds {
+    flex-wrap: wrap;
+  }
+}
 .demo-bar .demo-back {
-  display: none;
-  flex: none;
-  white-space: nowrap;
+  display: inline-flex;
+  max-width: 100%;
   min-height: 44px;
   align-items: center;
   padding: var(--space-sm) var(--space-xs);
   font-weight: 700;
   color: var(--accent);
-}
-.demo-bar .demo-back.always {
-  display: flex;
-}
-.head-tools .demo-start {
-  flex: none;
-  white-space: nowrap;
-  text-decoration: none;
-}
-/* No room for the squad's name as well. Its badge stays. */
-@media (max-width: 374px) {
-  .club-header:has(.demo-start) .squad-mark > span:last-child {
-    display: none;
-  }
+  overflow-wrap: anywhere;
 }
 @media (max-width: 440px) {
-  .head-tools .demo-start {
-    padding-inline: var(--space-inline);
-  }
-  .demo-bar .demo-back {
-    display: flex;
-  }
   .demo-bar .sel {
     min-width: 0;
     flex: 1 1 auto;

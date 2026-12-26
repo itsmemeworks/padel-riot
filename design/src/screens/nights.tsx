@@ -2546,6 +2546,7 @@ export function When({
   w,
   set,
   court = true,
+  locked = false,
   from = 5,
   fixed,
   err,
@@ -2553,6 +2554,7 @@ export function When({
   w: W
   set: (w: W) => void
   court?: boolean
+  locked?: boolean
   from?: number
   fixed?: boolean
   err?: ReactNode
@@ -2652,6 +2654,7 @@ export function When({
       )}
     </Panel>
   )
+  if (locked) return where
   if (month)
     return (
       <div className="cols">
@@ -2852,6 +2855,7 @@ const ClosePoll = () => {
 function AskNew() {
   const { s } = useApp(),
     t = useT(),
+    [can, vote] = useState(false),
     [w, set] = useState<W>({ d: 10, time: '10:00', mins: 90, venue: 'Riverside Padel', court: '' })
   return (
     <Pg
@@ -2862,7 +2866,7 @@ function AskNew() {
       pre={<Preview w={w} ask />}
       title={t('Ask about one time')}
       dock={
-        <Btn size="lg" icon={Send} to="ask#yours">
+        <Btn size="lg" icon={Send} to={can ? 'ask#yours' : 'ask#sent'}>
           {t('Ask everyone')}
         </Btn>
       }
@@ -2873,6 +2877,7 @@ function AskNew() {
       </div>
       <When w={w} set={set} court={false} />
       <Rows>
+        <Row title={t('I can')} end={<Switch label={t('I can')} set={vote} />} />
         <Row
           icon={CalendarSearch}
           title={t('Not sure of the day?')}
@@ -2883,24 +2888,34 @@ function AskNew() {
     </Pg>
   )
 }
-function Ask({ is = 'open', over }: { is?: 'open' | 'four' | 'yours' | 'gone'; over?: ReactNode }) {
+function Ask({
+  is = 'open',
+  over,
+}: {
+  is?: 'open' | 'four' | 'yours' | 'sent' | 'gone'
+  over?: ReactNode
+}) {
   const { s } = useApp(),
     t = useT(),
     [v, set] = useState<'yes' | 'no' | undefined>(is === 'four' || is === 'yours' ? 'yes' : undefined),
+    mine = is === 'yours' || is === 'sent',
     room = s !== 'phone',
-    yes: Name[] =
-      is === 'yours'
+    yes: Name[] = mine
+      ? v === 'yes'
         ? ['maya']
-        : [
-            ...(v === 'yes' ? ['maya' as Name] : []),
-            'zoe',
-            'max',
-            ...(is === 'four' ? ['nico' as Name] : []),
-          ],
+        : []
+      : [
+          ...(v === 'yes' ? ['maya' as Name] : []),
+          'zoe',
+          'max',
+          ...(is === 'four' ? ['nico' as Name] : []),
+        ],
     four = yes.length > 3,
     gap = 4 - yes.length
   const people = [...yes, null, null, null].slice(0, 4) as (Name | null)[],
-    own = is === 'four' || is === 'yours'
+    own = is === 'four' || mine,
+    declined: Name[] = [...(mine ? [] : ['liv' as Name]), ...(v === 'no' ? [ME] : [])],
+    waiting = SQUAD.filter((w) => !yes.includes(w) && !declined.includes(w))
   if (is === 'gone')
     return (
       <Page back="matches" sky="page" nav={room} tab="matches" title={t('Sunday 10 January')}>
@@ -2934,22 +2949,17 @@ function Ask({ is = 'open', over }: { is?: 'open' | 'four' | 'yours' | 'gone'; o
   const rows = (
     <Group title={t('Who’s said what')} more={t('Nudge')} to="match/nudge">
       <Rows>
-        {[...yes, ...(is !== 'yours' ? ['liv' as Name] : [])].map((w) => (
+        {[...yes, ...declined].map((w) => (
           <Row
             key={w}
-            lead={<Coin who={w} size={36} mark={w === 'liv' ? 'no' : 'yes'} />}
+            lead={<Coin who={w} size={36} mark={declined.includes(w) ? 'no' : 'yes'} />}
             title={w === ME ? t('You') : n(w)}
-            note={w === 'liv' ? t('Can’t do Sunday') : w === 'zoe' ? t('Asked, so yes') : t('Free')}
+            note={declined.includes(w) ? t('Can’t do Sunday') : t('Free')}
           />
         ))}
         <Row
-          lead={
-            <Coins
-              who={SQUAD.filter((w) => !yes.includes(w) && (is === 'yours' || w !== 'liv')).slice(0, 3)}
-              size={30}
-            />
-          }
-          title={is === 'yours' ? t('The other seven') : t('Everyone else')}
+          lead={<Coins who={waiting.slice(0, 3)} size={30} />}
+          title={t('Everyone else')}
           note={t('Haven’t said')}
         />
       </Rows>
@@ -2978,6 +2988,9 @@ function Ask({ is = 'open', over }: { is?: 'open' | 'four' | 'yours' | 'gone'; o
             <Btn size="lg" icon={Share2} to="match/nudge">
               {t('Drop it in the group chat')}
             </Btn>
+            <Btn soft to="ask/book">
+              {t('We’ve booked it')}
+            </Btn>
             <Btn soft to="ask/close">
               {t('Close it')}
             </Btn>
@@ -2989,8 +3002,10 @@ function Ask({ is = 'open', over }: { is?: 'open' | 'four' | 'yours' | 'gone'; o
         <h1 className="scene">
           {four
             ? t('Four for Sunday. Get a court.')
-            : is === 'yours'
-              ? t('Asked. You make one.')
+            : mine
+              ? v === 'yes'
+                ? t('Asked. You make one.')
+                : t('Who’s free?')
               : t(gap === 2 ? 'Two can. Two to go.' : 'Three can. One to go.')}
         </h1>
         <p className="lead">
@@ -3000,11 +3015,9 @@ function Ask({ is = 'open', over }: { is?: 'open' | 'four' | 'yours' | 'gone'; o
       <div className={s === 'wide' ? 'cols wide-left' : 'col g16'}>
         <div className="col g16">
           <Court view={room ? 'corner' : 'side'} people={seats(people)} coin={2} motion="drop" />
-          {!own && (
-            <div style={{ maxWidth: 520 }}>
-              <YesNo value={v} set={set} yes="I can" no="I can’t" said="You can" saidNo="You can’t" />
-            </div>
-          )}
+          <div style={{ maxWidth: 520 }}>
+            <YesNo value={v} set={set} yes="I can" no="I can’t" said="You can" saidNo="You can’t" />
+          </div>
         </div>
         {rows}
       </div>
@@ -3337,9 +3350,7 @@ function AddMatch({ is = 'start' }: { is?: AddIs }) {
       <Rows>
         <Row
           title={t('Two courts')}
-          note={
-            two ? t('Needs eight of you, and there are eight') : t('For when all eight of you turn up')
-          }
+          note={t('You’ll need eight yeses to pick teams')}
           end={
             <Switch
               on={two}
@@ -3493,7 +3504,7 @@ function AddMatch({ is = 'start' }: { is?: AddIs }) {
           {link}
           <Row
             title={t('Two courts')}
-            note={t('For when all eight of you turn up')}
+            note={t('You’ll need eight yeses to pick teams')}
             end={<Switch label={t('Two courts')} set={() => go('match/new#two')} />}
           />
         </Rows>
@@ -3827,36 +3838,7 @@ function Edit({ is = 'edit', over }: { is?: 'edit' | 'moved' | 'locked' | 'clash
     }),
     moved = w.d !== 7 || w.time !== '19:00',
     room = s !== 'phone'
-  if (is === 'locked')
-    return (
-      <Page back="match" sky="page" nav={room} tab="matches" title={t('Change the booking')}>
-        <Empty
-          art={
-            <Court
-              view={room ? 'corner' : 'side'}
-              people={seats(['maya', 'finn', 'jay', 'zoe'])}
-              coin={2}
-              style={{ maxWidth: 620 }}
-            />
-          }
-          title={t('The four’s picked. The time’s fixed.')}
-          act={
-            <div className="col g8" style={{ maxWidth: 420 }}>
-              <Btn size="lg" to="match/chat">
-                {t('Tell the others')}
-              </Btn>
-              <Btn soft to="match/new">
-                {t('Add the new booking')}
-              </Btn>
-            </div>
-          }
-        >
-          {t(
-            'Once four are picked a match can’t move. If the club’s changed the time, add that as a new booking.',
-          )}
-        </Empty>
-      </Page>
-    )
+  const locked = is === 'locked'
   return (
     <Pg
       back="match"
@@ -3867,14 +3849,18 @@ function Edit({ is = 'edit', over }: { is?: 'edit' | 'moved' | 'locked' | 'clash
       title={t('Change the booking')}
       over={over}
       dock={
-        <Btn size="lg" notReady={!moved || is === 'clash'} to="match">
+        <Btn size="lg" notReady={is === 'clash'} to="match">
           {moved ? t('Move it and ask again') : t('Save')}
         </Btn>
       }
     >
       <div className="stage">
         <h1 className="scene">
-          {moved ? t('Move it to {0}?', t(dayOf(w.d)[2])) : t('What’s changed?')}
+          {locked
+            ? t('The four’s picked. The time’s fixed.')
+            : moved
+              ? t('Move it to {0}?', t(dayOf(w.d)[2]))
+              : t('What’s changed?')}
         </h1>
         <p className="lead">{t('Now: Thursday 7 January, 19:00, Court 2.')}</p>
       </div>
@@ -3898,7 +3884,13 @@ function Edit({ is = 'edit', over }: { is?: 'edit' | 'moved' | 'locked' | 'clash
           </Panel>
         )
       )}
-      <When w={w} set={set} from={5} />
+      {locked && (
+        <Note icon={Link2}>{t('Change the place, court or link. Everyone’s replies stay.')}</Note>
+      )}
+      <When w={w} set={set} from={5} locked={locked} />
+      <Panel>
+        <Field icon={Link2} label={t('Playtomic link')} ph="https://…" />
+      </Panel>
       <div>
         <Text bad to="match/cancel">
           {t('Cancel this match')}
@@ -3969,7 +3961,7 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
               ? t('Cup night’s moved.')
               : is === 'friendly'
                 ? t('A friendly. You in?')
-                : t('A Cup night. You in?')
+                : t('The court’s booked. You in?')
           }
         />
       }
@@ -3984,7 +3976,7 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
             ? t('Move it, keep the teams')
             : is === 'friendly'
               ? t('Play it as a friendly')
-              : t('Add the Cup night')}
+              : t('Add a Cup night')}
         </Btn>
       }
     >
@@ -4001,13 +3993,16 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
             ? t('A Cup night keeps its draw when it moves. Everyone gets told.')
             : is === 'friendly'
               ? t(
-                  'Everybody plays four Cup matches. With this line-up Maya would play five and Max wouldn’t get to four.',
+                  'Everyone gets {0} Cup matches. With these replies, you can’t all play the same number.',
+                  4,
                 )
-              : t('Everybody plays four. The draw makes sure of it, so just add the court.')}
+              : t('It counts towards the Cup when the four are picked.')}
         </p>
       </div>
       <Panel gap={10}>
-        <b className="small q">{t('How many of their four each of you has played')}</b>
+        <b className="small q">
+          {t('Cup matches out of {0}. Solid dots are played, rings are booked.', 4)}
+        </b>
         <div
           style={{
             display: 'grid',
@@ -4019,7 +4014,12 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
             <span key={q} className="col" style={{ alignItems: 'center', gap: 6 }}>
               <Coin who={q} size={40} />
               <b className="small">{n(q)}</b>
-              <span className="row" style={{ gap: 3 }} role="img" aria-label={t('{0} left', k)}>
+              <span
+                className="row"
+                style={{ gap: 3 }}
+                role="img"
+                aria-label={t('{0} played, {1} booked, {2} left', 4 - k, 0, k)}
+              >
                 {[0, 1, 2, 3].map((i) => (
                   <i
                     key={i}
@@ -4028,7 +4028,7 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
                       height: 11,
                       borderRadius: '50%',
                       background: i < 4 - k ? 'var(--lime)' : 'none',
-                      boxShadow: i < 4 - k ? undefined : 'inset 0 0 0 2px var(--edge)',
+                      boxShadow: i < 4 - k ? undefined : 'inset 0 0 0 6px var(--edge)',
                     }}
                   />
                 ))}
@@ -4041,9 +4041,9 @@ function CupNight({ is = 'new' }: { is?: 'new' | 'move' | 'friendly' }) {
         <Rows>
           <Row
             icon={Shuffle}
-            title={t('Pick a different four')}
-            note={t('Max, Jay, Liv and Nico have the most left to play')}
-            to="draw/rest"
+            title={t('Check who’s in')}
+            note={t('Only players can change their own replies.')}
+            to="match"
           />
         </Rows>
       ) : (
@@ -4976,9 +4976,8 @@ function Import({
         <div className="stage">
           <h1 className="scene">{t('Six more for the record.')}</h1>
           <p className="lead">
-            {t(
-              '102 matches now, back to 10 January 2026. Past Cups and whose turn it is to rest haven’t changed.',
-            )}
+            {t('{0} matches now, back to {1}.', 102, '10 January 2026')}{' '}
+            {t('Past Cups stay as they were. The rest order may change.')}
           </p>
         </div>
         <Panel style={{ maxWidth: 720 }}>
@@ -5528,7 +5527,7 @@ export default {
       render: () => <AskNew />,
       why: 'The question you’re about to send is the headline, and it changes as you pick.',
       build: {
-        all: 'One future time, no court. It closes itself at the start time. Counts towards the eight open polls.',
+        all: 'One future time, no court. I can is off to start. If chosen, send a separate yes after creating the question. If the reply fails, keep the question and offer to retry just the reply. It closes itself at the start time. Counts towards the eight open polls.',
         web: 'ask route in Booking.tsx.',
       },
     },
@@ -5538,11 +5537,17 @@ export default {
       section: 'Nights',
       kind: 'page',
       status: 'changed',
-      states: st({ open: 'Zoe’s asking', four: 'Four can', yours: 'You asked', gone: 'It passed' }),
+      states: st({
+        open: 'Zoe’s asking',
+        four: 'Four can',
+        yours: 'You asked and can play',
+        sent: 'Asked without a reply',
+        gone: 'It passed',
+      }),
       render: (p) => <Ask {...p} />,
       why: 'The people who can are standing on the court, and the gaps are the point. Same picture as a real match, so it’s obvious what’s missing.',
       build: {
-        all: 'Yes or no, changeable until the start. Show who hasn’t said separately from who can’t. At four, the author and organiser get We’ve booked it. Reaching four does not lock or book anything.',
+        all: 'Yes or no, changeable until the start. Show who hasn’t said separately from who can’t. Only explicit replies count, including the author’s. The author and organiser can add a real booking with any number of replies. At four, We’ve booked it becomes the main action. Reaching four does not lock or book anything.',
         web: 'Availability.tsx.',
       },
       motion: ['Drop in'],
@@ -5592,7 +5597,7 @@ export default {
       render: (p) => <AddMatch {...p} />,
       why: 'Paste is the big button, not a folded panel. The words it understood light up, and each one lands on the ticket in the same colour, so checking takes a second. Two presses when the message is a good one.',
       build: {
-        all: 'Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. Two courts need eight active players, two different names, and are friendlies.',
+        all: 'Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. At the same time and club, explain how to give each court a different name. If the first booking has no court, name that one first. A squad with room for eight can add two differently named courts early. Eight yeses are needed to pick teams. Friendlies only.',
         web: 'Booking.tsx. Cmd or Ctrl V anywhere on the page fills it. Firefox without clipboard access gets a focused text box.',
       },
       motion: ['Ticket lands'],
@@ -5650,12 +5655,12 @@ export default {
         edit: 'Open',
         moved: 'A new time',
         clash: 'Court’s taken',
-        locked: 'Too late to move',
+        locked: 'Fixed time, editable details',
       }),
       render: (p) => <Edit {...p} />,
       why: 'Moving a match wipes everyone’s replies. That used to be a surprise. Now you see the faces and the number before you press.',
       build: {
-        all: 'Organiser or whoever added it, before the start and before the four are picked. Only a change of time clears replies: a new court or link keeps them, so the warning goes away.',
+        all: 'Organiser or booker before the start. Locking the four fixes the start, but place, court and link can still change on a single booking. Only moving the start clears replies. A Cup move stays with the organiser and keeps its draw.',
         web: 'Booking.tsx in edit mode.',
       },
     },
@@ -5682,7 +5687,7 @@ export default {
       render: (p) => <CupNight {...p} />,
       why: 'Shows how many of their four each person has played, so the organiser can see why a line-up counts or doesn’t.',
       build: {
-        all: 'Organiser only. Moving a Cup night keeps its draw. If the four would break the equal count, offer friendly or a different four.',
+        all: 'The organiser sees the shortcut. Book as usual on one court. It counts only when an eligible four is picked for the Cup. The organiser, booker or anyone who is in can do that. Only the organiser can move a Cup night. Moving it keeps its draw. Show confirmed appearances separately from places held by a draw. If a fair four is impossible, offer a friendly or a return to match replies. Only the player can change their own reply.',
         web: 'CupDecisions.tsx and Booking.tsx.',
       },
     },
@@ -5733,7 +5738,7 @@ export default {
       render: (p) => <Import {...p} />,
       why: 'Problems are fixed on the row they’re on. Before, one bad score meant editing the text and starting again.',
       build: {
-        all: 'Up to 100 rows. Nothing is saved until the last button. A repeat is skipped and shown. Coverage is a count, never names.',
+        all: 'Up to 100 rows. Nothing is saved until the last button. A repeat is skipped and shown. Imports can affect the rest order, never past Cups. Show a coverage count only where supplied, never expose individual passes.',
         web: 'HistoryPage in Booking.tsx, with shared/csv.ts. New: return every row error at once with its row number, and offer the closest nickname.',
       },
     },
@@ -5992,7 +5997,7 @@ export default {
           when: 'The four’s already picked',
           screen: 'match/edit',
           state: 'locked',
-          then: 'Explains why, and offers a new booking',
+          then: 'Locks the time and keeps all replies while the place, court or link changes',
         },
         {
           when: 'It’s off altogether',
@@ -6010,7 +6015,7 @@ export default {
         {
           screen: 'nights/cup',
           state: 'new',
-          does: 'Sees who has most left to play, then adds the court',
+          does: 'Checks who has places left and adds the court. It counts when the four are picked.',
         },
         { screen: 'match/new', state: 'saved', does: 'Everyone’s asked' },
       ],
@@ -6025,7 +6030,7 @@ export default {
           when: 'The four would play too many',
           screen: 'nights/cup',
           state: 'friendly',
-          then: 'Play a friendly, or pick again',
+          then: 'Play a friendly or check who’s in. Players change their own replies',
         },
       ],
     },

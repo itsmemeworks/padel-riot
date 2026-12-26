@@ -49,41 +49,38 @@ it('a member in a two-player squad can follow a Cup and inspect the organiser wi
   const s = await localSquad(page, 2, 1)
   try {
     await page.goto(s.home + '/cups')
-    const preview = page.locator('.cup-preview:visible')
-    const owner = page.locator('.cup-official:visible')
-    await expect(owner).toContainText('2 more players needed')
-    await expect(owner.locator('.admin-mark')).toBeVisible()
-    await expect(owner.locator('.person-link')).toContainText('Liv')
+    await page.getByRole('button', { name: 'Play a pretend Cup' }).click()
+    const preview = page.locator('.pretend-season:visible')
+    const button = (name: string) => preview.getByRole('button', { name, exact: true })
+    await expect(preview.getByText('Pretend', { exact: true })).toBeVisible()
     await expect(preview.locator('tbody tr')).toHaveCount(4)
-    await expect(preview.locator('tbody .cup-space')).toHaveCount(2)
+    await expect(preview.locator('tbody .league-guest')).toHaveCount(2)
     await expect(preview.locator('tbody .person-link')).toHaveCount(2)
     await expect(preview.locator('tbody .admin-mark')).toHaveCount(1)
-    await expect(page.getByRole('button', { name: /Start (Mini|Full) Cup|Invite players/ })).toHaveCount(
-      0,
-    )
-    await preview.getByRole('button', { name: 'Next match' }).click()
-    await expect(preview).toContainText('Match 3 of 4')
-    await expect(preview.locator('td small')).toHaveText(['+1', '+1', '+1', '+1'])
-    await preview.getByRole('button', { name: 'Previous' }).click()
-    await preview.getByRole('button', { name: 'Full Cup' }).click()
-    await expect(preview).toContainText('Match 2 of 12')
-    await preview.getByRole('button', { name: 'Final table' }).click()
-    await expect(preview.locator('.cup-celebration')).toContainText('wins the Cup!')
-    await expect(preview.locator('tbody td:nth-child(3)')).toHaveText(Array(4).fill('12'))
+    await expect(
+      page.getByRole('button', { name: /Start a (Mini|Full) Cup|Invite players/ }),
+    ).toHaveCount(0)
+    await button('Play match 3').click()
+    await expect(preview.locator('[data-result=D]')).toHaveCount(4)
+    await button('Back one').click()
+    await button('Full, 12 matches').click()
+    await expect(button('Play match 3')).toBeVisible()
+    await button('Skip to the end').click()
+    await expect(preview.locator('h1')).toContainText('takes it')
+    await expect(preview.locator('tbody .season-p')).toHaveText(Array(4).fill('12'))
     for (const link of [
-      owner.locator('.person-link'),
-      preview.locator('.cup-score .person-link').first(),
+      preview.locator('.season-lineup-score .person-link').first(),
       preview.locator('tbody .person-link').first(),
-      preview.locator('.cup-celebration .person-link'),
+      preview.locator('tbody .person-link').filter({ hasText: 'Liv' }),
     ]) {
       await link.click()
       await expect(page).toHaveURL(/\/player\//)
-      await expect(page.locator('.player-title')).toBeVisible()
-      await page.getByRole('button', { name: 'Back', exact: true }).click()
-      await expect(preview).toContainText('Match 12 of 12')
+      await expect(page.locator('main h1:visible').first()).toBeVisible()
+      await page.getByRole('button', { name: 'Back', exact: true }).first().click()
+      await expect(preview.locator('h1')).toContainText('takes it')
     }
-    await preview.getByRole('button', { name: 'Replay' }).click()
-    await expect(preview).toContainText('Match 1 of 12')
+    await button('Again').click()
+    await expect(button('Play match 1')).toBeVisible()
     await expect(page.locator('button button')).toHaveCount(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       page.viewportSize()!.width,
@@ -100,31 +97,25 @@ it('an organiser gets the right next action before and after four players join',
     const s = await localSquad(page, count, 0)
     try {
       await page.goto(s.home + '/cups')
-      const official = page.locator('.cup-official:visible')
-      await expect(official).toContainText('Organiser · You')
-      const start = page.getByRole('button', { name: 'Start Mini Cup' })
+      const start = page.getByRole('button', { name: 'Start a Cup', exact: true })
       if (count < 4) {
         await expect(start).toHaveCount(0)
-        await expect(official).toContainText(
-          count === 1 ? '3 more players needed' : '1 more player needed',
-        )
-        await official.getByRole('button', { name: 'Invite players' }).click()
-        await expect(page).toHaveURL(/\/invite$/)
+        await page.getByRole('button', { name: /Invite (one|3) more/ }).click()
+        await expect(page).toHaveURL(count === 1 ? /\/first\/send$/ : /\/invite$/)
       } else {
-        await page.getByLabel('Cup name').fill('Club Open')
-        await page.locator('.cup-preview .seg button').last().click()
-        await page.locator('.cup-preview tbody .person-link').first().click()
-        await page.getByRole('button', { name: 'Back', exact: true }).click()
-        await expect(page.getByLabel('Cup name')).toHaveValue('Club Open')
-        await expect(start).toBeEnabled()
-        expect(s.writes).toEqual([])
         await start.click()
-        await expect(page.locator('.cup-banner')).toContainText('Club Open')
-        await expect(page.locator('.cup-preview')).toHaveCount(0)
-        await expect(page.locator('.cup-banner')).toContainText('0 of 4 matches')
-        await expect(official.locator('.admin-mark')).toHaveCount(1)
-        await expect(page.locator('.cup-board .admin-mark')).toHaveCount(1)
-        await expect(page.locator('.cup-page button.rank-row')).toHaveCount(4)
+        await page.getByLabel('Call it something').fill('Club Open')
+        await page.locator('.season-people .person-link').first().click()
+        await page.getByRole('button', { name: 'Back', exact: true }).first().click()
+        await expect(page.getByLabel('Call it something')).toHaveValue('Club Open')
+        await page.getByRole('button', { name: 'Start a Mini Cup' }).click()
+        expect(s.writes).toEqual([])
+        await page.getByRole('button', { name: 'Start it and tell everyone' }).click()
+        await expect(page.locator('main')).toContainText('Club Open')
+        await expect(page.locator('.pretend-season')).toHaveCount(0)
+        await expect(page.locator('.season-board')).toContainText('0 of 4 played')
+        await expect(page.locator('.season-board .admin-mark')).toHaveCount(1)
+        await expect(page.locator('.season-board tbody tr')).toHaveCount(4)
         expect((await s.snapshot()).cups).toHaveLength(1)
       }
     } finally {
@@ -138,12 +129,12 @@ test('the demo Cup fits small phones in every language and respects reduced moti
 }) => {
   await page.setViewportSize({ width: 320, height: 800 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/#demo/cups')
-  const preview = page.locator('.cup-preview')
+  await page.goto('/#demo/cups/preview')
+  const preview = page.locator('.pretend-season')
   await expect(preview).toBeVisible()
-  await preview.getByRole('button', { name: 'Full Cup', exact: true }).click()
-  await preview.getByRole('button', { name: 'Final table' }).click()
-  await expect(preview.locator('.cup-celebration')).toBeVisible()
+  await preview.getByRole('button', { name: /Full, / }).click()
+  await preview.getByRole('button', { name: 'Skip to the end' }).click()
+  await expect(preview.locator('h1')).toContainText('takes it')
   for (const lang of Object.keys(languages)) {
     await page.locator('.language-control select').first().selectOption(lang)
     await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang + '(-|$)', 'i'))
@@ -151,13 +142,16 @@ test('the demo Cup fits small phones in every language and respects reduced moti
       await document.fonts.ready
       return [
         ...document.querySelectorAll(
-          'html,.demo-bar,.cup-preview,.cup-actions,.cup-preview-head,.cup-official,.cup-score,.cup-chart,.cup-page .card button',
+          'html,.demo-bar,.season-flow,.season-lineup-score,.season-board,.season-buttons,.season-foot,.season-results,.season-board .season-who,.season-options',
         ),
       ]
         .filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 2)
         .map((e) => e.className)
     })
     expect(issue, lang).toEqual([])
-    await expect(page.locator('.cup-preview .burst')).toHaveCount(0)
+    await expect(preview.locator('.burst')).toHaveCount(0)
+    expect(
+      await preview.locator('tbody').evaluate((el) => el.getAnimations({ subtree: true }).length),
+    ).toBe(0)
   }
 })

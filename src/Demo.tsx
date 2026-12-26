@@ -52,6 +52,7 @@ export function Demo({ path }: { path: string }) {
     save(next)
     return {
       game: result.game,
+      ...(action.data.type === 'ask' ? { board: next } : {}),
       windowId: result.windowId,
       drawId: result.draw?.id,
       importBatch: result.importBatch,

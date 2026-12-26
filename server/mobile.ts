@@ -1,3 +1,4 @@
+import { operations } from '../shared/run-club.js'
 import { lostMatch } from '../shared/excuses.js'
 import { playerRGB } from '../shared/avatars.js'
 import { catchUp, finishStats } from '../shared/finish.js'
@@ -11,9 +12,11 @@ import {
   active,
   available,
   confirmed,
+  due,
   hasFour,
   history,
   name,
+  fullName,
   names,
   pretty,
   responded,
@@ -23,12 +26,21 @@ import {
 import { version, protocol } from '../shared/release.js'
 import { nextChange } from '../shared/clock.js'
 import { boardFor, change, round } from '../shared/play.js'
-import { rotation, currentCup, cupLength, needsLineup } from '../shared/rotation.js'
+import { pairEvidence } from '../shared/draw-options.js'
+import {
+  lineup,
+  pairs as pairChoices,
+  verifyRecords,
+  rotation,
+  currentCup,
+  cupLength,
+  needsLineup,
+} from '../shared/rotation.js'
 import { leaderboard, duos } from '../shared/stats.js'
 import type { Reply } from '../shared/protocol.js'
 import { openWindows, windowResults, pollRange } from '../shared/windows.js'
 import { openPolls, rematch } from '../shared/schedule.js'
-import { canSwap, closes, pendingSwap, reserveTurn } from '../shared/standby.js'
+import { benchWatch, canSwap, closes, departure, pendingSwap, reserveTurn } from '../shared/standby.js'
 import { localTime } from '../shared/time.js'
 import { resultMoment } from '../shared/moments.js'
 import { smallFrame } from '../shared/identity.js'
@@ -81,6 +93,13 @@ export async function localAPI(req: Request, rt: Runtime): Promise<Response> {
   return respond({ error: 'Use GET.' }, 405)
 }
 
+// Report verification for the open match only. Missing evidence is not a failed check.
+export async function checkPickChain(board: Board) {
+  const match = board.group.games.find((g) => g.id === board.detail && !g.cancelled)
+  if (!match?.records.length || board.group.id === 'sample') return
+  return !!board.group.publicKey && (await verifyRecords(match.records, board.group.publicKey))
+}
+
 export function view(
   board: Board,
   page = 0,
@@ -95,6 +114,7 @@ export function view(
   const cue = (r: NonNullable<Board['latestDraw']>) => ({
     id: r.id,
     game: r.game,
+    actor: r.actor,
     kind: r.kind,
     by: who(r.actor),
     at: r.at,
@@ -102,6 +122,7 @@ export function view(
     four: r.four,
     queue: r.queue,
     eligible: r.eligible,
+    companion: r.companion,
     mixRound: r.mix ? (r.mix.serial % 14) + 1 : undefined,
     basis: r.basis,
   })
@@ -149,8 +170,40 @@ export function view(
       if (day !== localTime(now, m.timeZone).day) return day
     }
     const pendingSub = pendingSwap(m, now)
+    // Hints, never a reservation. The write still checks the current roster, permissions and Cup.
+    let turnGuide, pairGuide
+    if (m === focus && !scored && rich) {
+      const ready = available(g, m)
+      if (!m.slots.length && ready.length >= (m.secondCourt ? 8 : 4)) {
+        const friendly = lineup(g, m, false, true, now)
+        const pick = m.secondCourt ? friendly : lineup(g, m, false, false, now)
+        turnGuide = {
+          runs: rotation(g, m.starts)
+            .filter((x) => ready.includes(x.id))
+            .map(({ id, run }) => ({ id, run })),
+          order: [...pick.four, ...pick.queue],
+          friendly: [...friendly.four, ...friendly.queue],
+          cup: pick.cup,
+          reason: pick.reason,
+        }
+      }
+      if (hasFour(m) && !m.paired) {
+        const { chosen, options, sample } = pairEvidence(
+          pairChoices(m.slots),
+          done.filter((x) => x.starts < Math.min(m.starts, now)),
+        )
+        pairGuide = {
+          chosen: { four: chosen.four, basis: chosen.basis },
+          options: options.map(({ four, repeats }) => ({ four, repeats })),
+          sample,
+        }
+      }
+    }
     return {
       id: m.id,
+      booker: m.by,
+      turnGuide,
+      pairGuide,
       secondCourt: m.secondCourt,
       related: m.session?.other,
       otherLabel: m.session?.label,
@@ -203,8 +256,15 @@ export function view(
       paired: m.paired,
       slots: m.slots,
       waiting: m.waiting,
+      departure: rich
+        ? departure(m, me, now, m.session ? open.find((x) => x.id === m.session!.other) : undefined)
+        : undefined,
+      benchWatch:
+        rich && (m === focus || g.id === 'sample')
+          ? benchWatch(m, now, me, admin, g.settings.timeZone)
+          : undefined,
       standby:
-        !scored && reserve && now < closes(m) && m.waiting.includes(me)
+        !scored && !played && reserve && now < closes(m) && m.waiting.includes(me)
           ? {
               willing: reserve.willing.includes(me),
               missed: !!reserve.passed?.includes(me),
@@ -231,17 +291,52 @@ export function view(
         available(g, m).length >= (m.secondCourt ? 8 : 4) &&
         (canPick || m.answers[me] === true),
       canPair: !scored && hasFour(m) && !m.paired && (canPick || played),
+      // A reserve who joined after the draw is not taking a rotation turn.
+      // No other player's turn status or hidden calls go over the wire.
+      onBench: rich && m.paired && !accepted ? m.rested.includes(me) : undefined,
       canPredict: !scored && hasFour(m) && m.paired && m.starts > now,
       prediction: m.predictions[me]?.sets,
       calls:
-        m === focus && m.paired && !m.cancelled && !accepted
-          ? (m.picked ?? Object.keys(m.predictions)).map((id) => ({ id, sets: m.predictions[id]?.sets }))
+        (m === focus || (rich && g.id === 'sample')) && m.paired && !m.cancelled && !accepted
+          ? (m.picked ?? Object.keys(m.predictions)).map((id) => ({
+              id,
+              sets: m.starts <= now || id === me ? m.predictions[id]?.sets : undefined,
+            }))
           : undefined,
       runs: form?.byGame.get(m.id),
       series: m === focus || g.id === 'sample' ? seriesFor(m, done, now) : undefined,
       recap: m === focus || g.id === 'sample' ? recap(m, done, g.players, now) : undefined,
       canScore: !scored && hasFour(m) && played && m.paired && m.starts <= now,
       canReview: scored && !accepted && played && !!m.review,
+      // Per-match votes are already visible on the web. Select the fields
+      // explicitly so private reveal bookkeeping never enters the projection.
+      scoreCheck:
+        rich && m === focus && scored && m.review
+          ? {
+              by: m.review.by,
+              at: m.review.at,
+              approved: m.review.approved,
+              due: accepted || m.review.change ? undefined : due(m),
+              change: m.review.change
+                ? {
+                    by: m.review.change.by,
+                    at: m.review.change.at,
+                    approved: m.review.change.approved,
+                    score: m.review.change.score,
+                  }
+                : undefined,
+              acceptedAt: m.review.acceptedAt,
+              settledByOrganiser: m.review.settledByOrganiser,
+              ruling: m.review.ruling,
+            }
+          : undefined,
+      // A replay is personal and read-only. Project one requested, confirmed
+      // fixture, without marking it seen or adding every player's story to history.
+      resultReplay:
+        rich && m === focus && !m.imported && accepted && m.review && played && hasFour(m)
+          ? { id: m.id, round: m.review.at, more: 0, ...finishStats(g, m, me, now) }
+          : undefined,
+      historical: rich && m === focus && m.imported ? true : undefined,
       round: round(m),
       score: m.score ? scoreLine(m.score) : '',
       rematch: accepted ? rematch(m, now).day : undefined,
@@ -265,6 +360,9 @@ export function view(
       })),
       lastSeen: m.seen?.[me],
       messageCount: m.messageCount ?? m.messages?.length ?? 0,
+      // m comes from the viewer's filtered board. Old apps still consume
+      // reactions and reaction. Only an open fixture needs the list of voters.
+      reactionBy: rich && (m === focus || g.id === 'sample') ? m.reactions : undefined,
       reactions: Object.values(m.reactions),
       reaction: m.reactions[me],
       draws: m.records.map(cue),
@@ -293,12 +391,21 @@ export function view(
     formWatch: form?.home,
     goal: goals ? nextTarget(goals, pin) : undefined,
     unlocks: goals?.filter((b) => b.earned).map(({ key, art, title }) => ({ key, art, title })),
+    // Only the position and status the squad can see, in the same order as
+    // the web app. Keep the older run field as-is for clients using it on Home.
+    restOrder: rich
+      ? rotation(g, open.find((m) => !m.slots.length && m.starts > now)?.starts).map(
+          ({ id, run, last }) => ({ id, run, rested: !!last }),
+        )
+      : undefined,
     resultSearch: rich ? 1 : undefined,
     results: rich && withResults ? resultIndex(g, now) : undefined,
     season: rich && stats ? season(board, stats.badges) : undefined,
     name: g.name,
     me,
-    nickname: who(me),
+    nickname: fullName(g, me),
+    courtName: people.find((p) => p.id === me)?.courtName,
+    confirmCourtName: people.find((p) => p.id === me)?.confirmCourtName,
     wake: nextChange(g, now),
     admin: g.owner === me,
     owner: g.owner,
@@ -306,10 +413,13 @@ export function view(
     revision,
     capacity: g.settings.capacity,
     hasBackup: board.hasBackup,
+    // Same expiry as the web organiser. No link, name or secret in a club refresh.
+    inviteUntil: g.owner === me ? (board.inviteUntil ?? 0) : undefined,
     recoveryReminder: g.owner === me ? board.recoveryReminder : undefined,
     reconnectUntil:
       rich && g.owner === me && g.id !== 'sample' ? (board.reconnectUntil ?? {}) : undefined,
     historyOpen: g.owner === me ? g.settings.history : undefined,
+    operations: rich && g.owner === me ? operations(g, now, pending) : undefined,
     host: board.host,
     space: board.space,
     archiveBudget: board.archiveBudget,
@@ -321,6 +431,7 @@ export function view(
       return { ...p, slots, unavailable, pending }
     }),
     usageSharing: board.usageSharing,
+    freeThrough: board.freeThrough,
     passes: board.passes,
     timeZone: g.settings.timeZone ?? 'Europe/London',
     venue: g.settings.venue,
@@ -368,7 +479,8 @@ export function view(
         i,
       ) => ({
         id,
-        name: who(id),
+        name: fullName(g, id),
+        courtName: people.find((p) => p.id === id)?.courtName,
         photo: photos.get(id),
         blocked: people.find((p) => p.id === me)?.blocked?.includes(id) ?? false,
         limited: people.find((p) => p.id === id)?.limited,
@@ -403,7 +515,7 @@ export function view(
       total,
       rate,
     })),
-    notices: g.notices.slice(0, 30).map((n) => ({
+    notices: g.notices.slice(0, rich ? 90 : 30).map((n) => ({
       id: n.id,
       at: n.at,
       game: n.game,
@@ -500,6 +612,8 @@ export function nativeRequest(req: Request, rt: Runtime) {
   if (req.method === 'POST') {
     if (req.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return
     headers.set('content-type', 'application/json')
+    const condition = req.headers.get('If-Match')
+    if (condition !== null) headers.set('If-Match', condition)
   }
   return headers
 }
@@ -547,10 +661,12 @@ export async function mobile(req: Request, rt: Runtime) {
   const page = Math.max(0, Math.min(999, parseInt(url.searchParams.get('page') ?? '0', 10) || 0))
   return handle(new Request(u, { headers, signal: req.signal }), {
     ...rt,
-    renderNative: (board) =>
+    renderNative: async (board) =>
       respond({
         club: {
           nativeAlerts: !!rt.alerts?.available(platform),
+          checkedPick: board.detail,
+          checkedPicks: url.searchParams.get('lens') === '1' ? await checkPickChain(board) : undefined,
           ...view(
             board,
             page,

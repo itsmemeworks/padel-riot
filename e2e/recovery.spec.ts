@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { sandboxClipboard, privateCopy, clipboard, backup } from './entry'
 test('Organiser setup, private recovery, replaced session, fresh login, review and data deletion', async ({
   browser,
   page,
@@ -10,28 +11,29 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
   const plan = (p: Page) => p.locator('.host-terms')
   const tokenPattern = /#recover\/[\w-]{36}\/[\w-]{43}$/
   const pick = (p: Page, key: string) => p.getByRole('button', { name: key, exact: true })
-  const next = async () => page.locator('form.setup-fields .setup-actions .primary').click()
+  const next = async () => pick(page, 'Start the squad').click()
   const other = await browser.newContext({ baseURL, locale: 'en-GB' })
   const signed = await other.newPage()
   signed.setDefaultTimeout(12000)
   if (page.viewportSize()) await signed.setViewportSize(page.viewportSize()!)
-  for (const p of [page, signed])
-    await p.addInitScript(() => {
-      // Use the explicit paste fallback so private test data never enters the OS clipboard.
-      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
-    })
+  for (const p of [page, signed]) await sandboxClipboard(p)
   const saveLink = async (p: Page) => {
-    await pick(p, 'Copy recovery link').click()
-    return p.getByLabel('Text to share').inputValue()
+    await privateCopy(p).click()
+    const url = await clipboard(p)
+    await pick(p, 'I’ve saved it').click()
+    await pick(p, 'Done').click()
+    return url
   }
   try {
     await page.goto('/#create')
     await page.getByLabel('Squad name').fill(name)
-    await page.getByLabel('Your nickname').fill('Mina')
-    if (hosted) await expect(plan(page)).toContainText('First month free. No automatic charges.')
+    await page.locator('.two-names input').first().fill('Mina')
+    if (hosted) await expect(page.locator('.door-note')).toContainText('£1.49')
     else await expect(reports(page)).toHaveCount(0)
     await next()
-    await expect(page.getByText('Squad created', { exact: true })).toBeVisible()
+    await expect(page).toHaveURL(/first\/mates$/)
+    await page.goto('/#s/' + new URL(page.url()).hash.split('/')[1] + '/kickoff')
+    await backup(page).click()
     const recovery = await saveLink(page)
     expect(tokenPattern.test(recovery)).toBeTruthy()
     const id = recovery.split('#recover/')[1].split('/')[0]
@@ -51,7 +53,8 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
     ).not.toContain(recovery.split('/').pop())
     const button = signed.locator('form button.primary').first()
     await button.click()
-    await expect(signed.getByRole('heading', { name: 'Save your private link.' })).toBeVisible()
+    await expect(signed.getByRole('heading', { name: /Welcome back/i })).toBeVisible()
+    await pick(signed, 'Save my new link').click()
     const nextLink = await saveLink(signed)
     expect(tokenPattern.test(nextLink) && nextLink !== recovery).toBeTruthy()
     expect((await old.get(baseURL + '/api/riot?group=' + id)).status()).toBe(403)
@@ -63,15 +66,18 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
     const owner = await (await other.request.get(baseURL + '/api/riot?group=' + id)).json()
     expect(owner.board.group.owner).toBe(owner.board.me)
     await expect(signed.getByText('Squad created', { exact: true })).toHaveCount(0)
-    await pick(signed, 'Continue').click()
+    // Finishing the private save now returns directly to the squad.
     await expect(pick(signed, 'Squad')).toBeVisible()
     await signed.reload()
     await pick(signed, 'Squad').click()
     await pick(signed, 'Organiser panel').click()
     if (hosted) {
-      await expect(plan(signed)).toContainText('£1.49')
+      await expect(signed.locator('[data-admin=hosting], [data-admin=storage]')).toHaveCount(0)
+      await signed.goto('/#s/' + id + '/account/pass')
+      await expect(signed.locator('.pass-page')).toContainText('£1.49')
       await expect(reports(signed)).toHaveCount(0)
     } else {
+      await signed.locator('[data-admin=hosting]:visible').first().click()
       await expect(plan(signed)).toHaveCount(0)
       await expect(reports(signed)).toHaveAttribute('aria-checked', 'false')
     }

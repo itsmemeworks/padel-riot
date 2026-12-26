@@ -1,0 +1,355 @@
+import { Check, ChevronRight, MessageCircle, Plus, X, ShieldCheck } from 'lucide-react'
+import { nextTarget } from '../shared/badges'
+import { leaderboard, record, targets, type Stats } from '../shared/stats'
+import { currentCup, cupGames, cupLength } from '../shared/rotation'
+import { useClub } from './context'
+import { active, confirmed, player, name, pretty, scoreLine, startLabel, type Game } from './display'
+import { tr } from './language'
+import { word } from './DrawWords'
+import { YourTime } from './TimeZone'
+import { useWidth } from './useWidth'
+import { HomeCard, MatchHook } from './NightHero'
+import { readSlate } from './pencil'
+import { nightJobs, homeGame, type NightJob } from './stage'
+import { Avatar } from './ui'
+import { Thread } from './MatchThread'
+import { FirstHome } from './FirstHome'
+import { PlayerLink } from './PlayerLink'
+import { Medal } from './ClubMedal'
+import { Greeting } from './StylePreview'
+import { RotationLink } from './Nights'
+import { NightRecap } from './Home'
+import './night-home.css'
+
+function Job({ job: j }: { job: NightJob }) {
+  const { g, busy, move, go, status } = useClub()
+  if (j.kind === 'poll') {
+    const m = j.poll
+    return (
+      <div className="night-row">
+        <PlayerLink faceOnly size={36} id={m.by} />
+        <button className="grow" onClick={() => go('poll/' + m.id)}>
+          <b>
+            {pretty(m.day)} · {startLabel(m)}
+          </b>
+          <small>
+            {name(g, m.by)} · {tr('Who’s free?')}
+          </small>
+          <YourTime b={m} />
+        </button>
+        <div className="turn-votes">
+          {[true, false].map((yes) => (
+            <button
+              key={String(yes)}
+              type="button"
+              aria-label={yes ? tr('I’m free') : tr('Can’t play')}
+              disabled={busy || status === 'offline'}
+              onClick={() =>
+                move({ type: 'vote', poll: m.id, yes }, yes ? tr('I’m free') : tr('Marked unavailable'))
+              }
+            >
+              {yes ? <Check /> : <X />}
+            </button>
+          ))}
+        </div>
+      </div>
+    )
+  }
+  if (j.kind === 'times') {
+    const p = j.times
+    return (
+      <button className="night-row" onClick={() => go('find/' + p.id)}>
+        <Avatar p={player(g, p.by)} size={36} decorative />
+        <span className="grow">
+          <b>{tr('{0} wants a game', name(g, p.by))}</b>
+          <small>
+            {pretty(p.from)} – {pretty(p.to)}
+          </small>
+        </span>
+        <strong className="night-pick">{tr('Pick times')}</strong>
+      </button>
+    )
+  }
+  if (j.kind === 'join')
+    return (
+      <button className="night-row" onClick={() => go('admin')}>
+        <ShieldCheck />
+        <span className="grow">
+          <b>{j.request.name}</b>
+          <small>{tr('Review requests')}</small>
+        </span>
+        <ChevronRight />
+      </button>
+    )
+  const m = j.game
+  if (!m)
+    return (
+      <button className="night-row" onClick={() => go(j.kind === 'backup' ? 'save-link' : 'devices')}>
+        <ShieldCheck />
+        <b className="grow">
+          {j.kind === 'backup' ? tr('Save your private link') : tr('Keep access if you lose your phone')}
+        </b>
+        <ChevronRight />
+      </button>
+    )
+  const title =
+    j.kind === 'check' && m.score
+      ? tr('Review {0}', scoreLine(m.score))
+      : j.kind === 'swap'
+        ? tr('Confirm substitution')
+        : j.kind === 'reserve'
+          ? tr('Open spot')
+          : j.kind === 'play'
+            ? m.paired
+              ? tr('Add the score')
+              : tr('Who played?')
+            : tr('Can you play?')
+  return (
+    <button
+      className="night-row"
+      onClick={() => go('match/' + m.id + (j.kind === 'swap' || j.kind === 'reserve' ? '/reserve' : ''))}
+    >
+      <Avatar size={36} p={player(g, m.by)} decorative />
+      <span className="grow">
+        <b>{title}</b>
+        <small>
+          {pretty(m.day)} · {startLabel(m)}
+        </small>
+      </span>
+      <ChevronRight />
+    </button>
+  )
+}
+export function YourTurn({ hero }: { hero?: Game }) {
+  const { board, now, arriving, demo } = useClub()
+  const snoozed = !demo && Number(readSlate(board).remind) > now
+  const jobs = nightJobs(board, hero, now).filter(
+    (j) =>
+      !(snoozed && (j.kind === 'access' || j.kind === 'backup')) &&
+      !((demo || arriving) && j.kind === 'access'),
+  )
+  if (!jobs.length) return null
+  return (
+    <section className="turns">
+      <h2>
+        {!hero
+          ? tr('Your turn')
+          : jobs.length === 1
+            ? tr('One more waiting on you')
+            : tr('{0} more waiting on you', jobs.length <= 8 ? word(jobs.length) : jobs.length)}
+      </h2>
+      <div className="night-panel flush">
+        {jobs.map((j) => (
+          <Job job={j} key={j.key} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export function HomeLeague({ rows }: { rows: Stats[] }) {
+  const { me, go, g } = useClub()
+  return (
+    <section className="home-league">
+      <div className="home-section-top">
+        <h2>{tr('The league')}</h2>
+        <button className="plain" onClick={() => go('stats')}>
+          {tr('Whole table')}
+        </button>
+      </div>
+      <div className="night-panel flush">
+        {rows.slice(0, 8).map((r, i) => (
+          <button
+            key={r.id}
+            className="night-row"
+            aria-current={me === r.id ? 'true' : undefined}
+            onClick={() => go('player/' + r.id)}
+          >
+            <span className="night-number">{i + 1}</span>
+            <Avatar size={34} p={player(g, r.id)} decorative />
+            <b className="grow">{name(g, r.id)}</b>
+            <small>{tr('{0} of {1}', r.wins, r.total)}</small>
+            <span className="night-number" aria-label={r.rate + '%'}>
+              {((100 * r.wins) / r.total).toFixed(1)}
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function HomeForm({ rows, mine }: { rows: Stats[]; mine: Stats }) {
+  const { me, g, go, games, now } = useClub()
+  const idx = rows.findIndex((r) => r.id === me)
+  const rivals = active(g)
+    .filter((p) => p.id !== me)
+    .map((p) => ({ p, vs: record(games, me, p.id, 'against') }))
+    .filter((a) => a.vs.total)
+    .sort((a, b) => b.vs.total - a.vs.total)
+  const start = rivals.length > 3 ? Math.floor(now / 86400000) % rivals.length : 0
+  const target = nextTarget(targets(g, me, now), player(g, me)?.pin)
+  return (
+    <>
+      {!!rivals.length && (
+        <section className="night-panel home-rivals">
+          <h2>{tr('You against this lot')}</h2>
+          {rivals
+            .slice(start)
+            .concat(rivals.slice(0, start))
+            .slice(0, 3)
+            .map(({ p, vs }) => (
+              <button className="versus-line" onClick={() => go('player/' + p.id)} key={p.id}>
+                <Avatar p={p} size={35} decorative />
+                <b>{name(g, p.id)}</b>
+                <i>
+                  <i style={{ width: vs.rate + '%' }} className={vs.wins < vs.losses ? 'behind' : ''} />
+                </i>
+                <span className="night-number">
+                  {vs.wins}–{vs.losses}
+                </span>
+              </button>
+            ))}
+        </section>
+      )}
+      <div className="home-marks">
+        {mine.streak !== 0 && (
+          <button
+            className={mine.streak > 0 ? 'streak-mark' : 'streak-mark down'}
+            onClick={() => go('player/' + me)}
+          >
+            <b>{tr('Your streak')}</b>
+            <span className="night-number">
+              {Math.abs(mine.streak)} <small>{mine.streak > 0 ? tr('wins') : tr('losses')}</small>
+            </span>
+            {mine.streak === mine.peak && <small>{tr('Your best yet')}</small>}
+          </button>
+        )}
+        {idx >= 0 && (
+          <button className="league-mark" onClick={() => go('stats')}>
+            <b>{tr('In the league')}</b>
+            <span className="night-number">
+              #{idx + 1} <small>/ {rows.length}</small>
+            </span>
+            <small>
+              {tr('{0} of {1}', mine.wins, mine.total)} · {mine.rate}%
+            </small>
+          </button>
+        )}
+      </div>
+      {target && (
+        <button
+          className="night-panel flush home-target"
+          data-key={target.key}
+          onClick={() => go('achievements/' + me + '/' + target.art)}
+        >
+          <span className="night-row">
+            <Medal goal={target} holders={0} size={48} />
+            <span className="grow">
+              <b>{tr(target.title)}</b>
+              {player(g, me)?.pin === target.key && <small>{tr('Pinned')}</small>}
+              <small>{tr(target.desc, target.target)}</small>
+            </span>
+            <span className="night-number">
+              {target.count}/{target.target}
+            </span>
+            <ChevronRight />
+          </span>
+        </button>
+      )}
+    </>
+  )
+}
+
+export function NightHome() {
+  const { g, me, now, games, go, admin } = useClub()
+  const wide = useWidth(1180)
+  const m = homeGame(g, me, now)
+  const room = m && wide && g.settings.chat
+  if (!games.some((s) => s.slots.includes(me))) return <FirstHome />
+  const records = leaderboard(active(g), games)
+  const mine = records.find((r) => r.id === me)
+  const ready = !!mine?.total
+  const rows = records.filter((r) => r.total >= 5)
+  const c = currentCup(g, now)
+  return (
+    <div className={'home-stage' + (room ? ' with-room' : '')}>
+      <div className="night-home">
+        {m ? (
+          <MatchHook m={m} home />
+        ) : (
+          <div className="night-hook">
+            <h1 className="night-shout">{tr('Nobody’s booked a court.')}</h1>
+            <p className="night-lead">{tr('Ask everyone which nights work. It takes two presses.')}</p>
+          </div>
+        )}
+        <div className="home-lanes">
+          <div className="home-lane home-game">
+            <HomeCard m={m} />
+          </div>
+          <div className="home-lane home-turn">
+            <YourTurn hero={m} />
+            {m && !room && (
+              <button className="night-panel flush" onClick={() => go('chat/' + m.id)}>
+                <span className="night-row">
+                  <MessageCircle />
+                  <b className="grow">{tr('Match chat')}</b>
+                  <span>{m.messages?.length || m.messageCount || ''}</span>
+                  <ChevronRight />
+                </span>
+              </button>
+            )}
+            {admin && active(g).length < 4 && (
+              <button className="btn primary" onClick={() => go('invite')}>
+                {tr('Invite players')}
+              </button>
+            )}
+            <div className="night-panel flush turn-link-panel">
+              <RotationLink m={m} />
+            </div>
+            {ready && <HomeForm rows={rows} mine={mine} />}
+            <button className="night-panel flush" onClick={() => go('cups')}>
+              <span className="night-row">
+                <span className="grow">
+                  <b>{c ? c.title : tr('Play for the Cup')}</b>
+                  <small>
+                    {c
+                      ? tr(
+                          '{0} / {1} matches confirmed',
+                          cupGames(g, c).filter((x) => confirmed(x, now)).length,
+                          cupLength(c),
+                        )
+                      : tr('Equal appearances. One champion.')}
+                  </small>
+                </span>
+                <ChevronRight />
+              </span>
+            </button>
+            <Greeting />
+          </div>
+          <div className="home-lane home-record">
+            {ready && !!rows.length && <HomeLeague rows={rows} />}
+            {ready && <NightRecap />}
+            <div className="night-choices">
+              <button className="btn primary" onClick={() => go('book')}>
+                <Plus />
+                {tr('Add match')}
+              </button>
+              <button className="btn soft" onClick={() => go('find')}>
+                {tr('Find a night')}
+              </button>
+            </div>
+            <button className="plain" onClick={() => go('ask')}>
+              {tr('Ask who’s free')}
+            </button>
+          </div>
+        </div>
+      </div>
+      {room && (
+        <aside className="chat-room">
+          <Thread key={m.id} m={m} inline />
+        </aside>
+      )}
+    </div>
+  )
+}

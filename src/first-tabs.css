@@ -1,0 +1,177 @@
+.app .first-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  color: var(--pr-ink);
+  background: var(--panel);
+  padding: var(--pr-space-1);
+  border-radius: var(--pr-radius-control);
+  gap: var(--pr-space-1);
+}
+.app .first-switch button {
+  font-weight: 800;
+  color: inherit;
+  background: transparent;
+  border-radius: var(--pr-radius-control);
+  min-height: var(--target);
+  padding: var(--pr-space-2);
+  overflow-wrap: anywhere;
+}
+.app .first-switch [aria-pressed='true'] {
+  background: var(--pr-ink);
+  color: var(--pr-sky);
+}
+.app .first-ticket {
+  gap: var(--pr-space-4);
+}
+.first-ticket .pencil-people {
+  display: flex;
+  gap: var(--pr-space-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.first-ticket .pencil-coin {
+  width: 46px;
+  height: 46px;
+  text-transform: uppercase;
+}
+.first-main .first-cup {
+  justify-self: center;
+  width: min(90%, clamp(14rem, 32dvh, 28rem));
+  height: auto;
+  filter: drop-shadow(
+    0 var(--pr-space-3) var(--pr-space-3) color-mix(in srgb, var(--pr-c-night) 20%, transparent)
+  );
+}
+.first-race {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+}
+.race-row {
+  grid-column: 1;
+  display: flex;
+  align-items: stretch;
+  padding-block: var(--pr-space-1);
+  min-width: 0;
+}
+.app .race-lane,
+.app .race-lane:disabled {
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-width: min(100%, 9rem);
+  max-width: 100%;
+  border: 2px dashed var(--pr-on-panel-quiet);
+  color: var(--pr-on-panel);
+  min-height: var(--target);
+  background: transparent;
+  border-radius: var(--pr-radius-panel);
+  padding: var(--pr-space-1) var(--pr-space-1) var(--pr-space-1) var(--pr-space-3);
+  opacity: 1;
+  text-align: left;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  cursor: default;
+}
+.app .race-lane:enabled {
+  cursor: pointer;
+}
+.app .race-row.running .race-lane {
+  border-style: solid;
+  background: var(--pr-raise);
+  border-color: transparent;
+}
+.app .race-row.running:nth-child(1) .race-lane {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .first-note {
+  margin: 0;
+  font-size: var(--type-detail);
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  border-radius: var(--pr-radius-control);
+  padding: var(--pr-space-3);
+}
+.app .first-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: var(--pr-space-3);
+}
+.app .first-badges button {
+  text-align: center;
+  align-content: start;
+  justify-items: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app .first-badges button > svg {
+  width: min(100%, var(--pr-space-8));
+  height: auto;
+}
+.app .first-badges .pencilled {
+  background: transparent;
+  color: inherit;
+}
+.app .first-badges .pencilled svg {
+  filter: grayscale(1);
+  opacity: 0.72;
+}
+.first-result {
+  border: none;
+  padding: 0;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: var(--pr-c-lime);
+  margin: 0;
+  overscroll-behavior: contain;
+}
+.app .first-earnt {
+  background: var(--pr-c-violet);
+  color: var(--pr-c-white);
+  border-radius: var(--pr-radius-button);
+  min-height: var(--pr-space-8);
+  padding: var(--pr-space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.app .first-earnt svg {
+  width: var(--pr-space-7);
+  height: auto;
+  flex: none;
+}
+.first-result .night-row {
+  padding: var(--pr-space-2) 0;
+  border: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .race-row {
+    transition: transform var(--pr-time-enter) var(--pr-ease-settle);
+  }
+  .app:not(.reduced) .race-row .race-lane {
+    transition:
+      width var(--pr-time-enter) var(--pr-ease-settle),
+      background-color var(--pr-time-quick);
+  }
+  .app:not(.reduced) .first-cup {
+    animation: first-cup var(--pr-time-splash) var(--pr-ease-spring) both;
+  }
+}
+@keyframes first-cup {
+  from {
+    opacity: 0;
+    transform: translateY(var(--pr-space-4)) rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -162,6 +162,7 @@ test('the offline installer makes a unique ZIP, boots on Pages and protects the 
     const first = await Promise.all([request.get(root + '/api/riot'), request.get(root + '/api/riot')])
     for (const response of first) expect((await response.json()).lobby.installation).toBe('ready')
     await page.goto(root)
+    await page.getByRole('link', { name: 'Set up the first squad' }).click()
     await expect(page.getByText(file.suggestedFilename(), { exact: true })).toBeVisible()
     await page.getByText('Lost the code?').click()
     await expect(page.getByText('same Pages project', { exact: true })).toBeVisible()
@@ -169,11 +170,28 @@ test('the offline installer makes a unique ZIP, boots on Pages and protects the 
     await page.getByLabel('Setup code', { exact: true }).fill(code)
     await page.getByRole('button', { name: 'Unlock setup' }).click()
     await page.getByLabel('Squad name').fill('My Cloud Club')
-    await page.getByLabel('Your nickname').fill('Chris')
-    await page.getByRole('button', { name: 'Create squad' }).click()
-    await expect(page.getByRole('button', { name: 'Copy recovery link' })).toBeVisible()
-    await page.getByRole('button', { name: 'Remind me on Home' }).click()
-    await expect(page.getByRole('button', { name: 'Create invite' })).toBeVisible()
+    await page.locator('.two-names input').first().fill('Cleo')
+    await page.getByRole('button', { name: 'Start the squad' }).click()
+    await expect(page).toHaveURL(/\/first\/mates$/)
+    await page.getByRole('button', { name: 'Skip it' }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    const home = new URL(page.url())
+    const id = home.hash.split('/')[1]
+    home.hash = 's/' + id + '/save-link'
+    await page.goto(home.href)
+    await expect(page.getByRole('button', { name: /Private link for Cleo/ })).toBeVisible()
+    await page.getByRole('button', { name: 'Remind me tomorrow' }).click()
+    home.hash = 's/' + id + '/invite'
+    await page.goto(home.href)
+    await expect(page.getByRole('button', { name: 'Make an invite' })).toBeVisible()
+    const artwork = Object.entries(files).filter(
+      ([name]) => name.startsWith('assets/') && name.endsWith('.webp'),
+    )
+    expect(artwork.length).toBeGreaterThanOrEqual(70)
+    const court = artwork.find(([name]) => name.startsWith('assets/side-blue-day-'))!
+    const response = await request.get(root + '/' + court[0])
+    expect((await response.body()).equals(Buffer.from(court[1]))).toBeTruthy()
     await page.goto('about:blank')
     const another = await makeServer(true)
     const lobby = (await (await request.get(another + '/api/riot')).json()).lobby

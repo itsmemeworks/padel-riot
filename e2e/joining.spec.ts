@@ -1,9 +1,39 @@
-import { it } from './intercepted'
-import { expect, test, type Page, type BrowserContext } from '@playwright/test'
+import { sandboxClipboard, clipboard } from './entry'
+import { fork } from 'node:child_process'
+import { once } from 'node:events'
+import { expect, test as shared, type Page, type BrowserContext } from '@playwright/test'
 import type { Reply } from '../shared/protocol.js'
 
+// Each Playwright worker runs one of these scenarios at a time. Avoid pooling
+// the real anonymous invite rate limit across otherwise unrelated actors.
+let origin: string
+const test = shared.extend({
+  baseURL: async ({ browserName }, use, info) => {
+    const worker = info.config.metadata.workerFixture
+    const server = fork(
+      worker ? 'scripts/riot-fixture.mjs' : 'build/server/node.js',
+      worker ? [worker] : ['--dev', '--test'],
+      {
+        env: { ...process.env, PORT: '0', RIOT_USAGE: 'off' },
+        stdio: ['ignore', 'ignore', 'inherit', 'ipc'],
+      },
+    )
+    try {
+      const [hello] = await once(server, 'message', {
+        signal: AbortSignal.timeout(worker ? 50000 : 15000),
+      })
+      if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(hello.origin))
+        throw Error(browserName + ' requires a local test server')
+      origin = hello.origin
+      await use(origin)
+    } finally {
+      server.kill()
+    }
+  },
+})
+const it = test.extend({ serviceWorkers: 'block' })
 async function send(ctx: BrowserContext, body: object) {
-  const base = test.info().project.use.baseURL!
+  const base = origin
   const r = await ctx.request.post(base + '/api/riot', {
     data: body,
     headers: { 'X-Riot': '1', origin: base },
@@ -41,31 +71,29 @@ test('invite survives reload, a taken nickname gets help in view and a waiting f
   try {
     const { link, token } = await invite(host)
     await page.goto(link)
-    await expect(
-      page.getByRole('heading', { name: /Jules wants you in Tuesday Smashers/ }),
-    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Jules wants you in\./ })).toBeVisible()
     await expect(page.locator('body')).not.toContainText('Secret court')
     expect(page.url()).toContain(token)
     await page.reload()
-    const input = page.locator('input[autocomplete=nickname]')
+    const input = page.locator('input[autocomplete=name]')
     await expect(input).toBeVisible()
-    const submit = page.getByRole('button', { name: 'Join Tuesday Smashers', exact: true })
+    const submit = page.getByRole('button', { name: 'Ask to join', exact: true })
     await expect(submit).toBeInViewport({ ratio: 1 })
-    await expect(page.getByText('Jules gives the final nod.', { exact: true })).toBeVisible()
+    await expect(page.getByText(/Jules has to say yes/)).toBeVisible()
     await input.fill('Jules')
     await submit.click()
-    await notice(page, /Try another nickname or ask the organiser to check requests/)
+    await notice(page, /Jules’s already in/)
     await expect(page.getByRole('alert')).toBeFocused()
     expect(page.url()).toContain(token)
     await input.fill('Sky')
     await submit.click()
-    await expect(page.getByText('Show my code')).toBeVisible()
+    await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
     await expect(page.locator('.big-code')).toBeHidden()
     expect(page.url()).not.toContain(token)
     await page.goto(link)
     await notice(page, /Your request’s in\. No second serve needed/)
     await expect(input).toHaveCount(0)
-    await expect(page.getByText('Show my code')).toBeVisible()
+    await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
     await expect(page.locator('.big-code')).toBeHidden()
     expect(page.url()).not.toContain(token)
   } finally {
@@ -84,9 +112,9 @@ test('iPhone Safari explains how to return after approval before the guest leave
       Object.defineProperty(navigator, 'userAgent', { value: 'iPhone Safari' }),
     )
     await page.goto(link)
-    await page.locator('input[autocomplete=nickname]').fill('Sky')
-    await page.getByRole('button', { name: 'Join Tuesday Smashers', exact: true }).click()
-    await expect(page.getByText('Show my code')).toBeVisible()
+    await page.locator('input[autocomplete=name]').fill('Sky')
+    await page.getByRole('button', { name: 'Ask to join', exact: true }).click()
+    await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
     await expect(page.locator('.waiting-alert')).toContainText('Keep this link', { timeout: 2000 })
     await expect(page.locator('.waiting-alert')).toContainText('Add to Home Screen')
   } finally {
@@ -99,7 +127,7 @@ test('a returning member goes straight to their squad without flashing the form'
   const { link, token, group } = await invite(page.context())
   await page.addInitScript(() => {
     new MutationObserver(() => {
-      if (document.querySelector('input[autocomplete=nickname]'))
+      if (document.querySelector('input[autocomplete=name]'))
         document.documentElement.dataset.flashed = 'yes'
     }).observe(document, { childList: true, subtree: true })
   })
@@ -120,10 +148,11 @@ test('a replaced invitation gives the next step in view without squad details', 
     const { group, link } = await invite(host)
     await send(host, { op: 'issue', kind: 'invite', group })
     await page.goto(link)
-    await notice(page, /This invitation has expired or been revoked. Ask for a new link./)
-    await expect(page.getByRole('alert')).toBeFocused()
+    await notice(page, /This invite’s run out/)
+    await expect(page.getByRole('heading', { name: 'This invite’s run out.' })).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Ask for a new link' })).toBeInViewport({ ratio: 1 })
     await expect(page.locator('body')).not.toContainText(/Jules|Tuesday Smashers|Secret court/)
-    await expect(page.locator('input[autocomplete=nickname]')).toHaveCount(0)
+    await expect(page.locator('input[autocomplete=name]')).toHaveCount(0)
   } finally {
     await host.close()
   }
@@ -150,10 +179,11 @@ it('large squad photo stacks expand without revealing player names or overflowin
     }),
   )
   await page.goto('/#join/12345678-1010-4010-8010-123456781010/' + 'g'.repeat(43))
-  const portraits = page.locator('.join-faces img')
-  await expect(portraits).toHaveCount(5)
-  const toggle = page.getByRole('button', { name: 'Player photos' })
-  await expect(toggle).toHaveText('+11')
+  const portraits = page.locator('.door-faces img')
+  await expect(page.locator('.court-disc img')).toHaveCount(4)
+  await expect(portraits).toHaveCount(0)
+  const toggle = page.getByRole('button', { name: /Player photos/ })
+  await expect(toggle).toHaveText('Player photos · 16 +')
   await toggle.click()
   await expect(portraits).toHaveCount(16)
   await expect(toggle).toHaveAttribute('aria-expanded', 'true')
@@ -164,7 +194,7 @@ it('large squad photo stacks expand without revealing player names or overflowin
   ).toBe(true)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await toggle.click()
-  await expect(portraits).toHaveCount(5)
+  await expect(portraits).toHaveCount(0)
 })
 
 test('an organiser sends one private reconnect link that works in a fresh browser', async ({
@@ -177,26 +207,34 @@ test('an organiser sends one private reconnect link that works in a fresh browse
   try {
     const { group, token } = await invite(page.context())
     await send(old, { op: 'join', name: 'Zoe', token, group })
-    await page.addInitScript(() =>
-      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }),
-    )
+    await sandboxClipboard(page)
     await page.goto('/#s/' + group + '/admin')
     const btn = (name: string) => page.getByRole('button', { name, exact: true })
-    const approve = btn('Approve')
+    const panel = page.locator('[data-admin]:visible')
+    await expect(page.locator('[data-admin=members]:visible').first()).toBeVisible()
+    const order = await panel.evaluateAll((list) => list.map((node) => node.getAttribute('data-admin')))
+    expect(order.indexOf('members')).toBeGreaterThanOrEqual(0)
+    expect(order.indexOf('rules')).toBeGreaterThan(order.indexOf('members'))
+    if (test.info().config.metadata.edition !== 'cloud') {
+      expect(order.indexOf('storage')).toBeGreaterThan(order.indexOf('rules'))
+      expect(order.indexOf('hosting')).toBeGreaterThan(order.indexOf('rules'))
+    } else {
+      expect(order).not.toContain('storage')
+      expect(order).not.toContain('hosting')
+    }
+    await page.locator('[data-admin=invite]:visible').first().click()
+    await page.getByRole('button', { name: /Zoe wants in/ }).click()
+    const approve = btn('Let Zoe in')
     await expect(approve).toBeInViewport({ ratio: 1 })
-    await expect(btn('Invite')).toBeInViewport({ ratio: 1 })
     await approve.click()
-    await expect(btn('Reconnect Zoe')).toBeVisible()
-    const headings = await page.getByRole('heading').allTextContents()
-    const position = (name: string) => headings.findIndex((label) => label.trim() === name)
-    expect(position('Manage members')).toBeGreaterThanOrEqual(0)
-    expect(position('Manage members')).toBeLessThan(position('Squad settings'))
-    expect(position('Hosting')).toBeGreaterThan(position('Squad settings'))
-    expect(position('Squad storage')).toBeGreaterThan(position('Hosting'))
-    await btn('Reconnect Zoe').click()
-    await btn('Create private link').click()
+    await expect(approve).toHaveCount(0)
+    await page.goto('/#s/' + group + '/admin/members')
+    await page.locator('.member-controls .member-choice').filter({ hasText: 'Zoe' }).click()
+    await page.locator('[data-member=reconnect]').click()
+    await btn('Make a private link').click()
+    await expect(btn('Cancel this link')).toBeVisible()
     await btn('Copy link').click()
-    const link = await page.getByLabel('Text to share').inputValue()
+    const link = await clipboard(page)
     expect(
       link.startsWith(baseURL + '/#recover/' + group + '/') ||
         link.startsWith(baseURL + '/open#recover/' + group + '/'),
@@ -205,12 +243,14 @@ test('an organiser sends one private reconnect link that works in a fresh browse
     await fresh.goto(link)
     await expect(fresh.getByRole('heading', { name: 'Recover access' })).toBeVisible()
     await fresh.locator('form button.primary').first().click()
-    await expect(
-      fresh.getByRole('heading', { name: 'Save your private link.', exact: true }),
-    ).toBeVisible()
-    await expect(fresh.getByText('Personal recovery link', { exact: true })).toBeVisible()
+    await expect(fresh.getByRole('heading', { name: 'Welcome back, Zoe.' })).toBeVisible()
+    await fresh.getByRole('button', { name: 'Save my new link' }).click()
+    await expect(fresh.getByRole('dialog')).toContainText('Private link for Zoe')
+    await expect(fresh.getByRole('dialog')).toContainText('Anyone who has it can sign in as you')
     await expect.poll(async () => (await old.request.get('/api/riot?group=' + group)).status()).toBe(403)
-    await expect(btn('Reconnect Zoe')).toBeVisible()
+    await expect(btn('Make a private link')).toBeVisible()
+    await expect(btn('Cancel this link')).toHaveCount(0)
+    await expect(btn('Copy link')).toHaveCount(0)
   } finally {
     await old.close()
     await spare.close()
@@ -228,19 +268,23 @@ test('a join alert approves the right friend in one tap with an optional private
     await send(guest, { op: 'join', group, token, name: 'Zoe' })
     await send(later, { op: 'join', group, token, name: 'Ali' })
     await page.goto('/#s/' + group + '/inbox')
-    const card = page.getByTestId('join-request').filter({ hasText: 'Zoe wants in' })
+    const card = page.getByTestId('join-request').filter({ hasText: 'Zoe' })
     await expect(card).toBeVisible()
     await expect(page.locator('.confirm-code:visible')).toHaveCount(0)
-    await card.getByRole('button', { name: 'Approve', exact: true }).click()
+    await card.getByRole('button', { name: 'Let Zoe in', exact: true }).click()
     await expect(card).toHaveCount(0)
     const current = async (ctx: BrowserContext) =>
       (await (await ctx.request.get('/api/riot?group=' + group)).json()) as Reply
     expect((await current(guest)).board?.group.players.some((p) => p.name === 'Zoe')).toBe(true)
-    const second = page.getByTestId('join-request').filter({ hasText: 'Ali wants in' })
-    await second.getByText('Not sure it’s them?').click()
+    const second = page.getByTestId('join-request').filter({ hasText: 'Ali' })
+    await second.getByText('Not sure it’s Ali?').click()
+    await expect(page.locator('.confirm-code')).toHaveCount(0)
+    await page.getByText('Show it', { exact: true }).click()
     const code = (await current(later)).waiting!.code
-    await expect(second.locator('.confirm-code')).toHaveText(code)
-    await second.getByRole('button', { name: 'Decline' }).click()
+    await expect(page.locator('.confirm-code')).toHaveText(code)
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    await second.getByRole('button', { name: 'Say no' }).click()
+    await page.getByRole('button', { name: 'Turn them away' }).click()
     await expect(page.getByTestId('join-request')).toHaveCount(0)
     const member = await guest.newPage()
     await member.goto('/#s/' + group + '/inbox')
@@ -261,25 +305,38 @@ test('the waiting friend personalises their profile and enters the right squad o
   try {
     const { group, link } = await invite(admin)
     await page.goto(link)
-    await page.getByLabel('What do they call you?').fill('Zoe')
-    await page.getByRole('button', { name: 'Join Tuesday Smashers' }).click()
-    await expect(page.getByText('One nod from Jules and you’re in Tuesday Smashers.')).toBeVisible()
-    const entry = page.locator('main.entry')
-    const light = await entry.evaluate((el) => el.classList.contains('day'))
-    for (const day of [false, true]) {
-      await entry.evaluate((el, value) => el.classList.toggle('day', value), day)
-      const text = await entry.locator('h1').evaluate((el) => getComputedStyle(el).color)
-      const names = entry.locator('.waiting-for b')
-      await expect(names).toHaveCount(2)
-      for (const name of await names.all())
-        await expect(name).toHaveCSS('color', text, { timeout: 1500 })
+    await page.getByLabel('Your name').fill('Zoe')
+    await page.getByRole('button', { name: 'Ask to join' }).click()
+    await expect(
+      page.getByText('Jules’s been asked. The second they say yes, you’re on this court.'),
+    ).toBeVisible()
+    const entry = page.locator('.door-story')
+    await expect(page.locator('.door-story .sr-only')).toHaveText('Tuesday Smashers')
+    for (const colorScheme of ['dark', 'light'] as const) {
+      await page.emulateMedia({ colorScheme })
+      await expect
+        .poll(() =>
+          entry.evaluate((node) => {
+            const probe = document.createElement('span')
+            node.appendChild(probe)
+            const correct = (sel: string, token: string) => {
+              probe.style.color = 'var(--pr-' + token + ')'
+              return getComputedStyle(probe).color === getComputedStyle(node.querySelector(sel)!).color
+            }
+            const result = correct('h1', 'headline') && correct('p', 'ink')
+            probe.remove()
+            return result
+          }),
+        )
+        .toBe(true)
     }
-    await entry.evaluate((el, value) => el.classList.toggle('day', value), light)
+    await page.getByText('Make your coin while you wait').click()
     await expect(page.locator('body')).not.toContainText('Secret court')
     await page.getByLabel('Catchphrase').fill('Vamos')
-    await page.getByRole('button', { name: 'Save profile' }).click()
-    await expect(page.getByText('Profile saved', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'That’s me' }).click()
+    await expect(page.getByText('“Vamos”')).toBeVisible()
     await page.reload()
+    await page.getByText('“Vamos”').click()
     await expect(page.getByLabel('Catchphrase')).toHaveValue('Vamos')
     const read = async () =>
       ((await (await admin.request.get('/api/riot?group=' + group)).json()) as Reply).board!
@@ -288,5 +345,79 @@ test('the waiting friend personalises their profile and enters the right squad o
     expect((await read()).group.players.find((p) => p.name === 'Zoe')?.alias).toBe('Vamos')
   } finally {
     await admin.close()
+  }
+})
+
+test('numbers stay private through a switch and withdrawal needs a second tap', async ({
+  page,
+  browser,
+}) => {
+  const host = await browser.newContext()
+  try {
+    const { group, token } = await invite(host)
+    const pending = (
+      await send(page.context(), { op: 'join', name: 'Clover Rose', courtName: 'Clover', group, token })
+    ).waiting!
+    await page.goto('/#s/' + group + '/start')
+    await expect(page.getByRole('heading', { name: 'Nearly in.' })).toBeVisible()
+    await expect(page.locator('body')).not.toContainText('Secret court')
+    await page.getByRole('button', { name: /Jules not sure/ }).click()
+    await expect(page.locator('.big-code')).toHaveCount(0)
+    await page.getByText('Show it', { exact: true }).click()
+    await expect(page.locator('.big-code')).toHaveText(pending.code)
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+    await expect(page.locator('.big-code')).toHaveCount(0)
+    await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('button', { name: 'Take it back' }).click()
+    await page.getByRole('button', { name: 'Keep waiting' }).click()
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Nearly in.' })).toBeVisible()
+    const organiser = await host.newPage()
+    await organiser.goto('/#s/' + group + '/requests')
+    await expect(organiser.getByTestId('join-request')).toContainText('Clover Rose')
+    await organiser.getByRole('button', { name: /Not sure it’s Clover/ }).click()
+    await expect(organiser.locator('.confirm-code')).toHaveCount(0)
+    await organiser.getByText('Show it', { exact: true }).click()
+    await expect(organiser.locator('.confirm-code')).toHaveText(pending.code)
+    await organiser.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+    await expect(organiser.locator('.confirm-code')).toHaveCount(0)
+  } finally {
+    await host.close()
+  }
+})
+
+test('an organiser reviews a ticket and can replace it without losing a waiting player', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const { group, token } = await invite(page.context())
+  const guest = await browser.newContext({ baseURL })
+  try {
+    await send(guest, { op: 'join', group, token, name: 'Indi', courtName: 'Indi' })
+    await page.goto('/#s/' + group + '/invite')
+    const popup = page.getByRole('dialog')
+    await expect(page.getByRole('heading', { name: /Who’s missing/i })).toBeVisible()
+    await expect(page.locator('body')).not.toContainText('#join/')
+    await page.getByRole('button', { name: /Swap it for a new link/ }).click()
+    await expect(popup).toContainText('Indi keeps their place at the gate.')
+    await expect(popup.getByRole('button', { name: 'Keep this one' })).toBeFocused()
+    await popup.getByRole('button', { name: 'Stop the old link' }).click()
+    await expect(page.locator('.entry-ticket')).toContainText('Tuesday Smashers')
+    await expect(page.locator('.entry-ticket')).toContainText('1 player so far')
+    await expect(page.locator('.entry-ticket')).not.toContainText('Secret court')
+    await expect(page.getByText(/Indi wants in/)).toBeVisible()
+    await page.getByRole('button', { name: 'Send the invite' }).click()
+    await expect(popup).toContainText('Your private link goes here')
+    await expect(popup).not.toContainText('#join/')
+    await popup.getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('button', { name: /Cancel the invite/ }).click()
+    await popup.getByRole('button', { name: 'Keep the invite' }).click()
+    await page.getByRole('button', { name: /Cancel the invite/ }).click()
+    await popup.getByRole('button', { name: 'Cancel it and turn Indi away' }).click()
+    await expect(page.getByRole('button', { name: 'Make an invite' })).toBeVisible()
+    await expect(page.getByText(/Indi wants in/)).toHaveCount(0)
+  } finally {
+    await guest.close()
   }
 })

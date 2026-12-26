@@ -112,7 +112,7 @@ export function FormHint() {
       <div>
         <Avatar p={person} size={36} decorative />
         <b>
-          {person.name}
+          {person.courtName ?? person.name}
           <AdminMark id={person.id} />
         </b>
         {!!line.total && <strong>{line.rate}%</strong>}

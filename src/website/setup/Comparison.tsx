@@ -6,6 +6,11 @@ import { terms } from '../launch'
 /** What's asked, then the answer with us, then on your own server. */
 const differences = () => [
   [tr('Best for'), tr('Everyone'), tr('Someone who already looks after a server')],
+  [
+    tr('Squad storage'),
+    tr('We look after it. Keep every match and all your stats.'),
+    tr('You set the limit'),
+  ],
   [tr('Cost'), terms.short(), tr('Free. Your hosting provider may charge for heavy use.')],
   [
     tr('Getting started'),

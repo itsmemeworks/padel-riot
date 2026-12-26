@@ -39,18 +39,18 @@ test('theme, progress, Next and profile links work on a first visit', async ({ p
   await expect(page.locator('.app.day')).toBeVisible()
   await expect(page.locator('button button')).toHaveCount(0)
   for (const selector of [
-    '.hero-who .face-link',
-    '.rot-row',
-    '.result b .person-link .avatar',
-    '.result b .person-link .player-label',
+    '.home-game button.court-aim',
+    '.home-league .night-row',
+    '.home-league .night-row .avatar',
+    '.home-league .night-row .grow',
   ]) {
     await page.locator(selector).first().click()
     await expect(page).toHaveURL(/#demo\/player\//)
-    await expect(page.locator('.player-title')).toBeVisible()
+    await expect(page.locator('.pass-card')).toBeVisible()
     await page.goBack()
-    await expect(page.locator('.hero-card')).toBeVisible()
+    await expect(page.locator('.night-home')).toBeVisible()
   }
-  await page.locator('.result .match-target').first().click()
+  await page.locator('.home-game').getByRole('button', { name: 'View match' }).first().click()
   await expect(page).toHaveURL(/#demo\/match\//)
   await page.getByRole('button', { name: 'Dark mode' }).click()
   await expect(page.locator('.app.day')).toHaveCount(0)
@@ -70,7 +70,7 @@ it('two members can chat about a booking before either RSVPs and choose a profil
   const h = make()
   try {
     h.advance(Date.now() - h.rt.now!())
-    const { admin, members, group } = await h.squad(2)
+    const { admin, members, group } = await h.squad(2, true)
     await admin.act({ type: 'prefs', name: data.name, settings: { ...data.settings, photos: true } })
     const booking = {
       ...localTime(h.rt.now!() + HOUR),
@@ -98,39 +98,29 @@ it('two members can chat about a booking before either RSVPs and choose a profil
     })
     const home = '/#s/' + group
     await page.goto(home + '/start')
-    await expect(page.getByRole('heading', { level: 1, name: 'You’re in, A1!' })).toHaveCount(1)
-    const welcome = page.locator('.welcome-page')
-    await expect(welcome.locator('h1').first()).toBeInViewport({ ratio: 1 })
-    await expect(welcome.locator('.arrival .face-link')).toHaveCount(2)
-    const pieces = await welcome.locator('.arrival .burst i').evaluateAll(
-      (nodes) =>
-        nodes.filter((el) => {
-          for (const effect of el.getAnimations()) {
-            effect.pause()
-            effect.currentTime = 280
-          }
-          const box = el.getBoundingClientRect()
-          return box.width >= 5 && box.height >= 5 && Number(getComputedStyle(el).opacity) > 0.3
-        }).length,
-    )
-    expect(pieces).toBeGreaterThan(14)
+    const welcome = page.locator('.gate-arrival')
+    await expect(welcome.locator('h1')).toBeInViewport({ ratio: 1 })
+    await expect(welcome.getByRole('button', { name: 'Skip' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'You’re in, Aa.' })).toHaveCount(1)
+    await expect(welcome.locator('.arrival-you, .court-spot:not(.vacant) button')).toHaveCount(2)
+    await expect(welcome.locator('.arrival-you')).toBeInViewport()
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await expect(welcome.locator('.burst i').first()).toBeHidden()
-    await expect(welcome.getByRole('button', { name: 'I’m in', exact: true })).toBeInViewport({
-      ratio: 1,
-    })
+    await expect(welcome.getByRole('button', { name: /^I’m in for/ })).toBeInViewport({ ratio: 1 })
+    await page.reload()
+    await expect(welcome.getByRole('button', { name: 'Skip' })).toHaveCount(0)
+    await expect(welcome.locator('.door-flow')).toHaveAttribute('data-stage', '3')
     await expect(welcome.getByText('Keep access if you lose your phone')).toHaveCount(0)
     await page.locator('.photo-choice input').setInputFiles('public/ball.webp')
     await expect(page.locator('.photo-choice img')).toHaveAttribute('src', /^data:image\/jpeg/)
     await page.getByRole('button', { name: 'Save photo' }).click()
-    await expect(page.locator('.account-btn img')).toBeVisible()
-    await page.locator('.first-step').getByRole('button', { name: 'Match chat' }).click()
+    await expect(page.locator('.arrival-you img')).toBeVisible()
+    await page.locator('.landing-options').getByRole('button', { name: 'Match chat' }).click()
     await expect(page).toHaveURL(new RegExp('/chat/' + id))
     await page.getByLabel('Message', { exact: true }).fill('Who else is free?')
     await page.getByRole('button', { name: 'Send message' }).click()
     await expect(page.locator('.bubble')).toHaveText('Who else is free?')
     await page.goto(home)
-    await page.locator('.hero-card').getByRole('button', { name: /Chat/ }).click()
+    await page.locator('.first-scene').getByRole('button', { name: 'Start the arguing' }).click()
     await expect(page.locator('.bubble')).toHaveText('Who else is free?')
     const m = (await admin.get()).board!.group.games.find((m) => m.id === id)!
     expect(m.slots).toHaveLength(0)
@@ -151,10 +141,13 @@ test('Share externally explains a bare link. A screenshot supplies just the sche
       unexpected.push(r.method())
   })
   await page.goto('/#demo/book')
-  await expect(page.locator('.import-steps')).toContainText('Share → Share externally → Copy')
+  await page.getByRole('button', { name: 'Paste the message' }).click()
+  await expect(page.locator('main')).toContainText('Share, then Share externally')
   const reference = 'https://app.playtomic.com/matches/11111111-1111-4111-a111-111111111111'
-  await page.getByLabel('Playtomic share', { exact: true }).fill(reference)
-  await expect(page.locator('.hint.warn')).toContainText('Choose Share externally')
+  await page.getByLabel(/Playtomic share/).fill(reference)
+  await page.getByRole('button', { name: 'Use details' }).click()
+  await expect(page.getByRole('heading', { name: 'That’s only a link.' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Read a screenshot/ })).toBeVisible()
   const png = await page.evaluate(() => {
     const c = document.createElement('canvas')
     c.width = 1024
@@ -179,11 +172,12 @@ test('Share externally explains a bare link. A screenshot supplies just the sche
   await expect(
     page.getByText('Check the date, time and venue. Only the schedule was read.'),
   ).toBeVisible({ timeout: 33000 })
-  await expect(page.locator('.booking-page input[type=date]')).toHaveValue('2037-12-23')
-  await expect(page.locator('.booking-page input[type=time]')).toHaveValue('15:30')
-  await expect(page.locator('.booking-page input[type=number]')).toHaveValue('90')
-  await expect(page.locator('.booking-page input[type=url]')).toHaveValue(reference)
-  await expect(page.locator('.booking-page')).not.toContainText('Player One')
-  await expect(page.locator('.booking-page form .btn.primary')).toBeDisabled()
+  const stub = page.locator('.ticket-stub')
+  await expect(stub.locator('[data-ink=day]')).toContainText('23 Dec')
+  await expect(stub.locator('[data-ink=time]')).toContainText('15:30')
+  await expect(stub.locator('[data-ink=time]')).toContainText('17:00')
+  await expect(page.locator('.ticket-row[href]')).toHaveAttribute('href', reference)
+  await expect(page.locator('.book-ticket')).not.toContainText('Player One')
+  await expect(page.getByRole('button', { name: 'Tell everyone' })).toBeDisabled()
   expect(unexpected).toEqual([])
 })

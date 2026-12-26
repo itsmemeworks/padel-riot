@@ -1,0 +1,391 @@
+/* A single reading order with the court opposite the form on larger screens. */
+.app.door,
+.app[data-section='confirm-name'] {
+  min-height: 100dvh;
+  color: var(--pr-ink);
+  background: var(--pr-sky);
+}
+.door-page {
+  width: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(1560px + 2 * var(--gutter));
+  margin-inline: auto;
+  gap: var(--pr-space-3);
+  padding: max(env(safe-area-inset-top), var(--pr-space-2))
+    max(env(safe-area-inset-right), var(--gutter)) 0 max(env(safe-area-inset-left), var(--gutter));
+  overflow-wrap: anywhere;
+}
+.door-top {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control-height);
+  gap: var(--pr-space-2);
+  font-weight: 800;
+}
+.door-top :where(a, button, .back) {
+  color: inherit;
+}
+.door-top .theme-switch,
+.door-top .back,
+.door-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--target);
+  height: var(--target);
+  background: var(--panel);
+  border: 0;
+  border-radius: 50%;
+}
+.door-back,
+.door-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  min-width: 0;
+  font: inherit;
+  text-decoration: none;
+}
+.door-back {
+  flex: 1 1 7rem;
+}
+.door-tools {
+  margin-left: auto;
+  flex: none;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.door-tools > strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.door-flow {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pr-space-4);
+  min-width: 0;
+}
+.door-story,
+.door-form,
+.door-help,
+.names-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-3);
+  min-width: 0;
+  align-content: start;
+}
+.door-story {
+  grid-area: story;
+}
+.door-court {
+  grid-area: plate;
+  min-width: 0;
+}
+.door-form {
+  grid-area: form;
+}
+.door-form:empty {
+  display: none;
+}
+.door-dock {
+  grid-area: dock;
+  display: grid;
+  gap: var(--pr-space-2);
+  margin-block-start: auto;
+  background: var(--pr-sky);
+  padding-block: var(--pr-space-3) max(env(safe-area-inset-bottom), var(--pr-space-4));
+  z-index: 2;
+}
+.door-flow .door-dock > button,
+.door-flow .door-dock > .btn {
+  width: 100%;
+  min-height: calc(var(--control-height) + var(--pr-space-3));
+  font-size: 1.125rem;
+}
+.door-story p,
+.door-page small,
+.door-page .door-note {
+  color: inherit;
+  margin: 0;
+}
+.door-page small,
+.door-page .door-note {
+  font-size: var(--type-detail);
+  line-height: 1.45;
+}
+.door-page .night-title,
+.door-page .night-shout {
+  max-width: 12em;
+}
+.door-page .night-title {
+  max-width: 6em;
+}
+.names-block {
+  container-type: inline-size;
+  gap: var(--pr-space-2);
+}
+.two-names {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--pr-space-3);
+}
+.app .door-field {
+  font-size: var(--type-detail);
+  font-weight: 800;
+  display: grid;
+  align-content: end;
+  gap: var(--pr-space-2);
+  color: inherit;
+  min-width: 0;
+}
+.app .door-field > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--pr-space-1);
+  flex-wrap: wrap;
+}
+.app .door-field b {
+  font-variant-numeric: tabular-nums;
+}
+.app .door-field input:not([type='range'], [type='checkbox'], [type='radio']) {
+  color: var(--pr-on-panel);
+  background: var(--pr-panel);
+  border: 1px solid var(--pr-edge);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  margin: 0;
+  padding: var(--pr-space-3) var(--pr-space-4);
+  font-weight: 600;
+  box-shadow: none;
+}
+.app
+  :is(.card, .night-panel, .night-sheet)
+  .door-field
+  input:not([type='range'], [type='checkbox'], [type='radio']) {
+  background: var(--pr-well);
+}
+.app .door-field input::placeholder {
+  color: var(--pr-on-panel-quiet);
+  opacity: 1;
+}
+.app .door-field input[aria-invalid='true'] {
+  outline: 2px solid var(--pr-ink);
+  outline-offset: 2px;
+}
+.app .door-field input:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 3px;
+}
+.door-help {
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.42;
+  font-size: var(--type-detail);
+  gap: var(--pr-space-2);
+  overflow-wrap: anywhere;
+}
+.door-help[role='alert'] {
+  font-weight: 800;
+}
+.door-help svg {
+  flex: none;
+}
+.name-picks {
+  display: flex;
+  gap: var(--pr-space-2);
+  flex-wrap: wrap;
+}
+.name-picks:empty {
+  display: none;
+}
+.name-picks button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target);
+  background: var(--panel);
+  color: inherit;
+  font-weight: 800;
+  border-radius: var(--pr-radius-control);
+  padding: var(--pr-space-2) var(--pr-space-3);
+  overflow-wrap: anywhere;
+}
+@container (max-width:19rem) {
+  .two-names {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 700px) {
+  .door-page {
+    --gutter: var(--pr-space-5);
+  }
+  .door-flow {
+    display: grid;
+    align-content: center;
+    align-items: start;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas: 'story plate' 'form plate' 'dock plate';
+    gap: var(--pr-space-4);
+    padding-bottom: var(--pr-space-6);
+  }
+  .door-court {
+    align-self: center;
+  }
+  .door-page .night-title,
+  .door-page .night-shout {
+    max-width: none;
+  }
+  .door-dock {
+    margin-top: 0;
+    padding-top: var(--pr-space-2);
+    justify-items: start;
+    background: none;
+  }
+  .door-flow .door-dock > button,
+  .door-flow .door-dock > .btn {
+    width: auto;
+    min-width: min(100%, 15rem);
+  }
+  .confirm-name .door-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'story plate' 'form form' 'dock dock';
+    align-items: center;
+    align-content: start;
+  }
+}
+@media (min-width: 1080px) {
+  .door-page {
+    --gutter: calc(var(--pr-space-4) + var(--pr-space-3));
+    --scene-size: min(4.5rem, 93.6px);
+    --shout-size: min(5.5rem, 114.4px);
+  }
+}
+@media (min-height: 690px) and (max-width: 699px) and (max-resolution: 6dppx) {
+  .door-dock {
+    position: sticky;
+    bottom: 0;
+  }
+  .door-flow:has(input:focus, textarea:focus, select:focus) .door-dock {
+    position: static;
+  }
+}
+@media (max-width: 699px) and (min-width: 485px) {
+  .door-court {
+    max-width: min(100%, 48vh);
+    align-self: center;
+    width: 100%;
+  }
+}
+
+.door-note a {
+  text-decoration: underline;
+  font-weight: 800;
+  color: inherit;
+}
+.door-court.faint .court-print {
+  opacity: 0.45;
+}
+.door-court.at-gate {
+  padding-bottom: var(--pr-space-5);
+}
+.door-court .court-wrap {
+  pointer-events: none;
+}
+.door-court .court-spot .court-disc {
+  border-color: var(--pr-c-chalk);
+}
+.door-court .court-spot.vacant .court-disc {
+  border-color: color-mix(in srgb, var(--pr-c-chalk) 50%, transparent);
+}
+.door-court .court-spot.vacant {
+  opacity: 0.75;
+}
+.door-court .court-spot:not(.vacant) .court-tag {
+  border: 0;
+}
+.door-faces {
+  display: grid;
+  justify-items: center;
+  gap: var(--pr-space-2);
+  margin-top: var(--pr-space-2);
+}
+.door-faces button {
+  color: inherit;
+  font-weight: 700;
+  background: var(--panel);
+  padding: var(--pr-space-2) var(--pr-space-3);
+  border-radius: var(--pr-radius-control);
+  min-height: var(--target);
+}
+.door-faces > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-space-1);
+  justify-content: center;
+}
+.door-faces img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+.door-top .brand svg {
+  height: var(--pr-space-6);
+  width: auto;
+}
+.door-tools .language-picker select,
+.door-top .icon-btn {
+  color: inherit;
+  background: var(--panel);
+  border: none;
+}
+.door-page .night-title {
+  max-width: 100%;
+  text-wrap: balance;
+}
+.door-page .night-shout {
+  max-width: 8em;
+}
+.door-form .door-note {
+  font-size: max(0.75rem, 12px);
+  max-width: 58ch;
+}
+@media (max-width: 699px) {
+  .door-page .wide-note {
+    display: none;
+  }
+  .door-top:has(.door-back) .door-tools:has(select) {
+    gap: 0;
+  }
+  .door-top .door-tools {
+    margin-left: auto;
+  }
+  .door-top .door-tools select {
+    max-width: 7rem;
+  }
+}
+@media (min-width: 700px) {
+  .door-top .back-title {
+    display: none;
+  }
+  .door-page .night-title {
+    max-width: 10em;
+  }
+  .door-page .door-form {
+    gap: var(--pr-space-4);
+  }
+}
+@media (min-width: 1080px) {
+  .app.door .door-page {
+    --scene-size: min(5.25rem, 109.2px);
+    --shout-size: min(6.625rem, 137.8px);
+  }
+}
