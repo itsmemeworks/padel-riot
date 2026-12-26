@@ -310,15 +310,15 @@ small {
   .btn:not(:disabled):hover {
     transform: translateY(-2px);
   }
-  .btn.primary:not(:disabled):hover {
+  .btn.primary:where(:not(:disabled):hover) {
     background: var(--control-primary-hover-fill);
     box-shadow: 0 6px 28px var(--control-primary-hover-shadow-a38);
   }
-  .btn.ghost:not(:disabled):hover {
+  .btn.ghost:where(:not(:disabled):hover) {
     border-color: var(--muted);
     background: var(--panel);
   }
-  .btn.soft:not(:disabled):hover,
+  .btn.soft:where(:not(:disabled):hover),
   .icon-btn:not(:disabled):hover {
     background: var(--tint);
   }

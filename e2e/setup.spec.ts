@@ -48,10 +48,29 @@ test('an organiser rehearses every step with long names, optional settings and n
   await page.locator('.two-names input').last().fill('AAAAAA')
   await expect(page.locator('.two-names input').last()).toHaveValue('AAAAAA')
   await fits(page)
-  await press(page, 'Preview squad')
+  const action = page.getByRole('button', { name: 'Start the squad' })
+  // The old desktop hover fill was lime, like the new foreground.
+  await action.hover()
+  await action.evaluate((el) => Promise.allSettled(el.getAnimations().map((a) => a.finished)))
+  expect(
+    await action.evaluate((el) => {
+      const style = getComputedStyle(el)
+      const luma = (colour: string) => {
+        const values = colour
+          .match(/[0-9.]+/g)!
+          .slice(0, 3)
+          .map((v) => Number(v) / 255)
+          .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+        return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722
+      }
+      const a = luma(style.color),
+        b = luma(style.backgroundColor)
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+    }),
+  ).toBeGreaterThanOrEqual(4.5)
+  await action.click()
   await fits(page)
-  await press(page, 'Try saving the link')
-  await press(page, 'Continue to invites')
+  await press(page, 'Pretend it’s saved')
   const more = page.getByText('Finish setting up', { exact: true })
   await more.click()
   const size = page.getByLabel('Squad size')
@@ -79,15 +98,100 @@ test('an organiser rehearses every step with long names, optional settings and n
   await press(page, 'Save settings')
   await expect(page.getByText('Squad settings saved')).toBeVisible()
   await more.click()
-  await press(page, 'Simulate an invite')
+  await press(page, 'Pretend to send the invite')
   await fits(page)
-  await press(page, 'Approve')
-  await expect(page.getByText(/Sam’s in/)).toBeVisible()
+  await press(page, 'Let Finn in')
+  await expect(page.getByText(/Finn’s in/)).toBeVisible()
   await page.waitForTimeout(400)
   await fits(page)
   await page.getByRole('link', { name: 'Try a booking' }).click()
   await expect(page.getByRole('button', { name: /Type it in/ })).toBeVisible()
   expect(live).toEqual([])
+})
+
+test('switching install methods keeps one local secret and warns if it might be lost', async ({
+  page,
+}) => {
+  await sandboxClipboard(page)
+  await page.goto('/#install')
+  if (!(process.env.VITE_RIOT_DEPLOY_REPO ?? 'default').trim()) {
+    await expect(page.locator('#private-code')).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Download the installer' })).toBeVisible()
+    return
+  }
+  const method = page.getByRole('group', { name: 'How to install' })
+  await expect(method.getByRole('button', { name: 'In this browser' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  const code = page.locator('#private-code')
+  const value = await code.inputValue()
+  await press(page, 'Show code')
+  const guarded = () =>
+    page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })))
+  expect(await guarded()).toBe(true)
+  await method.getByRole('button', { name: 'On my computer' }).click()
+  await expect(code).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Download the installer' })).toBeVisible()
+  await method.getByRole('button', { name: 'In this browser' }).click()
+  await expect(code).toHaveAttribute('type', 'password')
+  await page.getByRole('link', { name: 'Practise first' }).click()
+  await expect(page.getByText('Practice, step 1 of 4. None of it’s real.')).toBeVisible()
+  await page.getByRole('link', { name: 'Leave', exact: true }).click()
+  await expect(code).toBeVisible()
+  expect((await code.inputValue()) === value).toBe(true)
+  await page.getByRole('link', { name: 'Back to site' }).click()
+  await expect(page.getByRole('dialog')).toContainText('Leave without saving?')
+  await press(page, 'Stay here')
+  await press(page, 'Copy setup code')
+  await expect(page.getByRole('button', { name: 'Code copied' })).toBeVisible()
+  expect((await clipboard(page)) === value).toBe(true)
+  expect(await guarded()).toBe(false)
+  expect(
+    await page.evaluate(
+      (secret) =>
+        ![location.href, JSON.stringify(localStorage), JSON.stringify(sessionStorage)].some((s) =>
+          s.includes(secret),
+        ),
+      value,
+    ),
+  ).toBe(true)
+})
+
+test('practice gives a fictional friend a place without issuing, storing or sending a link', async ({
+  page,
+}) => {
+  await sandboxClipboard(page)
+  let sent = 0
+  page.on('request', (r) => {
+    if (new URL(r.url()).pathname.startsWith('/api/') && r.method() === 'POST') sent++
+  })
+  await page.goto('/#install/practice')
+  const step = (n: number) => page.getByText('Practice, step ' + n + ' of 4. None of it’s real.').first()
+  await expect(step(1)).toBeVisible()
+  const privateDraft = 'Unsent Practice Club'
+  await page.getByLabel('Squad name').fill(privateDraft)
+  await press(page, 'Start the squad')
+  await expect(step(2)).toBeVisible()
+  await press(page, 'Pretend it’s saved')
+  await expect(step(3)).toBeVisible()
+  await press(page, 'Pretend to send the invite')
+  await expect(step(4)).toBeVisible()
+  await press(page, 'Let Finn in')
+  await expect(page.getByRole('heading', { name: 'Finn’s in. That’s two.' })).toBeVisible()
+  await press(page, 'Practise again')
+  await expect(step(1)).toBeVisible()
+  expect(
+    await page.evaluate(
+      (d) =>
+        [location.href, JSON.stringify(localStorage), JSON.stringify(sessionStorage)].some((v) =>
+          v.includes(d),
+        ),
+      privateDraft,
+    ),
+  ).toBe(false)
+  expect(await clipboard(page)).toBe('')
+  expect(sent).toBe(0)
 })
 
 test('self-hosting keeps the code local and offers a rehearsal and alternative installers', async ({
@@ -97,7 +201,7 @@ test('self-hosting keeps the code local and offers a rehearsal and alternative i
   await page.goto('/#install')
   await expect(page.getByRole('heading', { name: 'Your own clubhouse.' })).toBeVisible()
   const project = process.env.VITE_RIOT_DEPLOY_REPO ?? 'https://github.com/itsmemeworks/padel-riot'
-  const deploy = page.getByRole('link', { name: 'Deploy to Cloudflare' })
+  const deploy = page.getByRole('link', { name: 'Open Cloudflare' })
   if (project.trim()) {
     const code = page.getByLabel('Your private setup code')
     await expect(code).toHaveAttribute('type', 'password')
@@ -141,19 +245,22 @@ test('self-hosting keeps the code local and offers a rehearsal and alternative i
         ),
       )
       .toBe(true)
+    await page.getByText('How it works', { exact: true }).click()
     await expect(page.getByText(/Create private Git repository/)).toBeVisible()
     await expect(page.getByText(/Enable Preview builds/)).toBeVisible()
-    await page.getByText('Prefer to skip the Git connection?').click()
+    await page.getByRole('button', { name: 'On my computer' }).click()
   } else {
     await expect(deploy).toHaveCount(0)
   }
-  await expect(page.getByRole('link', { name: /download (the )?desktop installer/i })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Download the installer' })).toHaveAttribute(
     'href',
     'https://github.com/itsmemeworks/padel-riot/archive/refs/heads/main.zip',
   )
   await fits(page)
-  await page.getByRole('link', { name: 'Try organiser setup first' }).click()
-  await expect(page.getByText('Practice run', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Practise first' }).click()
+  await expect(
+    page.getByText('Practice, step 1 of 4. None of it’s real.', { exact: true }),
+  ).toBeVisible()
   await expect(page.getByRole('link', { name: 'Back · Start a squad', exact: true })).toHaveAttribute(
     'href',
     '#install',
@@ -162,13 +269,18 @@ test('self-hosting keeps the code local and offers a rehearsal and alternative i
     document.documentElement.dataset.riotKit = 'on'
     location.hash = '#install'
   })
+  await expect(page.getByRole('button', { name: 'On my computer' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await page.getByRole('button', { name: 'In this browser' }).click()
   await expect(page.getByRole('link', { name: 'Start browser setup' })).toHaveAttribute(
     'href',
     '/cloudflare.html',
   )
   await expect(deploy).toHaveCount(0)
-  await page.getByText('Prefer automatic database setup?').click()
-  await expect(page.getByRole('link', { name: 'download the desktop installer' })).toBeVisible()
+  await page.getByRole('button', { name: 'On my computer' }).click()
+  await expect(page.getByRole('link', { name: 'Download the installer' })).toBeVisible()
   await fits(page)
 })
 

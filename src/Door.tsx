@@ -205,7 +205,14 @@ export function StartForm({
   type,
   exit,
   demo,
-}: Common & { squad: string; type: (value: string) => void; exit: string; demo: boolean }) {
+  practice,
+}: Common & {
+  practice?: ReactNode
+  squad: string
+  type: (value: string) => void
+  exit: string
+  demo: boolean
+}) {
   useEffect(() => {
     if (!demo) stepView('details')
   }, [demo])
@@ -213,12 +220,16 @@ export function StartForm({
   return (
     <Door
       moment="find"
+      kind={practice ? 'host-practice' : ''}
       top={
-        <DoorTop
-          label={tr('Start a squad')}
-          exit={exit}
-          extra={demo && <strong>{tr('Practice run')}</strong>}
-        />
+        <>
+          <DoorTop
+            label={tr('Start a squad')}
+            exit={exit}
+            extra={demo && !practice && <strong>{tr('Practice run')}</strong>}
+          />
+          {practice}
+        </>
       }
     >
       <form className="door-flow" onSubmit={submit}>
@@ -252,12 +263,16 @@ export function StartForm({
           </label>
           <Names value={names} onEdit={clear} />
           {error && <p role="alert">{error}</p>}
-          <DoorTerms demo={demo} />
-          {demo && <FeatureTour />}
+          {!practice && <DoorTerms demo={demo} />}
+          {demo && !practice && <FeatureTour />}
         </div>
         <div className="door-dock">
           <button disabled={busy || !ok} className="btn primary">
-            {busy ? tr('Painting the lines') : demo ? tr('Preview squad') : tr('Start the squad')}
+            {busy
+              ? tr('Painting the lines')
+              : demo && !practice
+                ? tr('Preview squad')
+                : tr('Start the squad')}
           </button>
         </div>
       </form>
