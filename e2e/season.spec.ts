@@ -166,24 +166,26 @@ test('a pin follows its player, with a direct route to the goal and a separate f
   page,
 }) => {
   await page.goto('/#demo/achievements/p0')
-  await expect(page.locator('.badge-box .medal-art')).toHaveCount(70)
-  await expect(page.locator('.unlock-note')).toHaveCount(0)
-  await btn(section(page, 'Show badges'), 'Chasing').click()
-  await page.locator('.badge-box').last().click()
-  const name = await page.locator('.badge-hero h2').innerText()
-  await btn(page, 'Pin to Home').click()
-  await expect(btn(page, 'Unpin')).toBeVisible()
+  await expect(page.locator('.wall-medal .club-medal')).toHaveCount(70)
+  await expect(page.locator('.medal-moment')).toHaveCount(0)
+  await btn(section(page, 'Show badges'), 'To get').click()
+  await page.locator('.wall-medal').last().click()
+  const name = (await page.locator('.medal-detail h2').textContent())!
+  await btn(page, 'Chase this one').click()
+  await expect(btn(page, 'Stop chasing it')).toBeVisible()
+  if (await page.locator('.wall-sheet').isVisible()) await page.keyboard.press('Escape')
   await btn(page.locator('.tab-bar'), 'Home').click()
-  const strip = page.locator('.target-strip')
+  const strip = page.locator('.home-target')
   await expect(strip).toContainText('Pinned')
   await expect(strip).toContainText(name)
-  await btn(strip, name).click()
-  await expect(page.locator('.badge-hero h2')).toHaveText(name)
-  await btn(page, 'Unpin').click()
-  await expect(btn(page, 'Pin to Home')).toBeVisible()
-  await btn(page.locator('.tab-bar'), 'Home').click()
-  await btn(strip, 'Achievements').click()
-  await expect(page.locator('.badge-box').first()).toBeVisible()
+  await strip.click()
+  await expect(page.locator('.medal-detail h2')).toHaveText(name)
+  await btn(page, 'Stop chasing it').click()
+  await expect(btn(page, 'Chase this one')).toBeVisible()
+  if (await page.locator('.wall-sheet').isVisible()) await page.keyboard.press('Escape')
+  await btn(page.locator('.tab-bar'), 'Stats').click()
+  await page.locator('.q-bag').click()
+  await expect(page.locator('.wall-medal').first()).toBeVisible()
 })
 test('match stakes lead to real profiles and desktop form hints can be dismissed', async ({
   page,
@@ -204,21 +206,21 @@ test('match stakes lead to real profiles and desktop form hints can be dismissed
 })
 test('a first visit is quiet and one or more new awards show once on this browser', async ({ page }) => {
   await page.goto('/#demo')
-  await expect(page.locator('.target-strip')).toBeVisible()
+  await expect(page.locator('.home-target')).toBeVisible()
   // The target renders before the effect that records Maya’s first visit.
   const key = 'riot:earned:sample:p0'
   const readAwards = () => page.evaluate((k) => localStorage.getItem(k), key)
   await expect.poll(readAwards).toMatch(/^[^,]+,/)
   const earned = await readAwards()
-  await expect(page.locator('.unlock-note')).toHaveCount(0)
+  await expect(page.locator('.medal-moment')).toHaveCount(0)
   // Recreate the local baseline from before the latest award, leaving all game data alone.
   await page.evaluate(
     (k) => localStorage.setItem(k, localStorage.getItem(k)!.split(',').slice(1).join(',')),
     key,
   )
   await page.reload()
-  await expect(page.locator('.unlock-note')).toContainText('Badge unlocked')
-  const contrast = await page.locator('.unlock-note').evaluate((note) => {
+  await expect(page.locator('.medal-moment')).toContainText('Badge unlocked')
+  const contrast = await page.locator('.medal-moment').evaluate((note) => {
     const app = note.closest<HTMLElement>('.app.club')!
     const previous = app.dataset.palette,
       day = app.classList.contains('day')
@@ -236,8 +238,12 @@ test('a first visit is quiet and one or more new awards show once on this browse
         else app.dataset.palette = palette
         app.classList.toggle('day', light)
         const bg = luminance(getComputedStyle(note).backgroundColor)
-        const fg = luminance(getComputedStyle(note.querySelector('small')!).color)
-        ratios.push((Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05))
+        for (const item of note.querySelectorAll(
+          'small, .medal-words p, .medal-words b:not(.club-medal b)',
+        )) {
+          const fg = luminance(getComputedStyle(item).color)
+          ratios.push((Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05))
+        }
       }
     if (previous) app.dataset.palette = previous
     else delete app.dataset.palette
@@ -246,12 +252,12 @@ test('a first visit is quiet and one or more new awards show once on this browse
   })
   expect(contrast).toBeGreaterThanOrEqual(4.5)
   await expect.poll(readAwards).toBe(earned)
-  await page.locator('.see-unlock').click()
-  await expect(page.locator('.badge-hero h2')).toBeVisible()
+  await page.locator('.medal-actions .primary').click()
+  await expect(page.locator('.medal-detail h2')).toBeVisible()
   await page.reload()
-  await expect(page.locator('.badge-hero h2')).toBeVisible()
+  await expect(page.locator('.medal-detail h2')).toBeVisible()
   await expect.poll(readAwards).toBe(earned)
-  await expect(page.locator('.unlock-note')).toHaveCount(0)
+  await expect(page.locator('.medal-moment')).toHaveCount(0)
 })
 
 test('Wrapped privacy covers the image and recap text. Explicit story playback pauses and returns to the same slide', async ({

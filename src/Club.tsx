@@ -513,9 +513,11 @@ function ClubPage() {
                 ? 'squad'
                 : primary.startsWith('matches/results')
                   ? 'matches/results'
-                  : primary.split('/')[0] === 'stats'
-                    ? 'stats'
-                    : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
+                  : primary.split('/')[0] === 'achievements'
+                    ? 'achievements'
+                    : primary.split('/')[0] === 'stats'
+                      ? 'stats'
+                      : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
         }
         mode={keepSource ? 'hidden' : 'visible'}
       >
@@ -619,6 +621,13 @@ export default function Club(props: ClubProps) {
       : roots.includes(path)
         ? (tabOffsets.current[path] ?? remembered ?? 0)
         : 0
+    if (
+      from.split('/')[0] === 'achievements' &&
+      path.split('/')[0] === 'achievements' &&
+      from.split('/')[1] === path.split('/')[1] &&
+      !returning
+    )
+      lastY.current = window.scrollY
     window.scrollTo(0, lastY.current)
     let reset = 0
     const trigger = triggers.current.get(path)
@@ -672,7 +681,12 @@ export default function Club(props: ClubProps) {
   }, [g, me, now, !!props.demo])
   const back = () => {
     const [, cup, page] = path.split('/')
-    const fresh = section === 'cups' && cup && page ? 'cups/' + cup : ''
+    const fresh =
+      section === 'cups' && cup && page
+        ? 'cups/' + cup
+        : section === 'achievements' && cup && page
+          ? 'achievements/' + cup
+          : ''
     go(trail.current.at(-1)?.path ?? fresh)
   }
   const toast = (s: string, bad = false) => {

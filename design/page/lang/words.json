@@ -92,7 +92,8 @@
     "Cup nights left: {0}": "Noches de Copa por jugar: {0}",
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Partidos de Copa de {0}. Puntos llenos para los jugados, aros para los reservados.",
     "{0} played, {1} booked, {2} left": "{0} jugados, {1} reservados, {2} por reservar",
-    "All Cup places are booked.": "Todas las plazas de Copa están reservadas."
+    "All Cup places are booked.": "Todas las plazas de Copa están reservadas.",
+    "Badges count agreed results from every season.": "Las insignias cuentan los resultados confirmados de todas las temporadas."
   },
   "it": {
     "Three in. One more.": "Siamo in tre. Ne manca uno.",
@@ -187,7 +188,8 @@
     "Cup nights left: {0}": "Serate di Coppa rimaste: {0}",
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Partite di Coppa su {0}. I punti pieni sono quelle giocate, i cerchi quelle prenotate.",
     "{0} played, {1} booked, {2} left": "{0} giocate, {1} prenotate, {2} da prenotare",
-    "All Cup places are booked.": "Tutti i posti di Coppa sono prenotati."
+    "All Cup places are booked.": "Tutti i posti di Coppa sono prenotati.",
+    "Badges count agreed results from every season.": "I distintivi contano i risultati confermati di ogni stagione."
   },
   "fr": {
     "Three in. One more.": "Déjà trois. Il en manque un.",
@@ -282,7 +284,8 @@
     "Cup nights left: {0}": "Soirées de Coupe restantes : {0}",
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Matchs de Coupe sur {0}. Points pleins pour les matchs joués, cercles pour les réservations.",
     "{0} played, {1} booked, {2} left": "{0} joués, {1} réservés, {2} restants",
-    "All Cup places are booked.": "Toutes les places de la Coupe sont réservées."
+    "All Cup places are booked.": "Toutes les places de la Coupe sont réservées.",
+    "Badges count agreed results from every season.": "Les badges tiennent compte des résultats confirmés de chaque saison."
   },
   "pt": {
     "Three in. One more.": "Já são três. Falta uma pessoa.",
@@ -377,7 +380,8 @@
     "Cup nights left: {0}": "Noites de Taça por jogar: {0}",
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Jogos da Taça em {0}. Pontos cheios para os jogos disputados, anéis para os marcados.",
     "{0} played, {1} booked, {2} left": "{0} disputados, {1} marcados, {2} por marcar",
-    "All Cup places are booked.": "Todos os lugares da Taça estão marcados."
+    "All Cup places are booked.": "Todos os lugares da Taça estão marcados.",
+    "Badges count agreed results from every season.": "Os emblemas contam os resultados confirmados de todas as épocas."
   },
   "nl": {
     "Three in. One more.": "Drie doen mee. Nog één.",
@@ -472,7 +476,8 @@
     "Cup nights left: {0}": "Bekeravonden over: {0}",
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Bekerwedstrijden van de {0}. Stippen zijn gespeeld, ringen zijn geboekt.",
     "{0} played, {1} booked, {2} left": "{0} gespeeld, {1} geboekt, {2} over",
-    "All Cup places are booked.": "Alle bekerplekken zijn geboekt."
+    "All Cup places are booked.": "Alle bekerplekken zijn geboekt.",
+    "Badges count agreed results from every season.": "Voor badges tellen bevestigde uitslagen uit alle seizoenen."
   },
   "de": {
     "Three in. One more.": "Drei sind dabei. Eine Person fehlt.",
@@ -567,7 +572,8 @@
     "Cup nights left: {0}": "Verbleibende Pokalabende: {0}",
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Pokalspiele von {0}. Punkte sind gespielt, Ringe gebucht.",
     "{0} played, {1} booked, {2} left": "{0} gespielt, {1} gebucht, {2} übrig",
-    "All Cup places are booked.": "Alle Pokalplätze sind gebucht."
+    "All Cup places are booked.": "Alle Pokalplätze sind gebucht.",
+    "Badges count agreed results from every season.": "Für Abzeichen zählen bestätigte Ergebnisse aller Saisons."
   },
   "sv": {
     "Three in. One more.": "Tre är med. En till.",
@@ -662,7 +668,8 @@
     "Cup nights left: {0}": "Cupkvällar kvar: {0}",
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Cupmatcher av {0}. Prickar är spelade, ringar är bokade.",
     "{0} played, {1} booked, {2} left": "{0} spelade, {1} bokade, {2} kvar",
-    "All Cup places are booked.": "Alla cupplatser är bokade."
+    "All Cup places are booked.": "Alla cupplatser är bokade.",
+    "Badges count agreed results from every season.": "Märken räknas på bekräftade resultat från alla säsonger."
   },
   "da": {
     "Three in. One more.": "Tre er med. Én til.",
@@ -757,7 +764,8 @@
     "Cup nights left: {0}": "Pokalaftener tilbage: {0}",
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Pokalkampe ud af {0}. Prikker er spillede, ringe er bookede.",
     "{0} played, {1} booked, {2} left": "{0} spillede, {1} bookede, {2} tilbage",
-    "All Cup places are booked.": "Alle pokalpladser er booket."
+    "All Cup places are booked.": "Alle pokalpladser er booket.",
+    "Badges count agreed results from every season.": "Mærker tæller bekræftede resultater fra alle sæsoner."
   },
   "fi": {
     "Three in. One more.": "Kolme mukana. Yksi puuttuu.",
@@ -852,6 +860,7 @@
     "Cup nights left: {0}": "Cup-iltoja jäljellä: {0}",
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Cup-ottelut kaikkiaan {0}. Pisteet ovat pelattuja, renkaat varattuja.",
     "{0} played, {1} booked, {2} left": "{0} pelattu, {1} varattu, {2} jäljellä",
-    "All Cup places are booked.": "Kaikki cup-paikat on varattu."
+    "All Cup places are booked.": "Kaikki cup-paikat on varattu.",
+    "Badges count agreed results from every season.": "Merkit perustuvat kaikkien kausien vahvistettuihin tuloksiin."
   }
 }

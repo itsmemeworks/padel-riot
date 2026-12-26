@@ -1,0 +1,168 @@
+html:has(dialog.medal-moment[open]) {
+  overflow: hidden;
+}
+.app dialog.medal-moment {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--pr-c-chalk);
+  background: url('../design/assets/grain.png') repeat 0 0 / 220px var(--pr-c-violet);
+  --fg: var(--pr-c-chalk);
+  --panel: color-mix(in srgb, var(--pr-c-chalk) 14%, transparent);
+  --accent: var(--pr-c-lime);
+  overscroll-behavior: contain;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.app .medal-moment .medal-body small,
+.app .medal-moment .medal-words :is(p, b) {
+  color: var(--pr-c-chalk);
+}
+.medal-body {
+  display: flex;
+  flex-flow: column;
+  max-width: 1520px;
+  margin: auto;
+  min-height: 100%;
+  padding: max(env(safe-area-inset-top), 16px) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  gap: 12px;
+}
+.medal-reveal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-evenly;
+  justify-items: center;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+.medal-rays {
+  position: relative;
+  width: min(100%, 42dvh, 460px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  color: var(--pr-c-night);
+}
+.medal-rays > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.medal-rays .club-medal {
+  width: 68cqi !important;
+  height: 68cqi !important;
+}
+.medal-rays .club-medal > svg:not(.medal-plate) {
+  width: 40%;
+  height: 40%;
+}
+.medal-rays .club-medal > b {
+  font-size: 26cqi !important;
+}
+.medal-words {
+  display: grid;
+  gap: 12px;
+  max-width: 34rem;
+  text-align: center;
+  align-items: center;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  line-height: 1.35;
+}
+.app .medal-words > h1 {
+  font: 400 clamp(3rem, min(20vw, 10dvh), 6.25rem)/1.08 var(--title);
+  color: var(--pr-c-lime);
+  margin: 0;
+  outline: none;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.medal-words .q-line {
+  justify-content: center;
+}
+.medal-words p {
+  color: inherit;
+  text-wrap: balance;
+}
+.medal-words .medal-also {
+  font-size: var(--type-detail);
+}
+.app .medal-actions {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  margin-top: 6px;
+}
+.app .medal-actions .btn {
+  width: 100%;
+  min-height: 58px;
+}
+.app .medal-actions .btn.primary {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .medal-actions .btn.soft {
+  background: var(--panel);
+  color: var(--fg);
+}
+@media (min-width: 1040px) {
+  .medal-reveal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .medal-rays {
+    width: min(100%, 76dvh, 570px);
+  }
+  .medal-words {
+    text-align: left;
+    justify-items: start;
+    gap: 16px;
+  }
+  .medal-words .q-line {
+    justify-content: start;
+  }
+  .app .medal-words > h1 {
+    font-size: clamp(5rem, 8.8vw, 8rem);
+  }
+  .app .medal-actions {
+    max-width: 420px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .medal-rays .club-medal {
+    animation: earned-coin 0.9s cubic-bezier(0.3, 1.2, 0.4, 1) both;
+  }
+  .app:not(.reduced) .medal-rays > svg {
+    animation: earned-rays 60s linear infinite reverse;
+  }
+}
+@keyframes earned-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes earned-coin {
+  from {
+    transform: perspective(800px) rotateY(-600deg) scale(0.18);
+    opacity: 0;
+  }
+  65% {
+    opacity: 1;
+  }
+  to {
+    transform: perspective(800px) rotateY(0) scale(1);
+    opacity: 1;
+  }
+}

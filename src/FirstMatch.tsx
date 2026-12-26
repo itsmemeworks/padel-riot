@@ -21,7 +21,7 @@ import { Avatar } from './ui'
 import { firstNight, practiceRace } from './first-night'
 import { Scene, Row, Road, fourFor, PencilCourt, InviteAction, Chores } from './FirstHome'
 import { AdminMark, PlayerLink } from './PlayerLink'
-import { BadgeArt } from './Prizes'
+import { ClubMedal, useHonours } from './ClubMedal'
 import { BallRain } from './PlayAlong'
 import { slotTitle } from './FindGame'
 import './first-tabs.css'
@@ -484,7 +484,7 @@ export function FirstBadges() {
                 className={i ? 'pencilled' : 'night-panel'}
                 onClick={() => go('achievements/' + me + '/' + index)}
               >
-                <BadgeArt index={index} />
+                <ClubMedal size={54} index={index} progress={0} />
                 <b>{tr(title)}</b>
                 <small>{tr(catalogue[index][5], 1)}</small>
               </button>
@@ -524,7 +524,10 @@ export function FirstResult({ m, exit }: { m: Game; exit: () => void }) {
   const rivals = m.slots.filter((_, i) => Math.floor(i / 2) !== mine)
   const story = [name(g, partner), name(g, rivals[0]), name(g, rivals[1])] as const
   const rows = leaderboard(active(g), games).filter((x) => x.total)
-  const earned = targets(g, me, now).filter((x) => x.game === m.id)
+  const { owners } = useHonours(me)
+  const earned = targets(g, me, now)
+    .filter((x) => x.game === m.id)
+    .sort((a, b) => owners[a.art].length - owners[b.art].length)
   const next = (path: string) => {
     exit()
     go(path)
@@ -593,7 +596,7 @@ export function FirstResult({ m, exit }: { m: Game; exit: () => void }) {
             </div>
             {earned.length > 0 && (
               <button className="door-form first-earnt" onClick={() => next('achievements/' + me)}>
-                <BadgeArt index={catalogue.findIndex((x) => x[4] === earned[0].title)} />
+                <ClubMedal size={60} holders={owners[earned[0].art].length} index={earned[0].art} />
                 <b>{earned.map((b) => tr(b.title)).join(' · ')}</b>
               </button>
             )}

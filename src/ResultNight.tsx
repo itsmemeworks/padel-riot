@@ -26,7 +26,7 @@ import { useClub } from './context'
 import { locale, phrase, tr } from './language'
 import { Avatar } from './ui'
 import { PlayerLink } from './PlayerLink'
-import { BadgeArt } from './Prizes'
+import { ClubMedal, useHonours } from './ClubMedal'
 import { NightCourt } from './NightCourt'
 import { NightSheet } from './NightSheet'
 import { weekday } from './FirstHome'
@@ -398,7 +398,8 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
     go(target)
   }
   const aim = win ? 'agree' : loss ? 'loss' : 'replies'
-  const first = badges[0]
+  const { owners } = useHonours(me)
+  const first = [...badges].sort((a, b) => owners[a.art].length - owners[b.art].length)[0]
   const proof = (
     <button
       className={win ? 'btn primary' : 'btn soft'}
@@ -516,7 +517,7 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
             <div className="finish-rewards">
               {first && (
                 <Reward
-                  icon={<BadgeArt index={first.art} />}
+                  icon={<ClubMedal size={52} holders={owners[first.art].length} index={first.art} />}
                   title={tr(first.title)}
                   detail={badges.length > 1 ? tr('See them') : tr('Badge unlocked')}
                   tap={() => visit('achievements/' + me + (badges.length > 1 ? '' : '/' + first.art))}

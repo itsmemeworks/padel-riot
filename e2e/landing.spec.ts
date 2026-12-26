@@ -121,10 +121,10 @@ test('visitors can try both outcomes and go straight to all the real badges', as
   await expect(card.getByRole('status')).toContainText('Badge unlocked')
   await expect(card.locator('.challenge-count')).toContainText('15 / 15')
   await card.getByRole('link', { name: 'Explore all 70 badges' }).click()
-  await expect(page.locator('.badge-box')).toHaveCount(70)
+  await expect(page.locator('.wall-medal')).toHaveCount(70)
   // A website prediction must never mutate the example's source matches.
   const next = page
-    .locator('.badge-box')
+    .locator('.wall-medal')
     .filter({ hasText: 'Rent free' })
     .filter({ hasNotText: 'Still' })
   await expect(next).toContainText(/14\s*\/\s*15/)

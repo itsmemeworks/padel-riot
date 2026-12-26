@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { FileSpreadsheet, ArrowUpRight } from 'lucide-react'
 import { confirmed, localTime, name, player, pretty } from './display'
-import { rankFrames, record, targets, tips, type RankRow, type Stats as Line } from '../shared/stats'
+import { rankFrames, record, tips, type RankRow, type Stats as Line } from '../shared/stats'
 import { connections, ledger, partnerships, type Unit } from '../shared/season'
 import { nextTarget } from '../shared/badges'
 import { useClub } from './context'
@@ -11,7 +11,7 @@ import { StatsPage, useBook, choices, Export, StatsEmpty as BlankTable } from '.
 import { Dossier, LastGames, Scrub, Form, rate, pc, usePlayback } from './RaceTrack'
 import { NightSheet } from './NightSheet'
 import { PlayerLink } from './PlayerLink'
-import { BadgeArt } from './Prizes'
+import { Medal, useHonours } from './ClubMedal'
 import { avatarTint } from './design'
 import type { Answer } from './StatProof'
 
@@ -175,7 +175,7 @@ function Totals({ onForm, onExport }: { onForm: (s: Line) => void; onExport: () 
 }
 export function LeagueExtras() {
   const { g, now, me, go } = useClub()
-  const badges = useMemo(() => targets(g, me, now), [g, me, now])
+  const { badges, owners } = useHonours(me)
   const next = nextTarget(badges, player(g, me)?.pin)
   const year = localTime(now, g.settings.timeZone).day.slice(0, 4)
   return (
@@ -204,7 +204,7 @@ export function LeagueExtras() {
             .concat(next ? [next] : [])
             .slice(-3)
             .map((v, i) => (
-              <BadgeArt key={i} index={v.art} />
+              <Medal key={i} size={50} goal={v} holders={owners[v.art].length} />
             ))}
         </span>
       </button>

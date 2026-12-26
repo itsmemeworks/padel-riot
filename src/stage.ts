@@ -172,6 +172,7 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
                 ? 'agree'
                 : 'replies'
     case 'achievements':
+      return 'draw'
     case 'wrapped':
       return 'agree'
     case 'cups':

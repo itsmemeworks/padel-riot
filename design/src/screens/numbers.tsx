@@ -5545,11 +5545,7 @@ function Badges({
           </div>
         ))}
       </div>
-      <p className="small q">
-        {t(
-          'Badges count agreed results from every season. They don’t expire and nobody can take them back.',
-        )}
-      </p>
+      <p className="small q">{t('Badges count agreed results from every season.')}</p>
     </Panel>
   )
   const over =

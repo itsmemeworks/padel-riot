@@ -15,7 +15,7 @@ import { Avatar } from './ui'
 import { Thread } from './MatchThread'
 import { FirstHome } from './FirstHome'
 import { PlayerLink } from './PlayerLink'
-import { BadgeArt } from './Prizes'
+import { Medal } from './ClubMedal'
 import { hello, quip } from './SquadStyle'
 import { RotationLink } from './Nights'
 import { NightRecap } from './Home'
@@ -233,13 +233,15 @@ function HomeForm({ rows, mine }: { rows: Stats[]; mine: Stats }) {
       </div>
       {target && (
         <button
-          className="night-panel flush"
+          className="night-panel flush home-target"
+          data-key={target.key}
           onClick={() => go('achievements/' + me + '/' + target.art)}
         >
           <span className="night-row">
-            <BadgeArt index={target.art} />
+            <Medal goal={target} holders={0} size={48} />
             <span className="grow">
               <b>{tr(target.title)}</b>
+              {player(g, me)?.pin === target.key && <small>{tr('Pinned')}</small>}
               <small>{tr(target.desc, target.target)}</small>
             </span>
             <span className="night-number">
