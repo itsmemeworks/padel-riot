@@ -20,7 +20,7 @@ test('the team picture is a keyboard route to one member, their season and back'
   await expect(page).toHaveURL(new RegExp('/squad/' + order[1] + '$'))
   const pane = page.locator('.club-person:visible')
   const who = g.players.find((p) => p.id === order[1])!
-  await expect(pane.locator('h3')).toHaveText(who.courtName ?? who.name)
+  await expect(pane.locator('h2')).toHaveText(who.courtName ?? who.name)
   await expect(pane).toContainText(who.name)
   const season = record(history(g), who.id)
   await expect(pane.locator('.club-victories strong')).toHaveText(String(season.wins))

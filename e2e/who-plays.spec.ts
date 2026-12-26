@@ -33,7 +33,15 @@ test('opponents read across the row, arrows skip the diagonal and a meeting rewi
     }
     const row = rows(a, b)
     const button = grid.getByRole('button', {
-      name: players[a] + ' against ' + players[b] + ': ' + row.rate + '% from ' + row.total,
+      name:
+        players[a] +
+        ' against ' +
+        players[b] +
+        ': ' +
+        row.rate +
+        '%, ' +
+        row.total +
+        (row.total === 1 ? ' match' : ' matches'),
       exact: true,
     })
     await expect(button).toBeVisible()
@@ -67,7 +75,10 @@ test('partner grid is symmetric, a real opponent narrows the matches, lift and c
   const row = rows(1, 0, true)
   for (const id of ['0/1', '1/0']) {
     const btn = grid.locator('[data-cell="' + id + '"]')
-    await expect(btn).toHaveAttribute('aria-label', new RegExp(row.rate + '% from ' + row.total))
+    await expect(btn).toHaveAttribute(
+      'aria-label',
+      new RegExp(row.rate + '%, ' + row.total + (row.total === 1 ? ' match' : ' matches')),
+    )
   }
   await grid.locator('[data-cell="1/0"]').click()
   await expect(

@@ -29,7 +29,11 @@ export function DoorTop({
   return (
     <header className="door-top">
       {exit ? (
-        <a className="door-back" href={exit} aria-label={tr('Back')}>
+        <a
+          className="door-back"
+          href={exit}
+          aria-label={label ? tr('Back') + ' · ' + label : tr('Back')}
+        >
           <span className="back">
             <ChevronLeft aria-hidden />
           </span>

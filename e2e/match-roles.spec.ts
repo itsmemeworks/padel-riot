@@ -4,7 +4,7 @@ import { version } from '../shared/release'
 
 const tap = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 async function start(p: Page, booking: { day: string; time: string; venue: string }) {
-  await tap(p, 'Type it in').click()
+  await p.getByRole('button', { name: /^Type it in/ }).click()
   const when = p.locator('.when-parts')
   await expect(when).toBeVisible()
   const d = new Date(booking.day + 'T12:00Z').toLocaleDateString('en-GB', {

@@ -44,14 +44,7 @@ export function TicketRow({
     </>
   )
   return open ? (
-    <button
-      disabled={disabled}
-      aria-label={title}
-      aria-description={detail}
-      type="button"
-      className="ticket-row"
-      onClick={open}
-    >
+    <button disabled={disabled} type="button" className="ticket-row" onClick={open}>
       {body}
     </button>
   ) : (

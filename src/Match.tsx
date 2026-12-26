@@ -256,7 +256,14 @@ export function ReactionBar({ m }: { m: Game }) {
   )
   const react = (v: string) => move({ type: 'react', game: m.id, emoji: m.reactions[me] === v ? '' : v })
   return (
-    <section className="night-panel reaction-strip" aria-label={tr('Match reactions')}>
+    <section
+      className="night-panel reaction-strip"
+      aria-label={
+        !palette && !Object.keys(m.reactions).length
+          ? tr('React') + ' · ' + tr('Match reactions')
+          : tr('Match reactions')
+      }
+    >
       <div className="button-row reacts">
         {(palette ? options : [...new Set(Object.values(m.reactions))]).map((o) => {
           const voters = Object.keys(m.reactions).filter((key) => m.reactions[key] === o)
@@ -278,7 +285,11 @@ export function ReactionBar({ m }: { m: Game }) {
           type="button"
           className="react-trigger"
           aria-expanded={palette}
-          aria-label={tr('Match reactions')}
+          aria-label={
+            !palette && !Object.keys(m.reactions).length
+              ? tr('React') + ' · ' + tr('Match reactions')
+              : tr('Match reactions')
+          }
           onClick={() => expand(!palette)}
         >
           <SmilePlus size={20} />

@@ -5075,5 +5075,6 @@
   "Nothing to pay here.": "Hier gibt’s nichts zu zahlen.",
   "{0} runs on its own server, so there’s no pass and no price. Scores, stats and everything else just work.": "{0} läuft auf einem eigenen Server. Kein Pass, keine Kosten. Ergebnisse, Statistiken und alles andere funktionieren wie gewohnt.",
   "Back to your account": "Zurück zu deinem Konto",
-  "This player isn’t in the squad any more.": "Diese Person ist nicht mehr in der Gruppe."
+  "This player isn’t in the squad any more.": "Diese Person ist nicht mehr in der Gruppe.",
+  "{0} with {1}": "{0} mit {1}"
 }

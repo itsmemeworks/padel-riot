@@ -500,7 +500,7 @@
   cursor: pointer;
   display: inline-flex;
 }
-.app .file input {
+.app .file input[type='file'] {
   position: absolute;
   opacity: 0;
   inset: 0;

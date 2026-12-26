@@ -34,7 +34,14 @@ function Fan({ items, play, year }: { items: Fact[]; play: (e: MouseEvent) => vo
     ),
   ).slice(0, 3)
   return (
-    <button type="button" className="wrap-fan" aria-label={tr('Play {0}', year)} onClick={play}>
+    <button
+      type="button"
+      className="wrap-fan"
+      aria-label={[tr('Play {0}', year), ...cards.map((item) => item.amount + ' ' + item.heading)].join(
+        '. ',
+      )}
+      onClick={play}
+    >
       <span>
         {cards.map((item, i) => (
           <span
@@ -59,7 +66,7 @@ function Fan({ items, play, year }: { items: Fact[]; play: (e: MouseEvent) => vo
             >
               {item.amount}
             </b>
-            <span>{item.heading}</span>
+            <span> {item.heading} </span>
           </span>
         ))}
         <span className="fan-play">

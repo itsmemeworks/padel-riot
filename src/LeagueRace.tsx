@@ -56,18 +56,18 @@ function Lane({
       data-early={q.total < 5 || undefined}
       data-out={out || undefined}
       aria-pressed={focus}
+      aria-description={q.id === me ? title : undefined}
       aria-label={
         q.total
-          ? place + '. ' + title + ', ' + pc(v) + '%, ' + description
-          : title + ', ' + tr('Yet to play')
+          ? place + '. ' + (q.id === me ? tr('You') : title) + ', ' + pc(v) + '%, ' + description
+          : (q.id === me ? tr('You') : title) + ', ' + tr('Yet to play')
       }
       onClick={click}
     >
-      <span className="night-number">{q.total ? place : '–'}</span>
+      <span className="night-number">{q.total ? place : '–'}</span>{' '}
       <span className="lane-main">
         <span className="lane-meter">
-          <b>{q.id === me ? tr('You') : title}</b>
-          <Avatar p={who} size={36} decorative />
+          <b>{q.id === me ? tr('You') : title}</b> <Avatar p={who} size={36} decorative />
         </span>
       </span>
       <span className="lane-info">

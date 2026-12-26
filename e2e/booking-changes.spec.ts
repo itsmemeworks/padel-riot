@@ -10,7 +10,7 @@ test('a short squad can book a second court early but receives no automatic repl
   const s = await players(browser, page, 3)
   try {
     await s.via(0, 'book')
-    await tap(page, 'Type it in').click()
+    await page.getByRole('button', { name: /^Type it in/ }).click()
     await expect(page.locator('.when-place')).toContainText('You’ll need eight yeses to pick teams')
     await page.getByLabel('Two courts', { exact: true }).check()
     await expect(page.locator('.two-ticket')).toBeVisible()

@@ -144,7 +144,7 @@ it('a late second score is intercepted before it can replace the first, even acr
 test('a ruling is a neutral decision and the four have one shared voting screen', async ({ page }) => {
   await page.goto('/#demo/match/review')
   await expect(page.getByRole('button', { name: 'Review the score', exact: true }).first()).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Approve score', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'That’s right', exact: true })).toHaveCount(0)
   await page.goto('/#demo/match/review/score')
   await page.getByText('No, it wasn’t', { exact: true }).click()
   await page.locator('.wrong-set button').last().click()

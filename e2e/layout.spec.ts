@@ -4,7 +4,9 @@ import { createRequire } from 'node:module'
 const local = createRequire(import.meta.url)
 const paths = [
   'demo',
-  'demo/settings',
+  'demo/account',
+  'demo/account/profile',
+  'demo/admin/members',
   'demo/admin',
   'demo/style',
   'demo/devices',
@@ -49,8 +51,10 @@ async function open(page: Page, path: string) {
         : path === 'top'
           ? '.site-nav'
           : path.startsWith('demo')
-            ? '.app-section'
-            : '.entry-card form',
+            ? '.app-section:visible, .door-flow:visible, [role=dialog]:visible, dialog[open]'
+            : path === 'create'
+              ? '.door-form'
+              : '.entry-card form, .door, .gate, main h1',
     )
     .first()
     .waitFor()
@@ -62,10 +66,12 @@ test('compact and split screens stay within the viewport, including long nicknam
 }, info) => {
   test.setTimeout(155000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await open(page, 'demo/settings')
-  await page.getByLabel('Nickname', { exact: true }).fill('ExtraLongPlayerName101')
-  await page.getByRole('button', { name: 'Save profile' }).click()
-  await expect(page.getByText('Profile saved')).toBeVisible()
+  await open(page, 'demo/account/profile')
+  await page.locator('.account-view input[name=name]').fill('ExtraLongPlayerName101')
+  await page.getByRole('button', { name: 'Save your card' }).click()
+  await expect(page.locator('.account-view')).toBeVisible()
+  // Court names stay short even when a full name is at the limit.
+  await expect(page.getByLabel('Demo player').locator('option:checked')).toHaveText('Play as Maya')
   const issues: string[] = []
   for (const path of paths) {
     await open(page, path)

@@ -164,10 +164,10 @@ it('Home puts the right opponent’s score above the fold before the next bookin
     h.advance(38 * HOUR)
     await members[first].act({ type: 'score', game, score: parseScore('6-1 7-6') })
     await open(opponent, true)
-    await onScreen(button('Approve score'))
+    await onScreen(button('That’s right'))
     await expect(page.locator('.main-body')).toContainText(players[first].courtName!)
-    await button('Approve score').click()
-    await expect(button('Approve score')).toHaveCount(0)
+    await button('That’s right').click()
+    await expect(button('That’s right')).toHaveCount(0)
     await expect
       .poll(
         async () => (await admin.get()).board!.group.games.find((m) => m.id === game)!.review!.approved,

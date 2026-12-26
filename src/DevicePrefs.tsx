@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import { Check, Play, RefreshCw } from 'lucide-react'
 import { useClub } from './context'
 import { changeLanguage, languages, useLanguage, tr, type Language } from './language'
@@ -67,15 +67,17 @@ export function LanguageList() {
   const current = useLanguage()
   const [failed, fail] = useState<Language>()
   const [pending, set] = useState<Language>()
+  const selection = useRef(0)
   async function pick(next: Language) {
+    const attempt = ++selection.current
     fail(undefined)
     set(next)
     try {
       await changeLanguage(next)
     } catch {
-      fail(next)
+      if (attempt === selection.current) fail(next)
     } finally {
-      set(undefined)
+      if (attempt === selection.current) set(undefined)
     }
   }
   return (
@@ -100,7 +102,7 @@ export function LanguageList() {
             key={key}
             aria-pressed={key === current}
             onClick={() => void pick(key as Language)}
-            disabled={!!pending}
+            disabled={pending === key}
             lang={key}
           >
             <span className="setting-name">

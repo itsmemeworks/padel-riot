@@ -210,9 +210,11 @@ export function Matrix({
                 className="win-cell"
                 aria-label={
                   tally
-                    ? together
-                      ? tr('{0} with {1}: {2}% from {3}', x, y, value, tally.total)
-                      : tr('{0} against {1}: {2}% from {3}', x, y, value, tally.total)
+                    ? (together ? tr('{0} with {1}', x, y) : tr('{0} against {1}', x, y)) +
+                      ': ' +
+                      value +
+                      '%, ' +
+                      (tally.total === 1 ? tr('1 match') : tr('{0} matches', tally.total))
                     : tr('{0} and {1}: never', x, y)
                 }
                 onKeyDown={(e) => move(e, i, from + k)}
@@ -220,8 +222,7 @@ export function Matrix({
               >
                 {tally ? (
                   <>
-                    <span className="night-number">{value}</span>
-                    <small>{tally.total}</small>
+                    <span className="night-number">{value}</span> <small>{tally.total}</small>
                   </>
                 ) : (
                   '–'

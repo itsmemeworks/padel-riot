@@ -82,10 +82,7 @@ export function Launch({
       return <OfflineSchedule id={id} retry={again} opening slow={state === 'slow'} />
     return (
       <div data-theme={dark ? 'night' : 'day'}>
-        <main
-          className={'app offline-schedule reading-squad' + (dark ? '' : ' day')}
-          data-moment="work"
-        >
+        <main className={'app offline-schedule reading-squad' + (dark ? '' : ' day')} data-moment="work">
           <div className="offline-wrap">
             <header>
               <b>{saved?.squad ?? 'Padel Riot'}</b>
@@ -178,7 +175,8 @@ export function Launch({
 export function LanguageList({ done }: { done: () => void }) {
   const lang = useLanguage()
   const [failed, fail] = useState(''),
-    [busy, set] = useState(false)
+    [pending, set] = useState<string>()
+  const selection = useRef(0)
   return (
     <>
       {failed && (
@@ -187,24 +185,25 @@ export function LanguageList({ done }: { done: () => void }) {
           {tr('You’re still in {0}. Choose it again to have another go.', languages[lang])}
         </p>
       )}
-      <div className="language-list" role="group" aria-label={tr('Language')} aria-busy={busy}>
+      <div className="language-list" role="group" aria-label={tr('Language')} aria-busy={!!pending}>
         {Object.entries(languages).map(([k, label]) => (
           <button
             key={k}
             type="button"
             className="night-row"
             aria-pressed={k === lang}
-            disabled={busy}
+            disabled={pending === k}
             onClick={async () => {
               fail('')
-              set(true)
+              const attempt = ++selection.current
+              set(k)
               try {
                 await changeLanguage(k as keyof typeof languages)
-                done()
+                if (attempt === selection.current) done()
               } catch {
-                fail(label)
+                if (attempt === selection.current) fail(label)
               } finally {
-                set(false)
+                if (attempt === selection.current) set(undefined)
               }
             }}
           >

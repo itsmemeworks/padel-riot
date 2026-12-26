@@ -8,7 +8,6 @@ import { active, name, player, pretty, startLabel, upcoming, available } from '.
 import { tr, locale } from './language'
 import { readSlate, writeSlate } from './pencil'
 import { RSVP } from './Home'
-import { ReplyStep } from './AfterReply'
 import { IntroPhoto } from './Photo'
 import './arrival.css'
 
@@ -117,28 +116,26 @@ export function Arrival() {
               {tr('Skip')}
             </button>
           ) : (
-            <ReplyStep>
-              <div className="first-step">
-                {next ? (
-                  <RSVP m={next} arrival={day} />
-                ) : (
-                  <>
-                    <button className="btn primary" onClick={() => go()}>
-                      {tr('Go to the squad')}
+            <div className="first-step">
+              {next ? (
+                <RSVP m={next} arrival={day} />
+              ) : (
+                <>
+                  <button className="btn primary" onClick={() => go()}>
+                    {tr('Go to the squad')}
+                  </button>
+                  {match ? (
+                    <button className="btn soft" onClick={() => go('alerts')}>
+                      {tr('Alert settings')}
                     </button>
-                    {match ? (
-                      <button className="btn soft" onClick={() => go('alerts')}>
-                        {tr('Alert settings')}
-                      </button>
-                    ) : (
-                      <button className="btn soft" onClick={() => go('first/taste')}>
-                        {tr('Play a pretend night')}
-                      </button>
-                    )}
-                  </>
-                )}
-              </div>
-            </ReplyStep>
+                  ) : (
+                    <button className="btn soft" onClick={() => go('first/taste')}>
+                      {tr('Play a pretend night')}
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
           )}
         </div>
       </section>

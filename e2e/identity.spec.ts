@@ -73,7 +73,7 @@ test('style travels between installations while members and permission choices s
     const first = await make(owner, 'Local five')
     const second = await make(owner, 'New court')
     await page.goto('/#s/' + first + '/admin')
-    await page.locator('.style-link').click()
+    await page.locator('[data-admin=style]:visible').first().click()
     await btn(page, 'Pack').click()
     await page.getByLabel('Squad name').fill('Lob Club')
     await btn(page, 'Look').click()
@@ -119,13 +119,18 @@ test('style travels between installations while members and permission choices s
     // The live header can update before the editor returns to the admin page.
     await expect(header(page)).toHaveText('Lob Club')
     await expect(page).toHaveURL('/#s/' + first + '/admin')
+    await page.locator('[data-admin=storage]:visible').first().click()
     await expect(page.locator('.archive-storage')).toBeVisible()
     await page.reload()
     await expect(header(page)).toHaveText('Lob Club')
     await expect(
-      page.locator('.archive-storage dl div').filter({ hasText: 'Squad style' }).locator('dd'),
+      page
+        .locator('.archive-storage .setting-line')
+        .filter({ hasText: 'Squad style' })
+        .locator('.setting-value'),
     ).toHaveText(/^[1-9]/)
-    await page.locator('.style-link').click()
+    await page.goto('/#s/' + first + '/admin')
+    await page.locator('[data-admin=style]:visible').first().click()
     await btn(page, 'Pack').click()
     const download = page.waitForEvent('download')
     await page.getByRole('button', { name: /Save your pack/ }).click()
@@ -169,7 +174,10 @@ test('style travels between installations while members and permission choices s
       name: 'Kai',
       courtName: 'Kai',
     })
+    await page.goto('/#s/' + second + '/invite')
+    await page.getByRole('button', { name: /Kai wants in/ }).click()
     await btn(page, 'Let Kai in').click()
+    await page.goto('/#s/' + second + '/admin')
     const guest = await other.newPage()
     guest.on('pageerror', (e) => errors.push(e.message))
     const fetches: string[] = []
@@ -190,7 +198,7 @@ test('style travels between installations while members and permission choices s
     await expect(guest.getByRole('button', { name: /Great return/ })).toBeVisible()
     await guest.getByRole('button', { name: /Great return/ }).click()
     expect(fetches.length).toBe(1)
-    await page.locator('.style-link').click()
+    await page.locator('[data-admin=style]:visible').first().click()
     await btn(page, 'Pack').click()
     await page.getByRole('button', { name: /Reset to plain Padel Riot/ }).click()
     await page
@@ -205,7 +213,7 @@ test('style travels between installations while members and permission choices s
     await undo.click()
     await expect(switcher(guest, /Use them on this device/)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0)
-    await page.locator('.style-link').click()
+    await page.locator('[data-admin=style]:visible').first().click()
     await btn(page, 'Pack').click()
     await page.getByRole('button', { name: /Reset to plain Padel Riot/ }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Reset the style' }).click()

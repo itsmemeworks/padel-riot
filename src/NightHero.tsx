@@ -236,7 +236,7 @@ function NightAction({ m, first }: { m: Game; first: boolean }) {
         <div className="night-choices">
           <button
             className="btn tall primary"
-            aria-label={tr('Approve score')}
+            aria-description={tr('Approve score')}
             disabled={busy || status === 'offline'}
             onClick={() =>
               move({ type: 'approve', game: m.id, change: false, round: vote }, tr('Vote saved'))

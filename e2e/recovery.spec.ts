@@ -72,9 +72,12 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
     await pick(signed, 'Squad').click()
     await pick(signed, 'Organiser panel').click()
     if (hosted) {
-      await expect(plan(signed)).toContainText('£1.49')
+      await expect(signed.locator('[data-admin=hosting], [data-admin=storage]')).toHaveCount(0)
+      await signed.goto('/#s/' + id + '/account/pass')
+      await expect(signed.locator('.pass-page')).toContainText('£1.49')
       await expect(reports(signed)).toHaveCount(0)
     } else {
+      await signed.locator('[data-admin=hosting]:visible').first().click()
       await expect(plan(signed)).toHaveCount(0)
       await expect(reports(signed)).toHaveAttribute('aria-checked', 'false')
     }

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { it } from './intercepted'
 import { fits } from './match-players'
 test('profile, phrases and photo are one draft with local keyboard cropping', async ({ page }) => {
   await page.goto('/#demo/account/profile')
@@ -98,4 +99,46 @@ test('phone has pushed pages, wide screens keep the settings destinations beside
   await section.locator('[data-account=language]').first().click()
   await expect(section.locator('.languages-list button')).toHaveCount(10)
   await fits(page)
+})
+
+it('you can leave a slow language behind without a late failure replacing the latest choice', async ({
+  page,
+}) => {
+  let release!: () => void
+  const hold = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const pt = /\/assets\/pt-[\w-]+\.js$/
+  const list = page.locator('.languages-list')
+  const pick = (code: string) => list.locator('button[lang=' + code + ']')
+  await page.route(pt, async (r) => {
+    await hold
+    await r.abort('failed')
+  })
+  try {
+    await page.goto('/#demo/account/language')
+    const flight = page.waitForRequest(pt)
+    await pick('pt').click()
+    await flight
+    await expect(pick('pt')).toBeDisabled()
+    await expect(pick('nl')).toBeEnabled()
+    await pick('nl').click()
+    await expect(page.locator('html')).toHaveAttribute('lang', /^nl/)
+    const failed = page.waitForEvent('requestfailed', {
+      predicate: (r) => pt.test(new URL(r.url()).pathname),
+    })
+    release()
+    await failed
+    await expect(pick('nl')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.setting-alert')).toHaveCount(0)
+    await pick('pt').click()
+    await expect(page.locator('.setting-alert')).toBeVisible()
+    await page.unroute(pt)
+    await page.locator('.setting-alert button').click()
+    await expect(pick('pt')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.setting-alert')).toHaveCount(0)
+  } finally {
+    release()
+    await page.unrouteAll({ behavior: 'wait' })
+  }
 })

@@ -1,3 +1,4 @@
+import { sandboxClipboard, clipboard } from './entry'
 import { fork } from 'node:child_process'
 import { once } from 'node:events'
 import { expect, test as shared, type Page, type BrowserContext } from '@playwright/test'
@@ -147,8 +148,9 @@ test('a replaced invitation gives the next step in view without squad details', 
     const { group, link } = await invite(host)
     await send(host, { op: 'issue', kind: 'invite', group })
     await page.goto(link)
-    await notice(page, /This invitation has expired or been revoked. Ask for a new link./)
-    await expect(page.getByRole('alert')).toBeFocused()
+    await notice(page, /This invite’s run out/)
+    await expect(page.getByRole('heading', { name: 'This invite’s run out.' })).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Ask for a new link' })).toBeInViewport({ ratio: 1 })
     await expect(page.locator('body')).not.toContainText(/Jules|Tuesday Smashers|Secret court/)
     await expect(page.locator('input[autocomplete=name]')).toHaveCount(0)
   } finally {
@@ -205,26 +207,34 @@ test('an organiser sends one private reconnect link that works in a fresh browse
   try {
     const { group, token } = await invite(page.context())
     await send(old, { op: 'join', name: 'Zoe', token, group })
-    await page.addInitScript(() =>
-      Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }),
-    )
+    await sandboxClipboard(page)
     await page.goto('/#s/' + group + '/admin')
     const btn = (name: string) => page.getByRole('button', { name, exact: true })
+    const panel = page.locator('[data-admin]:visible')
+    await expect(page.locator('[data-admin=members]:visible').first()).toBeVisible()
+    const order = await panel.evaluateAll((list) => list.map((node) => node.getAttribute('data-admin')))
+    expect(order.indexOf('members')).toBeGreaterThanOrEqual(0)
+    expect(order.indexOf('rules')).toBeGreaterThan(order.indexOf('members'))
+    if (test.info().config.metadata.edition !== 'cloud') {
+      expect(order.indexOf('storage')).toBeGreaterThan(order.indexOf('rules'))
+      expect(order.indexOf('hosting')).toBeGreaterThan(order.indexOf('rules'))
+    } else {
+      expect(order).not.toContain('storage')
+      expect(order).not.toContain('hosting')
+    }
+    await page.locator('[data-admin=invite]:visible').first().click()
+    await page.getByRole('button', { name: /Zoe wants in/ }).click()
     const approve = btn('Let Zoe in')
     await expect(approve).toBeInViewport({ ratio: 1 })
-    await expect(btn('Invite')).toBeInViewport({ ratio: 1 })
     await approve.click()
-    await expect(btn('Reconnect Zoe')).toBeVisible()
-    const headings = await page.getByRole('heading').allTextContents()
-    const position = (name: string) => headings.findIndex((label) => label.trim() === name)
-    expect(position('Manage members')).toBeGreaterThanOrEqual(0)
-    expect(position('Manage members')).toBeLessThan(position('Squad settings'))
-    expect(position('Hosting')).toBeGreaterThan(position('Squad settings'))
-    expect(position('Squad storage')).toBeGreaterThan(position('Hosting'))
-    await btn('Reconnect Zoe').click()
-    await btn('Create private link').click()
+    await expect(approve).toHaveCount(0)
+    await page.goto('/#s/' + group + '/admin/members')
+    await page.locator('.member-controls .member-choice').filter({ hasText: 'Zoe' }).click()
+    await page.locator('[data-member=reconnect]').click()
+    await btn('Make a private link').click()
+    await expect(btn('Cancel this link')).toBeVisible()
     await btn('Copy link').click()
-    const link = await page.getByLabel('Text to share').inputValue()
+    const link = await clipboard(page)
     expect(
       link.startsWith(baseURL + '/#recover/' + group + '/') ||
         link.startsWith(baseURL + '/open#recover/' + group + '/'),
@@ -238,7 +248,9 @@ test('an organiser sends one private reconnect link that works in a fresh browse
     await expect(fresh.getByRole('dialog')).toContainText('Private link for Zoe')
     await expect(fresh.getByRole('dialog')).toContainText('Anyone who has it can sign in as you')
     await expect.poll(async () => (await old.request.get('/api/riot?group=' + group)).status()).toBe(403)
-    await expect(btn('Reconnect Zoe')).toBeVisible()
+    await expect(btn('Make a private link')).toBeVisible()
+    await expect(btn('Cancel this link')).toHaveCount(0)
+    await expect(btn('Copy link')).toHaveCount(0)
   } finally {
     await old.close()
     await spare.close()
@@ -271,7 +283,7 @@ test('a join alert approves the right friend in one tap with an optional private
     const code = (await current(later)).waiting!.code
     await expect(page.locator('.confirm-code')).toHaveText(code)
     await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
-    await second.getByRole('button', { name: 'Not them' }).click()
+    await second.getByRole('button', { name: 'Say no' }).click()
     await page.getByRole('button', { name: 'Turn them away' }).click()
     await expect(page.getByTestId('join-request')).toHaveCount(0)
     const member = await guest.newPage()

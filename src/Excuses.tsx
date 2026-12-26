@@ -124,11 +124,8 @@ export function WrappedExcuses({ games, year }: { games: Game[]; year: string })
               >
                 <Avatar p={p} size={42} decorative />
               </button>
-              <button
-                type="button"
-                onClick={() => go('match/' + x.game)}
-                aria-label={tr('View match') + ' · ' + x.text}
-              >
+              <button type="button" onClick={() => go('match/' + x.game)}>
+                <span className="sr-only">{tr('View match')}</span>
                 <span>
                   <b dir="auto">{tr('“{0}”', x.text)}</b>
                   <small>

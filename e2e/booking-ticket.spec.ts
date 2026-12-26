@@ -193,7 +193,7 @@ test('drop on the heading, recover from an oversized calendar and handle the clo
       el.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }))
     })
     await expect(page.locator('.booking-page h1')).toHaveText('That file’s too big.')
-    await tap(page, 'Type it in').click()
+    await page.getByRole('button', { name: /^Type it in/ }).click()
     await paste(page, 'Padel, Sunday 28 March 2038 at 01:30 for 90 min. Riverside Padel, Court 3.')
     await expect(page.locator('.booking-page')).toContainText(
       'The clocks go straight from 01:00 to 02:00.',

@@ -5075,5 +5075,6 @@
   "Nothing to pay here.": "Här betalar du inget.",
   "{0} runs on its own server, so there’s no pass and no price. Scores, stats and everything else just work.": "{0} körs på en egen server, utan pass eller avgifter. Resultat, statistik och allt annat fungerar som vanligt.",
   "Back to your account": "Tillbaka till ditt konto",
-  "This player isn’t in the squad any more.": "Spelaren är inte längre med i gruppen."
+  "This player isn’t in the squad any more.": "Spelaren är inte längre med i gruppen.",
+  "{0} with {1}": "{0} med {1}"
 }

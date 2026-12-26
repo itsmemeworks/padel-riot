@@ -34,7 +34,7 @@ export function Greeting() {
     <button
       className="night-row night-panel squad-greeting"
       data-palette={g.style?.palette}
-      aria-label={tr('Shuffle greeting')}
+      aria-description={tr('Shuffle greeting')}
       onClick={() => shuffle(seed + 1)}
     >
       <span className="grow">

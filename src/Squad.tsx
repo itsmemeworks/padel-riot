@@ -179,10 +179,10 @@ function Card({
     return (
       <article className="club-blocked night-panel">
         <Avatar p={{ ...p, photo: undefined }} decorative size={84} />
-        <h3>
+        <h2>
           {a}
           {adminTag}
-        </h3>
+        </h2>
         <p>
           {tr(
             'You’ve blocked {0}. You don’t see each other’s photo, phrases, reactions or messages. {0} hasn’t been told.',
@@ -210,7 +210,7 @@ function Card({
         {(p.alias || p.phrases?.[0]) && <b>{p.alias || p.phrases?.[0]}</b>}
       </div>
       <div>
-        <h3>{a}</h3>
+        <h2>{a}</h2>
         <b className="club-identity">
           {p.name} {adminTag}
           {self && ' · ' + tr('You')}

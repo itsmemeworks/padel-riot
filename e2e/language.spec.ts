@@ -44,7 +44,7 @@ test('the public website, setup and demo share a language without losing the set
   await expect(page.locator('.tab-bar')).toContainText('Partidos')
   await expect(page.getByText('Su peor pesadilla', { exact: true })).toBeVisible()
   await page.evaluate(() => (location.hash = 'demo/inbox'))
-  await expect(page.getByText('Todo listo para el sorteo')).toBeVisible()
+  await expect(page.getByText('Todo listo para el sorteo').first()).toBeVisible()
   await page.evaluate(() => (location.hash = 'top'))
   await expect(page.locator('h1').first()).toContainText('Tu propia')
   await expect(page.locator('.rw-offer .rw-create')).toHaveAttribute(

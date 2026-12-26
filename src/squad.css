@@ -209,7 +209,7 @@
   font-weight: 750;
   container: card / inline-size;
 }
-.app .club-person :is(p, h3, b, strong, small, button) {
+.app .club-person :is(p, h2, b, strong, small, button) {
   color: inherit;
 }
 .app .club-portrait {
@@ -227,7 +227,7 @@
   font-size: var(--type-detail);
   max-width: 100%;
 }
-.app :is(.club-person, .club-blocked) h3 {
+.app :is(.club-person, .club-blocked) h2 {
   text-transform: uppercase;
   font: 400 min(4rem, 18cqi)/1.06 var(--title);
   margin-bottom: 4px;
