@@ -171,3 +171,7 @@
   margin: 0.42cqh -19% 0;
   font-size: max(var(--type-floor), min(2.9cqw, 1.65cqh));
 }
+.reply-shout .reply-confirmed {
+  color: var(--pr-c-mint);
+  overflow-wrap: anywhere;
+}

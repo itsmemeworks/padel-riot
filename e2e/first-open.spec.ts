@@ -68,7 +68,7 @@ test('slow starts offer a saved schedule, then a retry with the address intact',
   await page.goto('/#start')
   try {
     await expect(page.getByRole('button', { name: 'Show what’s saved' })).toBeVisible({ timeout: 7200 })
-    await expect(page.getByRole('heading', { name: 'Your squad won’t open.' })).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'The server isn’t answering.' })).toBeVisible({
       timeout: 10000,
     })
     await page.getByRole('button', { name: 'Try again' }).click()

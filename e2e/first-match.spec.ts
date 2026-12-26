@@ -105,7 +105,7 @@ it('four players get one booking prompt and a real booking replaces it', async (
     await expect(page.locator('main .first-group button').filter({ hasText: /A[abc]/ })).toHaveCount(3)
   })
 })
-it('the first reply has a clear action and feedback stays above match controls', async ({ page }) => {
+it('the first reply has a clear action and feedback stays clear of match controls', async ({ page }) => {
   await fresh(page, 4, async ({ admin, members }, open) => {
     const game = (
       await admin.act({
@@ -122,25 +122,30 @@ it('the first reply has a clear action and feedback stays above match controls',
     for (const member of members.slice(1)) await member.act({ type: 'answer', game, yes: true })
     await open('/match/' + game)
     await page.locator('.rsvp').getByRole('button', { name: 'I’m in' }).click()
-    const toast = page.locator('.toast')
-    await expect(toast).toBeVisible()
-    const info = await toast.evaluate((el) => {
-      const a = el.getBoundingClientRect()
-      const touching = [...document.querySelectorAll('button,a[href]')].filter((b) => {
-        if (b === el) return false
-        const r = b.getBoundingClientRect()
-        return (
-          r.width > 0 &&
-          r.height > 0 &&
-          r.right > a.left &&
-          r.left < a.right &&
-          r.bottom > a.top &&
-          r.top < a.bottom
-        )
-      })
-      return { top: a.top < innerHeight / 3, overlap: touching.map((n) => n.textContent) }
-    })
-    expect(info).toEqual({ top: true, overlap: [] })
+    const prompt = page.getByRole('dialog')
+    await expect(prompt).toBeVisible()
+    const notice = prompt.getByText(/^You’re in for /)
+    await expect(notice).toBeInViewport()
+    await expect(page.locator('.toast')).toHaveCount(0)
+    // The confirmation belongs inside the new top layer, clear of every action.
+    expect(
+      await notice.evaluate((el) => {
+        const a = el.getBoundingClientRect()
+        return [...el.closest('dialog')!.querySelectorAll('button,a[href]')]
+          .filter((b) => {
+            const r = b.getBoundingClientRect()
+            return (
+              r.width > 0 &&
+              r.height > 0 &&
+              r.right > a.left &&
+              r.left < a.right &&
+              r.bottom > a.top &&
+              r.top < a.bottom
+            )
+          })
+          .map((n) => n.textContent)
+      }),
+    ).toEqual([])
     await page.getByRole('dialog').getByRole('button', { name: 'Skip', exact: true }).click()
     await expect(page.locator('.rsvp [aria-pressed=true]')).toHaveText('You’re in')
     await expect(page.locator('.rsvp .primary')).toHaveCount(0)

@@ -183,9 +183,9 @@ test('A sign-out does not succeed silently when the server is unreachable', asyn
     await expect(leave).toBeEnabled()
     await context.setOffline(true)
     await expect(page.getByText(/still signed in on the server/)).toBeVisible()
-    // The offline snapshot deliberately drops private controls.
-    await expect(page.locator('.offline-schedule')).toBeVisible()
-    await expect(leave).toHaveCount(0)
+    // A live page retains its context, but a sign-out must reach the server.
+    await expect(leave).toBeDisabled()
+    expect((await h.get()).devices.length).toBe(1)
     await context.setOffline(false)
     await expect(leave).toBeEnabled()
     expect((await h.get()).devices.length).toBe(1)

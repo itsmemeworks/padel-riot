@@ -58,7 +58,7 @@ function canAsk(board: Board) {
   )
 }
 
-export function ReplyStep({ children }: { children: ReactNode }) {
+export function ReplyStep({ children, onPrompt }: { children: ReactNode; onPrompt: () => void }) {
   const { g, me, demo, board } = useClub()
   const [day, open] = useState<string>()
   function responded(yes: boolean, date: string) {
@@ -71,6 +71,11 @@ export function ReplyStep({ children }: { children: ReactNode }) {
     )
       return
     remember(g.id)
+    const person = player(g, me)
+    if (!canAsk(board) && !onPhone() && !mayAddCall(person)) return
+    // A modal makes a toast behind it both invisible to assistive technology and
+    // impossible to dismiss. The first-yes sheet includes the confirmation.
+    onPrompt()
     open(date)
   }
   return (
@@ -81,11 +86,15 @@ export function ReplyStep({ children }: { children: ReactNode }) {
   )
 }
 
+function mayAddCall(p: ReturnType<typeof player>) {
+  return p && !p.alias && !p.phrases?.length && !p.limited
+}
+
 function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close: () => void }) {
   const { g, me, busy, send, move, status, board, toast } = useClub()
   const { apple } = alertSupport()
   const p = player(g, me)
-  const canShout = p && !p.alias && !p.phrases?.length && !p.limited
+  const canShout = p && mayAddCall(p)
   const [phone, offer] = useState(onPhone)
   const [step, show] = useState<Prompt>(alerts || phone ? 'alerts' : 'phrase')
   const [waiting, wait] = useState(false)
@@ -262,6 +271,11 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
       )}
       {step === 'phrase' && canShout && (
         <>
+          {!alerts && !phone && (
+            <strong className="reply-confirmed" role="status">
+              {tr('You’re in for {0}', civil(day, { weekday: 'long' }))}
+            </strong>
+          )}
           <p>{tr('It pops up next to you in the draw. Ten letters, two words at most.')}</p>
           <div className="shout-picks">
             {words.map((word, i) => (

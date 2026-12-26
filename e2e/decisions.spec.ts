@@ -51,7 +51,7 @@ it('an organiser can withdraw a handover, and cancelling a removal leaves the te
 }) => {
   const h = make()
   try {
-    const { admin, group } = await h.squad(4)
+    const { admin, group, members } = await h.squad(4, true)
     await page.route('**/api/riot**', async (route) => {
       const request = route.request(),
         u = new URL(request.url())
@@ -63,17 +63,21 @@ it('an organiser can withdraw a handover, and cancelling a removal leaves the te
         ),
       })
     })
-    await page.goto('/#s/' + group + '/admin')
-    const offer = page.getByRole('button', { name: 'Offer organiser role', exact: true })
+    const a = (await members[1].get()).board!.me
+    const open = (tool: string) => page.goto('/#s/' + group + '/admin/' + tool + '/' + a)
+    await open('handover')
+    const offer = page.getByRole('button', { name: 'Offer it to A1', exact: true })
     await offer.click()
-    const q = page.getByRole('alertdialog')
-    await expect(q).toContainText('A1')
-    await q.getByRole('button', { name: 'Offer organiser role' }).click()
-    await expect(page.getByRole('button', { name: 'Cancel handover' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Make A1 the organiser' })).toBeVisible()
+    await page.getByRole('button', { name: 'Send the offer' }).click()
+    await expect(page.getByRole('button', { name: 'Take back the offer' })).toBeVisible()
     await page.getByRole('button', { name: 'Undo', exact: true }).click()
     await expect(offer).toBeVisible()
     expect((await admin.get()).board!.handover).toBeUndefined()
+    await open('remove')
     await page.getByRole('button', { name: 'Remove A1', exact: true }).click()
+    const q = page.getByRole('alertdialog')
+    await expect(q).toContainText('A1')
     await q.getByRole('button', { name: 'Cancel', exact: true }).click()
     await expect(q).toHaveCount(0)
     expect((await admin.get()).board!.group.players.filter((p) => !p.retired)).toHaveLength(4)

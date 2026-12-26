@@ -1133,7 +1133,7 @@ export default function Club(props: ClubProps) {
                 </button>
               </div>
             )}
-            <ReplyStep key={g.id + ':' + me}>
+            <ReplyStep key={g.id + ':' + me} onPrompt={() => setMsg(undefined)}>
               <ClubPage />
             </ReplyStep>
           </main>
