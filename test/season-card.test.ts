@@ -4,7 +4,22 @@ import { makeDemo, simulateCup } from '../shared/demo.js'
 import { change } from '../shared/play.js'
 import { cupDays } from '../shared/cup-desk.js'
 import { cupStory } from '../shared/cup-race.js'
-import { seasonCard } from '../src/season-card.js'
+import { previewLanguage } from '../src/language.js'
+import { cupAnnouncement, seasonCard } from '../src/season-card.js'
+test('a custom Cup title supplies its own article only once during the reveal', () => {
+  assert.equal(cupAnnouncement('Winter Cup'), 'The Winter Cup goes to…')
+  assert.equal(cupAnnouncement('The Thursday Cup'), 'The Thursday Cup goes to…')
+  assert.equal(cupAnnouncement('the Golden Racket'), 'The Golden Racket goes to…')
+  assert.equal(cupAnnouncement('Thea Cup'), 'The Thea Cup goes to…')
+})
+test('the reveal preserves the full title when the translation has no article', () => {
+  try {
+    previewLanguage('es', { 'The {0} goes to…': '{0} es para…' })
+    assert.equal(cupAnnouncement('The Thursday Cup'), 'The Thursday Cup es para…')
+  } finally {
+    previewLanguage('en', {})
+  }
+})
 const at = Date.parse('2026-12-23T21:00:00Z')
 test('the Cup image and clipboard both start with a minimal anonymous model', () => {
   const { group: g, me } = makeDemo(at, 8)

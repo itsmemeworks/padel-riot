@@ -3,6 +3,7 @@ import { Check, ChevronLeft, Play, RotateCcw, Share2, X } from 'lucide-react'
 import type { CupProjection, Honour } from '../shared/cup-race'
 import type { SeasonDesk } from '../shared/cup-desk'
 import { tr, phrase } from './language'
+import { cupAnnouncement } from './season-card'
 import { useClub } from './context'
 import { PlayerLink, PlayerNames } from './PlayerLink'
 import { Stack, stash, useReducedMotion } from './ui'
@@ -216,7 +217,7 @@ function Champs({ c, desk, awards }: Show) {
         <div className="champion-studio">
           <div className="champion-head" aria-live="polite">
             <h1 key={lifted ? 'winner' : 'cup'} className="night-shout">
-              {lifted ? winner : tr('The {0} goes to…', c.title)}
+              {lifted ? winner : cupAnnouncement(c.title)}
             </h1>
             {lifted && <p>{copy}</p>}
           </div>

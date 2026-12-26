@@ -1,8 +1,12 @@
 import { type Cup, type Group, player } from './display'
-import { tr } from './language'
+import { language, tr } from './language'
 import { type SeasonDesk } from '../shared/cup-desk'
 import { type Honour } from '../shared/cup-race'
 import { face, type Face } from './cards'
+export function cupAnnouncement(title: string) {
+  return tr('The {0} goes to…', language() === 'en' ? title.replace(/^the /i, '') : title)
+}
+
 export function seasonCard(
   g: Group,
   c: Cup,
