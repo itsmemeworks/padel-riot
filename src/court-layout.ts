@@ -2,7 +2,16 @@ import plates from '../design/assets/court/anchors.json'
 export type Moment = 'find' | 'replies' | 'five' | 'teams' | 'court' | 'draw' | 'agree' | 'loss' | 'work'
 export type Camera = 'side' | 'corner' | 'tall' | 'low' | 'plan'
 export type Turf = 'blue' | 'violet' | 'green' | 'clay' | 'brick' | 'mint' | 'pink'
-export type Layout = 'partners' | 'net' | 'baseline' | 'squad' | 'empty' | 'centre' | 'gate' | 'wall'
+export type Layout =
+  | 'partners'
+  | 'net'
+  | 'baseline'
+  | 'squad'
+  | 'photo'
+  | 'empty'
+  | 'centre'
+  | 'gate'
+  | 'wall'
 type Point = [number, number]
 export type Target = { x: number; y: number; size: number; below: boolean }
 export type Rect = { left: number; top: number; w: number; h: number }
@@ -36,8 +45,68 @@ const back: Point[] = [
   [-3, -8.6],
   [3.2, -8.4],
 ]
+// Approved camera marks in metres from the service line. Smaller rosters
+// leave places empty in pairs so that the group stays centred on the net.
+const photoMarks: Record<'tall' | 'corner', Point[][]> = {
+  tall: [
+    [
+      [-3.3, -5.6],
+      [0, -7.6],
+      [3.3, -5.6],
+      [-1.75, -0.7],
+      [1.75, -0.7],
+      [-3.1, 4.7],
+      [0, 6.1],
+      [3.1, 4.7],
+    ],
+    [
+      [-3.4, -6],
+      [-0.1, -7],
+      [3.4, -6],
+      [-3.4, -1.5],
+      [0, -2.4],
+      [3.4, -1.5],
+      [-3.3, 2.8],
+      [3.3, 2.8],
+      [-1.6, 6.4],
+      [1.7, 6.4],
+    ],
+  ],
+  corner: [
+    [
+      [-2.9, 7.6],
+      [-2.9, 3],
+      [-2.9, -2.2],
+      [-2.9, -7],
+      [2.5, 5.9],
+      [2.5, 1.5],
+      [2.5, -3],
+      [2.5, -7.3],
+    ],
+    [
+      [-3, 8.4],
+      [-3, 4.6],
+      [-3, 0.6],
+      [-3, -3.4],
+      [-3, -7.6],
+      [2.5, 7.2],
+      [2.5, 3.5],
+      [2.5, -0.2],
+      [2.5, -3.9],
+      [2.5, -7.6],
+    ],
+  ],
+}
+const tightRows = [
+  [[], [6], [3, 4], [1, 3, 4], [0, 2, 5, 7], [0, 2, 3, 4, 6], [0, 2, 3, 4, 5, 7], [0, 1, 2, 3, 4, 5, 7]],
+  [[], [5], [1, 6], [1, 2, 5], [1, 2, 5, 6], [0, 1, 2, 5, 6], [0, 1, 2, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6]],
+]
 function spots(camera: Camera, layout: Layout, count: number): Point[] {
   const tall = camera === 'tall'
+  if (layout === 'photo') {
+    const row = photoMarks[tall ? 'tall' : 'corner'][Number(count > 8)]
+    return tightRows[tall ? 0 : 1][count]?.map((i) => row[i]) ?? row.slice(0, count)
+  }
   if (layout === 'centre') return [[0.2, 1]]
   if (layout === 'gate' || layout === 'wall') {
     const back: Point[] = [
@@ -90,7 +159,12 @@ export function courtLayout(
     const metre = Math.max(Math.abs(across - u) * width, ((v - above) * height) / 2.6)
     const line = layout === 'net' || layout === 'squad'
     const below = line ? (i % 5) % 2 === 1 : !upright && x > 0
-    return { x: u * width, y: v * height, size: Math.max(20, scale * metre), below }
+    return {
+      x: u * width,
+      y: v * height,
+      size: Math.max(layout === 'photo' ? 40 : 20, scale * metre),
+      below,
+    }
   })
   if (layout === 'net' || layout === 'squad') {
     const smallest = Math.min(...targets.map((t) => t.size))
@@ -139,6 +213,7 @@ export function courtLabels(
   labels: string[],
   measure: (s: string, size: number) => number,
   textScale = 1,
+  extras?: number[],
 ) {
   const occupied: Rect[] = targets.map(coinBox)
   const placed: (Label | undefined)[] = []
@@ -158,7 +233,7 @@ export function courtLabels(
         ]),
       ]) {
         const size = base * textScale
-        const w = Math.ceil(measure(label, size)) + 18,
+        const w = Math.ceil(measure(label, size)) + (extras?.[index] ?? 0) + 18,
           h = Math.ceil(size * 1.22) + 7
         const left = Math.max(1, Math.min(width - w - 1, anchor.x + offset - w / 2))
         const top = anchor.below !== !!flip ? anchor.y + 4 : anchor.y - anchor.size - h - 4

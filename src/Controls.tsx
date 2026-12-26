@@ -1,7 +1,7 @@
 import { Names, useNames } from './Names'
 import { useCatchphrases } from './Catchphrases'
 import { browserSubscription, alertSupport } from './browserAlerts'
-import { playerCount, problemText, LanguagePicker, tr, phrase } from './language'
+import { problemText, LanguagePicker, tr, phrase } from './language'
 import { useState } from 'react'
 import {
   Bell,
@@ -20,111 +20,19 @@ import {
   Smartphone,
   Sun,
   Upload,
-  UserPlus,
   Users,
 } from 'lucide-react'
 import { active, player } from './display.js'
-import { MomentLink } from './MomentLink'
-import { record, targets } from '../shared/stats.js'
 import { useClub } from './context'
-import { Avatar, FormDots, Select, Toggle, isReduced } from './ui.js'
+import { Avatar, Select, Toggle, isReduced } from './ui.js'
 import { Page } from './Club'
-import { AdminMark, PlayerLink } from './PlayerLink'
+import { PlayerLink } from './PlayerLink'
 import { cloud, liveEntry, standalone, sourceUrl } from './edition'
-import { RotationLink } from './Nights'
 import { thumbnail } from './thumbnail'
 import { VoiceSettings } from './VoiceEditor'
 import { ping, enableSound } from './Draw'
 import { Decade } from './Hosting'
 
-export function Squad() {
-  const { g, go, admin, me, games, now } = useClub()
-  const list = active(g)
-  const badges = targets(g, me, now)
-  const hasMatch = g.games.some((m) => !m.cancelled)
-  return (
-    <Page
-      title={g.name}
-      subtitle={
-        !g.settings.capacity ? (
-          <>
-            {playerCount(list.length)} · {phrase('{0} · Organiser', <PlayerLink id={g.owner} />)}
-          </>
-        ) : (
-          phrase(
-            '{0} of {1} · Organised by {2}',
-            list.length,
-            g.settings.capacity,
-            <PlayerLink id={g.owner} />,
-          )
-        )
-      }
-      back={false}
-      action={
-        admin ? (
-          <button className="btn primary" onClick={() => go('admin')}>
-            <Settings2 />
-            {tr('Organiser panel')}
-          </button>
-        ) : (
-          <button className="btn soft" onClick={() => go('settings')}>
-            {tr('My account')}
-          </button>
-        )
-      }
-    >
-      <div className="split">
-        <section className={hasMatch ? 'card' : 'card span-all'}>
-          <div className="card-head">
-            <h2>
-              <Users />
-              {tr('Your squad')}
-            </h2>
-            {admin && (
-              <button className="plain" onClick={() => go('invite')}>
-                <UserPlus />
-                {tr('Invite')}
-              </button>
-            )}
-          </div>
-          {list.map((p) => (
-            <button className="person-row touch" key={p.id} onClick={() => go('player/' + p.id)}>
-              <Avatar p={p} size={41} />
-              <b>
-                {p.name}
-                <AdminMark id={p.id} />
-                {p.id === me ? ' ' + tr('· You') : ''}
-                <small>{p.id === g.owner ? tr('Organiser') : p.alias || tr('Player')}</small>
-              </b>
-              <FormDots values={record(games, p.id).form} />
-            </button>
-          ))}
-        </section>
-        {hasMatch && (
-          <div className="night-panel flush">
-            <RotationLink />
-          </div>
-        )}
-        <MomentLink
-          scene="wrapped"
-          title={tr('Squad Wrapped')}
-          detail={tr('Share the month or the year')}
-          to="wrapped"
-        />
-        <MomentLink
-          scene="badges"
-          title={tr('Achievements')}
-          detail={
-            games.length
-              ? tr('{0} / {1} badges', badges.filter((t) => t.earned).length, badges.length)
-              : tr('Track your personal goals')
-          }
-          to={'achievements/' + me}
-        />
-      </div>
-    </Page>
-  )
-}
 export function Account() {
   const { decide, g, admin, go, me, demo, move, pref, dark, quiet, sound, busy, toast, send } = useClub()
   const [confirmName, setConfirmName] = useState('')

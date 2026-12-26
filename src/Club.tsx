@@ -87,7 +87,8 @@ import { Arrival } from './Arrival'
 import { ReplyStep } from './AfterReply'
 import { Welcome } from './Welcome'
 import { pruneDrafts } from './scoreDraft'
-import { Squad, Account, Alerts } from './Controls'
+import { Account, Alerts } from './Controls'
+import { Squad } from './Squad'
 import { Organiser } from './Organiser'
 import { Filling, HouseRules, WayBack } from './StayIn'
 import { InviteGate } from './InviteGate'
@@ -449,7 +450,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
             <TurnOrder />
           </>
         )
-      if (!g.games.some((m) => confirmed(m, board.now))) return <FirstSquad />
+      if (!id && !g.games.some((m) => confirmed(m, board.now))) return <FirstSquad />
       return <Squad />
     case 'settings':
       return <Account />
@@ -511,7 +512,7 @@ function ClubPage() {
             ? ''
             : primary === 'matches/rotation'
               ? 'matches'
-              : primary === 'squad/rotation'
+              : primary.startsWith('squad/')
                 ? 'squad'
                 : primary.startsWith('matches/results')
                   ? 'matches/results'
@@ -625,6 +626,8 @@ export default function Club(props: ClubProps) {
       : roots.includes(path)
         ? (tabOffsets.current[path] ?? remembered ?? 0)
         : 0
+    if (from.split('/')[0] === 'squad' && path.split('/')[0] === 'squad' && !returning)
+      lastY.current = window.scrollY
     if (from.split('/')[0] === 'wrapped' && path.split('/')[0] === 'wrapped' && !returning)
       lastY.current = window.scrollY
     if (
@@ -688,13 +691,15 @@ export default function Club(props: ClubProps) {
   const back = () => {
     const [, cup, page] = path.split('/')
     const fresh =
-      section === 'wrapped' && cup
-        ? 'wrapped'
-        : section === 'cups' && cup && page
-          ? 'cups/' + cup
-          : section === 'achievements' && cup && page
-            ? 'achievements/' + cup
-            : ''
+      section === 'squad' && cup
+        ? 'squad'
+        : section === 'wrapped' && cup
+          ? 'wrapped'
+          : section === 'cups' && cup && page
+            ? 'cups/' + cup
+            : section === 'achievements' && cup && page
+              ? 'achievements/' + cup
+              : ''
     go(trail.current.at(-1)?.path ?? fresh)
   }
   const toast = (s: string, bad = false) => {

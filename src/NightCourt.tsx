@@ -40,6 +40,7 @@ type Options = {
   turf?: Turf
   night?: boolean
   scale?: number
+  badge?: (who: Player) => ReactNode
   label?: (who: Player) => string
   seat?: (who: Player) => {
     'data-seat': string
@@ -75,6 +76,7 @@ export function NightCourt({
   seat: seatAction,
   open,
   label,
+  badge,
   paint,
   inscription,
   chalk,
@@ -119,18 +121,24 @@ export function NightCourt({
     () => (typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d')),
     [],
   )
-  const captions = courtLabels(
-    space.width,
-    height,
-    targets,
-    text,
-    (word, size) => {
-      if (!ctx) return size * word.length
-      ctx.font = '800 ' + size + 'px ' + space.font
-      return ctx.measureText(word).width
-    },
-    space.zoom,
-  )
+  const decorations = players.map((who) => who && badge?.(who))
+  const projectLabels = (detail: boolean) =>
+    courtLabels(
+      space.width,
+      height,
+      targets,
+      text,
+      (word, size) => {
+        if (!ctx) return size * word.length
+        ctx.font = '800 ' + size + 'px ' + space.font
+        return ctx.measureText(word).width
+      },
+      space.zoom,
+      detail ? decorations.map((b) => (b ? 34 : 0)) : undefined,
+    )
+  const first = projectLabels(!!badge)
+  const all = !!badge && !first.some((x, i) => !x && text[i])
+  const captions = badge && !all ? projectLabels(false) : first
   const legend = text.some((t, i) => t && !captions[i])
   return (
     <div className="court-wrap">
@@ -215,6 +223,7 @@ export function NightCourt({
                     }}
                   >
                     {name}
+                    {all && decorations[i]}
                   </b>
                 )}
               </span>
@@ -224,7 +233,7 @@ export function NightCourt({
               top: seat.y,
               zIndex: Math.round(seat.y),
               ['--coin' as string]: seat.size + 'px',
-              ['--when' as string]: i * 0.13 + 's',
+              ['--when' as string]: i * (layout === 'photo' ? 0.09 : 0.13) + 's',
             }
             const action = who
               ? select
@@ -260,15 +269,22 @@ export function NightCourt({
           })}
       </div>
       {legend && (
-        <div className="court-key" aria-hidden>
+        <div className="court-key" aria-hidden={badge ? undefined : true}>
           {players.slice(0, targets.length).map(
             (p, i) =>
-              p && (
+              p &&
+              (badge && select ? (
+                <button type="button" key={p.id} onClick={() => select(p)}>
+                  <Avatar p={p} decorative size={26} />
+                  {text[i]}
+                  {decorations[i]}
+                </button>
+              ) : (
                 <span key={p.id}>
                   <Avatar p={p} decorative size={24} />
                   {text[i]}
                 </span>
-              ),
+              )),
           )}
         </div>
       )}

@@ -25,7 +25,7 @@ export function Escalate() {
     <small>{tr('Contact your host to report the organiser.')}</small>
   )
 }
-export function MemberSafety({ person: p }: { person: Player }) {
+export function MemberSafety({ person: p, opened }: { person: Player; opened?: boolean }) {
   const { decide, g, me, admin, move, busy } = useClub()
   if (me === p.id || p.retired) return null
   const blocked = !!player(g, me)?.blocked?.includes(p.id)
@@ -39,7 +39,7 @@ export function MemberSafety({ person: p }: { person: Player }) {
       void move({ type: 'reportMember', player: p.id, kind }, tr('Report sent'))
   }
   return (
-    <details className="member-safety">
+    <details className="member-safety" open={opened || undefined}>
       <summary>
         <ShieldCheck size={17} />
         {tr('Safety and reporting')}
