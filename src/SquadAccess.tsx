@@ -11,8 +11,8 @@ import { useClub } from './context'
 import { PhotoChoice } from './Photo'
 import { when } from './Devices'
 
-export function ConfirmRequests({ hero = false }: { hero?: boolean }) {
-  const { board, send, busy, g, dark, go, status } = useClub()
+export function ConfirmRequests({ hero = false, mail = false }: { hero?: boolean; mail?: boolean }) {
+  const { board, send, busy, g, dark, go, status, shelf } = useClub()
   const [chosen, put] = useState<Record<string, string>>({})
   const [processing, reading] = useState<Record<string, boolean>>({})
   const [decline, ask] = useState('')
@@ -33,7 +33,7 @@ export function ConfirmRequests({ hero = false }: { hero?: boolean }) {
     label = first.courtName || first.name
   const face = Array.from({ length: 4 }, (_, i) => people[i])
   return (
-    <section className={hero ? 'gate-hero' : 'gate-requests'}>
+    <section className={hero ? 'gate-hero' : mail ? 'gate-mail' : 'gate-requests'}>
       {hero ? (
         <div className="gate-story">
           <h1 className="night-shout">
@@ -58,7 +58,7 @@ export function ConfirmRequests({ hero = false }: { hero?: boolean }) {
           />
         </div>
       ) : (
-        <h2>
+        <h2 className={mail ? 'sr-only' : undefined}>
           <UserPlus />
           {tr('Join requests')}
         </h2>
@@ -81,10 +81,17 @@ export function ConfirmRequests({ hero = false }: { hero?: boolean }) {
                   decorative
                 />
                 <span>
-                  <b>{p.name}</b>
+                  <b>{mail ? tr('{0} wants to join', p.name) : p.name}</b>
                   {who !== p.name && <small>{who}</small>}
-                  <small>{tr('Expires {0}', when(p.until))}</small>
+                  <small>
+                    {mail
+                      ? tr('The request runs out {0}.', when(p.until))
+                      : tr('Expires {0}', when(p.until))}
+                  </small>
                 </span>
+                {mail && g.notices.some((n) => n.id === p.noticeId && shelf.fresh(n)) && (
+                  <i className="mail-unread" role="img" aria-label={tr('Unread')} />
+                )}
               </div>
               {clash && (
                 <p role="status">
@@ -95,7 +102,7 @@ export function ConfirmRequests({ hero = false }: { hero?: boolean }) {
                 </p>
               )}
               {full && <p role="status">{tr('This squad is full.')}</p>}
-              {!clash && (
+              {!clash && !mail && (
                 <div className="gate-box">
                   <NumberCheck code={p.code} person={who} />
                   {photoOK && (
@@ -125,7 +132,7 @@ export function ConfirmRequests({ hero = false }: { hero?: boolean }) {
                 {!clash && !full && (
                   <button
                     disabled={blocked || processing[p.id]}
-                    className="btn primary"
+                    className={mail ? 'btn soft' : 'btn primary'}
                     onClick={() =>
                       send(
                         {
@@ -138,14 +145,33 @@ export function ConfirmRequests({ hero = false }: { hero?: boolean }) {
                       )
                     }
                   >
-                    <Check />
+                    {!mail && <Check />}
                     {tr('Let {0} in', who)}
                   </button>
                 )}
                 <button className="btn soft" disabled={blocked} onClick={() => ask(p.id)}>
-                  {clash || full ? tr('Clear the request') : tr('Not them')}
+                  {clash || full ? tr('Clear the request') : mail ? tr('Say no') : tr('Not them')}
                 </button>
               </div>
+              {mail && !clash && (
+                <div className="mail-check">
+                  <NumberCheck code={p.code} person={who} compact />
+                  {photoOK && !full && (
+                    <button
+                      type="button"
+                      className="plain"
+                      aria-expanded={photo === p.id}
+                      aria-label={
+                        chosen[p.id] ? tr('Player photo ready') : tr('Give them a photo to start with')
+                      }
+                      title={tr('Give them a photo to start with')}
+                      onClick={() => edit(photo === p.id ? '' : p.id)}
+                    >
+                      {chosen[p.id] ? <Check /> : <Palette />}
+                    </button>
+                  )}
+                </div>
+              )}
               {decline === p.id && (
                 <NightSheet title={tr('Turn {0} away?', who)} close={() => ask('')}>
                   <p>

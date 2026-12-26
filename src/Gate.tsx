@@ -32,10 +32,12 @@ export function NumberCheck({
   code,
   person,
   guest = false,
+  compact = false,
 }: {
   code: string
   person: string
   guest?: boolean
+  compact?: boolean
 }) {
   const [open, toggle] = useState(false)
   const [seen, set] = useState(false)
@@ -55,12 +57,18 @@ export function NumberCheck({
   }
   return (
     <>
-      <GateRow
-        icon={<ShieldCheck aria-hidden />}
-        title={guest ? tr('{0} not sure it’s you?', person) : tr('Not sure it’s {0}?', person)}
-        note={guest ? tr('You’ve got a check number for that') : tr('Check with them privately first')}
-        open={() => toggle(true)}
-      />
+      {compact ? (
+        <button type="button" className="plain check-in-place" onClick={() => toggle(true)}>
+          {tr('Not sure it’s {0}?', person)}
+        </button>
+      ) : (
+        <GateRow
+          icon={<ShieldCheck aria-hidden />}
+          title={guest ? tr('{0} not sure it’s you?', person) : tr('Not sure it’s {0}?', person)}
+          note={guest ? tr('You’ve got a check number for that') : tr('Check with them privately first')}
+          open={() => toggle(true)}
+        />
+      )}
       {open && (
         <NightSheet
           title={guest ? tr('{0} wants to be sure it’s you', person) : tr('Is it really {0}?', person)}

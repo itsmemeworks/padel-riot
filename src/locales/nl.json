@@ -5008,5 +5008,7 @@
   "No alerts, then. Open the app to see whether you’re in.": "Dan geen meldingen. Open de app om te zien of je erbij bent.",
   "Want to know when you’re in?": "Horen wanneer je erbij bent?",
   "{0} has to let you in. We can tell this browser the moment it happens.": "{0} moet je binnenlaten. We kunnen het je meteen in deze browser laten weten.",
-  "One alert, for this. Say no and you can still open the app to check.": "Eén melding, alleen hiervoor. Zeg je nee, dan kun je in de app kijken."
+  "One alert, for this. Say no and you can still open the app to check.": "Eén melding, alleen hiervoor. Zeg je nee, dan kun je in de app kijken.",
+  "{0} wants to join": "{0} wil erbij",
+  "Say no": "Nee zeggen"
 }

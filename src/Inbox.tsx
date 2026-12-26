@@ -218,27 +218,28 @@ function TicketView({
         }}
         onClick={open}
       >
-        <span className="ticket-day">
-          <b>{Number(m.day.slice(-2))}</b>
-          <small>{pretty(m.day)}</small>
+        <span className="mail-date">
+          <strong>{pretty(m.day, true)}</strong>
+          <b>{startLabel(m)}</b>
         </span>
-        <span className="grow">
-          <strong>{headline}</strong>
-          <small>{facts}</small>
-          <YourTime b={m} />
-        </span>
-        {fresh && <Unread />}
-        <ChevronRight aria-hidden />
-      </button>
-      <div className="ticket-foot">
-        <Stack g={g} list={people.flatMap((p) => (p ? [p.id] : []))} limit={6} size={34} />
-        {!wide && (
-          <button className="ticket-action" onClick={open}>
-            {draw && <Shuffle />}
-            {act}
-          </button>
+        {moment === 'five' && (
+          <span className="mail-count">{tr('{0} in', people.filter(Boolean).length)}</span>
         )}
+        {fresh && <Unread />}
+      </button>
+      <div className="mail-brief">
+        <div>
+          <b>{headline}</b>
+          <YourTime b={m} />
+        </div>
+        <Stack g={g} list={people.flatMap((p) => (p ? [p.id] : []))} limit={6} size={32} />
       </div>
+      {!wide && task !== 'open' && (
+        <button className="mail-do" onClick={open}>
+          {draw && <Shuffle />}
+          {act}
+        </button>
+      )}
       <button
         className="mail-last"
         onClick={() => {
@@ -248,7 +249,7 @@ function TicketView({
       >
         <span>
           <b>{line}</b>
-          {latest.body && <span>{noticeText(latest, 'body')}</span>}
+          {rest === 0 && latest.body && <span>{noticeText(latest, 'body')}</span>}
           <small>
             {rest === 0
               ? posted(latest)
@@ -299,8 +300,24 @@ export function Inbox() {
   const active = matches.find((t) => t.id === choice) ?? matches[0]
   const wide = view && !!active
   const empty = nights.length + squad.length + requests.length === 0
-  const todo =
-    requests.length + matches.filter((t) => ticketAction(g, t.match, me, now) !== 'open').length
+  const needs = (mail: NightMail) => valid(mail) && ticketAction(g, mail.match, me, now) !== 'open'
+  const todo = requests.length + nights.filter(needs).length
+  const tickets = (urgent: boolean) =>
+    nights
+      .filter((x) => needs(x) === urgent)
+      .map((mail) =>
+        valid(mail) ? (
+          <TicketView
+            key={mail.id}
+            mail={mail}
+            wide={wide}
+            selected={wide && active === mail}
+            focus={wide ? () => pick(mail.id) : undefined}
+          />
+        ) : (
+          <Gone key={mail.id} mail={mail} />
+        ),
+      )
   const unread = g.notices.some((n) => !n.read.includes(me))
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.altKey || e.metaKey || e.ctrlKey || !list.current) return
@@ -359,7 +376,7 @@ export function Inbox() {
         </section>
       ) : (
         <div className={'mail-deck' + (wide ? ' twin-mail' : '')}>
-          <div className="mail-feed">
+          <div className="mail-feed" ref={list} onKeyDown={keys}>
             <div>
               <h2 className="night-title">
                 {todo === 0
@@ -372,24 +389,9 @@ export function Inbox() {
               </h2>
               {!todo && <p>{tr('You’re up to date. Here’s what happened.')}</p>}
             </div>
-            {!!requests.length && <ConfirmRequests />}
-            {nights.length > 0 && (
-              <div className="mail-stack" ref={list} onKeyDown={keys}>
-                {nights.map((mail) =>
-                  valid(mail) ? (
-                    <TicketView
-                      key={mail.id}
-                      mail={mail}
-                      wide={wide}
-                      selected={wide && active === mail}
-                      focus={wide ? () => pick(mail.id) : undefined}
-                    />
-                  ) : (
-                    <Gone key={mail.id} mail={mail} />
-                  ),
-                )}
-              </div>
-            )}
+            {tickets(true)}
+            {!!requests.length && <ConfirmRequests mail />}
+            {tickets(false)}
             {!!squad.length && (
               <section className="setting-series">
                 <h2>{tr('The squad')}</h2>

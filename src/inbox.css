@@ -36,24 +36,132 @@
 .app .mail-empty .btn {
   margin-top: var(--pr-space-5);
 }
-.app .mail-stack {
-  gap: var(--pr-space-3);
-}
 .app .mail-ticket.t-closed {
   --text: var(--pr-on-panel);
   --ticket: var(--pr-panel);
 }
-.app .mail-ticket.t-closed .ticket-foot .ticket-action {
-  color: var(--pr-on-go);
-  background: var(--pr-go);
+.app .mail-feed {
+  gap: var(--pr-space-3);
 }
-.app .mail-ticket .ticket-day {
+.app .mail-feed .mail-ticket {
+  padding-inline: var(--pr-space-4);
+  --bg: var(--ticket);
+}
+.app .mail-ticket .ticket-top {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: var(--pr-space-4) 0 var(--pr-space-2);
+  gap: var(--pr-space-2);
+}
+.app .mail-date {
+  flex: 1 1 11rem;
+  display: flex;
+  align-items: baseline;
+  gap: var(--pr-space-2);
+  flex-wrap: wrap;
   min-width: 0;
-  max-width: 6rem;
+  text-align: start;
 }
-.app .mail-ticket .ticket-day small {
+.app .mail-ticket .ticket-top strong {
+  font-size: min(1.55rem, 2.25em);
+  font-weight: 400;
+}
+.app .mail-count {
+  border-radius: var(--pr-radius-control);
+  padding: var(--pr-space-1) var(--pr-space-2);
+  font-size: var(--type-detail);
   font-weight: 700;
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
 }
+.app .mail-brief {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pr-space-3);
+  align-items: center;
+  flex-wrap: wrap;
+  padding-block: var(--pr-space-1) var(--pr-space-3);
+}
+.app .mail-brief > div:first-child {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.app .mail-brief .avatar-stack {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.app .mail-ticket button.mail-do {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pr-space-2);
+  min-height: var(--target);
+  padding: var(--pr-space-3);
+  width: 100%;
+  font-weight: 700;
+  border-radius: var(--pr-radius-button);
+  background: var(--pr-c-night);
+  color: var(--pr-c-lime);
+  margin-bottom: var(--pr-space-3);
+  overflow-wrap: anywhere;
+}
+.app .mail-ticket .mail-do:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -4px;
+}
+.app .mail-ticket .mail-do svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+.app .night-ticket-row.mail-ticket button.mail-last {
+  padding-inline: 0;
+}
+.app .gate-mail .gate-actions {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+.app .gate-mail .gate-person > span:last-of-type {
+  flex: 1;
+}
+.app .gate-mail .mail-unread {
+  color: var(--pr-link);
+}
+.app .mail-check {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--pr-space-2);
+}
+.app .mail-check button {
+  min-height: var(--target);
+  min-width: min(100%, var(--target));
+  font-size: var(--type-detail);
+  padding: var(--pr-space-2);
+}
+.app .mail-check .check-in-place {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (hover: hover) {
+  .app .mail-ticket .mail-do:hover {
+    background: var(--pr-c-lime);
+    color: var(--pr-c-night);
+  }
+}
+@media (max-width: 47.99rem) {
+  .app .page-title:has(.mail-tools) h1,
+  .app .page-title:has(+ .signal-page) h1 {
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  .app .page-title:has(.mail-tools) {
+    margin-bottom: var(--pr-space-2);
+  }
+}
+
 .app .mail-ticket[data-picked] {
   outline: 2px solid var(--pr-link);
   outline-offset: 2px;
@@ -160,7 +268,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .app .mail-stack .mail-ticket,
+  .app .mail-feed .mail-ticket,
   .app .mail-night {
     animation: mail-drop var(--pr-time-quick) ease-out both;
   }

@@ -5008,5 +5008,7 @@
   "No alerts, then. Open the app to see whether you’re in.": "Pas d’alertes, alors. Ouvre l’appli pour voir si tu fais partie du groupe.",
   "Want to know when you’re in?": "On te prévient quand tu fais partie du groupe ?",
   "{0} has to let you in. We can tell this browser the moment it happens.": "{0} doit te laisser entrer. On peut te prévenir aussitôt dans ce navigateur.",
-  "One alert, for this. Say no and you can still open the app to check.": "Une seule alerte pour ça. Si tu dis non, tu peux toujours vérifier dans l’appli."
+  "One alert, for this. Say no and you can still open the app to check.": "Une seule alerte pour ça. Si tu dis non, tu peux toujours vérifier dans l’appli.",
+  "{0} wants to join": "{0} veut rejoindre le groupe",
+  "Say no": "Dire non"
 }

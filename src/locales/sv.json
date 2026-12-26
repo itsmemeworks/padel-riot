@@ -5008,5 +5008,7 @@
   "No alerts, then. Open the app to see whether you’re in.": "Inga notiser då. Öppna appen och kolla om du är med.",
   "Want to know when you’re in?": "Vill du veta när du är med?",
   "{0} has to let you in. We can tell this browser the moment it happens.": "{0} behöver släppa in dig. Vi kan säga till direkt i den här webbläsaren.",
-  "One alert, for this. Say no and you can still open the app to check.": "En notis, bara för det här. Säger du nej kan du kolla i appen."
+  "One alert, for this. Say no and you can still open the app to check.": "En notis, bara för det här. Säger du nej kan du kolla i appen.",
+  "{0} wants to join": "{0} vill vara med",
+  "Say no": "Säg nej"
 }

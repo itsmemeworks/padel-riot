@@ -148,3 +148,51 @@ it('a push receipt is not a delivery, and repair never disconnects a second squa
     h.db.close()
   }
 })
+
+it('a waiting player does not hide the next draw on a phone', async ({ page }) => {
+  const h = make()
+  try {
+    h.advance(Date.now() - h.rt.now!())
+    const { admin, members, token, group } = await h.squad(5, true)
+    const game = (
+      await admin.act({
+        type: 'book',
+        booking: {
+          ...localTime(h.rt.now!() + 2 * 24 * HOUR),
+          venue: 'The park',
+          court: 'Two',
+          minutes: 90,
+          link: '',
+        },
+      })
+    ).game!
+    for (const member of members) await member.act({ type: 'answer', game, yes: true })
+    await h.client().post({ op: 'join', name: 'Robin', courtName: 'Rob', token, group })
+    await page.route('**/api/riot**', async (route) => {
+      const req = route.request(),
+        u = new URL(req.url())
+      if (u.searchParams.has('wait')) return route.fulfill({ json: { unchanged: true } })
+      await route.fulfill({
+        json: await admin.hit(req.method() === 'POST' ? req.postDataJSON() : undefined, u.search),
+      })
+    })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/#s/' + group + '/inbox')
+    const gate = page.getByTestId('join-request')
+    await expect(gate).toBeVisible()
+    const action = page.getByRole('button', { name: 'Pick who sits out', exact: true })
+    await expect(action).toBeVisible()
+    const box = await action.boundingBox()
+    expect(box!.y + box!.height).toBeLessThan((await gate.boundingBox())!.y)
+    await expect(action).toBeInViewport({ ratio: 1 })
+    await gate.getByRole('button', { name: /Not sure it’s Rob/ }).click()
+    await expect(page.getByRole('dialog')).toContainText('●')
+    await page.keyboard.press('Escape')
+    await gate.getByRole('button', { name: 'Let Rob in' }).click()
+    await expect(gate).toHaveCount(0)
+    await expect(action).toBeVisible()
+  } finally {
+    await page.unrouteAll({ behavior: 'wait' })
+    h.db.close()
+  }
+})
