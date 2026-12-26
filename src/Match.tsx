@@ -590,10 +590,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   </button>
                 )}
                 {extra && <RotationBox m={m} />}
-                <button
-                  className="night-panel flush"
-                  onClick={() => go(page + '/details')}
-                >
+                <button className="night-panel flush" onClick={() => go(page + '/details')}>
                   <span className="night-row">
                     <span className="sr">{tr('Details')} · </span>
                     <CalendarDays />
