@@ -57,6 +57,7 @@ import {
   filterCount,
   refine,
   nightsFor,
+  guidesFirstMatch,
   resultAddress,
   type Filters,
   type Ticket,
@@ -1012,12 +1013,7 @@ function Scores({ archive }: { archive: ArchiveSearch }) {
 }
 export function Matches({ archive }: { archive: ArchiveSearch }) {
   const { g, now, path } = useClub()
-  const feed = nightsFor(g, now)
   const scoring = path.startsWith('matches/results') || path.startsWith('matches/review')
-  if (
-    !g.games.some((m) => !m.cancelled) &&
-    (!feed.length || (feed.length === 1 && feed[0].kind === 'times' && !path.includes('all')))
-  )
-    return <FirstMatches results={scoring} />
+  if (guidesFirstMatch(g, now, path)) return <FirstMatches results={scoring} />
   return scoring ? <Scores archive={archive} /> : <DateBook />
 }

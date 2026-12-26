@@ -19,6 +19,14 @@ export type Ticket = { id: string; day: string; time: string } & (
   | { kind: 'ask'; poll: Poll }
 )
 
+// A single date-range poll fits the guided first night. As soon as there
+// are two, leave both reachable through the full calendar.
+export function guidesFirstMatch(g: Group, now: number, path: string) {
+  if (g.games.some((m) => !m.cancelled)) return false
+  const feed = nightsFor(g, now)
+  return !feed.length || (feed.length === 1 && feed[0].kind === 'times' && !path.includes('all'))
+}
+
 export function nightsFor(g: Group, now: number) {
   const items: Ticket[] = []
   for (const game of g.games)

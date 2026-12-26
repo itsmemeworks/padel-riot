@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
+import { stageFor } from '../src/stage.ts'
 import {
   matchChalk,
   tidyMate,
@@ -121,4 +122,19 @@ test('A request can take a place in chalk on the picture, without erasing it bef
   s.pending = []
   assert.deepEqual(firstNight(s).picture, ['Jay', 'Zoe', 'Cass'])
   forgetSlate(s.group.id)
+})
+
+test('the first booking uses the orange court, while results have a paper backdrop', () => {
+  const { group, me, now } = board(1)
+  assert.equal(stageFor(group, 'matches', me, now), 'find')
+  assert.equal(stageFor(group, 'matches/results', me, now), 'work')
+  assert.equal(stageFor(group, 'matches/review', me, now), 'work')
+  const poll = { id: 'next', from: '2027-02-03', to: '2027-02-09', by: me, timeZone: 'UTC', votes: {} }
+  group.windows = [poll]
+  assert.equal(stageFor(group, 'matches', me, now), 'find')
+  assert.equal(stageFor(group, 'matches/all', me, now), 'work')
+  group.windows.push({ ...poll, id: 'other' })
+  assert.equal(stageFor(group, 'matches', me, now), 'work')
+  const busy = board(4, [{ id: 'upcoming' } as Game])
+  assert.equal(stageFor(busy.group, 'matches', me, now), 'work')
 })

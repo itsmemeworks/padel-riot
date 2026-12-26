@@ -8,6 +8,7 @@ import {
   type AvailabilityPoll,
   type RequestInfo,
 } from '../shared/model'
+import { guidesFirstMatch } from './calendar-list'
 import { openWindows } from '../shared/windows'
 import { openPolls } from '../shared/schedule'
 import { currentCup, lineup, needsLineup } from '../shared/rotation'
@@ -173,7 +174,7 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     case 'poll':
       return 'agree'
     case 'matches':
-      return 'work'
+      return id !== 'results' && id !== 'review' && guidesFirstMatch(g, now, path) ? 'find' : 'work'
     case 'player':
       return 'draw'
     case 'stats':
