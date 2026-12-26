@@ -427,7 +427,8 @@ export function LeagueRace() {
     ? {
         kind: 'table',
         title: (who) => first(who(top.id), false),
-        words: (who) => first(who(top.id), false) + ' ' + tr('Match {0} of {1}', i + 1, n),
+        words: (who) => first(who(top.id), false),
+        frame: tr('Match {0} of {1}', i + 1, n),
         review: marking.size > 0,
         entries: l
           .filter((r) => r.total)

@@ -34,6 +34,7 @@ export type Answer = {
   words: Words
   focus?: Focus
   fact?: string
+  frame?: string
   group?: string[]
   entries?: { id: string; partner?: string; value: string; ratio?: number; detail?: string }[]
   review?: boolean
@@ -80,7 +81,7 @@ export function printable(
   const title = word(a.title)
   const note = a.review ? tr('in review') : ''
   const words = names ? word(a.words) : tr('A padel club, in numbers.')
-  const stamp = [scope, note].filter(Boolean).join(' · ')
+  const stamp = [a.frame, scope, note].filter(Boolean).join(' · ')
   const caption = names ? line : ''
   const saying =
     names && a.kind === 'player' && a.group?.length
