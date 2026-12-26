@@ -29,3 +29,20 @@ test('one mobile presentation for local examples and a filtered player board, in
     )
   }
 })
+
+test('in-memory practice has every match detail without expanding server responses', () => {
+  const at = Date.UTC(2026, 2, 20, 16)
+  const b = makeDemo(at, 8)
+  const board = { ...b, group: boardFor(b.group, b.me, at) }
+  const list = (input: typeof board, local = false) =>
+    view(input, 0, 144, true, true, true, undefined, local).matches
+  const review = (items: ReturnType<typeof list>) => items.find((m) => m.id === 'review')?.scoreCheck
+  const guide = (items: ReturnType<typeof list>) => items.find((m) => m.id === 'next')?.turnGuide
+  assert.equal(review(list(board)), undefined)
+  assert.equal(guide(list(board)), undefined)
+  assert.equal(review(list(board, true))?.approved.length, 3)
+  assert.equal(guide(list(board, true))?.runs.length, 7)
+  const real = { ...board, group: { ...board.group, id: 'a-club' } }
+  assert.equal(review(list(real, true)), undefined)
+  assert.equal(guide(list(real, true)), undefined)
+})

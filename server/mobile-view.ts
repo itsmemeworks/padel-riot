@@ -47,6 +47,7 @@ export function view(
   rich = false,
   withResults = false,
   cupId?: string,
+  deviceDemo = false,
 ) {
   const { group: g, me, now, revision, pending, devices, latestDraw } = board
   const who = (id: string) => name(g, id)
@@ -97,10 +98,13 @@ export function view(
       played = m.slots.includes(me),
       admin = g.owner === me,
       scored = !!m.score
+    // The bundled practice squad never fetches a fixture on navigation.
+    // The request handlers only expand a single explicitly focused match.
+    const detailed = m === focus || (deviceDemo && g.id === 'sample')
     const canPick = admin || m.by === me
     const reserve = m.reserve
     const cup = m.cup ? g.cups.find((c) => c.id === m.cup) : undefined
-    const competition = m === focus && !scored && m.paired && hasFour(m) && cup
+    const competition = detailed && !scored && m.paired && hasFour(m) && cup
     const manageCup = rich && admin && g.id !== 'sample' && m === focus && cup
     const { current: offer, next: start, waiting: queued, changeAt } = reserveTurn(m, now, me)
     const slotDay = (stamp?: number) => {
@@ -111,7 +115,7 @@ export function view(
     const pendingSub = pendingSwap(m, now)
     // Hints, never a reservation. The write still checks the current roster, permissions and Cup.
     let turnGuide, pairGuide
-    if (m === focus && !scored && rich) {
+    if (detailed && !scored && rich) {
       const ready = available(g, m)
       if (!m.slots.length && ready.length >= (m.secondCourt ? 8 : 4)) {
         const friendly = lineup(g, m, false, true, now)
@@ -158,7 +162,7 @@ export function view(
             ? 'settle'
             : undefined,
       cupProposal: manageCup && scored && hasFour(m) ? m.review?.change?.score : undefined,
-      cupDecisions: rich && m === focus ? cup?.decisions?.filter((d) => d.game === m.id) : undefined,
+      cupDecisions: rich && detailed ? cup?.decisions?.filter((d) => d.game === m.id) : undefined,
       cupOption:
         liveCup && !m.secondCourt && m.starts >= liveCup.at && !m.slots.length && !scored
           ? liveCup.title
@@ -250,7 +254,7 @@ export function view(
       // Per-match votes are already visible on the web. Select the fields
       // explicitly so private reveal bookkeeping never enters the projection.
       scoreCheck:
-        rich && m === focus && scored && m.review
+        rich && detailed && scored && m.review
           ? {
               by: m.review.by,
               at: m.review.at,
@@ -272,10 +276,10 @@ export function view(
       // A replay is personal and read-only. Project one requested, confirmed
       // fixture, without marking it seen or adding every player's story to history.
       resultReplay:
-        rich && m === focus && !m.imported && accepted && m.review && played && hasFour(m)
+        rich && detailed && !m.imported && accepted && m.review && played && hasFour(m)
           ? { id: m.id, round: m.review.at, more: 0, ...finishStats(g, m, me, now) }
           : undefined,
-      historical: rich && m === focus && m.imported ? true : undefined,
+      historical: rich && detailed && m.imported ? true : undefined,
       round: round(m),
       score: m.score ? scoreLine(m.score) : '',
       rematch: accepted ? rematch(m, now).day : undefined,
