@@ -10,7 +10,16 @@ const plates: Record<string, string> = import.meta.env
       eager: true,
     })
   : {}
-export const grain = new URL('../design/assets/grain.png', import.meta.url).href
+// The downloadable demo inlines every asset into a classic script. A URL
+// relative to import.meta.url has no module base in that build.
+export const grain = import.meta.env
+  ? import.meta.glob<string>('../design/assets/grain.png', {
+      query: '?url',
+      import: 'default',
+      eager: true,
+    })['../design/assets/grain.png']
+  : ''
+
 export async function load(src: string) {
   const art = new Image()
   art.src = src

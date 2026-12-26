@@ -34,8 +34,8 @@ test('the homepage lets a visitor make four before opening the full poll', async
   await expect(result.locator('.avatar')).toHaveCount(3)
   await expect(fri).toHaveAttribute('aria-pressed', 'false')
   await poll.locator('a[href="#demo/find"]').click()
-  await expect(page.getByRole('heading', { name: 'Find a game', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Start poll' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Which nights?', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ask everyone' })).toBeVisible()
 })
 
 test('the homepage uses the real scorecard and keeps the privacy choice on the way into the demo', async ({
@@ -71,9 +71,9 @@ test('match-day links open working local examples, including early chat and a fr
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const routes = [
-    ['book', '.import-steps'],
+    ['book', '.book-ticket .booking-edit'],
     ['chat/next', '.compose'],
-    ['match/review', '.conversation'],
+    ['match/review', '.score-tile'],
     ['matches/results', '.archive-field'],
     ['rematch/demo-95', '.booking-page'],
   ] as const
@@ -101,11 +101,15 @@ test('the replay links the selected player to the tie-breaks behind their win ra
   expect(wins).toMatch(/^\d+ \/ \d+$/)
   expect(rate).toMatch(/^\d+%$/)
   await link.click()
+  await expect(page.locator('.player-page')).toBeVisible()
+  const scores = page.locator('.player-sections').getByRole('button', { name: 'Scores', exact: true })
+  if (await scores.isVisible()) await scores.click()
   const tie = page.getByRole('button', { name: /Tie-breaks won/ })
-  await expect(tie).toContainText(wins)
-  await expect(tie).toContainText(rate)
+  const [won, played] = wins.split(' / ').map(Number)
+  expect(rate).toBe(Math.round((won * 100) / played) + '%')
+  await expect(tie).toContainText(wins.replace(' / ', ' of '))
   await tie.click()
-  await expect(page.locator('.split-results .result').first()).toBeVisible()
+  await expect(page.locator('.player-split .q-result').first()).toBeVisible()
 })
 
 test('visitors can try both outcomes and go straight to all the real badges', async ({ page }) => {

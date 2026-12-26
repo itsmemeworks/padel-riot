@@ -53,7 +53,7 @@ it('an explicit busy reply retries once, while a lost response never repeats the
     expect(calls).toBe(2)
     mode = 'lost'
     await out.click()
-    await expect(page.locator('.toast')).toContainText('Connection interrupted')
+    await expect(page.locator('.toast')).toContainText('We don’t know if that sent.')
     await expect(out).toBeEnabled()
     expect(calls).toBe(3)
     mode = 'busy'

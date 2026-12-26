@@ -235,7 +235,7 @@ export function Chores() {
           <Row
             title={tr('Add your photo')}
             detail={tr('So the draw has a face')}
-            to="settings"
+            to="account/photo"
             icon={Image}
           />
         )}

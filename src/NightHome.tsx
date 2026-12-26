@@ -5,6 +5,7 @@ import { currentCup, cupGames, cupLength } from '../shared/rotation'
 import { useClub } from './context'
 import { active, confirmed, player, name, pretty, scoreLine, startLabel, type Game } from './display'
 import { tr } from './language'
+import { word } from './DrawWords'
 import { YourTime } from './TimeZone'
 import { useWidth } from './useWidth'
 import { HomeCard, MatchHook } from './NightHero'
@@ -130,7 +131,13 @@ export function YourTurn({ hero }: { hero?: Game }) {
   if (!jobs.length) return null
   return (
     <section className="turns">
-      <h2>{hero ? tr('{0} more waiting on you', jobs.length) : tr('Your turn')}</h2>
+      <h2>
+        {!hero
+          ? tr('Your turn')
+          : jobs.length === 1
+            ? tr('One more waiting on you')
+            : tr('{0} more waiting on you', jobs.length <= 8 ? word(jobs.length) : jobs.length)}
+      </h2>
       <div className="night-panel flush">
         {jobs.map((j) => (
           <Job job={j} key={j.key} />

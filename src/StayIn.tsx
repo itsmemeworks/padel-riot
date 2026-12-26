@@ -74,7 +74,7 @@ export function Filling() {
                   ? tr('A photo or your initial, and a catchphrase')
                   : tr('Your initial and a catchphrase')
               }
-              to="settings"
+              to="account/profile"
             />
             <Row
               icon={MapPin}
