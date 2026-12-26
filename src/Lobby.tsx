@@ -1,4 +1,6 @@
 import { Launch, FirstOpen, EnterLink } from './Opening'
+import { CheckedCourts, AlreadyPlayed } from './CheckedCourts'
+import { pruneNights } from './offline'
 import { homeGame } from './stage'
 import { useWidth } from './useWidth'
 import { ThemeSwitch, useTheme } from './Theme'
@@ -146,6 +148,7 @@ function Launcher({ route }: { route: string }) {
         if (ctl.signal.aborted) return
         disconnect(false)
         if (tries) setError('')
+        if (r.lobby) pruneNights(r.lobby.groups)
         const saved = lastSchedule()
         if (saved && r.lobby && !r.lobby.groups.some((g) => !g.pending && g.id === saved.id))
           forgetSchedule(saved.id)
@@ -216,7 +219,11 @@ function Launcher({ route }: { route: string }) {
   if (
     !deep &&
     !setup &&
-    (route === 'app' || route === 'start' || route === 'create' || route === 'enter')
+    (route === 'app' ||
+      route === 'start' ||
+      route === 'create' ||
+      route === 'enter' ||
+      route === 'returning')
   ) {
     if (!lobby && disconnected && route === 'start' && !lastSchedule())
       return (
@@ -240,6 +247,7 @@ function Launcher({ route }: { route: string }) {
           }}
         />
       )
+    if (route === 'returning') return <AlreadyPlayed back={lobby?.groups.length ? '#app' : '#enter'} />
     if (route === 'enter') return <EnterLink open={setLink} previous={!!lobby?.groups.length} />
     if (
       lobby &&
@@ -329,7 +337,7 @@ function Launcher({ route }: { route: string }) {
             <p className="error" role="alert">
               {reason}
             </p>
-            <a href="#app" className="btn primary" onClick={() => setLink('')}>
+            <a href="#enter" className="btn primary" onClick={() => setLink('')}>
               {tr('Open your squad')}
             </a>
             {single !== 'claimed' && (
@@ -377,6 +385,7 @@ function Launcher({ route }: { route: string }) {
       />
     )
   }
+  if (lobby && !deep && !setup && route !== 'create') return <CheckedCourts lobby={lobby} />
   const heading = deep
     ? {
         join: tr('Join the squad'),

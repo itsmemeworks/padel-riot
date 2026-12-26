@@ -11,7 +11,7 @@ test('a blocked entry shows help in the selected language and a manual reload ke
   await expect(page.getByRole('alert')).toContainText('No se ha podido abrir Padel Riot.')
   await page.unroute(entry)
   await button.click()
-  await expect(page.locator('details.returning')).toBeVisible()
+  await expect(page.locator('main a[href="#returning"]')).toBeVisible()
   await expect(page).toHaveURL(/\?lang=es#app$/)
 })
 test('a missing lazy chunk has a working fallback even when storage is unavailable', async ({

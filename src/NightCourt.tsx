@@ -32,6 +32,9 @@ const art: Record<string, string> = import.meta.env
       eager: true,
     })
   : {}
+export function courtPlate(key: string) {
+  return art['../design/assets/court/' + key + '.webp']
+}
 type Options = {
   players?: (Player | undefined | null)[]
   camera?: Camera
@@ -157,7 +160,7 @@ export function NightCourt({
           alt=""
           width={w}
           height={h}
-          src={art['../design/assets/court/' + key + '.webp']}
+          src={courtPlate(key)}
         />
         {inscription && (
           <div

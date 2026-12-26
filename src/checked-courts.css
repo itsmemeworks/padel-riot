@@ -1,0 +1,206 @@
+.checked-courts .door-page {
+  gap: var(--pr-space-4);
+  padding-bottom: max(36px, env(safe-area-inset-bottom));
+}
+.app.checked-courts .night-title {
+  max-width: none;
+  font-size: min(3.625rem, 18vw);
+  text-wrap: balance;
+}
+.empty-squads {
+  width: min(100%, 820px);
+  align-self: center;
+}
+.checked-grid,
+.checked-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-3);
+  align-items: start;
+}
+.checked-actions {
+  gap: var(--pr-space-4);
+}
+.checked-court {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 30px;
+  min-height: 184px;
+  padding: 20px 20px 18px;
+  color: var(--pr-c-night);
+  background: var(--pr-c-lilac);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--pr-space-4);
+}
+.checked-court[data-turf='clay'] {
+  background: var(--pr-c-pink);
+}
+.checked-court[data-turf='green'] {
+  background: var(--pr-c-booked-amber);
+}
+.checked-court > span {
+  font: 400 2.5rem/1.04 var(--title);
+  text-transform: uppercase;
+  max-width: 78%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+/* Reserve room for the image even if a title wraps onto a fourth line.
+   No name or waiting state should depend on clipping or ellipsis. */
+.checked-court > span {
+  padding-bottom: 48px;
+}
+.checked-court:not(:has(time, b)) > span {
+  padding-bottom: 88px;
+}
+.checked-court time,
+.checked-court b {
+  font-weight: 800;
+  margin-top: auto;
+  max-width: 48%;
+}
+.checked-court b {
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
+  padding: 6px 10px;
+  border-radius: var(--pr-space-4);
+  width: fit-content;
+}
+.checked-court img {
+  pointer-events: none;
+  position: absolute;
+  width: 300px;
+  max-width: none;
+  right: -150px;
+  bottom: -32px;
+  z-index: -1;
+}
+.checked-court[data-turf='green'] img {
+  opacity: 0.45;
+}
+.checked-choices {
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
+  border-radius: 24px;
+  padding: 0 var(--pr-space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-theme='night'] .checked-choices {
+  background: var(--pr-c-night-raised);
+}
+.checked-choices > :is(a, div) {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-3);
+  text-decoration: none;
+  color: inherit;
+  min-height: 64px;
+  padding: var(--pr-space-3) var(--pr-space-4);
+  margin-inline: calc(-1 * var(--pr-space-4));
+  overflow-wrap: anywhere;
+}
+.checked-choices > :first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+.checked-choices > :last-child {
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+.checked-choices > :is(a, div) + * {
+  border-top: 1px solid var(--pr-c-raised-night);
+}
+.checked-choices span:first-child {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--pr-c-raised-night);
+}
+.checked-choices span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.checked-choices small {
+  display: block;
+  color: var(--pr-c-quiet);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+.checked-choices svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.checked-choices a:focus-visible {
+  outline: 3px solid var(--pr-c-lime);
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .checked-choices a:hover {
+    background: var(--pr-c-raised-night);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .checked-court img {
+    transition: transform var(--pr-time-quick) ease-out;
+  }
+  @media (hover: hover) {
+    .checked-court:hover img {
+      transform: translate(-5px, -4px);
+    }
+  }
+}
+@media (max-width: 699px) {
+  .checked-before .door-court {
+    display: none;
+  }
+}
+@media (min-width: 700px) {
+  .app.checked-courts .night-title {
+    font-size: min(6.25rem, 9vw);
+  }
+  .checked-grid,
+  .checked-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .checked-grid {
+    gap: var(--pr-space-4);
+  }
+  .checked-court {
+    min-height: 330px;
+  }
+  .checked-court > span {
+    padding-bottom: 164px;
+    font-size: 3.125rem;
+    max-width: 78%;
+  }
+  .checked-court:not(:has(time, b)) > span {
+    padding-bottom: 206px;
+  }
+  .checked-court img {
+    right: -140px;
+    bottom: 62px;
+    width: 360px;
+  }
+  .checked-court time {
+    max-width: 100%;
+  }
+}
+@media (min-width: 700px) and (max-width: 1099px) {
+  .checked-court[data-turf='green']:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1100px) {
+  .checked-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

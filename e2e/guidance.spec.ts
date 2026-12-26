@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { it } from './intercepted'
 import { columns } from '../shared/csv'
 
 test('a damaged player portrait offers a way forward', async ({ page }) => {
@@ -25,7 +26,7 @@ test('an oversized history file explains the batch limit', async ({ page }) => {
   await expect(page.getByText(/Split.*100.*header/i)).toBeVisible({ timeout: 2000 })
 })
 
-test('a used setup link is checked before asking for names', async ({ page }) => {
+it('a used setup link is checked before asking for names', async ({ page }) => {
   const key = 'j'.repeat(43)
   let calls = 0
   await page.route('**/api/riot**', async (r) => {
@@ -46,15 +47,16 @@ test('a used setup link is checked before asking for names', async ({ page }) =>
   await expect(page.locator('input[autocomplete=nickname]')).toHaveCount(0)
   await expect(page.getByRole('textbox')).toHaveCount(0)
   await page.getByRole('link', { name: 'Open your squad' }).click()
-  await expect(page.getByLabel('Private link')).toHaveValue('')
+  await expect(page.getByLabel('Your private link')).toHaveValue('')
 })
 
-test('an already claimed link pasted into the gateway can be replaced', async ({ page }) => {
+it('an already claimed link pasted into the gateway can be replaced', async ({ page }) => {
   await page.route('**/api/riot**', (r) =>
     r.fulfill({ json: { lobby: { installation: 'claimed', operator: false, groups: [] } } }),
   )
   await page.goto('/#app')
-  const field = page.getByLabel('Private link', { exact: true })
+  await page.getByRole('link', { name: /I’ve got a link/ }).click()
+  const field = page.getByLabel('Your private link', { exact: true })
   await field.fill('#setup/' + 'b'.repeat(43))
   await expect(page.getByRole('alert')).toContainText('already used')
   await page.getByRole('link', { name: 'Open your squad' }).click()

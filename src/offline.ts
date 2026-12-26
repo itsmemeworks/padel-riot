@@ -52,15 +52,68 @@ export function lastSchedule(id?: string): Schedule | undefined {
     return
   }
 }
-export function saveSchedule(board: Board) {
+// The picker needs only one civil date and time from each visited squad.
+// The detailed offline view still holds a single squad, as before.
+export const nightPrefix = 'riot:next-night:'
+export function savedNight(id: string): { day: string; time: string; until: number } | undefined {
   try {
-    localStorage.setItem(scheduleKey, JSON.stringify(fixtures(board)))
+    const s = JSON.parse(localStorage.getItem(nightPrefix + id) ?? 'null')
+    if (
+      s &&
+      Number.isFinite(s.until) &&
+      s.until > Date.now() &&
+      typeof s.day === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(s.day) &&
+      Number.isFinite(Date.parse(s.day)) &&
+      typeof s.time === 'string' &&
+      /^([01]\d|2[0-3]):[0-5]\d$/.test(s.time)
+    ) {
+      return { day: s.day, time: s.time, until: s.until }
+    }
+  } catch {
+    /* Storage is optional. */
+  }
+}
+export function pruneNights(groups: { id: string; pending: boolean }[]) {
+  try {
+    const keep = new Set(groups.filter((g) => !g.pending).map((g) => nightPrefix + g.id))
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(nightPrefix) && (!keep.has(key) || !savedNight(key.slice(nightPrefix.length))))
+        localStorage.removeItem(key)
+    }
+  } catch {
+    /* A browser may block local storage. */
+  }
+}
+export function saveSchedule(board: Board) {
+  const snapshot = fixtures(board)
+  const next = snapshot.games[0]
+  try {
+    const key = nightPrefix + snapshot.id
+    if (next)
+      localStorage.setItem(
+        key,
+        JSON.stringify({ day: next.day, time: next.time, until: next.starts + next.minutes * 60_000 }),
+      )
+    else localStorage.removeItem(key)
+  } catch {
+    /* Keep the full offline schedule independent of this hint. */
+  }
+  try {
+    localStorage.setItem(scheduleKey, JSON.stringify(snapshot))
   } catch {
     /* The live app also works when storage is full or disabled. */
   }
 }
 export function forgetSchedule(id?: string) {
   forgetSlate(id)
+  if (!id) pruneNights([])
+  else
+    try {
+      localStorage.removeItem(nightPrefix + id)
+    } catch {
+      /* Disabled. */
+    }
   try {
     if (!id || id === lastSchedule()?.id) localStorage.removeItem(scheduleKey)
   } catch {
