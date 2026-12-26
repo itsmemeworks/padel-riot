@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { JoinForm } from './Door'
 import { useNames } from './Names'
 import { invitationProof, parseSecret, type InvitePreview } from '../shared/protocol'
-import { request, Problem } from './api'
+import { HandOffInvite } from './InstallView'
+import { request, deepUrl, Problem } from './api'
 
 import { LanguagePicker, problemText, tr, useLanguage } from './language'
 import { replaceRoute } from './navigation'
@@ -111,6 +112,7 @@ export function Invitation({ route }: { route: string }) {
     return (
       <JoinForm
         details={preview}
+        handoff={group && token && <HandOffInvite invite={deepUrl(group, 'invite', token)} />}
         names={names}
         submit={send}
         busy={busy}

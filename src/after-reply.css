@@ -1,7 +1,3 @@
-.install-tap {
-  min-height: 44px;
-  flex: none;
-}
 .app dialog.night-sheet.reply-prompt[open] {
   --pr-panel: var(--pr-c-night);
   --pr-on-panel: var(--pr-c-chalk);
@@ -95,37 +91,6 @@
   width: 18px;
   flex: none;
 }
-.app .reply-prompt ol {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  counter-reset: steps;
-  gap: 0;
-}
-.app .reply-prompt li {
-  display: flex;
-  gap: var(--pr-space-3);
-  align-items: center;
-  padding-block: var(--pr-space-3);
-  font-weight: 690;
-}
-.app .reply-prompt li + li {
-  border-top: 1px solid var(--pr-c-raised-night);
-}
-.app .reply-prompt li::before {
-  content: counter(steps);
-  counter-increment: steps;
-  font-family: var(--title);
-  font-weight: 850;
-  font-size: 1.18rem;
-  width: 2.25rem;
-  height: 2.25rem;
-  flex: none;
-  display: grid;
-  place-content: center;
-  border-radius: var(--pr-radius-control);
-  background: var(--smoke);
-}
 @media (hover: hover) {
   .app .reply-prompt .reply-home:hover {
     background: var(--pr-c-night-raised);
@@ -135,25 +100,6 @@
   }
 }
 
-.app .phone-install {
-  gap: var(--space-sm);
-}
-.app .phone-install:not(:has(ol, p)) {
-  padding-block: var(--space-sm);
-}
-.phone-install .card-head {
-  margin: 0;
-}
-.phone-install ol {
-  padding-inline-start: var(--space-section);
-  display: grid;
-  gap: var(--space-sm);
-  line-height: 1.45;
-}
-.phone-install li::marker {
-  color: var(--accent);
-  font-weight: 700;
-}
 .draw-call {
   display: block;
   min-width: 0;

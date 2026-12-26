@@ -271,7 +271,8 @@ export function JoinForm({
   error,
   clear,
   details,
-}: Common & { details: InvitePreview }) {
+  handoff,
+}: Common & { details: InvitePreview; handoff?: ReactNode }) {
   const { squad, organiser, photos, players, nextDay } = details
   const weekday =
     nextDay === undefined
@@ -296,6 +297,7 @@ export function JoinForm({
         </div>
         <ClubCourt squad={squad} me={preview(names)} photos={photos} join moment="five" />
         <div className="door-form">
+          {handoff}
           <Names value={names} onEdit={clear} again={() => replaceRoute('app/reconnect')} />
           {error && <p role="alert">{error}</p>}
           <DoorTerms guest={organiser} />

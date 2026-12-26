@@ -4,20 +4,45 @@ type InstallEvent = Event & { prompt: () => Promise<unknown> }
 let offer: InstallEvent | undefined
 let added = false
 export const alreadyAdded = () => added
-export function requestInstall() {
+export const canInstall = () => !!offer
+const subscribers = new Set<() => void>()
+const update = () => subscribers.forEach((fn) => fn())
+export function watchInstall(fn: () => void) {
+  subscribers.add(fn)
+  const mode = matchMedia('(display-mode: standalone)')
+  mode.addEventListener('change', fn)
+  return () => {
+    mode.removeEventListener('change', fn)
+    subscribers.delete(fn)
+  }
+}
+export async function requestInstall() {
   const e = offer
+  if (!e) return
   offer = undefined
-  return e?.prompt()
+  update()
+  try {
+    await e.prompt()
+  } catch {
+    // A declined or unavailable prompt leaves the manual steps visible.
+  }
 }
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeinstallprompt', (e) => {
-    if (!/Android/.test(navigator.userAgent) || !('prompt' in e) || typeof e.prompt !== 'function')
+    if (
+      added ||
+      !/Android|Chrome\/|Edg\//.test(navigator.userAgent) ||
+      !('prompt' in e) ||
+      typeof e.prompt !== 'function'
+    )
       return
     e.preventDefault()
     offer = e as InstallEvent
+    update()
   })
   window.addEventListener('appinstalled', () => {
     added = true
     offer = undefined
+    update()
   })
 }

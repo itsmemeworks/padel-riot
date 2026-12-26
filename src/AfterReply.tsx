@@ -1,5 +1,13 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link2, Smartphone, Bell, ChevronRight, X } from 'lucide-react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
+import { Smartphone, Bell, ChevronRight, MonitorDown } from 'lucide-react'
 import { useClub } from './context'
 import { player, type Board } from './display'
 import { civil } from './TimePaint'
@@ -8,20 +16,13 @@ import { NightSheet } from './NightSheet'
 import { LockFace } from './LockFace'
 import { NightCourt } from './NightCourt'
 import { tr } from './language'
-import { PrivateCopy } from './PrivateCopy'
-import { deepUrl } from './api'
 import { alertSupport, browserSubscription } from './browserAlerts'
-import { alreadyAdded, requestInstall } from './installPrompt'
-import type { KeyResult } from '../shared/protocol'
+import { requestInstall, watchInstall } from './installPrompt'
+import { InstallView, installMethod, installLabel } from './InstallView'
 import './after-reply.css'
 
 const Responded = createContext<(yes: boolean, day: string) => void>(() => undefined)
 export const useFirstReply = () => useContext(Responded)
-
-function onPhone() {
-  const { installed, apple } = alertSupport()
-  return !installed && !alreadyAdded() && (apple || /Android/.test(navigator.userAgent))
-}
 
 // The first yes belongs to the squad. Dismissal belongs to this browser and
 // carries no member identifier, booking, or device credential.
@@ -72,7 +73,7 @@ export function ReplyStep({ children, onPrompt }: { children: ReactNode; onPromp
       return
     remember(g.id)
     const person = player(g, me)
-    if (!canAsk(board) && !onPhone() && !mayAddCall(person)) return
+    if (!canAsk(board) && !installMethod() && !mayAddCall(person)) return
     // A modal makes a toast behind it both invisible to assistive technology and
     // impossible to dismiss. The first-yes sheet includes the confirmation.
     onPrompt()
@@ -95,7 +96,9 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
   const { apple } = alertSupport()
   const p = player(g, me)
   const canShout = p && mayAddCall(p)
-  const [phone, offer] = useState(onPhone)
+  const [method] = useState(installMethod)
+  const desktop = method === 'desktop' || method === 'mac'
+  const phone = useSyncExternalStore(watchInstall, installMethod)
   const [step, show] = useState<Prompt>(alerts || phone ? 'alerts' : 'phrase')
   const [waiting, wait] = useState(false)
   const [error, warn] = useState('')
@@ -115,19 +118,8 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
     }
   }, [])
   useEffect(() => {
-    if (!phone) return
-    const check = () => offer(onPhone())
-    const mode = matchMedia('(display-mode: standalone)')
-    window.addEventListener('appinstalled', check)
-    mode.addEventListener('change', check)
-    return () => {
-      window.removeEventListener('appinstalled', check)
-      mode.removeEventListener('change', check)
-    }
-  }, [phone])
-  useEffect(() => {
     if (step === 'phrase' && !canShout) close()
-    if (!phone && (step === 'phone' || (step === 'alerts' && !alerts))) next()
+    if (!phone && step === 'alerts' && !alerts) next()
   }, [step, phone, canShout, alerts])
   async function ask() {
     if (asking.current || !board.vapid || !canAsk(board)) return
@@ -153,20 +145,8 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
       wait(false)
     }
   }
-  async function install() {
-    warn('')
-    if (!apple) {
-      try {
-        const request = requestInstall()
-        if (request) await request
-      } catch {
-        /* Menu instructions also work if Chrome has dismissed the offer. */
-      }
-      if (!onPhone()) {
-        next()
-        return
-      }
-    }
+  function install() {
+    if (method === 'android') requestInstall()
     show('phone')
   }
   const offline = status === 'offline'
@@ -183,15 +163,14 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
       close()
     else warn(tr('Check your connection and try again.'))
   }
+  if (step === 'phone' && method) return <InstallView method={method} close={next} />
   const title =
-    step === 'phone'
-      ? tr('Put it with your other apps')
-      : step === 'phrase'
-        ? tr('What do you shout?')
-        : alerts
-          ? tr('You’re in. Want the draw?')
-          : tr('You’re in for {0}', civil(day, { weekday: 'long' }))
-  const heading = tr('Put it on your home screen')
+    step === 'phrase'
+      ? tr('What do you shout?')
+      : alerts
+        ? tr('You’re in. Want the draw?')
+        : tr('You’re in for {0}', civil(day, { weekday: 'long' }))
+  const heading = method && desktop ? installLabel(method) : tr('Put it on your home screen')
   const nextButton = (text: string) => (
     <button
       type="button"
@@ -218,10 +197,6 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
         )}
         {nextButton(tr('Not now'))}
       </>
-    ) : step === 'phone' ? (
-      <button type="button" className="btn primary" onClick={next}>
-        {tr('Done')}
-      </button>
     ) : (
       <>
         <button type="button" className="btn primary" disabled={disabled} onClick={useCall}>
@@ -235,9 +210,7 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
       key={step}
       title={title}
       close={close}
-      kind={
-        'reply-prompt ' + (step === 'phrase' ? 'reply-shout' : step === 'phone' ? 'phone-install' : '')
-      }
+      kind={'reply-prompt ' + (step === 'phrase' ? 'reply-shout' : '')}
       foot={foot}
     >
       {step === 'alerts' && (
@@ -255,14 +228,16 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
           )}
           {phone && (
             <button type="button" className="reply-home" onClick={install} disabled={waiting}>
-              <Smartphone />
+              {desktop ? <MonitorDown /> : <Smartphone />}
               <span>
                 <b>{heading}</b>
-                <small>
-                  {apple
-                    ? tr('Opens like an app. Needed for alerts on iPhone')
-                    : tr('Opens like an app.')}
-                </small>
+                {!desktop && (
+                  <small>
+                    {apple
+                      ? tr('Opens like an app. Needed for alerts on iPhone')
+                      : tr('Opens like an app.')}
+                  </small>
+                )}
               </span>
               <ChevronRight />
             </button>
@@ -294,22 +269,6 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
           />
         </>
       )}
-      {step === 'phone' &&
-        (apple ? (
-          <>
-            <p>{tr('Three presses in Safari, then it’s there for good.')}</p>
-            <SafariSteps create quick />
-          </>
-        ) : (
-          <>
-            <p>{tr('Two presses in Chrome, then it’s there for good.')}</p>
-            <ol>
-              <li>{tr('Open the menu at the top right')}</li>
-              <li>{tr('Choose Add to Home screen')}</li>
-            </ol>
-            <small>{tr('Open your browser menu and choose Install app or Add to Home screen.')}</small>
-          </>
-        ))}
       {offline ? (
         <p role="status">{tr('Trying to reconnect…')}</p>
       ) : (
@@ -319,120 +278,19 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
   )
 }
 
-function SafariSteps({ create, quick = false }: { create: boolean; quick?: boolean }) {
-  const { g, now, busy, send } = useClub()
-  const [link, setLink] = useState<KeyResult>()
-  const usable = link?.until && link.until > now
+export function PhoneInstall() {
+  const { demo } = useClub()
+  const method = useSyncExternalStore(watchInstall, installMethod)
+  const [selected, open] = useState<ReturnType<typeof installMethod>>()
+  if (demo || (!selected && !method)) return null
+  const guide = selected ?? method!
   return (
     <>
-      <p>
-        {tr(
-          'Copy a private link first. It replaces your last device link, works once and expires in ten minutes. Never share it.',
-        )}
-      </p>
-      {create &&
-        (usable && link ? (
-          <PrivateCopy text={deepUrl(g.id, link.kind, link.value)} label={tr('Copy link')} />
-        ) : (
-          <button
-            type="button"
-            className="btn primary"
-            disabled={busy}
-            onClick={async () => {
-              const reply = await send({ op: 'issue', kind: 'link' })
-              if (reply?.token) setLink(reply.token)
-            }}
-          >
-            <Link2 />
-            {tr('Create device link')}
-          </button>
-        ))}
-      {quick ? (
-        <ol>
-          <li>{tr('Press Share at the bottom of Safari')}</li>
-          <li>{tr('Choose Add to Home Screen')}</li>
-          <li>{tr('Press Add')}</li>
-        </ol>
-      ) : (
-        <ol>
-          <li>{tr('In Safari, tap Share, then Add to Home Screen. Tap More if needed.')}</li>
-          <li>{tr('Turn on Open as Web App if shown, then tap Add.')}</li>
-          <li>{tr('Open the new icon. If asked, paste your link and tap “Yes, this is mine”.')}</li>
-        </ol>
-      )}
-      {quick && (
-        <small>{tr('Open the new icon. If asked, paste your link and tap “Yes, this is mine”.')}</small>
-      )}
+      <button type="button" className="plain" onClick={() => open(guide)}>
+        {guide === 'mac' || guide === 'desktop' ? <MonitorDown /> : <Smartphone />}
+        {installLabel(guide)}
+      </button>
+      {selected && <InstallView method={selected} close={() => open(undefined)} />}
     </>
-  )
-}
-
-export function PhoneInstall({ dismiss }: { dismiss?: () => void }) {
-  const { demo } = useClub()
-  const { apple } = alertSupport()
-  const [available, setAvailable] = useState(onPhone)
-  const [expanded, open] = useState(false)
-  useEffect(() => {
-    const check = () => setAvailable(onPhone())
-    const mode = matchMedia('(display-mode: standalone)')
-    window.addEventListener('appinstalled', check)
-    mode.addEventListener('change', check)
-    return () => {
-      window.removeEventListener('appinstalled', check)
-      mode.removeEventListener('change', check)
-    }
-  }, [])
-  if (demo || !available) return null
-  const close = () => {
-    open(false)
-    dismiss?.()
-  }
-  return (
-    <section className="card stack phone-install">
-      <div className="card-head">
-        {expanded ? (
-          <h2>
-            <Smartphone />
-            {tr('Add to your phone')}
-          </h2>
-        ) : (
-          <button
-            type="button"
-            className="plain install-tap"
-            onClick={() => {
-              if (!apple) {
-                try {
-                  const requested = requestInstall()
-                  if (requested) {
-                    void requested.then(
-                      () => open(!alreadyAdded()),
-                      () => open(true),
-                    )
-                    return
-                  }
-                } catch {
-                  /* Fall through to the browser menu. */
-                }
-              }
-              open(true)
-            }}
-          >
-            <Smartphone />
-            {tr('Add to your phone')}
-          </button>
-        )}
-        {(dismiss || expanded) && (
-          <button type="button" className="icon-btn" aria-label={tr('Close')} onClick={close}>
-            <X />
-          </button>
-        )}
-      </div>
-      {expanded &&
-        (apple ? (
-          <SafariSteps create={!!dismiss} />
-        ) : (
-          <p>{tr('Open your browser menu and choose Install app or Add to Home screen.')}</p>
-        ))}
-    </section>
   )
 }

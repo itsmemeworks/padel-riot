@@ -126,7 +126,7 @@ it('Safari offers a private device link before installation and never creates on
     await add(page).click()
     await expect(page.getByText(/Add to Home Screen/).first()).toBeVisible()
     expect(issued()).toBe(0)
-    await page.getByRole('button', { name: 'Create device link' }).click()
+    await page.getByRole('button', { name: 'Make a device link' }).click()
     await page.getByRole('button', { name: 'Copy link', exact: true }).click()
     expect(issued()).toBe(1)
     const used = await page.evaluate((id) => {
@@ -139,7 +139,7 @@ it('Safari offers a private device link before installation and never creates on
       )
     }, group)
     expect(used).toBe(true)
-    await page.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Not now', exact: true }).click()
     await skip(page)
     await page.reload()
     await expect(page.locator('.rsvp')).toBeVisible()
@@ -147,6 +147,46 @@ it('Safari offers a private device link before installation and never creates on
     expect(issued()).toBe(1)
   })
 })
+it('Mac Safari guides you to the Dock, without issuing access on open', async ({ page }) => {
+  await fixture(page, 'Macintosh Safari/605.1', async ({ issued }) => {
+    await yes(page)
+    await page.getByRole('button', { name: 'Keep it in the Dock.' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('Choose Add to Dock')
+    await expect(dialog).not.toContainText('Home Screen')
+    await expect(dialog.getByRole('button', { name: 'Make a device link' })).toBeEnabled()
+    expect(issued()).toBe(0)
+    await page.keyboard.press('Escape')
+    await skip(page)
+    await page.reload()
+    await expect(page.locator('.rsvp')).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  })
+})
+
+it('desktop offers installation once, honours a dismissal and waits for appinstalled', async ({
+  page,
+}) => {
+  await fixture(page, 'Macintosh Chrome/125.0 Safari/537.36', async ({ issued }) => {
+    expect(await page.evaluate(() => Reflect.get(window, 'phoneEvent')())).toBe(true)
+    await yes(page)
+    await page.getByRole('button', { name: 'Give it its own window.' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('Or use the address bar')
+    await expect(dialog).not.toContainText('Home Screen')
+    expect(await page.evaluate(() => Reflect.get(window, 'requests'))).toBeUndefined()
+    await dialog.getByRole('button', { name: 'Install Padel Riot' }).click()
+    await expect.poll(() => page.evaluate(() => Reflect.get(window, 'requests'))).toBe(1)
+    await expect(dialog).not.toContainText('It’s on there.')
+    await expect(dialog.getByRole('button', { name: 'Install Padel Riot' })).toHaveCount(0)
+    await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')))
+    await expect(dialog).toContainText('It’s on there.')
+    await dialog.getByRole('button', { name: 'Carry on here' }).click()
+    await skip(page)
+    expect(issued()).toBe(0)
+  })
+})
+
 it('Android uses the browser prompt once, offers menu steps and hides after installation', async ({
   page,
 }) => {
@@ -186,7 +226,7 @@ it('a first yes previews four calls without saving one until the player confirms
     })
   })
 })
-it('desktop skips installation and does not repeat a dismissed suggestion on a change of mind', async ({
+it('a desktop without a supported browser skips installation and does not repeat a dismissed suggestion on a change of mind', async ({
   page,
 }) => {
   await fixture(page, 'Desktop', async () => {

@@ -11,6 +11,7 @@ export function NightSheet({
   foot,
   wide,
   beside,
+  page = false,
 }: {
   title: string
   kind?: string
@@ -19,6 +20,7 @@ export function NightSheet({
   children: ReactNode
   foot?: ReactNode
   wide?: boolean
+  page?: boolean
   beside?: HTMLElement | null
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -105,8 +107,13 @@ export function NightSheet({
         <h2 tabIndex={-1} id={id}>
           {title}
         </h2>
-        <button className="door-round" type="button" onClick={close} aria-label={tr('Close')}>
-          <X />
+        <button
+          className="door-round"
+          type="button"
+          onClick={close}
+          aria-label={page ? tr('Back') : tr('Close')}
+        >
+          {page ? <ChevronLeft /> : <X />}
         </button>
       </header>
       <div className="sheet-scroll">{children}</div>

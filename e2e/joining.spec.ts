@@ -62,6 +62,34 @@ async function notice(page: Page, text: RegExp) {
   await expect(msg).toBeInViewport({ ratio: 1 })
 }
 
+test('a chat browser hands off only the checked invitation, never the surrounding URL', async ({
+  page,
+  browser,
+}) => {
+  const host = await browser.newContext()
+  try {
+    const { link } = await invite(host)
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'userAgent', { value: 'iPhone WhatsApp/2.26' }),
+    )
+    await sandboxClipboard(page)
+    await page.goto('/?unrelated=discard' + link.slice(1))
+    await page.getByRole('button', { name: 'Open this in your browser.' }).click()
+    const guide = page.getByRole('dialog')
+    await expect(guide).toContainText('Paste it into Safari or Chrome')
+    await guide.getByRole('button', { name: 'Copy the link' }).click()
+    const copy = await clipboard(page)
+    const parsed = new URL(copy)
+    expect(parsed.origin).toBe(origin)
+    expect(parsed.searchParams.has('unrelated')).toBe(false)
+    expect(parsed.hash === link.slice(1)).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: 'Open this in your browser.' })).toBeFocused()
+  } finally {
+    await host.close()
+  }
+})
+
 test('invite survives reload, a taken nickname gets help in view and a waiting friend skips the form', async ({
   page,
   browser,
