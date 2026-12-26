@@ -5069,5 +5069,10 @@
   "Your reply’s saved. Reconnecting for the rest.": "Dit svar er gemt. Vi genopretter forbindelsen for resten.",
   "Saved. Reconnecting for the rest.": "Gemt. Vi genopretter forbindelsen for resten.",
   "We don’t know if that sent.": "Vi ved ikke, om det blev sendt.",
-  "The connection dropped halfway. Check before you send it again, so it only goes in once.": "Forbindelsen røg midt i det hele. Tjek, om det kom frem, før du sender igen."
+  "The connection dropped halfway. Check before you send it again, so it only goes in once.": "Forbindelsen røg midt i det hele. Tjek, om det kom frem, før du sender igen.",
+  "Kept on this device for seven days.": "Gemmes på denne enhed i syv dage.",
+  "Who isn’t ready is private": "Vi viser ikke, hvem der mangler",
+  "Nothing to pay here.": "Intet at betale her.",
+  "{0} runs on its own server, so there’s no pass and no price. Scores, stats and everything else just work.": "{0} bruger sin egen server, uden pas eller betaling. Resultater, statistik og resten fungerer som normalt.",
+  "Back to your account": "Tilbage til din konto"
 }

@@ -421,6 +421,7 @@ export function view(
       return { ...p, slots, unavailable, pending }
     }),
     usageSharing: board.usageSharing,
+    freeThrough: board.freeThrough,
     passes: board.passes,
     timeZone: g.settings.timeZone ?? 'Europe/London',
     venue: g.settings.venue,

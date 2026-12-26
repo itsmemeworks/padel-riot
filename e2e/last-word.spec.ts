@@ -62,3 +62,22 @@ it('a simultaneous change to the venue can be combined with a new court, for rev
     await s.cleanup()
   }
 })
+
+it('a self-hosted player sees no pass row or checkout, even on an account deep link', async ({
+  browser,
+  page,
+}) => {
+  const s = await players(browser, page, 4)
+  try {
+    await s.via(0, 'account')
+    await expect(page.locator('[data-account=pass]')).toHaveCount(0)
+    await s.via(0, 'account/pass')
+    await expect(page.getByRole('heading', { name: 'Nothing to pay here.' })).toBeVisible()
+    await expect(page.getByTestId('open-checkout')).toHaveCount(0)
+    await fits(page)
+    await page.getByRole('button', { name: 'Back to your account' }).click()
+    await expect(page).toHaveURL(/\/account$/)
+  } finally {
+    await s.cleanup()
+  }
+})

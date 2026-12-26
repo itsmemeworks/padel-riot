@@ -5069,5 +5069,10 @@
   "Your reply’s saved. Reconnecting for the rest.": "Vastauksesi tallennettiin. Yhteyttä muodostetaan uudelleen.",
   "Saved. Reconnecting for the rest.": "Tallennettu. Yhteyttä muodostetaan uudelleen.",
   "We don’t know if that sent.": "Emme tiedä, menikö se perille.",
-  "The connection dropped halfway. Check before you send it again, so it only goes in once.": "Yhteys katkesi kesken lähetyksen. Tarkista ensin, menikö se perille, jotta et lähetä sitä kahdesti."
+  "The connection dropped halfway. Check before you send it again, so it only goes in once.": "Yhteys katkesi kesken lähetyksen. Tarkista ensin, menikö se perille, jotta et lähetä sitä kahdesti.",
+  "Kept on this device for seven days.": "Säilyy tällä laitteella seitsemän päivää.",
+  "Who isn’t ready is private": "Emme kerro, kuka ei ole vielä valmis",
+  "Nothing to pay here.": "Täällä et maksa mitään.",
+  "{0} runs on its own server, so there’s no pass and no price. Scores, stats and everything else just work.": "{0} toimii omalla palvelimella ilman passia tai maksuja. Tulokset, tilastot ja kaikki muukin toimivat normaalisti.",
+  "Back to your account": "Takaisin tilillesi"
 }

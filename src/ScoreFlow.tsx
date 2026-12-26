@@ -99,6 +99,7 @@ export function ScoreFlow({ m, tab }: { m: Game; tab: string }) {
         aside={
           <>
             <b>{tr('Not sent')}</b>
+            {storage && draft(storage) && <small>{tr('Kept on this device for seven days.')}</small>}
             <SetBoard slots={m.slots} pad={begin(holding, true)} />
           </>
         }

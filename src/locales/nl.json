@@ -5069,5 +5069,10 @@
   "Your reply’s saved. Reconnecting for the rest.": "Je antwoord is opgeslagen. We maken opnieuw verbinding voor de rest.",
   "Saved. Reconnecting for the rest.": "Opgeslagen. We maken opnieuw verbinding voor de rest.",
   "We don’t know if that sent.": "We weten niet of het is verstuurd.",
-  "The connection dropped halfway. Check before you send it again, so it only goes in once.": "De verbinding viel weg. Controleer eerst of het is aangekomen, zodat je het niet dubbel verstuurt."
+  "The connection dropped halfway. Check before you send it again, so it only goes in once.": "De verbinding viel weg. Controleer eerst of het is aangekomen, zodat je het niet dubbel verstuurt.",
+  "Kept on this device for seven days.": "Blijft zeven dagen op dit apparaat.",
+  "Who isn’t ready is private": "Wie nog niet klaar is blijft privé",
+  "Nothing to pay here.": "Hier hoef je niets te betalen.",
+  "{0} runs on its own server, so there’s no pass and no price. Scores, stats and everything else just work.": "{0} draait op een eigen server, zonder pas of kosten. Uitslagen, statistieken en de rest werken gewoon.",
+  "Back to your account": "Terug naar je account"
 }

@@ -250,6 +250,8 @@ export type Board = {
   excuses?: { game: ID; by: ID; at: number; text: string; reactions: number }[]
   hasBackup?: boolean
   recoveryReminder?: ID
+  /** Current player only. Absent outside a free period. */
+  freeThrough?: number
   passes?: Passes
   usageSharing?: boolean
   space?: Space

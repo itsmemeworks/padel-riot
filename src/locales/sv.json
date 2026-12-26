@@ -5069,5 +5069,10 @@
   "Your reply’s saved. Reconnecting for the rest.": "Ditt svar är sparat. Vi återansluter för resten.",
   "Saved. Reconnecting for the rest.": "Sparat. Vi återansluter för resten.",
   "We don’t know if that sent.": "Vi vet inte om det kom fram.",
-  "The connection dropped halfway. Check before you send it again, so it only goes in once.": "Anslutningen bröts mitt i. Kolla om det kom fram innan du skickar igen, så det inte blir dubbelt."
+  "The connection dropped halfway. Check before you send it again, so it only goes in once.": "Anslutningen bröts mitt i. Kolla om det kom fram innan du skickar igen, så det inte blir dubbelt.",
+  "Kept on this device for seven days.": "Sparas på den här enheten i sju dagar.",
+  "Who isn’t ready is private": "Vi visar inte vem som inte är klar",
+  "Nothing to pay here.": "Här betalar du inget.",
+  "{0} runs on its own server, so there’s no pass and no price. Scores, stats and everything else just work.": "{0} körs på en egen server, utan pass eller avgifter. Resultat, statistik och allt annat fungerar som vanligt.",
+  "Back to your account": "Tillbaka till ditt konto"
 }

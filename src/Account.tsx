@@ -237,6 +237,21 @@ export function AccountRoot(options: ServiceOptions) {
         break
       case 'pass':
         if (pass) return pass
+        if (!cloud)
+          return (
+            <article className="card pass-self">
+              <h2>{tr('Nothing to pay here.')}</h2>
+              <p>
+                {tr(
+                  '{0} runs on its own server, so there’s no pass and no price. Scores, stats and everything else just work.',
+                  g.name,
+                )}
+              </p>
+              <button className="btn primary" onClick={() => go('account')}>
+                {tr('Back to your account')}
+              </button>
+            </article>
+          )
         break
     }
     return <YourCard key={g.id + '/' + me} page={page} />

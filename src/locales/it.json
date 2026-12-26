@@ -5069,5 +5069,10 @@
   "Your reply’s saved. Reconnecting for the rest.": "Risposta salvata. Ci stiamo ricollegando per il resto.",
   "Saved. Reconnecting for the rest.": "Salvato. Ci stiamo ricollegando per il resto.",
   "We don’t know if that sent.": "Non sappiamo se è partito.",
-  "The connection dropped halfway. Check before you send it again, so it only goes in once.": "La connessione è saltata a metà. Prima di riprovare, controlla che non sia già arrivato."
+  "The connection dropped halfway. Check before you send it again, so it only goes in once.": "La connessione è saltata a metà. Prima di riprovare, controlla che non sia già arrivato.",
+  "Kept on this device for seven days.": "Resta su questo dispositivo per sette giorni.",
+  "Who isn’t ready is private": "Chi non è pronto resta anonimo",
+  "Nothing to pay here.": "Qui non paghi nulla.",
+  "{0} runs on its own server, so there’s no pass and no price. Scores, stats and everything else just work.": "{0} usa un server proprio. Nessun pass, nessun costo. Risultati, statistiche e tutto il resto funzionano come sempre.",
+  "Back to your account": "Torna al tuo account"
 }

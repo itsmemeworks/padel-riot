@@ -5,7 +5,7 @@ import { tr, phrase } from './language'
 import { Clock3, PenLine, ShieldCheck, Share2 } from 'lucide-react'
 import { confirmed, due, startLabel, type Game } from './display.js'
 import { useClub } from './context'
-import { Stack } from './ui.js'
+import { Stack, Ball } from './ui.js'
 import { matchDate } from './MatchAudit'
 export function PassReady({ m }: { m: Game; editor?: boolean }) {
   const { board, me, go } = useClub()
@@ -22,11 +22,10 @@ export function PassReady({ m }: { m: Game; editor?: boolean }) {
         </h2>
         <b>{n} / 4</b>
       </div>
-      <div className="pass-bars" aria-hidden="true">
-        {[0, 1, 2, 3].map((i) => (
-          <i key={i} className={i < n ? 'paid' : ''} />
-        ))}
+      <div className="pass-balls" role="img" aria-label={tr('{0} of 4 ready', n)}>
+        {[0, 1, 2, 3].map((i) => (i < n ? <Ball key={i} className="paid" size={56} /> : <i key={i} />))}
       </div>
+      <small>{tr('Who isn’t ready is private')}</small>
       <p>
         {n === 4
           ? tr('All four players are ready to record the score.')
@@ -40,9 +39,7 @@ export function PassReady({ m }: { m: Game; editor?: boolean }) {
       </p>
       {mine && (
         <>
-          <small>
-            {tr('£1.49 per player per month.')} {tr('One pass covers all your linked Cloud squads.')}
-          </small>
+          <small>{tr('One pass covers all your linked Cloud squads.')}</small>
           <button className="btn soft compact" onClick={() => go('devices')}>
             {tr('Link my phone')}
           </button>
