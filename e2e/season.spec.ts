@@ -160,7 +160,7 @@ test('a pin follows its player, with a direct route to the goal and a separate f
   await btn(page, 'Chase this one').click()
   await expect(btn(page, 'Stop chasing it')).toBeVisible()
   if (await page.locator('.wall-sheet').isVisible()) await page.keyboard.press('Escape')
-  await page.goto('/#demo')
+  await page.goto('/#demo/home')
   const strip = page.locator('.home-target')
   await expect(strip).toContainText('Pinned')
   await expect(strip).toContainText(name)
@@ -191,7 +191,7 @@ test('match stakes lead to real profiles and desktop form hints can be dismissed
   }
 })
 test('a first visit is quiet and one or more new awards show once on this browser', async ({ page }) => {
-  await page.goto('/#demo')
+  await page.goto('/#demo/home')
   await expect(page.locator('.home-target')).toBeVisible()
   // The target renders before the effect that records Maya’s first visit.
   const key = 'riot:earned:sample:p0'

@@ -31,7 +31,7 @@ test('the decisive vote gives each player one result and an explicit share previ
     localStorage.setItem('riot:demo-v1', JSON.stringify(current))
   })
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/#demo')
+  await page.goto('/#demo/home')
   await page.reload()
   await expect(result).toBeVisible()
   await expect(result).toContainText('You lost.')

@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 const local = createRequire(import.meta.url)
 
 for (const [title, route, sample] of [
-  ['home and the next match', '/#demo', '.night-hook .night-lead'],
+  ['home and the next match', '/#demo/home', '.night-hook .night-lead'],
   ['partner and rival stats', '/#demo/player/p2', '.player-duel > h2'],
 ])
   test('every squad theme keeps ' + title + ' legible', async ({ page }) => {
@@ -56,7 +56,7 @@ for (const [title, route, sample] of [
 test('the Cup and scoring surfaces keep their light lettering and lime action in Day', async ({
   page,
 }) => {
-  await page.goto('/#demo')
+  await page.goto('/#demo/home')
   await page.locator('.app.club').waitFor()
   for (const moment of ['draw', 'court']) {
     const contrast = await page.evaluate((moment) => {

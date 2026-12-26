@@ -25,7 +25,7 @@ test('Court, match chat and details use real addresses. A draft belongs to its m
 test('The score belongs to the court. One action changes the hero without altering the result twice.', async ({
   page,
 }) => {
-  await page.goto('/#demo')
+  await page.goto('/#demo/home')
   const review = page.locator('.night-home')
   await expect(review.locator('.court-print b')).toHaveCount(2)
   await review.getByRole('button', { name: 'That’s right' }).click()

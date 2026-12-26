@@ -1,3 +1,4 @@
+import { playAs } from './demo-size'
 import { expect, test } from '@playwright/test'
 
 test('an organiser can correct and then void a Cup result with a visible history', async ({ page }) => {
@@ -24,10 +25,10 @@ test('an organiser can correct and then void a Cup result with a visible history
   await expect(page.getByText('All four approved', { exact: true })).toHaveCount(0)
   await expect(page.getByText('Cup decision', { exact: true })).toBeVisible()
   await expect(changes).toContainText('Maya')
-  await page.getByLabel('Demo player').selectOption('p1')
+  await playAs(page, 1)
   await expect(btn('Settle Cup score')).toHaveCount(0)
   await expect(changes).toContainText('Maya')
-  await page.getByLabel('Demo player').selectOption('p0')
+  await playAs(page, 0)
   await btn('Settle Cup score').click()
   await btn('Void Cup result').click()
   await btn('Keep it').click()
@@ -44,7 +45,7 @@ test('an organiser can correct and then void a Cup result with a visible history
   await expect(rulings.first()).toContainText('voided')
   await page.reload()
   await expect(rulings.last()).toContainText('6–3 6–4')
-  await page.getByLabel('Demo player').selectOption('p1')
+  await playAs(page, 1)
   await expect(rulings.first()).toContainText('Maya')
   await expect(rulings.last()).toContainText('Maya')
   await expect(btn('Settle Cup score')).toHaveCount(0)

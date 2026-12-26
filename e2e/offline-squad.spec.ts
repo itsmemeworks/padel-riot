@@ -134,7 +134,8 @@ test('losing the network during a language change keeps the last complete offlin
     // The demo can switch back to built-in English when the live squad
     // is already read-only. The replacement shell cannot download yet.
     await page.goto(new URL('/#demo/book', s.paths).href)
-    const choice = page.locator('.demo-bar .language-control select')
+    await page.locator('.demo-change').click()
+    const choice = page.locator('.demo-prefs .language-control select')
     await expect(choice).toHaveValue('es')
     await context.setOffline(true)
     await choice.selectOption('en')

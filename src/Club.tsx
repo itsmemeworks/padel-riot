@@ -17,10 +17,10 @@ import { Unlock } from './Unlock'
 import { FormHint } from './FormHint'
 import { NewPoll, PollPage, PollClosed } from './FindGame'
 import { openWindows, windowResults } from '../shared/windows'
-import { ThemeSwitch, useTheme, changeTheme } from './Theme'
+import { useTheme, changeTheme } from './Theme'
 import { cloudSite } from '../shared/source'
 import { showcase } from './edition'
-import { language, shortLabel, problemText, resetTitle, LanguagePicker, tr, phrase } from './language'
+import { language, shortLabel, problemText, resetTitle, tr, phrase } from './language'
 import {
   Activity,
   useCallback,
@@ -37,12 +37,10 @@ import {
   CircleAlert,
   CalendarDays,
   House,
-  RotateCcw,
   Trophy,
   Users,
   X,
   ChevronLeft,
-  FlaskConical,
   WifiOff,
   MailPlus,
 } from 'lucide-react'
@@ -51,7 +49,7 @@ import { replyStillReversible } from './last-word'
 import { Feedback, useDecision, UndoNotice } from './Decision'
 import { Session, useClub, type Reversal, type AppState, type ClubProps } from './context'
 import { SquadMark, SquadStyle } from './SquadStyle'
-import { Avatar, Select, stash } from './ui.js'
+import { Avatar, stash } from './ui.js'
 import { Draw, enableSound, ping } from './Draw'
 import { actionCue, useVoices } from './useVoices'
 import type { Action } from '../shared/schema.js'
@@ -71,7 +69,7 @@ import { Achievements } from './Achievements'
 import { Wrapped } from './Wrapped'
 import { Cups } from './Cups'
 import { currentCup, cupGames, cupLength } from '../shared/rotation'
-import { liveEntry, standalone } from './edition'
+import { standalone } from './edition'
 import { EmptyCourt } from './EmptyCourt'
 import { NetworkStrip } from './OfflineSchedule'
 import { HostUpdate } from './HostUpdate'
@@ -237,7 +235,7 @@ function DemoInvitation({ show }: { show: boolean }) {
   )
 }
 function Content({ archive }: { archive: ArchiveSearch }) {
-  const { path, g, admin, go, back, board, demo, status } = useClub()
+  const { path, g, admin, go, back, board, demo, status, demoIntro } = useClub()
   const [section, id, sub] = path.split('/')
   const m = g.games.find((x) => x.id === id && !x.cancelled)
   if (!demo && m && ['match', 'chat', 'receipts', 'edit'].includes(section) && board.detail !== m.id)
@@ -249,6 +247,9 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       </Page>
     )
   switch (section) {
+    case 'look':
+      if (demo && demoIntro) return demoIntro
+      break
     case 'requests':
       if (admin)
         return (
@@ -551,7 +552,9 @@ export default function Club(props: ClubProps) {
         return
       }
       lastY.current = window.scrollY
-      goto(base + (p ? '/' + p : ''))
+      goto(
+        base === 'demo' ? (p === 'look' ? 'demo' : 'demo/' + (p || 'home')) : base + (p ? '/' + p : ''),
+      )
     },
     [base, path],
   )
@@ -1014,13 +1017,15 @@ export default function Club(props: ClubProps) {
     <Session.Provider value={ctx}>
       <div
         data-moment={
-          (!path || section === 'first') && !ctx.games.some((n) => n.slots.includes(me))
-            ? firstNight(board).moment
-            : path === 'achievements' && !ctx.games.some((q) => q.slots.includes(me))
-              ? 'draw'
-              : (section === 'requests' || section === 'invite') && admin
-                ? 'five'
-                : stageFor(g, path, me, now)
+          props.demo && section === 'look'
+            ? 'draw'
+            : (!path || section === 'first') && !ctx.games.some((n) => n.slots.includes(me))
+              ? firstNight(board).moment
+              : path === 'achievements' && !ctx.games.some((q) => q.slots.includes(me))
+                ? 'draw'
+                : (section === 'requests' || section === 'invite') && admin
+                  ? 'five'
+                  : stageFor(g, path, me, now)
         }
         data-section={section || 'home'}
         data-stale={status === 'offline' || undefined}
@@ -1040,7 +1045,7 @@ export default function Club(props: ClubProps) {
                 <a className="rail-art" href={'#' + base} aria-label={tr('Padel Riot home')}>
                   <img src={sitePrefix + '/wordmark-line-on-dark.svg'} alt="" />
                 </a>
-                <TabBar section={section} />
+                <TabBar section={demo && section === 'look' ? '' : section} />
                 <SquadLinks rail />
               </div>
               <div className="head-tools">
@@ -1081,43 +1086,7 @@ export default function Club(props: ClubProps) {
           {feedback}
           <main className="bounds main-body">
             {!standalone && !demo && <HostUpdate />}
-            {demo && (
-              <div className="demo-bar">
-                <span>
-                  <FlaskConical size={16} />
-                  <b>{tr('Demo')}</b>
-                  <span className="wide-only"> {tr('· Only on this device')}</span>
-                </span>
-                <a href={liveEntry} className="demo-back">
-                  {tr('Exit demo')}
-                </a>
-                <ThemeSwitch />
-                <LanguagePicker />
-                <Select
-                  label={tr('Demo player')}
-                  value={me}
-                  onChange={(id) => demo('switch', id)}
-                  options={active(g).map((p) => [p.id, tr('Play as {0}', p.courtName ?? p.name)])}
-                />
-                <button
-                  className="plain"
-                  aria-label={tr('Reset')}
-                  title={tr('Reset')}
-                  onClick={async () => {
-                    if (await decide(tr('Reset demo'), tr('Reset the demo to its original matches?')))
-                      demo('reset', String(Math.max(4, active(g).length)))
-                  }}
-                >
-                  <RotateCcw />
-                  <span>{tr('Reset')}</span>
-                </button>
-                {!showcase && (
-                  <a href="#top" className="plain wide-only">
-                    {tr('Back to site')}
-                  </a>
-                )}
-              </div>
-            )}
+            {props.demoBar}
             {demo && (
               <DemoInvitation
                 show={

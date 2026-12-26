@@ -1,3 +1,4 @@
+import { demoLanguage } from './demo-size'
 import { it } from './intercepted'
 import { test, expect, type Page } from '@playwright/test'
 import { make } from '../test/host'
@@ -136,7 +137,7 @@ test('the demo Cup fits small phones in every language and respects reduced moti
   await preview.getByRole('button', { name: 'Skip to the end' }).click()
   await expect(preview.locator('h1')).toContainText('takes it')
   for (const lang of Object.keys(languages)) {
-    await page.locator('.language-control select').first().selectOption(lang)
+    await demoLanguage(page, lang)
     await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang + '(-|$)', 'i'))
     const issue = await page.evaluate(async () => {
       await document.fonts.ready

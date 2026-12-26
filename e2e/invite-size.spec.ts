@@ -135,6 +135,7 @@ it('only the latest language choice can show a download error', async ({ page })
     await preview.getByRole('button', { name: 'Full, 24 matches', exact: true }).click()
     await preview.getByRole('button', { name: 'Skip to the end' }).click()
     const select = page.locator('.language-control select').first()
+    await page.locator('.demo-change').click()
     const slow = page.waitForRequest(pt)
     await select.selectOption('pt')
     await slow

@@ -8,6 +8,8 @@ import { stash } from './ui.js'
 import { goto } from './navigation'
 import Club from './Club'
 import { PracticeSetup } from './PracticeSetup'
+import { practiceGame, type DemoStart } from '../shared/practice'
+import { DemoDeck, DemoPass, type Panel } from './DemoDeck'
 import type { DemoTool, Run } from './context'
 const roomKey = 'demo-v1'
 const demoLoad = () => {
@@ -26,6 +28,10 @@ export function Demo({ path }: { path: string }) {
   const [board, setBoard] = useState(demoLoad),
     [now, setNow] = useState(Date.now)
   const [generation, reset] = useState(0)
+  const [panel, show] = useState<Panel>()
+  useEffect(() => {
+    show(undefined)
+  }, [path])
   const b = useRef(board)
   const [resetUndo, keep] = useState<import('./context').ClubProps['resetUndo']>()
   useEffect(() => {
@@ -41,6 +47,15 @@ export function Demo({ path }: { path: string }) {
       roomKey,
       JSON.stringify({ day: localTime(Date.now(), next.group.settings.timeZone).day, board: next }),
     )
+  }
+  const sample = (kind: DemoStart) => {
+    const next = structuredClone(b.current)
+    const activity = practiceGame(next.group, next.me, kind, Date.now())
+    if (!activity.saved) {
+      next.revision++
+      save(next)
+    }
+    return activity
   }
   const run: Run = async (body) => {
     if (body.op !== 'action') throw new Error(tr('This action needs a live squad.'))
@@ -66,6 +81,7 @@ export function Demo({ path }: { path: string }) {
     }
     if (cmd === 'reset') {
       const fresh = makeDemo(Date.now(), Number(id) || 8, deviceZone())
+      if (active(fresh.group).some((p) => p.id === next.me)) fresh.me = next.me
       // The sample matches have changed. No one earned a badge for resizing the demo.
       const badges = fresh.group.players.map((player) => {
         const key = 'earned:sample:' + player.id
@@ -83,7 +99,7 @@ export function Demo({ path }: { path: string }) {
           for (const { key, earned } of badges) stash(key, earned)
           reset((n) => n + 1)
           save(next)
-          goto('demo')
+          goto('demo/home')
         },
       })
       goto('demo')
@@ -122,7 +138,9 @@ export function Demo({ path }: { path: string }) {
       resetUndo={resetUndo}
       key={generation}
       board={view}
-      path={path}
+      path={path === 'home' ? '' : path || 'look'}
+      demoBar={<DemoPass panel={panel} show={show} close={() => show(undefined)} />}
+      demoIntro={<DemoDeck sample={sample} options={() => show('change')} />}
       run={run}
       demo={demo}
       status="demo"

@@ -52,9 +52,7 @@ test('profile, phrases and photo are one draft with local keyboard cropping', as
   await pageRoot.getByRole('button', { name: 'Save your card' }).click()
   // Wait for the signed-in identity to change. A transient toast can be
   // gone by the time a slow device releases the software keyboard.
-  await expect(page.getByLabel('Demo player', { exact: true }).locator('option:checked')).toHaveText(
-    'Play as Zazu',
-  )
+  await expect(page.locator('.demo-as')).toContainText('Demo. You’re Zazu.')
   await page.reload()
   await expect(pageRoot).toBeVisible()
   if (!(await court.isVisible()))

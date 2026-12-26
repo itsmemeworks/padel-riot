@@ -1,3 +1,4 @@
+import { demoLanguage } from './demo-size'
 import { test, expect, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { website } from '../shared/source'
@@ -39,7 +40,7 @@ test('the public website, setup and demo share a language without losing the set
   await speak(page, 'es')
   await expect(language).toHaveValue('es')
   await expect(squad).toHaveValue('The {0} Club')
-  await page.evaluate(() => (location.hash = 'demo'))
+  await page.evaluate(() => (location.hash = 'demo/home'))
   await expect(page.getByRole('heading', { name: /¿Es correcto\?/ })).toBeVisible()
   await expect(page.locator('.tab-bar')).toContainText('Partidos')
   await expect(page.getByText('Su peor pesadilla', { exact: true })).toBeVisible()
@@ -76,8 +77,12 @@ test('a live build recognises Spanish, imports the share, and preserves unsaved 
   const page = await browser.newPage({ baseURL, locale: 'es-ES' })
   try {
     await page.goto('/#demo/book')
-    const language = page.locator(selector).first()
+    await expect(page.locator('html')).toHaveAttribute('lang', /^es/i)
+    await page.locator('.demo-change').click()
+    const language = page.locator('.demo-prefs select')
     await expect(language).toHaveValue('es')
+    await page.keyboard.press('Escape')
+    await expect(language).toHaveCount(0)
     await page.getByRole('button', { name: 'Pegar el mensaje' }).click()
     await page
       .getByRole('textbox', { name: /Mensaje de Playtomic/ })
@@ -94,23 +99,26 @@ test('a live build recognises Spanish, imports the share, and preserves unsaved 
     await page.locator('.ticket-stub [data-ink=venue]').click()
     await expect(page.locator('input[maxlength="80"]')).toHaveValue('Pádel Norte')
     await page.locator('input[maxlength="80"]').fill('Draw {2}')
-    // Simulate the same setting changing while the venue editor is modal.
-    await language.selectOption('en', { force: true })
+    // Change language before booking and re-open the draft. On phones
+    // the language picker and the venue editor are separate sheets.
+    await page.locator('.ticket-fix .primary').click()
+    await demoLanguage(page, 'en')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB')
+    await page.locator('.ticket-stub [data-ink=venue]').click()
     await expect(page.locator('input[maxlength="80"]')).toHaveValue('Draw {2}')
     await expect(page.locator('input[maxlength="30"]')).toHaveValue('Pista 3')
     await page.reload()
+    await page.locator('.demo-change').click()
     await expect(language).toHaveValue('en')
     await page.goto('/?lang=es#demo/chat/next')
     await expect(page.getByText('Qué generoso, Finn.', { exact: true })).toBeVisible()
     const chat = page.locator('form.compose').getByRole('textbox')
     await chat.fill('Home {0}')
-    await language.selectOption('en')
-    await expect(language).toHaveValue('en')
+    await demoLanguage(page, 'en')
     await expect(chat).toHaveValue('Home {0}')
     await chat.press('Enter')
     await expect(page.getByText('Home {0}', { exact: true })).toBeVisible()
-    await language.selectOption('es')
+    await demoLanguage(page, 'es')
     await expect(page.getByText('Home {0}', { exact: true })).toBeVisible()
     await expect(page.getByText('Qué generoso, Finn.', { exact: true })).toBeVisible()
   } finally {
@@ -134,12 +142,13 @@ test('every language fits a phone, tablet and desktop using only local web asset
   }
   test.slow()
   for (const route of ['top', 'demo']) {
-    if (route === 'demo') await page.evaluate(() => (location.hash = 'demo'))
+    if (route === 'demo') await page.evaluate(() => (location.hash = 'demo/home'))
     await expect(page.locator(route === 'demo' ? '.demo-bar' : '.public-nav')).toBeVisible()
     for (const width of [320, 741, 1024, 1071]) {
       await page.setViewportSize({ width, height: 812 })
       for (const code of Object.keys(languages)) {
-        await speak(page, code)
+        if (route === 'demo') await demoLanguage(page, code)
+        else await speak(page, code)
         await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + code + '(-|$)', 'i'))
         const key = route === 'top' ? 'padel league.' : 'Home'
         const label = labels.get(code)?.[key] ?? key
@@ -214,6 +223,7 @@ test('switching language keeps the offline worker in place across an immediate r
   page,
 }) => {
   await page.goto('/?lang=es#demo/book')
+  await page.locator('.demo-change').click()
   const language = page.locator(selector).first()
   await expect(language).toHaveValue('es')
   const worker = () => page.evaluate(async () => (await navigator.serviceWorker.ready).active?.scriptURL)
@@ -223,11 +233,13 @@ test('switching language keeps the offline worker in place across an immediate r
   await language.selectOption('en')
   await expect(language).toHaveValue('en')
   await page.reload()
+  await page.locator('.demo-change').click()
   await expect(language).toHaveValue('en')
   expect(await worker()).toBe(before)
   await language.selectOption('es')
   await expect(language).toHaveValue('es')
   await page.reload()
+  await page.locator('.demo-change').click()
   await expect(language).toHaveValue('es')
   expect(await worker()).toBe(before)
 })

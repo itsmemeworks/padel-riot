@@ -1,3 +1,4 @@
+import { demoLanguage } from './demo-size'
 import { test, expect, type Page } from '@playwright/test'
 import { languages } from '../src/language'
 async function fit(page: Page, selector: string) {
@@ -115,8 +116,7 @@ test('title projections and awards fit at 320px in every language without forced
     if (phase === 'preview') await button(page, 'Play one round').click()
     else await button(page, 'Finish season').click()
     for (const lang of Object.keys(languages)) {
-      const picker = page.locator('.language-control select').first()
-      await picker.selectOption(lang)
+      await demoLanguage(page, lang)
       await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang + '(-|$)', 'i'))
       await fit(page, selector)
       await page.locator('.season-board [data-cup="table"]').click()
@@ -144,7 +144,7 @@ test('title projections and awards fit at 320px in every language without forced
         await page.locator('.prize-list button').last().click()
         await page.locator('.season-cap button').first().click()
       }
-      await picker.selectOption('en')
+      await demoLanguage(page, 'en')
       await expect(page.locator('html')).toHaveAttribute('lang', /^en/)
     }
   }

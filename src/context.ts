@@ -19,6 +19,8 @@ export interface ClubProps {
   path: string
   run: Run
   demo?: DemoTool
+  demoBar?: import('react').ReactNode
+  demoIntro?: import('react').ReactNode
   resetUndo?: { restore: () => void; discard: () => void }
   status: 'demo' | 'live' | 'offline'
   lastRead?: number

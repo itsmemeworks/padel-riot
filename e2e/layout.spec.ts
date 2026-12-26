@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 const local = createRequire(import.meta.url)
 const paths = [
   'demo',
+  'demo/home',
   'demo/account',
   'demo/account/profile',
   'demo/admin/members',
@@ -47,11 +48,11 @@ async function open(page: Page, path: string) {
   await page
     .locator(
       path === 'install'
-        ? '.install-page'
+        ? '.own-setup .door-flow'
         : path === 'top'
           ? '.site-nav'
           : path.startsWith('demo')
-            ? '.app-section:visible, .door-flow:visible, [role=dialog]:visible, dialog[open]'
+            ? '.app-section:visible, .tour-flow:visible, .door-flow:visible, [role=dialog]:visible, dialog[open]'
             : path === 'create'
               ? '.door-form'
               : '.entry-card form, .door, .gate, main h1',
@@ -71,7 +72,7 @@ test('compact and split screens stay within the viewport, including long nicknam
   await page.getByRole('button', { name: 'Save your card' }).click()
   await expect(page.locator('.account-view')).toBeVisible()
   // Court names stay short even when a full name is at the limit.
-  await expect(page.getByLabel('Demo player').locator('option:checked')).toHaveText('Play as Maya')
+  await expect(page.locator('.demo-as')).toContainText('Demo. You’re Maya.')
   const issues: string[] = []
   for (const path of paths) {
     await open(page, path)
@@ -168,7 +169,7 @@ test('spoken names include the visible labels on both draws and in every compact
     expect(bad, label).toEqual([])
   }
   for (const code of ['en', 'es', 'it', 'pt', 'fr', 'nl', 'de', 'sv', 'da', 'fi']) {
-    await page.goto('/?lang=' + code + '#demo')
+    await page.goto('/?lang=' + code + '#demo/home')
     await expect(page.locator('.tab-bar:visible button')).toHaveCount(5)
     await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + code, 'i'))
     await audit(code)
@@ -302,7 +303,7 @@ test('Cup standings, forecasts, personal picks and awards have readable labels a
   await check('Season starts')
   await tap('Play one round')
   await expect(board).toContainText('1 of 8 played')
-  const player = page.getByLabel('Demo player')
+  const player = page.locator('.demo-ribbon')
   const ink = await player.evaluate((s) => [
     getComputedStyle(s).color,
     getComputedStyle(s).backgroundColor,

@@ -97,10 +97,13 @@ it('demo player, exit and preferences remain reachable across phone widths', asy
   await page.goto('/#demo')
   for (const width of [320, 390, 440, 460, 520, 768, 920]) {
     await page.setViewportSize({ width, height: 844 })
-    await expect(page.getByLabel('Demo player')).toBeVisible({ timeout: 2400 })
-    await expect(page.locator('.demo-bar .language-control select')).toBeVisible()
-    await expect(page.locator('.demo-bar .theme-switch')).toBeVisible()
-    await expect(page.locator('a:visible').filter({ hasText: 'Exit demo' }).first()).toBeVisible()
+    await expect(page.locator('.demo-leave')).toBeVisible()
+    await page.locator('.demo-change').click()
+    await expect(page.getByLabel('Demo player')).toBeVisible({ timeout: 4000 })
+    await expect(page.locator('.demo-prefs .language-control select')).toBeVisible()
+    await expect(page.locator('.demo-prefs .theme-switch')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.demo-change')).toBeFocused()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
 })

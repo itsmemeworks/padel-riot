@@ -1,4 +1,4 @@
-import { demoSize, countDemo } from './demo-size'
+import { demoSize, countDemo, playAs } from './demo-size'
 import { test, expect, type Page, type Locator } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 function btn(p: Page | Locator, name: string | RegExp) {
@@ -158,6 +158,8 @@ test('landing examples run independently of a live clubhouse', async ({ page }) 
   await expect(page.getByText(/On one court, four play and seven are reserves/)).toBeVisible()
   await expect(page.getByText(/eight play, with three on standby/)).toBeVisible()
   await page.getByRole('link', { name: 'Try the demo' }).first().click()
+  await expect(page.getByRole('heading', { name: 'Borrow our mates.' })).toBeVisible()
+  await page.locator('.tab-bar button').first().click()
   await expect(page.getByText('Ready, Maya?')).toBeVisible()
   expect(writes).toEqual([])
   expect(errors).toEqual([])
@@ -173,7 +175,7 @@ test('score correction pauses approval, all four agree, standings and recap upda
   await btn(page, 'Send it to the others').click()
   await expect(page.locator('.score-stamps [data-agreed=true]')).toHaveCount(1)
   await btn(page, 'Back').click()
-  await page.getByLabel('Demo player').selectOption('p1')
+  await playAs(page, 1)
   await page.goto('/#demo/match/score/score')
   await page.getByText('No, it wasn’t', { exact: true }).click()
   await page.locator('.wrong-set button').last().click()
@@ -249,7 +251,7 @@ test('demo organiser completes both Cup formats with sixteen people and can swit
   await expect(table).toContainText('48 of 48 played')
   const games = await table.locator('tbody .season-p').allTextContents()
   expect(games).toEqual(Array(16).fill('12'))
-  await page.getByLabel('Demo player').selectOption('p15')
+  await playAs(page, 15)
   await btn(page, 'Squad').click()
   await expect(btn(page, /^Run the squad/)).toHaveCount(0)
   await btn(page, 'Matches').click()
@@ -258,7 +260,7 @@ test('demo organiser completes both Cup formats with sixteen people and can swit
 })
 test('profile preferences, nested navigation, private demo and dark/light themes', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
-  await page.goto('/#demo')
+  await page.goto('/#demo/home')
   await btn(page, 'My account').click()
   const account = page.locator('.account-view')
   const option = (key: string) => account.locator('[data-account=' + key + ']:visible').first()

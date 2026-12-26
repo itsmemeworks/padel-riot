@@ -79,10 +79,8 @@ test('the single-file demo draws teams and completes a season offline without co
       ),
     ).toBe(true)
     await expect(portraits.first()).toHaveCSS('background-image', /data:image\/webp/)
-    await page
-      .getByRole('link', { name: /^(Back to site|Exit demo)$/ })
-      .first()
-      .click()
+    await page.locator('.demo-leave').click()
+    await page.getByRole('link', { name: 'Just leave' }).click()
     await expect(page.locator('.site-nav')).toBeVisible()
     expect(requests).toEqual([])
     expect(errors).toEqual([])

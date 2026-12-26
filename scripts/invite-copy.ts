@@ -13,7 +13,7 @@ const sources = [
   'src/Names.tsx',
   'src/Theme.tsx',
   'src/ui.tsx',
-  'src/Safety.tsx',
+  // Moderation and reports (Safety) are only opened after joining.
   'src/Plan.tsx',
   'src/language.tsx',
   'src/api.ts',

@@ -1,7 +1,6 @@
 import { lazy, useEffect } from 'react'
 import { useLanguage } from './language'
 import { Invitation } from './Joining'
-import { stepView } from './Plan'
 import { cloud, standalone } from './edition'
 import { goto } from './navigation'
 
@@ -44,9 +43,6 @@ export default function App({ route }: { route: string }) {
   useEffect(() => {
     window.dispatchEvent(new Event('riot:opened'))
   }, [])
-  useEffect(() => {
-    if (kind === 'demo') stepView('demo')
-  }, [kind])
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return
     const receive = (e: MessageEvent) => {

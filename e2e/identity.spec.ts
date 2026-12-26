@@ -1,3 +1,4 @@
+import { playAs } from './demo-size'
 import { test, expect, type Page, type BrowserContext } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { blankStyle, kitRule, squadKit, sampleRate, samples } from '../shared/identity.js'
@@ -248,7 +249,7 @@ test('demo imports a pack without a server and keeps style controls organiser-on
   await page.locator('input[type=file]').setInputFiles(packFile(kit))
   await btn(page, 'Try it in the demo').click()
   await expect(header(page)).toHaveText('Practice club')
-  await page.getByLabel('Demo player').selectOption('p2')
+  await playAs(page, 2)
   await expect(page.locator('.style-link')).toHaveCount(0)
   await page.goto('/#demo/match/next')
   await btn(page, 'Match reactions').click()

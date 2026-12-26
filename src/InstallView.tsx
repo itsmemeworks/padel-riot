@@ -315,7 +315,15 @@ export function HandOffInvite({ invite }: { invite: string }) {
   if (!insideChat()) return null
   return (
     <>
-      <button type="button" className="btn soft" onClick={() => show(true)}>
+      <button
+        type="button"
+        className="btn soft"
+        onClick={(event) => {
+          // Safari doesn't focus a button when tapped. Give the sheet a return target.
+          event.currentTarget.focus({ preventScroll: true })
+          show(true)
+        }}
+      >
         <Smartphone />
         {installLabel('inside')}
       </button>

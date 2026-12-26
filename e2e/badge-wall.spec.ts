@@ -94,7 +94,7 @@ test('a batch of new badges celebrates once, rarest first and with a reduced-mot
   const counts = group.players.map((p) => targets(group, p.id, now))
   const holders = (i: number) => counts.filter((goals) => goals[i].earned).length
   const missing = [...own].sort((a, b) => holders(a.art) - holders(b.art))
-  await page.goto('/#demo')
+  await page.goto('/#demo/home')
   await expect
     .poll(() => page.evaluate((k) => localStorage.getItem(k), k))
     .toBe(own.map((t) => t.key).join(','))

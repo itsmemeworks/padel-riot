@@ -275,7 +275,9 @@
     position: sticky;
     bottom: 0;
   }
-  .door-flow:has(input:focus, textarea:focus, select:focus) .door-dock {
+  /* A read-only setup code doesn't open the keyboard. Don't move the dock
+     under a finger between pointerdown and click when the selection blurs. */
+  .door-flow:has(input:focus:not(:read-only), textarea:focus:not(:read-only), select:focus) .door-dock {
     position: static;
   }
 }

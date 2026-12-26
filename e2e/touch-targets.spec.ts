@@ -79,7 +79,7 @@ test('buttons and player actions have 44px targets across the squad', async ({ p
     'history',
     'achievements/p0',
   ]) {
-    await page.goto('/#demo' + (route ? '/' + route : ''))
+    await page.goto('/#demo/' + (route || 'home'))
     await page.locator('.app-section:visible, .door-flow:visible').first().waitFor()
     await targets(page, route || 'home')
     if (route === 'chat/next') {
