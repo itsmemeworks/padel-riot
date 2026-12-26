@@ -67,10 +67,16 @@ test('the organiser can cancel a private way back and withdraw an offer without 
     const row = page.locator('.member-controls').filter({ hasText: 'Finn' })
     await row.locator('.member-choice').filter({ hasText: 'Finn' }).click()
     await expect(row).toContainText('Mate 1')
+    // Access keys must not reach a group or a public feed via the system share sheet.
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: async () => {} })
+    })
     await page.locator('[data-member=reconnect]').click()
     await page.getByRole('button', { name: 'Make a private link' }).click()
     const cancel = page.getByRole('button', { name: 'Cancel this link' })
     await expect(cancel).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copy link', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Send it to / })).toHaveCount(0)
     await expect(page.locator('.settings-page')).not.toContainText(/https?:|#recover\//)
     await cancel.click()
     await expect(cancel).toHaveCount(0)

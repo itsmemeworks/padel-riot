@@ -139,32 +139,6 @@ function Gone({ title }: { title: string }) {
   )
 }
 
-function SendToPlayer({ url, label }: { url: string; label: string }) {
-  const [error, warn] = useState(false)
-  const share = typeof navigator.share === 'function'
-  return (
-    <>
-      {share && (
-        <button
-          className="btn primary"
-          type="button"
-          onClick={async () => {
-            warn(false)
-            try {
-              await navigator.share({ url })
-            } catch (e) {
-              if (!(e instanceof DOMException && e.name === 'AbortError')) warn(true)
-            }
-          }}
-        >
-          {label}
-        </button>
-      )}
-      <PrivateCopy primary={!share} text={url} label={tr('Copy link')} />
-      {error && <p role="alert">{tr('Couldn’t share. Try another way.')}</p>}
-    </>
-  )
-}
 export function Reconnect({ id }: { id: string }) {
   const { board, g, send, busy, now, status, me } = useClub()
   const [issued, keep] = useState<{ value: string; until: number }>()
@@ -202,7 +176,7 @@ export function Reconnect({ id }: { id: string }) {
       {failed && <p role="alert">{tr('Check your signal and try again.')}</p>}
       <SettingsFoot>
         {url ? (
-          <SendToPlayer key={url} url={url} label={tr('Send it to {0}', chosen.name)} />
+          <PrivateCopy key={url} primary text={url} label={tr('Copy link')} />
         ) : (
           <button className="btn primary" disabled={locked} onClick={() => issue()}>
             {tr('Make a private link')}

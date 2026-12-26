@@ -3531,7 +3531,6 @@ function Members({ is = 'list', who = 'nico' }: { is?: 'list' | 'one' | 'alone';
 }
 function Reconnect({ is = 'make' }: { is?: 'make' | 'ready' | 'copied' | 'failed' }) {
   const t = useT(),
-    { p } = useApp(),
     ready = is === 'ready' || is === 'copied'
   return (
     <Set
@@ -3553,8 +3552,8 @@ function Reconnect({ is = 'make' }: { is?: 'make' | 'ready' | 'copied' | 'failed
       dock={
         ready ? (
           <>
-            <Btn size="lg" icon={p === 'web' ? Copy : Share2} to="organiser/reconnect#copied">
-              {p === 'web' ? t('Copy Nico’s link') : t('Send it to Nico')}
+            <Btn size="lg" icon={Copy} to="organiser/reconnect#copied">
+              {t('Copy Nico’s link')}
             </Btn>
             <Btn soft to="organiser/reconnect">
               {t('Cancel this link')}
