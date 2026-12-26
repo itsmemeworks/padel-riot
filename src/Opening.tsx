@@ -85,7 +85,6 @@ export function Launch({
         <main
           className={'app offline-schedule reading-squad' + (dark ? '' : ' day')}
           data-moment="work"
-          data-squad-mark={saved?.palette}
         >
           <div className="offline-wrap">
             <header>
