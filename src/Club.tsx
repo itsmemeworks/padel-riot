@@ -316,7 +316,16 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (m) return <Match key={m.id + (sub === 'pick' ? '-pick' : '')} m={m} tab={sub} />
       break
     case 'chat':
-      if (m && sub === 'report') return <Report key={path} id="" m={m} post={path.split('/')[3] || ''} />
+      if (m && sub === 'report')
+        return (
+          <Report
+            key={path}
+            id=""
+            m={m}
+            post={path.split('/')[3] || ''}
+            behind={<Match key={m.id} m={m} tab="chat" />}
+          />
+        )
       if (m) return <Match key={m.id} m={m} tab="chat" review={sub} />
       break
     case 'receipts':

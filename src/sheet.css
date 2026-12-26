@@ -96,3 +96,14 @@ dialog.night-sheet .door-round {
 dialog.night-sheet h2[tabindex='-1']:focus {
   outline: none;
 }
+
+@media (min-width: 700px) and (pointer: fine) {
+  dialog.night-sheet.by-message {
+    inset: var(--menu-top, auto) auto auto var(--menu-left, auto);
+    margin: 0;
+    width: min(26rem, 90%);
+    min-height: 0;
+    max-height: 90dvh;
+    border-radius: var(--pr-radius-panel);
+  }
+}

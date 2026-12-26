@@ -37,3 +37,57 @@
   overflow-wrap: anywhere;
   font-size: var(--type-heading);
 }
+
+.app .open-excuse {
+  min-height: var(--target);
+  padding: var(--pr-space-2) var(--pr-space-3);
+  color: var(--pr-c-night);
+  border-radius: var(--pr-radius-control);
+  background: var(--pr-c-sky-orange);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.app .night-sheet.excuse-editor {
+  color: var(--pr-on-panel);
+  --fg: var(--pr-on-panel);
+  --muted: var(--pr-on-panel-quiet);
+  line-height: 1.4;
+}
+.app .excuse-editor .excuse-sign {
+  display: grid;
+  gap: var(--pr-space-2);
+  padding: var(--pr-space-4);
+  background: var(--pr-c-sky-orange);
+  color: var(--pr-c-night);
+  --fg: var(--pr-c-night);
+  --accent: var(--pr-c-night);
+  border-radius: var(--pr-radius-button);
+  transform: rotate(-1.2deg);
+}
+.app .excuse-sign .person-link {
+  color: inherit;
+}
+.app .excuse-sign textarea {
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  text-transform: uppercase;
+  border-radius: var(--pr-radius-cell);
+  font: 400 2.5rem/1.08 var(--title);
+  resize: vertical;
+  max-height: 36dvh;
+  field-sizing: content;
+}
+.app .excuse-sign textarea:focus-visible {
+  outline-color: var(--pr-c-night);
+}
+.app .excuse-sign textarea::placeholder {
+  color: var(--pr-c-night);
+  opacity: 0.75;
+}
+.app .excuse-editor .too-many {
+  color: var(--pr-bad);
+}

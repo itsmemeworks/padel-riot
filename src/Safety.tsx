@@ -7,6 +7,7 @@ import {
   PauseCircle,
   LifeBuoy,
 } from 'lucide-react'
+import { QuestionBox } from './Decision'
 import { useState, type ReactNode } from 'react'
 import { SettingLine, SettingTitle, SettingsFoot } from './SettingList'
 import { useClub } from './context'
@@ -273,11 +274,13 @@ export function Report({
   m,
   post,
   photo,
+  behind,
 }: {
   id: string
   m?: Game
   post?: string
   photo?: boolean
+  behind?: ReactNode
 }) {
   const { g, busy, status, admin, demo, me, go, back, move } = useClub()
   // A block removes the message from the next board. The acknowledgement
@@ -289,6 +292,47 @@ export function Report({
   if (!p || admin || who === me || p.retired) return <Missing />
   const w = name(g, who)
   const organiser = name(g, g.owner)
+  if (behind && m && message && state === 'fresh') {
+    const host = who === g.owner
+    const contact = cloud && !demo
+    const aboutHost = contact
+      ? tr(
+          'Reports normally go to {0}. As this is about {0}, it goes to the people who run the service.',
+          organiser,
+        )
+      : tr('Contact your host to report the organiser.')
+    const onDecision = async (yes: boolean) => {
+      if (!yes) return back()
+      if (host) return go(contact ? 'support/organiser' : 'account/host')
+      if (busy || status === 'offline') return
+      const result = await move({ type: 'reportPost', game: m.id, message: message.id })
+      set(result ? { reported: who } : 'failed')
+    }
+    return (
+      <>
+        {behind}
+        <QuestionBox
+          prompt={{
+            action: host ? (contact ? tr('Contact Padel Riot') : tr('Your server')) : tr('Report it'),
+            message: host
+              ? tr('Report the organiser?') + ' ' + aboutHost
+              : tr('Report this message?') +
+                ' ' +
+                tr(
+                  '{0} will see the message and that you reported it. {1} won’t be told.',
+                  organiser,
+                  w,
+                ),
+            destructive: !host,
+            cancel: tr('Leave it'),
+            layout: 'compact',
+          }}
+          locked={!host && (busy || status === 'offline')}
+          done={(value) => void onDecision(value)}
+        />
+      </>
+    )
+  }
   if (who === g.owner) {
     const contact = cloud && !demo
     return (

@@ -233,7 +233,7 @@
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   background: var(--pr-well);
-  color: var(--pr-ink);
+  color: var(--pr-on-panel);
 }
 .app .report-card .safe-action {
   padding-inline: 0;

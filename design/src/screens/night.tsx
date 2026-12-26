@@ -4598,7 +4598,7 @@ const Say = ({
           {t('It keeps the last 60 messages. Older ones drop off.')}
         </p>
       )}
-      {n0 > 240 && (
+      {n0 >= 260 && (
         <p className="small b" role="status" style={{ padding: '0 18px 2px', textAlign: 'right' }}>
           {over ? t('{0} too many', n0 - 300) : t('{0} left', 300 - n0)}
         </p>

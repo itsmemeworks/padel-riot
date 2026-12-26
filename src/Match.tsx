@@ -6,7 +6,7 @@ import { turn } from './stage'
 import { sealedDraw, markWatched } from './matchReveal'
 import { CupFallback } from './CupNight'
 import { currentCup, lineup, rotation } from '../shared/rotation'
-import { messageText } from './ThreadTools'
+import { messageText, ReactionBar, ChatAlerts } from './ThreadTools'
 import { NightCourt } from './NightCourt'
 import './night-match.css'
 import { MatchExcuse } from './Excuses'
@@ -24,7 +24,6 @@ import {
   Lock,
   Play,
   ShieldCheck,
-  SmilePlus,
   ArrowLeft,
   Ellipsis,
   Check,
@@ -46,8 +45,7 @@ import {
 } from './display.js'
 import { cupStory } from '../shared/cup-race'
 import { WhatIf } from './CupStory'
-import { callOptions } from '../shared/identity.js'
-import { isEmoji, round } from '../shared/play.js'
+import { round } from '../shared/play.js'
 import { MatchCalls, CallLink } from './MatchCalls'
 import { seriesFor } from '../shared/match-story.js'
 import { record } from '../shared/stats.js'
@@ -247,81 +245,6 @@ function Teams({ m, folded }: { m: Game; folded?: boolean }) {
     </section>
   )
 }
-export function ReactionBar({ m }: { m: Game }) {
-  const { move, me, g } = useClub()
-  const [own, set] = useState('')
-  const [palette, expand] = useState(false)
-  const options = Array.from(
-    new Set(['🔥', '👏', '😂', '🏆', '🫡', ...callOptions(g), ...Object.values(m.reactions)]),
-  )
-  const react = (v: string) => move({ type: 'react', game: m.id, emoji: m.reactions[me] === v ? '' : v })
-  return (
-    <section
-      className="night-panel reaction-strip"
-      aria-label={
-        !palette && !Object.keys(m.reactions).length
-          ? tr('React') + ' · ' + tr('Match reactions')
-          : tr('Match reactions')
-      }
-    >
-      <div className="button-row reacts">
-        {(palette ? options : [...new Set(Object.values(m.reactions))]).map((o) => {
-          const voters = Object.keys(m.reactions).filter((key) => m.reactions[key] === o)
-          return (
-            <button
-              key={o}
-              className={isEmoji(o) ? undefined : 'call-reaction'}
-              title={names(g, voters, ', ')}
-              aria-pressed={o === m.reactions[me]}
-              disabled={!isEmoji(o) && !callOptions(g).includes(o) && m.reactions[me] !== o}
-              onClick={() => react(o)}
-            >
-              {o}
-              {voters.length > 0 && <Stack list={voters} size={22} g={g} limit={4} />}
-            </button>
-          )
-        })}
-        <button
-          type="button"
-          className="react-trigger"
-          aria-expanded={palette}
-          aria-label={
-            !palette && !Object.keys(m.reactions).length
-              ? tr('React') + ' · ' + tr('Match reactions')
-              : tr('Match reactions')
-          }
-          onClick={() => expand(!palette)}
-        >
-          <SmilePlus size={20} />
-          {!palette && !Object.keys(m.reactions).length && tr('React')}
-        </button>
-      </div>
-      {palette && (
-        <form
-          className="flex"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (isEmoji(own.trim()) && own.trim()) {
-              void react(own.trim())
-              set('')
-            }
-          }}
-        >
-          <input
-            aria-label={tr('Custom reaction')}
-            placeholder={tr('Any emoji')}
-            value={own}
-            maxLength={24}
-            onChange={(e) => set(e.target.value)}
-          />
-          <button className="btn soft compact" disabled={!own.trim() || !isEmoji(own.trim())}>
-            {tr('React')}
-          </button>
-        </form>
-      )}
-    </section>
-  )
-}
 function ChatPreview({ m }: { m: Game }) {
   const { go, g, me } = useClub()
   const last = m.messages?.at(-1)
@@ -462,15 +385,19 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
         <ArrowLeft />
       </button>
       <b>{tabTitle}</b>
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label={tr('Booking')}
-        aria-pressed={details}
-        onClick={() => go(details ? page : page + '/details')}
-      >
-        <Ellipsis />
-      </button>
+      {chatting && g.settings.chat ? (
+        <ChatAlerts />
+      ) : (
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={tr('Booking')}
+          aria-pressed={details}
+          onClick={() => go(details ? page : page + '/details')}
+        >
+          <Ellipsis />
+        </button>
+      )}
     </div>
   )
   return (

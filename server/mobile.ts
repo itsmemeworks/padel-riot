@@ -353,6 +353,9 @@ export function view(
       })),
       lastSeen: m.seen?.[me],
       messageCount: m.messageCount ?? m.messages?.length ?? 0,
+      // m comes from the viewer's filtered board. Old apps still consume
+      // reactions and reaction. Only an open fixture needs the list of voters.
+      reactionBy: rich && (m === focus || g.id === 'sample') ? m.reactions : undefined,
       reactions: Object.values(m.reactions),
       reaction: m.reactions[me],
       draws: m.records.map(cue),

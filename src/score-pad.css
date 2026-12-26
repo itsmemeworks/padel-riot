@@ -129,8 +129,12 @@
   text-decoration: underline;
   min-height: 44px;
 }
-.pad-sets {
+/* Only the live editor has named areas. The same board sits in normal
+   vertical stacks on a result, in practice and while reviewing a dispute. */
+.set-live > .pad-sets {
   grid-area: sets;
+}
+.pad-sets {
   background: var(--pr-c-night-raised);
   display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(3, minmax(44px, 14%));

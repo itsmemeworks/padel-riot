@@ -180,7 +180,7 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(page.getByText('Practice run', { exact: true })).toBeVisible()
   await expect(code).toHaveCount(0)
   await expect(page).toHaveURL(website + '#install/practice')
-  await page.getByRole('link', { name: 'Back', exact: true }).click()
+  await page.getByRole('link', { name: 'Back · Start a squad', exact: true }).click()
   await expect(page).toHaveURL(website + '#install')
   await expect(code).toHaveAttribute('type', 'password')
   await expect(code).toHaveValue(original)

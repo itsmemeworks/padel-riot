@@ -10,6 +10,7 @@ export function NightSheet({
   children,
   foot,
   wide,
+  beside,
 }: {
   title: string
   kind?: string
@@ -18,6 +19,7 @@ export function NightSheet({
   children: ReactNode
   foot?: ReactNode
   wide?: boolean
+  beside?: HTMLElement | null
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
@@ -33,11 +35,46 @@ export function NightSheet({
       if (last instanceof HTMLElement && last.isConnected) last.focus({ preventScroll: true })
     }
   }, [])
+  useLayoutEffect(() => {
+    if (!beside) return
+    const node = ref.current!
+    const desktop = matchMedia('(min-width: 700px) and (pointer: fine)')
+    function position() {
+      node.style.removeProperty('--menu-left')
+      node.style.removeProperty('--menu-top')
+      if (!desktop.matches || !beside?.isConnected) return
+      const r = beside.getBoundingClientRect()
+      const gap = parseFloat(getComputedStyle(node).getPropertyValue('--pr-space-3')) || 0
+      const x = r.left > innerWidth / 2 ? r.left - gap - node.offsetWidth : r.right + gap
+      const y = r.top + (r.height - node.offsetHeight) / 2
+      node.style.setProperty(
+        '--menu-left',
+        Math.max(gap, Math.min(x, innerWidth - node.offsetWidth - gap)) + 'px',
+      )
+      node.style.setProperty(
+        '--menu-top',
+        Math.max(gap, Math.min(y, innerHeight - node.offsetHeight - gap)) + 'px',
+      )
+    }
+    const observer = new ResizeObserver(position)
+    observer.observe(node)
+    position()
+    window.addEventListener('resize', position)
+    return () => {
+      window.removeEventListener('resize', position)
+      observer.disconnect()
+    }
+  }, [beside])
   return (
     <dialog
       ref={ref}
       aria-labelledby={id}
-      className={'night-sheet' + (wide ? ' wide-sheet' : '') + (kind ? ' ' + kind : '')}
+      className={
+        'night-sheet' +
+        (beside ? ' by-message' : '') +
+        (wide ? ' wide-sheet' : '') +
+        (kind ? ' ' + kind : '')
+      }
       onCancel={(e) => {
         // React propagates a nested dialog's native cancel to its outer sheet.
         e.stopPropagation()

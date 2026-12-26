@@ -67,7 +67,15 @@ export function useDecision(scope: string) {
   return { decide, question: question && <QuestionBox prompt={question} done={finish} /> }
 }
 
-function QuestionBox({ prompt, done }: { prompt: Question; done: (accepted: boolean) => void }) {
+export function QuestionBox({
+  prompt,
+  done,
+  locked,
+}: {
+  prompt: Omit<Question, 'answer'>
+  done: (accepted: boolean) => void
+  locked?: boolean
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const el = ref.current!
@@ -115,6 +123,7 @@ function QuestionBox({ prompt, done }: { prompt: Question; done: (accepted: bool
         </button>
         <button
           type="button"
+          disabled={locked}
           className={prompt.destructive ? 'btn primary danger' : 'btn primary'}
           onClick={() => done(true)}
         >
