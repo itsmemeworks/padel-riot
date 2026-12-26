@@ -504,7 +504,7 @@ export function view(
       total,
       rate,
     })),
-    notices: g.notices.slice(0, 30).map((n) => ({
+    notices: g.notices.slice(0, rich ? 90 : 30).map((n) => ({
       id: n.id,
       at: n.at,
       game: n.game,

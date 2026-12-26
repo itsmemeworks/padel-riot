@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { LockFace } from './LockFace'
+import { InstallLines } from './AlertSettings'
 import { Bell, Check } from 'lucide-react'
 import type { Reply } from '../shared/protocol'
 import type { Run } from './context'
@@ -20,6 +22,7 @@ type Pending = NonNullable<Reply['waiting']>
 function ApprovalAlert({ waiting, run, returnTip }: { waiting: Pending; run: Run; returnTip: boolean }) {
   const [busy, setBusy] = useState(false),
     [error, fail] = useState('')
+  const [show, ask] = useState(false)
   const { capable } = alertSupport()
   const denied = capable && Notification.permission === 'denied'
   if (returnTip)
@@ -30,17 +33,26 @@ function ApprovalAlert({ waiting, run, returnTip }: { waiting: Pending; run: Run
             'Keep this link. Once you’re approved, open it again in the same browser to go straight in.',
           )}
         </strong>
-        <small>
-          {waiting.vapid
-            ? tr(
-                'In Safari, tap Share, then Add to Home Screen. Open Padel Riot from its icon and link the device if asked. Enable alerts there.',
-              )
-            : tr('In Safari, tap Share, then Add to Home Screen. Tap More if needed.')}
-        </small>
+        <button type="button" className="btn soft" onClick={() => ask(true)}>
+          {tr('Add to Home Screen')}
+        </button>
+        {show && (
+          <NightSheet
+            title={tr('Put it on your Home Screen first.')}
+            close={() => ask(false)}
+            foot={
+              <button className="btn tall primary" onClick={() => ask(false)}>
+                {tr('I’ve added it')}
+              </button>
+            }
+          >
+            <InstallLines />
+          </NightSheet>
+        )}
       </div>
     )
   if (standalone || (!waiting.alert && (!waiting.vapid || !capable))) return null
-  if (denied && !waiting.alert)
+  if (denied && !waiting.alert && !error)
     return (
       <small>
         {tr(
@@ -58,7 +70,7 @@ function ApprovalAlert({ waiting, run, returnTip }: { waiting: Pending; run: Run
         return
       }
       if (!waiting.vapid || (await Notification.requestPermission()) !== 'granted') {
-        fail(tr('Allow notifications in your browser to continue.'))
+        fail(tr('No alerts, then. Open the app to see whether you’re in.'))
         return
       }
       const sub = await browserSubscription(waiting.vapid)
@@ -66,6 +78,7 @@ function ApprovalAlert({ waiting, run, returnTip }: { waiting: Pending; run: Run
     } catch {
       fail(tr('Alerts could not be enabled. Check browser permissions and try again.'))
     } finally {
+      ask(false)
       setBusy(false)
     }
   }
@@ -76,7 +89,7 @@ function ApprovalAlert({ waiting, run, returnTip }: { waiting: Pending; run: Run
         className={'btn ' + (waiting.alert ? 'soft' : 'primary')}
         aria-pressed={!!waiting.alert}
         disabled={busy}
-        onClick={toggle}
+        onClick={waiting.alert ? toggle : () => ask(true)}
       >
         {waiting.alert ? <Check /> : <Bell />}
         {busy
@@ -85,6 +98,32 @@ function ApprovalAlert({ waiting, run, returnTip }: { waiting: Pending; run: Run
             ? tr('Approval alert on · Turn off')
             : tr('Tell me when I’m in')}
       </button>
+      {show && !waiting.alert && (
+        <NightSheet
+          kind="alerts-option"
+          title={tr('Want to know when you’re in?')}
+          close={() => ask(false)}
+          foot={
+            <>
+              <button type="button" className="btn primary tall" onClick={toggle} disabled={busy}>
+                {tr('Tell me')}
+              </button>
+              <button type="button" className="btn soft" onClick={() => ask(false)} disabled={busy}>
+                {tr('Not now')}
+              </button>
+            </>
+          }
+        >
+          <p>
+            {tr(
+              '{0} has to let you in. We can tell this browser the moment it happens.',
+              waiting.organiser || tr('The organiser'),
+            )}
+          </p>
+          <LockFace type="approval" />
+          <small>{tr('One alert, for this. Say no and you can still open the app to check.')}</small>
+        </NightSheet>
+      )}
       {error ? (
         <small role="alert">{error}</small>
       ) : (

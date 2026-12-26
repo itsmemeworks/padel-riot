@@ -5,6 +5,7 @@ import { player, type Board } from './display'
 import { civil } from './TimePaint'
 import { standalone } from './edition'
 import { NightSheet } from './NightSheet'
+import { LockFace } from './LockFace'
 import { NightCourt } from './NightCourt'
 import { tr } from './language'
 import { PrivateCopy } from './PrivateCopy'
@@ -25,19 +26,21 @@ function onPhone() {
 // The first yes belongs to the squad. Dismissal belongs to this browser and
 // carries no member identifier, booking, or device credential.
 const requested = 'riot:first-yes'
-let dismissedHere = false
-function firstOnDevice() {
-  if (dismissedHere) return false
+const dismissedHere = new Set<string>()
+function firstOnDevice(squad: string) {
+  if (dismissedHere.has(squad)) return false
   try {
-    return localStorage.getItem(requested) !== '1'
+    return (
+      localStorage.getItem(requested) !== '1' && localStorage.getItem(requested + ':' + squad) !== '1'
+    )
   } catch {
     return true
   }
 }
-function remember() {
-  dismissedHere = true
+function remember(squad: string) {
+  dismissedHere.add(squad)
   try {
-    localStorage.setItem(requested, '1')
+    localStorage.setItem(requested + ':' + squad, '1')
   } catch {
     /* This visit still remembers. */
   }
@@ -59,9 +62,15 @@ export function ReplyStep({ children }: { children: ReactNode }) {
   const { g, me, demo, board } = useClub()
   const [day, open] = useState<string>()
   function responded(yes: boolean, date: string) {
-    if (standalone || !yes || demo || !firstOnDevice() || g.games.some((m) => m.answers[me] === true))
+    if (
+      standalone ||
+      !yes ||
+      demo ||
+      !firstOnDevice(g.id) ||
+      g.games.some((m) => m.answers[me] === true)
+    )
       return
-    remember()
+    remember(g.id)
     open(date)
   }
   return (
@@ -73,7 +82,7 @@ export function ReplyStep({ children }: { children: ReactNode }) {
 }
 
 function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close: () => void }) {
-  const { g, me, busy, send, move, status, board } = useClub()
+  const { g, me, busy, send, move, status, board, toast } = useClub()
   const { apple } = alertSupport()
   const p = player(g, me)
   const canShout = p && !p.alias && !p.phrases?.length && !p.limited
@@ -118,7 +127,8 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
     warn('')
     try {
       if ((await Notification.requestPermission()) !== 'granted') {
-        warn(tr('Allow notifications in your browser to continue.'))
+        toast(tr('No alerts, then. It’s all in the inbox.'))
+        close()
         return
       }
       if (!alive.current) return
@@ -169,7 +179,9 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
       ? tr('Put it with your other apps')
       : step === 'phrase'
         ? tr('What do you shout?')
-        : tr('You’re in for {0}', civil(day, { weekday: 'long' }))
+        : alerts
+          ? tr('You’re in. Want the draw?')
+          : tr('You’re in for {0}', civil(day, { weekday: 'long' }))
   const heading = tr('Put it on your home screen')
   const nextButton = (text: string) => (
     <button
@@ -192,7 +204,7 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
             onClick={ask}
           >
             <Bell />
-            {tr('Tell me when things change')}
+            {tr('Tell me')}
           </button>
         )}
         {nextButton(tr('Not now'))}
@@ -222,7 +234,15 @@ function FirstYes({ day, alerts, close }: { day: string; alerts: boolean; close:
       {step === 'alerts' && (
         <>
           {alerts && (
-            <p>{tr('Want to know if the time moves or the teams come out? Chat never sends alerts.')}</p>
+            <div className="alerts-option">
+              <p>
+                {tr(
+                  'We can tell you when the teams are out, if the booking moves, and when there’s a score to check.',
+                )}
+              </p>
+              <LockFace type="teams" />
+              <small>{tr('We’ll only ask here once. It’s in Alerts if you change your mind.')}</small>
+            </div>
           )}
           {phone && (
             <button type="button" className="reply-home" onClick={install} disabled={waiting}>

@@ -20,16 +20,7 @@ import { openWindows, windowResults } from '../shared/windows'
 import { ThemeSwitch, useTheme, changeTheme } from './Theme'
 import { cloudSite } from '../shared/source'
 import { showcase } from './edition'
-import {
-  language,
-  shortLabel,
-  problemText,
-  locale,
-  resetTitle,
-  LanguagePicker,
-  tr,
-  phrase,
-} from './language'
+import { language, shortLabel, problemText, resetTitle, LanguagePicker, tr, phrase } from './language'
 import {
   Activity,
   useCallback,
@@ -53,10 +44,9 @@ import {
   ChevronLeft,
   FlaskConical,
   WifiOff,
-  CheckCheck,
   MailPlus,
 } from 'lucide-react'
-import { noticeText, active, player, history, confirmed, type RecordOfDraw } from './display.js'
+import { active, player, history, confirmed, type RecordOfDraw } from './display.js'
 import { useDecision, UndoNotice } from './Decision'
 import { Session, useClub, type Reversal, type AppState, type ClubProps } from './context'
 import { SquadMark, SquadStyle } from './SquadStyle'
@@ -83,6 +73,7 @@ import { currentCup, cupGames, cupLength } from '../shared/rotation'
 import { liveEntry, standalone } from './edition'
 import { HostUpdate } from './HostUpdate'
 import { Arrival } from './Arrival'
+import { Inbox, useOpened } from './Inbox'
 import { ReplyStep } from './AfterReply'
 import { Welcome } from './Welcome'
 import { pruneDrafts } from './scoreDraft'
@@ -222,73 +213,6 @@ export function Page({
       </div>
       {children}
     </>
-  )
-}
-function Inbox() {
-  const { g, me, go, move, admin, board } = useClub()
-  const open = new Set(board.pending.map((p) => p.noticeId))
-  return (
-    <Page
-      title={tr('Notifications')}
-      action={
-        <button className="plain" onClick={() => go('alerts')}>
-          {tr('Alert settings')}
-        </button>
-      }
-    >
-      {admin && board.pending.length > 0 && (
-        <div className="narrow join-inbox">
-          <ConfirmRequests />
-        </div>
-      )}
-      <section className="card narrow">
-        <div className="side-by">
-          <b>{phrase('{0} unread', g.notices.filter((n) => !n.read.includes(me)).length)}</b>
-          <button className="plain" onClick={() => move({ type: 'read' }, tr('All caught up'))}>
-            <CheckCheck />
-            {tr('Mark all read')}
-          </button>
-        </div>
-        {!g.notices.length && <p>{tr('Bookings, replies and scores will appear here.')}</p>}
-        {g.notices
-          .filter((n) => !open.has(n.id))
-          .map((n) => {
-            const game = g.games.find((m) => m.id === n.game && !m.cancelled)
-            const to = game
-              ? (n.title.includes('match chat') && g.settings.chat ? 'chat/' : 'match/') + game.id
-              : n.windowId
-                ? 'find/' + n.windowId
-                : n.title === 'Availability check'
-                  ? 'matches'
-                  : n.title === 'Join request' && admin
-                    ? 'requests'
-                    : n.title === 'Admin handover'
-                      ? 'admin/handover'
-                      : null
-            const contents = (
-              <>
-                <b>
-                  {noticeText(n, 'title')}
-                  {!n.read.includes(me) && <i className="notice-dot" />}
-                </b>
-                <p>{noticeText(n, 'body')}</p>
-                <small>
-                  {new Date(n.at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })}
-                </small>
-              </>
-            )
-            return to ? (
-              <button key={n.id} className="notice" onClick={() => go(to)}>
-                {contents}
-              </button>
-            ) : (
-              <div key={n.id} className="notice">
-                {contents}
-              </div>
-            )
-          })}
-      </section>
-    </Page>
   )
 }
 function DemoInvitation({ show }: { show: boolean }) {
@@ -705,29 +629,31 @@ export default function Club(props: ClubProps) {
   const back = () => {
     const [, cup, page] = path.split('/')
     const fresh =
-      (section === 'admin' || section === 'organiser') && cup
-        ? page && ['members', 'reconnect', 'handover', 'remove'].includes(cup)
-          ? 'admin/members'
-          : cup === 'zone'
-            ? 'admin/setup'
-            : cup === 'storage' && page
-              ? 'admin/storage'
-              : 'admin'
-        : (section === 'settings' || section === 'account') && cup
-          ? ['photo', 'phrases'].includes(cup)
-            ? 'account/profile'
-            : cup === 'device-add'
-              ? 'account/devices'
-              : 'account'
-          : section === 'squad' && cup
-            ? 'squad'
-            : section === 'wrapped' && cup
-              ? 'wrapped'
-              : section === 'cups' && cup && page
-                ? 'cups/' + cup
-                : section === 'achievements' && cup && page
-                  ? 'achievements/' + cup
-                  : ''
+      section === 'alerts' && cup
+        ? 'alerts'
+        : (section === 'admin' || section === 'organiser') && cup
+          ? page && ['members', 'reconnect', 'handover', 'remove'].includes(cup)
+            ? 'admin/members'
+            : cup === 'zone'
+              ? 'admin/setup'
+              : cup === 'storage' && page
+                ? 'admin/storage'
+                : 'admin'
+          : (section === 'settings' || section === 'account') && cup
+            ? ['photo', 'phrases'].includes(cup)
+              ? 'account/profile'
+              : cup === 'device-add'
+                ? 'account/devices'
+                : 'account'
+            : section === 'squad' && cup
+              ? 'squad'
+              : section === 'wrapped' && cup
+                ? 'wrapped'
+                : section === 'cups' && cup && page
+                  ? 'cups/' + cup
+                  : section === 'achievements' && cup && page
+                    ? 'achievements/' + cup
+                    : ''
     go(trail.current.at(-1)?.path ?? fresh)
   }
   const toast = (s: string, bad = false) => {
@@ -851,7 +777,9 @@ export default function Club(props: ClubProps) {
     g.id,
     board.group.games.some((m) => confirmed(m, now)),
   ])
+  const shelf = useOpened(g, me)
   const ctx: AppState = {
+    shelf,
     holdInvite,
     invite: admin && invite?.until === board.inviteUntil ? invite : undefined,
     ...props,
@@ -891,7 +819,7 @@ export default function Club(props: ClubProps) {
   useEffect(() => {
     if (finish.game) setMsg((previous) => (previous?.bad ? previous : undefined))
   }, [finish.game?.id])
-  const unseen = g.notices.filter((n) => !n.read.includes(me)).length
+  const unseen = g.notices.filter(shelf.fresh).length
   // A reversal is only valid for the change we made. Never replace a
   // newer squad style or withdraw a different handover.
   useEffect(() => {

@@ -26,6 +26,7 @@ export type Reversal =
   | { type: 'style'; action: Extract<Action, { type: 'style' }> }
   | { type: 'handover'; player: string }
 export interface AppState extends ClubProps {
+  shelf: ReturnType<typeof import('./Inbox').useOpened>
   decide: Decide
   offerUndo: (step: Reversal) => void
   invite?: import('../shared/protocol').KeyResult

@@ -6,6 +6,11 @@ import type { Plugin } from 'vite'
 // A background alert contains only the headline. Include just those labels
 // in the classic worker so a closed app never needs another network request.
 export const headings = [
+  'You’re playing. See who you’re with.',
+  'You’re in. Come and meet everyone.',
+  'There’s a new booking. Are you in?',
+  'This is the test. It got here.',
+
   'Your squad has an update',
   'Roster changed',
   'Match chat',
