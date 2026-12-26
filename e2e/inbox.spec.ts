@@ -125,8 +125,18 @@ it('a push receipt is not a delivery, and repair never disconnects a second squa
       }
       await route.fulfill({ json })
     })
+    await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/#s/' + group + '/alerts')
     await expect(page.getByText('Alerts are on.')).toBeVisible()
+    const cta = page.locator('.signal-actions').getByRole('button', { name: 'Send a test', exact: true })
+    await expect(cta).toBeInViewport({ ratio: 1 })
+    expect(
+      await cta.evaluate((b) => {
+        const r = b.getBoundingClientRect()
+        return b.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 3))
+      }),
+    ).toBe(true)
+    await expect(page.locator('.club-header')).toBeHidden()
     await expect(page.locator('.lock-face')).toContainText('There’s a new booking. Are you in?')
     const tap = (name: string) => page.getByRole('button', { name, exact: true }).click()
     await tap('Send a test')

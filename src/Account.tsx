@@ -27,6 +27,7 @@ import {
   Volume2,
 } from 'lucide-react'
 import { useClub } from './context'
+import { HelpBook } from './HelpBook'
 import { player } from './display'
 import { tr, languages, useLanguage, phrase } from './language'
 import { cloud, liveEntry, sourceUrl, standalone } from './edition'
@@ -159,7 +160,12 @@ export function AccountRoot(options: ServiceOptions) {
     {
       title: tr('Help'),
       items: [
-        { key: 'help', label: tr('How it works'), Icon: CircleHelp, to: 'start' },
+        {
+          key: 'help',
+          label: tr('How it works'),
+          Icon: CircleHelp,
+          to: standalone ? 'start' : 'account/help',
+        },
         !demo && {
           key: 'host',
           label: cloud ? tr('Support') : tr('Ask your host'),
@@ -197,6 +203,8 @@ export function AccountRoot(options: ServiceOptions) {
   ]
   function show() {
     switch (page) {
+      case 'help':
+        return <HelpBook hasPass={!!pass} />
       case 'devices':
         return <Devices />
       case 'device-add':
@@ -214,7 +222,7 @@ export function AccountRoot(options: ServiceOptions) {
       case 'about':
         return <About {...options} />
       case 'host':
-        if (!cloud) return <Host />
+        if (!cloud) return <HelpBook hasPass={false} />
         break
       case 'delete':
         return <DeleteMe />
@@ -289,35 +297,6 @@ function About({ serviceHelp, site }: ServiceOptions) {
     </section>
   )
 }
-function Host() {
-  const { g, go } = useClub()
-  const host = player(g, g.owner)
-  return (
-    <section className="setting-series">
-      <SettingTitle label={tr('Ask your host')}>
-        {tr(
-          'This squad runs on its own server. If something goes wrong, ask the person who looks after it.',
-        )}
-      </SettingTitle>
-      {host && (
-        <SettingsBlock
-          group={{
-            items: [
-              {
-                key: 'owner',
-                face: <Avatar p={host} size={44} decorative />,
-                label: host.name,
-                note: tr('Organiser'),
-                tap: () => go('player/' + host.id),
-              },
-            ],
-          }}
-        />
-      )}
-    </section>
-  )
-}
-
 export function DeleteLists({ remove, keep }: { remove: string[]; keep: string[] }) {
   return (
     <div className="delete-lists">

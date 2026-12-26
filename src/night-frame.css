@@ -512,3 +512,60 @@
     overflow-wrap: normal;
   }
 }
+/* Focused phone screens have their own back button. Keeping the tab dock
+   here would put it over the action at the bottom of the reading area. */
+@media (max-width: 45.99rem) {
+  .app.club:is([data-section='inbox'], [data-section='alerts'], [data-section='support']):has(
+      .app-section > .page-title .return
+    ) {
+    --top: env(safe-area-inset-top);
+    --dock: env(safe-area-inset-bottom);
+    padding-top: calc(var(--pr-space-2) + env(safe-area-inset-top));
+  }
+  .app.club:is([data-section='inbox'], [data-section='alerts'], [data-section='support']):has(
+      .app-section > .page-title .return
+    )
+    .club-header {
+    display: none;
+  }
+  .app.club:is([data-section='inbox'], [data-section='alerts'], [data-section='support'])
+    .app-section
+    > .page-title {
+    display: flex;
+    align-items: center;
+    gap: var(--pr-space-2);
+    margin-block: 0 var(--pr-space-4);
+    min-height: var(--target);
+  }
+  .app.club:is([data-section='inbox'], [data-section='alerts'], [data-section='support'])
+    .app-section
+    > .page-title
+    > div:not(.page-action) {
+    flex: 1 1 5rem;
+    min-width: 0;
+  }
+  .app.club:is([data-section='inbox'], [data-section='alerts'], [data-section='support'])
+    .app-section
+    > .page-title
+    h1 {
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+    overflow-wrap: anywhere;
+    color: var(--pr-ink);
+  }
+  .app.club:is([data-section='inbox'], [data-section='alerts'], [data-section='support'])
+    .app-section
+    > .page-title
+    > .page-action {
+    flex: none;
+    margin: 0 0 0 auto;
+  }
+}
+@media (max-width: 46rem) and (max-height: 31rem) {
+  .app.club .signal-actions {
+    position: static;
+  }
+}

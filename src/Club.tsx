@@ -1053,7 +1053,7 @@ export default function Club(props: ClubProps) {
               admin &&
               board.pending.length &&
               !!section &&
-              !['admin', 'inbox', 'invite', 'requests', 'first'].includes(section)
+              !['admin', 'inbox', 'alerts', 'support', 'invite', 'requests', 'first'].includes(section)
             ) && (
               <button className="hint pending" onClick={() => go('requests')}>
                 <MailPlus />
