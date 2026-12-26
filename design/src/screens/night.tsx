@@ -3654,7 +3654,7 @@ function Reserve({ is = 'turn' }: ResP) {
   const fine =
     is === 'turn' || is === 'paused'
       ? t(
-          'Saying no is final for this place. Missing your turn isn’t. New four, so teams and score calls start again.',
+          'Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.',
         )
       : is === 'join'
         ? t(
@@ -3718,8 +3718,8 @@ function Swap({ is = 'form' }: SwapP) {
         tab="matches"
         dock={
           is === 'done' ? (
-            <Btn size="lg" to="draw/pairs#again">
-              {t('Sort the teams again')}
+            <Btn size="lg" to="match">
+              {t('Back to the match')}
             </Btn>
           ) : (
             <>
@@ -5467,7 +5467,7 @@ export default {
       ),
       why: 'One question, one clock. Overnight it stops, and it says so, because losing a place in your sleep would be a rotten way to find out.',
       build: {
-        all: 'The clock counts to the server’s deadline. Turns are 1 h, 30 min or 5 min, stopped from 22:00 to 08:00. Saying no is final for that vacancy, missing a turn isn’t. Never show an offer to someone who’s already playing (the current build can). This is one of the few things that sends a push.',
+        all: 'The clock counts to the server’s deadline. Turns are 1 h, 30 min or 5 min, stopped from 22:00 to 08:00. Saying no is final for that vacancy, missing a turn isn’t. Never show an offer to someone who’s already playing. Count in squad time. A shared offer or a cutoff before the clock restarts still ends at the real cutoff. This is one of the few things that sends a push.',
         web: 'Reserve.tsx.',
       },
     },
@@ -5506,7 +5506,7 @@ export default {
       ),
       why: 'Press faces onto a court instead of filling in four dropdowns. It’s orange because something’s missing.',
       build: {
-        all: 'Organiser only, after the start, when fewer than four said yes. Saves a friendly. Nobody new to the squad can be added here.',
+        all: 'Organiser only, after the start. With too few replies, record a friendly for four or eight. For a vacancy, retain the other players, any locked pairs and the Cup rules. Use existing members only. If the organiser is off court, a player adds the score.',
         web: 'MatchLineup.tsx.',
       },
     },
@@ -5821,7 +5821,7 @@ export default {
         { screen: 'match', state: 'playing', does: 'Maya presses Someone can’t play.' },
         { screen: 'match/swap', state: 'form', does: 'Zoe, hurt, ask Liv.' },
         { screen: 'match/swap', state: 'asked', does: 'Liv says yes from the bench.' },
-        { screen: 'match/swap', state: 'done', does: 'Teams get sorted again.' },
+        { screen: 'match/swap', state: 'done', does: 'Liv takes Zoe’s spot. The other players keep their places and score calls are cleared.' },
       ],
       edges: [
         {

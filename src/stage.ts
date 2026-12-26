@@ -11,7 +11,7 @@ import {
 import { openWindows } from '../shared/windows'
 import { openPolls } from '../shared/schedule'
 import { currentCup, lineup, needsLineup } from '../shared/rotation'
-import { reserveTurn, pendingSwap } from '../shared/standby'
+import { benchWatch, reserveTurn, pendingSwap } from '../shared/standby'
 import type { Moment } from './court-layout'
 
 export const needsAgreement = (m: Game, me: ID, now: number) =>
@@ -120,6 +120,23 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
       const match = g.games.find((m) => m.id === id && !m.cancelled)
       if (section === 'match' && match) {
         const panel = path.split('/')[2]
+        if (!panel && g.owner === me && needsLineup(g, match, now)) return 'find'
+        if (panel === 'reserve' && !match.score) {
+          if (pendingSwap(match, now)?.to === me) return 'court'
+          if (match.swap?.confirmedBy && match.swap.to === me) return 'five'
+          const watch = benchWatch(match, now, me, me === g.owner, g.settings.timeZone)
+          if (!watch || watch.cutoff <= now) return 'work'
+          if (
+            watch.clock?.stop &&
+            watch.clock.resume &&
+            now >= watch.clock.stop &&
+            now < watch.clock.resume
+          )
+            return 'court'
+          if (watch.clock) return 'five'
+          if (match.slots.includes('') && !match.waiting.length) return 'find'
+          return 'teams'
+        }
         if (
           panel === 'pick' &&
           !match.slots.length &&

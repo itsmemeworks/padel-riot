@@ -34,18 +34,26 @@ export function useCancelBooking(m: Game) {
   return async (after?: (navigate: () => void) => void) => {
     const question = m.cup ? tr('Cancel Cup booking?') : tr('Cancel {0}’s match?', weekday(m.day))
     const keep = m.cup
-      ? tr('Return this match to the Cup and notify the squad? Your court reservation won’t change.')
+      ? tr('The squad gets told. Replies, teams and score calls go with it.') +
+        ' ' +
+        tr('The Cup will need another match in its place.') +
+        ' ' +
+        tr('The court stays booked. Cancel that with {0} yourself.', m.venue)
       : (Object.values(m.answers).some(Boolean)
           ? tr('Yes so far · {0}.', Object.values(m.answers).filter(Boolean).length) + ' '
           : '') +
         (m.messages?.length ? tr('The chat goes too.') + ' ' : '') +
-        tr('Everyone gets an alert. This doesn’t cancel the court. Do that with {0}.', m.venue)
+        (m.slots.length
+          ? tr('The squad gets told. Replies, teams and score calls go with it.') +
+            ' ' +
+            tr('The court stays booked. Cancel that with {0} yourself.', m.venue)
+          : tr('Everyone gets an alert. This doesn’t cancel the court. Do that with {0}.', m.venue))
     if (
       !(await decide(
         m.cup ? tr('Cancel Cup booking') : tr('Cancel the match'),
         question + ' ' + keep,
         true,
-        tr('Keep it'),
+        m.slots.length ? tr('Keep the match') : tr('Keep it'),
         'compact',
       ))
     )

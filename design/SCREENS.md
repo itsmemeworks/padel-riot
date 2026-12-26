@@ -1052,7 +1052,7 @@ One question, one clock. Overnight it stops, and it says so, because losing a pl
 
 States: [Your turn](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=turn), [Your turn, overnight](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=paused), [Open to everyone in reserve](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=shared), [You missed it](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=missed), [Someone else took it](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=filled), [Past the cut-off](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=late), [Want to be on call?](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=join), [You’re on call](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=joined), [The organiser’s view](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=watch), [Nobody in reserve](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Freserve?state=none).
 
-**Everywhere.** The clock counts to the server’s deadline. Turns are 1 h, 30 min or 5 min, stopped from 22:00 to 08:00. Saying no is final for that vacancy, missing a turn isn’t. Never show an offer to someone who’s already playing (the current build can). This is one of the few things that sends a push.
+**Everywhere.** The clock counts to the server’s deadline. Turns are 1 h, 30 min or 5 min, stopped from 22:00 to 08:00. Saying no is final for that vacancy, missing a turn isn’t. Never show an offer to someone who’s already playing. Count in squad time. A shared offer or a cutoff before the clock restarts still ends at the real cutoff. This is one of the few things that sends a push.
 
 **Web.** Reserve.tsx.
 
@@ -1076,7 +1076,7 @@ Press faces onto a court instead of filling in four dropdowns. It’s orange bec
 
 States: [One still to find](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fplayed?state=three), [Four on court](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fplayed?state=full), [Sure?](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fplayed?state=sure).
 
-**Everywhere.** Organiser only, after the start, when fewer than four said yes. Saves a friendly. Nobody new to the squad can be added here.
+**Everywhere.** Organiser only, after the start. With too few replies, record a friendly for four or eight. For a vacancy, retain the other players, any locked pairs and the Cup rules. Use existing members only. If the organiser is off court, a player adds the score.
 
 **Web.** MatchLineup.tsx.
 

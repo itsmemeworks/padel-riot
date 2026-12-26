@@ -26,10 +26,17 @@ import { fixtureCalendar } from './fixtureCalendar'
 import { useMatchReply } from './Home'
 import './match-actions.css'
 
-export function Nudge({ m }: { m: Game }) {
+export function Nudge({ m, vacancy = false }: { m: Game; vacancy?: boolean }) {
   const { g, me, admin, base, demo, now } = useClub()
   const [open, set] = useState(false)
-  if (!admin || m.score || m.starts <= now || m.slots.length || m.cancelled) return null
+  if (
+    !admin ||
+    m.score ||
+    m.starts <= now ||
+    (m.slots.length && !(vacancy && m.slots.includes('') && !m.waiting.length)) ||
+    m.cancelled
+  )
+    return null
   const missing = active(g).filter((p) => p.id !== me && m.answers[p.id] === undefined)
   if (!missing.length) return null
   const names = missing.map((p) => p.courtName ?? p.name).join(', ')

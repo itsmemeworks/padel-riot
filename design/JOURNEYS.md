@@ -519,7 +519,7 @@ Maya and Liv, at the club. Get Liv on court.
 1. Maya presses Someone can’t play. [The match](https://itsmemeworks.github.io/padel-riot/design/#s/match?state=playing)
 2. Zoe, hurt, ask Liv. [Someone can’t play](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=form)
 3. Liv says yes from the bench. [Someone can’t play](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=asked)
-4. Teams get sorted again. [Someone can’t play](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=done)
+4. Liv takes Zoe’s spot. The other players keep their places and score calls are cleared. [Someone can’t play](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=done)
 
 When it doesn’t go to plan:
 

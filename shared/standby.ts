@@ -63,7 +63,7 @@ export function windowFor(m: Game, at: number, viewer?: ID) {
   const index = indexAt(ends, at)
   const shared = index === offer.queue.length
   const id = shared ? viewer : offer.queue[index]
-  if (!id || !m.waiting.includes(id) || !m.reserve?.willing.includes(id)) return
+  if (!id || m.slots.includes(id) || !m.waiting.includes(id) || !m.reserve?.willing.includes(id)) return
   return { id, key: offer.key, until: shared ? closes(m) : ends[index], shared }
 }
 
@@ -95,6 +95,54 @@ export function departure(m: Game, me: ID, now: number, other?: Game) {
   // A second vacancy does not restart an already running turn.
   if (plan.offer) return { kind: 'pending' as const }
   return { kind: 'ask' as const, next }
+}
+
+// The offer and the cutoff already exist. These fields only describe how
+// to draw their clock. A shared round and a cutoff before breakfast are
+// wall-clock deadlines. Exclusive turns use the squad's local night.
+export type TurnClock = { until: number; stop?: number; resume?: number }
+export function turnClock(now: number, until: number, timeZone: string, shared: boolean): TurnClock {
+  const wall = { until }
+  if (shared || until <= now) return wall
+  const { day, time } = localTime(now, timeZone)
+  const morningDay = time < '08:00' ? day : shift(day, 1)
+  if (time >= '08:00' && time < '21:00') return wall
+  const resume = possibleStarts({ day: morningDay, time: '08:00', timeZone })[0]
+  if (!resume || until <= resume) return wall
+  const stop = possibleStarts({ day: shift(morningDay, -1), time: '22:00', timeZone })[0]
+  return stop && stop < resume ? { until, stop, resume } : wall
+}
+export function secondsLeft({ until, stop, resume }: TurnClock, now: number) {
+  const rest = stop && resume ? Math.max(0, resume - Math.max(stop, now)) : 0
+  return Math.max(0, Math.ceil((until - now - rest) / 1000))
+}
+
+// A read-only view for the bench and the organiser. Keep the acceptance
+// key exclusively in the viewer's own standby object.
+export function benchWatch(m: Game, at: number, me: ID, admin: boolean, timeZone = zone) {
+  const plan = m.reserve
+  if (!plan || m.score || m.cancelled || (!admin && (!m.waiting.includes(me) || m.slots.includes(me))))
+    return
+  const cutoff = closes(m)
+  const queue = plan.offer?.queue ?? plan.willing
+  const order = queue.filter(
+    (id) => plan.willing.includes(id) && m.waiting.includes(id) && !m.slots.includes(id),
+  )
+  const offer = windowFor(m, at, order[0])
+  const seat = m.slots.indexOf('')
+  const former = seat < 0 ? undefined : m.records.findLast((r) => r.four[seat])?.four[seat]
+  const holder = offer && !offer.shared ? offer.id : undefined
+  // Do not imply that the next exclusive turn will start after the cutoff.
+  const next = holder && offer && offer.until < cutoff ? order[order.indexOf(holder) + 1] : undefined
+  return {
+    order,
+    cutoff,
+    former,
+    holder,
+    next,
+    shared: offer?.shared,
+    clock: offer ? turnClock(at, offer.until, timeZone, offer.shared) : undefined,
+  }
 }
 
 export function updateWindows(m: Game, at: number, timeZone = m.timeZone ?? zone) {

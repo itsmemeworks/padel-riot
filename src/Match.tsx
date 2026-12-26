@@ -43,7 +43,7 @@ import { RSVP, RotationBox } from './Home'
 import { courtHours, YourTime } from './TimeZone'
 import { useClub } from './context'
 import { Avatar, Stack, FormDots, counted } from './ui.js'
-import { Reserves } from './Reserve'
+import { Reserves, ReserveDesk } from './Reserve'
 import { DrawReason } from './MatchAudit'
 import { Played } from './MatchLineup'
 import { LockFour, PickChanged, Watching } from './Pick'
@@ -291,7 +291,9 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   if (tab === 'call' && !checkLineup) return <MatchCalls m={m} />
   if (['score', 'correct', 'ruling'].includes(tab) && !checkLineup)
     return <ScoreFlow key={m.id + tab} m={m} tab={tab} />
-  const choosing = checkLineup || tab === 'reserve'
+  if (tab === 'reserve' && !m.score) return <ReserveDesk key={m.id} m={m} />
+  if (admin && checkLineup && !tab) return <Played key={m.id + ':' + m.slots.join(',')} m={m} />
+  const choosing = checkLineup
   const tabTitle = pretty(m.day) + ', ' + m.time
   const canAnswer =
     future &&
@@ -429,12 +431,18 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                       onClick={async () => {
                         if (
                           (await decide(
-                            tr('Remove result'),
-                            tr(
-                              '{0} and notify the squad? This won’t change your court reservation.',
-                              tr('Remove this result from the stats'),
-                            ),
+                            tr('Remove the result'),
+                            tr('Remove this result?') +
+                              ' ' +
+                              tr(
+                                '{0} goes for good. The table, streaks, badges and score calls are worked out again without it.',
+                                m.score!.sets.map((set) => set.join('–')).join(', '),
+                              ) +
+                              ' ' +
+                              tr('Everyone gets an alert.'),
                             true,
+                            tr('Keep it'),
+                            'compact',
                           )) &&
                           (await move({ type: 'remove', game: m.id }, tr('Removed')))
                         )
@@ -527,18 +535,14 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
           <>
             <MatchHook m={m} />
             {!choosing && next && <div className="match-primary">{next}</div>}
-            {choosing && (
-              <div className="match-selection">
-                {checkLineup ? (
-                  <Played key={m.id + ':' + m.slots.join(',')} m={m} />
-                ) : (
-                  <Reserves m={m} />
-                )}
-                <button className="plain" onClick={() => go(page)}>
-                  {tr('Back to the match')}
+            {checkLineup &&
+              (admin ? (
+                <button className="btn primary" onClick={() => go(page)}>
+                  {tr('Who played?')}
                 </button>
-              </div>
-            )}
+              ) : (
+                <Played m={m} />
+              ))}
             <div className="match-main match-stage">
               <div className="match-primary-lane">
                 <div className="night-match-plate">
@@ -555,7 +559,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                 {(!canAnswer || choosing) &&
                   (m.paired || !future || !(full || extra) || !!canLock || !!choose || choosing) &&
                   reply}
-                {tab !== 'reserve' && <Reserves m={m} />}
+                <Reserves m={m} />
                 {!m.score && m.slots.length > 0 && !full && !checkLineup && (
                   <p className="night-panel">{tr('Replacement needed')}</p>
                 )}
@@ -586,7 +590,13 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   </button>
                 )}
                 {extra && <RotationBox m={m} />}
-                <button className="night-panel flush" onClick={() => go(page + '/details')}>
+                <button
+                  className="night-panel flush"
+                  aria-label={[tr('Details'), m.venue, courtLabel(g, m), courtHours(m)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  onClick={() => go(page + '/details')}
+                >
                   <span className="night-row">
                     <CalendarDays />
                     <span className="grow">

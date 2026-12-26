@@ -40,7 +40,7 @@ import { leaderboard, duos } from '../shared/stats.js'
 import type { Reply } from '../shared/protocol.js'
 import { openWindows, windowResults, pollRange } from '../shared/windows.js'
 import { openPolls, rematch } from '../shared/schedule.js'
-import { canSwap, closes, departure, pendingSwap, reserveTurn } from '../shared/standby.js'
+import { benchWatch, canSwap, closes, departure, pendingSwap, reserveTurn } from '../shared/standby.js'
 import { localTime } from '../shared/time.js'
 import { resultMoment } from '../shared/moments.js'
 import { smallFrame } from '../shared/identity.js'
@@ -259,8 +259,12 @@ export function view(
       departure: rich
         ? departure(m, me, now, m.session ? open.find((x) => x.id === m.session!.other) : undefined)
         : undefined,
+      benchWatch:
+        rich && (m === focus || g.id === 'sample')
+          ? benchWatch(m, now, me, admin, g.settings.timeZone)
+          : undefined,
       standby:
-        !scored && reserve && now < closes(m) && m.waiting.includes(me)
+        !scored && !played && reserve && now < closes(m) && m.waiting.includes(me)
           ? {
               willing: reserve.willing.includes(me),
               missed: !!reserve.passed?.includes(me),

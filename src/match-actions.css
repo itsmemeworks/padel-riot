@@ -118,6 +118,9 @@
   user-select: text;
 }
 .app .nudge-copy small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  user-select: all;
   font-size: var(--type-detail);
   color: inherit;
 }
@@ -158,9 +161,4 @@ dialog.night-sheet.by-message.more-match[open] {
 .more-match .sheet-scroll .alert-chat {
   width: 100%;
   flex: none;
-}
-.app .nudge-copy small {
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
 }
