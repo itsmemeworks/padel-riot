@@ -42,7 +42,7 @@ type ClubCard = {
   settings: Preferences
   photo?: string
 }
-type PracticeProps = { demo?: boolean; demoExit?: '#install' }
+type PracticeProps = { demo?: boolean; demoExit?: '#install' | '#install/cloudflare' }
 type StepProps = PracticeProps & { club: ClubCard }
 const stages = () => [tr('Squad'), shortLabel('Recovery'), tr('Invite')]
 
@@ -183,6 +183,12 @@ function Intro({ title, children }: { title: string; children: ReactNode }) {
 }
 
 import { Conduct } from './Safety'
+/** The name someone typed on the website before coming here. */
+function nameFromWebsite() {
+  const name = new URLSearchParams(location.search).get('squad')?.trim() ?? ''
+  return groupName.safeParse(name).success ? name : ''
+}
+
 export function CreateSquad({
   initialCode,
   check,
@@ -196,15 +202,22 @@ export function CreateSquad({
   onCreate: (club: ClubCard, setup?: string) => Promise<void>
   missing?: boolean
 }) {
-  const [club, setClub] = useState<ClubCard>({
-    name: demo ? 'The Thursday Club' : '',
+  const [club, setClub] = useState<ClubCard>(() => ({
+    name: demo ? 'The Thursday Club' : nameFromWebsite(),
     admin: demo ? tr('Alex') : '',
     settings: {
       ...defaults,
       capacity: cloud && !demo ? 0 : defaults.capacity,
       venue: demo ? 'Riverside Padel' : '',
     },
-  })
+  }))
+  // It's in the form now, so it doesn't need to stay in the address.
+  useEffect(() => {
+    const url = new URL(location.href)
+    if (demo || !url.searchParams.has('squad')) return
+    url.searchParams.delete('squad')
+    history.replaceState(history.state, '', url)
+  }, [demo])
   const [step, advance] = useState(check && !initialCode ? 0 : 1),
     [busy, setBusy] = useState(false),
     [error, fail] = useState(''),
@@ -759,7 +772,7 @@ export function InvitesStep({
     </SetupFrame>
   )
 }
-export function SetupDemo({ exit }: { exit?: '#install' }) {
+export function SetupDemo({ exit }: { exit?: '#install' | '#install/cloudflare' }) {
   const [club, create] = useState<ClubCard>(),
     [invites, start] = useState(false),
     [sample, send] = useState(false),

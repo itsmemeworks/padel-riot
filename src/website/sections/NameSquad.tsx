@@ -1,0 +1,106 @@
+// The way in: type your squad's name, see it across the court, carry on in Cloud.
+import { Pencil } from 'lucide-react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { cloudSite } from '../../../shared/source'
+import { tr } from '../../language'
+import { hostedLink } from '../../siteSamples'
+import { director } from '../director'
+import { CHALK, LIME, useRun, useWorld } from '../kit'
+import { NAMES } from '../league'
+import type { Places } from '../world/types'
+
+/** Everyone along the back glass, waiting to see what you call it. */
+const lineUp = (rim = CHALK): Places =>
+  Object.fromEntries(NAMES.map((n, i) => [n, [-7.6, 8.4 - i * 2.4, 0, rim, 0.8]]))
+
+/** Kept for as long as the tab is open, so a look at the other way doesn't lose it. */
+let kept = ''
+let asked = false
+/** Someone pressed Start free. True when the field was right there to go to. */
+export function askForName() {
+  asked = director.at() !== 'hosting'
+  if (!asked) document.querySelector<HTMLInputElement>('.rw-name input')?.focus()
+  return !asked
+}
+
+export function NameSquad({ live }: { live: boolean }) {
+  const world = useWorld()
+  const run = useRun()
+  const [squad, setSquad] = useState(() => kept)
+  const [typing, type] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
+  const start = useRef<HTMLAnchorElement>(null)
+  const name = squad.trim()
+  const to = hostedLink(cloudSite, 'create', name)
+  useEffect(() => {
+    if (!live) return
+    world.stand(lineUp(), false)
+    // Ready to type, unless that would throw a keyboard over the offer.
+    if (asked && matchMedia('(pointer: fine)').matches) field.current?.focus({ preventScroll: true })
+    asked = false
+    return run.stop
+  }, [live, world, run])
+  useEffect(() => {
+    director.typing(typing)
+    return () => director.typing(false)
+  }, [typing])
+  useEffect(() => {
+    if (live) world.sign((name || tr('Your name here')).toLocaleUpperCase(), name ? LIME : undefined)
+  }, [live, world, name])
+
+  function edit(next: string) {
+    // One of them jumps for every letter, along the line and back to the start.
+    if (live && next.length > squad.length) world.jump(NAMES[(next.length - 1) % NAMES.length], 8)
+    kept = next
+    setSquad(next)
+  }
+  /** A moment to enjoy it, then straight on. */
+  function go(event: MouseEvent<HTMLAnchorElement>) {
+    if (!live || !name || world.still) return
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    world.stand(lineUp(LIME), false)
+    for (const n of NAMES) world.jump(n, 14)
+    world.burst(0, 0, 0, 60)
+    world.shake(1)
+    world.rain(60)
+    run.later(() => location.assign(to), 700)
+  }
+  return (
+    <form
+      className="rw-name"
+      onSubmit={(event) => {
+        event.preventDefault()
+        start.current?.click()
+      }}
+    >
+      <label data-words={tr('Name your squad')}>
+        <Pencil size={20} aria-hidden="true" />
+        <input
+          ref={field}
+          maxLength={42}
+          aria-label={tr('Squad name')}
+          placeholder={tr('Name your squad')}
+          autoComplete="off"
+          autoCapitalize="words"
+          enterKeyHint="go"
+          value={squad}
+          onFocus={() => type(true)}
+          onBlur={() => type(false)}
+          onChange={(event) => edit(event.currentTarget.value)}
+        />
+      </label>
+      <a
+        className="rw-btn new-squad"
+        ref={start}
+        href={to}
+        rel="noreferrer"
+        // The keyboard stays up, so the button is still there when the finger lifts.
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={go}
+      >
+        {tr('Start free')}
+      </a>
+    </form>
+  )
+}

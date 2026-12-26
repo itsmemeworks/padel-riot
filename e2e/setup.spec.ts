@@ -354,3 +354,13 @@ test('a join fragment survives reload without being stored or sent to the server
     await page.evaluate(() => JSON.stringify([history.state, localStorage, sessionStorage])),
   ).not.toContain(key)
 })
+
+test('a squad named on the website arrives in the form and leaves the address', async ({ page }) => {
+  await page.goto('/?lang=en&squad=The%20Net%20Cords#create')
+  await expect(page.getByLabel('Squad name', { exact: true })).toHaveValue('The Net Cords')
+  await expect(page).toHaveURL(/\/\?lang=en#create$/)
+  // Too long for a squad, so it's left for them to type.
+  await page.goto('about:blank')
+  await page.goto('/?squad=' + 'x'.repeat(43) + '#create')
+  await expect(page.getByLabel('Squad name', { exact: true })).toHaveValue('')
+})

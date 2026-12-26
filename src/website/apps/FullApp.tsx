@@ -1,6 +1,6 @@
 // The app full screen, on a real phone. The court itself moves in, the page
 // behind goes quiet, and the phone's own Back button closes it.
-import { useLayoutEffect, useRef, type Dispatch } from 'react'
+import { useCallback, useLayoutEffect, useRef, type Dispatch } from 'react'
 import { createPortal } from 'react-dom'
 import { tr } from '../../language'
 import { director } from '../director'
@@ -30,6 +30,11 @@ export function FullApp({
   const stage = useStage()
   const dialog = useRef<HTMLDialogElement>(null)
   const court = useRef<HTMLDivElement>(null)
+  const starting = useRef(false)
+  const start = useCallback(() => {
+    starting.current = true
+    dialog.current?.close()
+  }, [])
 
   useLayoutEffect(() => {
     const el = dialog.current!
@@ -68,6 +73,8 @@ export function FullApp({
       const settle = () => {
         window.scrollTo({ top: y, behavior: 'instant' })
         from?.focus({ preventScroll: true })
+        // The page takes it from here, once it's running again.
+        if (starting.current) setTimeout(() => document.querySelector<HTMLElement>('.rw-start')?.click())
       }
       // Closed from inside: take our history entry with us.
       if (isEntry(id)) {
@@ -106,6 +113,7 @@ export function FullApp({
         send={send}
         camera={camera}
         onClose={() => dialog.current?.close()}
+        start={start}
       />
     </dialog>,
     document.querySelector('.rw') ?? document.body,

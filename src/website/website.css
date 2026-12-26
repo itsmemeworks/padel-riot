@@ -8,6 +8,7 @@
 @import './features/features.css';
 @import './apps/apps.css';
 @import './stats/stats.css';
+@import './setup/setup.css';
 
 .rw {
   --night: #0c1240;

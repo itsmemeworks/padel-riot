@@ -12,7 +12,7 @@ import { Card, Coin, Sheet, Shout } from './pieces'
 import { nth, points, resultLines } from './words'
 
 export function Summary() {
-  const { evening, send, full } = usePhone()
+  const { evening, send, full, start } = usePhone()
   const { numbers } = evening
   const done = evening.done!
   const [us, them] = evening.teams!
@@ -71,9 +71,14 @@ export function Summary() {
           </Card>
         )}
         <div className="rw-acts">
+          {evening.told && start && (
+            <button type="button" className="rw-btn" onClick={start}>
+              {tr('Start free')}
+            </button>
+          )}
           <button
             type="button"
-            className="rw-btn"
+            className={'rw-btn' + (evening.told && start ? ' soft' : '')}
             onClick={() => send({ type: evening.told ? 'again' : 'tell' })}
           >
             {!evening.told && <Share size={20} aria-hidden="true" />}

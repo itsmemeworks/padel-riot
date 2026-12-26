@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { flat, staticSite } from './match-site'
 import { version } from '../shared/release'
 import { readFile, readdir } from 'node:fs/promises'
+import { currencyOf, passPrices } from '../shared/hosting'
 import { pagePath, siteLanguages } from '../shared/pages'
 import { deployForBuild, upstream, website } from '../shared/source'
 
@@ -106,26 +107,40 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(page).toHaveTitle('Padel Riot · Your own padel league')
   await expect(page.locator('a[href="#app"],a[href="#create"]')).toHaveCount(0)
   const nav = page.locator('.public-nav')
-  await expect(nav.locator('.rw-start')).toHaveAttribute('href', 'https://cloud.padelriot.app/#create')
-  await expect(page.locator('[data-scene=top] .new-squad')).toHaveAttribute(
-    'href',
-    'https://cloud.padelriot.app/#create',
-  )
+  // Every Start free leads to naming your squad, and that one leads to Cloud.
+  await expect(nav.locator('.rw-start')).toHaveAttribute('href', '#hosting')
+  await expect(page.locator('[data-scene=top] .new-squad')).toHaveAttribute('href', '#hosting')
+  await expect(page.locator('[data-scene=faq] .new-squad')).toHaveAttribute('href', '#hosting')
   const menu = nav.getByRole('button', { name: 'Navigation' })
   const small = await menu.isVisible()
   if (small) await menu.click()
   // The links live in the bar or in the menu, whichever has room for them.
   const links = small ? nav.locator('.rw-menu') : nav
-  await expect(links.getByRole('link', { name: 'GitHub' }).first()).toHaveAttribute('href', upstream)
-  await expect(links.getByRole('link', { name: 'Open app' }).first()).toHaveAttribute(
+  await expect(links.getByRole('link', { name: 'Sign in' }).first()).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/',
   )
+  await expect(links.getByRole('link', { name: 'How it works' }).first()).toHaveAttribute(
+    'href',
+    '#find-time',
+  )
+  // The code is for people who go looking for it.
+  await expect(nav.locator(`a[href^="${upstream}"]`)).toHaveCount(0)
+  await expect(
+    page.locator('.rw-foot-links').getByRole('link', { name: 'Source code' }),
+  ).toHaveAttribute('href', upstream)
+  // Something on the page leads to every part of it.
+  const missed = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('main [data-scene]')]
+      .map((scene) => '#' + scene.dataset.scene)
+      .filter((to) => !document.querySelector(`:is(.public-nav, main) a[href="${to}"]`)),
+  )
+  expect(missed).toEqual([])
   // The price is on the page and in the footer. The bar at the top is for the app.
   await expect(nav.getByRole('link', { name: 'Pricing', includeHidden: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /^Sound/ })).toHaveCount(0)
   if (small) await page.keyboard.press('Escape')
-  await page.locator('.rw-foot-links a[href="#hosting"]').click()
+  await page.locator('[data-scene=faq] .rw-row .new-squad').click()
   await expect(page).toHaveURL(website + '#hosting')
   const plans = page.locator('[data-scene=hosting]')
   await expect(plans).toBeInViewport()
@@ -133,64 +148,75 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(plans.locator('.rw-offer')).toContainText('£1.49 per player a month')
   await expect(plans.locator('.rw-offer')).toContainText('four on court')
   await expect(plans.locator('.rw-offer')).toContainText('No card needed')
-  // One button. Running it yourself is a line underneath.
+  // One thing to do. Running it yourself is a small link to a page of its own.
   await expect(plans.locator('.rw-btn')).toHaveCount(1)
   await expect(plans.locator('.rw-btn')).toHaveAttribute('href', 'https://cloud.padelriot.app/#create')
-  await expect(plans.locator('.rw-own')).toContainText('free for good')
-  await plans.getByRole('link', { name: 'How it works' }).click()
-  await expect(page).toHaveURL(website + '#plans')
+  const own = plans.getByRole('link', { name: 'Or host it yourself' })
+  await expect(own).toHaveAttribute('href', '#install')
   // Until the apps are out, the store buttons say so and go nowhere.
   await expect(page.locator('a[href*="apps.apple.com"],a[href*="play.google.com"]')).toHaveCount(0)
-  const choices = page.locator('[data-scene=plans]')
+  const choices = page.locator('[data-scene=faq]')
   const examples = choices.locator('.rw-included a')
   await expect(examples).toHaveCount(16)
   for (const link of await examples.evaluateAll((all) => all.map((a) => a.getAttribute('href')!)))
     if (!link.startsWith('#demo/')) await expect(page.locator(link), link).toHaveCount(1)
-  const comparison = choices.locator('.rw-compare')
-  await expect(comparison.locator('tbody tr')).toHaveCount(7)
+  // None of the instructions are on this page.
+  await expect(page.locator('main a[href^="#install/"]')).toHaveCount(0)
+  await expect(page.locator('main')).not.toContainText('Cloudflare account')
+  await own.click()
+  await expect(page).toHaveURL(website + '#install')
+  // The way back to the easy version comes before any of the steps.
+  await expect(page.locator('main').getByRole('link').first()).toHaveAttribute('href', '#hosting')
+  const comparison = page.locator('.su-compare')
+  await expect(comparison.locator('tbody tr')).toHaveCount(6)
   await expect(comparison.getByRole('row', { name: /^Cost/ })).toContainText(
     /First month free, then £1\.49 per player a month.*Free\. Your hosting provider may charge/,
   )
-  await expect(comparison.getByRole('link', { name: 'Start free' })).toHaveAttribute(
-    'href',
-    'https://cloud.padelriot.app/#create',
-  )
-  await expect(comparison.getByRole('link', { name: 'Set it up' })).toHaveAttribute('href', '#install')
-  await expect(choices).toContainText('You manage updates and backups.')
-  await expect(choices.getByRole('link', { name: 'View on GitHub' })).toHaveAttribute('href', upstream)
-  const community = choices.getByRole('link', { name: 'Join the discussion' })
+  const community = page.locator('.su-extras a[href$="/discussions/5"]')
   await expect(community).toHaveAttribute('href', upstream + '/discussions/5')
   await expect(community).toHaveAttribute('rel', 'noreferrer')
-  await choices.getByRole('link', { name: 'Deploy to Cloudflare' }).click()
-  await expect(page).toHaveURL(website + '#install')
+  // Side by side where there's room. A phone shows one and switches.
+  const other = page.getByRole('link', { name: 'On Cloudflare' })
+  if (await other.isVisible()) await other.click()
+  await expect(page.locator('[data-way=cloudflare]')).toBeVisible()
   const code = page.getByLabel('Your private setup code', { exact: true })
   await expect(code).toHaveAttribute('type', 'password')
   await expect(code).toHaveValue(/.{24,}/)
   const deploy = page.getByRole('link', { name: 'Deploy to Cloudflare' })
-  await expect(deploy).toHaveAttribute('href', deployForBuild())
-  await expect(deploy).toHaveAttribute('rel', 'noreferrer')
-  await expect(page.getByText(/Paste your code into RIOT_SETUP_CODE/)).toBeVisible()
-  const practice = page.getByRole('link', { name: 'Try organiser setup first' })
+  const practice = page.locator('[data-way=cloudflare]').getByRole('link', { name: 'Practise first' })
   const original = await code.inputValue()
   await page.getByRole('button', { name: 'Show code' }).click()
+  await expect(code).toHaveValue(original)
+  const step = (name: string) => page.getByRole('button', { name })
+  await step('Make a private copy').click()
+  await expect(deploy).toHaveAttribute('href', deployForBuild())
+  await expect(deploy).toHaveAttribute('rel', 'noreferrer')
+  await step('Fill in the form').click()
+  await expect(page.locator('.su-form')).toContainText('RIOT_SETUP_CODE')
+  await step('Open your new address').click()
   await practice.click()
   await expect(page.getByText('Practice run', { exact: true })).toBeVisible()
   await expect(code).toHaveCount(0)
   await expect(page).toHaveURL(website + '#install/practice')
   await page.getByRole('link', { name: 'Exit', exact: true }).click()
-  await expect(page).toHaveURL(website + '#install')
+  await expect(page).toHaveURL(website + '#install/cloudflare')
+  await step('Save your setup code').click()
   await expect(code).toHaveAttribute('type', 'password')
   await expect(code).toHaveValue(original)
+  await step('Open your new address').click()
   await practice.click()
   for (const name of ['Preview squad', 'Try saving the link', 'Continue to invites'])
     await page.getByRole('button', { name, exact: true }).click()
   await expect(page.getByRole('button', { name: 'Simulate an invite' })).toBeVisible()
   await expect(page.getByText('Finish setting up', { exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Exit', exact: true })).toHaveAttribute('href', '#install')
+  await expect(page.getByRole('link', { name: 'Exit', exact: true })).toHaveAttribute(
+    'href',
+    '#install/cloudflare',
+  )
   await page.getByRole('link', { name: 'Back to setup', exact: true }).click()
-  await expect(code).toHaveValue(original)
   await practice.click()
   await page.goBack()
+  await step('Save your setup code').click()
   await expect(code).toHaveValue(original)
   expect(
     await page.evaluate(
@@ -206,11 +232,128 @@ test('the public website keeps the demo local and opens the right project and in
   ).toBe(false)
   await page.goto(website + '#numbers')
   await expect(page.locator('#numbers')).toBeInViewport()
-  await page.goto(website + '#install')
+  await page.goto(website + '#install/cloudflare')
   await expect(code).not.toHaveValue(original)
   await expect(code).toHaveAttribute('type', 'password')
-  await expect(deploy).toHaveAttribute('href', deployForBuild())
   expect(requests).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('naming a squad is the way in, and the name goes along to Cloud', async ({ page }) => {
+  const errors = await staticSite(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(website)
+  await page.locator('[data-scene=top]').getByRole('link', { name: 'Start free' }).click()
+  await expect(page).toHaveURL(website + '#hosting')
+  const offer = page.locator('[data-scene=hosting]')
+  const start = offer.getByRole('link', { name: 'Start free' })
+  const name = offer.getByLabel('Squad name')
+  await expect(name).toBeInViewport()
+  // Ready to type with a real keyboard. A phone's would cover the offer, so it waits for a tap.
+  const keys = await page.evaluate(() => matchMedia('(pointer: fine)').matches)
+  if (keys) await expect(name).toBeFocused()
+  else await expect(name).not.toBeFocused()
+  // Pressed again from the bar, it goes to the field.
+  await name.blur()
+  await page.locator('.public-nav .rw-start').click()
+  await expect(name).toBeFocused()
+  const cloud = 'https://cloud.padelriot.app/'
+  await expect(start).toHaveAttribute('href', cloud + '#create')
+  await name.fill('  Nets & Lobs ')
+  const named = cloud + '?squad=Nets%20%26%20Lobs#create'
+  await expect(start).toHaveAttribute('href', named)
+  await expect(start).toBeInViewport()
+  // A keyboard covers half a phone, so the headline makes way for the court.
+  if (keys) await expect(offer.locator('h2')).toBeVisible()
+  else await expect(offer.locator('h2')).toBeHidden()
+  await name.blur()
+  await expect(offer.locator('h2')).toBeVisible()
+  // The name is still there after a look at the hard way.
+  await page.goto(website + '#install')
+  await page.getByRole('banner').getByRole('link', { name: 'Let us run it' }).click()
+  await expect(page).toHaveURL(website + '#hosting')
+  await expect(offer).toBeInViewport()
+  await expect(offer.getByLabel('Squad name')).toHaveValue('  Nets & Lobs ')
+  expect(
+    await page.evaluate(() =>
+      [localStorage, sessionStorage].some((s) => JSON.stringify(s).includes('Lobs')),
+    ),
+  ).toBe(false)
+  await page.route(cloud + '**', (route) => route.fulfill({ contentType: 'text/html', body: 'Cloud' }))
+  await offer.getByLabel('Squad name').press('Enter')
+  await expect(page).toHaveURL(named)
+  expect(errors).toEqual([])
+})
+
+test('running it yourself is coached step by step, on your own server or Cloudflare', async ({
+  page,
+}) => {
+  await staticSite(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(website + '#install')
+  const ways = page.getByRole('navigation', { name: 'Where will it live?' }).getByRole('link')
+  const own = page.locator('[data-way=github]')
+  const cloudflare = page.locator('[data-way=cloudflare]')
+  await expect(own).toBeVisible()
+  await expect(own.getByRole('heading', { level: 2 })).toHaveText('On your own server')
+  // Both at once where there's room. A phone has a switch instead.
+  const oneAtATime = await page.evaluate(() => innerWidth <= 900)
+  if (oneAtATime) {
+    await expect(ways.first()).toContainText('On your own server')
+    await expect(ways.first()).toHaveAttribute('aria-current', 'page')
+    await expect(cloudflare).toBeHidden()
+  } else {
+    await expect(ways).toHaveCount(0)
+    await expect(cloudflare).toBeVisible()
+    const [left, right] = [await own.boundingBox(), await cloudflare.boundingBox()]
+    expect(left!.x + left!.width).toBeLessThan(right!.x)
+    const heads = page.locator('.su-steps > li:first-child')
+    expect((await heads.first().boundingBox())!.y).toBe((await heads.last().boundingBox())!.y)
+  }
+  await expect(page.locator('.su-cloud')).toContainText('First month free')
+  await expect(page.locator('.su-cloud')).toHaveAttribute('href', '#hosting')
+  // The court belongs to the version we run.
+  await expect(page.locator('.su canvas')).toHaveCount(0)
+  // Every step says what it takes before anyone starts.
+  await expect(own.locator('.su-head small')).toHaveCount(3)
+  await expect(page.locator('.su-after')).toContainText('keep the backups')
+  const next = own.getByRole('button', { name: 'Done. Next step' })
+  const code = own.locator('.su-commands code')
+  await expect(code).toContainText('git clone ' + upstream + '.git')
+  await next.click()
+  await expect(own.getByRole('button', { name: 'Choose your address' })).toBeFocused()
+  const address = page.getByLabel('A web address you own')
+  await address.fill('not an address; rm')
+  await expect(page.getByText('Just the name, like padel.example.org')).toBeVisible()
+  await expect(code).toContainText('RIOT_ORIGIN=https://padel.example.org')
+  await address.fill('https://Padel.Example.com/')
+  await expect(code).toContainText('RIOT_ORIGIN=https://padel.example.com')
+  await next.click()
+  await expect(code).toContainText('npm run setup')
+  await next.click()
+  await expect(code).toContainText('padel.example.com {')
+  await own.getByRole('link', { name: 'Practise first' }).click()
+  await page.getByRole('link', { name: 'Exit', exact: true }).click()
+  await expect(page).toHaveURL(website + '#install')
+  // The other way keeps its own place.
+  if (oneAtATime) {
+    await ways.nth(1).click()
+    await expect(page).toHaveURL(website + '#install/cloudflare')
+    await expect(own).toBeHidden()
+  }
+  await expect(cloudflare).toBeVisible()
+  await expect(cloudflare.locator('[data-done]')).toHaveCount(0)
+  if (oneAtATime) await ways.first().click()
+  await expect(own.locator('[data-done]')).toHaveCount(3)
+  await own.getByRole('button', { name: 'It’s up and running' }).click()
+  const title = page.getByRole('heading', { level: 1 })
+  await expect(title).toHaveText('It’s up and running')
+  await expect(title).toBeFocused()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(0)
   expect(errors).toEqual([])
 })
 
@@ -265,10 +408,13 @@ test('the hosting comparison opens a local rehearsal and every highlight preserv
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 320, height: 660 })
   await page.goto(website)
-  await page.locator('.rw-foot-links a[href="#hosting"]').click()
+  await page.locator('[data-scene=faq] .rw-row .new-squad').click()
   await expect(page).toHaveURL(website + '#hosting')
-  await expect(page.locator('[data-scene=plans]')).toContainText('Your hosting provider may charge')
-  await page.locator('[data-scene=plans] a[href="#install/practice"]').click()
+  await page.getByRole('link', { name: 'Or host it yourself' }).click()
+  await expect(page.locator('.su-compare')).toContainText('Your hosting provider may charge')
+  await page.getByRole('link', { name: 'On Cloudflare' }).click()
+  await page.getByRole('button', { name: 'Open your new address' }).click()
+  await page.getByRole('link', { name: 'Practise first' }).click()
   const tour = page.locator('.feature-tour')
   const form = page.locator('form.setup-fields')
   await expect(form.locator('.setup-pricing')).toHaveCount(0)
@@ -362,7 +508,11 @@ test('every language can be found, shared and quoted in its own words', async ({
     const [, , app, faq] = head.data['@graph']
     expect(head.words).toContain(app.offers.description)
     expect(head.words).toContain(app.description)
-    expect(app.offers.price).toBe('1.49')
+    const { price, shown } = passPrices[currencyOf(lang)]
+    expect(app.offers.price).toBe(price)
+    expect(app.offers.priceCurrency).toBe(currencyOf(lang))
+    // The Dutch put the sign first.
+    expect(app.offers.description.replace(/\s/g, ' ')).toContain(lang === 'nl' ? '€ 1,79' : shown)
     expect(faq.mainEntity.length).toBe(head.questions.length)
     faq.mainEntity.forEach((item: { name: string; acceptedAnswer: { text: string } }, i: number) => {
       expect(item.name).toBe(head.questions[i][0])
@@ -390,7 +540,7 @@ test('Spanish previews work without JavaScript and the playable demo only loads 
   })
   await page.goto(website + 'es/')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', website + 'es/')
-  await expect(page.locator('[data-scene=top] .new-squad')).toHaveAttribute(
+  await expect(page.locator('[data-scene=hosting] .new-squad')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=es#create',
   )
@@ -401,6 +551,11 @@ test('Spanish previews work without JavaScript and the playable demo only loads 
   await page.locator('.rw-foot-links a[href="#demo"]').click()
   await expect(page.getByRole('heading', { name: /Jugamos, Maya/ })).toBeVisible()
   expect(modules.some((v) => v.includes('/Demo-'))).toBe(true)
+  // The demo is a way in too, not only a way back.
+  await expect(page.getByRole('link', { name: 'Salir' })).toHaveAttribute('href', '#top')
+  await page.getByRole('banner').getByRole('link', { name: 'Empezar gratis' }).click()
+  await expect(page).toHaveURL(website + 'es/#hosting')
+  await expect(page.getByLabel('Nombre del grupo')).toBeInViewport()
   expect(errors).toEqual([])
 })
 
@@ -470,19 +625,7 @@ test('the rest of the season plays, and naming a squad leads to the real thing',
   await expect(cup).toBeInViewport()
   await expect(cup.getByRole('button', { name: 'Badges' })).toHaveAttribute('aria-pressed', 'true')
   await page.goto(website + '#hosting')
-  // The name is only for the court on the page. It never goes into the link.
-  const offer = page.locator('[data-scene=hosting]')
-  const name = offer.getByLabel('Squad name')
-  if (page.viewportSize()!.width > 900) {
-    await name.fill('The Net Cords')
-    await page.keyboard.press('Enter')
-    await expect(page).toHaveURL(website + '#hosting')
-    await expect(name).toHaveValue('The Net Cords')
-  } else await expect(name).toBeHidden()
-  await expect(offer.getByRole('link', { name: 'Start free' })).toHaveAttribute(
-    'href',
-    'https://cloud.padelriot.app/#create',
-  )
+  await expect(page.locator('[data-scene=hosting]').getByLabel('Squad name')).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -586,6 +729,9 @@ test('Maya’s phone runs a match night, full screen on a real one, and Back clo
   }).toPass()
   await tell.click()
   await expect(title).toHaveText('Sent')
+  // The bar is out of sight in full screen, so the way in comes at the end of the night.
+  const start = app.getByRole('button', { name: 'Start free' })
+  await expect(start).toHaveCount(phone ? 1 : 0)
   // Five tabs, and each one goes somewhere.
   const tabs = app.getByRole('navigation').getByRole('button')
   await expect(tabs).toHaveText(['Home', 'Matches', 'Cup', 'Stats', 'Squad'])

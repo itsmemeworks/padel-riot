@@ -136,7 +136,7 @@ For a recent mistake, [D1 Time Travel](https://developers.cloudflare.com/d1/refe
 
 ## Public template
 
-1. **Save a setup code.** Open [Self-host](https://padelriot.app/#install) in a separate tab and save the generated code. You can also generate 24 random letters and numbers with a password manager. Never reuse a password. If you choose **Try organiser setup first**, use **Exit** or **Back to setup** to return to the same code. Reloading or leaving the installer clears it.
+1. **Save a setup code.** Open [Self-host](https://padelriot.app/#install/cloudflare) in a separate tab and save the generated code. You can also generate 24 random letters and numbers with a password manager. Never reuse a password. If you choose **Try organiser setup first**, use **Exit** or **Back to setup** to return to the same code. Reloading or leaving the installer clears it.
 2. **[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot).** Choose **New GitHub connection** or **New GitLab connection** if your account isn’t linked. Tick **Create private Git repository** and give your project a unique name. If you prefer to avoid a Git connection, use the [desktop installer](#automatic-setup).
 3. **Choose your database.** Under **Select D1 database**, pick **+ Create new**. Keep the suggested location. Paste your code into **RIOT_SETUP_CODE** and leave **RIOT_INSTALL** set to `single`.
 4. **Check and deploy.** Keep the build and deploy commands (`npm run build` and `npm run deploy`). Turn off **Enable Preview builds**. You only need your main site for a squad. Choose **Deploy**.

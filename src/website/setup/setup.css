@@ -1,0 +1,610 @@
+/* Running it yourself: your own server or Cloudflare, four steps each. The court
+   belongs to the version we run, so there isn't one here. */
+.su {
+  --gap: clamp(16px, 2vw, 32px);
+  min-height: 100svh;
+}
+/* The same turf grain the court's background has, without loading a court. */
+.su .rw-stage {
+  background: var(--sky)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .07 0 0 0 0 .25 .9 0 0 0 -.32'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E");
+}
+.su main {
+  display: grid;
+  gap: 28px;
+  max-width: calc(1360px + 2 * var(--edge));
+  margin-inline: auto;
+  padding: 118px var(--edge) 48px;
+}
+.su-intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 16px var(--gap);
+  margin-bottom: 22px;
+}
+.su-intro .rw-title {
+  max-width: none;
+  font-size: clamp(48px, min(6vw, 10vh), 92px);
+}
+.su-intro p {
+  max-width: 30em;
+  margin-top: 14px;
+  font-size: 20px;
+  text-wrap: pretty;
+}
+/* ---------- the header */
+.su .rw-bar {
+  gap: 10px;
+}
+.su .su-back {
+  min-height: 44px;
+  padding: 6px 18px 7px 13px;
+  border-radius: 15px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+/* The way back to the easy version, before anyone rolls their sleeves up. */
+.su-cloud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 17px 22px 18px;
+  border-radius: 24px;
+  background: var(--lime);
+  font-size: 16px;
+  line-height: 1.35;
+  transition: transform 0.3s var(--spring);
+}
+.su-cloud b {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.su-cloud svg {
+  flex: none;
+}
+.su-cloud:active {
+  transform: scale(0.97);
+}
+
+/* ---------- side by side */
+.su-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 14px var(--gap);
+}
+/* The names share a row, so both sets of steps start level in any language. */
+.su-way {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  align-content: start;
+  min-width: 0;
+}
+.su-way > div {
+  min-width: 0;
+}
+.su-name {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.su-name > svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.su .su-name h2 {
+  font-size: clamp(28px, 2.7vw, 40px);
+}
+.su-name p {
+  margin-top: 4px;
+  font-size: 17px;
+}
+
+/* ---------- one at a time, on a phone */
+.su-switch {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.su-switch a {
+  display: flex;
+  gap: 12px;
+  padding: 15px 16px 16px;
+  border-radius: 22px;
+  background: rgb(245 246 255 / 62%);
+  font-size: 15.5px;
+  line-height: 1.3;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    transform 0.3s var(--spring);
+}
+.su-switch svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+.su-switch b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.su-switch a[aria-current] {
+  background: var(--night);
+  color: var(--chalk);
+}
+.su-switch a[aria-current] :is(b, svg) {
+  color: var(--lime);
+}
+.su-switch a:active {
+  transform: scale(0.97);
+}
+
+/* ---------- the steps */
+.su-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.su-steps > li {
+  border-radius: 24px;
+  background: rgb(245 246 255 / 62%);
+  transition: background-color 0.25s;
+}
+.su-steps > li[data-open] {
+  background: var(--night);
+  color: var(--chalk);
+}
+.su .su-steps h3 {
+  font: inherit;
+  text-transform: none;
+}
+.su-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 9px 18px 9px 11px;
+  border-radius: 24px;
+  scroll-margin: 90px 0 40svh;
+  color: inherit;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: left;
+}
+.su-head small {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.su-seat {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--night);
+  color: var(--chalk);
+  font: 400 22px/1 var(--title);
+}
+.su-steps > :is([data-open], [data-done]) .su-seat {
+  background: var(--lime);
+  color: var(--night);
+}
+.su-seat svg {
+  animation: su-seat 0.45s var(--spring);
+}
+@keyframes su-seat {
+  from {
+    transform: scale(0.2) rotate(-40deg);
+  }
+}
+.su-body {
+  display: grid;
+  gap: 16px;
+  padding: 4px 20px 20px 69px;
+  animation: su-body 0.3s ease-out;
+}
+@keyframes su-body {
+  from {
+    opacity: 0;
+  }
+}
+.su-body ul {
+  display: grid;
+  gap: 9px;
+  padding: 0;
+  list-style: none;
+}
+.su-body ul li {
+  position: relative;
+  padding-left: 22px;
+  line-height: 1.4;
+}
+/* A ball for every bullet. */
+.su-body ul li::before {
+  content: '';
+  position: absolute;
+  top: 0.42em;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+.su .su-body .rw-btn {
+  justify-self: start;
+  min-height: 52px;
+  background: var(--lime);
+  color: var(--night);
+}
+.su .su-body .rw-btn.soft {
+  background: #35408a;
+  color: var(--chalk);
+}
+.su-told {
+  color: var(--lime);
+  font-size: 16px;
+  font-weight: 700;
+}
+.su-told:empty {
+  display: none;
+}
+
+/* What Cloudflare asks, and what to say. */
+.su-form {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 18px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.su-form > * {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 52px;
+  padding-block: 4px;
+  line-height: 1.3;
+}
+.su-form > :nth-child(n + 3) {
+  border-top: 2px solid var(--raised);
+}
+.su-form dt {
+  margin-right: -18px;
+  padding-right: 18px;
+  color: var(--quiet);
+  font-weight: 600;
+}
+.su-form b {
+  color: var(--lime);
+}
+.su-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 4px 14px;
+  border-radius: 14px;
+  background: #35408a;
+  color: var(--chalk);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.su-commands {
+  position: relative;
+  display: grid;
+  border-radius: 18px;
+  background: var(--deep);
+}
+.su-commands pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 18px;
+  color: var(--chalk);
+  font:
+    500 14.5px/1.7 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.su-commands .su-copy {
+  justify-self: start;
+  margin: 0 10px 10px;
+}
+
+/* The app's own field, in the page's colours. */
+.su .setup-code label,
+.su-address span {
+  font-size: 16px;
+  font-weight: 700;
+}
+.su .setup-code-box :is(input, textarea),
+.su-address input {
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--raised);
+  color: var(--chalk);
+  font-size: 17px;
+}
+.su .setup-code-box :is(input, textarea) {
+  padding: 14px 58px 14px 16px;
+}
+.su .setup-code-box button {
+  top: 50%;
+  right: 5px;
+  bottom: auto;
+  color: var(--chalk);
+  transform: translateY(-50%);
+}
+.su-address {
+  display: grid;
+  gap: 8px;
+}
+.su-address input {
+  padding: 14px 16px;
+}
+.su-address input::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+/* ---------- the small print */
+.su-notes {
+  display: grid;
+  gap: 10px;
+  padding: 16px 4px 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.su-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.su-extras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 14px var(--gap);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.su-extras > p > span {
+  display: inline-block;
+}
+/* The step that never ends. */
+.su-after {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px 16px 22px;
+  border: 2px dashed rgb(12 18 64 / 45%);
+  border-radius: 24px;
+}
+.su-after svg {
+  flex: none;
+  margin-top: 2px;
+}
+.su-after b {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+}
+.su-notes summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.su-notes summary::-webkit-details-marker {
+  display: none;
+}
+.su-notes summary::after {
+  content: '+';
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+}
+.su-notes details[open] summary::after {
+  content: '–';
+}
+.su-notes details {
+  border-top: 2px solid rgb(12 18 64 / 22%);
+}
+.su-notes details p {
+  padding-bottom: 14px;
+}
+/* ---------- with us, or on your own */
+.su-compare {
+  display: grid;
+  grid-template-columns: 1fr 2.4fr;
+  gap: 14px var(--gap);
+  padding: 30px;
+  border-radius: 28px;
+  background: var(--chalk);
+}
+.su-compare > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 18px;
+}
+.su .su-compare h2 {
+  font-size: clamp(32px, 3.2vw, 46px);
+}
+.su-compare table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: left;
+  table-layout: fixed;
+}
+.su-compare :is(th, td) {
+  padding: 11px 12px;
+  overflow-wrap: break-word;
+  vertical-align: top;
+}
+.su-compare tr > :first-child {
+  width: 26%;
+  padding-left: 0;
+}
+.su-compare thead th {
+  font: 400 22px/1.15 var(--title);
+}
+.su-compare tbody tr:not(:first-child) > * {
+  border-top: 2px solid #ccd1f2;
+}
+/* Most people want this one, so it's the one that stands out. */
+.su-compare tr > :nth-child(2) {
+  background: var(--lime);
+  font-weight: 700;
+}
+.su-compare thead tr > :nth-child(2) {
+  border-radius: 20px 20px 0 0;
+  font-weight: 400;
+}
+.su-compare tbody tr:not(:first-child) > :nth-child(2) {
+  border-color: #b4dc1c;
+}
+.su-compare tbody tr:last-child > :nth-child(2) {
+  border-radius: 0 0 20px 20px;
+}
+@media (max-width: 900px) {
+  .su main {
+    display: block;
+    padding-top: 92px;
+  }
+  .su main > * + * {
+    margin-top: 22px;
+  }
+  .su :is(.su-intro, .su-extras, .su-compare) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .su-intro p {
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .su-switch {
+    display: grid;
+  }
+  .su main > .su-ways {
+    display: block;
+    margin-top: 8px;
+  }
+  .su-way {
+    display: block;
+  }
+  .su-way:not([data-shown]) {
+    display: none;
+  }
+  /* The switch has just said it. Still there for anyone listening. */
+  .su-name {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .su-intro {
+    margin-bottom: 0;
+  }
+  .su-compare {
+    padding: 22px;
+  }
+  .su-compare > div {
+    display: contents;
+  }
+  .su-compare .rw-btn {
+    order: 1;
+    justify-self: start;
+  }
+}
+@media (max-width: 600px) {
+  .su .su-back {
+    padding-inline: 15px;
+  }
+  .su-back svg {
+    display: none;
+  }
+  .su-compare {
+    padding: 18px 14px;
+  }
+  .su-compare table {
+    font-size: 14.5px;
+  }
+  .su-compare :is(th, td) {
+    padding: 9px 8px;
+    hyphens: auto;
+  }
+  .su-switch a {
+    flex-direction: column;
+    gap: 8px;
+    padding: 13px 14px 14px;
+    font-size: 15px;
+  }
+  .su-switch b {
+    font-size: 17px;
+  }
+  .su-body {
+    padding: 4px 14px 16px;
+  }
+  .su .su-body .rw-btn {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .su-form {
+    font-size: 15px;
+  }
+}
+/* The answer goes under the question. */
+@media (max-width: 380px) {
+  .su-form {
+    grid-template-columns: 1fr;
+  }
+  .su-form > * {
+    min-height: 0;
+  }
+  .su-form dt {
+    margin: 0;
+    padding: 10px 0 0;
+  }
+  .su-form dd {
+    padding: 2px 0 10px;
+  }
+  .su-form > dd:nth-child(n) {
+    border-top: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .su :is(.su-seat svg, .su-body) {
+    animation: none;
+  }
+}

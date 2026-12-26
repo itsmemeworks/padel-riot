@@ -12,7 +12,6 @@ import { AnyCourt, Captions } from './sections/AnyCourt'
 import { Feature } from './sections/Features'
 import { Hero } from './sections/Hero'
 import { Hosting } from './sections/Hosting'
-import { Plans } from './sections/Plans'
 import { Rest } from './sections/Rest'
 import { Scene } from './sections/Scene'
 import { Why } from './sections/Why'
@@ -89,7 +88,6 @@ export function Website({ arrival }: { arrival: Arrival }) {
           <Phones />
           <BigScreen />
           <Hosting />
-          <Plans />
           <Rest />
         </main>
         <SectionNav />
