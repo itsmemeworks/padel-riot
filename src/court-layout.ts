@@ -11,6 +11,7 @@ export type Layout =
   | 'empty'
   | 'centre'
   | 'gate'
+  | 'outside'
   | 'wall'
 type Point = [number, number]
 export type Target = { x: number; y: number; size: number; below: boolean }
@@ -107,6 +108,7 @@ function spots(camera: Camera, layout: Layout, count: number): Point[] {
     const row = photoMarks[tall ? 'tall' : 'corner'][Number(count > 8)]
     return tightRows[tall ? 0 : 1][count]?.map((i) => row[i]) ?? row.slice(0, count)
   }
+  if (layout === 'outside') return [[7.3, 0.2]]
   if (layout === 'centre') return [[0.2, 1]]
   if (layout === 'gate' || layout === 'wall') {
     const back: Point[] = [

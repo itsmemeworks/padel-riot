@@ -423,3 +423,30 @@ test('an organiser reviews a ticket and can replace it without losing a waiting 
     await guest.close()
   }
 })
+
+test('a closed request loses its ticket and never says a player was removed', async ({
+  page,
+  browser,
+}) => {
+  const organiser = await browser.newContext()
+  try {
+    const { group, token } = await invite(organiser)
+    await send(page.context(), { op: 'join', group, token, name: 'Ruby' })
+    await page.goto('/#s/' + group + '/start')
+    await expect(page.getByRole('heading', { name: 'Nearly in.' })).toBeVisible()
+    const r = await organiser.request.get('/api/riot?group=' + group)
+    const pending = ((await r.json()) as Reply).board!.pending[0]
+    await send(organiser, { op: 'decide', group, accept: false, id: pending.id })
+    await expect(page.getByRole('heading', { name: 'That request’s closed.' })).toBeVisible({
+      timeout: 12000,
+    })
+    await expect(page.getByText(/Jules/).first()).toBeVisible()
+    await expect(page.locator('.big-code')).toHaveCount(0)
+    await expect(page.locator('body')).not.toContainText('Secret court')
+    await page.getByRole('link', { name: 'Open the invite again' }).click()
+    await expect(page.getByRole('heading', { name: 'Got a link?' })).toBeVisible()
+    await expect(page.getByRole('textbox')).toHaveValue('')
+  } finally {
+    await organiser.close()
+  }
+})

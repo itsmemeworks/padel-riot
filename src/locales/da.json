@@ -5300,5 +5300,17 @@
   "Yes, this is mine": "Ja, det er min",
   "That’s not me": "Det er ikke mig",
   "No, stop": "Nej, stop",
-  "Open the new icon. If asked, paste your link and tap “Yes, this is mine”.": "Åbn det nye ikon. Indsæt linket, hvis du bliver bedt om det, og tryk på “Ja, det er min”."
+  "Open the new icon. If asked, paste your link and tap “Yes, this is mine”.": "Åbn det nye ikon. Indsæt linket, hvis du bliver bedt om det, og tryk på “Ja, det er min”.",
+  "your organiser": "din arrangør",
+  "This device is signed out.": "Du er logget ud på denne enhed.",
+  "That request’s closed.": "Anmodningen er lukket.",
+  "Nobody answered.": "Ingen svarede.",
+  "It can’t open {0} any more. It may have been signed out from another device, or you may no longer be in the squad.": "Du kan ikke åbne {0} her længere. Måske er du blevet logget ud fra en anden enhed, eller også er du ikke længere med i gruppen.",
+  "Either {0} closed it or the invite was cancelled. If you think it’s a mistake, talk to {0}.": "Enten har {0} lukket anmodningen, eller også er invitationen blevet trukket tilbage. Tal med {0}, hvis du tror, det er en fejl.",
+  "Requests last a day. Give {0} a shout, then ask again.": "Anmodninger gælder i et døgn. Giv {0} et praj, og spørg igen.",
+  "Still signed in here": "Her er du stadig logget ind",
+  "Ask again": "Spørg igen",
+  "Open the invite again": "Åbn invitationen igen",
+  "Get back in": "Log ind igen",
+  "Go to the front page": "Gå til forsiden"
 }

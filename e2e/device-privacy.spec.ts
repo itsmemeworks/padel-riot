@@ -58,6 +58,9 @@ test('Link your own device privately, revoke that one only and reopen the list',
     await expect(out).toHaveCount(0)
     await other.reload()
     await expect(other.locator('[data-access-ended]')).toBeVisible()
+    await expect(other.getByRole('heading', { name: 'This device is signed out.' })).toBeVisible()
+    await expect(other.getByRole('link', { name: 'Get back in' })).toHaveAttribute('href', '#returning')
+    await fits(other)
     await expect.poll(async () => (await h.get()).devices.map((d) => d.current)).toEqual([true])
   } finally {
     await other.close()

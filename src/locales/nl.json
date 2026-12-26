@@ -5300,5 +5300,17 @@
   "Yes, this is mine": "Ja, dit is van mij",
   "That’s not me": "Dat ben ik niet",
   "No, stop": "Nee, stop",
-  "Open the new icon. If asked, paste your link and tap “Yes, this is mine”.": "Open het nieuwe icoon. Plak zo nodig de link en tik op ‘Ja, dit is van mij’."
+  "Open the new icon. If asked, paste your link and tap “Yes, this is mine”.": "Open het nieuwe icoon. Plak zo nodig de link en tik op ‘Ja, dit is van mij’.",
+  "your organiser": "je organisator",
+  "This device is signed out.": "Je bent uitgelogd op dit apparaat.",
+  "That request’s closed.": "Dat verzoek is gesloten.",
+  "Nobody answered.": "Niemand heeft gereageerd.",
+  "It can’t open {0} any more. It may have been signed out from another device, or you may no longer be in the squad.": "Je kunt {0} hier niet meer openen. Misschien ben je via een ander apparaat uitgelogd of zit je niet meer in de groep.",
+  "Either {0} closed it or the invite was cancelled. If you think it’s a mistake, talk to {0}.": "Misschien heeft {0} het verzoek gesloten of is de uitnodiging ingetrokken. Denk je dat dit een fout is? Vraag het aan {0}.",
+  "Requests last a day. Give {0} a shout, then ask again.": "Een verzoek is één dag geldig. Geef {0} een seintje en probeer het opnieuw.",
+  "Still signed in here": "Hier ben je nog ingelogd",
+  "Ask again": "Opnieuw vragen",
+  "Open the invite again": "Uitnodiging opnieuw openen",
+  "Get back in": "Weer inloggen",
+  "Go to the front page": "Naar de startpagina"
 }

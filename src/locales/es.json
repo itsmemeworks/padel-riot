@@ -5300,5 +5300,17 @@
   "Yes, this is mine": "Sí, es mío",
   "That’s not me": "No soy yo",
   "No, stop": "No, parar",
-  "Open the new icon. If asked, paste your link and tap “Yes, this is mine”.": "Abre el nuevo icono. Si te lo pide, pega el enlace y toca «Sí, es mío»."
+  "Open the new icon. If asked, paste your link and tap “Yes, this is mine”.": "Abre el nuevo icono. Si te lo pide, pega el enlace y toca «Sí, es mío».",
+  "your organiser": "quien organiza la liga",
+  "This device is signed out.": "Sesión cerrada en este dispositivo.",
+  "That request’s closed.": "Se ha cerrado la solicitud.",
+  "Nobody answered.": "Nadie ha respondido.",
+  "It can’t open {0} any more. It may have been signed out from another device, or you may no longer be in the squad.": "Ya no puedes abrir {0} desde aquí. Quizá se haya cerrado la sesión desde otro dispositivo o ya no estés en el grupo.",
+  "Either {0} closed it or the invite was cancelled. If you think it’s a mistake, talk to {0}.": "Puede que {0} haya cerrado la solicitud o que se haya cancelado la invitación. Si crees que es un error, habla con {0}.",
+  "Requests last a day. Give {0} a shout, then ask again.": "Las solicitudes duran un día. Avisa a {0} y vuelve a pedir acceso.",
+  "Still signed in here": "Sigues dentro en estos grupos",
+  "Ask again": "Volver a pedir acceso",
+  "Open the invite again": "Abrir la invitación otra vez",
+  "Get back in": "Volver a entrar",
+  "Go to the front page": "Ir al inicio"
 }

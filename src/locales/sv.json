@@ -5300,5 +5300,17 @@
   "Yes, this is mine": "Ja, det är min",
   "That’s not me": "Det är inte jag",
   "No, stop": "Nej, avbryt",
-  "Open the new icon. If asked, paste your link and tap “Yes, this is mine”.": "Öppna den nya ikonen. Klistra in länken om du blir ombedd och tryck på ”Ja, det är min”."
+  "Open the new icon. If asked, paste your link and tap “Yes, this is mine”.": "Öppna den nya ikonen. Klistra in länken om du blir ombedd och tryck på ”Ja, det är min”.",
+  "your organiser": "din organisatör",
+  "This device is signed out.": "Du är utloggad på den här enheten.",
+  "That request’s closed.": "Förfrågan är stängd.",
+  "Nobody answered.": "Ingen svarade.",
+  "It can’t open {0} any more. It may have been signed out from another device, or you may no longer be in the squad.": "Du kan inte öppna {0} här längre. Du kan ha loggats ut från en annan enhet eller så är du inte längre med i gruppen.",
+  "Either {0} closed it or the invite was cancelled. If you think it’s a mistake, talk to {0}.": "Antingen stängde {0} förfrågan eller så drogs inbjudan tillbaka. Prata med {0} om du tror att det blivit fel.",
+  "Requests last a day. Give {0} a shout, then ask again.": "Förfrågningar gäller i ett dygn. Hör av dig till {0} och fråga igen.",
+  "Still signed in here": "Här är du fortfarande inloggad",
+  "Ask again": "Fråga igen",
+  "Open the invite again": "Öppna inbjudan igen",
+  "Get back in": "Logga in igen",
+  "Go to the front page": "Till startsidan"
 }

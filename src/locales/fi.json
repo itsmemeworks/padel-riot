@@ -5300,5 +5300,17 @@
   "Yes, this is mine": "Kyllä, tämä on minun",
   "That’s not me": "En ole minä",
   "No, stop": "Ei, peruuta",
-  "Open the new icon. If asked, paste your link and tap “Yes, this is mine”.": "Avaa uusi kuvake. Liitä linkki tarvittaessa ja napauta ”Kyllä, tämä on minun”."
+  "Open the new icon. If asked, paste your link and tap “Yes, this is mine”.": "Avaa uusi kuvake. Liitä linkki tarvittaessa ja napauta ”Kyllä, tämä on minun”.",
+  "your organiser": "järjestäjä",
+  "This device is signed out.": "Tältä laitteelta on kirjauduttu ulos.",
+  "That request’s closed.": "Pyyntö on suljettu.",
+  "Nobody answered.": "Kukaan ei vastannut.",
+  "It can’t open {0} any more. It may have been signed out from another device, or you may no longer be in the squad.": "Et voi enää avata ryhmää {0} tällä laitteella. Istunto on ehkä suljettu toiselta laitteelta tai et ole enää ryhmässä.",
+  "Either {0} closed it or the invite was cancelled. If you think it’s a mistake, talk to {0}.": "Joko {0} sulki pyynnön tai kutsu peruttiin. Jos epäilet virhettä, ota yhteyttä. Yhteyshenkilö on {0}.",
+  "Requests last a day. Give {0} a shout, then ask again.": "Pyyntö on voimassa vuorokauden. Kerro asiasta ja yritä uudelleen. Yhteyshenkilö on {0}.",
+  "Still signed in here": "Olet yhä kirjautuneena näihin",
+  "Ask again": "Pyydä uudelleen",
+  "Open the invite again": "Avaa kutsu uudelleen",
+  "Get back in": "Kirjaudu takaisin",
+  "Go to the front page": "Etusivulle"
 }

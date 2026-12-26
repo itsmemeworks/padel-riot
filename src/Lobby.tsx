@@ -451,6 +451,9 @@ function Launcher({ route }: { route: string }) {
 function Live({ id, path }: { id: string; path: string }) {
   const [returning] = useState(path === 'rejoin')
   const queued = useRef(false)
+  const requestInfo = useRef<Pick<NonNullable<Reply['waiting']>, 'organiser' | 'until'> | undefined>(
+    undefined,
+  )
   const [board, setBoard] = useState<Board>(),
     [waiting, setWait] = useState<Reply['waiting']>(),
     [bad, denied] = useState<EndedAccess>()
@@ -507,13 +510,18 @@ function Live({ id, path }: { id: string; path: string }) {
     (reason: EndedAccess['reason'] = 'ended') => {
       blocked.current = true
       const name = ref.current?.group.name
+      const pending = requestInfo.current
+      if (reason === 'ended' && pending) reason = pending.until <= Date.now() ? 'elapsed' : 'closed'
+      requestInfo.current = undefined
       ref.current = undefined
       forgetSchedule(id)
       setBoard(undefined)
       setWait(undefined)
       setRecovery(undefined)
       denied((previous) =>
-        previous && reason === 'ended' ? previous : { reason, name: name ?? previous?.name },
+        previous && reason === 'ended'
+          ? previous
+          : { reason, name: name ?? previous?.name, organiser: pending?.organiser },
       )
     },
     [id],
@@ -568,10 +576,12 @@ function Live({ id, path }: { id: string; path: string }) {
         ref.current = r.board
         saveSchedule(r.board)
         setBoard(r.board)
+        requestInfo.current = undefined
         setWait(undefined)
       } else if (!ref.current && r.waiting) {
         forgetSchedule(id)
         queued.current = true
+        requestInfo.current = { until: r.waiting.until, organiser: r.waiting.organiser }
         setWait(r.waiting)
       }
     },

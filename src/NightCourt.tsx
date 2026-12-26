@@ -131,7 +131,9 @@ export function NightCourt({
   const projectLabels = (detail: boolean) =>
     courtLabels(
       space.width,
-      height,
+      // A single returning player stands just outside the glass. Keep the
+      // name under their coin at small screen sizes as well.
+      layout === 'outside' ? height + 36 * space.zoom : height,
       targets,
       text,
       (word, size) => {
