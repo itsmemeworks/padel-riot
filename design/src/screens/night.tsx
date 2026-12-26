@@ -5821,7 +5821,11 @@ export default {
         { screen: 'match', state: 'playing', does: 'Maya presses Someone can’t play.' },
         { screen: 'match/swap', state: 'form', does: 'Zoe, hurt, ask Liv.' },
         { screen: 'match/swap', state: 'asked', does: 'Liv says yes from the bench.' },
-        { screen: 'match/swap', state: 'done', does: 'Liv takes Zoe’s spot. The other players keep their places and score calls are cleared.' },
+        {
+          screen: 'match/swap',
+          state: 'done',
+          does: 'Liv takes Zoe’s spot. The other players keep their places and score calls are cleared.',
+        },
       ],
       edges: [
         {
