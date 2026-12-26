@@ -1,208 +1,346 @@
-import { StatCard } from './StatCard'
+import { useRef, useState } from 'react'
+import { ArrowLeft, Ellipsis, Pencil, Share2, Shield, ImagePlus, ChevronRight } from 'lucide-react'
 import { MemberSafety } from './Safety'
-import { comparison } from '../shared/match-story.js'
-import { AdminMark } from './PlayerLink'
-import { locale, tr, phrase } from './language'
-import { useState } from 'react'
-import { Award } from 'lucide-react'
-import { upcoming, startLabel, name, player, pretty, type Game } from './display.js'
-import { type Stats as Line, targets } from '../shared/stats.js'
-import { PlayerBreakdown } from './Season'
-import { Result } from './Home'
+import { tr } from './language'
+import { name, player, type Player } from './display'
 import { IntroPhoto } from './Photo'
 import { useClub } from './context'
-import { Avatar, FormDots, Meter, counted } from './ui.js'
-import { Trend } from './StatsCharts'
-function PersonalResults({ matches }: { matches: Game[] }) {
-  const [count, more] = useState(12)
+import { Avatar, Ball, Tabs } from './ui'
+import { useWidth } from './useWidth'
+import { GameRows, HeaderTools, PageName, PopChoice, useBook, type Choice } from './StatsDesk'
+import { type Answer, StatProof } from './StatProof'
+import { type Stats, record } from '../shared/stats'
+import {
+  SeasonCard,
+  Turnout,
+  Finishes,
+  Duel,
+  People,
+  NextMatch,
+  Recent,
+  whoColour,
+} from './PlayerFigures'
+import { Medal, useHonours } from './ClubMedal'
+import { dec, rate } from './RaceTrack'
+import './player-page.css'
+
+function MedalShelf({ id, fresh }: { id: string; fresh: boolean }) {
+  const { me, go, g } = useClub()
+  const { badges, owners } = useHonours(id)
+  const got = badges.filter((q) => q.earned).sort((a, b) => (b.day ?? '').localeCompare(a.day ?? ''))
+  const chasing = badges.filter((q) => !q.earned).sort((a, b) => b.fraction - a.fraction)
+  const first = fresh
+    ? ['played-1', 'won-1', 'played-10'].map((k) => badges.find((q) => q.key === k)!)
+    : [...got.slice(0, 3), ...chasing, ...got.slice(3)].slice(0, 6)
+  const to = 'achievements/' + id
   return (
-    <>
-      {matches
-        .slice(-count)
-        .reverse()
-        .map((m) => (
-          <Result m={m} key={m.id} />
+    <section className="night-panel q-col personal-badges">
+      <b>{fresh ? tr('First ones up') : tr('{0} of {1} badges', got.length, badges.length)}</b>
+      <div className={fresh ? 'player-steps' : 'medal-row'}>
+        {first.map((b) => (
+          <button
+            key={b.key}
+            type="button"
+            aria-label={tr(b.title)}
+            title={tr(b.title)}
+            onClick={() => go(to + '/' + b.art)}
+          >
+            <Medal goal={b} holders={owners[b.art].length} size={fresh ? 40 : 58} />
+            {fresh && (
+              <span>
+                <b>{tr(b.title)}</b>
+                <small>{tr(b.desc, b.target)}</small>
+              </span>
+            )}
+          </button>
         ))}
-      {count < matches.length && (
-        <button className="btn soft older-results" onClick={() => more((n) => n + 12)}>
-          {phrase('Show older results · {0} left', matches.length - count)}
-        </button>
-      )}
-    </>
+      </div>
+      <button type="button" className="btn soft" onClick={() => go(to)}>
+        {id === me ? tr('See your whole wall') : tr('See {0}’s whole wall', name(g, id))}
+      </button>
+    </section>
   )
 }
-export function PlayerPage({
-  id,
-  entry: r,
-  games,
-  period,
-}: {
-  id: string
-  entry: Line
-  games: Game[]
-  period: string
-}) {
-  const { g, now, go, admin, me, demo } = useClub()
-  const person = player(g, id)
-  const sample = comparison(r)
-  const next = upcoming(g)
-    .filter((m) => m.starts > now && m.answers[id] === true)
-    .slice(0, 3)
-  const goals = targets(g, id, now)
+function Others({ p }: { p: Player }) {
+  const { g, me, go } = useClub(),
+    { rows, members } = useBook()
+  const list = rows.filter((v) => !player(g, v.id)?.retired || v.total)
   return (
-    <div className="split">
-      <section className="card stack">
-        <div className="player-title">
-          <Avatar p={player(g, id)} size={76} />
-          <div>
-            <h2>
-              {person?.name ?? name(g, id)}
-              {person?.courtName && person.courtName !== person.name && (
-                <small> · {person.courtName}</small>
-              )}
-              <AdminMark id={id} />
-            </h2>
-            <p>
-              {id === g.owner
-                ? tr('Organiser') + (person?.alias ? ' · ' + person.alias : '')
-                : person?.alias || tr('Squad member')}
-            </p>
-          </div>
-        </div>
-        {person && <MemberSafety person={person} />}
-        {person &&
-          admin &&
-          me !== id &&
-          !demo &&
-          !person.retired &&
-          !person.chosePhoto &&
-          !person.photo &&
-          g.settings.photos && (
-            <details className="starter">
-              <summary>{tr('Starter photo')}</summary>
-              <IntroPhoto p={person} />
-            </details>
-          )}
-        {me === id && (
-          <button className="plain" onClick={() => go('settings')}>
-            {tr('Edit profile')}
+    <div role="group" aria-label={tr('Pick somebody')} className="night-panel player-choose">
+      {list.map((r, i) => {
+        const q = members.find((t) => t.id === r.id)!
+        return (
+          <button
+            type="button"
+            aria-pressed={p.id === q.id}
+            style={whoColour(q)}
+            key={r.id}
+            onClick={() => {
+              if (p.id !== q.id) go('player/' + q.id)
+            }}
+          >
+            <small>{r.total >= 5 ? i + 1 : '–'}</small>
+            <Avatar p={q} size={31} decorative />
+            <span>{q.id === me ? tr('You') : name(g, q.id)}</span>
+            {!!r.total && <b>{r.rate}%</b>}
           </button>
-        )}
-        <div className="metrics">
-          {[
-            [r.total, tr('Played')],
-            [r.wins, tr('Won')],
-            [r.losses, tr('Lost')],
-            [r.rate + '%', tr('Win rate')],
-          ].map(([v, k]) => (
-            <div key={k}>
-              <strong>{v}</strong>
-              <small>{k}</small>
-            </div>
-          ))}
-        </div>
-        {sample.provisional && <small>{tr('Provisional · Fewer than 5 matches')}</small>}
-        {r.total > 10 && (
-          <div className="rate-duel">
-            <div>
-              <span>{tr('Last 10')}</span>
-              <Meter value={sample.recent / 100} />
-              <b>{sample.recent}%</b>
-            </div>
-            <div>
-              <span>{counted(r.total, 'match', 'matches')}</span>
-              <Meter value={r.rate / 100} />
-              <b>{r.rate}%</b>
-            </div>
-          </div>
-        )}
-        <div className="side-by">
-          <b>{tr('Recent form')}</b>
-          <FormDots values={r.form} />
-        </div>
-        <div className="side-by">
-          <b>{tr('Sets')}</b>
-          <span>
-            {r.setsFor}–{r.setsAgainst}
-          </span>
-        </div>
-        <div className="side-by">
-          <b>{tr('Games')}</b>
-          <span>
-            {r.gamesFor}–{r.gamesAgainst}
-          </span>
-        </div>
-        <div className="side-by">
-          <b>{tr('Best streak')}</b>
-          <span>{counted(r.peak, 'win')}</span>
-        </div>
-        <div className="side-by">
-          <b>{tr('Comebacks')}</b>
-          <span>{r.comebacks}</span>
-        </div>
-        <div className="side-by">
-          <b>{tr('Hours booked')}</b>
-          <span>{(Math.round(r.minutes / 6) / 10).toLocaleString(locale())}</span>
-        </div>
-        <button className="btn soft" onClick={() => go('achievements/' + id)}>
-          <Award />
-          {phrase('{0} / {1} badges', goals.filter((t) => t.earned).length, goals.length)}
-        </button>
-        <StatCard
-          ids={[id]}
-          subject={tr('Player stats')}
-          figure={tr('{0}% win rate', r.rate)}
-          detail={
-            counted(r.total, 'match', 'matches') + ' · ' + tr('Best {0}W · Worst {1}L', r.peak, r.worst)
-          }
-          text={tr(
-            '{0}\n{1} · {2} from {3}\n{4}% win rate · Best streak of {5}',
-            g.name,
-            name(g, id),
-            counted(r.wins, 'win'),
-            counted(r.total, 'match', 'matches'),
-            r.rate,
-            counted(r.peak, 'win'),
-          )}
-        />
-        {r.total > 1 && (
-          <div className="profile-trend">
-            <h2>{tr('Win rate')}</h2>
-            <Trend key={id} entry={r} profile />
-          </div>
-        )}
-      </section>
-      <section className="card">
-        {!!next.length && (
-          <div className="profile-upcoming">
-            <h2>{tr('Next match')}</h2>
-            {next.map((m) => (
-              <button className="touch" key={m.id} onClick={() => go('match/' + m.id)}>
-                <div>
-                  <b>
-                    {pretty(m.day)} · {startLabel(m)}
-                  </b>
-                  <small>{m.venue}</small>
-                </div>
-                <span className="flag">
-                  {m.slots.includes(id)
-                    ? tr('Playing')
-                    : m.waiting.includes(id)
-                      ? tr('Reserve {0}', m.waiting.indexOf(id) + 1)
-                      : tr('Available')}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
-        {games.length > 0 && <PlayerBreakdown games={games} who={id} period={period} />}
-        <h2>{tr('Results')}</h2>
-        {r.total ? (
-          <PersonalResults key={id + '-' + r.total} matches={r.played} />
-        ) : (
-          <p>{tr('No matches in this period.')}</p>
-        )}
-      </section>
+        )
+      })}
     </div>
+  )
+}
+function PersonalFooter({ p, on }: { p: Player; on?: 'safety' | 'photo' }) {
+  const { g, admin, me, go, demo } = useClub()
+  const startup =
+    admin && !demo && p.id !== me && !p.retired && !p.chosePhoto && !p.photo && g.settings.photos
+  return (
+    <div className="personal-actions">
+      {p.id === me ? (
+        <button type="button" className="q-text" onClick={() => go('settings')}>
+          {tr('Edit your photo, name and phrases')}
+        </button>
+      ) : (
+        !p.retired && (
+          <div
+            className="night-panel"
+            ref={(node) => {
+              if (on === 'safety' && node) {
+                const details = node.querySelector('details')
+                if (details) details.open = true
+              }
+            }}
+          >
+            <MemberSafety person={p} />
+          </div>
+        )
+      )}
+      {startup && (
+        <details className="starter night-panel" open={on === 'photo' || undefined}>
+          <summary>{tr('Starter photo')}</summary>
+          <IntroPhoto p={p} />
+        </details>
+      )}
+    </div>
+  )
+}
+function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
+  const { g, me, go, admin, back, demo } = useClub(),
+    { label, rows, select, period } = useBook()
+  const id = p.id,
+    you = me === id,
+    code = name(g, id)
+  const [share, setShare] = useState(false)
+  const [tool, request] = useState<'safety' | 'photo'>()
+  const safety = useRef<HTMLDivElement>(null)
+  const [tab, pick] = useState('form')
+  const phone = !useWidth(768)
+  const open = (task: 'safety' | 'photo') => {
+    request(task)
+    requestAnimationFrame(() => {
+      const details = safety.current?.querySelector<HTMLDetailsElement>(
+        task === 'safety' ? '.member-safety' : '.starter',
+      )
+      if (details) {
+        details.open = true
+        details.querySelector('summary')?.focus({ preventScroll: true })
+        details.scrollIntoView({ block: 'center' })
+      }
+    })
+  }
+  const answer: Answer = {
+    kind: 'player',
+    group: [id],
+    title: (f) => f(id),
+    words: (f) => (r.total ? tr('{0} · {1} wins from {2}', f(id), r.wins, r.total) : f(id)),
+    ...(r.total
+      ? {
+          fact: tr('{0}% win rate', dec(rate(r.wins, r.total))),
+          entries: [
+            {
+              id,
+              value: r.wins + '–' + r.losses,
+              detail: tr('Best {0}W · Worst {1}L', r.peak, r.worst),
+              ratio: r.wins / r.total,
+            },
+          ],
+        }
+      : {}),
+  }
+  const opts: Choice[] = [
+    {
+      key: 'share',
+      title: you ? tr('Share your card') : tr('Share {0}’s card', code),
+      icon: Share2,
+      run: () => setShare(true),
+    },
+  ]
+  if (you)
+    opts.push({ key: 'edit', title: tr('Edit your card'), icon: Pencil, run: () => go('settings') })
+  else if (!p.retired) {
+    opts.push({ key: 'safety', title: tr('Block or report'), icon: Shield, run: () => open('safety') })
+    if (admin && !demo && !p.chosePhoto && !p.photo && g.settings.photos)
+      opts.push({ key: 'photo', title: tr('Starter photo'), icon: ImagePlus, run: () => open('photo') })
+  }
+  const card = <SeasonCard p={p} r={r} rank={rows.findIndex((q) => q.id === id) + 1} />
+  const foot = (
+    <div ref={safety}>
+      <PersonalFooter p={p} on={tool} />
+    </div>
+  )
+  const fallback = fresh ? (
+    <section className="night-panel player-blank q-col">
+      <h2 className="night-number">{tr('No history. No excuses.')}</h2>
+      <p>
+        {tr(
+          'Form, partners and badges start with the first agreed result, and a league place after five.',
+        )}
+      </p>
+      {!p.retired && (
+        <button type="button" className="btn primary" onClick={() => go('find')}>
+          {you ? tr('Find a time') : tr('Find a night for {0}', code)}
+          <ChevronRight size={18} />
+        </button>
+      )}
+    </section>
+  ) : (
+    <div className="night-panel q-col">
+      <div className="q-line">
+        <Ball size={44} />
+        <div>
+          <b>{label}</b>
+          <p>{tr('No agreed results in this period.')}</p>
+        </div>
+      </div>
+      <button className="btn primary" type="button" onClick={() => select('all')}>
+        {tr('Show all time')}
+      </button>
+    </div>
+  )
+  const mine = r.total > 0
+  const duel = !you && mine && <Duel id={id} />
+  const shelf = <MedalShelf id={id} fresh={fresh} />
+  const lately = (
+    <section className="night-panel q-col">
+      <b>{tr('Lately')}</b>
+      <GameRows who={id} games={[...r.played].reverse()} first={4} />
+    </section>
+  )
+  const figures = mine && <Recent r={r} />
+  const plans = mine && <NextMatch r={r} />
+  const scores = <Finishes r={r} />
+  return (
+    <div className="player-page q-col" style={whoColour(p)}>
+      <PageName>
+        <button type="button" className="q-return" onClick={back}>
+          <ArrowLeft size={20} />
+          {phone ? (you ? tr('You') : code) : tr('Players')}
+        </button>
+      </PageName>
+      <HeaderTools>
+        <button className="q-tool" type="button" aria-label={tr('Share')} onClick={() => setShare(true)}>
+          <Share2 size={18} />
+        </button>
+        <PopChoice trigger={<Ellipsis size={18} />} options={opts} label={tr('More')} edge />
+      </HeaderTools>
+      {share && <StatProof close={() => setShare(false)} answer={answer} scope={label} />}
+      {phone ? (
+        <>
+          {card}
+          {duel}
+          {!mine ? (
+            <>
+              {fallback}
+              {fresh && shelf}
+            </>
+          ) : (
+            <>
+              <div className="player-sections">
+                <Tabs
+                  label={tr('Show')}
+                  value={tab}
+                  onChange={pick}
+                  options={[
+                    ['form', tr('Form')],
+                    ['people', tr('People')],
+                    ['scores', tr('Scores')],
+                    ['badges', tr('Badges')],
+                  ]}
+                />
+              </div>
+              <div key={period + '-' + tab} className="q-col">
+                {tab === 'form' ? (
+                  <>
+                    {figures}
+                    {plans}
+                    <Turnout r={r} />
+                    {lately}
+                  </>
+                ) : tab === 'scores' ? (
+                  scores
+                ) : tab === 'badges' ? (
+                  shelf
+                ) : (
+                  <People id={id} />
+                )}
+              </div>
+            </>
+          )}
+          {foot}
+        </>
+      ) : (
+        <>
+          <div className="player-data">
+            <Others p={p} />
+            <div className="q-col profile-left">
+              {card}
+              {duel}
+              {figures}
+              {plans}
+              {!mine && (
+                <>
+                  {fallback}
+                  {foot}
+                </>
+              )}
+            </div>
+            <div className="q-col profile-right">
+              {mine && (
+                <>
+                  <People id={id} />
+                  <Turnout r={r} />
+                </>
+              )}
+              {(mine || fresh) && shelf}
+            </div>
+          </div>
+          {mine && (
+            <div className="q-split evidence-grid" key={period}>
+              <section className="q-col">
+                <b>{you ? tr('How you finish') : tr('How they finish')}</b>
+                {scores}
+              </section>
+              <div className="q-col">
+                {lately}
+                {foot}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+export function PlayerPage({ id }: { id: string }) {
+  const { g, games } = useClub(),
+    book = useBook()
+  const p = player(g, id)
+  if (!p) return null
+  return (
+    <CardBody
+      key={id}
+      p={p}
+      r={book.rows.find((r) => r.id === id) ?? record(book.games, id)}
+      fresh={!games.some((m) => m.slots.includes(id))}
+    />
   )
 }
