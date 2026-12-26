@@ -134,7 +134,10 @@ it('only the organiser shares a nudge and the message follows outstanding replie
     await expect(page.getByRole('dialog', { name: 'Give them a nudge' })).toContainText('Ab, Ad')
     expect(await page.evaluate(() => Reflect.get(window, 'lastNudge'))).toBeUndefined()
     const address = page.locator('.nudge-copy small')
-    await expect(address).toContainText('#s/' + group + '/match/' + game)
+    // The public domain is useful confirmation. Only the delivered text needs the private match path.
+    await expect(address).toContainText(new URL(page.url()).host)
+    await expect(address).not.toContainText(group)
+    await expect(address).not.toContainText(game)
     expect(await address.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
     await expect(button('Copy the message')).toBeVisible()
     await button('Choose where to send it').click()

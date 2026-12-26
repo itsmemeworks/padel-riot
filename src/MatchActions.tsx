@@ -93,7 +93,7 @@ export function Nudge({ m, vacancy = false }: { m: Game; vacancy?: boolean }) {
           <div className="nudge-copy">
             <b>{line}</b>
             <span>{when}</span>
-            {url && <small>{url}</small>}
+            {url && <small>{location.host}/…</small>}
           </div>
           {url && (
             <p>
