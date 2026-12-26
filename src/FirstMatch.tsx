@@ -21,7 +21,7 @@ import { Avatar } from './ui'
 import { firstNight, practiceRace } from './first-night'
 import { Scene, Row, Road, fourFor, PencilCourt, InviteAction, Chores } from './FirstHome'
 import { AdminMark, PlayerLink } from './PlayerLink'
-import { ClubMedal, useHonours } from './ClubMedal'
+import { ClubMedal, FirstMedal, useHonours } from './ClubMedal'
 import { BallRain } from './PlayAlong'
 import { slotTitle } from './FindGame'
 import './first-tabs.css'
@@ -483,7 +483,12 @@ export function FirstStats() {
 }
 export function FirstBadges() {
   const { me, go, back } = useClub()
-  const items = ['First serve', 'Off the mark', 'Never say die', 'Daylight robbery']
+  const items = [
+    ['First serve', tr('Play your first match')],
+    ['Off the mark', tr('Win one')],
+    ['Never say die', tr('Win from a set down')],
+    ['Daylight robbery', tr('Win with fewer games than they got')],
+  ]
   return (
     <Scene
       header={
@@ -498,7 +503,7 @@ export function FirstBadges() {
       )}
       picture={
         <div className="first-badges">
-          {items.map((title, i) => {
+          {items.map(([title, caption], i) => {
             const index = catalogue.findIndex((x) => x[4] === title)
             return (
               <button
@@ -506,16 +511,17 @@ export function FirstBadges() {
                 className={i ? 'pencilled' : 'night-panel'}
                 onClick={() => go('achievements/' + me + '/' + index)}
               >
-                <ClubMedal size={54} index={index} progress={0} />
+                <FirstMedal pick={i} />
                 <b>{tr(title)}</b>
-                <small>{tr(catalogue[index][5], 1)}</small>
+                <small>{caption}</small>
               </button>
             )
           })}
         </div>
       }
       actions={
-        <button className="btn primary" onClick={() => go('matches')}>
+        <button className="btn primary" onClick={() => go('find')}>
+          <CalendarSearch aria-hidden />
           {tr('Get that first one')}
         </button>
       }

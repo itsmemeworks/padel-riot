@@ -106,17 +106,28 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.app .first-badges button > svg {
-  width: min(100%, var(--pr-space-8));
+.app .first-medal {
+  display: grid;
+  place-items: center;
+  width: min(100%, 4.5rem);
+  aspect-ratio: 1;
+  color: var(--pr-c-night);
+}
+.app .first-medal svg {
+  grid-area: 1 / 1;
+  width: 40%;
   height: auto;
+}
+.app .first-medal .first-rim {
+  width: 100%;
 }
 .app .first-badges .pencilled {
   background: transparent;
   color: inherit;
 }
-.app .first-badges .pencilled svg {
+.app .first-badges .pencilled .first-medal {
   filter: grayscale(1);
-  opacity: 0.72;
+  opacity: 0.58;
 }
 .first-result {
   border: none;

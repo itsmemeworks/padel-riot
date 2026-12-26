@@ -264,3 +264,21 @@ it('once a new player has replied the court shows numbers rather than asking aga
     await expect(page.getByRole('heading', { name: 'Can you play?' })).toHaveCount(0)
   })
 })
+
+it('first badges previews four goals and sends either player straight to a date poll', async ({
+  page,
+}) => {
+  await fresh(page, 2, async (_, open) => {
+    for (const player of [0, 1]) {
+      await open('/achievements', player)
+      const cards = page.locator('.first-badges')
+      await expect(cards.getByRole('button')).toHaveCount(4)
+      await expect(cards).toContainText('Win one')
+      await expect(cards).toContainText('Win with fewer games than they got')
+      await expect(cards.locator('.first-medal')).toHaveCount(4)
+      await page.getByRole('button', { name: 'Get that first one' }).click()
+      await expect(page).toHaveURL(/\/find$/)
+      await expect(page.locator('main')).toContainText('Find')
+    }
+  })
+})

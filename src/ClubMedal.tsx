@@ -1,4 +1,5 @@
 import {
+  HeartPulse,
   type LucideIcon,
   Activity,
   Armchair,
@@ -267,5 +268,27 @@ export function Medal({
       size={size}
       pips={pips}
     />
+  )
+}
+
+/** A preview is separate from the earned and progress marks in the real gallery. */
+export function FirstMedal({ pick }: { pick: number }) {
+  const Mark = [Zap, Trophy, HeartPulse, Target][pick]
+  const edge = pick % 2 ? plates.Rivalries : plates.Predictions
+  return (
+    <span className="first-medal" aria-hidden="true">
+      <svg viewBox="0 0 100 100" className="first-rim">
+        <path d={edge} fill="currentColor" />
+        <path d={edge} transform="translate(5.5 5.5) scale(.89)" fill="var(--pr-c-lime)" />
+        <path
+          d={edge}
+          transform="translate(12 12) scale(.76)"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          fill="none"
+        />
+      </svg>
+      <Mark strokeWidth={2.4} />
+    </span>
   )
 }
