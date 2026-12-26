@@ -12,6 +12,7 @@ import { type Answer, StatProof } from './StatProof'
 import { type Stats, record } from '../shared/stats'
 import {
   SeasonCard,
+  place,
   Turnout,
   Finishes,
   Duel,
@@ -147,6 +148,7 @@ function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
       }
     })
   }
+  const rank = rows.findIndex((q) => q.id === id) + 1
   const answer: Answer = {
     kind: 'player',
     group: [id],
@@ -154,7 +156,18 @@ function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
     words: (f) => (r.total ? tr('{0} · {1} wins from {2}', f(id), r.wins, r.total) : f(id)),
     ...(r.total
       ? {
-          fact: tr('{0}% win rate', dec(rate(r.wins, r.total))),
+          focus: {
+            type: 'player' as const,
+            numbers: [
+              [r.total < 5 ? '–' : place(rank), r.total < 5 ? tr('needs five') : tr('in the league')],
+              [dec(rate(r.wins, r.total)) + '%', tr('won')],
+              r.streak > 0
+                ? [String(r.streak), tr('in a row')]
+                : r.peak
+                  ? [String(r.peak), tr('Best run')]
+                  : [r.wins + '–' + r.losses, tr('won and lost')],
+            ] as [string, string][],
+          },
           entries: [
             {
               id,
@@ -181,7 +194,7 @@ function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
     if (admin && !demo && !p.chosePhoto && !p.photo && g.settings.photos)
       opts.push({ key: 'photo', title: tr('Starter photo'), icon: ImagePlus, run: () => open('photo') })
   }
-  const card = <SeasonCard p={p} r={r} rank={rows.findIndex((q) => q.id === id) + 1} />
+  const card = <SeasonCard p={p} r={r} rank={rank} />
   const foot = (
     <div ref={safety}>
       <PersonalFooter p={p} on={tool} />

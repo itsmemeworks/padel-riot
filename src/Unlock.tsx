@@ -201,7 +201,7 @@ function Moment({ batch, close }: { batch: Badge[]; close: () => void }) {
       </div>
       {sharing && (
         <StatProof
-          answer={badgeAnswer(me, first)}
+          answer={badgeAnswer(me, first, owners[first.art].length)}
           scope={pretty(first.day!)}
           close={() => share(false)}
         />

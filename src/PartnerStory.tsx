@@ -308,7 +308,8 @@ function pairProof(a: string, b: string, r: Line): Answer | undefined {
         words: (who) =>
           pairing(who(a), who(b), r) + ' ' + tr('{0} wins from {1} on the same side.', r.wins, r.total),
         group: [a, b],
-        fact: r.wins + '–' + r.losses,
+        focus: { type: 'pair', scores: [r.wins, r.losses] },
+        fact: tr('{0} wins from {1} on the same side.', r.wins, r.total),
       }
     : undefined
 }
@@ -522,7 +523,8 @@ export function Carriers() {
           words: (who) =>
             verdict(top, who) + '. ' + tr('{0}% without, {1}% with', lift.rate, top.pair.rate),
           group: [lift.id, leader],
-          fact: lift.rate + '% → ' + top.pair.rate + '%',
+          focus: { type: 'carry', scores: [lift.rate, top.pair.rate] },
+          fact: tr('{0}% without, {1}% with', lift.rate, top.pair.rate),
         }
       : undefined
   return (

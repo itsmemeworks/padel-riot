@@ -463,7 +463,8 @@ export function Rivals() {
         title: (f) => verdict(a, b, r, '', f),
         words: (f) => verdict(a, b, r, '', f) + ' ' + r.wins + '–' + r.losses,
         group: [a, b],
-        fact: r.wins + '–' + r.losses,
+        focus: { type: 'rivals', scores: [r.wins, r.losses] },
+        fact: tr('{0} matches', r.total),
       }
     : undefined
   return (

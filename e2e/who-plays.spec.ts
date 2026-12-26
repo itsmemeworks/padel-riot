@@ -16,12 +16,21 @@ test('opponents read across the row, arrows skip the diagonal and a meeting rewi
   if (page.viewportSize()!.width < 700)
     await page.getByRole('button', { name: 'Everybody', exact: true }).click()
   const grid = page.getByRole('group', { name: 'Win rate of the row against the column' })
+  const homeCell = grid.locator('[data-cell="0/1"]')
+  await expect(homeCell).toBeVisible()
   for (const [a, b] of [
     [0, 1],
     [1, 0],
     [5, 7],
     [2, 3],
   ]) {
+    // The 44px grid paginates by column on small screens. Exercise both arrows.
+    const pager = page.locator('.matrix-wrap')
+    if (!(await grid.locator('[data-cell="' + a + '/' + b + '"]').count())) {
+      const at = await grid.locator('[data-cell]').first().getAttribute('data-cell')
+      const dir = Number(at!.split('/')[1]) < b ? 'Next' : 'Previous'
+      await pager.getByRole('button', { name: dir, exact: true }).click()
+    }
     const row = rows(a, b)
     const button = grid.getByRole('button', {
       name: players[a] + ' against ' + players[b] + ': ' + row.rate + '% from ' + row.total,
@@ -29,7 +38,9 @@ test('opponents read across the row, arrows skip the diagonal and a meeting rewi
     })
     await expect(button).toBeVisible()
   }
-  const one = grid.locator('[data-cell="0/1"]')
+  if (!(await homeCell.isVisible()))
+    await page.locator('.matrix-wrap').getByRole('button', { name: 'Previous' }).click()
+  const one = homeCell
   await one.focus()
   await one.press('ArrowDown')
   await expect(grid.locator('[data-cell="2/1"]')).toBeFocused()

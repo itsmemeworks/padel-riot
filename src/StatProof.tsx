@@ -1,4 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { focusArt, type Focus } from './print-focus'
+import { ClubMedal } from './ClubMedal'
+import { useRef, useState, type ReactNode } from 'react'
 import { Copy, Download, Share2 } from 'lucide-react'
 import { tr, locale } from './language'
 import { useClub } from './context'
@@ -11,6 +13,7 @@ import { useArt } from './useCardArt'
 import { face, type Face, png, portraits, section } from './cards'
 import { big, fit, grain, lines, load } from './draw-proof'
 import { sitePrefix } from './edition'
+import './print-focus.css'
 
 type Who = (id: string) => string
 type Words = string | ((person: Who) => string)
@@ -29,6 +32,7 @@ export type Answer = {
     | 'wrapped'
   title: Words
   words: Words
+  focus?: Focus
   fact?: string
   group?: string[]
   entries?: { id: string; partner?: string; value: string; ratio?: number; detail?: string }[]
@@ -78,10 +82,17 @@ export function printable(
   const words = names ? word(a.words) : tr('A padel club, in numbers.')
   const stamp = [scope, note].filter(Boolean).join(' · ')
   const caption = names ? line : ''
-  const text = [words, caption, stamp].filter(Boolean).join('\n')
+  const saying =
+    names && a.kind === 'player' && a.group?.length
+      ? player(g, a.group[0])?.alias || player(g, a.group[0])?.phrases?.[0]
+      : undefined
+  const numbers = a.focus?.type === 'player' ? a.focus.numbers.map((pair) => pair.join(' ')) : []
+  const text = [words, ...numbers, caption, stamp].filter(Boolean).join('\n')
   const alt = [
     title,
     a.fact,
+    ...numbers,
+    saying,
     ...group.map((x) => x.name),
     ...entries.map((r) =>
       [r.person.name, r.partner?.name, r.value, r.detail].filter(Boolean).join(' · '),
@@ -93,6 +104,8 @@ export function printable(
     .join('\n')
   return {
     kind: a.kind,
+    focus: a.focus,
+    saying,
     title,
     group,
     entries,
@@ -105,7 +118,7 @@ export function printable(
   }
 }
 type Picture = ReturnType<typeof printable>
-async function paintAnswer(d: Picture, skin: Skin) {
+async function paintAnswer(d: Picture, skin: Skin, source: HTMLElement | null) {
   const palette = {
     electric: 'lilac',
     clay: 'sky-orange',
@@ -115,7 +128,12 @@ async function paintAnswer(d: Picture, skin: Skin) {
   }[d.palette ?? 'riot']
   const css = getComputedStyle(document.documentElement),
     token = (k: string) => css.getPropertyValue('--pr-c-' + k).trim()
-  const bg = skin === 'club' ? token(palette) : token(skin),
+  const bg =
+      skin === 'club'
+        ? d.kind === 'player' && d.group[0]
+          ? avatarTint(d.group[0].colour)
+          : token(palette)
+        : token(skin),
     ink = token(skin === 'night' ? 'chalk' : 'night')
   const all: Face[] = [
     ...d.group,
@@ -138,80 +156,82 @@ async function paintAnswer(d: Picture, skin: Skin) {
   p.fillRect(0, 0, 360, 450)
   for (let i = 0; i < 360; i += 220)
     for (let j = 0; j < 450; j += 220) p.drawImage(texture, i, j, 220, 220)
-  const multi = d.entries.length
-  lines(p, big(d.title), 19, 16, 322, multi > 8 ? 49 : 73, 44, ink, true)
-  let i = 0,
-    top = multi > 8 ? 74 : 96
-  if (d.group.length) {
-    const r = Math.min(48, 142 / d.group.length, multi ? 31 : 48)
-    d.group.forEach((person, j) => {
-      const spacing = 320 / d.group.length,
-        x = 20 + spacing * (j + 0.5)
-      p.save()
-      p.translate(x, top + r + 1)
-      p.scale(0.5, 0.5)
-      images[i++](p, 0, 0, r * 2, ink)
-      p.restore()
-      fit(p, person.name, x, top + 2 * r + 18, spacing - 4, 16, ink, 'center')
-    })
-    top += 2 * r + 42
-  }
-  if (d.fact) {
-    const height = multi ? 52 : 100
-    lines(p, big(d.fact), 20, top, 320, height, multi ? 42 : 78, ink, true)
-    top += height + 8
-  }
-  const step = Math.min(56, ((d.caption ? 379 : 402) - top) / Math.max(1, multi)),
-    radius = Math.min(step * 0.39, 20)
-  d.entries.forEach((row, j) => {
-    const y = top + (j + 0.5) * step,
-      colour = avatarTint(row.person.colour)
-    if (d.kind === 'table') {
-      const w = Math.min(248, Math.max(134, (248 * (row.ratio ?? 0)) / 0.78))
-      fit(p, String(j + 1), 24, y, 19, Math.min(step * 0.58, 18), ink, 'center', true)
-      section(p, 40, y - radius, w, 2 * radius, radius, colour)
-      fit(p, row.person.name, 49, y, w - radius * 2 - 11, Math.min(step * 0.48, 17), token('night'))
-      p.save()
-      p.translate(40 + w - radius, y)
-      p.scale(0.4, 0.4)
-      images[i++](p, 0, 0, radius * 2.5, ink)
-      p.restore()
-    } else {
-      let x = 20 + radius
-      const persons = row.partner ? [row.person, row.partner] : [row.person]
-      for (const _ of persons) {
+  if (!(await focusArt(p, d, images, ink, token, source))) {
+    const multi = d.entries.length
+    lines(p, big(d.title), 19, 16, 322, multi > 8 ? 49 : 73, 44, ink, true)
+    let i = 0,
+      top = multi > 8 ? 74 : 96
+    if (d.group.length) {
+      const r = Math.min(48, 142 / d.group.length, multi ? 31 : 48)
+      d.group.forEach((person, j) => {
+        const spacing = 320 / d.group.length,
+          x = 20 + spacing * (j + 0.5)
         p.save()
-        p.translate(x, y)
+        p.translate(x, top + r + 1)
+        p.scale(0.5, 0.5)
+        images[i++](p, 0, 0, r * 2, ink)
+        p.restore()
+        fit(p, person.name, x, top + 2 * r + 18, spacing - 4, 16, ink, 'center')
+      })
+      top += 2 * r + 42
+    }
+    if (d.fact) {
+      const height = multi ? 52 : 100
+      lines(p, big(d.fact), 20, top, 320, height, multi ? 42 : 78, ink, true)
+      top += height + 8
+    }
+    const step = Math.min(56, ((d.caption ? 379 : 402) - top) / Math.max(1, multi)),
+      radius = Math.min(step * 0.39, 20)
+    d.entries.forEach((row, j) => {
+      const y = top + (j + 0.5) * step,
+        colour = avatarTint(row.person.colour)
+      if (d.kind === 'table') {
+        const w = Math.min(248, Math.max(134, (248 * (row.ratio ?? 0)) / 0.78))
+        fit(p, String(j + 1), 24, y, 19, Math.min(step * 0.58, 18), ink, 'center', true)
+        section(p, 40, y - radius, w, 2 * radius, radius, colour)
+        fit(p, row.person.name, 49, y, w - radius * 2 - 11, Math.min(step * 0.48, 17), token('night'))
+        p.save()
+        p.translate(40 + w - radius, y)
         p.scale(0.4, 0.4)
         images[i++](p, 0, 0, radius * 2.5, ink)
         p.restore()
-        x += radius * 1.62
+      } else {
+        let x = 20 + radius
+        const persons = row.partner ? [row.person, row.partner] : [row.person]
+        for (const _ of persons) {
+          p.save()
+          p.translate(x, y)
+          p.scale(0.4, 0.4)
+          images[i++](p, 0, 0, radius * 2.5, ink)
+          p.restore()
+          x += radius * 1.62
+        }
+        const room = 235 - x
+        fit(
+          p,
+          persons.map((w) => w.name).join(' & '),
+          x + 5,
+          y - (row.detail ? 7 : 0),
+          room,
+          Math.min(18, step * 0.48),
+          ink,
+        )
+        if (row.detail) fit(p, row.detail, x + 5, y + 10, room, 12, ink)
+        if (row.ratio != null) section(p, x + 5, y + radius - 1, room * row.ratio, 3, 1, colour)
       }
-      const room = 235 - x
       fit(
         p,
-        persons.map((w) => w.name).join(' & '),
-        x + 5,
-        y - (row.detail ? 7 : 0),
-        room,
-        Math.min(18, step * 0.48),
+        row.value,
+        341,
+        y,
+        d.kind === 'table' ? 49 : 85,
+        Math.min(23, step * 0.63),
         ink,
+        'right',
+        true,
       )
-      if (row.detail) fit(p, row.detail, x + 5, y + 10, room, 12, ink)
-      if (row.ratio != null) section(p, x + 5, y + radius - 1, room * row.ratio, 3, 1, colour)
-    }
-    fit(
-      p,
-      row.value,
-      341,
-      y,
-      d.kind === 'table' ? 49 : 85,
-      Math.min(23, step * 0.63),
-      ink,
-      'right',
-      true,
-    )
-  })
+    })
+  }
   if (d.caption) fit(p, d.caption, 20, 395, 320, 16, ink)
   p.drawImage(logo, 19, 415, 86, (86 * logo.height) / logo.width)
   fit(p, d.stamp, 340, 425, 220, 14, ink, 'right')
@@ -233,6 +253,7 @@ export function StatProof({
     [faces, F] = useState(true),
     [skin, set] = useState<Skin>(['record', 'guess', 'badge'].includes(answer.kind) ? 'night' : 'club')
   const style = useCardStyle()
+  const source = useRef<HTMLSpanElement>(null)
   const model = printable(g, answer, names, faces, scope, style.caption)
   return (
     <PictureProof
@@ -250,8 +271,13 @@ export function StatProof({
       set={set}
       model={model}
       signature={JSON.stringify(model)}
-      render={() => paintAnswer(model, skin)}
+      render={() => paintAnswer(model, skin, source.current)}
     >
+      {model.focus?.type === 'medal' && (
+        <span ref={source} hidden>
+          <ClubMedal index={model.focus.index} holders={model.focus.holders} size={100} />
+        </span>
+      )}
       {children}
     </PictureProof>
   )

@@ -86,7 +86,7 @@ export async function portraits(faces: Face[]) {
             2 * r,
           )
         } else {
-          pen.fillStyle = avatarTint(p.number ? p.number - 1 : p.colour)
+          pen.fillStyle = avatarTint(p.colour ?? (p.number ? p.number - 1 : undefined))
           pen.fillRect(x - r, y - r, 2 * r, 2 * r)
           fit(
             pen,

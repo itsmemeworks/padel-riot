@@ -17,10 +17,11 @@ type Owners = ReturnType<typeof useHonours>['owners']
 type Grouped = { family: string; all: Badge[]; shown: Badge[] }
 const count = (goals: Badge[]) => goals.filter((t) => t.earned).length
 
-export function badgeAnswer(id: string, t: Badge): Answer {
+export function badgeAnswer(id: string, t: Badge, holders: number): Answer {
   return {
     kind: 'badge',
     title: tr(t.title),
+    focus: { type: 'medal', index: t.art, holders },
     group: [id],
     words: (f) =>
       tr('{0} · {1} earned {2}! {3}', tr('Badges'), f(id), tr(t.title), tr(t.desc, t.target)),
@@ -263,7 +264,8 @@ function Wall({ who, badge }: { who: string; badge?: string }) {
     fact: tr('{0} of {1} badges', earned, total),
     words: (f) => tr('{0} has {1} of {2}.', f(who), earned, total),
   }
-  const share = () => show(current.earned ? badgeAnswer(who, current) : summary)
+  const share = () =>
+    show(current.earned ? badgeAnswer(who, current, owners[current.art].length) : summary)
   const detail = (
     <MedalDetail key={current.key} t={current} owners={owners} who={who} share={share} open={open} />
   )

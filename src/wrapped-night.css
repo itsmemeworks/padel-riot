@@ -574,24 +574,6 @@ canvas.wrap-graphic {
   max-width: 100%;
   text-overflow: ellipsis;
 }
-dialog.night-sheet.q-picture[open] {
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 12px;
-}
-dialog.night-sheet.q-picture .sheet-scroll {
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding-inline: 4px;
-  margin-inline: -4px;
-}
-dialog.night-sheet.q-picture .q-col {
-  gap: 10px;
-  align-content: start;
-}
-dialog.night-sheet.q-picture .q-col > [role='status']:empty {
-  display: none;
-}
 .wrap-proof .q-print {
   width: min(74%, 31dvh, 360px);
 }
@@ -668,8 +650,7 @@ dialog.night-sheet.q-picture .q-col > [role='status']:empty {
     transform: none;
   }
 }
-.app .wrap-choice .seg button,
-.app .q-picture .seg button {
+.app .wrap-choice .seg button {
   flex: 1 1 5em;
   min-width: 0;
   max-width: 100%;

@@ -154,6 +154,7 @@ export function RecordBook() {
   const share: Answer | undefined = best
     ? {
         kind: 'record',
+        focus: { type: 'record', count: best },
         title: (f) => title(f),
         words: (f) => title(f) + ' ' + ids.map(f).join(', '),
         entries: ids.map((id) => ({ id, value: String(best) })),
@@ -591,6 +592,8 @@ export function PredictionLeague() {
   const share: Answer | undefined = top
     ? {
         kind: 'guess',
+        focus: { type: 'guess', total: top.points },
+        fact: tr('{0} calls, {1} right, {2} exact', top.total, top.correct, top.exact),
         title: (f) => first(f(top.id), false),
         words: (f) => first(f(top.id), false) + ' ' + lead,
         entries: rows.map((r) => ({

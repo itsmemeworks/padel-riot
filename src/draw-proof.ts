@@ -49,6 +49,7 @@ export function lines(
   px: number,
   ink: string,
   title = false,
+  align: 'left' | 'center' = 'left',
 ) {
   const lead = title ? 1.065 : 1.28
   let out: string[] = []
@@ -64,7 +65,9 @@ export function lines(
     if (out.length * px * lead <= h && out.every((line) => p.measureText(line).width <= w)) break
     px -= 0.5
   }
-  out.forEach((l, i) => fit(p, l, x, y + px * lead * (i + 0.5), w, px, ink, 'left', title))
+  out.forEach((l, i) =>
+    fit(p, l, align === 'center' ? x + w / 2 : x, y + px * lead * (i + 0.5), w, px, ink, align, title),
+  )
   return out.length * px * lead
 }
 export function stamp(p: Pen, m: number[], index: number, value: number, ink: string) {
