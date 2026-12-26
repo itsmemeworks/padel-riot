@@ -1,18 +1,20 @@
 /* The standard document scroll and browser history remain in charge of this full screen. */
-.app.club:has(.result-share) {
+.app.club:where(:not([data-section='player'])):has(.result-share) {
   --rail: 0px;
   --dock: 0px;
   --top: 0px;
 }
-.app.club:has(.result-share) .club-header,
-.app.club:has(.result-share) .main-body > :not(.app-section):not(:has(.result-share)):not(.hint),
-.app.club:has(.result-share) .tab-dock {
+.app.club:where(:not([data-section='player'])):has(.result-share) .club-header,
+.app.club:where(:not([data-section='player'])):has(.result-share)
+  .main-body
+  > :not(.app-section):not(:has(.result-share)):not(.hint),
+.app.club:where(:not([data-section='player'])):has(.result-share) .tab-dock {
   display: none;
 }
-.app.club.day:has(.result-share) {
+.app.club.day:where(:not([data-section='player'])):has(.result-share) {
   --pr-sky: var(--pr-c-lilac);
 }
-.app.club:has(.result-share) .main-body {
+.app.club:where(:not([data-section='player'])):has(.result-share) .main-body {
   padding-bottom: 0;
 }
 .app.club .result-share {

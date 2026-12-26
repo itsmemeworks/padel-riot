@@ -132,6 +132,17 @@ export function StatsDesk({
 }
 
 // A page supplies its own two actions. Keep one header, including in a small split window.
+export function BackTitle({ children }: { children: ReactNode }) {
+  const { back } = useClub()
+  return (
+    <span className="q-return">
+      <button type="button" aria-label={tr('Back')} onClick={back}>
+        <ArrowLeft size={20} />
+      </button>
+      <span>{children}</span>
+    </span>
+  )
+}
 export function PageName({ children }: { children: ReactNode }) {
   const [host, target] = useState<HTMLElement | null>(null)
   useLayoutEffect(() => {
@@ -476,7 +487,7 @@ export function StatsPage({
   help?: () => void
   choose?: (p: Period) => void
 }) {
-  const { go, back, path } = useClub(),
+  const { go, path } = useClub(),
     b = useBook()
   const [sheet, set] = useState('')
   useEffect(() => {
@@ -488,8 +499,7 @@ export function StatsPage({
     <div className="questions" data-question={view}>
       <PageName>
         {!root && (
-          <button type="button" className="q-return" onClick={back}>
-            <ArrowLeft size={20} />
+          <BackTitle>
             {view === 'months'
               ? tr('Month by month')
               : view === 'pair'
@@ -497,7 +507,7 @@ export function StatsPage({
                 : view === 'teams'
                   ? tr('Pair against pair')
                   : (choices[view] ?? (() => tr('Stats')))()}
-          </button>
+          </BackTitle>
         )}
       </PageName>
       <HeaderTools>

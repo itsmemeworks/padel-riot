@@ -230,11 +230,11 @@
 }
 
 @media (max-width: 767px) {
-  .app.club:has(.call-sheet) .tab-dock,
-  .app.club:has(.call-sheet) .head-tools {
+  .app.club:where(:not([data-section='player'])):has(.call-sheet) .tab-dock,
+  .app.club:where(:not([data-section='player'])):has(.call-sheet) .head-tools {
     display: none;
   }
-  .app.club:has(.call-sheet) .call-stage {
+  .app.club:where(:not([data-section='player'])):has(.call-sheet) .call-stage {
     padding-bottom: env(safe-area-inset-bottom);
   }
   .app .call-sheet .call-back {

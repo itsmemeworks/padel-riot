@@ -59,7 +59,7 @@ test('one booking opens two distinct courts and the player can leave from the ot
     expect(new Set([...west.slots, ...east.slots]).size).toBe(8)
     // The reveal covers the other court too. Viewing form must never commit a pair.
     await page.locator('.match-roll [data-form-player]').nth(1).click()
-    await expect(page.locator('.player-title')).toBeVisible()
+    await expect(page.locator('.pass-card h1')).toBeVisible()
     await tap(page, 'Back').click()
     await tap(page, 'Sort the teams').click()
     await tap(page, 'You pick').click()

@@ -61,3 +61,19 @@ test('no league places or zero rates for a new player and everyone can reach the
     await s.cleanup()
   }
 })
+test('a retained Cup or match does not hide player navigation or tools', async ({ page }) => {
+  for (const source of ['cups/preview', 'match/next', 'match/score/call']) {
+    await page.goto('/#demo/' + source)
+    const entry = page
+      .locator('main .person-link:visible, .match-roll [data-form-player]:visible')
+      .first()
+    await entry.click()
+    await expect(page.locator('main .pass-card')).toBeVisible()
+    await expect(
+      page.locator('#screen-tools').getByRole('button', { name: 'More', exact: true }),
+    ).toBeVisible()
+    await page.getByRole('banner').getByRole('button', { name: 'Back', exact: true }).click()
+    await expect(page).toHaveURL(new RegExp(source + '$'))
+    await expect(entry).toBeVisible()
+  }
+})

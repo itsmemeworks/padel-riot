@@ -1,5 +1,5 @@
 /* Scoring always takes place under the floodlights. Retain app-level feedback and focus management. */
-.app.club:has(.set-stage) {
+.app.club:where(:not([data-section='player'])):has(.set-stage) {
   --rail: 0px;
   --pr-ink: var(--pr-c-chalk);
   --pr-headline: var(--pr-c-chalk);
@@ -14,21 +14,23 @@
   --panel: var(--pr-c-night-raised);
   color-scheme: dark;
 }
-.app.club:has(.set-stage) .club-header > .bounds,
-.app.club:has(.set-stage) .main-body > :is(.demo-bar, .hint, .demo-invitation, .demo-again) {
+.app.club:where(:not([data-section='player'])):has(.set-stage) .club-header > .bounds,
+.app.club:where(:not([data-section='player'])):has(.set-stage)
+  .main-body
+  > :is(.demo-bar, .hint, .demo-invitation, .demo-again) {
   display: none;
 }
-.app.club:has(.set-stage) .club-header {
+.app.club:where(:not([data-section='player'])):has(.set-stage) .club-header {
   border: 0;
   padding: 0;
 }
-.app.club:has(.set-stage) .main-body {
+.app.club:where(:not([data-section='player'])):has(.set-stage) .main-body {
   width: 100%;
   max-width: none;
   margin: 0;
   padding: 0;
 }
-.app.club:has(.set-stage) > div > .main-body {
+.app.club:where(:not([data-section='player'])):has(.set-stage) > div > .main-body {
   margin-inline: auto;
 }
 .set-stage {
@@ -473,7 +475,7 @@
     margin-block: 20px;
   }
 }
-.app.club:has(.set-stage)::before {
+.app.club:where(:not([data-section='player'])):has(.set-stage)::before {
   opacity: 0.45;
 }
 

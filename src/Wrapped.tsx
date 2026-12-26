@@ -1,10 +1,10 @@
-import { ArrowLeft, Play, Share2 } from 'lucide-react'
+import { Play, Share2 } from 'lucide-react'
 import { useState, useMemo, type CSSProperties, type MouseEvent } from 'react'
 import { useClub } from './context'
 import { localTime, player, name, upcoming, pretty, startLabel } from './display'
 import { tr, language } from './language'
 import { useHonours } from './ClubMedal'
-import { PageName, HeaderTools } from './StatsDesk'
+import { BackTitle, PageName, HeaderTools } from './StatsDesk'
 import { Select, Tabs } from './ui'
 import { WrappedExcuses } from './Excuses'
 import { YearShow } from './YearShow'
@@ -165,10 +165,7 @@ export function Wrapped() {
   const viewStory = section === 'play' && done
   const header = (
     <PageName>
-      <button type="button" className="q-return" onClick={back}>
-        <ArrowLeft size={20} />
-        {tr('Wrapped')}
-      </button>
+      <BackTitle>{tr('Wrapped')}</BackTitle>
     </PageName>
   )
   if (!player(g, me)) return null

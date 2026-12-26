@@ -301,7 +301,8 @@
     top: 24px;
     height: calc(100dvh - 48px);
   }
-  .app.club:has(.with-room) :is(.demo-bar, .demo-invite, .hint.pending:not(.night-home *)) {
+  .app.club:where(:not([data-section='player'])):has(.with-room)
+    :is(.demo-bar, .demo-invite, .hint.pending:not(.night-home *)) {
     margin-inline-end: calc(var(--room-width) + 32px);
   }
   .app.club:has(.demo-bar) .home-stage .chat-room {

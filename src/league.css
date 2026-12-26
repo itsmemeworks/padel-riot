@@ -545,10 +545,10 @@
   align-items: center;
 }
 @media (max-width: 599px) {
-  .app.club:has(.season-page) .club-header > .bounds {
+  .app.club:where(:not([data-section='player'])):has(.season-page) .club-header > .bounds {
     display: none;
   }
-  .app.club:has(.season-page) {
+  .app.club:where(:not([data-section='player'])):has(.season-page) {
     --dock: env(safe-area-inset-bottom);
   }
   .app .season-page {

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ChevronRight, Lock, Trophy } from 'lucide-react'
+import { ChevronRight, Lock, Trophy } from 'lucide-react'
 import { useClub } from './context'
 import { tr, locale } from './language'
 import {
@@ -16,7 +16,7 @@ import {
 import { recap } from '../shared/match-story'
 import { NightCourt } from './NightCourt'
 import { useWidth } from './useWidth'
-import { PageName } from './StatsDesk'
+import { BackTitle, PageName } from './StatsDesk'
 import { Stack } from './ui'
 import { PlayerLink } from './PlayerLink'
 import { weekday } from './When'
@@ -59,7 +59,7 @@ function forSide(n: number, against: boolean) {
   return against ? tr('{0} against.', n) : tr('{0} for you.', n)
 }
 export function MatchCalls({ m }: { m: Game }) {
-  const { g, me, go, back, now, move, busy, games, status } = useClub()
+  const { g, me, go, now, move, busy, games, status } = useClub()
   const wide = useWidth(768)
   const closing = deviceZone() === m.timeZone && possibleStarts(m).length === 1 ? m.time : startLabel(m)
   const shut = now >= m.starts
@@ -244,10 +244,7 @@ export function MatchCalls({ m }: { m: Game }) {
   return (
     <div className="call-sheet q-col">
       <PageName>
-        <button className="q-return" type="button" onClick={back}>
-          <ArrowLeft size={20} />
-          {shut ? tr('The calls') : tr('Call the score')}
-        </button>
+        <BackTitle>{shut ? tr('The calls') : tr('Call the score')}</BackTitle>
       </PageName>
       <header aria-live="polite" aria-atomic="true">
         <h1 className="night-title">{head}</h1>

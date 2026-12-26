@@ -486,6 +486,8 @@ function Content({ archive }: { archive: ArchiveSearch }) {
 // An in-page player link should not throw away an unsaved form, a comparison or
 // the current Cup preview. Keep one source page for this member only. Hidden
 // Activity content stops effects and can't be focused or read by assistive tech.
+// It stays in the DOM. Scope :has() rules that shape the header or dock to
+// the current section so a hidden Cup, score or chat never hides player tools.
 function ClubPage() {
   const session = useClub()
   const { path } = session

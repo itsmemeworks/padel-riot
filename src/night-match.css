@@ -272,11 +272,11 @@
   }
 }
 @media (min-width: 1100px) {
-  .app.club:has(.match-hub) .club-header .squad-top,
-  .app.club:has(.match-hub) .club-header .head-tools {
+  .app.club:where(:not([data-section='player'])):has(.match-hub) .club-header .squad-top,
+  .app.club:where(:not([data-section='player'])):has(.match-hub) .club-header .head-tools {
     display: none;
   }
-  .app.club:has(.match-hub) .club-header > .bounds {
+  .app.club:where(:not([data-section='player'])):has(.match-hub) .club-header > .bounds {
     min-height: 0;
   }
   .app .match-hub.with-room .chat-room {

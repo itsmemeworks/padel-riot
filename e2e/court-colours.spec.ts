@@ -5,7 +5,7 @@ const local = createRequire(import.meta.url)
 
 for (const [title, route, sample] of [
   ['home and the next match', '/#demo', '.night-hook .night-lead'],
-  ['partner and rival stats', '/#demo/player/p0', '.profile-standouts > div > b'],
+  ['partner and rival stats', '/#demo/player/p2', '.player-duel > h2'],
 ])
   test('every squad theme keeps ' + title + ' legible', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })

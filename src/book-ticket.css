@@ -465,10 +465,10 @@
   }
 }
 
-[data-theme='day'] .app.club:has(.booked-night) {
+[data-theme='day'] .app.club:where(:not([data-section='player'])):has(.booked-night) {
   --pr-sky: var(--pr-c-lilac);
 }
-[data-theme='night'] .app.club:has(.booked-night) {
+[data-theme='night'] .app.club:where(:not([data-section='player'])):has(.booked-night) {
   --pr-headline: var(--pr-c-lilac);
 }
 @media (max-width: 599px) {

@@ -13,7 +13,10 @@ test('a Cup organiser can move or release an unplayed booking without closing th
   await page.goto('/#demo/match/next')
   await btn('Pick who sits out').click()
   await btn('Lock four, rest 3').click()
-  await btn('Back to the match').click()
+  await page
+    .getByRole('dialog', { name: 'Line-up draw' })
+    .getByRole('button', { name: 'Back to the match' })
+    .click()
   await btn('Booking').click()
   await expect(btn('Cancel Cup booking')).toBeVisible()
   await btn('Change the booking').click()

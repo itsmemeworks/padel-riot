@@ -994,7 +994,25 @@
   padding: 12px;
   border-radius: 50%;
 }
-.app .q-return:focus-visible {
+#screen-name .q-return {
+  position: relative;
+}
+#screen-name .q-return > button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  position: static;
+  color: inherit;
+  border-radius: 50%;
+}
+#screen-name .q-return > button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+#screen-name .q-return > button:focus-visible {
   outline-offset: 0;
 }
 @container riot (min-width:768px) {

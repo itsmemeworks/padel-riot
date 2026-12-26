@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
-import { ArrowLeft, Pin, PinOff, Share2 } from 'lucide-react'
+import { Pin, PinOff, Share2 } from 'lucide-react'
 import { tr, phrase } from './language'
 import { useClub } from './context'
 import { player, name, pretty } from './display'
 import { type Badge, nextTarget } from '../shared/badges'
 import { useWidth } from './useWidth'
 import { useHonours, Medal, families, rarity, rareName } from './ClubMedal'
-import { PageName, HeaderTools, GameRows } from './StatsDesk'
+import { BackTitle, PageName, HeaderTools, GameRows } from './StatsDesk'
 import { Avatar, Stack, Tabs } from './ui'
 import { NightSheet } from './NightSheet'
 import { PlayerLink } from './PlayerLink'
@@ -293,10 +293,7 @@ function Wall({ who, badge }: { who: string; badge?: string }) {
   return (
     <div className="wall q-col">
       <PageName>
-        <button type="button" className="q-return" onClick={back}>
-          <ArrowLeft size={20} />
-          {mine ? tr('Badges') : tr('{0}’s badges', code)}
-        </button>
+        <BackTitle>{mine ? tr('Badges') : tr('{0}’s badges', code)}</BackTitle>
       </PageName>
       <HeaderTools>
         <button type="button" className="q-tool" aria-label={tr('Share')} onClick={share}>

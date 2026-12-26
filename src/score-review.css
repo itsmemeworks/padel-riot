@@ -1,15 +1,17 @@
 /* The score and its votes form one page, with no competing tab bar. */
-.app.club:has(.book-end) {
+.app.club:where(:not([data-section='player'])):has(.book-end) {
   --rail: 0px;
 }
-.app.club:has(.book-end) .club-header > .bounds,
-.app.club:has(.book-end) .main-body > :is(.demo-bar, .hint, .demo-invite) {
+.app.club:where(:not([data-section='player'])):has(.book-end) .club-header > .bounds,
+.app.club:where(:not([data-section='player'])):has(.book-end)
+  .main-body
+  > :is(.demo-bar, .hint, .demo-invite) {
   display: none;
 }
-.app.club:has(.book-end) .club-header {
+.app.club:where(:not([data-section='player'])):has(.book-end) .club-header {
   padding: 0;
 }
-.app.club:has(.book-end) .main-body {
+.app.club:where(:not([data-section='player'])):has(.book-end) .main-body {
   width: 100%;
   margin: 0;
   padding: 0;
@@ -297,7 +299,10 @@
   font-size: 0.88rem;
   min-height: 44px;
 }
-.app.club:has(.book-end:not(.score-recap)) .book-end .pad-sets > div {
+.app.club:where(:not([data-section='player'])):has(.book-end:not(.score-recap))
+  .book-end
+  .pad-sets
+  > div {
   grid-template-rows: repeat(2, minmax(48px, auto));
 }
 @media (max-height: 620px) {

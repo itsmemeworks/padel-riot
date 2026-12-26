@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ArrowLeft, Ellipsis, Pencil, Share2, Shield, ImagePlus, ChevronRight } from 'lucide-react'
+import { Ellipsis, Pencil, Share2, Shield, ImagePlus, ChevronRight } from 'lucide-react'
 import { MemberSafety } from './Safety'
 import { tr } from './language'
 import { name, player, type Player } from './display'
@@ -7,7 +7,7 @@ import { IntroPhoto } from './Photo'
 import { useClub } from './context'
 import { Avatar, Ball, Tabs } from './ui'
 import { useWidth } from './useWidth'
-import { GameRows, HeaderTools, PageName, PopChoice, useBook, type Choice } from './StatsDesk'
+import { GameRows, HeaderTools, BackTitle, PageName, PopChoice, useBook, type Choice } from './StatsDesk'
 import { type Answer, StatProof } from './StatProof'
 import { type Stats, record } from '../shared/stats'
 import {
@@ -124,7 +124,7 @@ function PersonalFooter({ p, on }: { p: Player; on?: 'safety' | 'photo' }) {
   )
 }
 function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
-  const { g, me, go, admin, back, demo } = useClub(),
+  const { g, me, go, admin, demo } = useClub(),
     { label, rows, select, period } = useBook()
   const id = p.id,
     you = me === id,
@@ -231,10 +231,7 @@ function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
   return (
     <div className="player-page q-col" style={whoColour(p)}>
       <PageName>
-        <button type="button" className="q-return" onClick={back}>
-          <ArrowLeft size={20} />
-          {phone ? (you ? tr('You') : code) : tr('Players')}
-        </button>
+        <BackTitle>{phone ? (you ? tr('You') : code) : tr('Players')}</BackTitle>
       </PageName>
       <HeaderTools>
         <button className="q-tool" type="button" aria-label={tr('Share')} onClick={() => setShare(true)}>

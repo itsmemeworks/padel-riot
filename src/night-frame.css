@@ -294,10 +294,10 @@
   .app.club .head-tools .live-pill {
     display: none;
   }
-  .app.club:has(.match-hub, .date-ask) .club-header > .bounds {
+  .app.club:where(:not([data-section='player'])):has(.match-hub, .date-ask) .club-header > .bounds {
     display: none;
   }
-  .app.club:has(.match-hub, .date-ask) {
+  .app.club:where(:not([data-section='player'])):has(.match-hub, .date-ask) {
     --dock: env(safe-area-inset-bottom);
   }
   .app.club .demo-bar .wide-only {
@@ -467,7 +467,7 @@
   .app.club .tab-dock .tab-wide {
     display: inline;
   }
-  .app.club:has(.chat-room) .head-tools {
+  .app.club:where(:not([data-section='player'])):has(.chat-room) .head-tools {
     margin-inline-end: calc(var(--room-width) + var(--gutter));
   }
 }
