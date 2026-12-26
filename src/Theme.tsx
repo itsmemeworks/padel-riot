@@ -12,7 +12,7 @@ function read() {
   return !systemLight?.matches
 }
 const change = 'riot:appearance'
-const watch = (update: () => void) => {
+export const watch = (update: () => void) => {
   const storage = (event: StorageEvent) => {
     if (event.key === 'riot:dark' || event.key === null) {
       fallback = null

@@ -197,7 +197,7 @@ export function FirstSquad() {
               {size === 4 ? tr('Invite a fifth') : tr('Invite players')}
             </button>
           )}
-          <button className="btn soft" onClick={() => go(admin ? 'admin' : 'settings')}>
+          <button className="btn soft" onClick={() => go(admin ? 'admin' : 'account')}>
             <Settings2 />
             {admin ? tr('Organiser panel') : tr('My account')}
           </button>

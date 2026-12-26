@@ -258,7 +258,7 @@ function Card({
         {self ? tr('See your season') : tr('See {0}’s season', a)}
       </button>
       {self ? (
-        <button type="button" className="club-more" onClick={() => go('settings/profile')}>
+        <button type="button" className="club-more" onClick={() => go('account/profile')}>
           {tr('Edit your card')}
         </button>
       ) : (
@@ -401,7 +401,7 @@ export function Squad() {
                   icon={<Volume2 />}
                   title={tr('Squad sounds')}
                   detail={sound ? tr('On') : tr('Off on this device')}
-                  path="settings/sound"
+                  path="account/sound"
                 />
               </>
             )}

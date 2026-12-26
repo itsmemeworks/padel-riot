@@ -72,7 +72,7 @@ export function SquadLinks({ rail = false }: { rail?: boolean }) {
       <button
         onClick={() => {
           show(false)
-          go('settings')
+          go('account')
         }}
       >
         <Avatar p={current} size={32} />

@@ -150,7 +150,9 @@ function TabBar({ section }: { section: string }) {
     ? 'matches'
     : ['compare', 'achievements', 'wrapped', 'player'].includes(section)
       ? 'stats'
-      : ['admin', 'style', 'invite', 'settings', 'devices', 'alerts', 'order'].includes(section)
+      : ['admin', 'style', 'invite', 'account', 'settings', 'devices', 'alerts', 'order'].includes(
+            section,
+          )
         ? 'squad'
         : section
   return (
@@ -452,6 +454,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
         )
       if (!id && !g.games.some((m) => confirmed(m, board.now))) return <FirstSquad />
       return <Squad />
+    case 'account':
     case 'settings':
       return <Account />
     case 'style':
@@ -500,7 +503,7 @@ function ClubPage() {
   if (!profile && source !== path) setSource(path)
   const keepSource =
     profile &&
-    /^(cups|book|rematch|edit|history|settings|admin|stats|find|style|wrapped|achievements|ask|poll|matches|match|chat|receipts|squad)(\/|$)/.test(
+    /^(cups|book|rematch|edit|history|settings|account|admin|stats|find|style|wrapped|achievements|ask|poll|matches|match|chat|receipts|squad)(\/|$)/.test(
       source,
     )
   const primary = keepSource ? source : path
@@ -508,21 +511,23 @@ function ClubPage() {
     <>
       <Activity
         key={
-          primary === 'rotation'
-            ? ''
-            : primary === 'matches/rotation'
-              ? 'matches'
-              : primary.startsWith('squad/')
-                ? 'squad'
-                : primary.startsWith('matches/results')
-                  ? 'matches/results'
-                  : primary.split('/')[0] === 'wrapped'
-                    ? 'wrapped'
-                    : primary.split('/')[0] === 'achievements'
-                      ? 'achievements'
-                      : primary.split('/')[0] === 'stats'
-                        ? 'stats'
-                        : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
+          ['account', 'settings'].includes(primary.split('/')[0])
+            ? 'account'
+            : primary === 'rotation'
+              ? ''
+              : primary === 'matches/rotation'
+                ? 'matches'
+                : primary.startsWith('squad/')
+                  ? 'squad'
+                  : primary.startsWith('matches/results')
+                    ? 'matches/results'
+                    : primary.split('/')[0] === 'wrapped'
+                      ? 'wrapped'
+                      : primary.split('/')[0] === 'achievements'
+                        ? 'achievements'
+                        : primary.split('/')[0] === 'stats'
+                          ? 'stats'
+                          : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
         }
         mode={keepSource ? 'hidden' : 'visible'}
       >
@@ -691,15 +696,19 @@ export default function Club(props: ClubProps) {
   const back = () => {
     const [, cup, page] = path.split('/')
     const fresh =
-      section === 'squad' && cup
-        ? 'squad'
-        : section === 'wrapped' && cup
-          ? 'wrapped'
-          : section === 'cups' && cup && page
-            ? 'cups/' + cup
-            : section === 'achievements' && cup && page
-              ? 'achievements/' + cup
-              : ''
+      (section === 'settings' || section === 'account') && cup
+        ? ['photo', 'phrases'].includes(cup)
+          ? 'account/profile'
+          : 'account'
+        : section === 'squad' && cup
+          ? 'squad'
+          : section === 'wrapped' && cup
+            ? 'wrapped'
+            : section === 'cups' && cup && page
+              ? 'cups/' + cup
+              : section === 'achievements' && cup && page
+                ? 'achievements/' + cup
+                : ''
     go(trail.current.at(-1)?.path ?? fresh)
   }
   const toast = (s: string, bad = false) => {
@@ -1032,7 +1041,7 @@ export default function Club(props: ClubProps) {
                 <button
                   className="account-btn"
                   aria-label={tr('My account')}
-                  onClick={() => go('settings')}
+                  onClick={() => go('account')}
                 >
                   <Avatar p={player(g, me)} size={37} />
                 </button>

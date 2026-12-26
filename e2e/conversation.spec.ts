@@ -7,10 +7,10 @@ test('Favourites, quoted replies and reactions stay distinct from the match and 
   page.on('request', (r) => {
     if (r.method() === 'POST') writes.push(r.url())
   })
-  await page.goto('/#demo/settings')
-  const save = page.getByRole('button', { name: 'Save profile', exact: true })
+  await page.goto('/#demo/account/phrases')
+  const save = page.getByRole('button', { name: 'Save your phrases', exact: true })
   await page.locator('#say-0').fill('Lob it')
-  await page.getByRole('button', { name: 'Add catchphrase' }).click()
+  await page.getByRole('button', { name: 'Add another' }).click()
   await page.locator('#say-1').fill('Lob It')
   await expect(save).toBeDisabled()
   await page.locator('#say-1').fill('Make it 3')

@@ -1,12 +1,11 @@
+import { demoSize, countDemo } from './demo-size'
 import { expect, test } from '@playwright/test'
 import { it } from './intercepted'
 import { make } from '../test/host'
 
 test('the named reset question cancels safely and Undo restores the previous demo', async ({ page }) => {
-  await page.goto('/#demo/settings')
-  const size = page.getByLabel('Demo squad size')
-  await size.selectOption('5')
-  const start = page.getByRole('button', { name: 'Start fresh demo', exact: true })
+  const size = await demoSize(page, 5)
+  const start = page.getByRole('button', { name: 'Start again with 5', exact: true })
   const earned = 'riot:earned:sample:p0'
   const previous = await page.evaluate((k) => localStorage.getItem(k), earned)
   expect(previous).toBeTruthy()
@@ -20,32 +19,31 @@ test('the named reset question cancels safely and Undo restores the previous dem
   await page.keyboard.press('Escape')
   await expect(question).toHaveCount(0)
   await expect(start).toBeFocused()
-  await expect(size).toHaveValue('5')
+  await expect(size).toHaveText('5')
   await start.click()
   await cancel.click()
   await expect(question).toHaveCount(0)
   await start.click()
   await question.getByRole('button', { name: 'Start fresh demo' }).click()
-  await expect(page.locator('.club-intro')).toHaveText('5 / 16 players')
+  await countDemo(page, 5)
   await page.getByRole('button', { name: 'Undo', exact: true }).click()
-  await expect(page.locator('.club-intro')).toHaveText('8 / 16 players')
+  await countDemo(page, 8)
   expect(await page.evaluate((k) => localStorage.getItem(k), earned)).toEqual(previous)
   await page.reload()
-  await expect(page.locator('.club-intro')).toHaveText('8 / 16 players')
+  await countDemo(page, 8)
   await expect(page.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0)
 })
 
 test('leaving a question via navigation abandons it without a later action', async ({ page }) => {
-  await page.goto('/#demo/settings')
-  await page.getByLabel('Demo squad size').selectOption('4')
-  await page.getByRole('button', { name: 'Start fresh demo', exact: true }).click()
+  await demoSize(page, 4)
+  await page.getByRole('button', { name: 'Start again with 4', exact: true }).click()
   await expect(page.getByRole('alertdialog')).toBeVisible({ timeout: 2000 })
   await page.evaluate(() => {
     location.hash = 'demo/matches'
   })
   await expect(page.getByRole('alertdialog')).toHaveCount(0)
   await page.getByRole('button', { name: 'Home', exact: true }).first().click()
-  await expect(page.locator('.club-intro')).toHaveText('8 / 16 players')
+  await countDemo(page, 8)
 })
 
 it('an organiser can withdraw a handover, and cancelling a removal leaves the team intact', async ({

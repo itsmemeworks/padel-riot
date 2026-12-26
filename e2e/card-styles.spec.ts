@@ -1,3 +1,4 @@
+import { demoSize } from './demo-size'
 import { test, expect, type Page } from '@playwright/test'
 import { examples, makeDemo } from '../shared/demo'
 const first = makeDemo().group.games.find((m) => m.id.startsWith('demo-') && m.score)!
@@ -143,9 +144,8 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
 }, info) => {
   await capturePoster(page)
   const btn = (name: string) => page.getByRole('button', { name, exact: true })
-  await page.goto('/?lang=en#demo/settings')
-  await page.getByLabel('Demo squad size').selectOption('16')
-  await btn('Start fresh demo').click()
+  await demoSize(page, 16)
+  await btn('Start again with 16').click()
   await page
     .getByRole('alertdialog', { name: 'Start fresh demo' })
     .getByRole('button', { name: 'Start fresh demo', exact: true })

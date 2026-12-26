@@ -324,11 +324,11 @@ export function VoiceEditor({
 export function VoiceSettings() {
   const { voices, g, toast } = useClub()
   if (!g.style?.clips.length) return null
-  const { clips, soundName } = g.style
+  const { clips } = g.style
   return (
     <>
       <Toggle on={voices.enabled} onChange={voices.choose}>
-        {soundName || tr('Squad sounds')}
+        {tr('Use them on this device')}
         <small>{tr('Play the squad’s recordings on this device.')}</small>
       </Toggle>
       {voices.enabled &&
@@ -351,8 +351,14 @@ export function VoiceSettings() {
                   )
                 }}
               >
-                <Volume2 size={16} />
-                {c.label}
+                <Volume2 size={16} aria-hidden="true" />
+                <span className="setting-name">
+                  <b>{c.label}</b>
+                  <small>{c.events.map((e) => labels()[e]).join(', ')}</small>
+                </span>
+                <span className="setting-value">
+                  {seconds(samples(voices.recordings![i]) / sampleRate)}
+                </span>
               </button>
             ))}
           </div>

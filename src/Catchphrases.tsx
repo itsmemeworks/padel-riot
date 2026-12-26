@@ -1,80 +1,142 @@
 import { useRef, useState } from 'react'
 import { Plus, X } from 'lucide-react'
-import { call, distinctPhrases, extraPhrases, tidyPhrase } from '../shared/identity.js'
+import { call, distinctPhrases, extraPhrases, phraseKey, tidyPhrase } from '../shared/identity.js'
 import type { Player } from '../shared/model'
 import { tr } from './language'
+import { SettingTitle, SettingsFoot } from './SettingList'
 
-export function useCatchphrases(player: Player) {
-  // Keep the baseline from when editing started. Live updates must never
-  // silently replace an unsaved favourite on a linked device.
-  const [before, baseline] = useState(() => [player.alias ?? '', ...(player.phrases ?? [])])
+export function Catchphrases({
+  p,
+  save,
+  busy,
+}: {
+  p: Player
+  save: (alias: string, before: string[], values: string[]) => void
+  busy: boolean
+}) {
+  const [before] = useState(() => [p.alias ?? '', ...(p.phrases ?? [])])
   const [draft, set] = useState(before)
   const wrap = useRef<HTMLDivElement>(null)
-  const [alias, ...values] = draft.map(tidyPhrase)
-  const extras = values.filter(Boolean)
-  const used = [alias, ...extras].filter(Boolean)
-  const valid = distinctPhrases(used) && used.every((v) => call.safeParse(v).success)
-  const onSave = () => {
-    const lines = [alias, ...extras]
-    baseline(lines)
-    set((old) => (old === draft ? lines : old))
+  const lines = draft.map(tidyPhrase)
+  const [alias, ...rest] = lines
+  const used = lines.filter(Boolean)
+  const valid = used.every((x) => call.safeParse(x).success) && distinctPhrases(used)
+  function focus(n: number) {
+    requestAnimationFrame(() => wrap.current?.querySelectorAll('input')[n]?.focus())
   }
-  const fields = (
-    <div className="player-sayings" ref={wrap}>
-      <label htmlFor="say-0">
-        {tr('Catchphrase')} <small>{tr('Optional · Two words, ten characters')}</small>
-      </label>
-      {draft.map((v, i) => (
-        <div className="saying-row" key={i}>
-          <input
-            id={'say-' + i}
-            aria-label={i ? tr('Catchphrase') + ' ' + (i + 1) : undefined}
-            maxLength={10}
-            value={v}
-            placeholder={tr('Game on')}
-            aria-invalid={!!v.trim() && !call.safeParse(tidyPhrase(v)).success}
-            onChange={(e) => set(draft.map((old, j) => (i === j ? e.target.value : old)))}
-          />
-          {i > 0 && (
+  function write(i: number, v: string) {
+    set(draft.map((q, n) => (i === n ? v : q)))
+  }
+  return (
+    <form
+      className="setting-series"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (valid && !busy) save(alias, before, rest.filter(Boolean))
+      }}
+    >
+      <SettingTitle label={tr('Things you say')}>
+        {tr('Two words, ten characters. Yes, that’s tight.')}
+      </SettingTitle>
+      <div className="player-sayings" ref={wrap}>
+        {draft.map((v, i) => {
+          const clean = lines[i],
+            key = phraseKey(v)
+          const duplicate = !!key && lines.slice(0, i).some((line) => phraseKey(line) === key)
+          const bad = !!clean && !call.safeParse(clean).success
+          const suggestion = clean
+            .split(' ')
+            .slice(0, 2)
+            .join(' ')
+            .split(' ')
+            .filter((_, n, all) => all.slice(0, n + 1).join(' ').length <= 10)
+            .join(' ')
+          const possible =
+            bad &&
+            suggestion &&
+            call.safeParse(suggestion).success &&
+            !lines.some((x) => phraseKey(x) === phraseKey(suggestion))
+          const msg = duplicate
+            ? tr('You’ve already got that one.')
+            : bad
+              ? tr('Two words, ten characters. Yes, that’s tight.')
+              : ''
+          return (
+            <div key={i} className="phrase-line">
+              {i < 2 && (
+                <label htmlFor={'say-' + i}>
+                  {i === 0 ? tr('On your card') : tr('For chat and reactions')}
+                </label>
+              )}
+              <div className="phrase-box">
+                <input
+                  id={'say-' + i}
+                  value={v}
+                  placeholder={tr('Game on')}
+                  aria-label={i ? tr('Catchphrase') + ' ' + (i + 1) : undefined}
+                  aria-invalid={!!msg}
+                  maxLength={64}
+                  aria-describedby={'hint-phrase-' + i}
+                  onChange={(e) => write(i, e.target.value)}
+                />
+                <small aria-hidden="true">{clean.length}/10</small>
+                {i > 0 && (
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label={tr('Remove {0}', v || String(i + 1))}
+                    onClick={() => {
+                      set(draft.filter((_, n) => n !== i))
+                      focus(i - 1)
+                    }}
+                  >
+                    <X />
+                  </button>
+                )}
+              </div>
+              <div id={'hint-phrase-' + i} aria-live="polite">
+                {msg && <small>{msg}</small>}
+                {possible && (
+                  <button
+                    className="plain"
+                    type="button"
+                    onClick={() => {
+                      write(i, suggestion)
+                      focus(i)
+                    }}
+                  >
+                    {tr('Use “{0}”', suggestion)}
+                  </button>
+                )}
+              </div>
+            </div>
+          )
+        })}
+        {rest.length >= extraPhrases ? (
+          <p>{tr('That’s all eight. Take one out to add another.')}</p>
+        ) : (
+          <div className="phrase-actions">
             <button
               type="button"
-              className="icon-btn"
-              aria-label={tr('Remove catchphrase') + ' ' + (i + 1)}
-              onClick={() => set(draft.filter((_, j) => i !== j))}
+              className="btn soft"
+              onClick={() => {
+                const missing = draft.findIndex((s, i) => i > 0 && !s.trim())
+                if (missing === -1) set([...draft, ''])
+                focus(missing === -1 ? draft.length : missing)
+              }}
             >
-              <X size={17} />
+              <Plus />
+              {tr('Add another')}
             </button>
-          )}
-        </div>
-      ))}
-      {!valid && (
-        <span className="sayings-error" role="alert">
-          {tr('Use up to eight different catchphrases, each with at most two words and ten characters.')}
-        </span>
-      )}
-      <div className="flex">
-        {values.length < extraPhrases && (
-          <button
-            className="plain"
-            type="button"
-            onClick={() => {
-              const next = draft.findIndex((v) => !v.trim())
-              if (next < 0) set([...draft, ''])
-              requestAnimationFrame(() =>
-                wrap.current?.querySelectorAll('input')[next < 0 ? draft.length : next]?.focus(),
-              )
-            }}
-          >
-            <Plus size={16} />
-            {tr('Add catchphrase')}
-          </button>
+            <span>{tr('{0} of 8', used.length)}</span>
+          </div>
         )}
-        <small>
-          {used.length} / {extraPhrases + 1}
-        </small>
       </div>
-      <small>{tr('Your squad can use these in chat and as reactions.')}</small>
-    </div>
+      <SettingsFoot>
+        <button type="submit" className="btn primary" disabled={!valid || busy}>
+          {tr('Save your phrases')}
+        </button>
+      </SettingsFoot>
+    </form>
   )
-  return { fields, valid, onSave, payload: { alias, phrases: { before, values: extras } } }
 }

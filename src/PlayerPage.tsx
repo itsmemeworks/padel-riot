@@ -97,7 +97,7 @@ function PersonalFooter({ p, on }: { p: Player; on?: 'safety' | 'photo' }) {
   return (
     <div className="personal-actions">
       {p.id === me ? (
-        <button type="button" className="q-text" onClick={() => go('settings')}>
+        <button type="button" className="q-text" onClick={() => go('account/profile')}>
           {tr('Edit your photo, name and phrases')}
         </button>
       ) : (
@@ -188,7 +188,12 @@ function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
     },
   ]
   if (you)
-    opts.push({ key: 'edit', title: tr('Edit your card'), icon: Pencil, run: () => go('settings') })
+    opts.push({
+      key: 'edit',
+      title: tr('Edit your card'),
+      icon: Pencil,
+      run: () => go('account/profile'),
+    })
   else if (!p.retired) {
     opts.push({ key: 'safety', title: tr('Block or report'), icon: Shield, run: () => open('safety') })
     if (admin && !demo && !p.chosePhoto && !p.photo && g.settings.photos)
