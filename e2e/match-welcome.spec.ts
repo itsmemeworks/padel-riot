@@ -53,8 +53,20 @@ test('theme, progress, Next and profile links work on a first visit', async ({ p
   }
   await page.locator('.home-game').getByRole('button', { name: 'View match' }).first().click()
   await expect(page).toHaveURL(/#demo\/match\//)
-  await page.getByRole('button', { name: 'Dark mode' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'day')
+  // In the squad, appearance lives in the account. The choice survives a return to the match.
+  await page.goto('/#demo/account/look')
+  const options = page.locator('.setting-appearance')
+  await expect(options.getByRole('button', { name: 'Light', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await options.getByRole('button', { name: 'Dark', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
+  await page.goBack()
+  await expect(page).toHaveURL(/#demo\/match\//)
   await expect(page.locator('.app.day')).toHaveCount(0)
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
 })
 test('stories wait when the device prefers reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -214,5 +226,6 @@ test('the seven-part tour starts paused, advances on command and pauses again on
   await expect(h).toHaveText('No pointless buzzing.')
   await expect(page.getByRole('button', { name: 'Choose your alerts' })).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(page).toHaveURL(/#demo$/)
+  await expect(page).toHaveURL(/#demo\/home$/)
+  await expect(page.locator('.night-home')).toBeVisible()
 })
