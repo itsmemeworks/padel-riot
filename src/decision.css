@@ -126,7 +126,11 @@
   position: fixed;
   z-index: 60;
   inset-inline: var(--rail, 0px) 0;
-  bottom: calc(var(--dock, env(safe-area-inset-bottom)) + var(--pr-space-3));
+
+  --message-y: calc(
+    max(var(--dock, env(safe-area-inset-bottom)), var(--message-floor, 0px)) + var(--pr-space-3)
+  );
+  bottom: var(--message-y);
   pointer-events: none;
 }
 .one-message > * {
@@ -135,7 +139,13 @@
 .one-message .undo-notice,
 .one-message .toast {
   pointer-events: auto;
-  max-height: 46dvh;
+  max-height: min(
+    46dvh,
+    max(
+      3.5rem,
+      calc(100dvh - var(--message-y) - var(--top, env(safe-area-inset-top)) - var(--pr-space-3))
+    )
+  );
   overflow-y: auto;
   max-width: min(94%, 35rem);
   background: var(--pr-panel);

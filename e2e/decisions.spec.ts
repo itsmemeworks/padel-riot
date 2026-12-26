@@ -34,6 +34,37 @@ test('the named reset question cancels safely and Undo restores the previous dem
   await expect(page.getByRole('button', { name: 'Undo', exact: true })).toHaveCount(0)
 })
 
+test('the reset offer leaves the next pinned action in reach, including on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await demoSize(page, 5)
+  await page.getByRole('button', { name: 'Start again with 5' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Start fresh demo' }).click()
+  await countDemo(page, 5)
+  const undo = page.locator('.undo-notice')
+  await expect(undo).toBeVisible()
+  await page.getByRole('button', { name: 'Cup', exact: true }).click()
+  await page.getByRole('button', { name: 'Start a Cup' }).click()
+  const action = page.getByRole('button', { name: 'Start a Mini Cup' })
+  await expect(action).toBeVisible()
+  await action.scrollIntoViewIfNeeded()
+  await undo.getByRole('button', { name: 'Undo' }).focus()
+  await expect
+    .poll(
+      async () => {
+        const bottom = await undo.boundingBox()
+        const pinned = await action.boundingBox()
+        return bottom && pinned && bottom.y >= 0 && pinned.y + 0.5 >= bottom.y + bottom.height
+      },
+      { timeout: 1600 },
+    )
+    .toBeTruthy()
+  await action.click()
+  await expect(page.getByRole('button', { name: 'Start it and tell everyone' })).toBeEnabled()
+})
+
 test('leaving a question via navigation abandons it without a later action', async ({ page }) => {
   await demoSize(page, 4)
   await page.getByRole('button', { name: 'Start again with 4', exact: true }).click()
