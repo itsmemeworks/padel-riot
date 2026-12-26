@@ -12,7 +12,7 @@
 
 **[Crea tu grupo · primer mes gratis en Cloud](https://cloud.padelriot.app/?lang=es#create)** · [Prueba la demo](https://padelriot.app/es/#demo) · [Busca un hueco](https://padelriot.app/es/#find-time) · [Sortea las parejas](https://padelriot.app/es/#draw) · [Instálalo en Cloudflare](https://padelriot.app/es/#install)
 
-[English](https://padelriot.app/?lang=en) · [Español](https://padelriot.app/es/) · [Italiano](https://padelriot.app/?lang=it) · [Français](https://padelriot.app/?lang=fr) · [Português](https://padelriot.app/?lang=pt) · [Nederlands](https://padelriot.app/?lang=nl) · [Deutsch](https://padelriot.app/?lang=de) · [Svenska](https://padelriot.app/?lang=sv) · [Dansk](https://padelriot.app/?lang=da) · [Suomi](https://padelriot.app/?lang=fi)
+[English](https://padelriot.app/) · [Español](https://padelriot.app/es/) · [Italiano](https://padelriot.app/it/) · [Français](https://padelriot.app/fr/) · [Português](https://padelriot.app/pt/) · [Nederlands](https://padelriot.app/nl/) · [Deutsch](https://padelriot.app/de/) · [Svenska](https://padelriot.app/sv/) · [Dansk](https://padelriot.app/da/) · [Suomi](https://padelriot.app/fi/)
 
 **Already running a squad?** [Read the changes](CHANGELOG.md) · [Upgrade and roll back](docs/upgrade.md) · [Safety and reporting](CODE_OF_CONDUCT.md)
 
