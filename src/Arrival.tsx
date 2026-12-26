@@ -14,11 +14,12 @@ import './arrival.css'
 // Joining has already succeeded. This is a one-time introduction on this device,
 // never another request or an automatic RSVP, even after an interrupted landing.
 export function Arrival() {
-  const { g, me, now, board, go, quiet } = useClub()
+  const { g, me, now, board, go, quiet, sound, voices } = useClub()
   const reduce = useReducedMotion()
   const [step, set] = useState(() => (readSlate(board).landed || reduce || quiet ? 3 : 0))
   const stage = quiet || reduce ? 3 : step
   const title = useRef<HTMLHeadingElement>(null)
+  const heard = useRef(0)
   const landed = stage >= 2,
     done = stage === 3
   useEffect(() => {
@@ -26,6 +27,17 @@ export function Arrival() {
     const timer = window.setTimeout(() => set(stage + 1), [900, 1050, 850][stage])
     return () => clearTimeout(timer)
   }, [stage, done])
+  useEffect(() => {
+    if ((stage !== 1 && stage !== 2) || heard.current >= stage) return
+    heard.current = stage
+    if (document.hidden) return
+    try {
+      navigator.vibrate?.(stage === 1 ? 8 : 20)
+    } catch {
+      // The host can disable vibration.
+    }
+    if (stage === 2 && sound && navigator.userActivation?.hasBeenActive) voices.play('in')
+  }, [stage, sound, voices])
   useEffect(() => {
     if (landed) {
       const slate = readSlate(board)

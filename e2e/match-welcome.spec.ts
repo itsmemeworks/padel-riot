@@ -98,6 +98,15 @@ it('two members can chat about a booking before either RSVPs and choose a profil
       })
     })
     const home = '/#s/' + group
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'vibrate', {
+        value: (length: number) => {
+          document.documentElement.dataset.taps =
+            (document.documentElement.dataset.taps ?? '') + length + ','
+          return true
+        },
+      })
+    })
     await page.goto(home + '/start')
     const welcome = page.locator('.gate-arrival')
     await expect(welcome.locator('h1')).toBeInViewport({ ratio: 1 })
@@ -105,6 +114,7 @@ it('two members can chat about a booking before either RSVPs and choose a profil
     await expect(page.getByRole('heading', { level: 1, name: 'You’re in, Aa.' })).toHaveCount(1)
     await expect(welcome.locator('.arrival-you, .court-spot:not(.vacant) button')).toHaveCount(2)
     await expect(welcome.locator('.arrival-you')).toBeInViewport()
+    await expect(page.locator('html')).toHaveAttribute('data-taps', '8,20,')
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await expect(welcome.getByRole('button', { name: /^I’m in for/ })).toBeInViewport({ ratio: 1 })
     await page.reload()
