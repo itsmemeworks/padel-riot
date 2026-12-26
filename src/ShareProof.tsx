@@ -6,6 +6,7 @@ import { tr, locale } from './language'
 import { stash, Toggle } from './ui'
 import { NightSheet } from './NightSheet'
 import { useArt } from './useCardArt'
+import { canCopyImage, canOffer, copyImage, offer, saveImage as savePNG } from './pictureTransfer'
 import { useWidth } from './useWidth'
 import { captions, looks, lookName, proof, type Proof, type Look } from './proof-data'
 import { drawProof } from './draw-proof'
@@ -70,19 +71,16 @@ export function MatchCard({
   const file = art?.file,
     url = art?.url,
     text = d.text
-  const share = !!file && !!navigator.share && navigator.canShare?.({ files: [file] })
-  const canCopy =
-    typeof navigator.clipboard?.write === 'function' && typeof ClipboardItem !== 'undefined'
+  const share = canOffer(file)
+  const canCopy = canCopyImage()
   const report = (words: string, manual = false) => say({ key, words, manual })
   const save = () => {
     if (!file || !url) return
-    const a = document.createElement('a')
-    a.href = url
-    a.download = file.name
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    report(tr('Download started.'))
+    report(
+      savePNG(url, file.name)
+        ? tr('Download started.')
+        : tr('The picture didn’t save. Try again, or copy the words.'),
+    )
   }
   async function copy() {
     try {
@@ -94,21 +92,16 @@ export function MatchCard({
   }
   async function send() {
     if (!file) return
-    try {
-      await navigator.share({ files: [file] })
-      report(tr('Still here if you want it.'))
-    } catch (e) {
-      report(
-        (e as Error).name === 'AbortError'
-          ? tr('Still here if you want it.')
-          : tr('Save the card and attach it in WhatsApp.'),
-      )
-    }
+    report(
+      (await offer(file)) === 'returned'
+        ? tr('Still here if you want it.')
+        : tr('Save the card and attach it in WhatsApp.'),
+    )
   }
   async function image() {
     if (!file) return
     try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })])
+      await copyImage(file)
       report(tr('Copied. Paste it anywhere.'))
     } catch {
       report(tr('Save the card and attach it in WhatsApp.'))

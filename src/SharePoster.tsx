@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Copy, Download, Share2, X } from 'lucide-react'
+import { Copy, Download, Share2, Image, X } from 'lucide-react'
 import { Toggle } from './ui'
 import { tr, locale } from './language'
 import { useArt } from './useCardArt'
+import { canCopyImage, canOffer, copyImage, offer, saveImage as savePNG } from './pictureTransfer'
 import { useClub } from './context'
 import './proof.css'
 import './poster.css'
@@ -40,23 +41,30 @@ export function SharePoster<T extends CardSubject>({
   const report = (words: string, manual = false) => say({ key, words, manual })
   const file = art?.file,
     url = art?.url
-  const canShare =
-    file && typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })
+  const canShare = canOffer(file)
   function save() {
     if (!url || !file) return
-    const a = document.createElement('a')
-    a.href = url
-    a.download = file.name
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
+    report(
+      savePNG(url, file.name)
+        ? tr('Download started.')
+        : tr('The picture didn’t save. Try again, or copy the words.'),
+    )
   }
   async function send() {
     if (!file) return
+    report(
+      (await offer(file)) === 'returned'
+        ? tr('Still here if you want it.')
+        : tr('Save the card and attach it in WhatsApp.'),
+    )
+  }
+  async function picture() {
+    if (!file) return
     try {
-      await navigator.share({ files: [file] })
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') report(tr('Save the card and attach it in WhatsApp.'))
+      await copyImage(file)
+      report(tr('Copied. Paste it anywhere.'))
+    } catch {
+      report(tr('Save the card and attach it in WhatsApp.'))
     }
   }
   async function copy() {
@@ -157,6 +165,12 @@ export function SharePoster<T extends CardSubject>({
             >
               <Download aria-hidden />
               {tr('Save the picture')}
+            </button>
+          )}
+          {!canShare && file && canCopyImage() && (
+            <button type="button" className="btn soft" onClick={picture}>
+              <Image aria-hidden />
+              {tr('Copy image')}
             </button>
           )}
           <button type="button" className={'btn ' + (art?.failed ? 'primary' : 'soft')} onClick={copy}>

@@ -13,8 +13,23 @@ dialog.night-sheet.q-picture .q-col {
   gap: 10px;
   align-content: start;
 }
-dialog.night-sheet.q-picture .q-col > [role='status']:empty {
+dialog.night-sheet.q-picture .q-transfer:empty {
   display: none;
+}
+dialog.night-sheet.q-picture .q-transfer:not(:empty) {
+  padding-block-end: var(--pr-space-2);
+  font-size: var(--type-detail);
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-block-size: 20dvh;
+  overflow: auto;
+}
+dialog.night-sheet.q-picture .q-share-foot button {
+  min-width: 0;
+  flex-basis: 0;
+  height: auto;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 dialog.night-sheet.q-picture .seg button {
   flex: 1 1 5em;

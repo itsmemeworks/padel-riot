@@ -1,7 +1,7 @@
 import { focusArt, type Focus } from './print-focus'
 import { ClubMedal } from './ClubMedal'
 import { useRef, useState, type ReactNode } from 'react'
-import { Copy, Download, Share2 } from 'lucide-react'
+import { Copy, Download, Share2, Image } from 'lucide-react'
 import { tr, locale } from './language'
 import { useClub } from './context'
 import { type Group, player } from './display'
@@ -10,6 +10,7 @@ import { useCardStyle } from './CardStyle'
 import { NightSheet } from './NightSheet'
 import { avatarTint } from './design'
 import { useArt } from './useCardArt'
+import { canCopyImage, canOffer, copyImage, offer, saveImage as savePNG } from './pictureTransfer'
 import { face, type Face, png, portraits, section } from './cards'
 import { big, fit, grain, lines, load } from './draw-proof'
 import { sitePrefix } from './edition'
@@ -331,29 +332,34 @@ export function PictureProof({
   const [state, report] = useState({ key: '', message: '', manual: false })
   const file = art?.file
   const link = art?.url
-  const share = !!file && !!navigator.share && navigator.canShare?.({ files: [file] })
+  const [unavailable, setUnavailable] = useState('')
+  const share = unavailable !== key && canOffer(file)
   const failed = tr('The picture didn’t save. Try again, or copy the words.')
   function note(message: string, manual = false) {
     report({ key, message, manual })
   }
   async function send() {
     if (!file || !link) return
+    if (share) {
+      if ((await offer(file)) === 'blocked') {
+        setUnavailable(key)
+        note(failed)
+      } else note(tr('Still here if you want it.'))
+    } else {
+      note(
+        savePNG(link, file.name)
+          ? tr('Download started. Look for {0} in your downloads.', file.name)
+          : failed,
+      )
+    }
+  }
+  async function picture() {
+    if (!file) return
     try {
-      if (share) await navigator.share({ files: [file] })
-      else {
-        const anchor = document.createElement('a')
-        anchor.href = link
-        anchor.download = file.name
-        document.body.appendChild(anchor)
-        try {
-          anchor.click()
-        } finally {
-          anchor.remove()
-        }
-        note(tr('Download started. Look for {0} in your downloads.', file.name))
-      }
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') note(failed)
+      await copyImage(file)
+      note(tr('Copied. Paste it anywhere.'))
+    } catch {
+      note(tr('Save the card and attach it in WhatsApp.'))
     }
   }
   async function copy() {
@@ -370,16 +376,21 @@ export function PictureProof({
       close={close}
       kind={colour ? 'q-picture wrap-proof' : 'q-picture'}
       foot={
-        <div className="q-share-foot">
-          <button type="button" onClick={send} className="btn primary" disabled={!link}>
-            {share ? <Share2 size={19} /> : <Download size={19} />}
-            {share ? tr('Share it') : tr('Download it')}
-          </button>
-          <button type="button" onClick={copy} className="btn soft">
-            <Copy size={19} />
-            {tr('Words')}
-          </button>
-        </div>
+        <>
+          <div role="status" className="q-transfer">
+            {state.key === key && state.message}
+          </div>
+          <div className="q-share-foot">
+            <button type="button" onClick={send} className="btn primary" disabled={!link}>
+              {share ? <Share2 size={19} /> : <Download size={19} />}
+              {share ? tr('Share it') : tr('Download it')}
+            </button>
+            <button type="button" onClick={copy} className="btn soft">
+              <Copy size={19} />
+              {tr('Words')}
+            </button>
+          </div>
+        </>
       }
     >
       <div className="q-col">
@@ -419,25 +430,24 @@ export function PictureProof({
           <small>{faces ? tr('The photos they chose') : tr('Just their colours')}</small>
         </Toggle>
         {extra}
+        {!share && file && canCopyImage() && (
+          <button type="button" className="btn soft" onClick={picture}>
+            <Image size={19} />
+            {tr('Copy image')}
+          </button>
+        )}
         <p className="q-note">
           {tr('“{0}”', model.text)}{' '}
           {tr('Only the picture or these words go. No link, no chat, no other results.')}
         </p>
-        <div role="status">
-          {state.key === key && (
-            <>
-              {state.message}
-              {state.manual && (
-                <textarea
-                  aria-label={tr('Words')}
-                  readOnly
-                  value={model.text}
-                  onFocus={(e) => e.currentTarget.select()}
-                />
-              )}
-            </>
-          )}
-        </div>
+        {state.key === key && state.manual && (
+          <textarea
+            aria-label={tr('Words')}
+            readOnly
+            value={model.text}
+            onFocus={(e) => e.currentTarget.select()}
+          />
+        )}
       </div>
     </NightSheet>
   )
