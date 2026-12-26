@@ -80,7 +80,7 @@
   line-height: 1.05;
 }
 .app .win-cell small {
-  font-size: 0.71rem;
+  font-size: var(--type-caption);
   line-height: 1;
   font-weight: 650;
   color: inherit;
@@ -657,7 +657,7 @@
   .net-pair > span:first-child,
   .q-draws {
     padding: 4px;
-    font-size: 0.67rem;
+    font-size: var(--type-caption);
   }
 }
 @media (hover: hover) {

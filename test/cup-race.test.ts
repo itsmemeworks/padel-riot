@@ -313,7 +313,8 @@ test('the native Cup desk replays the real order without private choices or depe
     assert.equal(view(b, 0, 1, true).stats?.pace, undefined)
     assert.equal(JSON.stringify(g), prior)
     simulateCup(g, now, true)
-    const end = view(b, 0, 1, true, true).stats?.cup!
+    const end = view(b, 0, 1, true, true).stats?.cup
+    assert.ok(end)
     assert.equal(end.detail?.scenes, undefined)
     assert.ok(end.detail?.rows.every((r) => r.marks.length === 12))
   }
