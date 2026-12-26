@@ -205,6 +205,7 @@ export function ScorePad({
   slots,
   storage,
   initial,
+  attempted,
   rule,
   challenge = false,
   cursor,
@@ -218,6 +219,7 @@ export function ScorePad({
   slots: string[]
   storage?: string
   initial?: Score
+  attempted?: Score
   challenge?: boolean
   rule?: (score: Score) => boolean
   cursor?: number
@@ -231,6 +233,9 @@ export function ScorePad({
   const { g, busy, status } = useClub()
   const [saved, clear] = useState(() => draft(storage))
   const [p, put] = useState(() => {
+    // Session storage may be unavailable. An interrupted post still
+    // knows the exact result, including a deliberately unfinished set.
+    if (attempted) return begin(attempted, true)
     const pad = begin(saved ?? initial, !!initial)
     return cursor !== undefined ? step(pad, { set: cursor }) : pad
   })
@@ -277,6 +282,14 @@ export function ScorePad({
         (e.target as Element)?.closest?.('input,textarea,select,[contenteditable=true]')
       )
         return
+      if (e.key === 'Enter') {
+        // Don't steal Enter from a focused key, a link, a menu or a dialog.
+        // A held key mustn't confirm the follow-up page as it appears.
+        if (!(e.target instanceof Element && e.target.matches('.set-stage'))) return
+        e.preventDefault()
+        if (!e.repeat && ready && (practice || status !== 'offline')) submit(score)
+        return
+      }
       if (e.key === 'Backspace') next('undo')
       else if (clock) return
       else if (e.key === 'ArrowLeft') next('a')

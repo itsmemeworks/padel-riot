@@ -68,7 +68,11 @@
   box-shadow: var(--shadow-floating) var(--color-black-a34);
 }
 .undo-notice b {
-  flex: 1 1 90px;
+  /* If the label and actions can't share a line, wrap the actions
+     before breaking a short word. Keep a natural width at 200% text. */
+  flex: 1 1 max-content;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   overflow-wrap: anywhere;
 }
 @media (max-width: 430px) {

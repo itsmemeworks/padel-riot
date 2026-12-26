@@ -85,3 +85,23 @@ test('the fallback copies only the image from the preview and a blocked clipboar
   expect((await download).suggestedFilename()).toMatch(/\.png$/)
   await expect(sheet.getByRole('status')).toContainText('Download started.')
 })
+
+test('the short Words action keeps its word together at double text size', async ({ page }) => {
+  const sheet = await stats(page)
+  await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'))
+  const text = sheet.locator('.q-share-foot button').last()
+  await expect(text).toContainText('Words')
+  expect(
+    await text.evaluate((button) => {
+      const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT)
+      let word: Node | null
+      while ((word = walker.nextNode()))
+        if (word.textContent?.trim() === 'Words') {
+          const range = document.createRange()
+          range.selectNodeContents(word)
+          return range.getClientRects().length
+        }
+      return 0
+    }),
+  ).toBe(1)
+})

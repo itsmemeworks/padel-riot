@@ -156,3 +156,23 @@ test('other endings sit beside the keys on a wide screen, and Escape gives the f
   await expect(menu).toHaveCount(0)
   await expect(ways).toBeFocused()
 })
+
+test('Enter submits a completed score from the pad but leaves a focused control alone', async ({
+  page,
+}) => {
+  await page.goto('/#demo/match/score/score')
+  const pad = page.locator('.set-stage')
+  await pad.focus()
+  await page.keyboard.press('Enter')
+  await expect(pad).toBeVisible()
+  for (const key of ['ArrowLeft', '3', '4']) await page.keyboard.press(key)
+  const other = page.getByRole('button', { name: 'It didn’t end like that', exact: true })
+  await other.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(other).toBeFocused()
+  await pad.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.score-stamps')).toBeVisible()
+})

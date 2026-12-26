@@ -701,7 +701,7 @@ export default function Club(props: ClubProps) {
   // composer. A deliberate action takes the busy lock immediately, then
   // waits for this receipt (including its refresh) before using the revision.
   const receipt = useRef<Promise<void> | undefined>(undefined)
-  const send: AppState['send'] = async (body, success, before) => {
+  const send: AppState['send'] = async (body, success, before, handled) => {
     if (saving.current) return
     if (body.op === 'action' && (body.action as Action).type === 'seen') {
       if (receipt.current) return
@@ -741,7 +741,7 @@ export default function Club(props: ClubProps) {
       }
       return reply
     } catch (e) {
-      toast(problemText((e as Error).message), true)
+      if (!handled?.(e)) toast(problemText((e as Error).message), true)
     } finally {
       saving.current = false
       setBusy(false)

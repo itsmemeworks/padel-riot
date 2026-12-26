@@ -47,7 +47,12 @@ export interface AppState extends ClubProps {
   back: () => void
   busy: boolean
   move: (action: Action, success?: string) => Promise<Reply | undefined>
-  send: (body: Parameters<Run>[0], success?: string, before?: number) => Promise<Reply | undefined>
+  send: (
+    body: Parameters<Run>[0],
+    success?: string,
+    before?: number,
+    handled?: (error: unknown) => boolean,
+  ) => Promise<Reply | undefined>
   toast: (msg: string, bad?: boolean) => void
   replay: (r: RecordOfDraw) => void
   dark: boolean

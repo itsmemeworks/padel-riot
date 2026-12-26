@@ -291,3 +291,57 @@ it('a score bookmark cannot jump ahead of a new team reveal', async ({ page }) =
     await close()
   }
 })
+
+for (const outcome of ['missing', 'accepted', 'refused'] as const) {
+  it(`${outcome} score reply keeps the draft or shows the new receipt without sending twice`, async ({
+    page,
+  }) => {
+    const { h, admin, reply, game, open, button, close } = await stage(page, 4)
+    let attempts = 0
+    try {
+      for (let i = 0; i < 4; i++) await reply(i)
+      await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+      await admin.act({ type: 'pair', game })
+      h.advance(37 * HOUR)
+      await open()
+      await button('Add the score').first().click()
+      await page.locator('.set-teams button').first().click()
+      await button('6–2').click()
+      await button('6–4').click()
+      await page.route('**/api/riot**', async (route) => {
+        const req = route.request()
+        if (req.method() !== 'POST' || req.postDataJSON().action?.type !== 'score')
+          return route.fallback()
+        if (++attempts > 1) return route.fallback()
+        if (outcome === 'refused')
+          return route.fulfill({ status: 400, json: { error: 'Choose four players.' } })
+        if (outcome === 'accepted') await admin.hit(req.postDataJSON(), new URL(req.url()).search)
+        return route.abort('connectionreset')
+      })
+      await button('Send it to the others').click()
+      if (outcome === 'missing') {
+        const warning = page.locator('.score-unknown')
+        await expect(warning).toContainText('We don’t know if that sent.')
+        await expect(warning.locator('.pad-sets')).toContainText('2')
+        await expect(warning.locator('.pad-sets')).toContainText('4')
+        await expect(button('Send it to the others')).toHaveCount(0)
+        await button('Check the match').click()
+      }
+      if (outcome === 'accepted') {
+        await expect(page.locator('.score-stamps')).toBeVisible()
+        await expect(page.locator('dialog[open]')).toHaveCount(0)
+      } else {
+        await expect(page.locator('.pad-sets')).toContainText('2')
+        await expect(page.locator('.pad-sets')).toContainText('4')
+        await expect(button('Send it to the others')).toBeEnabled()
+        expect(attempts).toBe(1)
+        await button('Send it to the others').click()
+        await expect(page.locator('.score-stamps')).toBeVisible()
+      }
+      expect(attempts).toBe(outcome === 'accepted' ? 1 : 2)
+      expect((await admin.get()).board!.group.games[0].score).toEqual(parseScore('6-2 6-4'))
+    } finally {
+      await close()
+    }
+  })
+}

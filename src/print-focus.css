@@ -26,7 +26,10 @@ dialog.night-sheet.q-picture .q-transfer:not(:empty) {
 }
 dialog.night-sheet.q-picture .q-share-foot button {
   min-width: 0;
-  flex-basis: 0;
+  /* Share spare width, but let the shorter action keep a whole word.
+     If the two labels don't fit, flex-wrap gives each a full line. */
+  flex-basis: max-content;
+  max-width: 100%;
   height: auto;
   overflow-wrap: anywhere;
   white-space: normal;

@@ -117,3 +117,23 @@ it('an organiser can withdraw a handover, and cancelling a removal leaves the te
     h.db.close()
   }
 })
+
+test('a double-sized reply keeps its word together and the two actions in reach', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?lang=de#demo/match/next')
+  const out = page.locator('.rsvp button').last()
+  await expect(out).toBeVisible()
+  await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'))
+  await out.click()
+  const undo = page.locator('.undo-notice')
+  await expect(undo.locator('b')).toHaveText('Abgesagt')
+  const count = await undo.locator('b').evaluate((el) => {
+    const r = document.createRange()
+    r.selectNodeContents(el)
+    return r.getClientRects().length
+  })
+  expect(count).toBe(1)
+  await undo.locator('button').first().click()
+  await expect(page.locator('.rsvp button').first()).toHaveAttribute('aria-pressed', 'true')
+})

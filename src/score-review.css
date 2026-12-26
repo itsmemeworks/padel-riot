@@ -451,3 +451,22 @@
     padding: 2px;
   }
 }
+
+.score-unknown .night-panel {
+  display: grid;
+  min-width: 0;
+  gap: var(--pr-space-3);
+}
+.score-unknown .score-doubt {
+  justify-self: end;
+  color: var(--pr-c-night);
+  background: var(--pr-c-sky-orange);
+  border-radius: 999px;
+  padding: 0.3em 0.8em;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.score-unknown .pad-sets {
+  margin: 0;
+  padding-inline: 0;
+}
