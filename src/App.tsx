@@ -7,6 +7,7 @@ import { goto } from './navigation'
 
 const Demo = lazy(async () => ({ default: (await import('./Demo')).Demo }))
 const InstallGuide = lazy(async () => ({ default: (await import('./InstallGuide')).InstallGuide }))
+const FairPlay = lazy(() => import('./FairPlay'))
 const LobbyPage = lazy(() => import('./Lobby'))
 
 export default function App({ route }: { route: string }) {
@@ -54,6 +55,7 @@ export default function App({ route }: { route: string }) {
     navigator.serviceWorker.addEventListener('message', receive)
     return () => navigator.serviceWorker.removeEventListener('message', receive)
   }, [])
+  if (kind === 'about') return <FairPlay />
   if (kind === 'join') return <Invitation key={route} route={route} />
   if (!cloud && kind === 'install') return <InstallGuide practice={route === 'install/practice'} />
   if (kind === 'demo') return <Demo path={route.slice(5)} />

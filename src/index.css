@@ -14,3 +14,37 @@
 @import './season.css';
 @import './parts.css';
 @import './night-frame.css';
+
+/* Before the app starts there is no theme provider. Follow the system
+   and keep all the privacy text legible, including high contrast mode. */
+noscript #about {
+  color-scheme: light dark;
+  color: CanvasText;
+  background: Canvas;
+  font: 1rem/1.5 system-ui;
+  padding: var(--pr-space-5);
+  min-height: 100vh;
+  overflow-wrap: anywhere;
+}
+noscript #about > div {
+  max-width: 44rem;
+  margin: auto;
+}
+noscript #about :is(h1, h2, h3, p, summary) {
+  color: inherit;
+}
+noscript #about details {
+  margin-block: var(--pr-space-3);
+}
+noscript #about summary {
+  cursor: pointer;
+  font-weight: bold;
+  padding-block: var(--pr-space-3);
+}
+noscript #about :is(h2, h3) {
+  margin-top: var(--pr-space-3);
+}
+noscript #about a {
+  color: LinkText;
+  text-decoration: underline;
+}

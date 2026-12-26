@@ -1,0 +1,139 @@
+.fair-play .door-page {
+  overflow-wrap: anywhere;
+  padding-bottom: max(env(safe-area-inset-bottom), var(--pr-space-6));
+  gap: var(--pr-space-4);
+}
+.fair-play :is(h1, h2, p) {
+  margin: 0;
+  color: inherit;
+}
+.fair-play .fair-intro h1 {
+  max-width: 8em;
+  font-size: clamp(2.75rem, 13vw, 3.25rem);
+  line-height: 1.04;
+}
+.fair-intro p {
+  margin-top: var(--pr-space-3);
+  font-size: 1.0625rem;
+}
+.fair-audience,
+.fair-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-2);
+}
+.fair-audience article {
+  color: var(--pr-c-night);
+  background: var(--pr-c-lilac);
+  padding: var(--pr-space-4);
+  border-radius: 20px;
+}
+.fair-audience article:nth-child(2) {
+  background: var(--pr-c-pink);
+}
+.fair-audience article:nth-child(3) {
+  background: var(--pr-c-lime);
+}
+.fair-audience h2.night-title {
+  color: inherit;
+  font-size: clamp(1.55rem, 6.1vw, 2.625rem);
+  line-height: 1.12;
+  max-width: none;
+}
+.fair-audience p {
+  margin-top: var(--pr-space-2);
+  font-size: 1rem;
+  line-height: 1.45;
+  font-weight: 600;
+}
+.fair-columns {
+  gap: var(--pr-space-4);
+}
+.fair-columns h2 {
+  font-size: 1.125rem;
+  margin-bottom: var(--pr-space-2);
+}
+.fair-lines {
+  background: var(--pr-panel);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.fair-lines > * {
+  min-height: 64px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--pr-on-panel);
+  text-decoration: none;
+}
+.fair-lines > * + * {
+  border-top: 1px solid var(--pr-line);
+}
+.fair-lines span {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  flex: 1;
+}
+.fair-lines small {
+  color: var(--pr-on-panel-quiet);
+  font-size: 0.9375rem;
+}
+.fair-lines svg:first-child {
+  width: 40px;
+  height: 40px;
+  background: var(--pr-raise);
+  padding: 9px;
+  border-radius: 13px;
+}
+.fair-lines a:focus-visible {
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .fair-lines a:hover {
+    background: var(--pr-raise);
+  }
+}
+@media (min-width: 700px) {
+  .fair-intro h1.night-title {
+    font-size: clamp(3.125rem, 9vw, 6.25rem);
+    max-width: none;
+  }
+  .fair-play .door-page {
+    gap: var(--pr-space-5);
+  }
+  .fair-audience {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--pr-space-4);
+  }
+  .fair-audience h2.night-title {
+    font-size: clamp(1.625rem, 3.2vw, 2.625rem);
+  }
+  .fair-audience article {
+    padding: var(--pr-space-5);
+  }
+  .fair-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--pr-space-5);
+  }
+}
+@media (min-width: 1100px) {
+  .fair-audience article {
+    min-height: 12.5rem;
+  }
+}
+@media (min-width: 700px) and (max-width: 999px) {
+  .fair-audience {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fair-audience article:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 700px) and (max-width: 42rem) {
+  .fair-audience,
+  .fair-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

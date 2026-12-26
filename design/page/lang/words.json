@@ -105,7 +105,9 @@
     "{0} haven’t replied": "Sin respuesta de {0}",
     "{0} hasn’t replied": "{0} aún no ha respondido",
     "{0} added this": "Lo añadió {0}",
-    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Si dices que no, pierdes la plaza. Si se te pasa el turno, no. Los demás siguen en su sitio y se borran los pronósticos."
+    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Si dices que no, pierdes la plaza. Si se te pasa el turno, no. Los demás siguen en su sitio y se borran los pronósticos.",
+    "Report a concern": "Notificar un problema",
+    "Appeal a decision": "Recurrir una decisión"
   },
   "it": {
     "Three in. One more.": "Siamo in tre. Ne manca uno.",
@@ -213,7 +215,9 @@
     "{0} haven’t replied": "In attesa di una risposta da {0}",
     "{0} hasn’t replied": "{0} non ha ancora risposto",
     "{0} added this": "Aggiunta da {0}",
-    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Se dici di no, perdi il posto. Se ti scade il turno, no. Gli altri restano al loro posto e i pronostici si azzerano."
+    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Se dici di no, perdi il posto. Se ti scade il turno, no. Gli altri restano al loro posto e i pronostici si azzerano.",
+    "Report a concern": "Segnala un problema",
+    "Appeal a decision": "Contesta una decisione"
   },
   "fr": {
     "Three in. One more.": "Déjà trois. Il en manque un.",
@@ -321,7 +325,9 @@
     "{0} haven’t replied": "Pas de réponse de {0}",
     "{0} hasn’t replied": "{0} n’a pas répondu",
     "{0} added this": "Ajouté par {0}",
-    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Si tu dis non, tu renonces à cette place. Si tu rates ton tour, tu as encore une chance. Les autres restent en place et les pronos s’effacent."
+    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Si tu dis non, tu renonces à cette place. Si tu rates ton tour, tu as encore une chance. Les autres restent en place et les pronos s’effacent.",
+    "Report a concern": "Signaler un problème",
+    "Appeal a decision": "Contester une décision"
   },
   "pt": {
     "Three in. One more.": "Já são três. Falta uma pessoa.",
@@ -429,7 +435,9 @@
     "{0} haven’t replied": "Sem resposta de {0}",
     "{0} hasn’t replied": "{0} ainda não respondeu",
     "{0} added this": "Adicionado por {0}",
-    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Se disseres que não, perdes a vaga. Se deixares passar a vez, não. Os outros mantêm os lugares e os palpites são apagados."
+    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Se disseres que não, perdes a vaga. Se deixares passar a vez, não. Os outros mantêm os lugares e os palpites são apagados.",
+    "Report a concern": "Comunicar um problema",
+    "Appeal a decision": "Contestar uma decisão"
   },
   "nl": {
     "Three in. One more.": "Drie doen mee. Nog één.",
@@ -537,7 +545,9 @@
     "{0} haven’t replied": "Nog geen antwoord van {0}",
     "{0} hasn’t replied": "{0} heeft nog niet gereageerd",
     "{0} added this": "Toegevoegd door {0}",
-    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Zeg je nee, dan is die plek weg. Mis je je beurt, dan maak je nog kans. De rest blijft staan en de voorspellingen vervallen."
+    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Zeg je nee, dan is die plek weg. Mis je je beurt, dan maak je nog kans. De rest blijft staan en de voorspellingen vervallen.",
+    "Report a concern": "Een probleem melden",
+    "Appeal a decision": "Bezwaar maken"
   },
   "de": {
     "Three in. One more.": "Drei sind dabei. Eine Person fehlt.",
@@ -645,7 +655,9 @@
     "{0} haven’t replied": "Noch keine Antwort von {0}",
     "{0} hasn’t replied": "{0} hat noch nicht geantwortet",
     "{0} added this": "Hinzugefügt von {0}",
-    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Ein Nein gilt für diesen Platz. Verpasst du die Runde, hast du noch eine Chance. Die anderen bleiben, die Tipps verfallen."
+    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Ein Nein gilt für diesen Platz. Verpasst du die Runde, hast du noch eine Chance. Die anderen bleiben, die Tipps verfallen.",
+    "Report a concern": "Problem melden",
+    "Appeal a decision": "Entscheidung anfechten"
   },
   "sv": {
     "Three in. One more.": "Tre är med. En till.",
@@ -753,7 +765,9 @@
     "{0} haven’t replied": "Inget svar från {0}",
     "{0} hasn’t replied": "{0} har inte svarat",
     "{0} added this": "Tillagt av {0}",
-    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Säger du nej går platsen vidare för gott. Missar du din tur har du en chans till. De andra behåller sina platser och tipsen stryks."
+    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Säger du nej går platsen vidare för gott. Missar du din tur har du en chans till. De andra behåller sina platser och tipsen stryks.",
+    "Report a concern": "Anmäl ett problem",
+    "Appeal a decision": "Överklaga ett beslut"
   },
   "da": {
     "Three in. One more.": "Tre er med. Én til.",
@@ -861,7 +875,9 @@
     "{0} haven’t replied": "Intet svar fra {0}",
     "{0} hasn’t replied": "{0} har ikke svaret",
     "{0} added this": "Tilføjet af {0}",
-    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Siger du nej, er pladsen væk. Misser du din tur, har du stadig en chance. De andre beholder deres pladser, og alle tip slettes."
+    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Siger du nej, er pladsen væk. Misser du din tur, har du stadig en chance. De andre beholder deres pladser, og alle tip slettes.",
+    "Report a concern": "Anmeld et problem",
+    "Appeal a decision": "Klag over en afgørelse"
   },
   "fi": {
     "Three in. One more.": "Kolme mukana. Yksi puuttuu.",
@@ -969,6 +985,8 @@
     "{0} haven’t replied": "Ei vastausta pelaajilta {0}",
     "{0} hasn’t replied": "Pelaaja {0} ei ole vastannut",
     "{0} added this": "Lisääjä {0}",
-    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Jos kieltäydyt, et saa tätä paikkaa. Jos vuorosi menee ohi, voit silti päästä mukaan. Muut pitävät paikkansa ja veikkaukset nollataan."
+    "Saying no is final for this place. Missing your turn isn’t. The others keep their places and score calls are cleared.": "Jos kieltäydyt, et saa tätä paikkaa. Jos vuorosi menee ohi, voit silti päästä mukaan. Muut pitävät paikkansa ja veikkaukset nollataan.",
+    "Report a concern": "Ilmoita ongelmasta",
+    "Appeal a decision": "Pyydä oikaisua"
   }
 }
