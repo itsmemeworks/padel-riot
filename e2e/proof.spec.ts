@@ -69,3 +69,27 @@ test('Text and retry stay available when the canvas is unavailable', async ({ pa
   await expect(page.getByRole('button', { name: 'Copy it as text' })).toBeEnabled()
   await expect(page.getByRole('button', { name: 'Try the picture again' })).toBeEnabled()
 })
+
+test('double-sized Finnish style names stay with their miniatures without splitting words', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/?lang=fi#demo/match/' + m.id + '/share')
+  const rail = page.locator('.proof-rail')
+  await expect(rail.locator('img')).toHaveCount(3)
+  await page.evaluate(async () => {
+    document.documentElement.style.setProperty('font-size', '200%', 'important')
+    await document.fonts.ready
+  })
+  const label = rail.getByRole('button', { name: 'Takasivu', exact: true })
+  await expect(label).toBeVisible()
+  const lines = await label.evaluate((el) => {
+    const range = document.createRange()
+    range.selectNodeContents(el.lastChild!)
+    return range.getClientRects().length
+  })
+  expect(lines).toBe(1)
+  await label.click()
+  await expect(label).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})

@@ -45,6 +45,7 @@ dialog.night-sheet.q-picture .seg button {
   hyphens: auto;
 }
 dialog.night-sheet.q-picture .seg {
+  width: 100%;
   display: grid;
   align-items: stretch;
   grid-template-columns: repeat(3, minmax(0, 1fr));

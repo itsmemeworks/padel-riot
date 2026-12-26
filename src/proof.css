@@ -90,6 +90,7 @@
   max-width: min(120px, 14dvh);
 }
 .proof-rail {
+  container: proof-looks / inline-size;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--pr-space-1);
@@ -117,6 +118,21 @@
 .proof-rail button[aria-pressed='true'] span {
   border-color: currentColor;
   background: color-mix(in srgb, currentColor 12%, transparent);
+}
+/* At a large text size a name can be wider than a third of the row.
+   Keep a real preview for each choice and put its label alongside it. */
+@media (max-width: 899px) {
+  @container proof-looks (width < 17rem) {
+    .proof-rail button {
+      grid-column: 1 / -1;
+      grid-template-columns: min(25%, 5rem) minmax(0, 1fr);
+      align-items: center;
+      justify-items: start;
+      gap: var(--pr-space-3);
+      text-align: start;
+      min-block-size: 44px;
+    }
+  }
 }
 .proof-rail img {
   display: block;
