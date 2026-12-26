@@ -350,13 +350,13 @@
 .app .net-pair .person-link,
 .app .lift-scale .person-link {
   border-radius: 100%;
-  min-width: 0;
-  min-height: 0;
+  min-width: var(--target);
+  min-height: var(--target);
   padding: 0;
   box-shadow: 0 0 0 3px var(--pr-c-night);
 }
 .app .net-pair .person-link + .person-link {
-  margin-left: -8px;
+  margin-left: 3px;
 }
 .pile-drop,
 .pile-floor {

@@ -30,7 +30,7 @@ async function targets(page: Page, scene: string) {
         )
     }
     for (const row of document.querySelectorAll(
-      '.avatar-stack, .head-tools, .heat-table tr, .seg, .post-tools, .grid-pages, .race-track',
+      '.net-pair, .avatar-stack, .head-tools, .heat-table tr, .seg, .post-tools, .grid-pages, .race-track',
     )) {
       const children = [...row.querySelectorAll('button')]
         // Reveal-on-focus controls have no active hit area at rest.
@@ -160,5 +160,21 @@ test('C5 NEW-02 · the comma hugs a short name and every player keeps a separate
     }
   } finally {
     await s.cleanup()
+  }
+})
+
+test('each portrait has room for a finger in head-to-head and carrying, even on a compact phone', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const screen of ['teams', 'carry', 'rivals']) {
+      await page.goto('/#demo/stats/' + screen)
+      const diagram = page.locator(screen === 'carry' ? '.lift-scale' : '.net-pair').first()
+      await expect(diagram).toBeVisible()
+      await diagram.scrollIntoViewIfNeeded()
+      await targets(page, screen + ' at ' + width)
+    }
   }
 })

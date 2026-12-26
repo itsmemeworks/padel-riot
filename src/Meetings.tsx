@@ -276,7 +276,7 @@ export function StandOff({
     (w * 0.41) / levels(Math.max(max ?? 1, hits[0].length, hits[1].length, hits[2].length, 1)),
   )
   const floor = w * (dark ? 0.118 : 0.112)
-  const coin = Math.round(Math.min(74, w * 0.155) * (left.length > 1 ? 0.72 : 1))
+  const coin = Math.max(44, Math.round(Math.min(74, w * 0.155) * (left.length > 1 ? 0.72 : 1)))
   const height = Math.max(
     floor +
       levels(Math.max(1, max ?? Math.max(hits[0].length, hits[1].length))) * size * 0.84 +
