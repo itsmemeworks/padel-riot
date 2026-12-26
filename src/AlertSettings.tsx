@@ -131,6 +131,7 @@ export function Alerts() {
     }
   }, [path, on])
   const enable = async () => {
+    if (standalone) return
     if (active.current || off || !allowed || !capable || !board.vapid || install) return
     active.current = true
     wait(true)

@@ -1,3 +1,4 @@
+import { standalone } from './edition'
 import { language, tr } from './language'
 export function alertSupport() {
   const apple =
@@ -11,6 +12,7 @@ export function alertSupport() {
   return { apple, mobile, installed, capable }
 }
 export async function browserSubscription(vapid: string) {
+  if (standalone) throw Error()
   await navigator.serviceWorker.register('/alerts.js')
   const sw = await Promise.race([
     navigator.serviceWorker.ready,
@@ -37,6 +39,7 @@ export function systemName() {
 }
 
 export async function renewLink(vapid: string, exclusive: boolean) {
+  if (standalone) throw Error()
   if (exclusive) {
     const reg = await navigator.serviceWorker.getRegistration('/')
     const old = await reg?.pushManager.getSubscription()
