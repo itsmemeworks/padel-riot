@@ -177,60 +177,69 @@ export function Matrix({
           </button>
         </div>
       )}
-      <div
-        ref={ref}
-        style={{ '--cols': per } as CSSProperties}
-        role="group"
-        aria-label={label}
-        className="win-grid"
-      >
-        <span />
-        {columns.map((id) => profile(player(g, id)!, true))}
-        {members.flatMap((p, i) => [
-          profile(p),
-          ...columns.map((b, k) => {
-            const a = p.id
-            const key = a + '/' + b
-            if (a === b) return <span key={key} className="no-cell" />
-            const tally = cell.get(key)
-            const value = tally ? percent(tally.wins, tally.total) : 0
-            const x = name(g, a),
-              y = name(g, b)
-            const on =
-              !!selected &&
-              ((a === selected[0] && b === selected[1]) ||
-                (together && a === selected[1] && b === selected[0]))
-            return (
-              <button
-                type="button"
-                key={key}
-                aria-pressed={on}
-                data-cell={i + '/' + (from + k)}
-                data-shade={tally ? shade(tally.wins, tally.total) : ''}
-                className="win-cell"
-                aria-label={
-                  tally
-                    ? (together ? tr('{0} with {1}', x, y) : tr('{0} against {1}', x, y)) +
-                      ': ' +
-                      value +
-                      '%, ' +
-                      (tally.total === 1 ? tr('1 match') : tr('{0} matches', tally.total))
-                    : tr('{0} and {1}: never', x, y)
-                }
-                onKeyDown={(e) => move(e, i, from + k)}
-                onClick={() => pick(both(a, b))}
-              >
-                {tally ? (
-                  <>
-                    <span className="night-number">{value}</span> <small>{tally.total}</small>
-                  </>
-                ) : (
-                  '–'
-                )}
-              </button>
-            )
-          }),
-        ])}
+      <div ref={ref} className="win-grid">
+        <table aria-label={label}>
+          <thead>
+            <tr>
+              <td />
+              {columns.map((id) => (
+                <th key={id} scope="col">
+                  {profile(player(g, id)!, true)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {members.map((p, i) => (
+              <tr key={p.id}>
+                <th scope="row">{profile(p)}</th>
+                {columns.map((b, k) => {
+                  const a = p.id
+                  const key = a + '/' + b
+                  if (a === b) return <td key={key} className="no-cell" />
+                  const tally = cell.get(key)
+                  const value = tally ? percent(tally.wins, tally.total) : 0
+                  const x = name(g, a),
+                    y = name(g, b)
+                  const on =
+                    !!selected &&
+                    ((a === selected[0] && b === selected[1]) ||
+                      (together && a === selected[1] && b === selected[0]))
+                  return (
+                    <td key={key}>
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        data-cell={i + '/' + (from + k)}
+                        data-shade={tally ? shade(tally.wins, tally.total) : ''}
+                        className="win-cell"
+                        aria-label={
+                          tally
+                            ? (together ? tr('{0} with {1}', x, y) : tr('{0} against {1}', x, y)) +
+                              ': ' +
+                              value +
+                              '%, ' +
+                              (tally.total === 1 ? tr('1 match') : tr('{0} matches', tally.total))
+                            : tr('{0} and {1}: never', x, y)
+                        }
+                        onKeyDown={(e) => move(e, i, from + k)}
+                        onClick={() => pick(both(a, b))}
+                      >
+                        {tally ? (
+                          <>
+                            <span className="night-number">{value}</span> <small>{tally.total}</small>
+                          </>
+                        ) : (
+                          '–'
+                        )}
+                      </button>
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
       <div className="q-line q-note">
         {together

@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { ChevronRight, Pause, Play } from 'lucide-react'
 import { useClub } from './context'
 import { locale, tr } from './language'
 import { Avatar, Ball, FormDots, useReducedMotion } from './ui'
@@ -122,12 +122,18 @@ export function Form({ row }: { row: Line }) {
   return row.form.length ? <FormDots values={row.form} /> : null
 }
 export function Rolling({ line }: { line: Line }) {
-  const { g } = useClub()
+  const { g, go } = useClub()
   const [mark, set] = useState<number>()
+  const [pinned, pin] = useState<string>()
   const gs = line.played
   if (!gs.length) return null
   const last = gs.length - 1,
-    at = Math.min(mark ?? last, last)
+    chosen = pinned ? gs.findIndex((m) => m.id === pinned) : -1,
+    at = Math.min(mark ?? (chosen < 0 ? last : chosen), last)
+  const select = (index: number) => {
+    set(undefined)
+    pin(gs[index]?.id)
+  }
   const results = gs.map((m) => outcome(m, line.id))
   let won = 0
   const path = results.map((v, k) => {
@@ -157,15 +163,7 @@ export function Rolling({ line }: { line: Line }) {
         </div>
         <small>{pretty(m.day)}</small>
       </div>
-      <div
-        className="q-chart"
-        onPointerMove={(e) => {
-          if (e.pointerType !== 'mouse') return
-          const rect = e.currentTarget.getBoundingClientRect()
-          set(Math.round(last * Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))))
-        }}
-        onPointerLeave={() => set(undefined)}
-      >
+      <div className="q-chart">
         <svg viewBox="0 0 392 149" aria-hidden preserveAspectRatio="none">
           {[0, 50, 100].map((level) => (
             <line
@@ -216,8 +214,27 @@ export function Rolling({ line }: { line: Line }) {
           max={gs.length}
           value={at + 1}
           aria-label={tr('{0}’s form, match by match', name(g, line.id))}
-          aria-valuetext={pretty(m.day) + ', ' + dec(n) + '%. ' + detail}
-          onChange={(e) => set(Number(e.currentTarget.value) - 1)}
+          aria-valuetext={
+            tr('Match {0} of {1}', at + 1, gs.length) +
+            ' · ' +
+            pretty(m.day) +
+            ', ' +
+            dec(n) +
+            '%. ' +
+            detail
+          }
+          onPointerMove={(e) => {
+            if (e.pointerType !== 'mouse' || e.buttons) return
+            const rect = e.currentTarget.getBoundingClientRect()
+            set(Math.round(last * Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))))
+          }}
+          onPointerLeave={() => set(undefined)}
+          onPointerCancel={() => set(undefined)}
+          onPointerDown={(e) => {
+            // A mouse can click exactly the previewed point without a change event.
+            if (e.pointerType === 'mouse' && e.button === 0 && mark !== undefined) select(mark)
+          }}
+          onChange={(e) => select(Number(e.currentTarget.value) - 1)}
         />
         <div aria-hidden>
           <span>100%</span>
@@ -225,7 +242,15 @@ export function Rolling({ line }: { line: Line }) {
           <span>0%</span>
         </div>
       </div>
-      <p className="q-note">{detail}</p>
+      <button
+        type="button"
+        className="q-note q-line"
+        aria-label={tr('View match') + ' · ' + pretty(m.day) + '. ' + detail}
+        onClick={() => go('match/' + m.id)}
+      >
+        {detail}
+        <ChevronRight size={16} aria-hidden />
+      </button>
     </section>
   )
 }

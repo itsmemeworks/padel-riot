@@ -306,6 +306,17 @@
 .app .q-rolling .night-number {
   font-size: min(2.5rem, 65px);
 }
+.app .q-rolling > button.q-note {
+  text-align: start;
+  min-height: var(--target);
+  justify-content: space-between;
+}
+.app .q-rolling > button.q-note > svg {
+  flex: none;
+}
+.app .q-rolling > button.q-note:is(:hover, :focus-visible) {
+  color: var(--fg);
+}
 .app .q-chart {
   display: flex;
   justify-content: space-between;

@@ -15,7 +15,7 @@ test('opponents read across the row, arrows skip the diagonal and a meeting rewi
   await page.goto('/?lang=en#demo/stats/rivals')
   if (page.viewportSize()!.width < 700)
     await page.getByRole('button', { name: 'Everybody', exact: true }).click()
-  const grid = page.getByRole('group', { name: 'Win rate of the row against the column' })
+  const grid = page.getByRole('table', { name: 'Win rate of the row against the column' })
   const homeCell = grid.locator('[data-cell="0/1"]')
   await expect(homeCell).toBeVisible()
   for (const [a, b] of [
@@ -71,7 +71,7 @@ test('partner grid is symmetric, a real opponent narrows the matches, lift and c
   page,
 }) => {
   await page.goto('/?lang=en#demo/stats/pairs')
-  const grid = page.getByRole('group', { name: 'Win rate together' })
+  const grid = page.getByRole('table', { name: 'Win rate together' })
   const row = rows(1, 0, true)
   for (const id of ['0/1', '1/0']) {
     const btn = grid.locator('[data-cell="' + id + '"]')
