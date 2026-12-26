@@ -93,7 +93,18 @@
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Partidos de Copa de {0}. Puntos llenos para los jugados, aros para los reservados.",
     "{0} played, {1} booked, {2} left": "{0} jugados, {1} reservados, {2} por reservar",
     "All Cup places are booked.": "Todas las plazas de Copa están reservadas.",
-    "Badges count agreed results from every season.": "Las insignias cuentan los resultados confirmados de todas las temporadas."
+    "Badges count agreed results from every season.": "Las insignias cuentan los resultados confirmados de todas las temporadas.",
+    "{0} is first reserve and takes it straight away.": "{0} encabeza la lista de reservas y entra directamente.",
+    "{0} gets asked first. Nobody moves until a reserve says yes.": "Primero se le pregunta a {0}. El cambio se hace cuando una reserva acepta.",
+    "Come back later and you join the end of the queue. The others keep their places. Every score call is wiped.": "Si vuelves, vas al final de la cola. Los demás conservan su puesto. Se borran todos los pronósticos.",
+    "If you say yes, you take that spot and every score call is wiped.": "Si aceptas, ocupas esa plaza y se borran todos los pronósticos.",
+    "{0} has ten minutes to answer. One swap a match. The others keep their places. Every score call is wiped if the swap goes through.": "{0} tiene diez minutos para responder. Un cambio por partido. Los demás conservan su puesto. Si se confirma el cambio, se borran todos los pronósticos.",
+    "Nobody’s on standby. Your place stays open.": "Nadie se ha apuntado como suplente. Tu plaza queda libre.",
+    "The standby window has closed. Your place stays open.": "Ya no se avisa a las reservas. Tu plaza queda libre.",
+    "A reserve needs to say yes before taking the place.": "Una reserva tiene que aceptar antes de ocupar la plaza.",
+    "{0} haven’t replied": "Sin respuesta de {0}",
+    "{0} hasn’t replied": "{0} aún no ha respondido",
+    "{0} added this": "Lo añadió {0}"
   },
   "it": {
     "Three in. One more.": "Siamo in tre. Ne manca uno.",
@@ -189,7 +200,18 @@
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Partite di Coppa su {0}. I punti pieni sono quelle giocate, i cerchi quelle prenotate.",
     "{0} played, {1} booked, {2} left": "{0} giocate, {1} prenotate, {2} da prenotare",
     "All Cup places are booked.": "Tutti i posti di Coppa sono prenotati.",
-    "Badges count agreed results from every season.": "I distintivi contano i risultati confermati di ogni stagione."
+    "Badges count agreed results from every season.": "I distintivi contano i risultati confermati di ogni stagione.",
+    "{0} is first reserve and takes it straight away.": "{0} è la prima riserva ed entra subito.",
+    "{0} gets asked first. Nobody moves until a reserve says yes.": "Si chiede prima a {0}. Si cambia solo quando una riserva dice di sì.",
+    "Come back later and you join the end of the queue. The others keep their places. Every score call is wiped.": "Se torni, vai in fondo alla fila. Gli altri tengono il posto. Tutti i pronostici vengono annullati.",
+    "If you say yes, you take that spot and every score call is wiped.": "Se accetti, prendi quel posto e tutti i pronostici vengono annullati.",
+    "{0} has ten minutes to answer. One swap a match. The others keep their places. Every score call is wiped if the swap goes through.": "{0} ha dieci minuti per rispondere. Un cambio a partita. Gli altri tengono il posto. Se il cambio va in porto, tutti i pronostici vengono annullati.",
+    "Nobody’s on standby. Your place stays open.": "Nessuno si è offerto come riserva. Il posto resta libero.",
+    "The standby window has closed. Your place stays open.": "È scaduto il tempo per le riserve. Il posto resta libero.",
+    "A reserve needs to say yes before taking the place.": "Una riserva deve accettare prima di prendere il posto.",
+    "{0} haven’t replied": "In attesa di una risposta da {0}",
+    "{0} hasn’t replied": "{0} non ha ancora risposto",
+    "{0} added this": "Aggiunta da {0}"
   },
   "fr": {
     "Three in. One more.": "Déjà trois. Il en manque un.",
@@ -285,7 +307,18 @@
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Matchs de Coupe sur {0}. Points pleins pour les matchs joués, cercles pour les réservations.",
     "{0} played, {1} booked, {2} left": "{0} joués, {1} réservés, {2} restants",
     "All Cup places are booked.": "Toutes les places de la Coupe sont réservées.",
-    "Badges count agreed results from every season.": "Les badges tiennent compte des résultats confirmés de chaque saison."
+    "Badges count agreed results from every season.": "Les badges tiennent compte des résultats confirmés de chaque saison.",
+    "{0} is first reserve and takes it straight away.": "{0} est en tête de liste et prend ta place tout de suite.",
+    "{0} gets asked first. Nobody moves until a reserve says yes.": "On demande d’abord à {0}. Rien ne change avant qu’un remplaçant accepte.",
+    "Come back later and you join the end of the queue. The others keep their places. Every score call is wiped.": "Si tu reviens, tu passes en fin de file. Les autres gardent leur place. Tous les pronostics sont effacés.",
+    "If you say yes, you take that spot and every score call is wiped.": "Si tu acceptes, tu prends cette place et tous les pronostics sont effacés.",
+    "{0} has ten minutes to answer. One swap a match. The others keep their places. Every score call is wiped if the swap goes through.": "{0} a dix minutes pour répondre. Un seul changement par match. Les autres gardent leur place. Si le changement est confirmé, tous les pronostics sont effacés.",
+    "Nobody’s on standby. Your place stays open.": "Personne ne s’est proposé. Ta place reste libre.",
+    "The standby window has closed. Your place stays open.": "Le délai des remplaçants est passé. Ta place reste libre.",
+    "A reserve needs to say yes before taking the place.": "Il faut qu’un remplaçant accepte pour prendre la place.",
+    "{0} haven’t replied": "Pas de réponse de {0}",
+    "{0} hasn’t replied": "{0} n’a pas répondu",
+    "{0} added this": "Ajouté par {0}"
   },
   "pt": {
     "Three in. One more.": "Já são três. Falta uma pessoa.",
@@ -381,7 +414,18 @@
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Jogos da Taça em {0}. Pontos cheios para os jogos disputados, anéis para os marcados.",
     "{0} played, {1} booked, {2} left": "{0} disputados, {1} marcados, {2} por marcar",
     "All Cup places are booked.": "Todos os lugares da Taça estão marcados.",
-    "Badges count agreed results from every season.": "Os emblemas contam os resultados confirmados de todas as épocas."
+    "Badges count agreed results from every season.": "Os emblemas contam os resultados confirmados de todas as épocas.",
+    "{0} is first reserve and takes it straight away.": "{0} está à frente na lista de suplentes e entra já.",
+    "{0} gets asked first. Nobody moves until a reserve says yes.": "Perguntamos primeiro a {0}. Só há troca quando um suplente aceitar.",
+    "Come back later and you join the end of the queue. The others keep their places. Every score call is wiped.": "Se voltares, vais para o fim da fila. Os outros mantêm os lugares. Todos os palpites são apagados.",
+    "If you say yes, you take that spot and every score call is wiped.": "Se aceitares, ficas com o lugar e todos os palpites são apagados.",
+    "{0} has ten minutes to answer. One swap a match. The others keep their places. Every score call is wiped if the swap goes through.": "{0} tem dez minutos para responder. Uma troca por jogo. Os outros mantêm os lugares. Se a troca se confirmar, todos os palpites são apagados.",
+    "Nobody’s on standby. Your place stays open.": "Ninguém ficou de prevenção. O teu lugar fica livre.",
+    "The standby window has closed. Your place stays open.": "O prazo dos suplentes terminou. O teu lugar fica livre.",
+    "A reserve needs to say yes before taking the place.": "Um suplente tem de aceitar antes de ficar com o lugar.",
+    "{0} haven’t replied": "Sem resposta de {0}",
+    "{0} hasn’t replied": "{0} ainda não respondeu",
+    "{0} added this": "Adicionado por {0}"
   },
   "nl": {
     "Three in. One more.": "Drie doen mee. Nog één.",
@@ -477,7 +521,18 @@
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Bekerwedstrijden van de {0}. Stippen zijn gespeeld, ringen zijn geboekt.",
     "{0} played, {1} booked, {2} left": "{0} gespeeld, {1} geboekt, {2} over",
     "All Cup places are booked.": "Alle bekerplekken zijn geboekt.",
-    "Badges count agreed results from every season.": "Voor badges tellen bevestigde uitslagen uit alle seizoenen."
+    "Badges count agreed results from every season.": "Voor badges tellen bevestigde uitslagen uit alle seizoenen.",
+    "{0} is first reserve and takes it straight away.": "{0} is de eerste reserve en neemt je plek meteen in.",
+    "{0} gets asked first. Nobody moves until a reserve says yes.": "We vragen het eerst aan {0}. Er wisselt pas iemand als een reserve ja zegt.",
+    "Come back later and you join the end of the queue. The others keep their places. Every score call is wiped.": "Kom je terug, dan sluit je achteraan aan. De anderen houden hun plek. Alle voorspellingen vervallen.",
+    "If you say yes, you take that spot and every score call is wiped.": "Zeg je ja, dan neem je die plek in en vervallen alle voorspellingen.",
+    "{0} has ten minutes to answer. One swap a match. The others keep their places. Every score call is wiped if the swap goes through.": "{0} heeft tien minuten om te reageren. Eén wissel per wedstrijd. De anderen houden hun plek. Gaat de wissel door, dan vervallen alle voorspellingen.",
+    "Nobody’s on standby. Your place stays open.": "Niemand staat stand-by. Je plek blijft open.",
+    "The standby window has closed. Your place stays open.": "De tijd voor reserves is voorbij. Je plek blijft open.",
+    "A reserve needs to say yes before taking the place.": "Een reserve moet eerst ja zeggen om de plek te krijgen.",
+    "{0} haven’t replied": "Nog geen antwoord van {0}",
+    "{0} hasn’t replied": "{0} heeft nog niet gereageerd",
+    "{0} added this": "Toegevoegd door {0}"
   },
   "de": {
     "Three in. One more.": "Drei sind dabei. Eine Person fehlt.",
@@ -573,7 +628,18 @@
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Pokalspiele von {0}. Punkte sind gespielt, Ringe gebucht.",
     "{0} played, {1} booked, {2} left": "{0} gespielt, {1} gebucht, {2} übrig",
     "All Cup places are booked.": "Alle Pokalplätze sind gebucht.",
-    "Badges count agreed results from every season.": "Für Abzeichen zählen bestätigte Ergebnisse aller Saisons."
+    "Badges count agreed results from every season.": "Für Abzeichen zählen bestätigte Ergebnisse aller Saisons.",
+    "{0} is first reserve and takes it straight away.": "{0} ist zuerst dran und rückt sofort nach.",
+    "{0} gets asked first. Nobody moves until a reserve says yes.": "Wir fragen zuerst {0}. Erst wenn jemand zusagt, rückt ein Ersatz nach.",
+    "Come back later and you join the end of the queue. The others keep their places. Every score call is wiped.": "Wenn du zurückkommst, stellst du dich hinten an. Die anderen behalten ihre Plätze. Alle Tipps werden gelöscht.",
+    "If you say yes, you take that spot and every score call is wiped.": "Sagst du zu, übernimmst du den Platz und alle Tipps werden gelöscht.",
+    "{0} has ten minutes to answer. One swap a match. The others keep their places. Every score call is wiped if the swap goes through.": "{0} hat zehn Minuten Zeit. Ein Wechsel pro Spiel. Die anderen behalten ihre Plätze. Beim Wechsel werden alle Tipps gelöscht.",
+    "Nobody’s on standby. Your place stays open.": "Niemand steht bereit. Dein Platz bleibt frei.",
+    "The standby window has closed. Your place stays open.": "Die Frist fürs Nachrücken ist vorbei. Dein Platz bleibt frei.",
+    "A reserve needs to say yes before taking the place.": "Wer nachrückt, muss erst zusagen.",
+    "{0} haven’t replied": "Noch keine Antwort von {0}",
+    "{0} hasn’t replied": "{0} hat noch nicht geantwortet",
+    "{0} added this": "Hinzugefügt von {0}"
   },
   "sv": {
     "Three in. One more.": "Tre är med. En till.",
@@ -669,7 +735,18 @@
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Cupmatcher av {0}. Prickar är spelade, ringar är bokade.",
     "{0} played, {1} booked, {2} left": "{0} spelade, {1} bokade, {2} kvar",
     "All Cup places are booked.": "Alla cupplatser är bokade.",
-    "Badges count agreed results from every season.": "Märken räknas på bekräftade resultat från alla säsonger."
+    "Badges count agreed results from every season.": "Märken räknas på bekräftade resultat från alla säsonger.",
+    "{0} is first reserve and takes it straight away.": "{0} är första reserv och tar platsen direkt.",
+    "{0} gets asked first. Nobody moves until a reserve says yes.": "{0} får frågan först. Ingen tar platsen förrän en reserv tackar ja.",
+    "Come back later and you join the end of the queue. The others keep their places. Every score call is wiped.": "Kommer du tillbaka hamnar du sist i kön. De andra behåller sina platser. Alla tips raderas.",
+    "If you say yes, you take that spot and every score call is wiped.": "Tackar du ja tar du den platsen och alla tips raderas.",
+    "{0} has ten minutes to answer. One swap a match. The others keep their places. Every score call is wiped if the swap goes through.": "{0} har tio minuter på sig att svara. Ett byte per match. Övriga behåller sina platser. Blir det byte raderas alla tips.",
+    "Nobody’s on standby. Your place stays open.": "Ingen står redo. Din plats är ledig.",
+    "The standby window has closed. Your place stays open.": "Tiden för reserver har gått ut. Din plats är ledig.",
+    "A reserve needs to say yes before taking the place.": "En reserv behöver tacka ja för att få platsen.",
+    "{0} haven’t replied": "Inget svar från {0}",
+    "{0} hasn’t replied": "{0} har inte svarat",
+    "{0} added this": "Tillagt av {0}"
   },
   "da": {
     "Three in. One more.": "Tre er med. Én til.",
@@ -765,7 +842,18 @@
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Pokalkampe ud af {0}. Prikker er spillede, ringe er bookede.",
     "{0} played, {1} booked, {2} left": "{0} spillede, {1} bookede, {2} tilbage",
     "All Cup places are booked.": "Alle pokalpladser er booket.",
-    "Badges count agreed results from every season.": "Mærker tæller bekræftede resultater fra alle sæsoner."
+    "Badges count agreed results from every season.": "Mærker tæller bekræftede resultater fra alle sæsoner.",
+    "{0} is first reserve and takes it straight away.": "{0} er første reserve og får pladsen med det samme.",
+    "{0} gets asked first. Nobody moves until a reserve says yes.": "{0} bliver spurgt først. Ingen rykker ind, før en reserve siger ja.",
+    "Come back later and you join the end of the queue. The others keep their places. Every score call is wiped.": "Kommer du tilbage, ryger du bag i køen. De andre beholder deres pladser. Alle bud slettes.",
+    "If you say yes, you take that spot and every score call is wiped.": "Siger du ja, får du pladsen, og alle bud slettes.",
+    "{0} has ten minutes to answer. One swap a match. The others keep their places. Every score call is wiped if the swap goes through.": "{0} har ti minutter til at svare. Ét skift pr. kamp. De andre beholder deres pladser. Bliver skiftet til noget, slettes alle bud.",
+    "Nobody’s on standby. Your place stays open.": "Ingen står klar. Din plads er ledig.",
+    "The standby window has closed. Your place stays open.": "Fristen for reserver er udløbet. Din plads er ledig.",
+    "A reserve needs to say yes before taking the place.": "En reserve skal sige ja for at få pladsen.",
+    "{0} haven’t replied": "Intet svar fra {0}",
+    "{0} hasn’t replied": "{0} har ikke svaret",
+    "{0} added this": "Tilføjet af {0}"
   },
   "fi": {
     "Three in. One more.": "Kolme mukana. Yksi puuttuu.",
@@ -861,6 +949,17 @@
     "Cup matches out of {0}. Solid dots are played, rings are booked.": "Cup-ottelut kaikkiaan {0}. Pisteet ovat pelattuja, renkaat varattuja.",
     "{0} played, {1} booked, {2} left": "{0} pelattu, {1} varattu, {2} jäljellä",
     "All Cup places are booked.": "Kaikki cup-paikat on varattu.",
-    "Badges count agreed results from every season.": "Merkit perustuvat kaikkien kausien vahvistettuihin tuloksiin."
+    "Badges count agreed results from every season.": "Merkit perustuvat kaikkien kausien vahvistettuihin tuloksiin.",
+    "{0} is first reserve and takes it straight away.": "{0} on ensimmäinen varapelaaja ja saa paikan heti.",
+    "{0} gets asked first. Nobody moves until a reserve says yes.": "Ensin kysytään pelaajalta {0}. Paikka täytetään vasta kun varapelaaja suostuu.",
+    "Come back later and you join the end of the queue. The others keep their places. Every score call is wiped.": "Jos palaat, menet jonon perälle. Muut pitävät paikkansa. Kaikki veikkaukset poistetaan.",
+    "If you say yes, you take that spot and every score call is wiped.": "Jos suostut, saat paikan ja kaikki veikkaukset poistetaan.",
+    "{0} has ten minutes to answer. One swap a match. The others keep their places. Every score call is wiped if the swap goes through.": "Pelaajalla {0} on kymmenen minuuttia aikaa vastata. Yksi vaihto ottelua kohti. Muut pitävät paikkansa. Jos vaihto toteutuu, kaikki veikkaukset poistetaan.",
+    "Nobody’s on standby. Your place stays open.": "Varapelaajia ei ole valmiina. Paikkasi jää vapaaksi.",
+    "The standby window has closed. Your place stays open.": "Varapelaajien vastausaika päättyi. Paikkasi jää vapaaksi.",
+    "A reserve needs to say yes before taking the place.": "Varapelaajan pitää hyväksyä paikka ensin.",
+    "{0} haven’t replied": "Ei vastausta pelaajilta {0}",
+    "{0} hasn’t replied": "Pelaaja {0} ei ole vastannut",
+    "{0} added this": "Lisääjä {0}"
   }
 }

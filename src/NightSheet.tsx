@@ -38,15 +38,20 @@ export function NightSheet({
   useLayoutEffect(() => {
     if (!beside) return
     const node = ref.current!
+    const menu = kind === 'more-match'
     const desktop = matchMedia('(min-width: 700px) and (pointer: fine)')
     function position() {
       node.style.removeProperty('--menu-left')
       node.style.removeProperty('--menu-top')
-      if (!desktop.matches || !beside?.isConnected) return
+      if ((!desktop.matches && !menu) || !beside?.isConnected) return
       const r = beside.getBoundingClientRect()
       const gap = parseFloat(getComputedStyle(node).getPropertyValue('--pr-space-3')) || 0
-      const x = r.left > innerWidth / 2 ? r.left - gap - node.offsetWidth : r.right + gap
-      const y = r.top + (r.height - node.offsetHeight) / 2
+      const x = menu
+        ? r.right - node.offsetWidth
+        : r.left > innerWidth / 2
+          ? r.left - gap - node.offsetWidth
+          : r.right + gap
+      const y = menu ? r.bottom + gap : r.top + (r.height - node.offsetHeight) / 2
       node.style.setProperty(
         '--menu-left',
         Math.max(gap, Math.min(x, innerWidth - node.offsetWidth - gap)) + 'px',
@@ -64,7 +69,7 @@ export function NightSheet({
       window.removeEventListener('resize', position)
       observer.disconnect()
     }
-  }, [beside])
+  }, [beside, kind])
   return (
     <dialog
       ref={ref}

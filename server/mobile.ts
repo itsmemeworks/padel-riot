@@ -40,7 +40,7 @@ import { leaderboard, duos } from '../shared/stats.js'
 import type { Reply } from '../shared/protocol.js'
 import { openWindows, windowResults, pollRange } from '../shared/windows.js'
 import { openPolls, rematch } from '../shared/schedule.js'
-import { canSwap, closes, pendingSwap, reserveTurn } from '../shared/standby.js'
+import { canSwap, closes, departure, pendingSwap, reserveTurn } from '../shared/standby.js'
 import { localTime } from '../shared/time.js'
 import { resultMoment } from '../shared/moments.js'
 import { smallFrame } from '../shared/identity.js'
@@ -256,6 +256,9 @@ export function view(
       paired: m.paired,
       slots: m.slots,
       waiting: m.waiting,
+      departure: rich
+        ? departure(m, me, now, m.session ? open.find((x) => x.id === m.session!.other) : undefined)
+        : undefined,
       standby:
         !scored && reserve && now < closes(m) && m.waiting.includes(me)
           ? {

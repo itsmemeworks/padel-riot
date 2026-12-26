@@ -2053,7 +2053,7 @@ const Booking = ({ is }: { is?: string }) => {
             <Row icon={Clock} title={t('90 minutes')} note={t('UK time')} />
             <Row
               lead={<Coin who="finn" size={34} />}
-              title={t('Finn added this')}
+              title={t('{0} added this', 'Finn')}
               note={t('The club takes the booking and the money. We don’t.')}
               to="player"
             />
@@ -2105,7 +2105,7 @@ const Nudge = ({ is }: { is?: string }) => {
             <div className="row">
               <Coins who={['nico', 'max']} size={52} />
               <div className="grow">
-                <b className="h">{t('Nico and Max haven’t replied')}</b>
+                <b className="h">{t('{0} haven’t replied', 'Nico and Max')}</b>
                 <p className="small q">{t('You send it. The app won’t message them for you.')}</p>
               </div>
             </div>
@@ -2176,14 +2176,14 @@ const Leave = ({ is = 'next' }: { is?: 'next' | 'asked' | 'nobody' }) => {
         >
           <p>
             {is === 'next'
-              ? t('Liv’s first reserve and takes it straight away.')
+              ? t('{0} is first reserve and takes it straight away.', 'Liv')
               : is === 'asked'
-                ? t('Liv gets an hour to say yes. After that it’s open to anyone waiting.')
+                ? t('{0} gets asked first. Nobody moves until a reserve says yes.', 'Liv')
                 : t('Nobody’s in reserve, so they’ll be one short.')}
           </p>
           <p style={{ paddingTop: 8 }}>
             {t(
-              'Come back later and you join the end of the queue. The teams get sorted again and every score call is wiped.',
+              'Come back later and you join the end of the queue. The others keep their places. Every score call is wiped.',
             )}
           </p>
         </Alert>
@@ -3792,7 +3792,7 @@ function Swap({ is = 'form' }: SwapP) {
             <p className="small q">
               {is === 'done'
                 ? t('Every score call made for the old four has been wiped.')
-                : t('If you say yes, the teams get sorted again and every score call is wiped.')}
+                : t('If you say yes, you take that spot and every score call is wiped.')}
             </p>
           </div>
         </div>
@@ -3898,7 +3898,8 @@ function Swap({ is = 'form' }: SwapP) {
           </Group>
           <p className="small q">
             {t(
-              'Liv has ten minutes to answer. One swap a match. If it goes through, the teams get sorted again and every score call is wiped.',
+              '{0} has ten minutes to answer. One swap a match. The others keep their places. Every score call is wiped if the swap goes through.',
+              'Liv',
             )}
           </p>
         </Sheet>
@@ -5225,7 +5226,7 @@ export default {
       ),
       why: 'It says who gets the place, by name, and that coming back means the end of the queue. The browser has this now; both apps need it.',
       build: {
-        all: 'The wording follows the reserve rule locked with the four and whether anyone’s in reserve. The server already swaps the reserve in, voids the teams and wipes the calls.',
+        all: 'The wording follows the reserve rule locked with the four and whether anyone’s in reserve. An automatic replacement takes the same place. Timed reserves must opt in and accept before the cutoff. The other players stay where they are. Score calls are cleared.',
         web: 'Match.tsx. Keep the route, change the words.',
       },
     },
@@ -5487,7 +5488,7 @@ export default {
       ),
       why: 'It’s used in a car park with one hand, so it’s three presses: who, why, ask. Nothing changes until the reserve says yes.',
       build: {
-        all: 'After the start, before the end, teams set, no score, one per match. The named reserve has ten minutes. Teams and calls are voided when it goes through.',
+        all: 'After the start, before the end, teams set, no score, one per match. The named reserve has ten minutes. The named reserve takes the same spot. The other players keep their places and the score calls are cleared.',
         web: 'MatchLineup.tsx.',
       },
     },

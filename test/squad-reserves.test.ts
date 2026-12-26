@@ -348,3 +348,38 @@ test('the shared clock and mobile views wake former and future reserves, even wi
     h.db.close()
   }
 })
+
+test('before a player gives up their place, preview the actual queue, not a new draw', async () => {
+  const h = make()
+  try {
+    const { game, admin, clients, slots, waiting, bench } = await prepare(h, false, 30)
+    const packet = async (id: string) => {
+      const board = (await clients[id].get()).board!
+      return view(board, 0, 24, false, true).matches.find((m) => m.id === game)!
+    }
+    assert.equal((await packet(waiting[0])).departure, undefined)
+    assert.deepEqual((await packet(slots[0])).departure, { kind: 'idle' })
+    await bench[1].act({ type: 'standby', game, willing: true })
+    assert.deepEqual((await packet(slots[0])).departure, { kind: 'ask', next: waiting[1] })
+    const board = (await admin.get()).board!
+    const g = board.group.games.find((m) => m.id === game)!
+    const preview = () =>
+      view({ ...board, me: slots[0] }, 0, 24, false, true).matches.find((r) => r.id === game)!.departure
+    board.now = g.starts - 15 * 60_000
+    assert.deepEqual(preview(), { kind: 'closed' })
+    delete g.reserve
+    assert.deepEqual(preview(), { kind: 'replace', next: waiting[0] })
+    g.waiting = []
+    assert.deepEqual(preview(), { kind: 'empty' })
+    board.now = g.starts
+    assert.equal(preview(), undefined)
+    await clients[slots[0]].act({ type: 'answer', game, yes: false })
+    const changed = (await admin.get()).board!.group.games.find((m) => m.id === game)!
+    assert.equal(changed.paired, true)
+    assert.deepEqual(changed.slots, ['', ...slots.slice(1)])
+    assert.deepEqual(changed.predictions, {})
+    assert.equal(changed.reserve?.offer?.queue[0], waiting[1])
+  } finally {
+    h.db.close()
+  }
+})

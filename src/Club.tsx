@@ -313,6 +313,8 @@ function Content({ archive }: { archive: ArchiveSearch }) {
             night={sub.endsWith('-night')}
           />
         )
+      if (m && sub === 'again' && !m.score && m.starts > board.now)
+        return <BookingPage key={'next-' + id} seed={rematch(m, board.now)} />
       if (m) return <Match key={m.id + (sub === 'pick' ? '-pick' : '')} m={m} tab={sub} />
       break
     case 'chat':

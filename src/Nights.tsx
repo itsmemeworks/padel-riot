@@ -47,7 +47,7 @@ import { Stack, Avatar, Select } from './ui'
 import { FirstMatches } from './FirstMatch'
 import { Proposal } from './Availability'
 import { PollPreview, slotTitle } from './FindGame'
-import { Nudge } from './Match'
+import { Nudge } from './MatchActions'
 import { RSVP, statusOf } from './Home'
 import { useWidth } from './useWidth'
 import {

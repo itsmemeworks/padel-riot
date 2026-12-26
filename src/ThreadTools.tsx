@@ -70,7 +70,7 @@ export function Quote({ m, id, close }: { m: Game; id: string; close?: () => voi
   )
 }
 
-export function ChatAlerts() {
+export function ChatAlerts({ menu = false }: { menu?: boolean } = {}) {
   const { g, me, go, busy, move, status } = useClub()
   const on = !player(g, me)?.muteChat
   const [show, set] = useState(false)
@@ -79,12 +79,13 @@ export function ChatAlerts() {
     <>
       <button
         type="button"
-        className="icon-btn alert-chat"
+        className={menu ? 'alert-chat' : 'icon-btn alert-chat'}
         aria-label={tr('Chat alerts')}
         aria-haspopup="dialog"
         onClick={() => set(true)}
       >
         <Icon />
+        {menu && tr('Chat alerts')}
       </button>
       {show && (
         <NightSheet title={tr('Chat alerts')} close={() => set(false)}>

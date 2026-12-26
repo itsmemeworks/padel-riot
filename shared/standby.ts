@@ -81,6 +81,22 @@ export function reserveTurn(m: Game, at: number, me: ID) {
   }
 }
 
+// Describe the same seat that respond() will free, even if the player
+// tapped the other court. This is a preview, never an offer or a claim.
+export function departure(m: Game, me: ID, now: number, other?: Game) {
+  const court = other?.slots.includes(me) ? other : m
+  if (court.cancelled || court.score || court.starts <= now || !court.slots.includes(me)) return
+  if (!court.waiting.length) return { kind: 'empty' as const }
+  const plan = court.reserve
+  if (!plan) return { kind: 'replace' as const, next: court.waiting[0] }
+  if (now >= closes(court)) return { kind: 'closed' as const }
+  const next = court.waiting.find((id) => plan.willing.includes(id))
+  if (!next) return { kind: 'idle' as const }
+  // A second vacancy does not restart an already running turn.
+  if (plan.offer) return { kind: 'pending' as const }
+  return { kind: 'ask' as const, next }
+}
+
 export function updateWindows(m: Game, at: number, timeZone = m.timeZone ?? zone) {
   const plan = m.reserve
   if (!plan) return

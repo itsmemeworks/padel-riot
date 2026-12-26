@@ -1,3 +1,4 @@
+import { departure } from '../shared/standby'
 import { useFirstReply } from './AfterReply'
 import { RunWatch } from './RunWatch'
 import { ChatButton } from './ChatEntry'
@@ -49,6 +50,55 @@ export function statusOf(g: Group, m: Game, me: ID, now: number) {
   if (available(g, m).length >= (m.secondCourt ? 8 : 4)) return tr('Draw ready')
   return tr('{0} / {1} replies', responded(g, m), active(g).length)
 }
+export function useMatchReply(m: Game) {
+  const { decide, me, move, now, busy, g, status, offerUndo } = useClub()
+  const responded = useFirstReply()
+  const other = m.session && g.games.find((x) => x.id === m.session?.other)
+  const ans = m.answers[me]
+  const giveUp = departure(m, me, now, other)
+  async function vote(yes: boolean) {
+    if (ans === yes || busy || status === 'offline') return
+    if (!yes && (m.slots.includes(me) || other?.slots.includes(me))) {
+      const text =
+        giveUp?.kind === 'replace'
+          ? tr('{0} is first reserve and takes it straight away.', name(g, giveUp.next))
+          : giveUp?.kind === 'ask'
+            ? tr('{0} gets asked first. Nobody moves until a reserve says yes.', name(g, giveUp.next))
+            : giveUp?.kind === 'empty'
+              ? tr('Nobody’s in reserve, so they’ll be one short.')
+              : giveUp?.kind === 'idle'
+                ? tr('Nobody’s on standby. Your place stays open.')
+                : giveUp?.kind === 'closed'
+                  ? tr('The standby window has closed. Your place stays open.')
+                  : tr('A reserve needs to say yes before taking the place.')
+      if (
+        !(await decide(
+          tr('Give it up'),
+          tr('Give up your place?') +
+            ' ' +
+            text +
+            ' ' +
+            tr(
+              'Come back later and you join the end of the queue. The others keep their places. Every score call is wiped.',
+            ),
+          true,
+          tr('Stay in'),
+          'compact',
+        ))
+      )
+        return
+    }
+    if (
+      await move({ type: 'answer', game: m.id, yes }, yes ? tr('You’re in!') : tr('Marked unavailable'))
+    ) {
+      if (typeof ans === 'boolean' && !m.slots.length && !m.paired && !m.session && m.starts > now)
+        offerUndo({ type: 'reply', game: m.id, me, squad: g.id, current: yes, prior: ans })
+      responded(yes, m.day)
+    }
+  }
+
+  return { giveUp, vote, ans, now, busy, status }
+}
 export function RSVP({
   m,
   compact = false,
@@ -60,32 +110,8 @@ export function RSVP({
   ticket?: boolean
   arrival?: string
 }) {
-  const { decide, me, move, now, busy, g, status, offerUndo } = useClub()
-  const responded = useFirstReply()
-  const other = m.session && g.games.find((x) => x.id === m.session?.other)
-  const ans = m.answers[me]
+  const { vote, ans, now, busy, status } = useMatchReply(m)
   if (m.score || (m.starts <= now && (m.paired || m.starts + m.minutes * 60000 <= now))) return null
-  async function vote(yes: boolean) {
-    if (ans === yes) return
-    if (
-      !yes &&
-      (m.slots.includes(me) || other?.slots.includes(me)) &&
-      !(await decide(
-        tr('Give up my place'),
-        tr(
-          'Give up your place? The next reserve will step in. Rejoining puts you at the back of the queue.',
-        ),
-      ))
-    )
-      return
-    if (
-      await move({ type: 'answer', game: m.id, yes }, yes ? tr('You’re in!') : tr('Marked unavailable'))
-    ) {
-      if (typeof ans === 'boolean' && !m.slots.length && !m.paired && !m.session && m.starts > now)
-        offerUndo({ type: 'reply', game: m.id, me, squad: g.id, current: yes, prior: ans })
-      responded(yes, m.day)
-    }
-  }
   return (
     <div className="rsvp">
       <button

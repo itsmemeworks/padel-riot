@@ -83,12 +83,16 @@ test('one booking opens two distinct courts and the player can leave from the ot
     const visitor = await s.via(s.roster.indexOf(player), 'match/' + game)
     await tap(visitor, 'Just tell me').or(tap(visitor, 'Can’t')).first().waitFor()
     if (await tap(visitor, 'Just tell me').isVisible()) await tap(visitor, 'Just tell me').click()
-    if (!(await tap(visitor, 'Can’t').first().isVisible())) await tap(visitor, 'Booking').click()
+    await tap(visitor, 'More').click()
+    await tap(visitor, 'Give up my place').click()
+    const leaving = visitor.getByRole('alertdialog', { name: 'Give it up' })
+    const first = (await s.get()).group.players.find((p) => p.id === west.waiting[0])!
+    await expect(leaving).toContainText((first.courtName ?? first.name) + ' is first reserve')
+    await leaving.getByRole('button', { name: 'Stay in' }).click()
+    expect((await s.get()).group.games.find((m) => m.id === east.id)!.slots).toContain(player)
+    if (!(await tap(visitor, 'Can’t').first().isVisible())) await tap(visitor, 'Details').click()
     await tap(visitor, 'Can’t').first().click()
-    await visitor
-      .getByRole('alertdialog', { name: 'Give up my place' })
-      .getByRole('button', { name: 'Give up my place', exact: true })
-      .click()
+    await leaving.getByRole('button', { name: 'Give it up', exact: true }).click()
     await expect(tap(visitor, 'Can’t').first()).toHaveAttribute('aria-pressed', 'true')
     await expect
       .poll(async () => (await s.get()).group.games.find((m) => m.id === east.id)?.slots)

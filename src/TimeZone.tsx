@@ -148,12 +148,15 @@ export function CourtField({
     </>
   )
 }
-export function courtHours(b: Booking & { starts?: number }) {
+export function courtZone(b: Booking & { starts?: number }) {
   const candidates = possibleStarts(b)
   const at = b.starts ?? candidates[b.later ? 1 : 0]
   const hours = timeLabel(b)
   const repeated = candidates.length === 2 && !hours.includes('UTC')
-  return hours + ' · ' + city(b.timeZone) + (repeated ? ' (' + utcLabel(at, b.timeZone) + ')' : '')
+  return city(b.timeZone) + (repeated ? ' (' + utcLabel(at, b.timeZone) + ')' : '')
+}
+export function courtHours(b: Booking & { starts?: number }) {
+  return timeLabel(b) + ' · ' + courtZone(b)
 }
 export function YourTime({ b }: { b: Booking & { starts?: number } }) {
   const timeZone = deviceZone()

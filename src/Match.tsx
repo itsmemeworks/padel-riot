@@ -6,7 +6,7 @@ import { turn } from './stage'
 import { sealedDraw, markWatched } from './matchReveal'
 import { CupFallback } from './CupNight'
 import { currentCup, lineup, rotation } from '../shared/rotation'
-import { messageText, ReactionBar, ChatAlerts } from './ThreadTools'
+import { messageText, ReactionBar } from './ThreadTools'
 import { NightCourt } from './NightCourt'
 import './night-match.css'
 import { MatchExcuse } from './Excuses'
@@ -16,7 +16,7 @@ import { MatchConversation } from './ChatEntry'
 import { AdminMark, PlayerLink, PlayerNames } from './PlayerLink'
 import { courtLabel } from './display.js'
 import { tr, phrase } from './language'
-import { cloud } from './edition'
+import { MatchActions, Nudge } from './MatchActions'
 import { useState, type ReactNode } from 'react'
 import {
   CalendarDays,
@@ -25,24 +25,13 @@ import {
   Play,
   ShieldCheck,
   ArrowLeft,
-  Ellipsis,
   Check,
   X,
   Shuffle,
   ChevronRight,
   MessageCircle,
 } from 'lucide-react'
-import {
-  active,
-  available,
-  confirmed,
-  hasFour,
-  names,
-  pretty,
-  responded,
-  startLabel,
-  type Game,
-} from './display.js'
+import { active, available, confirmed, hasFour, names, pretty, responded, type Game } from './display.js'
 import { cupStory } from '../shared/cup-race'
 import { WhatIf } from './CupStory'
 import { round } from '../shared/play.js'
@@ -53,7 +42,7 @@ import { record } from '../shared/stats.js'
 import { RSVP, RotationBox } from './Home'
 import { courtHours, YourTime } from './TimeZone'
 import { useClub } from './context'
-import { Share, Avatar, Stack, FormDots, counted } from './ui.js'
+import { Avatar, Stack, FormDots, counted } from './ui.js'
 import { Reserves } from './Reserve'
 import { DrawReason } from './MatchAudit'
 import { Played } from './MatchLineup'
@@ -82,26 +71,6 @@ function MatchFold({
       </summary>
       <div className="stack">{children}</div>
     </details>
-  )
-}
-export function Nudge({ m }: { m: Game }) {
-  const { g, me, admin, base, demo, now } = useClub()
-  if (!admin || m.score || m.starts <= now || m.slots.length || m.cancelled) return null
-  const missing = active(g).filter((p) => p.id !== me && m.answers[p.id] === undefined)
-  if (!missing.length) return null
-  const line = tr('{0}, are you in? 🎾', missing.map((p) => p.courtName ?? p.name).join(', '))
-  const when = [g.name, pretty(m.day, true), courtHours(m), m.venue, courtLabel(g, m)]
-    .filter(Boolean)
-    .join(' · ')
-  // A match route grants no access. Share neither an invite nor a device link.
-  const url = demo ? '' : location.origin + (cloud ? '/open' : '/') + '#' + base + '/match/' + m.id
-  return (
-    <div className="nudge">
-      {available(g, m).length < (m.secondCourt ? 8 : 4) && (
-        <span>{tr('{0} yet to reply.', missing.length)}</span>
-      )}
-      <Share label={tr('Give them a nudge')} text={[line, when, url].filter(Boolean).join('\n')} />
-    </div>
   )
 }
 function People({ m }: { m: Game }) {
@@ -323,7 +292,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   if (['score', 'correct', 'ruling'].includes(tab) && !checkLineup)
     return <ScoreFlow key={m.id + tab} m={m} tab={tab} />
   const choosing = checkLineup || tab === 'reserve'
-  const tabTitle = pretty(m.day) + ', ' + startLabel(m)
+  const tabTitle = pretty(m.day) + ', ' + m.time
   const canAnswer =
     future &&
     !choosing &&
@@ -384,20 +353,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
       <button type="button" className="icon-btn" aria-label={tr('Back')} onClick={back}>
         <ArrowLeft />
       </button>
-      <b>{tabTitle}</b>
-      {chatting && g.settings.chat ? (
-        <ChatAlerts />
-      ) : (
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label={tr('Booking')}
-          aria-pressed={details}
-          onClick={() => go(details ? page : page + '/details')}
-        >
-          <Ellipsis />
-        </button>
-      )}
+      <MatchActions m={m} title={tabTitle} chatting={chatting} />
     </div>
   )
   return (

@@ -914,7 +914,7 @@ It says who gets the place, by name, and that coming back means the end of the q
 
 States: [First reserve goes straight in](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fleave?state=next), [Reserves get asked](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fleave?state=asked), [Nobody in reserve](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fleave?state=nobody).
 
-**Everywhere.** The wording follows the reserve rule locked with the four and whether anyone’s in reserve. The server already swaps the reserve in, voids the teams and wipes the calls.
+**Everywhere.** The wording follows the reserve rule locked with the four and whether anyone’s in reserve. An automatic replacement takes the same place. Timed reserves must opt in and accept before the cutoff. The other players stay where they are. Score calls are cleared.
 
 **Web.** Match.tsx. Keep the route, change the words.
 
@@ -1064,7 +1064,7 @@ It’s used in a car park with one hand, so it’s three presses: who, why, ask.
 
 States: [Who and why](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=form), [Waiting for Liv](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=waiting), [On Liv’s phone](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=asked), [Liv didn’t answer](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=expired), [Everyone else’s view](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=others), [Liv’s on](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fswap?state=done).
 
-**Everywhere.** After the start, before the end, teams set, no score, one per match. The named reserve has ten minutes. Teams and calls are voided when it goes through.
+**Everywhere.** After the start, before the end, teams set, no score, one per match. The named reserve has ten minutes. The named reserve takes the same spot. The other players keep their places and the score calls are cleared.
 
 **Web.** MatchLineup.tsx.
 
