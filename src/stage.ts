@@ -118,6 +118,7 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     }
     case 'match':
     case 'chat': {
+      if (section === 'chat' && path.split('/')[2] === 'report') return 'work'
       const match = g.games.find((m) => m.id === id && !m.cancelled)
       if (section === 'match' && match) {
         const panel = path.split('/')[2]
@@ -164,7 +165,7 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
       return match ? gameStage(g, match, me, now) : 'work'
     }
     case 'squad':
-      return 'five'
+      return ['safety', 'report', 'report-organiser'].includes(id) ? 'work' : 'five'
     case 'rematch':
       return 'replies'
     case 'book':

@@ -138,3 +138,17 @@ test('the first booking uses the orange court, while results have a paper backdr
   const busy = board(4, [{ id: 'upcoming' } as Game])
   assert.equal(stageFor(busy.group, 'matches', me, now), 'work')
 })
+
+test('reporting and safety always use a quiet backdrop, even mid-match', () => {
+  const { group, me, now } = board(4, [{ id: 'tuesday', cancelled: false } as Game])
+  assert.equal(stageFor(group, 'squad', me, now), 'five')
+  for (const path of [
+    'squad/safety/1',
+    'squad/report/1',
+    'squad/report/1/photo',
+    'squad/report-organiser',
+    'chat/tuesday/report/message',
+  ]) {
+    assert.equal(stageFor(group, path, me, now), 'work', path)
+  }
+})

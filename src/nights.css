@@ -220,6 +220,7 @@
   display: none;
 }
 .app .night-book :is(.set-row, .set-side, .night-brief, .archive-field),
+.app .order-sheet,
 .app .night-filters {
   --fg: var(--pr-c-chalk);
   --muted: var(--pr-c-quiet);
@@ -230,6 +231,7 @@
   color: var(--fg);
 }
 .app .night-book .night-brief,
+.app .order-sheet,
 .app .night-filters {
   background: var(--pr-c-night);
   --pr-on-panel: var(--pr-c-chalk);
