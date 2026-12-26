@@ -259,6 +259,7 @@ export function AccountRoot(options: ServiceOptions) {
   return (
     <SettingsFrame
       nav={tr('Your account')}
+      heading={page === 'pass' ? tr('Your pass') : undefined}
       scope="account"
       groups={groups}
       opening={top}
