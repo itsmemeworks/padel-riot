@@ -13,6 +13,8 @@ enum PadelColour {
     static let gridLow = Color(red: 0.6118, green: 0.2902, blue: 0.2706) // #9c4a45
     static let gridEven = Color(red: 0.2118, green: 0.2588, blue: 0.4980) // #36427f
     static let gridHigh = Color(red: 0.4980, green: 0.5843, blue: 0.2824) // #7f9548
+    static let medalGold = Color(red: 1.0000, green: 0.7529, blue: 0.1804) // #ffc02e
+    static let medalBlue = Color(red: 0.7255, green: 0.8000, blue: 1.0000) // #b9ccff
     static let lilac = Color(red: 0.7922, green: 0.7294, blue: 1.0000) // #cabaff
     static let pink = Color(red: 1.0000, green: 0.6118, blue: 0.7961) // #ff9ccb
     static let violet = Color(red: 0.4157, green: 0.2314, blue: 0.9098) // #6a3be8

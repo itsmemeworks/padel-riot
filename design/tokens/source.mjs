@@ -11,6 +11,8 @@ export const COLOUR = {
   gridLow: '#9c4a45',
   gridEven: '#36427f',
   gridHigh: '#7f9548',
+  medalGold: '#ffc02e',
+  medalBlue: '#b9ccff',
   lilac: '#cabaff',
   pink: '#ff9ccb',
   violet: '#6a3be8',

@@ -1,3 +1,4 @@
+import { COLOUR } from '../../tokens/source.mjs'
 /* Stats, pairs, rivals, records, predictions, players, badges and Wrapped.
    Every figure on these screens is counted from the same 96 fictional matches, so any person, pair, date or period can be picked and it still adds up. */
 import {
@@ -1069,10 +1070,10 @@ const have = (w: Name, b: B) => got[w][LIST.indexOf(b)],
   holders = (b: B) => SQUAD.filter((w) => have(w, b).day),
   count = (w: Name) => got[w].filter((x) => x.day).length
 const RARE = [
-    { k: 4, colour: '#ff9ccb', name: 'Nobody yet' },
-    { k: 3, colour: '#ffc02e', name: 'One or two of you' },
-    { k: 2, colour: '#55e2a3', name: 'A few of you' },
-    { k: 1, colour: '#b9ccff', name: 'Most of you' },
+    { k: 4, colour: COLOUR.pink, name: 'Nobody yet' },
+    { k: 3, colour: COLOUR.medalGold, name: 'One or two of you' },
+    { k: 2, colour: COLOUR.mint, name: 'A few of you' },
+    { k: 1, colour: COLOUR.medalBlue, name: 'Most of you' },
   ],
   rare = (b: B) => {
     const h = holders(b).length

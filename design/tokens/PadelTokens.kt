@@ -18,6 +18,8 @@ object PadelColour {
     val gridLow = Color(0xFF9C4A45)
     val gridEven = Color(0xFF36427F)
     val gridHigh = Color(0xFF7F9548)
+    val medalGold = Color(0xFFFFC02E)
+    val medalBlue = Color(0xFFB9CCFF)
     val lilac = Color(0xFFCABAFF)
     val pink = Color(0xFFFF9CCB)
     val violet = Color(0xFF6A3BE8)
