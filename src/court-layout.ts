@@ -147,8 +147,9 @@ export function courtLayout(
   count: number,
   scale = 1.7,
   day: Turf = 'blue',
+  squad?: Turf,
 ) {
-  const key: keyof typeof plates = `${camera}-${night ? floodlight[moment] : day}-${night ? 'night' : 'day'}`
+  const key: keyof typeof plates = `${camera}-${squad ?? (night ? floodlight[moment] : day)}-${night ? 'night' : 'day'}`
   const { w, h, feet, head } = plates[key]
   const height = (width * h) / w
   const targets = spots(camera, layout, count).map(([x, z], i) => {

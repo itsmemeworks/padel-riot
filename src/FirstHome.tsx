@@ -40,6 +40,7 @@ import { CourtScene, HomeCard, MatchHook, useNight } from './NightHero'
 import { Avatar, Share } from './ui'
 import { PlayerLink } from './PlayerLink'
 import { when } from './Devices'
+import { Greeting } from './StylePreview'
 import './first-home.css'
 
 export type Night = ReturnType<typeof firstNight>
@@ -569,6 +570,7 @@ export function FirstHome() {
   })()
   return (
     <Scene title={title} detail={detail} picture={pitch} actions={actions}>
+      {!!(g.style?.greetings.length || g.style?.lines.length) && <Greeting />}
       {s !== 'busy' ? (
         <Road night={n} />
       ) : (

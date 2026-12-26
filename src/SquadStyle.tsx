@@ -1,44 +1,29 @@
-import { useEffect, useState } from 'react'
-import {
-  AudioLines,
-  Check,
-  ChevronRight,
-  Download,
-  FileUp,
-  ImagePlus,
-  MessageCircle,
-  Palette,
-  RotateCcw,
-  ShieldCheck,
-  Shuffle,
-  Trash2,
-  Upload,
-  X,
-} from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Download, FileUp, RefreshCw, RotateCcw, Trash2 } from 'lucide-react'
 import {
   blankStyle,
-  call,
-  greeting,
   kitRule,
   maxKitBytes,
-  palettes,
   squadKit,
   type SquadKit,
   type Style,
 } from '../shared/identity.js'
-import { name, type Group } from './display.js'
 import { useClub } from './context'
-import { Page } from './Club'
-import { playerCount, tr } from './language'
-import { thumbnail } from './thumbnail'
-import { Ball, download } from './ui'
-import { VoiceEditor } from './VoiceEditor'
+import { tr } from './language'
+import { liveEntry } from './edition'
+import { download } from './ui'
+import { readDraft, VoiceEditor, type VoiceDraft } from './VoiceEditor'
 import { stopClip } from './sound'
+import { StylePreview } from './StylePreview'
+import { BadgeEditor, Words } from './KitFields'
+import { StarterPhotos } from './StarterPhotos'
+import { AdminFrame } from './AdminFrame'
+import { SettingsFoot, SettingTitle, useTwinSettings } from './SettingList'
 
 export function SquadMark({ label, style, href }: { label: string; style?: Style; href?: string }) {
   const Tag = href ? 'a' : 'span'
   return (
-    <Tag href={href} className="squad-mark" title={label}>
+    <Tag href={href} className="squad-mark" data-palette={style?.palette} title={label}>
       {!style ? (
         <span className="squad-racket" aria-hidden="true" />
       ) : style.badge ? (
@@ -53,98 +38,7 @@ export function SquadMark({ label, style, href }: { label: string; style?: Style
     </Tag>
   )
 }
-const pick = (values: string[], seed: number) => values[seed % values.length] || ''
-export function hello(g: Group, id: string, seed: number) {
-  const who = name(g, id)
-  return greeting(pick(g.style?.greetings ?? [], seed), who) || tr('Ready, {0}?', who)
-}
-export function quip(g: Group, id: string, seed: number) {
-  return greeting(pick(g.style?.lines ?? [], seed), name(g, id))
-}
-const titles = (): Record<Style['palette'], string> => ({
-  riot: 'Padel Riot',
-  electric: tr('Electric'),
-  clay: tr('Clay'),
-  mint: tr('Mint'),
-  violet: tr('Violet'),
-})
-type Update = (patch: Partial<Style>) => void
 
-function BadgeEditor({
-  kit,
-  patch,
-  rename,
-}: {
-  kit: SquadKit
-  patch: Update
-  rename: (s: string) => void
-}) {
-  const { toast } = useClub()
-  const { style } = kit
-  const colours = titles()
-  return (
-    <section className="card stack">
-      <h2>
-        <Palette />
-        {tr('Club colours')}
-      </h2>
-      <label>
-        {tr('Squad name')}
-        <input value={kit.name} required maxLength={42} onChange={(e) => rename(e.target.value)} />
-      </label>
-      <div className="badge-upload">
-        {style.badge ? (
-          <img alt="" width="68" height="68" src={style.badge} />
-        ) : (
-          <span aria-hidden="true">
-            <ImagePlus />
-          </span>
-        )}
-        <div>
-          <label className="btn soft compact file">
-            <Upload />
-            {style.badge ? tr('Replace badge') : tr('Upload badge')}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={async (e) => {
-                const file = e.target.files?.[0]
-                e.target.value = ''
-                if (file)
-                  try {
-                    patch({ badge: await thumbnail(file) })
-                  } catch (err) {
-                    toast((err as Error).message, true)
-                  }
-              }}
-            />
-          </label>
-          {style.badge ? (
-            <button className="plain" type="button" onClick={() => patch({ badge: '' })}>
-              {tr('Remove badge')}
-            </button>
-          ) : (
-            <small>{tr('Square image · JPG, PNG or WebP')}</small>
-          )}
-        </div>
-      </div>
-      <div className="palette-picks" role="group" aria-label={tr('Club colours')}>
-        {palettes.map((p) => (
-          <button
-            key={p}
-            type="button"
-            data-palette={p}
-            aria-pressed={p === style.palette}
-            onClick={() => patch({ palette: p })}
-          >
-            <i>{p === style.palette && <Check size={18} strokeWidth={3} />}</i>
-            <span>{colours[p]}</span>
-          </button>
-        ))}
-      </div>
-    </section>
-  )
-}
 const split = (text: string[]) => text.map((v) => v.trim()).filter(Boolean)
 function normal(style: Style): Style {
   return {
@@ -154,431 +48,407 @@ function normal(style: Style): Style {
     calls: split(style.calls),
   }
 }
-function Words({ style, patch }: { style: Style; patch: Update }) {
-  return (
-    <section className="card stack">
-      <h2>
-        <MessageCircle />
-        {tr('Banter')}
-      </h2>
-      <p>{tr('One per line. Put {name} where a player’s nickname should go.')}</p>
-      {(['greetings', 'lines', 'calls'] as const).map((field) => {
-        const title =
-          field === 'greetings'
-            ? tr('Greetings')
-            : field === 'lines'
-              ? tr('One-liners')
-              : tr('Match catchphrases')
-        const max = field === 'greetings' ? 48 : field === 'lines' ? 100 : 8
-        const limit = field === 'greetings' ? 50 : field === 'lines' ? 110 : 10
-        const value = style[field].join('\n')
-        return (
-          <label key={field} className="kit-lines">
-            <span className="side-by">
-              {title}
-              <small>
-                {split(style[field]).length} / {max}
-              </small>
-            </span>
-            <textarea
-              aria-label={title}
-              rows={field === 'lines' ? 5 : 3}
-              value={value}
-              maxLength={max * (limit + 3)}
-              placeholder={
-                field === 'greetings'
-                  ? tr('Ready, {name}?')
-                  : field === 'lines'
-                    ? tr('Maybe try one smash at half power.')
-                    : tr('Mine!')
-              }
-              onChange={(e) => patch({ [field]: e.target.value.split('\n') })}
-            />
-            <small>
-              {field === 'calls'
-                ? tr('Two words, ten characters. Tap these as match reactions.')
-                : tr('Up to {0} characters per line.', limit)}
-            </small>
-          </label>
-        )
-      })}
-    </section>
-  )
-}
-
-function StarterPhotos({ style, patch }: { style: Style; patch: Update }) {
-  const { g, toast } = useClub()
-  const [who, set] = useState('')
-  const [photo, pic] = useState('')
-  const add =
-    who.trim() &&
-    photo &&
-    style.starters.length < 16 &&
-    !style.starters.some((p) => p.name.toLowerCase() === who.trim().toLowerCase())
-  return (
-    <details className="card starter-photos" open={style.starters.length > 0 || undefined}>
-      <summary>
-        {tr('Starter photos')} · {style.starters.length}
-      </summary>
-      <div className="stack">
-        <p>
-          {tr(
-            'With permission, match a photo to an exact nickname. It applies once on approval. Players can change or remove it.',
-          )}
-        </p>
-        {style.starters.map((p, i) => (
-          <div className="flex" key={i}>
-            <img src={p.photo} width="40" height="40" alt="" />
-            <b>{p.name}</b>
-            <button
-              className="icon-btn"
-              type="button"
-              aria-label={tr('Remove {0}', p.name)}
-              onClick={() => patch({ starters: style.starters.filter((_, j) => i !== j) })}
-            >
-              <X />
-            </button>
-          </div>
-        ))}
-        {!g.settings.photos ? (
-          <small>{tr('Enable profile photos in Squad settings to use starter photos.')}</small>
-        ) : (
-          style.starters.length < 16 && (
-            <>
-              <label>
-                {tr('Nickname')}
-                <input maxLength={22} value={who} onChange={(e) => set(e.target.value)} />
-              </label>
-              <div className="button-row">
-                {photo && <img src={photo} width="42" height="42" alt="" />}
-                <label className="btn soft compact file">
-                  <Upload />
-                  {tr('Choose photo')}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0]
-                      e.target.value = ''
-                      if (f)
-                        try {
-                          pic(await thumbnail(f))
-                        } catch (err) {
-                          toast((err as Error).message, true)
-                        }
-                    }}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="btn soft compact"
-                  disabled={!add}
-                  onClick={() => {
-                    patch({ starters: [...style.starters, { name: who.trim(), photo }] })
-                    set('')
-                    pic('')
-                  }}
-                >
-                  {tr('Add photo')}
-                </button>
-              </div>
-            </>
-          )
-        )}
-      </div>
-    </details>
-  )
-}
-function Preview({ kit }: { kit: SquadKit }) {
-  const { g, me } = useClub()
-  const [seed, preview] = useState(0)
+type Original = { stamp: number; original: string; kit: SquadKit }
+function Editor({ first }: { first: Original }) {
+  const { decide, offerUndo, board, g, move, go, busy, path, demo, voices, status } = useClub()
+  const setup = path.split('/')[1] === 'kickoff'
+  const exit = setup ? 'kickoff' : 'admin'
+  const link = setup ? 'style/kickoff' : 'style'
+  const here = path === link ? 'look' : path.slice(link.length + 1)
+  const options = [
+    ['look', tr('Look')],
+    ['banter', tr('Banter')],
+    ['sounds', tr('Sounds')],
+    ['pack', tr('Pack')],
+  ] as const
+  const starter = here === 'starters',
+    clip = here === 'clip'
+  const tab = starter ? 'look' : clip ? 'sounds' : options.some((v) => v[0] === here) ? here : 'look'
+  const twin = useTwinSettings()
+  const [kit, update] = useState(first.kit)
+  const [loaded, read] = useState<SquadKit>()
+  const [bad, damage] = useState(false)
+  const [reading, wait] = useState(false)
+  const [typing, write] = useState('')
+  const [active, edit] = useState<VoiceDraft>()
+  const picker = useRef<HTMLInputElement>(null)
+  const request = useRef(0)
+  const changed = first.stamp !== (g.styleAt ?? 0) || first.original !== g.name
   const style = normal(kit.style)
-  const sample = { ...g, name: kit.name.trim() || g.name, style }
-  return (
-    <div className="kit-preview card stack" data-palette={style.palette}>
-      <div className="side-by">
-        <b className="label">{tr('Preview')}</b>
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label={tr('Shuffle greeting')}
-          onClick={() => preview(seed + 1)}
-        >
-          <Shuffle />
-        </button>
-      </div>
-      <div className="preview-top">
-        <SquadMark label={sample.name} style={style} />
-      </div>
-      <div>
-        <strong>{hello(sample, me, seed)}</strong>
-        <p>
-          {quip(sample, me, seed) ||
-            (!g.settings.capacity
-              ? sample.name + ' · ' + playerCount(g.players.filter((p) => !p.retired).length)
-              : tr(
-                  '{0} · {1} of {2} players',
-                  sample.name,
-                  g.players.filter((p) => !p.retired).length,
-                  g.settings.capacity,
-                ))}
-        </p>
-      </div>
-      <div className="kit-court">
-        <div className="court-art" aria-hidden="true">
-          <div className="match-lines" />
-        </div>
-        <Ball className="hero-ball" />
-        <b className="label">{tr('Next match')}</b>
-        <strong>19:00</strong>
-        <span>{g.settings.venue || tr('Home court')}</span>
-      </div>
-      <div className="button-row reacts preview-calls">
-        {['🔥', '👏', ...style.calls.slice(0, 8)].map((label, i) => (
-          <span key={i}>{label}</span>
-        ))}
-      </div>
-      <small>
-        <ShieldCheck size={15} />
-        {tr('Only approved players see your squad style. The app icon stays Padel Riot.')}
-      </small>
-    </div>
+  const patch = (delta: Partial<Style>) =>
+    update((old) => ({ ...old, style: { ...old.style, ...delta } }))
+  const parsed = kitRule.safeParse({ ...kit, style })
+  const noPhotos = !!style.starters.length && !g.settings.photos
+  const issue = typing.trim()
+    ? tr('Add or cancel the reaction first.')
+    : !kit.name.trim()
+      ? tr('Enter a squad name.')
+      : noPhotos
+        ? tr('Turn on profile photos first or remove the starter photos.')
+        : parsed.success
+          ? ''
+          : tr('Check the names, line lengths and pack size.')
+  const held = busy || reading || status === 'offline'
+  const warning = tr(
+    'The style was changed on another device while you were here. Saving now would replace that with yours.',
   )
-}
-
-function Editor({ bank }: { bank: string[] }) {
-  const { decide, offerUndo, board, g, move, go, busy, toast, path, demo } = useClub()
-  const exit = !demo && path === 'style/kickoff' ? 'kickoff' : 'admin'
-  const [origin] = useState({ stamp: g.styleAt ?? 0, original: g.name })
-  const [kit, update] = useState(() => squadKit(g.name, g.style ?? blankStyle(), bank))
-  const [tab, show] = useState<'look' | 'words' | 'sound' | 'pack'>('look')
-  const [trimming, edit] = useState(false)
-  const [loaded, read] = useState<typeof kit | null>(null)
-  const style = normal(kit.style)
-  const patch: Update = (changes) => update((old) => ({ ...old, style: { ...old.style, ...changes } }))
-  const passed = kitRule.safeParse({ ...kit, style })
-  const invalid = !passed.success
-  const issue = !kit.name.trim()
-    ? tr('Enter a squad name.')
-    : style.calls.length > 8 ||
-        style.calls.some((c) => !call.safeParse(c).success) ||
-        new Set(style.calls.map((s) => s.toLowerCase())).size !== style.calls.length
-      ? tr('Use up to eight different catchphrases, each with at most two words and ten characters.')
-      : style.clips.some((c) => !c.label.trim() || !c.events.length)
-        ? tr('Give each clip a name and at least one event.')
-        : invalid
-          ? tr('Check the names, line lengths and pack size.')
-          : style.starters.length && !g.settings.photos
-            ? tr('Turn on profile photos first or remove the starter photos.')
-            : trimming
-              ? tr('Add or cancel the current clip first.')
-              : undefined
-  useEffect(() => () => stopClip(), [])
-  const save = async (reset = false) => {
-    if (!reset && (!passed.success || issue)) return
+  function page(where: string) {
+    if (clip && where !== 'clip') {
+      edit(undefined)
+      request.current++
+    }
+    stopClip()
+    go(where === 'look' ? link : link + '/' + where)
+  }
+  async function leave() {
+    if (starter || clip) {
+      page(tab)
+      return
+    }
     if (
-      reset &&
+      !demo &&
+      (JSON.stringify(kit) !== JSON.stringify(first.kit) || typing) &&
       !(await decide(
-        tr('Reset squad style'),
-        tr('Reset the badge, colours, banter and sounds? Your name, player profiles and matches stay.'),
+        tr('Leave without saving?'),
+        tr('Your changes to this squad style will be lost.'),
+        true,
+        tr('Keep editing'),
       ))
     )
       return
+    go(exit)
+  }
+  useEffect(
+    () => () => {
+      stopClip()
+      request.current++
+    },
+    [],
+  )
+  useEffect(() => {
+    if (!clip) {
+      edit(undefined)
+      request.current++
+    }
+  }, [clip])
+  async function save(reset = false) {
+    if (held || (!reset && (!parsed.success || issue))) return
+    if (changed && !(await decide(tr('Save for everyone'), warning, true, tr('Keep theirs')))) return
+    if (
+      reset &&
+      !(await decide(
+        tr('Reset the style'),
+        tr('Reset the badge, colours, banter and sounds? Your name, player profiles and matches stay.'),
+        true,
+        tr('Keep ours'),
+      ))
+    )
+      return
+    // Confirming a conflict accepts exactly that version. A third edit during
+    // the confirmation must still be rejected by the server.
+    const stamp = g.styleAt ?? 0
     const result = await move(
-      { type: 'style', ...origin, kit: reset ? null : passed.data! },
+      { type: 'style', stamp, original: g.name, kit: reset ? null : parsed.data! },
       reset ? tr('Squad style reset') : tr('Squad style saved'),
     )
-    if (result) {
-      if (reset && g.style)
-        offerUndo({
+    if (!result) return
+    if (reset && g.style && voices.recordings)
+      offerUndo({
+        type: 'style',
+        action: {
           type: 'style',
-          action: {
-            type: 'style',
-            original: origin.original,
-            // The demo increments only the style counter. Live storage stamps
-            // the reset with the squad revision, including other activity.
-            stamp: (demo ? origin.stamp : board.revision) + 1,
-            kit: squadKit(g.name, g.style, bank),
-          },
-        })
-      go(exit)
-    }
+          original: g.name,
+          stamp: (demo ? stamp : board.revision) + 1,
+          kit: squadKit(g.name, g.style, voices.recordings),
+        },
+      })
+    go(exit)
   }
-  const options = [
-    ['look', tr('Club colours'), Palette],
-    ['words', tr('Banter'), MessageCircle],
-    ['sound', tr('Sounds'), AudioLines],
-    ['pack', tr('Squad pack'), FileUp],
-  ] as const
-  return (
-    <Page title={tr('Squad style')} subtitle={g.name}>
+  function open(draft?: VoiceDraft) {
+    if (!draft) {
+      page('sounds')
+      return
+    }
+    edit(draft)
+    if (!clip) page('clip')
+  }
+  function pickAudio() {
+    picker.current?.click()
+  }
+  async function choose(file: File) {
+    const id = ++request.current
+    open('loading')
+    const selected = await readDraft(file)
+    if (id === request.current) edit(selected)
+  }
+  const sound = (
+    <VoiceEditor
+      kit={kit}
+      update={update}
+      active={clip ? active : undefined}
+      open={open}
+      choose={pickAudio}
+    />
+  )
+  const body = starter ? (
+    <StarterPhotos style={style} patch={patch} close={() => page('look')} />
+  ) : clip && active ? (
+    sound
+  ) : (
+    <>
+      {twin && <SettingTitle label={tr('Squad style')} />}
       <div className="studio">
-        <section className="stack">
+        <aside>
+          <StylePreview kit={{ ...kit, style }} />
+        </aside>
+        <div className="setting-series studio-tools">
+          {loaded && (
+            <div role="status" className="setting-callout">
+              {tr(
+                'You’re looking at “{0}”. Check all four tabs. Nobody else sees it until you save.',
+                kit.name,
+              )}
+            </div>
+          )}
+          {changed && (
+            <div role="alert" className="setting-alert style-note">
+              <RefreshCw />
+              {warning}
+            </div>
+          )}
+          {noPhotos && (
+            <div role="alert" className="setting-alert">
+              {tr('Turn on profile photos first or remove the starter photos.')}
+              <button className="btn soft compact" type="button" onClick={() => patch({ starters: [] })}>
+                {tr('Remove starter photos')}
+              </button>
+            </div>
+          )}
+          {demo && (
+            <div className="setting-callout">
+              {tr('Demo changes stay in this browser. Use a sample pack on shared devices.')}
+            </div>
+          )}
           <div className="style-tabs" role="group" aria-label={tr('Squad style')}>
-            {options.map(([id, title, Icon]) => (
+            {options.map(([key, title]) => (
               <button
                 type="button"
-                key={id}
-                disabled={trimming && tab !== id}
-                aria-pressed={id === tab}
-                onClick={() => show(id)}
+                key={key}
+                disabled={reading}
+                aria-pressed={tab === key}
+                onClick={() => page(key)}
               >
-                <Icon />
                 {title}
               </button>
             ))}
           </div>
-          {loaded && (
-            <div className="hint" role="status">
-              <Check />
-              <div>
-                {tr('Pack loaded for preview. Save to apply it.')}
-                <button
-                  type="button"
-                  className="plain undo-import"
-                  disabled={trimming || busy}
-                  onClick={() => {
-                    stopClip()
-                    update(loaded)
-                    read(null)
-                    show('look')
-                  }}
-                >
-                  {tr('Undo import')}
-                </button>
-              </div>
-            </div>
-          )}
           {tab === 'look' ? (
-            <>
-              <BadgeEditor kit={kit} patch={patch} rename={(label) => update({ ...kit, name: label })} />
-              <StarterPhotos style={style} patch={patch} />
-            </>
-          ) : tab === 'words' ? (
-            <Words style={kit.style} patch={patch} />
-          ) : tab === 'sound' ? (
-            <VoiceEditor kit={kit} update={update} busy={edit} />
+            <BadgeEditor
+              style={style}
+              patch={patch}
+              label={kit.name.trim() || g.name}
+              portraits={() => page('starters')}
+              wait={wait}
+            />
+          ) : tab === 'banter' ? (
+            <Words style={kit.style} patch={patch} typing={typing} setText={write} />
+          ) : tab === 'sounds' ? (
+            sound
           ) : (
-            <section className="card stack">
-              <h2>
-                <FileUp />
-                {tr('Squad pack')}
-              </h2>
-              <p>
-                {tr(
-                  'Move your look and sounds to another Padel Riot installation. Preview the changes here before saving.',
-                )}
-              </p>
-              {demo && (
-                <div className="hint warn">
-                  {tr('Demo changes stay in this browser. Use a sample pack on shared devices.')}
+            <>
+              {bad && (
+                <div className="setting-alert" role="alert">
+                  {tr('That isn’t a squad pack, or it’s damaged. Nothing’s changed.')}
                 </div>
               )}
-              <label className="btn primary file">
-                <Upload />
-                {tr('Import pack')}
-                <input
-                  type="file"
-                  accept="application/json,.json"
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0]
-                    e.target.value = ''
-                    if (!f) return
-                    try {
-                      if (f.size > maxKitBytes) throw Error()
-                      const result = kitRule.safeParse(JSON.parse(await f.text()))
-                      if (!result.success) throw Error()
-                      update(result.data)
-                      read(kit)
-                      show('look')
-                    } catch {
-                      toast(tr('Choose a valid Padel Riot squad pack under 1.35 MB.'), true)
-                    }
-                  }}
-                />
-              </label>
-              <button
-                type="button"
-                className="btn soft"
-                disabled={invalid}
-                onClick={() =>
-                  passed.success &&
-                  download(JSON.stringify(passed.data), 'padel-riot.squad.json', 'application/json')
-                }
-              >
-                <Download />
-                {tr('Export pack')}
-              </button>
+              <div className="settings-box">
+                <button
+                  type="button"
+                  className="setting-line"
+                  disabled={!parsed.success}
+                  onClick={() =>
+                    parsed.success &&
+                    download(JSON.stringify(parsed.data), 'padel-riot.squad.json', 'application/json')
+                  }
+                >
+                  <span className="setting-icon">
+                    <Download />
+                  </span>
+                  <span className="setting-name">
+                    <b>{tr('Save your pack')}</b>
+                    <small>{tr('Badge, colours, banter, sounds and starter photos in one file.')}</small>
+                  </span>
+                </button>
+                <label className="setting-line file">
+                  <span className="setting-icon">
+                    <FileUp />
+                  </span>
+                  <span className="setting-name">
+                    <b>{tr('Load a pack')}</b>
+                    <small>{tr('You see it first. Nothing changes until you save.')}</small>
+                  </span>
+                  <input
+                    type="file"
+                    accept="application/json,.json"
+                    disabled={reading}
+                    aria-label={tr('Load a pack')}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0]
+                      e.target.value = ''
+                      if (!file) return
+                      wait(true)
+                      try {
+                        if (file.size > maxKitBytes) throw Error()
+                        const check = kitRule.safeParse(JSON.parse(await file.text()))
+                        if (!check.success) throw Error()
+                        update(check.data)
+                        read(kit)
+                        write('')
+                        damage(false)
+                        page('look')
+                      } catch {
+                        damage(true)
+                      } finally {
+                        wait(false)
+                      }
+                    }}
+                  />
+                </label>
+              </div>
               <small>
                 {tr(
                   'Keep this file private. It includes recordings and unclaimed starter photos. Accounts, matches and sign-in links stay on the original host.',
                 )}
               </small>
+              <label>
+                {tr('Squad name')}
+                <input
+                  maxLength={42}
+                  value={kit.name}
+                  disabled={reading}
+                  onChange={(e) => update({ ...kit, name: e.target.value })}
+                />
+              </label>
               {g.style && (
-                <button
-                  type="button"
-                  className="plain remove-clip"
-                  disabled={busy}
-                  onClick={() => save(true)}
-                >
-                  <Trash2 />
-                  {tr('Reset squad style')}
-                </button>
+                <div className="settings-box">
+                  <button
+                    type="button"
+                    className="setting-line warning-line"
+                    disabled={held || !voices.recordings}
+                    onClick={() => save(true)}
+                  >
+                    <span className="setting-icon">
+                      <Trash2 />
+                    </span>
+                    <span className="setting-name">
+                      <b>{tr('Reset to plain Padel Riot')}</b>
+                      <small>{tr('Results and people aren’t touched')}</small>
+                    </span>
+                  </button>
+                </div>
               )}
-            </section>
+            </>
           )}
-          <div
-            className="kit-actions stack"
-            data-changed={
-              !!(
-                loaded ||
-                g.name !== kit.name ||
-                JSON.stringify(g.style ?? blankStyle()) !== JSON.stringify(style)
-              )
-            }
-          >
-            {issue && (
-              <small className={trimming ? '' : 'error'} role="status">
-                {issue}
-              </small>
-            )}
-            <div className="button-row">
-              <button type="button" className="btn ghost" disabled={busy} onClick={() => go(exit)}>
+          {issue && !noPhotos && (
+            <p className="error" role="status">
+              {issue}
+            </p>
+          )}
+          {status === 'offline' && <p role="status">{tr('Offline')}</p>}
+          {demo && (
+            <a className="btn soft" href={liveEntry}>
+              {tr('Start a real squad to keep it')}
+            </a>
+          )}
+          <SettingsFoot>
+            <button
+              className="btn primary"
+              type="button"
+              disabled={held || !!issue}
+              onClick={() => save()}
+            >
+              {demo ? tr('Try it in the demo') : tr('Save for everyone')}
+            </button>
+            {loaded ? (
+              <button
+                className="btn soft"
+                type="button"
+                disabled={reading || busy}
+                onClick={() => {
+                  stopClip()
+                  update(loaded)
+                  read(undefined)
+                  write('')
+                  damage(false)
+                  page('pack')
+                }}
+              >
+                {tr('Forget the pack')}
+              </button>
+            ) : changed ? (
+              <button className="btn soft" type="button" onClick={() => go(exit)}>
+                {tr('Keep theirs')}
+              </button>
+            ) : setup ? (
+              <button className="btn soft" type="button" onClick={leave}>
                 {tr('Cancel')}
               </button>
-              <button
-                type="button"
-                className="btn primary"
-                disabled={busy || !!issue}
-                onClick={() => save()}
-              >
-                {tr('Save style')}
-                <ChevronRight />
-              </button>
-            </div>
-          </div>
-        </section>
-        <aside>
-          <Preview kit={kit} />
-        </aside>
+            ) : null}
+          </SettingsFoot>
+        </div>
       </div>
-    </Page>
+    </>
+  )
+  return (
+    <AdminFrame
+      focus="style"
+      page="style"
+      back={leave}
+      heading={starter || clip ? undefined : tr('Squad style')}
+    >
+      <div className="style-lab setting-series">
+        {tab === 'sounds' && (
+          <input
+            ref={picker}
+            hidden
+            type="file"
+            accept="audio/*,.wav,.m4a,.mp3"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (file) void choose(file)
+            }}
+          />
+        )}
+        {body}
+      </div>
+    </AdminFrame>
   )
 }
+
 export function SquadStyle() {
-  const { voices } = useClub()
-  if (!voices.recordings)
-    return (
-      <Page title={tr('Squad style')}>
-        {voices.failed ? (
-          <button type="button" className="btn soft" onClick={voices.reload}>
-            <RotateCcw />
-            {tr('Retry loading sounds')}
-          </button>
-        ) : (
-          <p role="status">{tr('Loading sounds…')}</p>
-        )}
-      </Page>
-    )
-  return <Editor bank={voices.recordings} />
+  const { g, voices } = useClub()
+  // Loading a newer recording bank mustn't unmount a half-finished draft.
+  const [first, remember] = useState<Original>()
+  if (!first && voices.recordings) {
+    remember({
+      stamp: g.styleAt ?? 0,
+      original: g.name,
+      kit: squadKit(g.name, g.style ?? blankStyle(), voices.recordings),
+    })
+  }
+  if (first) return <Editor first={first} />
+  return (
+    <AdminFrame page="style" focus="style">
+      <SettingTitle label={tr('Squad style')} />
+      {voices.failed ? (
+        <button type="button" className="btn soft" onClick={voices.reload}>
+          <RotateCcw />
+          {tr('Retry loading sounds')}
+        </button>
+      ) : (
+        <p role="status">{tr('Loading sounds…')}</p>
+      )}
+    </AdminFrame>
+  )
 }

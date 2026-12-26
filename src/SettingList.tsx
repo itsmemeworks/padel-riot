@@ -117,6 +117,7 @@ export function SettingsBlock({
 
 export function SettingsFrame({
   nav,
+  heading,
   scope,
   groups,
   opening,
@@ -127,6 +128,7 @@ export function SettingsFrame({
   back,
 }: {
   nav: string
+  heading?: string
   scope: string
   groups: SettingGroup[]
   opening?: ReactNode
@@ -165,7 +167,7 @@ export function SettingsFrame({
       )}
       {(wide || page) && (
         <div className="settings-page">
-          {!wide && bar()}
+          {!wide && bar(heading)}
           {children}
         </div>
       )}

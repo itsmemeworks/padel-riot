@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
-import { AudioLines, Check, ChevronDown, Music2, Play, Plus, Trash2, Volume2, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { Check, FileUp, Minus, Pause, Pencil, Play, Plus, Trash2, Volume2 } from 'lucide-react'
 import {
+  clean,
   clipLimit,
   cues,
   maxClips,
@@ -13,8 +14,9 @@ import {
 } from '../shared/identity.js'
 import { useClub } from './context'
 import { locale, tr } from './language'
-import { cut, recording, waveform } from './recording'
+import { adjustClip, audition, changeEnd, cut, recording, waveform, type Selection } from './recording'
 import { enableSound, playClip, stopClip } from './sound'
+import { SettingsFoot, SettingTitle } from './SettingList'
 import { Meter, Toggle } from './ui'
 
 const labels = (): Record<Cue, string> => ({
@@ -31,41 +33,31 @@ const labels = (): Record<Cue, string> => ({
   win: tr('Comeback win'),
 })
 const seconds = (s: number) => s.toLocaleString(locale(), { maximumFractionDigits: 2 }) + ' s'
-function PlayClip({ data, label }: { data: string; label: string }) {
-  const { toast } = useClub()
-  return (
-    <button
-      type="button"
-      className="icon-btn clip-play"
-      aria-label={tr('Play {0}', label)}
-      onClick={() => {
-        playClip(data, () => toast(tr('Check the media volume and try again.'), true))
-      }}
-    >
-      <Play size={16} fill="currentColor" />
-    </button>
-  )
-}
-function Events({ clip, edit }: { clip: Clip; edit: (clip: Clip) => void }) {
+
+const decimal = (s: number) =>
+  s.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 2 })
+function CueButtons({ clip, edit }: { clip: Clip; edit: (clip: Clip) => void }) {
   const names = labels()
   return (
     <>
       <label>
-        {tr('Clip name')}
+        {tr('Call it')}
         <input
           maxLength={26}
           value={clip.label}
           onChange={(e) => edit({ ...clip, label: e.target.value })}
         />
+        <small>{tr('Up to 26 characters')}</small>
       </label>
-      <div>
-        <b>{tr('Play on')}</b>
-        <div className="event-list" role="group" aria-label={tr('Play on')}>
+      <section className="settings-block">
+        <h2>{tr('When does it play?')}</h2>
+        <div className="settings-box">
           {cues.map((cue) => {
             const selected = clip.events.includes(cue)
             return (
               <button
                 key={cue}
+                className="setting-line"
                 type="button"
                 aria-pressed={selected}
                 onClick={() =>
@@ -75,252 +67,379 @@ function Events({ clip, edit }: { clip: Clip; edit: (clip: Clip) => void }) {
                   })
                 }
               >
-                {selected && <Check size={14} />}
-                {names[cue]}
+                <span className="setting-name">
+                  <b>{names[cue]}</b>
+                </span>
+                <span className="cue-dot" aria-hidden="true">
+                  {selected && <Check size={18} />}
+                </span>
               </button>
             )
           })}
         </div>
-      </div>
+        <small>{tr('Some phones only play the ones for draws and scores.')}</small>
+      </section>
     </>
   )
 }
-function Cutter({
+
+// Nothing is persisted or uploaded until the organiser adds this selection and saves the whole pack.
+export type VoiceDraft =
+  | { source: Float32Array; label: string }
+  | { index: number }
+  | { error: string }
+  | 'loading'
+type Input = { kit: SquadKit; update: (value: SquadKit) => void }
+function useListen(selection?: string) {
+  const { toast } = useClub()
+  const [last, show] = useState('')
+  const timer = useRef<number | undefined>(undefined)
+  function stop() {
+    stopClip()
+    window.clearTimeout(timer.current)
+    show('')
+  }
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current)
+      stopClip()
+    },
+    [selection],
+  )
+  return (pcm: string, id: string, label: string) => {
+    const playing = last === id
+    return (
+      <button
+        type="button"
+        className="icon-btn clip-play"
+        aria-label={playing ? tr('Stop') : tr('Play {0}', label)}
+        onClick={() => {
+          stop()
+          if (playing) return
+          enableSound()
+          show(id)
+          timer.current = window.setTimeout(stop, (1000 * samples(pcm)) / sampleRate)
+          playClip(pcm, () => {
+            stop()
+            toast(tr('Check the media volume and try again.'), true)
+          })
+        }}
+      >
+        {playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
+      </button>
+    )
+  }
+}
+function Wave({
   raw,
-  initial,
-  save,
-  close,
-  remaining,
+  time,
+  move,
+  editing,
 }: {
   raw: Float32Array
-  initial: string
-  save: (clip: Clip, audio: string) => void
-  close: () => void
-  remaining: number
+  time: Selection
+  move: (v: Selection) => void
+  editing: boolean
 }) {
+  const bars = useMemo(() => waveform(raw, 64), [raw])
   const duration = raw.length / sampleRate
-  const limit = Math.min(clipLimit, duration, remaining)
-  const [from, setFrom] = useState(0)
-  const [length, setLength] = useState(limit)
-  const [clip, edit] = useState<Clip>({ label: initial, events: ['teams'] })
-  const bars = useMemo(() => waveform(raw), [raw])
-  const data = useMemo(() => cut(raw, from, length), [raw, from, length])
+  const { start, length } = time,
+    end = start + length
+  const drag = useRef<{ id: number; edge: 'start' | 'end'; original: Selection }>(null)
+  function pointer(e: PointerEvent<HTMLDivElement>) {
+    if (editing || !e.isPrimary || e.button > 0) return
+    const box = e.currentTarget.getBoundingClientRect()
+    const at = (duration * (e.clientX - box.left)) / box.width
+    if (e.type === 'pointerdown') {
+      e.currentTarget.setPointerCapture(e.pointerId)
+      drag.current = { id: e.pointerId, edge: at < (start + end) / 2 ? 'start' : 'end', original: time }
+    }
+    const grip = drag.current
+    if (!grip || grip.id !== e.pointerId) return
+    move(changeEnd(grip.original, grip.edge, Math.round(at * 100) / 100, duration))
+  }
   return (
-    <div className="clip-trim stack">
-      <div className="card-head">
-        <b>{tr('Trim clip')}</b>
-        <button className="icon-btn" type="button" aria-label={tr('Cancel')} onClick={close}>
-          <X />
-        </button>
-      </div>
-      <div className="clip-view">
-        <PlayClip label={clip.label || tr('Preview')} data={data} />
-        <div className="wave" aria-hidden="true">
-          {bars.map((v, i) => (
-            <i
-              key={i}
-              data-in={
-                i >= Math.floor((from / duration) * bars.length) &&
-                i < ((from + length) / duration) * bars.length
-              }
-              style={{ height: v + '%' }}
-            />
-          ))}
-        </div>
-        <b>{seconds(length)}</b>
-      </div>
-      {duration > length + 0.001 && (
-        <label>
-          {tr('Start')} · {seconds(from)}
-          <input
-            type="range"
-            min="0"
-            max={Math.max(0, duration - length)}
-            step="0.01"
-            value={from}
-            onChange={(e) => setFrom(+e.target.value)}
-          />
-        </label>
-      )}
-      <label>
-        {tr('Duration')} · {seconds(length)}
-        <input
-          type="range"
-          min={Math.min(0.1, limit)}
-          max={limit}
-          step="0.01"
-          value={length}
-          onChange={(e) => {
-            const n = Math.min(+e.target.value, limit)
-            setLength(n)
-            setFrom(Math.min(from, duration - n))
-          }}
+    <div
+      className={'clip-wave' + (editing ? ' heard' : '')}
+      onPointerDown={pointer}
+      onPointerMove={pointer}
+      onLostPointerCapture={() => {
+        drag.current = null
+      }}
+    >
+      {bars.map((h, i) => (
+        <i
+          aria-hidden="true"
+          key={i}
+          style={{ height: h + '%' }}
+          data-cut={
+            i >= Math.floor((start / duration) * bars.length) && i < (end / duration) * bars.length
+          }
         />
-      </label>
-      <Events clip={clip} edit={edit} />
-      <button
-        className="btn soft"
-        type="button"
-        disabled={!clip.label.trim() || !clip.events.length || samples(data) < 800}
-        onClick={() => save({ ...clip, label: clip.label.trim() }, data)}
-      >
-        <Plus />
-        {tr('Add clip')}
-      </button>
+      ))}
+      {!editing && (
+        <>
+          <div
+            className="clip-window"
+            style={{ left: (100 * start) / duration + '%', width: (100 * length) / duration + '%' }}
+          />
+          {(['start', 'end'] as const).map((edge) => {
+            const v = edge === 'start' ? start : end
+            const max =
+              edge === 'start'
+                ? Math.max(0, end - Math.min(0.1, end))
+                : Math.min(duration, start + clipLimit)
+            const min = edge === 'start' ? Math.max(0, end - clipLimit) : Math.min(start + 0.1, duration)
+            return (
+              <span
+                key={edge}
+                className={'clip-handle ' + edge}
+                role="slider"
+                aria-label={edge === 'start' ? tr('Starts at') : tr('Ends at')}
+                style={{ left: (100 * v) / duration + '%' }}
+                tabIndex={0}
+                aria-valuetext={tr('{0} seconds', decimal(v))}
+                aria-valuemin={Math.min(min, v)}
+                aria-valuenow={v}
+                aria-valuemax={Math.max(max, v)}
+                onKeyDown={(e) => {
+                  const inc = e.shiftKey ? 0.01 : 0.1
+                  const to = (
+                    {
+                      ArrowLeft: v - inc,
+                      ArrowDown: v - inc,
+                      ArrowRight: v + inc,
+                      ArrowUp: v + inc,
+                      PageUp: v + 1,
+                      PageDown: v - 1,
+                      Home: min,
+                      End: max,
+                    } as Record<string, number>
+                  )[e.key]
+                  if (to == null) return
+                  e.preventDefault()
+                  move(changeEnd(time, edge, to, duration))
+                }}
+              />
+            )
+          })}
+        </>
+      )}
     </div>
   )
 }
+function Cutter({
+  kit,
+  update,
+  data,
+  close,
+}: Input & { data: { source: Float32Array; label: string } | { index: number }; close: () => void }) {
+  const { audio, style } = kit
+  const index = 'index' in data ? data.index : -1
+  const raw = useMemo(
+    () => ('source' in data ? data.source : audition(audio[data.index])),
+    [audio, data],
+  )
+  const duration = raw.length / sampleRate
+  const used = audio.reduce((n, v, i) => (i === index ? n : n + samples(v)), 0)
+  const room = maxSeconds * sampleRate - used
+  const [time, set] = useState({ start: 0, length: Math.min(clipLimit, duration) })
+  const [clip, edit] = useState<Clip>(() =>
+    'label' in data ? { label: data.label, events: [] } : style.clips[index],
+  )
+  const pcm = useMemo(
+    () => (index < 0 ? cut(raw, time.start, time.length) : audio[index]),
+    [raw, time, audio, index],
+  )
+  const listen = useListen(pcm)
+  const left = (room - samples(pcm)) / sampleRate
+  const good =
+    left >= 0 &&
+    samples(pcm) >= sampleRate / 20 &&
+    clip.events.length > 0 &&
+    clean(26).safeParse(clip.label).success
+  function step(control: 'start' | 'length', title: string) {
+    const value = time[control]
+    function nudge(amount: number) {
+      const next = adjustClip(time, control, value + amount, duration)
+      return (
+        <button
+          className="icon-btn"
+          type="button"
+          onClick={() => set(next)}
+          disabled={next[control] === value}
+          aria-label={amount > 0 ? tr('{0}, a bit more', title) : tr('{0}, a bit less', title)}
+        >
+          {amount > 0 ? <Plus /> : <Minus />}
+        </button>
+      )
+    }
+    return (
+      <div className="voice-step">
+        <b>{title}</b>
+        <span>
+          {nudge(-0.1)}
+          <output>{seconds(value)}</output>
+          {nudge(0.1)}
+        </span>
+      </div>
+    )
+  }
+  function finish(remove = false) {
+    const clips = style.clips.slice(),
+      bank = audio.slice()
+    if (remove) {
+      clips.splice(index, 1)
+      bank.splice(index, 1)
+    } else if (good) {
+      const key = index < 0 ? clips.length : index
+      clips[key] = { ...clip, label: clip.label.trim() }
+      bank[key] = pcm
+    } else return
+    update({ ...kit, style: { ...style, clips }, audio: bank })
+    close()
+  }
+  return (
+    <>
+      <SettingTitle label={index < 0 ? tr('Find the good bit') : style.clips[index].label}>
+        {index < 0 && tr('Up to three seconds. Drag the ends.')}
+      </SettingTitle>
+      <div className="settings-box clip-trim">
+        <Wave raw={raw} time={time} move={set} editing={index >= 0} />
+        <div className="clip-audio">
+          {listen(pcm, pcm, tr('the clip'))}
+          <div>
+            <b>{tr('{0} seconds', decimal(time.length))}</b>
+            <small>
+              {left < 0
+                ? tr('Only {0} seconds left', decimal(room / sampleRate))
+                : tr('{0} seconds left for more', decimal(left))}
+            </small>
+          </div>
+        </div>
+        {index < 0 && (
+          <>
+            {step('start', tr('Starts at'))}
+            {step('length', tr('Lasts'))}
+          </>
+        )}
+      </div>
+      {left < 0 && (
+        <div role="alert" className="setting-alert">
+          {tr('Make it shorter, or remove another clip first.')}
+        </div>
+      )}
+      <CueButtons clip={clip} edit={edit} />
+      <SettingsFoot>
+        <button type="button" className="btn primary" disabled={!good} onClick={() => finish()}>
+          {index < 0 ? tr('Add this clip') : tr('Keep the changes')}
+        </button>
+        {index >= 0 ? (
+          <button type="button" className="btn soft remove-clip" onClick={() => finish(true)}>
+            <Trash2 />
+            {tr('Remove the clip')}
+          </button>
+        ) : (
+          <button type="button" className="btn soft" onClick={close}>
+            {tr('Cancel')}
+          </button>
+        )}
+      </SettingsFoot>
+    </>
+  )
+}
+
 export function VoiceEditor({
   kit,
   update,
-  busy,
-}: {
-  kit: SquadKit
-  update: (k: SquadKit) => void
-  busy: (v: boolean) => void
-}) {
-  const { style, audio } = kit
-  const [file, select] = useState<{ raw: Float32Array; name: string }>()
-  const [loading, wait] = useState(false)
-  const [active, open] = useState<number>()
-  const { toast } = useClub()
-  const names = labels()
-  const used = audio.reduce((n, s) => n + samples(s), 0) / sampleRate
-  useEffect(() => () => stopClip(), [])
+  active,
+  open,
+  choose,
+}: Input & { active?: VoiceDraft; open: (d?: VoiceDraft) => void; choose: () => void }) {
+  const { audio, style } = kit
+  const used = audio.reduce((n, x) => n + samples(x), 0) / sampleRate
+  const names = labels(),
+    listen = useListen()
+  if (active === 'loading') return <p role="status">{tr('Loading sounds…')}</p>
+  if (active && 'error' in active)
+    return (
+      <>
+        <SettingTitle label={tr('That one won’t play.')}>{active.error}</SettingTitle>
+        <SettingsFoot>
+          <button type="button" className="btn primary" onClick={choose}>
+            <FileUp />
+            {tr('Choose another')}
+          </button>
+          <button type="button" className="btn soft" onClick={() => open()}>
+            {tr('Back to sounds')}
+          </button>
+        </SettingsFoot>
+      </>
+    )
+  if (active) return <Cutter kit={kit} update={update} data={active} close={() => open()} />
   return (
-    <section className="card stack voice-editor">
-      <h2>
-        <AudioLines />
-        {tr('Squad sounds')}
-      </h2>
-      <p>{tr('Pick the bit your mates always quote. Only the cuts you save go to the squad.')}</p>
+    <div className="setting-series voice-editor">
+      {!audio.length && (
+        <p>{tr('Pick the bit your mates always quote. Only the cuts you save go to the squad.')}</p>
+      )}
       <label>
-        {tr('Sound pack name')}
+        {tr('What you call them')}
         <input
           value={style.soundName}
           maxLength={28}
           placeholder={tr('Squad sounds')}
           onChange={(e) => update({ ...kit, style: { ...style, soundName: e.target.value } })}
         />
+        <small>{tr('Everyone turns them on for themselves, in Sound.')}</small>
       </label>
-      <div className="stack compact-gap">
-        <div className="side-by">
-          <b>
-            {tr('Clips')} · {audio.length}/{maxClips}
-          </b>
-          <small>
-            {seconds(used)} / {seconds(maxSeconds)}
-          </small>
-        </div>
-        <Meter value={used / maxSeconds} />
-        <small>{tr('Up to 3 seconds per clip. Each player can turn them on in My account.')}</small>
-      </div>
-      {file ? (
-        <Cutter
-          raw={file.raw}
-          initial={file.name}
-          remaining={maxSeconds - used}
-          close={() => {
-            select(undefined)
-            stopClip()
-            busy(false)
-          }}
-          save={(clip, pcm) => {
-            update({
-              ...kit,
-              style: { ...style, clips: [...style.clips, clip] },
-              audio: [...audio, pcm],
-            })
-            select(undefined)
-            busy(false)
-            open(undefined)
-            stopClip()
-          }}
-        />
-      ) : (
-        audio.length < maxClips &&
-        used <= maxSeconds - 0.05 && (
-          <label className="btn soft file">
-            <Music2 />
-            {loading ? tr('Opening recording…') : tr('Choose recording')}
-            <input
-              type="file"
-              accept="audio/*,.m4a,.mp3,.wav"
-              disabled={loading}
-              onChange={async (e) => {
-                const f = e.target.files?.[0]
-                e.target.value = ''
-                if (!f) return
-                wait(true)
-                busy(true)
-                open(undefined)
-                try {
-                  select({ name: f.name.replace(/\.[^.]*$/, '').slice(0, 26), raw: await recording(f) })
-                } catch (err) {
-                  toast((err as Error).message, true)
-                  busy(false)
-                } finally {
-                  wait(false)
-                }
-              }}
-            />
-          </label>
-        )
-      )}
-      <div className="clips">
-        {style.clips.map((clip, i) => (
-          <div key={i} className="clip-entry">
-            <div className="clip-view">
-              <PlayClip label={clip.label} data={audio[i]} />
-              <button
-                className="clip-title"
-                type="button"
-                aria-expanded={active === i}
-                onClick={() => open(active === i ? undefined : i)}
-              >
-                <span>
-                  <b>{clip.label || tr('Clip name')}</b>
-                  <small>{clip.events.map((c) => names[c]).join(' · ') || tr('Play on')}</small>
+      {!!audio.length && (
+        <>
+          <div>
+            <div className="voice-used">
+              <b>{audio.length === 1 ? tr('1 clip') : tr('{0} clips', audio.length)}</b>
+              <small>{tr('{0} of 24 seconds', decimal(used))}</small>
+            </div>
+            <Meter value={used / maxSeconds} />
+          </div>
+          <div className="settings-box">
+            {style.clips.map((clip, i) => (
+              <div key={i} className="setting-line clip-entry">
+                {listen(audio[i], String(i), clip.label)}
+                <span className="setting-name">
+                  <b>{clip.label}</b>
+                  <small>{tr('Plays at: {0}', clip.events.map((c) => names[c]).join(', '))}</small>
                 </span>
                 <small>{seconds(samples(audio[i]) / sampleRate)}</small>
-                <ChevronDown />
-              </button>
-            </div>
-            {active === i && (
-              <div className="stack">
-                <Events
-                  clip={clip}
-                  edit={(next) =>
-                    update({
-                      ...kit,
-                      style: { ...style, clips: style.clips.map((c, j) => (j === i ? next : c)) },
-                    })
-                  }
-                />
                 <button
-                  className="plain remove-clip"
+                  className="icon-btn"
                   type="button"
-                  onClick={() => {
-                    stopClip()
-                    update({
-                      ...kit,
-                      style: { ...style, clips: style.clips.filter((_, j) => j !== i) },
-                      audio: audio.filter((_, j) => j !== i),
-                    })
-                    open(undefined)
-                  }}
+                  aria-label={tr('Edit “{0}”', clip.label)}
+                  onClick={() => open({ index: i })}
                 >
-                  <Trash2 />
-                  {tr('Remove clip')}
+                  <Pencil size={18} />
                 </button>
               </div>
-            )}
+            ))}
           </div>
-        ))}
-      </div>
-    </section>
+        </>
+      )}
+      <button type="button" className="btn soft" disabled={audio.length >= maxClips} onClick={choose}>
+        <FileUp />
+        {audio.length ? tr('Add a recording') : tr('Choose a recording')}
+      </button>
+      <small>{tr('Three seconds a clip, 24 in total. The original never leaves this device.')}</small>
+      {audio.length === maxClips && <p role="status">{tr('Remove a clip before adding another.')}</p>}
+    </div>
   )
 }
+export async function readDraft(file: File): Promise<VoiceDraft> {
+  try {
+    return { source: await recording(file), label: file.name.replace(/\.[^.]*$/, '').slice(0, 26) }
+  } catch (err) {
+    return { error: (err as Error).message }
+  }
+}
+
 export function VoiceSettings() {
   const { voices, g, toast } = useClub()
   if (!g.style?.clips.length) return null

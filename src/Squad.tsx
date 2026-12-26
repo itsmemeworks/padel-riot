@@ -7,6 +7,7 @@ import { tr, locale } from './language'
 import { useWidth } from './useWidth'
 import { Avatar, FormDots } from './ui'
 import { AdminMark } from './PlayerLink'
+import { squadTurf } from './style-lab'
 import { NightCourt } from './NightCourt'
 import { NightSheet } from './NightSheet'
 import { avatarTint } from './design'
@@ -49,7 +50,7 @@ function arrow(e: KeyboardEvent<HTMLDivElement>) {
 }
 
 function Photo({ photo, chosen, pick }: { photo: Picture; chosen?: string; pick: (p: Player) => void }) {
-  const { g, me } = useClub(),
+  const { g, me, dark } = useClub(),
     wide = useWidth(1080),
     single = !useWidth(768)
   const [more, show] = useState(8)
@@ -67,6 +68,7 @@ function Photo({ photo, chosen, pick }: { photo: Picture; chosen?: string; pick:
         <NightCourt
           camera={wide ? 'corner' : 'tall'}
           moment="five"
+          squad={squadTurf(g.style?.palette, dark)}
           players={first}
           scale={wide && first.length <= 8 ? 2 : 1.75}
           layout="photo"

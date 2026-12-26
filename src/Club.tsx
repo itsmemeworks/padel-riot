@@ -509,23 +509,25 @@ function ClubPage() {
     <>
       <Activity
         key={
-          ['account', 'settings'].includes(primary.split('/')[0])
-            ? 'account'
-            : primary === 'rotation'
-              ? ''
-              : primary === 'matches/rotation'
-                ? 'matches'
-                : primary.startsWith('squad/')
-                  ? 'squad'
-                  : primary.startsWith('matches/results')
-                    ? 'matches/results'
-                    : primary.split('/')[0] === 'wrapped'
-                      ? 'wrapped'
-                      : primary.split('/')[0] === 'achievements'
-                        ? 'achievements'
-                        : primary.split('/')[0] === 'stats'
-                          ? 'stats'
-                          : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
+          primary.split('/')[0] === 'style'
+            ? 'studio'
+            : ['account', 'settings'].includes(primary.split('/')[0])
+              ? 'account'
+              : primary === 'rotation'
+                ? ''
+                : primary === 'matches/rotation'
+                  ? 'matches'
+                  : primary.startsWith('squad/')
+                    ? 'squad'
+                    : primary.startsWith('matches/results')
+                      ? 'matches/results'
+                      : primary.split('/')[0] === 'wrapped'
+                        ? 'wrapped'
+                        : primary.split('/')[0] === 'achievements'
+                          ? 'achievements'
+                          : primary.split('/')[0] === 'stats'
+                            ? 'stats'
+                            : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
         }
         mode={keepSource ? 'hidden' : 'visible'}
       >
@@ -994,7 +996,7 @@ export default function Club(props: ClubProps) {
                 : stageFor(g, path, me, now)
         }
         data-section={section || 'home'}
-        data-palette={g.style?.palette}
+        data-squad-mark={g.style?.palette}
         className={'app club ' + (dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
       >
         {question}

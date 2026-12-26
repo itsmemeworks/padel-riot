@@ -1,5 +1,4 @@
-import { Check, ChevronRight, MessageCircle, Plus, X, ShieldCheck, Shuffle } from 'lucide-react'
-import { useState } from 'react'
+import { Check, ChevronRight, MessageCircle, Plus, X, ShieldCheck } from 'lucide-react'
 import { nextTarget } from '../shared/badges'
 import { leaderboard, record, targets, type Stats } from '../shared/stats'
 import { currentCup, cupGames, cupLength } from '../shared/rotation'
@@ -16,7 +15,7 @@ import { Thread } from './MatchThread'
 import { FirstHome } from './FirstHome'
 import { PlayerLink } from './PlayerLink'
 import { Medal } from './ClubMedal'
-import { hello, quip } from './SquadStyle'
+import { Greeting } from './StylePreview'
 import { RotationLink } from './Nights'
 import { NightRecap } from './Home'
 import './night-home.css'
@@ -252,24 +251,6 @@ function HomeForm({ rows, mine }: { rows: Stats[]; mine: Stats }) {
         </button>
       )}
     </>
-  )
-}
-
-function Greeting() {
-  const { me, g } = useClub()
-  const [seed, shuffle] = useState(() => Math.floor(Math.random() * 99999))
-  return (
-    <button
-      className="night-row night-panel"
-      aria-label={tr('Shuffle greeting')}
-      onClick={() => shuffle(seed + 1)}
-    >
-      <span className="grow">
-        <b>{hello(g, me, seed)}</b>
-        <small>{quip(g, me, seed) || tr('Last one in brings the balls.')}</small>
-      </span>
-      <Shuffle size={18} />
-    </button>
   )
 }
 

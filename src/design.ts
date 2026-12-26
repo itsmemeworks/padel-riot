@@ -532,21 +532,6 @@ const siteTones = {
   lastButtonsOutline: '#2145e7',
 }
 
-const squadTones = {
-  ghostFill: '#001123',
-  tabBarFill: brand.court,
-  detailBg: brand.night,
-  detailSurface: '#161e50',
-  detailPanel: '#222c5b',
-  detailEdge: '#354174',
-  detailDayBg: brand.chalk,
-  detailDayPanel: '#edf0ff',
-  detailDayPop: '#1b3ed1',
-  squadMarkText: brand.night,
-  palettePicksFill: brand.court,
-  palettePicksFill2: '#171c27',
-}
-
 const storiesTones = {
   storyArtFill: '#82b4ff',
   storyArtFill2: '#1537b8',
@@ -841,7 +826,6 @@ export function designVariables(source: string) {
     season: seasonTones,
     setup: setupTones,
     site: siteTones,
-    squad: squadTones,
     stories: storiesTones,
     draw: drawTones,
     guide: guideTones,

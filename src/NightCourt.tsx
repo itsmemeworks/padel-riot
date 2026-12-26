@@ -38,6 +38,7 @@ type Options = {
   moment?: Moment
   layout?: Layout
   turf?: Turf
+  squad?: Turf
   night?: boolean
   scale?: number
   badge?: (who: Player) => ReactNode
@@ -71,6 +72,7 @@ export function NightCourt({
   players = [],
   night,
   turf,
+  squad,
   scale = 1.7,
   select,
   seat: seatAction,
@@ -112,6 +114,7 @@ export function NightCourt({
     players.length,
     scale,
     turf,
+    squad,
   )
   const text = targets.map((_, i) => {
     const p = players[i]
