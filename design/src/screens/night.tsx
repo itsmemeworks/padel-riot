@@ -5177,7 +5177,7 @@ export default {
       ),
       why: 'The page is now the court with your friends on it, and it changes as the night does. Before, it was a list of closed drawers with no faces, so nobody could see who was playing without opening one.',
       build: {
-        all: 'One headline, one court, one button, all from the match’s stage: replies, picked, teams, start time, score. Order after that: last chat message, what’s riding on it, reactions. Stand the four abreast on the net until teams exist, so nobody reads sides into it. The lines about streaks, head to head, league gap and Cup come from the record already sent with the squad; leave out any that aren’t true tonight. “Sealed” shows once per person per draw, saved on the device. Phones have Court, Chat and Details. From 900 px wide the chat sits beside the court.',
+        all: 'One headline, one court, one button, all from the match’s stage: replies, picked, teams, start time, score. Order after that: last chat message, what’s riding on it, reactions. Stand the four abreast on the net until teams exist, so nobody reads sides into it. The lines about streaks, head to head, league gap and Cup come from the record already sent with the squad; leave out any that aren’t true tonight. “Sealed” shows once per person per draw, saved on the device. Phones have Court, Chat and Details. Put chat beside the court from 768 px on the web, from 768 pt on iPad and in the expanded Android width class. Use tabs in smaller windows and for accessibility sizes that need the space.',
         web: 'Match.tsx. Split into Court, Thread and Details. The court is a picture with buttons on top, sized with container queries. The chat pane is an aside with its own scroll.',
       },
       motion: ['Hop', 'Drop in'],

@@ -250,7 +250,7 @@ function Unread({ m }: { m: Game }) {
 export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?: string }) {
   const { decide, g, me, admin, go, move, now, replay, back } = useClub()
   const { canLock, choose, action, score, checkLineup, extra, check } = useNight(m)
-  const wide = useWidth(900)
+  const wide = useWidth(768)
   const room = wide && g.settings.chat
   const chatting = tab === 'chat' && !room
   const page = 'match/' + m.id

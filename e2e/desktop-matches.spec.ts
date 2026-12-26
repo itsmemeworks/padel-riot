@@ -50,6 +50,18 @@ it('desktop pairs date tickets and scores with a preview, and chat with a workin
     await draft.fill('I can bring the balls')
     const reply = page.locator('.match-body .rsvp').first()
     await expect(reply).toBeHidden()
+    for (const width of [820, 768]) {
+      await page.setViewportSize({ width, height: 1090 })
+      await expect(page.locator('aside.chat-room')).toBeVisible()
+      await expect(draft).toHaveValue('I can bring the balls')
+      await expect(reply).toBeVisible()
+      const court = (await reply.boundingBox())!
+      expect(court.x + court.width).toBeLessThanOrEqual((await draft.boundingBox())!.x)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+    await page.setViewportSize({ width: 700, height: 1000 })
+    await expect(page.locator('aside.chat-room')).toHaveCount(0)
+    await expect(draft).toHaveValue('I can bring the balls')
     await page.setViewportSize({ width: 1440, height: 900 })
     await expect(page.locator('.match-body')).toContainText('Harbour Padel')
     await expect(page.locator('.match-body')).toContainText('Court 2')
@@ -59,6 +71,11 @@ it('desktop pairs date tickets and scores with a preview, and chat with a workin
       'aria-pressed',
       'true',
     )
+    // A browser which can install the app offers that before the catchphrase.
+    const prompt = page.getByRole('dialog')
+    await expect(prompt).toBeVisible()
+    const later = prompt.getByRole('button', { name: 'Not now' })
+    if (await later.isVisible()) await later.click()
     const call = page.getByRole('dialog', { name: 'What do you shout?' })
     await expect(call).toBeVisible()
     await call.getByRole('button', { name: 'Skip' }).click()
