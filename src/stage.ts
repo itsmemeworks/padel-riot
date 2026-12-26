@@ -174,7 +174,7 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     case 'achievements':
       return 'draw'
     case 'wrapped':
-      return 'agree'
+      return 'find'
     case 'cups':
       if (path.split('/')[2] === 'share') return 'replies'
       return path.split('/')[2] === 'decisions' ? 'work' : 'draw'

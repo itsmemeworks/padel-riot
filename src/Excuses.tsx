@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { ChevronRight, Quote, Smile, Trash2 } from 'lucide-react'
+import { Quote, Share2, Trash2 } from 'lucide-react'
 import { lostMatch, bestExcuses, shortExcuse } from '../shared/excuses.js'
 import { player, type Game } from '../shared/model.js'
 import { useClub } from './context'
+import { Avatar } from './ui'
+import { StatProof } from './StatProof'
+import { pretty } from './display'
 import { tr } from './language'
 import { PlayerLink } from './PlayerLink'
 import { PostFlag } from './Safety'
@@ -92,32 +95,77 @@ export function MatchExcuse({ m }: { m: Game }) {
   )
 }
 
-export function WrappedExcuses({ games }: { games: Game[] }) {
-  const { board, go } = useClub()
+export function WrappedExcuses({ games, year }: { games: Game[]; year: string }) {
+  const { board, g, go } = useClub()
+  const [preview, open] = useState(false)
   const lines = bestExcuses(board, games)
   if (!lines.length) return null
+  const title = tr('Best excuses of {0}', year)
   return (
-    <section className="card stack wrapped-excuses">
-      <h2>
-        <Quote size={20} />
-        {tr('Best excuses')}
-      </h2>
-      <p className="muted">{tr('Squad only. Left off share cards.')}</p>
-      {lines.map((x) => (
-        <article key={x.game}>
-          <PlayerLink id={x.by} size={30} />
-          <button aria-label={tr('View match') + ' · ' + x.text} onClick={() => go('match/' + x.game)}>
-            <span dir="auto">{x.text}</span>
-            {x.reactions > 0 && (
-              <small>
-                <Smile size={16} />
-                {x.reactions}
-              </small>
-            )}
-            <ChevronRight size={18} />
-          </button>
-        </article>
-      ))}
+    <section className="wrap-excuses q-col">
+      <div className="q-line spread">
+        <h2>{title}</h2>
+        <button className="q-text" type="button" onClick={() => open(true)}>
+          <Share2 size={18} />
+          {tr('Share')}
+        </button>
+      </div>
+      <div className="night-panel flush">
+        {lines.map((x) => {
+          const p = player(g, x.by),
+            m = games.find((m) => m.id === x.game)
+          return (
+            <div className="excuse-line" key={x.game}>
+              <button
+                type="button"
+                className="excuse-player"
+                onClick={() => go('player/' + x.by)}
+                aria-label={p?.courtName ?? p?.name ?? tr('Former player')}
+              >
+                <Avatar p={p} size={42} decorative />
+              </button>
+              <button
+                type="button"
+                onClick={() => go('match/' + x.game)}
+                aria-label={tr('View match') + ' · ' + x.text}
+              >
+                <span>
+                  <b dir="auto">{tr('“{0}”', x.text)}</b>
+                  <small>
+                    {p?.courtName ?? p?.name} · {m && pretty(m.day)}
+                  </small>
+                </span>
+                <span>
+                  <b className="night-number">{x.reactions}</b>
+                  <small>{tr('reactions')}</small>
+                </span>
+              </button>
+            </div>
+          )
+        })}
+      </div>
+      <small>{tr('Squad only. Left off share cards.')}</small>
+      {preview && (
+        <StatProof
+          answer={{
+            kind: 'excuses',
+            title,
+            words: (f) =>
+              [title, ...lines.map((x) => f(x.by) + ' · ' + x.reactions + ' ' + tr('reactions'))].join(
+                '\\n',
+              ),
+            entries: lines.map((x) => ({
+              id: x.by,
+              value: String(x.reactions),
+              detail: tr('reactions'),
+            })),
+          }}
+          scope={year}
+          close={() => open(false)}
+        >
+          <p>{tr('Only the reaction totals. The quotes stay in your squad.')}</p>
+        </StatProof>
+      )}
     </section>
   )
 }

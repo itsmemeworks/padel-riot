@@ -3,7 +3,8 @@ import { Copy, Download, Share2 } from 'lucide-react'
 import { tr, locale } from './language'
 import { useClub } from './context'
 import { type Group, player } from './display'
-import { Tabs, Toggle } from './ui'
+import { Tabs, Toggle, Select } from './ui'
+import { useCardStyle } from './CardStyle'
 import { NightSheet } from './NightSheet'
 import { avatarTint } from './design'
 import { useArt } from './useCardArt'
@@ -13,7 +14,7 @@ import { sitePrefix } from './edition'
 
 type Who = (id: string) => string
 type Words = string | ((person: Who) => string)
-type Skin = 'club' | 'night' | 'lime'
+export type Skin = 'club' | 'night' | 'lime'
 export type Answer = {
   kind:
     | 'table'
@@ -34,7 +35,14 @@ export type Answer = {
   review?: boolean
 }
 type NoSecrets = { name: string; photo?: string; avatar?: number; colour?: number; number?: number }
-export function printable(g: Group, a: Answer, names: boolean, faces: boolean, scope: string) {
+export function printable(
+  g: Group,
+  a: Answer,
+  names: boolean,
+  faces: boolean,
+  scope: string,
+  line = '',
+) {
   // Allocate numbers consistently, including if a name also occurs in a caption.
   // The painter receives no player IDs. Removing faces also removes the sprite index.
   const people = new Map<string, NoSecrets>()
@@ -69,7 +77,8 @@ export function printable(g: Group, a: Answer, names: boolean, faces: boolean, s
   const note = a.review ? tr('in review') : ''
   const words = names ? word(a.words) : tr('A padel club, in numbers.')
   const stamp = [scope, note].filter(Boolean).join(' · ')
-  const text = [words, stamp].filter(Boolean).join('\n')
+  const caption = names ? line : ''
+  const text = [words, caption, stamp].filter(Boolean).join('\n')
   const alt = [
     title,
     a.fact,
@@ -77,6 +86,7 @@ export function printable(g: Group, a: Answer, names: boolean, faces: boolean, s
     ...entries.map((r) =>
       [r.person.name, r.partner?.name, r.value, r.detail].filter(Boolean).join(' · '),
     ),
+    caption,
     stamp,
   ]
     .filter(Boolean)
@@ -90,6 +100,7 @@ export function printable(g: Group, a: Answer, names: boolean, faces: boolean, s
     alt,
     text,
     stamp,
+    caption,
     palette: g.style?.palette,
   }
 }
@@ -150,7 +161,7 @@ async function paintAnswer(d: Picture, skin: Skin) {
     lines(p, big(d.fact), 20, top, 320, height, multi ? 42 : 78, ink, true)
     top += height + 8
   }
-  const step = Math.min(56, (402 - top) / Math.max(1, multi)),
+  const step = Math.min(56, ((d.caption ? 379 : 402) - top) / Math.max(1, multi)),
     radius = Math.min(step * 0.39, 20)
   d.entries.forEach((row, j) => {
     const y = top + (j + 0.5) * step,
@@ -201,6 +212,7 @@ async function paintAnswer(d: Picture, skin: Skin) {
       true,
     )
   })
+  if (d.caption) fit(p, d.caption, 20, 395, 320, 16, ink)
   p.drawImage(logo, 19, 415, 86, (86 * logo.height) / logo.width)
   fit(p, d.stamp, 340, 425, 220, 14, ink, 'right')
   return png(el, 'padel-riot-' + d.kind)
@@ -220,10 +232,74 @@ export function StatProof({
   const [names, N] = useState(true),
     [faces, F] = useState(true),
     [skin, set] = useState<Skin>(['record', 'guess', 'badge'].includes(answer.kind) ? 'night' : 'club')
+  const style = useCardStyle()
+  const model = printable(g, answer, names, faces, scope, style.caption)
+  return (
+    <PictureProof
+      close={close}
+      names={names}
+      N={(on) => {
+        style.toggle(on)
+        N(on)
+      }}
+      extra={names && <CardCaption style={style} />}
+      faces={faces}
+      F={F}
+      skin={skin}
+      set={set}
+      model={model}
+      signature={JSON.stringify(model)}
+      render={() => paintAnswer(model, skin)}
+    >
+      {children}
+    </PictureProof>
+  )
+}
+export function CardCaption({ style }: { style: ReturnType<typeof useCardStyle> }) {
+  return (
+    <label className="wrap-caption">
+      {tr('Caption')}
+      <Select
+        label={tr('Caption')}
+        value={style.caption}
+        options={[['', tr('No caption')], ...style.choices.map((s): [string, string] => [s, s])]}
+        onChange={style.choose}
+      />
+    </label>
+  )
+}
+export function PictureProof({
+  model,
+  signature,
+  skin,
+  set,
+  names,
+  N,
+  faces,
+  F,
+  render,
+  close,
+  children,
+  colour,
+  extra,
+}: {
+  model: { text: string; alt: string }
+  signature: string
+  skin: Skin
+  set: (v: Skin) => void
+  names: boolean
+  N: (v: boolean) => void
+  faces: boolean
+  F: (v: boolean) => void
+  render: () => Promise<File>
+  close: () => void
+  children?: ReactNode
+  colour?: string
+  extra?: ReactNode
+}) {
   const [attempt, again] = useState(0)
-  const model = printable(g, answer, names, faces, scope)
-  const key = JSON.stringify([locale(), skin, model, attempt])
-  const art = useArt(key, () => paintAnswer(model, skin))
+  const key = JSON.stringify([locale(), skin, signature, attempt, names, faces])
+  const art = useArt(key, render)
   const [state, report] = useState({ key: '', message: '', manual: false })
   const file = art?.file
   const link = art?.url
@@ -264,7 +340,7 @@ export function StatProof({
     <NightSheet
       title={tr('Share')}
       close={close}
-      kind="q-picture"
+      kind={colour ? 'q-picture wrap-proof' : 'q-picture'}
       foot={
         <div className="q-share-foot">
           <button type="button" onClick={send} className="btn primary" disabled={!link}>
@@ -301,7 +377,7 @@ export function StatProof({
           value={skin}
           onChange={set}
           options={[
-            ['club', tr('Club colours')],
+            ['club', colour ?? tr('Club colours')],
             ['night', tr('Night')],
             ['lime', tr('Lime')],
           ]}
@@ -314,6 +390,7 @@ export function StatProof({
           <b>{tr('Faces')}</b>
           <small>{faces ? tr('The photos they chose') : tr('Just their colours')}</small>
         </Toggle>
+        {extra}
         <p className="q-note">
           {tr('“{0}”', model.text)}{' '}
           {tr('Only the picture or these words go. No link, no chat, no other results.')}

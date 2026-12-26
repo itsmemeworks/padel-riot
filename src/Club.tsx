@@ -513,11 +513,13 @@ function ClubPage() {
                 ? 'squad'
                 : primary.startsWith('matches/results')
                   ? 'matches/results'
-                  : primary.split('/')[0] === 'achievements'
-                    ? 'achievements'
-                    : primary.split('/')[0] === 'stats'
-                      ? 'stats'
-                      : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
+                  : primary.split('/')[0] === 'wrapped'
+                    ? 'wrapped'
+                    : primary.split('/')[0] === 'achievements'
+                      ? 'achievements'
+                      : primary.split('/')[0] === 'stats'
+                        ? 'stats'
+                        : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
         }
         mode={keepSource ? 'hidden' : 'visible'}
       >
@@ -621,6 +623,8 @@ export default function Club(props: ClubProps) {
       : roots.includes(path)
         ? (tabOffsets.current[path] ?? remembered ?? 0)
         : 0
+    if (from.split('/')[0] === 'wrapped' && path.split('/')[0] === 'wrapped' && !returning)
+      lastY.current = window.scrollY
     if (
       from.split('/')[0] === 'achievements' &&
       path.split('/')[0] === 'achievements' &&
@@ -682,11 +686,13 @@ export default function Club(props: ClubProps) {
   const back = () => {
     const [, cup, page] = path.split('/')
     const fresh =
-      section === 'cups' && cup && page
-        ? 'cups/' + cup
-        : section === 'achievements' && cup && page
-          ? 'achievements/' + cup
-          : ''
+      section === 'wrapped' && cup
+        ? 'wrapped'
+        : section === 'cups' && cup && page
+          ? 'cups/' + cup
+          : section === 'achievements' && cup && page
+            ? 'achievements/' + cup
+            : ''
     go(trail.current.at(-1)?.path ?? fresh)
   }
   const toast = (s: string, bad = false) => {

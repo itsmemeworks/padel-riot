@@ -112,9 +112,8 @@ test('keyboard names, contrast and semantic checks', async ({ page }) => {
   const hits: string[] = []
   for (const path of paths) {
     await open(page, path)
-    // Wait for both the canvas and the enabled controls before sampling contrast.
-    if (path === 'demo/wrapped')
-      await expect(page.getByRole('button', { name: 'Save card' })).toBeEnabled()
+    // Wait for the year book to finish before sampling contrast.
+    if (path === 'demo/wrapped') await expect(page.locator('.play-year')).toBeEnabled()
     if (!(await page.evaluate(() => !!(window as any).axe)))
       await page
         .addScriptTag({

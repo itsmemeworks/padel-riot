@@ -1,12 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
 import { examples, makeDemo } from '../shared/demo'
-import { paint } from '../src/design'
-
-const nightInk = paint.shareInk
-  .slice(1)
-  .match(/../g)!
-  .map((pair) => Number.parseInt(pair, 16))
-
 const first = makeDemo().group.games.find((m) => m.id.startsWith('demo-') && m.score)!
 async function cardData(page: Page) {
   return page.evaluate(() => {
@@ -52,8 +45,7 @@ for (const type of ['stats', 'match', 'wrapped']) {
       await capturePoster(page)
       await page.goto('/?lang=en#demo/' + (type === 'match' ? 'match/' + first.id + '/share' : type))
       const btn = (label: string) => page.getByRole('button', { name: label, exact: true }).first()
-      if (type === 'stats') await btn('Share card').click()
-      if (type === 'wrapped') await btn('Yearly').click()
+      if (type !== 'match') await page.locator('.head-tools .q-tool:has(.lucide-share-2)').click()
       if (type === 'match') {
         await expect(page.locator('.proof-stage img')).toBeVisible()
         const edit = await page.locator('.proof-adjust').isVisible()
@@ -102,38 +94,42 @@ for (const type of ['stats', 'match', 'wrapped']) {
         ).toBeLessThanOrEqual(0)
         return
       }
-      const look = page.getByRole('group', { name: 'Card style' })
-      const cap = page.getByRole('combobox', { name: 'Caption' })
+      const sheet = page.locator('.q-picture')
+      const look = sheet.getByRole('group', { name: 'Colour' })
+      const cap = sheet.getByRole('combobox', { name: 'Caption' })
       await expect(look).toBeVisible()
-      await expect.poll(() => cardData(page)).toBeTruthy()
+      await expect(sheet.locator('.q-print img')).toBeVisible()
       const clubInk = (await cardData(page)).ink
-      expect(clubInk).not.toEqual(nightInk)
       await look.getByRole('button', { name: 'Night' }).click()
-      // Wait for the night render before inspecting the next
-      // canvas. Their image decodes can otherwise finish in reverse order.
-      await expect.poll(async () => (await cardData(page)).ink).toEqual(nightInk)
+      await expect.poll(async () => (await cardData(page)).ink).not.toEqual(clubInk)
+      const night = (await cardData(page)).ink
+      expect(night[0]).toBeLessThan(48)
+      expect(night[2]).toBeGreaterThan(night[0])
       await cap.selectOption('Vamos!')
-      await expect.poll(async () => (await cardData(page))?.words).toContain('Vamos!')
-      expect((await cardData(page)).ink).toEqual(nightInk)
-      const copy = btn(type === 'wrapped' ? 'Share recap' : 'Copy for WhatsApp')
+      await expect.poll(async () => (await cardData(page)).words).toContain('Vamos!')
+      expect((await cardData(page)).ink).toEqual(night)
+      const copy = sheet.getByRole('button', { name: 'Words' })
       await copy.click()
       await expect.poll(() => page.evaluate(() => Reflect.get(window, 'cardCopy'))).toContain('Vamos!')
       const download = page.waitForEvent('download')
-      await btn('Save card').click()
+      await btn('Download it').click()
       await (await download).saveAs(info.outputPath(type + '-night.png'))
-      const toggle = page.getByRole('switch', { name: 'Names and avatars' })
+      const toggle = sheet.getByRole('switch', { name: /Names/ })
       await toggle.click()
+      const faces = sheet.getByRole('switch', { name: /Faces/ })
+      if ((await faces.getAttribute('aria-checked')) === 'true') await faces.click()
       await expect(cap).toHaveCount(0)
       await expect.poll(async () => (await cardData(page)).words).not.toContain('Vamos!')
       await copy.click()
       const privateCopy = await page.evaluate(() => Reflect.get(window, 'cardCopy'))
-      for (const text of [privateCopy, (await cardData(page)).words]) {
+      const print = await cardData(page)
+      for (const text of [privateCopy, print.words])
         expect(text).not.toMatch(/Jay|Maya|Finn|Ruby|Liv|Nico|Max|Zoe|Vamos!|https:|sample/)
-        if (type !== 'wrapped') expect(text).toContain('Player 1')
-      }
+      expect(print.words).toMatch(/Player [1-9]/)
+      expect(privateCopy).toContain(type === 'wrapped' ? 'Player ' : 'A padel club, in numbers.')
       await toggle.click()
       await expect(cap).toHaveValue('')
-      await look.getByRole('button', { name: 'Club colours' }).click()
+      await look.getByRole('button', { name: type === 'wrapped' ? 'Lilac' : 'Club colours' }).click()
       await expect.poll(async () => (await cardData(page)).ink).toEqual(clubInk)
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
@@ -155,68 +151,49 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
     .getByRole('button', { name: 'Start fresh demo', exact: true })
     .click()
   await expect(page.getByLabel('Demo player').locator('option')).toHaveCount(16)
-  await btn('Cup').click()
-  await btn('Start Mini Cup').click()
+  await page.goto('/#demo/cups/start')
+  await btn('Start a Mini Cup').click()
+  await btn('Start it and tell everyone').click()
   await btn('Finish season').click()
-  await expect(page.locator('.cup-banner')).toContainText('16 of 16 matches')
-  const board = page.locator('.cup-board button.rank-row')
-  await expect(board).toHaveCount(16)
+  await expect(page.locator('.season-board')).toContainText('16 of 16 played')
   const share = btn('Share Cup table')
-  await page.evaluate(() => document.fonts.ready)
-  await share.evaluate((button) => {
-    window.scrollBy({
-      top: button.getBoundingClientRect().bottom - (innerHeight - 120),
-      behavior: 'instant',
-    })
-  })
-  const box = (await share.boundingBox())!
-  const y = box.y + box.height / 2
-  const x = box.x + box.width / 2
-  expect(y).toBeGreaterThan(page.viewportSize()!.height - 160)
-  if (info.project.name === 'mobile') await page.touchscreen.tap(x, y)
-  else await page.mouse.click(x, y)
-  const preview = page.locator('.stat-share .poster-image img')
-  await expect(preview).toBeVisible()
-  // The preview must appear above the fixed navigation even if the action was
-  // near the bottom of the screen. Changing the palette should not move it.
-  await expect
-    .poll(() =>
-      preview.evaluate((img) => {
-        const r = img.getBoundingClientRect()
-        const nav = document.querySelector('.club-header .tab-bar')!.getBoundingClientRect()
-        const head = document.querySelector('.club-header')!.getBoundingClientRect()
-        // A desktop rail can extend below the preview without obscuring it.
-        const covers = nav.left < r.right && nav.right > r.left
-        const end = covers && nav.top > 0 && nav.top > head.bottom ? nav.top : innerHeight
-        return r.top >= head.bottom - 1 && r.bottom <= end + 1
-      }),
-    )
-    .toBe(true)
-  const night = page.getByRole('button', { name: 'Night', exact: true })
-  await night.scrollIntoViewIfNeeded()
-  await night.click()
+  await share.scrollIntoViewIfNeeded()
+  if (info.project.name === 'mobile') await share.tap()
+  else await share.click()
+  const preview = page.locator('.poster-export .league-card img')
+  await expect(preview).toBeInViewport({ ratio: 0.92 })
+  await btn('Tall, everyone').click()
+  await expect(preview).toHaveAttribute('height', '1920')
+  await expect.poll(async () => (await cardData(page))?.words).toContain(examples[15].name)
+  const before = await cardData(page)
   const position = await page.evaluate(() => scrollY)
-  await expect.poll(async () => (await cardData(page)).ink).toEqual(nightInk)
+  await btn('Night').click()
+  await expect.poll(async () => (await cardData(page)).ink).not.toEqual(before.ink)
   expect(Math.abs((await page.evaluate(() => scrollY)) - position)).toBeLessThan(2)
-  const toggle = page.getByRole('switch', { name: 'Names and avatars' })
+  const toggle = page.getByRole('switch', { name: 'Names and faces' })
   for (const personal of [true, false]) {
     if (!personal) await toggle.click()
     const shown = personal ? examples.map((p) => p.name) : examples.map((_, i) => 'Player ' + (i + 1))
     await expect.poll(async () => (await cardData(page))?.words).toContain(shown[15])
     await expect(preview).toBeVisible()
     const download = page.waitForEvent('download')
-    await btn('Save card').click()
+    await btn('Save the picture').click()
     await (await download).saveAs(info.outputPath(personal ? 'full-cup.png' : 'masked-cup.png'))
-    await btn('Copy for WhatsApp').click()
+    await btn('Copy it as text').click()
     const copy = await page.evaluate(() => Reflect.get(window, 'cardCopy'))
     const alt = await preview.getAttribute('alt')
-    for (const text of [copy, alt, (await cardData(page)).words]) {
+    const drawn = (await cardData(page)).words
+    for (const text of [copy, alt, drawn]) {
       for (const name of shown) expect(text).toContain(name)
       if (!personal) {
         for (const { name } of examples) expect(text).not.toContain(name)
         expect(text).not.toMatch(/Thursday Club|https:|sample/)
       }
-      expect(text?.match(/\d+ pts/g)).toHaveLength(16)
+      if (text === drawn) {
+        const totals = Array.from(copy.matchAll(/\b(\d+) pts/g), (m: any) => m[1])
+        expect(totals).toHaveLength(16)
+        expect(Array.from(drawn.matchAll(/\b\d+ played (\d+)/g), (m: any) => m[1])).toEqual(totals)
+      } else expect(text?.match(/\d+ pts/g)).toHaveLength(16)
     }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),

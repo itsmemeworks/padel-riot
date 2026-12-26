@@ -67,7 +67,7 @@ export function lines(
   out.forEach((l, i) => fit(p, l, x, y + px * lead * (i + 0.5), w, px, ink, 'left', title))
   return out.length * px * lead
 }
-function stamp(p: Pen, m: number[], index: number, value: number, ink: string) {
+export function stamp(p: Pen, m: number[], index: number, value: number, ink: string) {
   // Project the visible glyph at the centre of its half. Faces stay upright.
   const point = (x: number, y: number) => {
     const d = m[3] * x + m[7] * y + m[15]

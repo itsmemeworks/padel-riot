@@ -121,12 +121,6 @@
 .trend .btn {
   margin-top: var(--space-inline);
 }
-.wrapped-layout {
-  display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
-  align-items: center;
-  gap: 6%;
-}
 .numbers-row,
 .record-line {
   display: flex;
@@ -236,87 +230,6 @@
 .badge-hero p {
   color: var(--color-white);
 }
-.wrapped-layout {
-  width: min(100%, 1050px);
-  margin: auto;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: calc(var(--space-xs) * 11.25);
-  align-items: start;
-}
-.wrapped-list {
-  display: grid;
-  gap: calc(var(--space-xs) * 1.25);
-}
-.wrapped-list button {
-  padding: calc(var(--space-xs) * 3.25) calc(var(--space-xs) * 3.75);
-  border-radius: calc(var(--radius-xs) * 3.25);
-  font-size: max(var(--type-floor), calc(var(--type-body) * 0.95));
-  background: var(--panel);
-}
-.wrapped-list button[aria-pressed='true'] {
-  background: var(--tint);
-  color: var(--pop);
-}
-.wrapped-stage {
-  min-width: 0;
-  width: min(100%, 435px);
-  justify-self: center;
-}
-.story-sheet {
-  color: var(--color-white);
-  --ring: var(--color-white);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  text-align: center;
-  padding: calc(var(--space-xs) * 6.75);
-  position: relative;
-  border-radius: calc(var(--radius-xs) * 6.5);
-  overflow: hidden;
-  isolation: isolate;
-  min-height: 550px;
-  margin-bottom: calc(var(--space-xs) * 4.25);
-  animation: popIn 0.32s;
-}
-.story-sheet:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: repeating-radial-gradient(
-    circle at 75% 50%,
-    transparent,
-    transparent 43px,
-    var(--color-white-a46) 44px,
-    var(--color-white-a46) 45px,
-    transparent 46px
-  );
-}
-.story-sheet b,
-.story-sheet strong {
-  font: normal calc(var(--type-body) * 2.2)/1.22 var(--title);
-  text-transform: uppercase;
-  letter-spacing: 0;
-  color: var(--lime);
-  transform: skew(-6deg);
-}
-.story-sheet strong {
-  color: var(--color-white);
-  font-size: max(
-    var(--type-floor),
-    clamp(calc(var(--type-body) * 4.5), 7.8vw, calc(var(--type-body) * 7.5))
-  );
-}
-.story-sheet > span {
-  font-size: calc(var(--type-body) * 1.23);
-  font-weight: 720;
-}
-.story-sheet small {
-  font-weight: 770;
-  color: var(--color-white);
-  letter-spacing: 0.06em;
-}
 .cup-banner {
   gap: var(--space-lg);
 }
@@ -339,11 +252,6 @@
     var(--type-floor),
     clamp(calc(var(--type-body) * 2.6), 4.2vw, calc(var(--type-body) * 4.9))
   );
-}
-@media (hover: hover) {
-  .wrapped-list button:hover {
-    background: var(--tint);
-  }
 }
 @media (max-width: 1070px) {
   .metrics {
@@ -368,10 +276,6 @@
   }
   .numbers-row {
     gap: calc(var(--space-xs) * 1.75);
-  }
-  .story-sheet .avatar {
-    max-width: 48px;
-    max-height: 48px;
   }
 }
 @media (max-width: 740px) {
@@ -431,23 +335,6 @@
   }
   .app .badge-box {
     gap: calc(var(--space-xs) * 3.25);
-  }
-  .story-sheet {
-    min-height: 470px;
-    padding: var(--space-panel);
-  }
-  .story-sheet .avatar {
-    max-width: 47px;
-    max-height: 47px;
-  }
-  .story-sheet b {
-    font-size: calc(var(--type-body) * 1.95);
-  }
-  .story-sheet strong {
-    font-size: calc(var(--type-body) * 4.9);
-  }
-  .app .wrapped-layout {
-    gap: calc(var(--space-xs) * 6.25);
   }
   .app .booking-sample h2 {
     font-size: calc(var(--type-body) * 2.1);
