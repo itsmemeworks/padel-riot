@@ -124,7 +124,15 @@ export function useNight(m: Game) {
   }
 }
 
-export function CourtScene({ m, tall = false }: { m: Game; tall?: boolean }) {
+export function CourtScene({
+  m,
+  tall = false,
+  scoreView,
+}: {
+  m: Game
+  tall?: boolean
+  scoreView?: 'corner' | 'side' | 'tall'
+}) {
   const { go } = useClub()
   const { people, extra, moment, checkLineup } = useNight(m)
   const atNet = tall && !m.paired && people.length >= 4
@@ -133,10 +141,11 @@ export function CourtScene({ m, tall = false }: { m: Game; tall?: boolean }) {
   if (layout === 'partners') while (team.length < 4) team.unshift(undefined)
   return (
     <NightCourt
-      camera={tall ? 'tall' : 'side'}
+      camera={scoreView ?? (tall ? 'tall' : 'side')}
       layout={layout}
       players={team}
-      moment={checkLineup ? 'find' : moment}
+      moment={scoreView ? 'court' : checkLineup ? 'find' : moment}
+      night={scoreView ? true : undefined}
       turf={m.score && !tall ? 'pink' : undefined}
       open={() => go('match/' + m.id)}
       paint={m.score ? counts(m.score).sets : undefined}

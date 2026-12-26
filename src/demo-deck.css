@@ -1,6 +1,6 @@
 /* A demo has one persistent way to change who is playing and get back out.
    Never carry its size, actions or identity chooser into a real squad. */
-.app.club .main-body .demo-bar.demo-ribbon {
+.app.club .demo-bar.demo-ribbon {
   position: sticky;
   top: env(safe-area-inset-top);
   z-index: 18;
@@ -211,7 +211,7 @@
   margin-top: var(--pr-space-3);
 }
 @media (max-height: 480px) {
-  .app.club .main-body .demo-bar.demo-ribbon {
+  .app.club .demo-bar.demo-ribbon {
     position: static;
   }
 }

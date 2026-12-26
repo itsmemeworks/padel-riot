@@ -271,11 +271,11 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   const mine = m.slots.includes(me)
   const [opening] = useState(() => ({ stamp: m.records.at(-1)?.id, slots: m.slots.join() }))
   const [friendly, setFriendly] = useState(false)
-  const selecting = tab === 'pick' && !checkLineup && !m.score
+  const selecting = (tab === 'pick' || tab === 'manual') && !checkLineup && !m.score
   if (selecting && (opening.stamp !== m.records.at(-1)?.id || opening.slots !== m.slots.join()))
     return <PickChanged m={m} />
   const picking = selecting && !m.paired && !sealed
-  if (picking && choose) return <PairStudio m={m} />
+  if (picking && choose) return <PairStudio m={m} manualEntry={tab === 'manual'} />
   if (
     picking &&
     !friendly &&
@@ -289,7 +289,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
       return <CupFallback cup={cup} m={m} close={() => go(page)} friendly={() => setFriendly(true)} />
   }
   if (tab === 'call' && !checkLineup) return <MatchCalls m={m} />
-  if (['score', 'correct', 'ruling'].includes(tab) && !checkLineup)
+  if (['score', 'correct', 'ruling'].includes(tab) && !checkLineup && !sealed)
     return <ScoreFlow key={m.id + tab} m={m} tab={tab} />
   if (tab === 'reserve' && !m.score) return <ReserveDesk key={m.id} m={m} />
   if (admin && checkLineup && !tab) return <Played key={m.id + ':' + m.slots.join(',')} m={m} />
@@ -409,6 +409,11 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                     <br />
                     {phrase('{0} min · Added by {1}', m.minutes, <PlayerLink id={m.by} />)}
                   </p>
+                  {!sealed && !m.score && !checkLineup && !score && (
+                    <button type="button" className="btn soft" onClick={() => go(page + '/score')}>
+                      {tr('Score')}
+                    </button>
+                  )}
                   {m.link && (
                     <a href={m.link} className="btn soft" rel="noopener noreferrer" target="_blank">
                       {tr('Open Playtomic')}

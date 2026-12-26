@@ -205,3 +205,89 @@ test('check the four from a disputed score without changing the line-up or votin
   await page.goBack()
   await expect(page.locator('.score-stamps [data-agreed=true]')).toHaveCount(3)
 })
+
+it('a score link explains the first missing step without revealing passes to a spectator', async ({
+  page,
+}) => {
+  const { h, admin, reply, group, game, open, button, close } = await stage(page, 5, () => 3)
+  async function explain(who: number, title: string) {
+    await open(who)
+    await page.goto('/#s/' + group + '/match/' + game + '/score')
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
+    await expect(page.locator('.pass-ready')).toHaveCount(0)
+    await expect(page.locator('.set-keys')).toHaveCount(0)
+  }
+  try {
+    await explain(0, 'Who’s with who?')
+    await expect(button('Pick the four')).toHaveCount(0)
+    for (let i = 0; i < 4; i++) await reply(i)
+    await explain(0, 'Who’s with who?')
+    await expect(button('Pick the four')).toBeVisible()
+    await explain(4, 'Who’s with who?')
+    await expect(button('Pick the four')).toHaveCount(0)
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    await explain(0, 'Who’s with who?')
+    await expect(button('Draw the teams')).toBeVisible()
+    await admin.act({ type: 'pair', game, partner: (await admin.get()).board!.group.games[0].slots[1] })
+    await explain(0, 'Play first. Score after.')
+    await explain(4, 'Play first. Score after.')
+    h.advance(37 * HOUR)
+    await explain(4, 'Over to those four.')
+    await expect(button('Back to the match')).toBeVisible()
+  } finally {
+    await close()
+  }
+})
+
+it('the match details explain scoring and the manual shortcut opens with You pick selected', async ({
+  page,
+}) => {
+  const { reply, group, game, open, admin, button, close } = await stage(page, 4)
+  try {
+    await open()
+    const route = '/#s/' + group + '/match/' + game
+    await page.goto(route + '/details')
+    await button('Score').click()
+    await expect(page.getByRole('heading', { name: 'Who’s with who?' })).toBeVisible()
+    for (let i = 0; i < 4; i++) await reply(i)
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    await page.reload()
+    await page.setViewportSize({ width: 320, height: 720 })
+    await page.addStyleTag({ content: 'html { font-size:200% !important }' })
+    const option = page.getByText('Set the pairs yourselves', { exact: true })
+    await expect(option).toBeVisible()
+    const clear = await page.locator('.score-main .night-panel').evaluate((panel) => {
+      panel.scrollIntoView({ block: 'end', behavior: 'instant' })
+      return (
+        panel.getBoundingClientRect().bottom <=
+        document.querySelector('.score-foot')!.getBoundingClientRect().top + 1
+      )
+    })
+    expect(clear).toBe(true)
+    await option.click()
+    await expect(page.getByRole('heading', { name: 'Go on then, you pick.' })).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'Go on then, you pick.' })).toBeVisible()
+    await page.goBack()
+    await button('Draw the teams').click()
+    await expect(page.getByRole('heading', { name: 'Who’s with who?' })).toBeVisible()
+    await expect(page.getByText('One of these three, each as likely as the others.')).toBeVisible()
+  } finally {
+    await close()
+  }
+})
+
+it('a score bookmark cannot jump ahead of a new team reveal', async ({ page }) => {
+  const { admin, reply, group, game, open, close } = await stage(page, 4)
+  try {
+    for (let i = 0; i < 4; i++) await reply(i)
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    await admin.act({ type: 'pair', game })
+    await open(1)
+    await page.goto('/#s/' + group + '/match/' + game + '/score')
+    await expect(page.locator('.score-split')).toHaveCount(0)
+    await expect(page.getByText('Watch the draw', { exact: true }).first()).toBeVisible()
+  } finally {
+    await close()
+  }
+})

@@ -35,11 +35,13 @@ import {
   resultTime,
   hasFour,
 } from './display'
-import { PlayerLink } from './PlayerLink'
+import { PlayerLink, PlayerNames } from './PlayerLink'
 import { Stack } from './ui'
 import { phrase, tr } from './language'
 import { NightCourt } from './NightCourt'
 import { Row } from './FirstHome'
+import { useNight, CourtScene } from './NightHero'
+import { useWidth } from './useWidth'
 import { useClub } from './context'
 import { Finish } from './Finish'
 import { begin } from './set-pad'
@@ -571,35 +573,41 @@ export function ScoreReview({ m }: { m: Game }) {
   return m.review.change ? <BothScores m={m} /> : <VotePage m={m} />
 }
 
-export function ScoreWait({ m, passes }: { m: Game; passes: ReactNode }) {
-  const { me, g, admin, now, demo, go } = useClub()
+export function ScoreWait({ m }: { m: Game }) {
+  const { now, demo, go } = useClub()
+  const { canLock, choose, action } = useNight(m)
+  const wide = useWidth(700)
+  const needsTeams = !hasFour(m) || !m.paired
   const future = now < m.starts
-  const pick = hasFour(m) && !m.paired && (admin || m.by === me || m.slots.includes(me))
-  const title = future
-    ? tr('Play first. Score after.')
-    : pick
-      ? tr('Who’s with who?')
-      : !hasFour(m)
-        ? tr('Who played?')
-        : tr('Over to those four.')
-  const intro = future
-    ? tr('You can add it from {0} on {1}, once you’ve started.', startLabel(m), pretty(m.day, true))
-    : pick
-      ? tr('The score needs two pairs.')
-      : hasFour(m)
-        ? tr('{0} can add the score. You’ll see it here.', names(g, m.slots, ', '))
-        : tr('Waiting for one of the four to post the score. No pressure.')
+  const title = needsTeams
+    ? tr('Who’s with who?')
+    : future
+      ? tr('Play first. Score after.')
+      : tr('Over to those four.')
+  const intro = needsTeams
+    ? tr('The score needs two pairs.')
+    : future
+      ? tr('You can add it from {0} on {1}, once you’ve started.', startLabel(m), pretty(m.day, true))
+      : phrase(
+          '{0} can add the score. You’ll see it here.',
+          <PlayerNames ids={m.slots} separator=", " />,
+        )
   return (
     <ScorePage
       m={m}
       title={title}
       intro={intro}
-      aside={<PaintedResult m={m} />}
+      kind={wide ? 'score-wait with-rail' : 'score-wait'}
+      aside={
+        <div className="recap-court" data-tall={!wide && !needsTeams}>
+          <CourtScene m={m} scoreView={wide ? 'corner' : needsTeams ? 'side' : 'tall'} />
+        </div>
+      }
       foot={
-        pick ? (
+        canLock || choose ? (
           <button className="btn primary tall" onClick={() => go('match/' + m.id + '/pick')}>
             <Shuffle />
-            {tr('Draw the teams')}
+            {choose ? tr('Draw the teams') : action}
           </button>
         ) : (
           <button className="btn soft tall" onClick={() => go('match/' + m.id)}>
@@ -609,18 +617,17 @@ export function ScoreWait({ m, passes }: { m: Game; passes: ReactNode }) {
         )
       }
     >
-      {passes}
-      {pick && (
+      {choose && (
         <div className="night-panel flush">
           <Row
             icon={Users}
             title={tr('Set the pairs yourselves')}
             detail={tr('If you’ve already sorted it out')}
-            to={'match/' + m.id + '/pick'}
+            to={'match/' + m.id + '/manual'}
           />
         </div>
       )}
-      {demo && future && (
+      {demo && !needsTeams && future && (
         <button className="btn soft" onClick={() => demo('play', m.id)}>
           {tr('Demo · Skip to scoring')}
         </button>

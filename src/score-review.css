@@ -1,17 +1,17 @@
 /* The score and its votes form one page, with no competing tab bar. */
-.app.club:where(:not([data-section='player'])):has(.book-end) {
+.app.club:where(:not([data-section='player'])):has(.book-end:not(.with-rail)) {
   --rail: 0px;
 }
-.app.club:where(:not([data-section='player'])):has(.book-end) .club-header > .bounds,
-.app.club:where(:not([data-section='player'])):has(.book-end)
+.app.club:where(:not([data-section='player'])):has(.book-end:not(.with-rail)) .club-header > .bounds,
+.app.club:where(:not([data-section='player'])):has(.book-end:not(.with-rail))
   .main-body
   > :is(.demo-bar, .hint, .demo-invite) {
   display: none;
 }
-.app.club:where(:not([data-section='player'])):has(.book-end) .club-header {
+.app.club:where(:not([data-section='player'])):has(.book-end:not(.with-rail)) .club-header {
   padding: 0;
 }
-.app.club:where(:not([data-section='player'])):has(.book-end) .main-body {
+.app.club:where(:not([data-section='player'])):has(.book-end:not(.with-rail)) .main-body {
   width: 100%;
   margin: 0;
   padding: 0;
@@ -390,6 +390,35 @@
   }
 }
 
+/* Until there is a score to review the court is the whole subject. */
+.book-end.score-wait .score-split {
+  display: flex;
+  gap: var(--pr-space-4);
+  flex-direction: column;
+  align-items: stretch;
+}
+.book-end.score-wait .recap-court {
+  margin-inline: auto;
+  width: 100%;
+}
+.book-end.score-wait.with-rail {
+  padding: 0;
+  min-height: auto;
+  gap: var(--pr-space-3);
+}
+.book-end.score-wait.with-rail .recap-court {
+  width: min(100%, 96vh);
+}
+.book-end.score-wait:not(.with-rail) .recap-court[data-tall='true'] {
+  max-width: 80%;
+}
+/* On a short or magnified screen, either choice needs a clear focus target. */
+.book-end.score-wait:has(.score-main:not(:empty)) .score-foot {
+  position: static;
+}
+.book-end.score-wait .score-main:empty {
+  display: none;
+}
 .score-tile .pad-sets {
   --fg: var(--pr-c-chalk);
   --accent: var(--pr-c-lime);

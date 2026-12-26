@@ -153,7 +153,7 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
       }
       if (
         section === 'match' &&
-        path.split('/')[2] === 'pick' &&
+        ['pick', 'manual'].includes(path.split('/')[2]) &&
         match &&
         hasFour(match) &&
         !match.paired &&

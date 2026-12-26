@@ -1,6 +1,6 @@
 import { tr } from './language'
 import { useEffect, useState, useRef } from 'react'
-import { type Board, localTime, active, deviceZone, wallAt } from './display.js'
+import { type Board, localTime, active, deviceZone, wallAt, hasFour } from './display.js'
 import { simulateReplies, makeDemo, simulateCup, addDecade } from '../shared/demo.js'
 import { move } from '../shared/schema.js'
 import { change, boardFor } from '../shared/play.js'
@@ -119,7 +119,9 @@ export function Demo({ path }: { path: string }) {
             change: !!m.review.change,
           })
     }
-    if (m && cmd === 'play') {
+    if (cmd === 'play') {
+      // A deep link to an early score must not assign an empty player ID.
+      if (!m || m.cancelled || m.score || !m.paired || !hasFour(m)) return
       const starts = Math.floor(Date.now() / 60000) * 60000 - 60000
       Object.assign(m, { later: false }, wallAt(starts, m.timeZone), { starts })
       next.me = m.slots[0]

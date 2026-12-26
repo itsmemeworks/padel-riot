@@ -55,6 +55,7 @@ test('straight sets need three presses and send from the same 390px screen', asy
   await page.setViewportSize({ width: 390, height: 844 })
   const { win, key, submit } = await score(page)
   await expect(submit).toBeDisabled()
+  await expect(page.locator('.demo-ribbon')).toBeHidden()
   await win(0).click()
   await key(1).click()
   await expect(win(0)).toHaveAttribute('aria-pressed', 'true')
@@ -134,4 +135,24 @@ test('practice has the same keys and a pretend preview without any saved sets or
     await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('riot.score'))),
   ).toEqual([])
   expect(sent).toEqual([])
+})
+
+test('other endings sit beside the keys on a wide screen, and Escape gives the focus back', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#demo/match/score/score')
+  const ways = page.getByRole('button', { name: 'It didn’t end like that', exact: true })
+  await ways.focus()
+  await ways.press('Enter')
+  const menu = page.getByRole('dialog', { name: 'How did it end?' })
+  await expect(menu).toBeVisible()
+  if (await page.evaluate(() => matchMedia('(pointer:fine)').matches)) {
+    const left = await page.locator('.pad-options').evaluate((node) => node.getBoundingClientRect().left)
+    await expect.poll(() => menu.evaluate((n) => n.getBoundingClientRect().right)).toBeLessThan(left)
+  }
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  await expect(ways).toBeFocused()
 })

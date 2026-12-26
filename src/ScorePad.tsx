@@ -81,7 +81,17 @@ function useReadBack(p: Pad, pairs: string[][]) {
   if (p.tie && p.cursor === 2) return tr('Who took the tie-break?')
   return [tr('Who took the first?'), tr('And the second?'), tr('And the decider?')][p.cursor]
 }
-function FinishWays({ p, act, close }: { p: Pad; act: (key: Input) => void; close: () => void }) {
+function FinishWays({
+  p,
+  beside,
+  act,
+  close,
+}: {
+  p: Pad
+  beside: HTMLElement | null
+  act: (key: Input) => void
+  close: () => void
+}) {
   const tie = canPlayTie(p)
   function end(k: Input, ok = true) {
     return ok
@@ -92,7 +102,7 @@ function FinishWays({ p, act, close }: { p: Pad; act: (key: Input) => void; clos
       : undefined
   }
   return (
-    <NightSheet title={tr('How did it end?')} close={close}>
+    <NightSheet title={tr('How did it end?')} close={close} beside={beside}>
       <Row
         icon={Trophy}
         title={tr('Super tie-break')}
@@ -226,6 +236,7 @@ export function ScorePad({
   })
   const [failed, fail] = useState(false)
   const [other, ways] = useState(otherOpen)
+  const [options, anchor] = useState<HTMLDivElement | null>(null)
   const history = useRef<Pad[]>([])
   const clock = p.clock === p.cursor
   const tie = p.tie && p.cursor === 2
@@ -437,7 +448,7 @@ export function ScorePad({
           ))
         )}
       </div>
-      <div className="pad-options">
+      <div className="pad-options" ref={anchor}>
         {p.tie || p.clock !== null ? (
           <>
             <button type="button" onClick={() => next('normal')}>
@@ -491,7 +502,7 @@ export function ScorePad({
           {send}
         </button>
       </div>
-      {other && <FinishWays p={p} act={next} close={() => ways(false)} />}
+      {other && <FinishWays beside={options} p={p} act={next} close={() => ways(false)} />}
     </div>
   )
 }

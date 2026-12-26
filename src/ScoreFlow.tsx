@@ -80,8 +80,7 @@ export function ScoreFlow({ m, tab }: { m: Game; tab: string }) {
         )}
       </>
     )
-  if (!mine || !m.paired || !hasFour(m) || now < m.starts)
-    return <ScoreWait m={m} passes={<PassReady m={m} />} />
+  if (!mine || !m.paired || !hasFour(m) || now < m.starts) return <ScoreWait m={m} />
   if (holding && !conflict && !m.score) {
     const ready = (pass ?? 4) >= 4
     return (

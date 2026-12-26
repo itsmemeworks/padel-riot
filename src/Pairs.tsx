@@ -150,9 +150,9 @@ function SwapCourt({
   )
 }
 
-export function PairStudio({ m }: { m: Game }) {
+export function PairStudio({ m, manualEntry = false }: { m: Game; manualEntry?: boolean }) {
   const { me, g, status, games, now, go, move, busy } = useClub()
-  const [mode, choose] = useState<Mode>('draw')
+  const [mode, choose] = useState<Mode>(manualEntry ? 'manual' : 'draw')
   const [confirm, ask] = useState(false)
   const [lost, fail] = useState(false)
   const [order, set] = useState(m.slots)
