@@ -140,3 +140,40 @@ it('you can leave a slow language behind without a late failure replacing the la
     await page.unrouteAll({ behavior: 'wait' })
   }
 })
+
+test('language names stay recognisable after a change and the selected row has a tick', async ({
+  page,
+}) => {
+  await page.goto('/#demo/account/language')
+  const rows = page.locator('.languages-list')
+  const option = (code: string) => rows.locator('button[lang=' + code + ']')
+  await expect(option('fi').locator('b')).toHaveText('Suomi')
+  await expect(option('fi').locator('small')).toHaveText('Finnish')
+  await expect(option('fi').locator('small')).toHaveAttribute('lang', 'en')
+  await expect(option('en').locator('small')).toHaveCount(0)
+  await expect(option('en')).toHaveAttribute('aria-pressed', 'true')
+  await expect(option('en').locator('.language-tick svg')).toBeVisible()
+  await option('es').click()
+  await expect(option('fi').locator('small')).toHaveText(/fin[eé]s/i)
+  await expect(option('fi').locator('b')).toHaveText('Suomi')
+  await expect(option('en').locator('small')).toHaveText(/ingl[eé]s/i)
+  await expect(option('es')).toHaveAttribute('aria-pressed', 'true')
+  await expect(option('en').locator('.language-tick svg')).toHaveCount(0)
+  await expect(option('es').locator('.language-tick svg')).toBeVisible()
+  await fits(page)
+})
+
+it('a failed choice names both languages and retries the same download', async ({ page }) => {
+  const match = /\/assets\/it-[\w-]+\.js/
+  await page.route(match, (r) => r.abort('failed'), { times: 1 })
+  await page.goto('/#demo/account/language')
+  const italian = page.locator('.languages-list button[lang=it]')
+  await italian.click()
+  const warning = page.getByRole('alert').filter({ hasText: 'Italian didn’t download.' })
+  await expect(warning).toContainText('You’re still in English.')
+  await expect(page.locator('html')).toHaveAttribute('lang', /^en/)
+  await warning.getByRole('button', { name: 'Try Italian again' }).click()
+  await expect(italian).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html')).toHaveAttribute('lang', /^it/)
+  await expect(page.locator('.setting-alert')).toHaveCount(0)
+})

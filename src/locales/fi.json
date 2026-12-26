@@ -5490,5 +5490,7 @@
   "Check the match": "Tarkista peli",
   "Not sure": "Epävarma",
   "Win one": "Voita yksi",
-  "Win with fewer games than they got": "Voita vastustajaa vähemmillä peleillä"
+  "Win with fewer games than they got": "Voita vastustajaa vähemmillä peleillä",
+  "You’re still in {0}.": "Kielesi on edelleen {0}.",
+  "Try {0} again": "Yritä uudelleen ({0})"
 }

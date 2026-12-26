@@ -63,8 +63,19 @@ export function Appearance() {
   )
 }
 
+// Keep the endonym visible even when the device has no names for this locale.
+function languageNames(current: Language) {
+  try {
+    return new Intl.DisplayNames([current], { type: 'language', fallback: 'none' })
+  } catch {
+    return undefined
+  }
+}
+
 export function LanguageList() {
   const current = useLanguage()
+  const names = languageNames(current)
+  const localName = (code: Language) => names?.of(code) ?? languages[code]
   const [failed, fail] = useState<Language>()
   const [pending, set] = useState<Language>()
   const selection = useRef(0)
@@ -87,34 +98,49 @@ export function LanguageList() {
       </SettingTitle>
       {failed && (
         <div role="alert" className="setting-alert">
-          <p>{tr('Couldn’t load this language. Try again.')}</p>
+          <p>
+            {tr('{0} didn’t download.', localName(failed))}{' '}
+            {tr('You’re still in {0}.', localName(current))}
+          </p>
           <button type="button" className="plain" onClick={() => void pick(failed)}>
             <RefreshCw />
-            {tr('Try again')} · {languages[failed]}
+            {tr('Try {0} again', localName(failed))}
           </button>
         </div>
       )}
-      <div className="settings-box languages-list" aria-busy={!!pending}>
-        {Object.entries(languages).map(([key, name]) => (
-          <button
-            type="button"
-            className="setting-line"
-            key={key}
-            aria-pressed={key === current}
-            onClick={() => void pick(key as Language)}
-            disabled={pending === key}
-            lang={key}
-          >
-            <span className="setting-name">
-              <b>{name}</b>
-            </span>
-            {key === pending ? (
-              <RefreshCw className="spin" />
-            ) : key === current ? (
-              <Check aria-hidden="true" />
-            ) : null}
-          </button>
-        ))}
+      <div
+        className="settings-box languages-list"
+        role="group"
+        aria-label={tr('Language')}
+        aria-busy={!!pending}
+      >
+        {Object.entries(languages).map(([key, name]) => {
+          const local = localName(key as Language)
+          const hint = local.localeCompare(name, current, { sensitivity: 'accent' }) !== 0
+          return (
+            <button
+              type="button"
+              className="setting-line"
+              key={key}
+              aria-pressed={key === current}
+              onClick={() => void pick(key as Language)}
+              disabled={pending === key}
+              lang={key}
+            >
+              <span className="setting-name">
+                <b>{name}</b>
+                {hint && <small lang={current}>{local}</small>}
+              </span>
+              {key === pending ? (
+                <RefreshCw className="spin" aria-hidden="true" />
+              ) : (
+                <span className="language-tick" aria-hidden="true">
+                  {key === current && <Check />}
+                </span>
+              )}
+            </button>
+          )
+        })}
       </div>
       <p>{tr('Phrases, greetings and chat stay in whatever language they were written.')}</p>
     </section>

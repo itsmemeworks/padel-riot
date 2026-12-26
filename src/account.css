@@ -211,8 +211,30 @@
   height: 24px;
   width: 24px;
 }
-.app .account-view .languages-list [aria-pressed='true'] {
+.app .languages-list .setting-line {
+  flex-wrap: nowrap;
+  padding-block: var(--pr-space-2);
+}
+.app .languages-list .setting-name {
+  gap: 0;
+}
+.app .language-tick {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  flex: none;
+  border: 2px solid var(--pr-edge);
+}
+.app .language-tick svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 3;
+}
+.app .languages-list [aria-pressed='true'] .language-tick {
   background: var(--pr-go);
+  border-color: var(--pr-go);
   color: var(--pr-on-go);
 }
 .app .account-view .settings-box .sound-board {
@@ -228,12 +250,6 @@
   .app .account-view .card-rehearsal {
     width: min(100%, 26rem);
     justify-self: center;
-  }
-  .app .languages-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .app .languages-list .setting-line:nth-child(2) {
-    border-top: none;
   }
 }
 @media (min-width: 72rem) {

@@ -5490,5 +5490,7 @@
   "Check the match": "Wedstrijd controleren",
   "Not sure": "Onzeker",
   "Win one": "Win er één",
-  "Win with fewer games than they got": "Win met minder games dan zij"
+  "Win with fewer games than they got": "Win met minder games dan zij",
+  "You’re still in {0}.": "Je taal is nog steeds {0}.",
+  "Try {0} again": "Opnieuw proberen met {0}"
 }

@@ -5490,5 +5490,7 @@
   "Check the match": "Spiel prüfen",
   "Not sure": "Unklar",
   "Win one": "Gewinne ein Match",
-  "Win with fewer games than they got": "Gewinne mit weniger Spielen als die Gegner"
+  "Win with fewer games than they got": "Gewinne mit weniger Spielen als die Gegner",
+  "You’re still in {0}.": "Deine Sprache ist weiterhin {0}.",
+  "Try {0} again": "{0} erneut versuchen"
 }

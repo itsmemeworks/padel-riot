@@ -5490,5 +5490,7 @@
   "Check the match": "Kolla matchen",
   "Not sure": "Osäkert",
   "Win one": "Vinn en match",
-  "Win with fewer games than they got": "Vinn med färre game än dem"
+  "Win with fewer games than they got": "Vinn med färre game än dem",
+  "You’re still in {0}.": "Du har fortfarande {0} som språk.",
+  "Try {0} again": "Försök med {0} igen"
 }
