@@ -280,9 +280,11 @@ export function Report({
   photo?: boolean
 }) {
   const { g, busy, status, admin, demo, me, go, back, move } = useClub()
-  const [state, set] = useState<'fresh' | 'failed' | 'sent'>('fresh')
+  // A block removes the message from the next board. The acknowledgement
+  // needs its author's ID for Unblock, never a saved copy of the message.
+  const [state, set] = useState<'fresh' | 'failed' | { reported: string }>('fresh')
   const message = m?.messages?.find((a) => a.id === post)
-  const who = message?.by ?? id
+  const who = typeof state === 'object' ? state.reported : (message?.by ?? id)
   const p = player(g, who)
   if (!p || admin || who === me || p.retired) return <Missing />
   const w = name(g, who)
@@ -312,7 +314,7 @@ export function Report({
       </SafetyPage>
     )
   }
-  if (state === 'sent')
+  if (typeof state === 'object')
     return (
       <SafetyPage title={tr('Safety')}>
         <SettingTitle label={tr('Report sent')}>
@@ -360,7 +362,7 @@ export function Report({
                 ? { type: 'reportPost', game: m.id, message: message.id }
                 : { type: 'reportMember', player: p.id, kind: photo ? 'photo' : 'profile' },
             )
-            set(result ? 'sent' : 'failed')
+            set(result ? { reported: who } : 'failed')
           }}
         >
           {tr('Send the report')}

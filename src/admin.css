@@ -369,6 +369,10 @@
   background: var(--pr-go);
   color: var(--pr-on-go);
 }
+.app .member-choice:focus-visible,
+.app .safe-action:focus-visible {
+  border-radius: 0;
+}
 .app .town-group button:focus-visible,
 .app .member-choice:focus-visible,
 .app .safe-action:focus-visible {

@@ -198,8 +198,9 @@ test('list highlights leave breathing room on both sides and line up with divide
   for (const theme of ['0', '1']) {
     await page.addInitScript((value) => localStorage.setItem('riot:dark', value), theme)
     await page.goto('/')
-    await open(page, 'demo/squad')
-    const row = page.locator('button.person-row').first()
+    await open(page, 'demo/admin/members')
+    const choices = page.locator('.member-controls .member-choice:not([aria-pressed=true])')
+    const row = choices.first()
     await expect(row).toBeVisible()
     const metrics = await row.evaluate((el) => {
       const rect = el.getBoundingClientRect(),
@@ -226,24 +227,27 @@ test('list highlights leave breathing room on both sides and line up with divide
       await page.mouse.move(1, 1)
       await row.focus()
       await page.keyboard.press('Tab')
-      const other = page.locator('button.person-row').nth(1)
+      const other = choices.nth(1)
       await expect(other).toBeFocused()
       await expect(other).toHaveCSS('outline-style', 'solid')
       await expect(other).toHaveCSS('border-radius', '0px')
     }
-    for (const variant of ['wrapped', 'badges']) {
-      const card = page.locator('.poster-link:has(.art-' + variant + ')')
+    if (!desktop) {
+      await row.tap()
+      await expect(page).toHaveURL(/#demo\/admin\/members\//)
+      await expect(page.getByRole('dialog', { name: 'Members' })).toBeVisible()
+      await page.keyboard.press('Escape')
+    }
+    await open(page, 'demo/squad')
+    for (const variant of ['Wrapped', 'Badges']) {
+      const card = page.locator('.club-tiles button').filter({ hasText: variant })
       await expect(card).toBeVisible()
       await expect(card).toHaveCSS('background-image', 'none')
       if (desktop) await card.hover()
-      await expect(card.locator('.glint').first()).toHaveCSS('transform', 'none')
+      await expect(card).toHaveCSS('transform', 'none')
     }
-    if (!desktop) {
-      await row.tap()
-      await expect(page).toHaveURL(/#demo\/player\//)
-    }
-    await open(page, 'demo/settings')
-    const links = page.locator('.options > a')
+    await open(page, 'demo/account')
+    const links = page.locator('.setting-nav .setting-line')
     await expect(links.first()).toBeVisible()
     expect(
       await links.evaluateAll((rows) =>
@@ -261,9 +265,9 @@ test('list highlights leave breathing room on both sides and line up with divide
   if (desktop) {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await open(page, 'demo/squad')
-    const deck = page.locator('.poster-link:has(.art-wrapped)')
+    const deck = page.locator('.club-tiles button').first()
     await deck.hover()
-    await expect(deck.locator('.story-cover')).not.toHaveCSS('transform', 'none')
+    await expect(deck).not.toHaveCSS('transform', 'none')
   }
 })
 
