@@ -5,38 +5,46 @@ import { make } from '../test/host'
 
 test('a booking is never stitched together from two pasted messages', async ({ page }) => {
   await page.goto('/#demo/book')
-  const paste = page.getByLabel('Playtomic share', { exact: true })
-  const use = page.getByRole('button', { name: 'Use details' })
-  const save = page.locator('.booking-page form .btn.primary')
-  await paste.fill('https://app.playtomic.com/t/Example1')
+  const paste = (raw: string) =>
+    page.evaluate((text) => {
+      const event = new Event('paste', { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: { getData: () => text } })
+      document.body.dispatchEvent(event)
+    }, raw)
+  await expect(page.locator('.book-ticket')).toBeVisible()
+  const save = page.getByRole('button', { name: 'Tell everyone', exact: true })
+  const link = page.locator('.attached-link a')
+  await paste('https://app.playtomic.com/t/Example1')
+  await expect(link).toHaveAttribute('href', /Example1/)
   await expect(save).toBeDisabled()
-  await use.click()
-  await expect(save).toBeDisabled()
-  const check = page.getByRole('switch', { name: /Booking checked/ })
-  await check.click()
+  const check = page.getByLabel('I’ve checked the date and time')
+  await check.check()
   await expect(save).toBeEnabled()
-  await paste.fill(
-    '*MATCH IN NORTHSIDE PADEL*\n📅 Wednesday 23 Dec, 15:30 (90min)\nCourt 3\nhttps://app.playtomic.com/t/Example2',
+  await paste(
+    '*MATCH IN NORTHSIDE PADEL*\n📅 23 Dec, 15:30 (90min)\nCourt 3\nhttps://app.playtomic.com/t/Example2',
   )
-  await use.click()
-  await expect(page.locator('input[type=url]')).toHaveValue(/Example2/)
+  await expect(link).toHaveAttribute('href', /Example2/)
+  const ticket = page.locator('.ticket-stub')
+  await expect(ticket.locator('[data-ink=court]')).toContainText('3')
   await expect(save).toBeDisabled()
-  await paste.fill(
+  await expect(check).not.toBeChecked()
+  await paste(
     '*PARTIDO EN PÁDEL MADRID*\n📅 miércoles 23 de diciembre de 2037, 15:30 a 17:00\n📍 Madrid',
   )
-  await use.click()
-  await expect(page.locator('input[type=url]')).toHaveValue('')
-  await expect(page.getByPlaceholder('Court 2', { exact: true })).toHaveValue('')
-  await expect(page.locator('.booking-sample')).toContainText('2037')
-  await expect(page.locator('.booking-sample')).toContainText('UK time')
+  await expect(link).toHaveCount(0)
+  await expect(ticket.locator('[data-ink=court]')).not.toContainText('3')
+  await expect(ticket.locator('[data-ink=venue]')).toContainText(/pádel madrid/i)
+  await expect(page.locator('.ticket-message')).toContainText('2037')
   await expect(page.locator('.booking-page')).not.toContainText('London')
   await expect(save).toBeEnabled()
-  await page.locator('input[type=date]').fill('2030-10-27')
-  await page.locator('input[type=time]').fill('01:30')
-  await expect(page.getByText('The clocks go back. Which start time?')).toBeVisible()
+  await paste('Padel, Sunday 27 October 2030 at 01:30 for 90 min. Riverside Padel, Court 3.')
+  await expect(page.getByRole('group', { name: 'The clocks go back. Which start time?' })).toBeVisible()
   await expect(save).toBeDisabled()
-  await check.click()
+  await check.check()
   await expect(save).toBeEnabled()
+  await page.getByRole('button', { name: /The second one/ }).click()
+  await expect(check).not.toBeChecked()
+  await expect(save).toBeDisabled()
 })
 
 it('a disconnected score survives reload, reconciles a lost response and never resubmits', async ({
@@ -46,7 +54,7 @@ it('a disconnected score survives reload, reconciles a lost response and never r
   const h = make()
   try {
     h.advance(Date.now() - h.rt.now!() - 2 * HOUR)
-    const { admin, members, group } = await h.squad(4)
+    const { admin, members, group } = await h.squad(4, true)
     const booking = {
       ...localTime(h.rt.now!() + HOUR),
       minutes: 90,
@@ -78,18 +86,19 @@ it('a disconnected score survives reload, reconciles a lost response and never r
       }
       await route.fulfill({ json: await admin.hit(data, url.search) })
     })
-    const path = '/#s/' + group + '/match/' + game
+    const path = '/#s/' + group + '/match/' + game + '/score'
     await page.goto(path)
-    await page.getByRole('button', { name: 'Set 1 6–4' }).click()
-    await page.getByRole('button', { name: 'Set 2 6–3' }).click()
-    const send = page.getByRole('button', { name: 'Send for approval' })
+    await page.locator('.set-teams button').first().click()
+    await page.getByRole('button', { name: '6–4', exact: true }).click()
+    await page.getByRole('button', { name: '6–3', exact: true }).click()
+    const send = page.getByRole('button', { name: 'Send it to the others', exact: true })
     await send.click()
     await expect.poll(() => attempts).toBe(1)
     await page.reload()
-    await expect(page.getByText(/Draft restored on this device/)).toBeVisible()
-    await expect(page.getByLabel('Set 2 B', { exact: true })).toHaveValue('3')
+    await expect(page.getByText(/Picked up where you left off/)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Set 2 6–3' })).toBeVisible()
     await page.goto('/#s/' + group + '/matches')
-    await expect(page.locator('.score-editor')).toHaveCount(0)
+    await expect(page.locator('.pad-sets')).toHaveCount(0)
     await page.goto(path)
     await expect(send).toBeEnabled()
     expect(attempts).toBe(1)
@@ -102,8 +111,10 @@ it('a disconnected score survives reload, reconciles a lost response and never r
         [6, 3],
       ])
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'Review the score' })).toBeVisible()
-    await expect(page.locator('.score-row strong')).toHaveText(['6', '6', '4', '3'])
+    await expect(page.locator('.score-stamps [data-agreed=true]')).toHaveCount(1)
+    await expect(page.locator('.recap-court')).toContainText('6–4, 6–3')
+    await expect(page.locator('.recap-court .court-print [data-side="0"] b')).toHaveText('2')
+    await expect(page.locator('.recap-court .court-print [data-side="1"] b')).toHaveText('0')
     await expect(send).toHaveCount(0)
     await expect
       .poll(() =>
@@ -117,7 +128,7 @@ it('a disconnected score survives reload, reconciles a lost response and never r
   }
 })
 
-it('a reply already in flight cannot bring back controls after losing the connection', async ({
+it('an old reply cannot hide the offline status, and local preferences stay available', async ({
   page,
 }) => {
   const h = make()
@@ -126,7 +137,7 @@ it('a reply already in flight cannot bring back controls after losing the connec
     finish = resolve
   })
   try {
-    const { admin, group } = await h.squad(4)
+    const { admin, group } = await h.squad(4, true)
     let calls = 0
     let offline = false
     await page.route('**/api/riot**', async (route) => {
@@ -138,22 +149,26 @@ it('a reply already in flight cannot bring back controls after losing the connec
       if (offline) return route.abort()
       return route.fulfill({ json: await admin.hit(undefined, url.search) })
     })
-    await page.goto('/#s/' + group + '/settings')
-    const form = page.locator('main .language-control select')
+    await page.goto('/#s/' + group + '/account/language')
+    const form = page.locator('.languages-list button[lang=en]')
     await expect(form).toBeVisible()
     await expect.poll(() => calls).toBe(1)
     offline = true
     await page.evaluate(() => window.dispatchEvent(new Event('offline')))
-    await expect(page.locator('.offline-schedule')).toBeVisible()
+    await expect(page.locator('.network-strip')).toBeVisible()
     finish()
     await expect.poll(() => calls).toBeGreaterThan(1)
-    await expect(page.locator('.offline-schedule')).toBeVisible()
-    await expect(form).toHaveCount(0)
+    await expect(page.locator('.network-strip')).toBeVisible()
+    await expect(page.locator('.club')).toHaveAttribute('data-stale', 'true')
+    await expect(form).toBeVisible()
     offline = false
-    await page.getByRole('button', { name: 'Retry connection' }).click()
+    await page.getByRole('button', { name: 'Try now' }).click()
+    await expect(page.locator('.network-strip')).toHaveCount(0)
+    await expect(page.locator('.club')).not.toHaveAttribute('data-stale', 'true')
     await expect(form).toBeVisible()
   } finally {
     finish()
+    await page.unrouteAll({ behavior: 'wait' })
     h.db.close()
   }
 })

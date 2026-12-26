@@ -109,6 +109,7 @@ export function PaintedResult({ m, score }: { m: Game; score?: Score }) {
   const { g } = useClub()
   return (
     <div className="recap-court">
+      {(score ?? m.score) && <span className="sr-only">{scoreWords((score ?? m.score)!)}</span>}
       <NightCourt
         camera="side"
         layout="wall"

@@ -16,7 +16,7 @@ import { catalogue } from '../shared/badges'
 import { targets, leaderboard } from '../shared/stats'
 import { name, player, active, type Player, type Game, counts } from './display'
 import { useClub } from './context'
-import { tr } from './language'
+import { tr, phrase } from './language'
 import { Avatar } from './ui'
 import { firstNight, practiceRace } from './first-night'
 import { Scene, Row, Road, fourFor, PencilCourt, InviteAction, Chores } from './FirstHome'
@@ -263,16 +263,22 @@ export function FirstCup() {
   const { me, board, go, admin } = useClub()
   const n = firstNight(board)
   const missing = 4 - n.players.length
-  const people = fourFor(n, me, true) as Player[]
-  const rows = [people[0], people[3], people[1], people[2]]
+  const rows = fourFor(n, me, true) as Player[]
   return (
     <Scene
       title={
         missing === 2 ? tr('Two more and there’s a Cup.') : tr('{0} more and there’s a Cup.', missing)
       }
-      detail={tr(
-        'You swap partners every match and keep your own points. Four people and it’s yours to start.',
-      )}
+      detail={
+        admin
+          ? tr(
+              'You swap partners every match and keep your own points. Four people and it’s yours to start.',
+            )
+          : phrase(
+              'You swap partners every match and keep your own points. {0} starts it once there are four of you.',
+              <PlayerLink id={board.group.owner} />,
+            )
+      }
       picture={<img src={cup} className="first-cup" alt="" />}
       actions={
         <>
@@ -280,14 +286,10 @@ export function FirstCup() {
             <Play />
             {tr('Play a pretend Cup')}
           </button>
-          {admin ? (
+          {admin && (
             <button className="btn soft" onClick={() => go('first/send')}>
               <UserPlus />
               {missing === 2 ? tr('Get two more in') : tr('Invite {0} more', missing)}
-            </button>
-          ) : (
-            <button className="btn soft" onClick={() => go('squad')}>
-              {tr('{0} has the link', name(board.group, board.group.owner))}
             </button>
           )}
         </>
@@ -300,13 +302,33 @@ export function FirstCup() {
         </div>
         {rows.map((p, i) => (
           <div key={p.id} className="night-row">
-            <Avatar p={p} size={36} decorative />
-            <b className="grow">{p.id === me ? tr('You') : p.courtName || p.name}</b>
+            <span className="night-number">{i + 1}</span>
+            {n.players.some((w) => w.id === p.id) ? (
+              <PlayerLink id={p.id} size={32} className="grow">
+                <b>{p.id === me ? tr('You') : p.courtName || p.name}</b>
+              </PlayerLink>
+            ) : (
+              <>
+                <Avatar p={p} size={32} decorative />
+                <b className="grow">{p.name}</b>
+              </>
+            )}
             <span className="night-number">{[10, 7, 4, 1][i]}</span>
           </div>
         ))}
       </section>
-      <Road night={n} />
+      <div className="first-group">
+        {[
+          [4, tr('Players to start one. More is fine.')],
+          [3, tr('Points for a win. A draw is one.')],
+          [1, tr('Champion. Your partner gets nothing.')],
+        ].map(([points, rule]) => (
+          <div className="night-row" key={points}>
+            <span className="night-number">{points}</span>
+            <b className="grow">{rule}</b>
+          </div>
+        ))}
+      </div>
     </Scene>
   )
 }

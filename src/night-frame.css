@@ -32,9 +32,6 @@
   gap: var(--pr-space-1);
   flex-shrink: 0;
 }
-.app.club .head-tools .live-pill.demo {
-  display: none;
-}
 .app.club .head-tools button,
 .app .change-squad {
   display: grid;

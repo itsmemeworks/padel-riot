@@ -1073,19 +1073,16 @@ body:has(.app.day) {
   }
 }
 .demo-bar .demo-back {
-  display: none;
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 44px;
+  align-items: center;
+  padding: var(--space-sm) var(--space-xs);
+  font-weight: 700;
+  color: var(--accent);
+  overflow-wrap: anywhere;
 }
 @media (max-width: 440px) {
-  .demo-bar .demo-back {
-    display: flex;
-    flex: none;
-    white-space: nowrap;
-    min-height: 44px;
-    align-items: center;
-    padding: var(--space-sm) var(--space-xs);
-    font-weight: 700;
-    color: var(--accent);
-  }
   .demo-bar .sel {
     min-width: 0;
     flex: 1 1 auto;

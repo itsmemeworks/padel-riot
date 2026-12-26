@@ -5077,5 +5077,9 @@
   "Back to your account": "Tilbage til din konto",
   "This player isn’t in the squad any more.": "Spilleren er ikke længere med i gruppen.",
   "{0} with {1}": "{0} med {1}",
-  "One more waiting on you": "Én ting mere venter på dig"
+  "One more waiting on you": "Én ting mere venter på dig",
+  "You swap partners every match and keep your own points. {0} starts it once there are four of you.": "Du skifter makker hver kamp og beholder dine point. Når I er fire, starter {0} cuppen.",
+  "Players to start one. More is fine.": "Spillere til at starte med. Flere er også fint.",
+  "Points for a win. A draw is one.": "Point for en sejr. Ét for uafgjort.",
+  "Champion. Your partner gets nothing.": "Vinder. Din makker får ingenting."
 }

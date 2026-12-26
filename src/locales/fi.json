@@ -5077,5 +5077,9 @@
   "Back to your account": "Takaisin tilillesi",
   "This player isn’t in the squad any more.": "Pelaaja ei enää kuulu ryhmään.",
   "{0} with {1}": "{0} ja {1}",
-  "One more waiting on you": "Vielä yksi asia odottaa sinua"
+  "One more waiting on you": "Vielä yksi asia odottaa sinua",
+  "You swap partners every match and keep your own points. {0} starts it once there are four of you.": "Parisi vaihtuu joka ottelussa. Pidät omat pisteesi. Kun teitä on neljä, {0} aloittaa cupin.",
+  "Players to start one. More is fine.": "Pelaajaa alkuun. Enemmänkin käy.",
+  "Points for a win. A draw is one.": "Pistettä voitosta. Tasapelistä yksi.",
+  "Champion. Your partner gets nothing.": "Mestari. Parisi jää nuolemaan näppejään."
 }

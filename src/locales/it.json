@@ -5077,5 +5077,9 @@
   "Back to your account": "Torna al tuo account",
   "This player isn’t in the squad any more.": "Questa persona non fa più parte del gruppo.",
   "{0} with {1}": "{0} con {1}",
-  "One more waiting on you": "Ti aspetta ancora una cosa"
+  "One more waiting on you": "Ti aspetta ancora una cosa",
+  "You swap partners every match and keep your own points. {0} starts it once there are four of you.": "Cambi compagno a ogni partita e tieni i tuoi punti. Quando siete in quattro, {0} dà il via alla Coppa.",
+  "Players to start one. More is fine.": "Giocatori per iniziare. Anche di più, se volete.",
+  "Points for a win. A draw is one.": "Punti per la vittoria. Uno per il pareggio.",
+  "Champion. Your partner gets nothing.": "Campione. Al tuo compagno non va niente."
 }

@@ -5077,5 +5077,9 @@
   "Back to your account": "Terug naar je account",
   "This player isn’t in the squad any more.": "Deze speler zit niet meer in de groep.",
   "{0} with {1}": "{0} met {1}",
-  "One more waiting on you": "Nog één ding wacht op je"
+  "One more waiting on you": "Nog één ding wacht op je",
+  "You swap partners every match and keep your own points. {0} starts it once there are four of you.": "Je wisselt elke wedstrijd van partner en houdt je eigen punten. Zodra jullie met z’n vieren zijn, start {0} de beker.",
+  "Players to start one. More is fine.": "Spelers om te beginnen. Meer mag ook.",
+  "Points for a win. A draw is one.": "Punten voor winst. Eén voor gelijkspel.",
+  "Champion. Your partner gets nothing.": "Kampioen. Je partner krijgt niks."
 }
