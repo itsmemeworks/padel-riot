@@ -43,7 +43,7 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
     expect(data.board.usageSharing).toBe(hosted ? undefined : false)
     expect(data.board.group.players).toHaveLength(1)
     await signed.goto(recovery)
-    await expect(signed.getByRole('heading', { name: 'Recover access' })).toBeVisible()
+    await expect(signed.getByRole('heading', { name: 'Is this you?' })).toBeVisible()
     await expect(signed.locator('.recovery-preview')).toContainText(name)
     await expect(signed.locator('.recovery-preview')).toContainText('Mina')
     expect(
@@ -51,6 +51,8 @@ test('Organiser setup, private recovery, replaced session, fresh login, review a
         JSON.stringify([history.state, sessionStorage, localStorage, location.href]),
       ),
     ).not.toContain(recovery.split('/').pop())
+    await expect(signed.getByRole('button', { name: 'Bring my profile back' })).toBeDisabled()
+    await signed.getByRole('checkbox', { name: 'This is my profile' }).check()
     const button = signed.locator('form button.primary').first()
     await button.click()
     await expect(signed.getByRole('heading', { name: /Welcome back/i })).toBeVisible()

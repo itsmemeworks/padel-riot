@@ -357,11 +357,11 @@ function SafariSteps({ create, quick = false }: { create: boolean; quick?: boole
         <ol>
           <li>{tr('In Safari, tap Share, then Add to Home Screen. Tap More if needed.')}</li>
           <li>{tr('Turn on Open as Web App if shown, then tap Add.')}</li>
-          <li>{tr('Open the new icon. If asked, paste your link and tap Link this device.')}</li>
+          <li>{tr('Open the new icon. If asked, paste your link and tap “Yes, this is mine”.')}</li>
         </ol>
       )}
       {quick && (
-        <small>{tr('Open the new icon. If asked, paste your link and tap Link this device.')}</small>
+        <small>{tr('Open the new icon. If asked, paste your link and tap “Yes, this is mine”.')}</small>
       )}
     </>
   )

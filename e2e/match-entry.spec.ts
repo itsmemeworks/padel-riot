@@ -38,7 +38,9 @@ test('a friend joins, gets approval and reconnects once on a new device', async 
     expect(new URL(link).origin).toBe(origin)
 
     await fresh.goto(link)
-    await expect(fresh.getByRole('heading', { name: 'Recover access' })).toBeVisible()
+    await expect(fresh.getByRole('heading', { name: 'Is this you?' })).toBeVisible()
+    await expect(fresh.getByRole('button', { name: 'Bring my profile back' })).toBeDisabled()
+    await fresh.getByRole('checkbox', { name: 'This is my profile' }).check()
     await fresh.locator('form button.primary').first().click()
     await expect(fresh.getByRole('heading', { name: 'Welcome back, Zoe.' })).toBeVisible()
     await fits(fresh)

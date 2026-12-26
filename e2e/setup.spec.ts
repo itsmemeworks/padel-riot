@@ -324,8 +324,8 @@ test('opening private links in an existing tab keeps the correct screen and clea
   const [key, group] = [randomBytes(32).toString('base64url'), '12345678-1010-4010-8010-123456781010']
   await page.goto('/#app')
   for (const [type, heading] of [
-    ['device', 'Link this device'],
-    ['recover', 'Recover access'],
+    ['device', 'Add this browser?'],
+    ['recover', 'That link’s out of date.'],
     ['setup', 'What do you lot call yourselves?'],
   ]) {
     await page.goto('/#' + type + '/' + (type === 'setup' ? '' : group + '/') + key)

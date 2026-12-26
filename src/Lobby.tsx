@@ -1,4 +1,5 @@
 import { Launch, FirstOpen, EnterLink } from './Opening'
+import { ReturnPass } from './ReturnPass'
 import { CheckedCourts, AlreadyPlayed } from './CheckedCourts'
 import { pruneNights } from './offline'
 import { homeGame } from './stage'
@@ -6,10 +7,10 @@ import { useWidth } from './useWidth'
 import { ThemeSwitch, useTheme } from './Theme'
 import { stepView } from './Plan'
 import { problemText, locale, LanguagePicker, tr, phrase } from './language'
-import { lazy, useEffect, useState, useRef, useCallback, type FormEvent, type ReactNode } from 'react'
-import { LockKeyhole, Play, Plus, ShieldCheck, Users } from 'lucide-react'
+import { lazy, useEffect, useState, useRef, useCallback, type ReactNode } from 'react'
+import { LockKeyhole, Play, Plus, Users } from 'lucide-react'
 import { type Board } from './display.js'
-import { type Lobby, type Reply, parseSecret, recoveryProof } from '../shared/protocol.js'
+import { type Lobby, type Reply, parseSecret } from '../shared/protocol.js'
 import { CreateSquad } from './Setup'
 import { Waiting, WaitingNight } from './Waiting'
 import { cloud } from './edition'
@@ -54,7 +55,6 @@ function Launcher({ route }: { route: string }) {
     [link, setLink] = useState(
       route.startsWith('setup/') ? '#' + route : parseSecret('#' + route) ? '#' + route : '',
     ),
-    [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [tries, retry] = useState(0),
     [disconnected, disconnect] = useState(false)
@@ -73,51 +73,6 @@ function Launcher({ route }: { route: string }) {
     }
   }, [disconnected])
   const deep = parseSecret(link)
-  const recoveryGroup = deep?.kind === 'recover' ? deep.group : ''
-  const recoveryKey = deep?.kind === 'recover' ? deep.token : ''
-  const [verified, setVerified] = useState<{
-    key: string
-    group: string
-    names?: Reply['recoveryPreview']
-    failure?: string
-    retryable?: boolean
-  }>()
-  const names =
-    verified?.key === recoveryKey && verified.group === recoveryGroup ? verified.names : undefined
-  useEffect(() => {
-    if (!recoveryKey || !lobby) return
-    let active: AbortController | undefined
-    async function refresh() {
-      active?.abort()
-      setVerified(undefined)
-      if (document.hidden) return
-      const ctl = new AbortController()
-      active = ctl
-      const identity = { key: recoveryKey, group: recoveryGroup }
-      try {
-        const proof = await recoveryProof(recoveryKey)
-        const r = await request({ op: 'previewRecovery', group: recoveryGroup, proof }, '', ctl.signal)
-        if (!ctl.signal.aborted) setVerified({ ...identity, names: r.recoveryPreview })
-      } catch (e) {
-        if (!ctl.signal.aborted)
-          setVerified({
-            ...identity,
-            retryable: e instanceof Problem && e.code === 'network',
-            failure:
-              e instanceof Problem && e.code === 'access'
-                ? tr('This recovery link no longer works. Use the latest one or ask for a new link.')
-                : problemText((e as Error).message),
-          })
-      }
-    }
-    void refresh()
-    document.addEventListener('visibilitychange', refresh)
-    return () => {
-      active?.abort()
-      document.removeEventListener('visibilitychange', refresh)
-    }
-  }, [lobby, recoveryGroup, recoveryKey])
-
   const setup = link.match(/#setup\/([A-Za-z0-9_-]{43})/)?.[1]
   const single = lobby?.installation
   const previewSetup = !!(setup && lobby && !lobby.operator && (!single || single === 'ready'))
@@ -179,43 +134,27 @@ function Launcher({ route }: { route: string }) {
       window.clearTimeout(backoff)
     }
   }, [route, tries])
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    if (busy || (deep?.kind === 'recover' && !names)) return
-    setBusy(true)
-    setError('')
-    try {
-      if (deep) {
-        const r = await request(
-          {
-            op: deep.kind,
-            group: deep.group,
-            token: deep.token,
-          },
-          '?sync=2',
-        )
-        if (r.token)
+  if (deep && deep.kind !== 'join')
+    return (
+      <ReturnPass
+        link={deep}
+        online={!!lobby}
+        loadError={error}
+        reconnect={() => {
+          setError('')
+          retry((v) => v + 1)
+        }}
+        restored={(key) => {
           sensitive = {
             id: deep.group,
             restored: true,
-            reminder: r.token.reminder,
-            url: deepUrl(deep.group, 'recovery', r.token.value),
+            reminder: key.reminder,
+            url: deepUrl(deep.group, 'recovery', key.value),
           }
-        // A returning organiser needs the replacement key, not another setup or invite.
-        replaceRoute('s/' + deep.group)
-      } else setError(tr('Paste the entire invite, setup or device link.'))
-    } catch (e) {
-      if (deep?.kind === 'recover' && e instanceof Problem && e.code === 'access')
-        setVerified({
-          key: recoveryKey,
-          group: recoveryGroup,
-          failure: tr('This recovery link no longer works. Use the latest one or ask for a new link.'),
-        })
-      else setError(problemText((e as Error).message))
-    } finally {
-      setBusy(false)
-    }
-  }
+          replaceRoute('s/' + deep.group)
+        }}
+      />
+    )
   if (
     !deep &&
     !setup &&
@@ -387,11 +326,7 @@ function Launcher({ route }: { route: string }) {
   }
   if (lobby && !deep && !setup && route !== 'create') return <CheckedCourts lobby={lobby} />
   const heading = deep
-    ? {
-        join: tr('Join the squad'),
-        device: tr('Link this device'),
-        recover: tr('Recover access'),
-      }[deep.kind]
+    ? tr('Join the squad')
     : route === 'create'
       ? single === 'claimed'
         ? tr('Open your squad')
@@ -414,31 +349,14 @@ function Launcher({ route }: { route: string }) {
                 <small>{g.pending ? tr('Waiting') : tr('Open')}</small>
               </a>
             ))}
-          <form className="stack" onSubmit={submit}>
-            {deep?.kind === 'recover' &&
-              (names ? (
-                <div className="recovery-preview stack" role="status">
-                  <small>
-                    <Users size={17} /> {names.squad}
-                  </small>
-                  <h2>{names.player}</h2>
-                </div>
-              ) : verified?.key === recoveryKey &&
-                verified.group === recoveryGroup &&
-                verified.failure ? (
-                <>
-                  <p className="error" role="alert">
-                    {verified.failure}
-                  </p>
-                  {verified.retryable && (
-                    <button type="button" className="btn soft" onClick={() => retry((x) => x + 1)}>
-                      {tr('Retry connection')}
-                    </button>
-                  )}
-                </>
-              ) : (
-                <p role="status">{tr('Checking this device…')}</p>
-              ))}
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (deep) replaceRoute('join/' + deep.group + '/' + deep.token)
+              else setError(tr('Paste the entire invite, setup or device link.'))
+            }}
+          >
             {!deep ? (
               <>
                 <p>
@@ -485,31 +403,8 @@ function Launcher({ route }: { route: string }) {
                   </a>
                 )}
               </>
-            ) : (
-              (deep.kind === 'device' || names) && (
-                <div className="hint">
-                  <ShieldCheck />
-                  {deep.kind === 'device'
-                    ? tr(
-                        'Only link a device you trust. This signs you in to your existing player profile.',
-                      )
-                    : tr(
-                        'Recovery signs you out everywhere else and replaces your private link. Continue only for your own profile.',
-                      )}
-                </div>
-              )
-            )}
-            {(deep || link) && (deep?.kind !== 'recover' || names) && (
-              <button className="btn primary" disabled={busy}>
-                {busy
-                  ? tr('One moment…')
-                  : deep?.kind === 'recover'
-                    ? tr('Recover access')
-                    : deep?.kind === 'device'
-                      ? tr('Link this device')
-                      : tr('Check link')}
-              </button>
-            )}
+            ) : null}
+            {(deep || link) && <button className="btn primary">{tr('Check link')}</button>}
             {!deep && !link && (lobby.operator || single === 'ready' || single === 'missing') && (
               <a className="btn primary" href="#create">
                 <Plus />
