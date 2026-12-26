@@ -1,208 +1,219 @@
-import { locale, tr } from './language'
-import { useState, type FormEvent } from 'react'
-import {
-  ChevronDown,
-  ChevronUp,
-  Download,
-  FlaskConical,
-  RefreshCw,
-  Settings2,
-  UserPlus,
-} from 'lucide-react'
-import { name, ids } from './display.js'
-import { currentCup } from '../shared/rotation.js'
-import { MomentLink } from './MomentLink'
-import { exportCSV } from '../shared/csv.js'
+import { CheckCircle, Circle, Crown, FlaskConical, Flag, Palette, UserPlus, Trophy } from 'lucide-react'
+import { tr } from './language'
 import { useClub } from './context'
-import { useSaveSettings } from './useSaveSettings'
-import { Toggle, download } from './ui.js'
-import { Page } from './Club'
-import { PlayerLink } from './PlayerLink'
-import { SettingsFields } from './SettingsFields'
+import { active, name, archiveSize } from './display'
 import { cloud } from './edition'
-import { CupForm } from './Cups'
-import { ConfirmRequests, StyleLink } from './SquadAccess'
+import { AdminFrame } from './AdminFrame'
+import { SettingLine, SettingTitle, SettingsBlock, useTwinSettings } from './SettingList'
+import { PlayerLink } from './PlayerLink'
+import { ClubBasics, HouseSettings } from './AdminSettings'
+import { MatchArchive, RestOrder } from './AdminRecords'
+import { Storage, Retention, YourServer, DeleteClub, Decade } from './Hosting'
+import { Members, Handover, Reconnect, RemoveMember } from './MemberControls'
 import { Reports } from './Safety'
-import { Hosting } from './Hosting'
-import { MemberControls } from './MemberControls'
+import './admin.css'
 
-function Order() {
-  const { g, move, busy } = useClub(),
-    [order, arrange] = useState(g.order)
-  const shift = (i: number, n: number) => {
-    const next = [...order]
-    ;[next[i], next[n]] = [next[n], next[i]]
-    arrange(next)
-  }
+function GettingStarted() {
+  const { board, g, go } = useClub()
+  const n = active(g).length
   return (
-    <section className="card stack">
-      <h2>
-        <RefreshCw />
-        {tr('Starting order')}
-      </h2>
-      <p>
-        {tr(
-          'The first person rests first when availability and match history are tied. Real turns always take priority.',
-        )}
-      </p>
-      <div>
-        {order.map((id, i) => (
-          <div key={id} className="person-row sort-row">
-            <small>{i + 1}</small>
-            <PlayerLink id={id} size={30} faceOnly />
-            <b>
-              <PlayerLink id={id} />
-            </b>
-            <button
-              className="icon-btn"
-              disabled={i === 0}
-              aria-label={tr('Move {0} up', name(g, id))}
-              onClick={() => shift(i, i - 1)}
-            >
-              <ChevronUp />
+    <SettingsBlock
+      scope="start"
+      group={{
+        items: [
+          { key: 'name', label: tr('Name it'), note: g.name, Icon: CheckCircle, to: 'admin/setup' },
+          {
+            key: 'court',
+            label: tr('Say where you play'),
+            note: g.settings.venue || tr('Saves typing it for every match'),
+            Icon: g.settings.venue ? CheckCircle : Circle,
+            to: 'admin/setup',
+          },
+          {
+            key: 'first',
+            label: n === 1 ? tr('Invite three more') : tr('Invite someone'),
+            note: tr('One link for the group chat'),
+            Icon: n >= 4 ? CheckCircle : Circle,
+            tap: () => go(board.pending.length ? 'requests' : 'invite'),
+          },
+        ],
+      }}
+    />
+  )
+}
+
+function Attention() {
+  const { board, g } = useClub()
+  const requests = board.pending.length
+  const reports = g.concerns?.length
+  return (
+    <SettingsBlock
+      scope="review"
+      group={{
+        items: [
+          !!requests && {
+            key: 'gate',
+            Icon: UserPlus,
+            label: tr('At the gate'),
+            count: requests,
+            to: 'requests',
+          },
+          !!reports && {
+            key: 'reports',
+            Icon: Flag,
+            label: tr('Reports'),
+            count: reports,
+            to: 'admin/reports',
+          },
+          !!board.handover && {
+            key: 'handover',
+            Icon: Crown,
+            label: tr('Hand over the squad'),
+            value: name(g, board.handover.to),
+            to: 'admin/handover',
+          },
+        ],
+      }}
+    />
+  )
+}
+
+function Run({ compact = false }: { compact?: boolean }) {
+  const { board, g, demo, games, go } = useClub()
+  const n = active(g).length
+  const used =
+    !cloud && board.space && board.archiveBudget
+      ? Math.floor((100 * archiveSize(board.space)) / board.archiveBudget)
+      : undefined
+  return (
+    <section className="setting-series admin-land">
+      <SettingTitle label={games.length ? tr('Your squad, your rules.') : tr('Three jobs, then play.')}>
+        {g.name}
+      </SettingTitle>
+      <Attention />
+      {!games.length && <GettingStarted />}
+      {!compact && (
+        <>
+          <div className="settings-box extra-counts">
+            <button onClick={() => go('admin/members')}>
+              <b>{tr('People')}</b>
+              <strong>{n}</strong>
+              <small>
+                {n === 1
+                  ? tr('Just you')
+                  : g.settings.capacity
+                    ? tr('of {0} places', g.settings.capacity)
+                    : tr('No limit on Cloud')}
+              </small>
             </button>
-            <button
-              className="icon-btn"
-              disabled={i === order.length - 1}
-              aria-label={tr('Move {0} down', name(g, id))}
-              onClick={() => shift(i, i + 1)}
-            >
-              <ChevronDown />
+            <button onClick={() => go('admin/history')}>
+              <b>{tr('Matches')}</b>
+              <strong>{games.length}</strong>
+              <small>{games.length ? tr('Confirmed only') : tr('Not yet')}</small>
             </button>
+            {used != null && !demo && (
+              <button onClick={() => go('admin/storage')}>
+                <b>{tr('Storage')}</b>
+                <strong>{used}%</strong>
+              </button>
+            )}
           </div>
-        ))}
-      </div>
-      <div className="button-row">
-        <button className="btn soft" onClick={() => arrange(ids(g))}>
-          {tr('Reset')}
-        </button>
-        <button
-          className="btn primary"
-          disabled={busy || order.join() === g.order.join()}
-          onClick={() => move({ type: 'order', order }, tr('Starting order saved'))}
-        >
-          {tr('Save order')}
-        </button>
-      </div>
+          <button className="squad-studio" onClick={() => go('style')}>
+            <Palette aria-hidden />
+            <b>{tr('Make it look like yours')}</b>
+            <span>{tr('Court colour, badge, greetings and the noises you make.')}</span>
+          </button>
+        </>
+      )}
+      <SettingLine
+        item={{
+          key: 'cups',
+          Icon: Trophy,
+          label: tr('The Cup'),
+          note: tr('View or manage season'),
+          to: 'cups',
+        }}
+      />
+      {demo && (
+        <>
+          <a href="#demo/setup" className="btn soft">
+            <FlaskConical aria-hidden />
+            {tr('Try organiser setup')}
+          </a>
+          <Decade />
+        </>
+      )}
     </section>
   )
 }
+
 export function Organiser() {
-  const save = useSaveSettings()
-  const { decide, g, now, go, busy, demo, games } = useClub()
-  const [s, update] = useState(g.settings),
-    [title, setTitle] = useState(g.name)
-  const c = currentCup(g, now)
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    if (
-      ((g.settings.photos && !s.photos) || (g.settings.chat && !s.chat)) &&
-      !(await decide(
-        tr('Save settings'),
-        tr('Turning off photos or chat permanently removes that content for the squad. Continue?'),
-      ))
-    )
-      return
-    await save(title, s, tr('Squad settings saved'))
-  }
-  return (
-    <Page
-      title={tr('Organiser panel')}
-      subtitle={g.name}
-      action={
-        <button className="btn primary" onClick={() => go('invite')}>
-          <UserPlus />
-          {tr('Invite')}
-        </button>
-      }
-    >
-      <div className="stack">
-        <div className="split">
-          <div className="stack">
-            <ConfirmRequests />
-            <MemberControls />
-            <Reports />
-            <StyleLink />
-            <form className="card stack" onSubmit={submit}>
-              <h2>
-                <Settings2 />
-                {tr('Squad settings')}
-              </h2>
-              <label>
-                {tr('Squad name')}
-                <input
-                  required
-                  maxLength={42}
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-              </label>
-              <SettingsFields settings={s} update={update} limit={cloud && !demo ? 0 : 16} />
-              <Toggle on={s.history} onChange={(history) => update({ ...s, history })}>
-                {tr('Let everyone add past results')}
-                <small>
-                  {s.history
-                    ? tr('All players can add and import history.')
-                    : tr('Only you can add or import past results.')}
-                </small>
-              </Toggle>
-              <button className="btn primary" disabled={busy}>
-                {tr('Save settings')}
-              </button>
-            </form>
-          </div>
-          <aside className="stack">
-            {demo && (
-              <a href="#demo/setup" className="btn soft">
-                <FlaskConical /> {tr('Try organiser setup')}
-              </a>
-            )}
-            <Order key={g.order.join()} />
-            {c ? (
-              <MomentLink scene="cup" title={c.title} detail={tr('View or manage season')} to="cups" />
-            ) : (
-              <CupForm />
-            )}
-            <section className="card stack">
-              <h2>
-                <Download />
-                {tr('Match history')}
-              </h2>
-              <div className="archive-count">
-                <strong>{games.length.toLocaleString(locale())}</strong>
-                <span>
-                  {games.length === 1 ? tr('confirmed match') : tr('confirmed matches')}
-                  {games.length > 0 && (
-                    <small>
-                      {games.at(-1)!.day.substring(0, 4) === games[0].day.substring(0, 4)
-                        ? games[0].day.substring(0, 4)
-                        : games.at(-1)!.day.substring(0, 4) + ' – ' + games[0].day.substring(0, 4)}
-                    </small>
-                  )}
-                </span>
-              </div>
-              {!!games.length && (
-                <button className="plain" onClick={() => go('matches/results')}>
-                  {tr('Browse results')}
-                </button>
-              )}
-              <div className="button-row">
-                <button className="btn soft" onClick={() => go('history')}>
-                  {tr('Add results')}
-                </button>
-                <button
-                  className="btn ghost"
-                  disabled={!games.length}
-                  onClick={() => download(exportCSV(g, games), 'confirmed-results.csv', 'text/csv')}
-                >
-                  {tr('Export CSV')}
-                </button>
-              </div>
-            </section>
-          </aside>
+  const { path, board, admin, g, demo, go } = useClub()
+  const [, requested, id] = path.split('/')
+  const wide = useTwinSettings()
+  const page = requested || undefined
+  if (!admin) {
+    if (page === 'handover' && !demo)
+      return (
+        <div className="safety-centre">
+          <Handover />
         </div>
-        <Hosting />
-      </div>
-    </Page>
+      )
+    return (
+      <section className="safety-centre setting-series">
+        <PlayerLink id={g.owner} size={60} both />
+        <SettingTitle label={tr('This bit’s {0}’s.', name(g, g.owner))}>
+          {tr(
+            'Only the organiser can open these settings. If something needs changing, ask {0}.',
+            name(g, g.owner),
+          )}
+        </SettingTitle>
+        <button className="btn primary" onClick={() => go('squad')}>
+          {tr('Back to the squad')}
+        </button>
+      </section>
+    )
+  }
+  function panel() {
+    switch (page) {
+      case 'members':
+        return <Members picked={id} />
+      case 'setup':
+      case 'zone':
+        return <ClubBasics clock={page === 'zone'} />
+      case 'rules':
+        return <HouseSettings />
+      case 'history':
+        return <MatchArchive />
+      case 'reports':
+        return <Reports detail={id} />
+      case 'order':
+        return <RestOrder key={g.order.join()} />
+      case 'remove':
+        return <RemoveMember id={id} />
+      case 'storage':
+        if (!cloud && !demo && board.space) return id === 'retention' ? <Retention /> : <Storage />
+        break
+      case 'hosting':
+        if (!cloud && !demo) return <YourServer />
+        break
+      case 'delete':
+        if (!demo) return <DeleteClub />
+        break
+      case 'reconnect':
+        if (!demo) return <Reconnect id={id} />
+        break
+      case 'handover':
+        if (!demo) return <Handover id={id} />
+        break
+    }
+    return <Run />
+  }
+  const focus =
+    page === 'zone' ? 'setup' : ['reconnect', 'remove'].includes(page ?? '') ? 'members' : (page ?? '')
+  return (
+    <AdminFrame page={page} focus={focus} start={!wide && <Run compact />}>
+      {panel()}
+    </AdminFrame>
   )
 }

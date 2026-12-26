@@ -22,12 +22,14 @@ import { Avatar } from './ui'
 import { SettingLine, SettingsFrame, type SettingGroup } from './SettingList'
 
 export function AdminFrame({
+  start,
   page,
   focus,
   heading,
   children,
   back,
 }: {
+  start?: ReactNode
   page?: string
   focus: string
   heading?: string
@@ -126,14 +128,17 @@ export function AdminFrame({
       scope="admin"
       back={back}
       opening={
-        <SettingLine
-          item={{
-            key: 'account',
-            to: 'account',
-            label: tr('Your account'),
-            face: <Avatar p={player(g, me)} size={34} decorative />,
-          }}
-        />
+        <>
+          {start}
+          <SettingLine
+            item={{
+              key: 'account',
+              to: 'account',
+              label: tr('Your account'),
+              face: <Avatar p={player(g, me)} size={34} decorative />,
+            }}
+          />
+        </>
       }
     >
       {children}

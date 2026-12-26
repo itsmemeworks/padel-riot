@@ -1,175 +1,371 @@
-import { locale, tr, phrase } from './language'
+import { locale, tr } from './language'
 import { useState } from 'react'
-import { Database, CalendarRange, KeyRound, Server } from 'lucide-react'
-import { archiveSize } from './display.js'
+import {
+  CalendarRange,
+  Trash2,
+  Clock,
+  Crown,
+  Download,
+  FileSpreadsheet,
+  HardDrive,
+  Check,
+  Image,
+  MessageSquare,
+  FileCheck2,
+  Palette,
+  BellRing,
+} from 'lucide-react'
+import { archiveSize, active } from './display'
+import { currentCup } from '../shared/rotation'
+import { reviewIsCurrent, ruleTotals } from '../shared/run-club'
 import type { StoragePreview } from '../shared/protocol'
 import { HostRelease } from './HostUpdate'
 import { useClub } from './context'
-import { Select } from './ui.js'
-import { ShareUsage, CloudTerms, stepView } from './Plan'
+import { download } from './ui'
+import { ShareUsage } from './Plan'
 import { cloud } from './edition'
+import { SettingsBlock, SettingsFoot, SettingTitle } from './SettingList'
+import { exportCSV } from '../shared/csv'
 
 function fileSize(amount: number) {
   if (!amount) return '0 KB'
-  if (amount < 1000) return '<1 KB'
-  return amount < 1000000
-    ? Math.round(amount / 1000).toLocaleString(locale()) + ' KB'
-    : (amount / 1000000).toLocaleString(locale(), { maximumFractionDigits: 1 }) + ' MB'
+  const formatter = new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 })
+  return amount < 1000
+    ? '<1 KB'
+    : amount < 1000000
+      ? formatter.format(amount / 1000) + ' KB'
+      : formatter.format(amount / 1000000) + ' MB'
 }
-function Retention() {
-  const { g, board, send, busy } = useClub()
-  const current = g.retainDays ?? 0
-  const [days, setDays] = useState(String(current))
-  const [summary, show] = useState<StoragePreview>()
-  const options: [string, string][] = [
-    ['0', tr('Keep all chats')],
-    ['365', tr('Keep one year')],
-    ['90', tr('Keep 90 days')],
+
+// Choosing the duration is a read. Only apply the exact preview last seen, never a revised count.
+export function Retention() {
+  const { board, g, send, busy, now, status } = useClub()
+  const [days, pick] = useState<number>(g.retainDays ?? 0)
+  const [sample, show] = useState<StoragePreview>()
+  const [waiting, wait] = useState(false)
+  const [error, fail] = useState('')
+  const options = [
+    { n: 0, label: tr('Keep all chats') },
+    { n: 365, label: tr('Keep one year') },
+    { n: 90, label: tr('Keep 90 days') },
   ]
-  const pending =
-    !!summary &&
-    summary.revision === board.revision &&
-    board.now <= summary.cutoff + Number(days) * 86400000 + 300000
-  const prepare = async () => {
-    const result = await send({ op: 'storage', days: Number(days) })
-    show(result?.storage)
-  }
-  const apply = async () => {
-    if (!pending) return
-    await send({ op: 'storage', days: Number(days), apply: summary }, tr('Chat settings saved'))
+  const locked = busy || waiting || status === 'offline'
+  const outdated = sample && !reviewIsCurrent(sample, board.revision, now, days)
+  const summary = outdated ? undefined : sample
+  const total = ruleTotals(g).threads
+  async function read(n: number) {
+    if (locked) return
     show(undefined)
+    fail('')
+    pick(n)
+    wait(true)
+    try {
+      const reply = await send({ op: 'storage', days: n })
+      if (reply?.storage) show(reply.storage)
+      else fail(tr('Couldn’t count the chats. Try again.'))
+    } finally {
+      wait(false)
+    }
+  }
+  async function submit() {
+    if (locked || !summary) return
+    wait(true)
+    fail('')
+    try {
+      const result = await send({ op: 'storage', days, apply: summary }, tr('Chat settings saved'))
+      show(undefined)
+      if (!result) fail(tr('Check the latest settings before trying again.'))
+    } finally {
+      wait(false)
+    }
   }
   return (
-    <details>
-      <summary>
-        {tr('Chat retention')} · {options.find((o) => o[0] === String(current))?.[1]}
-      </summary>
-      <div className="stack retention-settings">
-        <Select
-          label={tr('Chat retention')}
-          value={days}
-          onChange={(x) => {
-            setDays(x)
-            show(undefined)
-          }}
-          options={options}
-        />
-        <small>
-          {days === '0'
-            ? tr('Keeps all remaining chats. Deleted chats cannot be restored.')
-            : tr(
-                'Removes entire chats for confirmed matches after this period without a new message. Checked now and daily when someone posts. Scores and draw records stay.',
-              )}
-        </small>
-        {pending ? (
-          <div className="stack hint warn">
-            <b>
-              {cloud
-                ? phrase('Chats marked for deletion · {0}', summary.count)
-                : phrase(
-                    'Chats marked for deletion · {0} ({1})',
-                    summary.count,
-                    fileSize(summary.bytes),
-                  )}
-            </b>
-            {days !== '0' && <span>{tr('This permanently deletes the chats for everyone.')}</span>}
-            <button
-              className={days === '0' ? 'btn primary' : 'btn danger'}
-              onClick={apply}
-              disabled={busy}
-            >
-              {tr('Confirm chat settings')}
-            </button>
-            <button className="btn soft" disabled={busy} onClick={() => show(undefined)}>
-              {tr('Cancel')}
-            </button>
-          </div>
-        ) : (
-          Number(days) !== current && (
-            <>
-              {summary && <small>{tr('Review the chat settings again.')}</small>}
-              <button className="btn soft" onClick={prepare} disabled={busy}>
-                {tr('Review changes')}
-              </button>
-            </>
-          )
-        )}
-      </div>
-    </details>
-  )
-}
-function Storage() {
-  const { board, g } = useClub()
-  const cost = !cloud && board.space
-  if (!cost) return null
-  const parts = [
-    [tr('Matches'), cost.gameBytes],
-    [tr('Draw records'), cost.receiptBytes],
-    [tr('Match chat'), cost.chatBytes],
-    [tr('Photos'), cost.photoBytes],
-    [tr('Squad style'), cost.styleBytes ?? 0],
-  ] as const
-  const total = archiveSize(cost)
-  const budget = board.archiveBudget
-  const near = budget && total >= budget * 0.8
-  return (
-    <section className="card stack archive-storage">
-      <div className="card-head">
-        <h2>
-          <Database /> {tr('Squad storage')}
-        </h2>
-        <strong>{fileSize(total)}</strong>
-      </div>
-      {budget && (
-        <div className={near ? 'hint warn budget-warn' : 'side-by'}>
-          <b>{phrase('{0}% of {1} allocated', Math.floor((100 * total) / budget), fileSize(budget))}</b>
-          {near ? (
-            <span>
-              {phrase(
-                '{0} Ask the host for more room. Scores and reviews can still be saved while the database has space.',
-                total >= budget * 0.9
-                  ? tr('Photo, chat and import space is limited.')
-                  : tr('Getting close to the space reserved for matches.'),
-              )}
+    <section className="setting-series review-chats">
+      <SettingTitle label={tr('How long do you keep chat?')}>
+        {tr('Choosing one doesn’t delete anything. You’ll see exactly what goes first.')}
+      </SettingTitle>
+      <div className="settings-box" role="group" aria-label={tr('Chat retention')}>
+        {options.map(({ n, label }) => (
+          <button
+            key={n}
+            className="setting-line"
+            type="button"
+            onClick={() => read(n)}
+            disabled={locked}
+            aria-pressed={n === days}
+          >
+            <Clock className="setting-arrow" />
+            <span className="setting-name">
+              <b>{label}</b>
             </span>
-          ) : (
-            <small>{tr('10% reserved for matches')}</small>
+            {n === days && <Check aria-hidden />}
+          </button>
+        ))}
+      </div>
+      <p>
+        {days
+          ? tr(
+              'Removes entire chats for confirmed matches after this period without a new message. Checked now and daily when someone posts. Scores and draw records stay.',
+            )
+          : tr('Keeps all remaining chats. Deleted chats cannot be restored.')}
+      </p>
+      {waiting && <p role="status">{tr('Checking…')}</p>}
+      {error && <p role="alert">{error}</p>}
+      {outdated && (
+        <p className="rules-warning" role="alert">
+          {tr('Somebody’s posted since we counted. Take another look before you decide.')}
+        </p>
+      )}
+      {summary && (
+        <div className="settings-box review-amount" role="status">
+          <b>
+            {summary.count
+              ? tr('{0} chats go. {1} stay.', summary.count, Math.max(0, total - summary.count))
+              : tr('Nothing goes today.')}
+          </b>
+          {summary.count > 0 && <small>{tr('This can’t be undone.')}</small>}
+          {!cloud && summary.count > 0 && (
+            <small>{tr('Space freed: {0}', fileSize(summary.bytes))}</small>
           )}
         </div>
       )}
-      <div className="size-chart" aria-hidden="true">
-        {parts.map(([label, n], i) => (
-          <i key={label} data-part={i} style={{ width: (100 * n) / (total || 1) + '%' }} />
-        ))}
-      </div>
-      <dl>
-        {parts.map(([label, n], i) => (
-          <div key={label}>
-            <dt>
-              <i data-part={i} />
-              {label}
-            </dt>
-            <dd>{fileSize(n)}</dd>
-          </div>
-        ))}
-      </dl>
-      <small>
-        {tr(
-          'Sizes show saved data across every season. Your host’s database also stores account details and indexes. A CSV or backup leaves storage unchanged.',
+      <SettingsFoot>
+        {summary ? (
+          <button
+            type="button"
+            className={'btn ' + (summary.count ? 'negative' : 'primary')}
+            disabled={locked || (!summary.count && days === (g.retainDays ?? 0))}
+            onClick={submit}
+          >
+            {summary.count ? tr('Delete {0} chats', summary.count) : tr('Save')}
+          </button>
+        ) : (
+          <button type="button" className="btn soft" onClick={() => read(days)} disabled={locked}>
+            {tr('Count the chats')}
+          </button>
         )}
-      </small>
-      {g.settings.chat && <Retention key={g.id + '-' + g.retainDays} />}
-      <details>
-        <summary>{tr('How can I make more room?')}</summary>
-        <p>
-          {tr(
-            'Ask your host to increase storage first. Players can remove their own photos. Turning off chat or photos in Squad settings permanently clears that content for everyone. Results and draw records stay put.',
-          )}
-        </p>
-      </details>
+      </SettingsFoot>
     </section>
   )
 }
+export function Storage() {
+  const { board, g, go } = useClub()
+  const cost = !cloud && board.space
+  if (!cost) return null
+  const total = archiveSize(cost),
+    budget = board.archiveBudget
+  const fill = budget ? total / budget : 0
+  const part = [
+    [tr('Matches'), cost.gameBytes, CalendarRange],
+    [tr('Draw records'), cost.receiptBytes, FileCheck2],
+    [tr('Match chat'), cost.chatBytes, MessageSquare],
+    [tr('Photos'), cost.photoBytes, Image],
+    [tr('Squad style'), cost.styleBytes ?? 0, Palette],
+  ] as const
+  return (
+    <section className="setting-series archive-storage">
+      <SettingTitle
+        label={
+          fill >= 0.9
+            ? tr('Nearly out of room.')
+            : fill >= 0.8
+              ? tr('Getting full.')
+              : budget
+                ? tr('Plenty of room.')
+                : tr('Storage')
+        }
+      >
+        {fill >= 0.9
+          ? tr(
+              'New photos, chat, old results and style changes are on hold. Matches and scores still save.',
+            )
+          : fill >= 0.8
+            ? tr('At 90% new photos and chat stop. Matches and scores keep going.')
+            : budget
+              ? tr('Nothing to do here.')
+              : tr('No limit set by your host')}
+      </SettingTitle>
+      <section className="settings-box storage-card">
+        <div className="capacity-caption">
+          <HardDrive aria-hidden />
+          <b>{budget ? tr('{0} of {1}', fileSize(total), fileSize(budget)) : fileSize(total)}</b>
+          {!!budget && <strong>{Math.floor(fill * 100)}%</strong>}
+        </div>
+        {!!budget && (
+          <>
+            <div
+              className="storage-dial"
+              data-warning={fill >= 0.8}
+              role="meter"
+              aria-label={tr('Squad storage')}
+              aria-valuenow={Math.min(100, Math.floor(fill * 100))}
+              aria-valuetext={tr('{0} of {1}', fileSize(total), fileSize(budget))}
+            >
+              <i style={{ width: Math.min(100, fill * 100) + '%' }} />
+            </div>
+            <small>{tr('The last 10% is kept for matches and scores')}</small>
+          </>
+        )}
+      </section>
+      {g.settings.chat && fill >= 0.8 && (
+        <button type="button" className="btn primary" onClick={() => go('admin/storage/retention')}>
+          {tr('Clear out old chat')}
+        </button>
+      )}
+      <SettingsBlock
+        group={{
+          items: part.map(([label, n, Icon]) => ({ label, key: label, Icon, value: fileSize(n) })),
+        }}
+      />
+      {g.settings.chat && fill < 0.8 && (
+        <SettingsBlock
+          group={{
+            items: [
+              {
+                key: 'retention',
+                label: tr('How long you keep chat'),
+                Icon: Clock,
+                to: 'admin/storage/retention',
+                value: g.retainDays ? tr('{0} days', g.retainDays) : tr('All of it'),
+              },
+            ],
+          }}
+        />
+      )}
+      <p>{tr('Saving a spreadsheet or removing somebody doesn’t free up space.')}</p>
+      <p>
+        {tr(
+          'Ask your host to increase storage first. Players can remove their own photos. Turning off chat or photos in Squad settings permanently clears that content for everyone. Results and draw records stay put.',
+        )}
+      </p>
+    </section>
+  )
+}
+export function YourServer() {
+  const { board, busy, status, send } = useClub()
+  if (cloud) return null
+  return (
+    <section className="setting-series">
+      <SettingTitle label={tr('Your server')}>
+        {tr('Your squad lives here, so backups and updates are down to whoever runs it.')}
+      </SettingTitle>
+      <HostRelease />
+      {board.usageSharing !== undefined && (
+        <>
+          <h2>{tr('Helping us out')}</h2>
+          <div className="settings-box">
+            <ShareUsage
+              enabled={board.usageSharing}
+              disabled={busy || status === 'offline'}
+              change={(enabled) => void send({ op: 'reporting', enabled }, tr('Usage preference saved'))}
+            />
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+
+export function DeleteClub() {
+  const { go, decide, busy, status, send, g, games, now } = useClub()
+  const [check, type] = useState('')
+  const [error, fail] = useState(false)
+  const valid = check === g.name && check.length > 0 && status !== 'offline' && !busy
+  const count = active(g).length,
+    nights = g.games.filter((m) => !m.cancelled).length
+  const cup = currentCup(g, now)
+  async function remove() {
+    if (!valid) return
+    if (
+      !(await decide(
+        tr('Delete the squad'),
+        tr('{0} matches and {1} profiles go now and can’t be brought back.', nights, count),
+        true,
+        tr('Keep the squad'),
+      ))
+    )
+      return
+    fail(!(await send({ op: 'delete', confirm: check })))
+  }
+  return (
+    <section className="setting-series account-deletion">
+      <SettingTitle label={tr('Delete {0}', g.name)} />
+      <SettingsBlock
+        group={{
+          items: [
+            count > 1 && {
+              key: 'pass',
+              label: tr('Just want to stop running it?'),
+              note: tr('Hand it over and everyone keeps playing'),
+              Icon: Crown,
+              to: 'admin/handover',
+            },
+            !!games.length && {
+              key: 'download',
+              Icon: Download,
+              label: tr('Save the results first'),
+              note: tr('A spreadsheet. It can’t bring the squad back.'),
+              tap: () => download(exportCSV(g, games), 'confirmed-results.csv', 'text/csv'),
+            },
+          ],
+        }}
+      />
+      <SettingsBlock
+        group={{
+          title: tr('What goes'),
+          items: [
+            { key: 'nights', Icon: Trash2, label: tr('All {0} matches, results and draws', nights) },
+            { key: 'chat', Icon: MessageSquare, label: tr('Every chat, photo and phrase') },
+            {
+              key: 'table',
+              Icon: CalendarRange,
+              label: tr('The table, badges and past Cups.'),
+              note: cup && tr('{0} ends here.', cup.title),
+            },
+            { key: 'all', Icon: BellRing, label: tr('Everyone’s way in'), value: count },
+          ],
+        }}
+      />
+      <SettingsBlock
+        group={{
+          title: tr('What stays'),
+          items: [
+            { key: 'people', Icon: Check, label: tr('Everyone’s profile in other squads') },
+            { key: 'saved', Icon: FileSpreadsheet, label: tr('Any spreadsheet you’ve already saved') },
+          ],
+        }}
+      />
+      {cloud && (
+        <p>{tr('This doesn’t cancel anybody’s pass. Each person does that where they bought it.')}</p>
+      )}
+      <label>
+        {tr('Type “{0}” to confirm', g.name)}
+        <input
+          value={check}
+          onChange={(e) => {
+            type(e.target.value)
+            fail(false)
+          }}
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+        />
+      </label>
+      {error && (
+        <p role="alert">{tr('The squad hasn’t been deleted. Check your signal and try again.')}</p>
+      )}
+      <SettingsFoot>
+        <button type="button" className="btn negative" disabled={!valid} onClick={remove}>
+          {tr('Delete the squad')}
+        </button>
+        <button type="button" className="btn soft" disabled={busy} onClick={() => go('admin')}>
+          {tr('Keep the squad')}
+        </button>
+      </SettingsFoot>
+    </section>
+  )
+}
+
 export function Decade() {
   const { demo, g, go } = useClub()
   if (!demo) return null
@@ -189,116 +385,6 @@ export function Decade() {
       <button className="btn soft" onClick={() => (added ? go('matches/results') : demo('decade'))}>
         {added ? tr('Browse by year') : tr('Add ten years of results')}
       </button>
-    </section>
-  )
-}
-
-export function Hosting() {
-  const { decide, board, g, busy, send, demo } = useClub()
-  const [check, type] = useState('')
-  return (
-    <section aria-labelledby="hosting-title" className="stack">
-      <h2 id="hosting-title">
-        <Server aria-hidden="true" />
-        {tr('Hosting')}
-      </h2>
-      {demo ? (
-        <Decade />
-      ) : (
-        <div className="split">
-          <div className="stack">
-            {cloud ? (
-              g.settings.chat && (
-                <section className="card stack">
-                  <Retention key={g.id + '-' + g.retainDays} />
-                </section>
-              )
-            ) : (
-              <Storage />
-            )}
-            {!cloud && board.usageSharing !== undefined && (
-              <section className="card stack">
-                <ShareUsage
-                  enabled={board.usageSharing}
-                  disabled={busy}
-                  change={(enabled) => {
-                    void send({ op: 'reporting', enabled }, tr('Usage preference saved'))
-                  }}
-                />
-              </section>
-            )}
-          </div>
-          <div className="stack">
-            {!cloud && <HostRelease />}
-            {cloud && (
-              <section className="card stack">
-                <h2>Padel Riot Cloud</h2>
-                <p>
-                  <CloudTerms />
-                </p>
-                <a className="btn soft" href="/about.html" onClick={() => stepView('price')}>
-                  {tr('About Cloud')}
-                </a>
-              </section>
-            )}
-            <section className="card stack">
-              <h2>
-                <KeyRound />
-                {tr('Recovery')}
-              </h2>
-              <p>
-                {tr(
-                  'Keep your organiser recovery link in a password manager. You can replace a lost link here.',
-                )}
-              </p>
-              <button
-                className="btn soft"
-                onClick={async () => {
-                  if (
-                    await decide(
-                      tr('Replace recovery link'),
-                      tr('Replace the old recovery link? This cannot be undone.'),
-                    )
-                  )
-                    void send({ op: 'issue', kind: 'recovery' })
-                }}
-              >
-                {tr('New recovery link')}
-              </button>
-            </section>
-            <details className="card danger-zone">
-              <summary>{tr('Delete squad')}</summary>
-              <div className="stack">
-                <p>
-                  {tr(
-                    'This permanently removes the squad and all its live results, messages, device sessions and photos. Save any results you need first.',
-                  )}
-                </p>
-                <label>
-                  {phrase('Type “{0}” to confirm', g.name)}
-                  <input value={check} autoComplete="off" onChange={(e) => type(e.target.value)} />
-                </label>
-                <button
-                  className="btn negative"
-                  disabled={busy || check !== g.name}
-                  onClick={async () => {
-                    if (
-                      await decide(
-                        tr('Delete this squad'),
-                        tr('Permanently delete {0} for everyone?', g.name),
-                        true,
-                      )
-                    )
-                      void send({ op: 'delete', confirm: check })
-                  }}
-                >
-                  {tr('Delete this squad')}
-                </button>
-              </div>
-            </details>
-          </div>
-        </div>
-      )}
     </section>
   )
 }

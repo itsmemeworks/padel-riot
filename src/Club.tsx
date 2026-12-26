@@ -88,6 +88,7 @@ import { Welcome } from './Welcome'
 import { pruneDrafts } from './scoreDraft'
 import { Account, Alerts } from './Controls'
 import { Squad } from './Squad'
+import { Safety, Report } from './Safety'
 import { Organiser } from './Organiser'
 import { Filling, HouseRules, WayBack } from './StayIn'
 import { InviteGate } from './InviteGate'
@@ -260,9 +261,9 @@ function Inbox() {
                 : n.title === 'Availability check'
                   ? 'matches'
                   : n.title === 'Join request' && admin
-                    ? 'admin'
+                    ? 'requests'
                     : n.title === 'Admin handover'
-                      ? 'settings'
+                      ? 'admin/handover'
                       : null
             const contents = (
               <>
@@ -388,6 +389,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (m) return <Match key={m.id + (sub === 'pick' ? '-pick' : '')} m={m} tab={sub} />
       break
     case 'chat':
+      if (m && sub === 'report') return <Report key={path} id="" m={m} post={path.split('/')[3] || ''} />
       if (m) return <Match key={m.id} m={m} tab="chat" review={sub} />
       break
     case 'receipts':
@@ -444,6 +446,9 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (!id && active(g).length < 3 && !g.cups?.length) return <FirstCup />
       return <Cups id={id} panel={sub} />
     case 'squad':
+      if (id === 'safety') return <Safety key={sub} id={sub} />
+      if (id === 'report') return <Report key={path} id={sub} photo={path.split('/')[3] === 'photo'} />
+      if (id === 'report-organiser') return <Report key={path} id={g.owner} />
       if (id === 'rotation')
         return (
           <>
@@ -460,9 +465,9 @@ function Content({ archive }: { archive: ArchiveSearch }) {
     case 'style':
       if (admin) return <SquadStyle />
       break
+    case 'organiser':
     case 'admin':
-      if (admin) return <Organiser />
-      break
+      return <Organiser />
     case 'invite':
       if (admin) return <InviteGate />
       break
@@ -509,25 +514,29 @@ function ClubPage() {
     <>
       <Activity
         key={
-          primary.split('/')[0] === 'style'
-            ? 'studio'
-            : ['account', 'settings'].includes(primary.split('/')[0])
-              ? 'account'
-              : primary === 'rotation'
-                ? ''
-                : primary === 'matches/rotation'
-                  ? 'matches'
-                  : primary.startsWith('squad/')
-                    ? 'squad'
-                    : primary.startsWith('matches/results')
-                      ? 'matches/results'
-                      : primary.split('/')[0] === 'wrapped'
-                        ? 'wrapped'
-                        : primary.split('/')[0] === 'achievements'
-                          ? 'achievements'
-                          : primary.split('/')[0] === 'stats'
-                            ? 'stats'
-                            : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
+          ['admin/setup', 'admin/zone', 'organiser/setup', 'organiser/zone'].includes(primary)
+            ? 'admin/setup'
+            : primary.startsWith('admin/members')
+              ? 'admin/members'
+              : primary.split('/')[0] === 'style'
+                ? 'studio'
+                : ['account', 'settings'].includes(primary.split('/')[0])
+                  ? 'account'
+                  : primary === 'rotation'
+                    ? ''
+                    : primary === 'matches/rotation'
+                      ? 'matches'
+                      : primary.startsWith('squad/')
+                        ? 'squad'
+                        : primary.startsWith('matches/results')
+                          ? 'matches/results'
+                          : primary.split('/')[0] === 'wrapped'
+                            ? 'wrapped'
+                            : primary.split('/')[0] === 'achievements'
+                              ? 'achievements'
+                              : primary.split('/')[0] === 'stats'
+                                ? 'stats'
+                                : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
         }
         mode={keepSource ? 'hidden' : 'visible'}
       >
@@ -696,21 +705,29 @@ export default function Club(props: ClubProps) {
   const back = () => {
     const [, cup, page] = path.split('/')
     const fresh =
-      (section === 'settings' || section === 'account') && cup
-        ? ['photo', 'phrases'].includes(cup)
-          ? 'account/profile'
-          : cup === 'device-add'
-            ? 'account/devices'
-            : 'account'
-        : section === 'squad' && cup
-          ? 'squad'
-          : section === 'wrapped' && cup
-            ? 'wrapped'
-            : section === 'cups' && cup && page
-              ? 'cups/' + cup
-              : section === 'achievements' && cup && page
-                ? 'achievements/' + cup
-                : ''
+      (section === 'admin' || section === 'organiser') && cup
+        ? page && ['members', 'reconnect', 'handover', 'remove'].includes(cup)
+          ? 'admin/members'
+          : cup === 'zone'
+            ? 'admin/setup'
+            : cup === 'storage' && page
+              ? 'admin/storage'
+              : 'admin'
+        : (section === 'settings' || section === 'account') && cup
+          ? ['photo', 'phrases'].includes(cup)
+            ? 'account/profile'
+            : cup === 'device-add'
+              ? 'account/devices'
+              : 'account'
+          : section === 'squad' && cup
+            ? 'squad'
+            : section === 'wrapped' && cup
+              ? 'wrapped'
+              : section === 'cups' && cup && page
+                ? 'cups/' + cup
+                : section === 'achievements' && cup && page
+                  ? 'achievements/' + cup
+                  : ''
     go(trail.current.at(-1)?.path ?? fresh)
   }
   const toast = (s: string, bad = false) => {
@@ -1110,16 +1127,16 @@ export default function Club(props: ClubProps) {
               !!section &&
               !['admin', 'inbox', 'invite', 'requests', 'first'].includes(section)
             ) && (
-              <button className="hint pending" onClick={() => go('admin')}>
+              <button className="hint pending" onClick={() => go('requests')}>
                 <MailPlus />
                 {phrase('{0} waiting to join · Review requests', board.pending.length)}
               </button>
             )}
-            {board.handover?.to === me && (
+            {board.handover?.to === me && path !== 'admin/handover' && (
               <div className="hint">
                 {tr('You’ve been offered the organiser role.')}
-                <button className="btn primary compact" onClick={() => send({ op: 'accept' })}>
-                  {tr('Accept')}
+                <button className="btn primary compact" onClick={() => go('admin/handover')}>
+                  {tr('View offer')}
                 </button>
               </div>
             )}

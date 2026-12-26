@@ -573,7 +573,9 @@ function Live({ id, path }: { id: string; path: string }) {
         ? 'wrapped'
         : path.startsWith('player/')
           ? board?.detail
-          : /^(?:match|chat|receipts|edit)\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
+          : /^(?:match|chat|receipts|edit|admin\/reports|organiser\/reports)\/([a-f0-9-]{36})(?:\/|$)/.exec(
+              path,
+            )?.[1]
   const profile = /^player\/([a-f0-9-]{36})(?:\/|$)/.exec(path)?.[1]
   const currentProfile = useRef(profile)
   currentProfile.current = profile

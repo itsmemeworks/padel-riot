@@ -12,7 +12,6 @@ import { NightCourt } from './NightCourt'
 import { NightSheet } from './NightSheet'
 import { avatarTint } from './design'
 import { cardForm, squadPhoto, teammates, type Picture } from './squad-picture'
-import { MemberSafety } from './Safety'
 import './squad.css'
 
 function bars(r: Stats) {
@@ -145,7 +144,6 @@ function Card({
   const blocked = player(g, me)?.blocked?.includes(id)
   const r = photo.rows.get(id)!
   const { best, good, hard, withMe, againstMe } = useMemo(() => teammates(photo, p, me), [photo, p, me])
-  const [safety, manage] = useState(false)
   const why = !r.total
     ? tr('No matches yet. Unbeaten.')
     : photo.first === id && r.total >= 5
@@ -264,14 +262,9 @@ function Card({
           {tr('Edit your card')}
         </button>
       ) : (
-        <button type="button" className="club-more" onClick={() => manage(true)}>
+        <button type="button" className="club-more" onClick={() => go('squad/safety/' + p.id)}>
           {tr('Block or report {0}', a)}
         </button>
-      )}
-      {safety && (
-        <NightSheet kind="club-safety" close={() => manage(false)} title={tr('Block or report {0}', a)}>
-          <MemberSafety person={p} opened />
-        </NightSheet>
       )}
     </article>
   )

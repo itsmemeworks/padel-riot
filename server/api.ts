@@ -1135,6 +1135,10 @@ async function update(
             !(a.action.type === 'score' && a.action.slots && a.revision < row.rev) &&
             !(
               a.action.type === 'prefs' &&
+              // A count on a destructive confirmation belongs to exactly one
+              // snapshot. Keep the busy-chat exception for ordinary edits.
+              !(g.settings.chat && !a.action.settings.chat) &&
+              !(g.settings.photos && !a.action.settings.photos) &&
               a.revision < row.rev &&
               a.revision >= (s.settingsRev ?? row.rev)
             ) &&

@@ -1,3 +1,4 @@
+import { operations } from '../shared/run-club.js'
 import { lostMatch } from '../shared/excuses.js'
 import { playerRGB } from '../shared/avatars.js'
 import { catchUp, finishStats } from '../shared/finish.js'
@@ -408,6 +409,7 @@ export function view(
     reconnectUntil:
       rich && g.owner === me && g.id !== 'sample' ? (board.reconnectUntil ?? {}) : undefined,
     historyOpen: g.owner === me ? g.settings.history : undefined,
+    operations: rich && g.owner === me ? operations(g, now, pending) : undefined,
     host: board.host,
     space: board.space,
     archiveBudget: board.archiveBudget,

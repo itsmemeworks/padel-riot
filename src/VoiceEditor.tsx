@@ -13,7 +13,7 @@ import {
   type SquadKit,
 } from '../shared/identity.js'
 import { useClub } from './context'
-import { locale, tr } from './language'
+import { language, locale, tr } from './language'
 import { adjustClip, audition, changeEnd, cut, recording, waveform, type Selection } from './recording'
 import { enableSound, playClip, stopClip } from './sound'
 import { SettingsFoot, SettingTitle } from './SettingList'
@@ -41,7 +41,8 @@ function CueButtons({ clip, edit }: { clip: Clip; edit: (clip: Clip) => void }) 
   return (
     <>
       <label>
-        {tr('Call it')}
+        {/* Here “Call it” names a clip. The website uses it to predict a winner. */}
+        {language() === 'en' ? 'Call it' : tr('Name it')}
         <input
           maxLength={26}
           value={clip.label}

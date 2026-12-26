@@ -102,15 +102,7 @@ function PersonalFooter({ p, on }: { p: Player; on?: 'safety' | 'photo' }) {
         </button>
       ) : (
         !p.retired && (
-          <div
-            className="night-panel"
-            ref={(node) => {
-              if (on === 'safety' && node) {
-                const details = node.querySelector('details')
-                if (details) details.open = true
-              }
-            }}
-          >
+          <div className="night-panel">
             <MemberSafety person={p} />
           </div>
         )
@@ -195,7 +187,12 @@ function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
       run: () => go('account/profile'),
     })
   else if (!p.retired) {
-    opts.push({ key: 'safety', title: tr('Block or report'), icon: Shield, run: () => open('safety') })
+    opts.push({
+      key: 'safety',
+      title: tr('Block or report'),
+      icon: Shield,
+      run: () => go('squad/safety/' + id),
+    })
     if (admin && !demo && !p.chosePhoto && !p.photo && g.settings.photos)
       opts.push({ key: 'photo', title: tr('Starter photo'), icon: ImagePlus, run: () => open('photo') })
   }

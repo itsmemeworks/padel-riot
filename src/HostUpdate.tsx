@@ -106,15 +106,23 @@ import { upstream } from '../shared/source.js'
 import { version, type Update } from '../shared/release.js'
 import { phrase } from './language'
 export function HostRelease() {
-  const { board, send, busy } = useClub()
+  const { board, send, busy, status } = useClub()
+  const [failed, fail] = useState(false)
   const [update, show] = useState<Update>()
   const [checking, set] = useState(false)
   const host = board.host
   if (!host) return null
   const check = async () => {
+    if (busy || checking || status === 'offline') return
     set(true)
+    fail(false)
+    show(undefined)
     try {
-      show((await send({ op: 'checkRelease' }))?.update)
+      const next = (await send({ op: 'checkRelease' }))?.update
+      show(next)
+      fail(!next)
+    } catch {
+      fail(true)
     } finally {
       set(false)
     }
@@ -140,9 +148,10 @@ export function HostRelease() {
       {host.version !== version && (
         <p className="hint">{tr('Refresh to load the installed version.')}</p>
       )}
-      <button className="btn soft" disabled={checking || busy} onClick={check}>
-        {checking ? tr('Checking…') : tr('Check for updates')}
+      <button className="btn soft" disabled={checking || busy || status === 'offline'} onClick={check}>
+        {checking ? tr('Checking…') : failed ? tr('Try again') : tr('Check for updates')}
       </button>
+      {failed && <p role="alert">{tr('Check your signal and try again.')}</p>}
       <small>{tr('Only this check contacts GitHub from your server. No squad details are sent.')}</small>
       {update && (
         <div className="stack release-result" role="status">
