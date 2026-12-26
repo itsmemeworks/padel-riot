@@ -240,6 +240,7 @@ export function StatProof({
       names={names}
       N={(on) => {
         style.toggle(on)
+        if (!on) F(false)
         N(on)
       }}
       extra={names && <CardCaption style={style} />}
