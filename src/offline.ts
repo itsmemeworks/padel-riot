@@ -10,7 +10,6 @@ export function fixtures({ group, now }: Board) {
   return {
     id: group.id,
     squad: group.name,
-    palette: group.style?.palette,
     updated: now,
     games: games.slice(0, 4).map((m) => ({
       day: m.day,

@@ -80,11 +80,7 @@ export function OfflineSchedule({
     new Date(first.day + 'T12:00:00Z').toLocaleDateString(locale(), { timeZone: 'UTC', weekday: 'long' })
   return (
     <div data-theme={dark ? 'night' : 'day'}>
-      <main
-        className={'app offline-schedule' + (dark ? '' : ' day')}
-        data-moment="work"
-        data-squad-mark={saved?.palette}
-      >
+      <main className={'app offline-schedule' + (dark ? '' : ' day')} data-moment="work">
         <div className="offline-wrap">
           <header>
             <Flag aria-hidden />

@@ -5074,5 +5074,6 @@
   "Who isn’t ready is private": "No se muestra a quién le falta el pase",
   "Nothing to pay here.": "Aquí no hay que pagar nada.",
   "{0} runs on its own server, so there’s no pass and no price. Scores, stats and everything else just work.": "{0} usa su propio servidor. No hay pases ni cuotas. Los resultados, las estadísticas y todo lo demás funcionan igual.",
-  "Back to your account": "Volver a tu cuenta"
+  "Back to your account": "Volver a tu cuenta",
+  "This player isn’t in the squad any more.": "Esta persona ya no está en el grupo."
 }
