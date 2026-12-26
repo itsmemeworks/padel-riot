@@ -7,11 +7,11 @@ import {
   useContext,
   useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   type CSSProperties,
   type ReactNode,
 } from 'react'
+import { useCourtArrival } from './CourtMotion'
 import { Session } from './context'
 import { Avatar } from './ui'
 import {
@@ -90,8 +90,8 @@ export function NightCourt({
   children,
 }: Options) {
   const app = useContext(Session)
-  const ref = useRef<HTMLDivElement>(null)
   const [space, setSpace] = useState({ width: 0, font: 'sans-serif', zoom: 1 })
+  const ref = useCourtArrival(motion && !app?.quiet, space.width)
   useLayoutEffect(() => {
     const box = ref.current!
     let active = true

@@ -96,11 +96,11 @@
   white-space: nowrap;
   font-weight: 800;
 }
-.court-scene.arrivals .court-aim {
-  animation: coin-arrival 0.9s var(--when) both;
+.court-scene.arrivals .court-spot:not(.vacant) .court-aim {
+  animation: coin-arrival var(--pr-time-coin) var(--when) both;
 }
 .court-scene.arrivals .court-spot::before {
-  animation: coin-shadow 0.9s var(--when) both;
+  animation: coin-shadow var(--pr-time-coin) var(--when) both;
 }
 .court-key,
 .court-key span {
@@ -220,4 +220,49 @@
   border: 1px dashed currentColor;
   background: var(--pr-c-night);
   color: var(--pr-c-chalk);
+}
+
+.match-splash {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .court-to-season {
+    transform-origin: top left;
+    animation: court-to-season var(--pr-time-settle) var(--pr-ease-settle);
+  }
+  .court-scene.arrivals .court-slide {
+    animation: court-slide var(--pr-time-settle) var(--pr-ease-settle);
+  }
+  .app.day:not(.reduced) > .match-splash.spreading {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+  }
+  .match-splash::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--pr-sky);
+    animation: match-splash var(--pr-time-splash) var(--pr-ease-settle);
+  }
+}
+@keyframes court-slide {
+  from {
+    translate: var(--travel-x) var(--travel-y);
+  }
+}
+@keyframes court-to-season {
+  from {
+    transform: translate(var(--travel-x), var(--travel-y)) scale(var(--travel-scale));
+  }
+}
+@keyframes match-splash {
+  from {
+    clip-path: circle(0px at var(--origin-x) var(--origin-y));
+  }
+  to {
+    clip-path: circle(150% at var(--origin-x) var(--origin-y));
+  }
 }

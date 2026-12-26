@@ -1,3 +1,4 @@
+import { MatchSplash, usePlayerEntry } from './CourtMotion'
 import { useWidth } from './useWidth'
 import { Mates, LocalNight } from './PlayAlong'
 import { readSlate, writeSlate } from './pencil'
@@ -543,6 +544,7 @@ export default function Club(props: ClubProps) {
     const remember = (event: Event) => {
       const button =
         event.target instanceof Element ? event.target.closest('button,a,[role=button]') : null
+      takeCoin(button)
       if (button instanceof HTMLElement && button.closest('main')) triggers.current.set(path, button)
     }
     document.addEventListener('click', remember, true)
@@ -622,6 +624,7 @@ export default function Club(props: ClubProps) {
       window.removeEventListener('scroll', observe)
     }
   }, [path, g.id])
+  const takeCoin = usePlayerEntry(path, preferences.quiet)
   // Activity keeps the previous screen mounted, so ignore hidden headings.
   const locale = language()
   useLayoutEffect(() => {
@@ -1016,25 +1019,28 @@ export default function Club(props: ClubProps) {
         </div>
       </Session.Provider>
     )
+  const moment =
+    props.demo && section === 'look'
+      ? 'draw'
+      : (!path || section === 'first') && !ctx.games.some((n) => n.slots.includes(me))
+        ? firstNight(board).moment
+        : path === 'achievements' && !ctx.games.some((q) => q.slots.includes(me))
+          ? 'draw'
+          : (section === 'requests' || section === 'invite') && admin
+            ? 'five'
+            : stageFor(g, path, me, now)
   return (
     <Session.Provider value={ctx}>
       <div
-        data-moment={
-          props.demo && section === 'look'
-            ? 'draw'
-            : (!path || section === 'first') && !ctx.games.some((n) => n.slots.includes(me))
-              ? firstNight(board).moment
-              : path === 'achievements' && !ctx.games.some((q) => q.slots.includes(me))
-                ? 'draw'
-                : (section === 'requests' || section === 'invite') && admin
-                  ? 'five'
-                  : stageFor(g, path, me, now)
-        }
+        data-moment={moment}
         data-section={section || 'home'}
         data-stale={status === 'offline' || undefined}
         data-squad-mark={g.style?.palette}
         className={'app club ' + (dark ? '' : 'day ') + (preferences.quiet ? 'reduced' : '')}
       >
+        {(!path || section === 'match') && !dark && (
+          <MatchSplash key={tabKey + '/' + path} moment={moment} quiet={preferences.quiet} />
+        )}
         {question}
         <div inert={!!flying}>
           <header className="club-header">
