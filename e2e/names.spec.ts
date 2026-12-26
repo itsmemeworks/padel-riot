@@ -202,3 +202,34 @@ test('house rules keep an unfinished draft and protect everyone’s photos', asy
   const saved = await (await page.context().request.get(origin() + '/api/riot?group=' + id)).json()
   expect(saved.board.group.settings).toMatchObject({ photos: true, venue: 'Four Walls', capacity: 6 })
 })
+
+test('the portrait tablet keeps the court above the three names with space for large labels', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 820, height: 1090 })
+  await page.goto('/#create')
+  const title = page.getByLabel('Squad name')
+  const { full, court } = form(page)
+  const art = page.locator('.door-court')
+  await expect(art).toBeVisible()
+  await expect(art.locator('.inscription')).toHaveClass(/corner/)
+  await expect(art.locator('.court-disc .avatar')).toHaveText('?')
+  await title.fill('T'.repeat(42))
+  await full.fill('M'.repeat(22))
+  await court.fill('Rocket')
+  await expect.poll(async () => (await art.boundingBox())!.width).toBeGreaterThan(640)
+  const top = (await title.boundingBox())!.y
+  expect(top).toBeGreaterThan((await art.boundingBox())!.y)
+  for (const field of [full, court]) {
+    expect(Math.abs((await field.boundingBox())!.y - top)).toBeLessThan(8)
+  }
+  await fits(page)
+  await page.evaluate(() => (document.documentElement.style.fontSize = '200%'))
+  await fits(page)
+  for (const field of [title, full, court]) {
+    expect((await field.boundingBox())!.width).toBeGreaterThan(205)
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await fits(page)
+  expect((await art.boundingBox())!.x).toBeGreaterThan((await title.boundingBox())!.x)
+})

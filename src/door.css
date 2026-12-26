@@ -303,6 +303,10 @@
 .door-court .court-wrap {
   pointer-events: none;
 }
+.door-court[data-new-player] .court-disc .avatar:not(:has(img)) {
+  background: var(--pr-c-chalk) !important;
+  color: var(--pr-c-night) !important;
+}
 .door-court .court-spot .court-disc {
   border-color: var(--pr-c-chalk);
 }
@@ -389,5 +393,50 @@
   .app.door .door-page {
     --scene-size: min(5.25rem, 109.2px);
     --shout-size: min(6.625rem, 137.8px);
+  }
+}
+
+/* Give the first court the whole portrait tablet. The three labels share
+   one line at standard text size and become separate rows as type grows. */
+@media (min-width: 700px) and (max-width: 1079px) and (orientation: portrait) {
+  .app.paint-club .door-page {
+    --scene-size: min(5.6rem, 12.6vw, 117px);
+  }
+  .paint-club .door-page .night-title {
+    max-width: none;
+  }
+  .paint-club .night-lead {
+    font-size: 1.3125rem;
+    max-width: 36.25rem;
+  }
+  .paint-club .door-flow {
+    display: flex;
+    align-items: stretch;
+    padding-bottom: var(--pr-space-3);
+  }
+  .paint-club .door-court {
+    align-self: stretch;
+    flex: 1 0 auto;
+    display: grid;
+    align-items: center;
+    margin-inline: calc(var(--gutter) * -0.5);
+  }
+  .paint-club .door-form {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+  .paint-club .door-form > .door-field {
+    align-self: start;
+  }
+  .paint-club .door-form > :not(.door-field, .names-block) {
+    grid-column: 1 / -1;
+  }
+  .paint-club .door-dock {
+    margin-top: auto;
+    position: sticky;
+    bottom: 0;
+    background: var(--pr-sky);
+  }
+  .paint-club .door-flow:focus-within .door-dock {
+    position: static;
   }
 }

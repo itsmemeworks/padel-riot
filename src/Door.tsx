@@ -7,6 +7,7 @@ import { tr, LanguagePicker, playerCount, locale } from './language'
 import { ThemeSwitch, useTheme, useDark } from './Theme'
 import { useMode, stepView } from './Plan'
 import { NightCourt } from './NightCourt'
+import { useWidth } from './useWidth'
 import { Names, type NameFields } from './Names'
 import { type Player } from './display'
 import { type InvitePreview } from '../shared/protocol'
@@ -155,17 +156,22 @@ export function ClubCourt({
   const anonymous = Array.from({ length: 4 }, (_, i) =>
     photos[i] ? { id: 'photo-' + i, name: '', photo: photos[i] } : null,
   )
-  const spot = me ?? { id: 'new', name: tr('You') }
+  const corner = useWidth(700)
+  const spot = me ?? { id: 'new', name: '?' }
   return (
-    <div className={'door-court' + (join ? ' at-gate' : '') + (!squad.trim() ? ' faint' : '')}>
+    <div
+      data-new-player={me ? undefined : ''}
+      className={'door-court' + (join ? ' at-gate' : '') + (!squad.trim() ? ' faint' : '')}
+    >
       <div aria-hidden>
         <NightCourt
           moment={moment}
           layout={join ? 'gate' : 'wall'}
           night={dark}
-          scale={join ? 2.2 : 2.3}
+          camera={corner ? 'corner' : 'side'}
+          scale={(join ? 2.2 : 2.3) * (corner ? 0.82 : 1)}
           players={join ? [...anonymous, spot] : [spot, null, null, null]}
-          label={(p) => (p === spot ? p.courtName || p.name : '')}
+          label={(p) => (p === spot ? (me ? p.courtName || p.name : tr('You')) : '')}
           inscription={squad.trim() || tr('Your squad')}
         />
       </div>
@@ -220,7 +226,7 @@ export function StartForm({
   return (
     <Door
       moment="find"
-      kind={practice ? 'host-practice' : ''}
+      kind={practice ? 'paint-club host-practice' : 'paint-club'}
       top={
         <>
           <DoorTop
