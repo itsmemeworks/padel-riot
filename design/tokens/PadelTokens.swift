@@ -19,6 +19,8 @@ enum PadelColour {
     static let pink = Color(red: 1.0000, green: 0.6118, blue: 0.7961) // #ff9ccb
     static let violet = Color(red: 0.4157, green: 0.2314, blue: 0.9098) // #6a3be8
     static let green = Color(red: 0.1216, green: 0.6588, blue: 0.4392) // #1fa870
+    static let pairGreen = Color(red: 0.1373, green: 0.6510, blue: 0.4471) // #23a672
+    static let bookedAmber = Color(red: 1.0000, green: 0.6941, blue: 0.2392) // #ffb13d
     static let mint = Color(red: 0.3333, green: 0.8863, blue: 0.6392) // #55e2a3
     static let red = Color(red: 0.7255, green: 0.1255, blue: 0.2275) // #b9203a
     static let nightRaised = Color(red: 0.1059, green: 0.1412, blue: 0.3725) // #1b245f
@@ -113,6 +115,8 @@ enum PadelMotion {
     static let enter: Double = 0.5
     static let splash: Double = 0.65
     static let beat: Double = 0.77
+    static let coin: Double = 0.9
+    static let story: Double = 4.5
     static let spring = Animation.spring(response: 0.35, dampingFraction: 0.6)
     static let settleCurve = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: enter)
     static let gravityCurve = Animation.timingCurve(0.5, 0, 0.9, 0.6, duration: enter)

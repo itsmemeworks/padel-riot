@@ -1,4 +1,4 @@
-import { COLOUR } from '../../tokens/source.mjs'
+import { COLOUR, TIME } from '../../tokens/source.mjs'
 /* Stats, pairs, rivals, records, predictions, players, badges and Wrapped.
    Every figure on these screens is counted from the same 96 fictional matches, so any person, pair, date or period can be picked and it still adds up. */
 import {
@@ -6109,7 +6109,7 @@ function recap(scope: Scope, at: string, t: (s: string, ...v: any[]) => string):
   add(
     pr?.r.w && {
       id: 'pair',
-      bg: '#23a672',
+      bg: COLOUR.pairGreen,
       big: String(pr.r.w),
       h: t('wins as a pair.'),
       sub: me
@@ -6215,7 +6215,7 @@ function recap(scope: Scope, at: string, t: (s: string, ...v: any[]) => string):
   const hrs = gs.length * 1.5
   add({
     id: 'hours',
-    bg: '#ffb13d',
+    bg: COLOUR.bookedAmber,
     big: Number.isInteger(hrs) ? N(hrs) : Math.floor(hrs) + '½',
     h: t('hours booked.'),
     sub:
@@ -6360,7 +6360,7 @@ function Story({
     f = fs[i],
     end = i === fs.length - 1,
     held = stop || touch,
-    LEN = 4500,
+    LEN = TIME.story,
     left = useRef(LEN),
     was = useRef(''),
     on1 = useRef(start),
@@ -6774,11 +6774,11 @@ const EXCUSES: [Name, string, number, string][] = [
     '#d8ff3e',
     '#ff9ccb',
     '#6a3be8',
-    '#ffb13d',
+    COLOUR.bookedAmber,
     '#2148f5',
     '#0c1240',
     '#cabaff',
-    '#23a672',
+    COLOUR.pairGreen,
     '#ff6798',
     '#72d6ff',
   ]
@@ -7342,7 +7342,7 @@ function Poster({
         <H>{kind === 'excuses' ? t('Best excuses of 2026') : (frame?.h ?? t('That was 2026.'))}</H>
         <div style={{ marginTop: 14 * k, display: 'grid', gap: 13 * k }}>
           {kind === 'excuses'
-            ? EXCUSES.map(([w, x]) => (
+            ? EXCUSES.map(([w, , points]) => (
                 <span
                   key={w}
                   style={{
@@ -7353,7 +7353,7 @@ function Poster({
                   }}
                 >
                   <F w={w} s={44} />
-                  {t('“{0}”', t(x))}
+                  {points} {t('reactions')}
                 </span>
               ))
             : recap('club', '2026', t)
@@ -7931,7 +7931,7 @@ export default {
       render: (p) => <Share {...p} kind="wrapped" />,
       why: 'Share the whole year or one frame of it, starting from the frame you were looking at.',
       build: {
-        all: 'Poster of the frame in its own colour, or a list of the year. Same names and faces switches as every other poster. Excuses have a separate poster because they come from match chat.',
+        all: 'Poster of the frame in its own colour, or a list of the year. Same names and faces switches as every other poster. Excuses have a separate poster showing reaction totals only. The quotes stay in the squad.',
         web: 'Wrapped.tsx with StatCard.tsx.',
       },
       motion: ['Sheet'],

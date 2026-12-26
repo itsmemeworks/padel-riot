@@ -1872,7 +1872,7 @@ Share the whole year or one frame of it, starting from the frame you were lookin
 
 States: [All of it](https://itsmemeworks.github.io/padel-riot/design/#s/wrapped%2Fshare?state=all), [One fact](https://itsmemeworks.github.io/padel-riot/design/#s/wrapped%2Fshare?state=one), [Names and faces off](https://itsmemeworks.github.io/padel-riot/design/#s/wrapped%2Fshare?state=private).
 
-**Everywhere.** Poster of the frame in its own colour, or a list of the year. Same names and faces switches as every other poster. Excuses have a separate poster because they come from match chat.
+**Everywhere.** Poster of the frame in its own colour, or a list of the year. Same names and faces switches as every other poster. Excuses have a separate poster showing reaction totals only. The quotes stay in the squad.
 
 **Web.** Wrapped.tsx with StatCard.tsx.
 
