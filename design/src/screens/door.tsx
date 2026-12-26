@@ -6368,7 +6368,7 @@ const screens: Screen[] = [
     render: (p) => <InstallHost key={p.is} is={p.is} />,
     why: 'Two ways to do it, three steps each. You can practise the whole thing first.',
     build: {
-      web: 'Hosting.tsx, HostUpdate.tsx and the installer page. The code is made in the browser, shown on press, and never sent anywhere. Warn before leaving if it hasn’t been saved. The website has its own page for this, at padelriot.app/#install: Cloud first, then four coached steps from GitHub or on Cloudflare. It lives in src/website/setup.',
+      web: 'Hosting.tsx, HostUpdate.tsx and the installer page. The code is made in the browser, shown on press, and never sent anywhere. Warn before leaving if it hasn’t been saved. The website has its own page for this, at padelriot.app/#install: Cloud first, then your own server and Cloudflare side by side, four coached steps each. No court: that belongs to the squads we host. It lives in src/website/setup.',
     },
     before: ev('web-phone light 03-installer', 'web-desktop light 03-installer'),
   },

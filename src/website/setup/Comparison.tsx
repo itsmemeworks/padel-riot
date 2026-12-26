@@ -21,13 +21,18 @@ export function Comparison() {
   const id = useId()
   return (
     <section className="su-compare" aria-labelledby={id}>
-      <h2 id={id}>{tr('What’s the difference?')}</h2>
+      <div>
+        <h2 id={id}>{tr('What’s the difference?')}</h2>
+        <a className="rw-btn" href="#hosting">
+          {tr('Let us run it')}
+        </a>
+      </div>
       <table aria-labelledby={id}>
         <thead>
           <tr>
             <td />
             <th scope="col">{tr('With us')}</th>
-            <th scope="col">{tr('On your own server')}</th>
+            <th scope="col">{tr('Run it yourself')}</th>
           </tr>
         </thead>
         <tbody>
@@ -40,9 +45,6 @@ export function Comparison() {
           ))}
         </tbody>
       </table>
-      <a className="rw-btn" href="#hosting">
-        {tr('Let us run it')}
-      </a>
     </section>
   )
 }

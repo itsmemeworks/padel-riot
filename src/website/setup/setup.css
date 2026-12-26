@@ -1,44 +1,37 @@
-/* Running it yourself: two ways, four steps, and a court that fills up. */
+/* Running it yourself: your own server or Cloudflare, four steps each. The court
+   belongs to the version we run, so there isn't one here. */
 .su {
+  --gap: clamp(16px, 2vw, 32px);
   min-height: 100svh;
 }
+/* The same turf grain the court's background has, without loading a court. */
 .su .rw-stage {
-  background: var(--sky);
+  background: var(--sky)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence baseFrequency='.55' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .07 0 0 0 0 .25 .9 0 0 0 -.32'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E");
 }
 .su main {
   display: grid;
-  grid-template-columns: minmax(0, min(600px, 48vw)) minmax(0, 1fr);
-  grid-template-areas:
-    'intro court'
-    'work court';
-  grid-template-rows: auto 1fr;
-  column-gap: 3vw;
+  gap: 28px;
+  max-width: calc(1360px + 2 * var(--edge));
+  margin-inline: auto;
   padding: 118px var(--edge) 48px;
 }
 .su-intro {
-  grid-area: intro;
   display: grid;
-  gap: 16px;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 16px var(--gap);
+  margin-bottom: 22px;
 }
 .su-intro .rw-title {
+  max-width: none;
   font-size: clamp(48px, min(6vw, 10vh), 92px);
 }
-.su-intro > p {
+.su-intro p {
   max-width: 30em;
+  margin-top: 14px;
   font-size: 20px;
   text-wrap: pretty;
-}
-/* The gap the court stands in. */
-.su-court {
-  grid-area: court;
-  position: sticky;
-  top: 96px;
-  height: calc(100svh - 120px);
-  margin-right: calc(var(--edge) * -0.6);
-}
-.su-work {
-  grid-area: work;
-  padding-top: 12px;
 }
 /* ---------- the header */
 .su .rw-bar {
@@ -58,7 +51,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  margin-top: 4px;
   padding: 17px 22px 18px;
   border-radius: 24px;
   background: var(--lime);
@@ -79,14 +71,49 @@
   transform: scale(0.97);
 }
 
-/* ---------- which way */
+/* ---------- side by side */
 .su-ways {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 18px 0 8px;
+  grid-template-rows: auto auto;
+  gap: 14px var(--gap);
 }
-.su-ways a {
+/* The names share a row, so both sets of steps start level in any language. */
+.su-way {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  align-content: start;
+  min-width: 0;
+}
+.su-way > div {
+  min-width: 0;
+}
+.su-name {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.su-name > svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.su .su-name h2 {
+  font-size: clamp(28px, 2.7vw, 40px);
+}
+.su-name p {
+  margin-top: 4px;
+  font-size: 17px;
+}
+
+/* ---------- one at a time, on a phone */
+.su-switch {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.su-switch a {
   display: flex;
   gap: 12px;
   padding: 15px 16px 16px;
@@ -99,26 +126,26 @@
     color 0.25s,
     transform 0.3s var(--spring);
 }
-.su-ways svg {
+.su-switch svg {
   flex: none;
   width: 24px;
   height: 24px;
 }
-.su-ways b {
+.su-switch b {
   display: block;
   margin-bottom: 3px;
   font-size: 18px;
   font-weight: 800;
   line-height: 1.2;
 }
-.su-ways a[aria-current] {
+.su-switch a[aria-current] {
   background: var(--night);
   color: var(--chalk);
 }
-.su-ways a[aria-current] :is(b, svg) {
+.su-switch a[aria-current] :is(b, svg) {
   color: var(--lime);
 }
-.su-ways a:active {
+.su-switch a:active {
   transform: scale(0.97);
 }
 
@@ -139,7 +166,7 @@
   background: var(--night);
   color: var(--chalk);
 }
-.su .su-steps h2 {
+.su .su-steps h3 {
   font: inherit;
   text-transform: none;
 }
@@ -166,7 +193,6 @@
   line-height: 1.25;
 }
 .su-seat {
-  position: relative;
   flex: none;
   display: grid;
   place-items: center;
@@ -177,26 +203,16 @@
   color: var(--chalk);
   font: 400 22px/1 var(--title);
 }
-[data-open] .su-seat {
+.su-steps > :is([data-open], [data-done]) .su-seat {
   background: var(--lime);
   color: var(--night);
-}
-.su-seat .rw-face {
-  animation: su-seat 0.45s var(--spring);
 }
 .su-seat svg {
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  box-sizing: content-box;
-  padding: 3px;
-  border-radius: 50%;
-  background: var(--lime);
-  color: var(--night);
+  animation: su-seat 0.45s var(--spring);
 }
 @keyframes su-seat {
   from {
-    transform: translateY(-26px) scale(0.5);
+    transform: scale(0.2) rotate(-40deg);
   }
 }
 .su-body {
@@ -356,23 +372,33 @@
 }
 
 /* ---------- the small print */
-.su-extras {
+.su-notes {
   display: grid;
-  gap: 4px;
+  gap: 10px;
+  padding: 16px 4px 0;
   font-size: 16px;
   line-height: 1.45;
 }
-.su-extras > :not(.su-after) {
-  margin-inline: 4px;
+.su-guides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
 }
-.su-extras > p {
-  margin-block: 18px 8px;
+.su-extras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 14px var(--gap);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.su-extras > p > span {
+  display: inline-block;
 }
 /* The step that never ends. */
 .su-after {
   display: flex;
   gap: 14px;
-  margin-top: 8px;
   padding: 16px 18px 16px 22px;
   border: 2px dashed rgb(12 18 64 / 45%);
   border-radius: 24px;
@@ -386,7 +412,7 @@
   font-size: 19px;
   font-weight: 800;
 }
-.su-extras summary {
+.su-notes summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -395,36 +421,41 @@
   list-style: none;
   cursor: pointer;
 }
-.su-extras summary::-webkit-details-marker {
+.su-notes summary::-webkit-details-marker {
   display: none;
 }
-.su-extras summary::after {
+.su-notes summary::after {
   content: '+';
-  font: 400 26px/1 var(--title);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
 }
-.su-extras details[open] summary::after {
+.su-notes details[open] summary::after {
   content: '–';
 }
-.su-extras details {
+.su-notes details {
   border-top: 2px solid rgb(12 18 64 / 22%);
 }
-.su-extras details p {
+.su-notes details p {
   padding-bottom: 14px;
-}
-.su-extras details .rw-link + .rw-link {
-  margin-left: 14px;
 }
 /* ---------- with us, or on your own */
 .su-compare {
   display: grid;
-  gap: 14px;
-  margin-top: 30px;
-  padding: 22px;
+  grid-template-columns: 1fr 2.4fr;
+  gap: 14px var(--gap);
+  padding: 30px;
   border-radius: 28px;
   background: var(--chalk);
 }
+.su-compare > div {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 18px;
+}
 .su .su-compare h2 {
-  font-size: 32px;
+  font-size: clamp(32px, 3.2vw, 46px);
 }
 .su-compare table {
   width: 100%;
@@ -437,7 +468,6 @@
 }
 .su-compare :is(th, td) {
   padding: 11px 12px;
-  hyphens: auto;
   overflow-wrap: break-word;
   vertical-align: top;
 }
@@ -471,21 +501,50 @@
     display: block;
     padding-top: 92px;
   }
-  .su-court {
-    position: static;
-    height: clamp(170px, 26svh, 330px);
-    margin: 6px 0 4px;
+  .su main > * + * {
+    margin-top: 22px;
   }
-  .su[data-flat] .su-court {
-    display: none;
+  .su :is(.su-intro, .su-extras, .su-compare) {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .su-intro > p {
+  .su-intro p {
+    margin-top: 10px;
     font-size: 17px;
     line-height: 1.4;
   }
-  .su-work {
-    max-width: 640px;
-    padding-top: 8px;
+  .su-switch {
+    display: grid;
+  }
+  .su main > .su-ways {
+    display: block;
+    margin-top: 8px;
+  }
+  .su-way {
+    display: block;
+  }
+  .su-way:not([data-shown]) {
+    display: none;
+  }
+  /* The switch has just said it. Still there for anyone listening. */
+  .su-name {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .su-intro {
+    margin-bottom: 0;
+  }
+  .su-compare {
+    padding: 22px;
+  }
+  .su-compare > div {
+    display: contents;
+  }
+  .su-compare .rw-btn {
+    order: 1;
+    justify-self: start;
   }
 }
 @media (max-width: 600px) {
@@ -503,14 +562,15 @@
   }
   .su-compare :is(th, td) {
     padding: 9px 8px;
+    hyphens: auto;
   }
-  .su-ways a {
+  .su-switch a {
     flex-direction: column;
     gap: 8px;
     padding: 13px 14px 14px;
     font-size: 15px;
   }
-  .su-ways b {
+  .su-switch b {
     font-size: 17px;
   }
   .su-body {
@@ -544,7 +604,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .su :is(.su-seat .rw-face, .su-body) {
+  .su :is(.su-seat svg, .su-body) {
     animation: none;
   }
 }

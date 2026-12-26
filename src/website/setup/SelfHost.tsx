@@ -9,18 +9,20 @@ import { GitHubMark } from '../../GitHubMark'
 import { LanguagePicker, phrase, tr } from '../../language'
 import { SetupDemo } from '../../Setup'
 import { SetupCode } from '../../SetupCode'
-import { Choice, Face } from '../kit'
+import { Choice } from '../kit'
 import { terms } from '../launch'
-import { useStage } from '../world/current'
+import { SKIES } from '../scenes'
 import { commands, hostFrom, PORT } from './commands'
-import { ARRIVALS, useSetupCourt, type Way } from './court'
 import { Comparison } from './Comparison'
 import '../website.css'
 
 const HOME = { github: '#install', cloudflare: '#install/cloudflare' } as const
-const STEPS = ARRIVALS.length
+type Way = keyof typeof HOME
+const WAYS = ['github', 'cloudflare'] as const satisfies readonly Way[]
+const STEPS = 4
 type Progress = { open: number; done: readonly boolean[] }
-const start: Progress = { open: 0, done: ARRIVALS.map(() => false) }
+const start: Progress = { open: 0, done: Array<boolean>(STEPS).fill(false) }
+const finished = (progress: Progress) => progress.done.every(Boolean)
 
 export function SelfHost({ route }: { route: string }) {
   // Both live here so that a practice run gives them back untouched.
@@ -28,7 +30,7 @@ export function SelfHost({ route }: { route: string }) {
   const [progress, setProgress] = useState<Record<Way, Progress>>({ cloudflare: start, github: start })
   const [address, setAddress] = useState<Address>({ who: 'mates', typed: '' })
   const [saved, setSaved] = useState(false)
-  const last = useRef<Way>('cloudflare')
+  const last = useRef<Way>('github')
   const practice = route === 'install/practice'
   const way: Way = practice ? last.current : route === 'install/cloudflare' ? 'cloudflare' : 'github'
   useEffect(() => {
@@ -38,7 +40,7 @@ export function SelfHost({ route }: { route: string }) {
     window.scrollTo(0, 0)
   }, [practice])
   // Cloudflare is waiting for a code that nobody has copied yet.
-  const risky = !saved && progress.cloudflare.done.some(Boolean) && !progress.cloudflare.done[STEPS - 1]
+  const risky = !saved && progress.cloudflare.done.some(Boolean) && !finished(progress.cloudflare)
   useEffect(() => {
     if (!risky) return
     const stay = (event: BeforeUnloadEvent) => event.preventDefault()
@@ -49,78 +51,75 @@ export function SelfHost({ route }: { route: string }) {
   return (
     <Page
       way={way}
-      progress={progress[way]}
-      update={(next) => setProgress((all) => ({ ...all, [way]: next }))}
-      steps={(next) =>
-        way === 'cloudflare'
-          ? cloudflareSteps({ code, saved: () => setSaved(true), next })
-          : githubSteps({ address, setAddress, next })
-      }
+      live={WAYS.some((w) => finished(progress[w]))}
+      column={(own, celebrate) => (
+        <Column
+          key={own}
+          way={own}
+          shown={own === way}
+          progress={progress[own]}
+          update={(next) => setProgress((all) => ({ ...all, [own]: next }))}
+          celebrate={celebrate}
+          steps={(next) => {
+            // With both ways on screen, the practice run has to come back to this one.
+            const practise = <Practise from={() => (last.current = own)} />
+            return own === 'cloudflare'
+              ? cloudflareSteps({ code, saved: () => setSaved(true), next, practise })
+              : githubSteps({ address, setAddress, next, practise })
+          }}
+        />
+      )}
     />
   )
 }
 
-/** `gist` says what a step takes before it's opened, so nobody starts blind. */
-type Step = { title: string; gist: string; body: ReactNode }
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const about = (way: Way) =>
+  way === 'github'
+    ? { mark: <GitHubMark />, title: tr('On your own server'), gist: tr('From GitHub, in a terminal.') }
+    : {
+        mark: <Cloud size={24} aria-hidden="true" />,
+        title: tr('On Cloudflare'),
+        gist: tr('Quicker, if you have an account.'),
+      }
 
+/** Both ways side by side. A phone has room for one, so it gets a switch. */
 function Page({
   way,
-  progress: { open, done },
-  update,
-  steps,
+  live,
+  column,
 }: {
   way: Way
-  progress: Progress
-  update: (next: Progress) => void
-  steps: (next: ReactNode) => Step[]
+  live: boolean
+  column: (way: Way, celebrate: () => void) => ReactNode
 }) {
-  const court = useStage()
-  const host = useRef<HTMLDivElement>(null)
-  const slot = useRef<HTMLDivElement>(null)
-  const list = useRef<HTMLOListElement>(null)
-  const end = useRef<HTMLHeadingElement>(null)
-  const id = useId()
+  const title = useRef<HTMLHeadingElement>(null)
   const [scrolled, setScrolled] = useState(false)
-  const all = done.every(Boolean)
-  useSetupCourt(host, slot, way, done)
   useEffect(() => {
     const look = () => setScrolled(scrollY > 12)
     look()
     addEventListener('scroll', look, { passive: true })
     return () => removeEventListener('scroll', look)
   }, [])
-  function finish() {
-    const now = done.map((d, i) => d || i === open)
-    const next = now.indexOf(false)
-    update({ open: next, done: now })
-    // Once the next step has opened, or the celebration has taken its place.
-    requestAnimationFrame(() => {
-      const target =
-        next < 0 ? end.current : list.current?.querySelectorAll<HTMLElement>('.su-head')[next]
-      target?.focus({ preventScroll: true })
-      const calm = court.still ? 'instant' : 'smooth'
-      if (next < 0) scrollTo({ top: 0, behavior: calm })
-      else target?.scrollIntoView({ block: 'nearest', behavior: calm })
-    })
+  // The toolbars on a phone, and the page past both of its ends.
+  useEffect(() => {
+    const theme = document.querySelector('meta[name=theme-color]')
+    const before = theme?.getAttribute('content')
+    document.documentElement.style.backgroundColor = SKIES.lilac
+    theme?.setAttribute('content', SKIES.lilac)
+    return () => {
+      document.documentElement.style.backgroundColor = ''
+      if (before) theme?.setAttribute('content', before)
+    }
+  }, [])
+  function celebrate() {
+    title.current?.focus({ preventScroll: true })
+    scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' })
   }
-  const next = (
-    <button type="button" className="rw-btn su-next" onClick={finish}>
-      <Check size={20} strokeWidth={3} aria-hidden="true" />
-      {open === STEPS - 1 ? tr('It’s up and running') : tr('Done. Next step')}
-    </button>
-  )
   return (
-    <div className="rw su" data-flat={!court.live || undefined}>
-      <div
-        className="rw-stage"
-        ref={host}
-        aria-hidden="true"
-        data-sky={way === 'github' ? 'lilac' : 'orange'}
-      />
-      <header
-        className={'rw-header' + (scrolled ? ' rw-solid' : '')}
-        data-sky={way === 'github' ? 'lilac' : 'orange'}
-      >
+    <div className="rw su" data-sky="lilac">
+      <div className="rw-stage" aria-hidden="true" />
+      <header className={'rw-header' + (scrolled ? ' rw-solid' : '')} data-sky="lilac">
         <div className="rw-bar">
           <a className="rw-brand" href="#top" aria-label={tr('Padel Riot home')}>
             <img src={sitePrefix + '/wordmark-line-on-light.svg'} alt="" />
@@ -135,157 +134,207 @@ function Page({
       </header>
       <main>
         <div className="su-intro">
-          <h1 className="rw-title" ref={end} tabIndex={-1}>
-            {(all ? tr('That’s four. Game on!') : tr('Run it yourself'))
-              .split(/(?<=[.!])\s+/)
-              .map((line) => (
-                <span key={line}>{line} </span>
-              ))}
-          </h1>
-          {all ? (
-            <p>{tr('Your club is live. Send the invite and get a match in.')}</p>
-          ) : (
-            <>
-              <p>
-                {tr(
-                  'Same app, free for good. It’s four steps for one of you, then it’s yours to look after.',
-                )}
-              </p>
-              <a className="su-cloud" href="#hosting">
-                <span>
-                  <b>{tr('Rather just play? We’ll run it for you.')}</b> {terms.short()}
-                </span>
-                <ArrowRight size={24} aria-hidden="true" />
-              </a>
-            </>
+          <div>
+            <h1 className="rw-title" ref={title} tabIndex={-1}>
+              {live ? tr('It’s up and running') : tr('Run it yourself')}
+            </h1>
+            <p>
+              {live
+                ? tr('Your club is live. Send the invite and get a match in.')
+                : tr(
+                    'Same app, free for good. It’s four steps for one of you, then it’s yours to look after.',
+                  )}
+            </p>
+          </div>
+          {!live && (
+            <a className="su-cloud" href="#hosting">
+              <span>
+                <b>{tr('Rather just play? We’ll run it for you.')}</b> {terms.short()}
+              </span>
+              <ArrowRight size={24} aria-hidden="true" />
+            </a>
           )}
         </div>
-        <div className="su-court" ref={slot} aria-hidden="true" />
-        <div className="su-work">
-          <nav className="su-ways" aria-label={tr('Where will it live?')}>
-            <a href={HOME.github} aria-current={way === 'github' ? 'page' : undefined}>
-              <GitHubMark />
-              <span>
-                <b>{tr('From GitHub')}</b> {tr('On your own server, in a terminal.')}
-              </span>
-            </a>
-            <a href={HOME.cloudflare} aria-current={way === 'cloudflare' ? 'page' : undefined}>
-              <Cloud size={24} aria-hidden="true" />
-              <span>
-                <b>{tr('On Cloudflare')}</b> {tr('Quicker, if you have an account.')}
-              </span>
-            </a>
-          </nav>
-          <ol className="su-steps" ref={list} key={way}>
-            {steps(next).map(({ title, gist, body }, i) => (
-              <li key={i} data-open={open === i || undefined} data-done={done[i] || undefined}>
-                <h2>
-                  <button
-                    type="button"
-                    className="su-head"
-                    aria-expanded={open === i}
-                    aria-controls={open === i ? id + i : undefined}
-                    onClick={() => update({ open: open === i ? -1 : i, done })}
-                  >
-                    {done[i] ? (
-                      <span className="su-seat">
-                        <Face name={ARRIVALS[i]} />
-                        <Check size={14} strokeWidth={4} aria-hidden="true" />
-                      </span>
-                    ) : (
-                      <span className="su-seat">{i + 1}</span>
-                    )}
-                    <span>
-                      {title}
-                      {done[i] ? (
-                        <span className="sr"> {tr('Finished')}</span>
-                      ) : (
-                        open !== i && <small>{gist}</small>
-                      )}
-                    </span>
-                  </button>
-                </h2>
-                {open === i && (
-                  <div className="su-body" id={id + i}>
-                    {body}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ol>
-          <Extras way={way} />
-          <Comparison />
-        </div>
+        <nav className="su-switch" aria-label={tr('Where will it live?')}>
+          {WAYS.map((w) => {
+            const { mark, title, gist } = about(w)
+            return (
+              <a key={w} href={HOME[w]} aria-current={w === way ? 'page' : undefined}>
+                {mark}
+                <span>
+                  <b>{title}</b> {gist}
+                </span>
+              </a>
+            )
+          })}
+        </nav>
+        <div className="su-ways">{WAYS.map((w) => column(w, celebrate))}</div>
+        <Afterwards />
+        <Comparison />
       </main>
     </div>
   )
 }
 
-function Extras({ way }: { way: Way }) {
-  const docs = upstream + '/blob/main/docs/'
+/** `gist` says what a step takes before it's opened, so nobody starts blind. */
+type Step = { title: string; gist: string; body: ReactNode }
+
+function Column({
+  way,
+  shown,
+  progress: { open, done },
+  update,
+  celebrate,
+  steps,
+}: {
+  way: Way
+  shown: boolean
+  progress: Progress
+  update: (next: Progress) => void
+  celebrate: () => void
+  steps: (next: ReactNode) => Step[]
+}) {
+  const list = useRef<HTMLOListElement>(null)
+  const id = useId()
+  const { mark, title, gist } = about(way)
+  function finish() {
+    const now = done.map((d, i) => d || i === open)
+    const next = now.indexOf(false)
+    update({ open: next, done: now })
+    // Once the next step has opened, or the headline has changed.
+    requestAnimationFrame(() => {
+      if (next < 0) return celebrate()
+      const target = list.current?.querySelectorAll<HTMLElement>('.su-head')[next]
+      target?.focus({ preventScroll: true })
+      target?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' })
+    })
+  }
+  const next = (
+    <button type="button" className="rw-btn su-next" onClick={finish}>
+      <Check size={20} strokeWidth={3} aria-hidden="true" />
+      {open === STEPS - 1 ? tr('It’s up and running') : tr('Done. Next step')}
+    </button>
+  )
+  return (
+    <section className="su-way" data-way={way} data-shown={shown || undefined} aria-labelledby={id}>
+      <header className="su-name">
+        {mark}
+        <div>
+          <h2 id={id}>{title}</h2>
+          <p>{gist}</p>
+        </div>
+      </header>
+      <div>
+        <ol className="su-steps" ref={list}>
+          {steps(next).map(({ title, gist, body }, i) => (
+            <li key={i} data-open={open === i || undefined} data-done={done[i] || undefined}>
+              <h3>
+                <button
+                  type="button"
+                  className="su-head"
+                  aria-expanded={open === i}
+                  aria-controls={open === i ? id + i : undefined}
+                  onClick={() => update({ open: open === i ? -1 : i, done })}
+                >
+                  <span className="su-seat">
+                    {done[i] ? <Check size={24} strokeWidth={3.5} aria-hidden="true" /> : i + 1}
+                  </span>
+                  <span>
+                    {title}
+                    {done[i] ? (
+                      <span className="sr"> {tr('Finished')}</span>
+                    ) : (
+                      open !== i && <small>{gist}</small>
+                    )}
+                  </span>
+                </button>
+              </h3>
+              {open === i && (
+                <div className="su-body" id={id + i}>
+                  {body}
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+        <Notes way={way} />
+      </div>
+    </section>
+  )
+}
+
+const docs = upstream + '/blob/main/docs/'
+const GUIDES = {
+  github: { full: 'self-hosting.md', backup: 'archives.md' },
+  cloudflare: { full: 'cloudflare.md', backup: 'cloudflare.md#back-up-your-squad' },
+} as const
+
+/** What only matters if you pick this one. */
+function Notes({ way }: { way: Way }) {
+  return (
+    <div className="su-notes">
+      <p className="su-guides">
+        <a className="rw-link" href={docs + GUIDES[way].full} target="_blank" rel="noreferrer">
+          {tr('Read the full guide')}
+        </a>
+        <a className="rw-link" href={docs + GUIDES[way].backup} target="_blank" rel="noreferrer">
+          {tr('Backup and upgrade guide')}
+        </a>
+      </p>
+      {way === 'cloudflare' && (
+        <>
+          <p>
+            {phrase(
+              'You can start on Cloudflare’s free plan. {0} apply.',
+              <a
+                className="rw-link"
+                href="https://developers.cloudflare.com/workers/platform/pricing/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {tr('Cloudflare usage limits')}
+              </a>,
+            )}
+          </p>
+          <details>
+            <summary>{tr('Prefer to skip the Git connection?')}</summary>
+            <p>
+              {phrase(
+                '{0} and unzip it. With Node.js 24 installed, open “Install on Cloudflare” on Mac or Windows. It creates its own code.',
+                <a className="rw-link" href={upstream + '/archive/refs/heads/main.zip'} rel="noreferrer">
+                  {tr('Download the desktop installer')}
+                </a>,
+              )}
+            </p>
+          </details>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** True wherever it lives. */
+function Afterwards() {
   return (
     <div className="su-extras">
       <div className="su-after">
         <Wrench size={22} aria-hidden="true" />
         <p>
           <b>{tr('From then on')}</b>{' '}
-          {tr('You install the updates, keep the backups and fix it if it breaks.')}{' '}
-          <a
-            className="rw-link"
-            href={docs + (way === 'cloudflare' ? 'cloudflare.md#back-up-your-squad' : 'archives.md')}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {tr('Backup and upgrade guide')}
-          </a>
+          {tr('You install the updates, keep the backups and fix it if it breaks.')}
         </p>
       </div>
       <p>
         {tr(
           'Anyone with the address can see the sign-in screen. Only players you approve see your matches.',
         )}{' '}
-        {way === 'cloudflare' &&
-          phrase(
-            'You can start on Cloudflare’s free plan. {0} apply.',
-            <a
-              className="rw-link"
-              href="https://developers.cloudflare.com/workers/platform/pricing/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {tr('Cloudflare usage limits')}
-            </a>,
-          )}
-      </p>
-      {way === 'cloudflare' && (
-        <details>
-          <summary>{tr('Prefer to skip the Git connection?')}</summary>
-          <p>
-            {phrase(
-              '{0} and unzip it. With Node.js 24 installed, open “Install on Cloudflare” on Mac or Windows. It creates its own code.',
-              <a className="rw-link" href={upstream + '/archive/refs/heads/main.zip'} rel="noreferrer">
-                {tr('Download the desktop installer')}
-              </a>,
-            )}
-          </p>
-        </details>
-      )}
-      <details>
-        <summary>{tr('Stuck?')}</summary>
-        <p>
-          <a
-            className="rw-link"
-            href={docs + (way === 'cloudflare' ? 'cloudflare.md#troubleshooting' : 'self-hosting.md')}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {tr('Read the full guide')}
-          </a>{' '}
+        <span>
+          <b>{tr('Stuck?')}</b>{' '}
           <a className="rw-link" href={upstream + '/discussions/5'} target="_blank" rel="noreferrer">
             {tr('Join the discussion')}
           </a>
-        </p>
-      </details>
+        </span>
+      </p>
     </div>
   )
 }
@@ -370,10 +419,12 @@ function cloudflareSteps({
   code,
   saved,
   next,
+  practise,
 }: {
   code: string
   saved: () => void
   next: ReactNode
+  practise: ReactNode
 }): Step[] {
   return [
     {
@@ -447,7 +498,7 @@ function cloudflareSteps({
             <FirstVisit />
           </ul>
           <div className="rw-row">
-            <Practise />
+            {practise}
             {next}
           </div>
         </>
@@ -464,8 +515,8 @@ const FirstVisit = () => (
     <li>{tr('Send the invite to the group chat, then let your mates in.')}</li>
   </>
 )
-const Practise = () => (
-  <a className="rw-btn soft" href="#install/practice">
+const Practise = ({ from }: { from: () => void }) => (
+  <a className="rw-btn soft" href="#install/practice" onClick={from}>
     <FlaskConical size={19} aria-hidden="true" /> {tr('Practise first')}
   </a>
 )
@@ -499,10 +550,12 @@ function githubSteps({
   address,
   setAddress,
   next,
+  practise,
 }: {
   address: Address
   setAddress: (next: Address) => void
   next: ReactNode
+  practise: ReactNode
 }): Step[] {
   const { who, typed } = address
   const host = hostFrom(typed)
@@ -627,7 +680,7 @@ function githubSteps({
             <FirstVisit />
           </ul>
           <div className="rw-row">
-            <Practise />
+            {practise}
             {next}
           </div>
         </>
