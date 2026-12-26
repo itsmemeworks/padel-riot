@@ -18,7 +18,7 @@ test('Court, match chat and details use real addresses. A draft belongs to its m
   await expect(field).toHaveValue('')
   await expect(page.locator('.my-post .bubble')).toContainText('I’ve got the balls')
   if (isMobile) await page.locator('.match-tabs').getByText('Details').click()
-  else await page.locator('.match-topbar button').last().click()
+  else await page.getByRole('button', { name: /^Details · / }).click()
   await expect(page).toHaveURL(/match\/next\/details/)
   await expect(page.locator('.match-details')).toBeVisible()
 })

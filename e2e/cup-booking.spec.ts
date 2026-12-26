@@ -31,6 +31,9 @@ test('a Cup organiser can move or release an unplayed booking without closing th
   await expect(time).toHaveValue('19:30')
   await page.goto('/#demo/match/next/details')
   await btn('Cancel Cup booking').click()
+  const prompt = page.getByRole('alertdialog', { name: 'Cancel Cup booking' })
+  await expect(prompt).toContainText('The Cup will need another match in its place.')
+  await expect(prompt.getByRole('button', { name: 'Keep the match' })).toBeFocused()
   await page
     .getByRole('alertdialog', { name: 'Cancel Cup booking' })
     .getByRole('button', { name: 'Cancel Cup booking', exact: true })

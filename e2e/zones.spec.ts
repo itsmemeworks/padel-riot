@@ -42,7 +42,14 @@ test('organiser and travelling player see one match on different days', async ({
     const [group, token] = (await clipboard(page)).split('#join/')[1].split('/')
     // Incoming requests must not shift the action under a pointer.
     const copy = button(page, 'Copy link')
-    const position = () => copy.evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY))
+    // Pressing scales the button about its centre. Its painted top can
+    // still be recovering when the response arrives. Compare the target
+    // after the press settles, without sleeping or allowing layout drift.
+    const position = () =>
+      copy.evaluate(async (el) => {
+        await Promise.allSettled(el.getAnimations().map((a) => a.finished))
+        return Math.round(el.getBoundingClientRect().top + scrollY)
+      })
     await expect(page.locator('.toast')).toHaveCount(0, { timeout: 8000 })
     const before = await position()
     const r = await partner.request.post(baseURL + '/api/riot', {

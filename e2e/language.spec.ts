@@ -103,7 +103,7 @@ test('a live build recognises Spanish, imports the share, and preserves unsaved 
     await expect(language).toHaveValue('en')
     await page.goto('/?lang=es#demo/chat/next')
     await expect(page.getByText('Qué generoso, Finn.', { exact: true })).toBeVisible()
-    const chat = page.locator('form input').first()
+    const chat = page.locator('form.compose').getByRole('textbox')
     await chat.fill('Home {0}')
     await language.selectOption('en')
     await expect(language).toHaveValue('en')

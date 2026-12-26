@@ -262,7 +262,7 @@
   background: var(--pr-c-sky-orange);
 }
 .app .room-thread .post .chat-author .person-link {
-  min-height: 0;
+  min-height: var(--target);
   padding: 0;
 }
 .app .room-thread .post .chat-author b {
@@ -286,13 +286,6 @@
 }
 .app .room-thread .post:not(.my-post) .read-by {
   justify-self: start;
-}
-.app .room-thread .post .read-by .avatar-stack .person-link {
-  min-height: var(--pr-space-6);
-  min-width: var(--pr-space-6);
-}
-.app .room-thread .post-tools button {
-  min-height: var(--pr-space-6);
 }
 .app .room-thread .post {
   row-gap: var(--pr-space-1);

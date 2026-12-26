@@ -338,7 +338,7 @@ test('running it yourself is coached step by step, on your own server or Cloudfl
   await next.click()
   await expect(code).toContainText('padel.example.com {')
   await own.getByRole('link', { name: 'Practise first' }).click()
-  await page.getByRole('link', { name: 'Exit', exact: true }).click()
+  await page.getByRole('link', { name: 'Back · Start a squad', exact: true }).click()
   await expect(page).toHaveURL(website + '#install')
   // The other way keeps its own place.
   if (oneAtATime) {
