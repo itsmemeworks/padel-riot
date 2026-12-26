@@ -5492,5 +5492,14 @@
   "Win one": "Win er één",
   "Win with fewer games than they got": "Win met minder games dan zij",
   "You’re still in {0}.": "Je taal is nog steeds {0}.",
-  "Try {0} again": "Opnieuw proberen met {0}"
+  "Try {0} again": "Opnieuw proberen met {0}",
+  "Check the change": "Wijziging controleren",
+  "Change something first": "Pas eerst de score aan",
+  "It’s already final. You can still correct it, and everyone will see that you did.": "De uitslag is definitief. Je kunt die nog aanpassen. Iedereen ziet dat jij dat hebt gedaan.",
+  "Was {0}": "Was {0}",
+  "Now {0}": "Nu {0}",
+  "Void it instead": "Uitslag laten vervallen",
+  "{0} and {1} lose three points each.": "{0} en {1} verliezen ieder drie punten.",
+  "{0} lose one point each.": "{0} verliezen ieder één punt.",
+  "{0}, change the score": "{0}, uitslag wijzigen"
 }

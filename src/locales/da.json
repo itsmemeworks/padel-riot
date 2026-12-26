@@ -5492,5 +5492,14 @@
   "Win one": "Vind én",
   "Win with fewer games than they got": "Vind med færre partier end dem",
   "You’re still in {0}.": "Dit sprog er stadig {0}.",
-  "Try {0} again": "Prøv {0} igen"
+  "Try {0} again": "Prøv {0} igen",
+  "Check the change": "Tjek ændringen",
+  "Change something first": "Ret noget først",
+  "It’s already final. You can still correct it, and everyone will see that you did.": "Resultatet er endeligt. Du kan stadig rette det, og alle kan se, at det var dig.",
+  "Was {0}": "Før {0}",
+  "Now {0}": "Nu {0}",
+  "Void it instead": "Annuller resultatet i stedet",
+  "{0} and {1} lose three points each.": "{0} og {1} mister tre point hver.",
+  "{0} lose one point each.": "{0} mister ét point hver.",
+  "{0}, change the score": "{0}, ret resultatet"
 }

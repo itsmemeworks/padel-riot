@@ -1,5 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChevronLeft, Ellipsis, Plus, Scale, Square, Timer, Trophy, Undo2, X } from 'lucide-react'
+import {
+  ChevronLeft,
+  Ellipsis,
+  Plus,
+  Scale,
+  Square,
+  Timer,
+  Trophy,
+  Trash2,
+  Undo2,
+  X,
+} from 'lucide-react'
 import { useClub } from './context'
 import { counts, name, names, player, scoreLine, type Score } from './display'
 import { draft, saveDraft } from './scoreDraft'
@@ -214,6 +225,7 @@ export function ScorePad({
   blocked,
   label,
   practice = false,
+  voidCup,
   otherOpen = false,
 }: {
   slots: string[]
@@ -228,6 +240,7 @@ export function ScorePad({
   blocked?: boolean
   label?: string
   practice?: boolean
+  voidCup?: () => void
   otherOpen?: boolean
 }) {
   const { g, busy, status } = useClub()
@@ -345,12 +358,27 @@ export function ScorePad({
           : tr('Send your version')
       : busy
         ? tr('Sending')
-        : (label ?? tr('Send it to the others'))
+        : voidCup
+          ? fixed
+            ? tr('Check the change')
+            : tr('Change something first')
+          : (label ?? tr('Send it to the others'))
   return (
-    <div className="set-live" data-dense={!!info || tie} aria-busy={busy}>
-      <h1 className="night-title" aria-live="polite" aria-atomic="true">
-        {question}
-      </h1>
+    <div className="set-live" data-dense={!!info || tie || !!voidCup} aria-busy={busy}>
+      {voidCup ? (
+        <div className="pad-final">
+          <p>
+            {tr('It’s already final. You can still correct it, and everyone will see that you did.')}
+          </p>
+          <h1 className="sr-only" aria-live="polite" aria-atomic="true">
+            {question}
+          </h1>
+        </div>
+      ) : (
+        <h1 className="night-title" aria-live="polite" aria-atomic="true">
+          {question}
+        </h1>
+      )}
       {!practice && status === 'offline' && storage && !failed && (saved || forDraft(p)) && (
         <div role="status" className="pad-note">
           {tr(
@@ -498,6 +526,12 @@ export function ScorePad({
       </div>
       <p className="pad-hint">{tr('On a keyboard: left or right for the pair, then the number.')}</p>
       <div className="pad-submit">
+        {voidCup && initial && edited && (
+          <div className="pad-comparison" aria-live="polite">
+            <small>{tr('Was {0}', scoreLine(initial))}</small>
+            {score.sets.length > 0 && <strong>{tr('Now {0}', scoreLine(score))}</strong>}
+          </div>
+        )}
         {challenge && initial && (
           <small>
             {scoreLine(initial)} {edited ? '→ ' + scoreLine(score) : ''}
@@ -514,6 +548,17 @@ export function ScorePad({
         >
           {send}
         </button>
+        {voidCup && (
+          <button
+            type="button"
+            className="btn soft"
+            disabled={busy || blocked || status === 'offline'}
+            onClick={voidCup}
+          >
+            <Trash2 size={18} aria-hidden="true" />
+            {tr('Void it instead')}
+          </button>
+        )}
       </div>
       {other && <FinishWays beside={options} p={p} act={next} close={() => ways(false)} />}
     </div>

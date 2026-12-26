@@ -313,6 +313,33 @@
   background: var(--pr-c-lime);
   color: var(--pr-c-night);
 }
+.set-live .pad-final {
+  grid-area: title;
+  color: var(--pr-c-quiet);
+  padding-block: var(--pr-space-2) var(--pgap);
+}
+.set-live .pad-final p {
+  margin: 0;
+}
+.set-stage .pad-submit .btn.soft {
+  background: var(--pr-c-raised-night);
+  color: var(--pr-c-chalk);
+  min-height: 48px;
+}
+.pad-comparison {
+  display: grid;
+  gap: var(--pr-space-1);
+  color: var(--pr-c-night);
+  background: var(--pr-c-lilac);
+  border-radius: var(--pr-radius-control);
+  text-align: left;
+  padding: var(--pr-space-3) var(--pr-space-4);
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.pad-comparison strong {
+  font-size: 1.25rem;
+}
 .set-stage .pad-submit .btn:disabled {
   background: var(--pr-c-raised-night);
   color: var(--pr-c-quiet);

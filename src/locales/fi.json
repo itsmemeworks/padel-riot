@@ -5492,5 +5492,14 @@
   "Win one": "Voita yksi",
   "Win with fewer games than they got": "Voita vastustajaa vähemmillä peleillä",
   "You’re still in {0}.": "Kielesi on edelleen {0}.",
-  "Try {0} again": "Yritä uudelleen ({0})"
+  "Try {0} again": "Yritä uudelleen ({0})",
+  "Check the change": "Tarkista muutos",
+  "Change something first": "Muuta tulosta ensin",
+  "It’s already final. You can still correct it, and everyone will see that you did.": "Tulos on jo vahvistettu. Voit vielä korjata sen, ja kaikki näkevät, että teit muutoksen.",
+  "Was {0}": "Ennen {0}",
+  "Now {0}": "Nyt {0}",
+  "Void it instead": "Mitätöi tulos",
+  "{0} and {1} lose three points each.": "{0} ja {1} menettävät kumpikin kolme pistettä.",
+  "{0} lose one point each.": "{0} menettävät kukin yhden pisteen.",
+  "{0}, change the score": "{0}, muuta tulosta"
 }

@@ -36,6 +36,7 @@ import { localTime } from '../shared/time.js'
 import { resultMoment } from '../shared/moments.js'
 import { smallFrame } from '../shared/identity.js'
 import { seriesFor, recap, comparison } from '../shared/match-story.js'
+import { cupVoid } from '../shared/cup-desk.js'
 import { cupStory } from '../shared/cup-race.js'
 import { insights } from './insights.js'
 
@@ -161,6 +162,7 @@ export function view(
           : manageCup && scored && hasFour(m)
             ? 'settle'
             : undefined,
+      cupVoid: manageCup && scored && hasFour(m) ? cupVoid(m, now, cup !== liveCup) : undefined,
       cupProposal: manageCup && scored && hasFour(m) ? m.review?.change?.score : undefined,
       cupDecisions: rich && detailed ? cup?.decisions?.filter((d) => d.game === m.id) : undefined,
       cupOption:

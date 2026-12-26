@@ -5492,5 +5492,14 @@
   "Win one": "Gana uno",
   "Win with fewer games than they got": "Gana con menos juegos que ellos",
   "You’re still in {0}.": "Sigues usando el idioma {0}.",
-  "Try {0} again": "Volver a probar con {0}"
+  "Try {0} again": "Volver a probar con {0}",
+  "Check the change": "Revisar el cambio",
+  "Change something first": "Primero cambia algo",
+  "It’s already final. You can still correct it, and everyone will see that you did.": "El resultado ya es definitivo. Aún puedes corregirlo y todos verán que lo has hecho.",
+  "Was {0}": "Antes {0}",
+  "Now {0}": "Ahora {0}",
+  "Void it instead": "Prefiero anularlo",
+  "{0} and {1} lose three points each.": "{0} y {1} pierden tres puntos cada uno.",
+  "{0} lose one point each.": "{0} pierden un punto cada uno.",
+  "{0}, change the score": "{0}, cambia el resultado"
 }

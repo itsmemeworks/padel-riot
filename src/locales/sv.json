@@ -5492,5 +5492,14 @@
   "Win one": "Vinn en match",
   "Win with fewer games than they got": "Vinn med färre game än dem",
   "You’re still in {0}.": "Du har fortfarande {0} som språk.",
-  "Try {0} again": "Försök med {0} igen"
+  "Try {0} again": "Försök med {0} igen",
+  "Check the change": "Kontrollera ändringen",
+  "Change something first": "Ändra något först",
+  "It’s already final. You can still correct it, and everyone will see that you did.": "Resultatet är fastställt. Du kan fortfarande rätta det och alla ser att det var du.",
+  "Was {0}": "Tidigare {0}",
+  "Now {0}": "Nu {0}",
+  "Void it instead": "Stryk resultatet i stället",
+  "{0} and {1} lose three points each.": "{0} och {1} förlorar tre poäng var.",
+  "{0} lose one point each.": "{0} förlorar en poäng var.",
+  "{0}, change the score": "{0}, ändra resultatet"
 }

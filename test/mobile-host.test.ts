@@ -6,6 +6,19 @@ import { make, data } from './host.js'
 import { digest, type Runtime } from '../server/api.js'
 import { localAPI } from '../server/mobile.js'
 
+import { cupVoid } from '../shared/cup-desk.js'
+import type { Game } from '../shared/model.js'
+
+test('void explains a draw and a win on either side, only after a score counts', () => {
+  const slots = ['m', 'n', 'p', 'q']
+  const game = { slots, score: parseScore('6-1 2-6') } as Game
+  assert.deepEqual(cupVoid(game, 1, true), { ended: true, loss: slots })
+  game.score = parseScore('6-1 6-2')
+  assert.deepEqual(cupVoid(game, 1, false).loss, ['m', 'n'])
+  game.cancelled = true
+  assert.deepEqual(cupVoid(game, 1, false).loss, [])
+})
+
 const host = 'https://padel.example'
 async function call(rt: Runtime, path: string, key = '', value?: object, platform = 'iOS') {
   const res = await localAPI(
@@ -268,10 +281,14 @@ test('mobile Cup controls follow the organiser and the fixture, decisions remain
     assert.deepEqual(scored.cupProposal, proposal)
     assert.equal((await read(members[2])).matches[0].cupProposal, undefined)
     assert.equal(scored.cupAction, 'settle')
+    assert.deepEqual(scored.cupVoid, { ended: false, loss: [] })
     await admin.act({ type: 'resolveCup', game, round: scored.round, score: parseScore('2-6 3-6') })
     const member = await read(members[2])
     const details = member.matches[0]
     assert.equal(details.cupAction, undefined)
+    assert.equal(details.cupVoid, undefined)
+    const current = (await read()).matches[0]
+    assert.deepEqual(current.cupVoid, { ended: false, loss: current.slots.slice(2) })
     assert.equal(details.cupDecisions[0].challenge, '2–6  3–6')
     assert.equal((await read()).matches[0].cupProposal, undefined)
     assert.equal(details.cupDecisions[0].after, '2–6  3–6')

@@ -3,6 +3,12 @@ import { cupQuota, cupLength, cupGames } from './rotation.js'
 import { cupPlace, cupRows, outcome, type Result, type Stats } from './stats.js'
 import { type CupProjection, type CupStory, cupStory, sampleScores, projection } from './cup-race.js'
 
+// A pending score hasn't given anyone points yet. Keep this decision aid
+// tied to the same match and clock as the actual Cup table.
+export function cupVoid(m: Game, now: number, ended: boolean) {
+  return { ended, loss: confirmed(m, now) ? m.slots.filter((id) => outcome(m, id) !== 'L') : [] }
+}
+
 export type SeasonLine = Pick<
   Stats,
   'id' | 'wins' | 'losses' | 'draws' | 'total' | 'points' | 'setDiff' | 'gameDiff'

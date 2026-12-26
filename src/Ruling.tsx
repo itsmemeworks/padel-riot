@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Gavel, Pencil, Trash2 } from 'lucide-react'
+import { cupVoid } from '../shared/cup-desk'
 import { round } from '../shared/play'
 import { currentCup } from '../shared/rotation'
 import { useClub } from './context'
 import { tr } from './language'
-import { type Game, type Score, scoreLine, name } from './display'
+import { type Game, type Score, confirmed, pretty, names, scoreLine, name } from './display'
 import { Row } from './FirstHome'
 import { ScorePage, scoreWords, Versions } from './ScoreReview'
 import { ScoreStage, ScorePad, SetBoard } from './ScorePad'
@@ -22,6 +23,7 @@ export function Ruling({ m }: { m: Game }) {
   const [saving, lock] = useState(false)
   const cup = g.cups.find((c) => c.id === m.cup)
   const closed = !!cup && currentCup(g, now) !== cup
+  const finalCup = !!cup && confirmed(m, now)
   const page = 'match/' + m.id
   const back = () => go(page)
   if (!admin || !m.score) return null
@@ -86,6 +88,7 @@ export function Ruling({ m }: { m: Game }) {
   const undo = () => {
     if (!saving) confirm(undefined)
   }
+  const { loss } = cupVoid(m, now, closed)
   const check = decision !== undefined && (
     <NightSheet
       title={
@@ -98,6 +101,10 @@ export function Ruling({ m }: { m: Game }) {
       close={undo}
     >
       {m.slots.includes(me) && <b>{tr('You played in this match.')}</b>}
+      {!decision && loss.length === 2 && (
+        <b>{tr('{0} and {1} lose three points each.', name(g, loss[0]), name(g, loss[1]))}</b>
+      )}
+      {!decision && loss.length === 4 && <b>{tr('{0} lose one point each.', names(g, loss, ', '))}</b>}
       <p>
         {decision
           ? cup
@@ -126,9 +133,12 @@ export function Ruling({ m }: { m: Game }) {
       </button>
     </NightSheet>
   )
-  if (editing)
+  if (editing || finalCup)
     return (
-      <ScoreStage title={tr('Settle the score')} close={() => edit(false)}>
+      <ScoreStage
+        title={finalCup ? tr('{0}, change the score', pretty(m.day)) : tr('Settle the score')}
+        close={finalCup ? back : () => edit(false)}
+      >
         <ScorePad
           slots={m.slots}
           initial={m.score}
@@ -136,6 +146,7 @@ export function Ruling({ m }: { m: Game }) {
           label={tr('Review result')}
           blocked={saving}
           rule={different}
+          voidCup={finalCup ? () => confirm(null) : undefined}
         />
         {check}
       </ScoreStage>
