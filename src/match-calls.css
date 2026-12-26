@@ -1,0 +1,246 @@
+.app .call-sheet {
+  container: calls/inline-size;
+  overflow-wrap: anywhere;
+}
+.call-sheet :is(h1, b, p) {
+  margin: 0;
+}
+.call-sheet header p {
+  margin-top: 12px;
+  font-size: var(--type-lead);
+  max-width: 36rem;
+}
+.call-sheet .call-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-4);
+  align-items: start;
+}
+.call-court {
+  width: min(100%, 780px);
+  justify-self: center;
+  position: relative;
+}
+.call-court[data-tall='true'] {
+  width: 80%;
+}
+.app .call-stamp {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 27%;
+  transform: translate(-50%, -50%) rotate(-5deg);
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+  padding: 7px 12px;
+  font: 400 min(1.7rem, 8cqi)/1 var(--title);
+  border-radius: 7px;
+  pointer-events: none;
+  animation: stamp-in var(--pr-time-settle) var(--pr-ease-settle) both;
+}
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-16deg) scale(1.6);
+  }
+}
+.call-choices {
+  container: callsBox / inline-size;
+}
+.call-four,
+.call-five,
+.calls-read {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pr-space-3);
+}
+.call-choices .call-four > div {
+  align-content: flex-end;
+  gap: 6px;
+  font-size: var(--type-detail);
+}
+.call-five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.app :is(.call-four, .call-five) > button {
+  display: grid;
+  place-items: center;
+  min-height: 84px;
+  padding: 0;
+  border-radius: var(--pr-radius-panel, 22px);
+  text-align: center;
+  font: 400 min(2.625rem, 16cqi)/1 var(--title);
+  color: var(--pr-on-panel);
+  background: var(--pr-panel);
+  transition:
+    background-color var(--pr-time-quick),
+    transform var(--pr-time-press);
+}
+.app .call-five > button {
+  font-size: min(1.625rem, 8cqi);
+  min-height: 56px;
+}
+.app :is(.call-four, .call-five) > button[aria-pressed='true'] {
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+}
+.app .call-choices small {
+  font-size: var(--type-detail);
+}
+.app .call-extra {
+  min-height: 44px;
+  justify-self: start;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: var(--type-detail);
+  padding: 0;
+}
+.app .call-secret {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-3);
+  font-size: var(--type-detail);
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.call-secret > div {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.app .call-secret small {
+  color: var(--muted);
+}
+.call-secret > svg {
+  flex-shrink: 0;
+}
+.app .call-sheet .call-back {
+  position: sticky;
+  bottom: var(--pr-space-3);
+  z-index: 4;
+  width: 100%;
+}
+.app .call-choices + .call-back {
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+}
+.calls-read {
+  container: callsList / inline-size;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  align-items: start;
+}
+.calls-read[data-final='true'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.app .calls-read .night-panel {
+  display: grid;
+  gap: var(--pr-space-2);
+  overflow-wrap: anywhere;
+}
+.app .calls-read .night-panel[data-side='1'] {
+  background: var(--pr-c-lilac);
+  color: var(--pr-c-night);
+}
+.app .calls-read[data-final='false'] .night-panel[data-side='0'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .call-row {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.app .call-row .person-link {
+  margin-right: auto;
+  min-width: 0;
+  min-height: 44px;
+  color: inherit;
+  text-align: left;
+}
+.app .call-row .person-link > span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.app .call-row .night-number {
+  font-size: 1.65rem;
+  color: inherit;
+}
+.call-points {
+  border-radius: 5px;
+  padding: 4px 6px;
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  font-weight: 800;
+}
+.call-points[data-points='0'] {
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
+}
+@container calls (min-width:840px) {
+  .call-sheet .call-stage {
+    grid-template-columns: minmax(0, 1.9fr) minmax(21rem, 1fr);
+    align-items: start;
+    column-gap: var(--pr-space-5);
+  }
+  .app .call-sheet .call-back {
+    position: static;
+    grid-column: 1;
+    width: fit-content;
+  }
+  .calls-read {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container callsBox (max-width:17rem) {
+  .call-five {
+    grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+  }
+  .call-extra {
+    padding-block: 6px;
+  }
+  .app .call-secret {
+    flex-wrap: wrap;
+  }
+  .app .call-secret > div {
+    min-width: min(100%, 8rem);
+  }
+}
+@container callsList (max-width:22rem) {
+  .app .calls-read .night-panel {
+    padding: 12px;
+  }
+  .app .calls-read[data-final='false'] .call-row .night-number {
+    margin-left: auto;
+  }
+}
+@media (hover: hover) {
+  .app :is(.call-four, .call-five) > button:not(:disabled):hover {
+    box-shadow: inset 0 0 0 3px var(--pr-c-lime);
+  }
+  .app .call-extra:hover {
+    text-decoration-thickness: 3px;
+  }
+}
+
+@media (max-width: 767px) {
+  .app.club:has(.call-sheet) .tab-dock,
+  .app.club:has(.call-sheet) .head-tools {
+    display: none;
+  }
+  .app.club:has(.call-sheet) .call-stage {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .app .call-sheet .call-back {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    outline: 6px solid var(--pr-sky);
+    background: var(--pr-panel);
+    color: var(--pr-on-panel);
+  }
+}

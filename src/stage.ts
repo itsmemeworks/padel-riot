@@ -129,6 +129,7 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
           lineup(g, match, false, false, now).reason
         )
           return 'draw'
+        if (panel === 'call') return match.score && confirmed(match, now) ? 'agree' : 'teams'
         if (panel === 'ruling' && g.owner === me) return 'work'
         if (panel === 'score') return !match.score ? 'court' : confirmed(match, now) ? 'teams' : 'agree'
         if (panel === 'correct' && match.score && !confirmed(match, now)) return 'court'

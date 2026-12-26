@@ -25,7 +25,6 @@ import {
   Play,
   ShieldCheck,
   SmilePlus,
-  Zap,
   ArrowLeft,
   Ellipsis,
   Check,
@@ -49,7 +48,8 @@ import { cupStory } from '../shared/cup-race'
 import { WhatIf } from './CupStory'
 import { callOptions } from '../shared/identity.js'
 import { isEmoji, round } from '../shared/play.js'
-import { seriesFor, recap } from '../shared/match-story.js'
+import { MatchCalls, CallLink } from './MatchCalls'
+import { seriesFor } from '../shared/match-story.js'
 import { record } from '../shared/stats.js'
 
 import { RSVP, RotationBox } from './Home'
@@ -247,114 +247,6 @@ function Teams({ m, folded }: { m: Game; folded?: boolean }) {
     </section>
   )
 }
-function Tip({ m }: { m: Game }) {
-  const { me, now, g, move, go, games } = useClub()
-  const picks = recap(m, games, g.players, now)
-  const open = m.starts > now && !m.score,
-    p = m.predictions[me]
-  const choices: [number, number][] = [
-    [2, 0],
-    [2, 1],
-    [1, 2],
-    [0, 2],
-    [1, 0],
-    [1, 1],
-    [0, 1],
-    [3, 0],
-    [0, 3],
-  ]
-  const list = m.picked || Object.keys(m.predictions)
-  const [more, set] = useState(false)
-  if (!open && !list.length) return null
-  return (
-    <section className="card stack">
-      <div className="card-head">
-        <h2>
-          <Zap />
-          {tr('Predictions')}
-        </h2>
-        <button className="plain" onClick={() => go('stats/picks')}>
-          {tr('League')}
-        </button>
-      </div>
-      {open ? (
-        <>
-          <p>
-            {phrase(
-              'Call the sets before {0}. Three points for the winner, five for an exact score.',
-              startLabel(m),
-            )}
-          </p>
-          <div className="side-by">
-            <b>{phrase('A · {0}', <PlayerNames ids={m.slots.slice(0, 2)} />)}</b>
-            <b>{phrase('B · {0}', <PlayerNames ids={m.slots.slice(2)} />)}</b>
-          </div>
-          <div className="tip-options">
-            {choices.slice(0, more ? 9 : 4).map((sets) => (
-              <button
-                key={sets.join()}
-                aria-pressed={sets.join() === p?.sets.join()}
-                onClick={() => move({ type: 'predict', game: m.id, sets }, tr('Prediction saved'))}
-              >
-                {sets.join('–')}
-              </button>
-            ))}
-          </div>
-          <button className="plain align-start" onClick={() => set(!more)}>
-            {more ? tr('Fewer scores') : tr('Other scores')}
-          </button>
-          <div className="side-by">
-            <b>{p ? tr('Your call · {0}', p.sets.join('–')) : tr('Make a pick')}</b>
-            <small>{phrase('{0} · Hidden until start', counted(list.length, 'pick'))}</small>
-          </div>
-        </>
-      ) : picks ? (
-        <div className="picks-finish">
-          <small>{tr('League places after this match · All time')}</small>
-          {picks.map((pick) => (
-            <div key={pick.id} className="person-row">
-              <PlayerLink id={pick.id} size={32} faceOnly />
-              <b>
-                <PlayerLink id={pick.id} />{' '}
-                {pick.best && <Zap size={14} className="pop" aria-label={tr('Best prediction')} />}
-                <small>
-                  {pick.after && (
-                    <>
-                      {pick.before ? '#' + pick.before + ' → ' : ''}#{pick.after} ·{' '}
-                    </>
-                  )}
-                  {pick.points === 5
-                    ? tr('Bang on!')
-                    : pick.points === 3
-                      ? tr('Right result')
-                      : tr('Unlucky!')}
-                </small>
-              </b>
-              <span>{pick.sets.join('–')}</span>
-              <span className={'flag' + (pick.best ? ' ok' : '')}>
-                {phrase('+{0} pts', pick.points)}
-              </span>
-            </div>
-          ))}
-          <small>{tr('3 points for the outcome, plus 2 for the exact score in sets.')}</small>
-        </div>
-      ) : (
-        <div>
-          {list.map((id) => (
-            <div className="person-row" key={id}>
-              <PlayerLink id={id} size={29} faceOnly />
-              <b>
-                <PlayerLink id={id} />
-              </b>
-              <span>{m.predictions[id]?.sets.join('–') || tr('Sealed')}</span>
-            </div>
-          ))}
-        </div>
-      )}
-    </section>
-  )
-}
-
 export function ReactionBar({ m }: { m: Game }) {
   const { move, me, g } = useClub()
   const [own, set] = useState('')
@@ -493,10 +385,10 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
     if (cup && lineup(g, m, false, false, now).reason)
       return <CupFallback cup={cup} m={m} close={() => go(page)} friendly={() => setFriendly(true)} />
   }
-  const predicting = tab === 'call' && full && m.paired && future
+  if (tab === 'call' && !checkLineup) return <MatchCalls m={m} />
   if (['score', 'correct', 'ruling'].includes(tab) && !checkLineup)
     return <ScoreFlow key={m.id + tab} m={m} tab={tab} />
-  const choosing = checkLineup || predicting || tab === 'reserve'
+  const choosing = checkLineup || tab === 'reserve'
   const tabTitle = pretty(m.day) + ', ' + startLabel(m)
   const canAnswer =
     future &&
@@ -745,8 +637,6 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
               <div className="match-selection">
                 {checkLineup ? (
                   <Played key={m.id + ':' + m.slots.join(',')} m={m} />
-                ) : predicting ? (
-                  <Tip m={m} />
                 ) : (
                   <Reserves m={m} />
                 )}
@@ -763,7 +653,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                 {!room && <ChatPreview m={m} />}
                 {m.paired && full && !m.score && <Teams m={m} />}
                 <ReactionBar m={m} />
-                {future && m.paired && full && !predicting && !m.imported && <Tip m={m} />}
+                {future && m.paired && full && !m.imported && <CallLink m={m} />}
               </div>
               <div className="match-secondary">
                 {!choosing && m.score && <Review m={m} />}
@@ -785,7 +675,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   <>
                     <PassReady m={m} />
                     <RunWatch match={m} />
-                    {!future && !m.imported && <Tip m={m} />}
+                    {!future && !m.imported && <CallLink m={m} />}
                     {future && <Review m={m} />}
                     {!future && !m.score && !mine && <Review m={m} />}
                   </>

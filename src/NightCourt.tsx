@@ -181,7 +181,7 @@ export function NightCourt({
             style={{ transform: 'matrix3d(' + surface.join(',') + ')' }}
           >
             {[1, 0].map((i) => (
-              <span key={i}>
+              <span key={i} data-side={i}>
                 <b>{paint[i]}</b>
               </span>
             ))}
