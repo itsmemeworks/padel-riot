@@ -46,7 +46,7 @@ test('theme, progress, Next and profile links work on a first visit', async ({ p
   ]) {
     await page.locator(selector).first().click()
     await expect(page).toHaveURL(/#demo\/player\//)
-    await expect(page.locator('.player-title')).toBeVisible()
+    await expect(page.locator('.pass-card')).toBeVisible()
     await page.goBack()
     await expect(page.locator('.night-home')).toBeVisible()
   }
@@ -141,10 +141,13 @@ test('Share externally explains a bare link. A screenshot supplies just the sche
       unexpected.push(r.method())
   })
   await page.goto('/#demo/book')
-  await expect(page.locator('.import-steps')).toContainText('Share → Share externally → Copy')
+  await page.getByRole('button', { name: 'Paste the message' }).click()
+  await expect(page.locator('main')).toContainText('Share, then Share externally')
   const reference = 'https://app.playtomic.com/matches/11111111-1111-4111-a111-111111111111'
-  await page.getByLabel('Playtomic share', { exact: true }).fill(reference)
-  await expect(page.locator('.hint.warn')).toContainText('Choose Share externally')
+  await page.getByLabel(/Playtomic share/).fill(reference)
+  await page.getByRole('button', { name: 'Use details' }).click()
+  await expect(page.getByRole('heading', { name: 'That’s only a link.' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Read a screenshot/ })).toBeVisible()
   const png = await page.evaluate(() => {
     const c = document.createElement('canvas')
     c.width = 1024
@@ -169,11 +172,12 @@ test('Share externally explains a bare link. A screenshot supplies just the sche
   await expect(
     page.getByText('Check the date, time and venue. Only the schedule was read.'),
   ).toBeVisible({ timeout: 33000 })
-  await expect(page.locator('.booking-page input[type=date]')).toHaveValue('2037-12-23')
-  await expect(page.locator('.booking-page input[type=time]')).toHaveValue('15:30')
-  await expect(page.locator('.booking-page input[type=number]')).toHaveValue('90')
-  await expect(page.locator('.booking-page input[type=url]')).toHaveValue(reference)
-  await expect(page.locator('.booking-page')).not.toContainText('Player One')
-  await expect(page.locator('.booking-page form .btn.primary')).toBeDisabled()
+  const stub = page.locator('.ticket-stub')
+  await expect(stub.locator('[data-ink=day]')).toContainText('23 Dec')
+  await expect(stub.locator('[data-ink=time]')).toContainText('15:30')
+  await expect(stub.locator('[data-ink=time]')).toContainText('17:00')
+  await expect(page.locator('.ticket-row[href]')).toHaveAttribute('href', reference)
+  await expect(page.locator('.book-ticket')).not.toContainText('Player One')
+  await expect(page.getByRole('button', { name: 'Tell everyone' })).toBeDisabled()
   expect(unexpected).toEqual([])
 })

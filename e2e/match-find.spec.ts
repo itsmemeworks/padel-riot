@@ -175,7 +175,8 @@ test('a full poll list gives the next step before a player fills out either form
     await expect(page.locator('.night-ticket-row')).toHaveCount(8)
     await page.goto(s.paths + 'book')
     await expect(warning).toHaveCount(0)
-    await expect(button(page, 'Add match & ask the squad')).toBeEnabled()
+    await expect(button(page, 'Paste the message')).toBeEnabled()
+    await expect(page.getByRole('button', { name: /^Type it in/ })).toBeEnabled()
   } finally {
     await s.cleanup()
   }

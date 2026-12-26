@@ -82,17 +82,24 @@ test('a live build recognises Spanish, imports the share, and preserves unsaved 
     await page.goto('/#demo/book')
     const language = page.locator(selector).first()
     await expect(language).toHaveValue('es')
+    await page.getByRole('button', { name: 'Pegar el mensaje' }).click()
     await page
-      .getByRole('textbox', { name: 'Mensaje de Playtomic', exact: true })
+      .getByRole('textbox', { name: /Mensaje de Playtomic/ })
       .fill(
         '*PARTIDO EN PÁDEL NORTE*\n📅 23 de diciembre de 2032, 15:30 (90min)\n📍 Madrid\nPista 3\n✅ Luca (3.7)',
       )
     await page.getByRole('button', { name: 'Usar datos' }).click()
-    await expect(page.locator('input[type=date]')).toHaveValue('2032-12-23')
-    await expect(page.locator('input[type=time]')).toHaveValue('15:30')
+    await expect(page.locator('.ticket-message mark').filter({ hasText: /2032/ })).toContainText(
+      '23 de diciembre de 2032',
+    )
+    await expect(page.locator('.ticket-stub [data-ink=day]')).toContainText('23 dic')
+    await expect(page.locator('.ticket-stub [data-ink=time]')).toContainText('15:30')
+    await expect(page.locator('.ticket-stub [data-ink=time]')).toContainText('17:00')
+    await page.locator('.ticket-stub [data-ink=venue]').click()
     await expect(page.locator('input[maxlength="80"]')).toHaveValue('Pádel Norte')
     await page.locator('input[maxlength="80"]').fill('Draw {2}')
-    await language.selectOption('en')
+    // Simulate the same setting changing while the venue editor is modal.
+    await language.selectOption('en', { force: true })
     await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB')
     await expect(page.locator('input[maxlength="80"]')).toHaveValue('Draw {2}')
     await expect(page.locator('input[maxlength="30"]')).toHaveValue('Pista 3')
