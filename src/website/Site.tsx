@@ -9,7 +9,7 @@ import { Website, type Arrival } from './Website'
 
 const onPage = (path: string) => (path.startsWith('numbers/') ? !!pairIn(path) : !!sceneFor(path))
 const allowed = (path: string) =>
-  onPage(path) || /^demo(?:\/.*)?$/.test(path) || /^install(?:\/practice)?$/.test(path)
+  onPage(path) || /^demo(?:\/.*)?$/.test(path) || /^install(?:\/(?:practice|cloudflare))?$/.test(path)
 
 /** What a visitor had already done to the static page before the scripts arrived. */
 export type Early = { y: number; menuOpen: boolean }

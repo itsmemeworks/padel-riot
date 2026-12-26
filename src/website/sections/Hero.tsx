@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
-import { cloudSite } from '../../../shared/source'
 import { tr } from '../../language'
 import { sitePrefix } from '../../edition'
-import { hostedLink } from '../../siteSamples'
 import { playApp } from '../apps/play'
 import { foursome, rally, SPOT, whirl } from '../court'
 import { useLive } from '../director'
@@ -10,6 +8,7 @@ import { capitals } from '../features/words'
 import { CHALK, LIME, useRun, useWorld } from '../kit'
 import { label, pairLabel, type Name, type Pair } from '../league'
 import type { Places } from '../world/types'
+import { askForName } from './NameSquad'
 import { Scene } from './Scene'
 
 const US: Pair = ['maya', 'ruby']
@@ -45,12 +44,18 @@ export function PlayApp({ soft = true }: { soft?: boolean }) {
     </a>
   )
 }
-export function StartFree({ className = '' }: { className?: string }) {
+/** Every one of these leads to naming your squad, which is where Cloud takes over. */
+export function StartFree({ className = '', picked }: { className?: string; picked?: () => void }) {
   return (
     <a
       className={'rw-btn new-squad ' + className}
-      href={hostedLink(cloudSite, 'create')}
-      rel="noreferrer"
+      href="#hosting"
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        picked?.()
+        // Already there: the page has nowhere to go, so go to the field.
+        if (askForName()) event.preventDefault()
+      }}
     >
       {tr('Start free')}
     </a>

@@ -3,8 +3,10 @@ import type { ReactNode } from 'react'
 import { cloudSite, upstream } from '../../../shared/source'
 import { sitePrefix, sourceUrl } from '../../edition'
 import { languageQuery, tr } from '../../language'
+import { terms } from '../launch'
 import { StoreButtons } from '../StoreButtons'
 import { PlayApp, StartFree } from './Hero'
+import { Included } from './Included'
 import { Scene, Title } from './Scene'
 
 const bits = () => [
@@ -35,9 +37,14 @@ export const questions = (): [string, ReactNode][] => [
   ],
   [
     tr('Which version should I pick?'),
-    tr(
-      'Start with us. It’s free for a month and there’s nothing to set up. If someone in your group already looks after a server, they can run it for nothing. It’s the same app.',
-    ),
+    <>
+      {tr(
+        'Start with us. It’s free for a month and there’s nothing to set up. If someone in your group already looks after a server, they can run it for nothing. It’s the same app.',
+      )}{' '}
+      <a className="rw-link" href="#hosting">
+        {tr('Start free')}
+      </a>
+    </>,
   ],
   [
     tr('Is running it yourself really free?'),
@@ -46,7 +53,7 @@ export const questions = (): [string, ReactNode][] => [
         'Yes. The software is free and open source, with no subscription. You look after updates and backups, and your hosting provider may charge if you go over its limits.',
       )}{' '}
       <a className="rw-link" href="#install">
-        {tr('Set up on Cloudflare')}
+        {tr('How it works')}
       </a>
     </>,
   ],
@@ -101,6 +108,7 @@ export const questions = (): [string, ReactNode][] => [
   ],
 ]
 
+/** Only what the bar at the top doesn't have. */
 function Footer() {
   return (
     <footer className="rw-foot-links">
@@ -109,26 +117,21 @@ function Footer() {
       </a>
       <nav aria-label={tr('More')}>
         <a href="#demo">{tr('Try the full demo')}</a>
-        <a href="#faq">{tr('FAQs')}</a>
-        <a href="#hosting">{tr('Pricing')}</a>
         <a href="#install">{tr('Self-host')}</a>
-        <a href="#picks">{tr('Prediction league')}</a>
-        <a href="#targets">{tr('Badges')}</a>
+        {sourceUrl && (
+          <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
+            {tr('Source code')}
+          </a>
+        )}
+        <a href={upstream + '/blob/main/CONTRIBUTING.md'} target="_blank" rel="noreferrer">
+          {tr('Contribute')}
+        </a>
         <a href={cloudSite + 'about.html' + languageQuery()} rel="noreferrer">
           {tr('Privacy')}
         </a>
         <a href={cloudSite + 'about.html' + languageQuery() + '#contact'} rel="noreferrer">
           {tr('Contact')}
         </a>
-        <a href="#demo/admin">{tr('Try admin')}</a>
-        <a href={upstream + '/blob/main/CONTRIBUTING.md'} target="_blank" rel="noreferrer">
-          {tr('Contribute')}
-        </a>
-        {sourceUrl && (
-          <a href={sourceUrl} target="_blank" rel="noopener noreferrer">
-            {tr('Source code')}
-          </a>
-        )}
       </nav>
       <p>{tr('Sample players, scores and courts. The excuses are real.')}</p>
     </footer>
@@ -139,6 +142,7 @@ export function Rest() {
   return (
     <Scene id="faq" anchor="more">
       <div className="rw-long">
+        <Included />
         <Title id="faq" text={tr('And the bits you’d miss.')} em={5} />
         <ul className="rw-bits">
           {bits().map(([title, text]) => (
@@ -166,6 +170,7 @@ export function Rest() {
           <StartFree />
           <PlayApp />
         </div>
+        <p className="rw-terms">{terms.short()}</p>
         <StoreButtons />
         <Footer />
       </div>

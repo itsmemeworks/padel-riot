@@ -22,7 +22,7 @@ test('the public website, setup and demo share a language without losing the set
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto(website + '?lang=es-MX#install')
+  await page.goto(website + '?lang=es-MX#install/cloudflare')
   const language = page.locator(selector).first()
   await expect(language).toHaveValue('es')
   await expect(page.locator('html')).toHaveAttribute('lang', /^es/i)
@@ -47,11 +47,7 @@ test('the public website, setup and demo share a language without losing the set
   await expect(page.getByText('Todo listo para el sorteo').first()).toBeVisible()
   await page.evaluate(() => (location.hash = 'top'))
   await expect(page.locator('h1').first()).toContainText('Tu propia')
-  await expect(page.locator('.rw-offer .rw-create')).toHaveAttribute(
-    'href',
-    'https://cloud.padelriot.app/?lang=es#create',
-  )
-  await expect(page.locator('[data-scene=top] .new-squad')).toHaveAttribute(
+  await expect(page.locator('[data-scene=hosting] .new-squad')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=es#create',
   )
@@ -59,13 +55,13 @@ test('the public website, setup and demo share a language without losing the set
     'href',
     'https://cloud.padelriot.app/?lang=es',
   )
-  await expect(page.locator('.rw-offer')).toContainText('1,49 £')
+  await expect(page.locator('.rw-offer')).toContainText('1,79 €')
   await speak(page, 'en')
   await expect(page.locator('.public-nav .app-link').first()).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=en',
   )
-  await expect(page.locator('[data-scene=top] .new-squad')).toHaveAttribute(
+  await expect(page.locator('[data-scene=hosting] .new-squad')).toHaveAttribute(
     'href',
     'https://cloud.padelriot.app/?lang=en#create',
   )

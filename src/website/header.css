@@ -94,17 +94,6 @@
   align-items: center;
   gap: 2px;
 }
-.rw-tool {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-}
-.rw-tool > span {
-  display: none;
-}
 .rw-head-tools .language-control {
   padding-inline: 10px;
   font-size: 15px;
@@ -127,7 +116,6 @@
   .rw-enter:hover {
     text-decoration-color: currentcolor;
   }
-  .rw-tool:hover,
   .rw-head-tools .language-control:hover {
     background: color-mix(in srgb, currentcolor 12%, transparent);
     color: inherit;
@@ -221,8 +209,9 @@
   font-weight: 700;
   text-align: center;
 }
-.rw-menu-tools .rw-tool > span {
-  display: inline;
+.rw .rw-menu-tools .rw-btn {
+  background: var(--lime);
+  color: var(--night);
 }
 .rw-menu-tools .language {
   grid-column: 1 / -1;

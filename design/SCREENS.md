@@ -86,7 +86,7 @@ States: [Empty](https://itsmemeworks.github.io/padel-riot/design/#s/start?state=
 
 **Everywhere.** Paint the name live: split it over the two halves, one word a line, sized to fit. Squad name 42 characters, your name 22, court name 6 letters, all one line. The court name copies your first name until you touch it. Send once; a retry must not make a second squad. Photo, venue and settings all come later.
 
-**Web.** Setup.tsx. ClubPass becomes the court. Enter submits. The name is CSS matrix3d text, hidden from screen readers because the field already says it.
+**Web.** Setup.tsx. ClubPass becomes the court. Enter submits. A name typed on the website arrives in the address as squad: put it in the field, then take it out of the address. The name is CSS matrix3d text, hidden from screen readers because the field already says it.
 
 **Movement.** Paint the name, Drop in.
 
@@ -410,7 +410,7 @@ Two ways to do it, three steps each. You can practise the whole thing first.
 
 States: [In the browser](https://itsmemeworks.github.io/padel-riot/design/#s/host%2Finstall?state=browser), [On a computer](https://itsmemeworks.github.io/padel-riot/design/#s/host%2Finstall?state=desktop).
 
-**Web.** Hosting.tsx, HostUpdate.tsx and the installer page. The code is made in the browser, shown on press, and never sent anywhere. Warn before leaving if it hasn’t been saved.
+**Web.** Hosting.tsx, HostUpdate.tsx and the installer page. The code is made in the browser, shown on press, and never sent anywhere. Warn before leaving if it hasn’t been saved. The website has its own page for this, at padelriot.app/#install: Cloud first, then your own server and Cloudflare side by side, four coached steps each. No court: that belongs to the squads we host. It lives in src/website/setup.
 
 ### Practice run
 

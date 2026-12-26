@@ -19,16 +19,7 @@ export const SKIES: Record<Sky, string> = {
 const BLUE = '#2148F5'
 const GREEN = '#1F9D68'
 
-export type SceneId =
-  | 'top'
-  | 'why'
-  | FeatureId
-  | 'any-court'
-  | 'apps'
-  | 'stats'
-  | 'hosting'
-  | 'plans'
-  | 'faq'
+export type SceneId = 'top' | 'why' | FeatureId | 'any-court' | 'apps' | 'stats' | 'hosting' | 'faq'
 export type Scene = {
   id: SceneId
   sky: Sky
@@ -190,8 +181,7 @@ export const SCENES: readonly Scene[] = [
     beside: { ...plan, el: 0.8 },
     below: { az: Math.PI / 2, el: 0.85, w: 26 },
   },
-  { id: 'plans', sky: 'chalk', turf: BLUE, via: 'out', ...gone },
-  { id: 'faq', sky: 'night', dark: true, panel: '#1b245f', turf: BLUE, light: 0.5, ...gone },
+  { id: 'faq', sky: 'night', dark: true, panel: '#1b245f', turf: BLUE, via: 'out', light: 0.5, ...gone },
 ]
 
 /** The ten stops in the bar at the bottom, in order. */
@@ -212,6 +202,7 @@ export const STOPS = [
 export function sceneFor(path: string): SceneId | undefined {
   if (!path) return 'top'
   if (path === 'targets') return 'cup'
+  if (path === 'plans') return 'hosting'
   if (path.startsWith('numbers/')) return 'numbers'
   return SCENES.find((s) => s.id === path)?.id
 }

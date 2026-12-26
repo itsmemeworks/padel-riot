@@ -1072,6 +1072,25 @@ body:has(.app.day) {
     box-shadow: none;
   }
 }
+.club-header:has(.demo-start) .head-tools {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.club-header .demo-start {
+  min-height: 44px;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 749px) {
+  .club-header:has(.demo-start) .squad-mark > span:last-child {
+    display: none;
+  }
+  .club-header:has(.demo-start) > .bounds {
+    flex-wrap: wrap;
+  }
+}
 .demo-bar .demo-back {
   display: inline-flex;
   max-width: 100%;

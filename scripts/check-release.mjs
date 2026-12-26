@@ -39,7 +39,7 @@ assert.ok(read('shared/source.ts').includes("upstream = '" + upstream + "'"))
 const homepage = manifest.homepage
 assert.equal(homepage, 'https://padelriot.app/')
 assert.ok(read('shared/source.ts').includes("website = '" + homepage + "'"))
-for (const suffix of ['', '#demo', '#numbers', '#install/practice', '#install']) {
+for (const suffix of ['', '#demo', '#numbers', '#install/practice', '#install/cloudflare', '#install']) {
   assert.ok(read('README.md').includes('](' + homepage + suffix + ')'), 'Missing public link ' + suffix)
 }
 // Public setup and join links must lead to the same live installation in both guides.

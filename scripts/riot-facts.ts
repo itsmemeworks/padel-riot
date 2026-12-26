@@ -2,11 +2,14 @@
 // each page, and some assistants look for llms.txt. Both repeat the page's own
 // words, so they can't promise anything it doesn't.
 import { cloudSite, upstream, website } from '../shared/source.js'
+import { currencyOf, passPrices } from '../shared/hosting'
 import { pagePath, siteLanguages, type SiteLanguage } from '../shared/pages'
 import type { Page } from './riot-home'
 
 export function structuredData(page: Page, lang: SiteLanguage, code: string, cover: string) {
   const address = website + pagePath(lang)
+  const priceCurrency = currencyOf(lang)
+  const { price } = passPrices[priceCurrency]
   const maker = { '@id': website + '#maker' }
   const data = {
     '@context': 'https://schema.org',
@@ -44,12 +47,12 @@ export function structuredData(page: Page, lang: SiteLanguage, code: string, cov
           '@type': 'Offer',
           url: cloudSite,
           description: page.price,
-          price: '1.49',
-          priceCurrency: 'GBP',
+          price,
+          priceCurrency,
           priceSpecification: {
             '@type': 'UnitPriceSpecification',
-            price: '1.49',
-            priceCurrency: 'GBP',
+            price,
+            priceCurrency,
             billingDuration: 'P1M',
             unitText: 'player',
           },
@@ -81,7 +84,7 @@ export function assistantNotes(page: Page, pages: readonly (readonly [SiteLangua
 
 - [Start a squad](${cloudSite}#create): ${page.free}
 - [Try the demo](${website}#demo): made-up players, nothing to sign up for
-- [What’s the difference?](${website}#plans): with us, or free on your own server
+- [What’s the difference?](${website}#install): with us, or free on your own server
 - [Run it yourself](${upstream}): free and open source, AGPL-3.0
 
 ## Questions

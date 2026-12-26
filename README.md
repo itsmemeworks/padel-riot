@@ -12,7 +12,7 @@
 
 **[Crea tu grupo · primer mes gratis en Cloud](https://cloud.padelriot.app/?lang=es#create)** · [Prueba la demo](https://padelriot.app/es/#demo) · [Busca un hueco](https://padelriot.app/es/#find-time) · [Sortea las parejas](https://padelriot.app/es/#draw) · [Instálalo en Cloudflare](https://padelriot.app/es/#install)
 
-[English](https://padelriot.app/?lang=en) · [Español](https://padelriot.app/es/) · [Italiano](https://padelriot.app/?lang=it) · [Français](https://padelriot.app/?lang=fr) · [Português](https://padelriot.app/?lang=pt) · [Nederlands](https://padelriot.app/?lang=nl) · [Deutsch](https://padelriot.app/?lang=de) · [Svenska](https://padelriot.app/?lang=sv) · [Dansk](https://padelriot.app/?lang=da) · [Suomi](https://padelriot.app/?lang=fi)
+[English](https://padelriot.app/) · [Español](https://padelriot.app/es/) · [Italiano](https://padelriot.app/it/) · [Français](https://padelriot.app/fr/) · [Português](https://padelriot.app/pt/) · [Nederlands](https://padelriot.app/nl/) · [Deutsch](https://padelriot.app/de/) · [Svenska](https://padelriot.app/sv/) · [Dansk](https://padelriot.app/da/) · [Suomi](https://padelriot.app/fi/)
 
 **Already running a squad?** [Read the changes](CHANGELOG.md) · [Upgrade and roll back](docs/upgrade.md) · [Safety and reporting](CODE_OF_CONDUCT.md)
 
@@ -50,12 +50,14 @@ This repository is the open-source edition. [Start with the one-click Cloudflare
 
 **[Practise the setup](https://padelriot.app/#install/practice)** with the Thursday Club. No account, no real invites. Choose **Back to setup** when you finish. When you’re ready, one organiser needs a Cloudflare account and a GitHub or GitLab account. Everyone else just needs an invite.
 
-**[Get a setup code and launch Cloudflare](https://padelriot.app/#install)** from your browser. Keep that tab open. The installer takes you to Cloudflare to approve your private copy. Already have a code? Go straight to the template below.
+**[Got your own server?](https://padelriot.app/#install)** Follow four steps from GitHub, with the commands ready to copy. The [self-hosting guide](docs/self-hosting.md) has the detail.
+
+**[Get a setup code and launch Cloudflare](https://padelriot.app/#install/cloudflare)** from your browser. Keep that tab open. The installer takes you to Cloudflare to approve your private copy. Already have a code? Go straight to the template below.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot)
 
 1. **Make a private copy.** Connect GitHub or GitLab. Tick **Create private Git repository**, choose **+ Create new** for D1 (your database) and turn off **Enable Preview builds**.
-2. **Paste your code** into `RIOT_SETUP_CODE`. Get it from the [setup page](https://padelriot.app/#install) or generate 24 random letters and numbers in a password manager. Keep this code to yourself.
+2. **Paste your code** into `RIOT_SETUP_CODE`. Get it from the [setup page](https://padelriot.app/#install/cloudflare) or generate 24 random letters and numbers in a password manager. Keep this code to yourself.
 3. **Deploy and visit.** Enter the same code on your new site. Enter two names, keep your recovery link safe and create the group invite. Open **Finish setting up** to adjust the defaults. Send the group invite to your mates. The recovery link stays with you.
 
 **[Give it your squad’s voice](docs/squad-style.md).** Add a badge, choose your colours and trim your mate’s “Leave it!” for the team draw. The app can’t promise they’ll leave it. Everyone chooses whether to hear the clips. Keep your private pack when you update or change hosts. [Try the editor](https://padelriot.app/#demo/style).

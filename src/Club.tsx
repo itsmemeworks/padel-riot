@@ -230,9 +230,6 @@ function DemoInvitation({ show }: { show: boolean }) {
       >
         {tr('Start my squad · first month free')}
       </a>
-      <a className="plain" href="#install">
-        {tr('Self-host')}
-      </a>
       <button className="plain" onClick={() => hide(true)}>
         {tr('Play on')}
       </button>
@@ -1043,6 +1040,11 @@ export default function Club(props: ClubProps) {
               </div>
               <div className="head-tools">
                 <span id="screen-tools" />
+                {demo && showcase && (
+                  <a href="#hosting" className="btn primary compact demo-start">
+                    {tr('Start free')}
+                  </a>
+                )}
                 {status === 'offline' && (
                   <span className="live-pill offline">
                     <WifiOff size={14} />
@@ -1104,9 +1106,11 @@ export default function Club(props: ClubProps) {
                   <RotateCcw />
                   <span>{tr('Reset')}</span>
                 </button>
-                <a href="#top" className="plain wide-only">
-                  {tr('Back to site')}
-                </a>
+                {!showcase && (
+                  <a href="#top" className="plain wide-only">
+                    {tr('Back to site')}
+                  </a>
+                )}
               </div>
             )}
             {demo && (

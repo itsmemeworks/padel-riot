@@ -47,7 +47,7 @@ export function Title({
   em = 5,
   level = 2,
 }: {
-  id: SceneId | 'questions'
+  id: SceneId | 'included' | 'questions'
   text: string
   em?: number
   level?: 1 | 2
