@@ -283,11 +283,17 @@ export function view(
         available(g, m).length >= (m.secondCourt ? 8 : 4) &&
         (canPick || m.answers[me] === true),
       canPair: !scored && hasFour(m) && !m.paired && (canPick || played),
+      // A reserve who joined after the draw is not taking a rotation turn.
+      // No other player's turn status or hidden calls go over the wire.
+      onBench: rich && m.paired && !accepted ? m.rested.includes(me) : undefined,
       canPredict: !scored && hasFour(m) && m.paired && m.starts > now,
       prediction: m.predictions[me]?.sets,
       calls:
-        m === focus && m.paired && !m.cancelled && !accepted
-          ? (m.picked ?? Object.keys(m.predictions)).map((id) => ({ id, sets: m.predictions[id]?.sets }))
+        (m === focus || (rich && g.id === 'sample')) && m.paired && !m.cancelled && !accepted
+          ? (m.picked ?? Object.keys(m.predictions)).map((id) => ({
+              id,
+              sets: m.starts <= now || id === me ? m.predictions[id]?.sets : undefined,
+            }))
           : undefined,
       runs: form?.byGame.get(m.id),
       series: m === focus || g.id === 'sample' ? seriesFor(m, done, now) : undefined,
