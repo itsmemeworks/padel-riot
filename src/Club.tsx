@@ -581,7 +581,16 @@ export default function Club(props: ClubProps) {
     sound: stash('sound') === '1',
   }))
   const base = props.demo ? 'demo' : 's/' + g.id,
-    section = path.split('/')[0]
+    [section, panel, detail] = path.split('/')
+  // Keep ceremonies queued, including a server-side result claim, until
+  // the player is clear of a sensitive conversation or account decision.
+  const privatePage =
+    section === 'support' ||
+    (['account','settings','devices'].includes(section) &&
+      ['pass','host','help','sign-out','delete','recovery','device-add'].includes(panel)) ||
+    (section === 'squad' && ['safety','report','report-organiser'].includes(panel)) ||
+    (['admin','organiser'].includes(section) && ['reports','delete'].includes(panel)) ||
+    (section === 'chat' && detail === 'report')
   const voices = useVoices(g, me, preferences.sound, admin && section === 'style', props.loadAudio)
   const lastY = useRef(0)
   const tabOffsets = useRef<Record<string, number>>({})
@@ -918,6 +927,7 @@ export default function Club(props: ClubProps) {
   const finish = useFinish(
     props,
     !!flying ||
+      privatePage ||
       busy ||
       [
         'first',
@@ -1216,6 +1226,7 @@ export default function Club(props: ClubProps) {
           key={g.id + ':' + me}
           paused={
             !!flying ||
+            privatePage ||
             finish.holding ||
             !!champion ||
             (section === 'cups' && path.split('/')[2] === 'champions') ||
