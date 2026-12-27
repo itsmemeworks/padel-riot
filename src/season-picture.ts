@@ -5,18 +5,31 @@ import { big, grain, load, lines, fit } from './draw-proof'
 import { sitePrefix } from './edition'
 import cup from '../design/assets/cup.webp'
 import spoon from '../design/assets/spoon.webp'
+const skies = {
+  champion: 'violet',
+  second: 'lilac',
+  pair: 'pink',
+  calls: 'mint',
+  margin: 'lime',
+  rise: 'chalk',
+  bottle: 'sky-orange',
+  spoon: 'pink',
+}
+
 export async function seasonPicture(d: SeasonCard, { tall, night }: { tall: boolean; night: boolean }) {
+  const award = d.kind === 'award' ? d.award : undefined
+  const light = award && award !== 'champion'
   const [draw, logo, art, texture] = await Promise.all([
     portraits(d.rows.map((r) => r.person)),
-    load(sitePrefix + '/wordmark-line-on-dark.svg'),
-    load(d.spoon ? spoon : cup),
+    load(sitePrefix + (light ? '/wordmark-line-on-light.svg' : '/wordmark-line-on-dark.svg')),
+    load(award === 'spoon' ? spoon : cup),
     load(grain),
     document.fonts.load('400 44px Anton'),
     document.fonts.load('800 20px DM'),
   ])
   const token = getComputedStyle(document.documentElement)
   const ink = (s: string) => token.getPropertyValue('--pr-c-' + s).trim()
-  const h = tall ? 640 : 360,
+  const h = tall && !award ? 640 : 360,
     w = 360,
     navy = ink('night'),
     chalk = ink('chalk'),
@@ -27,11 +40,45 @@ export async function seasonPicture(d: SeasonCard, { tall, night }: { tall: bool
   const p = canvas.getContext('2d')!
   p.scale(3, 3)
   p.imageSmoothingQuality = 'high'
-  p.fillStyle = night ? navy : ink('violet')
+  p.fillStyle = award ? ink(skies[award]) : night ? navy : ink('violet')
   p.fillRect(0, 0, w, h)
   for (let i = 0; i < w; i += 220) for (let j = 0; j < h; j += 220) p.drawImage(texture, i, j, 220, 220)
   p.drawImage(logo, 16, 16, 90, (90 * logo.height) / logo.width)
-  fit(p, d.stage, 344, 26, 211, 14, chalk, 'right')
+  fit(p, d.stage, 344, 26, 211, 14, light ? navy : chalk, 'right')
+  if (d.kind === 'award') {
+    const colour = light ? navy : chalk
+    const n = d.rows.length
+    const prop = d.award === 'champion' || d.award === 'spoon'
+    const small = prop && n > 2
+    const title = lines(p, big(d.title), 18, 49, small ? 254 : 324, 87, 54, colour, true)
+    if (small) p.drawImage(art, 280, 45, 62, 62)
+    const top = 58 + Math.max(title, small ? 50 : 0)
+    const seats = n + Number(prop && !small)
+    const columns = seats <= 3 ? seats : Math.ceil(Math.sqrt(seats))
+    const rows = Math.ceil(seats / columns)
+    const height = (306 - top) / rows
+    const width = 324 / columns
+    const type = Math.min(18, height * 0.23)
+    const radius = Math.min(60, (height - type - 14) / 2, width / 2 - 8)
+    for (let i = 0; i < seats; i++) {
+      const row = Math.floor(i / columns)
+      const count = Math.min(columns, seats - row * columns)
+      const x = 180 + (i % columns - (count - 1) / 2) * width
+      const y = top + (row + 0.5) * height - type / 2 - 2
+      if (i === n) {
+        p.drawImage(art, x - radius, y - radius, radius * 2, radius * 2)
+        continue
+      }
+      p.save()
+      p.translate(x, y)
+      p.scale(0.5, 0.5)
+      draw[i](p, 0, 0, radius * 2, colour)
+      p.restore()
+      fit(p, d.rows[i].person.name, x, y + radius + 6 + type / 2, width - 5, type, colour, 'center')
+    }
+    lines(p, d.line, 18, 311, 324, 39, 17, colour, false, 'center')
+    return png(canvas, 'padel-riot-award')
+  }
   const long = d.rows.length > 14
   const start = !tall ? 152 : long ? 146 : 238
   lines(
@@ -40,14 +87,13 @@ export async function seasonPicture(d: SeasonCard, { tall, night }: { tall: bool
     16,
     48,
     210,
-    start - (d.line ? 78 : 60),
+    start - 60,
     tall && !long ? 60 : 43,
     night ? lime : chalk,
     true,
   )
   const size = Math.min(start - 38, 118)
   p.drawImage(art, 344 - size, 41, size, size)
-  if (d.line) fit(p, d.line, 16, start - 16, 322, 15, chalk)
   section(p, 12, start, 336, h - start - 12, 18, night ? ink('raised') : navy)
   const row = (h - start - 32) / Math.max(d.rows.length, tall ? 8 : 5)
   const r = Math.min(18, row * 0.36)

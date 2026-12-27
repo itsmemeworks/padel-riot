@@ -18,6 +18,7 @@ export function SharePoster<T extends CardSubject>({
   prepare,
   paint,
   initial = true,
+  fixedStyle = false,
   close,
 }: {
   title: string
@@ -27,6 +28,7 @@ export function SharePoster<T extends CardSubject>({
   prepare: (personal: boolean, vertical: boolean) => T
   paint: (d: T, menu: Options) => Promise<File>
   initial?: boolean
+  fixedStyle?: boolean
   close?: () => void
 }) {
   const { back } = useClub()
@@ -120,28 +122,32 @@ export function SharePoster<T extends CardSubject>({
         </div>
         <div className="night-panel poster-tools">
           <div className="proof-menu">
-            <fieldset>
-              <legend>{tr('Colours')}</legend>
-              <div>
-                <button type="button" aria-pressed={!night} onClick={() => lights(false)}>
-                  {tr('Club colours')}
-                </button>
-                <button type="button" aria-pressed={night} onClick={() => lights(true)}>
-                  {tr('Night')}
-                </button>
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>{tr('Shape')}</legend>
-              <div>
-                <button type="button" aria-pressed={!tall} onClick={() => shape(false)}>
-                  {square ?? tr('Square')}
-                </button>
-                <button type="button" aria-pressed={tall} onClick={() => shape(true)}>
-                  {vertical ?? tr('Tall')}
-                </button>
-              </div>
-            </fieldset>
+            {!fixedStyle && (
+              <>
+                <fieldset>
+                  <legend>{tr('Colours')}</legend>
+                  <div>
+                    <button type="button" aria-pressed={!night} onClick={() => lights(false)}>
+                      {tr('Club colours')}
+                    </button>
+                    <button type="button" aria-pressed={night} onClick={() => lights(true)}>
+                      {tr('Night')}
+                    </button>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>{tr('Shape')}</legend>
+                  <div>
+                    <button type="button" aria-pressed={!tall} onClick={() => shape(false)}>
+                      {square ?? tr('Square')}
+                    </button>
+                    <button type="button" aria-pressed={tall} onClick={() => shape(true)}>
+                      {vertical ?? tr('Tall')}
+                    </button>
+                  </div>
+                </fieldset>
+              </>
+            )}
             <Toggle on={personal} onChange={set}>
               {tr('Names and faces')}
             </Toggle>

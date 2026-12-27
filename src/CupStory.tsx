@@ -4,7 +4,7 @@ import { Check, ChevronLeft, Play, RotateCcw, Share2, X } from 'lucide-react'
 import type { CupProjection, Honour } from '../shared/cup-race'
 import type { SeasonDesk } from '../shared/cup-desk'
 import { tr, phrase } from './language'
-import { cupAnnouncement } from './season-card'
+import { awardWords, cupAnnouncement } from './season-card'
 import { useClub } from './context'
 import { PlayerLink, PlayerNames } from './PlayerLink'
 import { Stack, stash, useReducedMotion } from './ui'
@@ -318,47 +318,6 @@ function Champs({ c, desk, awards }: Show) {
     </div>
   )
 }
-export function awardWords(a: Honour, desk: SeasonDesk) {
-  const exact = tr(a.metric, a.value, a.extra ?? '')
-  const full = desk.quota
-  switch (a.kind) {
-    case 'champion':
-      return [
-        tr(a.title),
-        a.extra === full ? tr('Every match, a win. Annoying, really.') : tr('Cup champion'),
-        exact,
-      ]
-    case 'second':
-      return [tr(a.title), tr('So close.'), exact]
-    case 'pair':
-      return [tr('Best pair'), tr('Book them again.'), exact]
-    case 'calls':
-      return [tr(a.title), tr('Saw it coming.'), exact]
-    case 'margin':
-      return [tr(a.title), tr('Games up over the season.'), exact]
-    case 'rise':
-      return [tr(a.title), tr('Saved the best for later.'), exact]
-    case 'bottle':
-      return [tr(a.title), tr('It was looking good. Then it wasn’t.'), exact]
-    case 'spoon':
-      return [
-        tr('The wooden spoon'),
-        tr('Turned up for every one of them. That’s the hard part.'),
-        tr(
-          a.value === 1
-            ? full === 1
-              ? '{0} point, {1} match'
-              : '{0} point, {1} matches'
-            : full === 1
-              ? '{0} points, {1} match'
-              : '{0} points, {1} matches',
-          a.value,
-          full,
-        ),
-      ]
-  }
-}
-
 function Awards({ awards, c, desk }: Show) {
   const { g, back } = useClub()
   const [list, open] = useState(false)
@@ -464,7 +423,7 @@ function Awards({ awards, c, desk }: Show) {
                     {active.kind === 'margin' || active.kind === 'rise' ? '+' : ''}
                     {active.value}
                   </b>
-                  <b>{figure.replace(/^\+?\d+\s+/, '')}</b>
+                  <b>{figure.replace(/^\+?\d+\s+|\s+(?:\+|· )\d+$/, '')}</b>
                 </div>
                 <p className="night-lead">{joke}</p>
               </div>
