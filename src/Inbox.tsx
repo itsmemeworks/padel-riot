@@ -53,8 +53,29 @@ export function useOpened(g: Group, me: string) {
 function Unread() {
   return <i className="mail-unread" role="img" aria-label={tr('Unread')} />
 }
-function posted(n: Notice) {
+function posted(n: Pick<Notice, 'at'>) {
   return new Date(n.at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
+}
+function PendingReport({ report, notice }: {
+  report: NonNullable<Group['concerns']>[number]
+  notice?: Notice
+}) {
+  const { go, shelf } = useClub()
+  return (
+    <button className="notice mail-info" onClick={()=>{
+      if (notice) shelf.mark([notice])
+      go('admin/reports/' + (report.game ?? 'player') + '/' + report.id)
+    }}>
+      <ShieldCheck aria-hidden />
+      <span>
+        <b>{tr('Report for review')}</b>
+        {report.kind === 'message' && <span>{tr('Review message')}</span>}
+        <small>{posted(report)}</small>
+      </span>
+      {notice && shelf.fresh(notice) && <Unread />}
+      <ChevronRight aria-hidden />
+    </button>
+  )
 }
 function SquadInfo({ n }: { n: Notice }) {
   const { admin, go, shelf, board } = useClub()
@@ -293,17 +314,21 @@ export function Inbox() {
   const [choice, pick] = useState('')
   const list = useRef<HTMLDivElement>(null)
   const requests = admin ? board.pending : []
-  const { nights, squad } = letters(
+  // The report itself is the task. It can outlive the notice list or arrive
+  // from an older host which did not yet link that notice to a report.
+  const reports = admin ? g.concerns ?? [] : []
+  const { nights, squad: notices } = letters(
     g,
     new Set(requests.flatMap((r) => (r.noticeId ? [r.noticeId] : []))),
   )
+  const squad = notices.filter(n => !n.report && n.title !== 'Report for review')
   const valid = (mail: NightMail): mail is Card => !!mail.match && !mail.match.cancelled
   const matches = nights.filter(valid)
   const active = matches.find((t) => t.id === choice) ?? matches[0]
   const wide = view && !!active
-  const empty = nights.length + squad.length + requests.length === 0
+  const empty = nights.length + squad.length + requests.length + reports.length === 0
   const needs = (mail: NightMail) => valid(mail) && ticketAction(g, mail.match, me, now) !== 'open'
-  const todo = requests.length + nights.filter(needs).length
+  const todo = reports.length + requests.length + nights.filter(needs).length
   const tickets = (urgent: boolean) =>
     nights
       .filter((x) => needs(x) === urgent)
@@ -391,6 +416,13 @@ export function Inbox() {
               </h2>
               {!todo && <p>{tr('You’re up to date. Here’s what happened.')}</p>}
             </div>
+            {!!reports.length && (
+              <div className="settings-box">
+                {reports.map(report => (
+                  <PendingReport key={report.id} report={report} notice={notices.find(n=>n.report === report.id)} />
+                ))}
+              </div>
+            )}
             {tickets(true)}
             {!!requests.length && <ConfirmRequests mail />}
             {tickets(false)}

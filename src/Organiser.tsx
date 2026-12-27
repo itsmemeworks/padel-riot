@@ -147,7 +147,7 @@ function Run({ compact = false }: { compact?: boolean }) {
 
 export function Organiser() {
   const { path, board, admin, g, demo, go } = useClub()
-  const [, requested, id] = path.split('/')
+  const [, requested, id, item] = path.split('/')
   const wide = useTwinSettings()
   const page = requested || undefined
   if (!admin) {
@@ -184,7 +184,7 @@ export function Organiser() {
       case 'history':
         return <MatchArchive />
       case 'reports':
-        return <Reports detail={id} />
+        return <Reports detail={id} selected={item} />
       case 'order':
         return <RestOrder key={g.order.join()} />
       case 'remove':
