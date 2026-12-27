@@ -995,7 +995,9 @@ export function change(
             (!r.change || scoreLine(a.score) !== scoreLine(r.change.score)),
           'That score is already on the table.',
         )
-        r.approved = []
+        // Only the proposer switches sides. Votes for a previous correction
+        // cannot carry over to a different score.
+        r.approved = r.approved.filter((id) => id !== me)
         r.change = { by: me, at: Math.max(at, round(m) + 1), score: a.score, approved: [me] }
         announce(
           g,
