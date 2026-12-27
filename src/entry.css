@@ -120,7 +120,7 @@
 .house-toggles .toggle {
   width: 100%;
   min-height: var(--control-height);
-  padding: var(--pr-space-3) 0;
+  padding: var(--pr-space-3) var(--pr-space-4);
   border-radius: 0;
 }
 .house-toggles .toggle:first-child {
@@ -274,10 +274,4 @@
 .entry-campus .entry-preview .entry-message > div {
   padding: var(--pr-space-2);
   font-size: var(--type-detail);
-}
-.app .house-toggles .toggle[aria-checked='true'] .switch {
-  background: var(--pr-c-night);
-}
-.app .house-toggles .toggle[aria-checked='true'] .switch::after {
-  background: var(--pr-c-lime);
 }

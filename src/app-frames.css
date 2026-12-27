@@ -544,7 +544,8 @@
   width: 46px;
   height: 27px;
   border-radius: calc(var(--radius-xs) * 10);
-  background: var(--low);
+  background: var(--pr-c-edge-day);
+  box-shadow: 0 0 0 1px var(--pr-c-night);
   flex-shrink: 0;
   transition: background 0.2s;
 }
@@ -561,11 +562,11 @@
   transition: transform 0.23s cubic-bezier(0.35, 0.7, 0.5, 1.4);
 }
 [aria-checked='true'] .switch {
-  background: var(--pop);
+  background: var(--pr-c-lime);
 }
 [aria-checked='true'] .switch:before {
   transform: translateX(19px);
-  background: var(--bg);
+  background: var(--pr-c-night);
 }
 .meter {
   height: 8px;
