@@ -3,15 +3,7 @@ import { useState } from 'react'
 import { ChevronRight, Lock, Trophy } from 'lucide-react'
 import { useClub } from './context'
 import { tr, locale } from './language'
-import {
-  name,
-  player,
-  hasFour,
-  confirmed,
-  startLabel,
-  counts,
-  type Game,
-} from './display'
+import { name, player, hasFour, confirmed, startLabel, counts, type Game } from './display'
 import { recap } from '../shared/match-story'
 import { NightCourt } from './NightCourt'
 import { useWidth } from './useWidth'

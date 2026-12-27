@@ -92,7 +92,7 @@ function BookingSent({ id, b }: { id: string; b: Booking }) {
   const count = active(g).filter((p) => p.id !== me).length
   const who = g.players.find((p) => p.id === me)
   const title = tr('{0}’s on. Who’s in?', weekday(b.day))
-  const summary = [dayTitle(b.day) + ', ' + courtHours(b,true), b.venue, b.court && courtPart(b.court)]
+  const summary = [dayTitle(b.day) + ', ' + courtHours(b, true), b.venue, b.court && courtPart(b.court)]
     .filter(Boolean)
     .join(' · ')
   const share = [
