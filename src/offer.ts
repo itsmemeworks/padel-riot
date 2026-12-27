@@ -4,7 +4,7 @@ import { cloud } from './edition'
 declare const __RIOT_FREE_BETA__: boolean
 
 type Offer = { mode: string; firstMonthFree: boolean }
-type Terms = { edition?: string; billing?: string; firstMonthFree?: boolean }
+type Terms = { api?: number; edition?: string; billing?: string; firstMonthFree?: boolean }
 
 // A cached client can meet an older paid service. A build without a wallet
 // cannot take payments, but this alone says nothing about the first month.
@@ -14,9 +14,9 @@ const unknown = {
 }
 
 export function offerFor(config: Terms): Offer {
-  if (config.edition !== 'cloud') return unknown
+  if (config.api !== 1 || config.edition !== 'cloud') return unknown
   return {
-    mode: config.billing ?? '',
+    mode: typeof config.billing === 'string' ? config.billing : '',
     firstMonthFree:
       config.firstMonthFree === true ||
       (config.firstMonthFree === undefined && config.billing === 'beta'),
@@ -40,9 +40,9 @@ async function fetchTerms() {
     })
     if (!response.ok) return unknown
     const data: Terms = await response.json()
-    if (data.edition !== 'cloud') return unknown
-    known = offerFor(data)
-    return known
+    const offer = offerFor(data)
+    if (offer !== unknown) known = offer
+    return offer
   } catch {
     return unknown
   } finally {
