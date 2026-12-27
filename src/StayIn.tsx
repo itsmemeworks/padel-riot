@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, KeyRound, Lock, MapPin, Palette, Users, Copy, Download, X } from 'lucide-react'
 import { Door, DoorTop } from './Door'
 import { useClub } from './context'
@@ -275,7 +275,7 @@ type SavePicker = (opts: { suggestedName: string }) => Promise<{
 export function WayBack() {
   const { board, g, me, go, admin, back, send, busy, path, recovery, forgetKey, dark } = useClub()
   const [saved, done] = useState(false)
-  const [verify, setVerify] = useState(false)
+  const [verify, setVerify] = useState<'copy' | 'file' | false>(false)
   const [pending, setPending] = useState(false)
   const [error, fail] = useState('')
   const [gone, replace] = useState(!recovery)
@@ -284,6 +284,12 @@ export function WayBack() {
   const live =
     recovery && (!admin || recovery.reminder === board.recoveryReminder) ? recovery : undefined
   const invalid = gone || (!saved && !live)
+  const reminder = board.recoveryReminder
+  const first = admin && !!reminder && readSlate(board).seenReminder !== reminder
+  useEffect(() => {
+    if (sheet && !invalid && first && live?.reminder === reminder)
+      writeSlate(board, { ...readSlate(board), seenReminder: reminder })
+  }, [sheet, invalid, first, live?.reminder, reminder, board])
   const label = name(g, me)
   const leave = () => {
     forgetKey?.()
@@ -313,6 +319,7 @@ export function WayBack() {
     if (!live || busy || pending) return
     fail('')
     setPending(true)
+    if (method !== 'confirm') setVerify(false)
     try {
       if (method === 'copy') await navigator.clipboard.writeText(live.url)
       if (method === 'file') {
@@ -324,12 +331,12 @@ export function WayBack() {
           await stream.close()
         } else {
           download(live.url + '\n', 'padel-riot.txt')
-          setVerify(true)
+          setVerify('file')
           return
         }
       }
       if (method === 'copy') {
-        setVerify(true)
+        setVerify('copy')
         return
       }
       if (live.reminder && !(await send({ op: 'savedRecovery', stamp: live.reminder }))) {
@@ -413,19 +420,19 @@ export function WayBack() {
       </div>
       {sheet && (
         <NightSheet
-          title={invalid ? tr('That link only shows once') : tr('Save your way back in')}
+          title={invalid ? first ? tr('Make a private link') : tr('That link only shows once') : tr('Save your way back in')}
           close={close}
         >
           <div className="entry-stack">
             {invalid ? (
               <>
                 <p>
-                  {tr(
+                  {first ? tr('Create a private link and save it somewhere safe. Any earlier link stops working. You stay signed in here.') : tr(
                     'For privacy we can’t show it again. A new link works straight away and the old one stops working. You stay signed in here.',
                   )}
                 </p>
                 <button disabled={pending || busy} className="btn primary" onClick={renew}>
-                  {tr('Make a new link')}
+                  {first ? tr('Make my private link') : tr('Make a new link')}
                 </button>
                 <button className="btn soft" onClick={close}>
                   {tr('Not now')}
@@ -442,7 +449,10 @@ export function WayBack() {
                         'There’s no password and no email here. If you lose every device, this private link brings your profile back.',
                       )}
                 </p>
-                <div aria-live="polite" className="entry-key">
+                <div className="entry-key" aria-live="polite">
+                  <span role="status" className="sheet-copied">
+                    {verify === 'copy' && <><Check aria-hidden />{tr('Copied')}</>}
+                  </span>
                   {saved ? (
                     <Row icon={Check} title={tr('Saved')} detail={tr('We’ll stop reminding you.')} />
                   ) : (

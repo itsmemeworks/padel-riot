@@ -1,3 +1,4 @@
+import { unopened } from './matchReveal'
 import { forgetSlate } from './pencil'
 import { available, courtLabel, name, upcoming, type Board } from './display'
 
@@ -5,7 +6,7 @@ export const scheduleKey = 'riot:offline'
 
 // A read-only fixture list. Never serialise the board, bookings or players:
 // they contain invites, private conversations, photos and device details.
-export function fixtures({ group, now }: Board) {
+export function fixtures({ group, now, me }: Board) {
   const games = upcoming(group).filter((m) => m.starts + m.minutes * 60_000 > now)
   return {
     id: group.id,
@@ -19,7 +20,7 @@ export function fixtures({ group, now }: Board) {
       minutes: m.minutes,
       venue: m.venue,
       court: courtLabel(group, m),
-      players: (m.slots.length ? m.slots : available(group, m)).map((id) => name(group, id)),
+      players: unopened(m, me, now) ? [] : (m.slots.length ? m.slots : available(group, m)).map((id) => name(group, id)),
       paired: m.paired,
     })),
   }

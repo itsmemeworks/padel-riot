@@ -174,7 +174,14 @@ it('An unopened draw stays off Home, chat, Cup and linked match pages until this
     await page.route('**/api/riot**',async r=>{
       const req=r.request(),url=new URL(req.url())
       if(url.searchParams.has('wait')) return r.fulfill({json:{unchanged:true}})
-      await r.fulfill({json:await someone.hit(req.method()==='POST'?req.postDataJSON():undefined,url.search)})
+      const reply = await someone.hit(req.method()==='POST'?req.postDataJSON():undefined,url.search)
+      // Saved rotation announcements can still carry the four court names
+      // even after an upgrade. Make this the only message for this game.
+      if(reply.board){
+        reply.board.group.notices = reply.board.group.notices.filter(n=>n.game!==game)
+        reply.board.group.notices.unshift({id:'legacy-lineup', at:reply.board.now,game,read:[],title:'The four are locked',body:'Aa, Ab, Ac, Ad are on court.'})
+      }
+      await r.fulfill({json:reply})
     })
     await page.emulateMedia({reducedMotion:'reduce'})
     const match='match/'+game
@@ -184,10 +191,12 @@ it('An unopened draw stays off Home, chat, Cup and linked match pages until this
     }
     const skip=page.getByRole('button',{name:'Just tell me',exact:true})
     await visit(match,'.match-primary')
+    const offlinePlayers = () => page.evaluate(()=> JSON.parse(localStorage.getItem('riot:offline') || '{}').games?.[0]?.players)
+    await expect.poll(offlinePlayers).toEqual([])
     const label='.room-title .avatar, .court-spot:not(.vacant), .ticket-foot .avatar, .season-ticket .avatar, .season-ticket .person-link, .season-fixture .avatar, .mail-ticket .avatar, .mail-night .avatar, .match-details [data-form-player]'
     for(const [path,selector,title] of [
       [match,'.match-primary','locked-match'],
-      ['chat/'+game,'.room-title','locked-chat'],
+      ['chat/'+game,'.room-thread:visible','locked-chat'],
       ['','.court-scene','locked-home'],
       ['matches','.night-ticket-row','locked-matches'],
       ['cups/'+cup+'/fixtures','.season-ticket','locked-cup'],
@@ -196,6 +205,10 @@ it('An unopened draw stays off Home, chat, Cup and linked match pages until this
       [match+'/details','.match-details','locked-details'],
     ]){
       await visit(path,selector)
+      if (path === 'inbox') {
+        await expect(page.locator('.mail-ticket').first()).toContainText('Watch the line-up reveal.')
+        await expect(page.locator('body')).not.toContainText('Aa, Ab, Ac, Ad')
+      }
       await picture(page,title)
       expect.soft(await page.locator(label).count(),title).toBe(0)
       expect.soft(await page.locator('.season-if .avatar').count(),title).toBe(0)

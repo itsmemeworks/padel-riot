@@ -98,7 +98,7 @@ it('Day match headers keep their racket visible and matching initials retain a d
       const missing=await badge.evaluate((el,colours)=>{
         const resolve=document.createElement('span')
         resolve.style.color='var(--pr-c-night)'
-        el.append(resolve)
+        el.appendChild(resolve)
         const ring=getComputedStyle(resolve).color
         resolve.remove()
         const old=el.getAttribute('style')

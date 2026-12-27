@@ -183,6 +183,15 @@ function TicketView({
   const fresh = updates.some(shelf.fresh)
   const task = ticketAction(g, m, me, now)
   const sealed = unopened(m, me, now)
+  // Older hosts sent all four names in the rotation announcement. The
+  // same saved notice may still be here after a redraw or a team pick.
+  const body = (n: Notice) => {
+    if (sealed && (n.title === 'The four are locked' || n.copy?.body?.key === '{0} are on court.'))
+      return tr('Watch the line-up reveal.')
+    if (sealed && n.title === 'You’re playing!' && (!n.copy?.body || n.copy.body.key === '{0} vs {1}'))
+      return tr('Watch the draw')
+    return noticeText(n, 'body')
+  }
   const chat =
     g.settings.chat && (updates[0].chatBy || updates[0].copy?.title?.key === '{0} in match chat')
   const [act, route] = sealed
@@ -219,7 +228,7 @@ function TicketView({
               <Bell aria-hidden />
               <span>
                 <b>{noticeText(n, 'title')}</b>
-                {n.body && <span>{noticeText(n, 'body')}</span>}
+                {n.body && <span>{body(n)}</span>}
                 <small>{posted(n)}</small>
               </span>
               {shelf.fresh(n) && <Unread />}
@@ -278,7 +287,7 @@ function TicketView({
       >
         <span>
           <b>{line}</b>
-          {rest === 0 && latest.body && <span>{noticeText(latest, 'body')}</span>}
+          {rest === 0 && latest.body && <span>{body(latest)}</span>}
           <small>
             {rest === 0
               ? posted(latest)
