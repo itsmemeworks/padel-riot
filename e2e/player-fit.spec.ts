@@ -27,20 +27,23 @@ test('Player legends and result arrows align with their own label and the period
     await picture(page, width + '-card')
     await link.scrollIntoViewIfNeeded()
     await picture(page, width + '-link')
-    await legend.scrollIntoViewIfNeeded()
+    await legend.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await picture(page, width + '-legend')
     const offsets = await page
       .locator('.turn-key > small,.player-form .q-rolling button.q-note')
       .evaluateAll((nodes) =>
         nodes.map((n) => {
           const icon = n.querySelector('svg,i')!.getBoundingClientRect()
-          const text = Array.from(n.childNodes).find(
-            (child) => child.nodeType === Node.TEXT_NODE && child.textContent?.trim(),
-          )
+          const text =
+            n.querySelector('span') ??
+            Array.from(n.childNodes).find(
+              (child) => child.nodeType === Node.TEXT_NODE && child.textContent?.trim(),
+            )
           const range = document.createRange()
           range.selectNodeContents(text!)
           const label = range.getBoundingClientRect()
           return {
+            title: text!.textContent,
             centre: Math.abs((icon.top + icon.bottom - label.top - label.bottom) / 2),
             beside: icon.right <= label.left + 1 || label.right <= icon.left + 1,
           }
@@ -48,19 +51,21 @@ test('Player legends and result arrows align with their own label and the period
       )
     expect(offsets.length).toBeGreaterThanOrEqual(5)
     for (const o of offsets) {
-      expect.soft(o.centre).toBeLessThan(3)
+      expect.soft(o.centre, o.title!).toBeLessThan(3)
       expect.soft(o.beside).toBe(true)
     }
     const period = page.getByRole('button', { name: /Stats period/ })
     await expect.soft(period).toHaveCount(1, { timeout: 400 })
     await expect.soft(page.locator('.pass-card')).toContainText(r.total + ' matches', { timeout: 400 })
-    expect
-      .soft(
-        await page
-          .locator('.player-plans > :only-child')
-          .evaluateAll((es) => es.every((el) => el.clientWidth >= el.parentElement!.clientWidth - 2)),
-      )
-      .toBe(true)
+    const plans = page.locator('.player-plans')
+    const tickets = plans.locator('.pass-ticket')
+    await expect(tickets).toHaveCount(1)
+    const whole = await tickets.evaluate((el) => el.clientWidth >= el.parentElement!.clientWidth - 2)
+    expect.soft(whole).toBe(true)
+    await plans.getByRole('button', { name: /Show .* more/ }).click()
+    await expect(tickets).toHaveCount(2)
+    expect.soft(await tickets.evaluateAll(([a, b]) => a.clientWidth === b.clientWidth)).toBe(true)
+    await picture(page, width + '-next')
     await fits(page)
   }
 })

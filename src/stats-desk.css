@@ -314,6 +314,7 @@
   justify-content: space-between;
 }
 .app .q-rolling > button.q-note > svg {
+  align-self: center;
   flex: none;
 }
 .app .q-rolling > button.q-note:is(:hover, :focus-visible) {

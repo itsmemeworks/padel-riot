@@ -237,6 +237,7 @@
   font-size: var(--type-detail);
 }
 .app .player-plans > :only-child,
+.app .player-plans > .pass-ticket:nth-child(odd):has(+ .q-text),
 .app .player-plans > .q-text {
   grid-column: 1 / -1;
 }

@@ -247,7 +247,7 @@ export function Rolling({ line }: { line: Line }) {
         aria-label={tr('View match') + ' · ' + pretty(m.day) + '. ' + detail}
         onClick={() => go('match/' + m.id)}
       >
-        {detail}
+        <span>{detail}</span>
         <ChevronRight size={16} aria-hidden />
       </button>
     </section>
