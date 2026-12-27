@@ -79,7 +79,18 @@ it('A refused photo is explained and focused within the current crop',async({pag
     })
     await page.goto('/#s/'+group+'/account/photo')
     const dialog = page.getByRole('dialog')
-    await dialog.locator('input[type=file]').setInputFiles('public/ball.webp')
+    const png = await page.evaluate(()=>{
+      const canvas=document.createElement('canvas')
+      canvas.width=canvas.height=240
+      const ctx=canvas.getContext('2d')!
+      ctx.fillStyle='#f68764'
+      ctx.fillRect(0,0,240,240)
+      ctx.fillStyle='#141f59'
+      ctx.fillRect(30,80,180,80)
+      return canvas.toDataURL().split(',')[1]
+    })
+    const fixture={name:'court.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')}
+    await dialog.locator('input[type=file]').setInputFiles(fixture)
     await button(page,'Use this photo').click()
     const alert=dialog.getByRole('alert')
     await expect.soft(alert).toHaveText('Posting is paused for this profile.',{timeout:2500})
@@ -87,7 +98,7 @@ it('A refused photo is explained and focused within the current crop',async({pag
     await expect(alert).toBeFocused()
     await expect(alert).toBeInViewport({ratio:1})
     await expect(dialog.locator('canvas')).toBeVisible()
-    await dialog.locator('input[type=file]').setInputFiles('public/ball.webp')
+    await dialog.locator('input[type=file]').setInputFiles(fixture)
     await expect(alert).toHaveCount(0)
     await expect(dialog.locator('canvas')).toBeFocused()
   } finally {
