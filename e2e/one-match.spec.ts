@@ -142,3 +142,23 @@ test('a draw, a last-set win and the selected league place stay readable in both
     await s.cleanup()
   }
 })
+
+test('one player sees a singular reply count before and after answering', async ({ page, browser }) => {
+  const s = await players(browser, page, 1)
+  try {
+    await s.act(0, { type: 'book', booking: s.booking })
+    await s.via(0, 'matches')
+    const ticket = page.locator('.night-ticket-row')
+    const heading = ticket.locator('.ticket-top .grow strong')
+    await expect(heading).toHaveText('0 / 1 reply')
+    await picture(page, 'only-reply-waiting')
+    await ticket.getByRole('button', { name: 'I can’t', exact: true }).click()
+    await expect(heading).toHaveText('1 / 1 reply')
+    await page.reload()
+    await expect(heading).toHaveText('1 / 1 reply')
+    await expect(ticket).toContainText('Can’t play')
+    await picture(page, 'only-reply')
+  } finally {
+    await s.cleanup()
+  }
+})
