@@ -788,7 +788,6 @@ function Live({ id, path }: { id: string; path: string }) {
     return (
       <OfflineSchedule
         id={id}
-        signingOut={path === 'account/sign-out' || path === 'settings/sign-out'}
         retry={() => bump((x) => x + 1)}
       />
     )

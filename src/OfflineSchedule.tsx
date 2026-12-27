@@ -53,13 +53,11 @@ export function QuietCourt({ names = [], loading = false }: { names?: string[]; 
 export function OfflineSchedule({
   id,
   retry,
-  signingOut = false,
   opening = false,
   slow = false,
 }: {
   id?: string
   retry: () => void
-  signingOut?: boolean
   opening?: boolean
   slow?: boolean
 }) {
@@ -116,11 +114,6 @@ export function OfflineSchedule({
                       'Matches are kept on this device once you’ve seen them here. You’ll need a connection for the first look.',
                     )}
               </p>
-              {signingOut && (
-                <p role="alert">
-                  {tr('This device is still signed in on the server. Check your signal and try again.')}
-                </p>
-              )}
               <QuietCourt names={first?.players} />
             </div>
             <div className="offline-details">
