@@ -15,10 +15,10 @@ export default function App({ route }: { route: string }) {
   // The invitation owns the two name fields. Keep that instance alive for
   // the recovery detour only, without writing either name into history.
   const [fromInvite, remember] = useState('')
-  useEffect(()=>{
-    if(kind==='join')remember(route)
-    else if(route!=='returning')remember('')
-  },[kind,route])
+  useEffect(() => {
+    if (kind === 'join') remember(route)
+    else if (route !== 'returning') remember('')
+  }, [kind, route])
   useEffect(() => {
     if (standalone || !('serviceWorker' in navigator)) return
     let active = true
@@ -59,8 +59,8 @@ export default function App({ route }: { route: string }) {
     return () => navigator.serviceWorker.removeEventListener('message', receive)
   }, [])
   if (kind === 'about') return <FairPlay />
-  const invite = kind==='join' ? route : route==='returning' ? fromInvite : ''
-  if (invite) return <Invitation key={invite} route={invite} recovering={route==='returning'} />
+  const invite = kind === 'join' ? route : route === 'returning' ? fromInvite : ''
+  if (invite) return <Invitation key={invite} route={invite} recovering={route === 'returning'} />
   if (!cloud && kind === 'install') return <InstallGuide practice={route === 'install/practice'} />
   if (kind === 'demo') return <Demo path={route.slice(5)} />
   return <LobbyPage key={kind} route={route} />

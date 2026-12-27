@@ -22,18 +22,20 @@ export function DoorTop({
   extra,
   prefs = true,
 }: {
-  exit?: string | (()=>void)
+  exit?: string | (() => void)
   label?: string
   extra?: ReactNode
   prefs?: boolean
 }) {
   return (
     <header className="door-top">
-      {typeof exit==='function'?(
+      {typeof exit === 'function' ? (
         <button type="button" className="door-back" aria-label={tr('Back')} onClick={exit}>
-          <span className="back"><ChevronLeft aria-hidden /></span>
+          <span className="back">
+            <ChevronLeft aria-hidden />
+          </span>
         </button>
-      ):exit ? (
+      ) : exit ? (
         <a
           className="door-back"
           href={exit}
@@ -282,8 +284,8 @@ export function StartForm({
     </Door>
   )
 }
-function focusHeading(element:HTMLHeadingElement|null){
-  element?.focus({preventScroll:true})
+function focusHeading(element: HTMLHeadingElement | null) {
+  element?.focus({ preventScroll: true })
 }
 export function JoinForm({
   names,
@@ -295,29 +297,46 @@ export function JoinForm({
   handoff,
 }: Common & { details: InvitePreview; handoff?: ReactNode }) {
   const { squad, organiser, photos, players, nextDay } = details
-  if(details.full)return (
-    <Door moment="five" top={<DoorTop />}>
-      <div className="door-flow">
-        <div className="door-story">
-          <h1 className="night-shout" tabIndex={-1} ref={focusHeading}>{tr('No room at the court.')}</h1>
-          <p className="night-lead">{tr('This squad’s full at the moment. Ask whoever sent the invite to make room, then open it again.')}</p>
+  if (details.full)
+    return (
+      <Door moment="five" top={<DoorTop />}>
+        <div className="door-flow">
+          <div className="door-story">
+            <h1 className="night-shout" tabIndex={-1} ref={focusHeading}>
+              {tr('No room at the court.')}
+            </h1>
+            <p className="night-lead">
+              {tr(
+                'This squad’s full at the moment. Ask whoever sent the invite to make room, then open it again.',
+              )}
+            </p>
+          </div>
+          <ClubCourt squad={squad} join moment="five" />
+          <div className="door-form">
+            <a className="btn soft door-return" href="#returning">
+              <Smartphone aria-hidden />
+              <span>
+                {tr('Played here before?')}
+                <small>{tr('You don’t need an invite to come back')}</small>
+              </span>
+              <ChevronRight aria-hidden />
+            </a>
+            <Share
+              label={tr('Tell the organiser')}
+              text={tr('I tried to join {0}, but the squad is full. Could you make room for me?', squad)}
+            />
+          </div>
+          <div className="door-dock">
+            <a className="btn primary" href="#enter">
+              {tr('I’ve got another link')}
+            </a>
+            <a className="btn soft" href="#app">
+              {tr('Back to clubhouses')}
+            </a>
+          </div>
         </div>
-        <ClubCourt squad={squad} join moment="five" />
-        <div className="door-form">
-          <a className="btn soft door-return" href="#returning">
-            <Smartphone aria-hidden />
-            <span>{tr('Played here before?')}<small>{tr('You don’t need an invite to come back')}</small></span>
-            <ChevronRight aria-hidden />
-          </a>
-          <Share label={tr('Tell the organiser')} text={tr('I tried to join {0}, but the squad is full. Could you make room for me?',squad)}/>
-        </div>
-        <div className="door-dock">
-          <a className="btn primary" href="#enter">{tr('I’ve got another link')}</a>
-          <a className="btn soft" href="#app">{tr('Back to clubhouses')}</a>
-        </div>
-      </div>
-    </Door>
-  )
+      </Door>
+    )
   const weekday =
     nextDay === undefined
       ? ''
