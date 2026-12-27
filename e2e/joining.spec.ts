@@ -939,7 +939,9 @@ it('A past invitation offers another link without naming the squad', async ({pag
     host.advance(49*3600000)
     await page.route('**/api/riot**',async route=>{
       const req=route.request()
-      await route.fulfill({json:await friend.hit(req.method()==='POST'?req.postDataJSON():undefined,new URL(req.url()).search)})
+      const action=req.method()==='POST'?req.postDataJSON():undefined
+      const status=action?.op==='previewInvite'?400:200
+      await route.fulfill({status, json:await friend.hit(action,new URL(req.url()).search,status)})
     })
     await page.goto('/#join/'+group+'/'+token)
     await expect(page.getByRole('heading').first()).toBeVisible()
