@@ -57,7 +57,7 @@ export function Review({ m }: { m: Game }) {
   if (!m.score) {
     if (m.starts <= now)
       return (
-        <div className="hint">{tr('Waiting for one of the four to post the score. No pressure.')}</div>
+        <p className="night-panel">{tr('Waiting for one of the four to post the score. No pressure.')}</p>
       )
     return (
       <section className="night-panel stack">
