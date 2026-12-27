@@ -139,6 +139,7 @@ export function QuestionBox({
 // current pinned controls, including when a translated label wraps. Never
 // count actions in a dialog or a wide screen's in-flow alternative.
 const actionBars = [
+  '.gate-actions',
   '.season-foot',
   '.champion-skip',
   '.confirm-played',
@@ -162,16 +163,39 @@ function clearActions(message: HTMLElement) {
   const bars = new Set<Element>()
   function place() {
     let height = 0
+    const replies: DOMRect[] = []
     for (const bar of bars) {
       if (bar.closest('dialog')) continue
+      // The next request moves up as soon as its predecessor is accepted.
+      // These buttons scroll with the queue, unlike a fixed footer.
+      if (bar.matches('.gate-actions')) {
+        const rect = bar.getBoundingClientRect()
+        if (rect.height && rect.bottom > 0 && rect.top < innerHeight) replies.push(rect)
+        continue
+      }
       const { position, bottom } = getComputedStyle(bar)
       if ((position !== 'sticky' && position !== 'fixed') || bottom === 'auto') continue
       const box = bar.getBoundingClientRect()
       if (box.height) height = Math.max(height, box.height + parseFloat(bottom))
     }
     message.style.setProperty('--message-floor', Math.ceil(height) + 'px')
+    if (!replies.length) return
+    const notice = message.querySelector('.toast, .undo-notice')
+    if (!notice) return
+    const box = notice.getBoundingClientRect()
+    const gap = parseFloat(getComputedStyle(message).getPropertyValue('--pr-space-3')) || 0
+    let edge = box.bottom
+    for (const row of replies.sort((a,b) => b.top - a.top)) {
+      if (row.right < box.left || row.left > box.right) continue
+      if (row.top < edge && row.bottom > edge - box.height) edge = row.top - gap
+    }
+    if (edge < box.bottom) message.style.setProperty('--message-floor', Math.ceil(innerHeight-edge-gap)+'px')
   }
   const sizes = new ResizeObserver(place)
+  sizes.observe(message)
+  const onScroll = () => {
+    if (Array.from(bars).some((bar) => bar.matches('.gate-actions'))) place()
+  }
   const find = () => {
     const next = new Set(root.querySelectorAll(actionBars))
     for (const bar of bars)
@@ -199,8 +223,10 @@ function clearActions(message: HTMLElement) {
       find()
   })
   changes.observe(root, { childList: true, subtree: true })
+  window.addEventListener('scroll', onScroll, { capture: true, passive: true })
   window.addEventListener('resize', place)
   return () => {
+    window.removeEventListener('scroll', onScroll, true)
     window.removeEventListener('resize', place)
     sizes.disconnect()
     changes.disconnect()
