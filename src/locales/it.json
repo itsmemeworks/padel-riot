@@ -5501,5 +5501,6 @@
   "Void it instead": "Annulla il risultato",
   "{0} and {1} lose three points each.": "{0} e {1} perdono tre punti a testa.",
   "{0} lose one point each.": "{0} perdono un punto a testa.",
-  "{0}, change the score": "{0}, modifica il risultato"
+  "{0}, change the score": "{0}, modifica il risultato",
+  "{0}’s played {1} in a row, so {2}’s due a rest.": "{0} ne ha giocate {1} di fila. Tocca a {2} riposare."
 }

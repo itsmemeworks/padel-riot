@@ -17,6 +17,7 @@ import {
   type Game,
 } from './display'
 import { tr, phrase } from './language'
+import { word } from './DrawWords'
 import { gameStage, needsAgreement } from './stage'
 import { lineup, needsLineup, rotation } from '../shared/rotation'
 import { round } from '../shared/play'
@@ -47,11 +48,15 @@ export function useNight(m: Game) {
     m.paired && filled && playing ? m.slots.slice(mine < 2 ? 2 : 0, mine < 2 ? 4 : 2) : []
   const result = m.score && counts(m.score).winner
   const won = closed && playing && result === Math.floor(mine / 2)
-  const dueOut =
+  const guide =
     extra && !m.secondCourt && !checkLineup && yes.length === 5
-      ? lineup(g, m, false, false, now).queue[0]
+      ? lineup(g, m, false, false, now)
       : undefined
-  const bench = dueOut && rotation(g, m.starts).find((p) => p.id === dueOut)
+  const dueOut = guide && !guide.reason && guide.queue[0]
+  const resting = dueOut && rotation(g, m.starts).find((p) => p.id === dueOut)
+  // A Cup can put eligibility before rest order. Never claim the streak
+  // caused the selection when that happened.
+  const bench = resting && { ...resting, byRun: !guide?.cup && resting.run >= 2 }
   const people = (asked ? yes : m.slots).map((id) => player(g, id))
   const unanswered = active(g).filter((p) => m.answers[p.id] === undefined && p.id !== me)
   const declined = active(g).filter((p) => m.answers[p.id] === false && p.id !== me)
@@ -166,10 +171,16 @@ export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
         {tr('It counts once all four agree, or at {0}.', deadline.time + ' · ' + pretty(deadline.day))}
       </>
     ) : bench ? (
-      <>
-        {phrase('{0}’s due a rest.', <PlayerLink id={bench.id} />)}
-        {bench.run > 0 && <> {tr('{0} in a row', bench.run)}.</>}
-      </>
+      bench.byRun ? (
+        phrase(
+          '{0}’s played {1} in a row, so {2}’s due a rest.',
+          <PlayerLink id={bench.id} />,
+          word(bench.run).toLowerCase(),
+          <PlayerLink id={bench.id} />,
+        )
+      ) : (
+        phrase('{0}’s due a rest.', <PlayerLink id={bench.id} />)
+      )
     ) : !home && part && !m.score && m.starts > now ? (
       tr('Calls close at {0} on {1}.', startLabel(m), pretty(m.day))
     ) : (

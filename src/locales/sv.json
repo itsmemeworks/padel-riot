@@ -5501,5 +5501,6 @@
   "Void it instead": "Stryk resultatet i stället",
   "{0} and {1} lose three points each.": "{0} och {1} förlorar tre poäng var.",
   "{0} lose one point each.": "{0} förlorar en poäng var.",
-  "{0}, change the score": "{0}, ändra resultatet"
+  "{0}, change the score": "{0}, ändra resultatet",
+  "{0}’s played {1} in a row, so {2}’s due a rest.": "{0} har spelat {1} i rad. Nu är det dags för {2} att vila."
 }

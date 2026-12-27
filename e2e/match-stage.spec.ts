@@ -113,6 +113,41 @@ it('the next match action is above the phone tabs, even with sixteen replies', a
   }
 })
 
+it('the busiest player sees their run and rest before five choose a four', async ({ page }) => {
+  const { admin, h, members, open, reply, close } = await stage(page, 5)
+  try {
+    const { players } = (await admin.get()).board!.group
+    await admin.act({
+      type: 'history',
+      rows: [1, 2, 3, 4].map((i) => ({
+        booking: {
+          ...localTime(h.rt.now!() - i * 48 * HOUR),
+          venue: 'Rally',
+          court: 'Court 2',
+          minutes: 90,
+          link: '',
+        },
+        slots: players.filter((_, index) => index !== i).map((p) => p.id),
+        score: parseScore('6-3 7-5'),
+      })),
+    })
+    for (let i = 0; i < members.length; i++) await reply(i)
+    for (const home of [false, true]) {
+      await open(1, home)
+      const hint = page
+        .locator('.night-hook .night-lead')
+        .filter({ hasText: /played four in a row, so .+’s due a rest\./ })
+      await expect(hint).toBeVisible()
+      await expect(hint.getByText(players[0].courtName!, { exact: true })).toHaveCount(2)
+    }
+    await reply(0, false)
+    await open(1)
+    await expect(page.getByText(/due a rest\./)).toHaveCount(0)
+  } finally {
+    await close()
+  }
+})
+
 it('only the organiser shares a nudge and the message follows outstanding replies', async ({ page }) => {
   const { admin, game, group, h, open, button, reply, close } = await stage(page, 5)
   await page.addInitScript(() => {

@@ -102,7 +102,7 @@
 .match-body .night-title {
   line-height: 1.04;
   font-size: clamp(36px, min(10cqi, 4rem), 84px);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .match-roll .match-count {
   display: flex;
