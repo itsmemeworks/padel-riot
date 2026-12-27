@@ -31,7 +31,7 @@ test('the four and the bench can change their own call. Only the names leave eac
     await expect(p.locator('.court-print [data-side="0"] b')).toHaveText('2')
     await expect(p.locator('.court-print [data-side="1"] b')).toHaveText('0')
     await p.getByRole('button', { name: 'Something else' }).click()
-    const draw = p.getByRole('button', { name: '1 sets to 1' })
+    const draw = p.getByRole('button', { name: '1 set to 1', exact: true })
     await draw.click()
     await expect(draw).toHaveAttribute('aria-pressed', 'true')
     const own = (await s.get(rested)).group.games.find((g) => g.id === game)!
