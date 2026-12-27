@@ -115,7 +115,7 @@ test('the welcome and both actions stay readable on every player colour', async 
           rgb,
         )
 
-        const scores = await Promise.all([title, welcome, yes, no].map(contrast))
+        const scores = await Promise.all([title, welcome, yes, no].map((el) => contrast(el)))
         worst = worst.map((v, j) => Math.min(v, scores[j]))
       }
       expect.soft(worst[0], colorScheme + ' headline').toBeGreaterThanOrEqual(3)
