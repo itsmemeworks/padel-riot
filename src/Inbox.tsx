@@ -302,7 +302,7 @@ function TicketView({
   )
 }
 function Gone({ mail }: { mail: NightMail }) {
-  const { shelf, toast } = useClub()
+  const { shelf, toast, go } = useClub()
   const last = mail.updates[0]
   return (
     <button
@@ -310,7 +310,8 @@ function Gone({ mail }: { mail: NightMail }) {
       data-ticket={mail.id}
       onClick={() => {
         shelf.mark(mail.updates)
-        toast(tr('No match to open.'))
+        if (mail.match?.cancelled && !mail.match.score) go('match/' + mail.match.id)
+        else toast(tr('No match to open.'))
       }}
     >
       <X aria-hidden />
