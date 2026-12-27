@@ -3,7 +3,14 @@ import assert from 'node:assert/strict'
 import { makeDemo, simulateCup } from '../shared/demo.js'
 import { change } from '../shared/play.js'
 import { history, due } from '../shared/model.js'
-import { seasonTargets, selectPeriod, targets, type Period } from '../shared/stats.js'
+import {
+  seasonTargets,
+  selectPeriod,
+  targets,
+  predictPoints,
+  tips,
+  type Period,
+} from '../shared/stats.js'
 import { attendance } from '../shared/season.js'
 import { season } from '../server/season.js'
 
@@ -91,6 +98,42 @@ test('the compact season uses the same attendance as the player page for each pe
       const expected = attendance(games, p.id)
       if (p.id === 'p7' && period === 'all') expected.away = 19
       assert.deepEqual(visits[i], expected)
+    }
+  }
+})
+
+test('a forecast table agrees with each individual call, including shared ties and the bench', () => {
+  for (const size of [4, 7, 16]) {
+    const { group: g } = makeDemo(now, size)
+    const games = history(g, now)
+    for (const [i, m] of games.entries()) {
+      m.predictions = {}
+      m.rested = []
+      for (const [j, id] of g.order.slice().reverse().entries()) {
+        if (j % 5 === 0 || (i + j) % 3 === 0) continue
+        m.predictions[id] = { winner: i % 3 === 0 ? 2 : j % 2 === 0 ? 1 : 0, sets: [2, i % 2] }
+        if (!m.slots.includes(id) && i % 4 !== 0) m.rested.push(id)
+      }
+      m.predictions.former = { winner: 1, sets: [0, 2] }
+    }
+    const list = [...games, { ...games[0], score: undefined }]
+    for (const reserve of [false, true]) {
+      const expected = g.players
+        .map(({ id }) => {
+          const calls = list.filter(
+            (m) => m.score && m.predictions[id] && (!reserve || m.rested.includes(id)),
+          )
+          const values = calls.map((m) => predictPoints(m, m.predictions[id]))
+          return {
+            id,
+            total: calls.length,
+            correct: values.filter((x) => x > 0).length,
+            exact: values.filter((x) => x === 5).length,
+            points: values.reduce((a, b) => a + b, 0),
+          }
+        })
+        .sort((a, b) => b.points - a.points || b.exact - a.exact || a.total - b.total)
+      assert.deepEqual(tips(g.players, list, reserve), expected)
     }
   }
 })
