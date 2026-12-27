@@ -5515,5 +5515,16 @@
   "Our guess": "O nosso palpite",
   "Is it {0}?": "É em {0}?",
   "We couldn’t read the club. Check the place before you tell everyone.": "Não conseguimos ler o nome do clube. Confirma o local antes de avisares o grupo.",
-  "Yes, {0}": "Sim, {0}"
+  "Yes, {0}": "Sim, {0}",
+  "{0} share the lead, if it stands.": "Se o resultado se mantiver, {0} dividem a liderança.",
+  "{0} shared the lead.": "{0} dividiam a liderança.",
+  "{0} pairs share the lead.": "{0} duplas dividem a liderança.",
+  "{0} share the record.": "{0} partilham o recorde.",
+  "{0} tied for most months on top, with {1} each.": "{0} empatam em meses na liderança, com {1} cada.",
+  "No points yet.": "Ainda não há pontos.",
+  "{0} rivalries are level.": "{0} duelos empatados.",
+  "You need a pass to save this one.": "Precisas de um passe para guardar este resultado.",
+  "Your free month ended on {0}.": "O teu mês grátis terminou a {0}.",
+  "Your score’s waiting.": "O teu resultado está em espera.",
+  "Finish the score": "Concluir o resultado"
 }

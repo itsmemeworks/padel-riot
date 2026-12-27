@@ -5515,5 +5515,16 @@
   "Our guess": "Vår gissning",
   "Is it {0}?": "Är det {0}?",
   "We couldn’t read the club. Check the place before you tell everyone.": "Vi kunde inte läsa klubbens namn. Kontrollera platsen innan du meddelar alla.",
-  "Yes, {0}": "Ja, {0}"
+  "Yes, {0}": "Ja, {0}",
+  "{0} share the lead, if it stands.": "Står sig resultatet delar {0} på ledningen.",
+  "{0} shared the lead.": "{0} delade på ledningen.",
+  "{0} pairs share the lead.": "{0} par delar på ledningen.",
+  "{0} share the record.": "{0} delar på rekordet.",
+  "{0} tied for most months on top, with {1} each.": "{0} delar förstaplatsen för flest månader i topp, med {1} var.",
+  "No points yet.": "Inga poäng än.",
+  "{0} rivalries are level.": "Det står lika i {0} dueller.",
+  "You need a pass to save this one.": "Du behöver ett pass för att spara resultatet.",
+  "Your free month ended on {0}.": "Din gratismånad tog slut den {0}.",
+  "Your score’s waiting.": "Ditt resultat väntar.",
+  "Finish the score": "Slutför resultatet"
 }

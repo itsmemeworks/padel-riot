@@ -5515,5 +5515,16 @@
   "Our guess": "Notre supposition",
   "Is it {0}?": "C’est à {0} ?",
   "We couldn’t read the club. Check the place before you tell everyone.": "On n’a pas pu lire le nom du club. Vérifie le lieu avant de prévenir tout le monde.",
-  "Yes, {0}": "Oui, {0}"
+  "Yes, {0}": "Oui, {0}",
+  "{0} share the lead, if it stands.": "Si ça se confirme, {0} se partagent la tête.",
+  "{0} shared the lead.": "{0} se partageaient la tête.",
+  "{0} pairs share the lead.": "{0} paires se partagent la tête.",
+  "{0} share the record.": "{0} se partagent le record.",
+  "{0} tied for most months on top, with {1} each.": "{0} à égalité pour le nombre de mois en tête, avec {1} chacun.",
+  "No points yet.": "Pas encore de points.",
+  "{0} rivalries are level.": "{0} duels à égalité.",
+  "You need a pass to save this one.": "Il te faut un pass pour enregistrer ce score.",
+  "Your free month ended on {0}.": "Ton mois gratuit a pris fin le {0}.",
+  "Your score’s waiting.": "Ton score est en attente.",
+  "Finish the score": "Terminer le score"
 }

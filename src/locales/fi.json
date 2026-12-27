@@ -5515,5 +5515,16 @@
   "Our guess": "Arviomme",
   "Is it {0}?": "Onko paikka {0}?",
   "We couldn’t read the club. Check the place before you tell everyone.": "Emme saaneet selvää seuran nimestä. Tarkista paikka ennen kuin ilmoitat muille.",
-  "Yes, {0}": "Kyllä, {0}"
+  "Yes, {0}": "Kyllä, {0}",
+  "{0} share the lead, if it stands.": "Jos tulos vahvistetaan, {0} jakaa kärkipaikan.",
+  "{0} shared the lead.": "{0} jakoi kärkipaikan.",
+  "{0} pairs share the lead.": "{0} paria jakaa kärkipaikan.",
+  "{0} share the record.": "{0} jakaa ennätyksen.",
+  "{0} tied for most months on top, with {1} each.": "{0} jakaa kärkitilan, jokaisella {1} kuukautta kärjessä.",
+  "No points yet.": "Ei vielä pisteitä.",
+  "{0} rivalries are level.": "{0} kaksintaistelua on tasan.",
+  "You need a pass to save this one.": "Tarvitset pelaajapassin tämän tuloksen tallentamiseen.",
+  "Your free month ended on {0}.": "Ilmaiskuukautesi päättyi {0}.",
+  "Your score’s waiting.": "Tuloksesi odottaa.",
+  "Finish the score": "Viimeistele tulos"
 }

@@ -5515,5 +5515,16 @@
   "Our guess": "Onze gok",
   "Is it {0}?": "Is het bij {0}?",
   "We couldn’t read the club. Check the place before you tell everyone.": "We konden de clubnaam niet lezen. Controleer de locatie voor je iedereen op de hoogte brengt.",
-  "Yes, {0}": "Ja, {0}"
+  "Yes, {0}": "Ja, {0}",
+  "{0} share the lead, if it stands.": "Als dit zo blijft, delen er {0} de koppositie.",
+  "{0} shared the lead.": "Er deelden er {0} de koppositie.",
+  "{0} pairs share the lead.": "{0} duo’s delen de koppositie.",
+  "{0} share the record.": "{0} delen het record.",
+  "{0} tied for most months on top, with {1} each.": "{0} delen het record voor de meeste maanden bovenaan, elk met {1}.",
+  "No points yet.": "Nog geen punten.",
+  "{0} rivalries are level.": "{0} duels staan gelijk.",
+  "You need a pass to save this one.": "Je hebt een pas nodig om deze uitslag op te slaan.",
+  "Your free month ended on {0}.": "Je gratis maand eindigde op {0}.",
+  "Your score’s waiting.": "Je uitslag staat klaar.",
+  "Finish the score": "Uitslag afronden"
 }
