@@ -300,7 +300,7 @@
   border-top: 1px solid var(--edge);
   padding-top: 16px;
 }
-.app .q-rolling > .q-line {
+.app .q-rolling > .q-line.spread {
   align-items: baseline;
 }
 .app .q-rolling .night-number {
@@ -314,7 +314,6 @@
   justify-content: space-between;
 }
 .app .q-rolling > button.q-note > svg {
-  align-self: center;
   flex: none;
 }
 .app .q-rolling > button.q-note:is(:hover, :focus-visible) {

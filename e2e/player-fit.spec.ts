@@ -67,6 +67,9 @@ test('Player legends and result arrows align with their own label and the period
     expect.soft(await tickets.evaluateAll(([a, b]) => a.clientWidth === b.clientWidth)).toBe(true)
     await picture(page, width + '-next')
     await fits(page)
+    await plans.getByRole('button', { name: 'Show less' }).click()
+    await expect(tickets).toHaveCount(1)
+    await expect(plans.getByRole('button', { name: /Show .* more/ })).toBeVisible()
   }
 })
 
