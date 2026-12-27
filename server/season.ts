@@ -1,7 +1,7 @@
 import { storyIndex } from '../shared/highlights.js'
-import { active, confirmed, localTime, name, type Board } from '../shared/model.js'
+import { active, confirmed, counts, localTime, name, type Board } from '../shared/model.js'
 import { rosterAttendance } from '../shared/season.js'
-import { predictPoints, seasonTargets, periodGames, type Period } from '../shared/stats.js'
+import { pointsForCall, seasonTargets, periodGames, type Period } from '../shared/stats.js'
 import type { Badge } from '../shared/badges.js'
 
 // This is the detailed Stats response, requested separately from the paged
@@ -22,13 +22,16 @@ export function season({ group: g, now, me, away }: Board, goals: Badge[]) {
     const pending = !confirmed(m, now)
     // Only release the outcome of an already public prediction, never a
     // private choice, pending correction, chat, venue, booking or reply.
-    const predictions = !pending
-      ? Object.entries(m.predictions).flatMap(([p, pick]) => {
-          const i = index.get(p)
-          if (i == null) return []
-          return [[i, predictPoints(m, pick), Number(m.rested.includes(p))]]
-        })
-      : []
+    const predictions: number[][] = []
+    if (!pending) {
+      let tally: ReturnType<typeof counts> | undefined
+      for (const id of Object.keys(m.predictions)) {
+        const i = index.get(id)
+        if (i == null) continue
+        const points = pointsForCall((tally ??= counts(m.score!)), m.predictions[id])
+        predictions.push([i, points, Number(m.rested.includes(id))])
+      }
+    }
     return {
       id: m.id,
       day: m.day,
