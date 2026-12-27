@@ -10,6 +10,7 @@ import { Catchphrases } from './Catchphrases'
 import { useNames, Names } from './Names'
 import { player, type Player } from './display'
 import { SaveChanges, SettingTitle, SettingsBlock, SettingsFoot } from './SettingList'
+import { Problem } from './api'
 import { firstCourt } from '../shared/court-name'
 import { personalPhrases } from '../shared/identity'
 import type { Action } from '../shared/schema'
@@ -19,7 +20,7 @@ export function cardColour(p: Player) {
 }
 type Your = Extract<Action, { type: 'profile' }>
 export function YourCard({ page }: { page?: string }) {
-  const { g, me, back, go, run, toast, status, busy } = useClub()
+  const { board, g, me, back, go, run, toast, status, busy } = useClub()
   const p = player(g, me)!
   const names = useNames(
     p.name,
@@ -55,11 +56,17 @@ export function YourCard({ page }: { page?: string }) {
     try {
       await run({
         op: 'action',
-        action: { type: 'profile', name: p.name, alias: p.alias ?? '', ...change } satisfies Your,
+        action: {
+          type: 'profile', name: p.name, alias: p.alias ?? '', ...change,
+          // Older servers reject unrecognised fields. A competing update
+          // between the last read and this write must preserve both drafts.
+          ...(board.profileCheck ? {before: warning || returnToCard ? current : base} : {}),
+        } satisfies Your,
       })
       toast(tr('Profile saved'))
       if (returnToCard) back()
     } catch (err) {
+      if (err instanceof Problem && err.code === 'conflict' && change.photo === undefined) return
       if (names.reject(err)) {
         requestAnimationFrame(() =>
           selected.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus(),
