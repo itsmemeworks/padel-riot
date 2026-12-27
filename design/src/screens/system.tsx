@@ -2284,7 +2284,7 @@ function Store({
   )
 }
 /* one pass, more than one squad */
-function Link({ is = 'pick' }: { is?: 'pick' | 'none' | 'confirm' | 'conflict' | 'linked' }) {
+function Link({ is = 'pick' }: { is?: 'pick' | 'none' | 'empty' | 'confirm' | 'conflict' | 'linked' }) {
   const { s } = useApp(),
     t = useT(),
     phone = s === 'phone',
@@ -2385,6 +2385,20 @@ function Link({ is = 'pick' }: { is?: 'pick' | 'none' | 'confirm' | 'conflict' |
         </div>
         {t('Your pass will cover both. You won’t be charged again.')}
       </Alert>
+    ) : is === 'empty' ? (
+      <Alert
+        title={t('There’s no pass there')}
+        acts={
+          <>
+            <Btn to="pass">{t('See passes')}</Btn>
+            <Btn soft to="pass/link">
+              {t('Choose another')}
+            </Btn>
+          </>
+        }
+      >
+        {t('You’re in Lunch Smashers, but you don’t have an active pass there. Nothing’s changed.')}
+      </Alert>
     ) : is === 'conflict' ? (
       <Alert
         title={t('That pass is already linked')}
@@ -2421,7 +2435,11 @@ function Link({ is = 'pick' }: { is?: 'pick' | 'none' | 'confirm' | 'conflict' |
               <Row
                 lead={coin('#ff9ccb', 'L')}
                 title="Lunch Smashers"
-                note={t('You’re Maya there. Pass active')}
+                note={t(
+                  is === 'empty'
+                    ? 'You’re Maya there. No active pass'
+                    : 'You’re Maya there. Pass active',
+                )}
                 to="pass/link#confirm"
               />
             </Rows>
@@ -3294,7 +3312,7 @@ export default {
       render: (p) => <Inbox {...p} />,
       why: 'One ticket for each night, newest news first, with the one thing it needs from you. Today every reply, score and device is its own card, so what needs doing is buried under what doesn’t.',
       build: {
-        all: 'Group the last 90 notices by match id. One ticket per match, coloured by where that night is up to, with its latest line, a count of the rest and a single action worked out from the match state (not from the notice). Notices with no match go under “The squad”. Join requests keep one-press approval, with the four-digit check behind “Not sure it’s Indi?”. Opening a ticket marks that night’s notices read. A notice whose match has gone shows the toast and stays on the inbox.',
+        all: 'Group the last 90 notices by match id. One ticket per match, coloured by where that night is up to, with its latest line, a count of the rest and a single action worked out from the match state (not from the notice). Notices with no match go under “The squad”. Join requests keep one-press approval, with the four-digit check behind “Not sure it’s Indi?”. Opening a ticket marks that night’s notices read. A notice whose match has gone shows the toast and stays on the inbox. An open report is something for the organiser to do, so it counts too. A sealed draw never gives away the teams here, in an alert or in chat.',
         web: 'Controls.tsx. Route /inbox, list left and detail right from 1000 px, arrow keys move between nights, Enter opens. Unread is a dot and a hidden word, never colour alone.',
       },
       motion: ['Drop in'],
@@ -3533,13 +3551,16 @@ export default {
       states: st([
         ['pick', 'Choose the squad'],
         ['none', 'No other squad here'],
+        ['empty', 'No active pass there'],
         ['confirm', 'Is this you?'],
         ['conflict', 'Already linked'],
         ['linked', 'Linked'],
       ]),
       render: (p) => <Link {...p} />,
       why: 'It asks the question people actually have, “where do you pay already?”, and shows both of you side by side before joining them.',
-      build: {},
+      build: {
+        all: 'Say what really happened: no pass there, a pass that covers somebody else, or no connection. Never one message for all three.',
+      },
     },
     {
       id: 'pass/restore',
@@ -3973,6 +3994,12 @@ export default {
           screen: 'pass/link',
           state: 'none',
           then: 'Open that squad first',
+        },
+        {
+          when: 'She doesn’t have a pass there',
+          screen: 'pass/link',
+          state: 'empty',
+          then: 'It says so, and nothing changes',
         },
         {
           when: 'The pass covers someone else here',

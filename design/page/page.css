@@ -576,3 +576,11 @@ body {
   min-width: 0;
   max-width: 100%;
 }
+
+/* A phone on its side has no clock on iPhone. */
+.v-side .app[data-p='ios'] .status {
+  display: none;
+}
+.v-side .app[data-p='ios'] .topbar {
+  min-height: 44px;
+}

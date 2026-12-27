@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { AppContext, type Ctx, type Platform, type Size } from './kit'
+import { AppContext, TABS, type Ctx, type Platform, type Size } from './kit'
 import type { Screen } from './registry'
 
 export type Device = {
@@ -68,10 +68,12 @@ export function AppView({
   const [stack, set] = useState([start]),
     top = stack[stack.length - 1]
   const key = screen + '/' + state + '/' + JSON.stringify(params ?? null),
-    was = useRef(key)
+    was = useRef(key),
+    spot = useRef<number[]>([])
   useEffect(() => {
     if (was.current !== key) {
       was.current = key
+      spot.current = []
       set([start])
     }
   }, [key])
@@ -84,11 +86,19 @@ export function AppView({
       lang,
       ts,
       play: play + stack.length,
+      spot,
+      depth: stack.length,
       go: (id, q) => {
         if (!live) return
         const [sid, st] = id.split('#'),
           sc = screens.get(sid)
         if (!sc || (sc.only && !sc.only.includes(d.p))) return onGo?.(id)
+        // A tab you’ve been on comes back where you left it. Pressing the one you’re on goes to the top.
+        const y = spot.current,
+          tab = TABS.some(([x]) => x === id) && id !== top.id,
+          was = tab ? y[stack.map((x) => x.id).lastIndexOf(id) + 1] : 0
+        if (stack.length > 30) y.splice(1, 1)
+        y[Math.min(stack.length, 30) + 1] = was ?? 0
         set((k) => [...k.slice(-30), { id: sid, params: q ?? paramsOf(sc, st) }])
         onGo?.(sid)
       },

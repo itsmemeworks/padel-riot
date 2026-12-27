@@ -1,5 +1,7 @@
+import { ACCESS } from '../rules/access'
+import { MARK, UNDER } from '../rules/glass'
 import { LIMITS, NICK } from '../rules/limits'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AppContext,
   Btn,
@@ -17,6 +19,7 @@ import {
   NIGHT_TURF,
   Page,
   Panel,
+  SideTabs,
   Reply,
   Row,
   Rows,
@@ -86,10 +89,22 @@ const Box = ({
     </AppContext.Provider>
   </div>
 )
-const Full = ({ children, p, t, h = 420 }: { children: ReactNode; p: Platform; t: any; h?: number }) => (
+const Full = ({
+  children,
+  p,
+  t,
+  h = 420,
+  ts = 1,
+}: {
+  children: ReactNode
+  p: Platform
+  t: any
+  h?: number
+  ts?: number
+}) => (
   <div style={{ height: h, borderRadius: 28, overflow: 'hidden', position: 'relative' }}>
     <AppContext.Provider
-      value={{ p, s: 'phone', t, still: true, lang: 'en', ts: 1, go() {}, back() {}, play: 0 } as any}
+      value={{ p, s: 'phone', t, still: true, lang: 'en', ts, go() {}, back() {}, play: 0 } as any}
     >
       {children}
     </AppContext.Provider>
@@ -113,10 +128,104 @@ const Part = ({
     <p className="v-small v-q">{code}</p>
   </article>
 )
+/** A page that scrolls itself slowly, so the glass is always doing its job. Touch it and it’s yours. */
+function Sliding({
+  p,
+  t,
+  name,
+  sky,
+  ts = 1,
+  side,
+}: {
+  p: Platform
+  t: 'day' | 'night'
+  name: string
+  sky: any
+  ts?: number
+  /** A phone on its side. */
+  side?: boolean
+}) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = box.current?.querySelector<HTMLElement>('.scroll')
+    if (!el) return
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollTop = calm ? 120 : 0
+    if (calm) return
+    let id = 0,
+      began = 0
+    const step = (now: number) => {
+      began ||= now
+      const far = Math.min(320, el.scrollHeight - el.clientHeight)
+      el.scrollTop = (far * (1 - Math.cos((now - began) / 1900))) / 2
+      id = requestAnimationFrame(step)
+    }
+    const stop = () => cancelAnimationFrame(id),
+      seen = new IntersectionObserver(([e]) => {
+        stop()
+        if (e?.isIntersecting) id = requestAnimationFrame(step)
+      })
+    seen.observe(el)
+    const yours = () => {
+      seen.disconnect()
+      stop()
+    }
+    for (const e of ['pointerdown', 'wheel', 'touchstart'])
+      el.addEventListener(e, yours, { passive: true })
+    return yours
+  }, [])
+  const page = (
+    <Page
+      nav={!side}
+      sky={sky}
+      tab="matches"
+      squad
+      actions={<IconBtn icon={Bell} label="Inbox" count={2} />}
+    >
+      <h2 className="scene">Three in. One more.</h2>
+      <Ticket
+        colour="orange"
+        day="Thu 7 Jan"
+        time="19:00"
+        note="Riverside Padel, Court 2"
+        who={['finn', 'jay', 'zoe']}
+      />
+      <Panel tone="violet">
+        <Stat label="Your rank" value="2nd" />
+      </Panel>
+      <Panel tone="lime">
+        <Stat label="Your streak" value="7" unit="wins" />
+      </Panel>
+      <Panel tone="pink">
+        <Stat label="Your partner" value="11" unit="wins together" />
+      </Panel>
+      <Panel>
+        <Stat label="Your month" value="Dec" />
+      </Panel>
+    </Page>
+  )
+  return (
+    <div ref={box}>
+      <b>{name}</b>
+      <Full p={p} t={t} ts={ts} h={side ? 390 : 440}>
+        {side ? (
+          <div className="v-side" style={{ display: 'flex', height: '100%' }}>
+            <SideTabs tab="matches" />
+            <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>{page}</div>
+          </div>
+        ) : (
+          page
+        )}
+      </Full>
+    </div>
+  )
+}
 const col = (v: string) => (v.startsWith('(') ? '' : hex(v))
 export function System() {
   const [p, setP] = useState<Platform>('ios'),
     [t, setT] = useState<'day' | 'night'>('day'),
+    [glass, setGlass] = useState('full'),
+    [big, setBig] = useState('1'),
     b = { p, t }
   return (
     <>
@@ -784,9 +893,75 @@ export function System() {
           <h2 className="v-h2">Glass</h2>
           <p className="v-lead">
             A padel court has glass walls, so the app does too: on the bars you look through, and nowhere
-            else. On iPhone the tab bar is the system’s glass, tinted. On Android it’s solid, because
-            Material bars are. Panels, cards and sheets are never glass.
+            else. On iPhone the tab bar is the system’s glass, tinted. On Android the bottom bar is
+            solid, because Material’s is. Panels, cards and whole sheets are never glass.
           </p>
+          <h3 className="v-h3">Pages slide under the header</h3>
+          <p className="v-small">
+            At the top there’s no bar at all. Scroll, and the page passes behind the clock and the title,
+            blurred, with one faint line along the bottom. The words on it never move. Scroll any of
+            these, and try it the ways some phones will show it.
+          </p>
+          <div className="v-row g8" style={{ flexWrap: 'wrap' }}>
+            <Seg
+              label="Glass"
+              v={glass}
+              set={setGlass}
+              items={[
+                ['full', 'Glass'],
+                ['slow', 'Can’t blur'],
+                ['solid', 'Less transparency'],
+                ['contrast', 'More contrast'],
+              ]}
+            />
+            <Seg
+              label="Text size"
+              v={big}
+              set={setBig}
+              items={[
+                ['1', 'Usual text'],
+                ['1.6', 'Bigger text'],
+              ]}
+            />
+          </div>
+          <div className="v-3" data-glass={glass === 'full' ? undefined : glass}>
+            <Sliding p="ios" t="day" name="iPhone, day" sky="pink" ts={+big} />
+            <Sliding p="android" t="day" name="Android, day" sky="page" ts={+big} />
+            <Sliding p="ios" t="night" name="iPhone, night" sky="lilac" ts={+big} />
+          </div>
+          <div style={{ maxWidth: 844 }} data-glass={glass === 'full' ? undefined : glass}>
+            <Sliding p="ios" t="day" name="iPhone, on its side" sky="pink" ts={+big} side />
+          </div>
+          <h3 className="v-h3">In every situation</h3>
+          <div className="v-scroll">
+            <table className="v-table">
+              <thead>
+                <tr>
+                  {['When', 'What happens', 'iPhone and iPad', 'Android'].map((x) => (
+                    <th key={x} style={{ position: 'static' }}>
+                      {x}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {UNDER.map(([a, ...rest]) => (
+                  <tr key={a}>
+                    <td style={{ width: 170 }}>
+                      <b>{a}</b>
+                    </td>
+                    {rest.map((x, i) => (
+                      <td key={i}>{x.replaceAll('`', '')}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="v-small">
+            <b>Fast enough to blur?</b> {MARK}
+          </p>
+          <h3 className="v-h3">Tabs</h3>
           <div className="v-3">
             {P.map(([k, n]) => (
               <div key={k}>
@@ -824,7 +999,11 @@ export function System() {
                   ],
                   [
                     'Working',
-                    'The button keeps its width and shows the ball. It can’t be pressed twice.',
+                    'Within 400 ms, the thing you pressed shows the ball and keeps its width. It can’t be pressed twice.',
+                  ],
+                  [
+                    'Not ready',
+                    'Quiet, with no ball, so it never looks like it’s working. Press it and it says what’s missing.',
                   ],
                   [
                     'It didn’t work',
@@ -851,6 +1030,23 @@ export function System() {
                       <b>{a}</b>
                     </td>
                     <td>{c}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div className="v-col g28">
+          <h2 className="v-h2">For everybody</h2>
+          <div className="v-scroll">
+            <table className="v-table">
+              <tbody>
+                {ACCESS.map(([a, b]) => (
+                  <tr key={a}>
+                    <td style={{ width: 220 }}>
+                      <b>{a}</b>
+                    </td>
+                    <td>{b}</td>
                   </tr>
                 ))}
               </tbody>

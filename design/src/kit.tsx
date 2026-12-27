@@ -1,14 +1,16 @@
-import { COLOUR } from '../tokens/source.mjs'
+import { COLOUR, GLASS } from '../tokens/source.mjs'
 /* The app kit: one set of parts, three platforms, three widths, two themes. */
 import LANG from '../page/lang/words.json'
 import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
   type ReactNode,
+  type UIEvent,
 } from 'react'
 import {
   ArrowLeft,
@@ -44,6 +46,9 @@ export type Ctx = {
   go: (screen: string, params?: any) => void
   back: () => void
   play: number
+  /** Where each open page had scrolled to, so coming back lands there. */
+  spot?: { current: number[] }
+  depth?: number
 }
 export const AppContext = createContext<Ctx>({
   p: 'ios',
@@ -84,6 +89,14 @@ export const useT = () => {
 }
 
 /* ---------- people */
+/** Which sky or panel each person's own colour would get lost on. */
+const NEAR: Record<string, string> = {
+  '#d8ff3e': 'lime',
+  '#ff6333': 'orange',
+  '#ff6798': 'pink',
+  '#af94ff': 'lilac',
+  '#53e3ac': 'green',
+}
 export function Coin({
   who,
   size = 40,
@@ -111,6 +124,7 @@ export function Coin({
   return (
     <span
       className={cx('coin', out && 'out')}
+      data-near={NEAR[q.colour]}
       style={
         {
           '--c': size + 'px',
@@ -1370,6 +1384,50 @@ export const TABS: [id: string, label: string, icon: LucideIcon][] = [
   ['stats', 'Stats', ChartNoAxesColumn],
   ['squad', 'Squad', Users],
 ]
+/** A phone on its side: the tabs move to the left edge, solid. */
+export function SideTabs({ tab }: { tab: string }) {
+  const { p, go } = useApp(),
+    t = useT()
+  return (
+    <nav
+      aria-label="Main"
+      style={{
+        flex: 'none',
+        width: p === 'ios' ? 128 : 84,
+        padding: p === 'ios' ? '10px 6px 14px 50px' : '10px 6px',
+        display: 'flex',
+        flexDirection: 'column',
+        background: '#0c1240',
+        color: '#f5f6ff',
+      }}
+    >
+      {TABS.map(([id, l, I]) => (
+        <button
+          type="button"
+          key={id}
+          onClick={() => go(id)}
+          aria-current={id === tab ? 'page' : undefined}
+          style={{
+            flex: 1,
+            minHeight: 48,
+            display: 'grid',
+            placeContent: 'center',
+            justifyItems: 'center',
+            gap: 3,
+            borderRadius: 18,
+            fontSize: 12,
+            fontWeight: 700,
+            background: id === tab ? '#d8ff3e' : undefined,
+            color: id === tab ? '#0c1240' : '#d5dcff',
+          }}
+        >
+          <I size={21} strokeWidth={2.2} />
+          {t(l)}
+        </button>
+      ))}
+    </nav>
+  )
+}
 /** Someone who hasn’t played yet: their tabs lead to the first-match pages, and the sidebar shows only what they have. */
 export type Fresh = { to: Record<string, string>; name: string; who?: Name }
 export function Tabs({
@@ -1510,6 +1568,32 @@ export type PageProps = {
   bar?: boolean
   fresh?: Fresh
 }
+/** How far something has slid under the header, from 0 at the top to 1 once the glass is fully there. */
+export const under = (e: UIEvent<HTMLElement>, on = '.app') => {
+  const el = e.currentTarget,
+    // Two panes side by side share one header, so whichever has gone furthest decides.
+    all = el.classList.contains('slides') ? [...el.parentElement!.querySelectorAll('.slides')] : [el],
+    far = Math.max(...all.map((x) => x.scrollTop))
+  if (e.target === el)
+    el.closest<HTMLElement>(on)?.style.setProperty('--under', String(Math.min(1, far / GLASS.over)))
+}
+/** The header’s own height, so the page can start below it and still scroll behind it. */
+function useHeights(on: boolean, set: (box: HTMLElement) => Record<string, number>, again?: unknown) {
+  const box = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!on || !el) return
+    const fit = () => {
+      for (const [k, v] of Object.entries(set(el))) el.style.setProperty(k, v + 'px')
+    }
+    fit()
+    const o = new ResizeObserver(fit)
+    for (const x of el.querySelectorAll('.status, .topbar, .sh, .main, .main > .dock')) o.observe(x)
+    return () => o.disconnect()
+  }, [on, again])
+  return box
+}
+const tall = (el: HTMLElement, q: string) => el.querySelector<HTMLElement>(q)?.offsetHeight ?? 0
 /**
  * A whole screen. `sky` is the colour of the moment, `keep` holds that colour at night too (reveals and results only).
  * `dock` is the one next thing to do. `aside` is a second pane and appears from tablet up. `over` is a sheet, dialog, menu or toast.
@@ -1544,13 +1628,35 @@ export function Page({
     rail = p === 'android' && s !== 'phone',
     bottom = nav && s === 'phone',
     topTabs = nav && !desk && !rail && s !== 'phone'
+  const native = p !== 'web',
+    box = useHeights(
+      true,
+      (el) => ({
+        ...(native && { '--st': tall(el, '.status'), '--bar': tall(el, '.topbar') }),
+        '--dock': dock
+          ? tall(el, '.main') - el.querySelector<HTMLElement>('.main > .dock')!.offsetTop
+          : 0,
+      }),
+      [bar, ts, s, !!dock].join(),
+    ),
+    pane = native && <i className="pane" />
+  // Coming back lands where you were, with the glass already there.
+  useLayoutEffect(() => {
+    const el = box.current?.querySelector<HTMLElement>('.main > .scroll'),
+      y = app.spot?.current[app.depth ?? 0]
+    if (!el || !y) return
+    el.scrollTop = y
+    if (native) box.current!.style.setProperty('--under', String(Math.min(1, el.scrollTop / GLASS.over)))
+  }, [])
   const b = () => (typeof back === 'string' ? app.go(back) : app.back())
   const tabs = nav && !desk && <Tabs tab={tab} counts={counts} fresh={fresh} />
   const dark = sky === 'violet' || sky === 'night' || t === 'night'
   return (
     <SkyContext value={{ sky, keep }}>
       <div
+        ref={box}
         className={cx('app', !!over && 'has-sheet')}
+        data-under={native ? '' : undefined}
         lang={lang}
         data-p={p}
         data-s={s}
@@ -1564,9 +1670,11 @@ export function Page({
         <Status />
         {topTabs && tabs}
         <div className="shell">
+          {p === 'ios' && pane}
           {desk && nav && <Sidebar tab={tab} counts={counts} fresh={fresh} />}
           {rail && nav && tabs}
           <div className={cx('main', bottom && 'has-tabs')}>
+            {p === 'android' && pane}
             {bar && (
               <header
                 className="topbar"
@@ -1610,7 +1718,14 @@ export function Page({
                 {actions}
               </header>
             )}
-            <div className="scroll">
+            <div
+              className="scroll"
+              onScroll={(e) => {
+                if (native) under(e, '.app')
+                if (app.spot && e.target === e.currentTarget)
+                  app.spot.current[app.depth ?? 0] = e.currentTarget.scrollTop
+              }}
+            >
               <main
                 className={cx('body', bottom && 'bar-under', dock && 'dock-under')}
                 style={{ ...(pad ? null : { padding: 0 }), ...bodyStyle }}
@@ -1652,17 +1767,27 @@ export function Sheet({
   close?: boolean
   lead?: ReactNode
 }) {
-  const { back } = useApp()
+  const { back, p, ts } = useApp(),
+    native = p !== 'web',
+    box = useHeights(
+      native,
+      (el) => ({
+        '--sh': tall(el, '.sh') && el.querySelector<HTMLElement>('.sh')!.offsetTop + tall(el, '.sh'),
+      }),
+      ts,
+    )
   return (
     <>
       <div className="veil" onClick={back} />
       <div
+        ref={box}
         className={cx('sheet', full && 'full', side && 'side')}
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
       >
         <i className="grab" />
+        {native && <i className="pane" />}
         {(title || close) && (
           <div className="sh">
             {lead}
@@ -1674,7 +1799,9 @@ export function Sheet({
             )}
           </div>
         )}
-        <div className="sb">{children}</div>
+        <div className="sb" onScroll={native ? (e) => under(e, '.sheet') : undefined}>
+          {children}
+        </div>
         {foot && <div className="sf">{foot}</div>}
       </div>
     </>

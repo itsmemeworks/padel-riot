@@ -88,6 +88,20 @@ export const MOTION: Motion[] = [
     still: 'Fades in 120 ms',
   },
   {
+    name: 'Under the glass',
+    kind: 'Everyday',
+    when: 'You scroll a page in the native apps',
+    what: 'The page slides behind the header. The blur and a faint line arrive with the first 16 points, and leave when you’re back at the top.',
+    ms: 'None. It follows your thumb',
+    ease: 'None',
+    ios: 'Header in a top safe area inset, over the system’s thinnest material tinted with the sky',
+    android:
+      'Blur of the page layer behind the top bar from Android 12, 96% sky below that or where it can’t keep up',
+    web: 'The website’s header already does this. The web app keeps its own',
+    still: 'The same. It only moves when you do',
+    demo: { screen: 'matches' },
+  },
+  {
     name: 'Push',
     kind: 'Everyday',
     when: 'You open something from a list',
@@ -293,6 +307,10 @@ export const RULES = [
   [
     'Never in the way',
     'Every moment can be skipped from the first frame and replayed later. Skipping shows the same result, complete.',
+  ],
+  [
+    'Knows when to wait',
+    'Nothing celebrates over support, safety, money, signing out or anything half-typed. An offer, like installing the app, waits until the coin’s landed and you’ve had two seconds with it.',
   ],
   [
     'Nothing you do daily waits',

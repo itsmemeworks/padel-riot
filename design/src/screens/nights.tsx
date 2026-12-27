@@ -85,9 +85,9 @@ import {
   Select,
   Sets,
   Sheet,
+  SideTabs,
   Stat,
   Switch,
-  TABS,
   Tag,
   Text,
   Tick,
@@ -250,7 +250,7 @@ const TURN: Record<string, Turn> = {
     id: 'link',
     icon: KeyRound,
     title: 'Save your way back in',
-    note: 'Lose this phone and it’s how you get back',
+    note: 'Lose this device and it’s how you get back',
     act: 'Save it',
     to: 'account',
   },
@@ -392,7 +392,7 @@ const Numbers = ({ is }: { is?: string }) => {
     lost = is === 'lost'
   return (
     <div className="grid2">
-      <Panel tone={is === 'won' || is === 'check' ? undefined : 'lime'}>
+      <Panel tone={['won', 'check', 'works', 'champion'].includes(is ?? '') ? undefined : 'lime'}>
         <Stat
           label={t('Your streak')}
           value={won ? 8 : lost ? 0 : 7}
@@ -500,7 +500,7 @@ export function Queue({ four }: { four?: boolean }) {
 /** Three rows round you on a phone, everybody when there's room. */
 const Table = ({ all, top }: { all?: boolean; top?: boolean }) => {
   const t = useT(),
-    { go } = useApp(),
+    { go, p, s } = useApp(),
     now: Name[] = top ? ['maya', 'jay', ...D.order.slice(2)] : D.order,
     was = top ? D.order : (D.ranks.at(-4) as Name[]),
     rec = (w: Name): [number, number] =>
@@ -548,9 +548,12 @@ const Table = ({ all, top }: { all?: boolean; top?: boolean }) => {
               <span className="t">
                 <b className="cut">{n(w)}</b>
               </span>
-              <span className="tab small q" style={{ width: 66, textAlign: 'right' }}>
-                {t('{0} of {1}', r[0], r[1])}
-              </span>
+              {/* Two columns beside a rail are tight, and a name is never cut. */}
+              {!(p === 'android' && s === 'tablet') && (
+                <span className="tab small q" style={{ width: 66, textAlign: 'right' }}>
+                  {t('{0} of {1}', r[0], r[1])}
+                </span>
+              )}
               <span className="num sm" style={{ width: 62, textAlign: 'right' }}>
                 {rate(r).toFixed(1)}
               </span>
@@ -660,6 +663,9 @@ type HomeIs =
   | 'lost'
   | 'quiet'
   | 'busy'
+  | 'asking'
+  | 'works'
+  | 'champion'
   | 'between'
   | 'fresh'
   | 'arrived'
@@ -722,6 +728,22 @@ const H: Record<HomeIs, { sky: any; turf?: any; h: string; p: string; turns?: (k
       p: 'Jay added the score. It counts once all four agree, or at 09:12 tomorrow.',
       turns: ['ask', 'join', 'poll'],
     },
+    asking: {
+      sky: 'orange',
+      h: 'Which nights can you do?',
+      p: 'Finn’s asking about the week of 11 January. Three have said.',
+    },
+    works: {
+      sky: 'lime',
+      h: 'Thursday works.',
+      p: 'Four of you can do 14 January. Now it needs a court.',
+    },
+    champion: {
+      sky: 'lime',
+      turf: 'violet',
+      h: 'Maya. By one set.',
+      p: 'The Winter Cup’s finished, and Max was the one set behind.',
+    },
     between: {
       sky: 'lilac',
       h: 'Six each. Settle it Thursday.',
@@ -767,7 +789,7 @@ export function Home({ is = 'open' }: { is?: HomeIs }) {
         ? [null, null, null, null]
         : is === 'fresh'
           ? ['maya', null, null, null]
-          : open && reply !== 'yes'
+          : (open && reply !== 'yes') || is === 'asking'
             ? [null, 'finn', 'jay', 'zoe']
             : ['maya', 'finn', 'jay', 'zoe'],
     paint = is === 'check' || is === 'won' || is === 'busy' || is === 'lost'
@@ -779,7 +801,7 @@ export function Home({ is = 'open' }: { is?: HomeIs }) {
           : 'Everyone’s been told you can’t make it.'
         : S.p
   const people: Seat[] = [
-    ...seats(four, 'side', {}, paint),
+    ...seats(four, 'side', {}, paint).filter((q) => is !== 'champion' || q.who === 'maya'),
     ...(is === 'five' || is === 'demo'
       ? [{ who: 'liv' as Name, x: 6.4, z: 0, name: true, under: true }]
       : []),
@@ -829,6 +851,23 @@ export function Home({ is = 'open' }: { is?: HomeIs }) {
         {t('I’ve got a court')}
       </Btn>
     </>
+  ) : is === 'asking' ? (
+    <Btn size="lg" icon={CalendarSearch} to="poll">
+      {t('Pick your nights')}
+    </Btn>
+  ) : is === 'works' ? (
+    <Btn size="lg" icon={Plus} to="match/new">
+      {t('I’ve got a court')}
+    </Btn>
+  ) : is === 'champion' ? (
+    <>
+      <Btn size="lg" icon={Trophy} to="cup/champions">
+        {t('Watch it')}
+      </Btn>
+      <Btn soft to="cup/table#tied">
+        {t('See the table')}
+      </Btn>
+    </>
   ) : is === 'won' ? (
     <Btn size="lg" icon={Share2} to="share/result">
       {t('Send the proof')}
@@ -861,8 +900,26 @@ export function Home({ is = 'open' }: { is?: HomeIs }) {
     ) : (
       <button
         type="button"
-        aria-label={t('Open the match')}
-        onClick={() => go(is === 'quiet' ? 'poll/new' : is === 'fresh' ? 'invite' : 'match')}
+        aria-label={t(
+          is === 'asking' || is === 'works'
+            ? 'Open the poll'
+            : is === 'champion'
+              ? 'Open the Cup'
+              : 'Open the match',
+        )}
+        onClick={() =>
+          go(
+            is === 'quiet'
+              ? 'poll/new'
+              : is === 'asking' || is === 'works'
+                ? 'poll'
+                : is === 'champion'
+                  ? 'cup'
+                  : is === 'fresh'
+                    ? 'invite'
+                    : 'match',
+          )
+        }
         style={{ display: 'block', width: '100%', margin: room ? '2px 0' : '2px 0 4px' }}
       >
         <Court
@@ -950,7 +1007,7 @@ export function Home({ is = 'open' }: { is?: HomeIs }) {
         <Row
           icon={KeyRound}
           title={t('Save your way back in')}
-          note={t('Lose this phone and it’s how you get back')}
+          note={t('Lose this device and it’s how you get back')}
           to="account"
         />
         <Row
@@ -966,7 +1023,8 @@ export function Home({ is = 'open' }: { is?: HomeIs }) {
     worth = is === 'between' && <Wrap />
   const stakes = is === 'teams' || is === 'tonight',
     lot =
-      !stakes && !['quiet', 'between', 'won', 'lost', 'arrived'].includes(is) ? (
+      !stakes &&
+      !['quiet', 'asking', 'works', 'champion', 'between', 'won', 'lost', 'arrived'].includes(is) ? (
         <Lot who={['finn', 'jay', 'zoe']} />
       ) : stakes ? (
         <Stakes />
@@ -1180,43 +1238,7 @@ function Sideways() {
             data-still={still ? '' : undefined}
             style={{ '--ts': ts, '--hs': 1, flexDirection: 'row' } as any}
           >
-            <nav
-              aria-label="Main"
-              style={{
-                flex: 'none',
-                width: p === 'ios' ? 128 : 84,
-                padding: p === 'ios' ? '10px 6px 14px 50px' : '10px 6px',
-                display: 'flex',
-                flexDirection: 'column',
-                background: 'var(--night)',
-                color: 'var(--chalk)',
-              }}
-            >
-              {TABS.map(([id, l, I]) => (
-                <button
-                  type="button"
-                  key={id}
-                  onClick={() => go(id)}
-                  aria-current={id === 'home' ? 'page' : undefined}
-                  style={{
-                    flex: 1,
-                    minHeight: 48,
-                    display: 'grid',
-                    placeContent: 'center',
-                    justifyItems: 'center',
-                    gap: 3,
-                    borderRadius: 18,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    background: id === 'home' ? 'var(--lime)' : undefined,
-                    color: id === 'home' ? 'var(--night)' : '#d5dcff',
-                  }}
-                >
-                  <I size={21} strokeWidth={2.2} />
-                  {t(l)}
-                </button>
-              ))}
-            </nav>
+            <SideTabs tab="home" />
             <div
               className="grow"
               style={{
@@ -3107,7 +3129,7 @@ const Hi = ({ c, children }: Kids & { c: keyof typeof MARK }) => (
 const Dot = ({ c }: { c: keyof typeof MARK }) => (
   <i style={{ flex: 'none', width: 14, height: 14, borderRadius: 5, background: MARK[c] }} />
 )
-const Message = ({ wrong }: { wrong?: boolean }) => (
+const Message = ({ wrong, guess }: { wrong?: boolean; guess?: boolean }) => (
   <div
     style={{
       padding: '14px 16px',
@@ -3120,13 +3142,20 @@ const Message = ({ wrong }: { wrong?: boolean }) => (
   >
     Your booking is confirmed. Padel,{' '}
     <Hi c="day">{wrong ? 'Wednesday 12 January' : 'Tuesday 12 January'}</Hi> at <Hi c="time">19:00</Hi>{' '}
-    for <Hi c="time">90 min</Hi>. <Hi c="place">Riverside Padel</Hi>, <Hi c="court">Court 3</Hi>.{' '}
+    for <Hi c="time">90 min</Hi>.{' '}
+    {!guess && (
+      <>
+        <Hi c="place">Riverside Padel</Hi>,{' '}
+      </>
+    )}
+    <Hi c="court">Court 3</Hi>.{' '}
     <span style={{ opacity: 0.62, textDecoration: 'line-through' }}>Players: Maya, Finn, +2</span>
   </div>
 )
 /** The booking as a ticket, torn along the net. */
 function Stub({
   blank,
+  guess,
   day = 'Tue 12 Jan',
   time = '19:00',
   end = '20:30',
@@ -3134,6 +3163,7 @@ function Stub({
   court = 'Court 3',
 }: {
   blank?: boolean
+  guess?: boolean
   day?: ReactNode
   time?: string
   end?: string
@@ -3163,8 +3193,8 @@ function Stub({
         style={{ gap: 5, minHeight: 52 }}
       >
         <span className="row small q" style={{ gap: 7 }}>
-          {!blank && <Dot c={c} />}
-          {t(l)}
+          {!blank && !(guess && c === 'place') && <Dot c={c} />}
+          {guess && c === 'place' ? t('Our guess') : t(l)}
         </span>
         {x}
       </button>
@@ -3222,13 +3252,25 @@ function Stub({
     </div>
   )
 }
-type AddIs = 'start' | 'read' | 'odd' | 'link' | 'typed' | 'two' | 'clash' | 'past' | 'leaving' | 'saved'
+type AddIs =
+  | 'start'
+  | 'read'
+  | 'guess'
+  | 'odd'
+  | 'link'
+  | 'typed'
+  | 'two'
+  | 'clash'
+  | 'past'
+  | 'leaving'
+  | 'saved'
 const ADD: Record<AddIs, [string, string]> = {
   start: ['Got a court?', 'Paste the club’s message to fill it in.'],
   read: [
     'Read it. Check it.',
     'Press anything that’s wrong. Names in the message don’t count as a yes.',
   ],
+  guess: ['Is it Riverside?', 'The message doesn’t name the club, so this is where you usually play.'],
   odd: ['Tuesday or Wednesday?', 'The message says Wednesday 12 January. The 12th is a Tuesday.'],
   link: ['That’s only a link.', 'It doesn’t say when. Pick the time and the link stays attached.'],
   typed: ['When and where?', 'For a court you’ve already booked with the club.'],
@@ -3248,7 +3290,7 @@ function AddMatch({ is = 'start' }: { is?: AddIs }) {
     [other, swap] = useState('3'),
     room = s !== 'phone',
     two = is === 'two',
-    read = is === 'read' || is === 'odd' || is === 'clash' || is === 'past',
+    read = is === 'read' || is === 'guess' || is === 'odd' || is === 'clash' || is === 'past',
     [head, line] = ADD[is]
   if (is === 'saved')
     return (
@@ -3288,6 +3330,15 @@ function AddMatch({ is = 'start' }: { is?: AddIs }) {
       <Btn size="lg" icon={ClipboardPaste} to="match/new#read">
         {t('Paste the message')}
       </Btn>
+    ) : is === 'guess' ? (
+      <>
+        <Btn size="lg" to="match/new#read">
+          {t('Yes, Riverside')}
+        </Btn>
+        <Btn size="lg" soft to="match/new#typed">
+          {t('Somewhere else')}
+        </Btn>
+      </>
     ) : is === 'odd' ? (
       <>
         <Btn size="lg" to="match/new#read">
@@ -3325,7 +3376,7 @@ function AddMatch({ is = 'start' }: { is?: AddIs }) {
       {(
         [
           ...(p !== 'web'
-            ? [[Picture, 'Read a screenshot', 'The picture stays on this phone', 'match/shot']]
+            ? [[Picture, 'Read a screenshot', 'The picture stays on this device', 'match/shot']]
             : [[FileText, 'Open a calendar file', 'One booking at a time, .ics', 'match/file']]),
           [PencilLine, 'Type it in', 'Four quick answers', 'match/new#typed'],
           [CalendarSearch, 'No court yet?', 'Ask which nights work first', 'poll/new'],
@@ -3410,14 +3461,14 @@ function AddMatch({ is = 'start' }: { is?: AddIs }) {
   const paste = (
       <div className="col g8">
         <b className="small">{t('What you pasted')}</b>
-        <Message wrong={is === 'odd'} />
+        <Message wrong={is === 'odd'} guess={is === 'guess'} />
       </div>
     ),
     stub =
       is === 'past' ? (
         <Stub day="Mon 14 Dec" court="Court 2" />
       ) : (
-        <Stub day={is === 'odd' ? '12 or 13?' : 'Tue 12 Jan'} />
+        <Stub guess={is === 'guess'} day={is === 'odd' ? '12 or 13?' : 'Tue 12 Jan'} />
       )
   return (
     <Pg
@@ -3637,7 +3688,7 @@ function ShotRead({ is = 'reading' }: { is?: 'reading' | 'read' | 'lost' }) {
         </h1>
         <p className="lead">
           {is === 'reading'
-            ? t('The picture stays on this phone and isn’t kept.')
+            ? t('The picture stays on this device and isn’t kept.')
             : is === 'read'
               ? t('Pictures rarely say which year or which club, so check both.')
               : t('There are two bookings in it. Crop it to your booking, or type it in.')}
@@ -5363,6 +5414,9 @@ export default {
           lost: 'You lost',
           quiet: 'Nothing booked',
           busy: 'Several things waiting',
+          asking: 'Somebody’s asking which nights',
+          works: 'A night works for four',
+          champion: 'The Cup’s been won',
           between: 'Nothing to do today',
           offline: 'No signal',
           lag: 'Catching up',
@@ -5375,7 +5429,7 @@ export default {
         p.is === 'large' ? <Large /> : p.is === 'sideways' ? <Sideways /> : <Home {...p} />,
       why: 'Home is the next game, and the one button under it does the next thing. Everything else anyone is waiting on you for sits below in one list that always looks the same, and most of it can be answered without leaving the page.',
       build: {
-        all: 'Hero: pick one state from the match record, in this order: score to agree, score missing, match day, teams out, more than four in, four in, no reply from you, no match. Your turn list: one component on every platform. Sort by deadline first (score review, reserve offer), then things that block somebody else (join request), then replies and polls, newest first, then setup. Never show the hero’s own job twice. Replies are yes or no: the server has no maybe. League arrows compare two saved rankings, so say over how many matches. Between games, choose one true, level or lopsided pair from the head-to-head record and change it daily. No provisional rank (under 5 matches) and no zero counters in a new squad. Unread counts live on the bell; tab counts are only for things that need you.',
+        all: 'Hero: pick one state from the match record, in this order: score to agree, score missing, match day, teams out, a Cup just won, more than four in, four in, no reply from you, a night four can do, a poll you haven’t answered, no match. A finished Cup leads for a week or until the next match is booked. While a draw’s still sealed for this person, say the teams are out and never who’s with who. Your turn list: one component on every platform. Sort by deadline first (score review, reserve offer), then things that block somebody else (join request), then replies and polls, newest first, then setup. Never show the hero’s own job twice. Replies are yes or no: the server has no maybe. League arrows compare two saved rankings, so say over how many matches. Between games, choose one true, level or lopsided pair from the head-to-head record and change it daily. No provisional rank (under 5 matches) and no zero counters in a new squad. Unread counts live on the bell; tab counts are only for things that need you.',
         web: 'Home.tsx: one YourTurn component replaces the approval card, score strip, join banner and reply buttons. Desktop: sidebar, content in two columns, chat as a third pane from 1,180 px. Keys 1 to 5 change tab. Keep scroll position per tab in history state.',
       },
       motion: ['Drop in', 'Say yes', 'Paint the score'],
@@ -5389,7 +5443,7 @@ export default {
       render: () => <Rotation />,
       why: 'The old list showed a count and left you to work it out. This one is in the order the draw will use, says who is next, and explains a tie in one sentence.',
       build: {
-        all: 'Same order as shared/rotation.ts: longest run first, then who rested longest ago, then most played. Mark who is in for the next match. A “can’t” is never a rest.',
+        all: 'Same order as shared/rotation.ts: longest run first, then who rested longest ago, then most played. Mark who is in for the next match. A “can’t” is never a rest. When a Cup’s on, its equal turns come first. If that changes who rests, say so in one line, like “Alba joined after the Cup started”. Never “due a rest” for somebody on 0.',
         web: 'Route-backed side sheet. Focus moves to the title and returns to the panel that opened it.',
       },
     },
@@ -5459,7 +5513,7 @@ export default {
       render: (p) => <NewPoll {...p} />,
       why: 'Two presses from Home: Find a night, Ask everyone. Seven days are already chosen, and you can slide across the calendar for anything else.',
       build: {
-        all: 'Default tomorrow to seven days on. Range 1 to 31 days, never in the past. More than a week shows one week at a time in the grid below. Check for a duplicate range and the limit of eight open polls (range polls and single questions together) as the dates change, before anything is sent. Your own times are optional and sent with the poll.',
+        all: 'Default tomorrow to seven days on. Range 1 to 31 days, never in the past. More than a week shows one week at a time in the grid below. Check for a duplicate range and the limit of eight open polls (range polls and single questions together) as the dates change, before anything is sent. Your own times are optional and sent with the poll. Two choices never cover the same dates. If they would, keep the first and leave the other out.',
         web: 'NewPoll in FindGame.tsx. Arrow keys move, Shift with arrows extends the range.',
       },
       motion: ['Drop in'],
@@ -5585,6 +5639,7 @@ export default {
       states: st({
         start: 'Start',
         read: 'Read from a message',
+        guess: 'The club isn’t named',
         odd: 'The day doesn’t match',
         link: 'Only a link',
         typed: 'Typed in',
@@ -5597,7 +5652,7 @@ export default {
       render: (p) => <AddMatch {...p} />,
       why: 'Paste is the big button, not a folded panel. The words it understood light up, and each one lands on the ticket in the same colour, so checking takes a second. Two presses when the message is a good one.',
       build: {
-        all: 'Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. At the same time and club, explain how to give each court a different name. If the first booking has no court, name that one first. A squad with room for eight can add two differently named courts early. Eight yeses are needed to pick teams. Friendlies only.',
+        all: 'Use shared/import.ts and return the matched ranges with the values, so the highlight is exact. New: compare the weekday with the date and ask when they disagree. Names in the text are crossed out and never become replies. A bare link only fills the link. Year is assumed to be the next one that fits. Duplicate means the same reference, or same start, place and court. At the same time and club, explain how to give each court a different name. If the first booking has no court, name that one first. A squad with room for eight can add two differently named courts early. Eight yeses are needed to pick teams. Friendlies only. Only mark what’s really in the message. Anything filled in from your usual place says “Our guess” and needs a yes before it’s sent. Never offer the same place and court twice.',
         web: 'Booking.tsx. Cmd or Ctrl V anywhere on the page fills it. Firefox without clipboard access gets a focused text box.',
       },
       motion: ['Ticket lands'],

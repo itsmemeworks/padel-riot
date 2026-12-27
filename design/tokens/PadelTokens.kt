@@ -127,16 +127,28 @@ fun nightRoles(headline: Color = PadelColour.chalk, sky: Color = PadelColour.nig
     lose = PadelColour.orange,
 )
 
-enum class PadelMoment(val sky: Color, val headlineAtNight: Color) {
-    Find(PadelColour.skyOrange, Color(0xFFFF8F61)),
-    Replies(PadelColour.lilac, PadelColour.lilac),
-    Five(PadelColour.pink, PadelColour.pink),
-    Teams(PadelColour.green, PadelColour.mint),
-    Court(PadelColour.night, PadelColour.chalk),
-    Draw(PadelColour.violet, PadelColour.lilac),
-    Agree(PadelColour.lime, PadelColour.lime),
-    Loss(PadelColour.skyOrange, Color(0xFFFF8F61)),
-    Work(PadelColour.chalk, PadelColour.chalk),
+/** glassTint is how much of the sky stays in the glass header by day, and in reveals and results. At night use PadelGlass.night. */
+enum class PadelMoment(val sky: Color, val headlineAtNight: Color, val glassTint: Float) {
+    Find(PadelColour.skyOrange, Color(0xFFFF8F61), 0.8f),
+    Replies(PadelColour.lilac, PadelColour.lilac, 0.68f),
+    Five(PadelColour.pink, PadelColour.pink, 0.68f),
+    Teams(PadelColour.green, PadelColour.mint, 0.88f),
+    Court(PadelColour.night, PadelColour.chalk, 0.68f),
+    Draw(PadelColour.violet, PadelColour.lilac, 0.88f),
+    Agree(PadelColour.lime, PadelColour.lime, 0.68f),
+    Loss(PadelColour.skyOrange, Color(0xFFFF8F61), 0.8f),
+    Work(PadelColour.chalk, PadelColour.chalk, 0.68f),
+}
+
+/** The header the page scrolls behind. See “Under the glass” in design/README.md. */
+object PadelGlass {
+    val blur = 12.dp
+    const val saturate = 1.5f
+    const val night = 0.68f
+    const val line = 0.16f
+    const val strong = 0.7f
+    const val solid = 0.96f
+    val over = 16.dp
 }
 
 object PadelSpace { val all = listOf(4.dp, 8.dp, 12.dp, 16.dp, 24.dp, 32.dp, 48.dp, 72.dp) }

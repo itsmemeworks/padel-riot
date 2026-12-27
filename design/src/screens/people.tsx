@@ -103,6 +103,7 @@ import {
   useT,
   type Turf,
   type View,
+  under,
   Under,
 } from '../kit'
 import { Names, Scene, CSS as DOOR, Token } from './door'
@@ -1065,6 +1066,8 @@ function Side({ kind, as, on }: { kind: 'you' | 'org'; as?: Who; on?: string }) 
   return (
     <nav
       aria-label={kind === 'org' ? t('Run the squad') : t('Your account')}
+      className="slides"
+      onScroll={(e) => under(e)}
       style={{
         flex: 'none',
         width: s === 'wide' ? 312 : 272,
@@ -1194,6 +1197,8 @@ function Set({
     >
       <Side kind={kind} as={as} on={on} />
       <div
+        className="slides"
+        onScroll={(e) => under(e)}
         style={{
           flex: 1,
           minWidth: 0,
@@ -1516,11 +1521,11 @@ function Profile({
         off ? undefined : (
           <>
             <Btn size="lg" busy={is === 'saving'} notReady={!fine} to="account">
-              {t('Save your card')}
+              {is === 'changed' ? t('Save mine') : t('Save your card')}
             </Btn>
             {is === 'changed' && (
               <Btn soft to="account">
-                {t('Leave it as it was')}
+                {t('Keep the newer one')}
               </Btn>
             )}
           </>
@@ -1540,7 +1545,7 @@ function Profile({
       {is === 'changed' && (
         <Note icon={RefreshCw} tone="orange">
           {t(
-            'You changed your card on another device a minute ago. This is the newer one. Check it, then save.',
+            'You changed your card on another device a minute ago. What you’ve typed here is still here. Which one do you want?',
           )}
         </Note>
       )}
@@ -2981,7 +2986,7 @@ function Organiser({ is = 'organiser' }: { is?: 'organiser' | 'selfhost' | 'fres
     </Set>
   )
 }
-function Setup({ is = 'cloud' }: { is?: 'cloud' | 'selfhost' | 'small' | 'saved' }) {
+function Setup({ is = 'cloud' }: { is?: 'cloud' | 'selfhost' | 'small' | 'changed' | 'saved' }) {
   const t = useT(),
     host = is === 'selfhost' || is === 'small',
     [k, set] = useState(is === 'small' ? 6 : 8),
@@ -2995,11 +3000,25 @@ function Setup({ is = 'cloud' }: { is?: 'cloud' | 'selfhost' | 'small' | 'saved'
       p={t('What every new match starts with.')}
       over={is === 'saved' ? <Toast>{t('Saved for everyone')}</Toast> : undefined}
       dock={
-        <Btn size="lg" notReady={host && low} to="organiser/setup#saved">
-          {t('Save for everyone')}
-        </Btn>
+        <>
+          <Btn size="lg" notReady={host && low} to="organiser/setup#saved">
+            {is === 'changed' ? t('Save mine') : t('Save for everyone')}
+          </Btn>
+          {is === 'changed' && (
+            <Btn soft to="organiser">
+              {t('Keep the newer one')}
+            </Btn>
+          )}
+        </>
       }
     >
+      {is === 'changed' && (
+        <Note icon={RefreshCw} tone="orange">
+          {t(
+            'These were changed on another device a minute ago. What you’ve typed here is still here. Which one do you want?',
+          )}
+        </Note>
+      )}
       <Field label={t('Squad name')} value={CLUB} help={t('{0} of 42 characters', CLUB.length)} />
       <Field
         label={t('Where you usually play')}
@@ -6327,7 +6346,7 @@ export default {
       render: (p) => <Profile {...p} />,
       why: 'You edit yourself while looking at yourself: your coin on court, saying your phrase, in your colour. The form is three things under it.',
       build: {
-        all: 'The picture updates as you type, before saving. Name and court name save together. Keep what they typed when it’s taken, put the error under the field and move focus there. If the server has a newer card, load it and say so.',
+        all: 'The picture updates as you type, before saving. Name and court name save together. Keep what they typed when it’s taken, put the error under the field and move focus there. If the server has a newer card, keep what they typed and let them pick: save theirs, or keep the newer one. Picking never means typing it again.',
         web: 'Profile form in Controls.tsx, with Photo.tsx and Catchphrases.tsx.',
       },
     },
@@ -6533,7 +6552,7 @@ export default {
       render: (p) => <Report {...p} />,
       why: 'You see what’s being sent, who gets it and whether they’ll know it was you, before you send it.',
       build: {
-        all: 'The organiser sees who reported today, so say so plainly. Photo reports need a photo. The limit is eight open reports each. No mark ever shows on the other person’s profile.',
+        all: 'The organiser sees who reported today, so say so plainly. Photo reports need a photo. The limit is eight open reports each. No mark ever shows on the other person’s profile. An open report counts as something for the organiser to do, on the bell and in Run the squad, until it’s dealt with.',
         web: 'Safety.tsx.',
       },
     },
@@ -6609,12 +6628,13 @@ export default {
         ['cloud', 'On Cloud'],
         ['selfhost', 'On your own server'],
         ['small', 'Too few places'],
+        ['changed', 'Changed on another device'],
         ['saved', 'Saved'],
       ),
       render: (p) => <Setup {...p} />,
       why: 'The three things every new match starts with, together. The squad’s name moves here from Squad style on phones, where nobody looks for it.',
       build: {
-        all: 'Name 42 characters, court 80. Cloud has no limit on people, so say so and show no number. Self-hosted: four to sixteen, never below the people already in.',
+        all: 'Name 42 characters, court 80. Cloud has no limit on people, so say so and show no number. Self-hosted: four to sixteen, never below the people already in. If it changed somewhere else while they were typing, keep what they typed and let them pick, the same as your card.',
         web: 'SettingsFields.tsx and useSaveSettings.ts.',
       },
     },
@@ -6963,7 +6983,7 @@ export default {
       render: (p) => <SignOut {...p} />,
       why: 'It checks whether you can get back in, and changes the big button if you can’t.',
       build: {
-        all: 'Look at other sessions and saved recovery first. With neither, lead with saving a way back. Offline: say the device is still signed in on the server.',
+        all: 'Look at other sessions and saved recovery first. With neither, lead with saving a way back. Offline: say the device is still signed in on the server. Only say that if a sign-out was really tried and didn’t get through, never as a warning before.',
         web: 'Devices.tsx.',
       },
     },

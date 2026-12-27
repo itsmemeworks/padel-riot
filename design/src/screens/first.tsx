@@ -323,7 +323,7 @@ function Road({ now, mine = true, four }: { now: Now; mine?: boolean; four?: num
       [t('Pick a night'), t('Everyone ticks the ones they can do'), 'poll/new'],
       [t('Book the court'), t('At your club, like you always do'), 'first/book'],
       [t('Turn up and play'), t('We draw the teams. No arguing'), 'first/taste'],
-      [t('Call the score'), t('One of you adds it, the rest agree'), 'score/practice'],
+      [t('Add the score'), t('One of you does it, the rest agree'), 'score/practice'],
     ]
   return (
     <Group title={t('Your first match')}>
@@ -399,7 +399,7 @@ const Chores = ({ player }: { player?: boolean }) => {
         <Row
           icon={KeyRound}
           title={t('Save your way back in')}
-          note={t('Lose this phone and it’s how you get back')}
+          note={t('Lose this device and it’s how you get back')}
           to={player ? 'start/key#player' : 'start/key'}
         />
         {!player && (
@@ -460,7 +460,7 @@ function Mates({ names: n0 = ['', '', ''] }: { names?: string[] }) {
     </div>
   )
   const lead = (
-    <p className="lead q">{t('First names will do. They stay on this phone and nobody’s told.')}</p>
+    <p className="lead q">{t('First names will do. They stay on this device and nobody’s told.')}</p>
   )
   const art = (
     <div className="f-real">
@@ -1007,7 +1007,7 @@ const OnTheNight = () => {
           note={t('When you’re all there. One go, no swaps')}
           to="first/taste"
         />
-        <Row icon={Zap} title={t('Play')} note={t('Put your phone down for this bit')} />
+        <Row icon={Zap} title={t('Play')} note={t('Put this down for this bit')} />
         <Row
           icon={Target}
           title={t('One of you adds the score')}
@@ -2156,7 +2156,7 @@ function SquadTab({ is = 'alone' }: { is?: 'alone' | 'two' | 'four' | 'player' |
               ))}
             </Rows>
           </Group>
-          <Note icon={Lock}>{t('Chalk names are only on this phone. Nobody else sees them.')}</Note>
+          <Note icon={Lock}>{t('Chalk names are only on this device. Nobody else sees them.')}</Note>
         </>
       }
     />

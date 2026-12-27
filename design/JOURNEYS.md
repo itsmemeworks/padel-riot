@@ -463,6 +463,7 @@ When it doesn’t go to plan:
 - **Finn presses it first.** Maya watches Finn’s draw. There’s only one. [Who sits out?](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=beaten)
 - **The signal drops while it’s sending.** Check before trying again. [Who sits out?](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=unsure)
 - **Exactly four said yes.** Nobody sits out, so there’s no show. [Who sits out?](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=four)
+- **The Cup says someone else rests.** It gives the reason, and the button names them. [Who sits out?](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=cup)
 - **The Cup line-up breaks the equal count.** Play it as a friendly. [Who sits out?](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=blocked)
 - **Motion is turned down.** Straight to the result. [The sit-out draw](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Frest?state=still)
 
@@ -730,12 +731,13 @@ When it doesn’t go to plan:
 
 Maya. Enjoy it.
 
-1. The lights go down. [Champions](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fchampions?state=dark)
-2. The Cup lands, and it’s Maya. [Champions](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fchampions?state=solo)
-3. The awards start. [The awards](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fawards?state=champion)
-4. Liv gets the spoon. [The awards](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fawards?state=spoon)
-5. Sends the table. [Share the table](https://itsmemeworks.github.io/padel-riot/design/#s/share%2Fcup?state=final)
-6. Two each with Jay. [All-time winners](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Ftitles?state=after)
+1. Finds out on Home, and presses Watch it. [Home](https://itsmemeworks.github.io/padel-riot/design/#s/home?state=champion)
+2. The lights go down. [Champions](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fchampions?state=dark)
+3. The Cup lands, and it’s Maya. [Champions](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fchampions?state=solo)
+4. The awards start. [The awards](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fawards?state=champion)
+5. Liv gets the spoon. [The awards](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Fawards?state=spoon)
+6. Sends the table. [Share the table](https://itsmemeworks.github.io/padel-riot/design/#s/share%2Fcup?state=final)
+7. Two each with Jay. [All-time winners](https://itsmemeworks.github.io/padel-riot/design/#s/cup%2Ftitles?state=after)
 
 When it doesn’t go to plan:
 
@@ -1382,6 +1384,7 @@ Maya. Not pay twice.
 When it doesn’t go to plan:
 
 - **The other squad isn’t on this device.** Open that squad first. [Link a pass](https://itsmemeworks.github.io/padel-riot/design/#s/pass%2Flink?state=none)
+- **She doesn’t have a pass there.** It says so, and nothing changes. [Link a pass](https://itsmemeworks.github.io/padel-riot/design/#s/pass%2Flink?state=empty)
 - **The pass covers someone else here.** Nothing changes. Support can help. [Link a pass](https://itsmemeworks.github.io/padel-riot/design/#s/pass%2Flink?state=conflict)
 - **New phone.** Her pass comes back. [Restore a pass](https://itsmemeworks.github.io/padel-riot/design/#s/pass%2Frestore?state=found)
 - **She paid with another account.** It suggests where to look before showing a price. [Restore a pass](https://itsmemeworks.github.io/padel-riot/design/#s/pass%2Frestore?state=none)

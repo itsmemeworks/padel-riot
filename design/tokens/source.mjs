@@ -93,6 +93,32 @@ export const SPACE = [4, 8, 12, 16, 24, 32, 48, 72],
     story: 4500,
   },
   EASE = { spring: [0.3, 1.5, 0.4, 1], settle: [0.2, 0.8, 0.2, 1], gravity: [0.5, 0, 0.9, 0.6] }
+/**
+ * The header a page scrolls behind on the native apps. `tint` is how much of the sky colour stays in the glass: enough
+ * that the words on it reach 4.5 to 1 whatever passes behind. `over` is how far you scroll before the glass is all there,
+ * `line` is how strong the hairline is, `strong` is the line when someone asks for more contrast, and `solid` is the
+ * tint where the system can't blur or can't blur fast enough.
+ */
+export const GLASS = {
+  blur: 12,
+  saturate: 1.5,
+  line: 0.16,
+  strong: 0.7,
+  over: 16,
+  solid: 0.96,
+  tint: {
+    find: 0.8,
+    replies: 0.68,
+    five: 0.68,
+    teams: 0.88,
+    court: 0.68,
+    draw: 0.88,
+    agree: 0.68,
+    loss: 0.8,
+    work: 0.68,
+    night: 0.68,
+  },
+}
 export const hex = (v) => COLOUR[v] ?? v
 const L = (h) => {
   const [r, g, b] = [1, 3, 5]

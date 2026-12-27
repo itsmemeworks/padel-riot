@@ -56,6 +56,12 @@
   --pr-ease-spring: cubic-bezier(0.3, 1.5, 0.4, 1);
   --pr-ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
   --pr-ease-gravity: cubic-bezier(0.5, 0, 0.9, 0.6);
+  --pr-glass-blur: 12px;
+  --pr-glass-saturate: 1.5;
+  --pr-glass-line: 16%;
+  --pr-glass-line-strong: 70%;
+  --pr-glass-solid: 96%;
+  --pr-glass-over: 16px;
 }
 /* Put data-theme="day|night" on the root and data-moment on the page. "work" is the plain surface. */
 [data-theme='day'] {
@@ -121,46 +127,59 @@
 }
 [data-theme='day'] [data-moment='find'] {
   --pr-sky: #ff7a45;
+  --pr-glass-tint: 80%;
 }
 [data-theme='night'] [data-moment='find'] {
   --pr-headline: #ff8f61;
+  --pr-glass-tint: 68%;
 }
 /* Reveals and results keep their colour in both themes. */
 [data-moment='find'][data-keep] {
   --pr-sky: #ff7a45;
+  --pr-glass-tint: 80%;
 }
 [data-theme='day'] [data-moment='replies'] {
   --pr-sky: #cabaff;
+  --pr-glass-tint: 68%;
 }
 [data-theme='night'] [data-moment='replies'] {
   --pr-headline: #cabaff;
+  --pr-glass-tint: 68%;
 }
 /* Reveals and results keep their colour in both themes. */
 [data-moment='replies'][data-keep] {
   --pr-sky: #cabaff;
+  --pr-glass-tint: 68%;
 }
 [data-theme='day'] [data-moment='five'] {
   --pr-sky: #ff9ccb;
+  --pr-glass-tint: 68%;
 }
 [data-theme='night'] [data-moment='five'] {
   --pr-headline: #ff9ccb;
+  --pr-glass-tint: 68%;
 }
 /* Reveals and results keep their colour in both themes. */
 [data-moment='five'][data-keep] {
   --pr-sky: #ff9ccb;
+  --pr-glass-tint: 68%;
 }
 [data-theme='day'] [data-moment='teams'] {
   --pr-sky: #1fa870;
+  --pr-glass-tint: 88%;
 }
 [data-theme='night'] [data-moment='teams'] {
   --pr-headline: #55e2a3;
+  --pr-glass-tint: 68%;
 }
 /* Reveals and results keep their colour in both themes. */
 [data-moment='teams'][data-keep] {
   --pr-sky: #1fa870;
+  --pr-glass-tint: 88%;
 }
 [data-theme='day'] [data-moment='court'] {
   --pr-sky: #0c1240;
+  --pr-glass-tint: 68%;
 }
 [data-theme='day'] [data-moment='court'] {
   --pr-ink: #f5f6ff;
@@ -172,13 +191,16 @@
 }
 [data-theme='night'] [data-moment='court'] {
   --pr-headline: #f5f6ff;
+  --pr-glass-tint: 68%;
 }
 /* Reveals and results keep their colour in both themes. */
 [data-moment='court'][data-keep] {
   --pr-sky: #0c1240;
+  --pr-glass-tint: 68%;
 }
 [data-theme='day'] [data-moment='draw'] {
   --pr-sky: #6a3be8;
+  --pr-glass-tint: 88%;
 }
 [data-theme='day'] [data-moment='draw'] {
   --pr-ink: #f5f6ff;
@@ -189,38 +211,49 @@
 }
 [data-theme='night'] [data-moment='draw'] {
   --pr-headline: #cabaff;
+  --pr-glass-tint: 68%;
 }
 /* Reveals and results keep their colour in both themes. */
 [data-moment='draw'][data-keep] {
   --pr-sky: #6a3be8;
+  --pr-glass-tint: 88%;
 }
 [data-theme='day'] [data-moment='agree'] {
   --pr-sky: #d8ff3e;
+  --pr-glass-tint: 68%;
 }
 [data-theme='night'] [data-moment='agree'] {
   --pr-headline: #d8ff3e;
+  --pr-glass-tint: 68%;
 }
 /* Reveals and results keep their colour in both themes. */
 [data-moment='agree'][data-keep] {
   --pr-sky: #d8ff3e;
+  --pr-glass-tint: 68%;
 }
 [data-theme='day'] [data-moment='loss'] {
   --pr-sky: #ff7a45;
+  --pr-glass-tint: 80%;
 }
 [data-theme='night'] [data-moment='loss'] {
   --pr-headline: #ff8f61;
+  --pr-glass-tint: 68%;
 }
 /* Reveals and results keep their colour in both themes. */
 [data-moment='loss'][data-keep] {
   --pr-sky: #ff7a45;
+  --pr-glass-tint: 80%;
 }
 [data-theme='day'] [data-moment='work'] {
   --pr-sky: #f5f6ff;
+  --pr-glass-tint: 68%;
 }
 [data-theme='night'] [data-moment='work'] {
   --pr-headline: #f5f6ff;
+  --pr-glass-tint: 68%;
 }
 /* Reveals and results keep their colour in both themes. */
 [data-moment='work'][data-keep] {
   --pr-sky: #f5f6ff;
+  --pr-glass-tint: 68%;
 }

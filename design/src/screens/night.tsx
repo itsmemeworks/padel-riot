@@ -1934,7 +1934,7 @@ function Match({ is = 'five', over, pane, tab = 'court' }: MatchP) {
         {live && <Head on={tab} />}
         {is === 'offline' && (
           <Note icon={CloudOff} tone="orange">
-            {t('No connection. This is the copy on your phone.')}
+            {t('No connection. This is the copy on this device.')}
           </Note>
         )}
         {tab === 'details' ? (
@@ -2348,7 +2348,7 @@ const MatchReact = ({ is }: { is?: string }) => {
 
 /* ================================================================ choosing the four */
 /** One bar per match in a row. The longest one sits down. */
-const Queue = ({ who, off }: { who: Name[]; off: Name[] }) => {
+const Queue = ({ who, off, say }: { who: Name[]; off: Name[]; say?: string }) => {
   const t = useT()
   return (
     <div className="col" style={{ gap: 6 }}>
@@ -2390,7 +2390,7 @@ const Queue = ({ who, off }: { who: Name[]; off: Name[] }) => {
                 />
               ))}
             </span>
-            {out && <span className="small b">{t('Sits out')}</span>}
+            {out && <span className="small b">{say ?? t('Sits out')}</span>}
             <b className="num sm" style={{ width: 22, textAlign: 'right' }}>
               {RUN[w]}
             </b>
@@ -2410,6 +2410,7 @@ type PickP = {
     | 'social'
     | 'two'
     | 'friendly'
+    | 'cup'
     | 'blocked'
     | 'beaten'
     | 'member'
@@ -2500,7 +2501,9 @@ function PickFour({ is = 'turns' }: PickP) {
           ? t('Draw at random')
           : is === 'blocked'
             ? t('Play it as a friendly')
-            : t('Rest Liv, lock the four')
+            : is === 'cup'
+              ? t('Rest Zoe, lock the four')
+              : t('Rest Liv, lock the four')
   const go = eight
     ? 'draw/rest#two'
     : is === 'four'
@@ -2651,7 +2654,18 @@ function PickFour({ is = 'turns' }: PickP) {
         </>
       ) : (
         <>
-          <Queue who={['liv', 'jay', 'maya', 'finn', 'zoe']} off={is === 'blocked' ? [] : ['liv']} />
+          {is === 'cup' && (
+            <Note icon={Trophy}>
+              <b>{t('The Cup decides this one.')}</b>{' '}
+              {t(
+                'Everyone gets four Cup games, and Zoe’s already had three. It goes back to turns after.',
+              )}
+            </Note>
+          )}
+          <Queue
+            who={['liv', 'jay', 'maya', 'finn', 'zoe']}
+            off={is === 'blocked' ? [] : [is === 'cup' ? 'zoe' : 'liv']}
+          />
           <p className="small q">
             {t(
               'Matches in a row since you last sat out. Longest rests first. Saying you can’t play isn’t a rest.',
@@ -4799,7 +4813,7 @@ function Chat({ is = 'busy', over }: { is?: ChatIs; over?: ReactNode }) {
         {is === 'offline' && (
           <div style={{ paddingTop: 8 }}>
             <Note icon={CloudOff} tone="orange">
-              {t('You’re offline. This stays on your phone until you send it.')}
+              {t('You’re offline. This stays on your device until you send it.')}
             </Note>
           </div>
         )}
@@ -5177,7 +5191,7 @@ export default {
       ),
       why: 'The page is now the court with your friends on it, and it changes as the night does. Before, it was a list of closed drawers with no faces, so nobody could see who was playing without opening one.',
       build: {
-        all: 'One headline, one court, one button, all from the match’s stage: replies, picked, teams, start time, score. Order after that: last chat message, what’s riding on it, reactions. Stand the four abreast on the net until teams exist, so nobody reads sides into it. The lines about streaks, head to head, league gap and Cup come from the record already sent with the squad; leave out any that aren’t true tonight. “Sealed” shows once per person per draw, saved on the device. Phones have Court, Chat and Details. Put chat beside the court from 768 px on the web, from 768 pt on iPad and in the expanded Android width class. Use tabs in smaller windows and for accessibility sizes that need the space.',
+        all: 'One headline, one court, one button, all from the match’s stage: replies, picked, teams, start time, score. Order after that: last chat message, what’s riding on it, reactions. Stand the four abreast on the net until teams exist, so nobody reads sides into it. The lines about streaks, head to head, league gap and Cup come from the record already sent with the squad; leave out any that aren’t true tonight. “Sealed” shows once per person per draw, saved on the device. Phones have Court, Chat and Details. Put chat beside the court from 768 px on the web, from 768 pt on iPad and in the expanded Android width class. Use tabs in smaller windows and for accessibility sizes that need the space. A sealed draw stays sealed everywhere until this person’s watched it or skipped it: here, on Home, in the Cup, in chat, in the inbox and on the lock screen.',
         web: 'Match.tsx. Split into Court, Thread and Details. The court is a picture with buttons on top, sized with container queries. The chat pane is an aside with its own scroll.',
       },
       motion: ['Hop', 'Drop in'],
@@ -5303,6 +5317,7 @@ export default {
         ['social', 'Social eight', undefined],
         ['two', 'Two courts', undefined],
         ['friendly', 'Just a friendly', undefined],
+        ['cup', 'The Cup decides', undefined],
         ['blocked', 'It can’t count for the Cup'],
         ['sending', 'Locking it'],
         ['beaten', 'Someone got there first'],
@@ -5311,7 +5326,7 @@ export default {
       ),
       why: 'You can see the reason before you press: one bar per match in a row, and the longest one sits down. It’s one pick, and the button says who it rests.',
       build: {
-        all: 'Bars are the rotation count the server already uses. Show the actual number of people, places and courts everywhere: two courts say eight places and Social eight says 14 games, 7 each. Fair turns doesn’t need a second confirmation because the outcome is on the button. Random does. On success the draw starts from the server’s time. If someone else locked it first, say who and offer to watch theirs.',
+        all: 'Bars are the rotation count the server already uses. Show the actual number of people, places and courts everywhere: two courts say eight places and Social eight says 14 games, 7 each. Fair turns doesn’t need a second confirmation because the outcome is on the button. Random does. A Cup’s equal games come before turns. When that changes who rests, give the reason above the list. On success the draw starts from the server’s time. If someone else locked it first, say who and offer to watch theirs.',
         web: 'MatchLineup.tsx. Side sheet from tablet up.',
       },
     },
@@ -5710,6 +5725,12 @@ export default {
           screen: 'draw/pick',
           state: 'four',
           then: 'Nobody sits out, so there’s no show.',
+        },
+        {
+          when: 'The Cup says someone else rests',
+          screen: 'draw/pick',
+          state: 'cup',
+          then: 'It gives the reason, and the button names them.',
         },
         {
           when: 'The Cup line-up breaks the equal count',
