@@ -57,16 +57,31 @@ export const make = (file = ':memory:', capacity = 8) => {
     const mobileHeader = (group: string) => group + '.' + cookies.get('__Host-riot-' + group)
     return { get, hit, post, act, create, write, mobileHeader }
   }
-  async function squad(n = 5) {
+  async function squad(n = 5, named = false) {
     const admin = client()
-    const created = await admin.create()
+    const created = named
+      ? await admin.hit(
+          {
+            op: 'create',
+            data: { ...data, courtName: data.admin, settings: { ...data.settings, capacity } },
+          },
+          '',
+          201,
+        )
+      : await admin.create()
     const token = (await admin.post({ op: 'issue', kind: 'invite' })).token!.value
     const group = created.board!.group.id
     const members = [admin]
     for (let i = 1; i < n; i++) {
       const member = client()
       members.push(member)
-      const join = await member.post({ op: 'join', name: 'A' + i, group, token })
+      const join = await member.post({
+        op: 'join',
+        name: 'A' + i,
+        ...(named ? { courtName: 'A' + String.fromCharCode(96 + i) } : {}),
+        group,
+        token,
+      })
       assert.deepEqual(Object.keys(join), ['waiting'])
       const pending = (await admin.get()).board!.pending.at(-1)!
       assert.equal(pending.code, join.waiting!.code)

@@ -29,6 +29,8 @@ export type Player = {
   limited?: boolean
   id: ID
   name: string
+  courtName?: string
+  confirmCourtName?: boolean
   avatar?: number
   colour?: number
   photo?: string
@@ -223,6 +225,8 @@ export type RequestInfo = {
   id: ID
   noticeId?: ID
   name: string
+  courtName?: string
+  confirmCourtName?: boolean
   code: string
   until: number
   hasPhoto?: boolean
@@ -246,6 +250,8 @@ export type Board = {
   excuses?: { game: ID; by: ID; at: number; text: string; reactions: number }[]
   hasBackup?: boolean
   recoveryReminder?: ID
+  /** Current player only. Absent outside a free period. */
+  freeThrough?: number
   passes?: Passes
   usageSharing?: boolean
   space?: Space
@@ -268,7 +274,12 @@ export const uid = () => crypto.randomUUID() as string
 export const active = (g: Group) => g.players.filter((p) => !p.retired)
 export const ids = (g: Group) => active(g).map((p) => p.id)
 export const player = (g: Group, id: ID) => g.players.find((p) => p.id === id)
-export const name = (g: Group, id: ID) => player(g, id)?.name ?? (id ? 'Former player' : 'Open spot')
+export const fullName = (g: Group, id: ID) => player(g, id)?.name ?? (id ? 'Former player' : 'Open spot')
+export const shortName = (p: Pick<Player, 'courtName' | 'name'>) => p.courtName ?? p.name
+export const name = (g: Group, id: ID) => {
+  const person = player(g, id)
+  return person ? shortName(person) : fullName(g, id)
+}
 export const names = (g: Group, list: ID[], separator = ' & ') =>
   list.map((p) => name(g, p)).join(separator)
 export const hasFour = (m: Pick<Game, 'slots'>) => m.slots.length === 4 && m.slots.every(Boolean)

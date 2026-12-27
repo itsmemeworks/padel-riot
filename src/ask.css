@@ -1,0 +1,705 @@
+.app .date-ask,
+.app .ask-pair,
+.app .ask-columns,
+.app .ask-times,
+.app .paint-choices,
+.app .ask-story,
+.app .find-results,
+.app .ask-hold,
+.app .find-result:not(button) {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-3);
+  align-content: start;
+}
+.app .date-ask {
+  --smoke: color-mix(in srgb, var(--pr-ink) 11%, transparent);
+  --accent: var(--pr-c-lime);
+  --dark: var(--pr-c-night);
+  --pale: var(--pr-c-chalk);
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.app .date-ask :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.app .date-ask :is(p, b) {
+  line-height: 1.36;
+}
+.app .date-ask .night-shout {
+  font-size: min(3rem, 13vw);
+  max-width: 25ch;
+  text-wrap: pretty;
+  line-height: 1.085;
+}
+.app .date-ask :is(h2:not(.night-shout), h3) {
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.app .ask-cap,
+.app .ask-presets,
+.app .plan-month-title,
+.app .ask-act,
+.app .paint-page,
+.app .ask-who,
+.app .poll-foot,
+.app .paint-shortcuts,
+.app .paint-summary,
+.app .find-faces {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.app .date-ask .ask-cap {
+  gap: var(--pr-space-3);
+  margin-bottom: var(--pr-space-1);
+}
+.app .ask-cap b {
+  flex: 1 1 9rem;
+  min-width: 0;
+  line-height: 1.2;
+}
+.app .ask-cap .icon-btn,
+.app .date-ask .paint-page button,
+.app .date-ask .plan-month-title button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--smoke);
+  height: 44px;
+  width: 44px;
+  padding: 0;
+  color: inherit;
+}
+.app .ask-cap .icon-btn svg {
+  width: 22px;
+  height: 22px;
+}
+.app .date-ask :is(.plan-info, .ask-calendar, .paint-squad, .closest, .ask-rows) {
+  --fg: var(--pale);
+  --muted: var(--pr-c-quiet);
+  --smoke: color-mix(in srgb, var(--pale) 14%, transparent);
+  color: var(--pale);
+  background: var(--dark);
+  padding: var(--pr-space-4);
+  border-radius: var(--pr-radius-panel);
+}
+.app .date-ask .plan-info {
+  display: grid;
+  gap: var(--pr-space-2);
+}
+.app .date-ask .plan-info strong {
+  font-size: 1.18rem;
+}
+.app .date-ask .plan-info .night-row {
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--pr-space-2);
+}
+.app .date-ask .ask-presets button,
+.app .paint-shortcuts button {
+  font: inherit;
+  font-weight: 760;
+  font-size: 0.94rem;
+  line-height: 1.18;
+  min-height: 44px;
+  max-width: 100%;
+  padding: var(--pr-space-2) var(--pr-space-3);
+  color: inherit;
+  background: var(--smoke);
+  border-radius: var(--pr-radius-control, 14px);
+  transition: background var(--pr-time-quick) ease;
+}
+.app .date-ask .ask-presets button[aria-pressed='true'],
+.app .sweep-phone button:not(.find-cell)[aria-pressed='true'] {
+  background: var(--pr-ink);
+  color: var(--pr-sky);
+}
+.app .ask-pair {
+  gap: var(--pr-space-5);
+  align-items: start;
+}
+.app .plan-month-title {
+  margin-block-end: var(--pr-space-2);
+}
+.app .plan-month-title strong {
+  flex: 1;
+  min-width: 5rem;
+  font-size: 1.15rem;
+}
+.app .ask-dates {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--pr-space-1) 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.app .ask-dates small {
+  color: var(--muted);
+  font-weight: 680;
+  align-self: center;
+  text-align: center;
+  line-height: 1.2;
+  padding-block: var(--pr-space-2);
+}
+.app .ask-dates button {
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-width: 0;
+  padding: 2px 0;
+  min-height: max(42px, 2em);
+  color: inherit;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: none;
+  border-radius: 0;
+}
+.app .ask-dates button[aria-current] {
+  box-shadow: inset 0 0 0 1.5px var(--pale);
+  border-radius: 15px;
+}
+.app .ask-dates button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--dark);
+}
+.app .ask-dates button:is([data-first], :nth-child(7n + 1)) {
+  border-radius: 15px 0 0 15px;
+}
+.app .ask-dates button:is([data-last], :nth-child(7n)) {
+  border-top-right-radius: 15px;
+  border-bottom-right-radius: 15px;
+}
+.app .ask-dates button:disabled {
+  opacity: 0.37;
+}
+.app .ask-dates button:focus-visible,
+.app .paint-squad button:focus-visible,
+.app .ask-rows button:focus-visible {
+  outline: 3px solid var(--pr-c-pink);
+  outline-offset: -3px;
+}
+.app .date-precision {
+  margin-top: var(--pr-space-2);
+}
+.app .date-precision summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding-block: var(--pr-space-2);
+}
+.app .date-precision label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  color: inherit;
+  gap: var(--pr-space-2);
+  margin-block: 8px;
+}
+.app .date-precision input {
+  max-width: 100%;
+  min-height: 44px;
+  width: 11rem;
+  color-scheme: dark;
+  color: var(--pale);
+  background: var(--pr-c-raised);
+  border-color: transparent;
+}
+.app .ask-act {
+  position: sticky;
+  z-index: 4;
+  bottom: var(--dock);
+  background: var(--pr-sky);
+  padding-block: var(--pr-space-2);
+  align-self: end;
+}
+.app .date-ask .ask-act .btn {
+  flex: 1 1 12rem;
+  max-width: 100%;
+  min-height: 56px;
+  font-size: 1.08rem;
+}
+.app .date-ask .ask-act .btn.soft {
+  background: var(--smoke);
+  color: var(--pr-ink);
+}
+.app .date-ask .ask-act small,
+.app .paint-count {
+  font-weight: 720;
+  text-align: center;
+}
+.app .paint-count:empty {
+  display: none;
+}
+.app .date-ask .paint-page {
+  justify-content: space-between;
+}
+.app .date-ask .poll-foot {
+  justify-content: space-between;
+}
+.app .date-ask .paint-explain,
+.app .ask-pair .ask-times p {
+  font-size: 0.925rem;
+  max-width: 53ch;
+}
+.app .sweep-phone {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: minmax(38px, auto) repeat(3, minmax(0, 1fr));
+  margin-inline: -3px;
+  align-items: stretch;
+}
+.app .paint-day {
+  display: contents;
+}
+.app .sweep-phone button,
+.app .paint-squad button {
+  background: none;
+  color: inherit;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  display: flex;
+  gap: 0;
+  font-weight: 750;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 13px;
+}
+.app .sweep-phone button:not(.find-cell) {
+  flex-direction: column;
+  min-height: 44px;
+  padding: 3px 1px;
+  gap: 2px;
+}
+.app .sweep-phone > button span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  max-width: 100%;
+}
+.app .sweep-phone small {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.16;
+}
+.app .sweep-phone .paint-day button:first-child {
+  align-items: start;
+  max-width: 50px;
+}
+.app .sweep-phone .paint-day strong {
+  font-size: 1.28rem;
+}
+.app .date-ask .find-cell {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  touch-action: none;
+  min-height: 45px;
+  width: 100%;
+  background: var(--dark);
+  color: var(--pale);
+  transition: background var(--pr-time-quick) ease;
+}
+.app .date-ask .find-cell[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--dark);
+}
+.app .find-cell .paint-ring,
+.app .sweep-phone .find-cell .avatar {
+  display: block;
+  flex: 0 1 auto;
+  height: auto !important;
+  aspect-ratio: 1;
+  width: 21px;
+  max-width: 23%;
+  border-radius: 50%;
+  margin: 0;
+  pointer-events: none;
+}
+.app .find-cell .paint-ring {
+  border: 1px dashed color-mix(in srgb, currentColor 70%, transparent);
+}
+.app .sweep-phone .find-cell > :is(.paint-ring, .avatar) + :is(.paint-ring, .avatar) {
+  margin-inline-start: -4%;
+}
+.app .sweep-phone .find-cell > .avatar {
+  box-shadow: 0 0 0 1px var(--dark);
+}
+.app .paint-ready {
+  background: var(--accent);
+  color: var(--dark);
+  border: 2px solid var(--dark);
+  min-width: 14px;
+  min-height: 14px;
+  line-height: 1.15;
+  text-align: center;
+  border-radius: 14px;
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  font-size: 0.75rem;
+  pointer-events: none;
+}
+.app .paint-squad {
+  --first: minmax(6rem, 0.8fr);
+  --stacks: var(--first) repeat(var(--columns), minmax(0, 1fr));
+  align-self: start;
+}
+.app .paint-squad :is(.court-stacks, .paint-stamps, .paint-hours, .sweep-grid [role='row']) {
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--stacks);
+  gap: 3px;
+  margin-block-end: 3px;
+}
+.app .paint-squad .court-stacks {
+  position: relative;
+  min-height: 130px;
+  align-items: end;
+}
+.app .court-stacks:before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  bottom: 56px;
+  left: 0;
+  right: 0;
+  opacity: 0.56;
+  border-top: 1px dashed var(--pale);
+}
+.app .court-stacks > small {
+  align-self: start;
+  font-weight: 750;
+  line-height: 1.27;
+}
+.app .court-stacks > div {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  position: relative;
+}
+.app .court-stacks > div .avatar {
+  margin-top: -6px;
+  border: 1px solid var(--dark);
+}
+.app .paint-squad :is(.paint-stamps, .paint-hours) button {
+  width: 100%;
+  min-height: 36px;
+  font-size: 0.82rem;
+  padding-block: 3px;
+}
+.app .paint-squad .paint-stamps button {
+  background: var(--smoke);
+}
+.app .paint-squad :is(.paint-stamps, .paint-hours) button[aria-pressed='true'] {
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px;
+}
+.app .paint-squad .sweep-grid [role='rowheader'],
+.app .paint-squad .sweep-grid [role='rowheader'] button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  justify-content: start;
+  text-align: left;
+}
+.app .paint-squad .sweep-grid [role='row'] {
+  min-height: 38px;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.app .paint-squad .sweep-grid [role='gridcell'] {
+  min-width: 0;
+  border-radius: 8px;
+  background: var(--smoke);
+  min-height: 31px;
+}
+.app .paint-squad .sweep-grid [role='row']:first-child {
+  min-height: 50px;
+}
+.app .paint-squad .find-cell {
+  background: var(--pr-c-raised);
+  color: var(--pr-c-quiet);
+  font-size: 1rem;
+  min-height: 44px;
+  border-radius: 8px;
+}
+.app .paint-squad .sweep-grid [data-free] {
+  background: var(--pr-c-lilac);
+}
+.app .paint-squad .sweep-grid [data-hue='1'] [data-free] {
+  background: var(--pr-c-pink);
+}
+.app .paint-squad .sweep-grid [data-hue='2'] [data-free] {
+  background: var(--pr-c-mint);
+}
+.app .paint-squad .sweep-grid [data-hue='3'] [data-free] {
+  background: var(--pr-c-sky-orange);
+}
+.app .paint-squad .sweep-grid [data-hue='4'] [data-free] {
+  background: var(--pr-c-quiet);
+}
+.app .paint-squad .sweep-grid .no-time {
+  grid-column: span var(--columns);
+  display: flex;
+  align-items: center;
+  padding-inline: var(--pr-space-3);
+  font-weight: 650;
+  min-height: 36px;
+}
+.app .paint-shortcuts {
+  font-size: 0.9rem;
+  gap: var(--pr-space-3);
+}
+.app .paint-shortcuts button {
+  font-size: 0.9rem;
+  min-height: 36px;
+}
+.app .paint-shortcuts kbd {
+  display: inline-block;
+  font-weight: 700;
+  font-family: inherit;
+}
+.app .paint-summary {
+  align-items: start;
+  gap: var(--pr-space-3);
+  justify-content: space-between;
+}
+.app .paint-summary > div {
+  flex: 1 1 19rem;
+  display: grid;
+  gap: var(--pr-space-2);
+}
+.app .paint-summary .closest {
+  border: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  max-width: 24rem;
+  text-align: start;
+  justify-items: start;
+}
+.app .paint-summary .closest strong {
+  font-size: 1.08rem;
+  grid-column: 1;
+}
+.app .paint-summary .closest > span:not(:last-child) {
+  grid-column: 2;
+  grid-row: 1/3;
+  font: 1.85rem var(--title);
+  align-self: center;
+}
+.app .paint-summary .closest > small:last-of-type {
+  color: var(--muted);
+}
+.app .ask-rows {
+  padding: 0;
+  overflow: hidden;
+}
+.app .date-ask .ask-rows {
+  padding: 0;
+}
+.app .ask-rows .night-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--pr-space-3);
+  width: 100%;
+  text-align: left;
+  padding: var(--pr-space-3);
+  color: inherit;
+  border-radius: 0;
+}
+.app .ask-rows .night-row + .night-row {
+  border-top: 1px solid var(--smoke);
+}
+.app .ask-rows .grow {
+  display: grid;
+  min-width: 6rem;
+  flex: 1 1 7rem;
+  gap: 3px;
+}
+.app .ask-rows small {
+  color: var(--muted);
+}
+.app .ask-count {
+  font: 1.65rem var(--title);
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--pr-c-raised);
+  padding: 4px;
+}
+.app .ask-count[data-four] {
+  background: var(--accent);
+  color: var(--dark);
+}
+.app .ask-hold,
+.app .ask-story {
+  margin-block: var(--pr-space-2);
+}
+.app .date-ask :is(.ask-story, .ask-hold, .poll-foot, .ask-act, .find-results) .plain {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  min-height: 44px;
+  font-weight: 750;
+}
+.app .date-ask .find-results {
+  align-self: stretch;
+}
+.app .date-ask .ask-story > .night-court {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 470px;
+}
+.app .date-ask .ask-story .night-shout {
+  font-size: min(2.85rem, 12vw);
+}
+@media (min-width: 760px) {
+  .app .date-ask {
+    max-width: 1080px;
+  }
+  .app .ask-pair,
+  .app .ask-columns:has(> .find-results):has(> .ask-times) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--pr-space-5);
+  }
+  .app .date-ask:has(.ask-columns > .find-results):has(.ask-columns > .ask-times) .find-mobile-tabs {
+    display: none;
+  }
+  .app .ask-pair .ask-times > h2 {
+    padding-top: var(--pr-space-1);
+  }
+  .app .ask-columns > .find-results:only-child {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--pr-space-4);
+  }
+  .app .ask-columns > .find-results:only-child > .find-result {
+    grid-row: 1/7;
+  }
+  .app .ask-act {
+    bottom: 0;
+  }
+  .app .date-ask > .ask-act .btn,
+  .app .ask-act.find-save .btn {
+    flex: 0 1 auto;
+    min-width: min(225px, 100%);
+  }
+}
+@media (min-width: 1100px) {
+  .app .date-ask[data-vote='true'] {
+    max-width: 1350px;
+  }
+  .app .date-ask[data-vote='true'] .find-mobile-tabs {
+    max-width: 26rem;
+  }
+  .app .date-ask .night-shout {
+    font-size: min(3.4rem, 6vw);
+  }
+}
+@media (max-width: 440px) {
+  .app .date-ask .ask-presets {
+    gap: 5px;
+  }
+  .app .date-ask .ask-presets button {
+    font-size: 0.84rem;
+    padding: 8px 9px;
+    flex: 1 1 auto;
+  }
+  .app .date-ask .ask-calendar {
+    padding: var(--pr-space-3);
+  }
+  .app .ask-act {
+    gap: 4px;
+  }
+  .app .date-ask .ask-act .paint-count {
+    flex: 1 0 100%;
+    font-size: 0.92rem;
+  }
+}
+@media (hover: hover) {
+  .app .date-ask .ask-presets button:not([aria-pressed='true'], :disabled):hover,
+  .app .ask-rows .night-row:hover,
+  .app .ask-dates button:not([aria-pressed='true'], :disabled):hover,
+  .app .paint-squad [role='rowheader'] button:hover,
+  .app .plan-month-title button:not(:disabled):hover {
+    background: var(--smoke);
+  }
+  .app .date-ask .find-cell:not(:disabled):hover {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app .date-ask .paint-ready {
+    animation: net-ball var(--pr-time-quick) ease-out both;
+  }
+  @keyframes net-ball {
+    0% {
+      transform: translateY(7px) scale(0.55);
+    }
+    80% {
+      transform: scale(1.1);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+
+.app .date-ask .find-cell:not([aria-pressed='true']) {
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+}
+.app .date-ask .paint-squad .find-cell:not([aria-pressed='true']) {
+  background: var(--pr-c-raised);
+  color: var(--pr-c-quiet);
+}
+.app .ask-calendar .ask-dates button[aria-pressed='true']:focus-visible {
+  outline-color: var(--pr-c-night);
+}
+.app .paint-squad .sweep-grid [role='rowheader'] button:focus-visible {
+  outline-offset: 0;
+}
+@media (min-width: 1100px) {
+  .app .date-ask[data-vote='true'] {
+    grid-template-columns: minmax(0, 1fr) minmax(min-content, 24rem);
+  }
+  .app .date-ask .find-mobile-tabs {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  .app .date-ask[data-vote='true'] > :not(.find-mobile-tabs, .ask-cap) {
+    grid-column: 1/-1;
+  }
+  .app .date-ask[data-vote='true'] .ask-cap {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+@media (max-height: 745px), (max-width: 355px) {
+  .app .date-ask .ask-act {
+    position: static;
+  }
+}

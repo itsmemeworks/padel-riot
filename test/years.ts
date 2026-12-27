@@ -65,7 +65,17 @@ try {
             }),
             g.games,
           )
-          assert.deepEqual(r.board!.group.players, g.players)
+          // Both devices belong to the same organiser. The upgrade supplies a
+          // court name for everyone but asks only this player to confirm theirs.
+          assert.equal(r.board!.me, g.players[0].id)
+          assert.deepEqual(
+            r.board!.group.players,
+            g.players.map((p) => ({
+              ...p,
+              courtName: p.name,
+              ...(p.id === r.board!.me ? { confirmCourtName: true } : {}),
+            })),
+          )
         }
         await admin.write(
           { type: 'approve', game: first.id, round: first.review!.at, change: false },

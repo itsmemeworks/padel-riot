@@ -1,4 +1,4 @@
-import { confirmed, counts, hasFour, name, type Game, type Group } from './model.js'
+import { confirmed, counts, hasFour, name, fullName, type Game, type Group } from './model.js'
 
 export type ScoreView = 'confirmed' | 'all' | 'review' | 'correction' | 'imported'
 export type ScoreOrder = 'newest' | 'oldest' | 'closest' | 'most'
@@ -21,7 +21,7 @@ export function foldQuery(s: string) {
 export function resultText(g: Group, m: Game, localDate: string, court: string) {
   const [year, month, day] = m.day.split('-')
   const values = [
-    ...m.slots.map((id) => name(g, id)),
+    ...m.slots.flatMap((id) => [name(g, id), fullName(g, id)]),
     m.venue,
     m.court,
     court,

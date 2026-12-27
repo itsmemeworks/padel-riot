@@ -1,0 +1,195 @@
+.pick-ledger,
+.pick-log,
+.pick-entry,
+.pick-saved {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  align-content: start;
+  gap: var(--pr-space-3);
+  overflow-wrap: anywhere;
+}
+.pick-saved {
+  gap: var(--pr-space-2);
+}
+.pick-log > p,
+.pick-entry > p {
+  margin: 0;
+  max-width: 50ch;
+  font-size: var(--type-lead);
+  color: var(--muted);
+}
+.pick-log > h2 {
+  font-size: var(--type-lead);
+  margin: var(--pr-space-3) 0 0;
+}
+.app .pick-entry .night-title {
+  font-size: min(2.15rem, 46px);
+}
+.app .pick-facts {
+  padding-block: var(--pr-space-2);
+  margin: 0;
+}
+.pick-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--pr-space-3);
+  padding-block: var(--pr-space-3);
+  font-size: var(--type-detail);
+  align-items: baseline;
+}
+.pick-facts > div + div {
+  border-top: 1px solid var(--edge);
+}
+.pick-facts dt {
+  color: var(--muted);
+}
+.pick-facts dd {
+  margin: 0;
+  font-weight: 800;
+}
+.pick-facts dd .person-link,
+.pick-line b .person-link,
+.pick-entry .pair-item .person-link {
+  color: inherit;
+  font-size: inherit;
+  vertical-align: baseline;
+  line-height: inherit;
+  min-height: var(--target);
+}
+.app .pick-line {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  gap: var(--pr-space-2);
+  align-items: center;
+}
+.pick-line .night-number,
+.pick-line b {
+  color: inherit;
+}
+.pick-line .night-number {
+  font-size: min(1.55rem, 32px);
+}
+.pick-line small {
+  display: block;
+  color: var(--muted);
+}
+.pick-line-actions,
+.pick-line-actions > div,
+.save-picks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--pr-space-2);
+}
+.pick-line-actions > div {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.pick-line-actions {
+  grid-column: 1/-1;
+  justify-content: space-between;
+}
+.pick-line-actions .btn svg {
+  width: 1em;
+  height: 1em;
+}
+.pick-line-actions .btn.primary svg {
+  color: var(--pr-c-lime);
+}
+.app .pick-line-actions .btn.primary {
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
+}
+[data-theme='night'] .app .pick-line-actions .btn.primary {
+  background: var(--pr-raise);
+}
+.app .pick-entry .pick-run:not(.off),
+.app .pick-entry .pair-item:not([data-picked='true']) {
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+}
+.pick-run > b:last-child {
+  margin-left: auto;
+}
+.app .pick-entry .pick-run {
+  justify-content: space-between;
+}
+.app .pick-entry .pick-run .person-link {
+  flex: 1 1 auto;
+}
+.pick-entry .pick-run,
+.pick-entry .pair-item,
+.pick-line,
+.pick-facts,
+.pick-entry .night-panel {
+  --accent: currentColor;
+}
+.pick-entry .pick-run .person-link {
+  font-size: 1rem;
+}
+.pick-sign {
+  display: flex;
+  gap: var(--pr-space-3);
+  align-items: flex-start;
+  background: var(--pr-raise);
+  border-radius: var(--pr-radius-button);
+  padding: var(--pr-space-4);
+  font-size: var(--type-detail);
+}
+.pick-sign svg {
+  flex: none;
+}
+.pick-sign.uncertain {
+  color: var(--pr-bad);
+}
+.save-picks small {
+  flex: 1 1 16rem;
+}
+@container riot (min-width:920px) {
+  .pick-ledger:has(.pick-entry) {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 36%);
+    gap: var(--pr-space-6);
+  }
+  .app .pick-log .night-title {
+    font-size: var(--shout-size);
+  }
+  .app .pick-entry {
+    position: sticky;
+    top: var(--pr-space-4);
+    max-height: calc(100dvh - var(--pr-space-6));
+    overflow: auto;
+    padding: var(--pr-space-1);
+  }
+  .pick-line:has([aria-current='true']) {
+    box-shadow: inset var(--pr-space-1) 0 0 var(--pr-link);
+  }
+}
+@container riot (max-width:23rem) {
+  .app .pick-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .app .pick-line > .face-link {
+    display: none;
+  }
+  .pick-line-actions > * {
+    flex: 1 1 max-content;
+  }
+  .pick-line-actions button {
+    flex-grow: 1;
+  }
+  .pick-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--pr-space-1);
+  }
+}
+
+.app .pick-log h1.night-title {
+  text-wrap: pretty;
+}
+@container riot (min-width: 920px) {
+  .app .pick-log h1.night-title {
+    font-size: min(8cqw, 4rem);
+  }
+}

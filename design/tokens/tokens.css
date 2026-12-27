@@ -8,10 +8,17 @@
   --pr-c-court: #2148f5;
   --pr-c-orange: #ff5b3d;
   --pr-c-sky-orange: #ff7a45;
+  --pr-c-grid-low: #9c4a45;
+  --pr-c-grid-even: #36427f;
+  --pr-c-grid-high: #7f9548;
+  --pr-c-medal-gold: #ffc02e;
+  --pr-c-medal-blue: #b9ccff;
   --pr-c-lilac: #cabaff;
   --pr-c-pink: #ff9ccb;
   --pr-c-violet: #6a3be8;
   --pr-c-green: #1fa870;
+  --pr-c-pair-green: #23a672;
+  --pr-c-booked-amber: #ffb13d;
   --pr-c-mint: #55e2a3;
   --pr-c-red: #b9203a;
   --pr-c-night-raised: #1b245f;
@@ -44,6 +51,8 @@
   --pr-time-enter: 500ms;
   --pr-time-splash: 650ms;
   --pr-time-beat: 770ms;
+  --pr-time-coin: 900ms;
+  --pr-time-story: 4500ms;
   --pr-ease-spring: cubic-bezier(0.3, 1.5, 0.4, 1);
   --pr-ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
   --pr-ease-gravity: cubic-bezier(0.5, 0, 0.9, 0.6);
@@ -70,7 +79,7 @@
   --pr-lose: #ff5b3d;
   --pr-sky: var(--pr-c-chalk);
 }
-[data-theme='day'] [data-moment]:not([data-moment='work']) {
+[data-theme='day'] [data-moment]:where(:not([data-moment='work'])) {
   --pr-ink: #0c1240;
   --pr-ink-quiet: #1f2555;
   --pr-headline: #0c1240;

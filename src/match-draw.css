@@ -1,0 +1,366 @@
+/* The reveal stays lit in both themes. A single top layer owns focus and scroll. */
+html:has(.stage-draw[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.app dialog.stage-draw {
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  --panel: color-mix(in srgb, var(--pr-c-white) 12%, transparent);
+  --fg: var(--pr-c-chalk);
+  --pr-headline: var(--fg);
+  --pr-go: var(--pr-c-lime);
+  --pr-on-go: var(--pr-c-night);
+  background: var(--pr-c-night);
+  color: var(--fg);
+}
+.app dialog.stage-draw[data-moment='draw'] {
+  background: var(--pr-c-violet);
+}
+.draw-inner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: max-content max-content minmax(260px, 1fr) max-content;
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: auto;
+  padding: max(8px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  min-height: 100dvh;
+  max-width: 1680px;
+  align-items: stretch;
+  text-align: center;
+}
+.draw-inner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: url('../design/assets/grain.png') repeat 0 0 / 220px;
+}
+.draw-inner header {
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: center;
+}
+.draw-inner header .door-round:first-child {
+  margin-inline-end: auto;
+}
+.draw-inner header button,
+.draw-inner footer button {
+  color: inherit;
+}
+.draw-inner header svg {
+  width: 22px;
+  height: 22px;
+}
+.draw-hook {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  min-height: min(8rem, 166px);
+  align-content: end;
+  justify-items: center;
+  gap: var(--pr-space-1);
+}
+.app .draw-hook h1 {
+  max-width: min(100%, 17ch);
+  color: var(--fg);
+  font-size: min(3.125rem, 65px, 14.5vw);
+  line-height: 1.02;
+}
+.draw-hook p {
+  color: var(--fg);
+  min-height: 1.42em;
+  line-height: 1.35;
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+  margin: 0;
+  opacity: 0.92;
+}
+.draw-field {
+  position: relative;
+  min-height: 0;
+  isolation: isolate;
+  pointer-events: none;
+  overflow: clip;
+  overflow-clip-margin: 12px;
+}
+.draw-field[aria-hidden='false'] {
+  pointer-events: auto;
+}
+.draw-floor,
+.draw-disc,
+.draw-vacancy,
+.draw-face,
+.draw-count,
+.draw-name,
+.draw-seat,
+.draw-places {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  will-change: transform;
+  margin: 0;
+  pointer-events: none;
+}
+.draw-floor {
+  width: 400px;
+  transform-origin: center;
+}
+.draw-seat {
+  width: 120px;
+  margin-left: -60px;
+  transform-origin: top;
+  z-index: 4;
+}
+.draw-disc,
+.draw-disc > .avatar {
+  border-radius: 50%;
+  overflow: hidden;
+  width: 100px;
+  height: 100px;
+}
+.draw-disc {
+  margin: -50px 0 0 -50px;
+  display: block;
+  background: var(--pr-c-night);
+}
+.draw-disc > .avatar {
+  border: 5px solid var(--person);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.draw-face.lit .draw-disc {
+  outline: 5px solid var(--pr-c-lime);
+  outline-offset: 4px;
+}
+.draw-face.safe .draw-disc {
+  box-shadow: 0 4px 12px var(--pr-c-deep);
+}
+.draw-face {
+  width: 0;
+  height: 0;
+}
+.draw-face button {
+  border: 0;
+  padding: 0;
+  background: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: auto;
+}
+.draw-face button:is(:hover, :focus-visible) .draw-disc {
+  outline: 4px solid var(--pr-c-chalk);
+  outline-offset: 3px;
+}
+.draw-name {
+  color: var(--pr-c-chalk);
+  background: var(--pr-c-deep);
+  white-space: nowrap;
+  padding: 3px 7px;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font: 800 min(0.8rem, 16px)/1.1 var(--font);
+  border-radius: 6px;
+}
+.draw-face .draw-call {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: var(--pr-c-night);
+  color: var(--pr-c-lime);
+  padding: 2px 4px;
+  border-radius: 5px;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font: 800 0.75rem/1.15 var(--font);
+}
+.draw-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.draw-name strong {
+  color: var(--pr-c-lime);
+  font-size: min(0.92rem, 18px);
+  font-family: var(--title);
+  font-weight: 400;
+}
+.draw-face.lit .draw-name,
+.draw-face.lit .draw-name strong {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.draw-vacancy {
+  width: 80px;
+  height: 80px;
+  margin: -40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px dashed currentColor;
+  color: var(--fg);
+  font: 400 42px/1 var(--title);
+  opacity: 0.9;
+}
+.draw-count,
+.draw-places {
+  font: 400 100px/0.95 var(--title);
+  color: var(--pr-c-lime);
+  translate: -50% -50%;
+  font-variant-numeric: tabular-nums;
+}
+.draw-count {
+  opacity: 0.45;
+  color: var(--pr-c-chalk);
+  text-box: trim-both cap alphabetic;
+}
+.draw-inner footer {
+  min-height: 154px;
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: center;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+.draw-inner footer small,
+.draw-summary {
+  color: var(--fg);
+  font-size: 0.81rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.draw-inner footer small button {
+  background: none;
+  border: 0;
+  padding: 0;
+  vertical-align: baseline;
+  font-weight: 700;
+}
+.draw-inner footer small button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+.draw-inner footer small svg {
+  display: none;
+}
+.draw-decide {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+}
+.app .draw-inner footer .btn {
+  width: 100%;
+  min-height: 54px;
+  padding-inline: 16px;
+}
+.app .draw-inner footer .btn.primary {
+  min-height: 64px;
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+}
+.app .draw-inner footer .btn.soft {
+  background: var(--panel);
+  color: var(--fg);
+}
+.draw-loader {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  background: color-mix(in srgb, var(--fg) 22%, transparent);
+}
+.draw-loader i {
+  display: block;
+  height: 100%;
+  background: var(--pr-c-lime);
+  transform-origin: left;
+}
+@media (min-width: 660px) {
+  .draw-inner {
+    padding: var(--pr-space-4) var(--pr-space-6) max(var(--pr-space-6), env(safe-area-inset-bottom));
+  }
+  .draw-hook {
+    min-height: 116px;
+  }
+  .app .draw-hook h1 {
+    max-width: min(100%, 32ch);
+    font-size: min(3.5rem, 73px);
+  }
+  .draw-inner footer {
+    min-height: 100px;
+  }
+  .draw-decide {
+    flex-direction: row;
+    width: auto;
+    max-width: 100%;
+  }
+  .app .draw-inner footer .btn {
+    width: auto;
+    min-height: 54px;
+    max-width: 100%;
+    padding-inline: 24px;
+  }
+  .draw-loader {
+    width: 420px;
+  }
+}
+@media (max-height: 660px) {
+  .draw-hook {
+    min-height: 84px;
+  }
+  .app .draw-hook h1 {
+    font-size: min(2.5rem, 52px);
+  }
+  .draw-inner header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .draw-inner {
+    grid-template-rows: max-content max-content minmax(215px, 1fr) max-content;
+  }
+  .draw-inner footer {
+    min-height: 96px;
+  }
+}
+@keyframes initial-beat {
+  from {
+    scale: 1.5;
+    opacity: 0.9;
+  }
+}
+@keyframes new-pick {
+  from {
+    translate: 0 0.16em;
+    opacity: 0.65;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-draw:not(.still) .draw-count {
+    animation: initial-beat 380ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .stage-draw:not(.still) .draw-hook h1 {
+    animation: new-pick var(--pr-time-quick) var(--pr-ease-settle);
+  }
+  .stage-draw:not(.still) .draw-decide {
+    animation: new-pick var(--pr-time-quick) var(--pr-ease-settle);
+  }
+}

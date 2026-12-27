@@ -1,0 +1,95 @@
+.ended-page .door-story .night-title {
+  max-width: none;
+  font-size: min(3.625rem, 15vw);
+}
+.ended-page .door-court {
+  padding-bottom: 2.25rem;
+}
+.ended-page .door-dock {
+  position: static;
+}
+.ended-options {
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+}
+.ended-options a {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  text-decoration: none;
+  color: inherit;
+}
+.ended-options a:is(:hover, :focus-visible) {
+  outline-offset: -4px;
+  background: var(--pr-well);
+}
+.ended-options a + a {
+  border-top: 1px solid var(--pr-edge);
+}
+.ended-options b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.ended-options a span {
+  width: 40px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: var(--pr-c-night);
+  background: var(--pr-c-pink);
+  border-radius: 14px;
+  text-transform: uppercase;
+  font: 400 1.35rem/1 var(--title);
+}
+@media (min-width: 700px) and (max-width: 1079px) {
+  .ended-page .door-flow {
+    display: flex;
+    align-items: stretch;
+    max-width: 680px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .ended-page .door-court {
+    padding-bottom: 2.25rem;
+  }
+  .ended-page .door-dock {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 268px), 1fr));
+  }
+}
+@media (min-width: 1080px) {
+  .ended-page .door-flow {
+    grid-template-areas: 'story form' 'plate form' 'plate dock' 'plate .';
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    gap: var(--pr-space-4) var(--pr-space-6);
+    padding-top: min(9vh, 94px);
+  }
+  .ended-page .door-flow:not(:has(.door-form)) {
+    grid-template-areas: 'story plate' 'dock plate';
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .ended-page .door-story .night-title {
+    font-size: min(6rem, 6vw);
+  }
+  .ended-page .door-court,
+  .ended-page .door-court {
+    padding-bottom: 2.25rem;
+  }
+  .ended-page .door-dock {
+    align-self: start;
+    margin: 0;
+  }
+  .ended-page .door-flow .door-dock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ended-page .door-flow .door-dock > .btn {
+    width: auto;
+  }
+}

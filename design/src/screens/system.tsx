@@ -1384,59 +1384,6 @@ function Support({ is = 'new' }: { is?: 'new' | 'thread' | 'unsure' | 'solved' |
     </Page>
   )
 }
-const Storage = () => {
-  const { s } = useApp(),
-    t = useT(),
-    phone = s === 'phone'
-  return (
-    <Page
-      back
-      title={t('Squad storage')}
-      tab="squad"
-      nav={!phone}
-      foot={
-        <Writer
-          value={t(
-            'Could you raise the storage for The Thursday Club? We’d like to keep our photos and chat.',
-          )}
-        />
-      }
-    >
-      <Halves
-        a={
-          <>
-            <Say
-              h={t('84% full.')}
-              p={t(
-                'Nothing’s lost, and results always save. Above 90%, new photos and chat stop until there’s room.',
-              )}
-            />
-          </>
-        }
-        b={
-          <Panel>
-            <div className="row between">
-              <b>{t('Squad storage')}</b>
-              <b className="tab">84%</b>
-            </div>
-            <Meter value={84} h={14} colour="var(--orange)" />
-            <Rows bare>
-              <Row icon={MessageCircle} title={t('Chat')} end={<b className="tab">61%</b>} />
-              <Row icon={Picture} title={t('Photos and squad style')} end={<b className="tab">14%</b>} />
-              <Row icon={Trophy} title={t('Results and stats')} end={<b className="tab">9%</b>} />
-            </Rows>
-          </Panel>
-        }
-      />
-      <Note icon={LockIcon}>
-        {t(
-          'This goes to support, privately. Asking doesn’t change anything or cost anything. We’ll reply here.',
-        )}
-      </Note>
-      <Text to="organiser">{t('Or make room by clearing old chats')}</Text>
-    </Page>
-  )
-}
 function Help({ is = 'cloud' }: { is?: 'cloud' | 'self' | 'guest' }) {
   const { s } = useApp(),
     t = useT(),
@@ -3445,19 +3392,6 @@ export default {
       },
     },
     {
-      id: 'support/storage',
-      title: 'Ask for more storage',
-      section: ALERTS,
-      kind: 'page',
-      status: 'changed',
-      render: () => <Storage />,
-      why: 'The number that caused the warning comes with you, the message is already written, and it says plainly that results always save and asking costs nothing.',
-      build: {
-        all: 'Organiser, Cloud. Opened from the 80% warning in Squad storage. Prefill the message, editable, and attach the current figures server-side. Never imply an automatic increase or a purchase. Self-hosted organisers get host advice instead.',
-        web: 'Hosting.tsx, storage panel.',
-      },
-    },
-    {
       id: 'help',
       title: 'Help and privacy',
       section: ALERTS,
@@ -3868,11 +3802,6 @@ export default {
           screen: 'help',
           state: 'self',
           then: 'It sends her to the host instead',
-        },
-        {
-          when: 'Storage is nearly full',
-          screen: 'support/storage',
-          then: 'The figures and the message are ready to send',
         },
       ],
     },

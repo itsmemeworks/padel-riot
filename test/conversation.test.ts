@@ -32,6 +32,14 @@ test('A reply stores only the original id. Each player can change their own reac
     const now = (await first.get()).board!
     assert.equal(now.group.notices.length, before)
     assert.deepEqual(now.group.games[0].reactions, { [by]: '🔥' })
+    const detail = { ...now, detail: game }
+    const nowShowing = view(detail, 0, 24, false, true).matches[0]
+    assert.deepEqual(nowShowing.reactionBy, { [by]: '🔥' })
+    assert.deepEqual(nowShowing.reactions, ['🔥'])
+    // The older projection stays byte-compatible. Don't duplicate owner IDs
+    // on every booking or expose them outside the member's match detail.
+    assert.equal(view(detail).matches[0].reactionBy, undefined)
+    assert.equal(view(now, 0, 24, false, true).matches[0].reactionBy, undefined)
     assert.deepEqual(
       Object.values(now.group.games[0].messages![0].reactions!).sort(),
       ['👏', '🤣'].sort(),

@@ -337,7 +337,8 @@ export function track(s: Room, a?: Action) {
         delta.draws.push([m.id, body, (was?.draws ?? 0) + i])
         usage.receiptBytes += bytes(body)
         if (
-          ['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind) &&
+          (['lottery', 'shuffle', 'mix', 'closer'].includes(r.kind) ||
+            (r.kind === 'rotation' && !!r.queue.length)) &&
           (!arc.latestDraw || arc.latestDraw.at <= r.at)
         )
           arc.latestDraw = r
@@ -354,10 +355,11 @@ export function archiveBudget(value?: string) {
     throw Error('RIOT_ARCHIVE_MB must be a positive whole number of MB.')
   return Number(value) * 1_000_000
 }
-export function allowance(rt: { archiveBudget?: number; publicBeta?: boolean }, arc?: Archive) {
-  return rt.publicBeta && arc?.allowance
-    ? Math.max(arc.allowance, rt.archiveBudget ?? 0)
-    : rt.archiveBudget
+// Read the host's setting only on installations that manage their own disk.
+// Older archives may still contain the old allocation. Keep it inert on disk
+// so that reading and writing a squad never requires a destructive conversion.
+export function allowance(rt: { archiveBudget?: number; publicBeta?: boolean }) {
+  return rt.publicBeta ? undefined : rt.archiveBudget
 }
 // Optional host policy. This is a soft allocation for saved content, not
 // a prediction of the underlying disk quota. Never reject a score, review,

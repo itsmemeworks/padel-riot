@@ -7,7 +7,7 @@ it('sixteen squad members have distinct initials backgrounds that survive a relo
 }) => {
   const h = make(':memory:', 16)
   try {
-    const { group, admin } = await h.squad(16)
+    const { group, admin } = await h.squad(16, true)
     await page.route('**/api/riot**', async (route) => {
       const request = route.request(),
         u = new URL(request.url())
@@ -15,12 +15,12 @@ it('sixteen squad members have distinct initials backgrounds that survive a relo
       if (u.searchParams.has('wait')) return route.fulfill({ json: { unchanged: true } })
       await route.fulfill({ json: await admin.hit(body, u.search) })
     })
-    const avatar = page.locator('.person-row.touch > .avatar')
+    const avatar = page.locator('.member-controls .avatar')
     const swatches = () =>
       avatar.evaluateAll((rows) =>
         rows.map((n) => [getComputedStyle(n).backgroundColor, getComputedStyle(n).color]),
       )
-    await page.goto('/#s/' + group + '/squad')
+    await page.goto('/#s/' + group + '/admin/members')
     await expect(avatar).toHaveCount(16)
     const first = await swatches()
     expect(new Set(first.map((x) => x[0])).size).toBe(16)

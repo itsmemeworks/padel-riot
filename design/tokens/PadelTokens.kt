@@ -15,10 +15,17 @@ object PadelColour {
     val court = Color(0xFF2148F5)
     val orange = Color(0xFFFF5B3D)
     val skyOrange = Color(0xFFFF7A45)
+    val gridLow = Color(0xFF9C4A45)
+    val gridEven = Color(0xFF36427F)
+    val gridHigh = Color(0xFF7F9548)
+    val medalGold = Color(0xFFFFC02E)
+    val medalBlue = Color(0xFFB9CCFF)
     val lilac = Color(0xFFCABAFF)
     val pink = Color(0xFFFF9CCB)
     val violet = Color(0xFF6A3BE8)
     val green = Color(0xFF1FA870)
+    val pairGreen = Color(0xFF23A672)
+    val bookedAmber = Color(0xFFFFB13D)
     val mint = Color(0xFF55E2A3)
     val red = Color(0xFFB9203A)
     val nightRaised = Color(0xFF1B245F)
@@ -147,6 +154,8 @@ object PadelMotion {
     const val enter = 500
     const val splash = 650
     const val beat = 770
+    const val coin = 900
+    const val story = 4500
     val settleEase = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
     val gravityEase = CubicBezierEasing(0.5f, 0f, 0.9f, 0.6f)
     fun <T> bounce() = spring<T>(dampingRatio = 0.6f, stiffness = 400f)

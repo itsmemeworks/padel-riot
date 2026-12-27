@@ -16,14 +16,14 @@
   padding-top: calc(var(--space-xs) * 4.5);
   border-top: 1px solid var(--edge);
 }
-.my-calls h3 {
+.my-calls :is(h2, h3) {
   display: flex;
   align-items: center;
   gap: calc(var(--space-xs) * 2.25);
   font-size: calc(var(--type-body) * 1.08);
   margin: 0;
 }
-.my-calls h3 svg {
+.my-calls :is(h2, h3) svg {
   color: var(--pop);
 }
 .my-calls .metrics {

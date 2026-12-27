@@ -8,10 +8,17 @@ export const COLOUR = {
   court: '#2148f5',
   orange: '#ff5b3d',
   skyOrange: '#ff7a45',
+  gridLow: '#9c4a45',
+  gridEven: '#36427f',
+  gridHigh: '#7f9548',
+  medalGold: '#ffc02e',
+  medalBlue: '#b9ccff',
   lilac: '#cabaff',
   pink: '#ff9ccb',
   violet: '#6a3be8',
   green: '#1fa870',
+  pairGreen: '#23a672',
+  bookedAmber: '#ffb13d',
   mint: '#55e2a3',
   red: '#b9203a',
   nightRaised: '#1b245f',
@@ -75,7 +82,16 @@ export const TYPE = [
 ]
 export const SPACE = [4, 8, 12, 16, 24, 32, 48, 72],
   RADIUS = { cell: 9, control: 14, button: 20, panel: 24, sheet: 32 },
-  TIME = { press: 80, quick: 200, settle: 350, enter: 500, splash: 650, beat: 770 },
+  TIME = {
+    press: 80,
+    quick: 200,
+    settle: 350,
+    enter: 500,
+    splash: 650,
+    beat: 770,
+    coin: 900,
+    story: 4500,
+  },
   EASE = { spring: [0.3, 1.5, 0.4, 1], settle: [0.2, 0.8, 0.2, 1], gravity: [0.5, 0, 0.9, 0.6] }
 export const hex = (v) => COLOUR[v] ?? v
 const L = (h) => {

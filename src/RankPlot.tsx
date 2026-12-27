@@ -133,7 +133,7 @@ export function RankPlot({ members, frames, index, selected, onSelect, onSeek }:
                   type="button"
                   aria-pressed={selected.id === id}
                   onClick={() => onSelect(p.id)}
-                  aria-label={p.name + ' · #' + rank}
+                  aria-label={(p.courtName ?? p.name) + ' · #' + rank}
                   style={{ '--pos': rank - 1, '--player': color } as CSSProperties}
                 >
                   <Avatar p={p} size={27} decorative />

@@ -1,13 +1,15 @@
 import { tr } from './language'
 import { useEffect, useState, useRef } from 'react'
-import { type Board, localTime, active, deviceZone, wallAt } from './display.js'
+import { type Board, localTime, active, deviceZone, wallAt, hasFour } from './display.js'
 import { simulateReplies, makeDemo, simulateCup, addDecade } from '../shared/demo.js'
 import { move } from '../shared/schema.js'
 import { change, boardFor } from '../shared/play.js'
 import { stash } from './ui.js'
 import { goto } from './navigation'
 import Club from './Club'
-import { SetupDemo } from './Setup'
+import { PracticeSetup } from './PracticeSetup'
+import { practiceGame, type DemoStart } from '../shared/practice'
+import { DemoDeck, DemoPass, type Panel } from './DemoDeck'
 import type { DemoTool, Run } from './context'
 const roomKey = 'demo-v1'
 const demoLoad = () => {
@@ -26,6 +28,10 @@ export function Demo({ path }: { path: string }) {
   const [board, setBoard] = useState(demoLoad),
     [now, setNow] = useState(Date.now)
   const [generation, reset] = useState(0)
+  const [panel, show] = useState<Panel>()
+  useEffect(() => {
+    show(undefined)
+  }, [path])
   const b = useRef(board)
   const [resetUndo, keep] = useState<import('./context').ClubProps['resetUndo']>()
   useEffect(() => {
@@ -42,6 +48,15 @@ export function Demo({ path }: { path: string }) {
       JSON.stringify({ day: localTime(Date.now(), next.group.settings.timeZone).day, board: next }),
     )
   }
+  const sample = (kind: DemoStart) => {
+    const next = structuredClone(b.current)
+    const activity = practiceGame(next.group, next.me, kind, Date.now())
+    if (!activity.saved) {
+      next.revision++
+      save(next)
+    }
+    return activity
+  }
   const run: Run = async (body) => {
     if (body.op !== 'action') throw new Error(tr('This action needs a live squad.'))
     const action = move.safeParse(body.action)
@@ -52,6 +67,7 @@ export function Demo({ path }: { path: string }) {
     save(next)
     return {
       game: result.game,
+      ...(action.data.type === 'ask' ? { board: next } : {}),
       windowId: result.windowId,
       drawId: result.draw?.id,
       importBatch: result.importBatch,
@@ -65,6 +81,7 @@ export function Demo({ path }: { path: string }) {
     }
     if (cmd === 'reset') {
       const fresh = makeDemo(Date.now(), Number(id) || 8, deviceZone())
+      if (active(fresh.group).some((p) => p.id === next.me)) fresh.me = next.me
       // The sample matches have changed. No one earned a badge for resizing the demo.
       const badges = fresh.group.players.map((player) => {
         const key = 'earned:sample:' + player.id
@@ -82,7 +99,7 @@ export function Demo({ path }: { path: string }) {
           for (const { key, earned } of badges) stash(key, earned)
           reset((n) => n + 1)
           save(next)
-          goto('demo')
+          goto('demo/home')
         },
       })
       goto('demo')
@@ -102,7 +119,9 @@ export function Demo({ path }: { path: string }) {
             change: !!m.review.change,
           })
     }
-    if (m && cmd === 'play') {
+    if (cmd === 'play') {
+      // A deep link to an early score must not assign an empty player ID.
+      if (!m || m.cancelled || m.score || !m.paired || !hasFour(m)) return
       const starts = Math.floor(Date.now() / 60000) * 60000 - 60000
       Object.assign(m, { later: false }, wallAt(starts, m.timeZone), { starts })
       next.me = m.slots[0]
@@ -114,14 +133,16 @@ export function Demo({ path }: { path: string }) {
     next.revision++
     save(next)
   }
-  if (path === 'setup') return <SetupDemo />
+  if (path === 'setup') return <PracticeSetup />
   const view = { ...board, group: boardFor(board.group, board.me, now), now }
   return (
     <Club
       resetUndo={resetUndo}
       key={generation}
       board={view}
-      path={path}
+      path={path === 'home' ? '' : path || 'look'}
+      demoBar={<DemoPass panel={panel} show={show} close={() => show(undefined)} />}
+      demoIntro={<DemoDeck sample={sample} options={() => show('change')} />}
       run={run}
       demo={demo}
       status="demo"

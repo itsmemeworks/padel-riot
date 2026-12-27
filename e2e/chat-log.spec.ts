@@ -24,10 +24,13 @@ it('the polite match log skips history, reads each arrival once and ignores rece
     ).game!
     const other = members[1]
     await other.act({ type: 'post', game, text: 'Last week’s score?' })
+    const receipts = new Set<string>()
     await page.route('**/api/riot**', async (route) => {
       const req = route.request(),
         u = new URL(req.url())
       if (u.searchParams.has('wait')) return route.fulfill({ json: { unchanged: true } })
+      const action = req.method() === 'POST' ? req.postDataJSON()?.action : null
+      if (action?.type === 'seen') receipts.add(action.message)
       await route.fulfill({
         json: await admin.hit(req.method() === 'POST' ? req.postDataJSON() : undefined, u.search),
       })
@@ -63,6 +66,22 @@ it('the polite match log skips history, reads each arrival once and ignores rece
     await page.reload()
     await expect(page.locator('.my-post .bubble')).toHaveText('See you there!')
     await expect(log).toBeEmpty()
+    // A sheet can cover the tail between the first layout and the read delay.
+    await other.act({ type: 'post', game, text: 'Bringing the blue bag.' })
+    await refresh()
+    const latest = page.locator('.post').last()
+    await expect(latest).toContainText('Bringing the blue bag.')
+    const id = await latest.evaluate((el) => {
+      const sheet = document.createElement('dialog')
+      sheet.id = 'cover'
+      document.body.appendChild(sheet)
+      sheet.showModal()
+      return el.id.slice('post-'.length)
+    })
+    await page.waitForTimeout(900)
+    expect(receipts.has(id)).toBe(false)
+    await page.locator('#cover').evaluate((el: HTMLDialogElement) => el.close())
+    await expect.poll(() => receipts.has(id)).toBe(true)
   } finally {
     await page.unrouteAll({ behavior: 'wait' })
     h.db.close()

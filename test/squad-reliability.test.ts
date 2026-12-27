@@ -15,7 +15,7 @@ import { move } from '../shared/schema.js'
 import { change, round } from '../shared/play.js'
 import { cupLength, cupQuota, rotation } from '../shared/rotation.js'
 import Papa from 'papaparse'
-import { parseScore, parseCSV, exportCSV } from '../shared/csv.js'
+import { inspectRows, readSheet, columns, parseScore, parseCSV, exportCSV } from '../shared/csv.js'
 import { shareBooking, replaceShare, verifyBookingDate } from '../shared/import.js'
 import { record, targets } from '../shared/stats.js'
 import { make } from './host.js'
@@ -380,4 +380,103 @@ test('Personal recovery keeps the same member. Only the newest link works once a
   } finally {
     h.db.close()
   }
+})
+
+test('a spreadsheet reports each bad row together and never guesses a player into a match', () => {
+  const g = group()
+  g.players[1].courtName = 'Finn'
+  g.players[2].courtName = 'Ruby'
+  g.players[3].courtName = 'Zoe'
+  const row = [
+    '12/02/2026',
+    '19:30',
+    '90',
+    'Studio',
+    '3',
+    'Maya',
+    'Finn',
+    'Ruby',
+    'Zoe',
+    '6-4 6-2',
+    'no',
+    '',
+    '',
+    '',
+  ]
+  const before = structuredClone(g)
+  const raw = Papa.unparse([
+    columns,
+    row,
+    row,
+    row.map((x, i) => (i === 8 ? 'Zo' : i === 0 ? '13/02/2026' : x)),
+    row.map((x, i) => (i === 9 ? '9-8' : i === 0 ? '14/02/2026' : x)),
+    row.slice(0, -2),
+    row.map((x, i) => (i === 9 ? '6-1 6-2' : x)),
+  ])
+  const original = readSheet(raw)
+  const results = inspectRows(original, g, at)
+  assert.deepEqual(
+    results.map((x) => [x.line, x.state]),
+    [
+      [2, 'valid'],
+      [3, 'repeat'],
+      [4, 'problem'],
+      [5, 'problem'],
+      [6, 'problem'],
+      [7, 'problem'],
+    ],
+  )
+  assert.equal(results[2].field, 8)
+  assert.equal(results[2].suggestion, 'p3')
+  assert.equal(results[2].entry, undefined)
+  assert.equal(results[3].field, 9)
+  assert.equal(results[5].problem, 'Duplicate match.')
+  assert.deepEqual(readSheet(raw), original)
+  assert.deepEqual(g, before)
+  const edits = structuredClone(original)
+  edits[0].excluded = true
+  edits[2].players = { 8: 'p3' }
+  edits[3].fields[9] = '6-3 6-1'
+  edits[4].excluded = true
+  edits[5].excluded = true
+  const revised = inspectRows(edits, g, at)
+  assert.deepEqual(
+    revised.map((x) => x.state),
+    ['skipped', 'valid', 'valid', 'valid', 'skipped', 'skipped'],
+  )
+  assert.equal(revised[2].entry?.slots[3], 'p3')
+  g.players[3].retired = true
+  assert.equal(inspectRows(edits, g, at)[2].state, 'problem')
+  assert.throws(() => parseCSV(raw, before, at), /Row 3 · Duplicate match/)
+})
+test('one known repeat cannot hide a conflict or consume another player’s place', () => {
+  const g = group()
+  g.players[3].courtName = 'Fina'
+  g.players[4].courtName = 'Finn'
+  const row = [
+    '2026-10-04',
+    '19:30',
+    '90',
+    'Studio',
+    '3',
+    'Maya',
+    'Trial 1',
+    'Trial 2',
+    'Fin',
+    '6-4 6-2',
+    'no',
+    '',
+    '',
+    '',
+  ]
+  const sheet = readSheet(Papa.unparse([columns, row]))
+  assert.equal(inspectRows(sheet, g, at)[0].suggestion, undefined)
+  sheet[0].players = { 8: 'p1' }
+  assert.match(inspectRows(sheet, g, at)[0].problem ?? '', /different players/)
+  sheet[0].players = { 8: 'p4' }
+  const entry = inspectRows(sheet, g, at)[0].entry!
+  change(g, 'p0', { type: 'history', rows: [entry] }, at)
+  assert.equal(inspectRows(sheet, g, at)[0].state, 'repeat')
+  assert.throws(() => readSheet(Papa.unparse([columns, ...Array(101).fill(row)])), /100/)
+  assert.throws(() => readSheet('%PDF-1.5'), /template/)
 })

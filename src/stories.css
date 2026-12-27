@@ -1,190 +1,4 @@
-/* Feature previews and the first visit use the same pocket-sized court. */
-.welcome-page .onboard {
-  margin: 0;
-  gap: var(--space-lg);
-  grid-template-columns: minmax(0, 1fr);
-  padding: clamp(calc(var(--space-xs) * 4.75), 4.2vw, var(--space-xxl));
-}
-.arrival {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: clamp(var(--space-panel), 4vw, var(--space-xxl));
-  border-radius: var(--r);
-  color: var(--color-chalk);
-  background: var(--kit-deep, var(--blue));
-}
-.arrival::before,
-.arrival::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  height: 230%;
-  width: 30%;
-  inset: -60% auto auto 79%;
-  border: 2px solid var(--color-white-a56);
-  transform: rotate(30deg);
-}
-.arrival::after {
-  inset: -66% auto auto 90%;
-  height: 140%;
-  background: var(--color-white-a16);
-}
-.arrival .burst {
-  left: 76%;
-  top: 54%;
-  z-index: 0;
-}
-.arrival .burst i {
-  animation-name: welcome-burst;
-}
-@keyframes welcome-burst {
-  from {
-    transform: translate(0, 0) rotate(0deg) scale(0.65);
-    opacity: 0;
-  }
-  14% {
-    opacity: 1;
-  }
-  to {
-    transform: translate(var(--x), var(--y)) rotate(var(--rot)) scale(0.9);
-    opacity: 0;
-  }
-}
-.arrival h1,
-.arrival .arrival-squad {
-  position: relative;
-  z-index: 1;
-}
-.arrival h1 {
-  color: inherit;
-  font-size: max(
-    var(--type-floor),
-    clamp(calc(var(--type-input) * 2), 6vw, calc(var(--type-input) * 3))
-  );
-  line-height: 1.12;
-  letter-spacing: -0.045em;
-  margin: 0 0 calc(var(--space-xs) * 4.25);
-}
-.arrival-squad {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-block) var(--space-lg);
-  font-size: var(--type-input);
-}
-.arrival .avatar-stack {
-  --ring: var(--kit-deep, var(--blue));
-}
-.arrival .face-link:focus-visible {
-  outline-color: var(--color-chalk);
-}
-.welcome-page .first-step .button-row {
-  flex-wrap: wrap;
-  align-items: center;
-}
-.welcome-page .first-step .rsvp {
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1 1 auto;
-}
-.welcome-page .first-step .rsvp .btn {
-  flex: auto;
-}
-.welcome-page .first-step .button-row > .btn {
-  flex: 1 1 auto;
-}
-.welcome-page .first-step p {
-  margin: 0;
-}
-.welcome-page .story-words h2 {
-  color: inherit;
-  display: block;
-  font-family: var(--title);
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.1;
-  text-transform: uppercase;
-}
-.welcome-page .first-step {
-  margin-bottom: 0;
-}
-.onboard .label {
-  color: var(--color-chalk);
-}
-.onboard .plain {
-  justify-content: center;
-  justify-self: center;
-  color: var(--color-chalk);
-  padding-inline: calc(var(--space-xs) * 4.5);
-}
-.onboard .icon-btn {
-  color: var(--color-chalk);
-  flex: none;
-}
-.onboard .progress-pips {
-  margin: 0;
-}
-.progress-pips i {
-  overflow: hidden;
-  height: 5px;
-}
-.onboard .progress-pips i.current span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--lime);
-  transform-origin: left;
-  animation: story-time 8s linear both;
-  animation-duration: 8s !important;
-}
-@keyframes story-time {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.story-words {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-.story-words .welcome-story {
-  grid-area: 1 / 1;
-  align-self: start;
-  min-height: 0;
-}
-.welcome-story[aria-hidden='true'] {
-  visibility: hidden;
-  pointer-events: none;
-  animation: none;
-}
-.story-words .welcome-story :is(h1, h2) {
-  max-width: none;
-  font-size: max(
-    var(--type-floor),
-    clamp(calc(var(--type-body) * 1.85), 6vw, calc(var(--type-body) * 2.8))
-  );
-  margin: 0 0 0.26em;
-}
-.story-words .welcome-story p {
-  font-size: max(
-    var(--type-floor),
-    clamp(calc(var(--type-body) * 0.98), 3.5vw, calc(var(--type-body) * 1.08))
-  );
-  line-height: 1.5;
-}
-.story-actions {
-  display: grid;
-  gap: var(--space-inline);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.story-actions .btn {
-  padding-inline: var(--space-inline);
-  min-width: 0;
-  height: 100%;
-}
+/* Compact illustrations in the first-visit feature list. */
 .story-art {
   position: relative;
   isolation: isolate;
@@ -621,15 +435,6 @@
 .story-alert:nth-child(2) {
   animation-delay: 0.45s;
 }
-@media (max-width: 480px) {
-  .welcome-page .onboard {
-    gap: calc(var(--space-xs) * 3.25);
-  }
-  .welcome-page .story-art {
-    height: clamp(127px, 38vw, 160px);
-  }
-}
-
 /* Appearance and touch targets, including setup before a squad exists */
 body:has(.app.day) {
   background: var(--color-chalk);
@@ -833,11 +638,6 @@ body:has(.app.day) {
   .person-link:hover .avatar,
   .avatar-stack .person-link:focus-visible .avatar {
     box-shadow: var(--shadow-ring-strong) var(--pop);
-  }
-  .onboard .icon-btn:hover,
-  .onboard .plain:hover {
-    background: var(--color-white-a41);
-    color: var(--color-chalk);
   }
 }
 @media (max-width: 680px) {
@@ -1057,52 +857,45 @@ body:has(.app.day) {
 
 /* Decorative artwork extends outside these frames. Never let the browser
    scroll a clipped panel to bring a button or a changing slide into view. */
-.app :is(.onboard, .story-art, .hero-card, .booking-sample, .cup-banner, .badge-hero) {
+.app :is(.story-art, .hero-card, .booking-sample, .cup-banner, .badge-hero) {
   overflow: clip;
   overflow-anchor: none;
-}
-.app .story-actions .btn:not(:disabled):is(:active, :hover) {
-  transform: none;
-}
-.app .story-actions .btn:not(:disabled):active {
-  filter: brightness(0.87);
 }
 @media (max-width: 850px) {
   .organiser.day .setup-work.entry-card {
     box-shadow: none;
   }
 }
+.club-header:has(.demo-start) .head-tools {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.club-header .demo-start {
+  min-height: 44px;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 749px) {
+  .club-header:has(.demo-start) .squad-mark > span:last-child {
+    display: none;
+  }
+  .club-header:has(.demo-start) > .bounds {
+    flex-wrap: wrap;
+  }
+}
 .demo-bar .demo-back {
-  display: none;
-  flex: none;
-  white-space: nowrap;
+  display: inline-flex;
+  max-width: 100%;
   min-height: 44px;
   align-items: center;
   padding: var(--space-sm) var(--space-xs);
   font-weight: 700;
   color: var(--accent);
-}
-.demo-bar .demo-back.always {
-  display: flex;
-}
-.head-tools .demo-start {
-  flex: none;
-  white-space: nowrap;
-  text-decoration: none;
-}
-/* No room for the squad's name as well. Its badge stays. */
-@media (max-width: 374px) {
-  .club-header:has(.demo-start) .squad-mark > span:last-child {
-    display: none;
-  }
+  overflow-wrap: anywhere;
 }
 @media (max-width: 440px) {
-  .head-tools .demo-start {
-    padding-inline: var(--space-inline);
-  }
-  .demo-bar .demo-back {
-    display: flex;
-  }
   .demo-bar .sel {
     min-width: 0;
     flex: 1 1 auto;

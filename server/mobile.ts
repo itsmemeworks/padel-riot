@@ -1,41 +1,12 @@
-import { lostMatch } from '../shared/excuses.js'
-import { playerRGB } from '../shared/avatars.js'
-import { catchUp, finishStats } from '../shared/finish.js'
-import { resultIndex } from '../shared/results.js'
-import { runBook } from '../shared/runs.js'
-import { season } from './season.js'
-import { nextTarget } from '../shared/badges.js'
-import { targets } from '../shared/stats.js'
 import { digest, handle, type Runtime } from './api.js'
-import {
-  active,
-  available,
-  confirmed,
-  hasFour,
-  history,
-  name,
-  names,
-  pretty,
-  responded,
-  scoreLine,
-  type Board,
-} from '../shared/model.js'
+import type { Board } from '../shared/model.js'
 import { version, protocol } from '../shared/release.js'
-import { nextChange } from '../shared/clock.js'
-import { boardFor, change, round } from '../shared/play.js'
-import { rotation, currentCup, cupLength, needsLineup } from '../shared/rotation.js'
-import { leaderboard, duos } from '../shared/stats.js'
+import { boardFor, change } from '../shared/play.js'
+import { verifyRecords, cupLength } from '../shared/rotation.js'
 import type { Reply } from '../shared/protocol.js'
-import { openWindows, windowResults, pollRange } from '../shared/windows.js'
-import { openPolls, rematch } from '../shared/schedule.js'
-import { canSwap, closes, pendingSwap, reserveTurn } from '../shared/standby.js'
-import { localTime } from '../shared/time.js'
-import { resultMoment } from '../shared/moments.js'
-import { smallFrame } from '../shared/identity.js'
-import { seriesFor, recap, comparison } from '../shared/match-story.js'
 import { makeDemo, simulateCup } from '../shared/demo.js'
-import { cupStory } from '../shared/cup-race.js'
-import { insights } from './insights.js'
+import { view } from './mobile-view.js'
+export { view }
 
 const responseHeaders = {
   'Cache-Control': 'private, no-store',
@@ -81,340 +52,13 @@ export async function localAPI(req: Request, rt: Runtime): Promise<Response> {
   return respond({ error: 'Use GET.' }, 405)
 }
 
-export function view(
-  board: Board,
-  page = 0,
-  pageSize = 24,
-  withStats = false,
-  rich = false,
-  withResults = false,
-  cupId?: string,
-) {
-  const { group: g, me, now, revision, pending, devices, latestDraw } = board
-  const who = (id: string) => name(g, id)
-  const cue = (r: NonNullable<Board['latestDraw']>) => ({
-    id: r.id,
-    game: r.game,
-    kind: r.kind,
-    by: who(r.actor),
-    at: r.at,
-    players: names(g, r.four, ', '),
-    four: r.four,
-    queue: r.queue,
-    eligible: r.eligible,
-    mixRound: r.mix ? (r.mix.serial % 14) + 1 : undefined,
-    basis: r.basis,
-  })
-  const done = history(g, now),
-    people = active(g)
-  const rows = leaderboard(people, done)
-  const pairs = duos(people, done)
-  const photos = new Map(
-    people.map((p) => [p.id, g.settings.photos && p.photo && smallFrame(p.photo) ? p.photo : undefined]),
-  )
-  const turns = rotation(g, now)
-  const liveCup = currentCup(g, now)
-  const open = g.games
-    .filter((m) => !m.cancelled && !confirmed(m, now))
-    .sort((a, b) => a.starts - b.starts)
-  const focus = board.detail && g.games.find((m) => m.id === board.detail && !m.cancelled)
-  // The native demo downloads its fictional season once. Real squads load
-  // pages of summaries and one private thread at a time.
-  page = Math.min(page, Math.max(0, Math.ceil(done.length / pageSize) - 1))
-  const { latest: finish, more } = rich ? catchUp(g, me, now) : { latest: undefined, more: 0 }
-  const list = [...open, ...done.slice(page * pageSize, (page + 1) * pageSize)]
-  if (finish && !list.includes(finish)) list.push(finish)
-  if (focus && !list.includes(focus)) list.push(focus)
-  const form = rich
-    ? runBook(
-        done,
-        g.id === 'sample' ? list : focus ? [focus] : [],
-        people.map((p) => p.id),
-      )
-    : undefined
-  const matches = list.map((m) => {
-    const accepted = confirmed(m, now),
-      played = m.slots.includes(me),
-      admin = g.owner === me,
-      scored = !!m.score
-    const canPick = admin || m.by === me
-    const reserve = m.reserve
-    const cup = m.cup ? g.cups.find((c) => c.id === m.cup) : undefined
-    const competition = m === focus && !scored && m.paired && hasFour(m) && cup
-    const manageCup = rich && admin && g.id !== 'sample' && m === focus && cup
-    const { current: offer, next: start, waiting: queued, changeAt } = reserveTurn(m, now, me)
-    const slotDay = (stamp?: number) => {
-      if (stamp === undefined) return
-      const day = localTime(stamp, m.timeZone).day
-      if (day !== localTime(now, m.timeZone).day) return day
-    }
-    const pendingSub = pendingSwap(m, now)
-    return {
-      id: m.id,
-      secondCourt: m.secondCourt,
-      related: m.session?.other,
-      otherLabel: m.session?.label,
-      starts: m.starts,
-      date: pretty(m.day),
-      day: m.day,
-      cupPreview: competition ? cupStory(g, competition, now, undefined, m)?.preview : undefined,
-      cupName: cup?.title,
-      cupAction:
-        manageCup && !scored && !m.session
-          ? 'move'
-          : manageCup && scored && hasFour(m)
-            ? 'settle'
-            : undefined,
-      cupProposal: manageCup && scored && hasFour(m) ? m.review?.change?.score : undefined,
-      cupDecisions: rich && m === focus ? cup?.decisions?.filter((d) => d.game === m.id) : undefined,
-      cupOption:
-        liveCup && !m.secondCourt && m.starts >= liveCup.at && !m.slots.length && !scored
-          ? liveCup.title
-          : undefined,
-      time: m.time,
-      minutes: m.minutes,
-      venue: m.venue,
-      link: m.link,
-      court: m.court,
-      sampleCourt: g.id === 'sample' && /^Court [1-4]$/.test(m.court) ? m.court.slice(-1) : undefined,
-      zone: m.timeZone,
-      status:
-        admin && needsLineup(g, m, now)
-          ? 'Who played?'
-          : accepted
-            ? 'Confirmed'
-            : scored
-              ? m.review?.change
-                ? 'Correction'
-                : 'In review'
-              : m.paired
-                ? m.starts <= now
-                  ? 'Awaiting score'
-                  : 'Teams locked'
-                : hasFour(m)
-                  ? 'Four locked'
-                  : m.starts <= now
-                    ? 'Started'
-                    : 'Taking replies',
-      reply: m.answers[me],
-      available: available(g, m).length,
-      replied: responded(g, m),
-      answers: m.answers,
-      paired: m.paired,
-      slots: m.slots,
-      waiting: m.waiting,
-      standby:
-        !scored && reserve && now < closes(m) && m.waiting.includes(me)
-          ? {
-              willing: reserve.willing.includes(me),
-              missed: !!reserve.passed?.includes(me),
-              shared: offer?.shared,
-              queued,
-              key: offer?.key,
-              until: offer ? localTime(offer.until, m.timeZone).time : undefined,
-              untilDay: slotDay(offer?.until),
-              next: start ? localTime(start, m.timeZone).time : undefined,
-              nextDay: slotDay(start),
-              refresh: Math.min(closes(m), changeAt ?? closes(m)) - now,
-            }
-          : undefined,
-      swap: pendingSub ?? (m.swap?.confirmedBy ? m.swap : undefined),
-      canSwap: canSwap(m, now) && !pendingSub && (admin || played) && m.waiting.some((id) => id !== me),
-      teamA: names(g, m.slots.slice(0, 2)),
-      teamB: names(g, m.slots.slice(2)),
-      bench: names(g, m.waiting, ', '),
-      canAnswer: !scored && (m.starts > now || (!m.slots.length && now < m.starts + m.minutes * 60000)),
-      canRecordLineup: needsLineup(g, m, now) ? admin : undefined,
-      canLock:
-        !scored &&
-        !m.slots.length &&
-        available(g, m).length >= (m.secondCourt ? 8 : 4) &&
-        (canPick || m.answers[me] === true),
-      canPair: !scored && hasFour(m) && !m.paired && (canPick || played),
-      canPredict: !scored && hasFour(m) && m.paired && m.starts > now,
-      prediction: m.predictions[me]?.sets,
-      calls:
-        m === focus && m.paired && !m.cancelled && !accepted
-          ? (m.picked ?? Object.keys(m.predictions)).map((id) => ({ id, sets: m.predictions[id]?.sets }))
-          : undefined,
-      runs: form?.byGame.get(m.id),
-      series: m === focus || g.id === 'sample' ? seriesFor(m, done, now) : undefined,
-      recap: m === focus || g.id === 'sample' ? recap(m, done, g.players, now) : undefined,
-      canScore: !scored && hasFour(m) && played && m.paired && m.starts <= now,
-      canReview: scored && !accepted && played && !!m.review,
-      round: round(m),
-      score: m.score ? scoreLine(m.score) : '',
-      rematch: accepted ? rematch(m, now).day : undefined,
-      moment: accepted && m.score ? resultMoment(m.score) : undefined,
-      sets: m.score?.sets,
-      timed: m.score?.timed,
-      tiebreak: m.score?.tiebreak,
-      corrected: m.review?.change ? scoreLine(m.review.change.score) : '',
-      approved: m.review?.approved.includes(me) ?? false,
-      agreed: m.review?.change?.approved.includes(me) ?? false,
-      confirmed: accepted,
-      canExcuse:
-        g.settings.chat &&
-        lostMatch(m, me, now) &&
-        !m.messages?.some((p) => p.excuse) &&
-        !g.players.find((p) => p.id === me)?.limited,
-      messages: (m.messages ?? []).map((v) => ({
-        ...v,
-        author: who(v.by),
-        seenBy: people.filter((p) => p.id !== v.by && m.seen?.[p.id] === v.id).map((p) => p.id),
-      })),
-      lastSeen: m.seen?.[me],
-      messageCount: m.messageCount ?? m.messages?.length ?? 0,
-      reactions: Object.values(m.reactions),
-      reaction: m.reactions[me],
-      draws: m.records.map(cue),
-    }
-  })
-  const stats = withStats ? insights(board, done, rows, pairs, cupId, rich) : undefined
-  const goals = rich ? (stats?.badges ?? targets(g, me, now)) : undefined
-  const pin = people.find((p) => p.id === me)?.pin
-  const style = g.style
-  return {
-    id: g.id,
-    editStamp: rich && g.owner === me ? (g.styleAt ?? 0) : undefined,
-    look: style
-      ? {
-          palette: style.palette,
-          badge: style.badge,
-          lines: style.lines,
-          greetings: style.greetings,
-          calls: style.calls,
-          clips: style.clips,
-          soundName: style.soundName,
-          stamp: g.styleAt,
-        }
-      : undefined,
-    threadFeatures: 1,
-    formWatch: form?.home,
-    goal: goals ? nextTarget(goals, pin) : undefined,
-    unlocks: goals?.filter((b) => b.earned).map(({ key, art, title }) => ({ key, art, title })),
-    resultSearch: rich ? 1 : undefined,
-    results: rich && withResults ? resultIndex(g, now) : undefined,
-    season: rich && stats ? season(board, stats.badges) : undefined,
-    name: g.name,
-    me,
-    nickname: who(me),
-    wake: nextChange(g, now),
-    admin: g.owner === me,
-    owner: g.owner,
-    now,
-    revision,
-    capacity: g.settings.capacity,
-    hasBackup: board.hasBackup,
-    recoveryReminder: g.owner === me ? board.recoveryReminder : undefined,
-    reconnectUntil:
-      rich && g.owner === me && g.id !== 'sample' ? (board.reconnectUntil ?? {}) : undefined,
-    historyOpen: g.owner === me ? g.settings.history : undefined,
-    host: board.host,
-    space: board.space,
-    archiveBudget: board.archiveBudget,
-    retainDays: g.retainDays,
-    polls: openPolls(g, now),
-    pollRange: pollRange(now, g.settings.timeZone),
-    windows: openWindows(g, now).map((p) => {
-      const { slots, unavailable, pending } = windowResults(g, p, now)
-      return { ...p, slots, unavailable, pending }
-    }),
-    usageSharing: board.usageSharing,
-    passes: board.passes,
-    timeZone: g.settings.timeZone ?? 'Europe/London',
-    venue: g.settings.venue,
-    hasChat: g.settings.chat,
-    canEnableChat: g.owner === me && !g.settings.chat,
-    muted: people.find((p) => p.id === me)?.muteChat ?? false,
-    concerns: g.concerns,
-    allowPhotos: g.settings.photos,
-    pending,
-    devices,
-    handover: board.handover,
-    historyCount: done.length,
-    page,
-    matches,
-    latestDraw: latestDraw?.id,
-    finish: finish
-      ? {
-          id: finish.id,
-          round: finish.review!.at,
-          day: finish.day,
-          more,
-          ...finishStats(g, finish, me, now),
-        }
-      : undefined,
-    // Clients on the home screen have not fetched the match's private thread.
-    // Send just the signed selection's public fields for the simultaneous reveal.
-    reveal: latestDraw && now - latestDraw.at < 8000 ? cue(latestDraw) : undefined,
-    standings: rows.map(
-      (
-        {
-          id,
-          wins,
-          losses,
-          draws,
-          total,
-          rate,
-          streak,
-          peak,
-          form,
-          setsFor,
-          setsAgainst,
-          gamesFor,
-          gamesAgainst,
-        },
-        i,
-      ) => ({
-        id,
-        name: who(id),
-        photo: photos.get(id),
-        blocked: people.find((p) => p.id === me)?.blocked?.includes(id) ?? false,
-        limited: people.find((p) => p.id === id)?.limited,
-        recentRate: comparison(rows[i]).recent,
-        chosePhoto: people.find((p) => p.id === id)?.chosePhoto ?? false,
-        avatarRGB: playerRGB(people.find((p) => p.id === id)?.colour),
-        avatar: g.id === 'sample' ? people.find((p) => p.id === id)?.avatar : undefined,
-        pin: people.find((p) => p.id === id)?.pin,
-        alias: people.find((p) => p.id === id)?.alias,
-        phrases: people.find((p) => p.id === id)?.phrases,
-        wins,
-        losses,
-        draws,
-        total,
-        rate,
-        streak,
-        peak,
-        form,
-        setsFor,
-        setsAgainst,
-        gamesFor,
-        gamesAgainst,
-        run: turns.find((t) => t.id === id)?.run ?? 0,
-      }),
-    ),
-    stats,
-    pairs: pairs.map(({ id, partner, wins, total, rate }) => ({
-      id,
-      partner,
-      name: names(g, [id, partner]),
-      wins,
-      total,
-      rate,
-    })),
-    notices: g.notices.slice(0, 30).map((n) => ({
-      id: n.id,
-      at: n.at,
-      game: n.game,
-      windowId: n.windowId,
-      title: n.title,
-      body: n.body,
-      copy: n.copy,
-      read: n.read.includes(me),
-    })),
-  }
+// Report verification for the open match only. Missing evidence is not a failed check.
+export async function checkPickChain(board: Board) {
+  const match = board.group.games.find((g) => g.id === board.detail && !g.cancelled)
+  if (!match?.records.length || board.group.id === 'sample') return
+  return !!board.group.publicKey && (await verifyRecords(match.records, board.group.publicKey))
 }
+
 function demoOptions(query?: URLSearchParams) {
   const requested = query?.get('players') ?? ''
   // A six-person demo remains the default for clients without the size picker.
@@ -500,6 +144,8 @@ export function nativeRequest(req: Request, rt: Runtime) {
   if (req.method === 'POST') {
     if (req.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return
     headers.set('content-type', 'application/json')
+    const condition = req.headers.get('If-Match')
+    if (condition !== null) headers.set('If-Match', condition)
   }
   return headers
 }
@@ -547,10 +193,12 @@ export async function mobile(req: Request, rt: Runtime) {
   const page = Math.max(0, Math.min(999, parseInt(url.searchParams.get('page') ?? '0', 10) || 0))
   return handle(new Request(u, { headers, signal: req.signal }), {
     ...rt,
-    renderNative: (board) =>
+    renderNative: async (board) =>
       respond({
         club: {
           nativeAlerts: !!rt.alerts?.available(platform),
+          checkedPick: board.detail,
+          checkedPicks: url.searchParams.get('lens') === '1' ? await checkPickChain(board) : undefined,
           ...view(
             board,
             page,

@@ -1,48 +1,105 @@
-.reply-shout .card-head {
-  align-items: start;
+.app dialog.night-sheet.reply-prompt[open] {
+  --pr-panel: var(--pr-c-night);
+  --pr-on-panel: var(--pr-c-chalk);
+  --pr-on-panel-quiet: var(--pr-c-quiet);
+  --pr-raise: var(--pr-c-raised-night);
+  --fg: var(--pr-on-panel);
+  --muted: var(--pr-on-panel-quiet);
+  --accent: var(--pr-c-lime);
+  --smoke: var(--pr-raise);
+  --pr-ink: var(--pr-on-panel);
+  color: var(--fg);
+  background: var(--pr-panel);
+  gap: var(--pr-space-5);
 }
-.reply-shout .plain,
-.install-tap {
-  min-height: 44px;
-  flex: none;
-}
-.shout-picks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-.shout-picks button {
-  flex: 1 1 auto;
-  min-height: 44px;
-}
-.app .phone-install {
-  gap: var(--space-sm);
-}
-.app .phone-install:not(:has(ol, p)) {
-  padding-block: var(--space-sm);
-}
-.phone-install .card-head {
+.app .night-sheet.reply-prompt header h2 {
+  font-size: 1.17rem;
   margin: 0;
 }
-.phone-install ol {
-  padding-inline-start: var(--space-section);
+.app .reply-prompt .sheet-scroll {
+  gap: var(--pr-space-4);
+  min-width: 0;
+}
+.app .reply-prompt .sheet-scroll > p {
+  font-size: 1.13rem;
+  margin: 0;
+  line-height: 1.34;
+  color: inherit;
+}
+.app .reply-prompt small {
+  font-size: 0.93rem;
+  line-height: 1.36;
+  color: var(--muted);
+}
+.app dialog.reply-prompt .btn.primary,
+.app .reply-prompt .shout-picks button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--pr-c-night);
+}
+.app dialog.reply-prompt .btn.soft,
+.app .reply-prompt .shout-picks button {
+  background: var(--smoke);
+  color: var(--fg);
+}
+.app .reply-prompt footer .btn {
+  font-size: 1.08rem;
+  min-height: 56px;
+}
+.app .reply-prompt .shout-picks {
+  display: flex;
+  gap: var(--pr-space-2);
+  flex-wrap: wrap;
+}
+.app .reply-prompt .shout-picks button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 0.98rem;
+  font-weight: 725;
+  padding: var(--pr-space-2) var(--pr-space-3);
+  border-radius: var(--pr-radius-button);
+}
+.app .reply-prompt .reply-home {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-3);
+  width: 100%;
+  border-radius: var(--pr-radius-button);
+  padding-block: var(--pr-space-3);
+  min-height: 52px;
+  background: none;
+  color: var(--fg);
+  text-align: start;
+}
+.app .reply-prompt .reply-home span {
+  flex: 1;
+  min-width: 0;
   display: grid;
-  gap: var(--space-sm);
-  line-height: 1.45;
+  gap: var(--pr-space-1);
 }
-.phone-install li::marker {
-  color: var(--accent);
-  font-weight: 700;
+.app .reply-prompt .reply-home > svg:first-child {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  color: var(--pr-c-chalk);
+  padding: var(--pr-space-2);
+  border-radius: var(--pr-radius-control);
+  background: var(--smoke);
 }
-.dashboard > :is(.reply-shout, .phone-install) {
-  grid-column: 1/-1;
+.app .reply-prompt .reply-home > svg:last-child {
+  width: 18px;
+  flex: none;
 }
-@media (min-width: 741px) {
-  .dashboard:has(> .reply-shout, > .phone-install) > .rotation-panel {
-    grid-column: 2;
-    grid-row: 1;
+@media (hover: hover) {
+  .app .reply-prompt .reply-home:hover {
+    background: var(--pr-c-night-raised);
+  }
+  .app .reply-prompt .shout-picks button:hover {
+    box-shadow: 0 0 0 2px var(--pr-c-lime);
   }
 }
+
 .draw-call {
   display: block;
   min-width: 0;
@@ -59,4 +116,8 @@
   max-width: none;
   margin: 0.42cqh -19% 0;
   font-size: max(var(--type-floor), min(2.9cqw, 1.65cqh));
+}
+.reply-shout .reply-confirmed {
+  color: var(--pr-c-mint);
+  overflow-wrap: anywhere;
 }

@@ -1,0 +1,199 @@
+/* Frames of the same fictional match. Play and navigation share one clock. */
+.court-tour .door-page {
+  gap: 0;
+  padding-bottom: max(env(safe-area-inset-bottom), var(--pr-space-3));
+}
+.tour-trial {
+  padding-block: var(--pr-space-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pr-space-2);
+}
+.tour-trial a {
+  color: inherit;
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+  min-height: var(--target);
+}
+.court-tour .door-top button {
+  color: inherit;
+}
+.tour-line {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--pr-space-1);
+}
+.tour-line button {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  color: inherit;
+  padding: 0;
+}
+.tour-line span,
+.tour-line i {
+  width: 100%;
+  height: var(--pr-space-1);
+  display: block;
+  border-radius: var(--pr-radius-control);
+}
+.tour-line span {
+  background: color-mix(in srgb, currentColor 24%, transparent);
+  overflow: hidden;
+}
+.tour-line :is(.past, .now) span {
+  background: currentColor;
+}
+.tour-line .now:has(i) span {
+  background: color-mix(in srgb, currentColor 52%, transparent);
+}
+.tour-line i {
+  background: currentColor;
+  transform-origin: left;
+  animation: tour-fill 6s linear both;
+}
+@keyframes tour-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.tour-flow {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: var(--pr-space-3);
+  margin-top: var(--pr-space-1);
+}
+.tour-words {
+  display: grid;
+  gap: var(--pr-space-2);
+}
+.app .tour-words .night-shout {
+  font-size: clamp(2.5rem, 15.8vw, 4.25rem);
+  text-wrap: balance;
+}
+.app .tour-words .night-lead {
+  margin: 0;
+  min-height: 4.2em;
+  color: inherit;
+  font-size: 1.125rem;
+}
+.tour-art {
+  position: relative;
+  min-width: 0;
+  align-self: start;
+}
+.tour-advance {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  cursor: pointer;
+}
+.tour-score {
+  display: none;
+}
+.tour-actions {
+  display: grid;
+  align-self: end;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--pr-space-2);
+}
+.tour-actions .btn {
+  white-space: normal;
+  min-width: 0;
+  min-height: calc(var(--control-height) + var(--pr-space-2));
+}
+.app .tour-actions .primary {
+  font-size: 1.125rem;
+  min-height: calc(var(--control-height) + var(--pr-space-4));
+}
+@media (min-width: 600px) {
+  .app .tour-words .night-lead {
+    min-height: 2.8em;
+    max-width: 580px;
+    font-size: 1.3125rem;
+  }
+  .app .tour-words .night-shout {
+    font-size: min(8.25rem, 12.6vw);
+  }
+  .tour-flow {
+    margin-top: var(--pr-space-4);
+  }
+  .tour-words {
+    gap: var(--pr-space-3);
+  }
+  .tour-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 34rem;
+  }
+  .tour-art {
+    align-self: center;
+  }
+  .tour-score {
+    pointer-events: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+    margin: var(--pr-space-3) auto 0;
+    background: var(--pr-panel);
+    color: var(--pr-ink);
+    gap: var(--pr-space-2) var(--pr-space-4);
+    padding: var(--pr-space-4);
+    border-radius: var(--pr-radius-panel);
+    max-width: 32rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+@media (min-width: 980px) and (orientation: landscape) {
+  .tour-flow {
+    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+    grid-template-rows: minmax(min-content, 67fr) minmax(min-content, 33fr);
+    gap: var(--pr-space-4);
+  }
+  .tour-words {
+    grid-column: 1;
+    align-self: end;
+  }
+  .app .tour-words .night-shout {
+    font-size: min(7.4375rem, 7.2vw);
+  }
+  .app .tour-words .night-lead {
+    min-height: 2.8em;
+  }
+  .tour-art {
+    grid-area: 1/2/3/3;
+  }
+  .tour-actions {
+    grid-column: 1;
+    align-self: start;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pr-space-3);
+  }
+}
+
+/* Fixed controls should not move away from a pointer held over Next. */
+.app .tour-actions .btn:not(:disabled):is(:hover, :active) {
+  transform: none;
+}
+.app .tour-actions .btn:not(:disabled):active {
+  filter: brightness(0.9);
+}
+.court-tour button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+@media (min-width: 600px) and (orientation: portrait) {
+  .tour-art {
+    align-self: start;
+  }
+}

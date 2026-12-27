@@ -1,3 +1,5 @@
+import { sameName } from './identity.js'
+import { occupied, usedCourts, letters } from './court-name.js'
 import Papa from 'papaparse'
 import { sameCourt } from './schedule.js'
 import {
@@ -5,7 +7,7 @@ import {
   zone,
   kickoff,
   scoreError,
-  name,
+  fullName,
   requireOK,
   playtomicKey,
   scoreLine,
@@ -42,7 +44,7 @@ export function exportCSV(g: Group, games: Game[]) {
       m.minutes,
       keepLiteral(m.venue),
       keepLiteral(m.court),
-      ...m.slots.map((i) => keepLiteral(name(g, i))),
+      ...m.slots.map((i) => keepLiteral(fullName(g, i))),
       scoreLine(m.score!),
       m.score!.timed ? 'yes' : 'no',
       m.link,
@@ -102,7 +104,25 @@ function sheetTime(raw: string) {
   return two(hour) + ':' + time[2]
 }
 
-export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
+// The editable sheet and its suggestions live only in the current tab. Only
+// validated HistoryEntries pass through the existing import operation.
+export type SheetRow = {
+  line: number
+  fields: string[]
+  width: number
+  players?: Partial<Record<number, string>>
+  excluded?: boolean
+}
+export type RowCheck = {
+  line: number
+  state: 'valid' | 'problem' | 'skipped' | 'repeat'
+  entry?: HistoryEntry
+  field?: number
+  suggestion?: string
+  problem?: string
+}
+
+export function readSheet(raw: string): SheetRow[] {
   requireOK(new TextEncoder().encode(raw).length <= 180000, 'Choose a CSV smaller than 180 KB.')
   // The required header has no punctuation. Choosing from that row
   // prevents names, quoted venues and decimal commas skewing detection.
@@ -124,8 +144,48 @@ export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
     rows.length <= 100,
     'Split your results into files of up to 100 matches. Keep the header row in each file.',
   )
+  return rows.map((fields, i) => ({ line: i + 2, fields, width: keys.length }))
+}
+
+// A short, unambiguous near miss is a suggestion only. Explicit selection is
+// required, even for a missing accent. Never feed an entire pasted file into
+// the distance calculation.
+function nearby(name: string, people: ReturnType<typeof active>) {
+  if (!name || name.length > 192) return
+  const units = (s: string) => letters(s.normalize('NFKC').toLowerCase())
+  const a = units(name)
+  if (!a.length || a.length > 22) return
+  const limit = a.length > 5 ? 2 : 1
+  let best = limit + 1,
+    id: string | undefined
+  for (const person of people) {
+    const distance = (value: string) => {
+      const b = units(value)
+      if (Math.abs(b.length - a.length) > limit) return limit + 1
+      let prev = Array.from({ length: b.length + 1 }, (_, i) => i)
+      for (const [i, x] of a.entries()) {
+        const next = [i + 1]
+        for (const [j, y] of b.entries())
+          next.push(Math.min(prev[j + 1] + 1, next[j] + 1, prev[j] + Number(x !== y)))
+        prev = next
+      }
+      return prev[b.length]
+    }
+    const score = Math.min(
+      distance(person.name),
+      person.courtName ? distance(person.courtName) : Infinity,
+    )
+    if (score < best) {
+      best = score
+      id = person.id
+    } else if (score === best) id = undefined
+  }
+  return id
+}
+
+export function inspectRows(rows: SheetRow[], g: Group, now: number): RowCheck[] {
   const people = active(g)
-  type Entry = Pick<Game, 'venue' | 'court' | 'secondCourt' | 'slots'>
+  type Entry = Pick<Game, 'venue' | 'court' | 'secondCourt' | 'slots' | 'score'>
   const starts = new Map<number, Entry[]>()
   function add(start: number, m: Entry) {
     const rows = starts.get(start) ?? []
@@ -139,26 +199,48 @@ export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
       .map((m) => playtomicKey(m.link))
       .filter(Boolean),
   )
-  return rows.map((row, i) => {
+  return rows.map(({ fields: row, line, width, players, excluded }): RowCheck => {
+    if (excluded) return { line, state: 'skipped' }
+    let field: number | undefined
+    let suggestion: string | undefined
     try {
-      requireOK(row.length === keys.length, 'Check the number of columns.')
+      requireOK(row.length === width, 'Check the number of columns.')
       const [day, time, length, venue, court, a, b, c, d, rawScore, timed, link, tz, occurrence] =
         row.map((v) => v.trim())
-      const slots = [a, b, c, d].map((n) => {
-        const match = (value: string) =>
-          people.find(
-            (p) => p.name.normalize('NFKC').toLowerCase() === value.normalize('NFKC').toLowerCase(),
+      const slots = [a, b, c, d].map((n, i) => {
+        field = 5 + i
+        const set = players?.[field]
+        if (set !== undefined) {
+          requireOK(
+            people.some((p) => p.id === set),
+            'Use the exact squad nickname for each player.',
           )
+          return set
+        }
+        const match = (value: string) => {
+          const full = people.find((p) => sameName(p.name, value))
+          const court = people.find((p) => occupied(value, usedCourts([p])))
+          requireOK(
+            !full || !court || full.id === court.id,
+            'That matches two players. Use a different name for this player.',
+          )
+          return full ?? court
+        }
         const p = match(readLiteral(n)) ?? match(n)
+        if (!p) suggestion = nearby(readLiteral(n), people)
         requireOK(p, 'Use the exact squad nickname for each player.')
         return p.id
       })
+      field = slots.findIndex((p, i) => slots.indexOf(p) !== i) + 5
       requireOK(new Set(slots).size === 4, 'Choose four different players.')
+      field = 9
       const score = parseScore(rawScore, timed)
+      field = 13
       requireOK(
         !occurrence || ['1', '2'].includes(occurrence),
         'Use 1 or 2 for a repeated hour, or leave Occurrence blank.',
       )
+      field = undefined
       const booking = {
         timeZone: tz || g.settings.timeZone || zone,
         later: occurrence === '2',
@@ -177,15 +259,40 @@ export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
       const start = kickoff(booking)
       requireOK(start <= now, 'This match hasn’t started.')
       const ref = playtomicKey(link)
-      const overlapping = starts
-        .get(start)
-        ?.some((m) => sameCourt(m, booking) || m.slots.some((id) => slots.includes(id)))
-      requireOK(!overlapping && !(ref && links.has(ref)), 'Duplicate match.')
-      add(start, { ...booking, slots })
+      const existing = starts.get(start) ?? []
+      const overlap = existing.some(
+        (m) => sameCourt(m, booking) || m.slots.some((id) => slots.includes(id)),
+      )
+      // The same court or the same people at that time might instead be a
+      // correction. Don't silently discard a changed score or a new four.
+      if (
+        existing.some(
+          (m) =>
+            m.score &&
+            m.venue === booking.venue &&
+            m.court === booking.court &&
+            m.slots.every((p, i) => p === slots[i]) &&
+            m.slots.length === 4 &&
+            scoreLine(m.score) === scoreLine(score) &&
+            !!m.score.timed === score.timed,
+        )
+      ) {
+        return { line, state: 'repeat', problem: 'Duplicate match.' }
+      }
+      requireOK(!overlap && !(ref && links.has(ref)), 'Duplicate match.')
+      add(start, { ...booking, slots, score })
       if (ref) links.add(ref)
-      return item
+      return { line, state: 'valid', entry: item }
     } catch (e) {
-      throw Error('Row ' + (i + 2) + ' · ' + (e as Error).message)
+      return { line, state: 'problem', problem: (e as Error).message, field, suggestion }
     }
+  })
+}
+
+// Preserve the original strict contract for callers without a review step.
+export function parseCSV(raw: string, g: Group, now: number): HistoryEntry[] {
+  return inspectRows(readSheet(raw), g, now).map((row) => {
+    if (!row.entry) throw Error('Row ' + row.line + ' · ' + row.problem)
+    return row.entry
   })
 }

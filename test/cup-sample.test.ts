@@ -38,7 +38,12 @@ test('Cup examples always fill four spaces, rotate equally and count only the sa
 
 test('forward, backward and replay agree on points, draws, open spots and the title', () => {
   const ids = ['open-1', 'other']
-  const first = cupSample(ids, 'mini', 0)
+  const replay = cupSample(ids, 'mini', 0)
+  assert.equal(replay.played, 0)
+  assert.equal(replay.last, undefined)
+  assert.deepEqual(replay.leaders, [])
+  assert.ok(replay.rows.every((r) => !r.total && !replay.earned(r.id)))
+  const first = cupSample(ids, 'mini', 1)
   assert.equal(first.played, 1)
   assert.equal(first.guests.has(ids[0]), false)
   assert.equal(first.leaders.length, 2)

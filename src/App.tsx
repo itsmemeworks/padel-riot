@@ -1,12 +1,12 @@
 import { lazy, useEffect } from 'react'
 import { useLanguage } from './language'
 import { Invitation } from './Joining'
-import { stepView } from './Plan'
 import { cloud, standalone } from './edition'
 import { goto } from './navigation'
 
 const Demo = lazy(async () => ({ default: (await import('./Demo')).Demo }))
 const InstallGuide = lazy(async () => ({ default: (await import('./InstallGuide')).InstallGuide }))
+const FairPlay = lazy(() => import('./FairPlay'))
 const LobbyPage = lazy(() => import('./Lobby'))
 
 export default function App({ route }: { route: string }) {
@@ -44,9 +44,6 @@ export default function App({ route }: { route: string }) {
     window.dispatchEvent(new Event('riot:opened'))
   }, [])
   useEffect(() => {
-    if (kind === 'demo') stepView('demo')
-  }, [kind])
-  useEffect(() => {
     if (!('serviceWorker' in navigator)) return
     const receive = (e: MessageEvent) => {
       if (e.data?.action === 'riot-open' && /^#s\/[a-f0-9-]{36}\//.test(e.data?.hash)) goto(e.data.hash)
@@ -54,6 +51,7 @@ export default function App({ route }: { route: string }) {
     navigator.serviceWorker.addEventListener('message', receive)
     return () => navigator.serviceWorker.removeEventListener('message', receive)
   }, [])
+  if (kind === 'about') return <FairPlay />
   if (kind === 'join') return <Invitation key={route} route={route} />
   if (!cloud && kind === 'install') return <InstallGuide practice={route === 'install/practice'} />
   if (kind === 'demo') return <Demo path={route.slice(5)} />

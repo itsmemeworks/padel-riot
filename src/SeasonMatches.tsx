@@ -1,0 +1,385 @@
+import { useState, type ReactNode } from 'react'
+import { ChevronRight, Gavel, CalendarX2 } from 'lucide-react'
+import {
+  type Cup,
+  type Game,
+  confirmed,
+  pretty,
+  scoreLine,
+  hasFour,
+  active,
+  startLabel,
+} from './display'
+import { tips } from '../shared/stats'
+import { tr, phrase, locale } from './language'
+import { useClub } from './context'
+import { Tabs, Stack } from './ui'
+import { useCancelBooking, mayChange } from './ChangeBooking'
+import { PlayerLink, PlayerNames } from './PlayerLink'
+import { Calls } from './Picks'
+import { word } from './DrawWords'
+import { weekday } from './When'
+import { StatCard } from './StatCard'
+import { Row } from './FirstHome'
+
+export function CupCalls({ c, games }: { c: Cup; games: Game[] }) {
+  const { g, me, now, go } = useClub()
+  const [view, set] = useState('all'),
+    bench = view === 'bench'
+  const next = games.find((m) => m.starts > now && m.paired && hasFour(m) && !m.score)
+  const played = games.filter((m) => m.starts <= now && confirmed(m, now))
+  const table = tips(
+    g.players.filter((p) => c.roster.includes(p.id)),
+    played,
+    bench,
+  )
+  const top = table[0],
+    perfect = top.total && top.correct === top.total
+  return (
+    <div className="season-flow">
+      <h1 className="night-title">
+        {!top.total
+          ? bench
+            ? tr('Nobody sitting out has made a call yet.')
+            : tr('Nobody’s called one yet.')
+          : perfect
+            ? phrase('{0} hasn’t missed yet.', <PlayerLink id={top.id} />)
+            : tr('Cup predictions')}
+      </h1>
+      <p className="night-lead">
+        {tr('Three points for the right winner. Two more for the exact score.')}
+      </p>
+      <Tabs
+        label={tr('Cup predictions')}
+        value={view}
+        options={[
+          ['all', tr('Everyone')],
+          ['bench', tr('Only when resting')],
+        ]}
+        onChange={set}
+      />
+      <div className="night-panel season-flow predictions-table">
+        <table className="season-results season-tips">
+          <thead>
+            <tr>
+              <th scope="col" className="season-identity">
+                {tr('Player')}
+              </th>
+              <th scope="col">{tr('Right')}</th>
+              <th scope="col">{tr('Exact')}</th>
+              <th scope="col">{tr('Pts')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {table.map((r) => {
+              const pos = table.findIndex(
+                (p) => p.points === r.points && p.exact === r.exact && p.total === r.total,
+              )
+              return (
+                <tr key={r.id} aria-current={r.id === me ? 'true' : undefined}>
+                  <th className="season-identity" scope="row">
+                    <div>
+                      <b className="night-number season-place">{r.total ? pos + 1 : '–'}</b>
+                      <PlayerLink id={r.id} size={32} />
+                    </div>
+                  </th>
+                  <td>{tr('{0} of {1}', r.correct, r.total)}</td>
+                  <td>{r.exact}</td>
+                  <td>
+                    <b className="night-number">{r.points}</b>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+        {!!top.total && (
+          <StatCard
+            subject={bench ? tr('From the bench') : tr('Cup predictions')}
+            ids={table.map((r) => r.id)}
+            scores={table.map((r) => tr('{0} pts', r.points))}
+            figure=""
+            detail={c.title}
+          />
+        )}
+      </div>
+      <div className="night-panel season-history">
+        <Calls heading="h2" games={played} bench={bench} key={me + view} />
+      </div>
+      {next && (
+        <div className="season-foot">
+          <button className="btn primary" onClick={() => go('match/' + next.id + '/call')}>
+            {tr('Call {0}’s', weekday(next.day))}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+function Status({ m }: { m: Game }) {
+  const { now } = useClub()
+  return (
+    <span className="season-status">
+      {m.score
+        ? confirmed(m, now)
+          ? tr('Final')
+          : tr('Being agreed')
+        : !hasFour(m)
+          ? tr('One place open')
+          : m.paired
+            ? tr('Teams are out')
+            : tr('Four in')}
+    </span>
+  )
+}
+function Ticket({ m, live }: { m: Game; live: boolean }) {
+  const { go, now, admin, me } = useClub()
+  const cancel = useCancelBooking(m)
+  return (
+    <section
+      className="season-ticket season-flow"
+      data-stage={m.score ? 'agree' : m.paired ? 'teams' : 'find'}
+    >
+      <div className="season-buttons">
+        <button type="button" className="night-number" onClick={() => go('match/' + m.id)}>
+          {pretty(m.day)} · {startLabel(m)}
+          <ChevronRight size={18} aria-hidden />
+        </button>
+        <Status m={m} />
+      </div>
+      <div>
+        <PlayerNames ids={m.slots.filter(Boolean)} size={32} separator=", " />
+      </div>
+      {m.score && <b>{scoreLine(m.score)}</b>}
+      {live && admin && !m.score && (
+        <div className="season-buttons">
+          {mayChange(m, admin, me, now) && (
+            <button type="button" className="btn soft" onClick={() => go('edit/' + m.id)}>
+              {tr('Move it')}
+            </button>
+          )}
+          {cancel && (
+            <button type="button" className="btn soft" onClick={() => void cancel(() => {})}>
+              {tr('Cancel it')}
+            </button>
+          )}
+        </div>
+      )}
+      {m.score && admin && (
+        <button className="btn soft" onClick={() => go('match/' + m.id + '/ruling')}>
+          {tr('Settle Cup score')}
+        </button>
+      )}
+    </section>
+  )
+}
+
+function Fixture({ m, full = false }: { m: Game; full?: boolean }) {
+  const { g, go, now, admin } = useClub()
+  const finished = confirmed(m, now)
+  const four = m.slots.filter(Boolean)
+  return (
+    <div className="season-fixture">
+      <button
+        type="button"
+        className="season-result"
+        aria-label={
+          (finished ? scoreLine(m.score!) + ' · ' : '') +
+          tr('View match') +
+          ' · ' +
+          pretty(m.day) +
+          ' · ' +
+          startLabel(m)
+        }
+        onClick={() => go('match/' + m.id)}
+      >
+        {finished ? (
+          <strong className="night-number">{scoreLine(m.score!)}</strong>
+        ) : (
+          <ChevronRight aria-hidden size={20} />
+        )}
+      </button>
+      <div>
+        {finished ? (
+          <>
+            <PlayerNames ids={four.slice(0, 2)} size={28} />
+            <small>
+              {pretty(m.day)}, <PlayerNames ids={four.slice(2)} />
+            </small>
+          </>
+        ) : (
+          <>
+            <Stack profiles g={g} list={four} size={28} />
+            <small>
+              {pretty(m.day)} · {startLabel(m)}
+            </small>
+          </>
+        )}
+        {(!finished || full) && <Status m={m} />}
+        {m.score && admin && full && (
+          <button type="button" className="season-line" onClick={() => go('match/' + m.id + '/ruling')}>
+            {tr('Settle Cup score')}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export function CupSchedule({
+  c,
+  games,
+  live,
+  played,
+  total,
+  book,
+  compact = false,
+}: {
+  c: Cup
+  games: Game[]
+  live: boolean
+  played: number
+  total: number
+  book: ReactNode
+  compact?: boolean
+}) {
+  const { g, go, now } = useClub()
+  const [limit, more] = useState(10)
+  const pending = games.filter((m) => !confirmed(m, now))
+  const final = games.filter((m) => confirmed(m, now)).reverse()
+  if (compact)
+    return (
+      <section className="night-panel season-fixtures">
+        <div className="season-board-label">
+          <b>{tr('Matches')}</b>
+          <button type="button" className="season-line" onClick={() => go('cups/' + c.id + '/fixtures')}>
+            {tr('All of them')}
+          </button>
+        </div>
+        {!games.length && (
+          <p>
+            {live ? tr('It counts towards the Cup when the four are picked.') : tr('No matches yet')}
+          </p>
+        )}
+        {[...pending, ...final].slice(0, 4).map((m) => (
+          <Fixture key={m.id} m={m} />
+        ))}
+      </section>
+    )
+  const earlier = g.games.filter(
+    (m) =>
+      m.starts >= c.at &&
+      m.starts <= (c.closed ?? Infinity) &&
+      !m.cup &&
+      !m.cancelled &&
+      m.records[0]?.at < c.at,
+  )
+  const guests = active(g).filter((p) => !c.roster.includes(p.id))
+  const cap = (list: Game[], n: number) =>
+    c.format === 'full' ? list.slice(0, Math.max(0, limit - n)) : list
+  return (
+    <div className="season-flow">
+      <h1 className="night-title">
+        {live
+          ? tr('{0} down. {1} to go.', word(played), total - played)
+          : tr('{0} of {1} played', played, total)}
+      </h1>
+      {live && (
+        <p className="night-lead">
+          {tr('Any line-up locked now counts, if all four have a Cup match left.')}
+        </p>
+      )}
+      {cap(pending, 0).map((m) => (
+        <Ticket key={m.id} live={live} m={m} />
+      ))}
+      {cap(final, pending.length).length > 0 && (
+        <section className="night-panel season-fixtures">
+          <b>{tr('Played')}</b>
+          {cap(final, pending.length).map((m) => (
+            <Fixture key={m.id} full m={m} />
+          ))}
+        </section>
+      )}
+      {c.format === 'full' && games.length > limit && (
+        <button type="button" className="btn soft" onClick={() => more((n) => n + 10)}>
+          {tr('Show more')} · {tr('{0} of {1}', limit, games.length)}
+        </button>
+      )}
+      {!!(earlier.length || guests.length) && (
+        <section className="night-panel season-flow">
+          <h2>{tr('Not in this Cup')}</h2>
+          {earlier.map((m) => (
+            <Row
+              key={m.id}
+              to={'match/' + m.id}
+              title={pretty(m.day) + ' · ' + startLabel(m)}
+              detail={tr('The four were picked before this Cup started.')}
+            />
+          ))}
+          {guests.map((p) => (
+            <PlayerLink key={p.id} id={p.id} size={36} caption={tr('Joined after the Cup started')} />
+          ))}
+        </section>
+      )}
+      {book && <div className="season-foot">{book}</div>}
+    </div>
+  )
+}
+export function CupLog({ c }: { c: Cup }) {
+  const { g } = useClub()
+  const rows = (c.decisions ?? []).slice().sort((a, b) => b.at - a.at)
+  const cancelled = g.games.filter((m) => m.cup === c.id && m.cancelled && !m.score)
+  const authors = new Set(rows.map((r) => r.by))
+  return (
+    <div className="season-flow">
+      <h1 className="night-title">
+        {authors.size === 1
+          ? phrase('What {0} changed.', <PlayerLink id={rows[0].by} />)
+          : tr('Decisions')}
+      </h1>
+      <p className="night-lead">
+        {tr('Every Cup score the organiser has set or voided. Everyone can read this.')}
+      </p>
+      {rows.length + cancelled.length === 0 && (
+        <div className="night-panel">{tr('No decisions yet.')}</div>
+      )}
+      {rows.map((r, i) => {
+        const m = g.games.find((m) => m.id === r.game)
+        return (
+          <section className="night-panel season-flow season-ruling" key={r.game + '-' + i}>
+            <div className="season-buttons">
+              <Gavel aria-hidden />
+              <b>
+                {r.after
+                  ? phrase('{0} set the score for {1}', <PlayerLink id={r.by} />, pretty(r.day))
+                  : phrase('{0} voided {1} on {2}.', <PlayerLink id={r.by} />, r.before, pretty(r.day))}
+              </b>
+              <PlayerLink faceOnly id={r.by} size={36} />
+            </div>
+            <time dateTime={new Date(r.at).toISOString()}>
+              {new Date(r.at).toLocaleString(locale(), {
+                timeZone: g.settings.timeZone,
+                dateStyle: 'medium',
+                timeStyle: 'short',
+              })}
+            </time>
+            <div className="night-number">
+              <del>{r.before}</del> {r.after || tr('Voided')}
+            </div>
+            {r.challenge && <span>{tr('Suggested score · {0}', r.challenge)}</span>}
+            {m && hasFour(m) && (
+              <span>
+                {m.slots.includes(r.by)
+                  ? phrase('{0} played in this one.', <PlayerLink id={r.by} />)
+                  : phrase('{0} didn’t play in this one.', <PlayerLink id={r.by} />)}
+              </span>
+            )}
+          </section>
+        )
+      })}
+      {cancelled.map((m) => (
+        <Row key={m.id} title={pretty(m.day)} icon={CalendarX2} detail={tr('Cancelled · not played')} />
+      ))}
+    </div>
+  )
+}

@@ -102,6 +102,11 @@ export async function oldClub(count = 79, noticeCount = 89, store?: Store) {
   const old = decode<Legacy>(row.body)
   delete old.archive
   const g = old.group
+  // The old document genuinely predates court names.
+  for (const p of g.players) {
+    delete p.courtName
+    delete p.confirmCourtName
+  }
   const now = rt.now!()
   await season(g, old.privateKey, now, count)
   fillPhotos(g)

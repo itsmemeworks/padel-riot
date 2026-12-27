@@ -46,3 +46,22 @@ test('an offline card contains only the court and players for the next four live
   assert(!slots.some((p) => JSON.stringify(saved.games).includes('"' + p + '"')))
   assert.doesNotMatch(JSON.stringify(saved), /private|not for storage/)
 })
+
+test('before a draw, use court names of players who accepted, without storing the reply ledger', () => {
+  const board = makeDemo()
+  const { group, now } = board
+  const n = group.games.find((m) => m.starts > now && !m.score)!
+  const [first, second, third] = group.players
+  first.courtName = 'Lob'
+  group.games = [
+    {
+      ...n,
+      slots: [],
+      paired: false,
+      answers: { [first.id]: true, [second.id]: false, [third.id]: true },
+    },
+  ]
+  const saved = fixtures(board)
+  assert.deepEqual(saved.games[0].players, ['Lob', third.courtName ?? third.name])
+  assert(!JSON.stringify(saved).includes(second.id))
+})

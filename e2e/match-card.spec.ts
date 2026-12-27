@@ -16,6 +16,22 @@ test('WhatsApp preview contains the four players and score, with local masking a
   const data = scoreLine(game.score!)
   await page.addInitScript(
     ({ mobile }) => {
+      // Locate all four portraits from their draw coordinates so this assertion
+      // also works with the camera's non-uniform perspective.
+      const original = CanvasRenderingContext2D.prototype.drawImage
+      CanvasRenderingContext2D.prototype.drawImage = function (
+        this: CanvasRenderingContext2D,
+        ...args: Parameters<typeof original>
+      ) {
+        if (this.canvas.width === 1080 && args.length === 9) {
+          const [, , , , , x, y, w, h] = args
+          const pt = this.getTransform().transformPoint({ x: x + w / 2, y: y + h / 2 })
+          const points = Reflect.get(window, 'portraitPoints') ?? []
+          points.push([pt.x, pt.y])
+          Reflect.set(window, 'portraitPoints', points)
+        }
+        return Reflect.apply(original, this, args)
+      } as typeof original
       const record = (what: string, value: unknown) => Reflect.set(window, what, value)
       Object.defineProperty(navigator, 'canShare', { value: () => mobile })
       Object.defineProperty(navigator, 'share', {
@@ -47,36 +63,42 @@ test('WhatsApp preview contains the four players and score, with local masking a
     canvas.width = canvas.height = 1080
     const c = canvas.getContext('2d')!
     c.drawImage(node, 0, 0)
-    return [320, 434, 607, 721].map((y) => {
+    const points: [number, number][] = Reflect.get(window, 'portraitPoints') ?? []
+    return points.slice(-4).map(([x, y]) => {
       const colors = new Set()
       for (let i = -22; i < 22; i += 2)
-        for (let j = -22; j < 22; j += 2) colors.add(c.getImageData(150 + i, y + j, 1, 1).data.join(','))
+        for (let j = -22; j < 22; j += 2) colors.add(c.getImageData(x + i, y + j, 1, 1).data.join(','))
       return colors.size
     })
   })
+  expect(pixel).toHaveLength(4)
   expect(Math.min(...pixel)).toBeGreaterThan(100)
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   if (mobile) {
-    await button('Compartir tarjeta').click()
+    await button('Enviar').click()
     const [mime, bytes, url, text] = await page.evaluate(() => Reflect.get(window, '__file'))
     expect(mime).toBe('image/png')
     expect(bytes).toBeGreaterThan(20000)
     expect(url || text).toBe(false)
   }
-  await button(mobile ? 'Copiar para WhatsApp' : 'Copy for WhatsApp').click()
+  await button(mobile ? 'Copiar como texto' : 'Copy it as text').click()
   const copied = await page.evaluate(() => Reflect.get(window, '__copy'))
   for (const item of [...players, data]) expect(copied).toContain(item)
   for (const item of [game.venue, game.time, game.day, 'https:', g.id])
     expect(copied).not.toContain(item)
   const download = page.waitForEvent('download')
-  await button(mobile ? 'Guardar tarjeta' : 'Save card').click()
+  await button(mobile ? 'Guardar imagen' : 'Save the picture').click()
   const path = info.outputPath('share-' + lang + '.png')
   await (await download).saveAs(path)
   const png = await readFile(path)
   expect(png.readUInt32BE(16)).toBe(1080)
   expect(png.readUInt32BE(20)).toBe(1080)
-  await page.getByRole('switch', { name: mobile ? 'Nombres y avatares' : 'Names and avatars' }).click()
-  await expect(image).toHaveAttribute('alt', /A1 & A2/)
+  const adjust = page.locator('.proof-adjust')
+  const edit = await adjust.isVisible()
+  if (edit) await adjust.click()
+  await page.getByRole('switch', { name: mobile ? 'Nombres y caras' : 'Names and faces' }).click()
+  if (edit) await page.locator('.proof-options footer button').click()
+  await expect(image).toHaveAttribute('alt', mobile ? /Nosotros.+Ellos/ : /Us.+Them/)
   for (const player of players) expect(await image.getAttribute('alt')).not.toContain(player)
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

@@ -1,0 +1,271 @@
+/* Installation is a full-page guide above the original reply or invitation.
+   Keep the initiating field mounted for keyboard focus and unsent edits. */
+.app dialog.night-sheet.install-story[open] {
+  --gutter: var(--pr-space-4);
+  display: block;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+  isolation: isolate;
+  background: var(--pr-sky);
+}
+.app dialog.install-story > header {
+  position: absolute;
+  inset: max(env(safe-area-inset-top), var(--pr-space-2)) auto auto
+    max(env(safe-area-inset-left), var(--gutter));
+}
+.app dialog.install-story > header h2 {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.app .install-story .door-page {
+  background: var(--pr-sky) url('../design/assets/grain.png') repeat 0 0 / 220px;
+  padding-top: calc(
+    max(env(safe-area-inset-top), var(--pr-space-2)) + var(--control-height) + var(--pr-space-3)
+  );
+  color: var(--pr-ink);
+}
+.app .install-story .night-shout {
+  margin: 0;
+  text-wrap: balance;
+  max-width: 8ch;
+}
+.install-story .door-story > .door-court {
+  grid-area: auto;
+}
+.install-home {
+  height: 12rem;
+  display: grid;
+  place-items: start center;
+  overflow: hidden;
+}
+.install-home > div {
+  width: min(100%, 14.125rem);
+  border: 10px solid var(--pr-c-night);
+  border-radius: 46px;
+}
+[data-theme='night'] .install-home > div,
+[data-theme='night'] .install-window {
+  border-color: var(--pr-c-raised);
+}
+.install-home > div > div {
+  padding: var(--pr-space-5) var(--pr-space-4);
+  background: var(--pr-c-pink) url('../design/assets/grain.png') repeat 0 0 / 220px;
+  border-radius: 36px;
+  display: grid;
+  gap: var(--pr-space-3);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  height: 31.25rem;
+}
+.install-home i,
+.install-home img {
+  display: block;
+  width: min(3.5rem, 100%);
+  aspect-ratio: 1;
+  border-radius: var(--pr-radius-control);
+}
+.install-home i {
+  background: color-mix(in srgb, var(--pr-c-night) 15%, transparent);
+}
+.install-home b {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  gap: var(--pr-space-1);
+  font-size: 0.78125rem;
+  color: var(--pr-c-night);
+}
+.install-home img {
+  background: var(--pr-c-lime);
+  padding: var(--pr-space-3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .install-home b {
+    animation: install-land var(--pr-time-enter) var(--pr-ease-spring) both;
+  }
+}
+@keyframes install-land {
+  from {
+    transform: translateY(calc(-1 * var(--pr-space-5))) scale(0.75);
+    opacity: 0;
+  }
+}
+.install-window {
+  border: var(--pr-space-2) solid var(--pr-c-night);
+  background: var(--pr-c-night);
+  border-radius: var(--pr-radius-button);
+}
+[data-theme='night'] .install-window {
+  background: var(--pr-c-raised);
+}
+.install-window > span {
+  display: flex;
+  gap: var(--pr-space-2);
+  padding: var(--pr-space-1) var(--pr-space-2) var(--pr-space-3);
+}
+.install-window i {
+  width: var(--pr-space-3);
+  height: var(--pr-space-3);
+  border-radius: 50%;
+  background: var(--pr-c-orange);
+}
+.install-window i:nth-child(2) {
+  background: var(--pr-c-booked-amber);
+}
+.install-window i:nth-child(3) {
+  background: var(--pr-c-mint);
+}
+.install-window > div {
+  background: var(--pr-c-lilac);
+  padding: var(--pr-space-5);
+  border-radius: var(--pr-radius-control);
+}
+.app .install-window .night-shout {
+  color: var(--pr-c-night);
+  font-size: min(2.375rem, 9vw);
+  max-width: none;
+}
+.app .install-steps {
+  margin: 0;
+  padding: calc(var(--pr-space-4) + var(--pr-space-1));
+  list-style: none;
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  border-radius: var(--pr-radius-panel);
+  line-height: 1.45;
+  gap: var(--pr-space-4);
+}
+.install-steps li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--pr-space-3);
+}
+.install-steps li > span {
+  background: var(--pr-raise);
+  border-radius: var(--pr-radius-cell);
+  min-width: 1.875rem;
+  min-height: 1.875rem;
+  font: normal 1.125rem/1 var(--title);
+  display: grid;
+  place-items: center;
+}
+.install-steps li > div {
+  padding-top: var(--pr-space-1);
+}
+.app .install-steps p {
+  margin: var(--pr-space-1) 0 0;
+  color: inherit;
+  font-size: var(--type-detail);
+}
+.install-glyph {
+  margin-top: var(--pr-space-2);
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  background: var(--pr-raise);
+  border-radius: var(--pr-radius-cell);
+  font-weight: 780;
+  padding: var(--pr-space-2) var(--pr-space-3);
+  gap: var(--pr-space-2);
+}
+.install-glyph svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+.install-glyph.long {
+  width: 100%;
+  justify-content: space-between;
+}
+.install-glyph.on {
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+}
+.install-story .door-dock small,
+.install-story .door-dock p {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.app .install-story .door-dock small {
+  font-size: var(--type-detail);
+}
+@media (max-width: 1079px) {
+  .install-story .door-flow {
+    display: flex;
+    align-items: stretch;
+    padding-bottom: 0;
+  }
+  .install-story .door-dock {
+    background: var(--pr-sky);
+  }
+}
+@media (min-width: 700px) {
+  .app dialog.night-sheet.install-story[open] {
+    --gutter: var(--pr-space-5);
+  }
+  .install-home {
+    height: 20.625rem;
+  }
+  .install-home > div {
+    width: 19.375rem;
+  }
+  .install-home > div > div {
+    padding: 2.5rem 1.25rem;
+    gap: 1.25rem;
+  }
+  .install-home i,
+  .install-home img {
+    width: min(4rem, 100%);
+  }
+  .install-story .door-dock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .install-story .door-dock > small,
+  .install-story .door-dock > p {
+    flex: 1 0 100%;
+  }
+}
+@media (min-width: 1080px) {
+  .app dialog.night-sheet.install-story[open] {
+    --gutter: calc(var(--pr-space-4) + var(--pr-space-3));
+  }
+  .install-story .door-flow {
+    display: grid;
+    align-content: start;
+    margin-top: var(--pr-space-6);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: min-content 1fr;
+    grid-template-areas: 'story form' 'story dock';
+    column-gap: var(--pr-space-6);
+  }
+  .install-story .door-story {
+    align-self: start;
+  }
+  .install-story .door-court {
+    align-self: start;
+  }
+  .install-story .door-dock {
+    margin-top: 0;
+    padding-top: 0;
+  }
+  .install-home {
+    height: 27.5rem;
+  }
+}
+@media (max-height: 680px), (min-resolution: 6dppx) {
+  .install-story .door-dock {
+    position: static;
+  }
+}

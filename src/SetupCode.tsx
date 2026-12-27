@@ -9,12 +9,14 @@ export function SetupCode({
   reveal,
   input,
   edit,
+  invalid,
 }: {
   code: string
   visible: boolean
   reveal: (show: boolean) => void
   input?: RefObject<HTMLTextAreaElement | null>
   edit?: (value: string) => void
+  invalid?: boolean
 }) {
   const field = {
     id: edit ? 'install-code' : 'private-code',
@@ -23,7 +25,9 @@ export function SetupCode({
     autoCapitalize: 'none',
     readOnly: !edit,
     required: !!edit,
-    placeholder: edit ? tr('Your private code') : undefined,
+    'aria-invalid': edit ? invalid : undefined,
+    'aria-describedby': edit ? (invalid ? 'code-mismatch code-note' : 'code-note') : undefined,
+    placeholder: edit ? tr('Paste it here') : undefined,
     maxLength: 128,
     value: code,
     onChange: edit
@@ -57,7 +61,15 @@ export function SetupCode({
         <button
           type="button"
           onClick={() => reveal(!visible)}
-          aria-label={visible ? tr('Hide code') : tr('Show code')}
+          aria-label={
+            edit
+              ? visible
+                ? tr('Hide it')
+                : tr('Show it')
+              : visible
+                ? tr('Hide code')
+                : tr('Show code')
+          }
         >
           {visible ? <EyeOff size={20} /> : <Eye size={20} />}
         </button>

@@ -25,6 +25,19 @@ test('Kick-off unmasks picks on open web and native screens without another writ
     const read = (q: string) => admin.hit(undefined, q)
     const before = (await readClub(group, undefined, game, false, undefined, at, read)).board!
     const sealed = view(before)
+    // A late volunteer can be waiting without drawing this turn out.
+    const copy = structuredClone(before)
+    copy.group.games[0].waiting = [copy.me]
+    copy.group.games[0].rested = []
+    assert.equal(view(copy, 0, 24, true, true).matches[0].onBench, false)
+    copy.group.games[0].rested = [copy.me]
+    const watching = view(copy, 0, 24, true, true).matches[0]
+    assert.equal(watching.onBench, true)
+    assert.equal(view(copy).matches[0].onBench, undefined)
+    assert.deepEqual(
+      watching.calls?.map((p) => p.sets),
+      [undefined],
+    )
     assert.equal(sealed.wake, starts)
     assert.deepEqual(
       sealed.matches[0].calls?.map((x) => x.sets),

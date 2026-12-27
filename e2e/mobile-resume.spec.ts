@@ -15,7 +15,7 @@ it('Home reconnects when connectivity returns without another online event', asy
   await page.evaluate(() => window.dispatchEvent(new Event('online')))
   await expect.poll(() => reads).toBeGreaterThan(1)
   await expect(page.locator('.offline-schedule')).toHaveCount(0, { timeout: 6000 })
-  await expect(page.locator('details.returning')).toBeVisible()
+  await expect(page.locator('main a[href="#returning"]')).toBeVisible()
   await expect(page.locator('.entry-card .error')).toHaveCount(0)
   expect(reads).toBe(3)
 })

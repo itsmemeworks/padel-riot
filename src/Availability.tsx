@@ -1,4 +1,4 @@
-import { PollPreview } from './FindGame'
+import { PollPreview, ClosePollButton } from './FindGame'
 import { openWindows } from '../shared/windows'
 import { PlayerLink } from './PlayerLink'
 import { CalendarCheck, CalendarDays, Check, X } from 'lucide-react'
@@ -9,8 +9,8 @@ import { active, pretty, type Poll } from './display'
 import { openPolls } from '../shared/schedule'
 import { courtHours, YourTime } from './TimeZone'
 
-function Proposal({ p }: { p: Poll }) {
-  const { decide, me, g, busy, go, move, admin, base, demo } = useClub()
+export function Proposal({ p }: { p: Poll }) {
+  const { me, g, busy, go, move, admin, base, demo } = useClub()
   const yes = active(g)
     .filter((x) => p.votes[x.id] === true)
     .map((x) => x.id)
@@ -22,7 +22,7 @@ function Proposal({ p }: { p: Poll }) {
     p.venue,
     tr('This asks who’s free. Nobody is booked in and rotation stays the same.'),
   ]
-  if (!demo) message.push(location.origin + '/' + languageQuery() + '#' + base + '/matches')
+  if (!demo) message.push(location.origin + '/' + languageQuery() + '#' + base + '/ask/detail/' + p.id)
   return (
     <section className="card stack proposal">
       <div className="side-by">
@@ -32,8 +32,9 @@ function Proposal({ p }: { p: Poll }) {
         </small>
       </div>
       <h2>
-        <CalendarDays />
-        {title}
+        <button className="plain" onClick={() => go('ask/detail/' + p.id)}>
+          <CalendarDays /> {title}
+        </button>
       </h2>
       <YourTime b={p} />
       <p>
@@ -67,16 +68,7 @@ function Proposal({ p }: { p: Poll }) {
             <CalendarCheck />
             {tr('Add booking')}
           </button>
-          <button
-            className="plain"
-            disabled={busy}
-            onClick={async () => {
-              if (await decide(tr('Close poll'), tr('Close this availability check?')))
-                void move({ type: 'closePoll', poll: p.id })
-            }}
-          >
-            {tr('Close')}
-          </button>
+          <ClosePollButton single id={p.id} by={p.by} n={yes.length} />
         </div>
       )}
     </section>

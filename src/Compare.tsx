@@ -29,7 +29,7 @@ export function Compare({
   const vs = record(games, a, b, 'against'),
     r = friends ? results.pair : vs
   const all = duos(members, games)
-  const people = members.map((p) => [p.id, p.name] as const)
+  const people = members.map((p) => [p.id, p.courtName ?? p.name] as const)
   return (
     <>
       <RivalryGrid
@@ -104,7 +104,9 @@ export function Compare({
                   </div>
                 </div>
                 <div className="side-by">
-                  <b>{friends ? tr('Pair form') : phrase('{0}’s form', <PlayerLink id={a} />)}</b>
+                  <b>
+                    {friends ? tr('Pair form') : phrase('{0}’s form', <PlayerLink inSentence id={a} />)}
+                  </b>
                   <FormDots values={r.form} />
                 </div>
                 <div className="side-by duo-streak">

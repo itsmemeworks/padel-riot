@@ -1,0 +1,313 @@
+/* One bar per player. The zero line always stays put, even with a long losing run. */
+.runs-wrap,
+.app .months-scroll {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: 6px;
+  scrollbar-width: thin;
+}
+.run-race {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--players), minmax(44px, 1fr));
+  align-items: stretch;
+  height: calc(var(--above) + var(--below));
+  min-width: calc(44px * var(--players));
+  margin-inline: 4px;
+}
+.run-race::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--above) - 3px);
+  height: 6px;
+  inset-inline: -4px;
+  background: currentColor;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.app .q-run {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 0;
+  height: max-content;
+  align-self: end;
+  bottom: var(--below);
+  padding: 0 4px 4px;
+}
+.app .q-run[data-down='true'] {
+  align-self: start;
+  top: var(--above);
+  bottom: auto;
+  flex-direction: column-reverse;
+  padding: 4px 4px 0;
+}
+.q-run :is(i, .stacked-run) {
+  height: var(--step);
+  width: 80%;
+  background-color: var(--pr-c-lime);
+  border-block: min(2px, calc(var(--step) * 0.12)) solid transparent;
+  border-radius: min(5px, calc(var(--step) * 0.3));
+  background-clip: padding-box;
+}
+.q-run[data-down='true'] :is(i, .stacked-run) {
+  background-color: var(--pr-c-orange);
+}
+.q-run .avatar {
+  margin-block: 3px;
+  transition: transform var(--pr-time-settle) var(--pr-ease-settle);
+}
+.app .q-run > b {
+  font-size: min(1.45rem, 25px);
+  line-height: 1.1;
+}
+.app .record-case > button,
+.record-holder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  min-height: 55px;
+  border-radius: 0;
+  width: 100%;
+  text-align: left;
+  font-size: var(--type-detail);
+}
+.app .record-case + .record-case,
+.record-holder + .record-holder {
+  border-top: 1px solid var(--edge);
+}
+.app .record-case > button:focus-visible {
+  outline-offset: -3px;
+}
+.record-case > button > svg {
+  flex: none;
+  transition: transform var(--pr-time-quick);
+}
+.record-case > button[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+:is(.record-case > button, .record-holder) > span:first-child {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+:is(.record-case, .record-holder) small {
+  color: var(--muted);
+}
+.record-case .q-games {
+  margin: 0 14px 10px;
+}
+.app :is(.record-case > button, .record-holder, .q-histogram) > b.night-number,
+.app .q-histogram .night-number {
+  font-size: 1.44rem;
+}
+.record-faces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 44%;
+  column-gap: 2px;
+}
+.app .record-holder .person-link {
+  min-height: var(--target);
+  min-width: var(--target);
+  display: grid;
+  place-content: center;
+}
+.app .q-histogram {
+  display: grid;
+  gap: 5px;
+}
+.q-histogram > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.q-histogram > div > b:first-child {
+  min-width: 2rem;
+}
+.q-histogram > div > b:last-child {
+  min-width: 1.5rem;
+  text-align: right;
+}
+.q-histogram i {
+  display: block;
+  height: 17px;
+  border-radius: 4px;
+  background: var(--pr-raise);
+}
+.q-histogram > div:first-child i {
+  background: var(--pr-c-lime);
+}
+.app .months-scroll {
+  isolation: isolate;
+  padding: 8px;
+}
+.months-grid {
+  display: grid;
+  grid-template-columns: 1.4rem repeat(var(--n), minmax(max(46px, 2.65rem), 1fr));
+  width: 100%;
+}
+.app .months-grid > * {
+  display: grid;
+  align-items: stretch;
+  grid-template-rows: minmax(2.75rem, auto) repeat(var(--h), clamp(44px, 5.7cqi, 51px));
+  justify-content: stretch;
+  min-width: 0;
+  padding: 0;
+  border-radius: 12px;
+}
+.app .months-grid :is(b, small) {
+  display: grid;
+  place-content: center;
+  font-size: max(12px, 0.78rem);
+}
+.app .months-grid small {
+  color: var(--muted);
+}
+.app .months-grid .q-month-rank {
+  position: sticky;
+  left: 0;
+  box-shadow: -8px 0 0 1px var(--pr-panel);
+  z-index: 4;
+  background: var(--pr-panel);
+  pointer-events: none;
+}
+.months-grid > button[aria-pressed='true'] {
+  background: var(--pr-raise);
+}
+.app .months-grid > button[data-year='true'] > b {
+  box-shadow: inset 1px 0 var(--edge);
+}
+.months-grid button > span {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.months-grid button svg {
+  position: absolute;
+  left: 50%;
+  width: 100%;
+  pointer-events: none;
+  color: var(--pr-c-lime);
+  overflow: visible;
+  z-index: 1;
+}
+.months-grid .avatar {
+  position: relative;
+  z-index: 2;
+}
+.months-grid [data-on='true'] .avatar {
+  outline: 3px solid var(--pr-c-lime);
+}
+.months-grid [data-on='false'] .avatar {
+  opacity: 0.55;
+}
+.app .months-grid button:focus-visible {
+  outline-offset: -2px;
+}
+.app .k-list :is(.month-row, [data-right]) {
+  font-variant-numeric: tabular-nums;
+}
+.app .guess-next {
+  justify-self: start;
+}
+.app .prediction-lines button .q-line {
+  width: 100%;
+  column-gap: 6px;
+  row-gap: 1px;
+}
+.q-sealed-points {
+  display: flex;
+  border-radius: 6px;
+  height: 11px;
+  overflow: hidden;
+}
+.q-sealed-points i {
+  background: currentColor;
+}
+.q-sealed-points i + i {
+  mask-image: repeating-linear-gradient(115deg, transparent 0 2px, black 2px 6px);
+}
+.q-tips-chart {
+  display: flex;
+  gap: clamp(1px, 0.42cqi, 4px);
+  align-items: end;
+  height: 42px;
+}
+.q-tips-chart i {
+  width: min(32px, 10%);
+  height: 6px;
+  flex: 1 1 auto;
+  border-radius: 2px;
+  background: var(--pr-on-panel-quiet);
+}
+.q-tips-chart i[data-p='3'] {
+  height: 54%;
+  background: var(--pr-c-lilac);
+}
+.q-tips-chart i[data-p='5'] {
+  height: 100%;
+  background: var(--pr-c-lime);
+}
+.k-list [data-right] {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  padding: 3px 6px;
+  font-size: var(--type-detail);
+  border-radius: 5px;
+  background: var(--pr-raise);
+}
+.k-list [data-right='true'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+@media (hover: hover) {
+  .app .record-case > button:hover,
+  .months-grid > button:hover {
+    background: var(--pr-raise);
+  }
+  .q-run:hover .avatar {
+    transform: scale(1.09);
+  }
+  .months-grid button:hover [data-on='false'] .avatar {
+    opacity: 0.93;
+  }
+}
+@container riot (min-width:800px) {
+  .app .q-split.evidence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app .q-split.month-view {
+    grid-template-columns: minmax(0, 1.44fr) minmax(0, 1fr);
+  }
+}
+@container riot (max-width:360px) {
+  .app .record-holder,
+  .app .record-case > button {
+    padding-inline: 9px;
+    gap: 6px;
+  }
+  .app .prediction-lines button {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .q-run i {
+    animation: record-bar var(--pr-time-settle) var(--pr-ease-settle) backwards;
+    animation-delay: calc(20ms * var(--idx));
+  }
+}
+@keyframes record-bar {
+  from {
+    opacity: 0;
+    scale: 0.6 1;
+  }
+}

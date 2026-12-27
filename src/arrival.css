@@ -1,0 +1,193 @@
+.gate-arrival .door-flow {
+  min-height: calc(100svh - 6.5rem);
+}
+.gate-arrival:has([data-stage='2'], [data-stage='3']) {
+  --pr-sky: var(--landing);
+}
+.gate-arrival:has([data-stage='2'], [data-stage='3']) .door-flow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--landing);
+  pointer-events: none;
+}
+.gate-arrival .door-page {
+  position: relative;
+  z-index: 0;
+}
+.gate-arrival .door-story p {
+  min-height: 2.8em;
+  font-weight: 650;
+  margin-top: var(--pr-space-2);
+}
+.gate-arrival .door-story h1 {
+  --shout-size: clamp(2.75rem, 12vw, 5rem);
+  max-width: none;
+  outline: none;
+}
+.gate-arrival .door-court {
+  container-type: inline-size;
+}
+.gate-arrival .door-dock {
+  background: transparent;
+}
+.arrival-you {
+  position: absolute;
+  top: 51%;
+  left: 48%;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+  color: var(--pr-c-night);
+  opacity: 1;
+}
+.arrival-you .avatar {
+  width: clamp(46px, 15cqi, 140px) !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  border: 3px solid var(--pr-c-chalk);
+  box-shadow: 0 4px 0 var(--pr-c-night);
+}
+.arrival-you > span:first-child:not(.avatar) {
+  position: absolute;
+  bottom: 110%;
+  font-size: 0.875rem;
+  line-height: 1;
+  font-weight: 800;
+  max-width: 26cqi;
+  overflow-wrap: anywhere;
+  border-radius: 0.5rem 0.5rem 0.5rem 0;
+  background: var(--pr-c-chalk);
+  padding: 0.4em 0.5em;
+}
+.arrival-you > span:first-child:not(.avatar)::after {
+  position: absolute;
+  content: '';
+  border: 6px solid transparent;
+  border-left-color: var(--pr-c-chalk);
+  top: calc(100% - 6px);
+  left: 0;
+}
+.gate-arrival .court-spot.vacant {
+  visibility: hidden;
+}
+.gate-arrival [data-stage='0'] .arrival-you {
+  transform: translate(-31cqi, 10cqi);
+}
+.gate-arrival .first-step,
+.gate-arrival .rsvp {
+  background: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-2);
+}
+.gate-arrival .landing-booking {
+  padding: var(--pr-space-3) var(--pr-space-4);
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
+  border-radius: var(--pr-radius-panel);
+  width: 100%;
+}
+.landing-booking button {
+  color: inherit;
+  background: none;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+  text-transform: uppercase;
+  font: 400 1.75rem/1.08 var(--title);
+}
+.app.door .landing-booking p {
+  color: var(--pr-c-chalk);
+  margin: 0.35rem 0 0;
+  font-size: 0.9375rem;
+}
+.landing-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+.landing-options .welcome-photo {
+  width: min(100%, 30rem);
+  min-width: 0;
+}
+@media (min-width: 700px) {
+  .gate-arrival .rsvp,
+  .gate-arrival .first-step {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gate-arrival [data-stage='1'] .arrival-you {
+    animation: in-through-gate 1050ms both;
+  }
+  .gate-arrival .door-flow[data-stage='2']::before {
+    animation: landing-colour 0.62s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+  }
+}
+@keyframes in-through-gate {
+  0% {
+    transform: translate(-31cqi, 10cqi);
+  }
+  45% {
+    transform: translate(-16cqi, -23cqi) scale(1.1);
+  }
+  80% {
+    transform: translate(-50%, -50%) scale(1.1, 0.89);
+  }
+  92% {
+    transform: translate(-50%, -60%);
+  }
+  100% {
+    transform: translate(-50%, -50%);
+  }
+}
+@keyframes landing-colour {
+  from {
+    clip-path: circle(0 at 50% 45%);
+  }
+  to {
+    clip-path: circle(105% at 50% 45%);
+  }
+}
+
+.gate-arrival .rsvp .btn,
+.gate-arrival .first-step > .btn {
+  min-height: calc(var(--control-height) + var(--pr-space-3));
+  font-size: 1.125rem;
+}
+.gate-arrival .rsvp .btn.primary {
+  background: var(--pr-c-night);
+  color: var(--pr-c-lime);
+}
+.gate-arrival .rsvp .btn.ghost {
+  background: color-mix(in srgb, var(--pr-c-night) 10%, transparent);
+  color: var(--pr-c-night);
+  border-color: transparent;
+}
+.gate-arrival .rsvp .btn:hover {
+  filter: brightness(0.93);
+}
+.gate-arrival .door-flow[data-stage='2'] .arrival-you {
+  animation: none;
+}
+@media (min-width: 700px) {
+  .gate-arrival .door-story h1 {
+    max-width: 6em;
+  }
+}

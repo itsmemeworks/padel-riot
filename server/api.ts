@@ -1,3 +1,5 @@
+import { assignCourts, courtName, courtFeedback, usedCourts, occupied } from '../shared/court-name.js'
+import { sameName } from '../shared/identity.js'
 import { assignColours } from '../shared/avatars.js'
 import { z } from 'zod'
 import type { PushSubscription } from '@block65/webcrypto-web-push'
@@ -55,7 +57,7 @@ import {
 } from '../shared/identity.js'
 import { change, dropPost, notify, message, boardFor, freeName } from '../shared/play.js'
 import { nickname, createInput, move, id } from '../shared/schema.js'
-import { shareBooking, verifyBookingDate } from '../shared/import.js'
+import { bookingReceipt } from '../shared/import.js'
 import { record, prepareCounts, type Sample, type Sender, type Category } from './usage.js'
 import { previewTag, recoveryTag, type Reply } from '../shared/protocol.js'
 
@@ -112,7 +114,7 @@ export type Runtime = {
   reportUsage?: Sender
   originKeys?: () => Promise<Keys>
   nativePlatform?: NativeSubscription['platform']
-  renderNative?: (board: Board) => Response
+  renderNative?: (board: Board) => Response | Promise<Response>
   alerts?: {
     available: (platform: NativeSubscription['platform']) => boolean
     send: (
@@ -215,7 +217,9 @@ const input = z.discriminatedUnion('op', [
   z
     .object({ op: z.literal('previewInvite'), ...base, proof: z.string().regex(/^[A-Za-z0-9+/]{43}=$/) })
     .strict(),
-  z.object({ op: z.literal('join'), ...base, token, name: nickname }).strict(),
+  z
+    .object({ op: z.literal('join'), ...base, token, name: nickname, courtName: courtName.optional() })
+    .strict(),
   z.object({ op: z.literal('device'), ...base, token }).strict(),
   z
     .object({
@@ -295,10 +299,28 @@ const lastUse = (d: Device) => d.refreshed ?? d.created
 const renewalDue = (d: Device, at: number) => at - lastUse(d) >= dayMs
 function read(raw: string, at: number) {
   const s = decode<State>(raw)
+  if (s.group?.players)
+    assignCourts([...s.group.players, ...(s.requests ?? []).filter((r) => r.until > at)])
+
   // Also applies to native access, private routes and push recipients. Drop
   // idle devices on every read, then persist that cleanup on the next write.
   if (s.devices) s.devices = s.devices.filter((d) => at - lastUse(d) < sessionLifetime)
   return s
+}
+// Inside the existing revision check, reserve both pending and current labels.
+// Only return alternatives derived from the caller's own text.
+function checkCourt(g: Group, requests: Pending[], full: string, value?: string, except?: string) {
+  if (value === undefined) return
+  const used = usedCourts([...g.players.filter((p) => p.id !== except), ...requests])
+  if (occupied(value, used))
+    return json(
+      {
+        error: 'That court name’s taken.',
+        errorCode: 'courtTaken',
+        courtSuggestions: courtFeedback(value, full, used).suggestions,
+      },
+      400,
+    )
 }
 function loadPolls(s: State, row: Row) {
   if (
@@ -444,6 +466,7 @@ function snapshot(
     return {
       waiting: {
         name: request.name,
+        courtName: request.courtName,
         until: request.until,
         code: request.code,
         squad: s.group.name,
@@ -466,9 +489,9 @@ function snapshot(
     hasBackup: !owner && !!s.memberKeys?.[d.player],
     recoveryReminder: owner ? s.recoveryReminder : undefined,
     usageSharing: owner && rt.reportUsage && !rt.publicBeta ? !!s.reporting : undefined,
-    space: owner ? s.archive?.space : undefined,
+    space: owner && !rt.publicBeta ? s.archive?.space : undefined,
     host: owner && !rt.publicBeta ? { version, api: protocol } : undefined,
-    archiveBudget: owner ? allowance(rt, s.archive) : undefined,
+    archiveBudget: owner ? allowance(rt) : undefined,
     latestDraw:
       s.archive?.latestDraw && now - s.archive.latestDraw.at < 9000 ? s.archive.latestDraw : undefined,
     detail: view.detail,
@@ -476,9 +499,10 @@ function snapshot(
     pending: owner
       ? s.requests
           .filter((r) => r.until > now)
-          .map(({ id, name, code, until, noticeId, photo }) => ({
+          .map(({ id, name, courtName, code, until, noticeId, photo }) => ({
             id,
             name,
+            courtName,
             code,
             until,
             noticeId,
@@ -631,7 +655,13 @@ async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }
     session = await sessionHash(rt, key),
     me = uid(),
     id = uid()
-  const g = initial(id, a.data.name, { id: me, name: a.data.admin }, a.data.settings)
+  const g = initial(
+    id,
+    a.data.name,
+    { id: me, name: a.data.admin, courtName: a.data.courtName },
+    a.data.settings,
+  )
+  assignCourts(g.players)
   const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
     'sign',
     'verify',
@@ -658,7 +688,7 @@ async function create(req: Request, rt: Runtime, a: Extract<Op, { op: 'create' }
     g.players[0].chosePhoto = true
     s.archive!.photosAt = 1
     s.archive!.space.photoBytes = portrait.length
-    reserveSpace(rt.archiveBudget, 0, s.archive!.space, {
+    reserveSpace(allowance(rt), 0, s.archive!.space, {
       type: 'profile',
       name: g.players[0].name,
       alias: '',
@@ -921,14 +951,22 @@ async function update(
         requireOK(
           s.requests.length < 32 &&
             freeName(g, a.name) &&
-            !s.requests.some((p) => p.name.toLowerCase() === a.name.toLowerCase()),
+            !s.requests.some((p) => sameName(p.name, a.name)),
           'Choose another nickname or ask the organiser to review pending requests.',
         )
+        const taken = checkCourt(g, s.requests, a.name, a.courtName)
+        if (taken) return taken
+        const member = {
+          name: a.name,
+          courtName: a.courtName,
+          confirmCourtName: undefined as true | undefined,
+        }
+        assignCourts([...g.players, ...s.requests, member])
         const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), (n) => n % 10).join('')
         const noticeId = notify(
           g,
           'Join request',
-          message('{0} asked to join.', a.name),
+          message('{0} asked to join.', member.courtName ?? a.name),
           at,
           undefined,
           [g.owner],
@@ -937,7 +975,7 @@ async function update(
           id: uid(),
           noticeId,
           session: hash,
-          name: a.name,
+          ...member,
           code,
           label: label(req),
           // The invite gates new requests. Each submitted request gets its own day.
@@ -1068,6 +1106,20 @@ async function update(
           break
         }
         case 'action': {
+          // Undo asks to restore a reply *only* on the revision the player
+          // can see. Never race a line-up pick, even after a lost write.
+          if (
+            a.action.type === 'answer' &&
+            req.headers.has('If-Match') &&
+            req.headers.get('If-Match') !== '"' + row.rev + '"'
+          )
+            return json(
+              {
+                error: 'Someone made a change. Check the updated details and try again.',
+                errorCode: 'conflict',
+              },
+              412,
+            )
           if (a.action.type === 'prefs') {
             if (rt.publicBeta) a.action.settings.capacity = 0
             else requireOK(a.action.settings.capacity >= 4, 'Choose a squad size.')
@@ -1097,6 +1149,10 @@ async function update(
             !(a.action.type === 'score' && a.action.slots && a.revision < row.rev) &&
             !(
               a.action.type === 'prefs' &&
+              // A count on a destructive confirmation belongs to exactly one
+              // snapshot. Keep the busy-chat exception for ordinary edits.
+              !(g.settings.chat && !a.action.settings.chat) &&
+              !(g.settings.photos && !a.action.settings.photos) &&
               a.revision < row.rev &&
               a.revision >= (s.settingsRev ?? row.rev)
             ) &&
@@ -1116,7 +1172,7 @@ async function update(
               },
               409,
             )
-          if (initialBytes === undefined && rt.archiveBudget) {
+          if (initialBytes === undefined && allowance(rt)) {
             // Measure a legacy squad before its first write without mutating
             // the pending upgrade. A refused upload leaves the old row intact.
             const prior: { group: Group; archive?: Archive } = { group: g }
@@ -1161,6 +1217,10 @@ async function update(
                 },
                 409,
               )
+          }
+          if (action.type === 'profile') {
+            const taken = checkCourt(g, s.requests, action.name, action.courtName, me)
+            if (taken) return taken
           }
           const result = change(g, me, action, at, turns)
           if (result.unchanged)
@@ -1322,10 +1382,12 @@ async function update(
             const p = uid()
             if (a.photo) requireOK(g.settings.photos, 'The organiser has turned off profile uploads.')
             const chosen = g.settings.photos && !!r.photo
-            portrait = chosen ? r.photo : a.photo
+            portrait = chosen ? await rt.store.requestPhoto(g.id, r.id, r.photo!) : a.photo
             g.players.push({
               id: p,
               name: r.name,
+              courtName: r.courtName,
+              confirmCourtName: r.confirmCourtName,
               alias: r.alias,
               photo: portrait,
               chosePhoto: chosen || undefined,
@@ -1337,7 +1399,7 @@ async function update(
             s.devices.push({ id: uid(), player: p, label: r.label, created: at, hash: r.session })
             notify(
               g,
-              message('{0} joined', r.name),
+              message('{0} joined', r.courtName ?? r.name),
               message('The squad has {0} active members.', active(g).length),
               at,
             )
@@ -1454,8 +1516,7 @@ async function update(
         case 'preview': {
           requireOK(rt.publicBeta || rt.nativePlatform, ACCESS)
           // Read only. No Playtomic login, network fetch, roster or RSVP changes.
-          const draft = shareBooking(a.text, localTime(at, a.timeZone ?? g.settings.timeZone).day)
-          return json({ preview: draft, checkBooking: verifyBookingDate(a.text, draft) })
+          return json(bookingReceipt(a.text, localTime(at, a.timeZone ?? g.settings.timeZone).day))
         }
         case 'eraseProfile': {
           // Any signed-in member may erase only their own profile. Keep the
@@ -1558,13 +1619,13 @@ async function update(
     // Prompt them to reload before committing a change they cannot read.
     if (!paged && !reply.signedOut) checkLegacySize(s.archive!.space)
     if (a.op === 'decide' && portrait && initialBytes !== undefined)
-      reserveSpace(allowance(rt, s.archive), initialBytes, s.archive!.space, {
+      reserveSpace(allowance(rt), initialBytes, s.archive!.space, {
         type: 'starter',
         player: a.id,
         photo: portrait,
       })
     if (a.op === 'action' && initialBytes !== undefined)
-      reserveSpace(allowance(rt, s.archive), initialBytes, s.archive!.space, a.action)
+      reserveSpace(allowance(rt), initialBytes, s.archive!.space, a.action)
     if (rt.publicBeta || (rt.reportUsage && s.reporting)) {
       const feature: Category | undefined =
         a.op === 'action'
@@ -1805,7 +1866,7 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       const result = await currentView(rt, u, id, hash, now(), () => {
         refreshed = true
       })
-      if (rt.renderNative && result.board) return rt.renderNative(result.board)
+      if (rt.renderNative && result.board) return await rt.renderNative(result.board)
       return json(
         result,
         result.error ? 409 : 200,

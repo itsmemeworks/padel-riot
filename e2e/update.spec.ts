@@ -12,6 +12,7 @@ it('a host deployment can be dismissed or reloaded from Home without interruptin
       data: {
         name: 'Evening Club',
         admin: 'Lou',
+        courtName: 'Lou',
         settings: {
           capacity: 5,
           history: false,
@@ -28,6 +29,16 @@ it('a host deployment can be dismissed or reloaded from Home without interruptin
   const id = (await reply.json()).board.group.id
   const home = '/#s/' + id
   await page.goto(home + '/book')
+  async function start() {
+    await page.getByRole('button', { name: /Type it in/ }).click()
+    await page.getByRole('button', { name: 'Somewhere else' }).click()
+  }
+  async function discard() {
+    await page.goto(home)
+    const guard = page.getByRole('alertdialog')
+    if (await guard.isVisible()) await guard.getByRole('button').last().click()
+  }
+  await start()
   const venue = page.getByLabel('Venue', { exact: true })
   await venue.fill('Unsaved venue')
   const reload = page.getByRole('button', { name: 'Reload app' })
@@ -69,7 +80,7 @@ it('a host deployment can be dismissed or reloaded from Home without interruptin
     expect(probes).toBe(n)
   }
   await restore(1)
-  await page.getByRole('button', { name: 'Home', exact: true }).click()
+  await discard()
   await expect(reload).toHaveCount(0)
   update = 'gateway'
   await restore(2)
@@ -79,18 +90,20 @@ it('a host deployment can be dismissed or reloaded from Home without interruptin
   await expect(reload).toBeVisible()
   await banner.getByRole('button', { name: 'Close' }).click()
   await expect(reload).toHaveCount(0)
-  await page.getByRole('button', { name: 'Add match', exact: true }).first().click()
+  await page.goto(home + '/book')
+  await start()
   await venue.fill('Second draft')
   update = 'newerEntry'
   await restore(4)
-  await expect(banner).toHaveCount(0)
+  await expect(banner).toContainText('Finish here first')
+  await expect(reload).toHaveCount(0)
   await expect(venue).toHaveValue('Second draft')
   expect(navigation).toBe(0)
-  await page.getByRole('button', { name: 'Home', exact: true }).click()
+  await discard()
   await expect(reload).toBeVisible()
   await reload.click()
   await expect.poll(() => navigation).toBe(1)
-  await expect(page.getByRole('heading', { name: 'Ready, Lou?' })).toBeVisible()
+  await expect(page.locator('.squad-mark').first()).toContainText('Evening Club')
   await expect(banner).toHaveCount(0)
   expect(new URL(page.url()).hash).toBe('#s/' + id)
 })
@@ -123,19 +136,22 @@ it('a live read signals a deployment on the match page, without reloading or dis
     })
     await s.via(0, 'match/' + game)
     const chat = page.getByRole('button', { name: 'Chat', exact: true })
-    await expect(chat).toBeVisible()
+    const inline = page.getByRole('region', { name: 'Match chat' }).getByRole('textbox')
+    await expect(chat.or(inline)).toBeVisible()
     await expect(banner).toHaveCount(0)
     release = true
     await page.evaluate(() => window.dispatchEvent(new Event('online')))
     await expect(banner).toBeVisible({ timeout: 18000 })
     await expect(page).toHaveURL(match)
-    await chat.click()
+    if (await chat.isVisible()) await chat.click()
     const message = page.getByLabel('Message', { exact: true })
     await message.fill('This is still a draft.')
-    await expect(banner).toHaveCount(0)
+    await expect(banner).toContainText('Finish here first')
+    await expect(banner.getByRole('button', { name: /Reload/ })).toHaveCount(0)
     await expect(message).toHaveValue('This is still a draft.')
     expect(probes).toBe(1)
-    await page.getByRole('button', { name: 'View match', exact: true }).click()
+    if (await page.locator('.match-tabs').isVisible())
+      await page.getByRole('button', { name: 'Court', exact: true }).click()
     await expect(banner).toBeVisible()
     await banner.getByRole('button', { name: 'Close' }).click()
     await expect(banner).toHaveCount(0)

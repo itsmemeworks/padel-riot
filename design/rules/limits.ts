@@ -83,7 +83,7 @@ export const LIMITS: Limit[] = [
     'Wraps to two lines on the match. Cut on a ticket. The map link always uses the whole name.',
   ],
   ['Message', '300 characters', 'The count shows from 260. The latest 60 stay, and the page says so.'],
-  ['Excuse', '6 words, 48 characters', 'One line, one each, losers only.'],
+  ['Excuse', '6 words, 48 characters', 'One line per match, losers only.'],
   [
     'People in a squad',
     'No limit on Cloud, 4 to 16 on your own server',

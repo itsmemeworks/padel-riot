@@ -1,55 +1,63 @@
-import { test, expect, type Page } from '@playwright/test'
-const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
-async function create(page: Page) {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      value: {
-        writeText: async () => {
-          if (Reflect.get(window, 'blockCopy')) throw Error('denied')
-        },
+import { test, expect } from '@playwright/test'
+import { button, createHere, backup, privateCopy, sandboxClipboard } from './entry'
+test('a failed copy never exposes a key, and a dismissed private link leaves a reminder through reload', async ({
+  page,
+}) => {
+  await sandboxClipboard(page)
+  const home = await createHere(page, 'The Lobs', 'Mo')
+  await page.goto(home + '/kickoff')
+  await backup(page).click()
+  await page.evaluate(() => Reflect.set(window, 'blockCopy', true))
+  await privateCopy(page).click()
+  await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Couldn’t save')
+  await expect(page.getByRole('dialog').locator('input,textarea')).toHaveCount(0)
+  await expect(page.locator('body')).not.toContainText('#recover')
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  await page.goto(home)
+  await expect(backup(page)).toBeVisible()
+  await page.reload()
+  await backup(page).click()
+  await expect(page.getByRole('dialog')).toContainText('That link only shows once')
+  await button(page, 'Make a new link').click()
+  await privateCopy(page).click()
+  await expect(button(page, 'Download the file')).toBeVisible()
+  await button(page, 'I’ve saved it').click()
+  await button(page, 'Done').click()
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  await expect(backup(page)).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  await expect(backup(page)).toHaveCount(0)
+})
+test('a cancelled save keeps the reminder until the file stream closes', async ({ page }) => {
+  const home = await createHere(page, 'The Lobs', 'Mo')
+  await page.goto(home + '/kickoff')
+  await backup(page).click()
+  await page.evaluate(() => {
+    let first = true
+    Object.defineProperty(window, 'showSaveFilePicker', {
+      value: async () => {
+        if (first) {
+          first = false
+          throw new DOMException('User cancelled', 'AbortError')
+        }
+        return {
+          createWritable: async () => ({
+            write: async (text: string) => {
+              if (!text.includes('#recover/')) throw Error('file did not contain a recovery link')
+            },
+            close: async () => Reflect.set(window, 'fileClosed', true),
+          }),
+        }
       },
     })
   })
-  await page.goto('/#create')
-  await page.getByLabel('Squad name').fill('The Lobs')
-  await page.getByLabel('Your nickname').fill('Mo')
-  await button(page, 'Create squad').click()
-  await expect(button(page, 'Copy recovery link')).toBeVisible()
-}
-test('skipping the private link leaves a reminder through reload until a save works', async ({
-  page,
-}) => {
-  await create(page)
-  await expect(button(page, 'Continue to invites')).toHaveCount(0)
-  await page.evaluate(() => Reflect.set(window, 'blockCopy', true))
-  await button(page, 'Copy recovery link').click()
-  await expect(page.getByRole('textbox', { name: 'Text to share' })).toBeVisible()
-  await expect(button(page, 'Continue to invites')).toHaveCount(0)
-  await button(page, 'Remind me on Home').click()
-  await page.getByRole('link', { name: 'Go to squad' }).click()
-  const reminder = button(page, 'Save your private link')
-  await expect(reminder).toBeVisible()
-  await page.reload()
-  await reminder.click()
-  await expect(page.getByText('Did you save it?')).toBeVisible()
-  await expect(page.locator('.pass-banner')).toContainText('Squad live')
-  await button(page, 'Replace recovery link').click()
-  await button(page, 'Copy recovery link').click()
-  await expect(button(page, 'Download')).toBeVisible()
-  await button(page, 'Back to Home').click()
-  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
-  await expect(reminder).toHaveCount(0)
-  await page.reload()
-  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
-  await expect(reminder).toHaveCount(0)
-})
-test('downloading a private backup unlocks invitations without a reminder', async ({ page }) => {
-  await create(page)
-  const download = page.waitForEvent('download')
-  await button(page, 'Download').click()
-  expect((await download).suggestedFilename()).toBe('Padel-Riot-Recovery.txt')
-  await button(page, 'Continue to invites').click()
-  await page.getByRole('link', { name: 'Go to squad' }).click()
-  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
-  await expect(button(page, 'Save your private link')).toHaveCount(0)
+  await button(page, 'Download the file').click()
+  await expect(privateCopy(page)).toBeVisible()
+  await button(page, 'Download the file').click()
+  await expect(button(page, 'Done')).toBeVisible()
+  expect(await page.evaluate(() => Reflect.get(window, 'fileClosed'))).toBe(true)
+  await button(page, 'Done').click()
+  await expect(page.getByRole('button', { name: 'Put your mates on it' })).toBeVisible()
+  await expect(backup(page)).toHaveCount(0)
 })

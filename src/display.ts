@@ -13,7 +13,9 @@ export const startLabel = (b: model.CourtTime & { starts?: number }) => localClo
 export const pretty = (s: string, long = false) => model.pretty(s, long, locale())
 export const clockLabel = (t: number, timeZone = model.zone) => model.clockLabel(t, locale(), timeZone)
 export const name = (g: Group, id: ID) =>
-  model.player(g, id)?.name ?? (id ? tr('Former player') : tr('Open spot'))
+  model.player(g, id)?.courtName ??
+  model.player(g, id)?.name ??
+  (id ? tr('Former player') : tr('Open spot'))
 export const names = (g: Group, list: ID[], separator = ' & ') =>
   list.map((p) => name(g, p)).join(separator)
 export const courtLabel = (g: Group, m: Game) =>

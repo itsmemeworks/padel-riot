@@ -6,6 +6,19 @@ import { make, data } from './host.js'
 import { digest, type Runtime } from '../server/api.js'
 import { localAPI } from '../server/mobile.js'
 
+import { cupVoid } from '../shared/cup-desk.js'
+import type { Game } from '../shared/model.js'
+
+test('void explains a draw and a win on either side, only after a score counts', () => {
+  const slots = ['m', 'n', 'p', 'q']
+  const game = { slots, score: parseScore('6-1 2-6') } as Game
+  assert.deepEqual(cupVoid(game, 1, true), { ended: true, loss: slots })
+  game.score = parseScore('6-1 6-2')
+  assert.deepEqual(cupVoid(game, 1, false).loss, ['m', 'n'])
+  game.cancelled = true
+  assert.deepEqual(cupVoid(game, 1, false).loss, [])
+})
+
 const host = 'https://padel.example'
 async function call(rt: Runtime, path: string, key = '', value?: object, platform = 'iOS') {
   const res = await localAPI(
@@ -20,6 +33,25 @@ async function call(rt: Runtime, path: string, key = '', value?: object, platfor
   assert.match(res.headers.get('cache-control') || '', /no-store/)
   return { status: res.status, value: (await res.json()) as any }
 }
+test('Private multi-squad hosts still accept older raw setup keys at the create step', async () => {
+  const { rt, db } = make()
+  try {
+    const setup = 'legacy-test-value'.repeat(3)
+    Object.assign(rt, { operator: false, singleInstall: false, setupHash: await digest(setup) })
+    const preview = await call(rt, 'mobile', '', { op: 'verifySetup', setup, link: true })
+    assert.ok(preview.status >= 400)
+    assert.equal(preview.value.error, 'Use a private setup link on this host.')
+    assert.ok(
+      (await call(rt, 'mobile', '', { op: 'create', data: { ...data, setup: 'expired'.repeat(5) } }))
+        .status >= 400,
+    )
+    const created = await call(rt, 'mobile', '', { op: 'create', data: { ...data, setup } })
+    assert.equal(created.status, 201)
+    assert.ok((await call(rt, 'mobile', '', { op: 'create', data: { ...data, setup } })).status >= 400)
+  } finally {
+    db.close()
+  }
+})
 for (const singleInstall of [true, false]) {
   test(
     'A native client respects ' +
@@ -28,7 +60,7 @@ for (const singleInstall of [true, false]) {
     async () => {
       const { rt, db, client } = make()
       try {
-        const code = 'test-token-for-the-operator-only-00000000001'
+        const code = 'test-token-for-the-operator-only-0000000001'
         Object.assign(rt, { operator: false, singleInstall })
         assert.equal((await call(rt, 'config')).value.registration, 'missing')
         rt.setupHash = await digest(code)
@@ -47,9 +79,23 @@ for (const singleInstall of [true, false]) {
           (await call(rt, 'mobile', '', { op: 'create', data: { ...data, setup: 'wrong' } })).status >=
             400,
         )
+        const verify = { op: 'verifySetup', setup: code, link: true }
+        // Unlocking the first form is a read. Neither device may spend the key
+        // until the organiser actually saves a squad.
+        for (const os of ['iOS', 'Android']) {
+          const first = await call(rt, 'mobile', '', verify, os)
+          assert.equal(first.status, 200)
+          assert.deepEqual(first.value, { verified: true })
+          const wrong = await call(rt, 'mobile', '', { ...verify, setup: 'x'.repeat(43) }, os)
+          assert(wrong.status >= 400)
+          assert.equal(wrong.value.device, undefined)
+          assert.equal(wrong.value.verified, undefined)
+        }
+        assert.equal((await call(rt, 'config')).value.registration, 'setup')
         const a = await call(rt, 'mobile', '', { op: 'create', data: { ...data, setup: code } })
         assert.equal(a.status, 201)
         const { device, group } = a.value
+        assert((await call(rt, 'mobile', '', verify)).status >= 400)
         assert.equal((await call(rt, 'config')).value.registration, singleInstall ? 'claimed' : 'setup')
         assert(
           (await call(rt, 'mobile', '', { op: 'create', data: { ...data, setup: code } })).status >= 400,
@@ -71,6 +117,19 @@ for (const singleInstall of [true, false]) {
           text: '*MATCH IN TEST CLUB*\n📅 2028-11-04 20:30 (90min)',
         })
         assert.equal(preview.value.preview.minutes, 90)
+        assert.deepEqual(
+          preview.value.highlights.map((mark: { field: string }) => mark.field),
+          ['venue', 'day', 'time', 'time'],
+        )
+        const next = await call(rt, 'mobile', device, {
+          op: 'preview',
+          group,
+          text: 'Friday 4 November 2028 at 20:30 (90min)\n✅ Clio (2.8)',
+        })
+        assert.equal(next.value.otherDay, '2028-11-03')
+        assert.equal(next.value.checkBooking, true)
+        assert.ok(!JSON.stringify(next.value).includes('Clio'))
+        assert.equal(next.value.highlights.at(-1).field, 'players')
         const range = await call(rt, 'mobile', device, {
           op: 'preview',
           group,
@@ -82,7 +141,10 @@ for (const singleInstall of [true, false]) {
           .token.value
         const web = client()
         const pending = await web.post({ op: 'join', group, name: 'Jay', token: invite })
-        const req = (await call(rt, p, device)).value.club.pending[0]
+        const account = (await call(rt, p, device)).value.club
+        const req = account.pending[0]
+        assert.ok(account.inviteUntil > rt.now!())
+        assert.ok(!JSON.stringify(account).includes(invite))
         assert.equal(req.code, pending.waiting?.code)
         assert.equal(
           (await call(rt, 'mobile', device, { op: 'decide', group, id: req.id, accept: true })).status,
@@ -93,6 +155,7 @@ for (const singleInstall of [true, false]) {
         const android = await call(rt, p, member, undefined, 'Android')
         assert.equal(android.value.club.nickname, 'Jay')
         assert.equal(android.value.club.admin, false)
+        assert.equal(android.value.club.inviteUntil, undefined)
         assert.equal(android.value.club.recoveryReminder, undefined)
         assert.equal(android.value.club.historyOpen, undefined)
         assert.ok(
@@ -218,10 +281,14 @@ test('mobile Cup controls follow the organiser and the fixture, decisions remain
     assert.deepEqual(scored.cupProposal, proposal)
     assert.equal((await read(members[2])).matches[0].cupProposal, undefined)
     assert.equal(scored.cupAction, 'settle')
+    assert.deepEqual(scored.cupVoid, { ended: false, loss: [] })
     await admin.act({ type: 'resolveCup', game, round: scored.round, score: parseScore('2-6 3-6') })
     const member = await read(members[2])
     const details = member.matches[0]
     assert.equal(details.cupAction, undefined)
+    assert.equal(details.cupVoid, undefined)
+    const current = (await read()).matches[0]
+    assert.deepEqual(current.cupVoid, { ended: false, loss: current.slots.slice(2) })
     assert.equal(details.cupDecisions[0].challenge, '2–6  3–6')
     assert.equal((await read()).matches[0].cupProposal, undefined)
     assert.equal(details.cupDecisions[0].after, '2–6  3–6')

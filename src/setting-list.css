@@ -1,0 +1,333 @@
+.app .settings-grid,
+.app .setting-nav,
+.app .settings-page,
+.app .settings-block,
+.app .setting-lead,
+.app .setting-series {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  align-content: start;
+  gap: var(--pr-space-5);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--pr-ink);
+  overflow-wrap: anywhere;
+}
+.app .settings-grid {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+.app .setting-nav {
+  gap: var(--pr-space-5);
+}
+.app .settings-back {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-3);
+  min-height: var(--target);
+  font-size: var(--type-lead);
+}
+.app .settings-back > b {
+  flex: 1;
+}
+.app .settings-back .icon-btn {
+  flex-shrink: 0;
+}
+.app .setting-lead {
+  gap: var(--pr-space-2);
+}
+.app .setting-lead h1.night-title {
+  margin: 0;
+  color: var(--pr-headline);
+  font-size: clamp(2.5rem, 7vw, 3.875rem);
+  font-weight: 400;
+}
+.app .setting-lead p,
+.app .setting-series > p {
+  color: var(--pr-ink);
+  font-size: var(--type-lead);
+  line-height: 1.38;
+  margin: 0;
+}
+.app .settings-block {
+  gap: var(--pr-space-2);
+}
+.settings-block > h2,
+.app .setting-series > h2,
+.app .settings-grid .row-label {
+  color: var(--pr-ink);
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin: 0 0 2px var(--pr-space-1, 4px);
+}
+.app .settings-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  border-radius: var(--pr-radius-panel);
+  overflow: clip;
+  min-width: 0;
+}
+.app .setting-line {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  column-gap: var(--pr-space-3);
+  row-gap: 6px;
+  background: transparent;
+  color: var(--pr-on-panel);
+  margin: 0;
+  min-height: 3.625rem;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  padding: var(--pr-space-3) var(--pr-space-4);
+  font-size: 1rem;
+  line-height: 1.34;
+  text-align: left;
+  text-decoration: none;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  transition: background-color var(--pr-time-quick);
+}
+.app .setting-line + .setting-line,
+.app .settings-box > .setting-line:not(:first-child) {
+  border-top: 1px solid var(--pr-line);
+}
+.app .setting-line:focus-visible {
+  outline: 3px solid var(--pr-link);
+  outline-offset: -4px;
+  z-index: 1;
+}
+.app .setting-line[aria-current='page'] {
+  background: var(--pr-go);
+  color: var(--pr-on-go);
+}
+.app .setting-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: var(--pr-radius-cell);
+  background: var(--pr-raise);
+  color: inherit;
+}
+.app .setting-icon svg {
+  width: 1.24rem;
+  height: 1.24rem;
+}
+.app .setting-line[aria-current='page'] .setting-icon {
+  background: transparent;
+}
+.app .setting-name {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 6rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.app .setting-name b {
+  font-size: inherit;
+  font-weight: 700;
+}
+.app .setting-value,
+.app .setting-name small {
+  font-size: var(--type-detail);
+  font-weight: 500;
+  color: var(--pr-on-panel-quiet);
+  line-height: 1.32;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.app .setting-line[aria-current='page'] :is(.setting-value, .setting-name small) {
+  color: inherit;
+}
+.app .setting-value {
+  max-width: 48%;
+  margin-inline-start: auto;
+  text-align: right;
+}
+.app .setting-dot {
+  font-variant-numeric: tabular-nums;
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  font-size: var(--type-detail);
+  min-width: 1.5rem;
+  text-align: center;
+  border-radius: 100px;
+  padding: 0.125rem 0.375rem;
+}
+.app .setting-line.warning-line:not([aria-current]) {
+  color: var(--pr-bad);
+}
+.app .setting-line > .setting-arrow {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  margin-left: auto;
+}
+.app .setting-line:has(.setting-value) > .setting-arrow {
+  margin-left: 0;
+}
+.app .settings-grid .toggle {
+  min-height: 3.75rem;
+  gap: var(--pr-space-3);
+  text-align: left;
+  line-height: 1.35;
+  background: transparent;
+  color: inherit;
+  padding: var(--pr-space-4);
+  border-radius: 0;
+}
+.app .settings-grid .toggle small {
+  color: var(--pr-on-panel-quiet);
+  display: block;
+  margin-top: 4px;
+}
+.app .setting-foot {
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: stretch;
+  flex-flow: column;
+  padding-block: var(--pr-space-2);
+  position: sticky;
+  bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  z-index: 4;
+  background: var(--pr-sky);
+}
+.app .setting-foot .btn {
+  min-height: 3.625rem;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  white-space: normal;
+}
+.app .settings-grid .setting-foot > .primary {
+  background: var(--pr-go);
+  color: var(--pr-on-go);
+}
+.app .settings-grid :is(.setting-callout, .setting-alert) {
+  padding: var(--pr-space-4);
+  background: var(--pr-well);
+  border-radius: var(--pr-radius-control);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.app .settings-grid .setting-alert {
+  background: var(--pr-c-lilac);
+  color: var(--pr-c-night);
+}
+@media (hover: hover) {
+  .app :is(button, a).setting-line:not([aria-current]):hover {
+    background: var(--pr-raise);
+  }
+  .app .setting-line:not([aria-current]):hover .setting-icon {
+    background: var(--pr-panel);
+  }
+}
+@media (min-width: 46rem) and (max-width: 62rem) {
+  .app .twin-settings .setting-nav {
+    max-height: calc(100dvh - var(--header-height) - 6.5rem);
+  }
+}
+@media (min-width: 46rem) {
+  .app .settings-grid.twin-settings {
+    max-width: 74rem;
+    grid-template-columns: clamp(17rem, 24vw, 19.5rem) minmax(0, 1fr);
+    gap: clamp(20px, 3.1vw, 52px);
+  }
+  .app .twin-settings .setting-nav {
+    gap: var(--pr-space-4);
+    position: sticky;
+    top: calc(var(--header-height) + 1rem);
+    max-height: calc(100dvh - var(--header-height) - 2rem);
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    padding: 0 var(--pr-space-2) 1rem 0;
+  }
+  .app .twin-settings .setting-nav .settings-box {
+    border-radius: var(--pr-radius-control);
+  }
+  .app .twin-settings .setting-nav .setting-line {
+    font-size: 0.925rem;
+    padding: 9px 10px;
+    min-height: 48px;
+    gap: 8px;
+  }
+  .app .twin-settings .setting-nav .setting-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .app .twin-settings .setting-nav .setting-icon svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .app .twin-settings .setting-nav .setting-name {
+    flex-basis: 5rem;
+  }
+  .app .twin-settings .setting-nav .setting-line > .setting-arrow {
+    display: none;
+  }
+  .app .twin-settings .setting-nav h2 {
+    font-size: 0.9rem;
+  }
+  .app .settings-grid .setting-foot {
+    position: static;
+    background: none;
+    max-width: max-content;
+  }
+  .app .twin-settings .setting-foot .btn {
+    min-width: min(16rem, 100%);
+  }
+  .app .twin-settings .settings-page {
+    padding-block: var(--pr-space-4);
+  }
+  .app .settings-page > .setting-series {
+    max-width: 42rem;
+  }
+}
+@media (max-height: 610px) {
+  .app .setting-foot {
+    position: static;
+  }
+}
+
+/* Phone destinations own the whole screen. Keep the return button in the
+   document, with room for the safe area and the software keyboard. */
+.app.club:has(.single-settings) .club-header {
+  display: none;
+}
+.app.club:has(.single-settings) .main-body {
+  padding-block: calc(0.75rem + env(safe-area-inset-top)) calc(0.75rem + env(safe-area-inset-bottom));
+}
+.app .single-settings .settings-page {
+  gap: var(--pr-space-3);
+}
+.app .single-settings .settings-page > .setting-series {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: calc(
+    100dvh - var(--target) - 2.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+  );
+}
+.app .single-settings .setting-series > .setting-foot {
+  margin-block-start: auto;
+  position: static;
+  padding: 0;
+  background: none;
+}
+.app .single-settings .setting-foot {
+  bottom: env(safe-area-inset-bottom);
+}

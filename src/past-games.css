@@ -1,0 +1,538 @@
+/* Uploaded rows stay in this screen until the league has accepted the whole batch. */
+.app .date-ask.past-record {
+  max-width: 72rem;
+  gap: var(--pr-space-4);
+}
+.app
+  .past-record
+  :where(
+    .past-intro,
+    .past-more,
+    .past-entry,
+    .past-text,
+    .past-columns,
+    .past-board,
+    .past-players,
+    .past-editor label
+  ) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-3);
+  align-content: start;
+  min-width: 0;
+}
+.app .date-ask.past-record .past-intro {
+  gap: var(--pr-space-2);
+  font-size: 1.125rem;
+  max-width: 42rem;
+}
+.app .date-ask.past-record .past-intro [tabindex]:focus {
+  outline: none;
+}
+.app .date-ask.past-record .past-intro h1 {
+  max-width: min(100%, 24ch);
+  font-size: clamp(2.625rem, 13.3cqi, 4rem);
+}
+.app .date-ask.past-record .past-columns {
+  align-items: start;
+  gap: var(--pr-space-4);
+}
+.app .date-ask.past-record .plan-info {
+  --fg: var(--pr-on-panel);
+  --muted: var(--pr-on-panel-quiet);
+  --smoke: var(--pr-raise);
+  background: var(--pr-panel);
+  color: var(--fg);
+  border-radius: var(--pr-radius-button);
+  min-width: 0;
+}
+.app .date-ask.past-record .ticket-ways {
+  padding-block: 0;
+}
+.app .date-ask.past-record .ticket-ways .ticket-symbol {
+  background: var(--pr-raise);
+  color: var(--pr-on-panel);
+}
+.app .date-ask.past-record :is(.ticket-ways, .ticket-ways button) {
+  color: var(--pr-on-panel);
+}
+.app .date-ask.past-record .ticket-ways small {
+  color: var(--pr-on-panel-quiet);
+}
+.app .date-ask.past-record .ticket-ways button + button {
+  border-top: 1px solid var(--pr-line);
+}
+.app .date-ask.past-record .ticket-ways button:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--pr-raise);
+}
+.app .date-ask.past-record .past-more small,
+.app .date-ask.past-record .past-read small {
+  font-size: 0.875rem;
+  color: var(--pr-ink-quiet);
+  line-height: 1.35;
+  display: block;
+}
+.app .date-ask.past-record .past-read small {
+  color: var(--pr-on-panel-quiet);
+}
+.app .date-ask.past-record details summary {
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 780;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  padding-block: var(--pr-space-2);
+}
+.app .date-ask.past-record details p {
+  font-size: 0.94rem;
+  margin-block: var(--pr-space-2);
+}
+.app .date-ask.past-record .past-sample {
+  border-radius: var(--pr-radius-button);
+  max-width: 100%;
+  overflow: auto;
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  padding: var(--pr-space-3);
+  overscroll-behavior-inline: contain;
+}
+.app .date-ask.past-record .past-sample :is(td, th) {
+  text-align: left;
+  padding: var(--pr-space-1) var(--pr-space-2);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  border: 0;
+  color: inherit;
+}
+.app .date-ask.past-record .past-sample table {
+  width: 100%;
+  min-width: max-content;
+  table-layout: auto;
+}
+.app .date-ask.past-record .past-drop {
+  align-self: stretch;
+  background: var(--smoke);
+  color: inherit;
+  border: 2px dashed var(--pr-edge);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--pr-space-3);
+  padding: var(--pr-space-5);
+  border-radius: var(--pr-radius-panel);
+  text-align: center;
+  min-height: 11.5rem;
+}
+.app .date-ask.past-record .past-drop:is(:hover, :focus-visible, [data-over='true']) {
+  background: var(--pr-well);
+  border-color: var(--pr-link);
+}
+.app .date-ask.past-record .past-drop b {
+  font-size: 1.18rem;
+}
+.app .date-ask.past-record .past-drop svg {
+  width: var(--pr-space-6);
+  height: var(--pr-space-6);
+}
+.app .date-ask.past-record .past-drop b span:first-of-type {
+  display: none;
+}
+.app .date-ask.past-record .past-text textarea {
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+  resize: vertical;
+  min-height: 14rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.app .date-ask.past-record .past-review {
+  padding-block: 0;
+  gap: 0;
+  list-style: none;
+  margin: 0;
+}
+.app .date-ask.past-record .past-entry {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  padding: var(--pr-space-3) 0;
+  margin: 0;
+  color: inherit;
+  background: transparent;
+  scroll-margin-block: 9rem;
+}
+.app .date-ask.past-record .past-entry + .past-entry {
+  border-top: 1px solid var(--pr-line);
+}
+.app .date-ask.past-record .past-read > div b {
+  line-height: 1.19;
+  font-size: 0.96rem;
+}
+.app .date-ask.past-record .past-read {
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: center;
+}
+.app .date-ask.past-record .past-read > span {
+  color: var(--pr-on-panel-quiet);
+  font-variant-numeric: tabular-nums;
+  min-width: 1em;
+}
+.app .date-ask.past-record .past-read > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: var(--pr-space-1);
+}
+@media (max-width: 819px) {
+  .app .date-ask.past-record .past-read .past-exact {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .app .date-ask.past-record .past-read .past-more-btn {
+    width: 42px;
+    height: 44px;
+    background: none;
+  }
+  .app .date-ask.past-record .past-read > svg {
+    width: 16px;
+    margin-inline-end: -6px;
+  }
+}
+.app .date-ask.past-record .past-read > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--pr-good);
+  flex: none;
+}
+.app .date-ask.past-record .past-tag {
+  color: var(--pr-on-panel-quiet);
+  font-size: 0.875rem;
+}
+.app .date-ask.past-record .past-more-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  background: var(--pr-raise);
+  color: var(--pr-on-panel);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.app .date-ask.past-record .past-more-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.app .date-ask.past-record .past-fault,
+.app .date-ask.past-record .past-editor {
+  background: var(--pr-raise);
+  padding: var(--pr-space-3);
+  display: grid;
+  gap: var(--pr-space-2);
+  border-radius: var(--pr-radius-control);
+  border: none;
+  margin: 0;
+  min-width: 0;
+}
+.app .date-ask.past-record :is(.past-warning, [role='alert']) {
+  color: var(--pr-bad);
+  font-weight: 720;
+}
+.app .date-ask.past-record .past-fault > span,
+.app .date-ask.past-record .past-pass {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  font-weight: 780;
+}
+.app .date-ask.past-record .past-fault svg {
+  flex: none;
+  color: var(--pr-bad);
+  width: 20px;
+}
+.app .date-ask.past-record .past-fix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-space-2);
+  align-items: center;
+}
+.app .date-ask.past-record .past-fix .btn {
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+}
+.app .date-ask.past-record .past-fix .plain {
+  min-height: 44px;
+  display: inline-grid;
+  align-items: center;
+  text-decoration: underline;
+  color: inherit;
+}
+.app .date-ask.past-record .past-editor {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
+}
+.app .date-ask.past-record .past-editor :is(legend, small, .past-fix) {
+  grid-column: 1/-1;
+}
+.app .date-ask.past-record .past-editor legend {
+  background: var(--pr-panel);
+  padding-inline: var(--pr-space-1);
+  border-radius: var(--pr-radius-cell);
+}
+.app .date-ask.past-record .past-editor label {
+  gap: var(--pr-space-1);
+  font-size: 0.875rem;
+}
+.app .date-ask.past-record .past-editor :is(input, select) {
+  width: 100%;
+  font-size: 1rem;
+  background: var(--pr-panel);
+  color: inherit;
+  min-height: 44px;
+  min-width: 0;
+  border: 1px solid var(--pr-line);
+  border-radius: var(--pr-radius-cell);
+  padding: var(--pr-space-2);
+}
+.app .date-ask.past-record [data-four='true'] > .past-more:last-child {
+  order: -1;
+}
+.app .date-ask.past-record .past-players {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(66px, 4em)), 1fr));
+  gap: var(--pr-space-2) var(--pr-space-1);
+}
+.app .date-ask.past-record .past-players button {
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--pr-space-1);
+  font-size: 0.875rem;
+  min-width: 0;
+  padding: var(--pr-space-1);
+  border-radius: var(--pr-radius-control);
+  background: transparent;
+  font-weight: 740;
+}
+.app .date-ask.past-record .past-players button[aria-pressed='true'] {
+  opacity: 0.52;
+}
+.app .date-ask.past-record .past-players button:is(:hover, :focus-visible):enabled {
+  background: var(--pr-well);
+  opacity: 1;
+}
+.app .date-ask.past-record .past-side,
+.app .date-ask.past-record .past-side > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.app .date-ask.past-record .past-side > div:first-child {
+  flex: 1 1 8rem;
+}
+.app .date-ask.past-record .past-sets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pr-space-1);
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+.app .date-ask.past-record .past-sets input,
+.app .date-ask.past-record .past-numbers button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border: 0;
+  background: var(--pr-raise);
+  color: inherit;
+  font: inherit;
+  font-size: 1.35em;
+  font-weight: 900;
+  text-align: center;
+  padding: 0;
+  min-height: 44px;
+  border-radius: var(--pr-radius-cell);
+}
+.app .date-ask.past-record .past-sets input {
+  width: 1.85em;
+  max-width: 100%;
+}
+.app .date-ask.past-record .past-sets input[data-current='true'] {
+  box-shadow: 0 0 0 2px var(--pr-link) inset;
+}
+.app .date-ask.past-record .past-sets input[data-win='true'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .date-ask.past-record .past-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(31px, 1.75em)), 1fr));
+  gap: var(--pr-space-1);
+}
+.app .date-ask.past-record .past-numbers button:active {
+  background: var(--pr-go);
+  color: var(--pr-on-go);
+}
+.app .date-ask.past-record .past-board {
+  gap: var(--pr-space-3);
+  scroll-margin: 6rem;
+}
+/* The past score pad sits on the panel rather than inside a dark booking ticket. */
+.app .date-ask.past-record .past-board .check-line {
+  --book-fg: var(--pr-on-panel);
+  --book-bg: var(--pr-c-night);
+}
+.app .date-ask.past-record .past-board .mark-box {
+  width: 46px;
+  min-width: 46px;
+  height: 28px;
+  border: 0;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  justify-content: start;
+  background: var(--pr-on-panel-quiet);
+}
+.app .date-ask.past-record .past-board .check-line input {
+  width: 46px;
+}
+.app .date-ask.past-record .past-board .mark-box svg {
+  display: none;
+}
+.app .date-ask.past-record .past-board .mark-box::after {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--pr-panel);
+}
+.app .date-ask.past-record .past-board .check-line input:checked + .mark-box {
+  background: var(--pr-c-lime);
+  box-shadow: inset 0 0 0 1px var(--pr-on-panel-quiet);
+}
+.app .date-ask.past-record .past-board .check-line input:checked + .mark-box::after {
+  transform: translateX(18px);
+  background: var(--pr-c-night);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app .date-ask.past-record .past-board .mark-box::after {
+    transition: transform var(--pr-time-quick);
+  }
+}
+.app .date-ask.past-record .past-board .check-line small {
+  color: var(--pr-on-panel-quiet);
+}
+.app .date-ask.past-record .ask-act {
+  margin-top: auto;
+}
+@media (min-width: 820px) {
+  .app .date-ask.past-record .past-drop b span:first-of-type {
+    display: block;
+  }
+  .app .date-ask.past-record .past-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--pr-space-5);
+  }
+  .app .past-record[data-mode='review'] .past-columns {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+  .app .past-record[data-mode='review'] aside {
+    position: sticky;
+    top: 7rem;
+  }
+  .app .date-ask.past-record [data-four='true'] > .past-more:last-child {
+    order: initial;
+  }
+  .app .date-ask.past-record .ask-act {
+    position: static;
+    justify-self: start;
+    justify-content: flex-start;
+    width: 100%;
+    flex-flow: row wrap;
+  }
+  .app .date-ask.past-record .ask-act .btn {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: min(13rem, 100%);
+  }
+  .app .date-ask.past-record .past-intro h1 {
+    max-width: none;
+  }
+  .app .date-ask.past-record .past-intro {
+    max-width: 100%;
+  }
+  .app .date-ask.past-record .past-drop b span:nth-of-type(2) {
+    display: none;
+  }
+  .app .date-ask.past-record[data-mode='start'] .past-columns > .past-more {
+    display: contents;
+  }
+  .app .date-ask.past-record[data-mode='start'] .ticket-ways {
+    grid-column: 1/-1;
+  }
+  .app .date-ask.past-record .past-drop {
+    min-height: 12.5rem;
+  }
+  .app .date-ask.past-record .past-read .past-exact {
+    display: block;
+  }
+  .app .date-ask.past-record .past-players {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-height: 580px) {
+  .app .date-ask.past-record .ask-act {
+    position: static;
+  }
+}
+
+.app .date-ask.past-record .plan-info.past-tally {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
+  gap: var(--pr-space-2);
+  max-width: 45rem;
+}
+.app .date-ask.past-record .past-tally dt {
+  color: var(--pr-on-panel-quiet);
+  font-weight: 730;
+  font-size: 0.9em;
+}
+.app .date-ask.past-record .past-tally dd {
+  margin: 0;
+  font-size: 2.25rem;
+  font-weight: 900;
+}
+.app .date-ask.past-record .past-players {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.app .date-ask.past-record .past-entry:focus-within {
+  z-index: 1;
+}
+.app .date-ask.past-record .ticket-row:is(:hover, :focus-visible) {
+  color: var(--pr-on-panel);
+}
+.app .date-ask.past-record .find-save {
+  background: var(--pr-sky);
+}
+@media (max-width: 599px) {
+  .app .date-ask.past-record .find-save {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 820px) {
+  .app .date-ask.past-record .find-save {
+    display: flex;
+  }
+  .app .date-ask.past-record .find-save.ask-act {
+    width: 100%;
+  }
+}

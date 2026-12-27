@@ -1,0 +1,190 @@
+.app .night-sheet.react-sheet {
+  --fg: var(--pr-on-panel);
+  --muted: var(--pr-on-panel-quiet);
+  --accent: var(--pr-link);
+  --panel: var(--pr-panel);
+  text-align: start;
+  font-size: var(--type-body);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.app
+  .react-sheet
+  :is(.call-picks, .react-quote, .quick-icons, .more-icons, .react-owner, .react-options) {
+  min-width: 0;
+  max-width: 100%;
+}
+.app .react-quote {
+  display: flex;
+  gap: var(--pr-space-3);
+  align-items: center;
+  padding: var(--pr-space-3);
+  color: var(--pr-c-night);
+  background: var(--pr-c-lilac);
+  --fg: var(--pr-c-night);
+  --accent: var(--pr-c-night);
+  --muted: var(--pr-c-night);
+  border-radius: var(--pr-radius-button);
+}
+.app .react-quote > div {
+  flex: 1;
+  min-width: 0;
+}
+.app .react-quote .person-link {
+  color: inherit;
+  font-weight: 750;
+}
+.app .react-quote p {
+  color: inherit;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.app .react-sheet :is(.quick-icons, .more-icons) {
+  display: grid;
+  gap: var(--pr-space-1);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--target), 2.5em)), 1fr));
+}
+.app .react-sheet :is(.quick-icons, .more-icons) button,
+.app .react-sheet .call-picks button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--pr-space-2);
+  padding: var(--pr-space-1);
+  background: var(--pr-raise);
+  color: var(--pr-on-panel);
+  min-height: max(var(--target), var(--pr-space-7));
+  min-width: 0;
+  font-size: var(--type-lead);
+  border-radius: var(--pr-radius-control);
+  overflow-wrap: anywhere;
+}
+.app .react-sheet .call-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-space-2);
+}
+.app .react-sheet .call-picks button {
+  min-height: var(--target);
+  font-size: var(--type-label);
+  font-weight: 700;
+  padding-inline: var(--pr-space-2) var(--pr-space-3);
+  max-width: 100%;
+}
+.app .react-sheet :is(.quick-icons, .call-picks, .more-icons) button[aria-pressed='true'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  box-shadow: inset 0 0 0 1px var(--pr-c-night);
+}
+.app .react-sheet .react-note,
+.app .react-options small {
+  color: var(--pr-on-panel-quiet);
+  font-size: var(--type-detail);
+  font-weight: 500;
+}
+.app .react-options {
+  background: var(--pr-raise);
+  border-radius: var(--pr-radius-button);
+  overflow-wrap: anywhere;
+}
+.app .react-options > :is(button, .react-owner) {
+  width: 100%;
+  min-width: 0;
+  padding: var(--pr-space-3);
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  color: var(--pr-on-panel);
+  text-align: start;
+  background: none;
+  gap: var(--pr-space-3);
+  font-weight: 700;
+  line-height: 1.3;
+  min-height: var(--target);
+}
+.app .react-options > :first-child {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.app .react-options > :last-child {
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+.app .react-options > button + button,
+.app .react-owner + .react-owner {
+  border-top: 1px solid var(--pr-line);
+}
+.app .react-options small {
+  display: block;
+  margin-top: var(--pr-space-1);
+}
+.app .react-options > button.erase-line {
+  color: var(--pr-bad);
+}
+.app .react-options .toggle > span:first-child {
+  flex: 1;
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: center;
+  min-width: 0;
+}
+.app .react-options svg:not(.admin-mark svg) {
+  flex-shrink: 0;
+  height: var(--pr-space-5);
+  width: var(--pr-space-5);
+}
+.app .react-owner {
+  flex-wrap: wrap;
+}
+.app .react-owner b {
+  margin-inline-start: auto;
+  max-width: 100%;
+  text-align: end;
+}
+.app .react-options > p {
+  padding: var(--pr-space-4);
+}
+.app .keyboard-emoji,
+.app .keyboard-emoji > span {
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: var(--type-label);
+  overflow-wrap: anywhere;
+}
+.app .keyboard-emoji input:not([type='file'], [type='range']) {
+  width: var(--pr-space-8);
+  min-width: 0;
+  padding: var(--pr-space-2);
+  min-height: var(--target);
+  text-align: center;
+}
+.app .thread.room-thread .room-title > .alert-chat {
+  flex-shrink: 0;
+  min-width: var(--target);
+  color: var(--pr-link);
+}
+.app .thread.room-thread .room-title > .avatar-stack {
+  margin-inline-start: auto;
+}
+.app .post-tools .message-vote {
+  max-width: 100%;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .app .react-options > button:not(:disabled):hover {
+    background: var(--pr-well);
+  }
+  .app .react-sheet :is(.quick-icons, .more-icons, .call-picks) button:not(:disabled):hover {
+    box-shadow: inset 0 0 0 2px var(--pr-link);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .react-sheet :is(.quick-icons, .more-icons, .call-picks) button:active {
+    transform: scale(0.94);
+    transition: transform var(--pr-time-press) var(--pr-ease-settle);
+  }
+}

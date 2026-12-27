@@ -56,8 +56,13 @@ export type PastGame = Pick<Game, 'slots' | 'score' | 'starts' | 'cancelled'>
 // Only take confirmed prior matches. With fewer than five outings for
 // anyone, don't infer form. Instead, choose the least repeated set of pairs.
 export function closerTeams(options: ID[][], history: PastGame[]) {
+  return pairEvidence(options, history).chosen
+}
+// Let the preview use exactly the same samples, variety rule and tie break.
+// No rating (or extra match data) is stored in the signed record.
+export function pairEvidence(options: ID[][], history: PastGame[]) {
   const players = options[0]
-  const form = new Map(players.map((id) => [id, { n: 0, points: 0 }]))
+  const form = new Map(players.map((id) => [id, { n: 0, points: 0, wins: 0 }]))
   const games = history
     .filter((g) => g.score && !g.cancelled && hasFour(g))
     .sort((x, y) => y.starts - x.starts)
@@ -68,6 +73,7 @@ export function closerTeams(options: ID[][], history: PastGame[]) {
       const sample = form.get(id)
       if (!sample || sample.n >= 10) continue
       sample.n++
+      if (winner === Math.floor(i / 2)) sample.wins++
       sample.points += winner < 0 ? 0.5 : winner === Math.floor(i / 2) ? 1 : 0
     }
   }
@@ -93,7 +99,12 @@ export function closerTeams(options: ID[][], history: PastGame[]) {
   })
   // Prefer variety when the combined win estimates are within 5 points.
   const best = Math.min(...ranked.map((o) => o.gap))
-  return ranked
+  const chosen = ranked
     .filter((o) => o.gap <= best + 0.05)
     .sort((a, b) => a.repeats - b.repeats || a.gap - b.gap)[0]
+  return {
+    chosen,
+    options: ranked,
+    sample: players.map((id) => ({ id, n: form.get(id)!.n, wins: form.get(id)!.wins })),
+  }
 }

@@ -2,6 +2,7 @@
 // Fail before publishing if it would reach out to the account root.
 import { chromium, webkit } from 'playwright'
 import { resolve } from 'node:path'
+import { statSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const root = 'https://itsmemeworks.github.io/padel-riot/'
 for (const engine of [chromium, webkit]) {
@@ -34,8 +35,25 @@ for (const engine of [chromium, webkit]) {
         document.documentElement.lang.startsWith('es') &&
         document.querySelector('select')?.value === 'es',
     )
+    const localArt = await page
+      .locator('style')
+      .evaluateAll((styles) =>
+        styles.flatMap((style) =>
+          [...style.textContent.matchAll(/url\(["']?(\/[^"')]+)["']?\)/g)].map((m) => m[1]),
+        ),
+      )
+    assert.ok(localArt.some((path) => path.endsWith('.webp')))
+    for (const path of new Set(localArt)) {
+      assert.ok(path.startsWith('/padel-riot/'), path)
+      assert.ok(statSync(resolve('build/pages', path.slice('/padel-riot/'.length))).isFile(), path)
+    }
     await page.locator('.rw-foot-links a[href="#demo"]').click()
-    await page.getByRole('heading', { name: /Jugamos, Maya/ }).waitFor()
+    const choices = page.locator('.demo-things button')
+    await choices.first().waitFor()
+    assert.equal(await choices.count(), 6)
+    await page.locator('.tab-bar button').first().click()
+    await page.getByRole('heading', { name: 'La liga', exact: true }).waitFor()
+    await page.getByRole('heading', { name: /¿Es correcto\?/ }).waitFor()
     await page.evaluate(() => {
       location.hash = 'top'
     })

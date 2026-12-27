@@ -1,0 +1,164 @@
+.app .time-trigger {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  gap: var(--pr-space-1);
+  color: inherit;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.app .time-trigger b {
+  flex: initial;
+}
+.app .time-trigger svg {
+  flex: none;
+}
+.more-match .sheet-scroll {
+  gap: 0;
+}
+.more-match .sheet-scroll > button,
+.where-rows > a,
+.where-rows > div {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-3);
+  text-align: start;
+  color: inherit;
+  font-weight: 700;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+  padding: var(--pr-space-3);
+  width: 100%;
+}
+.more-match .sheet-scroll > button {
+  border-radius: var(--pr-radius-control);
+}
+.more-match .sheet-scroll > button.danger {
+  color: var(--pr-bad);
+}
+.more-match .sheet-scroll > hr {
+  margin-block: var(--pr-space-2);
+  height: 1px;
+  border: 0;
+  background: var(--pr-line);
+}
+.more-match svg,
+.where-rows svg,
+.time-trigger svg {
+  flex: none;
+}
+.where-rows {
+  background: var(--pr-raise);
+  border-radius: var(--pr-radius-control);
+  overflow: clip;
+}
+.where-rows > a {
+  text-decoration: none;
+}
+.where-rows > div {
+  border-top: 1px solid var(--pr-line);
+}
+.where-rows > :is(a, div) > span:not(.avatar) {
+  min-width: 0;
+  flex: 1;
+}
+.where-rows small {
+  display: block;
+  font-size: var(--type-detail);
+  color: var(--pr-on-panel-quiet);
+}
+.app .match-address .ticket-time {
+  display: block;
+  font-size: 2.25rem;
+  line-height: 1.05;
+  text-wrap: pretty;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.match-address .ticket-time > span {
+  display: block;
+  color: var(--pr-link);
+}
+@media (hover: hover) {
+  .more-match .sheet-scroll > button:enabled:hover {
+    background: var(--pr-raise);
+  }
+  .where-rows > a:hover,
+  .time-trigger:hover b {
+    text-decoration: underline;
+  }
+}
+.nudge-to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-space-3);
+  align-items: center;
+}
+.nudge-to > div:last-child {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nudge-to p,
+.nudge-preview .sheet-scroll > p {
+  font-size: var(--type-detail);
+  color: var(--pr-on-panel-quiet);
+}
+.nudge-copy {
+  padding: var(--pr-space-4);
+  border-radius: var(--pr-radius-panel);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-2);
+  overflow-wrap: anywhere;
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  user-select: text;
+}
+.app .nudge-copy small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  user-select: all;
+  font-size: var(--type-detail);
+  color: inherit;
+}
+.app .nudge-preview > footer > .btn {
+  font-size: var(--type-body);
+  min-height: 48px;
+  padding: var(--pr-space-3) var(--pr-space-4);
+}
+.app .nudge-preview > footer > .btn:first-child {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+
+dialog.night-sheet.by-message.more-match[open] {
+  inset: var(--menu-top, auto) auto auto var(--menu-left, auto);
+  margin: 0;
+  width: min(17rem, calc(100% - 2 * var(--pr-space-3)));
+  min-height: 0;
+  max-height: calc(100dvh - 2 * var(--pr-space-3));
+  padding: var(--pr-space-2);
+  border-radius: var(--pr-radius-control);
+  gap: 0;
+}
+.more-match > header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.more-match > header:focus-within:has(button:focus-visible) {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  padding: var(--pr-space-2);
+}
+.more-match .sheet-scroll .alert-chat {
+  width: 100%;
+  flex: none;
+}

@@ -1,3 +1,4 @@
+import { shippedArt } from './kit-art.js'
 import { inviteCopy } from './invite-copy.js'
 import { paint } from '../src/design'
 import { build } from 'vite'
@@ -127,7 +128,10 @@ for (const f of [
 ])
   add(f)
 for (const f of readdirSync('dist/assets')) {
-  assert(/^[a-zA-Z0-9_-]+\.(?:css|js)$/.test(f), 'Unexpected static asset ' + f)
+  assert(
+    /^[a-zA-Z0-9_-]+\.(?:css|js)$/.test(f) || shippedArt(f, readFileSync('dist/assets/' + f)),
+    'Unexpected static asset ' + f,
+  )
   add('assets/' + f)
 }
 files['_worker.js'] = strToU8(worker.js)

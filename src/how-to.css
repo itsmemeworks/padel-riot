@@ -1,0 +1,97 @@
+.app .guide-notes,
+.app .guide-call {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app .guide-call {
+  padding: var(--pr-space-5);
+  border-radius: var(--pr-radius-panel);
+  background: var(--pr-c-violet);
+  color: var(--pr-c-white);
+}
+.app .guide-call :is(p, h3) {
+  color: inherit;
+  margin: 0;
+}
+.app .guide-call :is(button, h3) {
+  display: flex;
+  gap: var(--pr-space-3);
+  align-items: center;
+  min-width: 0;
+  text-align: start;
+  line-height: 1.27;
+}
+.app .guide-call button {
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+  font-weight: 700;
+  min-height: var(--target);
+  padding: var(--pr-space-3) var(--pr-space-4);
+  border-radius: var(--pr-radius-button);
+  justify-self: start;
+}
+.app .guide-call button:hover {
+  background: var(--pr-c-chalk);
+}
+.app :is(.guide-call, .guide-notes) svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.app .guide-lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+  border-radius: var(--pr-radius-panel);
+  overflow: clip;
+}
+.app .guide-lines > :nth-child(n + 2) {
+  border-top: 1px solid var(--pr-line);
+}
+.app .guide-lines summary::-webkit-details-marker {
+  display: none;
+}
+.app .guide-lines :is(a, summary, button) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--pr-space-3);
+  color: inherit;
+  width: 100%;
+  padding: var(--pr-space-4);
+  min-height: var(--target);
+  text-align: start;
+  cursor: pointer;
+  line-height: 1.28;
+  text-decoration: none;
+  list-style: none;
+  outline-offset: -4px;
+}
+.app .guide-lines details[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.app .guide-lines :is(a, summary, button):is(:hover, :focus-visible) {
+  background: var(--pr-raise);
+}
+.app .guide-lines :is(small, p) {
+  display: block;
+  color: var(--pr-on-panel-quiet);
+  margin-top: var(--pr-space-1);
+}
+.app .guide-lines p {
+  padding: 0 var(--pr-space-4) var(--pr-space-4);
+  margin: 0;
+}
+.app .guide-notes h2 {
+  font-size: 1.25rem;
+  margin: var(--pr-space-4) 0 0;
+}
+.app .guide-notes > p {
+  font-size: var(--type-detail);
+  color: var(--pr-ink-quiet);
+  margin: 0;
+}

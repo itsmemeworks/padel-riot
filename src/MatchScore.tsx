@@ -1,15 +1,13 @@
-import { PlayerLink, PlayerNames } from './PlayerLink'
+import { PlayerLink } from './PlayerLink'
+import { SetBoard } from './ScorePad'
+import { begin } from './set-pad'
 import { tr, phrase } from './language'
-import { useState } from 'react'
-import { Clock3, PenLine, ShieldCheck, Share2, ThumbsUp } from 'lucide-react'
+import { Clock3, PenLine, ShieldCheck, Share2 } from 'lucide-react'
 import { confirmed, due, startLabel, type Game } from './display.js'
-import { round } from '../shared/play.js'
-import { draft, draftKey, saveDraft } from './scoreDraft'
-import { ScoreEditor } from './ScoreEditor'
 import { useClub } from './context'
-import { Stack } from './ui.js'
+import { Stack, Ball } from './ui.js'
 import { matchDate } from './MatchAudit'
-export function PassReady({ m }: { m: Game }) {
+export function PassReady({ m }: { m: Game; editor?: boolean }) {
   const { board, me, go } = useClub()
   if (!board.passes || m.score || m.slots.length !== 4) return null
   const n = board.passes.ready[m.id]
@@ -24,11 +22,10 @@ export function PassReady({ m }: { m: Game }) {
         </h2>
         <b>{n} / 4</b>
       </div>
-      <div className="pass-bars" aria-hidden="true">
-        {[0, 1, 2, 3].map((i) => (
-          <i key={i} className={i < n ? 'paid' : ''} />
-        ))}
+      <div className="pass-balls" role="img" aria-label={tr('{0} of 4 ready', n)}>
+        {[0, 1, 2, 3].map((i) => (i < n ? <Ball key={i} className="paid" size={56} /> : <i key={i} />))}
       </div>
+      <small>{tr('Who isn’t ready is private')}</small>
       <p>
         {n === 4
           ? tr('All four players are ready to record the score.')
@@ -42,9 +39,7 @@ export function PassReady({ m }: { m: Game }) {
       </p>
       {mine && (
         <>
-          <small>
-            {tr('£1.49 per player per month.')} {tr('One pass covers all your linked Cloud squads.')}
-          </small>
+          <small>{tr('One pass covers all your linked Cloud squads.')}</small>
           <button className="btn soft compact" onClick={() => go('devices')}>
             {tr('Link my phone')}
           </button>
@@ -53,161 +48,42 @@ export function PassReady({ m }: { m: Game }) {
     </section>
   )
 }
+// This tile is a summary. All changes use the versioned score route.
 export function Review({ m }: { m: Game }) {
-  const { g, now, me, go, move, demo, busy } = useClub(),
-    r = m.review
-  const storage = demo ? undefined : draftKey(g.id, me, m)
-  const [edit, set] = useState(() => !!m.score && !!draft(storage))
-  const playing = m.slots.includes(me),
+  const { g, now, go, demo } = useClub()
+  const r = m.review,
     final = confirmed(m, now)
-  const [current, correction] = [m.score, r?.change?.score]
-  if (!current) {
-    if (m.starts > now)
-      return (
-        <div className="card stack">
-          <h2>
-            <Clock3 />
-            {phrase('Score opens at {0}', startLabel(m))}
-          </h2>
-          <p>{tr('One of the four players can enter the score once the game starts.')}</p>
-          {demo && (
-            <button className="btn soft" onClick={() => demo('play', m.id)}>
-              {tr('Demo · Skip to scoring')}
-            </button>
-          )}
-        </div>
-      )
-    if (!playing)
+  const open = () => go('match/' + m.id + '/score')
+  if (!m.score) {
+    if (m.starts <= now)
       return (
         <div className="hint">{tr('Waiting for one of the four to post the score. No pressure.')}</div>
       )
     return (
-      <section className="card stack">
+      <section className="night-panel stack">
         <h2>
-          <PenLine />
-          {tr('Enter the score')}
+          <Clock3 />
+          {phrase('Score opens at {0}', startLabel(m))}
         </h2>
-        <ScoreEditor
-          key={storage}
-          storage={storage}
-          slots={m.slots}
-          label={tr('Send for approval')}
-          onSubmit={async (score) => {
-            if (
-              await move(
-                { type: 'score', game: m.id, slots: m.slots, score },
-                tr('Score sent to the four players'),
-              )
-            )
-              saveDraft(storage)
-          }}
-        />
+        <p>{tr('One of the four players can enter the score once the game starts.')}</p>
+        {demo && (
+          <button className="btn soft" onClick={() => demo('play', m.id)}>
+            {tr('Demo · Skip to scoring')}
+          </button>
+        )}
       </section>
     )
   }
   return (
-    <section className="card stack">
-      <div className="card-head">
-        <h2>
-          <ShieldCheck />
-          {final ? tr('Final score') : correction ? tr('Pick the right score') : tr('Review the score')}
-        </h2>
-        {final && (
-          <button
-            type="button"
-            className="btn primary compact"
-            onClick={() => go('match/' + m.id + '/share')}
-          >
-            <Share2 />
-            {tr('Share result')}
-          </button>
-        )}
-      </div>
-      {!final && r && (
-        <p>
-          {correction
-            ? tr('Automatic approval is paused. All four players need to agree.')
-            : tr(
-                'Confirm by {0}. The score counts after 12 hours unless challenged.',
-                matchDate(due(m), m.timeZone),
-              )}
-        </p>
-      )}
-      {[current, ...(!final && correction ? [correction] : [])].map((s, j) => {
-        const approved = j ? r?.change?.approved : r?.approved
-        const by = j ? r?.change?.by : r?.by
-        return (
-          <div className="choice-block stack" key={j}>
-            {by && (
-              <small>
-                {j ? tr('Suggestion by') + ' ' : tr('Posted by') + ' '}
-                <PlayerLink id={by} />
-              </small>
-            )}
-            {[0, 1].map((i) => (
-              <div key={i} className="score-row">
-                <b>
-                  <PlayerNames ids={m.slots.slice(i * 2, i * 2 + 2)} size={28} />
-                </b>
-                {s.sets.map((set, k) => (
-                  <strong key={k} className={set[i] > set[1 - i] ? 'pop' : ''}>
-                    {set[i]}
-                  </strong>
-                ))}
-              </div>
-            ))}
-            {s.timed && <small>{tr('Timed finish')}</small>}
-            {!final && approved && (
-              <div className="flex">
-                <Stack profiles g={g} list={approved} size={26} />
-                <small>{phrase('{0} of 4 approved', approved.length)}</small>
-              </div>
-            )}
-            {!final && playing && (
-              <button
-                className={'btn ' + (approved?.includes(me) ? 'soft' : 'primary')}
-                disabled={busy || approved?.includes(me)}
-                onClick={() =>
-                  move({ type: 'approve', game: m.id, change: !!j, round: round(m) }, tr('Vote saved'))
-                }
-              >
-                <ThumbsUp />
-                {approved?.includes(me)
-                  ? tr('Approved')
-                  : j
-                    ? tr('Approve correction')
-                    : tr('Approve score')}
-              </button>
-            )}
-          </div>
-        )
-      })}
-      {!final && playing && (
-        <button className="plain" onClick={() => set(!edit)}>
-          {edit ? tr('Keep reviewing') : tr('Suggest a different score')}
-        </button>
-      )}
-      {edit && !final && playing && (
-        <ScoreEditor
-          key={storage}
-          storage={storage}
-          initial={correction || current}
-          slots={m.slots}
-          label={tr('Send correction')}
-          onSubmit={async (score) => {
-            if (
-              await move({ type: 'suggest', game: m.id, score, round: round(m) }, tr('Correction sent'))
-            ) {
-              saveDraft(storage)
-              set(false)
-            }
-          }}
-        />
-      )}
-      {!final && demo && (
-        <button className="btn soft compact" onClick={() => demo('approve', m.id)}>
-          {phrase('Demo · Agree on {0}', correction ? tr('correction') : tr('score'))}
-        </button>
+    <section className="night-panel stack score-tile">
+      <h2>
+        <ShieldCheck />
+        {final ? tr('Final score') : r?.change ? tr('Pick the right score') : tr('Review the score')}
+      </h2>
+      {r && (
+        <small>
+          {tr('Posted by')} <PlayerLink id={r.by} />
+        </small>
       )}
       {final && (
         <small>
@@ -221,6 +97,35 @@ export function Review({ m }: { m: Game }) {
                 ? tr('All four approved')
                 : tr('Confirmed after 12 hours')}
         </small>
+      )}
+      <SetBoard slots={m.slots} pad={begin(m.score, true)} />
+      {!final &&
+        r &&
+        (r.change ? (
+          <p>{tr('Automatic approval is paused. All four players need to agree.')}</p>
+        ) : (
+          <>
+            <div className="flex">
+              <Stack profiles g={g} list={r.approved} size={26} />
+              <small>{phrase('{0} of 4 approved', r.approved.length)}</small>
+            </div>
+            <p>
+              {tr(
+                'Confirm by {0}. The score counts after 12 hours unless challenged.',
+                matchDate(due(m), m.timeZone),
+              )}
+            </p>
+          </>
+        ))}
+      <button type="button" className="btn soft" onClick={open}>
+        <PenLine />
+        {final ? tr('Final score') : tr('Review the score')}
+      </button>
+      {final && (
+        <button type="button" className="btn primary" onClick={() => go('match/' + m.id + '/share')}>
+          <Share2 />
+          {tr('Share result')}
+        </button>
       )}
     </section>
   )

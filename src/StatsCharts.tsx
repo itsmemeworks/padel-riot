@@ -255,7 +255,7 @@ export function ResultsGrid({
               label={tr('Trend player')}
               value={selected}
               onChange={select}
-              options={members.map((p) => [p.id, p.name])}
+              options={members.map((p) => [p.id, p.courtName ?? p.name])}
             />
           </div>
           <Trend entry={entry} key={entry.id} />

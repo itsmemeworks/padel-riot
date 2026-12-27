@@ -32,15 +32,15 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 **Invited by a mate?** Open their private link or [paste their message](https://cloud.padelriot.app/#app) for a Cloud squad. If they host their own copy, use the address they sent you. Already signed in? [Open Cloud](https://cloud.padelriot.app/).
 
-|                      | Padel Riot Cloud                                                                      | Open source on your own host                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Get started          | [First month free, no card](https://cloud.padelriot.app/#create)                      | [Deploy on Cloudflare](https://padelriot.app/self-host) or [use Node.js](docs/self-hosting.md) |
-| Players              | No squad size limit. Play in multiple squads                                          | 4–16 per squad. One squad per Cloudflare installation                                          |
-| Storage              | 16 MB per squad. Photos, chat and imports pause at 90%. Bookings and scores continue. | [You control the limit](docs/archives.md). Provider quotas apply.                              |
-| Game night           | Rotation, locked draws, predictions, score reviews, stats, Cups and Wrapped           | The same match features                                                                        |
-| Upgrades and backups | We handle them                                                                        | You install updates and keep backups                                                           |
-| Help                 | Private replies in **My account → Cloud support**                                     | [GitHub Discussions](https://github.com/itsmemeworks/padel-riot/discussions)                   |
-| Cost                 | First month free. No automatic charges                                                | No Padel Riot subscription. Your provider’s costs may apply                                    |
+|                      | Padel Riot Cloud                                                            | Open source on your own host                                                                   |
+| -------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Get started          | [First month free, no card](https://cloud.padelriot.app/#create)            | [Deploy on Cloudflare](https://padelriot.app/self-host) or [use Node.js](docs/self-hosting.md) |
+| Players              | No squad size limit. Play in multiple squads                                | 4–16 per squad. One squad per Cloudflare installation                                          |
+| Storage              | We manage it. Keep every match and all your stats.                          | [You control the limit](docs/archives.md). Provider quotas apply.                              |
+| Game night           | Rotation, locked draws, predictions, score reviews, stats, Cups and Wrapped | The same match features                                                                        |
+| Upgrades and backups | We handle them                                                              | You install updates and keep backups                                                           |
+| Help                 | Private replies in **My account → Cloud support**                           | [GitHub Discussions](https://github.com/itsmemeworks/padel-riot/discussions)                   |
+| Cost                 | First month free. No automatic charges                                      | No Padel Riot subscription. Your provider’s costs may apply                                    |
 
 **To celebrate launch, your first month of Cloud is free.** It starts when you create a squad or your organiser approves you. After that, a pass costs **£1.49 per player per month** if you opt in. Joining, organising and adding bookings stay free. To record a result, only the four who played will each need a pass. One pass covers all your linked Cloud squads. [Compare the options](https://padelriot.app/hosting) · [Cloud privacy and deletion](https://cloud.padelriot.app/about)
 

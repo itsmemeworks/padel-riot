@@ -24,8 +24,11 @@ export function PlayerLink({
   caption,
   size = 0,
   faceOnly = false,
+  both = false,
   className = '',
   showForm = false,
+  onOpen,
+  inSentence = false,
   separator = '',
 }: {
   id: ID
@@ -34,8 +37,12 @@ export function PlayerLink({
   caption?: string
   size?: number
   faceOnly?: boolean
+  both?: boolean
   className?: string
   showForm?: boolean
+  onOpen?: () => void
+  /** Keep prose continuous when a language joins the name to the next word. */
+  inSentence?: boolean
   separator?: string
 }) {
   const session = useContext(Session)
@@ -55,39 +62,48 @@ export function PlayerLink({
         {separator}
       </>
     )
+  const text =
+    both && p.courtName && p.courtName !== p.name
+      ? p.name + ' · ' + p.courtName
+      : (p.courtName ?? p.name)
   // The public examples have a roster but no real squad session.
   if (!session || session.g.id !== g.id)
     return (
       <>
         {size > 0 && <Avatar size={size} p={p} />}
-        {children ?? (!faceOnly && p.name)}
+        {children ?? (!faceOnly && text)}
         {separator}
       </>
     )
   const form = showForm ? record(session.games, id).form : undefined
   const label =
-    p.name + (form?.length ? tr(' · Last {0} · {1}', form.length, form.map((r) => tr(r)).join(' ')) : '')
+    text + (form?.length ? tr(' · Last {0} · {1}', form.length, form.map((r) => tr(r)).join(' ')) : '')
   return (
     <button
       type="button"
-      className={'person-link ' + (faceOnly ? 'face-link ' : '') + className}
+      className={
+        'person-link ' + (faceOnly ? 'face-link ' : inSentence ? 'person-word ' : '') + className
+      }
       aria-label={faceOnly ? label : undefined}
       data-form-player={id}
-      onClick={() => session.go('player/' + id)}
+      onClick={() => {
+        onOpen?.()
+        session.go('player/' + id)
+      }}
     >
       {size > 0 && <Avatar size={size} p={p} decorative form={form} />}
       {caption ? (
         <span className="player-label">
           <small>{caption}</small>
           <b>
-            {children ?? p.name}
-            <AdminMark id={id} />
+            {children ?? text}
+            {!inSentence && <AdminMark id={id} />}
           </b>
         </span>
       ) : (
         <>
-          {children ?? (!faceOnly && <span className="player-label">{p.name}</span>)}
-          {!faceOnly && <AdminMark id={id} />}
+          {children ?? (!faceOnly && <span className="player-label">{text}</span>)}
+          {!faceOnly && !inSentence && <AdminMark id={id} />}
         </>
       )}
       {separator && (

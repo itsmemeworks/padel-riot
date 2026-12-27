@@ -6,7 +6,7 @@ This is the one place the app’s look, words and rules are decided: iPhone, iPa
 
 <!-- counts -->
 
-215 screens, 967 states and 89 journeys.
+214 screens, 970 states and 89 journeys.
 
 <!-- /counts -->
 
@@ -164,7 +164,7 @@ These are today’s limits unless they say New or Changed. What people see is th
 | Phrase                    | 10 characters, 2 words                        | The box counts down. Up to eight each, all different.                                                                                        |
 | Club, court               | 80 and 30 characters                          | Wraps to two lines on the match. Cut on a ticket. The map link always uses the whole name.                                                   |
 | Message                   | 300 characters                                | The count shows from 260. The latest 60 stay, and the page says so.                                                                          |
-| Excuse                    | 6 words, 48 characters                        | One line, one each, losers only.                                                                                                             |
+| Excuse                    | 6 words, 48 characters                        | One line per match, losers only.                                                                                                             |
 | People in a squad         | No limit on Cloud, 4 to 16 on your own server | Up to ten stand on the court. After that it’s the ten who played most recently, then everyone else below.                                    |
 | Just you, or two or three | Allowed                                       | The empty places are drawn in chalk. No table, no streak, no percentages.                                                                    |
 | More than four in         | Any number                                    | Four play and the rest wait in order. At eight you can open a second court.                                                                  |

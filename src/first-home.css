@@ -1,0 +1,145 @@
+.first-scene,
+.first-side,
+.first-main,
+.first-group,
+.first-story,
+.first-actions,
+.pencilled {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-4);
+  align-content: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.first-scene,
+.first-side {
+  gap: var(--pr-space-5);
+}
+.app .first-story {
+  gap: var(--pr-space-2);
+}
+.app .first-story > .night-lead {
+  max-width: 40em;
+}
+.app .first-actions {
+  gap: var(--pr-space-2);
+  max-width: 32rem;
+}
+.app .first-actions .btn {
+  min-height: calc(var(--control-height) + var(--pr-space-1));
+  font-weight: 800;
+}
+.app .first-actions .btn.primary {
+  min-height: calc(var(--control-height) + var(--pr-space-3));
+  font-size: 1.125rem;
+}
+.app .first-group {
+  gap: var(--pr-space-2);
+}
+.app .first-group > h2,
+.first-between > h2:not(.night-ticket) {
+  font-size: 1.06rem;
+  line-height: 1.28;
+  font-weight: 800;
+  color: inherit;
+}
+.app .first-side .night-row,
+.app .first-group .night-row {
+  padding: var(--pr-space-2) var(--pr-space-4);
+  min-height: 60px;
+}
+.app .night-panel.flush:has(.night-row[aria-current='step']) {
+  overflow: clip;
+}
+.app .night-row[aria-current='step'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  --muted: var(--pr-c-night);
+}
+.app .night-row[aria-current='step']:focus-visible {
+  outline: 3px solid var(--pr-c-night);
+  outline-offset: -5px;
+}
+.app .night-row .row-glyph {
+  width: var(--pr-space-6);
+  height: var(--pr-space-6);
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--pr-raise);
+  border-radius: var(--pr-radius-cell);
+}
+.app .first-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pr-space-3);
+  flex-wrap: wrap;
+}
+.app .first-between > * {
+  min-width: 0;
+}
+.app .first-between h2 {
+  flex: 1 1 44%;
+}
+.app .pencilled {
+  border: 2px dashed var(--edge);
+  border-radius: var(--pr-radius-panel);
+  padding: var(--pr-space-4);
+  gap: var(--pr-space-2);
+}
+.app .pencilled p {
+  margin: 0;
+}
+.app .pencilled .night-row {
+  padding: 0;
+  border: none;
+  min-height: var(--target);
+}
+.app .try-race {
+  width: 32%;
+  background: var(--panel);
+  display: block;
+  border-radius: var(--pr-radius-cell);
+}
+.app .try-race i {
+  display: block;
+  height: var(--pr-space-2);
+  border-radius: var(--pr-radius-cell);
+  background: currentColor;
+}
+.app .pencilled .btn {
+  justify-self: start;
+}
+@media (min-width: 700px) {
+  .first-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--pr-space-4);
+  }
+  .first-main .court-wrap {
+    width: min(100%, 46rem);
+    justify-self: center;
+  }
+  .app .first-story > .night-title {
+    font-size: min(4rem, 83.2px);
+  }
+}
+@media (min-width: 1080px) {
+  .first-scene {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: calc(var(--pr-space-5) + var(--pr-space-2));
+  }
+  .first-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .first-main {
+    gap: var(--pr-space-4);
+  }
+  .app .first-story > .night-title {
+    font-size: min(4.5rem, 93.6px);
+  }
+  .app .first-actions {
+    gap: var(--pr-space-3);
+  }
+}

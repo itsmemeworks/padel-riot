@@ -40,7 +40,19 @@ for (const n of [89, 90])
           leaderboard(g.players, oldResults).map((p) => [p.id, p.total, p.wins, p.rate]),
         )
         assert.deepEqual(recovered.cups, g.cups)
-        assert.deepEqual(recovered.players, g.players)
+        assert.deepEqual(
+          recovered.players,
+          g.players.map((p) => ({
+            ...p,
+            courtName: p.name,
+            ...(p.id === before.me ? { confirmCourtName: true } : {}),
+          })),
+        )
+        assert.equal(
+          result[1].board!.group.players.find((p) => p.id === before.me)?.confirmCourtName,
+          undefined,
+        )
+        assert.ok(recovered.players.every((p) => p.courtName && p.name === p.courtName))
         for (const [i, game] of recovered.games.entries()) {
           assert.equal(game.messageCount, 60)
           const { messageCount: _count, ...rest } = game

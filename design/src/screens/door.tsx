@@ -5345,7 +5345,7 @@ function Help({ is = 'new' }: { is?: 'new' | 'sent' | 'look' | 'bad' | 'reply' }
   const t = useT(),
     { s, go } = useApp(),
     look = is === 'look' || is === 'bad' || is === 'reply',
-    T = [t('I can’t get in'), t('Delete my profile'), t('Something’s broken'), t('Something else')],
+    T = [t('I can’t get in'), t('Delete my profile'), t('Report a concern'), t('Appeal a decision')],
     [topic, set] = useState(0),
     [msg, say] = useState(''),
     [code, put] = useState(is === 'bad' ? 'xxxx' : '')

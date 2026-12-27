@@ -7,62 +7,75 @@ test('theme, progress, Next and profile links work on a first visit', async ({ p
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/#demo/start')
   await page.getByRole('button', { name: 'Light mode' }).click()
-  const progress = page.locator('.progress-pips .current span')
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  const progress = page.locator('.tour-line .now i')
   const elapsed = () => progress.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).a)
   await expect.poll(elapsed).toBeGreaterThan(0.014)
-  await page.getByRole('button', { name: 'Pause stories' }).click()
+  await page.getByRole('button', { name: 'Pause', exact: true }).click()
   const paused = await elapsed()
   await page.waitForTimeout(320)
   expect(Math.abs((await elapsed()) - paused)).toBeLessThan(0.01)
-  const next = page.locator('.story-actions button').first()
+  const next = page.locator('.tour-actions button').first()
   const fixed = await next.boundingBox()
   const different = new Set()
   for (let i = 0; i < 7; i++) {
-    const art = page.locator('.onboard .story-art')
+    const art = page.locator('.tour-art')
     await expect(art).toBeVisible()
-    different.add(await art.getAttribute('class'))
+    different.add(await art.getAttribute('data-scene'))
     const point = await next.boundingBox()
     expect(Math.abs(point!.x - fixed!.x)).toBeLessThan(1)
     expect(Math.abs(point!.y - fixed!.y)).toBeLessThan(1)
     if (i > 0) {
-      const previous = await page.locator('.story-actions button').last().boundingBox()
-      expect(previous!.x).toBeGreaterThan(fixed!.x + fixed!.width)
+      const previous = await page.locator('.tour-actions button').last().boundingBox()
+      expect(previous!.x > fixed!.x + fixed!.width || previous!.y > fixed!.y + fixed!.height).toBe(true)
     }
     if (i < 6) await next.click()
   }
   expect(different.size).toBe(7)
-  await page.getByRole('button', { name: 'Previous' }).click()
-  await page.getByRole('button', { name: 'Play stories' }).click()
-  await expect(page.locator('.story-art.art-alert')).toBeVisible({ timeout: 13000 })
-  await page.getByRole('button', { name: 'Go home' }).click()
+  await page.keyboard.press('ArrowLeft')
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await expect(page.locator('.tour-art[data-scene="7"]')).toBeVisible({ timeout: 13000 })
+  await page.getByRole('button', { name: 'Go to the squad' }).click()
   await page.reload()
   await expect(page.locator('.app.day')).toBeVisible()
   await expect(page.locator('button button')).toHaveCount(0)
   for (const selector of [
-    '.hero-who .face-link',
-    '.rot-row',
-    '.result b .person-link .avatar',
-    '.result b .person-link .player-label',
+    '.home-game button.court-aim',
+    '.home-league .night-row',
+    '.home-league .night-row .avatar',
+    '.home-league .night-row .grow',
   ]) {
     await page.locator(selector).first().click()
     await expect(page).toHaveURL(/#demo\/player\//)
-    await expect(page.locator('.player-title')).toBeVisible()
+    await expect(page.locator('.pass-card')).toBeVisible()
     await page.goBack()
-    await expect(page.locator('.hero-card')).toBeVisible()
+    await expect(page.locator('.night-home')).toBeVisible()
   }
-  await page.locator('.result .match-target').first().click()
+  await page.locator('.home-game').getByRole('button', { name: 'View match' }).first().click()
   await expect(page).toHaveURL(/#demo\/match\//)
-  await page.getByRole('button', { name: 'Dark mode' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'day')
+  // In the squad, appearance lives in the account. The choice survives a return to the match.
+  await page.goto('/#demo/account/look')
+  const options = page.locator('.setting-appearance')
+  await expect(options.getByRole('button', { name: 'Light', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await options.getByRole('button', { name: 'Dark', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
+  await page.goBack()
+  await expect(page).toHaveURL(/#demo\/match\//)
   await expect(page.locator('.app.day')).toHaveCount(0)
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
 })
 test('stories wait when the device prefers reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/#demo/start')
-  await expect(page.getByRole('button', { name: 'Play stories' })).toBeVisible()
-  await expect(page.locator('.progress-pips .current span')).toHaveCSS('animation-play-state', 'paused')
-  await expect(page.locator('.onboard .art-squad')).toBeVisible()
-  await page.getByRole('button', { name: 'Next', exact: true }).click()
-  await expect(page.locator('.onboard .art-draw')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  await expect(page.locator('.tour-line .now i')).toHaveCount(0)
+  await expect(page.locator('.tour-art[data-scene="1"]')).toBeVisible()
+  await page.locator('.tour-actions').getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.locator('.tour-art[data-scene="2"]')).toBeVisible()
 })
 it('two members can chat about a booking before either RSVPs and choose a profile photo during welcome', async ({
   page,
@@ -70,7 +83,7 @@ it('two members can chat about a booking before either RSVPs and choose a profil
   const h = make()
   try {
     h.advance(Date.now() - h.rt.now!())
-    const { admin, members, group } = await h.squad(2)
+    const { admin, members, group } = await h.squad(2, true)
     await admin.act({ type: 'prefs', name: data.name, settings: { ...data.settings, photos: true } })
     const booking = {
       ...localTime(h.rt.now!() + HOUR),
@@ -97,40 +110,40 @@ it('two members can chat about a booking before either RSVPs and choose a profil
       })
     })
     const home = '/#s/' + group
-    await page.goto(home + '/start')
-    await expect(page.getByRole('heading', { level: 1, name: 'You’re in, A1!' })).toHaveCount(1)
-    const welcome = page.locator('.welcome-page')
-    await expect(welcome.locator('h1').first()).toBeInViewport({ ratio: 1 })
-    await expect(welcome.locator('.arrival .face-link')).toHaveCount(2)
-    const pieces = await welcome.locator('.arrival .burst i').evaluateAll(
-      (nodes) =>
-        nodes.filter((el) => {
-          for (const effect of el.getAnimations()) {
-            effect.pause()
-            effect.currentTime = 280
-          }
-          const box = el.getBoundingClientRect()
-          return box.width >= 5 && box.height >= 5 && Number(getComputedStyle(el).opacity) > 0.3
-        }).length,
-    )
-    expect(pieces).toBeGreaterThan(14)
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await expect(welcome.locator('.burst i').first()).toBeHidden()
-    await expect(welcome.getByRole('button', { name: 'I’m in', exact: true })).toBeInViewport({
-      ratio: 1,
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'vibrate', {
+        value: (length: number) => {
+          document.documentElement.dataset.taps =
+            (document.documentElement.dataset.taps ?? '') + length + ','
+          return true
+        },
+      })
     })
+    await page.goto(home + '/start')
+    const welcome = page.locator('.gate-arrival')
+    await expect(welcome.locator('h1')).toBeInViewport({ ratio: 1 })
+    await expect(welcome.getByRole('button', { name: 'Skip' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'You’re in, Aa.' })).toHaveCount(1)
+    await expect(welcome.locator('.arrival-you, .court-spot:not(.vacant) button')).toHaveCount(2)
+    await expect(welcome.locator('.arrival-you')).toBeInViewport()
+    await expect(page.locator('html')).toHaveAttribute('data-taps', '8,20,')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(welcome.getByRole('button', { name: /^I’m in for/ })).toBeInViewport({ ratio: 1 })
+    await page.reload()
+    await expect(welcome.getByRole('button', { name: 'Skip' })).toHaveCount(0)
+    await expect(welcome.locator('.door-flow')).toHaveAttribute('data-stage', '3')
     await expect(welcome.getByText('Keep access if you lose your phone')).toHaveCount(0)
     await page.locator('.photo-choice input').setInputFiles('public/ball.webp')
     await expect(page.locator('.photo-choice img')).toHaveAttribute('src', /^data:image\/jpeg/)
     await page.getByRole('button', { name: 'Save photo' }).click()
-    await expect(page.locator('.account-btn img')).toBeVisible()
-    await page.locator('.first-step').getByRole('button', { name: 'Match chat' }).click()
+    await expect(page.locator('.arrival-you img')).toBeVisible()
+    await page.locator('.landing-options').getByRole('button', { name: 'Match chat' }).click()
     await expect(page).toHaveURL(new RegExp('/chat/' + id))
     await page.getByLabel('Message', { exact: true }).fill('Who else is free?')
     await page.getByRole('button', { name: 'Send message' }).click()
     await expect(page.locator('.bubble')).toHaveText('Who else is free?')
     await page.goto(home)
-    await page.locator('.hero-card').getByRole('button', { name: /Chat/ }).click()
+    await page.locator('.first-scene').getByRole('button', { name: 'Start the arguing' }).click()
     await expect(page.locator('.bubble')).toHaveText('Who else is free?')
     const m = (await admin.get()).board!.group.games.find((m) => m.id === id)!
     expect(m.slots).toHaveLength(0)
@@ -151,10 +164,13 @@ test('Share externally explains a bare link. A screenshot supplies just the sche
       unexpected.push(r.method())
   })
   await page.goto('/#demo/book')
-  await expect(page.locator('.import-steps')).toContainText('Share → Share externally → Copy')
+  await page.getByRole('button', { name: 'Paste the message' }).click()
+  await expect(page.locator('main')).toContainText('Share, then Share externally')
   const reference = 'https://app.playtomic.com/matches/11111111-1111-4111-a111-111111111111'
-  await page.getByLabel('Playtomic share', { exact: true }).fill(reference)
-  await expect(page.locator('.hint.warn')).toContainText('Choose Share externally')
+  await page.getByLabel(/Playtomic share/).fill(reference)
+  await page.getByRole('button', { name: 'Use details' }).click()
+  await expect(page.getByRole('heading', { name: 'That’s only a link.' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Read a screenshot/ })).toBeVisible()
   const png = await page.evaluate(() => {
     const c = document.createElement('canvas')
     c.width = 1024
@@ -179,11 +195,37 @@ test('Share externally explains a bare link. A screenshot supplies just the sche
   await expect(
     page.getByText('Check the date, time and venue. Only the schedule was read.'),
   ).toBeVisible({ timeout: 33000 })
-  await expect(page.locator('.booking-page input[type=date]')).toHaveValue('2037-12-23')
-  await expect(page.locator('.booking-page input[type=time]')).toHaveValue('15:30')
-  await expect(page.locator('.booking-page input[type=number]')).toHaveValue('90')
-  await expect(page.locator('.booking-page input[type=url]')).toHaveValue(reference)
-  await expect(page.locator('.booking-page')).not.toContainText('Player One')
-  await expect(page.locator('.booking-page form .btn.primary')).toBeDisabled()
+  const stub = page.locator('.ticket-stub')
+  await expect(stub.locator('[data-ink=day]')).toContainText('23 Dec')
+  await expect(stub.locator('[data-ink=time]')).toContainText('15:30')
+  await expect(stub.locator('[data-ink=time]')).toContainText('17:00')
+  await expect(page.locator('.ticket-row[href]')).toHaveAttribute('href', reference)
+  await expect(page.locator('.book-ticket')).not.toContainText('Player One')
+  await expect(page.getByRole('button', { name: 'Tell everyone' })).toBeDisabled()
   expect(unexpected).toEqual([])
+})
+
+test('the seven-part tour starts paused, advances on command and pauses again on losing focus', async ({
+  page,
+}) => {
+  await page.goto('/#demo/tour')
+  const play = page.getByRole('button', { name: 'Play', exact: true })
+  const pause = page.getByRole('button', { name: 'Pause', exact: true })
+  const h = page.locator('.court-tour h1')
+  await expect(play).toBeVisible()
+  await expect(h).toHaveText('Say if you’re in.')
+  await page.keyboard.press('ArrowRight')
+  await expect(h).toHaveText('Too many? One rests.')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('Space')
+  await expect(pause).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await expect(play).toBeVisible()
+  await expect(h).toHaveText('Say if you’re in.')
+  await page.getByRole('button', { name: 'Part 7 of 7' }).click()
+  await expect(h).toHaveText('No pointless buzzing.')
+  await expect(page.getByRole('button', { name: 'Choose your alerts' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page).toHaveURL(/#demo\/home$/)
+  await expect(page.locator('.night-home')).toBeVisible()
 })

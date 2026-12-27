@@ -327,11 +327,12 @@ export function seasons(g: Group, now: number) {
   const titles = new Map<string, number>()
   const items = g.cups.map((c) => {
     const played = games.get(c.id) ?? []
-    if (!c.endedEarly && played.length === cupLength(c)) {
-      for (const row of podium(cupRows({ games: played }, c, now)))
-        titles.set(row.id, 1 + (titles.get(row.id) ?? 0))
-    }
-    return { id: c.id, title: c.title, at: c.at }
+    const winners =
+      !c.endedEarly && played.length === cupLength(c)
+        ? podium(cupRows({ games: played }, c, now)).map((row) => row.id)
+        : []
+    for (const id of winners) titles.set(id, 1 + (titles.get(id) ?? 0))
+    return { id: c.id, title: c.title, at: c.at, winners, endedEarly: !!c.endedEarly }
   })
   return {
     items,

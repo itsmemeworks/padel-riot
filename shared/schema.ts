@@ -1,3 +1,4 @@
+import { courtName } from './court-name.js'
 import { validPin } from './badges.js'
 import { z } from 'zod'
 import { linkIsPlaytomic, MAX_PLAYERS, validZone } from './model.js'
@@ -64,6 +65,7 @@ export const createInput = z
   .object({
     name: groupName,
     admin: nickname,
+    courtName: courtName.optional(),
     settings,
     photo: jpeg.refine(smallFrame).optional(),
     setup: z.string().max(180).optional(),
@@ -196,6 +198,7 @@ export const move = z.discriminatedUnion('type', [
     .object({
       type: z.literal('profile'),
       name: nickname,
+      courtName: courtName.optional(),
       alias: opt(10).refine((s) => s.split(/\s+/).length <= 2),
       phrases: z
         .object({

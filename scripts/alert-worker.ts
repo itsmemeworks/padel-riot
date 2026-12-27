@@ -1,3 +1,4 @@
+import { shippedArt } from './kit-art.js'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
 import type { Plugin } from 'vite'
@@ -5,6 +6,11 @@ import type { Plugin } from 'vite'
 // A background alert contains only the headline. Include just those labels
 // in the classic worker so a closed app never needs another network request.
 export const headings = [
+  'You’re playing. See who you’re with.',
+  'You’re in. Come and meet everyone.',
+  'There’s a new booking. Are you in?',
+  'This is the test. It got here.',
+
   'Your squad has an update',
   'Roster changed',
   'Match chat',
@@ -56,12 +62,25 @@ export function alertScript(files: string[] = []) {
 export function alertWorker(): Plugin {
   return {
     name: 'riot-alert-worker',
-    generateBundle(_options, bundle) {
-      const files = Object.keys(bundle)
-        .filter((path) => /^assets\/[\w-]+\.(js|css)$/.test(path))
-        .sort()
-        .map((path) => '/' + path)
-      this.emitFile({ type: 'asset', fileName: 'alerts.js', source: alertScript(files) })
+    // Vite removes the JS placeholders for CSS-only chunks after regular
+    // bundle hooks. One missing path would reject the entire offline cache.
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const files = Object.keys(bundle)
+          .filter((path) => {
+            if (/^assets\/[\w-]+\.(js|css)$/.test(path)) return true
+            const file = bundle[path]
+            return (
+              path.startsWith('assets/') &&
+              file.type === 'asset' &&
+              shippedArt(path.slice(7), file.source)
+            )
+          })
+          .sort()
+          .map((path) => '/' + path)
+        this.emitFile({ type: 'asset', fileName: 'alerts.js', source: alertScript(files) })
+      },
     },
     configureServer(server) {
       server.middlewares.use('/alerts.js', (_req, res) => {

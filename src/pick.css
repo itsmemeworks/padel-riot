@@ -1,0 +1,573 @@
+/* A pick sheet keeps the choice on screen while its list moves. */
+.app dialog:is(.pick-sheet, .confirm-pick) {
+  --panel: var(--pr-c-night-raised);
+  --muted: var(--pr-c-quiet);
+  --fg: var(--pr-c-chalk);
+  --edge: var(--pr-c-raised-night);
+  --bg: var(--pr-c-night);
+  --accent: var(--fg);
+  background: var(--bg);
+  color: var(--fg);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.app dialog:is(.pick-sheet, .confirm-pick) :is(h2, b, small, .person-link) {
+  color: inherit;
+}
+.app dialog:is(.pick-sheet, .confirm-pick) :is(.door-round, .icon-btn, .btn.soft) {
+  background: var(--pr-c-raised);
+  color: var(--fg);
+}
+.app dialog:is(.pick-sheet, .confirm-pick) p {
+  color: inherit;
+}
+.app dialog.pick-sheet .sheet-scroll {
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--pr-space-3);
+  padding: var(--pr-space-1);
+  margin: calc(-1 * var(--pr-space-1));
+}
+.app .pick-sheet .sheet-scroll > small,
+.app .pick-sheet footer small,
+.app .pick-sheet .choice-list small {
+  color: var(--muted);
+  display: block;
+}
+.app .pick-sheet footer small {
+  text-align: center;
+}
+.app dialog.confirm-pick[open] {
+  width: min(calc(100% - var(--pr-space-6)), 26rem);
+  margin: auto;
+  min-height: 0;
+  max-height: 90dvh;
+  border-radius: var(--pr-radius-panel);
+  display: flex;
+  flex-direction: column;
+}
+.app dialog.confirm-pick .sheet-scroll {
+  flex: 1;
+}
+.app dialog.confirm-pick header button:last-child {
+  display: none;
+}
+.pick-sheet .choice-list,
+.pick-note,
+.pick-lilac,
+.pick-violet,
+.pair-evidence,
+.pair-item,
+.pick-chips span {
+  background: var(--pr-c-night-raised);
+  border-radius: var(--pr-radius-button);
+}
+.pick-inline,
+.choice-tools,
+.pick-note {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+}
+.choice-tools {
+  flex-wrap: wrap;
+}
+.choice-tools > * {
+  flex: 1 1 112px;
+  min-width: 0;
+}
+.app .pick-sheet .choice-list :is(.night-row, .toggle) {
+  padding: var(--pr-space-3) var(--pr-space-4);
+  color: inherit;
+  width: 100%;
+  text-align: left;
+  font-size: var(--type-body, 1rem);
+}
+.app .pick-sheet .choice-list :is(.night-row, .toggle) + button {
+  border-top: 1px solid var(--edge);
+}
+.pick-sheet :is(.night-row, .pick-inline, .pick-note) > svg {
+  flex: none;
+}
+.pick-sheet .radio-ball,
+.pick-tick {
+  width: var(--pr-space-5);
+  height: var(--pr-space-5);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 2px currentColor;
+  flex: none;
+}
+.pick-sheet [aria-checked='true'] .radio-ball {
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+  box-shadow: none;
+}
+.app .pick-sheet .seg button[aria-pressed='true'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.pick-sheet .seg button,
+.pair-studio .seg button {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  flex: 1;
+  min-width: 0;
+}
+.pick-note,
+.pick-lilac,
+.pick-violet,
+.pick-chips span {
+  padding: var(--pr-space-4);
+  margin: 0;
+}
+.pick-lilac,
+.pick-note.blocked,
+.pick-chips span,
+.pick-run.off {
+  background: var(--pr-c-lilac);
+  color: var(--pr-c-night);
+  --fg: var(--pr-c-night);
+}
+.pick-note.blocked {
+  background: var(--pr-c-sky-orange);
+  font-weight: 800;
+}
+.pick-violet {
+  background: var(--pr-c-violet);
+}
+.pick-faces {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: var(--pr-space-2);
+  flex-wrap: wrap;
+}
+.pick-faces .person-link {
+  flex-direction: column;
+  flex: 1 1 52px;
+  max-width: 6em;
+  color: inherit;
+  gap: var(--pr-space-1);
+  overflow-wrap: anywhere;
+}
+.pick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-space-2);
+}
+.pick-chips span {
+  display: grid;
+  align-content: start;
+  flex: 1 1 4em;
+  padding: var(--pr-space-3);
+  font-weight: 700;
+  font-size: var(--type-detail);
+}
+.pick-lilac strong,
+.pick-chips strong,
+.pick-run strong,
+.pair-evidence b {
+  font: 400 var(--number-size)/1.1 var(--title);
+  text-transform: uppercase;
+}
+.pick-lilac strong,
+.pick-chips.social strong {
+  font-size: var(--scene-size);
+}
+.pick-chips span:nth-child(2),
+.pick-chips.social span:nth-child(3),
+.pick-run.off {
+  background: var(--pr-c-pink);
+}
+.pick-chips span:last-child,
+.pick-chips.social span:first-child {
+  background: var(--pr-c-lime);
+}
+.pick-chips.social span:nth-child(2) {
+  background: var(--pr-c-lilac);
+}
+.pick-runs,
+.pair-options {
+  display: grid;
+  gap: var(--pr-space-2);
+  grid-template-columns: minmax(0, 1fr);
+}
+.pick-run {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  background: var(--pr-c-night-raised);
+  padding: var(--pr-space-1) var(--pr-space-3) var(--pr-space-1) var(--pr-space-2);
+  border-radius: var(--pr-radius-control);
+  font-size: var(--type-detail);
+  flex-wrap: wrap;
+}
+.pick-run .person-link {
+  flex: 0 1 max(30%, 7.5em);
+  min-width: 0;
+  white-space: normal;
+  color: inherit;
+  gap: var(--pr-space-2);
+}
+.pick-run.off {
+  background: var(--pr-c-pink);
+}
+.pick-run strong {
+  font-size: min(1.5rem, 2em);
+  margin-inline-start: auto;
+}
+.run-sticks {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-1);
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  height: var(--pr-space-5);
+}
+.run-sticks i {
+  background: var(--pr-c-lime);
+  border-radius: var(--pr-space-1);
+  height: 100%;
+  width: var(--pr-space-3);
+  min-width: 2px;
+}
+.off .run-sticks i {
+  background: var(--pr-c-night);
+}
+.pair-studio {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-4);
+  overflow-wrap: anywhere;
+  --fg: var(--pr-ink);
+  --bg: var(--pr-sky);
+}
+.pair-studio .match-topbar {
+  justify-content: flex-start;
+}
+.pair-studio .seg {
+  max-width: 40rem;
+}
+.pair-grid {
+  display: grid;
+  align-items: start;
+  gap: var(--pr-space-5);
+  grid-template-columns: minmax(0, 1fr);
+}
+.pair-floor {
+  align-self: center;
+  width: 100%;
+  margin: auto;
+  max-width: min(64%, 38dvh);
+  min-width: 0;
+}
+.pair-floor .court-scene,
+.pair-floor .court-wrap {
+  overflow: visible;
+}
+.swap-court .court-aim {
+  touch-action: none;
+  cursor: grab;
+}
+.swap-court .court-aim:active {
+  cursor: grabbing;
+}
+.swap-court .court-aim:is([aria-pressed='true'], [data-over='true']) .court-disc {
+  box-shadow: 0 0 0 4px var(--pr-c-lime);
+  border-radius: 50%;
+}
+.swap-court .court-spot:has([aria-pressed='true']) {
+  z-index: 1000 !important;
+}
+.carry-face {
+  position: absolute;
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  inset: 0;
+  opacity: 0.88;
+  pointer-events: none;
+}
+.pair-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-3);
+}
+.pair-choices > p,
+.pair-choices > small {
+  margin: 0;
+  color: inherit;
+}
+.pair-choices > p:first-child {
+  font-size: var(--type-lead);
+}
+.pair-item,
+.pair-evidence {
+  color: var(--pr-c-chalk);
+  background: var(--pr-c-night);
+  padding: var(--pr-space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-space-2);
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  font-size: var(--type-detail);
+}
+.pair-evidence {
+  justify-content: space-evenly;
+  padding-block: var(--pr-space-4);
+}
+.pair-evidence > div {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+.pair-evidence small {
+  color: var(--pr-c-quiet);
+}
+.pair-ids {
+  display: grid;
+  flex: 1 1 7em;
+}
+.pair-item:is([aria-pressed='true'], [data-picked='true']) {
+  color: var(--pr-c-night);
+  background: var(--pr-c-lime);
+}
+.pair-games {
+  display: grid;
+  justify-items: end;
+  line-height: 1.1;
+}
+.pair-games small {
+  color: inherit;
+}
+.app .pair-submit {
+  position: sticky;
+  z-index: 3;
+  bottom: var(--pr-space-2);
+  display: grid;
+  gap: var(--pr-space-2);
+  isolation: isolate;
+}
+.pair-submit::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--pr-space-2)) 0;
+  background: var(--pr-sky);
+  z-index: -1;
+}
+.app:has(.pair-studio) main {
+  scroll-padding-bottom: var(--pr-space-8);
+}
+@media (max-height: 520px) {
+  .app dialog.pick-sheet[open] {
+    grid-template-rows: auto auto auto;
+  }
+  .app dialog.pick-sheet .sheet-scroll {
+    overflow: visible;
+  }
+}
+@media (min-width: 700px) {
+  .pick-sheet .sheet-scroll {
+    align-self: start;
+    max-height: 100%;
+  }
+  .app dialog.pick-sheet[open] {
+    margin: 0 0 0 auto;
+    width: min(460px, 90%);
+    border-radius: var(--pr-radius-panel) 0 0 var(--pr-radius-panel);
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: var(--pr-space-5);
+  }
+  .pair-submit {
+    justify-items: start;
+  }
+}
+@container riot (min-width:850px) {
+  .pair-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--pr-space-6);
+  }
+  .pair-studio .night-title {
+    font-size: var(--shout-size);
+  }
+  .pair-studio .seg {
+    max-width: 54%;
+  }
+  .pair-floor {
+    max-width: min(90%, 44dvh);
+  }
+}
+@container riot (max-width:849px) {
+  .pair-studio.closer .pair-floor {
+    display: none;
+  }
+}
+@media (hover: hover) {
+  .choice-list > button:hover,
+  .pair-item[aria-pressed='false']:hover {
+    background: var(--pr-c-raised);
+  }
+  .pair-item[aria-pressed='false']:hover {
+    box-shadow: inset 0 0 0 2px var(--pr-c-lilac);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reduced) .swap-court .court-spot {
+    transition:
+      top var(--pr-time-enter) ease,
+      left var(--pr-time-enter) ease;
+  }
+}
+
+/* Keep the match header and main action clear of the tab bar on short phones. */
+.app .match-hub.pair-studio {
+  min-height: calc(100svh - var(--pr-space-5));
+  grid-template-rows: auto auto auto 1fr auto;
+  gap: var(--pr-space-3);
+}
+.app .pair-studio > .night-title {
+  text-wrap: pretty;
+}
+.pair-studio.manual .pair-floor {
+  max-width: min(86%, 46dvh);
+}
+.pair-studio .pair-submit {
+  z-index: 5;
+}
+.pair-studio .pair-choices button {
+  scroll-margin-bottom: calc(var(--pr-space-8) + var(--pr-space-4));
+}
+.pair-item[aria-pressed='true'],
+.pair-item[data-picked='true'] {
+  --person-ink: var(--pr-c-night);
+}
+[data-theme='night'] .pair-item:not([aria-pressed='true'], [data-picked='true']),
+[data-theme='night'] .pair-evidence {
+  background: var(--pr-c-night-raised);
+}
+[data-theme='night'] .pair-studio .seg button[aria-pressed='true'] {
+  color: var(--pr-c-night);
+}
+@media (max-width: 599px) {
+  .app .match-hub.pair-studio {
+    min-height: calc(
+      100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--pr-space-5)
+    );
+    padding-bottom: calc(var(--pr-space-8) + var(--pr-space-3) + env(safe-area-inset-bottom));
+    gap: var(--pr-space-3);
+  }
+  .pair-studio .pair-grid {
+    gap: var(--pr-space-3);
+  }
+  .app .pair-studio .pair-submit {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 25;
+    padding: var(--pr-space-3) var(--gutter) max(var(--pr-space-3), env(safe-area-inset-bottom));
+    background: var(--pr-sky);
+  }
+  .app .pair-studio .pair-submit::before {
+    content: none;
+  }
+  .pair-studio > .match-topbar {
+    padding-top: 0;
+  }
+}
+@media (min-width: 600px) and (max-width: 1099px) {
+  .app .pair-studio > .match-topbar {
+    position: relative;
+    padding-top: 0;
+  }
+  .app .pair-studio .pair-floor {
+    max-width: min(76%, 35dvh);
+  }
+}
+@media (max-height: 475px) {
+  .app .pair-studio .pair-submit {
+    position: static;
+  }
+}
+@media (min-width: 1100px) {
+  .app .pair-studio .pair-floor {
+    width: min(76%, 44dvh);
+  }
+}
+@media (min-width: 700px) and (min-height: 530px) {
+  .app dialog.pick-sheet[open] {
+    margin: var(--pr-space-4) var(--pr-space-4) var(--pr-space-4) auto;
+    border-radius: var(--pr-radius-panel);
+    height: calc(100dvh - var(--pr-space-6));
+  }
+  .app .pick-sheet footer:has(> small) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pr-space-3);
+    flex-wrap: wrap-reverse;
+  }
+  .app .pick-sheet footer small {
+    order: -1;
+    flex: 1;
+    text-align: start;
+  }
+  .app .pick-sheet footer button {
+    max-width: 100%;
+  }
+}
+
+/* Use the actual type size, including a player's larger text setting. */
+.app :is(.pair-studio, .pick-sheet) .seg > button {
+  flex-basis: max-content;
+  min-width: min(100%, 3.5em);
+  max-width: 100%;
+  hyphens: auto;
+}
+.app .choice-tools button {
+  flex-basis: max-content;
+  max-width: 100%;
+  hyphens: auto;
+}
+.app .pair-studio .pair-submit > button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@container riot (width < 21rem) {
+  .app .pair-studio .seg,
+  .app .pick-sheet .seg {
+    flex-direction: column;
+  }
+  .app .pair-studio .seg > button,
+  .app .pick-sheet .seg > button {
+    width: 100%;
+  }
+  .app .pair-options .pair-item .avatar-stack {
+    display: none;
+  }
+  .pick-run .person-link {
+    flex: 1 1 45%;
+  }
+  .pick-run .run-sticks {
+    display: none;
+  }
+  .app .pair-studio .pair-submit {
+    position: static;
+    padding-inline: 0;
+  }
+}
+@media (max-height: 600px) {
+  .app dialog.pick-sheet[open] {
+    grid-template-rows: auto;
+    overflow-y: auto;
+  }
+  .app dialog.pick-sheet .sheet-scroll {
+    overflow: visible;
+  }
+}

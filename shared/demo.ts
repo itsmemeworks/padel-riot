@@ -36,7 +36,7 @@ export const examples: Player[] = [
   'Kit',
   'Noor',
   'Val',
-].map((name, i) => ({ name, id: 'p' + i, colour: i, avatar: i < 9 ? i : undefined }))
+].map((name, i) => ({ name, courtName: name, id: 'p' + i, colour: i, avatar: i < 9 ? i : undefined }))
 export function exampleGroup(size = 8, timeZone = zone) {
   const g = initial('sample', 'The Thursday Club', examples[0], {
     timeZone,
@@ -174,6 +174,32 @@ export function makeDemo(at = Date.now(), size = 8, timeZone = zone): Board {
     },
     { id: 'three', at: at - 1.75 * HOUR, by: 'p2', text: 'Big talk before the draw 😂' },
   ]
+  // A fictional podium in the demo, using the normal chat and loss
+  // checks. Removal, blocking and reactions work just as on a real night.
+  const excuses = ['The sun was in it.', 'Thought it was first to five.', 'I was playing the long game.']
+  const authors = new Set<string>()
+  for (const m of g.games
+    .filter((m) => m.score && !m.review && m.slots.includes(g.owner))
+    .sort((x, y) => y.starts - x.starts)) {
+    const { winner } = counts(m.score!)
+    if (winner < 0) continue
+    const by = m.slots.slice(2 * (1 - winner), 2 * (1 - winner) + 2).find((p) => !authors.has(p))
+    if (!by) continue
+    const i = authors.size
+    const id = 'demo-line-' + i
+    const reactions = Object.fromEntries(
+      g.order
+        .filter((p) => p !== by)
+        .slice(0, Math.min(6, g.order.length - 1) - i)
+        .map((p) => [p, '😂']),
+    )
+    m.messages = [
+      { id, by, text: excuses[i], at: m.starts + m.minutes * 60000, excuse: true, reactions },
+    ]
+    m.seen = Object.fromEntries(g.order.map((p) => [p, id]))
+    authors.add(by)
+    if (authors.size === excuses.length) break
+  }
   const finn = g.players.find((p) => p.id === 'p1')
   if (finn) finn.phrases = ['Vamos!', 'Bandeja!']
   next.seen = { p1: 'three', p3: 'three', p2: 'two' }

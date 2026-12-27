@@ -1,0 +1,206 @@
+.app .ask-screen.change-booking {
+  --accent: var(--pr-go);
+  --book-bg: var(--pr-panel);
+  --book-fg: var(--pr-on-panel);
+  --book-fill: var(--pr-raise);
+}
+.app .ask-screen.change-booking :is(.plan-info, .ask-calendar) {
+  --muted: var(--pr-on-panel-quiet);
+  --fg: var(--pr-on-panel);
+  --dark: var(--pr-panel);
+  --smoke: var(--pr-raise);
+  --pale: var(--pr-on-panel);
+  color: var(--pr-on-panel);
+  background: var(--pr-panel);
+}
+.app .ask-screen.change-booking .booking-edit {
+  align-items: stretch;
+}
+.app .change-booking :is(.change-replies, .change-locked, .change-clash) {
+  display: grid;
+  gap: var(--pr-space-2);
+  padding: var(--pr-space-4);
+  border-radius: var(--pr-radius-panel);
+}
+.app .change-booking .change-replies {
+  background: var(--pr-c-sky-orange);
+  color: var(--pr-c-night);
+}
+.app .change-booking .change-replies > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pr-space-2);
+  justify-content: space-between;
+  align-items: center;
+}
+.app .change-booking .change-replies > div b {
+  font:
+    400 1.65rem/1.2 Anton,
+    sans-serif;
+}
+.app .change-booking .change-locked {
+  display: flex;
+  gap: var(--pr-space-3);
+  align-items: center;
+  background: var(--pr-raise);
+  color: var(--pr-ink);
+}
+.app .change-locked svg {
+  flex: none;
+}
+.app .change-booking .change-clash {
+  background: var(--pr-panel);
+  color: var(--pr-bad);
+  border: 2px solid currentColor;
+}
+.app .change-booking .booking-edit .danger {
+  justify-content: flex-start;
+  color: var(--pr-bad);
+}
+.app .change-booking .change-link input {
+  min-width: 0;
+  width: 100%;
+}
+.app .ask-screen.change-booking .booking-edit :is(small, .when-finish, .date-precision summary, label) {
+  color: var(--pr-on-panel-quiet);
+}
+.app .ask-screen.change-booking .booking-edit :is(input, select) {
+  color: var(--pr-on-panel);
+  background: var(--pr-raise);
+  border-color: var(--pr-edge);
+}
+.app
+  .ask-screen.change-booking
+  :is(.when-picks, .time-picks, .when-reply, .date-strip, .ask-dates)
+  button[aria-pressed='true'] {
+  background: var(--pr-go);
+  color: var(--pr-on-go);
+}
+.app .ask-screen.change-booking .booking-edit button small {
+  color: inherit;
+}
+.app .change-booking .time-picks {
+  background: var(--pr-well);
+}
+.app .change-booking .booking-edit .ask-act {
+  background: var(--pr-sky);
+  padding-block: var(--pr-space-2);
+}
+.app .change-booking .booking-edit .ask-act .btn.primary {
+  min-height: 56px;
+  background: var(--pr-go);
+  color: var(--pr-on-go);
+}
+.app .change-booking .ask-act .btn:disabled {
+  opacity: 0.58;
+}
+.app .change-booking .booking-edit .when-clock .zone-current {
+  color: var(--pr-ink);
+}
+.app .change-booking .when-zone summary {
+  color: var(--pr-ink-quiet);
+}
+.app .change-booking .clock-choice {
+  background: var(--pr-raise);
+  padding: var(--pr-space-2);
+  border-radius: var(--pr-radius-control);
+}
+.app .change-booking .when-preview {
+  --pr-ink: var(--pr-on-panel);
+}
+.app .change-booking .when-preview small {
+  color: var(--pr-on-panel-quiet);
+}
+.app .change-booking .when-preview h2 {
+  color: var(--pr-headline);
+}
+.app .change-booking .booking-edit .ask-calendar {
+  --smoke: var(--pr-raise);
+  --pale: var(--pr-on-panel);
+}
+.app .date-ask .two-ticket {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--pr-space-2);
+}
+.app .two-ticket figure {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  gap: var(--pr-space-1);
+}
+.app .two-ticket figcaption {
+  text-align: center;
+  font-weight: 800;
+}
+.app .date-ask .second-choice {
+  display: grid;
+  gap: var(--pr-space-2);
+  grid-template-columns: minmax(0, 1fr);
+}
+.app .date-ask .second-choice label {
+  display: grid;
+  gap: var(--pr-space-2);
+}
+.app .date-ask .second-choice .when-picks {
+  display: flex;
+  gap: var(--pr-space-2);
+  flex-wrap: wrap;
+}
+.app .date-ask .second-choice .when-picks button {
+  min-width: 46px;
+  min-height: 46px;
+}
+.app .date-ask .second-choice input {
+  min-width: 0;
+  max-width: 100%;
+}
+@container (max-width:17rem) {
+  .app .date-ask .two-ticket {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 820px) {
+  .app .change-booking .booking-edit .ask-act {
+    justify-items: start;
+    background: none;
+  }
+}
+
+.app .ask-screen.change-booking .booking-edit .when-clock .date-strip button small,
+.app .ask-screen.change-booking .booking-edit .when-clock .clock-choice button small {
+  color: inherit;
+}
+.app .ask-screen.change-booking .booking-edit .big-clock input[type='time'] {
+  background: transparent;
+  color: var(--pr-on-panel);
+}
+.app .ask-screen.change-booking .booking-edit .change-link > b {
+  color: var(--pr-on-panel);
+}
+
+.edit-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--pr-space-3);
+  margin-block: var(--pr-space-4);
+}
+.edit-compare article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: var(--pr-space-2);
+  padding: var(--pr-space-4);
+  border-radius: var(--pr-space-4);
+  background: var(--pr-panel);
+  color: var(--pr-on-panel);
+}
+.edit-compare article:first-child {
+  background: var(--pr-c-lilac);
+  color: var(--pr-c-night);
+}
+.edit-compare strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}

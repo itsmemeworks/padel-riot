@@ -1,403 +1,585 @@
-.cup-if,
-.ceremony {
-  display: grid;
-  gap: var(--space-row);
-  grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
+/* The court and the medal parade occupy the page. Opening a player keeps
+   this subtree mounted in React Activity, without taking over their profile. */
+.app.club[data-section='cups']:has(.prize-show) {
+  --rail: 0px;
+  --dock: 0px;
+  --top: 0px;
 }
-.app :is(.cup-if, .ceremony, .race) > .card-head {
-  margin-bottom: 0;
-  flex-wrap: wrap;
-  row-gap: var(--space-md);
+.app.club[data-section='cups']:has(.prize-show) :is(.club-header, .tab-dock, .unlock-note, .demo-bar) {
+  display: none;
 }
-.cup-if.inside {
-  padding-top: calc(var(--space-xs) * 4.5);
-  border-top: 1px solid var(--edge);
-}
-.if-draw {
-  display: grid;
-  gap: var(--space-md);
-}
-.if-draw > div {
-  display: flex;
-  gap: var(--space-block);
-  align-items: center;
-}
-.if-draw > div > b {
-  width: 1.25em;
-  text-align: center;
-  color: var(--pop);
-}
-.if-draw > div > span:last-child {
-  min-width: 0;
-  font-weight: 700;
-}
-.app .cup-if .seg button {
-  min-height: var(--space-tap);
-  padding: var(--space-sm);
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-.if-live {
-  border-radius: var(--radius-block);
-  overflow: hidden;
-  background: var(--panel);
-}
-.if-board {
-  padding: calc(var(--space-xs) * 3.75);
-  display: grid;
-  gap: var(--space-md);
-  min-height: 105px;
-  font-variant-numeric: tabular-nums;
-}
-.if-board > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-md);
-  line-height: 1.35;
-}
-.if-board > div:first-child {
-  font-size: max(var(--type-floor), calc(var(--type-body) * 0.86));
-  color: var(--muted);
-}
-.if-board strong {
-  white-space: pre;
-  color: var(--fg);
-}
-.if-top {
-  font-size: calc(var(--type-body) * 1.18);
-  font-weight: 750;
-  min-width: 0;
-}
-.if-board > .if-top,
-.if-board > div + div strong {
-  color: var(--pop);
-}
-.if-board small {
-  line-height: 1.45;
-  color: var(--muted);
-}
-.if-board small .person-link {
-  color: var(--fg);
-}
-.app .cup-if > .help {
-  margin: 0;
-}
-.race > p {
-  margin: var(--space-inline) 0 var(--space-block);
-}
-.race-line {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(30px, 0.9fr) 2em 2.5em;
-  gap: calc(var(--space-xs) * 2.25);
-  align-items: center;
-  min-height: 48px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 650;
-}
-.race-line.key {
-  color: var(--muted);
-  font-size: max(var(--type-floor), calc(var(--type-body) * 0.82));
-  min-height: 36px;
-}
-.race-line.key b {
-  overflow-wrap: anywhere;
-}
-.race-line + .race-line {
-  border-top: 1px solid var(--edge);
-}
-.race-line b {
-  text-align: right;
-}
-.race-line > div:first-child {
-  padding: var(--space-sm) 0;
-  line-height: 1.26;
-  min-width: 0;
-}
-.race-line .person-link {
-  text-align: left;
-}
-.race-line small {
-  display: block;
-  margin-top: var(--space-xs);
-  font-size: max(var(--type-floor), calc(var(--type-body) * 0.79));
-}
-.race-line:not(.key) > b:last-child {
-  color: var(--pop);
-}
-.race-line.away {
-  color: var(--muted);
-}
-.race-track {
-  height: 8px;
-  position: relative;
-}
-.race-track > i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  background: color-mix(in srgb, var(--accent) 23%, var(--panel));
-  border-radius: calc(var(--radius-xs) * 1.75);
-}
-.race-track > i + i {
-  background: var(--pop);
-}
-.away .race-track > i + i {
-  background: var(--muted);
-}
-.race-more {
+.app.club[data-section='cups']:has(.prize-show) .main-body {
   width: 100%;
-  justify-content: center;
-  min-height: var(--space-tap);
+  padding: 0;
 }
-.reel-dashes {
-  display: flex;
-  gap: var(--space-xs);
-  overflow: hidden;
-  border-radius: calc(var(--radius-xs) * 0.75);
+.app.club[data-section='cups']:has(.prize-show) .main-body > :not(.app-section):not(:has(.prize-show)) {
+  display: none;
 }
-.reel-dashes i {
-  height: 4px;
-  background: var(--edge);
-  flex: 1;
-  border-radius: calc(var(--radius-xs) * 0.75);
+.app .season-takeover:focus {
+  outline: none;
+}
+.app .prize-show {
+  --show-sky: var(--pr-c-violet);
+  --pr-ink: var(--pr-c-chalk);
+  --fg: var(--pr-ink);
+  --pr-headline: var(--pr-ink);
+  --pr-ink-quiet: var(--pr-ink);
+  --muted: var(--pr-ink);
+  --pr-go: var(--pr-c-lime);
+  --pr-on-go: var(--pr-c-night);
+  --panel: color-mix(in srgb, currentColor 12%, transparent);
   position: relative;
-  overflow: hidden;
-}
-.reel-dashes .on,
-.reel-dashes .done,
-.reel-dashes .counting:after {
-  background: var(--pop);
-}
-.reel-dashes .counting:after {
-  position: absolute;
-  content: '';
-  inset: 0;
-  transform-origin: left;
-}
-.cup-stage {
   isolation: isolate;
-  position: relative;
-  overflow: hidden;
-  border-radius: calc(var(--radius-xs) * 4.25);
-  display: grid;
-  place-items: center;
-  min-height: 294px;
-  background: var(--panel);
-  padding: var(--space-section) var(--space-block);
-  --ring: var(--panel);
+  background: var(--show-sky);
+  color: var(--pr-ink);
+  overflow: clip;
+  min-height: 100svh;
+  overflow-wrap: anywhere;
+  padding: max(env(safe-area-inset-top), var(--pr-space-3)) var(--gutter)
+    max(env(safe-area-inset-bottom), var(--pr-space-4));
 }
-.cup-stage:before,
-.cup-stage:after {
-  position: absolute;
-  z-index: -1;
+.app .prize-show::before {
   content: '';
-  width: 72%;
-  min-width: 278px;
-  border-radius: var(--radius-round);
-  border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
-  aspect-ratio: 1;
-  top: 85px;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: url('../design/assets/grain.png') repeat 0 0/220px;
+}
+.app .prize-show .season-cap {
+  z-index: 2;
+  position: relative;
+}
+.app .prize-show .icon-btn {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: inherit;
+}
+.app .prize-show .btn.soft {
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  color: inherit;
+}
+.app .prize-show .btn.primary {
+  background: var(--pr-go);
+  color: var(--pr-on-go);
+}
+.app .champion-room {
+  transition: background var(--pr-time-settle) ease-out;
+}
+.app .champion-room:is([data-phase='night'], [data-phase='land']) {
+  --show-sky: var(--pr-c-night);
+}
+.app .champion-inner,
+.app .champion-studio {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--pr-space-4);
+}
+.app .champion-inner {
+  max-width: 1440px;
+  margin-inline: auto;
+  min-height: calc(100svh - var(--pr-space-6) - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  grid-template-rows: auto 1fr auto;
+  position: relative;
+  z-index: 1;
+}
+.app .champion-studio {
+  height: 100%;
+  grid-template-rows: auto minmax(200px, 1fr);
+  align-items: center;
+}
+.app .champion-room[data-done] .champion-studio {
+  height: auto;
+}
+.app .champion-head {
+  position: relative;
+  display: grid;
+  gap: var(--pr-space-3);
+  text-align: center;
+  z-index: 2;
+  overflow: hidden;
+}
+.app .champion-head h1 {
+  font-size: min(12cqi, clamp(3rem, 10svh, 8rem));
+  max-width: 21ch;
+  margin-inline: auto;
+  line-height: 1.05;
+  padding-bottom: var(--pr-space-1);
+}
+.app .champion-head p {
+  margin: 0 auto;
+  max-width: 38ch;
+  color: inherit;
+}
+.app .champion-stage {
+  width: min(100%, 64svh, 640px);
+  margin-inline: auto;
+  position: relative;
+  align-self: center;
+  isolation: isolate;
+}
+.app .champion-room[data-done] .champion-stage {
+  width: min(100%, 54svh, 630px);
+}
+.app .champion-stage .court-wrap {
   pointer-events: none;
 }
-.cup-stage:after {
-  width: 51%;
-  min-width: 204px;
+.app .champion-trophy {
+  width: 41%;
+  position: absolute;
+  bottom: 18%;
+  left: 29.5%;
+  transform-origin: 50% 100%;
+  z-index: 1;
 }
-.award-page {
-  display: grid;
-  justify-items: center;
-  gap: calc(var(--space-xs) * 2.25);
-  min-width: 0;
-  text-align: center;
+.app .champion-trophy .league-gold {
+  width: 100%;
+  position: relative;
 }
-.award-page > .medal-art {
-  width: 110px;
+.app .champion-trophy::before {
+  content: '';
+  position: absolute;
+  inset: auto 23% 0;
+  background: var(--pr-c-deep);
+  opacity: 0.4;
+  height: 6%;
+  border-radius: 50%;
+  filter: blur(3px);
 }
-.award-page h3 {
-  font: 400 clamp(calc(var(--type-body) * 1.85), 2.5vw, calc(var(--type-body) * 2.5))/1.16 var(--title);
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  margin: 0;
-  text-wrap: balance;
-  color: var(--fg);
-  overflow-wrap: anywhere;
+.app .champion-room[data-phase='night'] .champion-trophy {
+  visibility: hidden;
 }
-.award-page > div:not(.burst, .medal-art) {
+.app .champion-coins {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 134%;
+  transform: translate(-50%, -70%);
   display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--space-xs) * 1.25) var(--space-block);
   justify-content: center;
+  align-items: flex-end;
+  gap: var(--pr-space-1);
+  z-index: 2;
+}
+.app .champion-coins > .person-link {
   min-width: 0;
-  color: var(--pop);
-  font-weight: 750;
+  max-width: 55%;
 }
-.award-page .person-link {
-  min-height: var(--space-tap);
+.app .champion-coins > .person-link .avatar {
+  width: min(19cqi, 102px) !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  outline: var(--pr-space-1) solid var(--pr-c-lime);
+  font-size: min(8cqi, 42px) !important;
 }
-.ceremony-keys {
-  display: grid;
-  align-items: center;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  gap: var(--space-inline);
+.app .champion-coins[data-many] > .person-link .avatar {
+  width: min(12cqi, 60px) !important;
+  font-size: min(5cqi, 26px) !important;
 }
-.ceremony-keys .icon-btn {
-  width: 44px;
-  height: 44px;
+.app .champion-place {
+  position: absolute;
+  top: 47%;
+  left: 13%;
 }
-.ceremony-keys .btn {
-  padding-inline: var(--space-md);
-  min-height: 44px;
-  flex-wrap: wrap;
+.app .champion-place.place-1 {
+  left: auto;
+  right: 13%;
 }
-.ceremony-keys .btn span {
-  font-size: max(var(--type-floor), 0.84em);
-  font-variant-numeric: tabular-nums;
-}
-.award-list > div {
+.app .champion-wood {
+  position: absolute;
+  bottom: -3%;
+  right: 2%;
+  width: 20%;
+  transform: rotate(28deg);
   display: flex;
-  gap: var(--space-row);
+  align-items: flex-end;
+  justify-content: center;
+}
+.app .champion-wood .face-link {
+  position: absolute;
+  top: -3%;
+  transform: rotate(-28deg);
+}
+.app .champion-wood > img {
+  height: min(25cqi, 142px);
+  object-fit: contain;
+}
+.app .champion-rain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.app .champion-rain img {
+  position: absolute;
+  top: -36px;
+  left: var(--left);
+  width: var(--ball);
+  height: auto;
+  animation: cup-rain 1.1s var(--pr-ease-gravity) var(--lag) both;
+}
+.app .champion-skip {
+  position: sticky;
+  bottom: var(--pr-space-4);
+  z-index: 3;
+}
+.app .champion-skip .btn {
+  width: 100%;
+  max-width: 340px;
+}
+.app .champion-board {
+  align-self: center;
+}
+.app .champion-deck {
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
+  --muted: var(--pr-c-quiet);
+  gap: 0;
+  padding: var(--pr-space-2);
+}
+.app .champion-deck > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  border-top: 1px solid var(--edge);
-  padding: var(--space-block) 0;
+  gap: var(--pr-space-3);
+  padding: var(--pr-space-2);
 }
-.award-list > div > div {
-  min-width: 0;
+.app .champion-deck > div[data-top] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  border-radius: var(--pr-radius-control);
+  --muted: var(--pr-c-night);
 }
-.award-badge {
-  flex: none;
-  width: 48px;
-  min-height: 48px;
-  border-radius: var(--radius-control);
+.app .champion-deck > div .person-link {
+  justify-self: start;
+  color: inherit;
 }
-.award-badge[aria-pressed='true'] {
-  background: var(--panel);
-  box-shadow: var(--shadow-ring-strong) var(--pop);
+.app :is(.champion-deck, .season-honours) .person-link .player-label {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--pr-space-1);
+  text-align: start;
 }
-@keyframes award-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.94);
-  }
+.app :is(.champion-deck, .season-honours) .person-link .admin-mark {
+  color: inherit;
 }
-@keyframes roll-medal {
-  from {
-    transform: rotate(-14deg) scale(0.8);
-  }
-  60% {
-    transform: rotate(5deg) scale(1.08);
-  }
+.app .champion-deck .night-number {
+  font-size: min(1.6rem, 32px);
 }
-@keyframes cup-clock {
-  from {
-    transform: scaleX(0);
-  }
+.app .champion-spoon {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-4);
+}
+.app .champion-spoon img {
+  width: 44px;
+  max-height: 64px;
+  object-fit: contain;
+}
+.app .champion-spoon small {
+  display: block;
+}
+.app .champion-room[data-short] .champion-inner {
+  animation: cup-fade var(--pr-time-quick) ease-out;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .award-page,
-  .if-board {
-    animation: award-in 0.32s ease-out;
+  .app:not(.reduced) .champion-room:not([data-done]) .champion-head h1 {
+    animation: cup-rises 420ms var(--pr-ease-settle) both;
   }
-  .award-page > .medal-art {
-    animation: roll-medal 0.5s ease-out;
+  .app:not(.reduced) .champion-room:not([data-done], [data-phase='night']) .champion-trophy {
+    animation: cup-lands 760ms linear both;
   }
-  .reel-dashes .counting:after {
-    animation: cup-clock 6s linear;
+  .app:not(.reduced) .champion-room:not([data-done], [data-phase='night']) .champion-trophy::before {
+    animation: cup-shadow 520ms var(--pr-ease-gravity) both;
   }
-  .race-track > i {
-    transition: width 0.38s ease-out;
+  .app:not(.reduced) .champion-room:not([data-done]) .champion-coins > .person-link {
+    animation: cup-pop 700ms var(--pr-ease-settle) both;
   }
-}
-@media (max-width: 470px) {
-  .race-line {
-    grid-template-columns: minmax(0, 1.7fr) minmax(24px, 1fr) 1.8em 2.2em;
-    gap: var(--space-sm);
-    font-size: max(var(--type-floor), calc(var(--type-body) * 0.91));
+  .app:not(.reduced) .champion-room:not([data-done]) .champion-place {
+    animation: cup-side var(--pr-time-enter) var(--pr-ease-spring) both;
   }
-  .race-line .person-link {
-    gap: var(--space-sm);
+  .app:not(.reduced) .champion-room:not([data-done]) .place-1 {
+    animation-delay: var(--pr-time-press);
   }
-  .if-board {
-    padding: var(--space-block);
+  .app:not(.reduced) .champion-room:not([data-done]) .champion-wood {
+    animation: cup-wood 450ms var(--pr-ease-spring) both;
   }
-  .if-top {
-    font-size: var(--type-body);
-  }
-  .if-draw > div {
-    gap: calc(var(--space-xs) * 2.25);
-  }
-  .if-board > div {
-    flex-wrap: wrap;
-  }
-  .award-page h3 {
-    font-size: calc(var(--type-body) * 1.98);
+  .app:not(.reduced) .prize-focus {
+    animation: cup-fade var(--pr-time-quick) ease-out;
   }
 }
-
-.cup-roll .person-row {
-  justify-content: space-between;
+@keyframes cup-fade {
+  from {
+    opacity: 0;
+  }
 }
-.cup-board {
-  margin-inline: calc(-1 * var(--row-pad));
-  padding-inline: var(--row-pad);
+@keyframes cup-rises {
+  from {
+    transform: translateY(105%);
+  }
 }
-.cup-board .seg {
-  width: 100%;
-  margin-bottom: var(--space-inline);
+@keyframes cup-lands {
+  0% {
+    transform: translateY(-115vh);
+    animation-timing-function: ease-in;
+  }
+  68.42% {
+    transform: none;
+  }
+  76.32% {
+    transform: scale(1.08, 0.88);
+    animation-timing-function: var(--pr-ease-spring);
+  }
+  100% {
+    transform: none;
+  }
 }
-.cup-board .rank-row {
-  grid-template-columns: 17px minmax(0, 1fr) repeat(4, minmax(22px, 6%)) minmax(34px, 9%) 106px;
-  gap: clamp(calc(var(--space-xs) * 0.75), 1.1cqw, var(--space-inline));
-  font-variant-numeric: tabular-nums;
+@keyframes cup-shadow {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
 }
-.cup-board.margins .rank-row {
-  grid-template-columns:
-    17px minmax(0, 1fr) minmax(21px, 5%) repeat(2, minmax(47px, 12%)) minmax(34px, 9%)
-    106px;
+@keyframes cup-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(90%) scale(0.2);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    transform: none;
+  }
 }
-.cup-board .rank-row.legend {
-  overflow-wrap: anywhere;
-  font-size: max(var(--type-floor), calc(var(--type-body) * 0.8));
+@keyframes cup-side {
+  0% {
+    opacity: 0;
+    transform: translateY(-80%) scale(0.5);
+  }
 }
-.cup-board .rank-row > b {
-  color: var(--pop);
+@keyframes cup-wood {
+  0% {
+    opacity: 0;
+    transform: translateX(170%) rotate(96deg);
+  }
 }
-.cup-board .person b {
+@keyframes cup-rain {
+  to {
+    transform: translate(var(--drift), 110svh) rotate(500deg);
+  }
+}
+.app .award-show:not([data-kind='champion']) {
+  --pr-ink: var(--pr-c-night);
+  --pr-go: var(--pr-c-night);
+  --pr-on-go: var(--pr-c-lime);
+}
+.app .award-show[data-kind='second'] {
+  --show-sky: var(--pr-c-lilac);
+}
+.app .award-show:is([data-kind='pair'], [data-kind='spoon']) {
+  --show-sky: var(--pr-c-pink);
+}
+.app .award-show[data-kind='calls'] {
+  --show-sky: var(--pr-c-mint);
+}
+.app .award-show[data-kind='margin'] {
+  --show-sky: var(--pr-c-lime);
+}
+.app .award-show[data-kind='rise'] {
+  --show-sky: var(--pr-c-chalk);
+}
+.app .award-show[data-kind='bottle'] {
+  --show-sky: var(--pr-c-sky-orange);
+}
+.app .award-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--pr-space-5);
+  margin: auto;
+  max-width: 1500px;
+}
+.app .prize-column {
+  min-height: calc(100svh - var(--pr-space-6) - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--pr-space-3);
+}
+.app .prize-focus {
+  display: grid;
+  gap: var(--pr-space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.app .prize-focus :is(.night-lead, .night-number, .night-shout) {
+  color: inherit;
+}
+.app .prize-focus .night-shout {
+  font-size: clamp(3rem, 11.6cqi, 7.5rem);
+}
+.app .prize-art {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-4);
+  flex-wrap: wrap;
+}
+.app .prize-art .league-gold {
+  width: min(40cqi, 218px);
+}
+.app .prize-art .person-link {
+  flex-direction: column;
+  display: flex;
+  gap: var(--pr-space-2);
+  align-items: center;
+  color: inherit;
+  font-size: var(--type-lead);
+  font-weight: 800;
+  padding: 0;
+  max-width: 46%;
+}
+.app .prize-art .admin-mark {
+  display: none;
+}
+.app .prize-art .avatar {
+  outline: var(--pr-space-2) solid var(--pr-c-lime);
+  width: min(38cqi, 214px) !important;
+  height: auto !important;
+  aspect-ratio: 1;
+}
+.app .prize-art[data-many] .avatar {
+  width: min(20cqi, 96px) !important;
+  outline-width: var(--pr-space-1);
+}
+.app .prize-art .player-label {
+  font: inherit;
+  text-align: center;
+}
+.app .prize-fact {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--pr-space-3);
+}
+.app .prize-fact .night-number {
+  font-size: clamp(4rem, min(26cqi, 17svh), 10rem);
+  line-height: 1;
+}
+.app .prize-fact b + b {
+  font-size: var(--type-lead);
+  max-width: 18ch;
+  line-height: 1.1;
+  margin-bottom: var(--pr-space-1);
+}
+.app .prize-list {
+  background: var(--pr-c-night);
+  color: var(--pr-c-chalk);
+  padding: var(--pr-space-2);
+  gap: 0;
+}
+.app .prize-list button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--pr-space-3);
+  text-align: left;
   min-width: 0;
   overflow-wrap: anywhere;
+  padding: var(--pr-space-2);
+  border-radius: var(--pr-radius-control);
+  min-height: var(--target);
+  color: inherit;
 }
-@container (max-width:480px) {
-  .cup-board .rank-row {
-    grid-template-columns: 14px minmax(0, 1fr) repeat(4, minmax(21px, 8%)) minmax(31px, 11%);
+.app .prize-list button > span:last-of-type {
+  flex: 1;
+  min-width: 0;
+}
+.app .prize-list button:is(:focus-visible, :hover) {
+  background: var(--pr-c-raised);
+}
+.app .prize-list button[aria-pressed='true'] {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+}
+.app .prize-show .prize-list button small {
+  display: block;
+  color: inherit;
+  font-size: var(--type-detail);
+  line-height: 1.3;
+}
+.app .prize-actions {
+  display: flex;
+  gap: var(--pr-space-3);
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.app .prize-actions .btn {
+  flex: 1 1 100%;
+}
+.app .cup-if .season-if button {
+  background: var(--pr-raise);
+}
+.app .cup-if .season-if button[aria-pressed='true'] {
+  background: var(--pr-c-lime);
+}
+.app .cup-if [role='status']:empty {
+  display: none;
+}
+@container riot (min-width:900px) {
+  .app .champion-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    grid-template-rows: auto 1fr auto;
   }
-  .cup-board.margins .rank-row {
-    grid-template-columns: 14px minmax(0, 1fr) minmax(18px, 6%) repeat(2, minmax(41px, 15%)) minmax(
-        31px,
-        11%
-      );
+  .app .champion-inner > header,
+  .app .champion-inner .champion-skip {
+    grid-column: 1/-1;
   }
-  .cup-board .form-dots,
-  .cup-board .form-head {
+  .app .champion-inner > .champion-studio {
+    grid-column: 1/-1;
+  }
+  .app .champion-room[data-done] .champion-studio {
+    grid-column: 1;
+  }
+  .app .champion-board {
+    width: min(37cqi, 510px);
+  }
+  .app .champion-stage {
+    width: min(100%, 73svh, 660px);
+  }
+  .app .champion-head h1 {
+    font-size: min(8cqi, 12svh, 132px);
+  }
+  .app .award-stage {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
+  .app .prize-focus .night-shout {
+    font-size: min(9cqi, 11svh, 128px);
+  }
+  .app .prize-actions {
+    justify-content: flex-start;
+  }
+  .app .prize-actions .btn {
+    flex: 0 1 auto;
+    order: -1;
+  }
+}
+@container riot (max-width:21rem) {
+  .app .champion-room .champion-head h1 {
+    font-size: min(14cqi, 48px);
+  }
+  .app .prize-fact {
+    flex-wrap: wrap;
+  }
+  .app .prize-actions .season-line {
+    width: auto;
+  }
+  .app .prize-list .avatar-stack {
     display: none;
   }
-  .cup-board .rank-row.legend {
-    font-size: max(var(--type-floor), var(--type-caption));
-  }
-}
-@container (max-width:295px) {
-  .cup-board .rank-row {
-    font-size: max(var(--type-floor), calc(var(--type-body) * 0.81));
-  }
-  .cup-board .rank-row .person {
-    gap: var(--space-xs);
-  }
-  .cup-board .rank-row .avatar {
-    max-width: 22px;
-    max-height: 22px;
-  }
-  .cup-board.margins .rank-row {
-    grid-template-columns: 12px minmax(0, 1fr) 17px repeat(2, 38px) 29px;
+  .app .champion-deck .person-link {
+    flex-wrap: wrap;
   }
 }

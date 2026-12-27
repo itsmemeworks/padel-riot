@@ -1,3 +1,4 @@
+import { COLOUR } from '../tokens/source.mjs'
 /* The app kit: one set of parts, three platforms, three widths, two themes. */
 import LANG from '../page/lang/words.json'
 import {
@@ -1155,8 +1156,8 @@ export function Lines({
     </svg>
   )
 }
-const HEAT = ['#ff5b3d', '#9c4a45', '#36427f', '#7f9548', '#d8ff3e'],
-  HEATI = ['#0c1240', '#f5f6ff', '#f5f6ff', '#0c1240', '#0c1240']
+const HEAT = [COLOUR.orange, COLOUR.gridLow, COLOUR.gridEven, COLOUR.gridHigh, COLOUR.lime],
+  HEATI = [COLOUR.night, COLOUR.chalk, COLOUR.chalk, COLOUR.night, COLOUR.night]
 /** Five steps from losing badly to winning easily, always with the figure in it. */
 export const heat = ([w, p]: [number, number]) => {
   const r = rate100(w, p),

@@ -1,7 +1,8 @@
 import { paint, installation } from './design'
-import { PhotoChoice } from './Photo'
+import { StartForm } from './Door'
+import { useNames } from './Names'
 import { ThemeSwitch, useTheme } from './Theme'
-import { CloudTerms, stepView } from './Plan'
+import { stepView } from './Plan'
 import { cloud } from './edition'
 import { FeatureTour } from './Highlights'
 import { shortLabel, problemText, LanguagePicker, tr, phrase } from './language'
@@ -23,15 +24,13 @@ import {
   FlaskConical,
   Link2,
   Copy,
-  Cloud,
-  RefreshCw,
   MessageCircle,
 } from 'lucide-react'
 import { groupName, nickname, settings as settingsRule } from '../shared/schema.js'
 import { MAX_PLAYERS, type Preferences } from './display.js'
 import { ZoneField } from './TimeZone'
 import { defaults } from './SettingsFields'
-import { SetupCode } from './SetupCode'
+import { ProveServer, UsedSetup, alreadySetUp, setupProblem } from './ServerSetup'
 import { invitation } from './InviteTools'
 import { Brand, Share, Toggle, Burst, download, counted } from './ui'
 
@@ -39,6 +38,7 @@ type ClubCard = {
   memberCount?: number
   name: string
   admin: string
+  courtName?: string
   settings: Preferences
   photo?: string
 }
@@ -182,7 +182,6 @@ function Intro({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-import { Conduct } from './Safety'
 /** The name someone typed on the website before coming here. */
 function nameFromWebsite() {
   const name = new URLSearchParams(location.search).get('squad')?.trim() ?? ''
@@ -195,12 +194,10 @@ export function CreateSquad({
   onCreate,
   demo = false,
   demoExit,
-  missing = false,
 }: PracticeProps & {
   initialCode?: string
   check?: (code: string) => Promise<void>
   onCreate: (club: ClubCard, setup?: string) => Promise<void>
-  missing?: boolean
 }) {
   const [club, setClub] = useState<ClubCard>(() => ({
     name: demo ? 'The Thursday Club' : nameFromWebsite(),
@@ -222,12 +219,15 @@ export function CreateSquad({
     [busy, setBusy] = useState(false),
     [error, fail] = useState(''),
     [code, type] = useState(initialCode || ''),
+    [claimed, used] = useState(false),
     [visible, show] = useState(false)
-  const { name, admin, settings } = club
+  const names = useNames(club.admin)
+  const { name } = club
+  const admin = names.name
   const upload =
     typeof document !== 'undefined' ? document.documentElement.dataset.riotUpload : undefined
   const zip = upload && /^Padel-Riot-[0-9a-f]{6}\.zip$/.test(upload) ? upload : undefined
-  const [reading, read] = useState(false)
+
   const lock = useRef(false)
   const mounted = useRef(true)
   useEffect(() => {
@@ -242,7 +242,7 @@ export function CreateSquad({
   }
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (lock.current || missing || reading) return
+    if (lock.current || (step === 1 && !names.valid)) return
     if (step === 1 && (!groupName.safeParse(name).success || !nickname.safeParse(admin).success))
       return fail(tr('Enter a squad name and your nickname. Use plain text on one line.'))
     lock.current = true
@@ -253,192 +253,57 @@ export function CreateSquad({
         await check!(code.trim())
         if (mounted.current) go(1)
       } else
-        await onCreate({ ...club, name: name.trim(), admin: admin.trim() }, code.trim() || undefined)
+        await onCreate(
+          { ...club, name: name.trim(), admin: admin.trim(), courtName: names.clean },
+          code.trim() || undefined,
+        )
     } catch (e) {
       if (!demo) stepView('setupError')
-      if (step === 1 && check && /setup code/.test((e as Error).message)) advance(0)
-      fail(problemText((e as Error).message))
+      const message = (e as Error).message
+      if (check && alreadySetUp(message)) {
+        type('')
+        used(true)
+        return
+      }
+      if (check && /setup code/.test(message)) {
+        advance(0)
+        show(false)
+      }
+      fail(check ? setupProblem(message) : problemText(message))
     } finally {
       lock.current = false
       setBusy(false)
     }
   }
+  if (claimed) return <UsedSetup clear={() => used(false)} />
+  if (step === 1)
+    return (
+      <StartForm
+        names={names}
+        squad={name}
+        type={(name) => setClub((prev) => ({ ...prev, name }))}
+        submit={submit}
+        busy={busy}
+        error={error}
+        clear={() => fail('')}
+        demo={demo}
+        exit={demo ? demoExit || '#demo/admin' : '#app'}
+      />
+    )
   return (
-    <SetupFrame club={club} step={step} demo={demo} exit={demo ? demoExit || '#demo/admin' : '#app'}>
-      <form onSubmit={submit} className="setup-fields">
-        {step === 0 && (
-          <>
-            <div className="setup-eyebrow">
-              <Cloud size={18} /> {tr('Cloudflare · First visit')}
-            </div>
-            {missing ? (
-              <>
-                <Intro title={tr('One setting left.')}>
-                  {tr(
-                    'Your app is online. Add a private setup code in Cloudflare to unlock it for the organiser.',
-                  )}
-                </Intro>
-                <ol className="setup-tips">
-                  <li>
-                    {phrase(
-                      'Open your Worker in Cloudflare. Choose {0}, then {1}.',
-                      <b>{tr('Settings')}</b>,
-                      <b>{tr('Variables and Secrets')}</b>,
-                    )}
-                  </li>
-                  <li>
-                    {phrase(
-                      'Add a {0} called {1}. Use a fresh random password with 24 characters and no spaces. Save it somewhere private.',
-                      <b>{tr('Secret')}</b>,
-                      <code>RIOT_SETUP_CODE</code>,
-                    )}
-                  </li>
-                  <li>{tr('Deploy your change, then come back here.')}</li>
-                </ol>
-                <a
-                  className="btn soft"
-                  href="https://dash.cloudflare.com/?to=/:account/workers-and-pages"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {tr('Open Cloudflare')}
-                </a>
-                <button className="btn primary" onClick={() => location.reload()} type="button">
-                  <RefreshCw />
-                  {tr('Check again')}
-                </button>
-              </>
-            ) : (
-              <>
-                <Intro title={tr('Unlock your clubhouse.')}>
-                  {phrase(
-                    '{0} It works until your first squad is created.',
-                    zip ? (
-                      <>
-                        {tr('Paste the setup code you saved with')} <b>{zip}</b>.
-                      </>
-                    ) : (
-                      tr('Paste the private setup code you saved during deployment.')
-                    ),
-                  )}
-                </Intro>
-                <SetupCode code={code} visible={visible} reveal={show} edit={type} />
-                <details className="setup-help">
-                  <summary>{tr('Lost the code?')}</summary>
-                  <p>
-                    {zip ? (
-                      <>
-                        {tr(
-                          'Reopen the browser installer and save a fresh code and ZIP. Upload the new ZIP to the',
-                        )}{' '}
-                        <b>{tr('same Pages project')}</b>{' '}
-                        {tr(
-                          'as a production deployment. Keep the existing database connected. Open the main project address and check that the filename matches.',
-                        )}
-                      </>
-                    ) : (
-                      <>
-                        {tr('Before you create a squad, you can replace the')} <b>RIOT_SETUP_CODE</b>{' '}
-                        {tr(
-                          'secret under your Worker’s Settings in Cloudflare. If you used the desktop installer, reopen it from the same folder instead.',
-                        )}
-                      </>
-                    )}
-                  </p>
-                </details>
-              </>
-            )}
-          </>
-        )}
-        {step === 1 && (
-          <>
-            <Intro title={tr('Name your squad.')}>
-              {tr(
-                'The group chat name will do. You’ll be the organiser and the first name on the leaderboard.',
-              )}
-            </Intro>
-            <label>
-              {tr('Squad name')}
-              <input
-                required
-                value={name}
-                maxLength={42}
-                autoComplete="off"
-                placeholder="The Thursday Club"
-                onChange={(e) => setClub({ ...club, name: e.target.value })}
-              />
-            </label>
-            <label>
-              {tr('Your nickname')}
-              <input
-                required
-                value={admin}
-                autoComplete="nickname"
-                maxLength={22}
-                placeholder={tr('What your mates call you')}
-                onChange={(e) => setClub({ ...club, admin: e.target.value })}
-              />
-            </label>
-            {settings.photos && (
-              <PhotoChoice
-                person={{ id: 'me', name: admin.trim() || tr('You') }}
-                photo={club.photo}
-                change={(photo) => setClub((prev) => ({ ...prev, photo: photo || undefined }))}
-                loading={read}
-              />
-            )}
-            {cloud && !demo && (
-              <p className="setup-note setup-pricing">
-                <LockKeyhole size={18} />
-                <span>
-                  <CloudTerms />{' '}
-                  <a
-                    href="/about.html"
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{ textDecoration: 'underline' }}
-                  >
-                    {tr('About Cloud')}
-                  </a>
-                </span>
-              </p>
-            )}
-            {!demo && <Conduct />}
-            {demo && (
-              <p className="setup-note">
-                <FlaskConical size={18} />
-                {tr('Try the steps with made-up names. Nothing here creates a real squad.')}
-              </p>
-            )}
-          </>
-        )}
-        {error && (
-          <div className="error" role="alert">
-            {error}
-          </div>
-        )}
-        {!missing && (
-          <div className="setup-actions">
-            <button className="btn primary" disabled={busy || reading}>
-              {busy
-                ? step
-                  ? tr('Creating…')
-                  : tr('Checking…')
-                : step === 0
-                  ? tr('Unlock setup')
-                  : demo
-                    ? tr('Preview squad')
-                    : tr('Create squad')}
-            </button>
-          </div>
-        )}
-        {step === 0 && (
-          <a className="setup-alt" href="#app">
-            {tr('Already a player? Open a private link')}
-          </a>
-        )}
-      </form>
-    </SetupFrame>
+    <ProveServer
+      code={code}
+      edit={(value) => {
+        type(value)
+        fail('')
+      }}
+      visible={visible}
+      show={show}
+      submit={submit}
+      busy={busy}
+      error={error}
+      zip={zip}
+    />
   )
 }
 export function RecoveryStep({

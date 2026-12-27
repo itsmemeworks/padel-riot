@@ -47,3 +47,44 @@ export function waveform(data: Float32Array, bars = 72) {
     return Math.min(100, Math.max(6, Math.sqrt(peak) * 100))
   })
 }
+
+// Work in sample frames so the audio on replay has exactly the length we counted.
+// A move of the whole selection keeps its length. Grabbing one edge fixes the other.
+export type Selection = { start: number; length: number }
+const frames = (s: number) => Math.round(s * sampleRate)
+const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(n, hi))
+function span(start: number, end: number) {
+  return { start: start / sampleRate, length: (end - start) / sampleRate }
+}
+export function adjustClip(
+  current: Selection,
+  control: 'start' | 'length',
+  time: number,
+  duration: number,
+) {
+  const n = frames(duration),
+    min = Math.min(n, frames(0.05))
+  const size = clamp(frames(current.length), min, Math.min(n, frames(clipLimit)))
+  const start = clamp(frames(control === 'start' ? time : current.start), 0, n - size)
+  const width =
+    control === 'start' ? size : clamp(frames(time), min, Math.min(n - start, frames(clipLimit)))
+  return span(start, start + width)
+}
+export function changeEnd(current: Selection, edge: 'start' | 'end', time: number, duration: number) {
+  const n = frames(duration),
+    min = Math.min(n, frames(0.1)),
+    limit = frames(clipLimit)
+  const a = frames(current.start),
+    b = frames(current.start + current.length)
+  return edge === 'start'
+    ? span(clamp(frames(time), Math.max(0, b - limit), b - Math.min(b, min)), b)
+    : span(a, clamp(frames(time), Math.min(a + min, n), Math.min(a + limit, n)))
+}
+// A saved clip is already the final cut. Draw its waveform without converting or re-encoding it.
+export function audition(pcm: string) {
+  const decoded = atob(pcm)
+  return Float32Array.from({ length: decoded.length / 2 }, (_, i) => {
+    const u = decoded.charCodeAt(2 * i) + 256 * decoded.charCodeAt(2 * i + 1)
+    return (u >= 32768 ? u - 65536 : u) / 32768
+  })
+}

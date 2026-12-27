@@ -6,10 +6,12 @@ import { localTime, HOUR } from '../shared/model'
 it('an explicit busy reply retries once, while a lost response never repeats the write', async ({
   page,
 }) => {
+  const pageErrors: string[] = []
+  page.on('pageerror', (error) => pageErrors.push(error.stack || error.message))
   const h = make()
   try {
     h.advance(Date.now() - h.rt.now!())
-    const { admin, group } = await h.squad(4)
+    const { admin, group } = await h.squad(4, true)
     const game = (
       await admin.act({
         type: 'book',
@@ -46,13 +48,20 @@ it('an explicit busy reply retries once, while a lost response never repeats the
     })
     await page.goto('/#s/' + group + '/match/' + game)
     const rsvp = page.locator('.rsvp')
-    const out = rsvp.getByRole('button', { name: 'Can’t play', exact: true })
+    const out = rsvp.getByRole('button', { name: 'Can’t', exact: true })
     await rsvp.getByRole('button', { name: 'I’m in', exact: true }).click()
     await expect(rsvp.getByRole('button', { name: 'You’re in', exact: true })).toBeVisible()
+    const prompt = page.getByRole('dialog')
+    await expect.poll(async () => pageErrors[0] || (await prompt.isVisible())).toBe(true)
+    if (await prompt.getByRole('button', { name: 'Not now', exact: true }).isVisible()) {
+      await prompt.getByRole('button', { name: 'Not now', exact: true }).click()
+    }
+    await prompt.getByRole('button', { name: 'Skip', exact: true }).click()
+    expect(pageErrors).toEqual([])
     expect(calls).toBe(2)
     mode = 'lost'
     await out.click()
-    await expect(page.locator('.toast')).toContainText('Connection interrupted')
+    await expect(page.locator('.toast')).toContainText('We don’t know if that sent.')
     await expect(out).toBeEnabled()
     expect(calls).toBe(3)
     mode = 'busy'

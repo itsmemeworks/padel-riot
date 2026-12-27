@@ -34,6 +34,10 @@ test('blocks remove chats, receipts, photos and reactions in both directions acr
   assert.equal(g.games[0].messages?.length, 1)
   assert.equal(g.games[0].seen?.[who], undefined)
   assert.equal(g.games[0].reactions[who], undefined)
+  const reactions = (board: typeof old) =>
+    view({ ...board, detail: game }, 0, 24, false, true).matches[0].reactionBy
+  assert.deepEqual(reactions(old), { [who]: '👏' })
+  assert.deepEqual(reactions(blocked.board!), {})
   assert.equal(g.players.find((p) => p.id === who)?.photo, undefined)
   assert.equal(g.players.find((p) => p.id === who)?.alias, undefined)
   assert.equal(
