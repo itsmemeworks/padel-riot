@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { it } from './intercepted'
+import { picture } from './readability'
 import { make } from '../test/host'
 import { HOUR, localTime } from '../shared/model'
 
@@ -9,7 +10,7 @@ async function selection(
   run: (ctx: {
     path: string
     operations: { type: string; mode?: string; cutoff?: number; partner?: string }[]
-    locked: () => Promise<void>
+    locked: () => Promise<string>
   }) => Promise<void>,
 ) {
   const host = make(':memory:', Math.max(8, n))
@@ -46,6 +47,7 @@ async function selection(
     const path = '/#s/' + group + '/match/' + game
     const locked = async () => {
       await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+      return (await admin.get()).board!.group.games.find((m) => m.id === game)!.records[0].id
     }
     await run({ path, operations, locked })
   } finally {
@@ -172,10 +174,19 @@ it('pick history has a link for each signed record, a download and no way to red
     const history = path.replace('/match/', '/receipts/')
     await page.goto(history)
     await expect(page.locator('.pick-log h1')).toHaveText('Nothing picked yet.')
-    await locked()
+    const id = await locked()
     await page.reload()
-    await page.getByRole('button', { name: 'Record', exact: true }).click()
-    await expect(page).toHaveURL(/\/receipts\/[^/]+\/[^/]+$/)
+    const open = page.getByRole('button', { name: 'Just tell me', exact: true })
+    const record = page.getByRole('button', { name: 'Record', exact: true })
+    await expect(open).toBeVisible()
+    await expect(record).toHaveCount(0)
+    await picture(page, 'history-concealed')
+    await open.click()
+    await expect(record).toBeVisible({ timeout: 1500 })
+    await expect(page).toHaveURL(history)
+    await picture(page, 'history-revealed')
+    await record.click()
+    await expect(page).toHaveURL(history + '/' + id)
     await expect(page.locator('.pick-sign')).toContainText('Nothing’s been changed since.')
     await expect(page.locator('.pick-facts')).toContainText('Who pressed it')
     await expect(page.locator('.pick-facts')).toContainText('Reserves')
@@ -188,6 +199,55 @@ it('pick history has a link for each signed record, a download and no way to red
     const download = page.waitForEvent('download')
     await page.getByRole('button', { name: 'Download the records' }).click()
     expect((await download).suggestedFilename()).toEqual('pick-records.json')
+    expect(operations.filter((a) => ['pair', 'lock'].includes(a.type))).toEqual([])
+  })
+})
+
+it('a direct record stays open through replay and Back when the viewing marker cannot be saved', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => {
+    const save = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key, value) {
+      if (key.startsWith('riot.draw.viewed/')) {
+        Reflect.set(window, 'deniedMarker', true)
+        throw new DOMException('Unavailable', 'QuotaExceededError')
+      }
+      save.call(this, key, value)
+    }
+  })
+  await selection(page, 5, async ({ path, locked, operations }) => {
+    const history = path.replace('/match/', '/receipts/')
+    const ticket = history + '/' + (await locked())
+    await page.goto(ticket)
+    const open = page.getByRole('button', { name: 'Just tell me' })
+    const detail = page.locator('.pick-entry')
+    const record = page.getByRole('button', { name: 'Record', exact: true })
+    await expect(open).toBeVisible()
+    await expect(detail).toHaveCount(0)
+    await open.click()
+    await expect(detail).toBeVisible({ timeout: 1500 })
+    await expect(page).toHaveURL(ticket)
+    expect(await page.evaluate(() => Reflect.get(window, 'deniedMarker'))).toBe(true)
+    await expect(page.locator('.pick-sign')).toContainText('Nothing’s been changed since.')
+    await picture(page, 'direct-record')
+    await page.locator('.match-topbar').getByRole('button', { name: 'Back' }).click()
+    await expect(page).toHaveURL(history)
+    await record.click()
+    await expect(page).toHaveURL(ticket)
+    await page.getByRole('button', { name: 'Watch it back' }).click()
+    await expect(page.locator('dialog.stage-draw')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('dialog.stage-draw')).toHaveCount(0)
+    await expect(detail).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(history)
+    await expect(record).toBeVisible()
+    await picture(page, 'returned-records')
+    await page.reload()
+    await expect(open).toBeVisible()
+    await expect(record).toHaveCount(0)
     expect(operations.filter((a) => ['pair', 'lock'].includes(a.type))).toEqual([])
   })
 })
@@ -205,14 +265,21 @@ it.describe('Compact record buttons', () => {
           document.documentElement.style.setProperty('font-size', '200%', 'important'),
         )
       })
-      await page.goto(path.replace('/match/', '/receipts/'))
-      await expect(page.locator('.pick-line-actions')).toBeVisible()
+      const history = path.replace('/match/', '/receipts/')
+      await page.goto(history)
+      const open = page.getByRole('button', { name: 'Sag’s mir gleich', exact: true })
+      await expect(open).toBeVisible()
+      await expect(page.locator('.pick-line-actions')).toHaveCount(0)
+      await open.click()
+      await expect(page.locator('.pick-line-actions')).toBeVisible({ timeout: 1500 })
+      await expect(page).toHaveURL(history)
       await page.evaluate(async () => {
         document.documentElement.style.setProperty('font-size', '200%', 'important')
         await document.fonts.ready
       })
       await expect(page.locator('.pick-line-actions > div button')).toHaveCount(2)
       await expect(page.locator('.match-topbar')).toContainText('Auswahlverlauf')
+      await picture(page, 'record-de-320')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
     })
   })
