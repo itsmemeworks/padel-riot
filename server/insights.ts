@@ -161,7 +161,8 @@ export function insights(
           })),
         rows: tableRows.map(({ id, total, points, wins, draws, losses, setDiff, gameDiff }, index) => ({
           id,
-          place: cupPlace(tableRows, index),
+          // Older clients require a number. The detailed table uses null.
+          place: total ? cupPlace(tableRows, index) : 0,
           setDiff,
           gameDiff,
           total,

@@ -333,3 +333,49 @@ test('a held Cup score cannot be projected and leaves an unplayed player without
   assert.equal(cup.fixtures[0].pending, true)
   assert.doesNotMatch(JSON.stringify(cup.fixtures[0]), /score|approvals|predictions/)
 })
+
+test('Cup places count only players who have played, including a losing first pair', () => {
+  for (const size of [4, 5, 8, 16]) {
+    const { g, c, b } = start(size)
+    const desk = cupDays(g, c, now)
+    const preview = cupStory(g, c, now)!.preview!
+    const waiting = Array.from({ length: size - 4 }, () => null)
+    const expected = [1, 1, 3, 3, ...waiting]
+    const places = (rows: typeof desk.rows) => rows.map((r) => r.place)
+    const mobile = () => view(b, 0, 1, true, true).stats!.cup!
+    assert.ok(mobile().rows.every((r) => r.place === 0))
+    simulateCup(g, now)
+    const game = cupGames(g, c)[0]
+    for (const [index, score] of sampleScores.entries()) {
+      const forecast = replayTable(desk, preview, index)
+      const ranks = index === 1 ? [1, 1, 1, 1, ...waiting] : expected
+      assert.deepEqual(places(forecast.rows), ranks)
+      game.score = score
+      const real = cupDays(g, c, now)
+      assert.deepEqual(places(real.rows), ranks)
+      const actual = mobile()
+      assert.deepEqual(places(actual.detail!.rows), ranks)
+      assert.deepEqual(
+        actual.rows.map((r) => r.place),
+        ranks.map((n) => n ?? 0),
+      )
+      assert.deepEqual(
+        actual.rows.map((r) => r.id),
+        real.rows.map((r) => r.id),
+      )
+      for (const scene of actual.detail!.scenes!) {
+        for (const r of scene.rows) {
+          const above = scene.rows.filter(
+            (p) =>
+              p.total &&
+              (p.points > r.points ||
+                (p.points === r.points &&
+                  (p.setDiff > r.setDiff || (p.setDiff === r.setDiff && p.gameDiff > r.gameDiff)))),
+          )
+          assert.equal(r.place, r.total ? above.length + 1 : null)
+        }
+      }
+    }
+    assert.ok(desk.rows.every((r) => r.place === null))
+  }
+})

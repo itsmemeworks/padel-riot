@@ -111,3 +111,30 @@ for (const wrong of [false, true]) {
     },
   )
 }
+
+it('the first Cup result leaves four waiting players out of the places', async ({ page }) => {
+  await watchPaint(page)
+  const night = await playedNight(page, 8, undefined, true)
+  try {
+    const { game, four } = night
+    const cup = 'cups/' + (await night.read()).cup
+    night.h.advance(38 * HOUR)
+    await night.finish()
+    const round = (await night.read()).review!.at
+    await four[0].act({ type: 'revealResult', game, round })
+    await night.visit(cup + '/table')
+    const places = ['1', '1', '3', '3', '–', '–', '–', '–']
+    const cells = page.locator('.season-results:visible tbody .season-place')
+    await expect(cells).toHaveCount(8)
+    expect.soft(await cells.allTextContents()).toEqual(places)
+    await picture(page, 'first-cup-result')
+    await night.visit(cup + '/share')
+    const poster = page.locator('.league-card img')
+    await check(page, poster, places.slice(0, 5), 'first-cup-square')
+    await page.getByRole('button', { name: 'Tall, everyone' }).click()
+    await expect(poster).toHaveJSProperty('naturalHeight', 1920)
+    await check(page, poster, places, 'first-cup-share')
+  } finally {
+    await night.close()
+  }
+})

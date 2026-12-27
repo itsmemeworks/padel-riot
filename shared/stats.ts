@@ -355,6 +355,12 @@ export type CupLine = Pick<Stats, 'id' | 'points' | 'setDiff' | 'gameDiff'>
 export const cupOrder = (a: CupLine, b: CupLine) =>
   b.points - a.points || b.setDiff - a.setDiff || b.gameDiff - a.gameDiff
 
+// No appearance means no place. A player with a loss is still in the
+// table, even when their set difference is below a waiting player's zero.
+type CupEntry = CupLine & { total: number }
+export const cupTableOrder = (a: CupEntry, b: CupEntry) =>
+  Number(!a.total) - Number(!b.total) || cupOrder(a, b)
+
 export function cupPlace(rows: CupLine[], index: number) {
   while (index > 0 && !cupOrder(rows[index - 1], rows[index])) index--
   return index + 1
@@ -362,7 +368,7 @@ export function cupPlace(rows: CupLine[], index: number) {
 
 export function cupRows(g: Pick<Group, 'games'>, c: Cup, at: number) {
   const matches = cupGames(g, c).filter((m) => confirmed(m, at))
-  return c.roster.map((id) => record(matches, id)).sort(cupOrder)
+  return c.roster.map((id) => record(matches, id)).sort(cupTableOrder)
 }
 export function podium<T extends CupLine>(rows: T[]) {
   return rows.filter((p) => !cupOrder(rows[0], p))
