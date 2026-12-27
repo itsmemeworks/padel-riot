@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { picture } from './readability'
+import { contrast, picture } from './readability'
 
 test('the production stylesheet blurs text behind the phone tabs', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -23,6 +23,16 @@ test('the production stylesheet blurs text behind the phone tabs', async ({ page
     .toBeTruthy()
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
+    const theme = colorScheme === 'light' ? /\bday\b/ : /^(?!.*\bday\b)/
+    await expect(page.locator('.app.club')).toHaveClass(theme)
+    await bar.evaluate(async (node) => {
+      const transitions = node.getAnimations({ subtree: true }).filter((a) => 'transitionProperty' in a)
+      await Promise.allSettled(transitions.map((a) => a.finished))
+    })
+    await expect(bar.locator('[aria-current=page]')).toContainText('Stats')
+    for (const button of await bar.locator('button').all()) {
+      expect.soft(await contrast(button), colorScheme).toBeGreaterThanOrEqual(4.5)
+    }
     await page
       .locator('.q-suggestions')
       .evaluate((node) => window.scrollBy(0, node.getBoundingClientRect().top - innerHeight + 78))
