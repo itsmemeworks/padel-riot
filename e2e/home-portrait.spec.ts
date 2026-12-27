@@ -73,15 +73,15 @@ test('Home ends with a readable greeting and four rounded corners in both themes
   }
 })
 
-test('The Stats tile leaves the Wrapped count to the player’s actual edition',async({page})=>{
+test('The Stats tile leaves the Wrapped count to the player’s actual edition', async ({ page }) => {
   await page.goto('/#demo/stats')
-  const tile=page.locator('.q-gift')
+  const tile = page.locator('.q-gift')
   await tile.scrollIntoViewIfNeeded()
   await expect(tile).toBeVisible()
-  await picture(page,'wrapped-tile')
+  await picture(page, 'wrapped-tile')
   await expect.soft(tile).toContainText('Your year in numbers.')
   await expect.soft(tile).not.toContainText(/eleven|\d+ facts/i)
   await tile.click()
   await expect(page.locator('.play-year')).toBeVisible()
-  await picture(page,'wrapped-edition')
+  await picture(page, 'wrapped-edition')
 })

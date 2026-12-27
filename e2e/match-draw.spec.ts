@@ -160,88 +160,114 @@ for (const lang of ['de', 'fi'])
     },
   )
 
-it('An unopened draw stays off Home, chat, Cup and linked match pages until this viewer skips it', async ({page})=>{
-  const host=make(':memory:',8)
+it('An unopened draw stays off Home, chat, Cup and linked match pages until this viewer skips it', async ({
+  page,
+}) => {
+  const host = make(':memory:', 8)
   try {
-    host.advance(Date.now()-host.rt.now!())
-    const {admin,group,members}=await host.squad(5,true)
-    await admin.act({type:'cup',title:'First Cup',format:'mini'})
-    const cup=(await admin.get()).board!.group.cups[0].id
-    const game=(await admin.act({type:'book',booking:{...localTime(Date.now()+36*HOUR),venue:'Court North',court:'East',minutes:90,link:''}})).game!
-    for(const client of members) await client.act({type:'answer',game,yes:true})
-    await admin.act({type:'lock',game,mode:'rotation',friendly:false})
-    const someone=members[1]
-    await page.route('**/api/riot**',async r=>{
-      const req=r.request(),url=new URL(req.url())
-      if(url.searchParams.has('wait')) return r.fulfill({json:{unchanged:true}})
-      const reply = await someone.hit(req.method()==='POST'?req.postDataJSON():undefined,url.search)
+    host.advance(Date.now() - host.rt.now!())
+    const { admin, group, members } = await host.squad(5, true)
+    await admin.act({ type: 'cup', title: 'First Cup', format: 'mini' })
+    const cup = (await admin.get()).board!.group.cups[0].id
+    const game = (
+      await admin.act({
+        type: 'book',
+        booking: {
+          ...localTime(Date.now() + 36 * HOUR),
+          venue: 'Court North',
+          court: 'East',
+          minutes: 90,
+          link: '',
+        },
+      })
+    ).game!
+    for (const client of members) await client.act({ type: 'answer', game, yes: true })
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: false })
+    const someone = members[1]
+    await page.route('**/api/riot**', async (r) => {
+      const req = r.request(),
+        url = new URL(req.url())
+      if (url.searchParams.has('wait')) return r.fulfill({ json: { unchanged: true } })
+      const reply = await someone.hit(
+        req.method() === 'POST' ? req.postDataJSON() : undefined,
+        url.search,
+      )
       // Saved rotation announcements can still carry the four court names
       // even after an upgrade. Make this the only message for this game.
-      if(reply.board){
-        reply.board.group.notices = reply.board.group.notices.filter(n=>n.game!==game)
-        reply.board.group.notices.unshift({id:'legacy-lineup', at:reply.board.now,game,read:[],title:'The four are locked',body:'Aa, Ab, Ac, Ad are on court.'})
+      if (reply.board) {
+        reply.board.group.notices = reply.board.group.notices.filter((n) => n.game !== game)
+        reply.board.group.notices.unshift({
+          id: 'legacy-lineup',
+          at: reply.board.now,
+          game,
+          read: [],
+          title: 'The four are locked',
+          body: 'Aa, Ab, Ac, Ad are on court.',
+        })
       }
-      await r.fulfill({json:reply})
+      await r.fulfill({ json: reply })
     })
-    await page.emulateMedia({reducedMotion:'reduce'})
-    const match='match/'+game
-    const visit=async(path:string,selector:string)=>{
-      await page.goto('/#s/'+group+'/'+path)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const match = 'match/' + game
+    const visit = async (path: string, selector: string) => {
+      await page.goto('/#s/' + group + '/' + path)
       await expect(page.locator(selector).first()).toBeVisible()
     }
-    const skip=page.getByRole('button',{name:'Just tell me',exact:true})
-    await visit(match,'.match-primary')
-    const offlinePlayers = () => page.evaluate(()=> JSON.parse(localStorage.getItem('riot:offline') || '{}').games?.[0]?.players)
+    const skip = page.getByRole('button', { name: 'Just tell me', exact: true })
+    await visit(match, '.match-primary')
+    const offlinePlayers = () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('riot:offline') || '{}').games?.[0]?.players)
     await expect.poll(offlinePlayers).toEqual([])
-    const label='.room-title .avatar, .court-spot:not(.vacant), .ticket-foot .avatar, .season-ticket .avatar, .season-ticket .person-link, .season-fixture .avatar, .mail-ticket .avatar, .mail-night .avatar, .match-details [data-form-player]'
-    for(const [path,selector,title] of [
-      [match,'.match-primary','locked-match'],
-      ['chat/'+game,'.room-thread:visible','locked-chat'],
-      ['','.court-scene','locked-home'],
-      ['matches','.night-ticket-row','locked-matches'],
-      ['cups/'+cup+'/fixtures','.season-ticket','locked-cup'],
-      ['cups/'+cup,'.season-fixture','locked-cup-home'],
-      ['inbox','.mail-ticket','locked-inbox'],
-      [match+'/details','.match-details','locked-details'],
-    ]){
-      await visit(path,selector)
+    const label =
+      '.room-title .avatar, .court-spot:not(.vacant), .ticket-foot .avatar, .season-ticket .avatar, .season-ticket .person-link, .season-fixture .avatar, .mail-ticket .avatar, .mail-night .avatar, .match-details [data-form-player]'
+    for (const [path, selector, title] of [
+      [match, '.match-primary', 'locked-match'],
+      ['chat/' + game, '.room-thread:visible', 'locked-chat'],
+      ['', '.court-scene', 'locked-home'],
+      ['matches', '.night-ticket-row', 'locked-matches'],
+      ['cups/' + cup + '/fixtures', '.season-ticket', 'locked-cup'],
+      ['cups/' + cup, '.season-fixture', 'locked-cup-home'],
+      ['inbox', '.mail-ticket', 'locked-inbox'],
+      [match + '/details', '.match-details', 'locked-details'],
+    ]) {
+      await visit(path, selector)
       if (path === 'inbox') {
         await expect(page.locator('.mail-ticket').first()).toContainText('Watch the line-up reveal.')
         await expect(page.locator('body')).not.toContainText('Aa, Ab, Ac, Ad')
       }
-      await picture(page,title)
-      expect.soft(await page.locator(label).count(),title).toBe(0)
-      expect.soft(await page.locator('.season-if .avatar').count(),title).toBe(0)
+      await picture(page, title)
+      expect.soft(await page.locator(label).count(), title).toBe(0)
+      expect.soft(await page.locator('.season-if .avatar').count(), title).toBe(0)
     }
-    await visit(match,'.match-primary')
+    await visit(match, '.match-primary')
     await skip.click()
     await expect(page.locator('.court-spot:not(.vacant)').first()).toBeVisible()
-    await visit('matches','.night-ticket-row')
+    await visit('matches', '.night-ticket-row')
     await expect.soft(page.locator('.ticket-foot .avatar')).toHaveCount(4)
-    await picture(page,'line-up-open')
-    await admin.act({type:'pair',game})
+    await picture(page, 'line-up-open')
+    await admin.act({ type: 'pair', game })
     await page.reload()
     await expect(page.locator('.night-ticket-row')).toBeVisible()
-    expect.soft(await page.locator(label).count(),'new team draw').toBe(0)
-    for(const [path,selector,title] of [
-      ['','.court-scene','teams-home'],
-      [match+'/details','.match-details','teams-details'],
-      [match+'/call','.match-primary,.match-calls,main h1','teams-call'],
-      ['receipts/'+game,'main h1','teams-history'],
+    expect.soft(await page.locator(label).count(), 'new team draw').toBe(0)
+    for (const [path, selector, title] of [
+      ['', '.court-scene', 'teams-home'],
+      [match + '/details', '.match-details', 'teams-details'],
+      [match + '/call', '.match-primary,.match-calls,main h1', 'teams-call'],
+      ['receipts/' + game, 'main h1', 'teams-history'],
     ]) {
-      await visit(path,selector)
-      await picture(page,title)
-      expect.soft(await page.locator(label).count(),title).toBe(0)
-      expect.soft(await page.locator('.season-if .avatar').count(),title).toBe(0)
-      if(!path.endsWith('/details')&&path) await expect.soft(skip).toBeVisible({timeout:900})
+      await visit(path, selector)
+      await picture(page, title)
+      expect.soft(await page.locator(label).count(), title).toBe(0)
+      expect.soft(await page.locator('.season-if .avatar').count(), title).toBe(0)
+      if (!path.endsWith('/details') && path) await expect.soft(skip).toBeVisible({ timeout: 900 })
     }
-    await visit(match,'.match-primary')
+    await visit(match, '.match-primary')
     await skip.click()
-    await visit('cups/'+cup+'/fixtures','.season-ticket')
+    await visit('cups/' + cup + '/fixtures', '.season-ticket')
     await expect(page.locator('.season-ticket .avatar')).toHaveCount(4)
-    await picture(page,'teams-open')
+    await picture(page, 'teams-open')
   } finally {
-    await page.unrouteAll({behavior:'wait'})
+    await page.unrouteAll({ behavior: 'wait' })
     host.db.close()
   }
 })

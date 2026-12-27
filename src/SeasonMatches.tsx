@@ -29,7 +29,7 @@ export function CupCalls({ c, games }: { c: Cup; games: Game[] }) {
   const [view, set] = useState('all'),
     bench = view === 'bench'
   const next = games.find((m) => m.starts > now && m.paired && hasFour(m) && !m.score)
-  const hidden=next && unopened(next,me,now)
+  const hidden = next && unopened(next, me, now)
   const played = games.filter((m) => m.starts <= now && confirmed(m, now))
   const table = tips(
     g.players.filter((p) => c.roster.includes(p.id)),
@@ -111,7 +111,10 @@ export function CupCalls({ c, games }: { c: Cup; games: Game[] }) {
       </div>
       {next && (
         <div className="season-foot">
-          <button className="btn primary" onClick={() => go('match/' + next.id + (hidden ? '' : '/call'))}>
+          <button
+            className="btn primary"
+            onClick={() => go('match/' + next.id + (hidden ? '' : '/call'))}
+          >
             {hidden ? tr('Watch the draw') : tr('Call {0}’s', weekday(next.day))}
           </button>
         </div>
@@ -151,7 +154,13 @@ function Ticket({ m, live }: { m: Game; live: boolean }) {
         <Status m={m} />
       </div>
       <div>
-        {unopened(m,me,now) ? <button type="button" className="btn soft" onClick={()=>go('match/'+m.id)}>{tr('Watch the draw')}</button> : <PlayerNames ids={m.slots.filter(Boolean)} size={32} separator=", " />}
+        {unopened(m, me, now) ? (
+          <button type="button" className="btn soft" onClick={() => go('match/' + m.id)}>
+            {tr('Watch the draw')}
+          </button>
+        ) : (
+          <PlayerNames ids={m.slots.filter(Boolean)} size={32} separator=", " />
+        )}
       </div>
       {m.score && <b>{scoreLine(m.score)}</b>}
       {live && admin && !m.score && (
@@ -172,14 +181,20 @@ function Ticket({ m, live }: { m: Game; live: boolean }) {
   )
 }
 
-function FixturePair({players}:{players:string[]}) {
-  return <><PlayerLink inSentence id={players[0]}/>{' & '}<PlayerLink inSentence id={players[1]}/></>
+function FixturePair({ players }: { players: string[] }) {
+  return (
+    <>
+      <PlayerLink inSentence id={players[0]} />
+      {' & '}
+      <PlayerLink inSentence id={players[1]} />
+    </>
+  )
 }
 
 function Fixture({ m }: { m: Game }) {
   const { g, go, now, me } = useClub()
-  const result = m.score && confirmed(m, now) ? finalResult(m.slots,m.score) : undefined
-  const four = unopened(m,me,now) ? [] : m.slots.filter(Boolean)
+  const result = m.score && confirmed(m, now) ? finalResult(m.slots, m.score) : undefined
+  const four = unopened(m, me, now) ? [] : m.slots.filter(Boolean)
   return (
     <div className="season-fixture">
       <button
@@ -205,16 +220,24 @@ function Fixture({ m }: { m: Game }) {
         {result ? (
           <>
             <div className="fixture-pair">
-              <span aria-hidden><Stack g={g} list={result.slots.slice(0,2)} size={26}/></span>
-              <b><FixturePair players={result.slots.slice(0,2)}/></b>
+              <span aria-hidden>
+                <Stack g={g} list={result.slots.slice(0, 2)} size={26} />
+              </span>
+              <b>
+                <FixturePair players={result.slots.slice(0, 2)} />
+              </b>
             </div>
             <small>
-              {pretty(m.day)}, <FixturePair players={result.slots.slice(2)}/>
+              {pretty(m.day)}, <FixturePair players={result.slots.slice(2)} />
             </small>
           </>
         ) : (
           <>
-            {four.length ? <Stack profiles g={g} list={four} size={28} /> : <b>{tr('Watch the draw')}</b>}
+            {four.length ? (
+              <Stack profiles g={g} list={four} size={28} />
+            ) : (
+              <b>{tr('Watch the draw')}</b>
+            )}
             <small>
               {pretty(m.day)} · {startLabel(m)}
             </small>
@@ -246,9 +269,12 @@ export function CupSchedule({
   const { g, go, now } = useClub()
   const [limit, more] = useState(10)
   // Lead with the next booked night, ahead of older results still being agreed.
-  const pending = games.filter((m) => !confirmed(m, now)).sort((a,b) =>
-    Number(a.starts < now || !!a.score) - Number(b.starts < now || !!b.score) || a.starts - b.starts
-  )
+  const pending = games
+    .filter((m) => !confirmed(m, now))
+    .sort(
+      (a, b) =>
+        Number(a.starts < now || !!a.score) - Number(b.starts < now || !!b.score) || a.starts - b.starts,
+    )
   const final = games.filter((m) => confirmed(m, now)).reverse()
   if (compact)
     return (

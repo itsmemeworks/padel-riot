@@ -50,8 +50,10 @@ export function useNight(m: Game) {
   const sealed = unopened(m, me, now)
   const choose = !sealed && filled && !m.paired && (admin || playing || me === m.by)
   const score = playing && m.paired && filled && now >= m.starts && !m.score
-  const live = onCourt(m,now)
-  const until=live ? tr('Until {0}',localTime(m.starts+m.minutes*60000,m.timeZone).time) : undefined
+  const live = onCourt(m, now)
+  const until = live
+    ? tr('Until {0}', localTime(m.starts + m.minutes * 60000, m.timeZone).time)
+    : undefined
   const held = score && !!board.passes && !!draft(draftKey(g.id, me, m))
   const closed = confirmed(m, now)
   const opposition =
@@ -83,14 +85,30 @@ export function useNight(m: Game) {
   const partner =
     part && !m.score && !sealed && m.starts > now ? tr('You’re with {0}.', name(g, part)) : undefined
   const voted = playing && m.review && !closed && !check
-  const remaining = voted ? m.slots.filter(id=>!m.review!.approved.includes(id)&&!m.review!.change?.approved.includes(id)&&!player(g,id)?.retired) : []
-  const waiting = voted ? remaining.length ? tr('Waiting for {0}',new Intl.ListFormat(locale(), {type:'conjunction'}).format(remaining.map(id=>name(g,id)))) : tr('They can’t agree.') : undefined
+  const remaining = voted
+    ? m.slots.filter(
+        (id) =>
+          !m.review!.approved.includes(id) &&
+          !m.review!.change?.approved.includes(id) &&
+          !player(g, id)?.retired,
+      )
+    : []
+  const waiting = voted
+    ? remaining.length
+      ? tr(
+          'Waiting for {0}',
+          new Intl.ListFormat(locale(), { type: 'conjunction' }).format(
+            remaining.map((id) => name(g, id)),
+          ),
+        )
+      : tr('They can’t agree.')
+    : undefined
   const headline =
     change ??
     waiting ??
     (live ? tr('On court. Phones away.') : undefined) ??
     reserve?.title ??
-    (sealed ? m.paired ? tr('The teams are out.') : tr('The draw’s done.') : undefined) ??
+    (sealed ? (m.paired ? tr('The teams are out.') : tr('The draw’s done.')) : undefined) ??
     partner ??
     (m.score
       ? check && !m.review?.change
@@ -125,19 +143,21 @@ export function useNight(m: Game) {
                       : yes.length
                         ? tr('{0} in. {1} places.', yes.length, cap)
                         : tr('Can you play?'))
-  const action = sealed ? tr('Watch the draw') : checkLineup
-    ? tr('Who played?')
-    : score
-      ? held
-        ? tr('Finish the score')
-        : tr('Add the score')
-      : canLock
-        ? extra
-          ? tr('Pick who sits out')
-          : tr('Pick the four')
-        : choose
-          ? tr('Sort the teams')
-          : tr('View match')
+  const action = sealed
+    ? tr('Watch the draw')
+    : checkLineup
+      ? tr('Who played?')
+      : score
+        ? held
+          ? tr('Finish the score')
+          : tr('Add the score')
+        : canLock
+          ? extra
+            ? tr('Pick who sits out')
+            : tr('Pick the four')
+          : choose
+            ? tr('Sort the teams')
+            : tr('View match')
   return {
     moment,
     sealed,
@@ -210,12 +230,18 @@ export function MatchHook({
   wide?: boolean
 }) {
   const { g, me, now } = useClub()
-  const { headline, bench, check, opposition, part, reserve, playing, final, change, until } = useNight(m)
+  const { headline, bench, check, opposition, part, reserve, playing, final, change, until } =
+    useNight(m)
   const settled = !home && final ? finalWords(m, g, me) : undefined
   const slots = final?.slots ?? m.slots
   const venue = [m.venue, courtLabel(g, m)].filter(Boolean).join(', ')
   const deadline = localTime(due(m), m.timeZone)
-  const description = until ? (<> {until} · {venue}</>) : settled ? (
+  const description = until ? (
+    <>
+      {' '}
+      {until} · {venue}
+    </>
+  ) : settled ? (
     settled.by
   ) : (!home || check) && m.review && !m.review.change ? (
     <>
@@ -314,7 +340,10 @@ function NightAction({ m, first, corner }: { m: Game; first: boolean; corner: bo
   const { action, check, canLock, choose, declined, unanswered, score, sealed } = useNight(m)
   const open = () => go('match/' + m.id)
   const answer =
-    !sealed && !m.score && m.starts > now && (m.answers[me] === undefined || (!canLock && !choose && !m.paired))
+    !sealed &&
+    !m.score &&
+    m.starts > now &&
+    (m.answers[me] === undefined || (!canLock && !choose && !m.paired))
   const vote = round(m)
   return (
     <>

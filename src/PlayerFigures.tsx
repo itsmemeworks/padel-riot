@@ -435,15 +435,17 @@ export function NextMatch({ r }: { r: Stats }) {
               {pretty(m.day)} · {m.time}
             </b>
             <b className="night-number">
-              {unopened(m, me, now) ? tr('Watch the draw') : mate
-                ? tr('With {0}', name(g, mate))
-                : inGame
-                  ? tr('Playing')
-                  : m.rested.includes(r.id)
-                    ? tr('Sitting out')
-                    : m.waiting.includes(r.id)
-                      ? tr('Reserve {0}', m.waiting.indexOf(r.id) + 1)
-                      : tr('Available')}
+              {unopened(m, me, now)
+                ? tr('Watch the draw')
+                : mate
+                  ? tr('With {0}', name(g, mate))
+                  : inGame
+                    ? tr('Playing')
+                    : m.rested.includes(r.id)
+                      ? tr('Sitting out')
+                      : m.waiting.includes(r.id)
+                        ? tr('Reserve {0}', m.waiting.indexOf(r.id) + 1)
+                        : tr('Available')}
             </b>
             <small>{[m.venue, m.court].filter(Boolean).join(' · ')}</small>
           </button>

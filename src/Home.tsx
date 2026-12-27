@@ -53,7 +53,7 @@ export function reserveLabel(m: Game, id: ID) {
   }
 }
 export function statusOf(g: Group, m: Game, me: ID, now: number) {
-  if (unopened(m,me,now)) return m.paired ? tr('The teams are out.') : tr('The draw’s done.')
+  if (unopened(m, me, now)) return m.paired ? tr('The teams are out.') : tr('The draw’s done.')
   if (confirmed(m, now)) return tr('Confirmed')
   if (m.score) return m.review?.change ? tr('Correction') : tr('In review')
   if (me === g.owner && needsLineup(g, m, now)) return tr('Who played?')

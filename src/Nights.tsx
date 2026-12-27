@@ -299,30 +299,33 @@ function TicketCard({
       .filter(Boolean)
       .join(', ')
     faces = sealed ? [] : m.slots.length ? m.slots.filter(Boolean) : yes
-    act = sealed && !reserve ? (
-      <button className="ticket-action" onClick={() => go(fixturePath(t))}>{tr('Watch the draw')}</button>
-    ) : m.score ? (
-      <button className="ticket-action" onClick={() => go(fixturePath(t))}>
-        {tr('Check it')}
-      </button>
-    ) : m.answers[me] !== undefined || m.paired || m.starts <= now ? (
-      <button className="ticket-mark" onClick={() => go(fixturePath(t))}>
-        {reserve ? (
-          reserve.detail
-        ) : m.answers[me] === true ? (
-          <>
-            <Check />
-            {tr('You’re in')}
-          </>
-        ) : m.answers[me] === false ? (
-          tr('Can’t play')
-        ) : (
-          tr('Open the match')
-        )}
-      </button>
-    ) : (
-      <RSVP m={m} compact ticket />
-    )
+    act =
+      sealed && !reserve ? (
+        <button className="ticket-action" onClick={() => go(fixturePath(t))}>
+          {tr('Watch the draw')}
+        </button>
+      ) : m.score ? (
+        <button className="ticket-action" onClick={() => go(fixturePath(t))}>
+          {tr('Check it')}
+        </button>
+      ) : m.answers[me] !== undefined || m.paired || m.starts <= now ? (
+        <button className="ticket-mark" onClick={() => go(fixturePath(t))}>
+          {reserve ? (
+            reserve.detail
+          ) : m.answers[me] === true ? (
+            <>
+              <Check />
+              {tr('You’re in')}
+            </>
+          ) : m.answers[me] === false ? (
+            tr('Can’t play')
+          ) : (
+            tr('Open the match')
+          )}
+        </button>
+      ) : (
+        <RSVP m={m} compact ticket />
+      )
   }
   const click = () => go(fixturePath(t))
   const span = t.kind === 'times' && t.times.to !== t.day
@@ -489,7 +492,9 @@ function DateBook() {
   const list = nightsFor(g, now)
   const first = list.find((t) => t.id === choice) || list[0]
   const wide = useWidth(1180)
-  const portrait=useMediaQuery('(min-width: 700px) and (max-width: 1079px) and (orientation: portrait)')
+  const portrait = useMediaQuery(
+    '(min-width: 700px) and (max-width: 1079px) and (orientation: portrait)',
+  )
   const due = list.filter((t) => t.kind === 'match' && !!t.game.score).length
   const soon = list.length - due
   const label = due

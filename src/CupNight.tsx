@@ -22,8 +22,13 @@ export function CupPlaces({ cup }: { cup: Cup }) {
   const games = cupGames(g, cup),
     quota = cupQuota(cup)
   // Booking rings identify the selected players just as clearly as a roster.
-  const pending=games.find(m=>unopened(m,me,now))
-  if(pending) return <button type="button" className="btn soft" onClick={()=>go('match/'+pending.id)}>{tr('Watch the draw')}</button>
+  const pending = games.find((m) => unopened(m, me, now))
+  if (pending)
+    return (
+      <button type="button" className="btn soft" onClick={() => go('match/' + pending.id)}>
+        {tr('Watch the draw')}
+      </button>
+    )
   const seats = cup.roster
     .map((id) => {
       const all = games.filter((m) => m.slots.includes(id))
