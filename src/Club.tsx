@@ -10,7 +10,8 @@ import { rematch } from '../shared/schedule'
 import { windowBooking } from '../shared/windows'
 import { ConfirmName, useCourtPrompt } from './Names'
 import { clearMessages } from './chatDraft'
-import { stageFor } from './stage'
+import { homeGame, gameStage, stageFor } from './stage'
+import { homeChampion } from '../shared/finish'
 import { SquadLinks } from './SquadLinks'
 import { sitePrefix } from './edition'
 import { Finish, useFinish } from './Finish'
@@ -816,8 +817,22 @@ export default function Club(props: ClubProps) {
     board.group.games.some((m) => confirmed(m, now)),
   ])
   const shelf = useOpened(g, me)
+  const [dismissedCup, dismissCup] = useState('')
+  const winner = !path || path==='rotation' ? homeChampion(g,now) : undefined
+  const cupKey = winner ? 'cup-home/'+[g.id,me,winner.cup].join('/') : ''
+  const court = winner && homeGame(g, me, now)
+  // Live courts, revealed teams and any score to settle have priority.
+  const champion = winner && dismissedCup!==cupKey && stash(cupKey)!=='1' &&
+    (!court || ['replies','five'].includes(gameStage(g,court,me,now)))
+    ? {...winner,dismiss:()=>{
+        stash(cupKey,'1')
+        dismissCup(cupKey)
+        requestAnimationFrame(()=>pageHeading()?.focus({preventScroll:true}))
+      }}
+    : undefined
   const ctx: AppState = {
     shelf,
+    champion,
     holdInvite,
     invite: admin && invite?.until === board.inviteUntil ? invite : undefined,
     ...props,
@@ -1027,7 +1042,7 @@ export default function Club(props: ClubProps) {
       </Session.Provider>
     )
   const moment =
-    props.demo && section === 'look'
+    champion || (props.demo && section === 'look')
       ? 'draw'
       : (!path || section === 'first') && !ctx.games.some((n) => n.slots.includes(me))
         ? firstNight(board).moment

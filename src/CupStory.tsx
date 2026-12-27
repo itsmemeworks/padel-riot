@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Check, ChevronLeft, Play, RotateCcw, Share2, X } from 'lucide-react'
 import type { CupProjection, Honour } from '../shared/cup-race'
 import type { SeasonDesk } from '../shared/cup-desk'
@@ -169,6 +169,30 @@ function useCrowning(c: Cup) {
   }
 }
 
+export function ChampionStage({top,children}:{top:string[];children?: ReactNode}){
+ return (
+          <div className="champion-stage">
+            <NightCourt moment="find" layout="empty" camera="side" night turf="clay" motion={false} />
+            <div className="champion-trophy">
+              <CupArt />
+              {top.length > 0 && (
+                <div className="champion-coins" data-many={top.length > 2 || undefined}>
+                  {top.slice(0, 4).map((id) => (
+                    <PlayerLink
+                      key={id}
+                      id={id}
+                      faceOnly
+                      size={top.length === 1 ? 120 : top.length === 2 ? 96 : 60}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+            {children}
+          </div>
+ )
+}
+
 function Champs({ c, desk, awards }: Show) {
   const { go, back, g } = useClub()
   const root = 'cups/' + c.id
@@ -221,23 +245,7 @@ function Champs({ c, desk, awards }: Show) {
             </h1>
             {lifted && <p>{copy}</p>}
           </div>
-          <div className="champion-stage">
-            <NightCourt moment="find" layout="empty" camera="side" night turf="clay" motion={false} />
-            <div className="champion-trophy">
-              <CupArt />
-              {lifted && (
-                <div className="champion-coins" data-many={top.length > 2 || undefined}>
-                  {top.slice(0, 4).map((id) => (
-                    <PlayerLink
-                      key={id}
-                      id={id}
-                      faceOnly
-                      size={top.length === 1 ? 120 : top.length === 2 ? 96 : 60}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
+          <ChampionStage top={lifted ? top : []}>
             {lifted &&
               deck
                 .filter((p) => !top.includes(p.id))
@@ -253,7 +261,7 @@ function Champs({ c, desk, awards }: Show) {
                 <PlayerLink faceOnly size={42} id={extra.players[0]} />
               </div>
             )}
-          </div>
+          </ChampionStage>
         </div>
         {!isDone ? (
           <div className="champion-skip">

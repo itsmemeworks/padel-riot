@@ -15,6 +15,7 @@ import { nightJobs, homeGame, type NightJob } from './stage'
 import { Avatar } from './ui'
 import { Thread } from './MatchThread'
 import { FirstHome } from './FirstHome'
+import { ChampionStage } from './CupStory'
 import { PlayerLink } from './PlayerLink'
 import { Medal } from './ClubMedal'
 import { Greeting } from './StylePreview'
@@ -278,13 +279,13 @@ function HomeTarget() {
 }
 
 export function NightHome() {
-  const { g, me, now, games, go, admin } = useClub()
+  const { g, me, now, games, go, admin, champion } = useClub()
   const roomy = useWidth(600)
   const wide = useWidth(1100)
   const rail = useWidth(1180)
-  const m = homeGame(g, me, now)
+  const m = champion ? undefined : homeGame(g, me, now)
   const room = m && rail && g.settings.chat
-  if (!games.some((s) => s.slots.includes(me))) return <FirstHome />
+  if (!champion && !games.some((s) => s.slots.includes(me))) return <FirstHome />
   const records = leaderboard(active(g), games)
   const mine = records.find((r) => r.id === me)
   const ready = !!mine?.total
@@ -311,7 +312,14 @@ export function NightHome() {
   return (
     <div className={'home-stage' + (room ? ' with-room' : '')}>
       <div className="night-home">
-        {m ? (
+        {champion ? (
+          <div className="night-hook">
+            <h1 className="night-shout" tabIndex={-1}>{champion.winners.length===1
+              ? tr('{0} takes it.', name(g,champion.winners[0]))
+              : tr('Joint champions')}</h1>
+            <p className="night-lead">{champion.title}{champion.winners.length>1 && ' · '+champion.winners.map(id=>name(g,id)).join(', ')}</p>
+          </div>
+        ) : m ? (
           <MatchHook m={m} home />
         ) : (
           <div className="night-hook">
@@ -321,7 +329,17 @@ export function NightHome() {
         )}
         <div className="home-lanes">
           <div className="home-lane home-game">
-            <HomeCard m={m} corner={roomy} />
+            {champion ? (
+              <>
+                <ChampionStage top={champion.winners} />
+                <button type="button" className="btn tall primary" onClick={()=>go('cups/'+champion.cup+'/champions')}>
+                  {tr('Watch the ceremony')}
+                </button>
+                <button type="button" className="btn soft" onClick={champion.dismiss}>
+                  {tr('Got it')}
+                </button>
+              </>
+            ) : <HomeCard m={m} corner={roomy} />}
           </div>
           {!wide && <YourTurn hero={m} />}
           <div className="home-lane home-record">
