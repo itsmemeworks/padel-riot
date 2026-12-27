@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { picture } from './readability'
 
 // The app shell can install its worker on reload. These fixtures model two
 // different hosts and require all status requests to reach the test server.
@@ -103,4 +104,32 @@ test('appearance choices make room for a Finnish label at double size', async ({
     return range.getClientRects().length
   })
   expect(lines).toBe(1)
+})
+
+test('Open app on the front page welcomes a new browser through all six beats', async ({page}) => {
+  await page.goto('/')
+  const app = page.getByRole('link', {name:'Open app', exact:true}).first()
+  await app.scrollIntoViewIfNeeded()
+  await picture(page,'front-link')
+  await app.click()
+  await expect(page).toHaveURL(/#app$/)
+  await expect(page.getByRole('heading',{name:'Good mates. Bad losers.'})).toBeVisible({timeout:4300})
+  const beats = page.getByRole('group',{name:'What it does'}).getByRole('button')
+  await expect(beats).toHaveCount(6)
+  for(let i=0;i<6;i++){
+    await expect(beats.nth(i)).toHaveAttribute('aria-pressed','true')
+    await picture(page,'beat-'+(i+1))
+    if(i<5) await page.getByRole('button',{name:'Next',exact:true}).click()
+  }
+  await page.getByRole('link',{name:'Start a squad'}).click()
+  await expect(page.getByLabel('Squad name')).toBeVisible()
+})
+
+test('One pending request is still an entry on Open app',async ({page})=>{
+  const group={id:'55555555-1212-4789-8666-444444444444',name:'The Lob Club',pending:true}
+  await page.route('**/api/riot**', r=>r.fulfill({json:{lobby:{operator:true,groups:[group]}}}))
+  await page.goto('/#app')
+  const link=page.getByRole('link',{name:/The Lob Club/})
+  await expect(link).toContainText('Waiting')
+  await expect(link).toHaveAttribute('href','#s/'+group.id)
 })

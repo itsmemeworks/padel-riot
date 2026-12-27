@@ -45,7 +45,7 @@ test('a device link needs an explicit yes and distinguishes a full list from a s
   await page.goto(link)
   await expect(page.getByRole('heading', { name: 'Add this browser?' })).toBeVisible()
   await page.getByText('No, stop', { exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'No squads here yet.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Good mates. Bad losers.' })).toBeVisible()
   expect(writes).toBe(0)
   await page.goto(link)
   const add = page.getByRole('button', { name: 'Yes, this is mine' })
