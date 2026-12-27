@@ -261,6 +261,7 @@ function Wall({ who, badge }: { who: string; badge?: string }) {
     kind: 'badge',
     group: [who],
     title: (f) => tr('{0}’s badges', f(who)),
+    focus: { type: 'wall', earned: badges.map((b) => b.earned) },
     fact: tr('{0} of {1} badges', earned, total),
     words: (f) => tr('{0} has {1} of {2}.', f(who), earned, total),
   }

@@ -96,7 +96,13 @@ export function printable(
     names && a.kind === 'player' && a.group?.length
       ? player(g, a.group[0])?.alias || player(g, a.group[0])?.phrases?.[0]
       : undefined
-  const numbers = a.focus?.type === 'player' ? a.focus.numbers.map((pair) => pair.join(' ')) : []
+  const numbers =
+    a.focus?.type === 'player'
+      ? [
+          ...a.focus.numbers.map((pair) => pair.join(' ')),
+          tr('Last results, oldest first. {0}', a.focus.form.map((result) => tr(result)).join(', ')),
+        ]
+      : []
   const text = [words, ...numbers, caption, stamp].filter(Boolean).join('\n')
   const alt = [
     title,
