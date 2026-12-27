@@ -7,6 +7,7 @@ import { change, boardFor } from '../shared/play.js'
 import { stash } from './ui.js'
 import { goto } from './navigation'
 import Club from './Club'
+import { showcase } from './edition'
 import { PracticeSetup } from './PracticeSetup'
 import { practiceGame, type DemoStart } from '../shared/practice'
 import { DemoDeck, DemoPass, type Panel } from './DemoDeck'
@@ -133,7 +134,7 @@ export function Demo({ path }: { path: string }) {
     next.revision++
     save(next)
   }
-  if (path === 'setup') return <PracticeSetup />
+  if (!showcase && path === 'setup') return <PracticeSetup />
   const view = { ...board, group: boardFor(board.group, board.me, now), now }
   return (
     <Club

@@ -4,11 +4,11 @@
 
 Only the organiser needs Cloudflare. Your friends just need a link and a nickname. One installation runs one squad of 4–16 players, with your chosen time zone for bookings.
 
-**[Try the organiser setup](https://padelriot.app/#install/practice)** with fictional players. No invites go out. **Back to setup** takes you to the Cloudflare installer. From the demo, you can also practise under **Squad → Organiser panel → Try organiser setup**.
+**[Download the organiser kit](https://github.com/itsmemeworks/padel-riot/releases/latest/download/Padel-Riot-organiser.zip)** for an offline rehearsal. Extract it on your computer, open **START HERE.html** and choose **Practise first**. The fictional squad stays on your device. No invites go out.
 
 ![Practice invitation and optional settings alongside the Tuesday Smashers squad pass.](screens/setup.png)
 
-**Got the organiser kit?** Extract it on your computer, open **START HERE.html**, then choose **Practise first** or **Set up on Cloudflare**. The practice squad stays on your device. The installer creates the smaller ZIP that goes to Cloudflare.
+When you’re ready, return to **START HERE.html** and choose **Set up on Cloudflare**. The installer creates the smaller ZIP that goes to Cloudflare.
 
 ## Pick a route
 
@@ -136,7 +136,7 @@ For a recent mistake, [D1 Time Travel](https://developers.cloudflare.com/d1/refe
 
 ## Public template
 
-1. **Save a setup code.** Open [Self-host](https://padelriot.app/#install/cloudflare) in a separate tab and save the generated code. You can also generate 24 random letters and numbers with a password manager. Never reuse a password. If you choose **Try organiser setup first**, use **Exit** or **Back to setup** to return to the same code. Reloading or leaving the installer clears it.
+1. **Save a setup code.** Open [Self-host](https://padelriot.app/#install/cloudflare) in a separate tab and save the generated code. You can also generate 24 random letters and numbers with a password manager. Never reuse a password. Reloading or leaving the installer clears it.
 2. **[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https://github.com/itsmemeworks/padel-riot).** Choose **New GitHub connection** or **New GitLab connection** if your account isn’t linked. Tick **Create private Git repository** and give your project a unique name. If you prefer to avoid a Git connection, use the [desktop installer](#automatic-setup).
 3. **Choose your database.** Under **Select D1 database**, pick **+ Create new**. Keep the suggested location. Paste your code into **RIOT_SETUP_CODE** and leave **RIOT_INSTALL** set to `single`.
 4. **Check and deploy.** Keep the build and deploy commands (`npm run build` and `npm run deploy`). Turn off **Enable Preview builds**. You only need your main site for a squad. Choose **Deploy**.

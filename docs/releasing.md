@@ -22,14 +22,14 @@ The following steps are for maintainers of the official site. Self-hosters use [
 
 1. In a clean checkout of the reviewed public commit, run `npm ci`, `npm run check`, `npm run test:e2e` and `node website/build.mjs`. The script checks the release, builds the showcase and adds the exact tracked source to `build/front`. Review the archive before publishing.
 2. Check `npx --no-install wrangler deploy --config website/wrangler.jsonc --dry-run`. Verify the Worker name and all three hostnames. The configuration is separate from the squad installer.
-3. With access to the official zone, deploy that same configuration without the dry run flag. Verify the demo, the setup rehearsal, both legacy and existing-player links, and a language switch. Check a fresh browser can open Cloud without supplying payment details.
+3. With access to the official zone, deploy that same configuration without the dry run flag. Verify the demo, both self-host guides, old rehearsal bookmarks, existing-player links, and a language switch. Check a fresh browser can open Cloud without supplying payment details.
 4. Keep earlier application addresses available for installed apps. Cookies, saved home screen shortcuts and alert permissions belong to the address used when they were set up.
 
 ### GitHub Pages mirror
 
 The browser job tests the HTML in every language, their local assets and on-demand demo. It then builds `build/pages` with the repository path prefix and verifies the mounted site in Chromium and WebKit. After every check passes on the official main branch, a separate GitHub Pages job publishes that same directory to [the mirror](https://itsmemeworks.github.io/padel-riot/). Only the deployment job can publish Pages. It has no checkout, database or Cloudflare credentials. Pull requests and copied repositories skip both packaging and deployment.
 
-To preview it locally, run `npm run build:website` and serve `build/website` on its own origin. Check the draw, the hosting choices and the setup rehearsal on a phone-sized screen. Confirm that the deploy link contains only the public template address. `npm run build:demo` still makes the offline version without the deployment link.
+To preview it locally, run `npm run build:website` and serve `build/website` on its own origin. Check the draw and hosting choices on a phone-sized screen. Old setup rehearsal links must open the self-host guide. Run the rehearsal offline from **START HERE.html → Practise first** in the organiser kit. Confirm that the deploy link contains only the public template address. `npm run build:demo` still makes the offline version without the deployment link.
 
 ## Package the source
 

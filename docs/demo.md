@@ -2,7 +2,9 @@
 
 The fictional Thursday Club starts with eight players and 96 results. You can finish a Cup in minutes, switch sides and see who wants a recount. All sample players, results and chat are fictional.
 
-**[Open the demo](https://padelriot.app/#demo)** or [practise setting up a squad](https://padelriot.app/#demo/setup) in your browser. You can also [play the draw](https://padelriot.app/#draw), [compare two players](https://padelriot.app/#numbers) or [skip to the Cup](https://padelriot.app/#cup). No account or download needed.
+**[Open the demo](https://padelriot.app/#demo)** in your browser. You can also [play the draw](https://padelriot.app/#draw), [compare two players](https://padelriot.app/#numbers) or [skip to the Cup](https://padelriot.app/#cup). No account or download needed.
+
+For an offline setup rehearsal, extract the [organiser kit](https://github.com/itsmemeworks/padel-riot/releases/latest/download/Padel-Riot-organiser.zip) and open **START HERE.html → Practise first**.
 
 ## Open the standalone demo
 

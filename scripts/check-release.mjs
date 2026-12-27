@@ -39,8 +39,23 @@ assert.ok(read('shared/source.ts').includes("upstream = '" + upstream + "'"))
 const homepage = manifest.homepage
 assert.equal(homepage, 'https://padelriot.app/')
 assert.ok(read('shared/source.ts').includes("website = '" + homepage + "'"))
-for (const suffix of ['', '#demo', '#numbers', '#install/practice', '#install/cloudflare', '#install']) {
+for (const suffix of ['', '#demo', '#numbers', '#install/cloudflare', '#install']) {
   assert.ok(read('README.md').includes('](' + homepage + suffix + ')'), 'Missing public link ' + suffix)
+}
+for (const doc of [
+  'README.md',
+  'CONTRIBUTING.md',
+  'docs/cloudflare.md',
+  'docs/organiser.md',
+  'docs/demo.md',
+]) {
+  const text = read(doc)
+  assert.doesNotMatch(text, /padelriot\.app\/(?:[a-z]{2}\/)?#(?:install\/practice|demo\/setup)/)
+  assert.ok(
+    text.includes(upstream + '/releases/latest/download/Padel-Riot-organiser.zip'),
+    doc + ' needs the organiser kit.',
+  )
+  assert.ok(text.includes('Practise first'), doc + ' needs the offline rehearsal instructions.')
 }
 // Public setup and join links must lead to the same live installation in both guides.
 for (const doc of ['README.md', 'docs/organiser.md']) {

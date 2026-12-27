@@ -4,6 +4,7 @@
 
 - **Check for updates** can read the latest release on Cloudflare Workers again. This also fixes the same request setting for optional usage reports. Reporting stays off until an organiser enables it. Neither request follows redirects.
 - **Start a squad** keeps the prepared link when you copy it or hold the button down while the website loads.
+- **Self-host setup** now goes straight to the hosting instructions on the website. The downloadable organiser kit still includes **Practise first**.
 
 **For hosts.** Protocol 1. [Upgrade from 0.4.0 or an earlier version](docs/upgrade.md). There are no database changes from [0.4.0](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.4.0). If the old check cannot reach GitHub, [get the download here](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.4.1).
 

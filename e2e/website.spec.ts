@@ -6,6 +6,7 @@ import { currencyOf, passPrices } from '../shared/hosting'
 import { pagePath, siteLanguages } from '../shared/pages'
 import { deployForBuild, upstream, website } from '../shared/source'
 
+const rehearsal = 'a[href="#install/practice"], a[href="#demo/setup"]'
 const folder = new URL('../build/website/', import.meta.url)
 const html = new URL('index.html', folder)
 
@@ -186,7 +187,7 @@ test('the public website keeps the demo local and opens the right project and in
   await expect(code).toHaveAttribute('type', 'password')
   await expect(code).toHaveValue(/.{24,}/)
   const deploy = page.getByRole('link', { name: 'Deploy to Cloudflare' })
-  const practice = page.locator('[data-way=cloudflare]').getByRole('link', { name: 'Practise first' })
+  await expect(page.locator(rehearsal)).toHaveCount(0)
   const original = await code.inputValue()
   await page.getByRole('button', { name: 'Show code' }).click()
   await expect(code).toHaveValue(original)
@@ -197,29 +198,9 @@ test('the public website keeps the demo local and opens the right project and in
   await step('Fill in the form').click()
   await expect(page.locator('.su-form')).toContainText('RIOT_SETUP_CODE')
   await step('Open your new address').click()
-  await practice.click()
-  await expect(page.getByText('Practice run', { exact: true })).toBeVisible()
-  await expect(code).toHaveCount(0)
-  await expect(page).toHaveURL(website + '#install/practice')
-  await page.getByRole('link', { name: 'Back · Start a squad', exact: true }).click()
-  await expect(page).toHaveURL(website + '#install/cloudflare')
+  await expect(page.locator(rehearsal)).toHaveCount(0)
   await step('Save your setup code').click()
   await expect(code).toHaveAttribute('type', 'password')
-  await expect(code).toHaveValue(original)
-  await step('Open your new address').click()
-  await practice.click()
-  for (const name of ['Preview squad', 'Try saving the link', 'Continue to invites'])
-    await page.getByRole('button', { name, exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Simulate an invite' })).toBeVisible()
-  await expect(page.getByText('Finish setting up', { exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Exit', exact: true })).toHaveAttribute(
-    'href',
-    '#install/cloudflare',
-  )
-  await page.getByRole('link', { name: 'Back to setup', exact: true }).click()
-  await practice.click()
-  await page.goBack()
-  await step('Save your setup code').click()
   await expect(code).toHaveValue(original)
   expect(
     await page.evaluate(
@@ -441,8 +422,7 @@ test('running it yourself is coached step by step, on your own server or Cloudfl
   await expect(code).toContainText('npm run setup')
   await next.click()
   await expect(code).toContainText('padel.example.com {')
-  await own.getByRole('link', { name: 'Practise first' }).click()
-  await page.getByRole('link', { name: 'Back · Start a squad', exact: true }).click()
+  await expect(own.locator(rehearsal)).toHaveCount(0)
   await expect(page).toHaveURL(website + '#install')
   // The other way keeps its own place.
   if (oneAtATime) {
@@ -508,9 +488,7 @@ test('links in the README open the exact two players and share only their public
   await expect(page).toHaveURL(website + '#top')
 })
 
-test('the hosting comparison opens a local rehearsal and every highlight preserves the form', async ({
-  page,
-}) => {
+test('the hosting comparison leads straight to setup on a narrow phone', async ({ page }) => {
   const requests = await staticSite(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 320, height: 660 })
@@ -521,34 +499,36 @@ test('the hosting comparison opens a local rehearsal and every highlight preserv
   await expect(page.locator('.su-compare')).toContainText('Your hosting provider may charge')
   await page.getByRole('link', { name: 'On Cloudflare' }).click()
   await page.getByRole('button', { name: 'Open your new address' }).click()
-  await page.getByRole('link', { name: 'Practise first' }).click()
-  const tour = page.locator('.feature-tour')
-  const form = page.locator('form.door-flow')
-  await expect(form.locator('.setup-pricing')).toHaveCount(0)
-  await form.locator('input').first().fill('Thursday 7pm')
-  for (const [i, title] of [
-    'Fair rotation',
-    'Team draws',
-    'Match chat',
-    'Live stats',
-    'Season cups',
-  ].entries()) {
-    const button = tour.getByRole('button', { name: title, exact: true })
-    await button.click()
-    await expect(button).toHaveAttribute('aria-pressed', 'true')
-    await expect(tour.locator('button[aria-pressed=true]')).toHaveCount(1)
-    await expect(tour.locator('strong')).toHaveText(title)
-    await expect(form.locator('input').first()).toHaveValue('Thursday 7pm')
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
-      'highlight ' + i,
-    ).toBeLessThanOrEqual(1)
+  await expect(page.locator(rehearsal)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'It’s up and running' })).toBeVisible()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(1)
+  expect(requests).toEqual([])
+})
+
+test('old setup bookmarks open the localised guide and leave the main demo intact', async ({ page }) => {
+  const requests = await staticSite(page)
+  await flat(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const lang of siteLanguages) {
+    const base = website + pagePath(lang)
+    await page.goto(base + '#install/practice')
+    await expect(page).toHaveURL(base + '#install')
+    await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang + '(-|$)'))
+    const steps = page.locator('[data-way=github] .su-head')
+    await expect(steps).toHaveCount(4)
+    await steps.last().click()
+    await expect(page.locator(rehearsal)).toHaveCount(0)
+    await page.goto(base + '#demo/admin')
+    await expect(page.locator('.decade-preview')).toBeVisible()
+    await expect(page.locator(rehearsal)).toHaveCount(0)
+    await page.goto(base + '#demo/setup')
+    await expect(page).toHaveURL(base + '#install')
+    await expect(steps.first()).toBeVisible()
+    await page.goBack()
+    await expect(page).toHaveURL(base + '#demo/admin')
   }
-  await form.getByRole('button', { name: 'Preview squad', exact: true }).click()
-  await expect(tour.locator('strong')).toHaveText('Live stats')
-  await page.getByRole('button', { name: 'Try saving the link' }).click()
-  await page.getByRole('button', { name: 'Continue to invites' }).click()
-  await expect(tour.locator('strong')).toHaveText('Season cups')
   expect(requests).toEqual([])
 })
 
