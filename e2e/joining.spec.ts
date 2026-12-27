@@ -1,5 +1,5 @@
 import { sandboxClipboard, clipboard } from './entry'
-import { picture } from './readability'
+import { picture, sheetInset } from './readability'
 import { fork } from 'node:child_process'
 import { once } from 'node:events'
 import { expect, test as shared, type Page, type BrowserContext } from '@playwright/test'
@@ -597,3 +597,60 @@ test('that’s me leads to recovery and Back restores the invitation names', asy
     await host.close()
   }
 })
+
+for(const width of [390,820,1440]){
+  test('invitation actions own their sheet inset at '+width,async({ page })=>{
+    await page.setViewportSize({width,height:width===820?1180:width===390?844:900})
+    await page.addInitScript(()=>Object.defineProperty(navigator,'share',{value:undefined}))
+    await page.emulateMedia({reducedMotion:'reduce'})
+    const {group}=await invite(page.context())
+    await page.goto('/#s/'+group+'/invite')
+    const sheet=page.locator('dialog.night-sheet[open]')
+    await page.getByRole('button',{name:/Swap it for a new link/}).first().click()
+    await sheetInset(page,'replace')
+    await expect(sheet.getByRole('button',{name:'Keep this one'})).toBeFocused()
+    await sheet.getByRole('button',{name:'Stop the old link'}).click()
+    await expect(sheet).toHaveCount(0)
+    await page.getByRole('button',{name:'Send the invite',exact:true}).click()
+    await sheetInset(page,'send')
+    await page.keyboard.press('Escape')
+    await expect(sheet).toHaveCount(0)
+    await page.getByRole('button',{name:/Cancel the invite/}).click()
+    await sheetInset(page,'cancel')
+    await sheet.getByRole('button',{name:'Keep the invite'}).click()
+    await expect(sheet).toHaveCount(0)
+  })
+}
+for(const width of [320,390]){
+  test('the next admission stays tappable through the confirmation at '+width,async({page,browser})=>{
+    await page.setViewportSize({width,height:width===320?640:844})
+    const first=await browser.newContext(),second=await browser.newContext()
+    try{
+      const {group,token}=await invite(page.context())
+      for(const [ctx,name] of [[first,'Finn'],[second,'Indi']] as const)
+        await send(ctx,{op:'join',group,token,name})
+      await page.goto('/#s/'+group+'/requests')
+      const waiting=page.getByTestId('join-request')
+      await expect(waiting).toHaveCount(2)
+      await page.getByRole('button',{name:'Let Finn in'}).click()
+      await expect(waiting).toHaveCount(1)
+      const next=page.getByRole('button',{name:'Let Indi in',exact:true})
+      const toast=page.locator('.one-message .toast')
+      await expect(toast).toContainText('Finn is in')
+      await next.scrollIntoViewIfNeeded()
+      await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+      await picture(page,'next-admission-'+width)
+      const hit=await next.evaluate(node=>{
+        const box=node.getBoundingClientRect(),popup=document.querySelector('.one-message .toast')!.getBoundingClientRect()
+        const blocked=[.15,.5,.85].some(f=>!node.contains(document.elementFromPoint(box.left+box.width*f,box.top+box.height/2)))
+        return {blocked,overlap:Math.max(0,Math.min(popup.bottom,box.bottom)-Math.max(popup.top,box.top))}
+      })
+      console.log('Admission',width,hit)
+      expect.soft(hit).toEqual({blocked:false,overlap:0})
+      await expect(toast).toBeVisible()
+      await next.click({timeout:1200})
+      await expect(waiting).toHaveCount(0)
+      await expect(toast).toContainText('Indi is in')
+    }finally{await first.close();await second.close()}
+  })
+}
