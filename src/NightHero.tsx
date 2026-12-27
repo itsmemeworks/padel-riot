@@ -1,5 +1,6 @@
 import { CalendarSearch, Check, ChevronRight, Plus, Shuffle } from 'lucide-react'
 import { useClub } from './context'
+import { finalWords } from './final-words'
 import {
   active,
   available,
@@ -188,14 +189,15 @@ export function CourtScene({
   )
 }
 
-export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
-  const { g, now } = useClub()
+export function MatchHook({ m, home = false, wide=false }: { m: Game; home?: boolean; wide?:boolean }) {
+  const { g, me, now } = useClub()
   const { headline, bench, check, opposition, part, reserve, playing, final, change } = useNight(m)
+  const settled = !home && final ? finalWords(m,g,me) : undefined
   const slots = final?.slots ?? m.slots
   const venue = [m.venue, courtLabel(g, m)].filter(Boolean).join(', ')
   const deadline = localTime(due(m), m.timeZone)
   const description =
-    check && m.review && !m.review.change ? (
+    settled ? settled.by : (!home || check) && m.review && !m.review.change ? (
       <>
         {phrase('{0} added the score.', <PlayerLink id={m.review.by} />)}{' '}
         {tr('It counts once all four agree, or at {0}.', deadline.time + ' · ' + pretty(deadline.day))}
@@ -222,7 +224,7 @@ export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
   return (
     <div className="night-hook">
       <h1 className={home ? 'night-shout' : 'night-title'}>
-        {!home && !change && part && !m.score
+        {settled && wide ? settled.title : !home && m.score && !final && !check && !m.review?.change ? tr('Score posted') : !home && !change && part && !m.score
           ? tr(
               'You and {0}. {1} and {2}.',
               name(g, part),
@@ -237,7 +239,7 @@ export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
         {reserve && reserve.detail !== headline && <strong>{reserve.detail} </strong>}
         {description}
       </div>
-      {!home && m.score && (
+      {!home && m.score && !(settled && wide) && (
         <div className="night-lead">
           <PlayerNames ids={slots.slice(0, 2)} /> · <PlayerNames ids={slots.slice(2)} />
         </div>

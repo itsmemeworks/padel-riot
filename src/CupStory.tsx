@@ -344,7 +344,17 @@ export function awardWords(a: Honour, desk: SeasonDesk) {
       return [
         tr('The wooden spoon'),
         tr('Turned up for every one of them. That’s the hard part.'),
-        tr(a.value === 1 ? full===1 ? '{0} point, {1} match' : '{0} point, {1} matches' : full===1 ? '{0} points, {1} match' : '{0} points, {1} matches', a.value, full),
+        tr(
+          a.value === 1
+            ? full === 1
+              ? '{0} point, {1} match'
+              : '{0} point, {1} matches'
+            : full === 1
+              ? '{0} points, {1} match'
+              : '{0} points, {1} matches',
+          a.value,
+          full,
+        ),
       ]
   }
 }

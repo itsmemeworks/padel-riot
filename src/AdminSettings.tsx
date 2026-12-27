@@ -9,6 +9,7 @@ import { cloud } from './edition'
 import { SettingLine, SettingsBlock, SettingsFoot, SettingTitle } from './SettingList'
 import { TownPicker, townName, townNote } from './CourtTowns'
 import { useSaveSettings } from './useSaveSettings'
+import { useDraftExit } from './useDraftExit'
 import { Toggle } from './ui'
 import { Retention } from './Hosting'
 
@@ -17,6 +18,14 @@ export function ClubBasics({ clock }: { clock: boolean }) {
   const save = useSaveSettings()
   const [name, title] = useState(g.name)
   const [draft, update] = useState(g.settings)
+  const values = JSON.stringify([name,draft])
+  const [saved, remember] = useState(values)
+  useDraftExit(saved !== values, {
+    title: tr('Your changes to the squad settings will be lost.'),
+    leave: tr('Leave without saving?'),
+    stay: tr('Keep editing'),
+    retains: (path) => ['admin/setup','admin/zone','organiser/setup','organiser/zone'].includes(path),
+  })
   const [blocked, stale] = useState(false)
   const [checking, review] = useState(false)
   const count = active(g).length,
@@ -62,7 +71,9 @@ export function ClubBasics({ clock }: { clock: boolean }) {
         if (!ready || busy || checking || status === 'offline') return
         review(true)
         try {
-          stale(!(await save(name.trim(), valid.data, tr('Saved for everyone'))))
+          const ok = await save(name.trim(), valid.data, tr('Saved for everyone'))
+          if (ok) remember(values)
+          stale(!ok)
         } finally {
           review(false)
         }

@@ -137,11 +137,11 @@ export function HostUpdate() {
   }, [])
   // A score can change without any native input event. Keep the offer
   // read-only in editors even when a hardware keyboard or a stepper is used.
-  const score = /^(score|correct|dispute)(\/|$)/.test(path)
+  const score = /^(?:match\/[^/]+\/)?(score|correct|dispute|ruling)(\/|$)/.test(path)
   const reading =
     !path ||
     /^(matches|match|chat|stats|squad|player|achievements|wrapped|inbox|cup|alerts)(\/|$)/.test(path)
-  const wait = editing || !reading || busy
+  const wait = score || editing || !reading || busy
   if (status !== 'live' || !next || later === next) return null
   function laterOn() {
     dismiss(next)

@@ -320,12 +320,23 @@ export function Dossier({
       </section>
       <div className="q-twins">
         {[true, false].map((paired) => {
-          const {highlight: other,minimum} = connections(selectedGames ?? games, members, line.id, paired)
+          const { highlight: other, minimum } = connections(
+            selectedGames ?? games,
+            members,
+            line.id,
+            paired,
+          )
           return (
             other && (
               <section className="night-panel" key={other.other + String(paired)}>
                 <small>
-                  {other.total < minimum ? tr('Early days') : paired ? tr('Best with') : other.wins < other.losses ? tr('Hates seeing') : tr('Other side')}
+                  {other.total < minimum
+                    ? tr('Early days')
+                    : paired
+                      ? tr('Best with')
+                      : other.wins < other.losses
+                        ? tr('Hates seeing')
+                        : tr('Other side')}
                 </small>
                 <PlayerLink id={other.other} size={35} />
                 <span className="q-note">{quantity('{0} wins from {1}', other.wins, other.total)}</span>

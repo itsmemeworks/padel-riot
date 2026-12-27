@@ -431,12 +431,12 @@ export function ReactionList({
   )
 }
 
-export function ReactionBar({ m }: { m: Game }) {
+export function ReactionBar({ m, compact=false }: { m: Game; compact?:boolean }) {
   const [choice, open] = useState<Choice>()
   const empty = !Object.keys(m.reactions).length
   const label = (empty ? tr('React') + ' · ' : '') + tr('Match reactions')
   return (
-    <section className="night-panel reaction-strip" aria-label={label}>
+    <section className="night-panel reaction-strip" data-compact={compact || undefined} aria-label={label}>
       <div className="button-row reacts">
         <ReactionList votes={m.reactions} open={open} />
         <button
@@ -448,7 +448,7 @@ export function ReactionBar({ m }: { m: Game }) {
           onClick={() => open({ view: 'actions' })}
         >
           <SmilePlus size={20} />
-          {empty && tr('React')}
+          {empty && !compact && tr('React')}
         </button>
       </div>
       {choice && <Reactions m={m} initial={choice} close={() => open(undefined)} />}

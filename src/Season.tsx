@@ -435,7 +435,13 @@ export function PlayerBreakdown({ games, who, period }: { games: Game[]; who: ID
               (row, i) =>
                 row && (
                   <div key={i}>
-                    <small>{row.total < (i ? rivals.minimum : partners.minimum) ? tr('Early days') : i && row.wins >= row.losses ? tr('Other side') : tr(i ? 'Toughest opponent' : 'Best partner')}</small>
+                    <small>
+                      {row.total < (i ? rivals.minimum : partners.minimum)
+                        ? tr('Early days')
+                        : i && row.wins >= row.losses
+                          ? tr('Other side')
+                          : tr(i ? 'Toughest opponent' : 'Best partner')}
+                    </small>
                     <PlayerLink id={row.other} size={32} />
                     <b>
                       {row.rate}% · {quantity('{0} matches', row.total)}

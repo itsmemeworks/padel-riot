@@ -7,13 +7,14 @@ import { avatarTint } from './design'
 import { active, name, player, pretty, startLabel, upcoming, available } from './display'
 import { tr, locale } from './language'
 import { readSlate, writeSlate } from './pencil'
+import { ReplyStep } from './AfterReply'
 import { RSVP } from './Home'
 import { IntroPhoto } from './Photo'
 import './arrival.css'
 
 // Joining has already succeeded. This is a one-time introduction on this device,
 // never another request or an automatic RSVP, even after an interrupted landing.
-export function Arrival() {
+export function Arrival({onPrompt}: {onPrompt: () => void}) {
   const { g, me, now, board, go, quiet, sound, voices } = useClub()
   const reduce = useReducedMotion()
   const [step, set] = useState(() => (readSlate(board).landed || reduce || quiet ? 3 : 0))
@@ -79,6 +80,7 @@ export function Arrival() {
       kind="gate-arrival"
       backdrop={avatarTint(self?.colour)}
     >
+      <ReplyStep onPrompt={onPrompt}>
       <section className="door-flow" data-stage={stage}>
         <header className="door-story">
           <h1 className="night-shout" tabIndex={-1} ref={title}>
@@ -178,6 +180,7 @@ export function Arrival() {
           )}
         </aside>
       )}
+      </ReplyStep>
     </Door>
   )
 }

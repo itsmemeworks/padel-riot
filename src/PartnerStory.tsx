@@ -307,7 +307,9 @@ function pairProof(a: string, b: string, r: Line): Answer | undefined {
         kind: 'pair',
         title: (who) => pairing(who(a), who(b), r),
         words: (who) =>
-          pairing(who(a), who(b), r) + ' ' + quantity('{0} wins from {1} on the same side.', r.wins, r.total),
+          pairing(who(a), who(b), r) +
+          ' ' +
+          quantity('{0} wins from {1} on the same side.', r.wins, r.total),
         group: [a, b],
         focus: { type: 'pair', scores: [r.wins, r.losses] },
         fact: quantity('{0} wins from {1} on the same side.', r.wins, r.total),
@@ -410,7 +412,9 @@ export function BestPairs() {
             <div className="pair-readout q-col" aria-live="polite">
               <h2 className="night-ticket">{pairing(name(g, a), name(g, b), r)}</h2>
               {r.total > 0 && (
-                <p className="q-note">{quantity('{0} wins from {1} on the same side.', r.wins, r.total)}</p>
+                <p className="q-note">
+                  {quantity('{0} wins from {1} on the same side.', r.wins, r.total)}
+                </p>
               )}
               <Details key={a + '/' + b} a={a} b={b} />
             </div>

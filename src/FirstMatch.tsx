@@ -622,7 +622,9 @@ export function FirstResult({ m, exit }: { m: Game; exit: () => void }) {
               <div className="night-panel">
                 <div className="first-between">
                   <b>{tr('The league')}</b>
-                  <small>{games.length === 1 ? tr('1 match') : quantity('{0} matches', games.length)}</small>
+                  <small>
+                    {games.length === 1 ? tr('1 match') : quantity('{0} matches', games.length)}
+                  </small>
                 </div>
                 <div>
                   {rows.map((s) => (
