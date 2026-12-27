@@ -4,7 +4,7 @@ import { Avatar, useReducedMotion } from './ui'
 import { Door, DoorTop } from './Door'
 import { NightCourt } from './NightCourt'
 import { avatarTint } from './design'
-import { active, name, player, pretty, startLabel, upcoming, available } from './display'
+import { courtName, active, name, player, pretty, startLabel, upcoming, available } from './display'
 import { tr, locale } from './language'
 import { readSlate, writeSlate } from './pencil'
 import { ReplyStep } from './AfterReply'
@@ -87,7 +87,7 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
       ? tr('Welcome to {0}. You’re player number {1}.', g.name, group.length)
       : tr('Welcome to {0}. Nothing’s booked yet, so have a look round.', g.name)
   const count = next && available(g, next).length
-  const place=next && [next.venue,next.court].filter(Boolean).join(', ')
+  const place=next && [next.venue,courtName(next.court)].filter(Boolean).join(', ')
   const day =
     next &&
     new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' }).format(

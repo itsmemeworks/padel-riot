@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { tr, problemText } from './language'
-import { active, history, name, player, scoreLine, ukZone, zone, type Booking } from './display'
+import { courtName, active, history, name, player, scoreLine, ukZone, zone, type Booking } from './display'
 import {
   columns,
   exampleColumns,
@@ -169,7 +169,7 @@ function ReviewRow({
           {entry && (
             <small className="past-exact">
               {entry.booking.day} · {entry.booking.time} ·{' '}
-              {[entry.booking.venue, entry.booking.court].filter(Boolean).join(' · ')}
+              {[entry.booking.venue, courtName(entry.booking.court)].filter(Boolean).join(' · ')}
             </small>
           )}
           {repeated && <b className="past-tag">{tr('Repeat, skipped')}</b>}

@@ -2,7 +2,7 @@ import { PlayerLink, PlayerNames } from './PlayerLink'
 import { locale, tr, phrase } from './language'
 import { Fragment, useEffect, useState } from 'react'
 import { Play, ShieldCheck, Download, ArrowLeft } from 'lucide-react'
-import { name, city, utcLabel, type Game, type RecordOfDraw, zone } from './display.js'
+import { courtName, name, city, utcLabel, type Game, type RecordOfDraw, zone } from './display.js'
 import { pairs, verifyRecords } from '../shared/rotation.js'
 import { useWidth } from './useWidth'
 import './ledger.css'
@@ -165,7 +165,7 @@ function RecordPanel({ m, r }: { m: Game; r: RecordOfDraw }) {
               {four.map((id) => (
                 <div className="pick-run" key={id}>
                   <PlayerLink id={id} size={40} />
-                  <b>{two ? m.court : tr('Playing')}</b>
+                  <b>{two ? courtName(m.court) : tr('Playing')}</b>
                 </div>
               ))}
               {r.companion?.four.map((id) => (

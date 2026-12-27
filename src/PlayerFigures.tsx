@@ -5,7 +5,7 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useClub } from './context'
 import { tr, locale } from './language'
 import { Avatar, Tabs } from './ui'
-import { player, name, pretty, upcoming, type Game, type Player } from './display'
+import { courtName, player, name, pretty, upcoming, type Game, type Player } from './display'
 import { side } from '../shared/rotation'
 import { type Stats, record, rankFrames, outcome } from '../shared/stats'
 import { connections, scoreSplits } from '../shared/season'
@@ -447,7 +447,7 @@ export function NextMatch({ r }: { r: Stats }) {
                         ? tr('Reserve {0}', m.waiting.indexOf(r.id) + 1)
                         : tr('Available')}
             </b>
-            <small>{[m.venue, m.court].filter(Boolean).join(' · ')}</small>
+            <small>{[m.venue, courtName(m.court)].filter(Boolean).join(' · ')}</small>
           </button>
         )
       })}

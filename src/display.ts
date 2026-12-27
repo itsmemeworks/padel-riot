@@ -39,12 +39,14 @@ export const name = (g: Group, id: ID) =>
   (id ? tr('Former player') : tr('Open spot'))
 export const names = (g: Group, list: ID[], separator = ' & ') =>
   list.map((p) => name(g, p)).join(separator)
-export const courtLabel = (g: Group, m: Game) =>
-  m.secondCourt
-    ? m.court + ' + ' + m.secondCourt
-    : g.id === 'sample' && /^Court [1-4]$/.test(m.court)
-      ? tr('Court {0}', m.court.slice(-1))
-      : m.court
+// Court numbers are stored without a language so they still match imports.
+// Name the court at display time and keep named courts exactly as supplied.
+export function courtName(value = '') {
+  const number = value.trim().match(/^(?:Court\s+)?(\d+[a-z]?)$/i)?.[1]
+  return number ? tr('Court {0}', number) : value
+}
+export const courtLabel = (_g: Group, m: Game) =>
+  [m.court,m.secondCourt].filter(Boolean).map(value=>courtName(value)).join(' + ')
 
 export function noticeText(n: Notice, field: 'title' | 'body') {
   const message = n.copy?.[field]

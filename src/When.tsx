@@ -6,6 +6,7 @@ import { MonthPicker, civil, dayTitle } from './TimePaint'
 import { CourtField, YourTime } from './TimeZone'
 import { tr } from './language'
 import {
+  courtName,
   localTime,
   possibleStarts,
   shift,
@@ -129,7 +130,7 @@ export function WhenPreview({
         <MapPin aria-hidden />
         <span>
           <b>{b.venue || tr('Somewhere else')}</b>
-          <small>{ask ? tr('Nothing booked yet') : b.court || tr('Court to follow')}</small>
+          <small>{ask ? tr('Nothing booked yet') : courtName(b.court) || tr('Court to follow')}</small>
         </span>
       </div>
       {extra}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { WifiOff, MapPin, RefreshCw, Users, Flag } from 'lucide-react'
 import { useTheme } from './Theme'
 import { locale, tr } from './language'
-import { city, clockLabel, pretty, timeLabel } from './display'
+import { courtName, city, clockLabel, pretty, timeLabel } from './display'
 import { lastSchedule, scheduleKey } from './offline'
 import { NightCourt } from './NightCourt'
 import { useWidth } from './useWidth'
@@ -122,7 +122,7 @@ export function OfflineSchedule({
                   <div>
                     <MapPin aria-hidden />
                     <div>
-                      <h2>{[m.venue, m.court].filter(Boolean).join(', ')}</h2>
+                      <h2>{[m.venue, courtName(m.court)].filter(Boolean).join(', ')}</h2>
                       <span>
                         {pretty(m.day, true)}, {timeLabel(m)}
                         {m.timeZone && m.timeZone !== here() ? ' · ' + city(m.timeZone) : ''}
