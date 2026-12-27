@@ -84,7 +84,7 @@ function Spotlight({
           </b>
           <small>{phrase('{0} played · {1} won', row.total, row.wins)}</small>
         </div>
-        <span className="spot-rank">{row.total ? '#' + rank : '–'}</span>
+        <span className="spot-rank">{rank ? '#' + rank : '–'}</span>
       </div>
       <div className="spot-head">
         <div>
@@ -249,7 +249,15 @@ export function Replay({
   const m = games[games.length - i]
   const selected = standings.find((r) => r.id === follow) ?? standings[0]
   const row = useMemo(() => record(games.slice(-i), selected.id), [games, i, selected.id])
-  const currentLeader = standings[0]
+  const leaders = standings.filter((r) => r.rank === 1)
+  const status =
+    leaders.length === 1
+      ? tr('Match {0} of {1}. {2} leads.', i, games.length, name(g, leaders[0].id))
+      : tr('Match {0} of {1}', i, games.length) +
+        ' · ' +
+        (leaders.length
+          ? tr('{0} share the lead.', leaders.length)
+          : tr('A place means nothing until you’ve played five.'))
   const active = onScreen && !paused
   // Fit a long history into about half a minute. The slider still lets
   // players inspect each individual fixture and its exact standings.
@@ -395,12 +403,7 @@ export function Replay({
               max={games.length}
               value={i}
               onPointerDown={() => jump(i)}
-              aria-valuetext={tr(
-                'Match {0} of {1}. {2} leads.',
-                i,
-                games.length,
-                name(g, currentLeader.id),
-              )}
+              aria-valuetext={status}
               style={{ '--p': ((i - 1) / Math.max(1, games.length - 1)) * 100 + '%' } as CSSProperties}
               onChange={(e) => jump(Number(e.target.value))}
             />
@@ -423,17 +426,15 @@ export function Replay({
               const followProps = {
                 className: 'sprint-follow',
                 'aria-label': tr('Follow') + ' ' + (p.courtName ?? p.name),
-                'aria-description': !r.total
-                  ? tr('before first match')
-                  : tr(
-                      'Rank {0}, {1}',
-                      j + 1,
-                      r.total ? tr('{0}% win rate', winPercent(r)) : tr('no matches'),
-                    ),
+                'aria-description': r.rank
+                  ? tr('Rank {0}, {1}', r.rank, tr('{0}% win rate', winPercent(r)))
+                  : r.total
+                    ? tr('{0} played', r.total)
+                    : tr('before first match'),
               }
               return (
                 <div
-                  className={'sprint-row' + (j === 0 && r.total ? ' ahead' : '')}
+                  className={'sprint-row' + (r.rank === 1 ? ' ahead' : '')}
                   key={p.id}
                   style={{ '--position': j, '--percent': r.rate + '%' } as CSSProperties}
                 >
@@ -459,7 +460,7 @@ export function Replay({
                         {delta > 0 ? <ArrowUp /> : <ArrowDown />}
                         {Math.abs(delta)}
                       </>
-                    ) : j === 0 && r.total ? (
+                    ) : r.rank === 1 ? (
                       <Crown size={16} fill="currentColor" />
                     ) : (
                       '–'
