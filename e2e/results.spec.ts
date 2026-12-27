@@ -1,5 +1,60 @@
 import { test, expect } from '@playwright/test'
 
+test('a late scroll notification cannot page a new search with the same result count', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    // The browser can deliver an already queued intersection after disconnect().
+    const Observer = window.IntersectionObserver
+    let hold = true
+    window.IntersectionObserver = class extends Observer {
+      constructor(onChange: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        super((entries, observer) => {
+          const pending = entries.find(
+            (e) =>
+              e.isIntersecting &&
+              e.target.closest('.past-book') &&
+              e.target.textContent?.trim() === 'Load more',
+          )
+          if (hold && pending) {
+            hold = false
+            pending.target.setAttribute('data-pending-page', '')
+            window.addEventListener('deliver-pending-page', () => onChange(entries, observer), {
+              once: true,
+            })
+          } else onChange(entries, observer)
+        }, options)
+      }
+    }
+  })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#demo/matches/results')
+  const rows = page.locator('.set-row')
+  const search = page.getByRole('searchbox', { name: 'Search results' })
+  const load = page.getByRole('button', { name: 'Load more', exact: true })
+  await expect(rows).toHaveCount(24)
+  await load.scrollIntoViewIfNeeded()
+  await expect(load).toHaveAttribute('data-pending-page', '')
+  await page.keyboard.press('/')
+  await expect(search).toBeFocused()
+  await search.fill('Riverside')
+  await expect(search).toHaveValue('Riverside')
+  await page.evaluate(async () => {
+    window.dispatchEvent(new Event('deliver-pending-page'))
+    await new Promise<void>((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok())))
+  })
+  await expect(rows).toHaveCount(24)
+  await expect(search).toBeInViewport({ ratio: 0.95 })
+  expect(
+    await search.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el
+    }),
+  ).toBe(true)
+  await load.scrollIntoViewIfNeeded()
+  await expect(rows.nth(35)).toBeAttached()
+})
+
 test('search the whole score archive without sending the query, and return from a match with filters intact', async ({
   page,
 }) => {

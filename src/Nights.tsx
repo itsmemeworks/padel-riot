@@ -756,20 +756,27 @@ function Scores({ archive }: { archive: ArchiveSearch }) {
   const selected = rows.find((m) => m.id === focus) || rows[0]
   const next = () => more((total) => Math.min(list.length, total + 24))
   const key = resultAddress(g, f)
-  useEffect(() => {
-    if (!load.current || reading || !('IntersectionObserver' in window)) return
+  useLayoutEffect(() => {
+    const button = load.current
+    if (!button || reading || !('IntersectionObserver' in window)) return
+    // A queued intersection can arrive after disconnect, even when the new
+    // search has exactly as many results and reuses the same button.
+    let listening = true
     const obs = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
-          obs.disconnect()
-          more((i) => i + 24)
-        }
+        if (!listening || !e.isIntersecting || load.current !== button) return
+        listening = false
+        obs.disconnect()
+        more((total) => (total === skip ? Math.min(list.length, skip + 24) : total))
       },
       { rootMargin: '0px 0px 64px' },
     )
-    obs.observe(load.current)
-    return () => obs.disconnect()
-  }, [skip, reading, list.length])
+    obs.observe(button)
+    return () => {
+      listening = false
+      obs.disconnect()
+    }
+  }, [skip, reading, list.length, key, query])
   useEffect(() => {
     if (reading) return
     function jump(e: globalThis.KeyboardEvent) {
@@ -788,7 +795,8 @@ function Scores({ archive }: { archive: ArchiveSearch }) {
         return
       if (e.key === '/') {
         e.preventDefault()
-        input.current?.focus()
+        input.current?.focus({ preventScroll: true })
+        input.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
       }
     }
     document.addEventListener('keydown', jump)
