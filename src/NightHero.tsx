@@ -132,10 +132,12 @@ export function useNight(m: Game) {
 export function CourtScene({
   m,
   tall = false,
+  corner = false,
   scoreView,
 }: {
   m: Game
   tall?: boolean
+  corner?: boolean
   scoreView?: 'corner' | 'side' | 'tall'
 }) {
   const { go } = useClub()
@@ -146,7 +148,7 @@ export function CourtScene({
   if (layout === 'partners') while (team.length < 4) team.unshift(undefined)
   return (
     <NightCourt
-      camera={scoreView ?? (tall ? 'tall' : 'side')}
+      camera={scoreView ?? (tall ? 'tall' : corner ? 'corner' : 'side')}
       layout={layout}
       players={team}
       moment={scoreView ? 'court' : checkLineup ? 'find' : moment}
@@ -154,7 +156,7 @@ export function CourtScene({
       turf={m.score && !tall ? 'pink' : undefined}
       open={() => go('match/' + m.id)}
       paint={m.score ? counts(m.score).sets : undefined}
-      scale={tall ? 1.85 : 1.85}
+      scale={corner ? 1.9 : 1.85}
     />
   )
 }
@@ -213,13 +215,21 @@ export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
     </div>
   )
 }
-export function HomeCard({ m, first = false }: { m?: Game; first?: boolean }) {
+export function HomeCard({
+  m,
+  first = false,
+  corner = false,
+}: {
+  m?: Game
+  first?: boolean
+  corner?: boolean
+}) {
   const { go, games } = useClub()
   if (!m)
     return (
       <>
         <NightCourt
-          camera="side"
+          camera={corner ? 'corner' : 'side'}
           moment="find"
           layout="partners"
           players={[null, null, null, null]}
@@ -240,9 +250,9 @@ export function HomeCard({ m, first = false }: { m?: Game; first?: boolean }) {
         )}
       </>
     )
-  return <NightAction m={m} first={first} />
+  return <NightAction m={m} first={first} corner={corner} />
 }
-function NightAction({ m, first }: { m: Game; first: boolean }) {
+function NightAction({ m, first, corner }: { m: Game; first: boolean; corner: boolean }) {
   const { go, me, g, move, now, busy, status } = useClub()
   const { action, check, canLock, choose, declined, unanswered } = useNight(m)
   const open = () => go('match/' + m.id)
@@ -251,7 +261,7 @@ function NightAction({ m, first }: { m: Game; first: boolean }) {
   const vote = round(m)
   return (
     <>
-      <CourtScene m={m} />
+      <CourtScene m={m} corner={corner} />
       {check && !m.review?.change ? (
         <div className="night-choices">
           <button

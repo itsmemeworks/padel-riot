@@ -188,7 +188,6 @@ function HomeForm({ rows, mine }: { rows: Stats[]; mine: Stats }) {
     .filter((a) => a.vs.total)
     .sort((a, b) => b.vs.total - a.vs.total)
   const start = rivals.length > 3 ? Math.floor(now / 86400000) % rivals.length : 0
-  const target = nextTarget(targets(g, me, now), player(g, me)?.pin)
   return (
     <>
       {!!rivals.length && (
@@ -246,41 +245,66 @@ function HomeForm({ rows, mine }: { rows: Stats[]; mine: Stats }) {
           </button>
         )}
       </div>
-      {target && (
-        <button
-          className="night-panel flush home-target"
-          data-key={target.key}
-          onClick={() => go('achievements/' + me + '/' + target.art)}
-        >
-          <span className="night-row">
-            <Medal goal={target} holders={0} size={48} />
-            <span className="grow">
-              <b>{tr(target.title)}</b>
-              {player(g, me)?.pin === target.key && <small>{tr('Pinned')}</small>}
-              <small>{tr(target.desc, target.target)}</small>
-            </span>
-            <span className="night-number">
-              {target.count}/{target.target}
-            </span>
-            <ChevronRight />
-          </span>
-        </button>
-      )}
     </>
+  )
+}
+function HomeTarget() {
+  const { me, g, go, now } = useClub()
+  const target = nextTarget(targets(g, me, now), player(g, me)?.pin)
+  return (
+    target && (
+      <button
+        className="night-panel flush home-target"
+        data-key={target.key}
+        onClick={() => go('achievements/' + me + '/' + target.art)}
+      >
+        <span className="night-row">
+          <Medal goal={target} holders={0} size={48} />
+          <span className="grow">
+            <b>{tr(target.title)}</b>
+            {player(g, me)?.pin === target.key && <small>{tr('Pinned')}</small>}
+            <small>{tr(target.desc, target.target)}</small>
+          </span>
+          <span className="night-number">
+            {target.count}/{target.target}
+          </span>
+          <ChevronRight />
+        </span>
+      </button>
+    )
   )
 }
 
 export function NightHome() {
   const { g, me, now, games, go, admin } = useClub()
-  const wide = useWidth(1180)
+  const roomy = useWidth(600)
+  const wide = useWidth(1100)
+  const rail = useWidth(1180)
   const m = homeGame(g, me, now)
-  const room = m && wide && g.settings.chat
+  const room = m && rail && g.settings.chat
   if (!games.some((s) => s.slots.includes(me))) return <FirstHome />
   const records = leaderboard(active(g), games)
   const mine = records.find((r) => r.id === me)
   const ready = !!mine?.total
   const rows = records.filter((r) => r.total >= 5)
   const c = currentCup(g, now)
+  const numbers = ready && <HomeForm rows={rows} mine={mine} />
+  const tools = (
+    <>
+      <div className="night-choices">
+        <button className="btn primary" onClick={() => go('book')}>
+          <Plus />
+          {tr('Add match')}
+        </button>
+        <button className="btn soft" onClick={() => go('find')}>
+          {tr('Find a night')}
+        </button>
+      </div>
+      <button className="plain" onClick={() => go('ask')}>
+        {tr('Ask who’s free')}
+      </button>
+    </>
+  )
   return (
     <div className={'home-stage' + (room ? ' with-room' : '')}>
       <div className="night-home">
@@ -294,10 +318,22 @@ export function NightHome() {
         )}
         <div className="home-lanes">
           <div className="home-lane home-game">
-            <HomeCard m={m} />
+            <HomeCard m={m} corner={roomy} />
+          </div>
+          {!wide && <YourTurn hero={m} />}
+          <div className="home-lane home-record">
+            {!wide && numbers}
+            {ready && !!rows.length && <HomeLeague rows={rows} />}
+            {wide && tools}
           </div>
           <div className="home-lane home-turn">
-            <YourTurn hero={m} />
+            {wide && <YourTurn hero={m} />}
+            {wide && numbers}
+            {ready && <HomeTarget />}
+            <div className="night-panel flush turn-link-panel">
+              <RotationLink m={m} />
+            </div>
+            {ready && <NightRecap />}
             {m && !room && (
               <button className="night-panel flush" onClick={() => go('chat/' + m.id)}>
                 <span className="night-row">
@@ -313,10 +349,6 @@ export function NightHome() {
                 {tr('Invite players')}
               </button>
             )}
-            <div className="night-panel flush turn-link-panel">
-              <RotationLink m={m} />
-            </div>
-            {ready && <HomeForm rows={rows} mine={mine} />}
             <button className="night-panel flush" onClick={() => go('cups')}>
               <span className="night-row">
                 <span className="grow">
@@ -334,23 +366,8 @@ export function NightHome() {
                 <ChevronRight />
               </span>
             </button>
+            {!wide && tools}
             <Greeting />
-          </div>
-          <div className="home-lane home-record">
-            {ready && !!rows.length && <HomeLeague rows={rows} />}
-            {ready && <NightRecap />}
-            <div className="night-choices">
-              <button className="btn primary" onClick={() => go('book')}>
-                <Plus />
-                {tr('Add match')}
-              </button>
-              <button className="btn soft" onClick={() => go('find')}>
-                {tr('Find a night')}
-              </button>
-            </div>
-            <button className="plain" onClick={() => go('ask')}>
-              {tr('Ask who’s free')}
-            </button>
           </div>
         </div>
       </div>

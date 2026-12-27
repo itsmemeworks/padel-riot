@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test'
+
+test('Home keeps the court full width on a portrait tablet and changes camera on resize', async ({
+  page,
+}) => {
+  await page.goto('/#demo/home')
+  const plate = page.locator('.home-game .court-plate')
+  await expect(plate).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  for (const [width, height] of [
+    [820, 1090],
+    [1440, 900],
+    [390, 844],
+    [820, 1090],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const small = width === 390
+    const wide = width === 1440
+    await expect(page.locator('.night-home .night-shout')).toHaveCSS(
+      'font-size',
+      small ? '52px' : wide ? '84px' : '88px',
+    )
+    const w = await plate.evaluate((img) => img.getBoundingClientRect().width)
+    if (wide) {
+      expect(w).toBeLessThan(width / 2)
+      await expect(page.locator('.home-stage .chat-room')).toBeVisible()
+    } else {
+      expect(w).toBeGreaterThan(width * 0.87)
+      await expect(page.locator('.home-stage .chat-room')).toHaveCount(0)
+    }
+    await expect(plate).toHaveAttribute('src', small ? /\/side-/ : /\/corner-/)
+    await expect(page.locator('.home-rivals')).toHaveCount(1)
+    await expect(page.locator('.home-league')).toHaveCount(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    if (!small && !wide) {
+      const reply = page.locator('.home-game button.btn').first()
+      await expect(reply).toBeVisible()
+      expect((await reply.boundingBox())!.width).toBeLessThanOrEqual(520)
+      const row = page.locator('.turns')
+      await expect(row).toBeVisible()
+      expect((await row.boundingBox())!.width).toBeGreaterThan(width * 0.87)
+      expect((await row.boundingBox())!.y).toBeGreaterThan((await reply.boundingBox())!.y)
+    }
+  }
+})
