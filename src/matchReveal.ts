@@ -1,4 +1,4 @@
-import { hasFour, type DrawPreview, type RecordOfDraw, type Game } from '../shared/model'
+import { drawPreview, hasFour, type DrawPreview, type RecordOfDraw, type Game } from '../shared/model'
 
 // A two-court draw produces two signed records but shows all eight players
 // together. Remember that one reveal from either address. Keep looking for the
@@ -32,23 +32,14 @@ export function markWatched(r: RecordOfDraw, id: string) {
 export function unopened(m: Game, id: string, now: number) {
   if (m.cancelled || m.score || m.starts <= now || !hasFour(m)) return false
   if (m.records.length) return !!sealedDraw(m, id, now)
-  if (m.drawPreview !== undefined) return !!m.drawPreview && !hasWatched(m.drawPreview,id)
+  if (m.drawPreview !== undefined) return !!m.drawPreview && !hasWatched(m.drawPreview, id)
   // Older summaries omit the draw ID. Leave the names on the match page
   // where the full record distinguishes a manual pick from a fresh draw.
   return m.paired || m.rested.length > 0 || m.waiting.length > 0
 }
 
 export function sealedDraw(m: Game, id: string, now: number) {
+  if (m.cancelled || m.score || m.starts <= now) return
   const last = m.records.at(-1)
-  if (
-    !last ||
-    (m.paired
-      ? !['shuffle', 'closer', 'mix'].includes(last.kind)
-      : !last.queue.length || !['rotation', 'lottery'].includes(last.kind)) ||
-    m.score ||
-    m.starts <= now ||
-    m.cancelled
-  )
-    return
-  if (last.four.every((v, i) => m.slots[i] === v) && !hasWatched(last, id)) return last
+  if (last && drawPreview(m, last) && !hasWatched(last, id)) return last
 }
