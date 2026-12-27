@@ -19,7 +19,7 @@
 .book-end {
   max-width: 1600px;
   margin: auto;
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--match-notices, 0px));
   display: flex;
   flex-direction: column;
   padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0

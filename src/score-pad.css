@@ -37,7 +37,7 @@
   width: 100%;
   max-width: 1660px;
   min-height: 100svh;
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--match-notices, 0px));
   margin-inline: auto;
   display: flex;
   flex-direction: column;
@@ -350,6 +350,14 @@
   --pad-height: 60px;
   --pair-height: 94px;
   --pad-title: min(2.36rem, 50px);
+}
+@media (max-width: 599px) and (max-height: 900px) {
+  .main-body:has(> .signal-strip) .set-live {
+    --pgap: 8px;
+    --pad-height: 55px;
+    --pair-height: 80px;
+    --pad-title: min(2.125rem, 45px);
+  }
 }
 @media (max-height: 735px) {
   .set-live,
