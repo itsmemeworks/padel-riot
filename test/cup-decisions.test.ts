@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { parseScore } from '../shared/csv.js'
-import { type Game, HOUR, confirmed } from '../shared/model.js'
+import { type Game, HOUR, confirmed, name } from '../shared/model.js'
 import { change, round } from '../shared/play.js'
 import { currentCup, cupGames } from '../shared/rotation.js'
-import { cupRows, selectPeriod, outcome } from '../shared/stats.js'
+import { cupRows, selectPeriod, outcome, podium } from '../shared/stats.js'
 import { make } from './host.js'
+import * as finish from '../shared/finish.js'
+import { view } from '../server/mobile-view.js'
 
 async function season(h: ReturnType<typeof make>) {
   const { admin, members, group } = await h.squad(4)
@@ -184,6 +186,202 @@ test('the organiser may settle only an open friendly dispute and keeps both prop
     const cup = await play()
     await members[2].act({ type: 'suggest', game: cup.id, score: settle.score, round: round(cup) })
     await admin.act({ ...vote, game: cup.id, round: round(await find(cup.id)) }, 400)
+  } finally {
+    h.db.close()
+  }
+})
+
+test('the fourth agreement puts the Cup in every inbox once, including the final voter', async () => {
+  const h = make()
+  try {
+    const { read, admin, members, play, agree, cup } = await season(h)
+    for (let i = 0; i < 3; i++) await agree(await play())
+    const m = await play()
+    const announcements = async () => (await read()).group.notices.filter((n) => n.cup === cup)
+    assert.deepEqual(await announcements(), [])
+    await agree(m)
+    const ended = await read()
+    const c = ended.group.cups[0]
+    const winners = podium(cupRows(ended.group, c, ended.now)).map((p) => p.id)
+    for (const member of members) {
+      const b = (await member.get()).board!
+      const notices = b.group.notices.filter((n) => n.cup === cup)
+      assert.equal(notices.length, 1)
+      assert.equal(notices[0].game, undefined)
+      assert.ok(notices[0].body.includes(c.title))
+      for (const id of winners) assert.ok(notices[0].body.includes(name(b.group, id)))
+      assert.equal(notices[0].read.includes(b.me), false)
+      const mobile = view(b, 0, 24, false, true)
+      assert.equal(mobile.finish?.championCup, cup)
+      assert.equal(mobile.notices.filter((n) => n.cup === cup).length, 1)
+      assert.deepEqual(mobile.champion, { cup, title: c.title, game: m.id, at: ended.now, winners })
+    }
+    const [one] = await announcements()
+    await admin.act({ type: 'read' })
+    assert.deepEqual((await announcements())[0].read, [ended.me])
+    assert.equal((await announcements())[0].id, one.id)
+    const edited = await read()
+    await admin.act(ruling(edited.group.games.find((g) => g.id === m.id)!, '2-6 3-6'))
+    const after = await read()
+    assert.equal((await announcements()).length, 1)
+    assert.equal((await announcements())[0].id, one.id)
+    assert.equal(finish.homeChampion(after.group, after.now)?.at, ended.now)
+    assert.equal(finish.homeChampion(after.group, ended.now + 7 * 24 * HOUR), undefined)
+    await admin.act({
+      type: 'book',
+      booking: {
+        day: '2026-11-09',
+        time: '12:30',
+        minutes: 90,
+        venue: 'Harbour',
+        court: 'Three',
+        link: '',
+      },
+    })
+    const booked = await read()
+    assert.equal(finish.homeChampion(booked.group, booked.now), undefined)
+    assert.equal((await announcements()).length, 1)
+  } finally {
+    h.db.close()
+  }
+})
+
+test('a timed Cup finish arrives on the deadline with no write and respects read receipts', async () => {
+  const h = make()
+  try {
+    const { admin, members, read, play, agree, cup } = await season(h)
+    for (let i = 0; i < 3; i++) await agree(await play())
+    const last = await play()
+    h.advance(12 * HOUR - 1)
+    await admin.act({ type: 'read' })
+    const before = await read()
+    assert.equal(
+      before.group.notices.some((n) => n.cup === cup),
+      false,
+    )
+    assert.equal(before.group.cups[0].finale, undefined)
+    h.advance(1)
+    const after = await read()
+    const notices = after.group.notices.filter((n) => n.cup === cup)
+    assert.equal(notices.length, 1)
+    assert.equal(notices[0].read.length, 0)
+    assert.equal(finish.homeChampion(after.group, after.now)?.game, last.id)
+    assert.equal((await read()).group.notices.find((n) => n.cup === cup)?.id, notices[0].id)
+    await members[3].act({ type: 'read' })
+    const next = (await members[3].get()).board!
+    assert.ok(next.group.notices.find((n) => n.cup === cup)?.read.includes(next.me))
+    assert.ok(!(await read()).group.notices.find((n) => n.cup === cup)?.read.includes(after.me))
+    await admin.act(ruling(last, null))
+    const voided = await read()
+    assert.equal(!!finish.homeChampion(voided.group, voided.now), false)
+    assert.equal(
+      voided.group.notices.some((n) => n.cup === cup),
+      false,
+    )
+  } finally {
+    h.db.close()
+  }
+})
+
+test('an unresolved Cup never previews a champion and an organiser ruling can decide it', async () => {
+  const h = make()
+  try {
+    const { admin, members, read, play, agree, find, cup } = await season(h)
+    for (let i = 0; i < 3; i++) await agree(await play())
+    const last = await play()
+    await members[2].act({
+      type: 'suggest',
+      game: last.id,
+      round: round(last),
+      score: parseScore('1-6 1-6'),
+    })
+    h.advance(3 * 24 * HOUR)
+    const paused = await read()
+    assert.equal(
+      paused.group.notices.some((n) => n.cup === cup),
+      false,
+    )
+    assert.equal(paused.group.cups[0].finale, undefined)
+    await admin.act(ruling(await find(last.id), '1-6 1-6'))
+    const after = await read()
+    assert.equal(after.group.notices.filter((n) => n.cup === cup).length, 1)
+    assert.equal(finish.homeChampion(after.group, after.now)?.game, last.id)
+  } finally {
+    h.db.close()
+  }
+})
+
+test('the last unresolved fixture decides the Cup even if two others were played later', async () => {
+  const h = make()
+  try {
+    const { admin, members, read, find, play, agree, cup } = await season(h)
+    await agree(await play())
+    const held = await play()
+    await members[2].act({
+      type: 'suggest',
+      game: held.id,
+      score: parseScore('4-6 4-6'),
+      round: round(held),
+    })
+    await agree(await play())
+    await agree(await play())
+    h.advance(13 * HOUR)
+    const before = await read()
+    assert.equal(finish.homeChampion(before.group, before.now), undefined)
+    const resolved = await admin.act(ruling(await find(held.id), '4-6 4-6'))
+    const b = resolved.board!
+    assert.equal(finish.homeChampion(b.group, b.now)?.game, held.id)
+    assert.equal(view(b, 0, 24, false, true).finish?.championCup, cup)
+    await admin.act({ type: 'cup', format: 'full', title: 'Second season' })
+    const next = await read()
+    assert.equal(finish.homeChampion(next.group, next.now)?.cup, cup)
+    await admin.act(ruling(await find(held.id), '6-4 6-4'))
+    const corrected = await read()
+    const expected = podium(cupRows(corrected.group, corrected.group.cups[1], corrected.now)).map(
+      (r) => r.id,
+    )
+    assert.deepEqual(finish.homeChampion(corrected.group, corrected.now)?.winners, expected)
+    assert.equal(corrected.group.notices.filter((n) => n.cup === cup).length, 1)
+    await admin.act({
+      type: 'book',
+      booking: {
+        day: '2026-11-11',
+        time: '12:30',
+        minutes: 90,
+        venue: 'Harbour',
+        court: 'Three',
+        link: '',
+      },
+    })
+    const after = await read()
+    assert.equal(finish.homeChampion(after.group, after.now), undefined)
+  } finally {
+    h.db.close()
+  }
+})
+
+test('joint winners share one notice with a new member who did not play', async () => {
+  const h = make()
+  try {
+    const { admin, read, play, cup, group } = await season(h)
+    const audience = h.client()
+    const token = (await admin.post({ op: 'issue', kind: 'invite' })).token!.value
+    await audience.post({ op: 'join', group, token, name: 'Ari' })
+    const pending = (await read()).pending.at(-1)!
+    await admin.post({ op: 'decide', id: pending.id, accept: true })
+    for (let i = 0; i < 4; i++) {
+      const m = await play()
+      await admin.act(ruling(m, '6-4 4-6'))
+    }
+    const b = (await audience.get(group)).board!
+    const joint = b.group.notices.filter((n) => n.cup === cup)
+    assert.equal(joint.length, 1)
+    assert.equal(joint[0].title, 'Joint champions')
+    assert.equal(joint[0].read.length, 0)
+    for (const id of b.group.cups[0].roster) assert.ok(joint[0].body.includes(name(b.group, id)))
+    assert.equal(view(b, 0, 24, false, true).finish, undefined)
+    assert.equal(view(b, 0, 24, false, true).champion?.winners.length, 4)
+    assert.equal(view(b, 0, 24, false, true).wake, b.now + 7 * 24 * HOUR)
   } finally {
     h.db.close()
   }

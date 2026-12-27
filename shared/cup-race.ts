@@ -3,6 +3,7 @@ import {
   counts,
   hasFour,
   scoreLine,
+  winnerFirst,
   setDone,
   type Cup,
   type Game,
@@ -303,7 +304,7 @@ export function cupStory(g: Group, c: Cup, now: number, rows = cupRows(g, c, now
     ).filter((id) => !out.includes(id))
     const tie = after[top.length]
     return {
-      score: scoreLine(score),
+      score: scoreLine(winnerFirst(score)),
       leaders: top.map((r) => r.id),
       points: top[0].points,
       knocked,

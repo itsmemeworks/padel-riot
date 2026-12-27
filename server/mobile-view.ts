@@ -3,7 +3,7 @@
 import { operations } from '../shared/run-club.js'
 import { lostMatch } from '../shared/excuses.js'
 import { playerRGB } from '../shared/avatars.js'
-import { catchUp, finishStats } from '../shared/finish.js'
+import { catchUp, finishStats, homeChampion } from '../shared/finish.js'
 import { resultIndex } from '../shared/results.js'
 import { runBook } from '../shared/runs.js'
 import { season } from './season.js'
@@ -394,6 +394,7 @@ export function view(
     page,
     matches,
     latestDraw: latestDraw?.id,
+    champion: rich ? homeChampion(g, now) : undefined,
     finish: finish
       ? {
           id: finish.id,
@@ -466,6 +467,7 @@ export function view(
       id: n.id,
       at: n.at,
       game: n.game,
+      cup: rich ? n.cup : undefined,
       windowId: n.windowId,
       title: n.title,
       body: n.body,

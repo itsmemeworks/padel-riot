@@ -1,6 +1,9 @@
 import {
   counts,
+  CHAMPION_WINDOW,
+  latestTitle,
   scoreLine,
+  winnerFirst,
   active,
   confirmed,
   resultTime,
@@ -11,6 +14,13 @@ import {
   type ID,
 } from './model.js'
 import { cupRows, leagueTable, outcome, predictPoints, record, targets, type Stats } from './stats.js'
+
+export function homeChampion(g: Group, at: number) {
+  const c = latestTitle(g, at)
+  const f = c?.finale
+  if (!c || !f || f.superseded || at >= f.at + CHAMPION_WINDOW) return
+  return { cup: c.id, title: c.title, game: f.game, winners: f.winners, at: f.at }
+}
 
 export function catchUp(g: Group, me: ID, at: number) {
   // An imported result or a fresh install with past results has no pending reveal.
@@ -62,13 +72,9 @@ export function finishStats(g: Group, m: Game, me: ID, at: number) {
   const badges = targets(g, me, at)
     .filter((b) => b.game === m.id)
     .map(({ title, key, art, game }) => ({ title, key, art, game }))
-  const reverse = counts(m.score!).winner === 1
   const sides = [m.slots.slice(0, 2), m.slots.slice(2)]
-  if (reverse) sides.reverse()
-  const sets = m.score!.sets.map(([a, b]) =>
-    reverse ? ([b, a] as [number, number]) : ([a, b] as [number, number]),
-  )
-  const setsText = scoreLine({ ...m.score!, sets }).split('  ')
+  if (counts(m.score!).winner === 1) sides.reverse()
+  const setsText = scoreLine(winnerFirst(m.score!)).split('  ')
   // Keep the two frames based on the same matches, even when a phone only
   // downloaded the most recent page of history. No score means no row.
   const rate = (row: Stats) => (row.total ? Math.round((1000 * row.wins) / row.total) / 10 : null)
@@ -115,5 +121,7 @@ export function finishStats(g: Group, m: Game, me: ID, at: number) {
       : undefined,
     exact: Object.keys(m.predictions).filter((id) => predictPoints(m, m.predictions[id]) === 5),
   }
-  return { result: outcome(m, me), movers, breaks, badges, sides, sets: setsText, slide }
+  const championCup =
+    cup?.finale?.game === m.id && cup.finale.at <= at && !cup.endedEarly ? cup.id : undefined
+  return { result: outcome(m, me), movers, breaks, badges, sides, sets: setsText, slide, championCup }
 }

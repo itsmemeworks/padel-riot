@@ -136,6 +136,12 @@ test('points are shared in the league while Cup picks retain their extra tie-bre
     { id: 'e', total: 1, points: 0, exact: 0, correct: 0 },
     { id: 'f', total: 2, points: 0, exact: 0, correct: 0 },
   ]
-  assert.deepEqual(rows.map((x) => place(rows, x.id)), [1, 1, 1, undefined, 4, 4])
-  assert.deepEqual(rows.map((x) => place(rows, x.id, true)), [1, 2, 3, undefined, 4, 5])
+  assert.deepEqual(
+    rows.map((x) => place(rows, x.id)),
+    [1, 1, 1, undefined, 4, 4],
+  )
+  assert.deepEqual(
+    rows.map((x) => place(rows, x.id, true)),
+    [1, 2, 3, undefined, 4, 5],
+  )
 })
