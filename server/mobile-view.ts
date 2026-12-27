@@ -28,7 +28,8 @@ import { nextChange } from '../shared/clock.js'
 import { round } from '../shared/play.js'
 import { pairEvidence } from '../shared/draw-options.js'
 import { lineup, pairs as pairChoices, rotation, currentCup, needsLineup } from '../shared/rotation.js'
-import { leaderboard, duos } from '../shared/stats.js'
+import { leaderboard } from '../shared/stats.js'
+import { pairTable } from '../shared/season.js'
 import { openWindows, windowResults, pollRange } from '../shared/windows.js'
 import { openPolls, rematch } from '../shared/schedule.js'
 import { benchWatch, canSwap, closes, departure, pendingSwap, reserveTurn } from '../shared/standby.js'
@@ -70,7 +71,7 @@ export function view(
   const done = history(g, now),
     people = active(g)
   const rows = leaderboard(people, done)
-  const pairs = duos(people, done)
+  const meetings = pairTable(people, done, withStats)
   const photos = new Map(
     people.map((p) => [p.id, g.settings.photos && p.photo && smallFrame(p.photo) ? p.photo : undefined]),
   )
@@ -313,7 +314,7 @@ export function view(
       draws: m.records.map(cue),
     }
   })
-  const stats = withStats ? insights(board, done, rows, pairs, cupId, rich) : undefined
+  const stats = withStats ? insights(board, done, rows, meetings, cupId, rich) : undefined
   const goals = rich ? (stats?.badges ?? targets(g, me, now)) : undefined
   const pin = people.find((p) => p.id === me)?.pin
   const style = g.style
@@ -452,7 +453,7 @@ export function view(
       }),
     ),
     stats,
-    pairs: pairs.map(({ id, partner, wins, total, rate }) => ({
+    pairs: meetings.pairs.map(({ id, partner, wins, total, rate }) => ({
       id,
       partner,
       name: names(g, [id, partner]),
