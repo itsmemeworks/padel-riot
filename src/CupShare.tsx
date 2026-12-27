@@ -23,9 +23,14 @@ export function CupShare({
     <SharePoster
       title={award ? tr('Send this one') : tr('Share the table')}
       close={close}
-      square={award && award.players.length <= 5 ? tr('Square') : tr('Square, top five')}
+      fixedStyle={!!award}
+      square={tr('Square, top five')}
       tall={tr('Tall, everyone')}
-      privacy={tr('No link, no squad name, no fixtures. Just the table.')}
+      privacy={
+        award
+          ? tr('No link and no squad name. Just the award.')
+          : tr('No link, no squad name, no fixtures. Just the table.')
+      }
       prepare={(names, tall) => seasonCard(g, c, desk, names, tall, award)}
       paint={seasonPicture}
     />
