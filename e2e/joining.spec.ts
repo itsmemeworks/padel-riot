@@ -691,6 +691,7 @@ test('Let in approves directly on the first Home and private checks remain optio
     const { group, token } = await invite(page.context())
     await send(guest, { op: 'join', group, token, name: 'Jay Mercer', courtName: 'Jay' })
     await page.goto('/#s/' + group)
+    await page.getByRole('button', { name: /Shout .Jules./ }).click()
     const action = page.getByRole('button', { name: 'Let Jay Mercer in', exact: true })
     await expect(action).toBeInViewport({ ratio: 1 })
     await expect(page.locator('.confirm-code')).toHaveCount(0)
