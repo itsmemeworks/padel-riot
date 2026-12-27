@@ -162,6 +162,14 @@ export function useHonours(id: string) {
   const shelf = useMemo(() => honours(g, now, id), [g, id, reviews])
   return { ...shelf, badges: shelf.byPlayer.get(id) ?? [] }
 }
+function medalSymbol(index: number) {
+  const spec = catalogue[index]
+  return symbols[badgeId(spec)] ?? String(spec[1])
+}
+export function medalNumber(index: number) {
+  const symbol = medalSymbol(index)
+  return typeof symbol === 'string' ? symbol : ''
+}
 export function ClubMedal({
   index,
   progress,
@@ -178,7 +186,7 @@ export function ClubMedal({
   const spec = catalogue[index]
   if (!spec) return null
   const plate = plates[spec[2]]
-  const Icon = symbols[badgeId(spec)] ?? String(spec[1])
+  const Icon = medalSymbol(index)
   const loose = progress !== undefined
   const dots = rarity(holders)
   return (

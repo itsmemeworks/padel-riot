@@ -100,9 +100,6 @@
 .app.club .squad-picker {
   position: relative;
 }
-.app.club .change-squad {
-  margin-inline-start: -8px;
-}
 .rail-person {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -366,8 +363,10 @@
   .app.club .head-tools {
     margin-left: auto;
   }
-  .app.club .change-squad {
-    margin-left: -12px;
+  .app.club .squad-top .squad-mark {
+    width: 44px;
+    min-width: 44px;
+    justify-content: center;
   }
 }
 @media (min-width: 600px) and (max-width: 749px) {

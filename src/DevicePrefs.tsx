@@ -32,7 +32,6 @@ export function Appearance() {
               type="button"
               onClick={() => changeTheme(mode)}
               aria-pressed={label === text}
-              aria-label={text}
             >
               <div aria-hidden="true">
                 <NightCourt

@@ -558,33 +558,25 @@
     gap: var(--pr-space-3);
   }
   .app .season-split .season-foot {
-    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--pr-space-3));
+    bottom: 0;
+    padding-block: var(--pr-space-3) calc(env(safe-area-inset-bottom, 0px) + var(--pr-space-3));
     background: var(--pr-sky);
-    box-shadow: 0 0 0 var(--pr-space-2) var(--pr-sky);
+  }
+  .app .season-split:has(.season-foot) :is(button, a, input) {
+    scroll-margin-block-end: calc(
+      2 * var(--target) + var(--pr-space-4) + env(safe-area-inset-bottom, 0px)
+    );
   }
   .app .season-cap {
     padding-block: var(--pr-space-2);
   }
   .app .season-lineup-score > div {
-    display: grid;
-    gap: 0;
+    gap: var(--pr-space-1) var(--pr-space-2);
   }
   .app .season-lineup-score .person-link {
-    min-height: 0;
+    min-height: var(--target);
     line-height: 1.1;
-  }
-  .app .season-lineup-score .person-link .avatar {
-    width: 26px !important;
-    height: 26px !important;
-  }
-  .app .season-lineup-score .person-link:nth-child(2) .avatar {
-    transform: translate(12px, -50%);
-  }
-  .app .season-lineup-score .person-link:first-child .avatar {
-    transform: translateY(50%);
-  }
-  .app .season-lineup-score .person-link .player-label {
-    padding-inline-start: 8px;
+    gap: var(--pr-space-1);
   }
   .app .season-lineup-score .person-link .admin-mark {
     display: none;
@@ -663,6 +655,11 @@
   }
 }
 
+/* Leave the rehearsal marker and back button in charge while scrolling.
+   The demo switcher is still available at the top of the page. */
+.app.club .main-body:has(.pretend-season) .demo-bar.demo-ribbon {
+  position: static;
+}
 .app .pretend-season .season-cap {
   position: sticky;
   top: env(safe-area-inset-top);

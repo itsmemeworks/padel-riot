@@ -619,7 +619,9 @@ export function Faces({
           type="button"
           key={id}
           className="q-chip"
-          aria-label={name(g, id)}
+          aria-label={
+            id === me && (detail || id === selected) ? tr('You') + ' · ' + name(g, id) : name(g, id)
+          }
           aria-pressed={id === selected}
           onClick={() => pick(id)}
         >

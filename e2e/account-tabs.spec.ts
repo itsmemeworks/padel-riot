@@ -70,7 +70,7 @@ test('a saved display choice can follow this device again and honours less movem
   const display = page.locator('.setting-appearance')
   await display.getByRole('button', { name: 'Light', exact: true }).click({ timeout: 5500 })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'day')
-  await display.getByRole('button', { name: 'System', exact: true }).click()
+  await display.getByRole('button', { name: 'Same as my computer', exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'day')
@@ -106,7 +106,7 @@ it('you can leave a slow language behind without a late failure replacing the la
   const hold = new Promise<void>((resolve) => {
     release = resolve
   })
-  const pt = /\/assets\/pt-[\w-]+\.js$/
+  const pt = /\/(?:assets\/pt-[\w-]+\.js|src\/locales\/pt\.json)(?:\?.*)?$/
   const list = page.locator('.languages-list')
   const pick = (code: string) => list.locator('button[lang=' + code + ']')
   await page.route(pt, async (r) => {
@@ -164,7 +164,7 @@ test('language names stay recognisable after a change and the selected row has a
 })
 
 it('a failed choice names both languages and retries the same download', async ({ page }) => {
-  const match = /\/assets\/it-[\w-]+\.js/
+  const match = /\/(?:assets\/it-[\w-]+\.js|src\/locales\/it\.json)(?:\?.*)?$/
   await page.route(match, (r) => r.abort('failed'), { times: 1 })
   await page.goto('/#demo/account/language')
   const italian = page.locator('.languages-list button[lang=it]')

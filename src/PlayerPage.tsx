@@ -21,7 +21,7 @@ import {
   Recent,
   whoColour,
 } from './PlayerFigures'
-import { Medal, useHonours } from './ClubMedal'
+import { Medal, medalNumber, useHonours } from './ClubMedal'
 import { dec, rate } from './RaceTrack'
 import './player-page.css'
 
@@ -42,7 +42,10 @@ function MedalShelf({ id, fresh }: { id: string; fresh: boolean }) {
           <button
             key={b.key}
             type="button"
-            aria-label={tr(b.title)}
+            aria-label={
+              fresh ? undefined : [tr(b.title), medalNumber(b.art)].filter(Boolean).join(' · ')
+            }
+            aria-description={fresh ? undefined : tr(b.desc, b.target)}
             title={tr(b.title)}
             onClick={() => go(to + '/' + b.art)}
           >

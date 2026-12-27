@@ -338,7 +338,8 @@ export function MonthsPage() {
               {history.map((m, i) => {
                 const date = m.month + '-01'
                 const place = seats[i]
-                const key = civil(date, { month: 'long', year: 'numeric' })
+                const short = civil(date, { month: 'short' })
+                const key = short + ' ' + m.month.slice(0, 4)
                 const result = place >= 0 ? m.rows[place] : undefined
                 return (
                   <button
@@ -372,7 +373,7 @@ export function MonthsPage() {
                     onClick={() => choose(m.month)}
                   >
                     <b>
-                      {civil(date, { month: 'short' })}
+                      {short}
                       {multiYear && <small>{m.month.slice(0, 4)}</small>}
                     </b>
                     {m.rows.map((r, j) => {

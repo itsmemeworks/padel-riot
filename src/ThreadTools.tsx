@@ -413,6 +413,7 @@ export function ReactionList({
             aria-haspopup="dialog"
             aria-label={
               value +
+              (ids.length > 4 ? ' ' + ids.length : '') +
               ' · ' +
               names(g, ids, ', ') +
               ' · ' +
@@ -421,7 +422,7 @@ export function ReactionList({
             onClick={(event) => open({ view: 'who', anchor: chat ? event.currentTarget : undefined })}
           >
             {value}
-            <Stack g={g} list={ids} size={22} limit={4} />
+            <Stack g={g} list={ids.slice(0, 4)} size={22} />
             {ids.length > 4 && <small>{ids.length}</small>}
           </button>
         )
