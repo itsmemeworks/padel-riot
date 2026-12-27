@@ -1985,6 +1985,10 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
           squad: g.name,
           organiser: name(g, g.owner),
           players: roster.length,
+          full:
+            !rt.publicBeta && g.settings.capacity > 0 && roster.length >= g.settings.capacity
+              ? true
+              : undefined,
           nextDay,
           photos: photos.length ? photos : undefined,
         },

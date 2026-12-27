@@ -20,6 +20,7 @@ export type KeyResult = {
 }
 export type StoragePreview = { revision: number; cutoff: number; count: number; bytes: number }
 export type InvitePreview = {
+  full?: true
   photos?: string[]
   squad: string
   organiser: string
