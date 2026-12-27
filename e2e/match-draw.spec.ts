@@ -198,6 +198,7 @@ it('An unopened draw stays off Home, chat, Cup and linked match pages until this
       await visit(path,selector)
       await picture(page,title)
       expect.soft(await page.locator(label).count(),title).toBe(0)
+      expect.soft(await page.locator('.season-if .avatar').count(),title).toBe(0)
     }
     await visit(match,'.match-primary')
     await skip.click()
@@ -218,6 +219,7 @@ it('An unopened draw stays off Home, chat, Cup and linked match pages until this
       await visit(path,selector)
       await picture(page,title)
       expect.soft(await page.locator(label).count(),title).toBe(0)
+      expect.soft(await page.locator('.season-if .avatar').count(),title).toBe(0)
       if(!path.endsWith('/details')&&path) await expect.soft(skip).toBeVisible({timeout:900})
     }
     await visit(match,'.match-primary')

@@ -28,6 +28,7 @@ export function CupCalls({ c, games }: { c: Cup; games: Game[] }) {
   const [view, set] = useState('all'),
     bench = view === 'bench'
   const next = games.find((m) => m.starts > now && m.paired && hasFour(m) && !m.score)
+  const hidden=next && unopened(next,me,now)
   const played = games.filter((m) => m.starts <= now && confirmed(m, now))
   const table = tips(
     g.players.filter((p) => c.roster.includes(p.id)),
@@ -109,8 +110,8 @@ export function CupCalls({ c, games }: { c: Cup; games: Game[] }) {
       </div>
       {next && (
         <div className="season-foot">
-          <button className="btn primary" onClick={() => go('match/' + next.id + '/call')}>
-            {tr('Call {0}’s', weekday(next.day))}
+          <button className="btn primary" onClick={() => go('match/' + next.id + (hidden ? '' : '/call'))}>
+            {hidden ? tr('Watch the draw') : tr('Call {0}’s', weekday(next.day))}
           </button>
         </div>
       )}

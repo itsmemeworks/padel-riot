@@ -3,6 +3,7 @@ import { confirmed, name, player, type Cup, type Game } from './display'
 import { cupGames, cupLength, cupQuota } from '../shared/rotation'
 import { tr } from './language'
 import { useClub } from './context'
+import { unopened } from './matchReveal'
 import { Avatar } from './ui'
 import { WhenPreview } from './When'
 import './cup-night.css'
@@ -17,9 +18,12 @@ export function nightsLeft(c: Cup, held: number) {
 }
 
 export function CupPlaces({ cup }: { cup: Cup }) {
-  const { g, go, now } = useClub()
+  const { g, go, me, now } = useClub()
   const games = cupGames(g, cup),
     quota = cupQuota(cup)
+  // Booking rings identify the selected players just as clearly as a roster.
+  const pending=games.find(m=>unopened(m,me,now))
+  if(pending) return <button type="button" className="btn soft" onClick={()=>go('match/'+pending.id)}>{tr('Watch the draw')}</button>
   const seats = cup.roster
     .map((id) => {
       const all = games.filter((m) => m.slots.includes(id))
