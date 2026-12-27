@@ -24,6 +24,7 @@ import {
   latestTitle,
   scoreError,
   scoreLine,
+  winnerFirst,
   player,
 } from './model.js'
 import { volunteer, proposeSwap, pendingSwap, windowFor, updateWindows } from './standby.js'
@@ -1084,7 +1085,13 @@ export function change(
           r.reveal = [...m.slots]
           r.approved = [...yes]
           delete r.change
-          announce(g, 'Score confirmed', message('{0} · {1} · {2}', ...when, scoreLine(m.score)), at, m)
+          announce(
+            g,
+            'Score confirmed',
+            message('{0} · {1} · {2}', ...when, scoreLine(winnerFirst(m.score))),
+            at,
+            m,
+          )
         }
       }
       break

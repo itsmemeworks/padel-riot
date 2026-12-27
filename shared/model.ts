@@ -407,6 +407,11 @@ export function scoreError(s: Score) {
     return 'A match tie-break needs one set each first.'
   return ''
 }
+// Narrative lines use the winner's side first. The recorded score, set
+// review and spreadsheet keep the same side order as the original draw.
+export function winnerFirst(s: Score): Score {
+  return counts(s).winner === 1 ? { ...s, sets: s.sets.map(([a, b]) => [b, a]) } : s
+}
 export const scoreLine = (s: Score) =>
   s.sets.map(([a, b], i) => (s.tiebreak && i === 2 ? '[' + a + '–' + b + ']' : a + '–' + b)).join('  ')
 export function linkIsPlaytomic(link: string) {

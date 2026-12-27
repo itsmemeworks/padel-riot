@@ -57,7 +57,9 @@ test('A hypothetical Cup score produces the identical ranking and tie breaks to 
         final.score = s
         const table = cupRows(g, c, now)
         assert.equal(result.points, table[0].points)
-        assert.equal(result.score, scoreLine(s))
+        // The caption follows the winner. The hypothetical table above
+        // still uses the original team order for all three outcomes.
+        assert.equal(result.score, index === 2 ? '6–4  6–4' : scoreLine(s))
         assert.deepEqual(
           result.leaders,
           podium(table).map((r) => r.id),
