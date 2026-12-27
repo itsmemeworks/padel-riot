@@ -4,6 +4,7 @@ import { make } from '../test/host'
 import { round } from '../shared/play'
 import { parseScore } from '../shared/csv'
 import { localTime, HOUR } from '../shared/model'
+import { picture } from './readability'
 
 async function stage(page: Page, n: number) {
   const h = make(':memory:', n)
@@ -348,4 +349,31 @@ it('a new partnership has no invented record and confirmed pairs see their own w
   } finally {
     await close()
   }
+})
+
+it('Details starts with everyone’s answers before the booking and a spoken date',async({page})=>{
+ const s=await stage(page,6)
+ try{
+   await s.reply(0);await s.reply(1);await s.reply(2);await s.reply(3,false)
+   await s.open()
+   const m=(await s.admin.get()).board!.group.games.find(row=>row.id===s.game)!
+   const spoken=new Date(m.day+'T12:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})
+   await page.goto('/#s/'+s.group+'/match/'+s.game+'/details')
+   const people=page.locator('.match-details .match-roll')
+   const booking=page.locator('.match-details section.card').filter({hasText:'Booking'}).first()
+   await expect(people).toContainText('3 in, 1 out, 2 quiet')
+   await expect(people.locator('.night-row')).toHaveCount(6)
+   for(const width of [390,820,1440]){
+     await page.setViewportSize({width,height:width===820?1180:844})
+     await page.evaluate(()=>window.scrollTo(0,0))
+     await picture(page,'details-'+width)
+     await expect.soft(people).toBeInViewport({timeout:400})
+     const p=await people.boundingBox(),b=await booking.boundingBox()
+     expect.soft(p&&b&& (p.y+p.height <= b.y+1 || p.x+p.width<=b.x+1)).toBe(true)
+   }
+   expect.soft(await page.locator('.match-details').evaluate(node=>node.querySelector('.match-roll')!.compareDocumentPosition(node.querySelector('section.card')!) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(4)
+   await expect.soft(booking).toContainText(spoken,{timeout:500})
+   await expect.soft(booking).not.toContainText(m.day,{timeout:500})
+   await expect(booking.getByRole('button',{name:'Change the booking'})).toBeVisible()
+ } finally {await s.close()}
 })

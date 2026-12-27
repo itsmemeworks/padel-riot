@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { players, fits } from './match-players'
+import { picture } from './readability'
 
 const tap = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 
@@ -104,4 +105,25 @@ test('preview a move, restore the original start and see the warning disappear. 
   } finally {
     await s.cleanup()
   }
+})
+
+test('A called-off booking tells another player which court remains booked and who cancelled',async({page,browser})=>{
+ const s=await players(browser,page,4)
+ try {
+   const game=(await s.act(0,{type:'book',booking:s.booking})).game!
+   await s.act(0,{type:'remove',game})
+   const p=await s.via(1,'match/'+game)
+   const reason=p.locator('.missing-night .empty-reason')
+   const date=new Date(s.booking.day+'T12:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})
+   await expect(reason).toContainText('This one’s off.')
+   await picture(p,'cancelled')
+   for(const word of [date,'14:00','15:30','Harbour','West','Maya called it off.', 'The court itself stays booked with the club.'])
+     await expect.soft(reason).toContainText(word,{timeout:400})
+   await fits(p)
+   await p.goto(s.paths+'inbox')
+   const notice=p.locator('.notice').filter({hasText:'Match cancelled'}).first()
+   await notice.click()
+   await expect(p).toHaveURL(s.paths+'match/'+game)
+   await expect(reason).toContainText(date)
+ } finally { await s.cleanup() }
 })
