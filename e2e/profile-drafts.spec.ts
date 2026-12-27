@@ -110,11 +110,13 @@ it('A refused photo is explained and focused within the current crop',async({pag
 it('Saving and unavailable profile and phrase actions remain distinct in either theme',async({page})=>{
   const host=make()
   let resume:(()=>void)|undefined
+  let disconnected=false
   try {
     host.advance(Date.now()-host.rt.now!())
     const {admin,group}=await host.squad(4,true)
     await page.route('**/api/riot**', async route=>{
       const req=route.request(), url=new URL(req.url())
+      if(disconnected)return route.abort('internetdisconnected')
       if(url.searchParams.has('wait'))return route.fulfill({json:{unchanged:true}})
       const body=req.method()==='POST'?req.postDataJSON():undefined
       if(body?.action?.type==='profile')await new Promise<void>(resolve=>{resume=resolve})
@@ -130,12 +132,17 @@ it('Saving and unavailable profile and phrase actions remain distinct in either 
       await expect(card).toBeEnabled()
       await picture(page,colorScheme+'-ready')
       const ready=await bg()
-      await page.evaluate(()=>window.dispatchEvent(new Event('offline')))
+      // Intercepted responses can still bypass browser offline emulation.
+      // Pause the fixture transport too, so the next poll cannot reconnect.
+      disconnected=true
+      await page.context().setOffline(true)
       await expect(card).toBeDisabled()
       await picture(page,colorScheme+'-offline')
       await expect.soft(page.locator('.card-editor .setting-foot')).toContainText('offline',{timeout:700})
       const off=await bg()
       expect.soft(off).not.toBe(ready)
+      disconnected=false
+      await page.context().setOffline(false)
       await page.reload()
       await expect(card).toBeEnabled()
       await card.click()
@@ -161,6 +168,7 @@ it('Saving and unavailable profile and phrase actions remain distinct in either 
     }
   } finally {
     resume?.()
+    await page.context().setOffline(false)
     await page.unrouteAll({behavior:'wait'})
     host.db.close()
   }
