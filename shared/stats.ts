@@ -42,9 +42,11 @@ export function periodGames(games: Game[], period: Period, now: number, today: s
   )
 }
 export type Result = 'W' | 'L' | 'D'
+function sideResult(winner: number, team: number): Result {
+  return winner === -1 ? 'D' : winner === team ? 'W' : 'L'
+}
 export function outcome(m: Game, p: ID): Result {
-  const { winner } = counts(m.score!)
-  return winner === -1 ? 'D' : winner === side(m, p) ? 'W' : 'L'
+  return sideResult(counts(m.score!).winner, side(m, p))
 }
 export const percent = (a: number, n: number) => (n ? Math.round((a * 100) / n) : 0)
 export function record(
@@ -89,7 +91,7 @@ export function record(
       b = 1 - a,
       score = m.score!,
       summary = counts(score),
-      r = outcome(m, id)
+      r = sideResult(summary.winner, a)
     minutes += m.minutes
     gamesFor += summary.games[a]
     gamesAgainst += summary.games[b]
@@ -317,10 +319,11 @@ export function pickLog(games: Game[], id: ID, bench: boolean, now: number) {
   const calls = entries
     .map((game) => {
       const pick = game.predictions[id]
-      const points = predictPoints(game, pick)
+      const result = counts(game.score!)
+      const points = pointsForCall(result, pick)
       run = points > 0 ? run + 1 : 0
       best = Math.max(run, best)
-      return { game, points, predicted: pick.sets, actual: counts(game.score!).sets }
+      return { game, points, predicted: pick.sets, actual: result.sets }
     })
     .reverse()
   return { calls, run, best }
