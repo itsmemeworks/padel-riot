@@ -65,51 +65,64 @@ test('a Cup choice between start and confirmation is not a licence to change the
   }
 })
 
-test('The Cup diary keeps completed matches on two lines with settlement inside the match',async({page})=>{
+test('The Cup diary keeps completed matches on two lines with settlement inside the match', async ({
+  page,
+}) => {
   await page.goto('/#demo/cups/start')
-  await tap(page,'Start a Mini Cup').click()
-  await tap(page,'Start it and tell everyone').click()
-  for(let i=0;i<3;i++){
-    await tap(page,'Play one round').click()
-    await expect(page.locator('.season-board')).toContainText(i+1+' of 8 played')
+  await tap(page, 'Start a Mini Cup').click()
+  await tap(page, 'Start it and tell everyone').click()
+  for (let i = 0; i < 3; i++) {
+    await tap(page, 'Play one round').click()
+    await expect(page.locator('.season-board')).toContainText(i + 1 + ' of 8 played')
   }
-  await tap(page,'All of them').click()
-  const fixtures=page.locator('.season-single .season-fixture')
+  await tap(page, 'All of them').click()
+  const fixtures = page.locator('.season-single .season-fixture')
   await expect(fixtures).toHaveCount(3)
-  for(const [width,height] of [[390,844],[820,1180],[1440,900]]){
-    await page.setViewportSize({width,height})
-    await page.evaluate(()=>document.fonts.ready)
-    for(const colorScheme of ['light','dark'] as const){
-      await page.emulateMedia({colorScheme,reducedMotion:'reduce'})
-      await picture(page,'diary-'+width+'-'+colorScheme)
-      const heights=await fixtures.evaluateAll(rows=>rows.map(row=>row.firstElementChild!.nextElementSibling!.getBoundingClientRect().height))
-      console.log(width,colorScheme,heights)
+  for (const [width, height] of [
+    [390, 844],
+    [820, 1180],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => document.fonts.ready)
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+      await picture(page, 'diary-' + width + '-' + colorScheme)
+      const heights = await fixtures.evaluateAll((rows) =>
+        rows.map((row) => row.firstElementChild!.nextElementSibling!.getBoundingClientRect().height),
+      )
+      console.log(width, colorScheme, heights)
       expect.soft(Math.max(...heights)).toBeLessThanOrEqual(58)
       await fits(page)
     }
   }
   await expect.soft(page.locator('.season-single h1')).toHaveText('Three down. Five to go.')
-  await expect.soft(tap(page,'Settle Cup score')).toHaveCount(0)
+  await expect.soft(tap(page, 'Settle Cup score')).toHaveCount(0)
   await fixtures.first().locator('.season-result').click()
-  await expect(tap(page,'Settle Cup score')).toBeVisible()
-  await picture(page,'settle-in-match')
+  await expect(tap(page, 'Settle Cup score')).toBeVisible()
+  await picture(page, 'settle-in-match')
 })
-test('A real Cup booking leads the list with its date, status and players',async({page,browser})=>{
- const s=await players(browser,page,5)
- try {
-   await s.act(0,{type:'cup',format:'mini',title:'Harbour Cup'})
-   const game=(await s.act(0,{type:'book',booking:s.booking})).game!
-   for(let i=0;i<4;i++) await s.act(i,{type:'answer',game,yes:true})
-   await s.act(0,{type:'lock',game,mode:'rotation',friendly:false})
-   const m=(await s.get()).group.games.find(row=>row.id===game)!
-   await s.act(0,{type:'pair',game,partner:m.slots[1]})
-   await s.via(0,'cups/'+m.cup+'/fixtures')
-   const ticket=page.locator('.season-single .season-ticket').first()
-   await expect(ticket).toHaveAttribute('data-stage','teams')
-   await expect(ticket).toContainText('Teams are out')
-   await expect(ticket.locator('.avatar')).toHaveCount(4)
-   await expect(ticket).toContainText(s.booking.time)
-   await picture(page,'next-night')
-   await fits(page)
- }finally{await s.cleanup()}
+test('A real Cup booking leads the list with its date, status and players', async ({
+  page,
+  browser,
+}) => {
+  const s = await players(browser, page, 5)
+  try {
+    await s.act(0, { type: 'cup', format: 'mini', title: 'Harbour Cup' })
+    const game = (await s.act(0, { type: 'book', booking: s.booking })).game!
+    for (let i = 0; i < 4; i++) await s.act(i, { type: 'answer', game, yes: true })
+    await s.act(0, { type: 'lock', game, mode: 'rotation', friendly: false })
+    const m = (await s.get()).group.games.find((row) => row.id === game)!
+    await s.act(0, { type: 'pair', game, partner: m.slots[1] })
+    await s.via(0, 'cups/' + m.cup + '/fixtures')
+    const ticket = page.locator('.season-single .season-ticket').first()
+    await expect(ticket).toHaveAttribute('data-stage', 'teams')
+    await expect(ticket).toContainText('Teams are out')
+    await expect(ticket.locator('.avatar')).toHaveCount(4)
+    await expect(ticket).toContainText(s.booking.time)
+    await picture(page, 'next-night')
+    await fits(page)
+  } finally {
+    await s.cleanup()
+  }
 })

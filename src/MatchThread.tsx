@@ -172,7 +172,9 @@ export function Thread({ m, review, inline = false }: { m: Game; review?: string
   const [failed, failedSend] = useState(false)
   const [returns, returning] = useState(!!cached.text)
   const [overflow, showExcess] = useState(0)
-  const another = sealed ? undefined : m.slots.find((id) => id && id !== me) || m.messages?.find((p) => p.by !== me)?.by
+  const another = sealed
+    ? undefined
+    : m.slots.find((id) => id && id !== me) || m.messages?.find((p) => p.by !== me)?.by
   const starters = m.score
     ? [
         tr(
@@ -304,12 +306,14 @@ export function Thread({ m, review, inline = false }: { m: Game; review?: string
               )}
             </b>
           </button>
-          {!sealed && <Stack
-            g={g}
-            list={m.slots.length ? m.slots.filter(Boolean) : available(g, m)}
-            size={26}
-            limit={5}
-          />}
+          {!sealed && (
+            <Stack
+              g={g}
+              list={m.slots.length ? m.slots.filter(Boolean) : available(g, m)}
+              size={26}
+              limit={5}
+            />
+          )}
           <ChatAlerts />
         </div>
       )}

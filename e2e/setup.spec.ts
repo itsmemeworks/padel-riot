@@ -447,7 +447,7 @@ test('opening private links in an existing tab keeps the correct screen and clea
       await page.evaluate(() => JSON.stringify([history.state, sessionStorage, localStorage])),
     ).not.toContain(key)
     await page.goBack()
-    await expect(page.getByRole('heading', { name: 'No squads here yet.' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Good mates. Bad losers.' })).toBeVisible()
   }
 })
 

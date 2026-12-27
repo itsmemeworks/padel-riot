@@ -194,7 +194,7 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
     complete = !!story?.awards
   const [ties, tie] = useState(true)
   const next = games.find((m) => m.id === preview?.fixture)
-  const sealed = next && unopened(next,me,now)
+  const sealed = next && unopened(next, me, now)
   const forecast = preview && !sealed && (played > 0 || !!preview.fixture) ? preview : undefined
   const [what, set] = useState<{ signature: string; index: number }>()
   // When the season changes under us an old sample must never silently become a new one.
@@ -230,7 +230,13 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
       pick={(i) => set(i === undefined ? undefined : { signature, index: i })}
     />
   )
-  const jump = sealed ? <button type="button" className="btn soft" onClick={()=>go('match/'+next.id)}>{tr('Watch the draw')}</button> : forecast && <ForecastLink root={root} next={next} example={forecast.sample} />
+  const jump = sealed ? (
+    <button type="button" className="btn soft" onClick={() => go('match/' + next.id)}>
+      {tr('Watch the draw')}
+    </button>
+  ) : (
+    forecast && <ForecastLink root={root} next={next} example={forecast.sample} />
+  )
   const example = forecast?.sample && <small className="season-example">{tr('Example teams')}</small>
   const share =
     played > 0 ? (
@@ -266,12 +272,25 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
   // A simulated race always belongs to the simulated table in this view.
   const side = panel === 'table' || panel === 'whatif' ? viewRace || schedule : table
   const sub = (body: ReactNode) => (
-    <div className={'season-linked'+(wide?' with-panel':'')}>
+    <div className={'season-linked' + (wide ? ' with-panel' : '')}>
       <div className="season-page season-single">
         <SeasonCap title={c.title} home={root} />
         {body}
       </div>
-      {wide && <aside className="season-side" aria-label={panel==='table'||panel==='whatif' ? viewRace ? tr('Who can still win it') : tr('Matches') : tr('The table')}>{side}</aside>}
+      {wide && (
+        <aside
+          className="season-side"
+          aria-label={
+            panel === 'table' || panel === 'whatif'
+              ? viewRace
+                ? tr('Who can still win it')
+                : tr('Matches')
+              : tr('The table')
+          }
+        >
+          {side}
+        </aside>
+      )}
     </div>
   )
   if (panel === 'decisions') return sub(<CupLog c={c} />)

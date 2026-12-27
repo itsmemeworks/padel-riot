@@ -68,7 +68,7 @@ test('the picker keeps only the local time from each opened squad and drops a fo
       r.fulfill({ json: { lobby: { operator: true, groups: [] } } }),
     )
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'No squads here yet.' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Good mates. Bad losers.' })).toBeVisible()
     await expect.poll(saved).toBeNull()
     await expect(page.locator('a[href="#create"]')).toBeVisible()
   } finally {

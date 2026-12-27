@@ -200,7 +200,7 @@ function Launcher({ route }: { route: string }) {
     if (
       lobby &&
       !lobby.groups.length &&
-      route === 'start' &&
+      (route === 'start' || route === 'app') &&
       (!single || single === 'claimed' || single === 'ready')
     )
       return (

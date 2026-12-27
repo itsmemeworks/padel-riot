@@ -55,7 +55,7 @@ it('a cold invite loads less than 140 kB of script and no sample portraits', asy
       await page.evaluate(() => {
         location.hash = 'app'
       })
-      await expect(page.locator('main h1').first()).toHaveText(copy('No squads here yet.'))
+      await expect(page.locator('main h1').first()).toHaveText(copy('Good mates. Bad losers.'))
       h.advance(61000)
     }
   } finally {
@@ -102,7 +102,7 @@ it('switching on an invite keeps the small dictionary until the next page', asyn
       location.hash = 'app'
     })
     const nl = JSON.parse(readFileSync('src/locales/nl.json', 'utf8'))
-    await expect(page.locator('main h1').first()).toHaveText(nl['No squads here yet.'])
+    await expect(page.locator('main h1').first()).toHaveText(nl['Good mates. Bad losers.'])
     expect(files.some((path) => path.startsWith('/assets/nl-'))).toBe(true)
   } finally {
     await page.unrouteAll({ behavior: 'wait' })
