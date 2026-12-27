@@ -1,6 +1,7 @@
 /* One frame, kept in the document while the user follows a route. */
 .app.club {
   --rail: 0px;
+  --match-notices: 0px;
   --dock: calc(84px + env(safe-area-inset-bottom));
   --top: calc(60px + env(safe-area-inset-top));
   --gutter: var(--pr-space-4);
