@@ -10,7 +10,7 @@ import {
   type Group,
   type ID,
 } from './model.js'
-import { cupRows, leaderboard, outcome, predictPoints, record, targets, type Stats } from './stats.js'
+import { cupRows, leagueTable, outcome, predictPoints, record, targets, type Stats } from './stats.js'
 
 export function catchUp(g: Group, me: ID, at: number) {
   // An imported result or a fresh install with past results has no pending reveal.
@@ -44,11 +44,15 @@ export function nextFinish(g: Group, me: ID, at: number) {
 export function finishStats(g: Group, m: Game, me: ID, at: number) {
   const players = active(g)
   const prior = g.games.filter((f) => f.starts < m.starts && confirmed(f, at))
-  const before = leaderboard(players, prior)
-  const after = leaderboard(players, [...prior, m])
-  const movers = after.flatMap((row, i) => {
-    const from = before.findIndex((r) => r.id === row.id)
-    return row.total && from > i && before[from].total ? [{ id: row.id, from: from + 1, to: i + 1 }] : []
+  // Keep legacy from/to lanes distinct. Tied players must never overlap.
+  const table = leagueTable(players)
+  const frame = (games: Game[]) => table(players.map((p) => record(games, p.id)))
+  const { ordered: before, places: first } = frame(prior)
+  const { ordered: after, places: last } = frame([...prior, m])
+  const movers = after.flatMap(({ id }) => {
+    const from = first.get(id)
+    const to = last.get(id)
+    return from && to && from > to ? [{ id, from, to }] : []
   })
   const breaks = before.flatMap(({ id, streak }) => {
     if (!m.slots.includes(id) || Math.abs(streak) < 3) return []
@@ -76,6 +80,8 @@ export function finishStats(g: Group, m: Game, me: ID, at: number) {
         id: row.id,
         from: before[j].total ? j + 1 : 0,
         to: i + 1,
+        placeBefore: first.get(row.id) ?? 0,
+        placeAfter: last.get(row.id) ?? 0,
         before: rate(before[j]),
         after: rate(row)!,
       },
