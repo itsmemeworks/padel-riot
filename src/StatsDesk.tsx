@@ -5,7 +5,6 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -27,10 +26,10 @@ import {
 import Papa from 'papaparse'
 import { useClub } from './context'
 import { tr } from './language'
-import { confirmed, localTime, name, player, pretty, type Game, type Player } from './display'
-import { leagueTable, leaderboard, selectPeriod, type Period, type Stats as Line } from '../shared/stats'
+import { name, player, pretty } from './display'
+import { selectPeriod, type Period } from '../shared/stats'
 import { exportCSV } from '../shared/csv'
-import { leagueAnswers } from '../shared/season'
+import { periodMenu } from './period-menu'
 import { Avatar, Ball, download, stash } from './ui'
 import { NightSheet } from './NightSheet'
 import { Row } from './FirstHome'
@@ -39,25 +38,17 @@ import { StatProof, type Answer } from './StatProof'
 import './stats-desk.css'
 
 type WindowChoice = { value: Period; label: string; total: number }
-export type Book = {
+export type Book = ReturnType<ReturnType<typeof periodMenu>['view']> & {
   period: Period
   options: WindowChoice[]
   select: (p: Period) => void
   label: string
-  games: Game[]
-  members: Player[]
-  rows: Line[]
-  places: Map<string, number>
-  checked: Game[]
-  reviews: Game[]
-  preview: boolean
   toggle: (v: boolean) => void
 }
 const Desk = createContext<Book | null>(null)
 export const useBook = () => useContext(Desk)!
 export function useLeagueAnswers() {
-  const { members, games, rows, checked } = useBook()
-  return useMemo(() => leagueAnswers(members, games, rows, checked), [members, games, rows, checked])
+  return useBook().answers()
 }
 export const choices: Record<string, () => string> = {
   top: () => tr('Who’s top?'),
@@ -76,7 +67,7 @@ export function StatsDesk({
   period?: string
   official?: boolean
 }) {
-  const { g, now, games: history } = useClub()
+  const { g, board, games: history } = useClub()
   const key = 'period:' + g.id
   const [saved, save] = useState(() => {
     try {
@@ -85,20 +76,14 @@ export function StatsDesk({
       return null
     }
   })
-  const yr = localTime(now, g.settings.timeZone).day.slice(0, 4)
-  const options = useMemo(() => {
-    const past = [...new Set(history.map((m) => m.day.slice(0, 4)).filter((y) => y < yr))]
-      .sort()
-      .reverse()
-    const labels: [Period, string][] = [
-      ['all', tr('All time')],
-      ['year', tr('This year')],
-      ['90', tr('Last 90 days')],
-      ['30', tr('Last 30 days')],
-      ...past.map((y) => [y as Period, y] as [Period, string]),
-    ]
-    return labels.map(([value, label]) => ({ value, label, total: selectPeriod(g, value, now).length }))
-  }, [g, history, now, yr])
+  const menu=periodMenu(board,history)
+  const names: Partial<Record<Period,string>> = {
+    all: tr('All time'),
+    year: tr('This year'),
+    '90': tr('Last 90 days'),
+    '30': tr('Last 30 days')
+  }
+  const options=Array.from(menu.totals, ([value,total])=>({value,total,label:names[value]??value}))
   const sel = options.find((q) => q.value === (period || saved)) ?? options[0]
   const [include, change] = useState(false)
   const value = sel.value
@@ -106,18 +91,8 @@ export function StatsDesk({
     save(v)
     stash(key, v)
   }
-  const checked = useMemo(() => selectPeriod(g, value, now), [g, value, now])
-  const provisional = useMemo(() => selectPeriod(g, value, now, true), [g, value, now])
-  const reviews = provisional.filter((m) => !confirmed(m, now))
-  const preview = include && !official && reviews.length > 0
-  const games = preview ? provisional : checked
-  const { members, rows, places } = useMemo(() => {
-    const seen = new Set(games.flatMap((m) => m.slots))
-    const members = g.players.filter((p) => !p.retired || seen.has(p.id))
-    const { ordered, places } = leagueTable(members)(leaderboard(members, games))
-    return { members, rows: ordered, places }
-  }, [g.players, games])
-  const label = preview ? tr('Including reviews') + ' · ' + sel.label : sel.label
+  const selected=menu.view(value,include&&!official)
+  const label = selected.preview ? tr('Including reviews') + ' · ' + sel.label : sel.label
   return (
     <Desk.Provider
       value={{
@@ -125,13 +100,7 @@ export function StatsDesk({
         options,
         select,
         label,
-        games,
-        members,
-        rows,
-        places,
-        checked,
-        reviews,
-        preview,
+        ...selected,
         toggle: change,
       }}
     >
