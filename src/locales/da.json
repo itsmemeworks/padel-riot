@@ -5628,5 +5628,7 @@
   "Only {0} second left": "Kun {0} sekund tilbage",
   "Level with {0} · Points {1} · Set difference {2} against {3}": "Lige med {0} · Point {1} · Sætforskel {2} mod {3}",
   "Your changes to the squad settings will be lost.": "Dine ændringer af gruppens indstillinger vil gå tabt.",
-  "On court. Phones away.": "På banen. Væk med telefonerne."
+  "On court. Phones away.": "På banen. Væk med telefonerne.",
+  "Check the spreadsheet.": "Tjek regnearket.",
+  "Add the missing “{0}” column.": "Tilføj den manglende kolonne ”{0}”."
 }

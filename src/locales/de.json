@@ -5628,5 +5628,7 @@
   "Only {0} second left": "Nur noch {0} Sekunde",
   "Level with {0} · Points {1} · Set difference {2} against {3}": "Gleichauf mit {0} · Punkte {1} · Satzdifferenz {2} zu {3}",
   "Your changes to the squad settings will be lost.": "Deine Änderungen an den Gruppeneinstellungen gehen verloren.",
-  "On court. Phones away.": "Auf dem Platz. Handys weg."
+  "On court. Phones away.": "Auf dem Platz. Handys weg.",
+  "Check the spreadsheet.": "Prüfe die Tabelle.",
+  "Add the missing “{0}” column.": "Füge die fehlende Spalte „{0}“ hinzu."
 }

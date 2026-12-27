@@ -5628,5 +5628,7 @@
   "Only {0} second left": "Nog maar {0} seconde",
   "Level with {0} · Points {1} · Set difference {2} against {3}": "Gelijk met {0} · Punten {1} · Setsaldo {2} tegen {3}",
   "Your changes to the squad settings will be lost.": "Je wijzigingen in de groepsinstellingen gaan verloren.",
-  "On court. Phones away.": "Op de baan. Telefoons weg."
+  "On court. Phones away.": "Op de baan. Telefoons weg.",
+  "Check the spreadsheet.": "Controleer het werkblad.",
+  "Add the missing “{0}” column.": "Voeg de ontbrekende kolom ‘{0}’ toe."
 }

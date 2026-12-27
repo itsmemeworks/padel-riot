@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { tr, problemText } from './language'
 import { active, history, name, player, scoreLine, ukZone, zone, type Booking } from './display'
-import { columns, readSheet, inspectRows, type RowCheck, type SheetRow } from '../shared/csv'
+import { columns, exampleColumns, MissingColumn, readSheet, inspectRows, type RowCheck, type SheetRow } from '../shared/csv'
 import { type HistoryEntry } from '../shared/schema'
 import { useClub } from './context'
 import { useDraftExit } from './useDraftExit'
@@ -34,10 +34,8 @@ const sides = [5, 6, 7, 8]
 
 function SheetExample() {
   const { g } = useClub()
-  const fields = [0, 1, ...sides, 9]
-  const people = active(g)
-    .slice(0, 4)
-    .map((person) => name(g, person.id))
+  const roster = active(g)
+  const people = sides.map((column, i) => roster[i] ? name(g, roster[i].id) : '[' + columns[column] + ']')
   return (
     <div className="past-more">
       <h2>{tr('One row a match')}</h2>
@@ -45,9 +43,9 @@ function SheetExample() {
         <table>
           <thead>
             <tr>
-              {fields.map((i) => (
-                <th scope="col" key={i} translate="no">
-                  {columns[i]}
+              {exampleColumns.map((column) => (
+                <th scope="col" key={column} translate="no">
+                  {column}
                 </th>
               ))}
             </tr>
@@ -362,6 +360,7 @@ export function HistoryPage({ given }: { given?: Booking } = {}) {
   const [paste, write] = useState('')
   const [filename, titleFile] = useState('')
   const [error, warn] = useState('')
+  const [sheetError, recognize] = useState(false)
   const [dirty, mark] = useState(false)
   const [saved, done] = useState<{ imported: number; skipped: number; results: string }>()
   const [reading, wait] = useState(false)
@@ -407,7 +406,8 @@ export function HistoryPage({ given }: { given?: Booking } = {}) {
       put({ label, rows, original: rows })
       change('review')
     } catch (e) {
-      warn(problemText((e as Error).message))
+      recognize(true)
+      warn(e instanceof MissingColumn ? tr('Add the missing “{0}” column.', e.column) : problemText((e as Error).message))
       titleFile(label)
     }
   }
@@ -415,6 +415,7 @@ export function HistoryPage({ given }: { given?: Booking } = {}) {
     if (!f || waiting) return
     const key = ++ticket.current
     titleFile(f.name)
+    recognize(false)
     warn('')
     if (f.size > 180000) {
       warn(tr('Choose a CSV smaller than 180 KB.'))
@@ -641,7 +642,7 @@ export function HistoryPage({ given }: { given?: Booking } = {}) {
       <>
         {cap(tr('Bring in old results'), page === 'paste' ? () => change('start') : back)}
         {headline(
-          error ? tr('That isn’t a spreadsheet.') : tr('Got it all in a spreadsheet?'),
+          !error ? tr('Got it all in a spreadsheet?') : sheetError ? tr('Check the spreadsheet.') : tr('That isn’t a spreadsheet.'),
           error ? (
             <p role="alert">{error}</p>
           ) : (

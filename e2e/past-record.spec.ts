@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test'
+import { players, fits } from './match-players'
+import { picture } from './readability'
 const header =
   'Date,Time,Minutes,Venue,Court,Player A1,Player A2,Player B1,Player B2,Score,Timed,Playtomic'
 const row = '2020-01-03,10:45,90,River Club,3,Maya,Finn,Ruby,Jay,6-4 6-2,no,'
@@ -97,3 +99,47 @@ test('going back after a correction keeps the edited result until the player agr
   await confirm.getByRole('button', { name: 'Leave', exact: true }).click()
   await expect(page.locator('.past-drop')).toBeVisible()
 })
+
+for (const method of ['CSV file', 'pasted rows'] as const)
+  test('the visible seven-column example imports from ' + method + ' with an empty venue', async ({page,browser})=>{
+    const s=await players(browser,page,4)
+    try {
+      const {group:g}=await s.get()
+      await s.act(0,{type:'prefs',name:g.name,settings:{...g.settings,venue:''}})
+      await s.via(0,'history')
+      const table=page.locator('.past-sample')
+      await expect(table).toBeVisible()
+      const keys=await table.locator('th').allTextContents()
+      const sample=await table.locator('td').allTextContents()
+      expect(keys).toEqual(['Date','Time','Player A1','Player A2','Player B1','Player B2','Score'])
+      expect(sample).toHaveLength(keys.length)
+      await picture(page,'example')
+      const paste=method==='pasted rows'
+      if (paste) await page.locator('.past-drop').click()
+      const load=async(missing=false)=>{
+        const input=[keys,sample].map(row=>row.filter((_,i)=>!missing||i!==4).join(paste?'\t':',')).join('\r\n')
+        if (paste) {
+          await page.getByLabel('Or paste the rows').fill(input)
+          await page.getByRole('button',{name:'Review results'}).click()
+        } else await page.locator('input[accept*="csv"]').setInputFiles({name:'sample.csv',mimeType:'text/csv',buffer:Buffer.from(input)})
+      }
+      await load(true)
+      await expect(page.getByRole('alert')).toBeVisible()
+      await picture(page,'column')
+      await expect.soft(page.getByRole('alert')).toContainText('Add the missing “Player B1” column.',{timeout:600})
+      await expect.soft(page.locator('h1').first()).toContainText('Check the spreadsheet.',{timeout:600})
+      await load()
+      await expect(page.locator('.past-review, .past-intro [role=alert]').first()).toBeVisible()
+      await picture(page,'review')
+      const submit=page.getByRole('button',{name:'Bring in one match'})
+      await expect(submit).toBeEnabled({timeout:1800})
+      expect((await s.get()).group.games).toHaveLength(0)
+      await fits(page)
+      await submit.click()
+      await expect(page.locator('.past-tally')).toContainText('Brought in1')
+      await picture(page,'imported')
+      const games=(await s.get()).group.games
+      expect(games).toHaveLength(1)
+      expect(games[0]).toMatchObject({slots:s.roster,venue:'',time:sample[1]})
+    } finally { await s.cleanup() }
+  })
