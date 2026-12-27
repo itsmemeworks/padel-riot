@@ -12,6 +12,7 @@ import {
   active,
   startLabel,
 } from './display'
+import { place } from '../shared/match-story'
 import { tips } from '../shared/stats'
 import { tr, phrase, locale } from './language'
 import { useClub } from './context'
@@ -31,12 +32,16 @@ export function CupCalls({ c, games }: { c: Cup; games: Game[] }) {
   const next = games.find((m) => m.starts > now && m.paired && hasFour(m) && !m.score)
   const hidden = next && unopened(next, me, now)
   const played = games.filter((m) => m.starts <= now && confirmed(m, now))
-  const table = tips(
+  const rows = tips(
     g.players.filter((p) => c.roster.includes(p.id)),
     played,
     bench,
   )
+  const table = rows
+    .map((r) => ({ ...r, rank: place(rows, r.id, true) }))
+    .sort((a, b) => Number(!a.total) - Number(!b.total))
   const top = table[0],
+    tied = table.filter((r) => r.rank === 1).length,
     perfect = top.total && top.correct === top.total
   return (
     <div className="season-flow">
@@ -45,9 +50,13 @@ export function CupCalls({ c, games }: { c: Cup; games: Game[] }) {
           ? bench
             ? tr('Nobody sitting out has made a call yet.')
             : tr('Nobody’s called one yet.')
-          : perfect
-            ? phrase('{0} hasn’t missed yet.', <PlayerLink id={top.id} />)
-            : tr('Cup predictions')}
+          : !top.points
+            ? tr('No points yet.')
+            : tied > 1
+              ? tr('{0} share the lead.', tied)
+              : perfect
+                ? phrase('{0} hasn’t missed yet.', <PlayerLink id={top.id} />)
+                : tr('Cup predictions')}
       </h1>
       <p className="night-lead">
         {tr('Three points for the right winner. Two more for the exact score.')}
@@ -74,32 +83,28 @@ export function CupCalls({ c, games }: { c: Cup; games: Game[] }) {
             </tr>
           </thead>
           <tbody>
-            {table.map((r) => {
-              const pos = table.findIndex(
-                (p) => p.points === r.points && p.exact === r.exact && p.total === r.total,
-              )
-              return (
-                <tr key={r.id} aria-current={r.id === me ? 'true' : undefined}>
-                  <th className="season-identity" scope="row">
-                    <div>
-                      <b className="night-number season-place">{r.total ? pos + 1 : '–'}</b>
-                      <PlayerLink id={r.id} size={32} />
-                    </div>
-                  </th>
-                  <td>{tr('{0} of {1}', r.correct, r.total)}</td>
-                  <td>{r.exact}</td>
-                  <td>
-                    <b className="night-number">{r.points}</b>
-                  </td>
-                </tr>
-              )
-            })}
+            {table.map((r) => (
+              <tr key={r.id} aria-current={r.id === me ? 'true' : undefined}>
+                <th className="season-identity" scope="row">
+                  <div>
+                    <b className="night-number season-place">{r.rank ?? '–'}</b>
+                    <PlayerLink id={r.id} size={32} />
+                  </div>
+                </th>
+                <td>{tr('{0} of {1}', r.correct, r.total)}</td>
+                <td>{r.exact}</td>
+                <td>
+                  <b className="night-number">{r.points}</b>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
         {!!top.total && (
           <StatCard
             subject={bench ? tr('From the bench') : tr('Cup predictions')}
             ids={table.map((r) => r.id)}
+            places={table.map((r) => r.rank)}
             scores={table.map((r) => tr('{0} pts', r.points))}
             figure=""
             detail={c.title}

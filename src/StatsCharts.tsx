@@ -5,7 +5,7 @@ import { tr, phrase } from './language'
 import { useId, useRef, useMemo, useState } from 'react'
 import { ChartNoAxesColumn, ChevronRight, Trophy } from 'lucide-react'
 import { name, pretty, type Game, type Player } from './display.js'
-import { type Stats as Line, record, outcome, percent } from '../shared/stats.js'
+import { type Stats as Line, leagueTable, record, outcome, percent } from '../shared/stats.js'
 import { Monthly } from './Season'
 import { Replay } from './Replay'
 import { Table, Result } from './Home'
@@ -197,10 +197,9 @@ function RankHistory({ games, members }: { games: Game[]; members: Player[] }) {
           <StatCard
             ids={[r.id]}
             subject={tr('Ranking history')}
-            figure={'#' + r.rank}
+            figure={r.rank ? '#' + r.rank : tr('Early days')}
             detail={
-              tr('Best #{0} · Led after {1} of {2}', r.best, r.leads, i) +
-              ' · ' +
+              (r.best ? tr('Best #{0} · Led after {1} of {2}', r.best, r.leads, i) + ' · ' : '') +
               tr('Match {0} of {1}', i, games.length)
             }
           />
@@ -222,6 +221,8 @@ export function ResultsGrid({
   const [selected, select] = useState(me),
     [units, set] = useState<Unit>('matches')
   const entry = record(games, selected)
+  const { ordered, places } = leagueTable(members)(rows)
+  const entrants = ordered.filter((r) => r.total)
   const totals = rows.map((r) => ledger(r, units)).sort((a, b) => b.won - a.won)
   return (
     <>
@@ -233,11 +234,12 @@ export function ResultsGrid({
               {tr('Leaderboard')}
             </h2>
           </div>
-          <Table rows={rows} />
+          <Table rows={ordered} />
           <StatCard
             subject={tr('Leaderboard')}
-            ids={rows.filter((r) => r.total).map((r) => r.id)}
-            scores={rows.filter((r) => r.total).map((r) => r.rate + '%')}
+            ids={entrants.map((r) => r.id)}
+            places={entrants.map((r) => places.get(r.id))}
+            scores={entrants.map((r) => r.rate + '%')}
             figure=""
             detail={tr('Win rate') + ' · ' + counted(games.length, 'match', 'matches')}
           />

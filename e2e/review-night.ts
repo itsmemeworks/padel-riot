@@ -6,7 +6,12 @@ import type { Reply } from '../shared/protocol'
 
 // A live score round needs to start in the future (so everybody can reply)
 // and end in the past. Keep the application clock and the SQLite clock together.
-export async function playedNight(page: Page, size = 4, inspect?: (reply: Reply) => void) {
+export async function playedNight(
+  page: Page,
+  size = 4,
+  inspect?: (reply: Reply) => void,
+  cup = false,
+) {
   const h = make(':memory:', Math.max(size, 8))
   const close = async () => {
     await page.unrouteAll({ behavior: 'wait' })
@@ -15,6 +20,7 @@ export async function playedNight(page: Page, size = 4, inspect?: (reply: Reply)
   try {
     h.advance(Date.now() - h.rt.now!() - 38 * HOUR)
     const { members, admin, group } = await h.squad(size, true)
+    if (cup) await admin.act({ type: 'cup', title: 'Midwinter', format: 'mini' })
     const game = (
       await admin.act({
         type: 'book',
@@ -28,7 +34,7 @@ export async function playedNight(page: Page, size = 4, inspect?: (reply: Reply)
       })
     ).game!
     for (const member of members) await member.act({ type: 'answer', game, yes: true })
-    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: !cup })
     await admin.act({ type: 'pair', game })
     const read = async () => (await admin.get()).board!.group.games.find((m) => m.id === game)!
     const current = await read()
