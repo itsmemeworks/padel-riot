@@ -138,7 +138,9 @@ export async function focusArt(
         p.translate(x, y)
         p.scale(r, r)
         p.fillStyle = token('night')
-        p.fill(new Path2D('M0 -.7 .22 -.22 .7 -.2 .34 .12 .42 .6 0 .36 -.42 .6 -.34 .12 -.7 -.2 -.22 -.22Z'))
+        p.fill(
+          new Path2D('M0 -.7 .22 -.22 .7 -.2 .34 .12 .42 .6 0 .36 -.42 .6 -.34 .12 -.7 -.2 -.22 -.22Z'),
+        )
       } else {
         p.globalAlpha = 0.35
         p.lineWidth = 2

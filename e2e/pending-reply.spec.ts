@@ -75,7 +75,8 @@ it('An earned badge waits through safety, support, pass and sign-out pages', asy
       // A live squad deliberately keeps polling. Allow the badge effect to
       // render after navigation without waiting for the host to go quiet.
       await page.evaluate(
-        () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+        () =>
+          new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
       )
       await picture(page, 'private-' + path.split('/')[1])
       await expect.soft(badge).toHaveCount(0, { timeout: 300 })
