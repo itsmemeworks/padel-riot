@@ -1203,7 +1203,12 @@ export function change(
   return { game: m.id, draw }
 }
 export function boardFor(g: Group, me: ID, at: number) {
-  const copy = structuredClone(g)
+  return filterBoard(structuredClone(g), me, at)
+}
+
+// Mutates a disposable read projection. Never pass a stored group, a board
+// shared between players or the original state needed for another filter.
+export function filterBoard(copy: Group, me: ID, at: number) {
   delete copy.pendingResults
   for (const c of copy.cups) {
     if (c.finale && c.finale.at > at) delete c.finale
@@ -1213,12 +1218,12 @@ export function boardFor(g: Group, me: ID, at: number) {
   // empty lists tell connected clients to clear any previous ballots.
   copy.polls = openPolls(copy, at)
   copy.windows = openWindows(copy, at)
-  if (copy.style && me !== g.owner) copy.style.starters = []
-  const muted = player(g, me)?.muteChat
-  const through = player(g, me)?.caughtUpTo ?? -1
+  if (copy.style && me !== copy.owner) copy.style.starters = []
+  const muted = player(copy, me)?.muteChat
+  const through = player(copy, me)?.caughtUpTo ?? -1
   // A report belongs to the current organiser. A handover transfers the
   // inbox action, without exposing its contents or the old delivery list.
-  const reports = me === g.owner ? new Set(activeConcerns(g, at).map((r) => r.id)) : undefined
+  const reports = me === copy.owner ? new Set(activeConcerns(copy, at).map((r) => r.id)) : undefined
   copy.notices = copy.notices.filter((n) => {
     if (n.report) {
       if (!reports?.has(n.report)) return false
@@ -1241,7 +1246,7 @@ export function boardFor(g: Group, me: ID, at: number) {
         (copy.pendingResults ??= []).push(m.id)
       delete m.review.reveal
     }
-    if (!g.settings.chat) {
+    if (!copy.settings.chat) {
       delete m.messages
       delete m.seen
     }

@@ -57,7 +57,15 @@ import {
   jpeg,
   smallFrame,
 } from '../shared/identity.js'
-import { change, dropPost, notify, message, boardFor, freeName, profileMatches } from '../shared/play.js'
+import {
+  change,
+  dropPost,
+  notify,
+  message,
+  filterBoard,
+  freeName,
+  profileMatches,
+} from '../shared/play.js'
 import { nickname, createInput, move, id } from '../shared/schema.js'
 import { bookingReceipt } from '../shared/import.js'
 import { record, prepareCounts, type Sample, type Sender, type Category } from './usage.js'
@@ -472,6 +480,7 @@ function snapshot(
   now: number,
   rt: Runtime,
   view: Projection = {},
+  native?: Group,
 ): Reply {
   const d = device(s, hash)
   if (!d) {
@@ -500,7 +509,7 @@ function snapshot(
   const owner = d.player === s.group.owner
   const board: Board = {
     profileCheck: true,
-    group: boardFor(s.group, d.player, now),
+    group: filterBoard(native ?? structuredClone(s.group), d.player, now),
     me: d.player,
     now,
     revision: rev,
@@ -588,11 +597,14 @@ async function currentView(
       if (await saveWithPolls(rt.store, row, s)) onRenew()
       continue
     }
-    const view = rt.renderNative
-      ? await loadForNative(rt.store, s.group, u, at)
+    // Native reads attach a fresh archive to a small, private header copy.
+    // Keep the original players for two-way block checks on season highlights.
+    const native = rt.renderNative ? structuredClone(s.group) : undefined
+    const view = native
+      ? await loadForNative(rt.store, native, u, at)
       : await loadView(rt.store, s, u, row.rev, at)
-    if (rt.publicBeta) s.group.settings.capacity = 0
-    const result = snapshot(s, hash, row.rev, at, rt, view)
+    if (rt.publicBeta) (native ?? s.group).settings.capacity = 0
+    const result = snapshot(s, hash, row.rev, at, rt, view, native)
     const wrapped = !rt.renderNative && u.searchParams.get('focus') === 'wrapped'
     if (result.board && (wrapped || (rt.renderNative && u.searchParams.get('stats') === '1'))) {
       if (wrapped) result.board.detail = 'wrapped'
