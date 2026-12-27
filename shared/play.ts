@@ -322,7 +322,10 @@ export function change(
       return {}
     }
     case 'profile':
-      requireOK(profileMatches(person, a), 'Someone made a change. Check the updated details and try again.')
+      requireOK(
+        profileMatches(person, a),
+        'Someone made a change. Check the updated details and try again.',
+      )
       requireOK(
         safePost(a.name) &&
           safePost(a.courtName ?? '') &&
