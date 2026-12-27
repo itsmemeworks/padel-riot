@@ -169,28 +169,28 @@ function useCrowning(c: Cup) {
   }
 }
 
-export function ChampionStage({top,children}:{top:string[];children?: ReactNode}){
- return (
-          <div className="champion-stage">
-            <NightCourt moment="find" layout="empty" camera="side" night turf="clay" motion={false} />
-            <div className="champion-trophy">
-              <CupArt />
-              {top.length > 0 && (
-                <div className="champion-coins" data-many={top.length > 2 || undefined}>
-                  {top.slice(0, 4).map((id) => (
-                    <PlayerLink
-                      key={id}
-                      id={id}
-                      faceOnly
-                      size={top.length === 1 ? 120 : top.length === 2 ? 96 : 60}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-            {children}
+export function ChampionStage({ top, children }: { top: string[]; children?: ReactNode }) {
+  return (
+    <div className="champion-stage">
+      <NightCourt moment="find" layout="empty" camera="side" night turf="clay" motion={false} />
+      <div className="champion-trophy">
+        <CupArt />
+        {top.length > 0 && (
+          <div className="champion-coins" data-many={top.length > 2 || undefined}>
+            {top.slice(0, 4).map((id) => (
+              <PlayerLink
+                key={id}
+                id={id}
+                faceOnly
+                size={top.length === 1 ? 120 : top.length === 2 ? 96 : 60}
+              />
+            ))}
           </div>
- )
+        )}
+      </div>
+      {children}
+    </div>
+  )
 }
 
 function Champs({ c, desk, awards }: Show) {

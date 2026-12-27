@@ -553,7 +553,7 @@ export default function Club(props: ClubProps) {
   }, [path])
   const freshVisit = useRef<string | null>(null)
   const go = useCallback(
-    (p = '', options?:{ fresh?: boolean }) => {
+    (p = '', options?: { fresh?: boolean }) => {
       freshVisit.current = options?.fresh ? p : null
       if (p === path) {
         window.scrollTo({ top: 0 })
@@ -598,11 +598,13 @@ export default function Club(props: ClubProps) {
     }
     const remembered =
       window.history.state?.riotTab === tabKey ? window.history.state.riotOffsets?.[path] : 0
-    lastY.current = fresh ? 0 : returning
-      ? last.y
-      : roots.includes(path)
-        ? (tabOffsets.current[path] ?? remembered ?? 0)
-        : 0
+    lastY.current = fresh
+      ? 0
+      : returning
+        ? last.y
+        : roots.includes(path)
+          ? (tabOffsets.current[path] ?? remembered ?? 0)
+          : 0
     if (from.split('/')[0] === 'squad' && path.split('/')[0] === 'squad' && !returning)
       lastY.current = window.scrollY
     if (from.split('/')[0] === 'wrapped' && path.split('/')[0] === 'wrapped' && !returning)
@@ -818,18 +820,24 @@ export default function Club(props: ClubProps) {
   ])
   const shelf = useOpened(g, me)
   const [dismissedCup, dismissCup] = useState('')
-  const winner = !path || path==='rotation' ? homeChampion(g,now) : undefined
-  const cupKey = winner ? 'cup-home/'+[g.id,me,winner.cup].join('/') : ''
+  const winner = !path || path === 'rotation' ? homeChampion(g, now) : undefined
+  const cupKey = winner ? 'cup-home/' + [g.id, me, winner.cup].join('/') : ''
   const court = winner && homeGame(g, me, now)
   // Live courts, revealed teams and any score to settle have priority.
-  const champion = winner && dismissedCup!==cupKey && stash(cupKey)!=='1' &&
-    (!court || ['replies','five'].includes(gameStage(g,court,me,now)))
-    ? {...winner,dismiss:()=>{
-        stash(cupKey,'1')
-        dismissCup(cupKey)
-        requestAnimationFrame(()=>pageHeading()?.focus({preventScroll:true}))
-      }}
-    : undefined
+  const champion =
+    winner &&
+    dismissedCup !== cupKey &&
+    stash(cupKey) !== '1' &&
+    (!court || ['replies', 'five'].includes(gameStage(g, court, me, now)))
+      ? {
+          ...winner,
+          dismiss: () => {
+            stash(cupKey, '1')
+            dismissCup(cupKey)
+            requestAnimationFrame(() => pageHeading()?.focus({ preventScroll: true }))
+          },
+        }
+      : undefined
   const ctx: AppState = {
     shelf,
     champion,

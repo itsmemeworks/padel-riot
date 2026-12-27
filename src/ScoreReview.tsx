@@ -108,7 +108,15 @@ export function ScorePage({
     </section>
   )
 }
-export function PaintedResult({ m, score, slots=m.slots }: { m: Game; score?: Score; slots?: string[] }) {
+export function PaintedResult({
+  m,
+  score,
+  slots = m.slots,
+}: {
+  m: Game
+  score?: Score
+  slots?: string[]
+}) {
   const { g } = useClub()
   return (
     <div className="recap-court">
@@ -346,7 +354,9 @@ function BothScores({ m }: { m: Game }) {
       kind="score-compare"
       aside={
         <>
-          <p className="choice-teams">{tr('{0} vs {1}', names(g, m.slots.slice(0, 2)), names(g, m.slots.slice(2)))}</p>
+          <p className="choice-teams">
+            {tr('{0} vs {1}', names(g, m.slots.slice(0, 2)), names(g, m.slots.slice(2)))}
+          </p>
           <Versions m={m} options={scores} on={choice} select={mine ? select : undefined} />
         </>
       }
@@ -490,11 +500,11 @@ function VotePage({ m }: { m: Game }) {
 function Final({ m }: { m: Game }) {
   const { g, me, go } = useClub()
   const [again, show] = useState(false)
-  const {score, slots} = finalResult(m.slots,m.score!)
+  const { score, slots } = finalResult(m.slots, m.score!)
   const r = m.review
   const result = counts(score)
   const won = result.winner
-  const winners = slots.slice(0,2)
+  const winners = slots.slice(0, 2)
   const together = winners.includes(me)
     ? tr('You and {0}', name(g, winners.find((x) => x !== me)!))
     : tr('{0} and {1}', name(g, winners[0]), name(g, winners[1]))
@@ -509,9 +519,16 @@ function Final({ m }: { m: Game }) {
         ? tr('{0}, on a super tie-break.', together)
         : hi === 2 && lo === 1
           ? tr('{0} won, two sets to one.', together)
-          : phrase('{0} won, {1}.', together, score.sets.flatMap((set,i)=>[i?', ':'',
-              <span key={i} className="set-total">{set.join('–')}</span>]
-          ))
+          : phrase(
+              '{0} won, {1}.',
+              together,
+              score.sets.flatMap((set, i) => [
+                i ? ', ' : '',
+                <span key={i} className="set-total">
+                  {set.join('–')}
+                </span>,
+              ]),
+            )
   const settled = !!r?.settledByOrganiser
   const by = m.imported
     ? tr('Added from the squad’s old results')

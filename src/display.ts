@@ -15,18 +15,21 @@ export function finalResult(slots: ID[], score: model.Score) {
 }
 export const city = (timeZone = model.zone) =>
   model.ukZone(timeZone) ? tr('UK time') : model.city(timeZone)
-export function sameZone(timeZone=model.zone){
- const here=model.deviceZone()
- return here===timeZone || (model.ukZone(timeZone) && model.ukZone(here))
+export function sameZone(timeZone = model.zone) {
+  const here = model.deviceZone()
+  return here === timeZone || (model.ukZone(timeZone) && model.ukZone(here))
 }
 const localClock = (value: string) =>
   value.replace(/^(\d\d:\d\d) · (?:London|UK time)(?= \(|$)/, (_, time) =>
-    sameZone() ? time : time + ' · ' + tr('UK time'))
-export function startLabel(b:model.CourtTime & {starts?:number}){
-  if(!sameZone(b.timeZone))return localClock(model.startLabel(b))
+    sameZone() ? time : time + ' · ' + tr('UK time'),
+  )
+export function startLabel(b: model.CourtTime & { starts?: number }) {
+  if (!sameZone(b.timeZone)) return localClock(model.startLabel(b))
   // Even locals need to distinguish the two occurrences of a repeated hour.
-  const starts=model.possibleStarts(b)
-  return starts.length===2?b.time+' ('+model.utcLabel(b.starts??starts[b.later?1:0],b.timeZone)+')':b.time
+  const starts = model.possibleStarts(b)
+  return starts.length === 2
+    ? b.time + ' (' + model.utcLabel(b.starts ?? starts[b.later ? 1 : 0], b.timeZone) + ')'
+    : b.time
 }
 export const pretty = (s: string, long = false) => model.pretty(s, long, locale())
 export const clockLabel = (t: number, timeZone = model.zone) => model.clockLabel(t, locale(), timeZone)

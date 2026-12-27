@@ -400,7 +400,7 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
   const aim = win ? 'agree' : loss ? 'loss' : 'replies'
   const { owners } = useHonours(me)
   const first = [...badges].sort((a, b) => owners[a.art].length - owners[b.art].length)[0]
-  const ceremony = story.championCup ? 'cups/'+story.championCup+'/champions' : undefined
+  const ceremony = story.championCup ? 'cups/' + story.championCup + '/champions' : undefined
   const proof = (
     <button
       className={win && !ceremony ? 'btn primary' : 'btn soft'}
@@ -537,7 +537,7 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
                   icon={<Trophy />}
                   title={m.cup && g.cups.find((x) => x.id === m.cup)?.title}
                   detail={tr('{0} points', slide.cupPoints)}
-                  tap={() => visit(ceremony ?? ('cups/' + m.cup))}
+                  tap={() => visit(ceremony ?? 'cups/' + m.cup)}
                 />
               )}
               {result === 'D' && (
@@ -562,8 +562,9 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
         </div>
         <footer>
           {ceremony && (
-            <button className="btn primary" onClick={()=>visit(ceremony)}>
-              <Trophy />{tr('Watch the ceremony')}
+            <button className="btn primary" onClick={() => visit(ceremony)}>
+              <Trophy />
+              {tr('Watch the ceremony')}
             </button>
           )}
           {!ceremony && !win && (
@@ -579,7 +580,8 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
           ) : (
             proof
           )}
-          {win && !ceremony &&
+          {win &&
+            !ceremony &&
             (nextUp || (
               <button className="btn soft finish-whole" onClick={() => visit('stats')}>
                 {tr('See the table')}
