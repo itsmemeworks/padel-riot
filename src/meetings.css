@@ -534,7 +534,8 @@
   display: flex;
   justify-content: space-around;
   margin-top: 70px;
-  height: clamp(215px, 72cqi, 330px);
+  --scale: clamp(240px, 72cqi, 300px);
+  height: var(--scale);
   gap: 26%;
   border-bottom: 4px solid currentColor;
   padding-inline: 4%;
@@ -542,10 +543,11 @@
 }
 .lift-scale > div {
   width: 36%;
-  height: var(--height);
-  min-height: min(104px, 42%);
+  --size: clamp(24px, min(16cqi, var(--ratio) * var(--scale) * 0.34), 56px);
+  height: calc(var(--ratio) * 100%);
+  min-height: 104px;
   position: relative;
-  background: var(--panel);
+  background: color-mix(in srgb, currentColor 16%, transparent);
   color: inherit;
   text-align: center;
   border-radius: 18px 18px 0 0;
@@ -554,10 +556,13 @@
   flex-direction: column;
   justify-content: flex-start;
   gap: 5px;
-  padding-bottom: 10px;
+  padding-block: 10px;
+}
+.lift-scale > div[data-full] {
+  --size: min(13cqi, 56px);
 }
 .lift-scale > div + div {
-  background: var(--pr-c-pink);
+  background: var(--partner);
   color: var(--pr-c-night);
 }
 .app .lift-scale > span.night-number {
@@ -565,7 +570,7 @@
   left: 50%;
   transform: translateX(-50%);
   top: 24%;
-  font-size: clamp(1.5rem, 10cqi, 3.5rem);
+  font-size: clamp(24px, 14cqi, 64px);
   color: inherit;
   text-align: center;
   display: grid;
@@ -573,11 +578,12 @@
 }
 .app .lift-scale > div > .night-number {
   color: inherit;
-  font-size: clamp(1.4rem, 10cqi, 3.8rem);
+  font-size: var(--size);
   line-height: 1;
 }
 .app .lift-scale > div > .person-link:first-child {
-  margin-top: -68px;
+  position: absolute;
+  bottom: 100%;
   opacity: 0.6;
 }
 .app .lift-scale > div + div > .person-link:first-child {
@@ -721,12 +727,6 @@
   border-radius: var(--pr-radius-control);
   font-size: var(--type-detail);
 }
-.app .lift-scale > div {
-  background: color-mix(in srgb, currentColor 10%, transparent);
-}
-.app .lift-scale > div + div {
-  background: var(--pr-c-pink);
-}
 .app .lift-scale > div + div > .person-link:first-child,
 .app .lift-scale > div:first-child > .person-link:first-child {
   max-height: 62px;
@@ -738,7 +738,7 @@
   width: 55px;
   height: 55px;
   max-width: 92%;
-  max-height: calc(100% - 2rem);
+  max-height: calc(100% - var(--size) - 5px);
   aspect-ratio: 1;
 }
 .app .lift-scale > div > .person-link:last-child > .avatar {

@@ -1,4 +1,5 @@
 import { quantity } from './quantities'
+import { avatarTint } from './design'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { ArrowLeftRight, ArrowUp } from 'lucide-react'
 import { type Game, player, name, names } from './display'
@@ -429,6 +430,7 @@ function Difference({ c }: { c: Partnership }) {
   const { g, me } = useClub()
   const id = gains(c).id
   const x = c.carrier!
+  const partner = player(g, x)
   const before = gains(c).rate
   const after = c.pair.rate
   const label = x === me ? tr('you') : name(g, x)
@@ -438,9 +440,16 @@ function Difference({ c }: { c: Partnership }) {
       role="group"
       aria-label={tr('{0} wins {1}% without {2} and {3}% with', name(g, id), before, name(g, x), after)}
     >
-      <div className="lift-scale">
+      <div
+        className="lift-scale"
+        style={{ '--partner': avatarTint(partner?.colour ?? partner?.avatar) } as CSSProperties}
+      >
         {[before, after].map((v, i) => (
-          <div key={i} style={{ '--height': Math.max(25, v) + '%' } as CSSProperties}>
+          <div
+            key={i}
+            data-full={v === 100 || undefined}
+            style={{ '--ratio': Math.max(25, v) / 100 } as CSSProperties}
+          >
             <PlayerLink id={id} faceOnly size={62} />
             <b className="night-number">{v}%</b>
             {i === 1 && <PlayerLink id={x} faceOnly size={55} />}
@@ -448,7 +457,7 @@ function Difference({ c }: { c: Partnership }) {
         ))}
         <span className="night-number">
           +{after - before}
-          <ArrowUp strokeWidth={3} />
+          <ArrowUp size={34} strokeWidth={3} />
         </span>
       </div>
       <div>
