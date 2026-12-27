@@ -275,10 +275,13 @@
     position: sticky;
     bottom: 0;
   }
-  /* A read-only setup code doesn't open the keyboard. Don't move the dock
-     under a finger between pointerdown and click when the selection blurs. */
-  .door-flow:has(input:focus:not(:read-only), textarea:focus:not(:read-only), select:focus) .door-dock {
-    position: static;
+  /* Blur happens between press and release in WebKit. Keep the actions in
+     place and leave room for them when scrolling a field into view. */
+  .door-flow .door-form :is(input, textarea, select, button, a) {
+    scroll-margin-block-end: calc(
+      2 * var(--control-height) + 3 * var(--pr-space-3) + var(--pr-space-2) +
+        max(env(safe-area-inset-bottom), var(--pr-space-4))
+    );
   }
 }
 @media (max-width: 699px) and (min-width: 485px) {
@@ -436,7 +439,9 @@
     bottom: 0;
     background: var(--pr-sky);
   }
-  .paint-club .door-flow:focus-within .door-dock {
-    position: static;
+  .paint-club .door-form :is(input, textarea, select, button, a) {
+    scroll-margin-block-end: calc(
+      var(--control-height) + 2 * var(--pr-space-3) + max(env(safe-area-inset-bottom), var(--pr-space-4))
+    );
   }
 }

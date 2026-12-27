@@ -56,8 +56,12 @@ test('the organiser can invite before optional style and house rules, without ch
   await expect(page.getByRole('switch', { name: /Match chat/ })).toBeChecked()
   await expect(page.getByRole('switch', { name: /Photos on coins/ })).toBeChecked()
   await expect(page.getByRole('switch', { name: /past results/ })).not.toBeChecked()
-  await page.getByLabel('Where do you usually play?').fill('Court North')
   if (!hosted) await page.getByLabel('Player limit').selectOption('6')
+  // The first press must save, even when it also blurs the venue field.
+  // Don't give the dock a second chance to move or click the other action.
+  const venue = page.getByLabel('Where do you usually play?')
+  await venue.fill('Court North')
+  await expect(venue).toBeFocused()
   await button(page, 'Save the house rules').click()
   await expect(page).toHaveURL(home)
   await page.goto(home + '/invite')
