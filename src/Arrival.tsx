@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useClub } from './context'
 import { Avatar, useReducedMotion } from './ui'
 import { Door, DoorTop } from './Door'
@@ -20,6 +20,26 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
   const [step, set] = useState(() => (readSlate(board).landed || reduce || quiet ? 3 : 0))
   const stage = quiet || reduce ? 3 : step
   const title = useRef<HTMLHeadingElement>(null)
+  const coin=useRef<HTMLButtonElement>(null)
+  useLayoutEffect(()=>{
+    if(stage!==2 || !coin.current) return
+    const surface=coin.current.closest<HTMLElement>('.gate-arrival')
+    if(!surface) return
+    const centre=()=>{
+      const token=coin.current?.getBoundingClientRect()
+      if(!token) return
+      const page=surface.getBoundingClientRect()
+      const x=token.left + token.width/2 - page.left
+      const y=token.top + token.height/2 - page.top
+      surface.style.setProperty('--splash-origin',x+'px '+y+'px')
+      surface.style.setProperty('--splash-radius',Math.ceil(Math.hypot(Math.max(x,page.width-x),Math.max(y,page.height-y)))+'px')
+    }
+    centre()
+    const observer = new ResizeObserver(centre)
+    observer.observe(surface)
+    observer.observe(coin.current)
+    return ()=>observer.disconnect()
+  },[stage])
   const heard = useRef(0)
   const landed = stage >= 2,
     done = stage === 3
@@ -101,6 +121,7 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
             >
               <button
                 className="arrival-you"
+                ref={coin}
                 disabled={!done}
                 onClick={() => go('player/' + me)}
                 aria-label={short}
