@@ -62,18 +62,25 @@ export function alertScript(files: string[] = []) {
 export function alertWorker(): Plugin {
   return {
     name: 'riot-alert-worker',
-    generateBundle(_options, bundle) {
-      const files = Object.keys(bundle)
-        .filter((path) => {
-          if (/^assets\/[\w-]+\.(js|css)$/.test(path)) return true
-          const file = bundle[path]
-          return (
-            path.startsWith('assets/') && file.type === 'asset' && shippedArt(path.slice(7), file.source)
-          )
-        })
-        .sort()
-        .map((path) => '/' + path)
-      this.emitFile({ type: 'asset', fileName: 'alerts.js', source: alertScript(files) })
+    // Vite removes the JS placeholders for CSS-only chunks after regular
+    // bundle hooks. One missing path would reject the entire offline cache.
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const files = Object.keys(bundle)
+          .filter((path) => {
+            if (/^assets\/[\w-]+\.(js|css)$/.test(path)) return true
+            const file = bundle[path]
+            return (
+              path.startsWith('assets/') &&
+              file.type === 'asset' &&
+              shippedArt(path.slice(7), file.source)
+            )
+          })
+          .sort()
+          .map((path) => '/' + path)
+        this.emitFile({ type: 'asset', fileName: 'alerts.js', source: alertScript(files) })
+      },
     },
     configureServer(server) {
       server.middlewares.use('/alerts.js', (_req, res) => {
