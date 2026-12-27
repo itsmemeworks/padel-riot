@@ -12,29 +12,44 @@ import { useClub } from './context'
 import { PhotoChoice } from './Photo'
 import { when } from './Devices'
 
-export function AdmitGuest({request, mail=false, home=false, photo, reading}: {
+export function AdmitGuest({
+  request,
+  mail = false,
+  home = false,
+  photo,
+  reading,
+}: {
   request: RequestInfo
   mail?: boolean
   home?: boolean
   photo?: string
   reading?: boolean
 }) {
-  const {busy, status, send, g, go} = useClub()
+  const { busy, status, send, g, go } = useClub()
   const who = request.courtName || request.name
   const full = !!g.settings.capacity && active(g).length >= g.settings.capacity
-  if(full || !freeName(g, request.name))
-    return home ? <button type="button" className="btn primary" onClick={()=>go('requests')}>{tr('Review requests')}</button> : null
+  if (full || !freeName(g, request.name))
+    return home ? (
+      <button type="button" className="btn primary" onClick={() => go('requests')}>
+        {tr('Review requests')}
+      </button>
+    ) : null
   return (
     <button
       type="button"
       disabled={busy || status !== 'live' || reading}
       className={mail ? 'btn soft' : 'btn primary'}
-      onClick={() => send({
-        op:'decide',
-        id: request.id,
-        accept:true,
-        photo: g.settings.photos && !request.hasPhoto ? photo || undefined : undefined,
-      },tr('{0} is in. First lob’s on you.',who))}
+      onClick={() =>
+        send(
+          {
+            op: 'decide',
+            id: request.id,
+            accept: true,
+            photo: g.settings.photos && !request.hasPhoto ? photo || undefined : undefined,
+          },
+          tr('{0} is in. First lob’s on you.', who),
+        )
+      }
     >
       {!mail && !home && <Check />}
       {tr('Let {0} in', home ? request.name : who)}
@@ -78,7 +93,13 @@ export function ConfirmRequests({ hero = false, mail = false }: { hero?: boolean
           <NightCourt
             players={[
               ...face,
-              { id: 'pending', name: first.name, courtName: first.courtName, colour, photo: chosen[first.id] },
+              {
+                id: 'pending',
+                name: first.name,
+                courtName: first.courtName,
+                colour,
+                photo: chosen[first.id],
+              },
             ]}
             night={dark}
             layout="gate"
@@ -114,11 +135,13 @@ export function ConfirmRequests({ hero = false, mail = false }: { hero?: boolean
                 <span>
                   <b>{mail ? tr('{0} wants to join', p.name) : p.name}</b>
                   {who !== p.name && <small>{who}</small>}
-                  {(!hero || list.length > 1) && <small>
-                    {mail
-                      ? tr('The request runs out {0}.', when(p.until))
-                      : tr('Expires {0}', when(p.until))}
-                  </small>}
+                  {(!hero || list.length > 1) && (
+                    <small>
+                      {mail
+                        ? tr('The request runs out {0}.', when(p.until))
+                        : tr('Expires {0}', when(p.until))}
+                    </small>
+                  )}
                 </span>
                 {mail && g.notices.some((n) => n.id === p.noticeId && shelf.fresh(n)) && (
                   <i className="mail-unread" role="img" aria-label={tr('Unread')} />

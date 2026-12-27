@@ -1,11 +1,4 @@
-import {
-  type Board,
-  type Group,
-  type ID,
-  history,
-  active,
-  localTime,
-} from '../shared/model'
+import { type Board, type Group, type ID, history, active, localTime } from '../shared/model'
 import { homeGame } from './home-game'
 import { openWindows, windowResults } from '../shared/windows'
 import { openPolls } from '../shared/schedule'
@@ -64,7 +57,7 @@ export function firstNight(b: Board) {
   const question = homeAvailability(g, me, now)
   const { times, vote } = question ?? {}
   const day = times?.best[0]
-  const gate = mine ? [...b.pending].sort((a,b)=>a.until-b.until)[0] : undefined
+  const gate = mine ? [...b.pending].sort((a, b) => a.until - b.until)[0] : undefined
   const slate = readSlate(b)
   const pencilled = slate.mates.map((x) => x.trim()).filter(Boolean)
   const picture =
