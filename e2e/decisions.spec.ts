@@ -204,6 +204,7 @@ for (const fresh of [true, false])
 async function cancelRisk(page: Page, heading: string, label: string, capture: string) {
   const box = page.getByRole('alertdialog')
   await expect(box).toBeVisible()
+  if (page.viewportSize()!.width >= 600) await box.locator('.btn.ghost').hover()
   await picture(page, capture)
   const actual = await box.evaluate((el) => {
     const action = el.querySelector<HTMLElement>('.btn.primary')!

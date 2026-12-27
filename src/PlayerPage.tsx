@@ -154,26 +154,19 @@ function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
       ? {
           focus: {
             type: 'player' as const,
+            form: r.form,
             numbers: [
               leagueFigure(p, rank),
               [dec(rate(r.wins, r.total)) + '%', tr('won')],
-              r.streak > 0
+              r.streak > 0 && r.streak === r.peak
                 ? [String(r.streak), tr('in a row')]
                 : r.peak
                   ? [String(r.peak), tr('Best run')]
                   : [r.wins + '–' + r.losses, tr('won and lost')],
             ] as [string, string][],
           },
-          entries: [
-            {
-              id,
-              value: r.wins + '–' + r.losses,
-              detail: tr('Best {0}W · Worst {1}L', r.peak, r.worst),
-              ratio: r.wins / r.total,
-            },
-          ],
         }
-      : {}),
+      : { fact: fresh ? tr('No history. No excuses.') : tr('No agreed results in this period.') }),
   }
   const opts: Choice[] = [
     {

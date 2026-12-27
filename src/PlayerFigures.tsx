@@ -83,8 +83,9 @@ export function SeasonCard({ p, r, rank }: { p: Player; r: Stats; rank?: number 
             </div>
           </div>
           <div className="q-line spread">
-            <div className="pass-form">
+            <div className="q-line pass-form">
               <Form row={r} />
+              <small>{quantity('{0} matches', r.total)}</small>
             </div>
             <PeriodPick />
           </div>
@@ -413,7 +414,6 @@ export function Recent({ r }: { r: Stats }) {
 }
 export function NextMatch({ r }: { r: Stats }) {
   const { g, go, now, me } = useClub()
-  const { period, label } = useBook()
   const [more, set] = useState(false)
   const next = upcoming(g).filter(
     (m) =>
@@ -423,6 +423,7 @@ export function NextMatch({ r }: { r: Stats }) {
         m.waiting.includes(r.id) ||
         m.answers[r.id] === true),
   )
+  if (!next.length) return null
   return (
     <div className="player-plans">
       {next.slice(0, more ? next.length : 1).map((m) => {
@@ -451,12 +452,6 @@ export function NextMatch({ r }: { r: Stats }) {
           </button>
         )
       })}
-      <div className="night-panel player-range">
-        <small>{tr('Counting')}</small>
-        <b className="night-number">{label}</b>
-        <small>{quantity('{0} matches', r.total)}</small>
-        <PeriodPick key={period} />
-      </div>
       {next.length > 1 && (
         <button type="button" className="q-text" onClick={() => set(!more)}>
           {more ? tr('Show less') : tr('Show {0} more', next.length - 1)}

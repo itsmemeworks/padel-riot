@@ -307,6 +307,8 @@
   font-size: min(2.5rem, 65px);
 }
 .app .q-rolling > button.q-note {
+  display: flex;
+  flex-wrap: nowrap;
   text-align: start;
   min-height: var(--target);
   justify-content: space-between;

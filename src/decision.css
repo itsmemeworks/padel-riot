@@ -196,6 +196,11 @@
     align-self: stretch;
     height: 100%;
     margin: 0;
+    padding-inline: var(--pr-space-3);
     white-space: normal;
+  }
+  /* Opening the dialog can put either choice under a stationary pointer. */
+  .decision-actions .btn:not(:disabled):hover:not(:active) {
+    transform: none;
   }
 }

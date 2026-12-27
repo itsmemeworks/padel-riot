@@ -645,6 +645,7 @@ export function Teams() {
               kind: 'rivals',
               title: claim,
               group: [...l, ...r],
+              focus: { type: 'teams', scores: [w, lost] },
               words: (f) => l.map(f).join(' & ') + ' ' + w + '–' + lost + ' ' + r.map(f).join(' & '),
               fact: w + '–' + lost,
             }
