@@ -263,8 +263,9 @@ test('naming a squad is the way in, and the name goes along to Cloud', async ({ 
   const cloud = 'https://cloud.padelriot.app/'
   await expect(start).toHaveAttribute('href', cloud + '#create')
   await name.fill('  Nets & Lobs ')
-  const named = cloud + '?squad=Nets%20%26%20Lobs#create'
+  const named = /^https:\/\/cloud\.padelriot\.app\/#create\?squad=[a-zA-Z0-9_-]{342}$/
   await expect(start).toHaveAttribute('href', named)
+  expect((await start.getAttribute('href'))?.split('#')[0]).toBe(cloud)
   await expect(start).toBeInViewport()
   // A keyboard covers half a phone, so the headline makes way for the court.
   if (keys) await expect(offer.locator('h2')).toBeVisible()

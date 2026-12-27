@@ -1,5 +1,6 @@
 // The way in: type your squad's name, see it across the court, carry on in Cloud.
 import { Pencil } from 'lucide-react'
+import { proposal } from '../proposal'
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { cloudSite } from '../../../shared/source'
 import { tr } from '../../language'
@@ -26,12 +27,37 @@ export function askForName() {
 export function NameSquad({ live }: { live: boolean }) {
   const world = useWorld()
   const run = useRun()
-  const [squad, setSquad] = useState(() => kept)
+  const [squad, setSquad] = useState(
+    () =>
+      kept ||
+      (typeof history !== 'undefined' && typeof history.state?.riotLabel === 'string'
+        ? history.state.riotLabel.slice(0, 42)
+        : ''),
+  )
   const [typing, type] = useState(false)
   const field = useRef<HTMLInputElement>(null)
   const start = useRef<HTMLAnchorElement>(null)
   const name = squad.trim()
-  const to = hostedLink(cloudSite, 'create', name)
+  const base = hostedLink(cloudSite, 'create')
+  const [ready, setReady] = useState({ name: '', fragment: '' })
+  const pending = useRef<{ name: string; result: Promise<string> } | undefined>(undefined)
+  function prepare(value: string) {
+    if (pending.current?.name !== value) {
+      pending.current = { name: value, result: proposal(value).catch(() => '') }
+    }
+    return pending.current.result
+  }
+  useEffect(() => {
+    let active = true
+    if (name)
+      void prepare(name).then((fragment) => {
+        if (active) setReady({ name, fragment })
+      })
+    return () => {
+      active = false
+    }
+  }, [name])
+  const to = base + (ready.name === name ? ready.fragment : '')
   useEffect(() => {
     if (!live) return
     world.stand(lineUp(), false)
@@ -56,15 +82,20 @@ export function NameSquad({ live }: { live: boolean }) {
   }
   /** A moment to enjoy it, then straight on. */
   function go(event: MouseEvent<HTMLAnchorElement>) {
-    if (!live || !name || world.still) return
+    if (!live || !name) return
+    // Restore only this field on Back, even if the browser evicts the page.
+    history.replaceState({ ...history.state, riotLabel: squad }, '')
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
+    const next = prepare(name)
+    const open = () => void next.then((fragment) => location.assign(base + fragment))
+    if (world.still) return open()
     world.stand(lineUp(LIME), false)
     for (const n of NAMES) world.jump(n, 14)
     world.burst(0, 0, 0, 60)
     world.shake(1)
     world.rain(60)
-    run.later(() => location.assign(to), 700)
+    run.later(open, 700)
   }
   return (
     <form

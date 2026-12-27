@@ -1,5 +1,7 @@
 # Run a private Padel Riot host
 
+For 0.4.0, use the [release downloads and SHA-256 checksums](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.4.0). Download both the ZIP you need and its matching `.sha256` file. In that folder run `shasum -a 256 -c Padel-Riot-source.zip.sha256` for the source or `shasum -a 256 -c Padel-Riot-organiser.zip.sha256` for the kit. Check for `OK` before unzipping. Open **START HERE.html** in the organiser kit. For a new Cloudflare install, follow the [one-click guide](cloudflare.md). If you already have a squad, use the [upgrade steps](upgrade.md) to retain it.
+
 **Prefer to be walked through it?** [Run it yourself](https://padelriot.app/#install) takes you through these steps one at a time and fills your address in for you.
 
 For a guided install without running a server, use [Cloudflare setup](cloudflare.md). The instructions here cover a Node.js process with a persistent SQLite directory. Use one dedicated hostname and serve the app at its root. You can run separate squads on that host.
