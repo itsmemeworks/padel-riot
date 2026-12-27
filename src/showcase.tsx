@@ -1,6 +1,7 @@
 // The public site only loads these fictional screens after an explicit visit.
 // The portable, offline edition has its own single-file entry in standalone.tsx.
 import { Component, lazy, Suspense, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { extendWords, prepareLanguage, tr } from './language'
 import { deployment } from './edition'
@@ -49,27 +50,51 @@ void prepareLanguage().then(() => {
     y: Math.abs(linked) < slack ? 0 : scrollY,
     menuOpen: !!root.querySelector('.rw-menu[open]'),
   }
-  createRoot(root).render(
-    <Site early={early}>
-      {(route) => (
-        <Preview>
-          <Suspense
-            fallback={
-              <main className="app-loader" role="status">
-                {tr('Opening your clubhouse…')}
-              </main>
-            }
-          >
-            {route.startsWith('install') && deployment ? (
-              <SelfHost route={route} />
-            ) : route.startsWith('install') ? (
-              <InstallGuide practice={route === 'install/practice'} />
-            ) : (
-              <Demo path={route.slice(5)} />
-            )}
-          </Suspense>
-        </Preview>
-      )}
-    </Site>,
+  // The translated page can be ready for typing before the interactive court.
+  // Keep just that field when React replaces the static form.
+  const field = root.querySelector<HTMLInputElement>('.rw-name input')
+  const earlyLabel = field?.value
+  const cursor =
+    field && field === document.activeElement
+      ? ([field.selectionStart, field.selectionEnd] as const)
+      : undefined
+  if (earlyLabel)
+    history.replaceState(
+      { ...history.state, riotLabel: earlyLabel.slice(0, 42), riotLabelTime: Date.now() },
+      '',
+    )
+  // A concurrent first render leaves a window between reading the name and
+  // replacing its field. Keep that change within this browser event.
+  document.dispatchEvent(new Event('riot:interactive'))
+  const app = createRoot(root)
+  flushSync(() =>
+    app.render(
+      <Site early={early}>
+        {(route) => (
+          <Preview>
+            <Suspense
+              fallback={
+                <main className="app-loader" role="status">
+                  {tr('Opening your clubhouse…')}
+                </main>
+              }
+            >
+              {route.startsWith('install') && deployment ? (
+                <SelfHost route={route} />
+              ) : route.startsWith('install') ? (
+                <InstallGuide practice={route === 'install/practice'} />
+              ) : (
+                <Demo path={route.slice(5)} />
+              )}
+            </Suspense>
+          </Preview>
+        )}
+      </Site>,
+    ),
   )
+  if (cursor) {
+    const next = root.querySelector<HTMLInputElement>('.rw-name input')
+    next?.focus({ preventScroll: true })
+    next?.setSelectionRange(...cursor)
+  }
 })

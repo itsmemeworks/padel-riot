@@ -1,8 +1,20 @@
 # Release notes
 
+## 0.4.0 · Match night
+
+[Try the demo](https://padelriot.app/#demo) · [Get the organiser kit](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.4.0) · [Upgrade your squad](docs/upgrade.md)
+
+- **Get your first four together.** See the court fill as you name the squad. Try a pretend draw before you invite anyone. Practice stays on your device.
+- **Pick a night.** Compare replies, book a time and see who’s playing and who’s waiting. Open the match to chat, react, draw the pairs and make a prediction.
+- **Settle the score.** Check a result together, suggest a correction and follow your form, partnerships, Cups and personal highlights.
+- **Keep your place.** The redesigned app works on a phone, tablet or desktop, with Day and Night, larger text, reduced motion and ten languages. Check a saved schedule offline and reconnect to make changes.
+- **Keep your own server.** Self-hosting stays free. You can organise matches and record scores without a Cloud account, subscription or payment details.
+
+**For hosts.** Protocol 1. The last packaged beta was [0.2.0-beta.6](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.2.0-beta.6). Back up the entire installation before upgrading. Use the same address, keys and database. Apply migrations through `0007_morning_changes.sql` and keep the five-minute Worker schedule. Node migrates on startup. Verify access, results, chat and photos before play. Roll back with the matching old application and snapshot. [Installation](docs/self-hosting.md) · [Cloudflare](docs/cloudflare.md) · [Upgrade and rollback](docs/upgrade.md)
+
 ## 0.3.0 · “Just one more set.”
 
-[Try a season](https://padelriot.app/#demo) · [Get the organiser kit](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.3.0) · [Upgrade an existing squad](docs/upgrade.md)
+[Try a season](https://padelriot.app/#demo) · [Read the upgrade guide](docs/upgrade.md) · [Upgrade an existing squad](docs/upgrade.md)
 
 - **A new look, the same questionable smash.** The new mark, Night and Day colours and a clearer first match run through the website, organiser kit and squad screens.
 - **Get four on court.** Share a personal invitation, see which replies are missing and find a time together. Dates such as “Friday 8 January 7.30pm” keep the right day. Two courts at the same time can have separate names.

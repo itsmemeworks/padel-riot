@@ -137,6 +137,21 @@ export async function buildSite() {
   // show the first heading while the interactive code is still in flight.
   rmSync(resolve(root, style.fileName))
   if (/<\/style/i.test(css)) throw Error('Unexpected inline style boundary')
+  // One small, hash-authorised script lets a visitor submit the static
+  // offer while all of the larger assets are still loading.
+  const initial = await build({
+    ...options,
+    build: {
+      write: false,
+      rolldownOptions: { input: resolve('src/website/early.ts'), output: { format: 'iife' } },
+    },
+  })
+  if (Array.isArray(initial) || !('output' in initial)) throw Error('Expected a static offer')
+  const [first] = initial.output
+  if (initial.output.length !== 1 || first.type !== 'chunk' || /<\/script/i.test(first.code))
+    throw Error('Unexpected offer script boundary')
+  const before = first.code.replaceAll('\r\n', '\n')
+  const hash = createHash('sha256').update(before).digest('base64')
   const notes = [
     'LICENSE',
     'public/notices.txt',
@@ -174,7 +189,7 @@ export async function buildSite() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'self'; img-src 'self' data: blob:; media-src blob:; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'self' 'sha256-${hash}'; img-src 'self' data: blob:; media-src blob:; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>${title}</title>
 <meta name="description" content="${description}">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -207,6 +222,7 @@ ${alternates}
 <link rel="preload" as="font" href="${prefix}/fonts/variable-dm-sans.woff2" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="${prefix}/${entry.fileName}">
 <script type="application/ld+json">${structuredData(page, locale, lang, cover)}</script>
+<script>${before}</script>
 <style>${css}</style>
 </head>
 <body>

@@ -242,6 +242,58 @@ test('the public website keeps the demo local and opens the right project and in
   expect(errors).toEqual([])
 })
 
+for (const trigger of ['tap', 'Enter']) {
+  test(
+    'the static website sends a private squad name with ' + trigger + ' before the app loads',
+    async ({ page }) => {
+      const unexpected = await staticSite(page)
+      await page.route('**/assets/*.js', (route) => route.abort())
+      await page.route('https://cloud.padelriot.app/**', (route) =>
+        route.fulfill({ contentType: 'text/html', body: 'Setup' }),
+      )
+      await page.goto(website + 'es/#hosting')
+      const name = "Pádel d'Ana & Tom"
+      const input = page.locator('.rw-name input')
+      await input.fill(name)
+      if (trigger === 'tap') await page.locator('.rw-name a').click()
+      else await input.press('Enter')
+      await expect(page).toHaveURL(
+        /^https:\/\/cloud\.padelriot\.app\/\?lang=es#create\?squad=[a-zA-Z0-9_-]{342}$/,
+      )
+      expect(unexpected).toEqual([])
+    },
+  )
+}
+
+test('a name entered before the translated court loads survives the handoff', async ({ page }) => {
+  await staticSite(page)
+  await flat(page)
+  let resume!: () => void
+  const queued = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route('**/assets/*.js', async (route) => {
+    await queued
+    await route.fallback()
+  })
+  const name = 'Ässä ' + 'P'.repeat(37)
+  const field = page.locator('.rw-name input')
+  await page.goto(website + 'fi/#hosting', { waitUntil: 'commit' })
+  try {
+    await field.fill(name)
+  } finally {
+    resume()
+  }
+  await expect(page.locator('.rw-name a')).toHaveAttribute(
+    'href',
+    /^https:\/\/cloud\.padelriot\.app\/\?lang=fi#create\?squad=[a-zA-Z0-9_-]{342}$/,
+  )
+  await expect(field).toHaveValue(name)
+  await page.reload()
+  await expect(page.locator('.rw-name a')).toHaveAttribute('href', /#create\?squad=/)
+  await expect(field).toHaveValue(name)
+})
+
 test('naming a squad is the way in, and the name goes along to Cloud', async ({ page }) => {
   const errors = await staticSite(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -263,8 +315,9 @@ test('naming a squad is the way in, and the name goes along to Cloud', async ({ 
   const cloud = 'https://cloud.padelriot.app/'
   await expect(start).toHaveAttribute('href', cloud + '#create')
   await name.fill('  Nets & Lobs ')
-  const named = cloud + '?squad=Nets%20%26%20Lobs#create'
+  const named = /^https:\/\/cloud\.padelriot\.app\/#create\?squad=[a-zA-Z0-9_-]{342}$/
   await expect(start).toHaveAttribute('href', named)
+  expect((await start.getAttribute('href'))?.split('#')[0]).toBe(cloud)
   await expect(start).toBeInViewport()
   // A keyboard covers half a phone, so the headline makes way for the court.
   if (keys) await expect(offer.locator('h2')).toBeVisible()
