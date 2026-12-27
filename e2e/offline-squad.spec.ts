@@ -27,7 +27,14 @@ test('the court and both teams survive an offline reload without alerts, and dis
         })
     })
     await s.via(0, 'match/' + game)
-    await page.getByRole('button', { name: 'Just tell me' }).click()
+    const skip = page.getByRole('button', { name: 'Just tell me' })
+    await expect(skip).toBeVisible()
+    const sealed = await page.evaluate(() => localStorage.getItem('riot:offline')!)
+    expect(JSON.parse(sealed).games[0].players).toEqual([])
+    await skip.click()
+    const opened = await page.evaluate(() => localStorage.getItem('riot:offline')!)
+    expect(JSON.parse(opened).games[0].players.sort()).toEqual(['Finn', 'Jay', 'Maya', 'Zoe'])
+    expect(JSON.parse(opened).games[0].sealedDraw).toBe(false)
     await expect(page.getByText(/Harbour/).first()).toBeVisible()
     await expect
       .poll(() =>
@@ -58,6 +65,21 @@ test('the court and both teams survive an offline reload without alerts, and dis
     await expect(schedule.getByRole('button', { name: 'Try again' })).toBeVisible()
     await expect(page.locator('form')).toHaveCount(0)
     await fits(page)
+    const reload = async (value: string) => {
+      await page.evaluate((v) => localStorage.setItem('riot:offline', v), value)
+      await page.reload()
+      await expect(schedule).toContainText('Harbour')
+      await expect(schedule).toContainText('14:00')
+    }
+    await reload(sealed)
+    await expect(schedule).toContainText('The draw’s done.')
+    await expect(schedule).not.toContainText(/Maya|Finn|Jay|Zoe|Teams weren’t out yet/)
+    const legacy = JSON.parse(opened)
+    delete legacy.games[0].sealedDraw
+    await reload(JSON.stringify(legacy))
+    await expect(schedule).not.toContainText(/Maya|Finn|Jay|Zoe|draw’s done|Teams weren’t out yet/)
+    await reload(opened)
+    await expect(schedule).toContainText('Maya')
     const other = new URL('/#s/00000000-1111-2222-3333-444444444444/', s.paths).href
     await page.goto(other)
     await expect(schedule).toContainText('No signal, and nothing saved.')
