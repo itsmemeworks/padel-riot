@@ -30,6 +30,7 @@ test('court clock is a draft, switches explain deletion and a count does not del
     await fits(page)
     expect((await get()).group.settings.timeZone).toBe('Europe/London')
     await settings.getByRole('button', { name: 'Save for everyone' }).click()
+    await expect(page.getByText('Saved for everyone', { exact: true })).toBeVisible()
     await expect.poll(async () => (await get()).group.settings.timeZone).toBe('Europe/Madrid')
     const current = (await get()).group
     expect(current.name).toBe(name)
@@ -149,7 +150,7 @@ for (const width of [820, 1440]) {
         await s.via(0, 'style')
         const draft = page.locator('.studio')
         const ask = page.getByRole('alertdialog', { name: 'Leave without saving?' })
-        const palette = page.locator('[data-palette=electric]')
+        const palette = page.locator('button[data-palette=electric]')
         const greeting = draft.getByRole('textbox', { name: 'Greetings' })
         const tabs = page.locator('.style-tabs')
         const home = page.locator('.tab-bar [data-key="1"]:visible').first()
