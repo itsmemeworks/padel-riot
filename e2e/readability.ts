@@ -2,8 +2,8 @@ import { type Locator, type Page, test, expect } from '@playwright/test'
 
 // Resolve CSS variables, colour mixes and alpha over the real surfaces behind
 // a label. Read the browser’s composited sRGB rather than assuming opaque RGB.
-export async function contrast(label: Locator) {
-  return label.evaluate((node) => {
+export async function contrast(label: Locator, layer: 'text' | 'fill' | 'knob' = 'text') {
+  return label.evaluate((node, layer) => {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 1
     const ctx = canvas.getContext('2d')!
@@ -19,15 +19,15 @@ export async function contrast(label: Locator) {
       return 0.2126 * r + 0.7152 * g + 0.0722 * b
     }
     const surfaces: string[] = []
-    for (let p: Element | null = node; p; p = p.parentElement)
+    for (let p: Element | null = layer === 'fill' ? node.parentElement : node; p; p = p.parentElement)
       surfaces.unshift(getComputedStyle(p).backgroundColor)
     paint('white')
     surfaces.forEach(paint)
     const bg = luminance()
-    paint(getComputedStyle(node).color)
+    paint(layer === 'text' ? getComputedStyle(node).color : getComputedStyle(node, layer==='knob' ? '::before' : null).backgroundColor)
     const fg = luminance()
     return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05)
-  })
+  }, layer)
 }
 
 export async function picture(page: Page, name: string) {
