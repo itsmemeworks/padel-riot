@@ -356,3 +356,53 @@ test('a valid invite can show only current squad photos while photo sharing is o
   assert.equal(revoked.invitation, undefined)
   assert(!JSON.stringify(revoked).includes(pic))
 })
+
+test('an invitation and its waiting room can match the court without fetching private media', async (t) => {
+  const { client, squad, db, rt } = make()
+  t.after(() => db.close())
+  const { admin, group, token } = await squad(2)
+  const guest = client()
+  const lookup = { op: 'previewInvite', group, proof: await invitationProof(token) }
+  const pack = kit()
+  pack.style.palette = 'clay'
+  await admin.act(save(pack))
+  const info = { squad: pack.name, organiser: data.admin, players: 2 }
+  const { style, audio } = rt.store
+  rt.store.style = rt.store.audio = async () => assert.fail('Joining should not open the kit')
+  const saved = await rt.store.read(group)
+  assert.deepEqual(await guest.post(lookup), { invitation: { ...info, palette: 'clay' } })
+  assert.deepEqual(await rt.store.read(group), saved)
+  const pending = await guest.post({ op: 'join', name: 'Kim', group, token })
+  assert.equal(pending.waiting?.palette, 'clay')
+  assert.equal((await guest.get(group)).waiting?.palette, 'clay')
+  assert.doesNotMatch(JSON.stringify(pending), /image\/jpeg|Winner|Nice lob|greetings|starters|badge/)
+  rt.store.style = style
+  rt.store.audio = audio
+  const club = async () => (await admin.get()).board!.group
+  pack.style.palette = 'violet'
+  await admin.act(save(pack, (await club()).styleAt!, pack.name))
+  assert.equal((await guest.get(group)).waiting?.palette, 'violet')
+  assert.deepEqual(await guest.post(lookup), { invitation: { ...info, palette: 'violet' } })
+  await admin.act(save(null, (await club()).styleAt!, pack.name))
+  assert.deepEqual(await guest.post(lookup), { invitation: info })
+  assert.equal((await guest.get(group)).waiting?.palette, undefined)
+})
+
+test('issuing a new invite upgrades a previously saved court without moving its media', async (t) => {
+  const { client, squad, db, rt } = make()
+  t.after(() => db.close())
+  const { admin, group } = await squad(2)
+  const pack = kit()
+  pack.style.palette = 'mint'
+  await admin.act(save(pack))
+  const original = await rt.store.style(group)
+  db.prepare("UPDATE riot_groups SET body=json_remove(body, '$.invitePalette') WHERE id=?").run(group)
+  const token = (await admin.post({ op: 'issue', kind: 'invite' })).token!.value
+  assert.deepEqual(await rt.store.style(group), original)
+  const lookup = { op: 'previewInvite', group, proof: await invitationProof(token) }
+  const guest = client()
+  assert.equal((await guest.post(lookup)).invitation?.palette, 'mint')
+  assert.equal((await guest.post({ op: 'join', name: 'Kim', group, token })).waiting?.palette, 'mint')
+  await admin.post({ op: 'cancel', kind: 'invite' })
+  assert.equal((await guest.post(lookup, 400)).invitation, undefined)
+})
