@@ -5,6 +5,14 @@ import type { Game, Group, ID, Notice } from '../shared/model.js'
 // Keep storage, imports and draw signatures independent of the viewer's
 // language. Dates here are the same calendar day for the entire squad.
 export * from '../shared/model.js'
+// Keep each set beside the same two players when the second pair won.
+// Review choices and corrections continue to use the original court order.
+export function finalResult(slots: ID[], score: model.Score) {
+  return {
+    score: model.winnerFirst(score),
+    slots: model.counts(score).winner === 1 ? [...slots.slice(2), ...slots.slice(0, 2)] : slots,
+  }
+}
 export const city = (timeZone = model.zone) =>
   model.ukZone(timeZone) ? tr('UK time') : model.city(timeZone)
 const localClock = (value: string) =>

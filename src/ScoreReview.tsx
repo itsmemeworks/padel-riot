@@ -19,6 +19,7 @@ import {
 import {
   type Game,
   type Score,
+  finalResult,
   counts,
   confirmed,
   due,
@@ -63,7 +64,7 @@ export function ScorePage({
 }: {
   m: Game
   children: ReactNode
-  title: string
+  title: ReactNode
   intro?: ReactNode
   foot?: ReactNode
   aside?: ReactNode
@@ -107,7 +108,7 @@ export function ScorePage({
     </section>
   )
 }
-export function PaintedResult({ m, score }: { m: Game; score?: Score }) {
+export function PaintedResult({ m, score, slots=m.slots }: { m: Game; score?: Score; slots?: string[] }) {
   const { g } = useClub()
   return (
     <div className="recap-court">
@@ -115,7 +116,7 @@ export function PaintedResult({ m, score }: { m: Game; score?: Score }) {
       <NightCourt
         camera="side"
         layout="wall"
-        players={m.slots.map((id) => player(g, id))}
+        players={slots.map((id) => player(g, id))}
         turf={m.score && !score ? 'pink' : 'blue'}
         moment={m.score && !score ? 'five' : 'court'}
         scale={1.9}
@@ -343,7 +344,12 @@ function BothScores({ m }: { m: Game }) {
       title={title}
       intro={intro}
       kind="score-compare"
-      aside={<Versions m={m} options={scores} on={choice} select={mine ? select : undefined} />}
+      aside={
+        <>
+          <p className="choice-teams">{tr('{0} vs {1}', names(g, m.slots.slice(0, 2)), names(g, m.slots.slice(2)))}</p>
+          <Versions m={m} options={scores} on={choice} select={mine ? select : undefined} />
+        </>
+      }
       foot={
         mine && (
           <button
@@ -484,11 +490,11 @@ function VotePage({ m }: { m: Game }) {
 function Final({ m }: { m: Game }) {
   const { g, me, go } = useClub()
   const [again, show] = useState(false)
-  const score = m.score!,
-    r = m.review
+  const {score, slots} = finalResult(m.slots,m.score!)
+  const r = m.review
   const result = counts(score)
   const won = result.winner
-  const winners = m.slots.slice(2 * won, 2 * won + 2)
+  const winners = slots.slice(0,2)
   const together = winners.includes(me)
     ? tr('You and {0}', name(g, winners.find((x) => x !== me)!))
     : tr('{0} and {1}', name(g, winners[0]), name(g, winners[1]))
@@ -503,7 +509,9 @@ function Final({ m }: { m: Game }) {
         ? tr('{0}, on a super tie-break.', together)
         : hi === 2 && lo === 1
           ? tr('{0} won, two sets to one.', together)
-          : tr('{0} won, {1}.', together, scoreWords(score))
+          : phrase('{0} won, {1}.', together, score.sets.flatMap((set,i)=>[i?', ':'',
+              <span key={i} className="set-total">{set.join('–')}</span>]
+          ))
   const settled = !!r?.settledByOrganiser
   const by = m.imported
     ? tr('Added from the squad’s old results')
@@ -520,7 +528,7 @@ function Final({ m }: { m: Game }) {
       kind="score-recap"
       title={title}
       share
-      aside={<PaintedResult m={m} score={score} />}
+      aside={<PaintedResult m={m} score={score} slots={slots} />}
       foot={
         <button className="btn primary tall" onClick={() => go('rematch/' + m.id)}>
           <CalendarDays />
@@ -528,7 +536,7 @@ function Final({ m }: { m: Game }) {
         </button>
       }
     >
-      <SetBoard slots={m.slots} pad={begin(score, true)} />
+      <SetBoard slots={slots} pad={begin(score, true)} />
       {score.tiebreak && (
         <p>{tr('The last one’s a super tie-break, in points. It doesn’t count as games.')}</p>
       )}

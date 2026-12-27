@@ -550,8 +550,10 @@ export default function Club(props: ClubProps) {
     document.addEventListener('click', remember, true)
     return () => document.removeEventListener('click', remember, true)
   }, [path])
+  const freshVisit = useRef<string | null>(null)
   const go = useCallback(
-    (p = '') => {
+    (p = '', options?:{ fresh?: boolean }) => {
+      freshVisit.current = options?.fresh ? p : null
       if (p === path) {
         window.scrollTo({ top: 0 })
         return
@@ -570,6 +572,11 @@ export default function Club(props: ClubProps) {
     const from = previous.current
     const last = trail.current.at(-1)
     const returning = last && last.path === path
+    // An edited result can deliberately reopen a previous route with new
+    // content. Its old scroll offset and trigger no longer describe the page.
+    const fresh = freshVisit.current === path
+    freshVisit.current = null
+    if (fresh) triggers.current.delete(path)
     if (returning) {
       trail.current.pop()
     } else if (from !== path) {
@@ -590,7 +597,7 @@ export default function Club(props: ClubProps) {
     }
     const remembered =
       window.history.state?.riotTab === tabKey ? window.history.state.riotOffsets?.[path] : 0
-    lastY.current = returning
+    lastY.current = fresh ? 0 : returning
       ? last.y
       : roots.includes(path)
         ? (tabOffsets.current[path] ?? remembered ?? 0)

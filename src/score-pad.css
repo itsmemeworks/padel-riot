@@ -541,6 +541,9 @@
   border-radius: var(--pr-radius-panel);
   font-weight: 800;
 }
+.app .wrong-set button > small {
+  color: inherit;
+}
 .wrong-set b {
   font: 400 min(3rem, 11cqi)/1 var(--title);
 }

@@ -99,7 +99,7 @@ export function ScoreFlow({ m, tab }: { m: Game; tab: string }) {
     if (success) {
       mark(true)
       saveDraft(storage)
-      if (correction) latest()
+      if (correction) go(view + '/score', {fresh:true})
     }
     sending.current = false
   }

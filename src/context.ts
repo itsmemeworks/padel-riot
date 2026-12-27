@@ -43,7 +43,7 @@ export interface AppState extends ClubProps {
   now: number
   games: Game[]
   base: string
-  go: (path?: string) => void
+  go: (path?: string, options?: { fresh?: boolean }) => void
   back: () => void
   busy: boolean
   move: (action: Action, success?: string) => Promise<Reply | undefined>

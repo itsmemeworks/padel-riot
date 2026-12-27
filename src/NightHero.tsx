@@ -6,6 +6,7 @@ import {
   confirmed,
   counts,
   due,
+  finalResult,
   hasFour,
   localTime,
   name,
@@ -48,6 +49,7 @@ export function useNight(m: Game) {
   const closed = confirmed(m, now)
   const opposition =
     m.paired && filled && playing ? m.slots.slice(mine < 2 ? 2 : 0, mine < 2 ? 4 : 2) : []
+  const final = m.score && closed ? finalResult(m.slots, m.score) : undefined
   const result = m.score && counts(m.score).winner
   const won = closed && playing && result === Math.floor(mine / 2)
   const guide =
@@ -59,7 +61,7 @@ export function useNight(m: Game) {
   // A Cup can put eligibility before rest order. Never claim the streak
   // caused the selection when that happened.
   const bench = resting && resting.run > 0 && { ...resting, byRun: !guide?.cup }
-  const people = (asked ? yes : m.slots).map((id) => player(g, id))
+  const people = (asked ? yes : final?.slots ?? m.slots).map((id) => player(g, id))
   const unanswered = active(g).filter((p) => m.answers[p.id] === undefined && p.id !== me)
   const declined = active(g).filter((p) => m.answers[p.id] === false && p.id !== me)
   const reserve = reserveLabel(m, me)
@@ -70,8 +72,8 @@ export function useNight(m: Game) {
         ? tr('{0}. Is that right?', scoreLine(m.score).replaceAll('  ', ', '))
         : won
           ? tr('You won.')
-          : closed
-            ? scoreLine(m.score)
+          : final
+            ? scoreLine(final.score)
             : m.review?.change
               ? tr('Pick the right score')
               : tr('Review the score')
@@ -127,6 +129,7 @@ export function useNight(m: Game) {
     unanswered,
     declined,
     closed,
+    final,
     score,
     held,
     check,
@@ -152,7 +155,7 @@ export function CourtScene({
   scoreView?: 'corner' | 'side' | 'tall'
 }) {
   const { go } = useClub()
-  const { people, extra, moment, checkLineup } = useNight(m)
+  const { people, extra, moment, checkLineup, final } = useNight(m)
   const atNet = tall && !m.paired && people.length >= 4
   const layout = m.score ? 'baseline' : extra || atNet ? 'net' : 'partners'
   const team = layout !== 'net' ? people.slice(0, 4) : people.slice(0, 10)
@@ -166,7 +169,7 @@ export function CourtScene({
       night={scoreView ? true : undefined}
       turf={m.score && !tall ? 'pink' : undefined}
       open={() => go('match/' + m.id)}
-      paint={m.score ? counts(m.score).sets : undefined}
+      paint={m.score ? counts(final?.score ?? m.score).sets : undefined}
       scale={corner ? 1.9 : 1.85}
     />
   )
@@ -174,7 +177,8 @@ export function CourtScene({
 
 export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
   const { g, now } = useClub()
-  const { headline, bench, check, opposition, part, reserve, playing } = useNight(m)
+  const { headline, bench, check, opposition, part, reserve, playing, final } = useNight(m)
+  const slots = final?.slots ?? m.slots
   const venue = [m.venue, courtLabel(g, m)].filter(Boolean).join(', ')
   const deadline = localTime(due(m), m.timeZone)
   const description =
@@ -222,7 +226,7 @@ export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
       </div>
       {!home && m.score && (
         <div className="night-lead">
-          <PlayerNames ids={m.slots.slice(0, 2)} /> · <PlayerNames ids={m.slots.slice(2)} />
+          <PlayerNames ids={slots.slice(0, 2)} /> · <PlayerNames ids={slots.slice(2)} />
         </div>
       )}
       {m.starts < now && !m.score && !m.paired && <small>{tr('Who played?')}</small>}
