@@ -5655,5 +5655,8 @@
   "One down. {0} to go.": "Yksi pelattu. {0} jäljellä.",
   "{0} down. One to go.": "{0} pelattu. Yksi jäljellä.",
   "One down. One to go.": "Yksi pelattu. Yksi jäljellä.",
-  "One of {0} played": "Yksi pelattu {0} ottelusta"
+  "One of {0} played": "Yksi pelattu {0} ottelusta",
+  "{0} has to say yes.": "{0} hyväksyy pyynnön.",
+  "You’ll be the organiser. Free to start.": "Sinä järjestät. Aloita ilmaiseksi.",
+  "Nothing’s charged unless you choose it.": "Maksat vain omasta valinnastasi."
 }

@@ -1,6 +1,9 @@
 import { expect } from '@playwright/test'
 import { it } from './intercepted'
 import { make } from '../test/host'
+import { clipboard, sandboxClipboard } from './entry'
+import { picture } from './readability'
+import { players } from './match-players'
 
 it('the help book shows the actual host and keeps player data out of external links', async ({
   page,
@@ -41,5 +44,34 @@ it('the help book shows the actual host and keeps player data out of external li
   } finally {
     await page.unrouteAll({ behavior: 'wait' })
     h.db.close()
+  }
+})
+
+it('local help points to the host before sign-in and copies only its address for a player', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('/#start')
+  await page.locator('[data-preferences]').click()
+  const link = page.getByRole('link', { name: 'Help without signing in' })
+  await expect(link).toHaveAttribute('href', '#about')
+  await link.click()
+  const owner = page.getByText('Ask whoever runs the server')
+  await expect(owner).toBeVisible()
+  await owner.scrollIntoViewIfNeeded()
+  await picture(page, 'guest-host')
+  await expect(page.locator('textarea')).toHaveCount(0)
+  const s = await players(browser, page, 1)
+  try {
+    await sandboxClipboard(page)
+    await s.via(0, 'account/host')
+    await expect(page.getByRole('heading', { name: 'Your host runs this one.' })).toBeVisible()
+    await page.getByRole('button', { name: 'Copy the address' }).click()
+    await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible()
+    expect(await clipboard(page)).toBe(new URL(s.paths).origin)
+    await expect(page.locator('.guide-call textarea')).toHaveCount(0)
+    await picture(page, 'member-host')
+  } finally {
+    await s.cleanup()
   }
 })

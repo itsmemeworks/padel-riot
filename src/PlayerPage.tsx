@@ -158,11 +158,9 @@ function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
             numbers: [
               leagueFigure(p, rank),
               [dec(rate(r.wins, r.total)) + '%', tr('won')],
-              r.streak > 0 && r.streak === r.peak
-                ? [String(r.streak), tr('in a row')]
-                : r.peak
-                  ? [String(r.peak), tr('Best run')]
-                  : [r.wins + '–' + r.losses, tr('won and lost')],
+              r.peak < 2
+                ? [String(r.total), tr('Played')]
+                : [String(r.peak), r.streak === r.peak ? tr('in a row') : tr('Best run')],
             ] as [string, string][],
           },
         }

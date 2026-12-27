@@ -6,6 +6,7 @@ import { cloud } from './edition'
 import { tr, LanguagePicker, playerCount, locale, languageQuery } from './language'
 import { ThemeSwitch, useTheme, useDark } from './Theme'
 import { stepView } from './Plan'
+import { useOffer } from './offer'
 import { NightCourt } from './NightCourt'
 import { useWidth } from './useWidth'
 import { Names, type NameFields } from './Names'
@@ -106,23 +107,33 @@ export function Door({
   )
 }
 export function DoorTerms({ demo, guest }: { demo?: boolean; guest?: string }) {
+  const { firstMonthFree } = useOffer(!demo)
+  function copy() {
+    if (!cloud)
+      return guest
+        ? tr('{0} has to say yes. It’s free to join and free to play.', guest)
+        : tr('You’ll be the organiser. It’s free, and it all stays on {0}.', location.host)
+    if (!firstMonthFree)
+      return [
+        guest ? tr('{0} has to say yes.', guest) : tr('You’ll be the organiser. Free to start.'),
+        tr('The four players on court each need a £1.49 monthly pass to record a score.'),
+        tr('Nothing’s charged unless you choose it.'),
+      ].join(' ')
+    return guest
+      ? tr(
+          'Your free month starts when your organiser says yes. No automatic charges. Then the four on court each need a £1.49 monthly pass to record scores.',
+        )
+      : tr(
+          'You’ll be the organiser. Free to start. After your first month, saving scores is £1.49 a month each. Nothing’s charged unless you choose it.',
+        )
+  }
   return (
     <div className="door-note">
       {demo ? (
         tr('Try the steps with made-up names. Nothing here creates a real squad.')
       ) : (
         <>
-          {cloud
-            ? guest
-              ? tr(
-                  'Your free month starts when your organiser says yes. No automatic charges. Then the four on court each need a £1.49 monthly pass to record scores.',
-                )
-              : tr(
-                  'You’ll be the organiser. Free to start. After your first month, saving scores is £1.49 a month each. Nothing’s charged unless you choose it.',
-                )
-            : guest
-              ? tr('{0} has to say yes. It’s free to join and free to play.', guest)
-              : tr('You’ll be the organiser. It’s free, and it all stays on {0}.', location.host)}{' '}
+          {copy()}{' '}
           {cloud && (
             <>
               <a href={'/about.html' + languageQuery() + '#plan'} target="_blank" rel="noreferrer">
