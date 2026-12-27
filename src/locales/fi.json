@@ -5640,5 +5640,11 @@
   "My Padel Riot invite no longer works. Can you send me a fresh one?": "Padel Riot -kutsuni ei enää toimi. Voitko lähettää uuden?",
   "Save mine": "Tallenna oma versioni",
   "Another device saved changes. Your edits are still here. Which version do you want?": "Muutoksia tallennettiin toisella laitteella. Omat muutoksesi ovat yhä tallessa. Kumman version haluat säilyttää?",
-  "Check your name and court name.": "Tarkista nimesi ja kenttänimesi."
+  "Check your name and court name.": "Tarkista nimesi ja kenttänimesi.",
+  "{0}?": "{0}?",
+  "Remove {0}?": "Poistetaanko {0}?",
+  "Pause {0}’s posting?": "Estetäänkö käyttäjän {0} julkaisut?",
+  "Delete my profile?": "Poistetaanko profiilini?",
+  "This removes {0} from {1} on every device. It can’t be undone.": "Tämä poistaa käyttäjän {0} ryhmästä {1} kaikilla laitteilla. Poistoa ei voi perua.",
+  "Player photos {0} · Starter photos {1} · On requests {2}.": "Pelaajakuvat {0} · Aloituskuvat {1} · Pyynnöissä {2}."
 }

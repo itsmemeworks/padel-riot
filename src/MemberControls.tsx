@@ -369,7 +369,7 @@ export function RemoveMember({ id }: { id: string }) {
             className="btn negative"
             disabled={busy || status === 'offline'}
             onClick={async () => {
-              if (await decide(label, note))
+              if (await decide(label, {title:tr('Remove {0}?',chosen.name), detail:note},true))
                 await move({ type: 'retire', player: id }, tr('Player removed'))
             }}
           >

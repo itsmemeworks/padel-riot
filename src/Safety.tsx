@@ -98,8 +98,9 @@ function Block({ p, after }: { p: Player; after?: boolean }) {
         if (
           blocked ||
           (await decide(
-            tr('Block {0}?', w),
-            tr('Hide chat, reactions and photos both ways. You still share matches and scores.'),
+            tr('Block {0}', w),
+            { title:tr('Block {0}?', w), detail:tr('Hide chat, reactions and photos both ways. You still share matches and scores.') },
+            true,
           ))
         )
           await move({ type: 'block', blocked: !blocked, player: p.id })
@@ -128,7 +129,8 @@ function Moderate({ person: p }: { person: Player }) {
             p.limited ||
             (await decide(
               tr('Pause posting'),
-              tr('Pause posts and clear this player’s photo and catchphrase?'),
+              {title:tr('Pause {0}’s posting?',w),detail:tr('Clears the photo and phrases. {0} can still play and score.',w)},
+              true,
             ))
           )
             await move({ type: 'restrict', player: p.id, limited: !p.limited })
@@ -151,8 +153,8 @@ function Moderate({ person: p }: { person: Player }) {
           onClick={async () => {
             if (
               await decide(
-                tr('Remove {0}’s photo?', w),
-                tr('It goes for everyone and can’t be brought back. {0} can add another one.', w),
+                tr('Remove the photo'),
+                {title:tr('Remove {0}’s photo?', w), detail:tr('It goes for everyone and can’t be brought back. {0} can add another one.', w)},
                 true,
               )
             )

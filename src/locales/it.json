@@ -5640,5 +5640,11 @@
   "My Padel Riot invite no longer works. Can you send me a fresh one?": "Il mio invito a Padel Riot non funziona più. Me ne mandi un altro?",
   "Save mine": "Salva la mia versione",
   "Another device saved changes. Your edits are still here. Which version do you want?": "Le modifiche sono state salvate da un altro dispositivo. Le tue sono ancora qui. Quale versione vuoi tenere?",
-  "Check your name and court name.": "Controlla il nome e il nome in campo."
+  "Check your name and court name.": "Controlla il nome e il nome in campo.",
+  "{0}?": "{0}?",
+  "Remove {0}?": "Rimuovere {0}?",
+  "Pause {0}’s posting?": "Sospendere i post di {0}?",
+  "Delete my profile?": "Eliminare il mio profilo?",
+  "This removes {0} from {1} on every device. It can’t be undone.": "Rimuove {0} da {1} su tutti i dispositivi. Non si può annullare.",
+  "Player photos {0} · Starter photos {1} · On requests {2}.": "Foto dei giocatori {0} · Foto iniziali {1} · Nelle richieste {2}."
 }

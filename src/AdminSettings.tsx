@@ -230,7 +230,7 @@ export function HouseSettings() {
             : await decide(
                 tr('Delete all photos'),
                 tr(
-                  '{0} player photos, {1} starter photos and {2} on requests.',
+                  'Player photos {0} · Starter photos {1} · On requests {2}.',
                   info.photos,
                   info.starters,
                   info.requests,

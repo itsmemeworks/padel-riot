@@ -175,7 +175,7 @@ test('before four are in, a player can report and block a poster and the organis
     expect((await s.get(1)).group.concerns).toBeUndefined()
     await expect(reporter.locator('.safety-centre')).toContainText('Report sent')
     await reporter.getByText('Block Finn too', { exact: true }).click()
-    await reporter.getByRole('alertdialog').getByRole('button', { name: 'Block Finn?' }).click()
+    await reporter.getByRole('alertdialog').getByRole('button', { name: 'Block Finn' }).click()
     await expect(reporter.getByText('Unblock Finn', { exact: true })).toBeVisible()
     await expect(reporter.getByText('Example report for review')).toHaveCount(0)
     await reporter.goto(s.paths + 'chat/' + game)

@@ -3,9 +3,10 @@ import { AlertTriangle, ArrowRight, Undo2, X } from 'lucide-react'
 import { tr } from './language'
 import './decision.css'
 
+type Copy = string | { title:string; detail:string }
 export type Decide = (
   action: string,
-  message: string,
+  message: Copy,
   destructive?: boolean,
   cancel?: string,
   layout?: 'compact',
@@ -13,7 +14,7 @@ export type Decide = (
 type Question = {
   destructive: boolean
   action: string
-  message: string
+  message: Copy
   cancel?: string
   layout?: 'compact'
   answer: (accepted: boolean) => void
@@ -83,9 +84,13 @@ export function QuestionBox({
     el.querySelector('button')?.focus({ preventScroll: true })
     return () => el.close()
   }, [])
-  const at = prompt.message.indexOf('? ')
-  const title = at < 0 ? prompt.message : prompt.message.slice(0, at + 1)
-  const detail = at < 0 ? '' : prompt.message.slice(at + 2)
+  const {message,action} = prompt
+  // Older callers supply a combined question and consequence. A statement
+  // on its own is the detail, never the large title.
+  const text = typeof message === 'string' ? message : ''
+  const at = text.search(/\?(?:\s|$)/u)
+  const title = typeof message !== 'string' ? message.title : at >= 0 ? text.slice(0,at+1) : action.endsWith('?') ? action : tr('{0}?', action)
+  const detail = typeof message !== 'string' ? message.detail : at >= 0 ? text.slice(at+1).trim() : text
   return (
     <dialog
       ref={ref}
