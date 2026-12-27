@@ -176,14 +176,7 @@ export function YourCard({ page }: { page?: string }) {
               {tr('The first one goes on your card. Your mates can use the rest as reactions.')}
             </small>
           </div>
-          <SettingsFoot>
-            {warning && (
-              <p role="status" className="setting-alert">
-                {tr(
-                  'Another device saved changes. Your edits are still here. Which version do you want?',
-                )}
-              </p>
-            )}
+          <SettingsFoot conflict={warning}>
             <SaveChanges
               label={warning ? tr('Save mine') : tr('Save your card')}
               saving={posting && !photo}

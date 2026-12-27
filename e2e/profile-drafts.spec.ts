@@ -49,16 +49,39 @@ for (const profile of [false, true]) {
         for (const keep of [true, false]) {
           const typed = keep ? 'My first idea' : 'My second idea'
           const theirs = keep ? 'Other device' : 'Other version'
+          const original = await saved()
           await input.fill(typed)
+          await expect(input).toBeFocused()
+          await expect(input).toHaveValue(typed)
+          await expect(button(page, 'Keep theirs')).toHaveCount(0)
+          expect(await saved()).toBe(original)
           replacement = theirs
-          await save.click()
+          if (keep) await save.press('Enter')
+          else await save.click()
           await expect.poll(saved).toBe(theirs)
-          await expect(button(page, 'Save mine')).toBeVisible()
+          const choices = box.getByRole('group', { name: /Another device saved changes/ })
+          const mine = button(page, 'Save mine')
+          const other = button(page, 'Keep theirs')
+          await expect(choices).toBeFocused()
+          await expect(choices.locator('.setting-alert')).toBeInViewport({ ratio: 1 })
+          for (const action of [mine, other]) {
+            await expect(action).toBeEnabled()
+            await expect(action).toBeInViewport({ ratio: 1 })
+          }
           await expect(input).toHaveValue(typed)
           await picture(page, keep ? 'first-conflict' : 'second-conflict')
-          await button(page, keep ? 'Keep theirs' : 'Save mine').click()
-          await expect(input).toHaveValue(keep ? theirs : typed)
-          await expect.poll(saved).toBe(keep ? theirs : typed)
+          const revised = typed + ' again'
+          if (keep) await other.press('Enter')
+          else {
+            // Further editing must not return focus to the warning or touch the other version.
+            await input.fill(revised)
+            await expect(input).toBeFocused()
+            await expect(input).toHaveValue(revised)
+            expect(await saved()).toBe(theirs)
+            await mine.click()
+          }
+          await expect(input).toHaveValue(keep ? theirs : revised)
+          await expect.poll(saved).toBe(keep ? theirs : revised)
           await expect(button(page, 'Keep theirs')).toHaveCount(0)
           await picture(page, keep ? 'kept' : 'saved')
         }
