@@ -87,6 +87,10 @@
   padding: 2px;
   font-weight: 800;
 }
+.app .match-corner {
+  width: min(100%, 820px);
+  min-width: 0;
+}
 .app .night-match-plate {
   width: min(100%, 410px);
   min-width: 0;

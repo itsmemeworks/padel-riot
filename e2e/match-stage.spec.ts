@@ -260,3 +260,35 @@ it('Home puts the right opponent’s score above the fold before the next bookin
     await close()
   }
 })
+
+it('a paired court opens up beside chat while an unpicked four stay at the net', async ({ page }) => {
+  const { admin, game, open, reply, close } = await stage(page, 4)
+  const court = page.locator('.match-body img.court-plate').first()
+  const ratio = () => court.evaluate((el) => el.clientWidth / el.clientHeight)
+  try {
+    for (let i = 0; i < 4; i++) await reply(i)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await open()
+    await expect.poll(ratio).toBeLessThan(1)
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    const partner = (await admin.get()).board!.group.games.find((m) => m.id === game)!.slots[1]
+    await admin.act({ type: 'pair', game, partner })
+    await open()
+    for (const [width, height] of [
+      [1440, 900],
+      [820, 1090],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height })
+      if (width === 390) await expect.poll(ratio).toBeLessThan(1)
+      else {
+        await expect.poll(ratio).toBeGreaterThan(1.8)
+        await expect(page.locator('.match-hub .chat-room')).toBeVisible()
+      }
+      await expect(page.locator('.match-body .court-spot:not(.vacant)')).toHaveCount(4)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+  } finally {
+    await close()
+  }
+})

@@ -255,6 +255,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   const chatting = tab === 'chat' && !room
   const page = 'match/' + m.id
   const full = hasFour(m)
+  const showSides = wide && full && m.paired
   const future = !m.score && m.starts > now
   const cancel = useCancelBooking(m)
   const canEdit = mayChange(m, admin, me, now)
@@ -548,11 +549,18 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
               ) : (
                 <Played m={m} />
               ))}
+            {showSides && (
+              <div className="match-corner">
+                <CourtScene m={m} corner />
+              </div>
+            )}
             <div className="match-main match-stage">
               <div className="match-primary-lane">
-                <div className="night-match-plate">
-                  <CourtScene m={m} tall />
-                </div>
+                {!showSides && (
+                  <div className="night-match-plate">
+                    <CourtScene m={m} tall />
+                  </div>
+                )}
                 {!room && <ChatPreview m={m} />}
                 {m.paired && full && !m.score && <Teams m={m} />}
                 <ReactionBar m={m} />
