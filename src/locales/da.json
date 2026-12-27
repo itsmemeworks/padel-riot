@@ -5648,5 +5648,6 @@
   "This removes {0} from {1} on every device. It can’t be undone.": "Det fjerner {0} fra {1} på alle enheder. Det kan ikke fortrydes.",
   "Player photos {0} · Starter photos {1} · On requests {2}.": "Spillerfotos {0} · Startfotos {1} · På anmodninger {2}.",
   "{0} runs it now.": "Nu er det {0}, der står for det.",
-  "You have until {0} to accept. Nothing changes until then.": "Du har indtil {0} til at acceptere. Indtil da ændres intet."
+  "You have until {0} to accept. Nothing changes until then.": "Du har indtil {0} til at acceptere. Indtil da ændres intet.",
+  "First names will do. They stay on this device and nobody’s told.": "Fornavne er nok. De bliver på denne enhed, og ingen får besked."
 }

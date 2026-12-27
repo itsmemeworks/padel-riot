@@ -5648,5 +5648,6 @@
   "This removes {0} from {1} on every device. It can’t be undone.": "Le profil de {0} sera retiré de {1} sur tous les appareils. C’est définitif.",
   "Player photos {0} · Starter photos {1} · On requests {2}.": "Photos de joueurs {0} · Photos initiales {1} · Dans les demandes {2}.",
   "{0} runs it now.": "C’est {0} qui s’en occupe maintenant.",
-  "You have until {0} to accept. Nothing changes until then.": "Tu as jusqu’au {0} pour accepter. D’ici là, rien ne change."
+  "You have until {0} to accept. Nothing changes until then.": "Tu as jusqu’au {0} pour accepter. D’ici là, rien ne change.",
+  "First names will do. They stay on this device and nobody’s told.": "Les prénoms suffisent. Ils restent sur cet appareil et personne n’est prévenu."
 }

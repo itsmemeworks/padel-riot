@@ -12,7 +12,7 @@ import { ClubCourt, Door, DoorTop } from './Door'
 import { GateRow, NumberCheck } from './Gate'
 import { NightSheet } from './NightSheet'
 import { goto } from './navigation'
-import { Pretend, chalkPlayer } from './PlayAlong'
+import { Pretend, pretendMates } from './PlayAlong'
 import { firstCourt } from '../shared/court-name'
 import { locale, phrase, problemText, tr } from './language'
 import { standalone } from './edition'
@@ -308,14 +308,11 @@ function WaitingProfile({
 }
 export function WaitingNight({ waiting: w, close }: { waiting: Pending; close: () => void }) {
   const organiser = w.organiser ? firstCourt(w.organiser) : ''
+  const you = {id:'you',name:w.name,courtName:w.courtName||firstCourt(w.name),colour:w.colour}
   return (
     <Pretend
-      you={{ id: 'you', name: w.courtName || firstCourt(w.name) }}
-      others={[
-        { id: 'organiser', name: organiser || tr('Host') },
-        chalkPlayer('Finn', 1),
-        chalkPlayer('Jay', 2),
-      ]}
+      you={you}
+      others={pretendMates(you,[{ id:'organiser', name:organiser||tr('Host') }])}
       organiser={organiser || tr('Organiser')}
       close={close}
     />

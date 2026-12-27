@@ -5648,5 +5648,6 @@
   "This removes {0} from {1} on every device. It can’t be undone.": "Tämä poistaa käyttäjän {0} ryhmästä {1} kaikilla laitteilla. Poistoa ei voi perua.",
   "Player photos {0} · Starter photos {1} · On requests {2}.": "Pelaajakuvat {0} · Aloituskuvat {1} · Pyynnöissä {2}.",
   "{0} runs it now.": "{0} hoitaa järjestelyt nyt.",
-  "You have until {0} to accept. Nothing changes until then.": "Voit hyväksyä tarjouksen {0} mennessä. Siihen asti mikään ei muutu."
+  "You have until {0} to accept. Nothing changes until then.": "Voit hyväksyä tarjouksen {0} mennessä. Siihen asti mikään ei muutu.",
+  "First names will do. They stay on this device and nobody’s told.": "Etunimet riittävät. Ne säilyvät vain tällä laitteella, eikä kenellekään ilmoiteta."
 }

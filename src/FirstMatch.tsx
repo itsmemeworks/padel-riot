@@ -49,7 +49,7 @@ function Before() {
 export function FirstMatches({ results = false }: { results?: boolean }) {
   const { board, me, go } = useClub()
   const n = firstNight(board)
-  const people = fourFor(n, me)
+  const people = fourFor(n, me,results)
   const poll = n.times?.p
   const asking = !!poll
   const tab = (
@@ -103,14 +103,14 @@ export function FirstMatches({ results = false }: { results?: boolean }) {
           {results ? (
             <>
               <div className="first-between">
-                <b>{tr('You & {0}', people[1]?.courtName ?? people[1]?.name ?? 'Jay')}</b>
+                <b>{tr('You & {0}', people[1]!.courtName ?? people[1]!.name)}</b>
                 <b className="night-number">6 4 6</b>
               </div>
               <div className="first-between">
                 <b>
                   {[
-                    people[2]?.courtName ?? people[2]?.name ?? 'Finn',
-                    people[3]?.courtName ?? people[3]?.name ?? 'Zoe',
+                    people[2]!.courtName ?? people[2]!.name,
+                    people[3]!.courtName ?? people[3]!.name,
                   ].join(' & ')}
                 </b>
                 <b className="night-number">3 6 4</b>

@@ -5648,5 +5648,6 @@
   "This removes {0} from {1} on every device. It can’t be undone.": "Remove {0} de {1} em todos os dispositivos. Não é possível anular.",
   "Player photos {0} · Starter photos {1} · On requests {2}.": "Fotos dos jogadores {0} · Fotos iniciais {1} · Nos pedidos {2}.",
   "{0} runs it now.": "Agora é {0} que organiza.",
-  "You have until {0} to accept. Nothing changes until then.": "Tens até {0} para aceitar. Até lá, nada muda."
+  "You have until {0} to accept. Nothing changes until then.": "Tens até {0} para aceitar. Até lá, nada muda.",
+  "First names will do. They stay on this device and nobody’s told.": "Bastam os primeiros nomes. Ficam neste dispositivo e ninguém é avisado."
 }

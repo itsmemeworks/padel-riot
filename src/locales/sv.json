@@ -5648,5 +5648,6 @@
   "This removes {0} from {1} on every device. It can’t be undone.": "Det här tar bort {0} från {1} på alla enheter. Det går inte att ångra.",
   "Player photos {0} · Starter photos {1} · On requests {2}.": "Spelarfoton {0} · Startfoton {1} · På förfrågningar {2}.",
   "{0} runs it now.": "Nu är det {0} som håller i det.",
-  "You have until {0} to accept. Nothing changes until then.": "Du har fram till {0} på dig att tacka ja. Inget ändras förrän dess."
+  "You have until {0} to accept. Nothing changes until then.": "Du har fram till {0} på dig att tacka ja. Inget ändras förrän dess.",
+  "First names will do. They stay on this device and nobody’s told.": "Förnamn räcker. De stannar på den här enheten och ingen får veta något."
 }

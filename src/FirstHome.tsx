@@ -34,7 +34,7 @@ import { useQuestionCard } from './HomeQuestion'
 import { YourTime } from './TimeZone'
 import { tr, locale } from './language'
 import { firstNight, writeSlate, readSlate } from './first-night'
-import { chalkPlayer } from './PlayAlong'
+import { chalkPlayer, pretendMates } from './PlayAlong'
 import { slotTitle } from './FindGame'
 import { NightCourt } from './NightCourt'
 import { NightSheet } from './NightSheet'
@@ -133,12 +133,8 @@ export function fourFor({ players, pencilled }: Night, me: string, fill = false)
   const group = players.filter((p) => p.id !== me)
   const who = players.find((p) => p.id === me)!
   const spare = pencilled.map(chalkPlayer)
-  const next = [...group, ...spare]
-  const defaults = ['Jay', 'Finn', 'Zoe']
-  const seats = Array.from(
-    { length: 3 },
-    (_, i) => next[i] ?? (fill ? chalkPlayer(defaults[i], i + 4) : null),
-  )
+  const next = fill ? pretendMates(who,[...group,...spare]) : [...group,...spare]
+  const seats = Array.from({ length: 3 }, (_, i) => next[i] ?? null)
   return [who, ...seats]
 }
 export function PencilCourt({ night }: { night: Night }) {
