@@ -1,4 +1,5 @@
-import { quantity } from './quantities'
+import { quantity, wordsFor } from './quantities'
+export { wordsFor } from './quantities'
 import { highlights, type Chapter } from '../shared/highlights'
 import { type Game, type Group, type ID, counts, history, pretty, player } from './display'
 import { type Badge } from '../shared/badges'
@@ -44,25 +45,6 @@ export function periodLabel(period: string, full = true) {
 }
 function count(n: number) {
   return n.toLocaleString(locale())
-}
-export function wordsFor(n: number) {
-  return (
-    [
-      tr('Zero'),
-      tr('One'),
-      tr('Two'),
-      tr('Three'),
-      tr('Four'),
-      tr('Five'),
-      tr('Six'),
-      tr('Seven'),
-      tr('Eight'),
-      tr('Nine'),
-      tr('Ten'),
-      tr('Eleven'),
-      tr('Twelve'),
-    ][n] || count(n)
-  )
 }
 const tokens = (name: string) => 'var(--pr-c-' + name + ')'
 const teams = (x: string[]) => x.join(' & ')

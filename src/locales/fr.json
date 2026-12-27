@@ -5651,5 +5651,9 @@
   "You have until {0} to accept. Nothing changes until then.": "Tu as jusqu’au {0} pour accepter. D’ici là, rien ne change.",
   "First names will do. They stay on this device and nobody’s told.": "Les prénoms suffisent. Ils restent sur cet appareil et personne n’est prévenu.",
   "{0} called it off.": "{0} a annulé le match.",
-  "The court itself stays booked with the club.": "Le terrain reste réservé au club."
+  "The court itself stays booked with the club.": "Le terrain reste réservé au club.",
+  "One down. {0} to go.": "Un de joué. Il en reste {0}.",
+  "{0} down. One to go.": "Joués · {0}. Il en reste un.",
+  "One down. One to go.": "Un de joué. Il en reste un.",
+  "One of {0} played": "Un sur {0} joué"
 }

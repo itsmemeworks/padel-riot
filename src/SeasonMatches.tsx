@@ -19,7 +19,7 @@ import { Tabs, Stack } from './ui'
 import { useCancelBooking, mayChange } from './ChangeBooking'
 import { PlayerLink, PlayerNames } from './PlayerLink'
 import { Calls } from './Picks'
-import { word } from './DrawWords'
+import { wordsFor } from './quantities'
 import { weekday } from './When'
 import { StatCard } from './StatCard'
 import { Row } from './FirstHome'
@@ -181,6 +181,16 @@ function Ticket({ m, live }: { m: Game; live: boolean }) {
   )
 }
 
+// Count the two clauses independently. In several languages both the
+// article and the verb change when there is one match left.
+function fixtureTitle(played:number,total:number,live:boolean){
+  const count=(n:number)=>n<10?wordsFor(n):n.toLocaleString(locale())
+  if(!live)return played===1 ? tr('One of {0} played',count(total)) : tr('{0} of {1} played',count(played),count(total))
+  const left=total-played
+  if(played===1)return left===1?tr('One down. One to go.'):tr('One down. {0} to go.',count(left))
+  return left===1?tr('{0} down. One to go.',count(played)):tr('{0} down. {1} to go.',count(played),count(left))
+}
+
 function FixturePair({ players }: { players: string[] }) {
   return (
     <>
@@ -309,9 +319,7 @@ export function CupSchedule({
   return (
     <div className="season-flow">
       <h1 className="night-title">
-        {live
-          ? tr('{0} down. {1} to go.', word(played), word(total - played))
-          : tr('{0} of {1} played', word(played), word(total))}
+        {fixtureTitle(played,total,live)}
       </h1>
       {live && (
         <p className="night-lead">

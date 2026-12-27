@@ -5651,5 +5651,9 @@
   "You have until {0} to accept. Nothing changes until then.": "Je hebt tot {0} om te accepteren. Tot dan verandert er niets.",
   "First names will do. They stay on this device and nobody’s told.": "Voornamen zijn genoeg. Ze blijven op dit apparaat en niemand krijgt bericht.",
   "{0} called it off.": "{0} heeft de wedstrijd afgezegd.",
-  "The court itself stays booked with the club.": "De baan blijft bij de club gereserveerd."
+  "The court itself stays booked with the club.": "De baan blijft bij de club gereserveerd.",
+  "One down. {0} to go.": "Eén gespeeld. Nog {0} te gaan.",
+  "{0} down. One to go.": "{0} gespeeld. Nog één te gaan.",
+  "One down. One to go.": "Eén gespeeld. Nog één te gaan.",
+  "One of {0} played": "Eén van {0} gespeeld"
 }

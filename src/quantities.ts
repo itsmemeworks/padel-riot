@@ -1,4 +1,4 @@
-import { tr } from './language'
+import { locale, tr } from './language'
 
 // The number that governs a noun can follow a player name or another count.
 // Translate the whole sentence so each language can choose its own word order.
@@ -65,4 +65,24 @@ export function quantity(key: keyof typeof forms, ...args: (string | number)[]) 
   const [one, slot] = forms[key]
   const single = /^[-−+]?1(?:[.,]0{1,2})?$/.test(String(args[slot]))
   return tr(single ? one : key, ...args)
+}
+
+export function wordsFor(n: number) {
+  return (
+    [
+      tr('Zero'),
+      tr('One'),
+      tr('Two'),
+      tr('Three'),
+      tr('Four'),
+      tr('Five'),
+      tr('Six'),
+      tr('Seven'),
+      tr('Eight'),
+      tr('Nine'),
+      tr('Ten'),
+      tr('Eleven'),
+      tr('Twelve'),
+    ][n] || n.toLocaleString(locale())
+  )
 }

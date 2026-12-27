@@ -5651,5 +5651,9 @@
   "You have until {0} to accept. Nothing changes until then.": "Du har indtil {0} til at acceptere. Indtil da ændres intet.",
   "First names will do. They stay on this device and nobody’s told.": "Fornavne er nok. De bliver på denne enhed, og ingen får besked.",
   "{0} called it off.": "{0} aflyste kampen.",
-  "The court itself stays booked with the club.": "Banen er stadig booket hos klubben."
+  "The court itself stays booked with the club.": "Banen er stadig booket hos klubben.",
+  "One down. {0} to go.": "Én spillet. {0} tilbage.",
+  "{0} down. One to go.": "{0} spillet. Én tilbage.",
+  "One down. One to go.": "Én spillet. Én tilbage.",
+  "One of {0} played": "Én af {0} spillet"
 }

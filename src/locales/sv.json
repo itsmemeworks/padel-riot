@@ -5651,5 +5651,9 @@
   "You have until {0} to accept. Nothing changes until then.": "Du har fram till {0} på dig att tacka ja. Inget ändras förrän dess.",
   "First names will do. They stay on this device and nobody’s told.": "Förnamn räcker. De stannar på den här enheten och ingen får veta något.",
   "{0} called it off.": "{0} ställde in matchen.",
-  "The court itself stays booked with the club.": "Banan är fortfarande bokad hos klubben."
+  "The court itself stays booked with the club.": "Banan är fortfarande bokad hos klubben.",
+  "One down. {0} to go.": "En spelad. {0} kvar.",
+  "{0} down. One to go.": "{0} spelade. En kvar.",
+  "One down. One to go.": "En spelad. En kvar.",
+  "One of {0} played": "En av {0} spelad"
 }

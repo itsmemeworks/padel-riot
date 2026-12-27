@@ -5651,5 +5651,9 @@
   "You have until {0} to accept. Nothing changes until then.": "Voit hyväksyä tarjouksen {0} mennessä. Siihen asti mikään ei muutu.",
   "First names will do. They stay on this device and nobody’s told.": "Etunimet riittävät. Ne säilyvät vain tällä laitteella, eikä kenellekään ilmoiteta.",
   "{0} called it off.": "{0} perui ottelun.",
-  "The court itself stays booked with the club.": "Kenttävaraus seuralla on edelleen voimassa."
+  "The court itself stays booked with the club.": "Kenttävaraus seuralla on edelleen voimassa.",
+  "One down. {0} to go.": "Yksi pelattu. {0} jäljellä.",
+  "{0} down. One to go.": "{0} pelattu. Yksi jäljellä.",
+  "One down. One to go.": "Yksi pelattu. Yksi jäljellä.",
+  "One of {0} played": "Yksi pelattu {0} ottelusta"
 }

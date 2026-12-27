@@ -3774,7 +3774,7 @@
   "A Cup night keeps its draw when it moves. Everyone gets told.": "Ao mudar a noite da Taça, o sorteio mantém-se. Avisamos todos.",
   "Move it, keep the teams": "Mudar e manter as duplas",
   "Cup night’s moved.": "A noite da Taça mudou.",
-  "{0} of {1} played": "{0} de {1} jogados",
+  "{0} of {1} played": "{0} de {1} partidas disputadas",
   "Out with these teams": "Fora com estas duplas",
   "Not real": "Simulação",
   "{0}, {1} points, {2} won, {3} to play": "{0}, {1} pontos, {2} vitórias, {3} por jogar",
@@ -3874,7 +3874,7 @@
   "Cancel it": "Cancelar",
   "All of them": "Ver todos",
   "No matches yet": "Ainda sem jogos",
-  "{0} down. {1} to go.": "Jogos feitos · {0}. Faltam {1}.",
+  "{0} down. {1} to go.": "Feitas · {0}. Faltam {1}.",
   "Any line-up locked now counts, if all four have a Cup match left.": "Os grupos de quatro fechados agora contam se todos tiverem um jogo da taça por disputar.",
   "Not in this Cup": "Fora desta taça",
   "The four were picked before this Cup started.": "Os quatro foram escolhidos antes do início da taça.",
@@ -5651,5 +5651,9 @@
   "You have until {0} to accept. Nothing changes until then.": "Tens até {0} para aceitar. Até lá, nada muda.",
   "First names will do. They stay on this device and nobody’s told.": "Bastam os primeiros nomes. Ficam neste dispositivo e ninguém é avisado.",
   "{0} called it off.": "{0} cancelou o jogo.",
-  "The court itself stays booked with the club.": "O campo continua reservado no clube."
+  "The court itself stays booked with the club.": "O campo continua reservado no clube.",
+  "One down. {0} to go.": "Uma feita. Faltam {0}.",
+  "{0} down. One to go.": "Feitas · {0}. Falta uma.",
+  "One down. One to go.": "Uma feita. Falta uma.",
+  "One of {0} played": "Uma de {0} partidas disputada"
 }
