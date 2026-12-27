@@ -21,6 +21,8 @@ export type KeyResult = {
 }
 export type StoragePreview = { revision: number; cutoff: number; count: number; bytes: number }
 export type InvitePreview = {
+  /** Prospective initial. No slot is reserved until approval. */
+  colour?: number
   palette?: Style['palette']
   full?: true
   photos?: string[]

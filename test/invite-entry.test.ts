@@ -16,7 +16,7 @@ test('invitation preview is read-only and reveals only the invitation details wh
   const { admin, group, token } = await squad(2)
   const guest = client()
   const lookup = await preview(group, token)
-  const info = { squad: 'The Test Club', organiser: 'Liv', players: 2 }
+  const info = { squad: 'The Test Club', organiser: 'Liv', players: 2, colour: 2 }
   assert.deepEqual(await guest.post(lookup), { invitation: info })
   await admin.act({
     type: 'book',
@@ -97,6 +97,7 @@ test('a checked invitation tells a visitor when the last place has gone and open
     squad: 'The Test Club',
     organiser: 'Liv',
     players: 3,
+    colour: 3,
   })
   assert.ok((await guest.post({ op: 'join', group, token, name: 'Mila' })).waiting)
 })

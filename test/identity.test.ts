@@ -351,12 +351,12 @@ test('a valid invite can show only current squad photos while photo sharing is o
   await admin.act(save(pack))
   const other = members[1]
   await other.act({ type: 'profile', name: 'A1', alias: '', photo: pic })
-  const info = { squad: 'Cross court', organiser: 'Liv', players: 3 }
+  const info = { squad: 'Cross court', organiser: 'Liv', players: 3, colour: 3 }
   assert.deepEqual(await guest.post(preview), { invitation: { ...info, photos: [pic, pic] } })
   await admin.act({ type: 'retire', player: (await other.get()).board!.me })
-  assert.deepEqual(await guest.post(preview), { invitation: { ...info, players: 2, photos: [pic] } })
+  assert.deepEqual(await guest.post(preview), { invitation: { ...info, players: 2, colour: 1, photos: [pic] } })
   await admin.act({ type: 'prefs', name: 'Cross court', settings: data.settings })
-  assert.deepEqual(await guest.post(preview), { invitation: { ...info, players: 2 } })
+  assert.deepEqual(await guest.post(preview), { invitation: { ...info, players: 2, colour: 1 } })
   await admin.post({ op: 'issue', kind: 'invite' })
   const revoked = await guest.post(preview, 400)
   assert.equal(revoked.invitation, undefined)
@@ -372,7 +372,7 @@ test('an invitation and its waiting room can match the court without fetching pr
   const pack = kit()
   pack.style.palette = 'clay'
   await admin.act(save(pack))
-  const info = { squad: pack.name, organiser: data.admin, players: 2 }
+  const info = { squad: pack.name, organiser: data.admin, players: 2, colour: 2 }
   const { style, audio } = rt.store
   rt.store.style = rt.store.audio = async () => assert.fail('Joining should not open the kit')
   const saved = await rt.store.read(group)
