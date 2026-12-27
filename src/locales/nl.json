@@ -5507,5 +5507,9 @@
   "A badge for turning up. You’ve earned it.": "Een badge voor het komen opdagen. Verdiend.",
   "Now switched on": "Nu beschikbaar",
   "You 1, {0} 0": "Jij 1, {0} 0",
-  "{0} 1, you 0": "{0} 1, jij 0"
+  "{0} 1, you 0": "{0} 1, jij 0",
+  "What’s riding on it": "Wat er op het spel staat",
+  "You and {0}’s wins together": "Jouw zeges met {0}",
+  "{0} and {1}’s wins together": "Zeges van {0} en {1} samen",
+  "First time together": "Voor het eerst samen"
 }

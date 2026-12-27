@@ -287,3 +287,39 @@
     margin-top: 24px;
   }
 }
+
+.partnerships {
+  display: grid;
+  gap: var(--pr-space-2);
+  min-width: 0;
+}
+.partners-grid {
+  display: grid;
+  gap: var(--pr-space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+.partners-card {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  padding: var(--pr-space-3);
+  gap: var(--pr-space-1);
+  border-radius: var(--pr-radius-panel);
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+}
+.partners-card + .partners-card {
+  background: var(--pr-c-lilac);
+}
+.app .partners-card .person-link {
+  color: inherit;
+}
+.partners-won {
+  font-weight: 700;
+  line-height: 1;
+}
+.partners-won .night-number {
+  font-size: 2.5rem;
+}

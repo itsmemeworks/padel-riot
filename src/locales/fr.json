@@ -5507,5 +5507,9 @@
   "A badge for turning up. You’ve earned it.": "Un badge pour ta présence. Tu l’as mérité.",
   "Now switched on": "C’est débloqué",
   "You 1, {0} 0": "Toi 1, {0} 0",
-  "{0} 1, you 0": "{0} 1, toi 0"
+  "{0} 1, you 0": "{0} 1, toi 0",
+  "What’s riding on it": "L’enjeu du match",
+  "You and {0}’s wins together": "Tes victoires avec {0}",
+  "{0} and {1}’s wins together": "Victoires de {0} et {1} en duo",
+  "First time together": "Première fois en duo"
 }

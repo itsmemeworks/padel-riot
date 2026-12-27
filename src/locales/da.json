@@ -5507,5 +5507,9 @@
   "A badge for turning up. You’ve earned it.": "Et mærke for at møde op. Det har du fortjent.",
   "Now switched on": "Nu låst op",
   "You 1, {0} 0": "Du 1, {0} 0",
-  "{0} 1, you 0": "{0} 1, du 0"
+  "{0} 1, you 0": "{0} 1, du 0",
+  "What’s riding on it": "Det er på spil",
+  "You and {0}’s wins together": "Dine sejre med {0}",
+  "{0} and {1}’s wins together": "Sejre for {0} og {1} sammen",
+  "First time together": "Første gang sammen"
 }

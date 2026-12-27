@@ -5507,5 +5507,9 @@
   "A badge for turning up. You’ve earned it.": "Merkki siitä, että tulit paikalle. Ansaitsit sen.",
   "Now switched on": "Nyt käytössä",
   "You 1, {0} 0": "Sinä 1, {0} 0",
-  "{0} 1, you 0": "{0} 1, sinä 0"
+  "{0} 1, you 0": "{0} 1, sinä 0",
+  "What’s riding on it": "Mitä on pelissä",
+  "You and {0}’s wins together": "Voittosi pelaajan {0} kanssa",
+  "{0} and {1}’s wins together": "{0} ja {1} yhdessä voittaneet",
+  "First time together": "Ensimmäistä kertaa parina"
 }

@@ -139,79 +139,128 @@ function People({ m }: { m: Game }) {
     </section>
   )
 }
-function Teams({ m, folded }: { m: Game; folded?: boolean }) {
-  const { g, games, go, now } = useClub()
+function Teams({ m, spotlight = false }: { m: Game; spotlight?: boolean }) {
+  const { g, games, go, now, me } = useClub()
   const series = seriesFor(m, games, now)
   const season = m.cup && !m.score && m.paired && g.cups.find((c) => c.id === m.cup)
   const preview = season ? cupStory(g, season, now, undefined, m)?.preview : undefined
   const before = games.filter((x) => x.starts < m.starts)
+  const pairs = [0, 1].map((i) => {
+    const ids = m.slots.slice(i * 2, i * 2 + 2)
+    return { ids, stats: record(before, ids[0], ids[1]) }
+  })
+  const showRecords = spotlight && m.starts > now && pairs.some(({ stats }) => stats.total)
   return (
-    <section className={folded ? 'stack' : 'card stack'}>
-      {(!folded || m.cup) && (
-        <div className="card-head">
-          {!folded && (
-            <h2>
-              <ShieldCheck />
-              {tr('Teams')}
-            </h2>
-          )}
-          {m.cup && (
-            <button className="plain" onClick={() => go('cups/' + m.cup)}>
-              {tr('Cup standings')}
-            </button>
-          )}
-        </div>
+    <>
+      {showRecords && (
+        <section className="partnerships">
+          <h2>{tr('What’s riding on it')}</h2>
+          <div className="partners-grid">
+            {pairs.map(({ ids, stats }, i) => {
+              const partner = ids.find((id) => id !== me)!
+              return (
+                <div className="partners-card" key={i}>
+                  <Stack profiles g={g} list={ids} size={38} />
+                  {stats.total ? (
+                    <>
+                      <div className="partners-won">
+                        <b className="night-number">{stats.wins}</b> {tr('of {0}', stats.total)}
+                      </div>
+                      <div>
+                        {ids.includes(me)
+                          ? phrase('You and {0}’s wins together', <PlayerLink inSentence id={partner} />)
+                          : phrase(
+                              '{0} and {1}’s wins together',
+                              <PlayerLink inSentence id={ids[0]} />,
+                              <PlayerLink inSentence id={ids[1]} />,
+                            )}
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <strong>
+                        <PlayerNames ids={ids} />
+                      </strong>
+                      <div>{tr('First time together')}</div>
+                    </>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </section>
       )}
-      <DrawReason r={m.records.at(-1)} />
-      {[0, 1].map((i) => {
-        const ids = m.slots.slice(i * 2, i * 2 + 2),
-          stats = record(before, ids[0], ids[1])
-        return (
-          <div className="pair-info" key={i}>
-            <div className="flex">
-              <Stack profiles g={g} list={ids} size={40} />
-              <strong>
-                <PlayerNames ids={ids} />
-              </strong>
-              <span className="flag">{i ? 'B' : 'A'}</span>
-            </div>
-            {!!stats.total && (
-              <div className="side-by">
-                <small>
-                  {phrase('{0} from {1} · {2}%', counted(stats.wins, 'win'), stats.total, stats.rate)}
-                </small>
-                <FormDots values={stats.form} />
-              </div>
+      <section className={showRecords ? 'stack' : 'card stack'}>
+        {(!showRecords || m.cup) && (
+          <div className="card-head">
+            {!showRecords && (
+              <h2>
+                <ShieldCheck />
+                {tr('Teams')}
+              </h2>
+            )}
+            {m.cup && (
+              <button className="plain" onClick={() => go('cups/' + m.cup)}>
+                {tr('Cup standings')}
+              </button>
             )}
           </div>
-        )
-      })}
-      {preview && <WhatIf key={m.id + preview.teams.join()} preview={preview} inline />}
-      {series && (
-        <div className="series-call">
-          <strong>
-            {phrase('These teams · A {0}–{1} B', series.a, series.b)}
-            {series.draws > 0 && phrase(' · {0} drawn', series.draws)}
-          </strong>
-          {series.chaser && (
-            <span>{phrase('A win for team {0} levels the series.', series.chaser)}</span>
-          )}
-        </div>
-      )}
-      {m.waiting.length > 0 && (
-        <div>
-          <b>{tr('Reserve order')}</b>
-          <p>
-            {m.waiting.map((id, n) => (
-              <span key={id}>
-                {n ? ' · ' : ''}
-                {n + 1}. <PlayerLink id={id} />
-              </span>
-            ))}
-          </p>
-        </div>
-      )}
-    </section>
+        )}
+        <DrawReason r={m.records.at(-1)} />
+        {!showRecords &&
+          pairs.map(({ ids, stats }, i) => {
+            return (
+              <div className="pair-info" key={i}>
+                <div className="flex">
+                  <Stack profiles g={g} list={ids} size={40} />
+                  <strong>
+                    <PlayerNames ids={ids} />
+                  </strong>
+                  <span className="flag">{i ? 'B' : 'A'}</span>
+                </div>
+                {!!stats.total && (
+                  <div className="side-by">
+                    <small>
+                      {phrase(
+                        '{0} from {1} · {2}%',
+                        counted(stats.wins, 'win'),
+                        stats.total,
+                        stats.rate,
+                      )}
+                    </small>
+                    <FormDots values={stats.form} />
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        {preview && <WhatIf key={m.id + preview.teams.join()} preview={preview} inline />}
+        {series && (
+          <div className={showRecords ? 'night-panel series-call' : 'series-call'}>
+            <strong>
+              {phrase('These teams · A {0}–{1} B', series.a, series.b)}
+              {series.draws > 0 && phrase(' · {0} drawn', series.draws)}
+            </strong>
+            {series.chaser && (
+              <span>{phrase('A win for team {0} levels the series.', series.chaser)}</span>
+            )}
+          </div>
+        )}
+        {m.waiting.length > 0 && (
+          <div>
+            <b>{tr('Reserve order')}</b>
+            <p>
+              {m.waiting.map((id, n) => (
+                <span key={id}>
+                  {n ? ' · ' : ''}
+                  {n + 1}. <PlayerLink id={id} />
+                </span>
+              ))}
+            </p>
+          </div>
+        )}
+      </section>
+    </>
   )
 }
 function ChatPreview({ m }: { m: Game }) {
@@ -562,7 +611,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   </div>
                 )}
                 {!room && <ChatPreview m={m} />}
-                {m.paired && full && !m.score && <Teams m={m} />}
+                {m.paired && full && !m.score && <Teams m={m} spotlight />}
                 <ReactionBar m={m} />
                 {future && m.paired && full && !m.imported && <CallLink m={m} />}
               </div>

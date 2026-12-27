@@ -5507,5 +5507,9 @@
   "A badge for turning up. You’ve earned it.": "Una insignia por venir. Te la has ganado.",
   "Now switched on": "Ya disponible",
   "You 1, {0} 0": "Tú 1, {0} 0",
-  "{0} 1, you 0": "{0} 1, tú 0"
+  "{0} 1, you 0": "{0} 1, tú 0",
+  "What’s riding on it": "Lo que está en juego",
+  "You and {0}’s wins together": "Tus victorias con {0}",
+  "{0} and {1}’s wins together": "Victorias de {0} y {1} en pareja",
+  "First time together": "Primera vez en pareja"
 }

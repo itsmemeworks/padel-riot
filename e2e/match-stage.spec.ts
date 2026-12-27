@@ -292,3 +292,60 @@ it('a paired court opens up beside chat while an unpicked four stay at the net',
     await close()
   }
 })
+
+it('a new partnership has no invented record and confirmed pairs see their own wins', async ({
+  page,
+}) => {
+  const { admin, game, open, h, reply, close } = await stage(page, 4)
+  const stakes = page.locator('.partnerships')
+  try {
+    for (let i = 0; i < 4; i++) await reply(i)
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    const first = (await admin.get()).board!.group.games.find((m) => m.id === game)!.slots
+    await admin.act({ type: 'pair', game, partner: first[1] })
+    await open()
+    await expect(page.locator('.match-body img.court-plate')).toBeVisible()
+    await expect(stakes).toHaveCount(0)
+    const slots = (await admin.get()).board!.group.games.find((m) => m.id === game)!.slots
+    await admin.act({
+      type: 'history',
+      rows: [
+        {
+          booking: {
+            ...localTime(h.rt.now!() - 48 * HOUR),
+            venue: 'Rally',
+            court: 'Court 2',
+            minutes: 90,
+            link: '',
+          },
+          slots,
+          score: parseScore('6-3 7-5'),
+        },
+      ],
+    })
+    await open()
+    await page.locator('dialog.medal-moment').getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(stakes.getByRole('heading', { name: 'What’s riding on it' })).toBeVisible()
+    await expect(stakes.locator('.partners-won')).toHaveText(['1 of 1', '0 of 1'])
+    // Names inside a sentence must not leave tap-target padding before ’s.
+    const words = stakes.locator('button:not(.face-link) .player-label')
+    await expect(words).toHaveCount(3)
+    expect(
+      await words.evaluateAll((nodes) =>
+        nodes.map((el) =>
+          Math.round(el.parentElement!.getBoundingClientRect().right - el.getBoundingClientRect().right),
+        ),
+      ),
+    ).toEqual([0, 0, 0])
+
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '200%'
+    })
+    await expect(stakes.getByRole('button').first()).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+    await stakes.getByRole('button').first().click()
+    await expect(page).toHaveURL(/player|profile|season/)
+  } finally {
+    await close()
+  }
+})

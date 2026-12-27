@@ -81,7 +81,9 @@ export function PlayerLink({
   return (
     <button
       type="button"
-      className={'person-link ' + (faceOnly ? 'face-link ' : '') + className}
+      className={
+        'person-link ' + (faceOnly ? 'face-link ' : inSentence ? 'person-word ' : '') + className
+      }
       aria-label={faceOnly ? label : undefined}
       data-form-player={id}
       onClick={() => {
