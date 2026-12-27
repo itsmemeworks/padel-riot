@@ -147,8 +147,10 @@ function Card({
   const { best, good, hard, withMe, againstMe } = useMemo(() => teammates(photo, p, me), [photo, p, me])
   const why = !r.total
     ? tr('No matches yet. Unbeaten.')
-    : photo.first === id && r.total >= 5
-      ? tr('Top of the table. Will bring it up.')
+    : photo.leaders.has(id)
+      ? photo.leaders.size > 1
+        ? tr('{0} share the lead.', photo.leaders.size)
+        : tr('Top of the table. Will bring it up.')
       : r.streak >= 3
         ? tr('{0} wins on the bounce.', r.streak)
         : photo.rest?.id === id && photo.rest.run > 1

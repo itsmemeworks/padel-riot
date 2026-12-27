@@ -177,3 +177,34 @@ test('an organiser alone sees empty lanes until they start the pretend race', as
     await s.cleanup()
   }
 })
+
+test('every holder shares the same league claim on the squad card', async ({ page, browser }) => {
+  const s = await players(browser, page, 4)
+  try {
+    const [maya, finn, jay, zoe] = s.roster
+    const match = (n: number, slots = s.roster) => ({
+      booking: { ...s.booking, day: shift(s.booking.day, n - 20) },
+      slots,
+      score: parseScore(n < 3 ? '3-6 4-6' : '6-3 6-4'),
+    })
+    const visit = async (index: number, wins: number, caption: string) => {
+      await s.via(0, 'squad/' + s.roster[index])
+      const card = page.locator('.club-person:visible')
+      const person = ['Maya', 'Finn', 'Jay', 'Zoe'][index]
+      await expect(card.locator('h2')).toHaveText(person)
+      await expect(card.locator('.club-victories strong')).toHaveText(String(wins))
+      expect.soft(await card.innerText()).toContain(caption)
+      await picture(page, 'squad-' + person + '-' + wins)
+    }
+    await s.act(0, { type: 'history', rows: Array.from({ length: 6 }, (_, i) => match(i)) })
+    for (let i = 0; i < 4; i++) await visit(i, 3, '4 share the lead.')
+    await s.act(0, { type: 'history', rows: [match(6)] })
+    await page.reload()
+    for (let i = 0; i < 2; i++) await visit(i, 4, '2 share the lead.')
+    await s.act(0, { type: 'history', rows: [match(7, [maya, jay, finn, zoe])] })
+    await page.reload()
+    await visit(0, 5, 'Top of the table. Will bring it up.')
+  } finally {
+    await s.cleanup()
+  }
+})
