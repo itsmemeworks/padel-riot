@@ -5540,5 +5540,12 @@
   "Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.": "Wie sinds de laatste rustbeurt het meest speelde, rust eerst. Afzeggen telt niet als rustbeurt.",
   "{0} places, {1} of you. Players with the fewest matches since a rest go first.": "{0} plekken voor {1}. Wie het minst speelde sinds de laatste rustbeurt, gaat eerst de baan op.",
   "Whoever’s played most since a rest sits out first. Saying you can’t play isn’t a rest. Earlier locked bookings count towards the next rotation.": "Wie sinds de laatste rustbeurt het meest speelde, rust eerst. Afzeggen telt niet als rustbeurt. Eerder vastgelegde opstellingen tellen mee voor de volgende beurt.",
-  "Watch the ceremony": "Bekijk de prijsuitreiking"
+  "Watch the ceremony": "Bekijk de prijsuitreiking",
+  "Sets {0} · Games {1}": "Sets {0} · Games {1}",
+  "Tell the organiser": "Laat het de organisator weten",
+  "No room at the court.": "Geen plek meer op de baan.",
+  "This squad’s full at the moment. Ask whoever sent the invite to make room, then open it again.": "Deze groep zit nu vol. Vraag degene die je heeft uitgenodigd om plek te maken en open de uitnodiging opnieuw.",
+  "I tried to join {0}, but the squad is full. Could you make room for me?": "Ik wilde me aansluiten bij {0}, maar de groep zit vol. Kun je plek voor me maken?",
+  "I’ve got another link": "Ik heb een andere link",
+  "You don’t need an invite to come back": "Je hebt geen uitnodiging nodig om terug te komen"
 }

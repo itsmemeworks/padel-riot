@@ -5540,5 +5540,12 @@
   "Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.": "Den, der har spillet mest siden sidste pause, holder først pause. Et afbud tæller ikke som en pause.",
   "{0} places, {1} of you. Players with the fewest matches since a rest go first.": "{0} pladser til {1}. Den, der har spillet mindst siden sidste pause, spiller først.",
   "Whoever’s played most since a rest sits out first. Saying you can’t play isn’t a rest. Earlier locked bookings count towards the next rotation.": "Den, der har spillet mest siden sidste pause, holder først pause. Et afbud tæller ikke som en pause. Tidligere fastlagte opstillinger tæller med i næste runde.",
-  "Watch the ceremony": "Se præmieoverrækkelsen"
+  "Watch the ceremony": "Se præmieoverrækkelsen",
+  "Sets {0} · Games {1}": "Sæt {0} · Partier {1}",
+  "Tell the organiser": "Giv arrangøren besked",
+  "No room at the court.": "Der er fuldt på banen.",
+  "This squad’s full at the moment. Ask whoever sent the invite to make room, then open it again.": "Gruppen er fuld lige nu. Bed den, der inviterede dig, om at gøre plads, og åbn så invitationen igen.",
+  "I tried to join {0}, but the squad is full. Could you make room for me?": "Jeg prøvede at være med i {0}, men gruppen er fuld. Kan du gøre plads til mig?",
+  "I’ve got another link": "Jeg har et andet link",
+  "You don’t need an invite to come back": "Du behøver ikke en invitation for at komme tilbage"
 }

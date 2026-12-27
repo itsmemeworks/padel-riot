@@ -5540,5 +5540,12 @@
   "Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.": "Descansa primero quien más ha jugado desde el último descanso. Decir que no puedes jugar no cuenta como descanso.",
   "{0} places, {1} of you. Players with the fewest matches since a rest go first.": "{0} plazas para {1}. Entra primero quien menos ha jugado desde el último descanso.",
   "Whoever’s played most since a rest sits out first. Saying you can’t play isn’t a rest. Earlier locked bookings count towards the next rotation.": "Descansa primero quien más ha jugado desde el último descanso. Decir que no puedes jugar no cuenta como descanso. Los partidos anteriores con plazas cerradas cuentan para el siguiente turno.",
-  "Watch the ceremony": "Ver la entrega de la Copa"
+  "Watch the ceremony": "Ver la entrega de la Copa",
+  "Sets {0} · Games {1}": "Sets {0} · Juegos {1}",
+  "Tell the organiser": "Avisar al organizador",
+  "No room at the court.": "No queda sitio en la pista.",
+  "This squad’s full at the moment. Ask whoever sent the invite to make room, then open it again.": "Este grupo está lleno por ahora. Pide a quien te envió la invitación que te haga sitio y vuelve a abrirla.",
+  "I tried to join {0}, but the squad is full. Could you make room for me?": "He intentado unirme a {0}, pero el grupo está lleno. ¿Podrías hacerme sitio?",
+  "I’ve got another link": "Tengo otro enlace",
+  "You don’t need an invite to come back": "No necesitas una invitación para volver"
 }

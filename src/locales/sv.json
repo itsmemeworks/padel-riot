@@ -5540,5 +5540,12 @@
   "Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.": "Den som spelat mest sedan senaste vilan vilar först. Att tacka nej räknas inte som vila.",
   "{0} places, {1} of you. Players with the fewest matches since a rest go first.": "{0} platser för {1}. Den som spelat minst sedan senaste vilan får spela först.",
   "Whoever’s played most since a rest sits out first. Saying you can’t play isn’t a rest. Earlier locked bookings count towards the next rotation.": "Den som spelat mest sedan senaste vilan vilar först. Att tacka nej räknas inte som vila. Tidigare låsta bokningar räknas med i nästa turordning.",
-  "Watch the ceremony": "Se prisutdelningen"
+  "Watch the ceremony": "Se prisutdelningen",
+  "Sets {0} · Games {1}": "Set {0} · Game {1}",
+  "Tell the organiser": "Meddela arrangören",
+  "No room at the court.": "Fullt på banan.",
+  "This squad’s full at the moment. Ask whoever sent the invite to make room, then open it again.": "Gruppen är full just nu. Be den som bjöd in dig att göra plats och öppna sedan inbjudan igen.",
+  "I tried to join {0}, but the squad is full. Could you make room for me?": "Jag försökte gå med i {0}, men gruppen är full. Kan du göra plats för mig?",
+  "I’ve got another link": "Jag har en annan länk",
+  "You don’t need an invite to come back": "Du behöver ingen inbjudan för att komma tillbaka"
 }

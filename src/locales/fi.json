@@ -5540,5 +5540,12 @@
   "Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.": "Edellisen levon jälkeen eniten pelannut lepää ensin. Kieltäytyminen ei ole lepovuoro.",
   "{0} places, {1} of you. Players with the fewest matches since a rest go first.": "{0} paikkaa, {1} pelaajaa. Edellisen levon jälkeen vähiten pelannut pääsee ensin kentälle.",
   "Whoever’s played most since a rest sits out first. Saying you can’t play isn’t a rest. Earlier locked bookings count towards the next rotation.": "Edellisen levon jälkeen eniten pelannut lepää ensin. Kieltäytyminen ei ole lepovuoro. Aiempien otteluiden vahvistetut kokoonpanot vaikuttavat seuraavaan vuoroon.",
-  "Watch the ceremony": "Katso palkintojenjako"
+  "Watch the ceremony": "Katso palkintojenjako",
+  "Sets {0} · Games {1}": "Erät {0} · Pelit {1}",
+  "Tell the organiser": "Ilmoita järjestäjälle",
+  "No room at the court.": "Kentällä ei ole tilaa.",
+  "This squad’s full at the moment. Ask whoever sent the invite to make room, then open it again.": "Ryhmä on nyt täynnä. Pyydä kutsun lähettäjää tekemään tilaa ja avaa kutsu sitten uudelleen.",
+  "I tried to join {0}, but the squad is full. Could you make room for me?": "Yritin liittyä ryhmään {0}, mutta se on täynnä. Voisitko tehdä minulle tilaa?",
+  "I’ve got another link": "Minulla on toinen linkki",
+  "You don’t need an invite to come back": "Et tarvitse kutsua palataksesi"
 }
