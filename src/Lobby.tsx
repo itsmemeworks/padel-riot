@@ -789,6 +789,7 @@ function Live({ id, path }: { id: string; path: string }) {
   if (!board && waiting)
     return (
       <Waiting
+        key={waiting.until}
         waiting={waiting}
         run={run}
         returning={!!returning}
