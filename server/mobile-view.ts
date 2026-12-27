@@ -23,6 +23,7 @@ import {
   responded,
   scoreLine,
   type Board,
+  type Game,
 } from '../shared/model.js'
 import { nextChange } from '../shared/clock.js'
 import { round } from '../shared/play.js'
@@ -80,6 +81,30 @@ export function view(
   const open = g.games
     .filter((m) => !m.cancelled && !confirmed(m, now))
     .sort((a, b) => a.starts - b.starts)
+  const next = open.find((m) => !m.slots.length && m.starts > now)
+  const ordered = rich ? rotation(g, next?.starts) : undefined
+  const optionsFor = (m: Game) => {
+    const friendly = lineup(g, m, false, true, now)
+    const pick = m.secondCourt ? friendly : lineup(g, m, false, false, now)
+    const outsideCup = pick.cup && liveCup
+      ? pick.eligible.filter((id) => !liveCup.roster.includes(id))
+      : undefined
+    return { friendly, pick, outsideCup }
+  }
+  // An active Cup can move someone to the queue even on their first
+  // appearance. Show the specific reason separately from the rest count.
+  const nextOptions = rich && next && !next.secondCourt && liveCup && next.starts >= liveCup.at &&
+    available(g, next).length > 4 ? optionsFor(next) : undefined
+  const restGuide = next && liveCup && nextOptions?.pick.cup
+    ? {
+        game: next.id,
+        cup: nextOptions.pick.cup,
+        title: liveCup.title,
+        queue: nextOptions.pick.queue,
+        friendly: nextOptions.friendly.queue,
+        outsideCup: nextOptions.outsideCup ?? [],
+      }
+    : undefined
   const focus = board.detail && g.games.find((m) => m.id === board.detail && !m.cancelled)
   // The native demo downloads its fictional season once. Real squads load
   // pages of summaries and one private thread at a time.
@@ -120,10 +145,10 @@ export function view(
     if (detailed && !scored && rich) {
       const ready = available(g, m)
       if (!m.slots.length && ready.length >= (m.secondCourt ? 8 : 4)) {
-        const friendly = lineup(g, m, false, true, now)
-        const pick = m.secondCourt ? friendly : lineup(g, m, false, false, now)
+        const { friendly, pick, outsideCup } = m === next && nextOptions ? nextOptions : optionsFor(m)
         turnGuide = {
-          runs: rotation(g, m.starts)
+          outsideCup,
+          runs: (m === next && ordered ? ordered : rotation(g, m.starts))
             .filter((x) => ready.includes(x.id))
             .map(({ id, run }) => ({ id, run })),
           order: [...pick.four, ...pick.queue],
@@ -339,11 +364,8 @@ export function view(
     unlocks: goals?.filter((b) => b.earned).map(({ key, art, title }) => ({ key, art, title })),
     // Only the position and status the squad can see, in the same order as
     // the web app. Keep the older run field as-is for clients using it on Home.
-    restOrder: rich
-      ? rotation(g, open.find((m) => !m.slots.length && m.starts > now)?.starts).map(
-          ({ id, run, last }) => ({ id, run, rested: !!last }),
-        )
-      : undefined,
+    restOrder: ordered?.map(({ id, run, last }) => ({ id, run, rested: !!last })),
+    restGuide,
     resultSearch: rich ? 1 : undefined,
     results: rich && withResults ? resultIndex(g, now) : undefined,
     season: rich && stats ? season(board, stats.badges) : undefined,
