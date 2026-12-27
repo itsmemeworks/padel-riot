@@ -264,13 +264,17 @@ test('a two-player booking explains disabled chat, then opens it for both withou
     await expect(guest.locator('.bubble')).toHaveCount(2)
     if (test.info().config.metadata.workerFixture === 'cloud') {
       await guest.goto(s.paths + 'settings')
-      const beta = guest.locator('.options > a[href="/about.html"]')
-      await expect(beta).toHaveText('About Cloud')
-      await expect(beta.locator('svg')).toBeVisible()
-      const columns = await guest
-        .locator('.options > a > svg:first-child')
-        .evaluateAll((svg) => svg.map((el) => Math.round(el.getBoundingClientRect().left)))
-      expect(columns.length).toBeGreaterThanOrEqual(3)
+      await tap(guest, 'About Padel Riot').click()
+      const guide = guest.getByRole('link', { name: 'About Cloud' })
+      await expect(guide).toHaveAttribute('href', '/about.html')
+      await expect(guide.locator('.setting-icon svg')).toBeVisible()
+      const links = guest.locator('.settings-block').filter({ has: guide }).getByRole('link')
+      const icons = links.locator('.setting-icon svg')
+      await expect(links).toHaveCount(3)
+      await expect(icons).toHaveCount(3)
+      const columns = await icons.evaluateAll((items) =>
+        items.map((el) => Math.round(el.getBoundingClientRect().left)),
+      )
       expect(new Set(columns).size).toBe(1)
     }
   } finally {
