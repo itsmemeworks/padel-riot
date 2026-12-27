@@ -52,7 +52,9 @@ test('an exported scorecard uses the supplied horizontal wordmark', async ({ pag
     } as typeof draw
   })
   await page.goto('/#demo/match/' + match.id)
-  await page.getByRole('button', { name: 'Share result' }).click()
+  const name = page.viewportSize()!.width >= 768 ? 'Send the proof' : 'Share result'
+  await page.getByRole('button', { name, exact: true }).click()
+  await expect(page).toHaveURL(/\/share$/)
   await expect(page.locator('.card-art img')).toBeVisible()
   expect(await page.evaluate(() => Reflect.get(window, '__cardDraws'))).toContain(
     'wordmark-line-on-light.svg',
