@@ -743,11 +743,13 @@ export function change(
         delete m.session
       }
       m.cancelled = true
+      if (!m.score) m.cancelledBy = me
       announce(
         g,
         m.score ? 'Result removed' : 'Match cancelled',
         message('{0} removed {1} · {2}.', who, ...when),
         at,
+        m.score ? undefined : m,
       )
       break
     case 'answer':

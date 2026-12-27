@@ -90,3 +90,23 @@ test('Availability goes through persistent storage and leaves no stale votes on 
     h.db.close()
   }
 })
+
+test('a cancelled booking names the actual caller and keeps the match behind its notice', async (t) => {
+  const h = make()
+  t.after(() => h.db.close())
+  const { admin, members } = await h.squad()
+  const game = (await members[1].act({ type: 'book', booking: first })).game!
+  await members[2].act({ type: 'remove', game }, 400)
+  await admin.act({ type: 'remove', game })
+  const g = (await members[2].get()).board!.group
+  const ended = g.games.find((m) => m.id === game)!
+  assert.equal(ended.cancelled, true)
+  assert.ok('cancelledBy' in ended && ended.cancelledBy === g.owner)
+  assert.notEqual(ended.by, g.owner)
+  assert.equal(ended.venue, first.venue)
+  assert.equal(ended.time, first.time)
+  assert.equal(ended.day, first.day)
+  const notice = g.notices.find((n) => n.title === 'Match cancelled')!
+  assert.equal(notice.game, game)
+  assert.equal(notice.body.includes(first.link), false)
+})

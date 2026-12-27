@@ -136,6 +136,7 @@ export type Game = Booking & {
   imported?: boolean
   importBatch?: ID
   cancelled?: boolean
+  cancelledBy?: ID
   // Count on summary pages. Only an open match downloads its conversation.
   messageCount?: number
   messages?: ChatPost[]
