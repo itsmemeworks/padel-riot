@@ -1,4 +1,4 @@
-import { confirmed, due, type Group } from './model.js'
+import { CHAMPION_WINDOW, confirmed, due, latestTitle, type Group } from './model.js'
 import { nextWindow, openWindows } from './windows.js'
 import { closes, pendingSwap, windowFor } from './standby.js'
 
@@ -9,6 +9,9 @@ export function nextChange(g: Group, after: number) {
   const consider = (time?: number) => {
     if (time && time > after && time < next) next = time
   }
+  consider(g.cups[0]?.finale?.at)
+  const finale = latestTitle(g, after)?.finale
+  if (finale && !finale.superseded) consider(finale.at + CHAMPION_WINDOW)
   for (const poll of g.polls ?? []) consider(poll.starts)
   for (const zone of new Set(openWindows(g, after).map((p) => p.timeZone)))
     consider(nextWindow(after, zone))

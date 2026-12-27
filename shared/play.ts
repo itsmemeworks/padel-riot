@@ -1,6 +1,7 @@
 import { validPin } from './badges.js'
 import {
   type Group,
+  type Cup,
   type Game,
   type ID,
   type Booking,
@@ -20,6 +21,7 @@ import {
   hasFour,
   confirmed,
   resultTime,
+  latestTitle,
   scoreError,
   scoreLine,
   player,
@@ -28,6 +30,8 @@ import { volunteer, proposeSwap, pendingSwap, windowFor, updateWindows } from '.
 import {
   type Turn,
   currentCup,
+  cupGames,
+  cupLength,
   lock,
   recordLineup,
   assign,
@@ -49,6 +53,7 @@ import {
   windowResults,
 } from './windows.js'
 import { conflict, openPolls, otherCourt } from './schedule.js'
+import { cupRows, podium } from './stats.js'
 import { lostMatch, shortExcuse } from './excuses.js'
 import { usedCourts, validCourt, occupied } from './court-name.js'
 import { blocked, privateView, flag, activeConcerns, safePost } from './safety.js'
@@ -93,6 +98,50 @@ export function notify(
   g.notices.length = Math.min(g.notices.length, 90)
   return g.notices[0].id
 }
+// A final agreement may be a clock change, without a write. Project the
+// same notice on every read, then persist it on the next action (including
+// "mark as read"). A later ruling updates its text, never its identity.
+function announceCup(g: Group, c: Cup | undefined, at: number, update = false) {
+  const f = c?.finale
+  if (!c || !f || f.at > at || (f.announced && !update)) return
+  const title = f.winners.length === 1 ? 'Cup champion' : 'Joint champions'
+  const body = message('{0} · {1}', c.title, names(g, f.winners, ', '))
+  const text = { title, body: canonical(body), copy: { body } }
+  if (f.announced) {
+    const existing = g.notices.find((n) => n.cup === c.id)
+    if (existing) Object.assign(existing, text)
+    return
+  }
+  f.announced = true
+  const index = g.notices.findIndex((n) => n.at <= f.at)
+  g.notices.splice(index < 0 ? g.notices.length : index, 0, {
+    id: c.id,
+    at: f.at,
+    cup: c.id,
+    ...text,
+    read: [],
+  })
+  g.notices.length = Math.min(g.notices.length, 90)
+}
+
+export function refreshCupFinish(g: Group, c: Cup, at: number, trigger?: ID) {
+  const games = cupGames(g, c)
+  if (c.endedEarly || games.length !== cupLength(c) || games.some((m) => !m.score || m.review?.change)) {
+    if (c.finale?.announced) g.notices = g.notices.filter((n) => n.cup !== c.id)
+    delete c.finale
+    return
+  }
+  // A dispute can make the last match to settle an earlier fixture.
+  const when = (m: Game) => (m.review ? resultTime(m) : m.starts)
+  const last = games.reduce((latest, m) =>
+    when(m) > when(latest) || (when(m) === when(latest) && m.id === trigger) ? m : latest,
+  )
+  const winners = podium(cupRows({ games }, c, when(last))).map((r) => r.id)
+  if (c.finale?.announced) c.finale.winners = winners
+  else c.finale = { game: last.id, at: when(last), winners }
+  announceCup(g, c, at, true)
+}
+
 export function editedBooking(b: Booking, m?: Game): Booking {
   // Older clients editing only the venue may omit both zone and occurrence.
   const later = b.later ?? (!b.timeZone && m?.time === b.time && m.day === b.day && !!m.later)
@@ -153,6 +202,7 @@ export function change(
     return id
   }
   requireOK(person && !person.retired, 'Rejoin the squad to continue.')
+  announceCup(g, g.cups[0], at)
   const organiser = () => requireOK(admin, 'Only the organiser can do that.')
   const who = person.courtName ?? person.name
   if (
@@ -403,6 +453,7 @@ export function change(
       requireOK(c && c.id === a.cup, 'That Cup has already finished.')
       c.closed = at
       c.endedEarly = true
+      delete c.finale
       for (const m of g.games) if (m.cup === c.id && !m.score) delete m.cup
       announce(
         g,
@@ -547,6 +598,8 @@ export function change(
         g.polls = polls.filter((p) => p.id !== a.poll && p.starts !== m.starts)
       }
       g.games.unshift(m)
+      const winner = latestTitle(g, at)?.finale
+      if (winner?.announced) winner.superseded = true
       announce(
         g,
         message('{0} · {1}', { day: m.day }, startLabel(m)),
@@ -603,6 +656,16 @@ export function change(
   const playing = () =>
     requireOK(hasFour(m) && m.slots.includes(me), 'Only one of the four players can do that.')
   let draw: RecordOfDraw | undefined
+  const season =
+    m.cup && ['score', 'suggest', 'approve', 'resolveCup'].includes(a.type)
+      ? g.cups.find((c) => c.id === m.cup)
+      : undefined
+  // Do not announce a completed season from a previous server on correction.
+  const historical =
+    season &&
+    !season.finale &&
+    a.type === 'resolveCup' &&
+    cupGames(g, season).filter((x) => confirmed(x, at)).length === cupLength(season)
   switch (a.type) {
     case 'edit': {
       open()
@@ -1101,11 +1164,16 @@ export function change(
       if (m.seenFloor) delete m.seenFloor[me]
       break
   }
+  if (season && !historical) refreshCupFinish(g, season, at, m.id)
   return { game: m.id, draw }
 }
 export function boardFor(g: Group, me: ID, at: number) {
   const copy = structuredClone(g)
   delete copy.pendingResults
+  for (const c of copy.cups) {
+    if (c.finale && c.finale.at > at) delete c.finale
+    else announceCup(copy, c, at)
+  }
   // An absent storage row is also how the last poll is removed. Explicit
   // empty lists tell connected clients to clear any previous ballots.
   copy.polls = openPolls(copy, at)

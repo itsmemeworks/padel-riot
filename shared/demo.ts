@@ -17,7 +17,7 @@ import {
 } from './model.js'
 import { audit, shuffle, assign, lock, cupLength, cupGames, currentCup, splits } from './rotation.js'
 import { timeSlots, openWindows } from './windows.js'
-import { change, notify, message } from './play.js'
+import { change, notify, message, refreshCupFinish } from './play.js'
 
 export const examples: Player[] = [
   'Maya',
@@ -243,6 +243,7 @@ export function simulateCup(g: Group, at: number, all = false) {
     m.score = sampleScore(random, !!random(2))
     m.review = { by: m.slots[0], at, approved: [...m.slots], acceptedAt: at }
     for (const p of c.roster) bet(m, random(9), p)
+    refreshCupFinish(g, c, at, m.id)
   }
   notify(
     g,

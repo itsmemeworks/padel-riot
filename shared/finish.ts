@@ -1,5 +1,7 @@
 import {
   counts,
+  CHAMPION_WINDOW,
+  latestTitle,
   scoreLine,
   active,
   confirmed,
@@ -11,6 +13,13 @@ import {
   type ID,
 } from './model.js'
 import { cupRows, leagueTable, outcome, predictPoints, record, targets, type Stats } from './stats.js'
+
+export function homeChampion(g: Group, at: number) {
+  const c = latestTitle(g, at)
+  const f = c?.finale
+  if (!c || !f || f.superseded || at >= f.at + CHAMPION_WINDOW) return
+  return { cup: c.id, title: c.title, game: f.game, winners: f.winners, at: f.at }
+}
 
 export function catchUp(g: Group, me: ID, at: number) {
   // An imported result or a fresh install with past results has no pending reveal.
@@ -115,5 +124,7 @@ export function finishStats(g: Group, m: Game, me: ID, at: number) {
       : undefined,
     exact: Object.keys(m.predictions).filter((id) => predictPoints(m, m.predictions[id]) === 5),
   }
-  return { result: outcome(m, me), movers, breaks, badges, sides, sets: setsText, slide }
+  const championCup =
+    cup?.finale?.game === m.id && cup.finale.at <= at && !cup.endedEarly ? cup.id : undefined
+  return { result: outcome(m, me), movers, breaks, badges, sides, sets: setsText, slide, championCup }
 }

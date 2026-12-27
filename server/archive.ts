@@ -158,6 +158,9 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
     'cup',
     'closeCup',
     'resolveCup',
+    'score',
+    'approve',
+    'suggest',
     'retire',
     'lock',
     'answer',
@@ -178,6 +181,18 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
     unresolvedAt: a.type === 'retire' ? at : undefined,
   })
   g.games = rows.map(unpack)
+  // An organiser can correct an earlier Cup after a new one has started.
+  if (a.type === 'resolveCup') {
+    const cup = g.games.find((m) => m.id === a.game)?.cup
+    if (cup && cup !== season?.id && g.cups.find((c) => c.id === cup)?.finale) {
+      const earlier = await store.lookup(g.id, { cup })
+      const present = new Set(g.games.map((m) => m.id))
+      for (const row of earlier) {
+        const prior = unpack(row)
+        if (!present.has(prior.id)) g.games.push(prior)
+      }
+    }
+  }
   // A linked session changes both court summaries in one CAS transaction.
   if ('game' in a && ['answer', 'confirmSwap', 'remove', 'played'].includes(a.type)) {
     const other = g.games.find((m) => m.id === a.game)?.session?.other

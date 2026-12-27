@@ -6,6 +6,7 @@ export type ID = string
 export const MAX_PLAYERS = 16
 export const REVIEW_HOURS = 12
 export const HOUR = 3600_000
+export const CHAMPION_WINDOW = 7 * 24 * HOUR
 export type Booking = CourtTime & {
   minutes: number
   venue: string
@@ -154,6 +155,8 @@ export type CupDecision = {
   after?: string
 }
 export type Cup = {
+  /** When every result will be official. Pending deadlines stay on the server. */
+  finale?: { game: ID; at: number; winners: ID[]; announced?: true; superseded?: true }
   decisions?: CupDecision[]
   id: ID
   title: string
@@ -174,6 +177,7 @@ export type Notice = {
   at: number
   title: string
   body: string
+  cup?: ID
   game?: ID
   windowId?: ID
   chatBy?: ID
@@ -294,6 +298,10 @@ export const confirmed = (m: Game, at = Date.now()) =>
   !!(m.score && !m.cancelled && (!m.review || m.review.acceptedAt || (!m.review.change && due(m) <= at)))
 export const history = (g: Group, at = Date.now()) =>
   g.games.filter((m) => confirmed(m, at)).sort((a, b) => b.starts - a.starts)
+// A new season can be opened before its first booking.
+export const latestTitle = (g: Group, at: number) =>
+  g.cups.find((c) => c.finale && c.finale.at <= at && !c.endedEarly)
+
 export const upcoming = (g: Group) =>
   g.games.filter((m) => !m.cancelled && !m.score).sort((a, b) => a.starts - b.starts)
 export class RuleError extends Error {}

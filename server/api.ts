@@ -1697,7 +1697,7 @@ async function update(
       forget,
     )
     const fresh = g.notices.filter((n) => !before.has(n.id))
-    if (d) for (const notice of fresh) if (!drawOutcome(notice)) notice.skip = d.player
+    if (d) for (const notice of fresh) if (!drawOutcome(notice) && !notice.cup) notice.skip = d.player
     const immediate = sendNow(s, fresh, delta)
     if (!(await saveWithPolls(rt.store, row, s, delta))) continue
     // Only the winning save sends the one-off alert. The new device does
