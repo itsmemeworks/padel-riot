@@ -282,7 +282,11 @@
   min-width: 0;
   min-height: 0;
   padding: 0;
+  gap: 0;
   line-height: inherit;
+}
+.app .person-link.person-word > .person-separator {
+  margin: 0;
 }
 .app .person-link.person-word::after {
   content: '';

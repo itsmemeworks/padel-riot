@@ -1,4 +1,4 @@
-import { Fragment, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { retryUrls } from './dictionary-paths'
 import { Globe2 } from 'lucide-react'
 import { pageLanguage, pagePath } from '../shared/pages'
@@ -232,10 +232,13 @@ export function tr(key: string, ...values: (string | number)[]): string {
 export function shortLabel(key: 'Matches' | 'Stats' | 'Recovery') {
   return current === 'en' ? key : tr('Short · ' + key)
 }
+// Inline controls need the same spacing as the surrounding translated
+// words. Pass this through fragments and multi-player names as well.
+export const InPhrase = createContext(false)
 export function phrase(key: string, ...values: ReactNode[]) {
   return pattern(key)
     .split(/\{(\d+)\}/)
-    .map((word, i) => (i % 2 ? <Fragment key={i}>{values[Number(word)]}</Fragment> : word))
+    .map((word, i) => (i % 2 ? <InPhrase.Provider key={i} value>{values[Number(word)]}</InPhrase.Provider> : word))
 }
 export function LanguagePicker({ full = false }: { full?: boolean }) {
   const lang = useLanguage()
