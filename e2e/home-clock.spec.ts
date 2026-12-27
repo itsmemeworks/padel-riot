@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { it } from './intercepted'
+import { playerColours } from '../shared/avatars'
 import { HOUR, localTime, name } from '../shared/model'
 import { playedNight } from './review-night'
 import { picture } from './readability'
@@ -60,4 +61,67 @@ it('Home and Match show the fixture-zone finish time while play is underway',asy
   } finally {
     await n.close()
   }
+})
+
+it('Day match headers keep their racket visible and matching initials retain a dark edge',async({page})=>{
+  const n=await playedNight(page)
+  try {
+    const game=await n.read()
+    n.h.advance(game.starts+15000-n.h.rt.now!())
+    await page.clock.setFixedTime(new Date(n.h.rt.now!()))
+    await page.setViewportSize({width:390,height:844})
+    await page.emulateMedia({colorScheme:'light'})
+    await n.visit('',n.members[0])
+    const root=page.locator('.app.club')
+    const logo=page.locator('.squad-racket').first()
+    const badge=page.locator('.account-btn .avatar')
+    await expect(root).toHaveAttribute('data-moment','court')
+    await expect(logo).toBeVisible()
+    await expect(badge).toBeVisible()
+    for(const colorScheme of ['light','dark'] as const){
+      await page.emulateMedia({colorScheme})
+      await expect.poll(()=>root.evaluate(el=>el.classList.contains('day'))).toBe(colorScheme==='light')
+      await picture(page,'court-header-'+colorScheme)
+      const failures=await logo.evaluate((el,day)=>{
+        const app=el.closest<HTMLElement>('.app')!
+        const stage=app.dataset.moment!
+        const missed:string[]=[]
+        for(const kind of ['find','replies','five','teams','court','draw','agree','loss','work']){
+          app.dataset.moment=kind
+          const dark=!day || kind==='court'||kind==='draw'
+          if(!getComputedStyle(el).backgroundImage.includes(dark?'racket-on-dark.svg':'racket-on-light.svg')) missed.push(kind)
+        }
+        app.dataset.moment=stage
+        return missed
+      },colorScheme==='light')
+      expect.soft(failures).toEqual([])
+      const missing=await badge.evaluate((el,colours)=>{
+        const resolve=document.createElement('span')
+        resolve.style.color='var(--pr-c-night)'
+        el.append(resolve)
+        const ring=getComputedStyle(resolve).color
+        resolve.remove()
+        const old=el.getAttribute('style')
+        const host=el.parentElement!
+        const fill=host.style.backgroundColor
+        const missed:number[]=[]
+        for(const value of colours){
+          const colour='#'+value.toString(16).padStart(6,'0')
+          host.style.backgroundColor=colour
+          const node=el as HTMLElement
+          node.style.backgroundColor=colour
+          node.style.setProperty('--person',colour)
+          const shadow=getComputedStyle(node).boxShadow
+          if(!shadow.includes(ring)||!shadow.includes('2px')) missed.push(value)
+        }
+        if(old!==null) el.setAttribute('style',old)
+        host.style.backgroundColor=fill
+        return missed
+      },playerColours)
+      expect.soft(missing).toEqual([])
+      await root.evaluate(el=>{(el as HTMLElement).dataset.moment='agree'})
+      await picture(page,'lime-header-'+colorScheme)
+      await root.evaluate(el=>{(el as HTMLElement).dataset.moment='court'})
+    }
+  } finally {await n.close()}
 })
