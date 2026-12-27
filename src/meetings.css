@@ -336,7 +336,7 @@
   gap: 3px;
 }
 .net-pair > span:first-child,
-.q-draws {
+.app .q-col small.q-draws {
   background: var(--pr-c-night);
   color: var(--pr-c-chalk);
   font-size: clamp(0.75rem, 4cqi, 1rem);
@@ -387,9 +387,6 @@
 }
 .app .q-innings .q-scrub {
   padding: 0 0 8px;
-}
-.q-innings .q-result b:last-child {
-  color: inherit;
 }
 .app .q-innings .q-result > button > span:first-child > b {
   font-size: var(--type-detail);
