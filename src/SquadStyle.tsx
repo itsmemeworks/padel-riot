@@ -79,7 +79,7 @@ function Editor({ first }: { first: Original }) {
     title: tr('Your changes to this squad style will be lost.'),
     leave: tr('Leave without saving?'),
     stay: tr('Keep editing'),
-    retains: (next) => !unfinished && (next === link || next.startsWith(link+'/')),
+    retains: (next) => !unfinished && (next === link || next.startsWith(link + '/')),
   })
   const picker = useRef<HTMLInputElement>(null)
   const request = useRef(0)

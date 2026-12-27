@@ -17,7 +17,7 @@ export function useDraftExit(dirty: boolean, copy: DraftQuestion) {
   const details = useRef(copy)
   useLayoutEffect(() => {
     allow.current = false
-  },[base,path])
+  }, [base, path])
   useLayoutEffect(() => {
     details.current = copy
   })
@@ -29,8 +29,12 @@ export function useDraftExit(dirty: boolean, copy: DraftQuestion) {
       if (allow.current || next === current) return false
       const within = next.startsWith(base + '/')
       const retains = details.current.retains
-      if (retains ? within && retains(next.slice(base.length + 1))
-        : next.startsWith(base + '/player/') || !(next === base || within)) return false
+      if (
+        retains
+          ? within && retains(next.slice(base.length + 1))
+          : next.startsWith(base + '/player/') || !(next === base || within)
+      )
+        return false
       // Browser Back has already moved the URL. Restore the editing entry
       // without changing the destination underneath it, so Back works again.
       const traversed = location.hash !== '#' + current

@@ -36,18 +36,20 @@ export async function picture(page: Page, name: string) {
   await page.screenshot({ path: test.info().outputPath(name + '.png'), animations: 'disabled' })
 }
 
-export async function sheetInset(page: Page,name: string) {
-  const sheet=page.locator('dialog.night-sheet[open]')
+export async function sheetInset(page: Page, name: string) {
+  const sheet = page.locator('dialog.night-sheet[open]')
   await expect(sheet).toBeVisible()
-  const width=page.viewportSize()!.width
-  const target=width>=1100?28:width>=600?24:16
-  const box=await sheet.evaluate(node=>{
-    const css=getComputedStyle(node)
-    return [css.paddingTop,css.paddingInlineStart,css.paddingInlineEnd,css.paddingBottom].map(n=>parseFloat(n))
+  const width = page.viewportSize()!.width
+  const target = width >= 1100 ? 28 : width >= 600 ? 24 : 16
+  const box = await sheet.evaluate((node) => {
+    const css = getComputedStyle(node)
+    return [css.paddingTop, css.paddingInlineStart, css.paddingInlineEnd, css.paddingBottom].map((n) =>
+      parseFloat(n),
+    )
   })
-  console.log(name,width,box)
-  await picture(page,name+'-'+width)
-  expect.soft(box.slice(0,3)).toEqual([target,target,target])
+  console.log(name, width, box)
+  await picture(page, name + '-' + width)
+  expect.soft(box.slice(0, 3)).toEqual([target, target, target])
   expect.soft(box[3]).toBeGreaterThanOrEqual(target)
-  expect.soft(await sheet.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBeTruthy()
+  expect.soft(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBeTruthy()
 }
