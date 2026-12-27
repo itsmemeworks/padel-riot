@@ -29,6 +29,18 @@ export function saveMessage(key: string, text: string, reply?: string) {
     return false
   }
 }
+// Keep editor state scoped to its membership.
+export function forgetMessages(group: string, me?: string) {
+  if (!me) return clearMessages(group)
+  try {
+    const scope = threadKey(group, me, '')
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(scope)) localStorage.removeItem(key)
+    }
+  } catch {
+    /* Storage is optional. */
+  }
+}
 export function clearMessages(group: string, me?: string, removed: string[] = []) {
   try {
     for (const k of Object.keys(localStorage)) {

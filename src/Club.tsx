@@ -10,7 +10,7 @@ import { FirstStats, FirstSquad, FirstCup, FirstBadges } from './FirstMatch'
 import { rematch } from '../shared/schedule'
 import { windowBooking } from '../shared/windows'
 import { ConfirmName, useCourtPrompt } from './Names'
-import { clearMessages } from './chatDraft'
+import { clearMessages, forgetMessages } from './chatDraft'
 import { homeGame, gameStage, stageFor } from './stage'
 import { homeChampion } from '../shared/finish'
 import { SquadLinks } from './SquadLinks'
@@ -788,7 +788,7 @@ export default function Club(props: ClubProps) {
       setMsg(undefined)
       if (reply.signedOut && !props.demo) {
         pruneDrafts(g.id)
-        clearMessages(g.id)
+        forgetMessages(g.id,me)
       }
       const action = body.op === 'action' ? (body.action as Action) : undefined
       const cue = action && actionCue(action)

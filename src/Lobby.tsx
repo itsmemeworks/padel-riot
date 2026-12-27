@@ -1,6 +1,7 @@
 import { Launch, FirstOpen, EnterLink } from './Opening'
 import { ReturnPass } from './ReturnPass'
 import { CheckedCourts, AlreadyPlayed } from './CheckedCourts'
+import { forgetMessages } from './chatDraft'
 import { pruneNights } from './offline'
 import { homeGame } from './stage'
 import { useWidth } from './useWidth'
@@ -486,6 +487,7 @@ function Live({ id, path }: { id: string; path: string }) {
       const pending = requestInfo.current
       if (reason === 'ended' && pending) reason = pending.until <= Date.now() ? 'elapsed' : 'closed'
       requestInfo.current = undefined
+      forgetMessages(id,ref.current?.me)
       ref.current = undefined
       forgetSchedule(id)
       setBoard(undefined)
@@ -695,6 +697,7 @@ function Live({ id, path }: { id: string; path: string }) {
           revoked(body.op === 'delete' ? 'squad' : 'profile')
         else {
           blocked.current = true
+          forgetMessages(id,ref.current?.me)
           forgetSchedule(id)
           goto('app')
         }
