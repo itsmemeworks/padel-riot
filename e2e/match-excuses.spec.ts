@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { fits, players } from './match-players'
 import { shift } from '../shared/model'
+import { picture } from './readability'
 
 test('the losing pair can choose an excuse, see it on the result and in private Wrapped, then remove it', async ({
   browser,
@@ -44,6 +45,15 @@ test('the losing pair can choose an excuse, see it on the result and in private 
     const sheet = page.getByRole('dialog', { name: 'What’s the excuse?' })
     const field = sheet.getByRole('textbox', { name: 'Your excuse' })
     await expect(field).toBeVisible({ timeout: 5000 })
+    await picture(page,'excuse-from-match')
+    await page.keyboard.press('Escape')
+    await page.goto(s.paths + 'chat/' + id)
+    await page.locator('.chat-starters .open-excuse').click()
+    await expect(sheet.locator('.excuse-sign')).toBeVisible()
+    await picture(page,'excuse-from-chat')
+    await page.keyboard.press('Escape')
+    await page.goto(s.paths + 'match/' + id)
+    await card.locator('.open-excuse').click()
     await field.fill('One two three four five six seven')
     await expect(sheet).toContainText('7 words. Six is the limit.')
     const send = sheet.getByRole('button', { name: 'Go with that' })
@@ -60,6 +70,22 @@ test('the losing pair can choose an excuse, see it on the result and in private 
     await expect(other.locator('.match-excuse .open-excuse')).toHaveCount(0)
     await page.goto(s.paths + 'chat/' + id)
     await expect(page.locator('.post').filter({ hasText: line })).toContainText('Excuse of the night')
+    const initial=page.viewportSize()!
+    for(const width of [320,390,1440]){
+      await page.setViewportSize({width,height:844})
+      const badge=page.locator('.post .excuse-label').first()
+      await badge.scrollIntoViewIfNeeded()
+      await picture(page,'excuse-in-bubble-'+width)
+      const inset=await badge.evaluate(el=>{
+        const bubble=el.parentElement!.getBoundingClientRect()
+        const range=document.createRange()
+        range.selectNodeContents(el)
+        const label=range.getBoundingClientRect()
+        return Math.min(label.left-bubble.left,bubble.right-label.right,label.top-bubble.top)
+      })
+      expect.soft(inset).toBeGreaterThanOrEqual(6)
+    }
+    await page.setViewportSize(initial)
     await page.goto(s.paths + 'wrapped')
     const podium = page.locator('.wrap-excuses')
     await expect(podium).toContainText(line)

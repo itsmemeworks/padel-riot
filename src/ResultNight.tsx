@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react'
 import { type Game, name, player, counts } from './display'
-import { shortExcuse } from '../shared/excuses'
+import { ExcuseSheet } from './Excuses'
 import { finishStats } from '../shared/finish'
 import { rematch } from '../shared/schedule'
 import { useClub } from './context'
@@ -29,7 +29,6 @@ import { Avatar } from './ui'
 import { PlayerLink } from './PlayerLink'
 import { ClubMedal, useHonours } from './ClubMedal'
 import { NightCourt } from './NightCourt'
-import { NightSheet } from './NightSheet'
 import { weekday } from './FirstHome'
 import { SetBoard } from './ScorePad'
 import { begin } from './set-pad'
@@ -285,71 +284,6 @@ function Lead({ slide }: { slide: Slide }) {
     </div>
   )
 }
-function Excuse({ m, close, sent }: { m: Game; close: () => void; sent: (words: string) => void }) {
-  const { busy, move, status } = useClub()
-  const [text, write] = useState('')
-  const [failed, fail] = useState(false)
-  const line = text.trim()
-  const choices = [tr('The glass moved.'), tr('Windy indoors.'), tr('Wrong shoes.')]
-  const valid = !busy && status !== 'offline' && shortExcuse(line)
-  async function save() {
-    if (!valid) return
-    fail(false)
-    if (await move({ type: 'post', game: m.id, excuse: true, text: line })) sent(line)
-    else fail(true)
-  }
-  const posted = m.messages?.some((p) => p.excuse)
-  return (
-    <NightSheet
-      title={tr('Excuse of the night')}
-      close={close}
-      kind="finish-excuse"
-      foot={
-        <>
-          <button className="btn primary" type="button" disabled={!valid || posted} onClick={save}>
-            {tr('Put it in the chat')}
-          </button>
-          <button className="btn soft" type="button" onClick={close}>
-            {tr('No excuse')}
-          </button>
-        </>
-      }
-    >
-      <p>{tr('One for the whole match, and only the losers get it. Six words at most.')}</p>
-      <div className="finish-presets">
-        {choices.filter(shortExcuse).map((t) => (
-          <button
-            className="btn soft compact"
-            type="button"
-            key={t}
-            aria-pressed={line === t}
-            onClick={() => write(t)}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-      <label>
-        {tr('Or your own')}
-        <input
-          autoComplete="off"
-          value={text}
-          maxLength={48}
-          onChange={(e) => write(e.currentTarget.value)}
-        />
-        <small>{tr('{0} of 48 characters', text.length)}</small>
-      </label>
-      <small>{tr('Six words. Goes in match chat and Wrapped.')}</small>
-      {posted ? (
-        <p role="alert">{tr('There’s already an excuse for this match.')}</p>
-      ) : failed ? (
-        <p role="alert">{tr('That didn’t send.')}</p>
-      ) : status === 'offline' ? (
-        <p role="status">{tr('Reconnecting. Recent changes may be missing.')}</p>
-      ) : null}
-    </NightSheet>
-  )
-}
 export function Recap({ game: m, more, close, done, firstResult }: ResultProps) {
   const { g, me, now, path, go } = useClub()
   const el = useRef<HTMLDialogElement>(null)
@@ -598,14 +532,7 @@ export function Recap({ game: m, more, close, done, firstResult }: ResultProps) 
         </footer>
       </article>
       {show && (
-        <Excuse
-          m={m}
-          close={() => ask(false)}
-          sent={(v) => {
-            ask(false)
-            said(v)
-          }}
-        />
+        <ExcuseSheet m={m} close={() => ask(false)} sent={said} />
       )}
     </dialog>
   )
