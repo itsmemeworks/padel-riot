@@ -167,20 +167,23 @@ function chapters(
       0x006352,
     )
   }
-  const duel = [...rivals.values()]
+  const meetings = [...rivals.values()]
     .filter((p) => p.meetings >= 2)
     .sort(
       (a, b) => b.meetings - a.meetings || Math.abs(a.wins - a.losses) - Math.abs(b.wins - b.losses),
-    )[0]
-  if (duel)
+    )
+  const duel = meetings[0]
+  if (duel) {
+    const tied = meetings.filter((p) => p.meetings === duel.meetings).length
     add(
       'Frequent opponents',
       duel.wins + '–' + duel.losses,
       'Meetings {0} · Draws {1}',
-      [duel.meetings, duel.draws],
+      [duel.meetings, duel.draws, tied],
       [duel.a, duel.b],
       0x1542d9,
     )
+  }
   const marathons = leaders(matches, (p) => p.total)
   if (marathons.length) {
     const { m, total } = marathons[0]
