@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, KeyRound, Lock, MapPin, Palette, Users, Copy, Download, X } from 'lucide-react'
 import { Door, DoorTop } from './Door'
 import { useClub } from './context'
@@ -284,6 +284,12 @@ export function WayBack() {
   const live =
     recovery && (!admin || recovery.reminder === board.recoveryReminder) ? recovery : undefined
   const invalid = gone || (!saved && !live)
+  const reminder = board.recoveryReminder
+  const first = admin && !!reminder && readSlate(board).seenReminder !== reminder
+  useEffect(() => {
+    if (sheet && !invalid && first && live?.reminder === reminder)
+      writeSlate(board, { ...readSlate(board), seenReminder: reminder })
+  }, [sheet, invalid, first, live?.reminder, reminder, board])
   const label = name(g, me)
   const leave = () => {
     forgetKey?.()
@@ -414,19 +420,19 @@ export function WayBack() {
       </div>
       {sheet && (
         <NightSheet
-          title={invalid ? tr('That link only shows once') : tr('Save your way back in')}
+          title={invalid ? first ? tr('Make a private link') : tr('That link only shows once') : tr('Save your way back in')}
           close={close}
         >
           <div className="entry-stack">
             {invalid ? (
               <>
                 <p>
-                  {tr(
+                  {first ? tr('Create a private link and save it somewhere safe. Any earlier link stops working. You stay signed in here.') : tr(
                     'For privacy we can’t show it again. A new link works straight away and the old one stops working. You stay signed in here.',
                   )}
                 </p>
                 <button disabled={pending || busy} className="btn primary" onClick={renew}>
-                  {tr('Make a new link')}
+                  {first ? tr('Make my private link') : tr('Make a new link')}
                 </button>
                 <button className="btn soft" onClick={close}>
                   {tr('Not now')}

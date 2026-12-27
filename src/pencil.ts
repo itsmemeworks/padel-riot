@@ -7,6 +7,8 @@ export type Slate = Pencil & {
   sent?: number
   out?: number
   seen?: string
+  // Only the reminder revision, never the private URL or recovery value.
+  seenReminder?: string
   practised?: boolean
   landed?: boolean
 }
@@ -64,6 +66,7 @@ export function writeSlate(b: Board, next: Slate) {
     ...(next.sent ? { sent: next.sent } : {}),
     ...(next.out ? { out: next.out } : {}),
     ...(next.seen ? { seen: next.seen } : {}),
+    ...(next.seenReminder ? { seenReminder: next.seenReminder } : {}),
     ...(next.landed ? { landed: true } : {}),
     ...(next.practised ? { practised: true } : {}),
   }

@@ -89,3 +89,28 @@ test('Copy feedback distinguishes the invite message, link and native share', as
     await expect(dialog).not.toContainText('Copied')
   }
 })
+
+test('Reload before opening the backup offers to make a private link', async ({page})=>{
+  await sandboxClipboard(page)
+  const home = await createHere(page,'Top Spin','Mina')
+  await page.goto(home + '/kickoff')
+  await expect(backup(page)).toBeVisible()
+  await page.reload()
+  await backup(page).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await picture(page,'never-seen')
+  await expect(dialog).not.toContainText('only shows once')
+  await button(page,'Make my private link').click()
+  await expect(privateCopy(page)).toBeVisible()
+  await picture(page,'new-link')
+  await privateCopy(page).click()
+  expect(await page.evaluate(() => {
+    const copied = Reflect.get(window,'testClipboard')
+    const value = copied?.split('/').at(-1)
+    return !!value && !JSON.stringify([localStorage,sessionStorage,location.href]).includes(value)
+  })).toBe(true)
+  await page.reload()
+  await expect(dialog).toContainText('That link only shows once')
+  await picture(page,'seen-once')
+})
