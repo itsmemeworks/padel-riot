@@ -17,10 +17,10 @@ for(const lang of Object.keys(languages) as Language[]) {
           assert.ok(dictionary[single],single)
           assert.ok(dictionary[plural],plural)
         }
-        for(const n of [1,0,2,11,21,'+1','−1']){
-          const data:(number|string)[]=['Paz','Sami','Toni','An']
+        for(const n of [1,0,2,11,21,'+1','−1','1,0','1.0','1,000']){
+          const data:(number|string)[]=['Paz','Sami','Toni','An','Kim']
           data[slot]=n
-          const key=n===1||n==='+1'||n==='−1'?single:plural
+          const key=[1,'+1','−1','1,0','1.0'].includes(n)?single:plural
           assert.equal(quantity(plural,...data),tr(key,...data),lang+' '+plural+' '+n)
         }
       }

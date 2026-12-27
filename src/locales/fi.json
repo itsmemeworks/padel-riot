@@ -5624,5 +5624,7 @@
   "Chats to delete {0} · Chats to keep {1}": "Poistettavat keskustelut {0} · Säilytettävät {1}",
   "Last sat out on {0}. {1} hour booked on court.": "Viimeisin lepo {0}. Kenttää varattu {1} tunti.",
   "{0} second": "{0} sekunti",
-  "{0} second left for more": "Vielä {0} sekunti aikaa lisätä"
+  "{0} second left for more": "Vielä {0} sekunti aikaa lisätä",
+  "Only {0} second left": "Vain {0} sekunti jäljellä",
+  "Level with {0} · Points {1} · Set difference {2} against {3}": "Tasoissa pelaajan {0} kanssa · Pisteet {1} · Eräero {2} vastaan {3}"
 }

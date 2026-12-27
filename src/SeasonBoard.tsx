@@ -214,7 +214,7 @@ export function SeasonBoard({
             const out = outLabel(r, desk)
             const prior = previous?.rows.find((p) => p.id === r.id)?.place
             const rise = prior && r.place ? prior - r.place : 0
-            const fact = tr(
+            const fact = quantity(
               '{0}, {1} points, {2} won, {3} to play',
               label,
               r.points,

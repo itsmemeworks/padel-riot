@@ -158,7 +158,7 @@ export function Turnout({ r }: { r: Stats }) {
       </div>
       {last && (
         <small className="q-note">
-          {tr('Last sat out on {0}. {1} hours booked on court.', pretty(last.day), dec(r.minutes / 60))}
+          {quantity('Last sat out on {0}. {1} hours booked on court.', pretty(last.day), dec(r.minutes / 60))}
         </small>
       )}
     </section>

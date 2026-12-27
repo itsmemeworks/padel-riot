@@ -5624,5 +5624,7 @@
   "Chats to delete {0} · Chats to keep {1}": "Te verwijderen chats {0} · Te bewaren chats {1}",
   "Last sat out on {0}. {1} hour booked on court.": "Laatste rust op {0}. {1} uur op de baan geboekt.",
   "{0} second": "{0} seconde",
-  "{0} second left for more": "Nog {0} seconde om meer toe te voegen"
+  "{0} second left for more": "Nog {0} seconde om meer toe te voegen",
+  "Only {0} second left": "Nog maar {0} seconde",
+  "Level with {0} · Points {1} · Set difference {2} against {3}": "Gelijk met {0} · Punten {1} · Setsaldo {2} tegen {3}"
 }

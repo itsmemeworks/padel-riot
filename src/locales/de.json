@@ -5624,5 +5624,7 @@
   "Chats to delete {0} · Chats to keep {1}": "Chats zum Löschen {0} · Behalten {1}",
   "Last sat out on {0}. {1} hour booked on court.": "Letzte Pause am {0}. {1} Stunde auf dem Platz gebucht.",
   "{0} second": "{0} Sekunde",
-  "{0} second left for more": "Noch {0} Sekunde für mehr"
+  "{0} second left for more": "Noch {0} Sekunde für mehr",
+  "Only {0} second left": "Nur noch {0} Sekunde",
+  "Level with {0} · Points {1} · Set difference {2} against {3}": "Gleichauf mit {0} · Punkte {1} · Satzdifferenz {2} zu {3}"
 }

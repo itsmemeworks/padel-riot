@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { Check, FileUp, Minus, Pause, Pencil, Play, Plus, Trash2, Volume2 } from 'lucide-react'
 import {
@@ -199,7 +200,7 @@ function Wave({
                 aria-label={edge === 'start' ? tr('Starts at') : tr('Ends at')}
                 style={{ left: (100 * v) / duration + '%' }}
                 tabIndex={0}
-                aria-valuetext={tr('{0} seconds', decimal(v))}
+                aria-valuetext={quantity('{0} seconds', decimal(v))}
                 aria-valuemin={Math.min(min, v)}
                 aria-valuenow={v}
                 aria-valuemax={Math.max(max, v)}
@@ -310,11 +311,11 @@ function Cutter({
         <div className="clip-audio">
           {listen(pcm, pcm, tr('the clip'))}
           <div>
-            <b>{tr('{0} seconds', decimal(time.length))}</b>
+            <b>{quantity('{0} seconds', decimal(time.length))}</b>
             <small>
               {left < 0
-                ? tr('Only {0} seconds left', decimal(room / sampleRate))
-                : tr('{0} seconds left for more', decimal(left))}
+                ? quantity('Only {0} seconds left', decimal(room / sampleRate))
+                : quantity('{0} seconds left for more', decimal(left))}
             </small>
           </div>
         </div>

@@ -36,10 +36,21 @@ export const forms = {
   '{0} pairs pulling their weight': ['{0} pair pulling their weight', 0],
   '{0} sets to {1}': ['{0} set to {1}', 0],
   '{0} places': ['{0} place', 0],
+  '{0}, {1} points, maximum {2}': ['{0}, {1} point, maximum {2}', 1],
+  '{0}, {1} points, {2} won, {3} to play': ['{0}, {1} point, {2} won, {3} to play', 1],
+  '{0} points clear of {1}. Win rate decides it.': ['{0} point clear of {1}. Win rate decides it.', 0],
+  'After match {0}, on {1}. {2} {4} points ahead of {3}.': ['After match {0}, on {1}. {2} {4} point ahead of {3}.', 4],
+  '{0} wins from {1} with {2}. Ask for {2}.': ['{0} win from {1} with {2}. Ask for {2}.', 0],
+  '{0} awards. No speeches.': ['{0} award. No speeches.', 0],
+  'Delete {0} chats': ['Delete {0} chat', 0],
+  'Last sat out on {0}. {1} hours booked on court.': ['Last sat out on {0}. {1} hour booked on court.', 1],
+  '{0} seconds': ['{0} second', 0],
+  '{0} seconds left for more': ['{0} second left for more', 0],
+  'Only {0} seconds left': ['Only {0} second left', 0],
 } as const
 
 export function quantity(key: keyof typeof forms, ...args: (string | number)[]) {
   const [one, slot] = forms[key]
-  const n = String(args[slot]).replace(/^[-−+]/, '')
-  return tr(n === '1' ? one : key, ...args)
+  const single = /^[-−+]?1(?:[.,]0{1,2})?$/.test(String(args[slot]))
+  return tr(single ? one : key, ...args)
 }

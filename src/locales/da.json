@@ -5624,5 +5624,7 @@
   "Chats to delete {0} · Chats to keep {1}": "Chats der slettes {0} · Beholdes {1}",
   "Last sat out on {0}. {1} hour booked on court.": "Sidste pause {0}. {1} time booket på banen.",
   "{0} second": "{0} sekund",
-  "{0} second left for more": "{0} sekund tilbage til mere"
+  "{0} second left for more": "{0} sekund tilbage til mere",
+  "Only {0} second left": "Kun {0} sekund tilbage",
+  "Level with {0} · Points {1} · Set difference {2} against {3}": "Lige med {0} · Point {1} · Sætforskel {2} mod {3}"
 }
