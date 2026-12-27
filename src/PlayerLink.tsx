@@ -108,6 +108,7 @@ export function PlayerLink({
           {!faceOnly && !inSentence && <AdminMark id={id} />}
         </>
       )}
+      {inSentence && <span className="person-hit" aria-hidden="true" />}
       {separator && (
         <span className="person-separator" aria-hidden="true">
           {separator}
