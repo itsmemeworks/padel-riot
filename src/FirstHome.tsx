@@ -316,13 +316,15 @@ function FirstBooking({ m, n }: { m: Game; n: Night }) {
               : yes === 3 && !m.secondCourt
                 ? tr('They’re one short. Hello.')
                 : tr('Can you play?'))
-  const detail = held ? tr('Kept on this device for seven days.') : score
-    ? tr('Any of the four can add it. When the others agree, you’ve got a league.')
-    : n.scene === 'tonight' && !m.paired
-      ? tr('Draw the teams when you’re all at the court. Everybody’s phone shows the same draw.')
-      : [!n.mine && pretty(m.day, true) + ' · ' + startLabel(m), m.venue, courtLabel(g, m)]
-          .filter(Boolean)
-          .join(', ')
+  const detail = held
+    ? tr('Kept on this device for seven days.')
+    : score
+      ? tr('Any of the four can add it. When the others agree, you’ve got a league.')
+      : n.scene === 'tonight' && !m.paired
+        ? tr('Draw the teams when you’re all at the court. Everybody’s phone shows the same draw.')
+        : [!n.mine && pretty(m.day, true) + ' · ' + startLabel(m), m.venue, courtLabel(g, m)]
+            .filter(Boolean)
+            .join(', ')
   return (
     <Scene
       title={m.score || (n.scene === 'score' && !playing) ? undefined : h}

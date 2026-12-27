@@ -78,7 +78,9 @@ export function useNight(m: Game) {
       : checkLineup
         ? tr('Who played?')
         : score
-          ? held ? tr('Your score’s waiting.') : tr('So, who won?')
+          ? held
+            ? tr('Your score’s waiting.')
+            : tr('So, who won?')
           : m.day === localTime(now, m.timeZone).day
             ? tr('Today. {0}.', startLabel(m))
             : part
@@ -103,7 +105,9 @@ export function useNight(m: Game) {
   const action = checkLineup
     ? tr('Who played?')
     : score
-      ? held ? tr('Finish the score') : tr('Add the score')
+      ? held
+        ? tr('Finish the score')
+        : tr('Add the score')
       : canLock
         ? extra
           ? tr('Pick who sits out')

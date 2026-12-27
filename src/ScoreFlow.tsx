@@ -163,10 +163,19 @@ export function ScoreFlow({ m, tab }: { m: Game; tab: string }) {
   if (holding && !conflict && !m.score) {
     const ready = (pass ?? 4) >= 4
     const covered = !!board.passes?.mine
-    const end = board.freeEnded ?? (board.freeThrough && board.freeThrough <= now ? board.freeThrough : undefined)
-    const ended = !covered && end
-      ? tr('Your free month ended on {0}.', new Date(end).toLocaleDateString(locale(),{day:'numeric',month:'long',timeZone:g.settings.timeZone}))
-      : ''
+    const end =
+      board.freeEnded ?? (board.freeThrough && board.freeThrough <= now ? board.freeThrough : undefined)
+    const ended =
+      !covered && end
+        ? tr(
+            'Your free month ended on {0}.',
+            new Date(end).toLocaleDateString(locale(), {
+              day: 'numeric',
+              month: 'long',
+              timeZone: g.settings.timeZone,
+            }),
+          )
+        : ''
     return (
       <ScorePage
         m={m}
@@ -177,7 +186,7 @@ export function ScoreFlow({ m, tab }: { m: Game; tab: string }) {
             ? tr('Have a last look, then send it.')
             : covered
               ? tr('You’re covered. The score can go in once everyone on court is.')
-              : [tr('You need a pass to save this one.'),ended].filter(Boolean).join(' ')
+              : [tr('You need a pass to save this one.'), ended].filter(Boolean).join(' ')
         }
         back={() => hold(undefined)}
         aside={<PassReady m={m} editor />}
