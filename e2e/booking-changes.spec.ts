@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { players, fits } from './match-players'
-import { picture } from './readability'
+import { contrast, picture } from './readability'
 
 const tap = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 
@@ -126,4 +126,67 @@ test('A called-off booking tells another player which court remains booked and w
    await expect(p).toHaveURL(s.paths+'match/'+game)
    await expect(reason).toContainText(date)
  } finally { await s.cleanup() }
+})
+
+test('A fixed strip keeps Save on its own surface and both booking clocks stay centred',async({browser,page})=>{
+ const s=await players(browser,page,5)
+ try {
+   const game=(await s.act(0,{type:'book',booking:s.booking})).game!
+   for(const form of ['edit/'+game,'ask']){
+     const edit=form.startsWith('edit')
+     await s.via(0,form)
+     const field=page.getByLabel('Start time',{exact:true})
+     const minus=tap(page,'Half an hour earlier'),plus=tap(page,'Half an hour later')
+     await expect(field).toBeVisible()
+     for(const width of [390,820,1440]){
+       await page.setViewportSize({width,height:width===820?1180:width===1440?900:844})
+       for(const colorScheme of ['light','dark'] as const){
+         await page.emulateMedia({colorScheme})
+         await page.evaluate(()=>window.scrollTo(0,0))
+         await picture(page,(edit?'edit':'ask')+'-'+width+'-'+colorScheme)
+         const face=page.locator('.clock-field > span')
+         if(await face.isVisible()){
+           await expect(face).toHaveText(await field.inputValue())
+           const x=await face.evaluate(el=>{
+             const text=document.createRange()
+             text.selectNodeContents(el)
+             const r=text.getBoundingClientRect()
+             return r.x+r.width/2
+           })
+           const a=(await minus.boundingBox())!,b=(await plus.boundingBox())!
+           const delta=Math.abs(x-(a.x+a.width+b.x)/2)
+           console.log('Clock centre',width,colorScheme,edit?'edit':'ask',delta)
+           expect.soft(delta).toBeLessThanOrEqual(1.5)
+         } else {
+           expect.soft(await face.count()).toBe(1)
+         }
+         if(edit){
+           const bar=page.locator('.change-booking .ask-act')
+           const label=page.locator('.when-preview > strong')
+           const layer=await bar.evaluate(el=>getComputedStyle(el).backgroundColor)
+           expect.soft(layer).not.toMatch(/transparent|rgba\(/)
+           const save=tap(page,'Save')
+           await expect(save).toBeDisabled()
+           await expect.soft(save).toHaveCSS('opacity','1',{timeout:300})
+           if(width>=820){
+             await expect(label).toBeVisible()
+             const ratio=await contrast(label)
+             console.log('Booking preview',width,colorScheme,ratio)
+             expect.soft(ratio).toBeGreaterThanOrEqual(4.5)
+           }
+         }
+         await fits(page)
+       }
+     }
+     const original=await field.inputValue()
+     await field.press('ArrowUp')
+     await expect(field).not.toHaveValue(original)
+     await field.press('ArrowDown')
+     await expect(field).toHaveValue(original)
+     await minus.click()
+     await expect(field).not.toHaveValue(original)
+     await plus.click()
+     await expect(field).toHaveValue(original)
+   }
+ }finally {await s.cleanup()}
 })
