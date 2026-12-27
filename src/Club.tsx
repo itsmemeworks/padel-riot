@@ -65,7 +65,7 @@ import { BookingPage } from './Booking'
 import { ChangeBooking } from './ChangeBooking'
 import { MatchCard } from './ShareProof'
 import { Match } from './Match'
-import { markWatched } from './matchReveal'
+import { markWatched, sealedDraw } from './matchReveal'
 import { AuditTrail } from './MatchAudit'
 import { Stats } from './Stats'
 import { Achievements } from './Achievements'
@@ -335,6 +335,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (m) return <Match key={m.id} m={m} tab="chat" review={sub} />
       break
     case 'receipts':
+      if (m && sealedDraw(m,board.me,board.now)) return <Match key={m.id} m={m} />
       if (m) return <AuditTrail m={m} detail={sub} />
       break
     case 'edit':

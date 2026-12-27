@@ -1,3 +1,4 @@
+import { unopened } from './matchReveal'
 import { useState, type ReactNode } from 'react'
 import { ChevronRight, Gavel, CalendarX2 } from 'lucide-react'
 import {
@@ -148,7 +149,7 @@ function Ticket({ m, live }: { m: Game; live: boolean }) {
         <Status m={m} />
       </div>
       <div>
-        <PlayerNames ids={m.slots.filter(Boolean)} size={32} separator=", " />
+        {unopened(m,me,now) ? <button type="button" className="btn soft" onClick={()=>go('match/'+m.id)}>{tr('Watch the draw')}</button> : <PlayerNames ids={m.slots.filter(Boolean)} size={32} separator=", " />}
       </div>
       {m.score && <b>{scoreLine(m.score)}</b>}
       {live && admin && !m.score && (
@@ -175,9 +176,9 @@ function Ticket({ m, live }: { m: Game; live: boolean }) {
 }
 
 function Fixture({ m, full = false }: { m: Game; full?: boolean }) {
-  const { g, go, now, admin } = useClub()
+  const { g, go, now, admin, me } = useClub()
   const finished = confirmed(m, now)
-  const four = m.slots.filter(Boolean)
+  const four = unopened(m,me,now) ? [] : m.slots.filter(Boolean)
   return (
     <div className="season-fixture">
       <button
@@ -209,7 +210,7 @@ function Fixture({ m, full = false }: { m: Game; full?: boolean }) {
           </>
         ) : (
           <>
-            <Stack profiles g={g} list={four} size={28} />
+            {four.length ? <Stack profiles g={g} list={four} size={28} /> : <b>{tr('Watch the draw')}</b>}
             <small>
               {pretty(m.day)} · {startLabel(m)}
             </small>

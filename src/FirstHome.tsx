@@ -306,16 +306,16 @@ export function weekday(day: string) {
 }
 function FirstBooking({ m, n }: { m: Game; n: Night }) {
   const { go, g, me, now } = useClub()
-  const { score, playing, choose, canLock, headline, reserve, held, change, partner, until } = useNight(m)
+  const { score, playing, choose, canLock, headline, reserve, held, change, partner, until, sealed } = useNight(m)
   const yes = available(g, m).length
-  const ready = n.scene === 'booked' && ((yes >= 4 && m.answers[me] === true) || m.slots.includes(me))
+  const ready = !sealed && n.scene === 'booked' && ((yes >= 4 && m.answers[me] === true) || m.slots.includes(me))
   const matchLink = 'match/' + m.id
   const showPlay = n.scene === 'booked' || n.scene === 'tonight'
   const h =
     change ??
     reserve?.title ??
     partner ??
-    (score || until
+    (score || until || sealed
       ? headline
       : n.scene === 'tonight'
         ? m.time < '17:00' ? tr('Today. {0}.',m.time) : tr('First one. Tonight.')

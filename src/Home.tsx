@@ -1,3 +1,4 @@
+import { unopened } from './matchReveal'
 import { departure, reservePosition } from '../shared/standby'
 import { useFirstReply } from './AfterReply'
 import { RunWatch } from './RunWatch'
@@ -52,6 +53,7 @@ export function reserveLabel(m: Game, id: ID) {
   }
 }
 export function statusOf(g: Group, m: Game, me: ID, now: number) {
+  if (unopened(m,me,now)) return m.paired ? tr('The teams are out.') : tr('The draw’s done.')
   if (confirmed(m, now)) return tr('Confirmed')
   if (m.score) return m.review?.change ? tr('Correction') : tr('In review')
   if (me === g.owner && needsLineup(g, m, now)) return tr('Who played?')
@@ -320,7 +322,7 @@ export function Next({ m }: { m: Game }) {
   const { me, g, go, now } = useClub()
   const yes = available(g, m),
     locked = !!m.slots.length,
-    list = locked ? m.slots : yes
+    list = unopened(m, me, now) ? [] : locked ? m.slots : yes
   return (
     <section className="hero-card">
       <div className="court-art" aria-hidden="true">

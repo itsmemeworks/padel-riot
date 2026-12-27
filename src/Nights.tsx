@@ -1,3 +1,4 @@
+import { unopened } from './matchReveal'
 import { quantity } from './quantities'
 import {
   useState,
@@ -270,6 +271,7 @@ function TicketCard({
   } else {
     const m = t.game
     const reserve = reserveLabel(m, me)
+    const sealed = unopened(m, me, now)
     const cup = g.cups.find((c) => c.id === m.cup)
     const yes = available(g, m),
       cap = m.secondCourt ? 8 : 4
@@ -296,8 +298,10 @@ function TicketCard({
     ]
       .filter(Boolean)
       .join(', ')
-    faces = m.slots.length ? m.slots.filter(Boolean) : yes
-    act = m.score ? (
+    faces = sealed ? [] : m.slots.length ? m.slots.filter(Boolean) : yes
+    act = sealed && !reserve ? (
+      <button className="ticket-action" onClick={() => go(fixturePath(t))}>{tr('Watch the draw')}</button>
+    ) : m.score ? (
       <button className="ticket-action" onClick={() => go(fixturePath(t))}>
         {tr('Check it')}
       </button>

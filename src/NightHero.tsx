@@ -25,7 +25,7 @@ import { gameStage, needsAgreement } from './stage'
 import { lineup, needsLineup, rotation } from '../shared/rotation'
 import { round } from '../shared/play'
 import { pendingSwap } from '../shared/standby'
-import { sealedDraw } from './matchReveal'
+import { unopened } from './matchReveal'
 import { PlayerLink, PlayerNames } from './PlayerLink'
 import { NightCourt } from './NightCourt'
 import { RSVP, reserveLabel } from './Home'
@@ -47,7 +47,8 @@ export function useNight(m: Game) {
   const checkLineup = needsLineup(g, m, now)
   const canLock = asked && yes.length >= cap && (admin || m.answers[me] || m.by === me)
   const extra = asked && yes.length > cap
-  const choose = filled && !m.paired && (admin || playing || me === m.by)
+  const sealed = unopened(m, me, now)
+  const choose = !sealed && filled && !m.paired && (admin || playing || me === m.by)
   const score = playing && m.paired && filled && now >= m.starts && !m.score
   const live = onCourt(m,now)
   const until=live ? tr('Until {0}',localTime(m.starts+m.minutes*60000,m.timeZone).time) : undefined
@@ -67,7 +68,6 @@ export function useNight(m: Game) {
   // A Cup can put eligibility before rest order. Never claim the streak
   // caused the selection when that happened.
   const bench = resting && resting.run > 0 && { ...resting, byRun: !guide?.cup }
-  const sealed = sealedDraw(m, me, now)
   const people = (sealed ? [] : asked ? yes : (final?.slots ?? m.slots)).map((id) => player(g, id))
   const unanswered = active(g).filter((p) => m.answers[p.id] === undefined && p.id !== me)
   const declined = active(g).filter((p) => m.answers[p.id] === false && p.id !== me)
@@ -90,6 +90,7 @@ export function useNight(m: Game) {
     waiting ??
     (live ? tr('On court. Phones away.') : undefined) ??
     reserve?.title ??
+    (sealed ? m.paired ? tr('The teams are out.') : tr('The draw’s done.') : undefined) ??
     partner ??
     (m.score
       ? check && !m.review?.change
@@ -124,7 +125,7 @@ export function useNight(m: Game) {
                       : yes.length
                         ? tr('{0} in. {1} places.', yes.length, cap)
                         : tr('Can you play?'))
-  const action = checkLineup
+  const action = sealed ? tr('Watch the draw') : checkLineup
     ? tr('Who played?')
     : score
       ? held
@@ -139,6 +140,7 @@ export function useNight(m: Game) {
           : tr('View match')
   return {
     moment,
+    sealed,
     until,
     headline,
     change,
@@ -309,10 +311,10 @@ export function HomeCard({
 }
 function NightAction({ m, first, corner }: { m: Game; first: boolean; corner: boolean }) {
   const { go, me, g, move, now, busy, status } = useClub()
-  const { action, check, canLock, choose, declined, unanswered, score } = useNight(m)
+  const { action, check, canLock, choose, declined, unanswered, score, sealed } = useNight(m)
   const open = () => go('match/' + m.id)
   const answer =
-    !m.score && m.starts > now && (m.answers[me] === undefined || (!canLock && !choose && !m.paired))
+    !sealed && !m.score && m.starts > now && (m.answers[me] === undefined || (!canLock && !choose && !m.paired))
   const vote = round(m)
   return (
     <>

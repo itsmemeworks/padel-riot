@@ -340,10 +340,10 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
     if (cup && lineup(g, m, false, false, now).reason)
       return <CupFallback cup={cup} m={m} close={() => go(page)} friendly={() => setFriendly(true)} />
   }
-  if (tab === 'call' && !checkLineup) return <MatchCalls m={m} />
+  if (tab === 'call' && !checkLineup && !sealed) return <MatchCalls m={m} />
   if (['score', 'correct', 'ruling'].includes(tab) && !checkLineup && !sealed)
     return <ScoreFlow key={m.id + tab} m={m} tab={tab} />
-  if (tab === 'reserve' && !m.score) return <ReserveDesk key={m.id} m={m} />
+  if (tab === 'reserve' && !m.score && !sealed) return <ReserveDesk key={m.id} m={m} />
   if (admin && checkLineup && !tab) return <Played key={m.id + ':' + m.slots.join(',')} m={m} />
   const choosing = checkLineup
   const tabTitle = pretty(m.day) + ', ' + m.time
@@ -516,8 +516,8 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   )}
                 </section>
 
-                {!m.imported && !m.score && <People m={m} />}
-                <Reserves m={m} />
+                {!sealed && !m.imported && !m.score && <People m={m} />}
+                {sealed ? next : <Reserves m={m} />}
               </div>
               <div className="stack">
                 {m.session && (
@@ -525,7 +525,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                     {tr('View match')} · {m.session.label}
                   </button>
                 )}
-                {m.records.length > 0 && (
+                {!sealed && m.records.length > 0 && (
                   <MatchFold
                     heading={tr('Pick history')}
                     icon={<Lock />}
@@ -555,7 +555,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   </button>
                 )}
                 {m.score && <Review m={m} details />}
-                {!m.score && full && m.paired && <Teams m={m} />}
+                {!sealed && !m.score && full && m.paired && <Teams m={m} />}
                 {!m.score && !full && <RotationBox m={m} />}
                 {!room && <ChatPreview m={m} />}
                 <ReactionBar m={m} />
