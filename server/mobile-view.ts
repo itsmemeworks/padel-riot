@@ -468,6 +468,7 @@ export function view(
       at: n.at,
       game: n.game,
       cup: rich ? n.cup : undefined,
+      report: rich && g.owner === me ? n.report : undefined,
       windowId: n.windowId,
       title: n.title,
       body: n.body,

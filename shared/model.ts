@@ -170,6 +170,7 @@ export type Cup = {
 export type NoticeText = { key: string; values: (string | number | { day: string })[] }
 export type Notice = {
   welcome?: boolean
+  report?: ID
   skip?: ID
   replies?: boolean
   // Older readers and archived notices use the canonical title and body.

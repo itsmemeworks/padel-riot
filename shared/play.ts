@@ -226,8 +226,10 @@ export function change(
     return p
   }
   const sent = (id: ID, kind: 'message' | 'profile' | 'photo', game?: ID, post?: ID) => {
-    if (!flag(g, me, id, at, kind, game, post)) return { unchanged: true }
+    const report = flag(g, me, id, at, kind, game, post)
+    if (!report) return { unchanged: true }
     announce(g, 'Report for review', 'Open squad settings to review.', at, undefined, [g.owner])
+    g.notices[0].report = report
     return {}
   }
   switch (a.type) {
@@ -647,7 +649,8 @@ export function change(
     }
     case 'read':
       for (const n of g.notices)
-        if ((!n.audience || n.audience.includes(me)) && !n.read.includes(me)) n.read.push(me)
+        if ((n.report ? me === g.owner : !n.audience || n.audience.includes(me)) && !n.read.includes(me))
+          n.read.push(me)
       return {}
   }
   const m = g.games.find((x) => x.id === a.game)
@@ -1190,9 +1193,18 @@ export function boardFor(g: Group, me: ID, at: number) {
   if (copy.style && me !== g.owner) copy.style.starters = []
   const muted = player(g, me)?.muteChat
   const through = player(g, me)?.caughtUpTo ?? -1
-  copy.notices = copy.notices.filter(
-    (n) => n.skip !== me && !(muted && n.chatBy) && (!n.audience || n.audience.includes(me)),
-  )
+  // A report belongs to the current organiser. A handover transfers the
+  // inbox action, without exposing its contents or the old delivery list.
+  const reports = me === g.owner ? new Set(activeConcerns(g, at).map((r) => r.id)) : undefined
+  copy.notices = copy.notices.filter((n) => {
+    if (n.report) {
+      if (!reports?.has(n.report)) return false
+      n.audience = [me]
+      n.read = n.read.filter((id) => id === me)
+      return true
+    }
+    return n.skip !== me && !(muted && n.chatBy) && (!n.audience || n.audience.includes(me))
+  })
   for (const n of copy.notices) delete n.skip
   for (const m of copy.games) {
     if (at < m.starts) {
