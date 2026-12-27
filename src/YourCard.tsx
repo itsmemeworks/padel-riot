@@ -9,7 +9,7 @@ import { CropPhoto } from './CropPhoto'
 import { Catchphrases } from './Catchphrases'
 import { useNames, Names } from './Names'
 import { player, type Player } from './display'
-import { SettingTitle, SettingsBlock, SettingsFoot } from './SettingList'
+import { SaveChanges, SettingTitle, SettingsBlock, SettingsFoot } from './SettingList'
 import { firstCourt } from '../shared/court-name'
 import { personalPhrases } from '../shared/identity'
 import type { Action } from '../shared/schema'
@@ -87,6 +87,7 @@ export function YourCard({ page }: { page?: string }) {
         <Catchphrases
           p={p}
           busy={held}
+          saving={posting}
           save={(alias, before, values) => void save({ alias, phrases: { before, values } }, true)}
         />
       </>
@@ -165,9 +166,7 @@ export function YourCard({ page }: { page?: string }) {
           </div>
           <SettingsFoot>
             {warning && <p role="status" className="setting-alert">{tr('Another device saved changes. Your edits are still here. Which version do you want?')}</p>}
-            <button type="submit" className="btn primary" disabled={held || !names.valid}>
-              {warning ? tr('Save mine') : tr('Save your card')}
-            </button>
+            <SaveChanges label={warning ? tr('Save mine') : tr('Save your card')} saving={posting && !photo} blocked={held} invalid={!names.valid ? tr('Check your name and court name.') : undefined} />
             {warning || dirty ? (
               <button type="button" className={warning ? 'btn soft' : 'plain'} onClick={keep} disabled={posting}>
                 {warning ? tr('Keep theirs') : tr('Leave it as it was')}

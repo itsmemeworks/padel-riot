@@ -3,16 +3,17 @@ import { Plus, X } from 'lucide-react'
 import { call, distinctPhrases, extraPhrases, phraseKey, tidyPhrase } from '../shared/identity.js'
 import type { Player } from '../shared/model'
 import { tr } from './language'
-import { SettingTitle, SettingsFoot } from './SettingList'
+import { SaveChanges, SettingTitle, SettingsFoot } from './SettingList'
 
 export function Catchphrases({
   p,
   save,
-  busy,
+  busy, saving,
 }: {
   p: Player
   save: (alias: string, before: string[], values: string[]) => void
   busy: boolean
+  saving:boolean
 }) {
   const latest = [p.alias ?? '', ...(p.phrases ?? [])]
   const [before, remember] = useState(latest)
@@ -144,9 +145,7 @@ export function Catchphrases({
       </div>
       <SettingsFoot>
         {warning && <p role="status" className="setting-alert">{tr('Another device saved changes. Your edits are still here. Which version do you want?')}</p>}
-        <button type="submit" className="btn primary" disabled={!valid || busy}>
-          {warning ? tr('Save mine') : tr('Save your phrases')}
-        </button>
+        <SaveChanges label={warning ? tr('Save mine') : tr('Save your phrases')} saving={saving} blocked={busy} invalid={!valid ? tr('Use up to eight different catchphrases, each with at most two words and ten characters.') : undefined} />
         {warning && <button type="button" className="btn soft" disabled={busy} onClick={keep}>{tr('Keep theirs')}</button>}
       </SettingsFoot>
     </form>

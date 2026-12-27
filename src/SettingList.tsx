@@ -1,5 +1,5 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
-import { useContext, useSyncExternalStore, type ReactNode } from 'react'
+import { useContext, useId, useSyncExternalStore, type ReactNode } from 'react'
 import { Session, useClub } from './context'
 import { tr } from './language'
 import './setting-list.css'
@@ -186,4 +186,21 @@ export function SettingTitle({ label, children }: { label: string; children?: Re
 }
 export function SettingsFoot({ children }: { children: ReactNode }) {
   return <div className="setting-foot">{children}</div>
+}
+
+export function SaveChanges({ label, saving, blocked, invalid }: {
+  label:string
+  saving:boolean
+  blocked:boolean
+  invalid?:string
+}) {
+  const {status} = useClub()
+  const id = useId()
+  const reason = status==='offline' ? tr('You’re offline. Try again when you’re connected.') : invalid
+  return <>
+    <small id={id} role="status" className="save-reason">{saving ? '' : reason}</small>
+    <button type="submit" className="btn primary" disabled={blocked || saving || !!reason} aria-busy={saving} aria-describedby={reason ? id : undefined}>
+      {saving ? tr('Saving…') : label}
+    </button>
+  </>
 }

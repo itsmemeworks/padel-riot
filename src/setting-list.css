@@ -331,3 +331,20 @@
 .app .single-settings .setting-foot {
   bottom: env(safe-area-inset-bottom);
 }
+
+.app .setting-foot .save-reason {
+  max-width: 36rem;
+}
+.app .setting-foot .save-reason:empty {
+  display: none;
+}
+[data-theme] .app[data-moment] .setting-foot > .btn.primary:disabled {
+  background: var(--pr-raise);
+  color: var(--pr-on-panel-quiet);
+  cursor: not-allowed;
+}
+[data-theme] .app[data-moment] .setting-foot > .btn.primary:disabled[aria-busy='true'] {
+  background: var(--pr-c-lilac);
+  color: var(--pr-c-night);
+  cursor: progress;
+}
