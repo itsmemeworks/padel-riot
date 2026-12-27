@@ -151,7 +151,7 @@ function Card({
       : r.streak >= 3
         ? tr('{0} wins on the bounce.', r.streak)
         : photo.rest?.id === id && photo.rest.run > 1
-          ? tr('{0} matches in a row. Due a sit-down.', photo.rest.run)
+          ? tr('{0} since a rest. Due a sit-down.', photo.rest.run)
           : best && best.r.wins > best.r.losses
             ? tr(
                 '{0} wins from {1} with {2}. Ask for {2}.',
@@ -407,7 +407,7 @@ export function Squad() {
                 <Row
                   icon={<Avatar p={rest} size={42} decorative />}
                   title={tr('{0}’s next to sit out', name(g, rest.id))}
-                  detail={tr('Matches since last sit-out · {0}', photo.rest.run)}
+                  detail={tr('{0} since a rest', photo.rest.run)}
                   path="squad/rotation"
                 />
               </div>

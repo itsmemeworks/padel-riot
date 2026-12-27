@@ -133,7 +133,7 @@ export function TurnList({ ids, out, starts }: { ids: string[]; out: string[]; s
               ))}
             </span>
             {rests && <b>{tr('Sits out')}</b>}
-            <strong>{run}</strong>
+            <strong aria-label={tr('{0} since a rest', run)}>{run}</strong>
           </div>
         )
       })}
@@ -374,7 +374,7 @@ export function LockFour({
             </>
           ) : two ? (
             <>
-              <p>{tr('{0} places, {1} of you. Shortest run gets on first.', places, total)}</p>
+              <p>{tr('{0} places, {1} of you. Players with the fewest matches since a rest go first.', places, total)}</p>
               {[option.four, option.queue.slice(0, 4)].map((ids, i) => (
                 <div key={i} className={i ? 'pick-violet' : 'pick-lilac'}>
                   <b>{i ? m.secondCourt : m.court}</b>
@@ -427,7 +427,7 @@ export function LockFour({
                 {option.cup
                   ? tr('Cup places prioritise anyone who still needs a turn.')
                   : tr(
-                      'Matches in a row since you last sat out. Longest rests first. Saying you can’t play isn’t a rest.',
+                      'Matches since a rest. Whoever’s played most rests first. Saying you can’t play isn’t a rest.',
                     )}
               </small>
             </>

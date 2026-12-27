@@ -124,7 +124,7 @@ function People({ m }: { m: Game }) {
               </span>
               <small>
                 {run && m.answers[p.id] && n === -1 && !m.slots.length
-                  ? tr('{0} in a row', run)
+                  ? tr('{0} since a rest', run)
                   : status}
               </small>
             </button>

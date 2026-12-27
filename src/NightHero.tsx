@@ -58,7 +58,7 @@ export function useNight(m: Game) {
   const resting = dueOut && rotation(g, m.starts).find((p) => p.id === dueOut)
   // A Cup can put eligibility before rest order. Never claim the streak
   // caused the selection when that happened.
-  const bench = resting && { ...resting, byRun: !guide?.cup && resting.run >= 2 }
+  const bench = resting && resting.run > 0 && { ...resting, byRun: !guide?.cup }
   const people = (asked ? yes : m.slots).map((id) => player(g, id))
   const unanswered = active(g).filter((p) => m.answers[p.id] === undefined && p.id !== me)
   const declined = active(g).filter((p) => m.answers[p.id] === false && p.id !== me)
@@ -182,7 +182,7 @@ export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
     ) : bench ? (
       bench.byRun ? (
         phrase(
-          '{0}’s played {1} in a row, so {2}’s due a rest.',
+          '{0}’s played {1} since a rest, so {2}’s due a rest.',
           <PlayerLink inSentence id={bench.id} />,
           word(bench.run).toLowerCase(),
           <PlayerLink inSentence id={bench.id} />,

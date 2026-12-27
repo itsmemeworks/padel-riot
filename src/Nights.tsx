@@ -127,7 +127,7 @@ export function TurnOrder({ m }: { m?: Game }) {
     <NightSheet title={tr('Who’s next for a rest')} close={back} kind="order-sheet">
       <p>
         {tr(
-          'Whoever’s played longest without a break sits out first. Saying you can’t play doesn’t count as a rest.',
+          'Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.',
         )}
       </p>
       <ol className="turn-order">
@@ -147,7 +147,7 @@ export function TurnOrder({ m }: { m?: Game }) {
                 <span className="grow">
                   <b>{name(g, p.id)}</b>
                   <small>
-                    {p.run ? tr('{0} in a row', p.run) : p.last ? tr('Sat out last') : tr('Yet to play')}
+                    {p.run ? tr('{0} since a rest', p.run) : p.last ? tr('Sat out last') : tr('Yet to play')}
                   </small>
                 </span>
                 {next && (

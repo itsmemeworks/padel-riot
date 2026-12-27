@@ -5526,5 +5526,18 @@
   "You need a pass to save this one.": "Du skal have et pas for at gemme resultatet.",
   "Your free month ended on {0}.": "Din gratis måned sluttede den {0}.",
   "Your score’s waiting.": "Dit resultat venter.",
-  "Finish the score": "Gør resultatet færdigt"
+  "Finish the score": "Gør resultatet færdigt",
+  "{0} since a rest": "{0} siden sidste pause",
+  "Since a rest": "Siden sidste pause",
+  "{0} since a rest. That’s the most.": "{0} siden sidste pause. Ingen har spillet flere.",
+  "The number is matches since a rest.": "Tallet viser antallet af kampe siden sidste pause.",
+  "{0}’s played {1} since a rest, so {2}’s due a rest.": "{0} har spillet {1} siden sidste pause. Nu er det {2}, der skal holde pause.",
+  "Matches since a rest. Whoever’s played most rests first. Saying you can’t play isn’t a rest.": "Kampe siden sidste pause. Den, der har spillet flest, holder først pause. Et afbud tæller ikke som en pause.",
+  "It’s whoever has played the most since a rest. A night you couldn’t make doesn’t count as your rest.": "Den, der har spillet mest siden sidste pause, holder pause. En aften, hvor du ikke kunne komme, tæller ikke som en pause.",
+  "{0} since a rest. Due a sit-down.": "{0} siden sidste pause. Tid til en pause.",
+  "Matches since a rest{0}.": "Kampe siden sidste pause{0}.",
+  "Most since a rest sits down.": "Den, der har spillet mest siden sidste pause, holder pause.",
+  "Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.": "Den, der har spillet mest siden sidste pause, holder først pause. Et afbud tæller ikke som en pause.",
+  "{0} places, {1} of you. Players with the fewest matches since a rest go first.": "{0} pladser til {1}. Den, der har spillet mindst siden sidste pause, spiller først.",
+  "Whoever’s played most since a rest sits out first. Saying you can’t play isn’t a rest. Earlier locked bookings count towards the next rotation.": "Den, der har spillet mest siden sidste pause, holder først pause. Et afbud tæller ikke som en pause. Tidligere fastlagte opstillinger tæller med i næste runde."
 }

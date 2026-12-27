@@ -399,7 +399,7 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
         )}
       </div>
       <p className="explain">
-        {phrase('Matches played since the last turn out{0}.', m ? ' ' + tr('before this booking') : '')}
+        {phrase('Matches since a rest{0}.', m ? ' ' + tr('before this booking') : '')}
       </p>
       {order.slice(0, full ? undefined : 5).map((r) => (
         <button
@@ -421,7 +421,7 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
       {full && (
         <p className="explain">
           {tr(
-            'The longest run rests first. A “can’t play” reply doesn’t count as a rest. Earlier locked bookings count towards the next rotation.',
+            'Whoever’s played most since a rest sits out first. Saying you can’t play isn’t a rest. Earlier locked bookings count towards the next rotation.',
           )}
         </p>
       )}

@@ -248,7 +248,7 @@ export function Pretend({
     rest: [
       'court',
       settled ? tr('{0}. Feet up.', d) : tr('Not me. Not me.'),
-      settled ? tr('For real, it’s whoever’s gone longest without a rest.') : tr('Somebody has to.'),
+      settled ? tr('Most since a rest sits down.') : tr('Somebody has to.'),
     ],
     teams: [
       'draw',

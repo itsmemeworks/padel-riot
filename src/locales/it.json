@@ -5526,5 +5526,18 @@
   "You need a pass to save this one.": "Ti serve un pass per salvare questo risultato.",
   "Your free month ended on {0}.": "Il tuo mese gratuito è terminato il {0}.",
   "Your score’s waiting.": "Il tuo risultato è in attesa.",
-  "Finish the score": "Completa il risultato"
+  "Finish the score": "Completa il risultato",
+  "{0} since a rest": "{0} dall’ultima pausa",
+  "Since a rest": "Dall’ultima pausa",
+  "{0} since a rest. That’s the most.": "{0} dall’ultima pausa. Nessuno ha giocato di più.",
+  "The number is matches since a rest.": "Il numero indica le partite dall’ultima pausa.",
+  "{0}’s played {1} since a rest, so {2}’s due a rest.": "{0} ne ha giocate {1} dall’ultima pausa. Ora tocca a {2} riposare.",
+  "Matches since a rest. Whoever’s played most rests first. Saying you can’t play isn’t a rest.": "Partite dall’ultima pausa. Riposa prima chi ha giocato di più. Dire che non puoi giocare non conta come pausa.",
+  "It’s whoever has played the most since a rest. A night you couldn’t make doesn’t count as your rest.": "Riposa chi ha giocato di più dall’ultima pausa. Se non potevi venire, non conta come pausa.",
+  "{0} since a rest. Due a sit-down.": "{0} dall’ultima pausa. È ora di riposare.",
+  "Matches since a rest{0}.": "Partite dall’ultima pausa{0}.",
+  "Most since a rest sits down.": "Riposa chi ha giocato di più dall’ultima pausa.",
+  "Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.": "Riposa prima chi ha giocato di più dall’ultima pausa. Dire che non puoi giocare non conta come pausa.",
+  "{0} places, {1} of you. Players with the fewest matches since a rest go first.": "{0} posti per {1}. Entra prima chi ha giocato meno dall’ultima pausa.",
+  "Whoever’s played most since a rest sits out first. Saying you can’t play isn’t a rest. Earlier locked bookings count towards the next rotation.": "Riposa prima chi ha giocato di più dall’ultima pausa. Dire che non puoi giocare non conta come pausa. Le partite precedenti con posti confermati contano per il prossimo turno."
 }

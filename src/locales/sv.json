@@ -5526,5 +5526,18 @@
   "You need a pass to save this one.": "Du behöver ett pass för att spara resultatet.",
   "Your free month ended on {0}.": "Din gratismånad tog slut den {0}.",
   "Your score’s waiting.": "Ditt resultat väntar.",
-  "Finish the score": "Slutför resultatet"
+  "Finish the score": "Slutför resultatet",
+  "{0} since a rest": "{0} sedan senaste vilan",
+  "Since a rest": "Sedan senaste vilan",
+  "{0} since a rest. That’s the most.": "{0} sedan senaste vilan. Ingen har spelat fler.",
+  "The number is matches since a rest.": "Siffran visar antalet matcher sedan senaste vilan.",
+  "{0}’s played {1} since a rest, so {2}’s due a rest.": "{0} har spelat {1} sedan senaste vilan. Nu är det {2} som får vila.",
+  "Matches since a rest. Whoever’s played most rests first. Saying you can’t play isn’t a rest.": "Matcher sedan senaste vilan. Den som spelat flest vilar först. Att tacka nej räknas inte som vila.",
+  "It’s whoever has played the most since a rest. A night you couldn’t make doesn’t count as your rest.": "Den som har spelat mest sedan senaste vilan får vila. En kväll när du inte kunde komma räknas inte som vila.",
+  "{0} since a rest. Due a sit-down.": "{0} sedan senaste vilan. Dags att vila.",
+  "Matches since a rest{0}.": "Matcher sedan senaste vilan{0}.",
+  "Most since a rest sits down.": "Den som spelat mest sedan senaste vilan vilar.",
+  "Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.": "Den som spelat mest sedan senaste vilan vilar först. Att tacka nej räknas inte som vila.",
+  "{0} places, {1} of you. Players with the fewest matches since a rest go first.": "{0} platser för {1}. Den som spelat minst sedan senaste vilan får spela först.",
+  "Whoever’s played most since a rest sits out first. Saying you can’t play isn’t a rest. Earlier locked bookings count towards the next rotation.": "Den som spelat mest sedan senaste vilan vilar först. Att tacka nej räknas inte som vila. Tidigare låsta bokningar räknas med i nästa turordning."
 }

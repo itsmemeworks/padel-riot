@@ -5526,5 +5526,18 @@
   "You need a pass to save this one.": "Tarvitset pelaajapassin tämän tuloksen tallentamiseen.",
   "Your free month ended on {0}.": "Ilmaiskuukautesi päättyi {0}.",
   "Your score’s waiting.": "Tuloksesi odottaa.",
-  "Finish the score": "Viimeistele tulos"
+  "Finish the score": "Viimeistele tulos",
+  "{0} since a rest": "{0} edellisen levon jälkeen",
+  "Since a rest": "Edellisen levon jälkeen",
+  "{0} since a rest. That’s the most.": "{0} edellisen levon jälkeen. Eniten kaikista.",
+  "The number is matches since a rest.": "Luku kertoo otteluiden määrän edellisen levon jälkeen.",
+  "{0}’s played {1} since a rest, so {2}’s due a rest.": "{0} on pelannut edellisen levon jälkeen {1}. Seuraavana lepää {2}.",
+  "Matches since a rest. Whoever’s played most rests first. Saying you can’t play isn’t a rest.": "Ottelut edellisen levon jälkeen. Eniten pelannut lepää ensin. Kieltäytyminen ei ole lepovuoro.",
+  "It’s whoever has played the most since a rest. A night you couldn’t make doesn’t count as your rest.": "Lepovuorossa on se, joka on pelannut eniten edellisen levon jälkeen. Jos et päässyt paikalle, se ei ollut lepovuoro.",
+  "{0} since a rest. Due a sit-down.": "{0} edellisen levon jälkeen. Nyt on lepovuoro.",
+  "Matches since a rest{0}.": "Ottelut edellisen levon jälkeen{0}.",
+  "Most since a rest sits down.": "Edellisen levon jälkeen eniten pelannut lepää.",
+  "Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.": "Edellisen levon jälkeen eniten pelannut lepää ensin. Kieltäytyminen ei ole lepovuoro.",
+  "{0} places, {1} of you. Players with the fewest matches since a rest go first.": "{0} paikkaa, {1} pelaajaa. Edellisen levon jälkeen vähiten pelannut pääsee ensin kentälle.",
+  "Whoever’s played most since a rest sits out first. Saying you can’t play isn’t a rest. Earlier locked bookings count towards the next rotation.": "Edellisen levon jälkeen eniten pelannut lepää ensin. Kieltäytyminen ei ole lepovuoro. Aiempien otteluiden vahvistetut kokoonpanot vaikuttavat seuraavaan vuoroon."
 }
