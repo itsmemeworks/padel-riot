@@ -19,10 +19,10 @@ Baan
 Chat
 Details
 Jullie zijn met vijf. Er zijn vier plekken.
-Liv speelde er zes op rij en is aan rust toe.
+Liv speelde er zes sinds de laatste rust en is aan rust toe.
 Kies wie rust
 {0}, benen omhoog.
-Zes op rij. Dat is de langste reeks.
+Zes sinds de laatste rust. Niemand heeft er meer.
 Maya lootte om 18:42. Opnieuw loten kan niet.
 Teams maken
 Terug naar het potje

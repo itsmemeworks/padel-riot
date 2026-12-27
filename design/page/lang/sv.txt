@@ -19,10 +19,10 @@ Bana
 Chatt
 Detaljer
 Ni är fem. Det finns fyra platser.
-Liv har spelat sex i rad och ska få vila.
+Liv har spelat sex sedan senaste vilan och ska få vila.
 Välj vem som vilar
 {0}, upp med fötterna.
-Sex i rad. Det är längst av alla.
+Sex sedan senaste vilan. Ingen har fler.
 Maya lottade 18:42. Det går inte att lotta om.
 Lotta lagen
 Tillbaka till matchen

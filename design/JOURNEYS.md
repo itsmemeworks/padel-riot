@@ -452,7 +452,7 @@ When it doesn’t go to plan:
 Maya, organiser. Pick the four and the teams without a row.
 
 1. Sees five faces and four places. [The match](https://itsmemeworks.github.io/padel-riot/design/#s/match?state=five)
-2. Sees Liv has played six in a row, and rests Liv. [Who sits out?](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=turns)
+2. Sees Liv has played six since a rest, and rests Liv. [Who sits out?](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=turns)
 3. Watches it with everyone else. [The sit-out draw](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Frest?state=live)
 4. Chooses a straight draw. [Who’s with who?](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpairs?state=draw)
 5. Gets Finn. [The team draw](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fteams?state=live)

@@ -414,7 +414,7 @@ const LIKE: Record<Name, string> = {
   zoe: 'Dead level with Maya. Six each.',
   max: 'Five each with Zoe. Nobody’s blinking.',
   nico: 'Hasn’t replied about Thursday. Still.',
-  liv: 'Six matches in a row. Due a sit-down.',
+  liv: 'Six matches since a rest. Due a sit-down.',
   ruby: 'Three wins on the bounce.',
   alba: 'No matches yet. Unbeaten.',
   indi: 'No matches yet. Unbeaten.',
@@ -759,7 +759,7 @@ function Squad({ is: is0 = 'organiser', who, open }: { is?: SquadIs; who?: Name;
         <Row
           lead={<Coin who="liv" size={40} />}
           title={t('Liv’s next to sit out')}
-          note={t('Six matches in a row. Nobody’s played more on the trot.')}
+          note={t('Six matches since a rest. Nobody’s waited longer.')}
           to="match"
         />
       </Rows>

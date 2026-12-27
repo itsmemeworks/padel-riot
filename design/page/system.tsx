@@ -1190,7 +1190,7 @@ export function System() {
                   ['Select participants', 'Who’s sitting out?'],
                   [
                     'You have been selected as a reserve',
-                    'Liv’s sitting out. Six in a row, so it’s their turn.',
+                    'Liv’s sitting out. Six since a rest, so it’s their turn.',
                   ],
                   [
                     'Subscription required to continue',

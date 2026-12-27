@@ -3503,7 +3503,9 @@ export default {
       ]),
       render: (p) => <Pass {...p} />,
       why: 'It leads with your own date, on a ticket with your name on it. What’s free either way sits beside what the pass pays for, so nobody has to work out whether the squad is about to stop.',
-      build: {},
+      build: {
+        all: 'Every new squad gets its first month free, before and after passes go on sale. The invite, Start a squad and this page all say so, and all mean the same month.',
+      },
       motion: ['Drop in'],
     },
     {

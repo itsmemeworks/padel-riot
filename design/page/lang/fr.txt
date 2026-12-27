@@ -19,10 +19,10 @@ Terrain
 Chat
 Détails
 Vous êtes cinq. Il y a quatre places.
-Liv a enchaîné six matchs. C’est son tour de souffler.
+Liv a joué six matchs depuis sa dernière pause. C’est son tour de souffler.
 Choisir qui se repose
 {0}, au repos.
-Six d’affilée. C’est la plus longue série.
+Six depuis la dernière pause. Personne n’en a plus.
 Tirage de Maya à 18:42. On ne le refait pas.
 Faire les équipes
 Retour au match

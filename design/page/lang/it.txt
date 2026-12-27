@@ -19,10 +19,10 @@ Campo
 Chat
 Dettagli
 Siete in cinque. I posti sono quattro.
-Liv ne ha giocate sei di fila: tocca a Liv riposare.
+Liv ne ha giocate sei dall’ultimo riposo: tocca a Liv riposare.
 Scegli chi riposa
 {0}, in panchina.
-Sei di fila. È la serie più lunga.
+Sei dall’ultimo riposo. Nessuno ne ha di più.
 Sorteggio di Maya alle 18:42. Non si ripete.
 Fai le coppie
 Torna alla partita

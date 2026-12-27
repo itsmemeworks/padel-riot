@@ -158,6 +158,16 @@ export const LIMITS: Limit[] = [
     'What you typed stays on the device. It never says “sent” until it is.',
   ],
   [
+    'Matches since a rest',
+    'Since they last sat out',
+    'A match you missed doesn’t count, and it isn’t a rest. So it’s “six since a rest”, never “six in a row”. Keep “in a row” for wins.',
+  ],
+  [
+    'Two scores for one match',
+    'Two at a time',
+    'Everybody’s agreement stays with the score they picked. Suggesting another moves only your own.',
+  ],
+  [
     'Half-typed things',
     'Kept',
     'Going back, turning the phone or reloading keeps them. If something can’t be kept, it asks before you leave. Signing out clears them.',

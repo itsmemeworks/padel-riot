@@ -6681,7 +6681,7 @@ export default {
       render: (p) => <Dispute key={JSON.stringify(p ?? {})} {...p} />,
       why: 'You start from the score that was sent and touch only the set that’s wrong. Before it goes, you see the old and new set side by side and what it does to the clock.',
       build: {
-        all: 'Who played? opens the match to check the teams. The line-up cannot be changed once a score has been sent. Prefill from the current version. Same pad and rules as Add the score. Send is off until something is different, and the button says the new set. Sending pauses the 12 hours, starts a second version with your vote on it, and takes your vote off the first.',
+        all: 'Who played? opens the match to check the teams. The line-up cannot be changed once a score has been sent. Prefill from the current version. Same pad and rules as Add the score. Send is off until something is different, and the button says the new set. Sending pauses the 12 hours, starts a second version with your vote on it, and takes your vote off the first. Everybody else’s stays where it is, so nobody has to press twice. If somebody changes the second version, only the votes on that one are cleared.',
         web: 'ScoreEditor.tsx from Review. The pad sits beside the court on a wide screen.',
       },
       before: P('i 28-correct', 'w 28-correct'),

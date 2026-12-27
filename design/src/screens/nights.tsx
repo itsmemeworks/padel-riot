@@ -440,7 +440,7 @@ const Stakes = () => {
     </Panel>
   )
 }
-/** The queue for a rest: longest run without one goes first. A “can’t” never counts as a rest. */
+/** The queue for a rest: most matches since the last one goes first. A “can’t” never counts as a rest. */
 export const RUN: [Name, number][] = [
   ['liv', 6],
   ['jay', 4],
@@ -462,7 +462,7 @@ export function Queue({ four }: { four?: boolean }) {
           <b className="h">{t('Liv’s next for a rest')}</b>
           <ChevronRight size={20} strokeWidth={2.4} />
         </span>
-        <span className="small q">{t('Matches in a row since each of you sat out')}</span>
+        <span className="small q">{t('Matches since each of you last sat out')}</span>
         <span
           style={{
             display: 'grid',
@@ -689,7 +689,7 @@ const H: Record<HomeIs, { sky: any; turf?: any; h: string; p: string; turns?: (k
     five: {
       sky: 'pink',
       h: 'Five of you. Four places.',
-      p: 'Liv’s played six in a row, so Liv’s due a rest.',
+      p: 'Six since a rest, so Liv’s due one.',
       turns: ['poll'],
     },
     teams: { sky: 'green', h: 'You’re with Finn.', p: 'You two win 5 in 9. Jay and Zoe win 6 in 13.' },
@@ -773,7 +773,7 @@ const H: Record<HomeIs, { sky: any; turf?: any; h: string; p: string; turns?: (k
     demo: {
       sky: 'pink',
       h: 'Five of you. Four places.',
-      p: 'Liv’s played six in a row, so Liv’s due a rest.',
+      p: 'Six since a rest, so Liv’s due one.',
     },
   }
 export function Home({ is = 'open' }: { is?: HomeIs }) {
@@ -1306,7 +1306,7 @@ function Rotation() {
                     </>
                   }
                   title={n(w)}
-                  note={k ? t(k === 1 ? '1 in a row' : '{0} in a row', k) : t('Sat out last time')}
+                  note={k ? t('{0} since a rest', k) : t('Sat out last time')}
                   end={
                     w === 'ruby' ? (
                       <Tag>{t('Can’t Thursday')}</Tag>
@@ -4361,7 +4361,7 @@ function Matches({ is = 'open' }: { is?: 'open' | 'empty' | 'busy' }) {
             <Row
               lead={<Coin who="liv" size={34} />}
               title={t('Liv’s due a rest')}
-              note={t('Six in a row')}
+              note={t('Six since a rest')}
               to="nights/rotation"
             />
           </Rows>
@@ -5443,7 +5443,7 @@ export default {
       render: () => <Rotation />,
       why: 'The old list showed a count and left you to work it out. This one is in the order the draw will use, says who is next, and explains a tie in one sentence.',
       build: {
-        all: 'Same order as shared/rotation.ts: longest run first, then who rested longest ago, then most played. Mark who is in for the next match. A “can’t” is never a rest. When a Cup’s on, its equal turns come first. If that changes who rests, say so in one line, like “Alba joined after the Cup started”. Never “due a rest” for somebody on 0.',
+        all: 'Same order as shared/rotation.ts: most matches since a rest first, then who rested longest ago, then most played. Mark who is in for the next match. A “can’t” is never a rest, and a match somebody missed doesn’t count, so never write it as “in a row”. When a Cup’s on, its equal turns come first. If that changes who rests, say so in one line, like “Alba joined after the Cup started”. Never “due a rest” for somebody on 0.',
         web: 'Route-backed side sheet. Focus moves to the title and returns to the panel that opened it.',
       },
     },

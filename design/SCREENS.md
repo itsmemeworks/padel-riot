@@ -608,7 +608,7 @@ States: [You haven’t replied](https://itsmemeworks.github.io/padel-riot/design
 
 The old list showed a count and left you to work it out. This one is in the order the draw will use, says who is next, and explains a tie in one sentence.
 
-**Everywhere.** Same order as shared/rotation.ts: longest run first, then who rested longest ago, then most played. Mark who is in for the next match. A “can’t” is never a rest. When a Cup’s on, its equal turns come first. If that changes who rests, say so in one line, like “Alba joined after the Cup started”. Never “due a rest” for somebody on 0.
+**Everywhere.** Same order as shared/rotation.ts: most matches since a rest first, then who rested longest ago, then most played. Mark who is in for the next match. A “can’t” is never a rest, and a match somebody missed doesn’t count, so never write it as “in a row”. When a Cup’s on, its equal turns come first. If that changes who rests, say so in one line, like “Alba joined after the Cup started”. Never “due a rest” for somebody on 0.
 
 **Web.** Route-backed side sheet. Focus moves to the title and returns to the panel that opened it.
 
@@ -888,11 +888,11 @@ States: [Five for four places](https://itsmemeworks.github.io/padel-riot/design/
 
 [`match/details`](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fdetails)
 
-Who’s in, who’s out and who’s gone quiet, with faces. The number on the right is matches in a row, so the sit-out never comes as a surprise.
+Who’s in, who’s out and who’s gone quiet, with faces. The number on the right is matches since a rest, so the sit-out never comes as a surprise.
 
 States: [Before the pick](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fdetails?state=five), [Waiting on replies](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fdetails?state=open), [Teams are out](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fdetails?state=teams), [Someone dropped out](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fdetails?state=vacancy).
 
-**Everywhere.** Order: in, out, quiet. Matches in a row comes from the rotation count the draw already uses. Nudge appears for the organiser only. On tablets and computers this isn’t a tab, it’s a column under the court.
+**Everywhere.** Order: in, out, quiet. Matches since a rest is the rotation count the draw already uses. Nudge appears for the organiser only. On tablets and computers this isn’t a tab, it’s a column under the court.
 
 **Web.** Match.tsx, second column.
 
@@ -972,7 +972,7 @@ States: [Pick one](https://itsmemeworks.github.io/padel-riot/design/#s/match%2Fr
 
 [`draw/pick`](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick)
 
-You can see the reason before you press: one bar per match in a row, and the longest one sits down. It’s one pick, and the button says who it rests.
+You can see the reason before you press: one bar per match since a rest, and the longest one sits down. It’s one pick, and the button says who it rests.
 
 States: [Fair turns](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=turns), [Random](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=random), [Sure about random?](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=confirm), [Exactly four](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=four), [Social eight](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=social), [Two courts](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=two), [Just a friendly](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=friendly), [The Cup decides](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=cup), [It can’t count for the Cup](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=blocked), [Locking it](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=sending), [Someone got there first](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=beaten), [The signal dropped](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=unsure), [You’re not in, so you can’t pick](https://itsmemeworks.github.io/padel-riot/design/#s/draw%2Fpick?state=member).
 
@@ -1260,7 +1260,7 @@ You start from the score that was sent and touch only the set that’s wrong. Be
 
 States: [Which set?](https://itsmemeworks.github.io/padel-riot/design/#s/score%2Fdispute?state=which), [Put it right](https://itsmemeworks.github.io/padel-riot/design/#s/score%2Fdispute?state=fix), [Set three is the only difference](https://itsmemeworks.github.io/padel-riot/design/#s/score%2Fdispute?state=ready).
 
-**Everywhere.** Who played? opens the match to check the teams. The line-up cannot be changed once a score has been sent. Prefill from the current version. Same pad and rules as Add the score. Send is off until something is different, and the button says the new set. Sending pauses the 12 hours, starts a second version with your vote on it, and takes your vote off the first.
+**Everywhere.** Who played? opens the match to check the teams. The line-up cannot be changed once a score has been sent. Prefill from the current version. Same pad and rules as Add the score. Send is off until something is different, and the button says the new set. Sending pauses the 12 hours, starts a second version with your vote on it, and takes your vote off the first. Everybody else’s stays where it is, so nobody has to press twice. If somebody changes the second version, only the votes on that one are cleared.
 
 **Web.** ScoreEditor.tsx from Review. The pad sits beside the court on a wide screen.
 
@@ -2529,6 +2529,8 @@ States: [Slow connection](https://itsmemeworks.github.io/padel-riot/design/#s/sy
 It leads with your own date, on a ticket with your name on it. What’s free either way sits beside what the pass pays for, so nobody has to work out whether the squad is about to stop.
 
 States: [Free month](https://itsmemeworks.github.io/padel-riot/design/#s/pass?state=free), [Free month over, passes not on sale](https://itsmemeworks.github.io/padel-riot/design/#s/pass?state=notyet), [Looking it up](https://itsmemeworks.github.io/padel-riot/design/#s/pass?state=looking), [Active](https://itsmemeworks.github.io/padel-riot/design/#s/pass?state=active), [Cancelled, still covered](https://itsmemeworks.github.io/padel-riot/design/#s/pass?state=ending), [Ended](https://itsmemeworks.github.io/padel-riot/design/#s/pass?state=ended), [Bought in another store](https://itsmemeworks.github.io/padel-riot/design/#s/pass?state=elsewhere), [Self-hosted squad](https://itsmemeworks.github.io/padel-riot/design/#s/pass?state=self).
+
+**Everywhere.** Every new squad gets its first month free, before and after passes go on sale. The invite, Start a squad and this page all say so, and all mean the same month.
 
 **Movement.** Drop in.
 

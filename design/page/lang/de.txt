@@ -19,10 +19,10 @@ Platz
 Chat
 Details
 Ihr seid fünf. Es gibt vier Plätze.
-Liv hat sechsmal in Folge gespielt und ist mit Pause dran.
+Liv hat seit der letzten Pause sechsmal gespielt und ist mit Pause dran.
 Wer setzt aus?
 {0}, Füße hoch.
-Sechs in Folge. Das ist die längste Serie.
+Sechs seit der letzten Pause. Mehr hat niemand.
 Maya hat um 18:42 gelost. Neu losen geht nicht.
 Teams auslosen
 Zurück zum Spiel

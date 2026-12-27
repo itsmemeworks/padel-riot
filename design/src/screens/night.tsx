@@ -101,7 +101,7 @@ const Sheet = ({ side, children, ...x }: Parameters<typeof KitSheet>[0]) => {
 }
 
 const WHEN = NIGHT.day + ', ' + NIGHT.time
-/** Matches in a row since each last sat out. Liv's six is the story's number. */
+/** Matches since each last sat out. Liv's six is the story's number. */
 const RUN: Record<string, number> = {
   liv: 6,
   jay: 4,
@@ -763,7 +763,7 @@ function DrawRest({
               ? t('{0} places left.', word(left))
               : t('{0}’s safe.', n(just!))
           : how === 'rotation'
-            ? t('Longest run sits down.')
+            ? t('Biggest number sits down.')
             : t('Pure luck, this one.')
   const line = done
     ? reduced
@@ -772,20 +772,20 @@ function DrawRest({
         ? off.length > 1
           ? undefined
           : out === me
-            ? t('Six in a row. That’s the longest run.')
-            : t('Six in a row. That’s the longest run.')
+            ? t('Six since a rest. That’s the most.')
+            : t('Six since a rest. That’s the most.')
         : t('Picked at random. Nobody chose it.')
     : count
       ? join
         ? t('Maya just drew it. You’ve joined partway.')
         : how === 'rotation'
-          ? t('The number is matches in a row.')
+          ? t('The number is matches since a rest.')
           : t('Everyone has the same chance.')
       : last
         ? t('One place left')
         : landed && !two
           ? how === 'rotation'
-            ? t('{0} in a row', word(RUN[just!]))
+            ? t('{0} since a rest', word(RUN[just!]))
             : t('{0} places left', word(left))
           : two
             ? t('Two courts tonight')
@@ -1441,7 +1441,7 @@ const Who = ({ is }: { is?: string }) => {
   const t = useT(),
     run = (w: Name) => (
       <span className="small q" style={{ whiteSpace: 'nowrap' }}>
-        {t('{0} in a row', RUN[w])}
+        {t('{0} since a rest', RUN[w])}
       </span>
     ),
     drop = is === 'vacancy',
@@ -1594,7 +1594,7 @@ function Match({ is = 'five', over, pane, tab = 'court' }: MatchP) {
       five: {
         sky: 'pink',
         h: t('Five of you. Four places.'),
-        p: t('Liv’s played six in a row, so Liv’s due a rest.'),
+        p: t('Six since a rest, so Liv’s due one.'),
         four: [...all, 'liv'],
       },
       four: {
@@ -2347,7 +2347,7 @@ const MatchReact = ({ is }: { is?: string }) => {
 }
 
 /* ================================================================ choosing the four */
-/** One bar per match in a row. The longest one sits down. */
+/** One bar per match since a rest. The longest one sits down. */
 const Queue = ({ who, off, say }: { who: Name[]; off: Name[]; say?: string }) => {
   const t = useT()
   return (
@@ -2667,9 +2667,7 @@ function PickFour({ is = 'turns' }: PickP) {
             off={is === 'blocked' ? [] : [is === 'cup' ? 'zoe' : 'liv']}
           />
           <p className="small q">
-            {t(
-              'Matches in a row since you last sat out. Longest rests first. Saying you can’t play isn’t a rest.',
-            )}
+            {t('Matches since you last sat out. Most rests first. Saying you can’t play isn’t a rest.')}
           </p>
         </>
       )}
@@ -3260,7 +3258,7 @@ function Record({
               ? t(
                   'Zoe had three wins from ten and the other three had seven, so every split left the same gap. It went to the pairs who’d played together least.',
                 )
-              : t('Liv had played six in a row. Nobody else had played more than four.')}
+              : t('Liv had played six since a rest. Nobody else had played more than four.')}
         </p>
       </div>
       {teams ? (
@@ -3405,7 +3403,7 @@ function Hist({
             '18:42',
             'maya',
             t('Maya rested Liv'),
-            t('Fair turns. Six in a row.'),
+            t('Fair turns. Six since a rest.'),
             NIGHT.four,
             'match/picks#record',
             'draw/rest#later',
@@ -3799,7 +3797,7 @@ function Swap({ is = 'form' }: SwapP) {
                 <Row
                   lead={<Coin who="liv" size={40} mark="yes" />}
                   title={t('Liv’s on')}
-                  note={t('Seventh in a row')}
+                  note={t('Seventh since a rest')}
                 />
               </Rows>
             )}
@@ -5209,9 +5207,9 @@ export default {
         ['teams', 'Teams are out'],
         ['vacancy', 'Someone dropped out'],
       ),
-      why: 'Who’s in, who’s out and who’s gone quiet, with faces. The number on the right is matches in a row, so the sit-out never comes as a surprise.',
+      why: 'Who’s in, who’s out and who’s gone quiet, with faces. The number on the right is matches since a rest, so the sit-out never comes as a surprise.',
       build: {
-        all: 'Order: in, out, quiet. Matches in a row comes from the rotation count the draw already uses. Nudge appears for the organiser only. On tablets and computers this isn’t a tab, it’s a column under the court.',
+        all: 'Order: in, out, quiet. Matches since a rest is the rotation count the draw already uses. Nudge appears for the organiser only. On tablets and computers this isn’t a tab, it’s a column under the court.',
         web: 'Match.tsx, second column.',
       },
     },
@@ -5324,7 +5322,7 @@ export default {
         ['unsure', 'The signal dropped'],
         ['member', 'You’re not in, so you can’t pick'],
       ),
-      why: 'You can see the reason before you press: one bar per match in a row, and the longest one sits down. It’s one pick, and the button says who it rests.',
+      why: 'You can see the reason before you press: one bar per match since a rest, and the longest one sits down. It’s one pick, and the button says who it rests.',
       build: {
         all: 'Bars are the rotation count the server already uses. Show the actual number of people, places and courts everywhere: two courts say eight places and Social eight says 14 games, 7 each. Fair turns doesn’t need a second confirmation because the outcome is on the button. Random does. A Cup’s equal games come before turns. When that changes who rests, give the reason above the list. On success the draw starts from the server’s time. If someone else locked it first, say who and offer to watch theirs.',
         web: 'MatchLineup.tsx. Side sheet from tablet up.',
@@ -5700,7 +5698,7 @@ export default {
         {
           screen: 'draw/pick',
           state: 'turns',
-          does: 'Sees Liv has played six in a row, and rests Liv.',
+          does: 'Sees Liv has played six since a rest, and rests Liv.',
         },
         { screen: 'draw/rest', state: 'live', does: 'Watches it with everyone else.' },
         { screen: 'draw/pairs', state: 'draw', does: 'Chooses a straight draw.' },

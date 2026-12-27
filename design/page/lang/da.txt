@@ -19,10 +19,10 @@ Bane
 Chat
 Detaljer
 I er fem. Der er fire pladser.
-Liv har spillet seks i træk og skal have en pause.
+Liv har spillet seks siden sidste pause og skal have en pause.
 Vælg hvem der hviler
 {0}, op med benene.
-Seks i træk. Det er den længste stribe.
+Seks siden sidste pause. Ingen har flere.
 Maya trak lod 18:42. Det kan ikke gøres om.
 Træk holdene
 Tilbage til kampen

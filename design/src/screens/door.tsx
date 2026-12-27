@@ -5034,7 +5034,7 @@ const TOUR: { sky: Sky; turf: Turf; h: string; p: string }[] = [
     sky: 'pink',
     turf: 'blue',
     h: 'Too many? One rests.',
-    p: 'It’s whoever has played the most in a row. A night you couldn’t make doesn’t count as your rest.',
+    p: 'It’s whoever has played the most since a rest. A night you couldn’t make doesn’t count as your rest.',
   },
   {
     sky: 'violet',
