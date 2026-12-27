@@ -33,10 +33,10 @@ export function CropPhoto({
   const hint = useId()
   const alert = useRef<HTMLParagraphElement>(null)
   const message = error || saveError
-  useLayoutEffect(()=>{
+  useLayoutEffect(() => {
     if (message) {
-      alert.current?.focus({preventScroll:true})
-      alert.current?.scrollIntoView({block:'nearest'})
+      alert.current?.focus({ preventScroll: true })
+      alert.current?.scrollIntoView({ block: 'nearest' })
     }
   }, [message])
   const waiting = opening || busy

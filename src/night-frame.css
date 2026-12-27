@@ -410,6 +410,11 @@
     display: grid;
     margin-top: auto;
   }
+  .app.club .tab-dock .rail-person > a > span {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .app.club .tab-dock .rail-art {
     display: flex;
     min-height: 40px;

@@ -130,7 +130,9 @@
 .app .ask-screen .clock-field input[type='time'] {
   grid-area: 1 / 1;
   text-align: center;
-  font: 400 clamp(1.7rem, 16.5cqi, 4rem)/1.26 Anton, sans-serif;
+  font:
+    400 clamp(1.7rem, 16.5cqi, 4rem)/1.26 Anton,
+    sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .app .ask-screen .clock-field > span {

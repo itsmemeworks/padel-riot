@@ -107,39 +107,45 @@ test('WhatsApp preview contains the four players and score, with local masking a
     .toBe(true)
 })
 
-test('Match tabs are centred, Court 2 is named and past-result rows stay within the card',async({browser,page})=>{
- const s=await players(browser,page,6)
- try{
-   const game=(await s.act(0,{type:'book',booking:{...s.booking,court:'2'}})).game!
-   await s.via(0,'matches')
-   const tabs=page.getByRole('group',{name:'Match list'}).first()
-   await expect(tabs).toBeVisible()
-   await picture(page,'match-tabs')
-   for(const label of ['Coming up','Results']){
-     const offset=await tabs.getByRole('button',{name:label}).evaluate(button=>{
-       const range=document.createRange()
-       range.selectNodeContents(button)
-       const text=range.getBoundingClientRect(),box=button.getBoundingClientRect()
-       return Math.abs(text.x+text.width/2-box.x-box.width/2)
-     })
-     expect.soft(offset).toBeLessThanOrEqual(1.5)
-   }
-   await expect.soft(page.locator('main')).toContainText('Court 2',{timeout:500})
-   await page.goto(s.paths+'match/'+game)
-   await expect(page.locator('.night-hook')).toBeVisible()
-   await picture(page,'court-number')
-   await expect.soft(page.locator('.night-hook')).toContainText(/Harbour, Court 2/,{timeout:500})
-   expect((await s.get()).group.games.find(m=>m.id===game)?.court).toBe('2')
-   await page.goto(s.paths+'history/manual')
-   const card=page.locator('.past-record .ticket-ways').first()
-   const row=card.locator('button').first()
-   await row.focus()
-   await picture(page,'past-row')
-   await expect.soft(card).toHaveCSS('overflow','clip',{timeout:500})
-   await expect.soft(row).toHaveCSS('outline-offset','-4px',{timeout:500})
-   await row.press('Enter')
-   await expect(page.getByRole('dialog')).toBeVisible()
-   await page.keyboard.press('Escape')
-   await fits(page)
- } finally {await s.cleanup()}
+test('Match tabs are centred, Court 2 is named and past-result rows stay within the card', async ({
+  browser,
+  page,
+}) => {
+  const s = await players(browser, page, 6)
+  try {
+    const game = (await s.act(0, { type: 'book', booking: { ...s.booking, court: '2' } })).game!
+    await s.via(0, 'matches')
+    const tabs = page.getByRole('group', { name: 'Match list' }).first()
+    await expect(tabs).toBeVisible()
+    await picture(page, 'match-tabs')
+    for (const label of ['Coming up', 'Results']) {
+      const offset = await tabs.getByRole('button', { name: label }).evaluate((button) => {
+        const range = document.createRange()
+        range.selectNodeContents(button)
+        const text = range.getBoundingClientRect(),
+          box = button.getBoundingClientRect()
+        return Math.abs(text.x + text.width / 2 - box.x - box.width / 2)
+      })
+      expect.soft(offset).toBeLessThanOrEqual(1.5)
+    }
+    await expect.soft(page.locator('main')).toContainText('Court 2', { timeout: 500 })
+    await page.goto(s.paths + 'match/' + game)
+    await expect(page.locator('.night-hook')).toBeVisible()
+    await picture(page, 'court-number')
+    await expect.soft(page.locator('.night-hook')).toContainText(/Harbour, Court 2/, { timeout: 500 })
+    expect((await s.get()).group.games.find((m) => m.id === game)?.court).toBe('2')
+    await page.goto(s.paths + 'history/manual')
+    const card = page.locator('.past-record .ticket-ways').first()
+    const row = card.locator('button').first()
+    await row.focus()
+    await picture(page, 'past-row')
+    await expect.soft(card).toHaveCSS('overflow', 'clip', { timeout: 500 })
+    await expect.soft(row).toHaveCSS('outline-offset', '-4px', { timeout: 500 })
+    await row.press('Enter')
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await fits(page)
+  } finally {
+    await s.cleanup()
+  }
 })

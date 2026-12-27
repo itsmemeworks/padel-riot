@@ -247,17 +247,17 @@ export function When({
             <div className="clock-field">
               <span aria-hidden="true">{b.time}</span>
               <input
-              type="time"
-              required
-              value={b.time}
-              aria-label={tr('Start time')}
-              onChange={(e) => time(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                  e.preventDefault()
-                  time(halfHour(b.time, e.key === 'ArrowUp' ? 1 : -1))
-                }
-              }}
+                type="time"
+                required
+                value={b.time}
+                aria-label={tr('Start time')}
+                onChange={(e) => time(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                    e.preventDefault()
+                    time(halfHour(b.time, e.key === 'ArrowUp' ? 1 : -1))
+                  }
+                }}
               />
             </div>
             <button

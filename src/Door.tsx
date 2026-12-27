@@ -198,7 +198,7 @@ type Common = {
   error: string
   clear: () => void
 }
-const preview = (names: NameFields, colour=0) =>
+const preview = (names: NameFields, colour = 0) =>
   names.issue ? undefined : { id: 'me-preview', name: names.clean, colour }
 export function StartForm({
   names,
@@ -287,46 +287,60 @@ export function StartForm({
 function focusHeading(element: HTMLHeadingElement | null) {
   element?.focus({ preventScroll: true })
 }
-export function ClosedInvite({squad, incomplete = false}: {squad?: string; incomplete?: boolean}) {
+export function ClosedInvite({ squad, incomplete = false }: { squad?: string; incomplete?: boolean }) {
   return (
-      <Door moment="five" top={<DoorTop />}>
-        <div className="door-flow">
-          <div className="door-story">
-            <h1 className="night-shout" tabIndex={-1} ref={focusHeading}>
-              {squad ? tr('No room at the court.') : incomplete ? tr('This link looks incomplete.') : tr('This invite’s finished.')}
-            </h1>
-            <p className="night-lead">
-              {squad ? tr(
-                'This squad’s full at the moment. Ask whoever sent the invite to make room, then open it again.',
-              ) : incomplete ? tr('Ask whoever sent it to copy the whole invite.') : tr('Invites last 48 hours, or until the organiser replaces them. Ask whoever sent it for a new one.')}
-            </p>
-          </div>
-          <ClubCourt squad={squad ?? ''} join moment="five" />
-          <div className="door-form">
-            <a className="btn soft door-return" href="#returning">
-              <Smartphone aria-hidden />
-              <span>
-                {tr('Played here before?')}
-                <small>{tr('You don’t need an invite to come back')}</small>
-              </span>
-              <ChevronRight aria-hidden />
-            </a>
-            <Share
-              label={squad ? tr('Tell the organiser') : tr('Ask for a new link')}
-              text={squad ? tr('I tried to join {0}, but the squad is full. Could you make room for me?', squad) : tr('My Padel Riot invite no longer works. Can you send me a fresh one?')}
-            />
-          </div>
-          <div className="door-dock">
-            <a className="btn primary" href="#enter">
-              {tr('I’ve got another link')}
-            </a>
-            <a className="btn soft" href={squad ? '#app' : '#top'}>
-              {squad ? tr('Back to clubhouses') : tr('Go to the front page')}
-            </a>
-          </div>
+    <Door moment="five" top={<DoorTop />}>
+      <div className="door-flow">
+        <div className="door-story">
+          <h1 className="night-shout" tabIndex={-1} ref={focusHeading}>
+            {squad
+              ? tr('No room at the court.')
+              : incomplete
+                ? tr('This link looks incomplete.')
+                : tr('This invite’s finished.')}
+          </h1>
+          <p className="night-lead">
+            {squad
+              ? tr(
+                  'This squad’s full at the moment. Ask whoever sent the invite to make room, then open it again.',
+                )
+              : incomplete
+                ? tr('Ask whoever sent it to copy the whole invite.')
+                : tr(
+                    'Invites last 48 hours, or until the organiser replaces them. Ask whoever sent it for a new one.',
+                  )}
+          </p>
         </div>
-      </Door>
-    )
+        <ClubCourt squad={squad ?? ''} join moment="five" />
+        <div className="door-form">
+          <a className="btn soft door-return" href="#returning">
+            <Smartphone aria-hidden />
+            <span>
+              {tr('Played here before?')}
+              <small>{tr('You don’t need an invite to come back')}</small>
+            </span>
+            <ChevronRight aria-hidden />
+          </a>
+          <Share
+            label={squad ? tr('Tell the organiser') : tr('Ask for a new link')}
+            text={
+              squad
+                ? tr('I tried to join {0}, but the squad is full. Could you make room for me?', squad)
+                : tr('My Padel Riot invite no longer works. Can you send me a fresh one?')
+            }
+          />
+        </div>
+        <div className="door-dock">
+          <a className="btn primary" href="#enter">
+            {tr('I’ve got another link')}
+          </a>
+          <a className="btn soft" href={squad ? '#app' : '#top'}>
+            {squad ? tr('Back to clubhouses') : tr('Go to the front page')}
+          </a>
+        </div>
+      </div>
+    </Door>
+  )
 }
 export function JoinForm({
   names,
@@ -360,7 +374,13 @@ export function JoinForm({
                 : playerCount(players)}
           </p>
         </div>
-        <ClubCourt squad={squad} me={preview(names,details.colour)} photos={photos} join moment="five" />
+        <ClubCourt
+          squad={squad}
+          me={preview(names, details.colour)}
+          photos={photos}
+          join
+          moment="five"
+        />
         <div className="door-form">
           {handoff}
           <Names value={names} onEdit={clear} again={() => goto('returning')} />

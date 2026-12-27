@@ -24,11 +24,15 @@ export function ClubBasics({ clock }: { clock: boolean }) {
   const loaded = basics(g.name, g.settings)
   const name = form?.name ?? g.name
   const draft = form?.draft ?? g.settings
-  const dirty = basics(name,draft) !== loaded
+  const dirty = basics(name, draft) !== loaded
   const changed = dirty && form?.base !== loaded
   const [waiting, waitFor] = useState<number>()
   function change(name: string, draft: Preferences) {
-    edit(basics(name, draft) === loaded ? undefined : { base: dirty && form ? form.base : loaded, name, draft })
+    edit(
+      basics(name, draft) === loaded
+        ? undefined
+        : { base: dirty && form ? form.base : loaded, name, draft },
+    )
   }
   const title = (next: string) => change(next, draft)
   const update = (next: Preferences) => change(name, next)
@@ -86,7 +90,11 @@ export function ClubBasics({ clock }: { clock: boolean }) {
         review(true)
         try {
           const ok = await send(
-            { op:'action', revision:board.revision, action:{type:'prefs', name:name.trim(), settings:valid.data} },
+            {
+              op: 'action',
+              revision: board.revision,
+              action: { type: 'prefs', name: name.trim(), settings: valid.data },
+            },
             tr('Saved for everyone'),
             undefined,
             (error) => {
@@ -95,7 +103,7 @@ export function ClubBasics({ clock }: { clock: boolean }) {
               return true
             },
           )
-          if (ok) edit(current => current === form ? undefined : current)
+          if (ok) edit((current) => (current === form ? undefined : current))
         } finally {
           review(false)
         }
@@ -183,12 +191,26 @@ export function ClubBasics({ clock }: { clock: boolean }) {
       )}
       {status === 'offline' && <p role="status">{tr('Reconnecting. Recent changes may be missing.')}</p>}
       <SettingsFoot>
-        {changed && <p className="setting-alert" role="status">{tr('Another device saved changes. Your edits are still here. Which version do you want?')}</p>}
-        {waiting === board.revision && <p role="status">{tr('Reconnecting. Recent changes may be missing.')}</p>}
-        <button className="btn primary" aria-busy={checking} disabled={!ready || busy || checking || status === 'offline' || waiting === board.revision}>
+        {changed && (
+          <p className="setting-alert" role="status">
+            {tr('Another device saved changes. Your edits are still here. Which version do you want?')}
+          </p>
+        )}
+        {waiting === board.revision && (
+          <p role="status">{tr('Reconnecting. Recent changes may be missing.')}</p>
+        )}
+        <button
+          className="btn primary"
+          aria-busy={checking}
+          disabled={!ready || busy || checking || status === 'offline' || waiting === board.revision}
+        >
           {checking ? tr('Saving…') : changed ? tr('Save mine') : tr('Save for everyone')}
         </button>
-        {changed && <button type="button" className="btn soft" disabled={checking} onClick={()=>edit(undefined)}>{tr('Keep theirs')}</button>}
+        {changed && (
+          <button type="button" className="btn soft" disabled={checking} onClick={() => edit(undefined)}>
+            {tr('Keep theirs')}
+          </button>
+        )}
       </SettingsFoot>
     </form>
   )

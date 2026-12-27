@@ -49,7 +49,7 @@ function Before() {
 export function FirstMatches({ results = false }: { results?: boolean }) {
   const { board, me, go } = useClub()
   const n = firstNight(board)
-  const people = fourFor(n, me,results)
+  const people = fourFor(n, me, results)
   const poll = n.times?.p
   const asking = !!poll
   const tab = (

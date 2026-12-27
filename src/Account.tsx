@@ -362,7 +362,10 @@ function DeleteMe() {
       confirm !== p.name ||
       !(await decide(
         tr('Delete my profile'),
-        { title:tr('Delete my profile?'), detail:tr('This removes {0} from {1} on every device. It can’t be undone.',p.name,g.name) },
+        {
+          title: tr('Delete my profile?'),
+          detail: tr('This removes {0} from {1} on every device. It can’t be undone.', p.name, g.name),
+        },
         true,
         tr('Keep my profile'),
       ))

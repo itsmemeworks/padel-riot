@@ -420,8 +420,8 @@ export function SignOut() {
             <p role="alert">
               {tr('This device is still signed in on the server. Check your signal and try again.')}
             </p>
-          ) : offline && (
-            <p role="status">{tr('You’re offline. Try again when you’re connected.')}</p>
+          ) : (
+            offline && <p role="status">{tr('You’re offline. Try again when you’re connected.')}</p>
           )}
         </>
       )}

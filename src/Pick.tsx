@@ -1,6 +1,16 @@
 import { useState, type ReactNode } from 'react'
 import { Check, ChevronRight, Lock, Moon, Play, Shuffle, Trophy, UserMinus } from 'lucide-react'
-import { courtName, available, active, responded, name, player, pretty, startLabel, type Game } from './display'
+import {
+  courtName,
+  available,
+  active,
+  responded,
+  name,
+  player,
+  pretty,
+  startLabel,
+  type Game,
+} from './display'
 import { currentCup, cupGames, cupLength, lineup, rotation } from '../shared/rotation'
 import { NightSheet } from './NightSheet'
 import { useClub } from './context'
@@ -374,7 +384,13 @@ export function LockFour({
             </>
           ) : two ? (
             <>
-              <p>{tr('{0} places, {1} of you. Players with the fewest matches since a rest go first.', places, total)}</p>
+              <p>
+                {tr(
+                  '{0} places, {1} of you. Players with the fewest matches since a rest go first.',
+                  places,
+                  total,
+                )}
+              </p>
               {[option.four, option.queue.slice(0, 4)].map((ids, i) => (
                 <div key={i} className={i ? 'pick-violet' : 'pick-lilac'}>
                   <b>{courtName(i ? m.secondCourt : m.court)}</b>

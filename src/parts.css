@@ -424,3 +424,27 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* A contrast theme replaces both sides of a colour-only selection.
+   Draw the selection inside its control and leave keyboard focus outside. */
+@media (forced-colors: active) {
+  .app :is(button, a).btn {
+    border: 2px solid ButtonText;
+  }
+  .app button.btn:disabled {
+    border-color: GrayText;
+  }
+  .app :is(.seg, .first-switch) button[aria-pressed='true'],
+  .app [role='tab'][aria-selected='true'],
+  .app .tab-bar button[aria-current='page'] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+    text-decoration-line: underline;
+    text-underline-offset: 0.18em;
+  }
+  .app :is(.seg, .first-switch, .tab-bar) button:focus-visible,
+  .app [role='tab']:focus-visible {
+    outline: 3px dashed ButtonText;
+    outline-offset: 1px;
+  }
+}

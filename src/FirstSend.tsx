@@ -106,7 +106,12 @@ export function FirstSend({ night = false }: { night?: boolean }) {
       }
     >
       <span role="status" className="sheet-copied">
-        {confirm === 'copy' && <><Check aria-hidden />{tr('Copied')}</>}
+        {confirm === 'copy' && (
+          <>
+            <Check aria-hidden />
+            {tr('Copied')}
+          </>
+        )}
       </span>
       {confirm ? (
         <p>

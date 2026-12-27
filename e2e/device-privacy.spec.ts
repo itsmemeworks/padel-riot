@@ -191,7 +191,7 @@ test('A sign-out does not succeed silently when the server is unreachable', asyn
     await context.setOffline(true)
     await expect(page.getByText(/You’re offline. Try again when you’re connected./)).toBeVisible()
     await expect(page.getByText(/still signed in on the server/)).toHaveCount(0)
-    await picture(page,'offline-before-leaving')
+    await picture(page, 'offline-before-leaving')
     // A live page retains its context, but a sign-out must reach the server.
     await expect(leave).toBeDisabled()
     expect((await h.get()).devices.length).toBe(1)
@@ -204,38 +204,51 @@ test('A sign-out does not succeed silently when the server is unreachable', asyn
   }
 })
 
-it('Only a failed sign-out attempt warns about the session on the server',async({browser,page})=>{
-  const h=await players(browser,page,1)
+it('Only a failed sign-out attempt warns about the session on the server', async ({ browser, page }) => {
+  const h = await players(browser, page, 1)
   try {
-    await h.via(0,'account/sign-out')
-    const leave=button(page,'Sign out anyway')
-    const warning=page.getByText(/still signed in on the server/)
+    await h.via(0, 'account/sign-out')
+    const leave = button(page, 'Sign out anyway')
+    const warning = page.getByText(/still signed in on the server/)
     await expect(warning).toHaveCount(0)
-    await page.route('**/api/riot**',route=>{
-      const r=route.request()
-      return r.method()==='POST' && r.postDataJSON().op==='leave'?route.abort():route.continue()
+    await page.route('**/api/riot**', (route) => {
+      const r = route.request()
+      return r.method() === 'POST' && r.postDataJSON().op === 'leave' ? route.abort() : route.continue()
     })
     await leave.click()
     await expect(warning.first()).toBeVisible()
-    await picture(page,'failed-sign-out')
+    await picture(page, 'failed-sign-out')
     expect((await h.get()).devices.length).toBe(1)
-  } finally {await h.cleanup()}
+  } finally {
+    await h.cleanup()
+  }
 })
 
-test('After signing out, offline history never claims the device is still signed in',async({browser,page,context})=>{
-  const h=await players(browser,page,1)
+test('After signing out, offline history never claims the device is still signed in', async ({
+  browser,
+  page,
+  context,
+}) => {
+  const h = await players(browser, page, 1)
   try {
-    await h.via(0,'account/sign-out')
-    await expect.poll(()=>page.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration())?.active&&!!await caches.match('/'))).toBe(true)
-    const previous=page.url()
-    await button(page,'Sign out anyway').click()
+    await h.via(0, 'account/sign-out')
+    await expect
+      .poll(() =>
+        page.evaluate(
+          async () =>
+            !!(await navigator.serviceWorker.getRegistration())?.active && !!(await caches.match('/')),
+        ),
+      )
+      .toBe(true)
+    const previous = page.url()
+    await button(page, 'Sign out anyway').click()
     await expect(page).toHaveURL(/#app$/)
     await context.setOffline(true)
     await page.goBack()
-    if(page.url()!==previous) await page.goto(previous)
+    if (page.url() !== previous) await page.goto(previous)
     await page.reload()
     await expect(page.locator('.offline-schedule')).toContainText('No signal, and nothing saved.')
-    await picture(page,'signed-out-offline')
+    await picture(page, 'signed-out-offline')
     await expect(page.getByText(/still signed in on the server/)).toHaveCount(0)
   } finally {
     await context.setOffline(false)

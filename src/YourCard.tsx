@@ -33,7 +33,7 @@ export function YourCard({ page }: { page?: string }) {
   const phrases = personalPhrases(p)
   // A name is its own draft. A profile refresh can update the photo or
   // the rest of the card while this person decides which name to keep.
-  const current = {name:p.name, courtName:p.courtName, alias:p.alias}
+  const current = { name: p.name, courtName: p.courtName, alias: p.alias }
   const [base, rebase] = useState(current)
   const dirty = names.name !== base.name || names.court !== (base.courtName ?? firstCourt(base.name))
   const changed = base.name !== p.name || base.courtName !== p.courtName || base.alias !== p.alias
@@ -57,10 +57,13 @@ export function YourCard({ page }: { page?: string }) {
       await run({
         op: 'action',
         action: {
-          type: 'profile', name: p.name, alias: p.alias ?? '', ...change,
+          type: 'profile',
+          name: p.name,
+          alias: p.alias ?? '',
+          ...change,
           // Older servers reject unrecognised fields. A competing update
           // between the last read and this write must preserve both drafts.
-          ...(board.profileCheck ? {before: warning || returnToCard ? current : base} : {}),
+          ...(board.profileCheck ? { before: warning || returnToCard ? current : base } : {}),
         } satisfies Your,
       })
       toast(tr('Profile saved'))
@@ -171,10 +174,26 @@ export function YourCard({ page }: { page?: string }) {
             </small>
           </div>
           <SettingsFoot>
-            {warning && <p role="status" className="setting-alert">{tr('Another device saved changes. Your edits are still here. Which version do you want?')}</p>}
-            <SaveChanges label={warning ? tr('Save mine') : tr('Save your card')} saving={posting && !photo} blocked={held} invalid={!names.valid ? tr('Check your name and court name.') : undefined} />
+            {warning && (
+              <p role="status" className="setting-alert">
+                {tr(
+                  'Another device saved changes. Your edits are still here. Which version do you want?',
+                )}
+              </p>
+            )}
+            <SaveChanges
+              label={warning ? tr('Save mine') : tr('Save your card')}
+              saving={posting && !photo}
+              blocked={held}
+              invalid={!names.valid ? tr('Check your name and court name.') : undefined}
+            />
             {warning || dirty ? (
-              <button type="button" className={warning ? 'btn soft' : 'plain'} onClick={keep} disabled={posting}>
+              <button
+                type="button"
+                className={warning ? 'btn soft' : 'plain'}
+                onClick={keep}
+                disabled={posting}
+              >
                 {warning ? tr('Keep theirs') : tr('Leave it as it was')}
               </button>
             ) : null}
@@ -186,7 +205,7 @@ export function YourCard({ page }: { page?: string }) {
           heading={p.photo && !p.chosePhoto ? tr('Is this you?') : tr('Your photo')}
           close={back}
           saveError={message}
-          clearError={()=>report('')}
+          clearError={() => report('')}
           apply={(value) => void save({ photo: value }, true)}
           busy={held}
         >

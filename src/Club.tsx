@@ -442,11 +442,15 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       reason={
         off
           ? [
-            [dayTitle(off.day), courtHours(off, true), off.venue, courtLabel(g, off)].filter(Boolean).join(' · ') + '.',
-            off.cancelledBy && tr('{0} called it off.',name(g,off.cancelledBy)),
-            !off.score && tr('The court itself stays booked with the club.'),
-            tr('It won’t count in anyone’s stats.'),
-          ].filter(Boolean).join(' ')
+              [dayTitle(off.day), courtHours(off, true), off.venue, courtLabel(g, off)]
+                .filter(Boolean)
+                .join(' · ') + '.',
+              off.cancelledBy && tr('{0} called it off.', name(g, off.cancelledBy)),
+              !off.score && tr('The court itself stays booked with the club.'),
+              tr('It won’t count in anyone’s stats.'),
+            ]
+              .filter(Boolean)
+              .join(' ')
           : tr('The page has moved, or it isn’t yours to see. The link can’t tell us which.')
       }
     >
@@ -593,10 +597,10 @@ export default function Club(props: ClubProps) {
   // the player is clear of a sensitive conversation or account decision.
   const privatePage =
     section === 'support' ||
-    (['account','settings','devices'].includes(section) &&
-      ['pass','host','help','sign-out','delete','recovery','device-add'].includes(panel)) ||
-    (section === 'squad' && ['safety','report','report-organiser'].includes(panel)) ||
-    (['admin','organiser'].includes(section) && ['reports','delete'].includes(panel)) ||
+    (['account', 'settings', 'devices'].includes(section) &&
+      ['pass', 'host', 'help', 'sign-out', 'delete', 'recovery', 'device-add'].includes(panel)) ||
+    (section === 'squad' && ['safety', 'report', 'report-organiser'].includes(panel)) ||
+    (['admin', 'organiser'].includes(section) && ['reports', 'delete'].includes(panel)) ||
     (section === 'chat' && detail === 'report')
   const voices = useVoices(g, me, preferences.sound, admin && section === 'style', props.loadAudio)
   const lastY = useRef(0)
@@ -804,7 +808,7 @@ export default function Club(props: ClubProps) {
       setMsg(undefined)
       if (reply.signedOut && !props.demo) {
         pruneDrafts(g.id)
-        forgetMessages(g.id,me)
+        forgetMessages(g.id, me)
       }
       const action = body.op === 'action' ? (body.action as Action) : undefined
       const cue = action && actionCue(action)
