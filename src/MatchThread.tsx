@@ -155,6 +155,17 @@ export function Thread({ m, review, inline = false }: { m: Game; review?: string
   const scope = threadKey(g.id, me, m.id)
   const [cached] = useState(() => readMessage(scope))
   const [text, set] = useState(cached.text)
+  // Remember only this writer’s edits. A receipt must not consume a new line
+  // beginning with the same words, or a draft written on another tab.
+  const posting = useRef<{ sent: string; latest: string; intact: boolean } | null>(null)
+  function edit(line: string) {
+    const pending = posting.current
+    if (pending) {
+      pending.intact &&= line.startsWith(pending.sent)
+      pending.latest = line
+    }
+    set(line)
+  }
   const [reply, setReply] = useState<string | undefined>(cached.reply)
   const [failed, failedSend] = useState(false)
   const [returns, returning] = useState(!!cached.text)
@@ -381,7 +392,7 @@ export function Thread({ m, review, inline = false }: { m: Game; review?: string
                       type="button"
                       key={s}
                       onClick={() => {
-                        set(s)
+                        edit(s)
                         composer.current?.focus()
                       }}
                     >
@@ -396,24 +407,36 @@ export function Thread({ m, review, inline = false }: { m: Game; review?: string
               onSubmit={async (e) => {
                 e.preventDefault()
                 if (
-                  !busy &&
-                  !offline &&
-                  text.trim() &&
-                  (!reply || list.some((p) => p.id === reply)) &&
-                  (await move({
+                  busy ||
+                  offline ||
+                  !text.trim() ||
+                  posting.current ||
+                  (reply && !list.some((p) => p.id === reply))
+                )
+                  return
+                const receipt = { sent: text, latest: text, intact: true }
+                posting.current = receipt
+                try {
+                  const delivered = await move({
                     type: 'post',
                     game: m.id,
                     text: text.trim(),
                     ...(reply ? { replyTo: reply } : {}),
-                  }))
-                ) {
-                  failedSend(false)
+                  })
+                  failedSend(!delivered)
+                  if (!delivered) return
                   returning(false)
                   showExcess(0)
-                  if (readMessage(scope).text === text) saveMessage(scope, '')
-                  set((v) => (v === text ? '' : v))
+                  if (receipt.intact) {
+                    const next = receipt.latest.slice(receipt.sent.length)
+                    const saved = readMessage(scope)
+                    if (saved.text === receipt.latest && saved.reply === reply) saveMessage(scope, next)
+                    set((v) => (v === receipt.latest ? next : v))
+                  }
                   setReply((v) => (v === reply ? undefined : v))
-                } else failedSend(true)
+                } finally {
+                  posting.current = null
+                }
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') setReply(undefined)
@@ -423,7 +446,7 @@ export function Thread({ m, review, inline = false }: { m: Game; review?: string
               <QuickCalls
                 room={300 - (text.trimEnd().length ? text.trimEnd().length + 1 : 0)}
                 choose={(s) => {
-                  set((v) => [v.trimEnd(), s].filter(Boolean).join(' '))
+                  edit([text.trimEnd(), s].filter(Boolean).join(' '))
                   composer.current?.focus()
                 }}
               />
@@ -454,7 +477,7 @@ export function Thread({ m, review, inline = false }: { m: Game; review?: string
                   returning(false)
                   showExcess(0)
                   failedSend(false)
-                  set(e.target.value.replace(/[\t\r\n]+/gu, ' '))
+                  edit(e.target.value.replace(/[\t\r\n]+/gu, ' '))
                 }}
               />
               <button
