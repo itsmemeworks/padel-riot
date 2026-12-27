@@ -46,6 +46,9 @@ test('the Cup image and clipboard both start with a minimal anonymous model', ()
     const named = seasonCard(g, c, desk, true, false, award)
     assert.match(named.text, /Exampl/)
     assert.doesNotMatch(named.text, /Example|https?:/)
-    assert.ok(named.rows.length <= 5)
+    if (award) {
+      assert.equal(named.rows.length, award.players.length)
+      for (const row of named.rows) assert.deepEqual(Object.keys(row), ['person'])
+    } else assert.ok(named.rows.length <= 5)
   }
 })

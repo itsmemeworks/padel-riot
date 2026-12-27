@@ -1,6 +1,12 @@
 import { demoSize, countDemo } from './demo-size'
 import { test, expect, type Page } from '@playwright/test'
-import { examples, makeDemo } from '../shared/demo'
+import { examples, makeDemo, simulateCup } from '../shared/demo'
+import { change } from '../shared/play'
+import { cupGames } from '../shared/rotation'
+import { localTime } from '../shared/model'
+import { parseScore } from '../shared/csv'
+import { cupHonours, cupStory } from '../shared/cup-race'
+import { picture } from './readability'
 const first = makeDemo().group.games.find((m) => m.id.startsWith('demo-') && m.score)!
 async function cardData(page: Page) {
   return page.evaluate(() => {
@@ -200,3 +206,91 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
     ).toBeLessThanOrEqual(0)
   }
 })
+
+for (const joint of [false, true])
+  test(
+    joint
+      ? 'a shared Cup award includes all sixteen recipients on the square and in the copy'
+      : 'each Cup award shows only its own people and figure in the picture and in the copy',
+    async ({ page }) => {
+      const now = Date.now()
+      const board = makeDemo(now, joint ? 16 : 8, 'Europe/London')
+      const g = board.group
+      change(g, board.me, { type: 'cup', format: 'mini', title: 'Harbour Cup' }, now)
+      simulateCup(g, now, true)
+      const c = g.cups[0]
+      // Everyone plays four matches. In the mixed season the top predictor
+      // draws every match, and has a different total in the playing table.
+      const games = cupGames(g, c).sort((a, b) => a.starts - b.starts)
+      const scores = ['4-6 6-3 6-2', '6-4 6-3', '6-4 6-1', '6-4 6-0']
+      for (const [i, m] of games.entries()) {
+        const team = Math.floor(i / 4) * 4
+        const slots = g.order.slice(team, team + 4)
+        if (!joint && (i === 2 || i === 3)) [slots[1], slots[2]] = [slots[2], slots[1]]
+        m.slots = slots
+        m.rested = m.waiting = g.order.filter((id) => !slots.includes(id))
+        m.score = parseScore(!joint && i < 4 ? scores[i] : '6-4 4-6')
+        m.review = { by: slots[0], at: now, acceptedAt: now, approved: slots.slice() }
+        m.predictions = {}
+        if (!joint && !i) {
+          m.predictions[g.order[4]] = { sets: [2, 1], winner: 0 }
+          m.predictions[g.order[1]] = { sets: [1, 2], winner: 1 }
+        }
+      }
+      const awards = cupStory(g, c, now)!.awards!
+      expect(awards.map((a) => a.kind)).toEqual(joint ? ['champion'] : cupHonours)
+      await capturePoster(page)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.setViewportSize(joint ? { width: 390, height: 844 } : { width: 1180, height: 900 })
+      await page.addInitScript(
+        (data) => localStorage.setItem('riot:demo-v1', data),
+        JSON.stringify({ board, day: localTime(now, g.settings.timeZone).day }),
+      )
+      await page.goto('/#demo/cups/' + c.id + '/awards')
+      const btn = (name: string) => page.getByRole('button', { name, exact: true })
+      for (const [i, award] of awards.entries()) {
+        if (!joint) await page.locator('.prize-list button').nth(i).click()
+        const focus = page.locator('.prize-focus')
+        const title = (await focus.locator('h1').textContent())!
+        const names = award.players.map((id) => g.players.find((p) => p.id === id)!.courtName!)
+        const value = await focus.locator('.prize-fact b').first().textContent()
+        const units = await focus.locator('.prize-fact b').last().textContent()
+        if (award.kind === 'margin' || award.kind === 'bottle')
+          expect.soft(units).not.toContain(value)
+        const metric = joint
+          ? '4 pts · Wins 0'
+          : (await page.locator('.prize-list button').nth(i).locator('small').innerText())
+              .split(' · ')
+              .slice(1)
+              .join(' · ')
+        await btn('Send this one').click()
+        const img = page.locator('.league-card img')
+        await expect(img).toHaveJSProperty('naturalWidth', 1080)
+        await expect(img).toHaveJSProperty('naturalHeight', 1080)
+        await expect.soft(page.locator('.poster-tools')).toContainText('Just the award.')
+        for (const personal of [true, false]) {
+          if (!personal) {
+            const original = await img.getAttribute('src')
+            await page.getByRole('switch', { name: 'Names and faces' }).click()
+            await expect(img).not.toHaveAttribute('src', original!)
+            await expect(img).toHaveJSProperty('naturalWidth', 1080)
+          }
+          const people = names.map((n, index) => (personal ? n : 'Player ' + (index + 1)))
+          const alt = await img.getAttribute('alt')
+          const { words } = await cardData(page)
+          await btn('Copy it as text').click()
+          const copied = await page.evaluate(() => Reflect.get(window, 'cardCopy'))
+          expect.soft(copied).toBe(alt)
+          for (const content of [words, alt, copied]) {
+            for (const piece of [title, metric, ...people])
+              expect.soft(content.toLowerCase()).toContain(piece.toLowerCase())
+            expect.soft(content).not.toMatch(/\d+ played|Harbour Cup|Thursday Club|https?:/i)
+            if (!personal) for (const name of names) expect.soft(content).not.toContain(name)
+          }
+          await picture(page, award.kind + (personal ? '-award' : '-anonymous'))
+        }
+        await btn('Close').first().click()
+        await expect(focus.locator('h1')).toHaveText(title)
+      }
+    },
+  )
