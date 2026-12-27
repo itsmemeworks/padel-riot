@@ -11,7 +11,8 @@ export async function releaseCheck(send: typeof fetch = fetch): Promise<Update> 
       {
         method: 'GET',
         headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Padel-Riot-release-check' },
-        redirect: 'error',
+        // Workers supports manual mode. Reject every redirect via response.ok.
+        redirect: 'manual',
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
         signal: abort.signal,

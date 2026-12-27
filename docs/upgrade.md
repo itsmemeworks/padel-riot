@@ -8,7 +8,7 @@ In a self-hosted squad, open **Squad → Organiser panel → Server updates**. T
 
 **Check for updates** asks your server to read the [public releases](https://github.com/itsmemeworks/padel-riot/releases). GitHub sees the host’s request. No player, squad, device or private link is included. It runs when you tap, and installs nothing. Beta installations can see beta releases. Stable installations ignore previews. If the check is unavailable, open the release list yourself.
 
-**0.4.0** uses client protocol **1**. Update the host before asking players to use newer features. If a later update changes the protocol, check the release notes for compatible clients first. Keep the current build and database together until you have verified the new pair.
+**0.4.1** uses client protocol **1**. Update the host before asking players to use newer features. If a later update changes the protocol, check the release notes for compatible clients first. Keep the current build and database together until you have verified the new pair.
 
 ## Before anyone updates
 
@@ -26,7 +26,9 @@ In a self-hosted squad, open **Squad → Organiser panel → Server updates**. T
 | Custom Worker               | Follow the [private Worker steps](worker.md) with your original private configuration. Apply the numbered migrations to the existing binding before deploying the new build.                                                                    |
 | Node and SQLite             | Follow the [host guide](self-hosting.md). Run `npm ci` and `npm run check` in a fresh checkout. Stop the old service and run `npm start` with the original environment and data directory. Startup applies the migrations.                      |
 
-### Upgrading to 0.4.0
+### Upgrading to 0.4.1
+
+If you run 0.4.0 on Cloudflare, [open the release directly](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.4.1). The old **Check for updates** button may report that it cannot reach GitHub. Back up first and deploy to your existing project and address. Keep your D1 binding, secrets and setup unchanged. There is no new migration from 0.4.0. For rollback, redeploy [0.4.0](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.4.0) with the same storage.
 
 Coming from [0.2.0-beta.6](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.2.0-beta.6) or an earlier beta? Follow the storage steps below before opening the new version. If you already run 0.3.0 from source and have migration 0007, no additional schema change is needed. Use your current installation address and reload once the update banner appears. You can keep your existing player and device links.
 
