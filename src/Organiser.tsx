@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { CheckCircle, Circle, Crown, FlaskConical, Flag, Palette, UserPlus, Trophy } from 'lucide-react'
 import { tr } from './language'
 import { useClub } from './context'
@@ -150,11 +151,12 @@ export function Organiser() {
   const [, requested, id, item] = path.split('/')
   const wide = useTwinSettings()
   const page = requested || undefined
+  const [ranSquad] = useState(admin)
   if (!admin) {
     if (page === 'handover' && !demo)
       return (
         <div className="safety-centre">
-          <Handover />
+          <Handover accepted={ranSquad || id === g.owner} />
         </div>
       )
     return (

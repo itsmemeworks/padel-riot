@@ -5646,5 +5646,7 @@
   "Pause {0}’s posting?": "¿Pausar las publicaciones de {0}?",
   "Delete my profile?": "¿Eliminar mi perfil?",
   "This removes {0} from {1} on every device. It can’t be undone.": "Esto elimina a {0} de {1} en todos los dispositivos. No se puede deshacer.",
-  "Player photos {0} · Starter photos {1} · On requests {2}.": "Fotos de jugadores {0} · Fotos iniciales {1} · En solicitudes {2}."
+  "Player photos {0} · Starter photos {1} · On requests {2}.": "Fotos de jugadores {0} · Fotos iniciales {1} · En solicitudes {2}.",
+  "{0} runs it now.": "Ahora lo organiza {0}.",
+  "You have until {0} to accept. Nothing changes until then.": "Tienes hasta {0} para aceptar. Hasta entonces no cambia nada."
 }

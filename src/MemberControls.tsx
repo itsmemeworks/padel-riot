@@ -192,7 +192,7 @@ export function Reconnect({ id }: { id: string }) {
   )
 }
 
-export function Handover({ id }: { id?: string }) {
+export function Handover({ id, accepted = false }: { id?: string; accepted?: boolean }) {
   const { g, now, me, busy, go, status, send, admin, board, offerUndo } = useClub()
   const current = board.handover && board.handover.until > now ? board.handover : undefined
   const options = active(g).filter((p) => p.id !== me)
@@ -200,7 +200,8 @@ export function Handover({ id }: { id?: string }) {
   const selected = admin ? candidate : player(g, g.owner)
   const [confirm, ask] = useState(false)
   const locked = busy || status === 'offline'
-  if (!admin && current?.to !== me) return <Gone title={tr('That offer’s gone.')} />
+  if (!admin && current?.to !== me)
+    return <Gone title={accepted ? tr('{0} runs it now.',name(g,g.owner)) : tr('That offer’s gone.')} />
   if (!selected)
     return (
       <section className="setting-series">
@@ -244,8 +245,9 @@ export function Handover({ id }: { id?: string }) {
               : tr('Make {0} the organiser', selected.name)
         }
       >
-        {current
-          ? phrase(
+        {current && !admin
+          ? tr('You have until {0} to accept. Nothing changes until then.',when(current.until))
+          : current ? phrase(
               '{0} has until {1} to accept. Nothing changes until then.',
               <PlayerLink id={next} />,
               when(current.until),
