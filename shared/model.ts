@@ -102,7 +102,7 @@ export type RecordOfDraw = {
 }
 // A paged board can identify the reveal without sending the participants,
 // proofs or history of an unopened draw. Only full records support replay.
-export type DrawPreview = Pick<RecordOfDraw, 'id' | 'group' | 'game' | 'kind' | 'at'> & {
+export type DrawPreview = Pick<RecordOfDraw, 'id' | 'group' | 'game' | 'kind' | 'at' | 'actor'> & {
   companion?: { id: ID }
 }
 // Quotes reference another entry in this same bounded thread. Never retain a
@@ -298,6 +298,22 @@ export const name = (g: Group, id: ID) => {
 export const names = (g: Group, list: ID[], separator = ' & ') =>
   list.map((p) => name(g, p)).join(separator)
 export const hasFour = (m: Pick<Game, 'slots'>) => m.slots.length === 4 && m.slots.every(Boolean)
+// A later manual pairing or substitution supersedes the original selection.
+// Watch receipts are scoped to a player on their own device.
+export function drawPreview(m: Game, last = m.records.at(-1)): DrawPreview | null {
+  if (
+    !last ||
+    !hasFour(m) ||
+    !m.slots.every((id, i) => id === last.four[i]) ||
+    (m.paired
+      ? !['shuffle', 'closer', 'mix'].includes(last.kind)
+      : !last.queue.length || !['rotation', 'lottery'].includes(last.kind))
+  )
+    return null
+  const { id, group, game, kind, at, actor, companion } = last
+  return { id, group, game, kind, at, actor, ...(companion ? { companion: { id: companion.id } } : {}) }
+}
+
 export const available = (g: Group, m: Game) => ids(g).filter((id) => m.answers[id] === true)
 export const responded = (g: Group, m: Game) =>
   ids(g).filter((id) => typeof m.answers[id] === 'boolean').length
