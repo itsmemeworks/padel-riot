@@ -3,7 +3,9 @@ import { parseScore } from '../shared/csv'
 import { players, fits } from './match-players'
 import { contrast, picture } from './readability'
 
-const wrong = /\b(?:1|one)\s+(?:wins|comebacks|matches|calls|draws|sets|games|hours|results|meetings)\b/i
+// Keep each sentence or accessible name separate. “2–1” above a new
+// heading “Games” describes two measurements, not a count of one game.
+const wrong = /\b(?:1|one)[^\S\r\n]+(?:wins|comebacks|matches|calls|draws|sets|games|hours|results|meetings)\b/i
 async function wording(page: Page) {
   const copy = await page.evaluate(() =>
     [
