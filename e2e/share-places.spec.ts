@@ -38,7 +38,7 @@ async function check(page: Page, image: Locator, expected: string[], slug: strin
   }))
   await picture(page, slug)
   expect.soft(ranks, 'painted places').toEqual(expected)
-  const places = Array.from(alt.matchAll(/^#?(\d+|–)(?:\.| )/gm), (match) => match[1])
+  const places = Array.from(alt.matchAll(/^(?:#(\d+)|(\d+)\.|(–)\.?) /gm), (m) => m[1] ?? m[2] ?? m[3])
   expect.soft(places, alt).toEqual(expected)
 }
 
@@ -91,6 +91,9 @@ for (const wrong of [false, true]) {
         const places = ['1', '1', wrong ? '1' : '3', '–']
         await expect(table).toHaveCount(places.length)
         expect.soft(await table.allTextContents()).toEqual(places)
+        await expect(page.locator('.season-single h1').first()).toHaveText(
+          wrong ? 'No points yet.' : '2 share the lead.',
+        )
         await picture(page, 'prediction-places')
         const share = page.getByRole('button', { name: 'Share card', exact: true })
         await share.click()
@@ -99,6 +102,9 @@ for (const wrong of [false, true]) {
         await page.getByRole('switch', { name: 'Names and avatars' }).click()
         await expect(poster).toHaveAttribute('alt', /Player 1/)
         await check(page, poster, places, 'prediction-anonymous')
+        await night.visit('stats/guess')
+        await page.getByRole('button', { name: 'Share', exact: true }).click()
+        await check(page, page.locator('.q-print img'), places.slice(0, 3), 'league-predictions')
       } finally {
         await night.close()
       }

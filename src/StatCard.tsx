@@ -17,12 +17,13 @@ type Card = {
   subject: string
   figure: string
   detail: string
-  scores?: string[]
-  places?: number[]
   action?: string
   duel?: boolean
   text?: string
-}
+} & (
+  | { scores: string[]; places: (number | undefined)[] }
+  | { scores?: never; places?: never }
+)
 
 // Render a 4:5 card locally, only after opening the preview. Player identity
 // comes exclusively from the selected faces, never from the chart or page.
@@ -37,7 +38,7 @@ async function render(
   accent?: string,
   night = false,
   line = '',
-  places?: number[],
+  places?: (number | undefined)[],
 ) {
   const draw = await portraits(faces)
   const c = document.createElement('canvas')
@@ -77,7 +78,7 @@ async function render(
     faces.forEach((p, i) => {
       const y = first + (i % lines) * row,
         left = split ? 54 + 496 * Math.floor(i / lines) : 66
-      const place = places?.[i] ?? i + 1
+      const place = places?.[i]
       const leading = scores && place === 1
       const color = leading ? ink : paint.white
       const photo = left + (scores ? (split ? 88 : 165) : split ? 56 : 82)
@@ -94,7 +95,7 @@ async function render(
       if (scores)
         fit(
           pen,
-          String(place),
+          place ? String(place) : '–',
           left + (split ? 30 : 57),
           y,
           split ? 32 : 49,
@@ -222,9 +223,11 @@ export function StatCard(props: Card) {
   )
   if (!ids.length) return null
   const title = [subject, scope].filter(Boolean).join(' · ')
-  const group = faces.map(
-    (p, i) => (places ? '#' + places[i] + ' ' : '') + p.name + (scores ? ' · ' + scores[i] : ''),
-  )
+  const group = faces.map((p, i) => {
+    const place = places?.[i]
+    const prefix = place ? '#' + place + ' ' : scores ? '– ' : ''
+    return prefix + p.name + (scores ? ' · ' + scores[i] : '')
+  })
   const text = [
     title,
     duel

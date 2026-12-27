@@ -36,7 +36,7 @@ import {
   responded,
 } from './display.js'
 import { rotation, needsLineup } from '../shared/rotation.js'
-import { type Stats, cupPlace } from '../shared/stats.js'
+import { type Stats, cupPlace, leaguePlaces } from '../shared/stats.js'
 import { useClub } from './context'
 import { Avatar, Ball, Stack, FormDots, Meter, Tabs } from './ui.js'
 
@@ -236,6 +236,7 @@ export function Table({
   const { me, g, go } = useClub()
   const [column, show] = useState('results')
   const margins = points && column === 'diff'
+  const places = !points ? leaguePlaces(g.players, rows) : undefined
   const delta = (n: number) => (n > 0 ? '+' + n : String(n))
   return (
     <div
@@ -289,14 +290,14 @@ export function Table({
           className={'rank-row touch ' + (s.id === me ? 'mine' : '')}
           onClick={() => (click ? click(s.id) : go('player/' + s.id))}
         >
-          <span>{points ? (rows.some((p) => p.total) ? cupPlace(rows, i) : '–') : i + 1}</span>
+          <span>{points ? (s.total ? cupPlace(rows, i) : '–') : (places?.get(s.id) ?? '–')}</span>
           <span className="person">
             <Avatar p={player(g, s.id)} size={32} decorative />
             <b>
               {name(g, s.id)}
               <AdminMark id={s.id} />
             </b>
-            {(points ? cupPlace(rows, i) === 1 && !!s.total : i === 0 && !!s.wins) && (
+            {(points ? cupPlace(rows, i) === 1 && !!s.total : places?.get(s.id) === 1) && (
               <Trophy size={15} />
             )}
           </span>

@@ -110,11 +110,10 @@ export function printable(
     ...numbers,
     saying,
     ...group.map((x) => x.name),
-    ...entries.map((r) =>
-      [r.place && '#' + r.place, r.person.name, r.partner?.name, r.value, r.detail]
-        .filter(Boolean)
-        .join(' · '),
-    ),
+    ...entries.map((r) => {
+      const position = r.place ? '#' + r.place : a.kind === 'table' ? '–' : ''
+      return [position, r.person.name, r.partner?.name, r.value, r.detail].filter(Boolean).join(' · ')
+    }),
     caption,
     stamp,
   ]
@@ -203,8 +202,7 @@ async function paintAnswer(d: Picture, skin: Skin, source: HTMLElement | null) {
     d.entries.forEach((row, j) => {
       const y = top + (j + 0.5) * step,
         colour = avatarTint(row.person.colour)
-      if (d.kind === 'table') {
-        const w = Math.min(248, Math.max(134, (248 * (row.ratio ?? 0)) / 0.78))
+      if (d.kind === 'table' || row.place) {
         fit(
           p,
           row.place ? String(row.place) : '–',
@@ -216,6 +214,9 @@ async function paintAnswer(d: Picture, skin: Skin, source: HTMLElement | null) {
           'center',
           true,
         )
+      }
+      if (d.kind === 'table') {
+        const w = Math.min(248, Math.max(134, (248 * (row.ratio ?? 0)) / 0.78))
         section(p, 40, y - radius, w, 2 * radius, radius, colour)
         fit(p, row.person.name, 49, y, w - radius * 2 - 11, Math.min(step * 0.48, 17), token('night'))
         p.save()
@@ -224,7 +225,7 @@ async function paintAnswer(d: Picture, skin: Skin, source: HTMLElement | null) {
         images[i++](p, 0, 0, radius * 2.5, ink)
         p.restore()
       } else {
-        let x = 20 + radius
+        let x = (row.place ? 40 : 20) + radius
         const persons = row.partner ? [row.person, row.partner] : [row.person]
         for (const _ of persons) {
           p.save()
