@@ -1,6 +1,6 @@
 import { assignCourts, courtName, courtFeedback, usedCourts, occupied } from '../shared/court-name.js'
 import { sameName } from '../shared/identity.js'
-import { assignColours } from '../shared/avatars.js'
+import { assignColours, nextColour } from '../shared/avatars.js'
 import { z } from 'zod'
 import type { PushSubscription } from '@block65/webcrypto-web-push'
 import { version, protocol } from '../shared/release.js'
@@ -466,6 +466,7 @@ function snapshot(
     return {
       waiting: {
         name: request.name,
+        colour: nextColour(s.group.players),
         courtName: request.courtName,
         until: request.until,
         code: request.code,
