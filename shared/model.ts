@@ -236,6 +236,8 @@ export type Group = {
 }
 export type RequestInfo = {
   id: ID
+  /** Initial for the front of the queue. Re-evaluate on every refresh. */
+  colour?: number
   noticeId?: ID
   name: string
   courtName?: string

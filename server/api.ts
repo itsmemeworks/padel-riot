@@ -512,8 +512,10 @@ function snapshot(
     pending: owner
       ? s.requests
           .filter((r) => r.until > now)
-          .map(({ id, name, courtName, code, until, noticeId, photo }) => ({
+          .map(({ id, name, courtName, code, until, noticeId, photo }, index) => ({
             id,
+            // Only the first request can preview the next slot. Admission order is up to the organiser.
+            colour: index === 0 ? nextColour(s.group.players) : undefined,
             name,
             courtName,
             code,
@@ -1999,16 +2001,15 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
             ?.starts
       const nextDay =
         next === undefined ? undefined : new Date(localTime(next, g.settings.timeZone).day).getUTCDay()
+      const full = !rt.publicBeta && g.settings.capacity > 0 && roster.length >= g.settings.capacity
       return json({
         invitation: {
           squad: g.name,
           palette: courtPalette(state),
           organiser: name(g, g.owner),
           players: roster.length,
-          full:
-            !rt.publicBeta && g.settings.capacity > 0 && roster.length >= g.settings.capacity
-              ? true
-              : undefined,
+          full: full || undefined,
+          colour: full ? undefined : nextColour(g.players),
           nextDay,
           photos: photos.length ? photos : undefined,
         },
