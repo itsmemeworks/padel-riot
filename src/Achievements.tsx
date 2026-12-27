@@ -88,7 +88,7 @@ function MedalDetail({
           <b>
             {mine
               ? tr('Yours since {0}', pretty(t.day!))
-              : phrase('{0}’s since {1}', <PlayerLink id={who} />, pretty(t.day!))}
+              : phrase('{0}’s since {1}', <PlayerLink inSentence id={who} />, pretty(t.day!))}
           </b>
           <small>{tr(t.family)}</small>
         </div>

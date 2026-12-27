@@ -110,13 +110,15 @@ export function MatchExcuse({ m, chip = false }: { m: Game; chip?: boolean }) {
         >
           {post ? (
             <>
-              <h3 role="status">{phrase('{0}’s already used it.', <PlayerLink id={post.by} />)}</h3>
+              <h3 role="status">
+                {phrase('{0}’s already used it.', <PlayerLink inSentence id={post.by} />)}
+              </h3>
               <p>{tr('One excuse a match. You can still blame the racket in the chat.')}</p>
             </>
           ) : (
             <>
               <div className="excuse-sign">
-                <b>{phrase('{0}’s excuse of the night', <PlayerLink id={me} size={34} />)}</b>
+                <b>{phrase('{0}’s excuse of the night', <PlayerLink inSentence id={me} size={34} />)}</b>
                 <textarea
                   aria-label={tr('Your excuse')}
                   value={line}

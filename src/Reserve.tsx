@@ -332,7 +332,7 @@ export function ReserveDesk({ m }: { m: Game }) {
                               'Join standby for a timed offer. The clock pauses from 22:00 to 08:00 in squad time.',
                             )
                         : current
-                          ? phrase('{0}’s turn', <PlayerLink id={current} />)
+                          ? phrase('{0}’s turn', <PlayerLink inSentence id={current} />)
                           : watch?.shared
                             ? tr('No takers yet. First to accept gets the place.')
                             : null

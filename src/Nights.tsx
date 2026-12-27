@@ -442,7 +442,9 @@ function Brief({ m }: { m: Game }) {
             </div>
           )}
           {bench && (
-            <div className="night-row">{phrase('{0}’s due a rest.', <PlayerLink id={bench.id} />)}</div>
+            <div className="night-row">
+              {phrase('{0}’s due a rest.', <PlayerLink inSentence id={bench.id} />)}
+            </div>
           )}
           <RotationLink m={m} />
         </>

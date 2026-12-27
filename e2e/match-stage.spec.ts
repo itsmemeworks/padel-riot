@@ -173,6 +173,9 @@ it('the busiest player sees their run and rest before five choose a four', async
         .filter({ hasText: /played four in a row, so .+’s due a rest\./ })
       await expect(hint).toBeVisible()
       await expect(hint.getByText(players[0].courtName!, { exact: true })).toHaveCount(2)
+      // Keep both player links, without putting an organiser shield inside “Name’s”.
+      await expect(hint.locator('button.person-link')).toHaveCount(2)
+      await expect(hint.locator('.admin-mark')).toHaveCount(0)
     }
     await reply(0, false)
     await open(1)

@@ -28,6 +28,7 @@ export function PlayerLink({
   className = '',
   showForm = false,
   onOpen,
+  inSentence = false,
   separator = '',
 }: {
   id: ID
@@ -40,6 +41,8 @@ export function PlayerLink({
   className?: string
   showForm?: boolean
   onOpen?: () => void
+  /** Keep prose continuous when a language joins the name to the next word. */
+  inSentence?: boolean
   separator?: string
 }) {
   const session = useContext(Session)
@@ -92,13 +95,13 @@ export function PlayerLink({
           <small>{caption}</small>
           <b>
             {children ?? text}
-            <AdminMark id={id} />
+            {!inSentence && <AdminMark id={id} />}
           </b>
         </span>
       ) : (
         <>
           {children ?? (!faceOnly && <span className="player-label">{text}</span>)}
-          {!faceOnly && <AdminMark id={id} />}
+          {!faceOnly && !inSentence && <AdminMark id={id} />}
         </>
       )}
       {separator && (

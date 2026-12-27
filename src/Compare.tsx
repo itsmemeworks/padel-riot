@@ -104,7 +104,9 @@ export function Compare({
                   </div>
                 </div>
                 <div className="side-by">
-                  <b>{friends ? tr('Pair form') : phrase('{0}’s form', <PlayerLink id={a} />)}</b>
+                  <b>
+                    {friends ? tr('Pair form') : phrase('{0}’s form', <PlayerLink inSentence id={a} />)}
+                  </b>
                   <FormDots values={r.form} />
                 </div>
                 <div className="side-by duo-streak">

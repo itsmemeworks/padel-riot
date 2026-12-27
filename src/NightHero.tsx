@@ -176,12 +176,12 @@ export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
       bench.byRun ? (
         phrase(
           '{0}’s played {1} in a row, so {2}’s due a rest.',
-          <PlayerLink id={bench.id} />,
+          <PlayerLink inSentence id={bench.id} />,
           word(bench.run).toLowerCase(),
-          <PlayerLink id={bench.id} />,
+          <PlayerLink inSentence id={bench.id} />,
         )
       ) : (
-        phrase('{0}’s due a rest.', <PlayerLink id={bench.id} />)
+        phrase('{0}’s due a rest.', <PlayerLink inSentence id={bench.id} />)
       )
     ) : !home && part && !m.score && m.starts > now ? (
       tr('Calls close at {0} on {1}.', startLabel(m), pretty(m.day))

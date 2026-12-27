@@ -333,7 +333,7 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
         <p className="night-lead">
           {phrase(
             'The line shows how far you’d get by winning the rest. Stop short of {0}’s {1} and you’re out.',
-            <PlayerLink id={desk.rows[0].id} />,
+            <PlayerLink inSentence id={desk.rows[0].id} />,
             desk.rows[0].points,
           )}
         </p>
