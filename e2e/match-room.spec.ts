@@ -130,6 +130,11 @@ it('a split court keeps one review action with a local deadline, then credits th
       }
       await page.goto('about:blank')
       await n.visit(stage, viewer)
+      if (phase === 'final') {
+        const badge = page.locator('dialog.medal-moment')
+        await badge.getByRole('button', { name: 'Close', exact: true }).click()
+        await expect(badge).toHaveCount(0)
+      }
       for (const [width, height] of widths) {
         await page.setViewportSize({ width, height })
         await expect(hero).toBeVisible()
