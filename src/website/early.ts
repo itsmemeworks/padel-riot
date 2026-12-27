@@ -51,6 +51,30 @@ function handle(event: Event) {
   history.replaceState({ ...history.state, riotLabel: label, riotLabelTime: Date.now() }, '')
   void draft.link.then((href) => location.assign(href))
 }
+// A pointer can still be down on the static button when the interactive
+// page is ready. Let the original target receive its click before replacing it.
+document.addEventListener(
+  'pointerdown',
+  (event) => {
+    const start =
+      event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('.rw-name a') : null
+    if (!start || start.hasAttribute('data-pressed')) return
+    start.setAttribute('data-pressed', '')
+    const finish = () => {
+      window.removeEventListener('pointerup', finish, true)
+      window.removeEventListener('pointercancel', finish, true)
+      window.removeEventListener('blur', finish)
+      setTimeout(() => {
+        start.removeAttribute('data-pressed')
+        start.dispatchEvent(new Event('riot:released'))
+      }, 0)
+    }
+    window.addEventListener('pointerup', finish, true)
+    window.addEventListener('pointercancel', finish, true)
+    window.addEventListener('blur', finish)
+  },
+  options,
+)
 // Match the interactive button. On mobile, losing focus can move the
 // button away from the finger before the click is dispatched.
 document.addEventListener(

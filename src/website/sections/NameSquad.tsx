@@ -17,6 +17,15 @@ const lineUp = (rim = CHALK): Places =>
 /** Kept for as long as the tab is open, so a look at the other way doesn't lose it. */
 let kept = ''
 let asked = false
+// The static form disappears before useRoute opens this section. Carry its
+// prepared fragment into the first render for copy, long press and new tabs.
+let prepared = { name: '', fragment: '' }
+export function keepOffer(name: string, hash: string) {
+  if (name && /^#create\?squad=[a-zA-Z0-9_-]{342}$/.test(hash)) {
+    prepared = { name, fragment: hash.slice('#create'.length) }
+  }
+}
+
 /** Someone pressed Start free. True when the field was right there to go to. */
 export function askForName() {
   asked = director.at() !== 'hosting'
@@ -41,7 +50,10 @@ export function NameSquad({ live }: { live: boolean }) {
   const start = useRef<HTMLAnchorElement>(null)
   const name = squad.trim()
   const base = hostedLink(cloudSite, 'create')
-  const [ready, setReady] = useState({ name: '', fragment: '' })
+  const [ready, setReady] = useState(prepared)
+  useEffect(() => {
+    prepared = { name: '', fragment: '' }
+  }, [])
   const pending = useRef<{ name: string; result: Promise<string> } | undefined>(undefined)
   function prepare(value: string) {
     if (pending.current?.name !== value) {
