@@ -5632,5 +5632,10 @@
   "Check the spreadsheet.": "Verifica a folha de cálculo.",
   "Add the missing “{0}” column.": "Adiciona a coluna «{0}» em falta.",
   "Your year in numbers. One of them’s flattering.": "O teu ano em números. Um deles favorece-te.",
-  "Create a private link and save it somewhere safe. Any earlier link stops working. You stay signed in here.": "Cria uma ligação privada e guarda-a num local seguro. As ligações anteriores deixam de funcionar. A tua sessão continua aberta aqui."
+  "Create a private link and save it somewhere safe. Any earlier link stops working. You stay signed in here.": "Cria uma ligação privada e guarda-a num local seguro. As ligações anteriores deixam de funcionar. A tua sessão continua aberta aqui.",
+  "This invite’s finished.": "Este convite já não é válido.",
+  "Invites last 48 hours, or until the organiser replaces them. Ask whoever sent it for a new one.": "Os convites duram 48 horas ou até o organizador os substituir. Pede um novo a quem te enviou este.",
+  "This link looks incomplete.": "Esta ligação parece incompleta.",
+  "Ask whoever sent it to copy the whole invite.": "Pede a quem o enviou que copie o convite completo.",
+  "My Padel Riot invite no longer works. Can you send me a fresh one?": "O meu convite para o Padel Riot já não funciona. Podes enviar-me outro?"
 }

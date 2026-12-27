@@ -1,5 +1,5 @@
 import { lazy, useEffect, useRef, useState, type FormEvent } from 'react'
-import { JoinForm } from './Door'
+import { ClosedInvite, JoinForm } from './Door'
 import { useNames } from './Names'
 import { invitationProof, parseSecret, type InvitePreview } from '../shared/protocol'
 import { HandOffInvite } from './InstallView'
@@ -10,7 +10,7 @@ import { replaceRoute } from './navigation'
 import { stepView } from './Plan'
 
 import { ThemeSwitch, useTheme } from './Theme'
-import { Brand, Share } from './ui'
+import { Brand } from './ui'
 import './joining.css'
 
 const AlreadyPlayed = lazy(async () => ({ default: (await import('./CheckedCourts')).AlreadyPlayed }))
@@ -117,6 +117,7 @@ export function Invitation({ route, recovering }: { route: string; recovering: b
     }
   }
   if (recovering) return <AlreadyPlayed back={() => history.back()} />
+  if (error === invalid) return <ClosedInvite incomplete={!group || !token} />
   if (preview)
     return (
       <JoinForm
@@ -141,47 +142,17 @@ export function Invitation({ route, recovering }: { route: string; recovering: b
       <div className="join-panel join-check">
         {error ? (
           <>
-            {error === invalid ? (
-              <>
-                <h1
-                  tabIndex={-1}
-                  ref={(n) => {
-                    if (n && document.activeElement === document.body) n.focus()
-                  }}
-                  className="night-title"
-                >
-                  {tr('This invite’s run out.')}
-                </h1>
-                <p>
-                  {tr(
-                    'Invites last 48 hours. Ask whoever sent it for a new one. It takes them a second.',
-                  )}
-                </p>
-                <Share
-                  label={tr('Ask for a new link')}
-                  text={tr('My Padel Riot invite’s run out. Can you send me a fresh one?')}
-                />
-                <a href="#demo" className="btn soft">
-                  {tr('Have a look round first')}
-                </a>
-              </>
-            ) : (
-              <>
-                <h1>{tr('Join the squad')}</h1>
-                <JoinError message={error} />
-              </>
-            )}
-            {error !== invalid && (
-              <button
-                className="btn primary"
-                onClick={() => {
-                  report('')
-                  retry((i) => i + 1)
-                }}
-              >
-                {tr('Try again')}
-              </button>
-            )}
+            <h1>{tr('Join the squad')}</h1>
+            <JoinError message={error} />
+            <button
+              className="btn primary"
+              onClick={() => {
+                report('')
+                retry((i) => i + 1)
+              }}
+            >
+              {tr('Try again')}
+            </button>
             <a href="#app" className="btn soft">
               {tr('Back to clubhouses')}
             </a>

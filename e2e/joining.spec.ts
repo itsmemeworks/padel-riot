@@ -204,10 +204,15 @@ test('a replaced invitation gives the next step in view without squad details', 
     const { group, link } = await invite(host)
     await send(host, { op: 'issue', kind: 'invite', group })
     await page.goto(link)
-    await notice(page, /This invite’s run out/)
-    await expect(page.getByRole('heading', { name: 'This invite’s run out.' })).toBeFocused()
+    await expect(page.getByRole('heading').first()).toBeVisible()
+    await picture(page,'replaced-invite')
+    await notice(page, /This invite’s finished/)
+    await expect(page.locator('.door-story')).toContainText('until the organiser replaces them')
+    await expect(page.getByRole('heading', { name: 'This invite’s finished.' })).toBeFocused()
     await expect(page.getByRole('button', { name: 'Ask for a new link' })).toBeInViewport({ ratio: 1 })
     await expect(page.locator('body')).not.toContainText(/Jules|Tuesday Smashers|Secret court/)
+    await page.getByRole('link',{name:'I’ve got another link'}).click()
+    await expect(page.getByRole('heading',{name:'Got a link?'})).toBeVisible()
     await expect(page.locator('input[autocomplete=name]')).toHaveCount(0)
   } finally {
     await host.close()
@@ -904,4 +909,43 @@ it('The waiting page stays visible until the coin lands and spreads its colour',
     expect.soft(observed.duration).toBeCloseTo(.65,2)
     expect.soft(observed.error).toBeLessThan(2)
   }finally{await host.close()}
+})
+
+it('A broken invitation names an incomplete link and offers a fresh paste', async ({page})=>{
+  await sandboxClipboard(page)
+  await page.addInitScript(()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true}))
+  await page.goto('/#join/part')
+  await expect(page.getByRole('heading').first()).toBeVisible()
+  await picture(page,'broken-invite')
+  await expect(page.getByRole('heading',{name:'This link looks incomplete.'})).toBeFocused()
+  await expect(page.locator('body')).not.toContainText(/48 hours|run out/)
+  await page.getByRole('button',{name:'Ask for a new link'}).click()
+  expect(await clipboard(page)).toBe('My Padel Riot invite no longer works. Can you send me a fresh one?')
+  await page.getByRole('link',{name:'I’ve got another link'}).click()
+  await expect(page.getByRole('heading',{name:'Got a link?'})).toBeVisible()
+})
+
+it('A past invitation offers another link without naming the squad', async ({page})=>{
+  const {make}=await import('../test/host')
+  const host = make()
+  try {
+    const {group, token}=await host.squad(2)
+    const friend=host.client()
+    host.advance(49*3600000)
+    await page.route('**/api/riot**',async route=>{
+      const req=route.request()
+      await route.fulfill({json:await friend.hit(req.method()==='POST'?req.postDataJSON():undefined,new URL(req.url()).search)})
+    })
+    await page.goto('/#join/'+group+'/'+token)
+    await expect(page.getByRole('heading').first()).toBeVisible()
+    await picture(page,'past-invite')
+    await expect(page.getByRole('heading',{name:'This invite’s finished.'})).toBeFocused()
+    await expect(page.locator('.door-story')).toContainText('48 hours')
+    await expect(page.locator('input[autocomplete=name]')).toHaveCount(0)
+    await page.getByRole('link',{name:'Go to the front page'}).click()
+    await expect(page).toHaveURL(/#top$/)
+  } finally {
+    await page.unrouteAll({behavior:'wait'})
+    host.db.close()
+  }
 })

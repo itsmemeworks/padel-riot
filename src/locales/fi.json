@@ -5632,5 +5632,10 @@
   "Check the spreadsheet.": "Tarkista laskentataulukko.",
   "Add the missing “{0}” column.": "Lisää puuttuva sarake ”{0}”.",
   "Your year in numbers. One of them’s flattering.": "Vuotesi lukuina. Yksi niistä mairittelee sinua.",
-  "Create a private link and save it somewhere safe. Any earlier link stops working. You stay signed in here.": "Luo yksityinen linkki ja säilytä se turvallisessa paikassa. Aiemmat linkit lakkaavat toimimasta. Pysyt täällä kirjautuneena."
+  "Create a private link and save it somewhere safe. Any earlier link stops working. You stay signed in here.": "Luo yksityinen linkki ja säilytä se turvallisessa paikassa. Aiemmat linkit lakkaavat toimimasta. Pysyt täällä kirjautuneena.",
+  "This invite’s finished.": "Kutsu ei ole enää voimassa.",
+  "Invites last 48 hours, or until the organiser replaces them. Ask whoever sent it for a new one.": "Kutsu on voimassa 48 tuntia tai kunnes järjestäjä korvaa sen uudella. Pyydä lähettäjältä uusi kutsu.",
+  "This link looks incomplete.": "Linkistä näyttää puuttuvan osa.",
+  "Ask whoever sent it to copy the whole invite.": "Pyydä lähettäjää kopioimaan koko kutsu.",
+  "My Padel Riot invite no longer works. Can you send me a fresh one?": "Padel Riot -kutsuni ei enää toimi. Voitko lähettää uuden?"
 }

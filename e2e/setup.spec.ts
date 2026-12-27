@@ -474,7 +474,7 @@ test('a join fragment survives reload without being stored or sent to the server
     requestAnimationFrame(observe)
   })
   await page.goto(path)
-  await expect(page.getByRole('heading', { name: 'This invite’s run out.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'This invite’s finished.' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-private-entry', 'visible')
   await expect(page.locator('html')).not.toHaveAttribute('data-marketing', 'shown')
   expect(leaked).toBe(false)

@@ -5632,5 +5632,10 @@
   "Check the spreadsheet.": "Kontrollera kalkylbladet.",
   "Add the missing “{0}” column.": "Lägg till kolumnen ”{0}” som saknas.",
   "Your year in numbers. One of them’s flattering.": "Ditt år i siffror. En av dem är smickrande.",
-  "Create a private link and save it somewhere safe. Any earlier link stops working. You stay signed in here.": "Skapa en privat länk och spara den på ett säkert ställe. Tidigare länkar slutar fungera. Du är fortfarande inloggad här."
+  "Create a private link and save it somewhere safe. Any earlier link stops working. You stay signed in here.": "Skapa en privat länk och spara den på ett säkert ställe. Tidigare länkar slutar fungera. Du är fortfarande inloggad här.",
+  "This invite’s finished.": "Inbjudan gäller inte längre.",
+  "Invites last 48 hours, or until the organiser replaces them. Ask whoever sent it for a new one.": "Inbjudningar gäller i 48 timmar eller tills organisatören byter ut dem. Be den som skickade den om en ny.",
+  "This link looks incomplete.": "Länken verkar ofullständig.",
+  "Ask whoever sent it to copy the whole invite.": "Be den som skickade den att kopiera hela inbjudan.",
+  "My Padel Riot invite no longer works. Can you send me a fresh one?": "Min inbjudan till Padel Riot fungerar inte längre. Kan du skicka en ny?"
 }
