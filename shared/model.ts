@@ -136,6 +136,7 @@ export type Game = Booking & {
   imported?: boolean
   importBatch?: ID
   cancelled?: boolean
+  cancelledBy?: ID
   // Count on summary pages. Only an open match downloads its conversation.
   messageCount?: number
   messages?: ChatPost[]
@@ -169,6 +170,7 @@ export type Cup = {
 export type NoticeText = { key: string; values: (string | number | { day: string })[] }
 export type Notice = {
   welcome?: boolean
+  report?: ID
   skip?: ID
   replies?: boolean
   // Older readers and archived notices use the canonical title and body.
