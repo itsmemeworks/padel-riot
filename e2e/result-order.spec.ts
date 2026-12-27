@@ -86,7 +86,7 @@ for (const [name, first, second] of outcomes)
         const match = page.locator('.night-hook')
         await expect(match).toBeVisible()
         await picture(page, 'final-match')
-        const words = (await match.locator('h1').innerText()).replace(/[\[\]]/g, '').replace(/\s+/g, ' ')
+        const words = (await match.locator('h1').innerText()).replaceAll('[', '').replaceAll(']', '').replace(/\s+/g, ' ')
         if (page.viewportSize()!.width >= 768) {
           expect.soft(words.toLowerCase()).toContain(names[0]!.toLowerCase())
           expect.soft(words.toLowerCase()).toContain(names[1]!.toLowerCase())
