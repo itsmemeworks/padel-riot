@@ -354,7 +354,9 @@ test('a valid invite can show only current squad photos while photo sharing is o
   const info = { squad: 'Cross court', organiser: 'Liv', players: 3, colour: 3 }
   assert.deepEqual(await guest.post(preview), { invitation: { ...info, photos: [pic, pic] } })
   await admin.act({ type: 'retire', player: (await other.get()).board!.me })
-  assert.deepEqual(await guest.post(preview), { invitation: { ...info, players: 2, colour: 1, photos: [pic] } })
+  assert.deepEqual(await guest.post(preview), {
+    invitation: { ...info, players: 2, colour: 1, photos: [pic] },
+  })
   await admin.act({ type: 'prefs', name: 'Cross court', settings: data.settings })
   assert.deepEqual(await guest.post(preview), { invitation: { ...info, players: 2, colour: 1 } })
   await admin.post({ op: 'issue', kind: 'invite' })
