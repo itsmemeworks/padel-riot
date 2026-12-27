@@ -65,6 +65,9 @@ export async function buildSite() {
   rmSync(tmp, { recursive: true, force: true })
   const result = await build({
     ...options,
+    // Vite imports in the app demo (including the court plates) must use
+    // the same mount as the HTML, even on a nested language page.
+    base: prefix + '/',
     build: {
       outDir: root,
       emptyOutDir: true,
@@ -124,9 +127,11 @@ export async function buildSite() {
     copyFileSync(file === 'club.webp' ? 'docs/screens/portraits.webp' : 'public/' + file, output)
   }
   copyFileSync('docs/screens/cover.png', resolve(root, 'cover.png'))
+  // Vite prefixes imported art. Root-relative public files (fonts, logos)
+  // still need the mirror prefix, exactly once.
   const css = readFileSync(resolve(root, style.fileName), 'utf8').replaceAll(
-    'url(/',
-    'url(' + prefix + '/',
+    /url\((\/[^)]*)\)/g,
+    (value, path: string) => (path.startsWith(prefix + '/') ? value : 'url(' + prefix + path + ')'),
   )
   // The extracted CSS is small after compression. Inlining it lets browsers
   // show the first heading while the interactive code is still in flight.
