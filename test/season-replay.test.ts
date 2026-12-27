@@ -1,0 +1,96 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { makeDemo, simulateCup } from '../shared/demo.js'
+import { change } from '../shared/play.js'
+import { history, due } from '../shared/model.js'
+import { seasonTargets, selectPeriod, targets, type Period } from '../shared/stats.js'
+import { attendance } from '../shared/season.js'
+import { season } from '../server/season.js'
+
+const now = Date.parse('2026-12-19T18:00:00Z')
+test('one squad replay and individual badge records agree through clock changes, title wins and edits', () => {
+  for (const n of [4, 6, 16]) {
+    const { group: g } = makeDemo(now, n, 'Europe/Helsinki')
+    const check = (at: number) => {
+      const all = seasonTargets(g, at)
+      for (const id of g.order) assert.deepEqual(all(id), targets(g, id, at))
+    }
+    const pending = g.games.find((m) => m.id === 'review')!
+    check(due(pending) - 1)
+    check(due(pending))
+    change(g, g.owner, { type: 'cup', format: 'mini', title: 'Snow' }, now)
+    simulateCup(g, now, true)
+    check(now)
+    const games = history(g, now)
+    games[8].cancelled = true
+    games[13].score = {
+      sets: [
+        [6, 1],
+        [2, 6],
+        [8, 10],
+      ],
+      timed: false,
+      tiebreak: true,
+    }
+    g.players.at(-1)!.retired = true
+    check(now)
+  }
+})
+
+test('a partner run can fall below another live run while cumulative records keep their best', () => {
+  const { group: g } = makeDemo(now, 5)
+  const games = history(g, now).slice(0, 6).reverse()
+  g.games = games
+  for (const [i, m] of games.entries()) {
+    m.slots = ['p0', i < 2 ? 'p1' : 'p2', 'p3', 'p4']
+    m.score = {
+      sets:
+        i === 5
+          ? [
+              [1, 6],
+              [4, 6],
+            ]
+          : [
+              [6, 4],
+              [6, 1],
+            ],
+      timed: false,
+      tiebreak: false,
+    }
+    delete m.review
+  }
+  const badges = seasonTargets(g, now)('p0')
+  const run = badges.find((t) => t.key === 'duoRun-5')!
+  const wins = badges.find((t) => t.key === 'duo-10')!
+  assert.deepEqual([run.count, run.best, run.partner], [2, 3, 'p1'])
+  assert.deepEqual([wins.count, wins.best, wins.partner], [3, 3, 'p2'])
+  assert.equal(badges.find((t) => t.key === 'nemesis-15')!.count, 5)
+})
+
+test('the compact season uses the same attendance as the player page for each period', () => {
+  const b = makeDemo(now, 8, 'Europe/Stockholm')
+  const g = b.group
+  const [a, m, removed] = history(g, now)
+  a.session = { other: m.id, label: 'Two', lead: true }
+  m.session = { other: a.id, label: 'One', lead: false }
+  m.day = a.day
+  m.starts = a.starts
+  a.slots = ['p0', 'p1', 'p2', 'p3']
+  m.slots = ['p3', 'p4', 'p2', 'p1']
+  a.rested = ['p5']
+  m.rested = []
+  a.answers = { p5: true, p6: false }
+  m.answers = { p5: false, p6: false }
+  removed.cancelled = true
+  g.players[4].retired = true
+  b.away = { p7: { all: 19 } }
+  const result = season(b, targets(g, b.me, now))
+  for (const [period, visits] of Object.entries(result.visits)) {
+    const games = selectPeriod(g, period as Period, now)
+    for (const [i, p] of result.roster.entries()) {
+      const expected = attendance(games, p.id)
+      if (p.id === 'p7' && period === 'all') expected.away = 19
+      assert.deepEqual(visits[i], expected)
+    }
+  }
+})

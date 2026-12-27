@@ -35,7 +35,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useMemo } from 'react'
-import { targets } from '../shared/stats'
+import { seasonTargets } from '../shared/stats'
 import { catalogue, badgeId, type Badge } from '../shared/badges'
 import { confirmed, type Group } from './display'
 import { useClub } from './context'
@@ -141,8 +141,9 @@ export const rareName = (k: number) =>
         ? tr('A few of you')
         : tr('Most of you')
 export function honours(g: Group, now: number, extra?: string) {
+  const badges = seasonTargets(g, now)
   const byPlayer = new Map(
-    g.players.filter((q) => !q.retired || q.id === extra).map((p) => [p.id, targets(g, p.id, now)]),
+    g.players.filter((q) => !q.retired || q.id === extra).map((p) => [p.id, badges(p.id)]),
   )
   const byMatch = new Map(g.games.map((m) => [m.id, m.starts]))
   const owners = catalogue.map((_, i) =>
@@ -155,11 +156,26 @@ export function honours(g: Group, now: number, extra?: string) {
   )
   return { byPlayer, owners }
 }
+// Several views use the same immutable board. Keep at most one result per
+// snapshot and let it go with that board on switch, correction or sign-out.
+const shelves = new WeakMap<
+  Group,
+  { revision: number; reviews: number; extra?: string; data: ReturnType<typeof honours> }
+>()
 export function useHonours(id: string) {
-  const { g, now } = useClub()
+  const { g, now, board } = useClub()
   // Refresh at the nearest automatic agreement, not every clock tick.
   const reviews = g.games.filter((m) => m.starts <= now && confirmed(m, now)).length
-  const shelf = useMemo(() => honours(g, now, id), [g, id, reviews])
+  const extra = g.players.some((p) => p.id === id && p.retired) ? id : undefined
+  const revision = board.revision
+  const shelf = useMemo(() => {
+    const cached = shelves.get(g)
+    if (cached && cached.revision === revision && cached.reviews === reviews && cached.extra === extra)
+      return cached.data
+    const data = honours(g, now, extra)
+    shelves.set(g, { revision, reviews, extra, data })
+    return data
+  }, [g, revision, extra, reviews])
   return { ...shelf, badges: shelf.byPlayer.get(id) ?? [] }
 }
 function medalSymbol(index: number) {

@@ -1,5 +1,4 @@
 import { counts, type Game, type ID } from './model.js'
-import { side } from './rotation.js'
 
 // The first 22 slots are stable for existing links. Store pins by metric and
 // threshold so titles, translations and presentation order can evolve.
@@ -146,8 +145,9 @@ export function badgeProgress(
   player: ID,
   roster: ID[],
   games: Game[],
-  exact: (game: Game) => boolean,
+  exact: (game: Game, summary?: ReturnType<typeof counts>) => boolean,
   cups: Set<ID>,
+  facts?: { summary: ReturnType<typeof counts>; weekend: boolean }[],
 ) {
   const marks = new Map<Metric, number>(),
     highs = new Map<Metric, number>()
@@ -168,36 +168,42 @@ export function badgeProgress(
   let minutes = 0,
     lastPartner = '',
     rested = false
-  for (const m of games) {
-    const set = (key: Metric, v: number) => {
-      marks.set(key, v)
-      const old = highs.get(key) ?? 0
-      if (v <= old) return
-      highs.set(key, v)
-      for (const n of milestones.get(key) ?? []) {
-        if (old < threshold(key, n) && v >= threshold(key, n)) reached.set(key + '-' + n, m)
-      }
+  // Reuse the milestone helpers for the entire replay, including matches
+  // the player missed but predicted.
+  let m: Game
+  const set = (key: Metric, v: number) => {
+    marks.set(key, v)
+    const old = highs.get(key) ?? 0
+    if (v <= old) return
+    highs.set(key, v)
+    for (const n of milestones.get(key) ?? []) {
+      if (old < threshold(key, n) && v >= threshold(key, n)) reached.set(key + '-' + n, m)
     }
-    const add = (key: Metric, n = 1) => set(key, (marks.get(key) ?? 0) + n)
-    const streak = (key: Metric, win: boolean) => (win ? add(key) : set(key, 0))
-    const mark = (key: Metric, ...ids: ID[]) => {
-      const unique = people.get(key) ?? new Set<ID>()
-      for (const id of ids) unique.add(id)
-      people.set(key, unique)
-      set(key, unique.size)
-    }
+  }
+  const add = (key: Metric, n = 1) => set(key, (marks.get(key) ?? 0) + n)
+  const streak = (key: Metric, win: boolean) => (win ? add(key) : set(key, 0))
+  const mark = (key: Metric, ...ids: ID[]) => {
+    const unique = people.get(key) ?? new Set<ID>()
+    for (const id of ids) unique.add(id)
+    people.set(key, unique)
+    set(key, unique.size)
+  }
+  for (let i = 0; i < games.length; i++) {
+    m = games[i]
+    const prepared = facts?.[i]
     // A player can predict a match they sat out.
-    if (exact(m)) add('exact')
+    if (exact(m, prepared?.summary)) add('exact')
     if (cups.has(m.id)) add('cups')
-    if (!m.slots.includes(player)) {
+    const slot = m.slots.indexOf(player)
+    if (slot < 0) {
       if (m.rested.includes(player)) rested = true
       continue
     }
     const score = m.score!,
-      summary = counts(score)
-    const a = side(m, player),
+      summary = prepared?.summary ?? counts(score)
+    const a = slot < 2 ? 0 : 1,
       b = 1 - a
-    const mate = m.slots[m.slots.indexOf(player) ^ 1],
+    const mate = m.slots[slot ^ 1],
       them = m.slots.slice(b * 2, b * 2 + 2).sort()
     const pair = them.join('|'),
       win = summary.winner === a
@@ -208,7 +214,7 @@ export function badgeProgress(
     set('hours', Math.floor((minutes += m.minutes) / 60))
     if (m.time < '12:00') add('mornings')
     if (m.time >= '20:00') add('nights')
-    if ([0, 6].includes(new Date(m.day).getUTCDay())) add('weekends')
+    if (prepared?.weekend ?? [0, 6].includes(new Date(m.day).getUTCDay())) add('weekends')
     add('sets', summary.sets[a])
     add('games', summary.games[a])
     set('marathon', summary.games[0] + summary.games[1])
@@ -216,8 +222,18 @@ export function badgeProgress(
     streak('openersRun', first > 0)
     streak('sweepsRun', clean)
     mark('mates', mate)
-    runs.set(mate, win ? (runs.get(mate) ?? 0) + 1 : 0)
-    set('duoRun', Math.max(...runs.values()))
+    const previousRun = runs.get(mate) ?? 0
+    const run = win ? previousRun + 1 : 0
+    runs.set(mate, run)
+    // A streak can fall. Only rescan the partner list when one of the
+    // longest active runs actually ends.
+    const longest = marks.get('duoRun') ?? 0
+    if (run > longest) set('duoRun', run)
+    else if (!win && previousRun > 0 && previousRun === longest) {
+      let next = 0
+      for (const n of runs.values()) next = Math.max(n, next)
+      set('duoRun', next)
+    }
     if (decider) {
       streak('decidersRun', win)
       if (win) {
@@ -281,9 +297,14 @@ export function badgeProgress(
       partners.set(mate, wins)
       if (wins >= 2) mark('mateRepeat', mate)
       if (wins >= 5) mark('mateFive', mate)
-      set('duo', Math.max(...partners.values()))
-      for (const id of them) rivals.set(id, (rivals.get(id) ?? 0) + 1)
-      set('nemesis', Math.max(...rivals.values()))
+      set('duo', Math.max(marks.get('duo') ?? 0, wins))
+      let most = marks.get('nemesis') ?? 0
+      for (const id of them) {
+        const count = (rivals.get(id) ?? 0) + 1
+        rivals.set(id, count)
+        most = Math.max(most, count)
+      }
+      set('nemesis', most)
       opponentPairs.add(pair)
       combos.add(mate + '|' + pair)
       set('rivalPairs', opponentPairs.size)
