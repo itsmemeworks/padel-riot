@@ -3,7 +3,7 @@ import { useWidth } from './useWidth'
 import { Thread } from './MatchThread'
 import { useNight, MatchHook, CourtScene } from './NightHero'
 import { turn } from './stage'
-import { sealedDraw, markWatched } from './matchReveal'
+import { sealedDraw } from './matchReveal'
 import { CupFallback } from './CupNight'
 import { currentCup, lineup, rotation } from '../shared/rotation'
 import { messageText, ReactionBar } from './ThreadTools'
@@ -299,7 +299,7 @@ function Unread({ m }: { m: Game }) {
   return n ? <i className="room-total">{n}</i> : null
 }
 export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?: string }) {
-  const { decide, g, me, admin, go, move, now, replay, back } = useClub()
+  const { decide, g, me, admin, go, move, now, watched, replay, back } = useClub()
   const { canLock, choose, action, score, checkLineup, extra, check } = useNight(m)
   const wide = useWidth(768)
   const room = wide && g.settings.chat
@@ -366,7 +366,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
     <button
       className="btn tall primary"
       onClick={() => {
-        markWatched(sealed, me)
+        watched(sealed)
         show(sealed.id)
         replay(sealed)
       }}
@@ -586,7 +586,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
               <button
                 className="btn soft"
                 onClick={() => {
-                  markWatched(sealed, me)
+                  watched(sealed)
                   show(sealed.id)
                 }}
               >

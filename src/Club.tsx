@@ -67,7 +67,8 @@ import { BookingPage } from './Booking'
 import { ChangeBooking } from './ChangeBooking'
 import { MatchCard } from './ShareProof'
 import { Match } from './Match'
-import { markWatched, sealedDraw } from './matchReveal'
+import { sealedDraw } from './matchReveal'
+import { rememberDraw } from './offline'
 import { AuditTrail } from './MatchAudit'
 import { Stats } from './Stats'
 import { Achievements } from './Achievements'
@@ -930,6 +931,7 @@ export default function Club(props: ClubProps) {
     toast,
     go,
     back,
+    watched: (r) => rememberDraw(r, board, props.lastRead),
     replay: (r) => {
       if (preferences.sound) enableSound()
       setDraw({ r, offset: 0 })
@@ -1252,7 +1254,7 @@ export default function Club(props: ClubProps) {
             offset={flying.offset}
             live={flying.live}
             close={() => {
-              markWatched(flying.r, me)
+              ctx.watched(flying.r)
               didReveal(true)
               setDraw(undefined)
             }}

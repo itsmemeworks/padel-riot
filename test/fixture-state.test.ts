@@ -7,7 +7,8 @@ import { parseScore } from '../shared/csv.js'
 import { highlights, storyIndex } from '../shared/highlights.js'
 import { targets } from '../shared/stats.js'
 import { view, localAPI } from '../server/mobile.js'
-import { sealedDraw, markWatched, unopened } from '../src/matchReveal.js'
+import { lastSchedule, rememberDraw, saveSchedule, scheduleKey } from '../src/offline.js'
+import { sealedDraw, unopened } from '../src/matchReveal.js'
 import { data, make } from './host.js'
 
 const now = Date.parse('2026-12-07T08:25Z')
@@ -143,11 +144,15 @@ test('an empty league has only its own organiser and a separate practice roster 
 test('watching the selection belongs to one player and one draw, never to the squad record', (t) => {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   const cache = new Map<string, string>()
+  let deny = false
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
     value: {
       getItem: (key: string) => cache.get(key),
-      setItem: (key: string, v: string) => cache.set(key, v),
+      setItem: (key: string, v: string) => {
+        if (deny) throw Error('Storage disabled')
+        cache.set(key, v)
+      },
     },
   })
   t.after(() => {
@@ -190,12 +195,39 @@ test('watching the selection belongs to one player and one draw, never to the sq
   assert.equal(unopened({ ...compact, drawPreview: null }, a, now), false)
   assert.equal(unopened({ ...compact, cancelled: true }, a, now), false)
   assert.equal(unopened({ ...compact, score: parseScore('6-2 6-2') }, a, now), false)
-  markWatched(selection, a)
+  const board = { group: g, me: a, now, revision: 1, devices: [], pending: [] }
+  saveSchedule(board)
+  const initialCard = cache.get(scheduleKey)!
+  assert.deepEqual(lastSchedule(g.id)?.games[0].players, [])
+  assert.equal(lastSchedule(g.id)?.games[0].sealedDraw, true)
+  assert(!initialCard.includes(selection.id))
+  deny = true
+  rememberDraw(selection, board, now)
+  deny = false
+  assert.equal(unopened(compact, a, now), true)
+  assert.equal(cache.get(scheduleKey), initialCard)
+  rememberDraw(selection, { ...board, now: now + 1000 }, now)
+  const fresh = lastSchedule(g.id)!
+  assert.equal(fresh.updated, now)
+  assert.equal(fresh.games[0].sealedDraw, false)
+  assert.equal(fresh.games[0].players.length, 4)
+  assert(!cache.get(scheduleKey)!.includes(selection.id))
   assert.equal(unopened(compact, a, now), false)
   assert.equal(unopened(compact, b, now), true)
   assert.equal(unopened(compact, b, m.starts), false)
   assert.equal(sealedDraw(m, a, now), undefined)
   assert.equal(sealedDraw(m, b, now)?.id, selection.id)
+  saveSchedule({ ...board, me: b, now: now + 1 })
+  const next = cache.get(scheduleKey)!
+  assert.deepEqual(lastSchedule(g.id)?.games[0].players, [])
+  rememberDraw(selection, board, now)
+  assert.equal(cache.get(scheduleKey), next)
+  cache.set(scheduleKey, JSON.stringify({ ...JSON.parse(initialCard), id: 'other' }))
+  rememberDraw(selection, board, now)
+  assert(lastSchedule('other')?.games[0].sealedDraw)
+  cache.delete(scheduleKey)
+  rememberDraw(selection, board, now)
+  assert.equal(lastSchedule(), undefined)
   assert.deepEqual(selection, clean)
   const teams = change(g, g.owner, { type: 'pair', game: m.id }, now + 1).draw!
   assert.equal(unopened({ ...m, records: [], drawPreview: teams }, a, now + 1), true)
