@@ -5655,5 +5655,8 @@
   "One down. {0} to go.": "Un de joué. Il en reste {0}.",
   "{0} down. One to go.": "Joués · {0}. Il en reste un.",
   "One down. One to go.": "Un de joué. Il en reste un.",
-  "One of {0} played": "Un sur {0} joué"
+  "One of {0} played": "Un sur {0} joué",
+  "{0} has to say yes.": "Il faut l’accord de {0}.",
+  "You’ll be the organiser. Free to start.": "Tu organises. Début gratuit.",
+  "Nothing’s charged unless you choose it.": "Tu ne paies que si tu le décides."
 }

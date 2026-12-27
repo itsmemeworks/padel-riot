@@ -5655,5 +5655,8 @@
   "One down. {0} to go.": "Uno jugado. Quedan {0}.",
   "{0} down. One to go.": "Jugados · {0}. Queda uno.",
   "One down. One to go.": "Uno jugado. Queda uno.",
-  "One of {0} played": "Uno de {0} jugado"
+  "One of {0} played": "Uno de {0} jugado",
+  "{0} has to say yes.": "{0} tiene que dar el visto bueno.",
+  "You’ll be the organiser. Free to start.": "Tú organizas. Empezar es gratis.",
+  "Nothing’s charged unless you choose it.": "Solo pagas si lo eliges."
 }

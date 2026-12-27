@@ -5655,5 +5655,8 @@
   "One down. {0} to go.": "Én spillet. {0} tilbage.",
   "{0} down. One to go.": "{0} spillet. Én tilbage.",
   "One down. One to go.": "Én spillet. Én tilbage.",
-  "One of {0} played": "Én af {0} spillet"
+  "One of {0} played": "Én af {0} spillet",
+  "{0} has to say yes.": "{0} skal sige ja.",
+  "You’ll be the organiser. Free to start.": "Du organiserer. Start gratis.",
+  "Nothing’s charged unless you choose it.": "Du betaler kun, hvis du vælger det."
 }
