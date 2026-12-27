@@ -23,6 +23,7 @@ import {
   responded,
   scoreLine,
   type Board,
+  type Cup,
   type Game,
 } from '../shared/model.js'
 import { nextChange } from '../shared/clock.js'
@@ -54,7 +55,10 @@ export function view(
 ) {
   const { group: g, me, now, revision, pending, devices, latestDraw } = board
   const who = (id: string) => name(g, id)
-  const cue = (r: NonNullable<Board['latestDraw']>) => ({
+  const cupFor = (m?: Game) => m?.cup ? g.cups.find((c) => c.id === m.cup) : undefined
+  const outside = (queue: string[], cup?: Cup) =>
+    rich && cup ? queue.filter((id) => !cup.roster.includes(id)) : undefined
+  const cue = (r: NonNullable<Board['latestDraw']>, cup?: Cup) => ({
     id: r.id,
     game: r.game,
     actor: r.actor,
@@ -64,6 +68,8 @@ export function view(
     players: names(g, r.four, ', '),
     four: r.four,
     queue: r.queue,
+    // Project the reason from this fixture's Cup. Keep the signed record intact.
+    outsideCup: r.kind === 'rotation' || r.kind === 'lottery' ? outside(r.queue, cup) : undefined,
     eligible: r.eligible,
     companion: r.companion,
     mixRound: r.mix ? (r.mix.serial % 14) + 1 : undefined,
@@ -137,7 +143,7 @@ export function view(
     const detailed = m === focus || (deviceDemo && g.id === 'sample')
     const canPick = admin || m.by === me
     const reserve = m.reserve
-    const cup = m.cup ? g.cups.find((c) => c.id === m.cup) : undefined
+    const cup = cupFor(m)
     const competition = detailed && !scored && m.paired && hasFour(m) && cup
     const manageCup = rich && admin && g.id !== 'sample' && m === focus && cup
     const { current: offer, next: start, waiting: queued, changeAt } = reserveTurn(m, now, me)
@@ -234,6 +240,8 @@ export function view(
       paired: m.paired,
       slots: m.slots,
       waiting: m.waiting,
+      // A player who joined the queue later did not take a rest in the draw.
+      outsideCup: rich && cup ? outside(m.waiting.filter((id) => m.rested.includes(id)), cup) : undefined,
       departure: rich
         ? departure(m, me, now, m.session ? open.find((x) => x.id === m.session!.other) : undefined)
         : undefined,
@@ -343,7 +351,7 @@ export function view(
       reactionBy: rich && (m === focus || g.id === 'sample') ? m.reactions : undefined,
       reactions: Object.values(m.reactions),
       reaction: m.reactions[me],
-      draws: m.records.map(cue),
+      draws: m.records.map((r) => cue(r, cup)),
     }
   })
   const stats = withStats ? insights(board, done, rows, meetings, cupId, rich) : undefined
@@ -435,7 +443,10 @@ export function view(
       : undefined,
     // Clients on the home screen have not fetched the match's private thread.
     // Send just the signed selection's public fields for the simultaneous reveal.
-    reveal: latestDraw && now - latestDraw.at < 8000 ? cue(latestDraw) : undefined,
+    reveal:
+      latestDraw && now - latestDraw.at < 8000
+        ? cue(latestDraw, cupFor(g.games.find((m) => m.id === latestDraw.game)))
+        : undefined,
     standings: rows.map(
       (
         {
