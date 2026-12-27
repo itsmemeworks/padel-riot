@@ -161,7 +161,7 @@ export function CheckedCourts({ lobby }: { lobby: Lobby }) {
   )
 }
 
-export function AlreadyPlayed({ back }: { back: string }) {
+export function AlreadyPlayed({ back }: { back: string | (()=>void) }) {
   const night = useDark()
   return (
     <Door moment="work" kind="checked-before" top={<DoorTop exit={back} />}>

@@ -1,7 +1,7 @@
 import { FeatureTour } from './Highlights'
 import { useEffect, useState, type ReactNode, type FormEventHandler } from 'react'
-import { ChevronLeft } from 'lucide-react'
-import { Brand } from './ui'
+import { ChevronLeft, ChevronRight, Smartphone } from 'lucide-react'
+import { Brand, Share } from './ui'
 import { cloud } from './edition'
 import { tr, LanguagePicker, playerCount, locale, languageQuery } from './language'
 import { ThemeSwitch, useTheme, useDark } from './Theme'
@@ -12,7 +12,7 @@ import { Names, type NameFields } from './Names'
 import { type Player } from './display'
 import { type InvitePreview } from '../shared/protocol'
 import { groupName } from '../shared/schema'
-import { replaceRoute } from './navigation'
+import { goto } from './navigation'
 import { type Moment } from './court-layout'
 import './door.css'
 
@@ -22,14 +22,18 @@ export function DoorTop({
   extra,
   prefs = true,
 }: {
-  exit?: string
+  exit?: string | (()=>void)
   label?: string
   extra?: ReactNode
   prefs?: boolean
 }) {
   return (
     <header className="door-top">
-      {exit ? (
+      {typeof exit==='function'?(
+        <button type="button" className="door-back" aria-label={tr('Back')} onClick={exit}>
+          <span className="back"><ChevronLeft aria-hidden /></span>
+        </button>
+      ):exit ? (
         <a
           className="door-back"
           href={exit}
@@ -278,6 +282,9 @@ export function StartForm({
     </Door>
   )
 }
+function focusHeading(element:HTMLHeadingElement|null){
+  element?.focus({preventScroll:true})
+}
 export function JoinForm({
   names,
   submit,
@@ -288,6 +295,29 @@ export function JoinForm({
   handoff,
 }: Common & { details: InvitePreview; handoff?: ReactNode }) {
   const { squad, organiser, photos, players, nextDay } = details
+  if(details.full)return (
+    <Door moment="five" top={<DoorTop />}>
+      <div className="door-flow">
+        <div className="door-story">
+          <h1 className="night-shout" tabIndex={-1} ref={focusHeading}>{tr('No room at the court.')}</h1>
+          <p className="night-lead">{tr('This squad’s full at the moment. Ask whoever sent the invite to make room, then open it again.')}</p>
+        </div>
+        <ClubCourt squad={squad} join moment="five" />
+        <div className="door-form">
+          <a className="btn soft door-return" href="#returning">
+            <Smartphone aria-hidden />
+            <span>{tr('Played here before?')}<small>{tr('You don’t need an invite to come back')}</small></span>
+            <ChevronRight aria-hidden />
+          </a>
+          <Share label={tr('Tell the organiser')} text={tr('I tried to join {0}, but the squad is full. Could you make room for me?',squad)}/>
+        </div>
+        <div className="door-dock">
+          <a className="btn primary" href="#enter">{tr('I’ve got another link')}</a>
+          <a className="btn soft" href="#app">{tr('Back to clubhouses')}</a>
+        </div>
+      </div>
+    </Door>
+  )
   const weekday =
     nextDay === undefined
       ? ''
@@ -312,7 +342,7 @@ export function JoinForm({
         <ClubCourt squad={squad} me={preview(names)} photos={photos} join moment="five" />
         <div className="door-form">
           {handoff}
-          <Names value={names} onEdit={clear} again={() => replaceRoute('app/reconnect')} />
+          <Names value={names} onEdit={clear} again={() => goto('returning')} />
           {error && <p role="alert">{error}</p>}
           <DoorTerms guest={organiser} />
         </div>
