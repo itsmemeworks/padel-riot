@@ -243,7 +243,9 @@ export function When({
             >
               <Minus />
             </button>
-            <input
+            <div className="clock-field">
+              <span aria-hidden="true">{b.time}</span>
+              <input
               type="time"
               required
               value={b.time}
@@ -255,7 +257,8 @@ export function When({
                   time(halfHour(b.time, e.key === 'ArrowUp' ? 1 : -1))
                 }
               }}
-            />
+              />
+            </div>
             <button
               type="button"
               aria-label={tr('Half an hour later')}
