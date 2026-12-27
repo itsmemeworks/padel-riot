@@ -292,44 +292,54 @@ it('a simulated permission grant registers only on an explicit click and advance
   })
 })
 
-it('the first yes on Home lands and holds before the install offer', async ({page})=>{
- await fixture(page,'iPhone', async ({group, admin, members, game})=>{
-    for(const p of [admin,...members.slice(2)])await p.act({type:'answer',game,yes:true})
+it('the first yes on Home lands and holds before the install offer', async ({ page }) => {
+  await fixture(page, 'iPhone', async ({ group, admin, members, game }) => {
+    for (const p of [admin, ...members.slice(2)]) await p.act({ type: 'answer', game, yes: true })
     await page.goto('about:blank')
-    await page.goto('/#s/'+group)
-    const button=page.locator('.rsvp').getByRole('button',{name:'I’m in', exact:true})
+    await page.goto('/#s/' + group)
+    const button = page.locator('.rsvp').getByRole('button', { name: 'I’m in', exact: true })
     await expect(button).toBeVisible()
-    await page.evaluate(()=>{
-      const times: Record<string, number>={}
-      Reflect.set(window,'replySteps',times)
-      document.addEventListener('click',()=> times.pressed??=performance.now(),true)
-      document.addEventListener('animationend',e=>{
-        if(e.animationName==='coin-arrival'&&e.target instanceof HTMLElement&&e.target.getAttribute('aria-label')==='Aa')times.landed=performance.now()
+    await page.evaluate(() => {
+      const times: Record<string, number> = {}
+      Reflect.set(window, 'replySteps', times)
+      document.addEventListener('click', () => (times.pressed ??= performance.now()), true)
+      document.addEventListener('animationend', (e) => {
+        if (
+          e.animationName === 'coin-arrival' &&
+          e.target instanceof HTMLElement &&
+          e.target.getAttribute('aria-label') === 'Aa'
+        )
+          times.landed = performance.now()
       })
-      const observer = new MutationObserver(()=>{
-        if(document.querySelector('dialog[open]')){
-          times.opened=performance.now()
+      const observer = new MutationObserver(() => {
+        if (document.querySelector('dialog[open]')) {
+          times.opened = performance.now()
           observer.disconnect()
         }
       })
-      observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['open'],
+      })
     })
     await button.click()
-    await expect(add(page)).toBeVisible({timeout:7500})
-    const t=await page.evaluate(()=>Reflect.get(window,'replySteps') as Record<string,number>)
-    console.log('Home first yes',t)
+    await expect(add(page)).toBeVisible({ timeout: 7500 })
+    const t = await page.evaluate(() => Reflect.get(window, 'replySteps') as Record<string, number>)
+    console.log('Home first yes', t)
     expect(t.landed).toBeGreaterThan(t.pressed)
-    expect(t.opened-t.landed).toBeGreaterThanOrEqual(1995)
- })
+    expect(t.opened - t.landed).toBeGreaterThanOrEqual(1995)
+  })
 })
 
-it('leaving the match during the first reply does not interrupt the next page', async ({page})=>{
- await fixture(page,'iPhone', async ({group})=>{
+it('leaving the match during the first reply does not interrupt the next page', async ({ page }) => {
+  await fixture(page, 'iPhone', async ({ group }) => {
     await yes(page)
     await expect(page.locator('.rsvp [aria-pressed=true]')).toContainText(/in/)
-    await page.goto('/#s/'+group+'/inbox')
+    await page.goto('/#s/' + group + '/inbox')
     await expect(page.locator('.mail-feed')).toBeVisible()
     await page.waitForTimeout(3400)
     await expect(page.getByRole('dialog')).toHaveCount(0)
- })
+  })
 })

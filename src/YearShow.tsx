@@ -68,7 +68,7 @@ function Figure({
     const render = async () => {
       const length = ms(node, 'coin', 900)
       const painter = await storyArt(item, yearPeople(g, book, identity))
-      const start = entered.current ??= performance.now()
+      const start = (entered.current ??= performance.now())
       const tick = (ms: number) => {
         if (!live) return
         const pct = still ? 1 : Math.min(1, (ms - start) / length)
@@ -176,49 +176,49 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
       ? tr('{0}, {1}', g.name, part)
       : part
   function move(n: number) {
-    const next=Math.max(0, Math.min(n, frames.length))
-    const current=content.current?.parentElement
-    if(next!==index && item && !calm && current && previous.current){
+    const next = Math.max(0, Math.min(n, frames.length))
+    const current = content.current?.parentElement
+    if (next !== index && item && !calm && current && previous.current) {
       // Preserve the actual painting. Remounting a second Figure would
       // replay the drawing and start a second set of timers.
-      const copy=current.cloneNode(true) as HTMLDivElement
+      const copy = current.cloneNode(true) as HTMLDivElement
       copy.classList.remove('spreading')
-      for(const marker of copy.querySelectorAll('[data-frame]')){
+      for (const marker of copy.querySelectorAll('[data-frame]')) {
         marker.removeAttribute('data-frame')
         marker.removeAttribute('data-chapter')
         marker.removeAttribute('data-figure')
       }
-      const art=current.querySelector<HTMLCanvasElement>('canvas.wrap-graphic')
-      const painting=copy.querySelector<HTMLCanvasElement>('canvas.wrap-graphic')
-      if(art && painting)painting.getContext('2d')?.drawImage(art,0,0)
-      const ink=getComputedStyle(current)
-      copy.style.setProperty('--ph',ink.color)
-      copy.style.setProperty('--page',ink.backgroundColor)
+      const art = current.querySelector<HTMLCanvasElement>('canvas.wrap-graphic')
+      const painting = copy.querySelector<HTMLCanvasElement>('canvas.wrap-graphic')
+      if (art && painting) painting.getContext('2d')?.drawImage(art, 0, 0)
+      const ink = getComputedStyle(current)
+      copy.style.setProperty('--ph', ink.color)
+      copy.style.setProperty('--page', ink.backgroundColor)
       previous.current.replaceChildren(copy)
-      const scroller=copy.querySelector('.wrap-content')
-      if(scroller)scroller.scrollTop=content.current!.scrollTop
-      const rect=art?.getBoundingClientRect()??current.getBoundingClientRect()
-      const scale=Math.min(rect.width/420,rect.height/300)
-      const pos=splashOrigin(item)
-      current.style.setProperty('--origin-x',rect.left+rect.width/2+(pos.x-210)*scale+'px')
-      current.style.setProperty('--origin-y',rect.bottom+(pos.y-300)*scale+'px')
+      const scroller = copy.querySelector('.wrap-content')
+      if (scroller) scroller.scrollTop = content.current!.scrollTop
+      const rect = art?.getBoundingClientRect() ?? current.getBoundingClientRect()
+      const scale = Math.min(rect.width / 420, rect.height / 300)
+      const pos = splashOrigin(item)
+      current.style.setProperty('--origin-x', rect.left + rect.width / 2 + (pos.x - 210) * scale + 'px')
+      current.style.setProperty('--origin-y', rect.bottom + (pos.y - 300) * scale + 'px')
     }
     step(next)
     hold(false)
   }
-  useLayoutEffect(()=>{
-    const current=content.current!.parentElement!
-    const still=previous.current!
+  useLayoutEffect(() => {
+    const current = content.current!.parentElement!
+    const still = previous.current!
     current.classList.remove('spreading')
-    if(calm || sharing){
+    if (calm || sharing) {
       still.replaceChildren()
       return
     }
-    if(still.firstElementChild){
+    if (still.firstElementChild) {
       void current.offsetWidth
       current.classList.add('spreading')
     }
-  },[index,calm,sharing])
+  }, [index, calm, sharing])
   useLayoutEffect(() => {
     const dlg = root.current!
     const old = document.activeElement
@@ -348,12 +348,16 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
       }}
     >
       <div className="wrap-previous" inert aria-hidden ref={previous} />
-      <div className="wrap-scene" data-inverse={inverse} onAnimationEnd={e=>{
-        if(e.target===e.currentTarget && e.animationName==='wrap-splash'){
-          e.currentTarget.classList.remove('spreading')
-          previous.current?.replaceChildren()
-        }
-      }}>
+      <div
+        className="wrap-scene"
+        data-inverse={inverse}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget && e.animationName === 'wrap-splash') {
+            e.currentTarget.classList.remove('spreading')
+            previous.current?.replaceChildren()
+          }
+        }}
+      >
         <header>
           <div className="wrap-progress" aria-hidden>
             {frames.map((f, i) => (

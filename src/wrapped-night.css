@@ -325,17 +325,17 @@ html:has(.wrap-show[open]) {
   background: var(--page);
 }
 .wrap-previous {
-  position:absolute;
-  inset:0;
-  pointer-events:none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 .wrap-previous * {
-  animation:none!important;
-  transition:none!important;
+  animation: none !important;
+  transition: none !important;
 }
 .wrap-scene {
-  position:relative;
-  background:var(--page);
+  position: relative;
+  background: var(--page);
   --right: max(var(--pr-space-4), env(safe-area-inset-right));
   --left: max(var(--pr-space-4), env(safe-area-inset-left));
   --panel: color-mix(in srgb, var(--ph) 12%, transparent);
@@ -654,8 +654,12 @@ canvas.wrap-graphic {
   }
 }
 @keyframes wrap-splash {
-  from {clip-path:circle(0px at var(--origin-x) var(--origin-y))}
-  to {clip-path:circle(150% at var(--origin-x) var(--origin-y))}
+  from {
+    clip-path: circle(0px at var(--origin-x) var(--origin-y));
+  }
+  to {
+    clip-path: circle(150% at var(--origin-x) var(--origin-y));
+  }
 }
 @keyframes unwind {
   from {

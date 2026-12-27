@@ -51,19 +51,19 @@ function bed(k: number) {
     for (let x = 0; x < cols - (y % 2) && dots.length < k; x++)
       dots.push({ x: x + (y % 2 ? 0.75 : 0.25), y })
   }
-  const rows=dots.at(-1)?.y??0
-  const w=Math.min(420/(cols+.5),290/(rows*.87+1))
-  return {dots,w,left:(420-(cols+.5)*w)/2}
+  const rows = dots.at(-1)?.y ?? 0
+  const w = Math.min(420 / (cols + 0.5), 290 / (rows * 0.87 + 1))
+  return { dots, w, left: (420 - (cols + 0.5) * w) / 2 }
 }
 
 // The same 420 × 300 space as the poster and live painting.
-export function splashOrigin(f:Fact){
-  if(f.key==='matches' && f.total>0){
-    const {dots,w,left}=bed(f.total)
-    const last=dots.at(-1)!
-    return {x:left+(last.x+.51)*w, y:300-(.49+.87*last.y)*w}
+export function splashOrigin(f: Fact) {
+  if (f.key === 'matches' && f.total > 0) {
+    const { dots, w, left } = bed(f.total)
+    const last = dots.at(-1)!
+    return { x: left + (last.x + 0.51) * w, y: 300 - (0.49 + 0.87 * last.y) * w }
   }
-  return {x:210,y:150}
+  return { x: 210, y: 150 }
 }
 export async function storyArt(f: Fact, who: (id: string) => Face) {
   const ids = f.key === 'long' ? (f.game?.slots ?? f.people) : f.people
