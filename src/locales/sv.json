@@ -5628,5 +5628,8 @@
   "Only {0} second left": "Bara {0} sekund kvar",
   "Level with {0} · Points {1} · Set difference {2} against {3}": "Lika med {0} · Poäng {1} · Setskillnad {2} mot {3}",
   "Your changes to the squad settings will be lost.": "Dina ändringar av gruppinställningarna går förlorade.",
-  "On court. Phones away.": "På banan. Undan med mobilerna."
+  "On court. Phones away.": "På banan. Undan med mobilerna.",
+  "Check the spreadsheet.": "Kontrollera kalkylbladet.",
+  "Add the missing “{0}” column.": "Lägg till kolumnen ”{0}” som saknas.",
+  "Your year in numbers. One of them’s flattering.": "Ditt år i siffror. En av dem är smickrande."
 }

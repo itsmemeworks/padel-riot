@@ -5,7 +5,8 @@ import { contrast, picture } from './readability'
 
 // Keep each sentence or accessible name separate. “2–1” above a new
 // heading “Games” describes two measurements, not a count of one game.
-const wrong = /\b(?:1|one)[^\S\r\n]+(?:wins|comebacks|matches|calls|draws|sets|games|hours|results|meetings)\b/i
+const wrong =
+  /\b(?:1|one)[^\S\r\n]+(?:wins|comebacks|matches|calls|draws|sets|games|hours|results|meetings)\b/i
 async function wording(page: Page) {
   const copy = await page.evaluate(() =>
     [

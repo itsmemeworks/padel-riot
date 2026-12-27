@@ -598,59 +598,168 @@ test('that’s me leads to recovery and Back restores the invitation names', asy
   }
 })
 
-for(const width of [390,820,1440]){
-  test('invitation actions own their sheet inset at '+width,async({ page })=>{
-    await page.setViewportSize({width,height:width===820?1180:width===390?844:900})
-    await page.addInitScript(()=>Object.defineProperty(navigator,'share',{value:undefined}))
-    await page.emulateMedia({reducedMotion:'reduce'})
-    const {group}=await invite(page.context())
-    await page.goto('/#s/'+group+'/invite')
-    const sheet=page.locator('dialog.night-sheet[open]')
-    await page.getByRole('button',{name:/Swap it for a new link/}).first().click()
-    await sheetInset(page,'replace')
-    await expect(sheet.getByRole('button',{name:'Keep this one'})).toBeFocused()
-    await sheet.getByRole('button',{name:'Stop the old link'}).click()
+for (const width of [390, 820, 1440]) {
+  test('invitation actions own their sheet inset at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 820 ? 1180 : width === 390 ? 844 : 900 })
+    await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }))
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const { group } = await invite(page.context())
+    await page.goto('/#s/' + group + '/invite')
+    const sheet = page.locator('dialog.night-sheet[open]')
+    await page
+      .getByRole('button', { name: /Swap it for a new link/ })
+      .first()
+      .click()
+    await sheetInset(page, 'replace')
+    await expect(sheet.getByRole('button', { name: 'Keep this one' })).toBeFocused()
+    await sheet.getByRole('button', { name: 'Stop the old link' }).click()
     await expect(sheet).toHaveCount(0)
-    await page.getByRole('button',{name:'Send the invite',exact:true}).click()
-    await sheetInset(page,'send')
+    await page.getByRole('button', { name: 'Send the invite', exact: true }).click()
+    await sheetInset(page, 'send')
     await page.keyboard.press('Escape')
     await expect(sheet).toHaveCount(0)
-    await page.getByRole('button',{name:/Cancel the invite/}).click()
-    await sheetInset(page,'cancel')
-    await sheet.getByRole('button',{name:'Keep the invite'}).click()
+    await page.getByRole('button', { name: /Cancel the invite/ }).click()
+    await sheetInset(page, 'cancel')
+    await sheet.getByRole('button', { name: 'Keep the invite' }).click()
     await expect(sheet).toHaveCount(0)
   })
 }
-for(const width of [320,390]){
-  test('the next admission stays tappable through the confirmation at '+width,async({page,browser})=>{
-    await page.setViewportSize({width,height:width===320?640:844})
-    const first=await browser.newContext(),second=await browser.newContext()
-    try{
-      const {group,token}=await invite(page.context())
-      for(const [ctx,name] of [[first,'Finn'],[second,'Indi']] as const)
-        await send(ctx,{op:'join',group,token,name})
-      await page.goto('/#s/'+group+'/requests')
-      const waiting=page.getByTestId('join-request')
-      await expect(waiting).toHaveCount(2)
-      await page.getByRole('button',{name:'Let Finn in'}).click()
-      await expect(waiting).toHaveCount(1)
-      const next=page.getByRole('button',{name:'Let Indi in',exact:true})
-      const toast=page.locator('.one-message .toast')
-      await expect(toast).toContainText('Finn is in')
-      await next.scrollIntoViewIfNeeded()
-      await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
-      await picture(page,'next-admission-'+width)
-      const hit=await next.evaluate(node=>{
-        const box=node.getBoundingClientRect(),popup=document.querySelector('.one-message .toast')!.getBoundingClientRect()
-        const blocked=[.15,.5,.85].some(f=>!node.contains(document.elementFromPoint(box.left+box.width*f,box.top+box.height/2)))
-        return {blocked,overlap:Math.max(0,Math.min(popup.bottom,box.bottom)-Math.max(popup.top,box.top))}
-      })
-      console.log('Admission',width,hit)
-      expect.soft(hit).toEqual({blocked:false,overlap:0})
-      await expect(toast).toBeVisible()
-      await next.click({timeout:1200})
-      await expect(waiting).toHaveCount(0)
-      await expect(toast).toContainText('Indi is in')
-    }finally{await first.close();await second.close()}
-  })
+for (const width of [320, 390]) {
+  test(
+    'the next admission stays tappable through the confirmation at ' + width,
+    async ({ page, browser }) => {
+      await page.setViewportSize({ width, height: width === 320 ? 640 : 844 })
+      const first = await browser.newContext(),
+        second = await browser.newContext()
+      try {
+        const { group, token } = await invite(page.context())
+        for (const [ctx, name] of [
+          [first, 'Finn'],
+          [second, 'Indi'],
+        ] as const)
+          await send(ctx, { op: 'join', group, token, name })
+        await page.goto('/#s/' + group + '/requests')
+        const waiting = page.getByTestId('join-request')
+        await expect(waiting).toHaveCount(2)
+        await page.getByRole('button', { name: 'Let Finn in' }).click()
+        await expect(waiting).toHaveCount(1)
+        const next = page.getByRole('button', { name: 'Let Indi in', exact: true })
+        const toast = page.locator('.one-message .toast')
+        await expect(toast).toContainText('Finn is in')
+        await next.scrollIntoViewIfNeeded()
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+            ),
+        )
+        await picture(page, 'next-admission-' + width)
+        const hit = await next.evaluate((node) => {
+          const box = node.getBoundingClientRect(),
+            popup = document.querySelector('.one-message .toast')!.getBoundingClientRect()
+          const blocked = [0.15, 0.5, 0.85].some(
+            (f) =>
+              !node.contains(
+                document.elementFromPoint(box.left + box.width * f, box.top + box.height / 2),
+              ),
+          )
+          return {
+            blocked,
+            overlap: Math.max(0, Math.min(popup.bottom, box.bottom) - Math.max(popup.top, box.top)),
+          }
+        })
+        console.log('Admission', width, hit)
+        expect.soft(hit).toEqual({ blocked: false, overlap: 0 })
+        await expect(toast).toBeVisible()
+        await next.click({ timeout: 1200 })
+        await expect(waiting).toHaveCount(0)
+        await expect(toast).toContainText('Indi is in')
+      } finally {
+        await first.close()
+        await second.close()
+      }
+    },
+  )
 }
+
+test('Let in approves directly on the first Home and private checks remain optional',async({browser,page})=>{
+  const guest=await browser.newContext()
+  try {
+    const {group,token}=await invite(page.context())
+    await send(guest,{op:'join',group,token,name:'Jay Mercer',courtName:'Jay'})
+    await page.goto('/#s/'+group)
+    const action=page.getByRole('button',{name:'Let Jay Mercer in',exact:true})
+    await expect(action).toBeInViewport({ratio:1})
+    await expect(page.locator('.confirm-code')).toHaveCount(0)
+    await picture(page,'home-approval')
+    await action.click()
+    await picture(page,'after-approval')
+    const approved=async()=>((await (await guest.request.get(origin+'/api/riot?group='+group)).json()) as Reply).board?.me
+    await expect.poll(approved,{timeout:2600}).toBeTruthy()
+    await expect(page).not.toHaveURL(/\/requests$/)
+    await expect(action).toHaveCount(0)
+    await picture(page,'joined')
+  } finally {await guest.close()}
+})
+
+test('Requests, Inbox and Alerts each have one headline with centred request coins and inset notices', async ({browser,page})=>{
+  const guest=await browser.newContext()
+  try {
+    const {group,token}=await invite(page.context())
+    await send(guest,{op:'join',group,token,name:'Bea Stone',courtName:'Bea'})
+    for(const {width,height} of [{width:390,height:844},{width:820,height:1180},{width:1440,height:900}]) {
+      await page.setViewportSize({width,height})
+      for(const route of ['requests','inbox','alerts']) {
+        await page.goto('/#s/'+group+'/'+route)
+        const label=page.locator('.page-title h1')
+        const title=page.locator('.gate-story h1,.mail-feed .night-title,.signal-intro h2').first()
+        await expect(title).toBeVisible()
+        const sizes = await Promise.all([label,title].map(node=>node.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))))
+        console.log(route,width,sizes)
+        expect.soft(sizes[0]).toBeLessThanOrEqual(20)
+        expect.soft(sizes[1]).toBeGreaterThan(24)
+        await picture(page,route+'-'+width)
+        if(route==='requests') {
+          const nav=page.locator('.tab-bar [data-key="5"]:visible').first()
+          expect.soft(await nav.getAttribute('aria-current')).toBe('page')
+          expect.soft(await page.locator('.gate-hero').innerText()).not.toContain('Expires')
+          if (width===390) {
+            const primary=page.getByRole('button',{name:'Let Bea in',exact:true})
+            const clearance=await primary.evaluate(el=>{
+              const bar=Array.from(document.querySelectorAll('.tab-bar')).find(n=>n.getBoundingClientRect().top>0&&n.clientHeight)
+              return (bar?.getBoundingClientRect().top ?? innerHeight)-el.getBoundingClientRect().bottom
+            })
+            console.log('approval clearance',clearance)
+            expect.soft(clearance).toBeGreaterThanOrEqual(0)
+          }
+        }
+        if(route==='alerts') continue
+        const coin=page.locator('.gate-person .avatar').first()
+        await expect(coin).toHaveText('B')
+        const offset=await coin.evaluate(el=>{
+          const range=document.createRange()
+          range.selectNodeContents(el)
+          const ink=range.getBoundingClientRect()
+          const box=el.getBoundingClientRect()
+          return [Math.abs(ink.x+ink.width/2-box.x-box.width/2),Math.abs(ink.y+ink.height/2-box.y-box.height/2)]
+        })
+        console.log('coin',route,width,offset)
+        expect.soft(Math.max(...offset)).toBeLessThanOrEqual(3)
+      }
+    }
+    await page.setViewportSize({width:390,height:844})
+    await page.goto('/#s/'+group+'/inbox')
+    await page.getByRole('button',{name:'Let Bea in',exact:true}).click()
+    await expect(page.locator('.gate-person')).toHaveCount(0)
+    const rows=page.locator('.settings-box > .mail-info')
+    await expect(rows.first()).toBeVisible()
+    await picture(page,'squad-notices')
+    const insets=await rows.evaluateAll(nodes=>nodes.map(el=>{
+      const frame=el.parentElement!.getBoundingClientRect()
+      const icon=el.querySelector('svg')!.getBoundingClientRect()
+      return icon.left-frame.left
+    }))
+    console.log('Inbox icon insets',insets)
+    expect.soft(Math.min(...insets)).toBeGreaterThanOrEqual(16)
+  } finally {await guest.close()}
+})

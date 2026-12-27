@@ -204,7 +204,7 @@ export function LeagueExtras() {
     <div className="q-gifts">
       <button type="button" className="q-gift" onClick={() => go('wrapped')}>
         <span className="night-ticket">{tr('Your {0}, Wrapped.', year)}</span>
-        <b>{tr('Eleven facts. One of them’s flattering.')}</b>
+        <b>{tr('Your year in numbers. One of them’s flattering.')}</b>
         <span className="q-cards" aria-hidden>
           <i />
           <i />

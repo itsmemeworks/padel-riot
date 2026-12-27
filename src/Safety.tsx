@@ -419,11 +419,13 @@ export function Report({
   )
 }
 
-export function Reports({ detail }: { detail?: string }) {
+export function Reports({ detail, selected }: { detail?: string; selected?: string }) {
   const { g, admin, move, busy, go, board, demo, status } = useClub()
   const [done, mark] = useState(false)
   if (!admin) return null
-  const reports = g.concerns ?? []
+  const all = g.concerns ?? []
+  const selectedReport = all.find((r) => r.id === selected)
+  const reports = selectedReport ? [selectedReport, ...all.filter((r) => r !== selectedReport)] : all
   return (
     <section className="setting-series">
       <SettingTitle label={tr('Reports')}>

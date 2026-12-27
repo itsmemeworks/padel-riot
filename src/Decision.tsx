@@ -185,11 +185,12 @@ function clearActions(message: HTMLElement) {
     const box = notice.getBoundingClientRect()
     const gap = parseFloat(getComputedStyle(message).getPropertyValue('--pr-space-3')) || 0
     let edge = box.bottom
-    for (const row of replies.sort((a,b) => b.top - a.top)) {
+    for (const row of replies.sort((a, b) => b.top - a.top)) {
       if (row.right < box.left || row.left > box.right) continue
       if (row.top < edge && row.bottom > edge - box.height) edge = row.top - gap
     }
-    if (edge < box.bottom) message.style.setProperty('--message-floor', Math.ceil(innerHeight-edge-gap)+'px')
+    if (edge < box.bottom)
+      message.style.setProperty('--message-floor', Math.ceil(innerHeight - edge - gap) + 'px')
   }
   const sizes = new ResizeObserver(place)
   sizes.observe(message)

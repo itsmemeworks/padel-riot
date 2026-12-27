@@ -145,7 +145,7 @@ function TabBar({ section }: { section: string }) {
     ? 'matches'
     : ['compare', 'achievements', 'wrapped', 'player'].includes(section)
       ? 'stats'
-      : ['admin', 'style', 'invite', 'account', 'settings', 'devices', 'alerts', 'order'].includes(
+      : ['admin', 'style', 'invite', 'requests', 'account', 'settings', 'devices', 'alerts', 'order'].includes(
             section,
           )
         ? 'squad'

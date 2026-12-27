@@ -345,21 +345,28 @@ it('leaving the match during the first reply does not interrupt the next page', 
   })
 })
 
-for(const width of [390,820,1440]) {
-  it('the arrival reply sheet owns its inset at '+width,async ({page})=>{
-    await page.setViewportSize({width,height:width===820?1180:width===390?844:900})
-    await page.emulateMedia({reducedMotion:'reduce'})
-    await fixture(page,'iPhone',async ({group})=>{
-      await page.goto('/#s/'+group+'/start')
-      await page.locator('.gate-arrival .rsvp').getByRole('button',{name:/I’m in for/}).click()
-      await sheetInset(page,'arrival')
-      const row=page.locator('.reply-prompt .reply-home')
+for (const width of [390, 820, 1440]) {
+  it('the arrival reply sheet owns its inset at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 820 ? 1180 : width === 390 ? 844 : 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await fixture(page, 'iPhone', async ({ group }) => {
+      await page.goto('/#s/' + group + '/start')
+      await page
+        .locator('.gate-arrival .rsvp')
+        .getByRole('button', { name: /I’m in for/ })
+        .click()
+      await sheetInset(page, 'arrival')
+      const row = page.locator('.reply-prompt .reply-home')
       await expect(row).toBeVisible()
-      expect.soft(await row.evaluate(node=>getComputedStyle(node).display)).toBe('flex')
-      expect.soft(await row.evaluate(node=>{
-        const [icon, label, arrow] = Array.from(node.children,n=>n.getBoundingClientRect())
-        return icon.right<=label.left && label.right<=arrow.left
-      })).toBeTruthy()
+      expect.soft(await row.evaluate((node) => getComputedStyle(node).display)).toBe('flex')
+      expect
+        .soft(
+          await row.evaluate((node) => {
+            const [icon, label, arrow] = Array.from(node.children, (n) => n.getBoundingClientRect())
+            return icon.right <= label.left && label.right <= arrow.left
+          }),
+        )
+        .toBeTruthy()
     })
   })
 }

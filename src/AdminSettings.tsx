@@ -18,13 +18,13 @@ export function ClubBasics({ clock }: { clock: boolean }) {
   const save = useSaveSettings()
   const [name, title] = useState(g.name)
   const [draft, update] = useState(g.settings)
-  const values = JSON.stringify([name,draft])
+  const values = JSON.stringify([name, draft])
   const [saved, remember] = useState(values)
   useDraftExit(saved !== values, {
     title: tr('Your changes to the squad settings will be lost.'),
     leave: tr('Leave without saving?'),
     stay: tr('Keep editing'),
-    retains: (path) => ['admin/setup','admin/zone','organiser/setup','organiser/zone'].includes(path),
+    retains: (path) => ['admin/setup', 'admin/zone', 'organiser/setup', 'organiser/zone'].includes(path),
   })
   const [blocked, stale] = useState(false)
   const [checking, review] = useState(false)

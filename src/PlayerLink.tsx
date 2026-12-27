@@ -3,7 +3,7 @@ import { type Group, type ID, name, player } from './display'
 import { Session } from './context'
 import { Avatar } from './ui'
 import { record } from '../shared/stats'
-import { tr } from './language'
+import { InPhrase, tr } from './language'
 import { ShieldCheck } from 'lucide-react'
 
 // Used inside existing buttons too. Keep the whole name and shield one tap target.
@@ -28,7 +28,7 @@ export function PlayerLink({
   className = '',
   showForm = false,
   onOpen,
-  inSentence = false,
+  inSentence: inline,
   separator = '',
 }: {
   id: ID
@@ -46,6 +46,8 @@ export function PlayerLink({
   separator?: string
 }) {
   const session = useContext(Session)
+  const prose = useContext(InPhrase)
+  const inSentence = inline ?? (prose && !size && !caption && !faceOnly)
   const g = group ?? session?.g
   if (!g)
     return (

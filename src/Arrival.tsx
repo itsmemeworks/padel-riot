@@ -14,7 +14,7 @@ import './arrival.css'
 
 // Joining has already succeeded. This is a one-time introduction on this device,
 // never another request or an automatic RSVP, even after an interrupted landing.
-export function Arrival({onPrompt}: {onPrompt: () => void}) {
+export function Arrival({ onPrompt }: { onPrompt: () => void }) {
   const { g, me, now, board, go, quiet, sound, voices } = useClub()
   const reduce = useReducedMotion()
   const [step, set] = useState(() => (readSlate(board).landed || reduce || quiet ? 3 : 0))
@@ -81,105 +81,105 @@ export function Arrival({onPrompt}: {onPrompt: () => void}) {
       backdrop={avatarTint(self?.colour)}
     >
       <ReplyStep onPrompt={onPrompt}>
-      <section className="door-flow" data-stage={stage}>
-        <header className="door-story">
-          <h1 className="night-shout" tabIndex={-1} ref={title}>
-            {titleText}
-          </h1>
-          <p role="status">{done ? lead : ''}</p>
-        </header>
-        <div className="door-court">
-          <NightCourt
-            players={Array.from({ length: 4 }, (_, i) => others[i])}
-            moment="agree"
-            turf="blue"
-            night={!landed}
-            motion={false}
-            label={(p) => (landed ? name(g, p.id) : '')}
-            scale={2.3}
-            select={landed ? (p) => go('player/' + p.id) : undefined}
-          >
-            <button
-              className="arrival-you"
-              disabled={!done}
-              onClick={() => go('player/' + me)}
-              aria-label={short}
+        <section className="door-flow" data-stage={stage}>
+          <header className="door-story">
+            <h1 className="night-shout" tabIndex={-1} ref={title}>
+              {titleText}
+            </h1>
+            <p role="status">{done ? lead : ''}</p>
+          </header>
+          <div className="door-court">
+            <NightCourt
+              players={Array.from({ length: 4 }, (_, i) => others[i])}
+              moment="agree"
+              turf="blue"
+              night={!landed}
+              motion={false}
+              label={(p) => (landed ? name(g, p.id) : '')}
+              scale={2.3}
+              select={landed ? (p) => go('player/' + p.id) : undefined}
             >
-              {done && self?.alias && <span>{self.alias}</span>}
-              <Avatar p={self} size={62} decorative />
-            </button>
-          </NightCourt>
-        </div>
-        {done && next && (
-          <div className="door-form landing-booking">
-            <button onClick={() => go('match/' + next.id)}>
-              <span>{pretty(next.day)}</span>
-              <span>{startLabel(next)}</span>
-            </button>
-            <p>
-              {[next.venue, next.court].filter(Boolean).join(', ')}
-              {count && count >= 4 && !next.session
-                ? ' ' + tr('{0} are in for four places, so saying yes puts you in the running.', count)
-                : ''}
-            </p>
+              <button
+                className="arrival-you"
+                disabled={!done}
+                onClick={() => go('player/' + me)}
+                aria-label={short}
+              >
+                {done && self?.alias && <span>{self.alias}</span>}
+                <Avatar p={self} size={62} decorative />
+              </button>
+            </NightCourt>
           </div>
+          {done && next && (
+            <div className="door-form landing-booking">
+              <button onClick={() => go('match/' + next.id)}>
+                <span>{pretty(next.day)}</span>
+                <span>{startLabel(next)}</span>
+              </button>
+              <p>
+                {[next.venue, next.court].filter(Boolean).join(', ')}
+                {count && count >= 4 && !next.session
+                  ? ' ' + tr('{0} are in for four places, so saying yes puts you in the running.', count)
+                  : ''}
+              </p>
+            </div>
+          )}
+          <div className="door-dock">
+            {!done ? (
+              <button className="btn soft" onClick={() => set(3)}>
+                {tr('Skip')}
+              </button>
+            ) : (
+              <div className="first-step">
+                {next ? (
+                  <RSVP m={next} arrival={day} />
+                ) : (
+                  <>
+                    <button className="btn primary" onClick={() => go()}>
+                      {tr('Go to the squad')}
+                    </button>
+                    {match ? (
+                      <button className="btn soft" onClick={() => go('alerts')}>
+                        {tr('Alert settings')}
+                      </button>
+                    ) : (
+                      <button className="btn soft" onClick={() => go('first/taste')}>
+                        {tr('Play a pretend night')}
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+        {done && (
+          <aside className="landing-options">
+            {g.settings.chat && match && (
+              <button className="btn soft" onClick={() => go('chat/' + match.id)}>
+                {tr('Match chat')}
+              </button>
+            )}
+            {!match && (
+              <button className="btn soft" onClick={() => go('ask')}>
+                {tr('Ask who’s free')}
+              </button>
+            )}
+            <button className="btn soft" onClick={() => go('tour')}>
+              {tr('Inside Padel Riot')}
+            </button>
+            {next && (
+              <button className="btn soft" onClick={() => go()}>
+                {tr('Go home')}
+              </button>
+            )}
+            {self && g.settings.photos && (
+              <div className="card welcome-photo">
+                <IntroPhoto p={self} />
+              </div>
+            )}
+          </aside>
         )}
-        <div className="door-dock">
-          {!done ? (
-            <button className="btn soft" onClick={() => set(3)}>
-              {tr('Skip')}
-            </button>
-          ) : (
-            <div className="first-step">
-              {next ? (
-                <RSVP m={next} arrival={day} />
-              ) : (
-                <>
-                  <button className="btn primary" onClick={() => go()}>
-                    {tr('Go to the squad')}
-                  </button>
-                  {match ? (
-                    <button className="btn soft" onClick={() => go('alerts')}>
-                      {tr('Alert settings')}
-                    </button>
-                  ) : (
-                    <button className="btn soft" onClick={() => go('first/taste')}>
-                      {tr('Play a pretend night')}
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
-      {done && (
-        <aside className="landing-options">
-          {g.settings.chat && match && (
-            <button className="btn soft" onClick={() => go('chat/' + match.id)}>
-              {tr('Match chat')}
-            </button>
-          )}
-          {!match && (
-            <button className="btn soft" onClick={() => go('ask')}>
-              {tr('Ask who’s free')}
-            </button>
-          )}
-          <button className="btn soft" onClick={() => go('tour')}>
-            {tr('Inside Padel Riot')}
-          </button>
-          {next && (
-            <button className="btn soft" onClick={() => go()}>
-              {tr('Go home')}
-            </button>
-          )}
-          {self && g.settings.photos && (
-            <div className="card welcome-photo">
-              <IntroPhoto p={self} />
-            </div>
-          )}
-        </aside>
-      )}
       </ReplyStep>
     </Door>
   )

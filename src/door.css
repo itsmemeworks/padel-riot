@@ -460,3 +460,14 @@ button.door-back {
     );
   }
 }
+
+/* A fixed bright reveal can still have a night-themed ancestor. Set its inks
+   on the same element as its sky so a device theme cannot override either. */
+.app.door[data-section='confirm-name'],
+.app.door.gate-coin {
+  --pr-headline: var(--pr-c-night);
+  --pr-ink: var(--pr-c-night);
+  --pr-ink-quiet: var(--pr-c-night);
+  --pr-go: var(--pr-c-night);
+  --pr-on-go: var(--pr-c-lime);
+}

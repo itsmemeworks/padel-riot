@@ -2,6 +2,10 @@ import { demoSize, countDemo } from './demo-size'
 import { expect, test } from '@playwright/test'
 import { it } from './intercepted'
 import { make } from '../test/host'
+import { picture } from './readability'
+import { players, fits } from './match-players'
+import { parseScore } from '../shared/csv'
+import { shift } from '../shared/model'
 
 test('the named reset question cancels safely and Undo restores the previous demo', async ({ page }) => {
   const size = await demoSize(page, 5)
@@ -137,3 +141,62 @@ test('a double-sized reply keeps its word together and the two actions in reach'
   await undo.locator('button').first().click()
   await expect(page.locator('.rsvp button').first()).toHaveAttribute('aria-pressed', 'true')
 })
+
+for (const fresh of [true, false])
+  test(
+    'a one-time question on Home shows live answers and a booking for four, ' +
+      (fresh ? 'first night' : 'established squad'),
+    async ({ browser, page }) => {
+      const s = await players(browser, page, 5)
+      try {
+        if (!fresh)
+          await s.act(0, {
+            type: 'history',
+            rows: [
+              {
+                booking: { ...s.booking, day: shift(s.booking.day, -12) },
+                slots: s.roster.slice(0, 4),
+                score: parseScore('6-3 6-4'),
+              },
+            ],
+          })
+        const asker = fresh ? 0 : 1
+        const booking = { ...s.booking, court: '', link: '' }
+        await s.act(asker, { type: 'ask', booking })
+        const question = (await s.get()).group.polls![0]
+        const vote = (i: number, yes = true) => s.act(i, { type: 'vote', poll: question.id, yes })
+        await vote(0)
+        await vote(1)
+        await vote(2)
+        await vote(4, false)
+        const home = await s.via(asker, '')
+        const lead = home.locator('.first-story, .night-hook').first()
+        const primary = home.locator('.first-actions .primary,.home-game .primary').first()
+        await expect(lead).toBeVisible()
+        await picture(home, 'three')
+        await expect.soft(lead).toContainText('3 available', { timeout: 1400 })
+        await expect.soft(primary).toHaveText('See everyone’s answers', { timeout: 1200 })
+        await vote(3)
+        await home.reload()
+        await expect(lead).toBeVisible()
+        await picture(home, 'four')
+        await expect.soft(lead).toContainText('4 available', { timeout: 1600 })
+        await expect(primary).toHaveText('Book the court', { timeout: 1400 })
+        await fits(home)
+        await primary.click()
+        await expect(home).toHaveURL(new RegExp('/poll/' + question.id + '$'))
+        await expect(home.locator('.booking-edit h1')).toContainText('got four. Which court?')
+        await picture(home, 'book')
+        expect((await s.get()).group.games).toHaveLength(fresh ? 0 : 1)
+        const member = await s.via(3, '')
+        await expect(member.locator('.first-actions .primary,.home-game .primary').first()).toHaveText(
+          'See everyone’s answers',
+        )
+        await member.locator('.first-actions .primary,.home-game .primary').first().click()
+        await expect(member).toHaveURL(new RegExp('/ask/detail/' + question.id + '$'))
+        await expect(member.getByRole('button', { name: 'We’ve booked it' })).toHaveCount(0)
+      } finally {
+        await s.cleanup()
+      }
+    },
+  )

@@ -218,10 +218,17 @@
   min-width: 0;
   position: sticky;
   top: var(--pr-space-5);
-  height: max(240px, calc(100dvh - 48px - var(--match-notices, 0px)));
+  /* Above a split tablet court the tab strip takes its own row. The
+     desktop navigation is beside the court instead. */
+  height: max(240px, calc(100dvh - var(--top) - var(--pr-space-6) - var(--match-notices, 0px) - env(safe-area-inset-bottom)));
 }
 .app .match-hub.reading .thread {
-  height: max(325px, calc(100dvh - 238px - var(--match-notices, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  height: max(
+    325px,
+    calc(
+      100dvh - 238px - var(--match-notices, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    )
+  );
 }
 .app .match-hub.reading .room-title {
   display: none;
@@ -271,7 +278,13 @@
     width: 100%;
   }
   .app .match-hub.reading .thread {
-    height: max(238px, calc(100dvh - 156px - var(--match-notices, 0px) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    height: max(
+      238px,
+      calc(
+        100dvh - 156px - var(--match-notices, 0px) - env(safe-area-inset-top) -
+          env(safe-area-inset-bottom)
+      )
+    );
   }
   .app .match-rsvp {
     width: 100%;
@@ -296,6 +309,7 @@
     min-height: 0;
   }
   .app .match-hub.with-room .chat-room {
+    --top: calc(var(--pr-space-6) + env(safe-area-inset-top));
     margin-top: 24px;
   }
 }

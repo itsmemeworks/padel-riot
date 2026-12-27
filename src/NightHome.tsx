@@ -15,6 +15,8 @@ import { nightJobs, homeGame, type NightJob } from './stage'
 import { Avatar } from './ui'
 import { Thread } from './MatchThread'
 import { FirstHome } from './FirstHome'
+import { useQuestionCard } from './HomeQuestion'
+import { homeAvailability } from './first-night'
 import { ChampionStage } from './CupStory'
 import { PlayerLink } from './PlayerLink'
 import { Medal } from './ClubMedal'
@@ -30,7 +32,7 @@ function Job({ job: j }: { job: NightJob }) {
     return (
       <div className="night-row">
         <PlayerLink faceOnly size={36} id={m.by} />
-        <button className="grow" onClick={() => go('poll/' + m.id)}>
+        <button className="grow" onClick={() => go('ask/detail/' + m.id)}>
           <b>
             {pretty(m.day)} · {startLabel(m)}
           </b>
@@ -74,7 +76,7 @@ function Job({ job: j }: { job: NightJob }) {
   }
   if (j.kind === 'join')
     return (
-      <button className="night-row" onClick={() => go('admin')}>
+      <button className="night-row" onClick={() => go('requests')}>
         <ShieldCheck />
         <span className="grow">
           <b>{j.request.name}</b>
@@ -122,11 +124,12 @@ function Job({ job: j }: { job: NightJob }) {
     </button>
   )
 }
-export function YourTurn({ hero }: { hero?: Game }) {
+export function YourTurn({ hero, question }: { hero?: Game; question?: string }) {
   const { board, now, arriving, demo } = useClub()
   const snoozed = !demo && Number(readSlate(board).remind) > now
   const jobs = nightJobs(board, hero, now).filter(
     (j) =>
+      j.key !== question &&
       !(snoozed && (j.kind === 'access' || j.kind === 'backup')) &&
       !((demo || arriving) && j.kind === 'access'),
   )
@@ -285,6 +288,7 @@ export function NightHome() {
   const rail = useWidth(1180)
   const m = champion ? undefined : homeGame(g, me, now)
   const room = m && rail && g.settings.chat
+  const question = useQuestionCard(!m && !champion ? homeAvailability(g, me, now) : undefined)
   if (!champion && !games.some((s) => s.slots.includes(me))) return <FirstHome />
   const records = leaderboard(active(g), games)
   const mine = records.find((r) => r.id === me)
@@ -327,6 +331,11 @@ export function NightHome() {
           </div>
         ) : m ? (
           <MatchHook m={m} home />
+        ) : question ? (
+          <div className="night-hook">
+            <h1 className="night-shout">{question.title}</h1>
+            <div className="night-lead">{question.detail}</div>
+          </div>
         ) : (
           <div className="night-hook">
             <h1 className="night-shout">{tr('Nobody’s booked a court.')}</h1>
@@ -349,18 +358,23 @@ export function NightHome() {
                   {tr('Got it')}
                 </button>
               </>
+            ) : question ? (
+              <>
+                {question.picture}
+                {question.actions}
+              </>
             ) : (
               <HomeCard m={m} corner={roomy} />
             )}
           </div>
-          {!wide && <YourTurn hero={m} />}
+          {!wide && <YourTurn hero={m} question={question?.id} />}
           <div className="home-lane home-record">
             {!wide && numbers}
             {ready && !!rows.length && <HomeLeague rows={rows} places={places} />}
             {wide && tools}
           </div>
           <div className="home-lane home-turn">
-            {wide && <YourTurn hero={m} />}
+            {wide && <YourTurn hero={m} question={question?.id} />}
             {wide && numbers}
             {ready && <HomeTarget />}
             <div className="night-panel flush turn-link-panel">
