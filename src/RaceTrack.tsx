@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { ChevronRight, Pause, Play } from 'lucide-react'
 import { useClub } from './context'
@@ -283,8 +284,8 @@ export function Dossier({
               {rank ? (
                 <p className="q-note">
                   {rank.rank === 1
-                    ? tr('Top for {0} matches', rank.held)
-                    : tr('#{0} for the last {1} matches', rank.rank, rank.held)}
+                    ? quantity('Top for {0} matches', rank.held)
+                    : quantity('#{0} for the last {1} matches', rank.rank, rank.held)}
                 </p>
               ) : (
                 <b>{line.total ? tr('{0} played', line.total) : tr('Yet to play')}</b>
@@ -319,15 +320,15 @@ export function Dossier({
       </section>
       <div className="q-twins">
         {[true, false].map((paired) => {
-          const other = connections(selectedGames ?? games, members, line.id, paired).highlight
+          const {highlight: other,minimum} = connections(selectedGames ?? games, members, line.id, paired)
           return (
             other && (
               <section className="night-panel" key={other.other + String(paired)}>
                 <small>
-                  {other.total < 3 ? tr('Early days') : paired ? tr('Best with') : tr('Hates seeing')}
+                  {other.total < minimum ? tr('Early days') : paired ? tr('Best with') : other.wins < other.losses ? tr('Hates seeing') : tr('Other side')}
                 </small>
                 <PlayerLink id={other.other} size={35} />
-                <span className="q-note">{tr('{0} wins from {1}', other.wins, other.total)}</span>
+                <span className="q-note">{quantity('{0} wins from {1}', other.wins, other.total)}</span>
               </section>
             )
           )
@@ -345,7 +346,7 @@ export function LastGames({ line }: { line: Line }) {
     <div className="q-col">
       <div className="q-line spread">
         <Form row={line} />
-        {line.streak > 0 && <strong>{tr('{0} wins in a row', line.streak)}</strong>}
+        {line.streak > 0 && <strong>{quantity('{0} wins in a row', line.streak)}</strong>}
       </div>
       <GameRows
         games={line.played.slice(-5).reverse()}

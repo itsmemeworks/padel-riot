@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useRef, useState } from 'react'
 import { Ellipsis, Pencil, Share2, Shield, ImagePlus, ChevronRight } from 'lucide-react'
 import { MemberSafety } from './Safety'
@@ -148,7 +149,7 @@ function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
     kind: 'player',
     group: [id],
     title: (f) => f(id),
-    words: (f) => (r.total ? tr('{0} · {1} wins from {2}', f(id), r.wins, r.total) : f(id)),
+    words: (f) => (r.total ? quantity('{0} · {1} wins from {2}', f(id), r.wins, r.total) : f(id)),
     ...(r.total
       ? {
           focus: {

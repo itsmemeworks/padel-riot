@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { MatchSplash, usePlayerEntry } from './CourtMotion'
 import { useWidth } from './useWidth'
 import { Mates, LocalNight } from './PlayAlong'
@@ -159,7 +160,7 @@ function TabBar({ section }: { section: string }) {
           }
           aria-keyshortcuts={String(index + 1)}
           aria-description={
-            path === 'matches' && requests ? tr('{0} matches waiting', requests) : undefined
+            path === 'matches' && requests ? quantity('{0} matches waiting', requests) : undefined
           }
           title={title}
           data-key={index + 1}

@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { ArrowLeft, Check, Lock, Scale, Shuffle } from 'lucide-react'
 import { useRef, useState, type PointerEvent } from 'react'
 import { name, names, player, pretty, startLabel, type Game } from './display'
@@ -270,7 +271,7 @@ export function PairStudio({ m, manualEntry = false }: { m: Game; manualEntry?: 
                   <Stack list={right} g={g} size={34} />
                   {closer && (
                     <b className="pair-games">
-                      {tr('{0} games', o.repeats)}
+                      {quantity('{0} games', o.repeats)}
                       <small>{tr('together')}</small>
                     </b>
                   )}

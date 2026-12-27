@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useEffect, useRef, useState } from 'react'
 import {
   CalendarPlus,
@@ -367,7 +368,7 @@ export function FirstStats() {
                   key={p.id}
                   art={<Avatar p={player(g, p.id)} decorative />}
                   title={name(g, p.id)}
-                  detail={tr('{0} matches', p.total)}
+                  detail={quantity('{0} matches', p.total)}
                   to={'player/' + p.id}
                 />
               ))}
@@ -621,7 +622,7 @@ export function FirstResult({ m, exit }: { m: Game; exit: () => void }) {
               <div className="night-panel">
                 <div className="first-between">
                   <b>{tr('The league')}</b>
-                  <small>{games.length === 1 ? tr('1 match') : tr('{0} matches', games.length)}</small>
+                  <small>{games.length === 1 ? tr('1 match') : quantity('{0} matches', games.length)}</small>
                 </div>
                 <div>
                   {rows.map((s) => (

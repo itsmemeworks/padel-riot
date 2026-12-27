@@ -72,5 +72,5 @@ export function Finish(props: FinishProps) {
     !props.game.imported &&
     !games.some((q) => q.id !== props.game.id && (q.imported || q.slots.includes(me)))
   if (table && first) return <FirstResult m={props.game} exit={props.close} />
-  return <Recap {...props} done={first ? () => reveal(true) : props.close} />
+  return <Recap {...props} firstResult={first} done={first ? () => reveal(true) : props.close} />
 }

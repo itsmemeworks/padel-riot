@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { ArrowLeftRight, ArrowUp } from 'lucide-react'
 import { type Game, player, name, names } from './display'
@@ -279,7 +280,7 @@ function Most({
               <span>
                 <b>{names(g, list)}</b>
                 {r.total < 5 ? (
-                  <small>{tr('Only {0} matches', r.total)}</small>
+                  <small>{quantity('Only {0} matches', r.total)}</small>
                 ) : (
                   <FormDots values={r.form} />
                 )}
@@ -306,10 +307,10 @@ function pairProof(a: string, b: string, r: Line): Answer | undefined {
         kind: 'pair',
         title: (who) => pairing(who(a), who(b), r),
         words: (who) =>
-          pairing(who(a), who(b), r) + ' ' + tr('{0} wins from {1} on the same side.', r.wins, r.total),
+          pairing(who(a), who(b), r) + ' ' + quantity('{0} wins from {1} on the same side.', r.wins, r.total),
         group: [a, b],
         focus: { type: 'pair', scores: [r.wins, r.losses] },
-        fact: tr('{0} wins from {1} on the same side.', r.wins, r.total),
+        fact: quantity('{0} wins from {1} on the same side.', r.wins, r.total),
       }
     : undefined
 }
@@ -328,7 +329,7 @@ export function PairStory() {
       view="pair"
       on="pairs"
       title={pairing(who(a), who(b), r)}
-      lead={r.total ? tr('{0} wins from {1} on the same side.', r.wins, r.total) : undefined}
+      lead={r.total ? quantity('{0} wins from {1} on the same side.', r.wins, r.total) : undefined}
       share={pairProof(a, b, r)}
       tools={
         b && (
@@ -378,7 +379,7 @@ export function BestPairs() {
         ? tr('{0} and {1}. Break them up.', name(g, best.id), name(g, best.partner))
         : tr('Nobody’s settled yet.')
   const lead = best
-    ? tr(
+    ? quantity(
         '{0} wins from {1} together. The best rate of any pair with five matches.',
         best.wins,
         best.total,
@@ -409,7 +410,7 @@ export function BestPairs() {
             <div className="pair-readout q-col" aria-live="polite">
               <h2 className="night-ticket">{pairing(name(g, a), name(g, b), r)}</h2>
               {r.total > 0 && (
-                <p className="q-note">{tr('{0} wins from {1} on the same side.', r.wins, r.total)}</p>
+                <p className="q-note">{quantity('{0} wins from {1} on the same side.', r.wins, r.total)}</p>
               )}
               <Details key={a + '/' + b} a={a} b={b} />
             </div>
@@ -577,7 +578,7 @@ export function Carriers() {
           {fine.length > 0 && (
             <details className="night-panel k-list">
               <summary>
-                {tr('Too close to call')} · {tr('{0} pairs pulling their weight', fine.length)}
+                {tr('Too close to call')} · {quantity('{0} pairs pulling their weight', fine.length)}
               </summary>
               {rows(fine)}
             </details>

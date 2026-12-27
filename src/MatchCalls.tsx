@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useState } from 'react'
 import { ChevronRight, Lock, Trophy } from 'lucide-react'
 import { useClub } from './context'
@@ -144,7 +145,7 @@ export function MatchCalls({ m }: { m: Game }) {
         type="button"
         key={sets.join()}
         aria-pressed={selected}
-        aria-label={tr('{0} sets to {1}', sets[0], sets[1])}
+        aria-label={quantity('{0} sets to {1}', sets[0], sets[1])}
         disabled={busy || pending || status === 'offline'}
         onClick={async () => {
           if (selected || !open) return

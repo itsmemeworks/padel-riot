@@ -221,7 +221,7 @@ function Card({
         <>
           <div className="club-tally">
             <div className="club-victories">
-              <strong>{r.wins}</strong> {tr('wins from {0}', r.total)}
+              <strong>{r.wins}</strong> {tr(r.wins === 1 ? 'win from {0}' : 'wins from {0}', r.total)}
             </div>
             <FormDots values={r.form} />
           </div>

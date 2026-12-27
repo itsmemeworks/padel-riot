@@ -45,7 +45,7 @@ test('one win and a comeback read naturally on the pair, player and Wrapped page
     await wording(page)
     await page.goto(s.paths+'stats/pair/'+me+'/'+mate)
     await expect(page.locator('.couple')).toBeVisible()
-    await expect(page.locator('.q-note').filter({hasText:/1 win/}).first()).toBeVisible()
+    await expect(page.locator('.q-heading p').filter({hasText:/1 win/}).first()).toBeVisible()
     await picture(page,'our-pair')
     await wording(page)
     await page.goto(s.paths+'wrapped')
