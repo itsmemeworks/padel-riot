@@ -63,18 +63,25 @@ export function useNight(m: Game) {
   // A Cup can put eligibility before rest order. Never claim the streak
   // caused the selection when that happened.
   const bench = resting && resting.run > 0 && { ...resting, byRun: !guide?.cup }
-  const sealed=sealedDraw(m,me,now)
-  const people = (sealed ? [] : asked ? yes : final?.slots ?? m.slots).map((id) => player(g, id))
+  const sealed = sealedDraw(m, me, now)
+  const people = (sealed ? [] : asked ? yes : (final?.slots ?? m.slots)).map((id) => player(g, id))
   const unanswered = active(g).filter((p) => m.answers[p.id] === undefined && p.id !== me)
   const declined = active(g).filter((p) => m.answers[p.id] === false && p.id !== me)
   const reserve = reserveLabel(m, me)
-  const sub=pendingSwap(m,now)
-  const change= sub
-    ? sub.to===me ? tr('Confirm substitution') : tr('Waiting for {0}',name(g,sub.to))
-    : !m.score && !asked && !filled && !checkLineup ? tr('Replacement needed') : undefined
-  const partner=part && !m.score && !sealed && m.starts>now ? tr('You’re with {0}.',name(g,part)):undefined
+  const sub = pendingSwap(m, now)
+  const change = sub
+    ? sub.to === me
+      ? tr('Confirm substitution')
+      : tr('Waiting for {0}', name(g, sub.to))
+    : !m.score && !asked && !filled && !checkLineup
+      ? tr('Replacement needed')
+      : undefined
+  const partner =
+    part && !m.score && !sealed && m.starts > now ? tr('You’re with {0}.', name(g, part)) : undefined
   const headline =
-    change ?? reserve?.title ?? partner ??
+    change ??
+    reserve?.title ??
+    partner ??
     (m.score
       ? check && !m.review?.change
         ? tr('{0}. Is that right?', scoreLine(m.score).replaceAll('  ', ', '))
@@ -94,20 +101,20 @@ export function useNight(m: Game) {
           : m.day === localTime(now, m.timeZone).day
             ? tr('Today. {0}.', m.time)
             : m.paired
-                ? tr('Teams')
-                  : filled
-                    ? tr('Four locked')
-                    : yes.length === 5 && cap === 4
-                      ? tr('Five of you. Four places.')
-                      : yes.length === 4 && cap === 4
-                        ? tr('That’s four.')
-                        : yes.length === 3 && cap === 4
-                          ? m.answers[me] === false
-                            ? tr('Still three.')
-                            : tr('Three in. One more.')
-                          : yes.length
-                            ? tr('{0} in. {1} places.', yes.length, cap)
-                            : tr('Can you play?'))
+              ? tr('Teams')
+              : filled
+                ? tr('Four locked')
+                : yes.length === 5 && cap === 4
+                  ? tr('Five of you. Four places.')
+                  : yes.length === 4 && cap === 4
+                    ? tr('That’s four.')
+                    : yes.length === 3 && cap === 4
+                      ? m.answers[me] === false
+                        ? tr('Still three.')
+                        : tr('Three in. One more.')
+                      : yes.length
+                        ? tr('{0} in. {1} places.', yes.length, cap)
+                        : tr('Can you play?'))
   const action = checkLineup
     ? tr('Who played?')
     : score

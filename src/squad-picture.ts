@@ -32,8 +32,8 @@ export function teammates(pic: Picture, p: Player, me: string) {
   const self = me === p.id
   return {
     best,
-    good: others[0],
-    hard: others.length > 1 ? others.at(-1) : undefined,
+    good: others.find(({r}) => r.wins > r.losses),
+    hard: others.findLast(({r}) => r.losses > r.wins),
     withMe: !self && record(r.played, p.id, me),
     againstMe: !self && record(r.played, me, p.id, 'against'),
   }

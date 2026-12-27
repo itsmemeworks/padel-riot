@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useState } from 'react'
 import { Minus, Plus, Users } from 'lucide-react'
 import { examples } from '../shared/demo'
@@ -40,7 +41,7 @@ export default function TrySquad({ archive }: { archive: boolean }) {
                 .map((y) => ({
                   key: y,
                   label: y,
-                  value: tr('{0} matches', years.get(y)!),
+                  value: quantity('{0} matches', years.get(y)!),
                   tap: () => {
                     stash('period:' + g.id, y === yr ? 'year' : y)
                     go('stats')

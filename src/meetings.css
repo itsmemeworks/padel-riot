@@ -347,6 +347,9 @@
   padding: 5px 8px;
   text-align: center;
 }
+.app .q-col small.q-draws {
+  color: var(--pr-c-chalk);
+}
 .q-draws {
   position: absolute;
   left: 50%;
@@ -387,9 +390,6 @@
 }
 .app .q-innings .q-scrub {
   padding: 0 0 8px;
-}
-.q-innings .q-result b:last-child {
-  color: inherit;
 }
 .app .q-innings .q-result > button > span:first-child > b {
   font-size: var(--type-detail);

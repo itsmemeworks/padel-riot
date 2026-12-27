@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { FileSpreadsheet, ArrowUpRight } from 'lucide-react'
 import { confirmed, localTime, name, player, pretty } from './display'
@@ -484,7 +485,7 @@ export function LeagueRace() {
       : tied || !rival || narrow
         ? tr('Ranked by win rate, then wins, then set difference, then game difference.')
         : !end
-          ? tr(
+          ? quantity(
               'After match {0}, on {1}. {2} {4} points ahead of {3}.',
               i + 1,
               pretty(prefix[0].day),
@@ -492,7 +493,7 @@ export function LeagueRace() {
               other,
               pc(gap),
             )
-          : tr('{0} points clear of {1}. Win rate decides it.', pc(gap), other)
+          : quantity('{0} points clear of {1}. Win rate decides it.', pc(gap), other)
   const colors = useMemo(() => {
     const map = new Map(members.map((p) => [p.id, avatarTint(p.colour ?? p.avatar)]))
     return frames.map((f) =>

@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Check, ChevronLeft, Play, RotateCcw, Share2, X } from 'lucide-react'
 import type { CupProjection, Honour } from '../shared/cup-race'
@@ -169,28 +170,28 @@ function useCrowning(c: Cup) {
   }
 }
 
-export function ChampionStage({top,children}:{top:string[];children?: ReactNode}){
- return (
-          <div className="champion-stage">
-            <NightCourt moment="find" layout="empty" camera="side" night turf="clay" motion={false} />
-            <div className="champion-trophy">
-              <CupArt />
-              {top.length > 0 && (
-                <div className="champion-coins" data-many={top.length > 2 || undefined}>
-                  {top.slice(0, 4).map((id) => (
-                    <PlayerLink
-                      key={id}
-                      id={id}
-                      faceOnly
-                      size={top.length === 1 ? 120 : top.length === 2 ? 96 : 60}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-            {children}
+export function ChampionStage({ top, children }: { top: string[]; children?: ReactNode }) {
+  return (
+    <div className="champion-stage">
+      <NightCourt moment="find" layout="empty" camera="side" night turf="clay" motion={false} />
+      <div className="champion-trophy">
+        <CupArt />
+        {top.length > 0 && (
+          <div className="champion-coins" data-many={top.length > 2 || undefined}>
+            {top.slice(0, 4).map((id) => (
+              <PlayerLink
+                key={id}
+                id={id}
+                faceOnly
+                size={top.length === 1 ? 120 : top.length === 2 ? 96 : 60}
+              />
+            ))}
           </div>
- )
+        )}
+      </div>
+      {children}
+    </div>
+  )
 }
 
 function Champs({ c, desk, awards }: Show) {
@@ -209,7 +210,7 @@ function Champs({ c, desk, awards }: Show) {
     ? tr('Level on points, sets and games, so they share it.')
     : set
       ? tr(
-          'Level with {0} on {1} points. {2} sets up against {3}.',
+          'Level with {0} · Points {1} · Set difference {2} against {3}',
           name(g, second.id),
           second.points,
           delta(champion.setDiff),
@@ -278,7 +279,7 @@ function Champs({ c, desk, awards }: Show) {
                   <PlayerLink
                     id={r.id}
                     size={38}
-                    caption={tr('{0} sets, {1} games', delta(r.setDiff), delta(r.gameDiff))}
+                    caption={tr('Sets {0} · Games {1}', delta(r.setDiff), delta(r.gameDiff))}
                   />
                   <b className="night-number">{r.points}</b>
                 </div>
@@ -343,7 +344,7 @@ export function awardWords(a: Honour, desk: SeasonDesk) {
       return [
         tr('The wooden spoon'),
         tr('Turned up for every one of them. That’s the hard part.'),
-        tr('{0} points, {1} matches', a.value, full),
+        tr(a.value === 1 ? full===1 ? '{0} point, {1} match' : '{0} point, {1} matches' : full===1 ? '{0} points, {1} match' : '{0} points, {1} matches', a.value, full),
       ]
   }
 }
@@ -413,7 +414,7 @@ function Awards({ awards, c, desk }: Show) {
           </header>
           {show ? (
             <>
-              <h1 className="night-title">{tr('{0} awards. No speeches.', awards.length)}</h1>
+              <h1 className="night-title">{quantity('{0} awards. No speeches.', awards.length)}</h1>
               {side}
               <button
                 type="button"

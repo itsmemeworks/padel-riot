@@ -13,7 +13,7 @@ import { ThemeSwitch, useTheme } from './Theme'
 import { Brand, Share } from './ui'
 import './joining.css'
 
-const AlreadyPlayed = lazy(async()=>({default:(await import('./CheckedCourts')).AlreadyPlayed}))
+const AlreadyPlayed = lazy(async () => ({ default: (await import('./CheckedCourts')).AlreadyPlayed }))
 
 function JoinError({ message }: { message: string }) {
   const ref = useRef<HTMLParagraphElement>(null)
@@ -29,7 +29,7 @@ function JoinError({ message }: { message: string }) {
   )
 }
 
-export function Invitation({ route, recovering }: { route: string; recovering:boolean }) {
+export function Invitation({ route, recovering }: { route: string; recovering: boolean }) {
   useLanguage()
   const dark = useTheme()
   const [preview, show] = useState<InvitePreview>()
@@ -97,8 +97,8 @@ export function Invitation({ route, recovering }: { route: string; recovering:bo
       if (names.reject(e)) return
       const message = (e as Error).message
       // The last place may have gone while someone was typing.
-      if(message==='This squad is full.'){
-        show({...preview,full:true})
+      if (message === 'This squad is full.') {
+        show({ ...preview, full: true })
         return
       }
       if (
@@ -116,7 +116,7 @@ export function Invitation({ route, recovering }: { route: string; recovering:bo
       sending(false)
     }
   }
-  if (recovering) return <AlreadyPlayed back={()=>history.back()} />
+  if (recovering) return <AlreadyPlayed back={() => history.back()} />
   if (preview)
     return (
       <JoinForm

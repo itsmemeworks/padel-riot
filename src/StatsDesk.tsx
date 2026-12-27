@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import {
   createContext,
   useContext,
@@ -382,7 +383,7 @@ export function Export({ close }: { close: () => void }) {
     >
       {state === 'saved' ? (
         <div className="q-col" role="status">
-          <h3 className="night-ticket">{tr('{0} results', done.total)}</h3>
+          <h3 className="night-ticket">{quantity('{0} results', done.total)}</h3>
           <p>{tr('Download started. Look for {0} in your downloads.', done.file)}</p>
         </div>
       ) : (
@@ -427,7 +428,7 @@ export function Export({ close }: { close: () => void }) {
                   key={o.value}
                   current={period === o.value}
                   title={o.label}
-                  detail={o.total ? tr('{0} results', o.total) : tr('Nothing played yet')}
+                  detail={o.total ? quantity('{0} results', o.total) : tr('Nothing played yet')}
                   end={period === o.value ? <Check /> : <span />}
                   tap={() => {
                     set('ready')
@@ -495,7 +496,7 @@ export function StatsPage({
   help?: () => void
   choose?: (p: Period) => void
 }) {
-  const { go, path } = useClub(),
+  const { go, path, me } = useClub(),
     b = useBook()
   const [sheet, set] = useState('')
   useEffect(() => {
@@ -511,7 +512,7 @@ export function StatsPage({
             {view === 'months'
               ? tr('Month by month')
               : view === 'pair'
-                ? tr('The two of you')
+                ? tr(path.split('/').slice(2).includes(me) ? 'The two of you' : 'The two of them')
                 : view === 'teams'
                   ? tr('Pair against pair')
                   : (choices[view] ?? (() => tr('Stats')))()}

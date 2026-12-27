@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { UserPlus, SlidersHorizontal, Palette, ChevronRight, Volume2 } from 'lucide-react'
 import { targets, type Stats } from '../shared/stats'
@@ -153,7 +154,7 @@ function Card({
         : photo.rest?.id === id && photo.rest.run > 1
           ? tr('{0} since a rest. Due a sit-down.', photo.rest.run)
           : best && best.r.wins > best.r.losses
-            ? tr(
+            ? quantity(
                 '{0} wins from {1} with {2}. Ask for {2}.',
                 best.r.wins,
                 best.r.total,
@@ -221,7 +222,7 @@ function Card({
         <>
           <div className="club-tally">
             <div className="club-victories">
-              <strong>{r.wins}</strong> {tr('wins from {0}', r.total)}
+              <strong>{r.wins}</strong> {tr(r.wins === 1 ? 'win from {0}' : 'wins from {0}', r.total)}
             </div>
             <FormDots values={r.form} />
           </div>

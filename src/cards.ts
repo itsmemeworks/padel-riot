@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { paint, court, scorecard, avatarTint, avatarInk } from './design'
 import { sitePrefix } from './edition'
 import { tr } from './language'
@@ -255,7 +256,7 @@ export async function resultImage(
   }
   section(p, 0, 848, 1080, 232, 0, lime)
   fit(p, caption(d), 540, 930, 53, 950, ink, 'center')
-  const fact = tr('{0} games', d.total) + (score.tiebreak ? '  ·  ' + tr('Match tie-break') : '')
+  const fact = quantity('{0} games', d.total) + (score.tiebreak ? '  ·  ' + tr('Match tie-break') : '')
   fit(p, fact, 540, 1007, 34, 920, ink, 'center')
   return png(c, 'Padel-Riot')
 }

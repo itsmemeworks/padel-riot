@@ -56,7 +56,7 @@ export function commentary(g: Group, r: RecordOfDraw, me: string, roles: Roles, 
             : r.kind === 'closer'
               ? tr('The closest game on form.')
               : shared?.total
-                ? tr('{0} wins from {1} together.', word(shared.wins), shared.total)
+                ? shared.wins === 1 ? tr('{0} win from {1} together.', 1, shared.total) : tr('{0} wins from {1} together.', word(shared.wins), shared.total)
                 : tr('Your first match together.'),
       }
     : {

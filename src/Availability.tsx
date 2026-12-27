@@ -15,11 +15,11 @@ export function Proposal({ p }: { p: Poll }) {
     .filter((x) => p.votes[x.id] === true)
     .map((x) => x.id)
   const date = pretty(p.day, true) + ' ' + p.day.slice(0, 4) + ' · '
-  const zone=courtZone(p,false)
+  const zone = courtZone(p, false)
   const label = tr('Who’s free?')
   const message = [
     label,
-    date+courtHours(p),
+    date + courtHours(p),
     p.venue,
     tr('This asks who’s free. Nobody is booked in and rotation stays the same.'),
   ]
@@ -34,7 +34,7 @@ export function Proposal({ p }: { p: Poll }) {
       </div>
       <h2>
         <button className="plain" onClick={() => go('ask/detail/' + p.id)}>
-          <CalendarDays /> {date+timeLabel(p)}
+          <CalendarDays /> {date + timeLabel(p)}
         </button>
       </h2>
       {zone && <small>{zone}</small>}

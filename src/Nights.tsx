@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import {
   useState,
   useRef,
@@ -257,7 +258,7 @@ function TicketCard({
     faces = active(g)
       .filter((m) => p.votes[m.id] === true)
       .map((p) => p.id)
-    heading = tr('{0}’s asking', name(g, p.by))
+    heading = p.by === me ? tr('You’re asking') : tr('{0}’s asking', name(g, p.by))
     sub = [startLabel(p), p.venue, tr('No court booked yet'), tr('{0} available', faces.length)]
       .filter(Boolean)
       .join(' · ')
@@ -661,7 +662,7 @@ function Monthly({
 }) {
   const { g, me, now } = useClub()
   const mine = rows.filter((m) => m.slots.includes(me)).length
-  const text = rows.length === 1 ? tr('1 match') : tr('{0} matches', rows.length)
+  const text = rows.length === 1 ? tr('1 match') : quantity('{0} matches', rows.length)
   const outcomes = { W: tr('Won'), L: tr('Lost'), D: tr('Draw'), '?': tr('In review'), '': '' }
   return (
     <section className="night-month">

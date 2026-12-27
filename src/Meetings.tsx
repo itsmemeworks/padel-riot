@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { type KeyboardEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { type Game, type Player, counts, name, names, player } from './display'
@@ -212,7 +213,7 @@ export function Matrix({
                               ': ' +
                               value +
                               '%, ' +
-                              (tally.total === 1 ? tr('1 match') : tr('{0} matches', tally.total))
+                              (tally.total === 1 ? tr('1 match') : quantity('{0} matches', tally.total))
                             : tr('{0} and {1}: never', x, y)
                         }
                         onKeyDown={(e) => move(e, i, from + k)}
@@ -349,7 +350,7 @@ export function StandOff({
               </span>
             ) : (
               <small style={{ bottom: floor + h + 4 }} className="q-draws">
-                {tr('{0} draws', count)}
+                {quantity('{0} draws', count)}
               </small>
             )}
           </div>
@@ -451,8 +452,8 @@ export function Rivals() {
   const lead = !r.total
     ? undefined
     : last === 'D'
-      ? tr('{0} meetings. The last one was a draw.', r.total)
-      : tr('{0} meetings. {1} took the last one.', r.total, who(last === 'W' ? a : b))
+      ? quantity('{0} meetings. The last one was a draw.', r.total)
+      : quantity('{0} meetings. {1} took the last one.', r.total, who(last === 'W' ? a : b))
   const x = win[frame.i]
   const note = x === 'D' ? tr('Draw') : tr('{0} won', who(x === 'W' ? a : b))
   const select = ([first, second]: Pair) => {
@@ -467,7 +468,7 @@ export function Rivals() {
         words: (f) => verdict(a, b, r, '', f) + ' ' + r.wins + '–' + r.losses,
         group: [a, b],
         focus: { type: 'rivals', scores: [r.wins, r.losses] },
-        fact: tr('{0} matches', r.total),
+        fact: quantity('{0} matches', r.total),
       }
     : undefined
   return (
@@ -629,7 +630,7 @@ export function Teams() {
       title={q ? claim((id) => name(g, id)) : tr('Pair against pair')}
       lead={
         q
-          ? tr('{0} different line-ups have met. These two pairs, {1} times.', all.length, q.line.total)
+          ? all.length === 1 || q.line.total === 1 ? tr('Line-ups {0} · Meetings {1}', all.length, q.line.total) : tr('{0} different line-ups have met. These two pairs, {1} times.', all.length, q.line.total)
           : undefined
       }
       share={
@@ -697,7 +698,7 @@ export function Teams() {
                     <b className="night-number">
                       {x === t.left ? lin.wins + '–' + lin.losses : lin.losses + '–' + lin.wins}
                     </b>
-                    <small>{tr('{0} matches', lin.total)}</small>
+                    <small>{quantity('{0} matches', lin.total)}</small>
                   </span>
                 </button>
               )
@@ -705,7 +706,7 @@ export function Teams() {
             {!rows.length && <p>{tr('{0} hasn’t played yet.', name(g, filter))}</p>}
             {rows.length > limit && (
               <button type="button" className="q-text" onClick={() => more(limit + 10)}>
-                {tr('{0} more line-ups', rows.length - limit)}
+                {quantity('{0} more line-ups', rows.length - limit)}
               </button>
             )}
           </div>
@@ -756,7 +757,7 @@ export function Teams() {
               />
             </div>
             <button type="button" className="q-text" onClick={() => go('stats/pair/' + l.join('/'))}>
-              {tr('The two of you')}
+              {tr(l.includes(me) ? 'The two of you' : 'The two of them')}
             </button>
           </div>
         )}

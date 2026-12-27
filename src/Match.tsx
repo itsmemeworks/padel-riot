@@ -455,7 +455,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   <p>
                     {[m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}
                     <br />
-                    {phrase('{0} · {1}', m.day, courtHours(m,true))}
+                    {phrase('{0} · {1}', m.day, courtHours(m, true))}
                     <br />
                     {phrase('{0} min · Added by {1}', m.minutes, <PlayerLink id={m.by} />)}
                   </p>

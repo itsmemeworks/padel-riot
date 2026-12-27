@@ -68,19 +68,21 @@ function SquadInfo({ n }: { n: Notice }) {
           : n.cup || n.title === 'Season closed' || n.copy?.title?.key === '{0} is on!'
             ? Trophy
             : Bell
-  const link = n.cup ? 'cups/'+n.cup+'/champions' : n.windowId
-    ? 'find/' + n.windowId
-    : n.title === 'Availability check'
-      ? 'matches'
-      : n.title === 'Join request' && admin
-        ? 'requests'
-        : n.title === 'Admin handover' && (admin || board.handover)
-          ? 'admin/handover'
-          : n.title === 'A new device joined'
-            ? 'account/devices'
-            : Icon === Trophy
-              ? 'cups'
-              : ''
+  const link = n.cup
+    ? 'cups/' + n.cup + '/champions'
+    : n.windowId
+      ? 'find/' + n.windowId
+      : n.title === 'Availability check'
+        ? 'matches'
+        : n.title === 'Join request' && admin
+          ? 'requests'
+          : n.title === 'Admin handover' && (admin || board.handover)
+            ? 'admin/handover'
+            : n.title === 'A new device joined'
+              ? 'account/devices'
+              : Icon === Trophy
+                ? 'cups'
+                : ''
   const content = (
     <>
       <Icon aria-hidden />

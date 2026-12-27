@@ -7,6 +7,7 @@ import { cupStory } from '../shared/cup-race.js'
 import { previewLanguage } from '../src/language.js'
 import { cupAnnouncement, seasonCard } from '../src/season-card.js'
 test('a custom Cup title supplies its own article only once during the reveal', () => {
+  assert.equal(cupAnnouncement('Season 1'), 'Season 1 goes to…')
   assert.equal(cupAnnouncement('Winter Cup'), 'The Winter Cup goes to…')
   assert.equal(cupAnnouncement('The Thursday Cup'), 'The Thursday Cup goes to…')
   assert.equal(cupAnnouncement('the Golden Racket'), 'The Golden Racket goes to…')

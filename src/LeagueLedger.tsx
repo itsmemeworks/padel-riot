@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useState, useMemo, useEffect, useRef, type CSSProperties } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { name, player, counts, type Game, type Group, pretty, names, clockLabel } from './display'
@@ -71,8 +72,8 @@ export function RunChart({ rows }: { rows: Line[] }) {
                   (r.streak === 0
                     ? tr('Draw')
                     : down
-                      ? tr('{0} defeats in a row', -r.streak)
-                      : tr('{0} wins in a row', r.streak))
+                      ? quantity('{0} defeats in a row', -r.streak)
+                      : quantity('{0} wins in a row', r.streak))
                 }
                 type="button"
                 onClick={() => go('player/' + r.id)}
@@ -188,7 +189,7 @@ export function RecordBook() {
                   <span>
                     <b>{t.title}</b>
                     {t.of ? (
-                      <small>{tr('{0} of {1} matches', t.leaders.length, games.length)}</small>
+                      <small>{quantity('{0} of {1} matches', t.leaders.length, games.length)}</small>
                     ) : (
                       t.leaders.length > 1 && (
                         <small>{tr('{0} matches tie for it', t.leaders.length)}</small>
@@ -375,7 +376,7 @@ export function MonthsPage() {
                           ' · ' +
                           result.rate +
                           '% · ' +
-                          tr('{0} matches', result.total)
+                          quantity('{0} matches', result.total)
                         : tr('{0} hasn’t played yet.', name(g, id)))
                     }
                     onKeyDown={(e) => {
@@ -399,7 +400,7 @@ export function MonthsPage() {
                         <span
                           key={r.id}
                           data-on={r.id === id}
-                          title={name(g, r.id) + ' · ' + r.rate + '% · ' + tr('{0} matches', r.total)}
+                          title={name(g, r.id) + ' · ' + r.rate + '% · ' + quantity('{0} matches', r.total)}
                         >
                           {place === j && seats[i + 1] >= 0 && (
                             <svg
@@ -436,7 +437,7 @@ export function MonthsPage() {
           </div>
           <div className="q-col">
             <b>
-              {tr(
+              {quantity(
                 '{0}, {1} matches',
                 civil(selected.month + '-01', {
                   month: 'long',
@@ -522,7 +523,7 @@ export function CallsStrip({ id, rest = false }: { id: string; rest?: boolean })
             <div
               className="q-tips-chart"
               role="img"
-              aria-label={tr('{0} calls, {1} right, {2} exact', calls.length, correct, exact)}
+              aria-label={quantity('{0} calls, {1} right, {2} exact', calls.length, correct, exact)}
             >
               {last.map(({ game, points }) => (
                 <i key={game.id} data-p={points} />
@@ -622,7 +623,7 @@ export function PredictionLeague() {
         fact:
           noLeader || top.total === 1
             ? undefined
-            : tr('{0} calls, {1} right, {2} exact', top.total, top.correct, top.exact),
+            : quantity('{0} calls, {1} right, {2} exact', top.total, top.correct, top.exact),
         title: (f) => first(f(top.id), false),
         words: (f) => first(f(top.id), false) + ' ' + lead,
         entries: rows.map((r) => ({

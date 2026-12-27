@@ -314,10 +314,16 @@ export function NightHome() {
       <div className="night-home">
         {champion ? (
           <div className="night-hook">
-            <h1 className="night-shout" tabIndex={-1}>{champion.winners.length===1
-              ? tr('{0} takes it.', name(g,champion.winners[0]))
-              : tr('Joint champions')}</h1>
-            <p className="night-lead">{champion.title}{champion.winners.length>1 && ' · '+champion.winners.map(id=>name(g,id)).join(', ')}</p>
+            <h1 className="night-shout" tabIndex={-1}>
+              {champion.winners.length === 1
+                ? tr('{0} takes it.', name(g, champion.winners[0]))
+                : tr('Joint champions')}
+            </h1>
+            <p className="night-lead">
+              {champion.title}
+              {champion.winners.length > 1 &&
+                ' · ' + champion.winners.map((id) => name(g, id)).join(', ')}
+            </p>
           </div>
         ) : m ? (
           <MatchHook m={m} home />
@@ -332,14 +338,20 @@ export function NightHome() {
             {champion ? (
               <>
                 <ChampionStage top={champion.winners} />
-                <button type="button" className="btn tall primary" onClick={()=>go('cups/'+champion.cup+'/champions')}>
+                <button
+                  type="button"
+                  className="btn tall primary"
+                  onClick={() => go('cups/' + champion.cup + '/champions')}
+                >
                   {tr('Watch the ceremony')}
                 </button>
                 <button type="button" className="btn soft" onClick={champion.dismiss}>
                   {tr('Got it')}
                 </button>
               </>
-            ) : <HomeCard m={m} corner={roomy} />}
+            ) : (
+              <HomeCard m={m} corner={roomy} />
+            )}
           </div>
           {!wide && <YourTurn hero={m} />}
           <div className="home-lane home-record">

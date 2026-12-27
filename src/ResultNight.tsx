@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import {
   useEffect,
   useLayoutEffect,
@@ -38,7 +39,7 @@ import './finish.css'
 type Story = ReturnType<typeof finishStats>
 type Slide = Story['slide']
 type Row = Slide['rows'][number]
-type ResultProps = { game: Game; more: number; close: () => void; done: () => void }
+type ResultProps = { firstResult: boolean; game: Game; more: number; close: () => void; done: () => void }
 const dec = (n: number) =>
   n.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'
 function vibrate(ms: number) {
@@ -343,7 +344,7 @@ function Excuse({ m, close, sent }: { m: Game; close: () => void; sent: (words: 
     </NightSheet>
   )
 }
-export function Recap({ game: m, more, close, done }: ResultProps) {
+export function Recap({ game: m, more, close, done, firstResult }: ResultProps) {
   const { g, me, now, path, go } = useClub()
   const el = useRef<HTMLDialogElement>(null)
   const here = useRef(path)
@@ -400,7 +401,7 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
   const aim = win ? 'agree' : loss ? 'loss' : 'replies'
   const { owners } = useHonours(me)
   const first = [...badges].sort((a, b) => owners[a.art].length - owners[b.art].length)[0]
-  const ceremony = story.championCup ? 'cups/'+story.championCup+'/champions' : undefined
+  const ceremony = story.championCup ? 'cups/' + story.championCup + '/champions' : undefined
   const proof = (
     <button
       className={win && !ceremony ? 'btn primary' : 'btn soft'}
@@ -456,6 +457,7 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
               </h1>
             </div>
             <p className="finish-day">
+              {firstResult && tr('Your first result') + ' · '}
               {tr(
                 '{0}. It’s final.',
                 new Date(m.day + 'T12:00Z').toLocaleDateString(locale(), {
@@ -536,8 +538,8 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
                 <Reward
                   icon={<Trophy />}
                   title={m.cup && g.cups.find((x) => x.id === m.cup)?.title}
-                  detail={tr('{0} points', slide.cupPoints)}
-                  tap={() => visit(ceremony ?? ('cups/' + m.cup))}
+                  detail={quantity('{0} points', slide.cupPoints)}
+                  tap={() => visit(ceremony ?? 'cups/' + m.cup)}
                 />
               )}
               {result === 'D' && (
@@ -562,8 +564,9 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
         </div>
         <footer>
           {ceremony && (
-            <button className="btn primary" onClick={()=>visit(ceremony)}>
-              <Trophy />{tr('Watch the ceremony')}
+            <button className="btn primary" onClick={() => visit(ceremony)}>
+              <Trophy />
+              {tr('Watch the ceremony')}
             </button>
           )}
           {!ceremony && !win && (
@@ -579,7 +582,8 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
           ) : (
             proof
           )}
-          {win && !ceremony &&
+          {win &&
+            !ceremony &&
             (nextUp || (
               <button className="btn soft finish-whole" onClick={() => visit('stats')}>
                 {tr('See the table')}

@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { highlights, type Chapter } from '../shared/highlights'
 import { type Game, type Group, type ID, counts, history, pretty, player } from './display'
 import { type Badge } from '../shared/badges'
@@ -99,11 +100,17 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
           inverse: true,
           heading: k === 1 ? tr('match.') : tr('matches.'),
           detail: tr(
-            '{0} sets and {1} games. Everybody remembers them differently.',
+            x === 1
+             ? y === 1
+               ? '{0} set and {1} game. Everybody remembers them differently.'
+               : '{0} set and {1} games. Everybody remembers them differently.'
+             : y === 1
+               ? '{0} sets and {1} game. Everybody remembers them differently.'
+               : '{0} sets and {1} games. Everybody remembers them differently.',
             count(x),
             count(y),
           ),
-          short: k === 1 ? tr('1 match') : tr('{0} matches', k),
+          short: k === 1 ? tr('1 match') : quantity('{0} matches', k),
         }
       case 'Win rate': {
         const pct = parseInt(c.figure)
@@ -130,18 +137,19 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
       }
       case 'Most wins': {
         const list = teams(ids.map(who))
+        const total = ids.length === 1 ? record(games, a).total : 0
         return {
           ...f,
           key: 'wins',
           sky: person(a),
-          heading: tr('wins for {0}.', list),
+          heading: tr(k === 1 ? 'win for {0}.' : 'wins for {0}.', list),
           detail:
             ids.length > 2
               ? tr('Joint leaders · {0} players', ids.length)
               : ids.length === 2
                 ? tr('Level at the top. Neither will let it go.')
-                : tr('More than anybody, from {0} matches. They know.', record(games, a).total),
-          short: tr('{0}, {1} wins', list, k),
+                : total === 1 ? tr('More than anybody, from one match. They know.') : tr('More than anybody, from {0} matches. They know.', total),
+          short: quantity('{0}, {1} wins', list, k),
         }
       }
       case 'Longest hot streak': {
@@ -158,7 +166,7 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
             : live
               ? tr('{0} in a row', k) + ' · ' + teams(ids.map(who))
               : tr('{0}’s run. Nobody mentioned it until it ended.', teams(ids.map(who))),
-          short: tr('{0} wins in a row', k),
+          short: quantity('{0} wins in a row', k),
         }
       }
       case 'Power pair': {
@@ -168,7 +176,7 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
           ...f,
           key: 'pair',
           sky: tokens('pair-green'),
-          heading: tr('wins as a pair.'),
+          heading: tr(k === 1 ? 'win as a pair.' : 'wins as a pair.'),
           ticks: tie ? [] : [k, pair.losses],
           detail: tie
             ? tr('{0} pairs tied on wins', x)
@@ -179,7 +187,7 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
                   pair.total,
                 )
               : tr('{0} and {1}, from {2} together. The most of any pair.', who(a), who(b), pair.total),
-          short: tie ? tr('{0} pairs tied on wins', x) : tr('{0} & {1}, {2} wins', who(a), who(b), k),
+          short: tie ? tr('{0} pairs tied on wins', x) : quantity('{0} & {1}, {2} wins', who(a), who(b), k),
         }
       }
       case 'Comeback wins': {
@@ -208,7 +216,7 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
             : best.length === 1
               ? tr('A set down, and won. {0} was in {1} of them.', who(best[0]), x)
               : tr('A set down, and won anyway.'),
-          short: tr('{0} comebacks', k),
+          short: quantity('{0} comebacks', k),
         }
       }
       case 'Frequent opponents': {
@@ -238,7 +246,7 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
           game: last,
           sky: tokens('violet'),
           inverse: true,
-          heading: tr('games. One match.'),
+          heading: tr(k === 1 ? 'game. One match.' : 'games. One match.'),
           detail: !last
             ? tr(c.note, ...c.values)
             : x > 1
@@ -248,7 +256,7 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
                   pretty(last.day),
                 )
               : tr('{0}. Nobody left early.', pretty(last.day)),
-          short: tr('{0} games in a match', k),
+          short: quantity('{0} games in a match', k),
         }
       }
       case 'Prediction points': {
@@ -261,10 +269,10 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
           ...f,
           key: 'guess',
           sky: tokens('lime'),
-          heading: me ? tr('points for guessing.') : tr('points. {0} knew.', teams(ids.map(who))),
+          heading: me ? tr(k === 1 ? 'point for guessing.' : 'points for guessing.') : tr(k === 1 ? 'point. {0} knew.' : 'points. {0} knew.', teams(ids.map(who))),
           ticks: [total, x, y],
-          detail: tr('{0} right from {1} calls, and {2} of them exact.', x, total, y),
-          short: tr('{0}, {1} prediction points', teams(ids.map(who)), k),
+          detail: quantity('{0} right from {1} calls, and {2} of them exact.', x, total, y),
+          short: quantity('{0}, {1} prediction points', teams(ids.map(who)), k),
         }
       }
       case 'Time on court': {
@@ -282,13 +290,13 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
           amount,
           key: 'hours',
           sky: tokens('booked-amber'),
-          heading: minutes % 30 === 0 ? tr('hours booked.') : tr('Time on court'),
+          heading: minutes % 30 === 0 ? tr(hours === 1 ? 'hour booked.' : 'hours booked.') : tr('Time on court'),
           detail:
             hours === 144
               ? tr('Six whole days. You could have learnt the piano.')
               : tr('Booked, not measured. Nobody timed the chatting.'),
           short:
-            minutes % 30 === 0 ? tr('{0} hours booked', amount) : c.figure + ' · ' + tr('Time on court'),
+            minutes % 30 === 0 ? quantity('{0} hours booked', amount) : c.figure + ' · ' + tr('Time on court'),
         }
       }
       case 'New badges': {
@@ -306,7 +314,7 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
             list.length === 3 && k > 3
               ? tr('{0}, {1}, {2} and the rest.', ...list)
               : list.join(', ') + '.',
-          short: tr('{0} new badges', k),
+          short: quantity('{0} new badges', k),
         }
       }
       default:

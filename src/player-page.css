@@ -40,6 +40,9 @@
   margin-inline-start: auto;
   font-weight: 780;
 }
+.app .player-choose > button[aria-pressed='true'] small {
+  color: inherit;
+}
 .app .player-choose > button[aria-pressed='true'] {
   background: var(--player-paint);
   color: var(--pr-c-night);

@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useClub } from './context'
@@ -157,7 +158,7 @@ export function Turnout({ r }: { r: Stats }) {
       </div>
       {last && (
         <small className="q-note">
-          {tr('Last sat out on {0}. {1} hours booked on court.', pretty(last.day), dec(r.minutes / 60))}
+          {quantity('Last sat out on {0}. {1} hours booked on court.', pretty(last.day), dec(r.minutes / 60))}
         </small>
       )}
     </section>
@@ -293,7 +294,7 @@ export function Duel({ id }: { id: string }) {
         </div>
       )}
       <small>
-        {!!a.total && tr('{0} meetings, oldest first.', a.total)} {recap}{' '}
+        {!!a.total && quantity('{0} meetings, oldest first.', a.total)} {recap}{' '}
         {!!b.total && tr('Together you’ve won {0} of {1}.', b.wins, b.total)}
       </small>
       <div className="duel-actions">
@@ -311,7 +312,7 @@ export function People({ id }: { id: string }) {
   const { g, me, go } = useClub()
   const { games, members } = useBook()
   const [withMe, select] = useState(true)
-  const { rows, highlight: top } = connections(games, members, id, withMe)
+  const { rows, highlight: top, minimum } = connections(games, members, id, withMe)
   function visit(other: string) {
     go((withMe ? 'stats/pair/' : 'stats/rivals/') + id + '/' + other)
   }
@@ -335,9 +336,9 @@ export function People({ id }: { id: string }) {
         >
           <Avatar p={player(g, top.other)} size={74} decorative />
           <span>
-            <small>{withMe ? tr('Best with') : tr('Hates seeing')}</small>
+            <small>{top.total < minimum ? tr('Early days') : withMe ? tr('Best with') : top.wins < top.losses ? tr('Hates seeing') : tr('Other side')}</small>
             <b className="night-number">{name(g, top.other)}</b>
-            <small>{tr('{0} wins from {1}', top.wins, top.total)}</small>
+            <small>{quantity('{0} wins from {1}', top.wins, top.total)}</small>
           </span>
           <b className="night-number">{top.rate}%</b>
         </button>
@@ -352,9 +353,9 @@ export function People({ id }: { id: string }) {
                 <span>
                   <b>{me === q.other ? tr('You') : name(g, q.other)}</b>
                   <small>
-                    {q.total < 3
-                      ? tr('Only {0} matches', q.total)
-                      : tr('{0} wins from {1}', q.wins, q.total)}
+                    {q.total < minimum
+                      ? quantity('Only {0} matches', q.total)
+                      : quantity('{0} wins from {1}', q.wins, q.total)}
                   </small>
                 </span>
                 <b className="night-number">{q.rate}%</b>
@@ -438,7 +439,7 @@ export function NextMatch({ r }: { r: Stats }) {
       <div className="night-panel player-range">
         <small>{tr('Counting')}</small>
         <b className="night-number">{label}</b>
-        <small>{tr('{0} matches', r.total)}</small>
+        <small>{quantity('{0} matches', r.total)}</small>
         <PeriodPick key={period} />
       </div>
       {next.length > 1 && (

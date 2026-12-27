@@ -149,20 +149,20 @@ export function CourtField({
     </>
   )
 }
-export function courtZone(b: Booking & { starts?: number },always=true) {
+export function courtZone(b: Booking & { starts?: number }, always = true) {
   const candidates = possibleStarts(b)
   const at = b.starts ?? candidates[b.later ? 1 : 0]
   const hours = timeLabel(b)
   const repeated = candidates.length === 2 && !hours.includes('UTC')
-  if(!always && sameZone(b.timeZone))return repeated?utcLabel(at,b.timeZone):''
+  if (!always && sameZone(b.timeZone)) return repeated ? utcLabel(at, b.timeZone) : ''
   return city(b.timeZone) + (repeated ? ' (' + utcLabel(at, b.timeZone) + ')' : '')
 }
-export function courtHours(b: Booking & { starts?: number },always=false) {
-  return [timeLabel(b),courtZone(b,always)].filter(Boolean).join(' · ')
+export function courtHours(b: Booking & { starts?: number }, always = false) {
+  return [timeLabel(b), courtZone(b, always)].filter(Boolean).join(' · ')
 }
 export function YourTime({ b }: { b: Booking & { starts?: number } }) {
   const timeZone = deviceZone()
-  if(sameZone(b.timeZone))return null
+  if (sameZone(b.timeZone)) return null
   const starts = b.starts ?? possibleStarts(b)[b.later ? 1 : 0]
   if (starts === undefined) return null
   const local = localTime(starts, timeZone)

@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { Scale, ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { SeasonDesk } from '../shared/cup-desk'
@@ -135,7 +136,7 @@ export function outlookTitle(
         : tr('Out with these teams'),
     ]
   if (left === 0)
-    return [tr('{0} points. Now you wait.', word(mine.points)), tr('You’ve played all your matches.')]
+    return [tr(mine.points === 1 ? '{0} point. Now you wait.' : '{0} points. Now you wait.', word(mine.points)), tr('You’ve played all your matches.')]
   const headline =
     mine.place === 1
       ? winners.length > 1
@@ -144,7 +145,7 @@ export function outlookTitle(
           ? tr('You’re top. One left.')
           : tr('You’re top.')
       : chasing
-        ? tr('{0} points to catch up.', word(chasing))
+        ? tr(chasing === 1 ? '{0} point to catch up.' : '{0} points to catch up.', word(chasing))
         : mine.setDiff < top.setDiff
           ? tr('It comes down to sets.')
           : tr('It comes down to games.')
@@ -273,7 +274,7 @@ export function CupRace({ desk, root }: { desk: SeasonDesk; root?: string }) {
                   <PlayerLink id={r.id} size={32} faceOnly showForm={false} />
                 </div>
                 <span className="sr-only">
-                  {tr('{0}, {1} points, maximum {2}', name(g, r.id), r.points, r.max)}
+                  {quantity('{0}, {1} points, maximum {2}', name(g, r.id), r.points, r.max)}
                 </span>
               </div>
               <b>{out || r.max}</b>
