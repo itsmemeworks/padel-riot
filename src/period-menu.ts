@@ -17,6 +17,8 @@ function section(g: Group, history: Game[], now: number, today: string, period: 
  return {checked,reviews,preview,games,members,rows,places,answers}
 }
 
+export type LeagueView = ReturnType<typeof section>
+
 function index({group:g,now,revision}: Board, history: Game[], today: string) {
  const current=today.slice(0,4)
  const years=new Map<Period,number>()
@@ -33,7 +35,7 @@ function index({group:g,now,revision}: Board, history: Game[], today: string) {
  for(const game of g.games) if(game.score&&!game.cancelled&&game.starts>now) next=Math.min(next,game.starts)
 
  // Retain only the last period and mode on this immutable squad snapshot.
- let last:{period:Period;include:boolean;data:ReturnType<typeof section>}|undefined
+ let last:{period:Period;include:boolean;data:LeagueView}|undefined
  function view(period:Period,include:boolean) {
    if(!last||last.period!==period||last.include!==include) last={period,include,data:section(g,history,now,today,period,include)}
    return last.data

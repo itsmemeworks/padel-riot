@@ -26,10 +26,10 @@ import {
 import Papa from 'papaparse'
 import { useClub } from './context'
 import { tr } from './language'
-import { name, player, pretty } from './display'
+import { name, player, pretty, type Game } from './display'
 import { selectPeriod, type Period } from '../shared/stats'
 import { exportCSV } from '../shared/csv'
-import { periodMenu } from './period-menu'
+import { periodMenu, type LeagueView } from './period-menu'
 import { Avatar, Ball, download, stash } from './ui'
 import { NightSheet } from './NightSheet'
 import { Row } from './FirstHome'
@@ -38,7 +38,7 @@ import { StatProof, type Answer } from './StatProof'
 import './stats-desk.css'
 
 type WindowChoice = { value: Period; label: string; total: number }
-export type Book = ReturnType<ReturnType<typeof periodMenu>['view']> & {
+export type Book = LeagueView & {
   period: Period
   options: WindowChoice[]
   select: (p: Period) => void
