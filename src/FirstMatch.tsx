@@ -63,8 +63,14 @@ export function FirstMatches({ results = false }: { results?: boolean }) {
     </div>
   )
   const get = asking ? 'find/' + poll.id : 'find'
-  const question=useQuestionCard(n.vote && !n.m && !results ? n.question : undefined)
-  if(question) return <Scene header={tab} {...question}><Road night={n}/><Before/></Scene>
+  const question = useQuestionCard(n.vote && !n.m && !results ? n.question : undefined)
+  if (question)
+    return (
+      <Scene header={tab} {...question}>
+        <Road night={n} />
+        <Before />
+      </Scene>
+    )
   return (
     <Scene
       header={tab}

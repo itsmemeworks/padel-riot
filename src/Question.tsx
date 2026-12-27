@@ -362,7 +362,7 @@ export function Question({ p }: { p: Poll }) {
   const can = yes.length
   const day = weekday(p.day)
   const end = bookingEnd(p)
-  const top = questionTitle(p,can,me)
+  const top = questionTitle(p, can, me)
   const label = questionTime(p.day, p.time)
   const content = [
     tr('Who’s free?'),

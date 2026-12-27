@@ -133,7 +133,13 @@ function ApprovalAlert({ waiting, run, returnTip }: { waiting: Pending; run: Run
     </div>
   )
 }
-function WaitingProfile({ waiting: w, run, exit, preview, remember }: {
+function WaitingProfile({
+  waiting: w,
+  run,
+  exit,
+  preview,
+  remember,
+}: {
   waiting: Pending
   run: Run
   exit: string
@@ -150,7 +156,7 @@ function WaitingProfile({ waiting: w, run, exit, preview, remember }: {
       setPhoto(undefined)
     }
   }, [w.photos])
-  const portrait = w.photos ? photo ?? preview : undefined
+  const portrait = w.photos ? (photo ?? preview) : undefined
   const coin = { id: 'me', name: w.name, courtName: w.courtName, colour: w.colour, photo: portrait }
   const [error, fail] = useState(''),
     [saved, success] = useState(false)
@@ -182,121 +188,121 @@ function WaitingProfile({ waiting: w, run, exit, preview, remember }: {
   }
   return (
     <>
-    <form className="door-flow" onSubmit={save}>
-      <div className="door-story waiting-coin">
-        <Avatar p={coin} size={150} />
-        {value && <q>{value}</q>}
-        <div className="night-panel side-by">
-          <strong>{tr('How they’ll see you')}</strong>
-          {[25, 38, 54].map((size) => (
-            <Avatar
-              key={size}
-              p={coin}
-              size={size}
-              decorative
-            />
-          ))}
+      <form className="door-flow" onSubmit={save}>
+        <div className="door-story waiting-coin">
+          <Avatar p={coin} size={150} />
+          {value && <q>{value}</q>}
+          <div className="night-panel side-by">
+            <strong>{tr('How they’ll see you')}</strong>
+            {[25, 38, 54].map((size) => (
+              <Avatar key={size} p={coin} size={size} decorative />
+            ))}
+          </div>
         </div>
-      </div>
-      <section className="door-form">
-        <div className="waiting-profile">
-          <h1 className="night-title">{tr('Your coin')}</h1>
-          {!w.photos && <p>{tr('This squad doesn’t use photos, so everybody’s an initial.')}</p>}
-          {w.photos && (
-            <>
-              <div className="button-row">
-                <button className="btn soft compact" type="button" disabled={busy} onClick={() => crop(true)}>
-                  {tr('Choose photo')}
-                </button>
-                {(portrait || restored) && (
+        <section className="door-form">
+          <div className="waiting-profile">
+            <h1 className="night-title">{tr('Your coin')}</h1>
+            {!w.photos && <p>{tr('This squad doesn’t use photos, so everybody’s an initial.')}</p>}
+            {w.photos && (
+              <>
+                <div className="button-row">
                   <button
+                    className="btn soft compact"
                     type="button"
-                    className="plain"
+                    disabled={busy}
+                    onClick={() => crop(true)}
+                  >
+                    {tr('Choose photo')}
+                  </button>
+                  {(portrait || restored) && (
+                    <button
+                      type="button"
+                      className="plain"
+                      disabled={busy}
+                      onClick={() => {
+                        setPhoto('')
+                        success(false)
+                      }}
+                    >
+                      {tr('Remove photo')}
+                    </button>
+                  )}
+                </div>
+                {restored && !portrait && <small>{tr('Player photo ready')}</small>}
+                <small>{tr('Anyone with a valid squad invite can see player photos.')}</small>
+              </>
+            )}
+            <label>
+              {tr('Your catchphrase')}
+              <input
+                autoComplete="off"
+                aria-label={tr('Catchphrase')}
+                maxLength={10}
+                value={alias}
+                disabled={busy}
+                onChange={(e) => {
+                  setAlias(e.target.value)
+                  success(false)
+                  fail('')
+                }}
+                aria-invalid={!valid}
+              />
+            </label>
+            <small className={valid ? '' : 'error'}>
+              {tr('Up to two words and ten characters. They can throw it back at you in the chat.')}
+            </small>
+            <div className="button-row">
+              {[tr('My shout.'), tr('Unlucky.'), tr('Long!')]
+                .filter((t) => tidyPhrase(t).length <= 10 && tidyPhrase(t).split(/\s+/).length <= 2)
+                .map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    className="btn soft compact"
                     disabled={busy}
                     onClick={() => {
-                      setPhoto('')
+                      setAlias(t)
                       success(false)
                     }}
                   >
-                    {tr('Remove photo')}
+                    {t}
                   </button>
-                )}
-              </div>
-              {restored && !portrait && <small>{tr('Player photo ready')}</small>}
-              <small>{tr('Anyone with a valid squad invite can see player photos.')}</small>
-            </>
-          )}
-          <label>
-            {tr('Your catchphrase')}
-            <input
-              autoComplete="off"
-              aria-label={tr('Catchphrase')}
-              maxLength={10}
-              value={alias}
-              disabled={busy}
-              onChange={(e) => {
-                setAlias(e.target.value)
-                success(false)
-                fail('')
-              }}
-              aria-invalid={!valid}
-            />
-          </label>
-          <small className={valid ? '' : 'error'}>
-            {tr('Up to two words and ten characters. They can throw it back at you in the chat.')}
-          </small>
-          <div className="button-row">
-            {[tr('My shout.'), tr('Unlucky.'), tr('Long!')]
-              .filter((t) => tidyPhrase(t).length <= 10 && tidyPhrase(t).split(/\s+/).length <= 2)
-              .map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  className="btn soft compact"
-                  disabled={busy}
-                  onClick={() => {
-                    setAlias(t)
-                    success(false)
-                  }}
-                >
-                  {t}
-                </button>
-              ))}
+                ))}
+            </div>
+            {error && <small role="alert">{error}</small>}
+            {saved && <small role="status">{tr('Profile saved')}</small>}
           </div>
-          {error && <small role="alert">{error}</small>}
-          {saved && <small role="status">{tr('Profile saved')}</small>}
-        </div>
-      </section>
-      <footer className="door-dock">
-        <button
-          type="submit"
-          className="btn primary"
-          disabled={busy || cropping || !valid}
-          onClick={(e) => {
-            if (!changed) {
-              e.preventDefault()
-              goto(exit)
-            }
+        </section>
+        <footer className="door-dock">
+          <button
+            type="submit"
+            className="btn primary"
+            disabled={busy || cropping || !valid}
+            onClick={(e) => {
+              if (!changed) {
+                e.preventDefault()
+                goto(exit)
+              }
+            }}
+          >
+            {busy ? tr('One moment…') : tr('That’s me')}
+          </button>
+        </footer>
+      </form>
+      {cropping && w.photos && (
+        <CropPhoto
+          heading={tr('Choose photo')}
+          close={() => crop(false)}
+          apply={(data) => {
+            setPhoto(data)
+            success(false)
+            fail('')
+            crop(false)
           }}
         >
-          {busy ? tr('One moment…') : tr('That’s me')}
-        </button>
-      </footer>
-    </form>
-    {cropping && w.photos && (
-      <CropPhoto
-        heading={tr('Choose photo')}
-        close={() => crop(false)}
-        apply={(data) => {
-          setPhoto(data)
-          success(false)
-          fail('')
-          crop(false)
-        }}
-      >
-        <small>{tr('Anyone with a valid squad invite can see player photos.')}</small>
-      </CropPhoto>
-    )}
+          <small>{tr('Anyone with a valid squad invite can see player photos.')}</small>
+        </CropPhoto>
+      )}
     </>
   )
 }
@@ -342,7 +348,13 @@ export function Waiting({
   useEffect(() => {
     if (!w.photos || !w.hasPhoto) remember(undefined)
   }, [w.photos, w.hasPhoto])
-  const player = { id: 'waiting', name: w.name, courtName: w.courtName, colour: w.colour, photo: preview }
+  const player = {
+    id: 'waiting',
+    name: w.name,
+    courtName: w.courtName,
+    colour: w.colour,
+    photo: preview,
+  }
   const { apple, installed } = alertSupport()
   const returnTip = apple && !installed && !standalone && !w.alert
   const host = w.organiser || tr('The organiser')
@@ -380,12 +392,7 @@ export function Waiting({
           {returning && <p role="status">{tr('Your request’s in. No second serve needed.')}</p>}
           {w.squad && <strong className="wide-note">{w.squad}</strong>}
         </div>
-        <ClubCourt
-          squad={w.squad || ''}
-          me={player}
-          join
-          moment="replies"
-        />
+        <ClubCourt squad={w.squad || ''} me={player} join moment="replies" />
         <div className="door-form">
           <div className="night-panel flush gate-box">
             {w.squad && (

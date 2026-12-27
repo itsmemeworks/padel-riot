@@ -115,9 +115,9 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     case '': {
       const next = homeGame(g, me, now)
       if (next && needsLineup(g, next, now)) return 'find'
-      if(!next && !section){
-        const question=homeAvailability(g,me,now)
-        if(question) return question.yes.length>=4?'agree':'replies'
+      if (!next && !section) {
+        const question = homeAvailability(g, me, now)
+        if (question) return question.yes.length >= 4 ? 'agree' : 'replies'
       }
       return next ? gameStage(g, next, me, now) : g.games.some((m) => !m.cancelled) ? 'find' : 'replies'
     }

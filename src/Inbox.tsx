@@ -56,16 +56,22 @@ function Unread() {
 function posted(n: Pick<Notice, 'at'>) {
   return new Date(n.at).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
 }
-function PendingReport({ report, notice }: {
+function PendingReport({
+  report,
+  notice,
+}: {
   report: NonNullable<Group['concerns']>[number]
   notice?: Notice
 }) {
   const { go, shelf } = useClub()
   return (
-    <button className="notice mail-info" onClick={()=>{
-      if (notice) shelf.mark([notice])
-      go('admin/reports/' + (report.game ?? 'player') + '/' + report.id)
-    }}>
+    <button
+      className="notice mail-info"
+      onClick={() => {
+        if (notice) shelf.mark([notice])
+        go('admin/reports/' + (report.game ?? 'player') + '/' + report.id)
+      }}
+    >
       <ShieldCheck aria-hidden />
       <span>
         <b>{tr('Report for review')}</b>
@@ -316,12 +322,12 @@ export function Inbox() {
   const requests = admin ? board.pending : []
   // The report itself is the task. It can outlive the notice list or arrive
   // from an older host which did not yet link that notice to a report.
-  const reports = admin ? g.concerns ?? [] : []
+  const reports = admin ? (g.concerns ?? []) : []
   const { nights, squad: notices } = letters(
     g,
     new Set(requests.flatMap((r) => (r.noticeId ? [r.noticeId] : []))),
   )
-  const squad = notices.filter(n => !n.report && n.title !== 'Report for review')
+  const squad = notices.filter((n) => !n.report && n.title !== 'Report for review')
   const valid = (mail: NightMail): mail is Card => !!mail.match && !mail.match.cancelled
   const matches = nights.filter(valid)
   const active = matches.find((t) => t.id === choice) ?? matches[0]
@@ -418,8 +424,12 @@ export function Inbox() {
             </div>
             {!!reports.length && (
               <div className="settings-box">
-                {reports.map(report => (
-                  <PendingReport key={report.id} report={report} notice={notices.find(n=>n.report === report.id)} />
+                {reports.map((report) => (
+                  <PendingReport
+                    key={report.id}
+                    report={report}
+                    notice={notices.find((n) => n.report === report.id)}
+                  />
                 ))}
               </div>
             )}

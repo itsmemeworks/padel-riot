@@ -24,7 +24,11 @@ export async function contrast(label: Locator, layer: 'text' | 'fill' | 'knob' =
     paint('white')
     surfaces.forEach(paint)
     const bg = luminance()
-    paint(layer === 'text' ? getComputedStyle(node).color : getComputedStyle(node, layer==='knob' ? '::before' : null).backgroundColor)
+    paint(
+      layer === 'text'
+        ? getComputedStyle(node).color
+        : getComputedStyle(node, layer === 'knob' ? '::before' : null).backgroundColor,
+    )
     const fg = luminance()
     return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05)
   }, layer)

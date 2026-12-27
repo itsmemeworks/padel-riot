@@ -15,7 +15,15 @@ import {
 } from 'lucide-react'
 import { tr, problemText } from './language'
 import { active, history, name, player, scoreLine, ukZone, zone, type Booking } from './display'
-import { columns, exampleColumns, MissingColumn, readSheet, inspectRows, type RowCheck, type SheetRow } from '../shared/csv'
+import {
+  columns,
+  exampleColumns,
+  MissingColumn,
+  readSheet,
+  inspectRows,
+  type RowCheck,
+  type SheetRow,
+} from '../shared/csv'
 import { type HistoryEntry } from '../shared/schema'
 import { useClub } from './context'
 import { useDraftExit } from './useDraftExit'
@@ -35,7 +43,9 @@ const sides = [5, 6, 7, 8]
 function SheetExample() {
   const { g } = useClub()
   const roster = active(g)
-  const people = sides.map((column, i) => roster[i] ? name(g, roster[i].id) : '[' + columns[column] + ']')
+  const people = sides.map((column, i) =>
+    roster[i] ? name(g, roster[i].id) : '[' + columns[column] + ']',
+  )
   return (
     <div className="past-more">
       <h2>{tr('One row a match')}</h2>
@@ -407,7 +417,11 @@ export function HistoryPage({ given }: { given?: Booking } = {}) {
       change('review')
     } catch (e) {
       recognize(true)
-      warn(e instanceof MissingColumn ? tr('Add the missing “{0}” column.', e.column) : problemText((e as Error).message))
+      warn(
+        e instanceof MissingColumn
+          ? tr('Add the missing “{0}” column.', e.column)
+          : problemText((e as Error).message),
+      )
       titleFile(label)
     }
   }
@@ -642,7 +656,11 @@ export function HistoryPage({ given }: { given?: Booking } = {}) {
       <>
         {cap(tr('Bring in old results'), page === 'paste' ? () => change('start') : back)}
         {headline(
-          !error ? tr('Got it all in a spreadsheet?') : sheetError ? tr('Check the spreadsheet.') : tr('That isn’t a spreadsheet.'),
+          !error
+            ? tr('Got it all in a spreadsheet?')
+            : sheetError
+              ? tr('Check the spreadsheet.')
+              : tr('That isn’t a spreadsheet.'),
           error ? (
             <p role="alert">{error}</p>
           ) : (

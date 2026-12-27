@@ -49,18 +49,23 @@ test('Home ends with a readable greeting and four rounded corners in both themes
   await page.goto('/#demo/home')
   const card = page.locator('.squad-greeting')
   await expect(card).toBeVisible()
-  for (const colorScheme of ['light','dark'] as const) {
-    await page.emulateMedia({colorScheme,reducedMotion:'reduce'})
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
     await card.scrollIntoViewIfNeeded()
-    await expect(card).toBeInViewport({ratio:1})
-    await picture(page, 'greeting-'+colorScheme)
-    const corners=await card.evaluate(el=>{
-      const s=getComputedStyle(el)
-      return [s.borderTopLeftRadius,s.borderTopRightRadius,s.borderBottomRightRadius,s.borderBottomLeftRadius].map(parseFloat)
+    await expect(card).toBeInViewport({ ratio: 1 })
+    await picture(page, 'greeting-' + colorScheme)
+    const corners = await card.evaluate((el) => {
+      const s = getComputedStyle(el)
+      return [
+        s.borderTopLeftRadius,
+        s.borderTopRightRadius,
+        s.borderBottomRightRadius,
+        s.borderBottomLeftRadius,
+      ].map(parseFloat)
     })
-    const title=await contrast(card.locator('b'))
-    const line=await contrast(card.locator('small'))
-    console.log('Home greeting',colorScheme,{corners,title,line})
+    const title = await contrast(card.locator('b'))
+    const line = await contrast(card.locator('small'))
+    console.log('Home greeting', colorScheme, { corners, title, line })
     expect.soft(title).toBeGreaterThanOrEqual(4.5)
     expect.soft(line).toBeGreaterThanOrEqual(4.5)
     expect.soft(Math.min(...corners)).toBeGreaterThan(0)

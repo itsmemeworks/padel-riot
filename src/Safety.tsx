@@ -424,8 +424,8 @@ export function Reports({ detail, selected }: { detail?: string; selected?: stri
   const [done, mark] = useState(false)
   if (!admin) return null
   const all = g.concerns ?? []
-  const selectedReport = all.find(r=>r.id===selected)
-  const reports = selectedReport ? [selectedReport, ...all.filter(r=>r!==selectedReport)] : all
+  const selectedReport = all.find((r) => r.id === selected)
+  const reports = selectedReport ? [selectedReport, ...all.filter((r) => r !== selectedReport)] : all
   return (
     <section className="setting-series">
       <SettingTitle label={tr('Reports')}>

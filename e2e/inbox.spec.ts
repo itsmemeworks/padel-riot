@@ -209,41 +209,46 @@ it('a waiting player does not hide the next draw on a phone', async ({ page }) =
   }
 })
 
-test('the organiser’s Inbox counts open reports and opens the exact message with its controls', async ({browser,page})=>{
-  const s=await players(browser,page,4)
+test('the organiser’s Inbox counts open reports and opens the exact message with its controls', async ({
+  browser,
+  page,
+}) => {
+  const s = await players(browser, page, 4)
   try {
-    const game=(await s.act(0,{type:'book',booking:s.booking})).game!
-    const message='An example message to review'
-    await s.act(1,{type:'post',game,text:message})
-    const reporter=await s.via(2,'chat/'+game)
+    const game = (await s.act(0, { type: 'book', booking: s.booking })).game!
+    const message = 'An example message to review'
+    await s.act(1, { type: 'post', game, text: message })
+    const reporter = await s.via(2, 'chat/' + game)
     await reporter.locator('.post-content').click()
-    await reporter.getByRole('button',{name:/Report it.*Privately/}).click()
-    await reporter.getByRole('alertdialog').getByRole('button',{name:'Report it'}).click()
+    await reporter.getByRole('button', { name: /Report it.*Privately/ }).click()
+    await reporter.getByRole('alertdialog').getByRole('button', { name: 'Report it' }).click()
     await expect(reporter.locator('.safety-centre')).toContainText('Report sent')
-    await picture(reporter,'report-sent')
+    await picture(reporter, 'report-sent')
     expect((await s.get(1)).group.concerns).toBeUndefined()
-    await s.via(0,'inbox')
-    const title=page.locator('.mail-feed .night-title').first()
-    const link=page.getByRole('button',{name:/Report for review/})
+    await s.via(0, 'inbox')
+    const title = page.locator('.mail-feed .night-title').first()
+    const link = page.getByRole('button', { name: /Report for review/ })
     await expect(page.getByText('Report for review').first()).toBeVisible()
-    await picture(page,'report-inbox')
-    await expect.soft(title).toHaveText('One thing needs you.',{timeout:1000})
-    await expect(link).toHaveCount(1,{timeout:1200})
+    await picture(page, 'report-inbox')
+    await expect.soft(title).toHaveText('One thing needs you.', { timeout: 1000 })
+    await expect(link).toHaveCount(1, { timeout: 1200 })
     await link.click()
-    const card=page.locator('.report-card').first()
+    const card = page.locator('.report-card').first()
     await expect(card.locator('blockquote')).toHaveText(message)
-    await expect(card.getByRole('button',{name:/Pause posting/})).toBeVisible()
-    await expect(card.getByRole('button',{name:'Mark as looked at'})).toBeEnabled()
-    await picture(page,'open-report')
+    await expect(card.getByRole('button', { name: /Pause posting/ })).toBeVisible()
+    await expect(card.getByRole('button', { name: 'Mark as looked at' })).toBeEnabled()
+    await picture(page, 'open-report')
     await fits(page)
     await page.goBack()
     await expect(title).toHaveText('One thing needs you.')
     await link.click()
-    await card.getByRole('button',{name:'Mark as looked at'}).click()
+    await card.getByRole('button', { name: 'Mark as looked at' }).click()
     await expect(card).toHaveCount(0)
     await page.goBack()
     await expect(title).toHaveText('Nothing needs you.')
     await expect(link).toHaveCount(0)
-    await picture(page,'resolved')
-  } finally {await s.cleanup()}
+    await picture(page, 'resolved')
+  } finally {
+    await s.cleanup()
+  }
 })
