@@ -220,7 +220,16 @@ function HomeForm({ rows, mine }: { rows: Stats[]; mine: Stats }) {
           >
             <b>{tr('Your streak')}</b>
             <span className="night-number">
-              {Math.abs(mine.streak)} <small>{mine.streak > 0 ? tr('wins') : tr('losses')}</small>
+              {Math.abs(mine.streak)}{' '}
+              <small>
+                {mine.streak === 1
+                  ? tr('win')
+                  : mine.streak === -1
+                    ? tr('loss')
+                    : mine.streak > 0
+                      ? tr('wins')
+                      : tr('losses')}
+              </small>
             </span>
             {mine.streak === mine.peak && <small>{tr('Your best yet')}</small>}
           </button>

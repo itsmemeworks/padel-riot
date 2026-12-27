@@ -113,6 +113,40 @@ it('the next match action is above the phone tabs, even with sixteen replies', a
   }
 })
 
+it('one result gives both sides a singular streak label', async ({ page }) => {
+  const { admin, h, open, close } = await stage(page, 5)
+  try {
+    const { players } = (await admin.get()).board!.group
+    await admin.act({
+      type: 'history',
+      rows: [
+        {
+          booking: {
+            ...localTime(h.rt.now!() - 48 * HOUR),
+            venue: 'Rally',
+            court: 'Court 2',
+            minutes: 90,
+            link: '',
+          },
+          slots: players.slice(0, 4).map((p) => p.id),
+          score: parseScore('6-3 7-5'),
+        },
+      ],
+    })
+    for (const [side, label] of [
+      [0, 'win'],
+      [2, 'loss'],
+    ] as const) {
+      await open(side, true)
+      await expect(page.locator('.streak-mark .night-number')).toHaveText('1 ' + label)
+    }
+    await open(4, true)
+    await expect(page.locator('.streak-mark')).toHaveCount(0)
+  } finally {
+    await close()
+  }
+})
+
 it('the busiest player sees their run and rest before five choose a four', async ({ page }) => {
   const { admin, h, members, open, reply, close } = await stage(page, 5)
   try {
