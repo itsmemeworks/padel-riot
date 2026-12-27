@@ -1,13 +1,12 @@
 // Running it yourself, one step at a time. The setup code is made here, stays in
 // this component and never reaches an address, storage or the network.
-import { ArrowLeft, ArrowRight, Check, Clipboard, Cloud, FlaskConical, Wrench } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Clipboard, Cloud, Wrench } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { newInstallCode } from '../../../shared/install'
 import { upstream } from '../../../shared/source'
 import { deployment, sitePrefix } from '../../edition'
 import { GitHubMark } from '../../GitHubMark'
 import { LanguagePicker, phrase, tr } from '../../language'
-import { SetupDemo } from '../../Setup'
 import { SetupCode } from '../../SetupCode'
 import { Choice } from '../kit'
 import { terms } from '../launch'
@@ -25,20 +24,15 @@ const start: Progress = { open: 0, done: Array<boolean>(STEPS).fill(false) }
 const finished = (progress: Progress) => progress.done.every(Boolean)
 
 export function SelfHost({ route }: { route: string }) {
-  // Both live here so that a practice run gives them back untouched.
+  // Keep the code and each guide’s progress when switching between hosts.
   const [code] = useState(newInstallCode)
   const [progress, setProgress] = useState<Record<Way, Progress>>({ cloudflare: start, github: start })
   const [address, setAddress] = useState<Address>({ who: 'mates', typed: '' })
   const [saved, setSaved] = useState(false)
-  const last = useRef<Way>('github')
-  const practice = route === 'install/practice'
-  const way: Way = practice ? last.current : route === 'install/cloudflare' ? 'cloudflare' : 'github'
-  useEffect(() => {
-    last.current = way
-  }, [way])
+  const way: Way = route === 'install/cloudflare' ? 'cloudflare' : 'github'
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [practice])
+  }, [])
   // Cloudflare is waiting for a code that nobody has copied yet.
   const risky = !saved && progress.cloudflare.done.some(Boolean) && !finished(progress.cloudflare)
   useEffect(() => {
@@ -47,7 +41,6 @@ export function SelfHost({ route }: { route: string }) {
     addEventListener('beforeunload', stay)
     return () => removeEventListener('beforeunload', stay)
   }, [risky])
-  if (practice) return <SetupDemo exit={HOME[way]} />
   return (
     <Page
       way={way}
@@ -60,13 +53,11 @@ export function SelfHost({ route }: { route: string }) {
           progress={progress[own]}
           update={(next) => setProgress((all) => ({ ...all, [own]: next }))}
           celebrate={celebrate}
-          steps={(next) => {
-            // With both ways on screen, the practice run has to come back to this one.
-            const practise = <Practise from={() => (last.current = own)} />
-            return own === 'cloudflare'
-              ? cloudflareSteps({ code, saved: () => setSaved(true), next, practise })
-              : githubSteps({ address, setAddress, next, practise })
-          }}
+          steps={(next) =>
+            own === 'cloudflare'
+              ? cloudflareSteps({ code, saved: () => setSaved(true), next })
+              : githubSteps({ address, setAddress, next })
+          }
         />
       )}
     />
@@ -419,12 +410,10 @@ function cloudflareSteps({
   code,
   saved,
   next,
-  practise,
 }: {
   code: string
   saved: () => void
   next: ReactNode
-  practise: ReactNode
 }): Step[] {
   return [
     {
@@ -497,10 +486,7 @@ function cloudflareSteps({
             <li>{phrase('Press {0} on Cloudflare and paste the same setup code.', <b>Visit</b>)}</li>
             <FirstVisit />
           </ul>
-          <div className="rw-row">
-            {practise}
-            {next}
-          </div>
+          <div className="rw-row">{next}</div>
         </>
       ),
     },
@@ -515,12 +501,6 @@ const FirstVisit = () => (
     <li>{tr('Send the invite to the group chat, then let your mates in.')}</li>
   </>
 )
-const Practise = ({ from }: { from: () => void }) => (
-  <a className="rw-btn soft" href="#install/practice" onClick={from}>
-    <FlaskConical size={19} aria-hidden="true" /> {tr('Practise first')}
-  </a>
-)
-
 // ---------- from GitHub, on your own server
 
 type Address = { who: 'me' | 'mates'; typed: string }
@@ -550,12 +530,10 @@ function githubSteps({
   address,
   setAddress,
   next,
-  practise,
 }: {
   address: Address
   setAddress: (next: Address) => void
   next: ReactNode
-  practise: ReactNode
 }): Step[] {
   const { who, typed } = address
   const host = hostFrom(typed)
@@ -679,10 +657,7 @@ function githubSteps({
             <li>{tr('Open the private link from step 3.')}</li>
             <FirstVisit />
           </ul>
-          <div className="rw-row">
-            {practise}
-            {next}
-          </div>
+          <div className="rw-row">{next}</div>
         </>
       ),
     },

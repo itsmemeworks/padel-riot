@@ -20,7 +20,7 @@ export async function staticSite(page: Page) {
     const req = r.request()
     const url = new URL(req.url())
     if (localCardImage(req, website)) return r.continue()
-    // The rehearsal uses the same fingerprinted coin and court images as the app.
+    // The demo uses the same fingerprinted coin and court images as the app.
     const document = pageLanguage(url.pathname.slice(1)) !== undefined
     if (
       url.origin + '/' !== website ||

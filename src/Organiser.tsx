@@ -2,7 +2,7 @@ import { CheckCircle, Circle, Crown, FlaskConical, Flag, Palette, UserPlus, Trop
 import { tr } from './language'
 import { useClub } from './context'
 import { active, name, archiveSize } from './display'
-import { cloud } from './edition'
+import { cloud, showcase } from './edition'
 import { AdminFrame } from './AdminFrame'
 import { SettingLine, SettingTitle, SettingsBlock, useTwinSettings } from './SettingList'
 import { PlayerLink } from './PlayerLink'
@@ -134,15 +134,13 @@ function Run({ compact = false }: { compact?: boolean }) {
           to: 'cups',
         }}
       />
-      {demo && (
-        <>
-          <a href="#demo/setup" className="btn soft">
-            <FlaskConical aria-hidden />
-            {tr('Try organiser setup')}
-          </a>
-          <Decade />
-        </>
+      {demo && !showcase && (
+        <a href="#demo/setup" className="btn soft">
+          <FlaskConical aria-hidden />
+          {tr('Try organiser setup')}
+        </a>
       )}
+      {demo && <Decade />}
     </section>
   )
 }

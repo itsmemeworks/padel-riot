@@ -48,7 +48,7 @@ The website, demo and app follow your browser language. Use the globe to change 
 
 This repository is the open-source edition. [Start with the one-click Cloudflare installer](https://padelriot.app/self-host) or [run the code yourself](#run-it-on-your-computer). You control the data. [Optional usage counts](docs/usage-counts.md) are off by default.
 
-**[Practise the setup](https://padelriot.app/#install/practice)** with the Thursday Club. No account, no real invites. Choose **Back to setup** when you finish. When you’re ready, one organiser needs a Cloudflare account and a GitHub or GitLab account. Everyone else just needs an invite.
+Want a rehearsal? [Download the organiser kit](https://github.com/itsmemeworks/padel-riot/releases/latest/download/Padel-Riot-organiser.zip), extract it and open **START HERE.html → Practise first**. It runs offline with fictional players. When you’re ready, one organiser needs a Cloudflare account and a GitHub or GitLab account. Everyone else just needs an invite.
 
 **[Got your own server?](https://padelriot.app/#install)** Follow four steps from GitHub, with the commands ready to copy. The [self-hosting guide](docs/self-hosting.md) has the detail.
 

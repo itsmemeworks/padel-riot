@@ -4,13 +4,11 @@ import { Component, lazy, Suspense, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { extendWords, prepareLanguage, tr } from './language'
-import { deployment } from './edition'
 import { renew } from './website/renew'
 import './index.css'
 import { Site } from './website/Site'
 import { keepOffer } from './website/sections/NameSquad'
 
-const InstallGuide = lazy(async () => ({ default: (await import('./InstallGuide')).InstallGuide }))
 const SelfHost = lazy(async () => ({ default: (await import('./website/setup/SelfHost')).SelfHost }))
 const Demo = lazy(async () => ({ default: (await import('./Demo')).Demo }))
 
@@ -87,13 +85,7 @@ void prepareLanguage().then(async () => {
                 </main>
               }
             >
-              {route.startsWith('install') && deployment ? (
-                <SelfHost route={route} />
-              ) : route.startsWith('install') ? (
-                <InstallGuide practice={route === 'install/practice'} />
-              ) : (
-                <Demo path={route.slice(5)} />
-              )}
+              {route.startsWith('install') ? <SelfHost route={route} /> : <Demo path={route.slice(5)} />}
             </Suspense>
           </Preview>
         )}

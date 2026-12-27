@@ -14,7 +14,7 @@ Padel Riot runs a private league alongside the app you already use to book the c
 2. Choose **Draw teams → Call the score**. The two pairs and their previous win rates follow you into the prediction. Pick a set score, reveal the match and react. The link under the result opens a rivalry.
 3. In **Rivals**, pick a square. Read across the row for wins against the player at the top. Colour shows win rate. Replay the meetings or drag across the chart. Switch to **Partners** to compare the pair with their results playing separately.
 4. Open **Try the demo**. Start as Maya with eight players and 96 results. Use the demo controls to change player. **My account → Demo squad size → Start fresh demo** resets the sample squad on this browser. Try 4, 5 and 16 to see how the reserve list changes.
-5. Choose **Squad → Organiser panel → Try organiser setup**. Rehearse saving a link and approving a friend. Open **Finish setting up**, try four players, then five and watch the rotation advice change.
+5. To try setup offline, extract the [organiser kit](https://github.com/itsmemeworks/padel-riot/releases/latest/download/Padel-Riot-organiser.zip) and open **START HERE.html → Practise first**. Rehearse saving a link and approving a friend. Open **Finish setting up**, try four players, then five and watch the rotation advice change.
 6. Start a Cup as Maya. Play through fixtures or use **Finish season** in the demo. Try a score correction and swap to a different player to approve it.
 
 The examples and demo use fictional players. Demo changes stay in the browser and the demo starts fresh on the next day in the demo squad’s time zone when loaded. Real invites, device links and push alerts need a live squad.
