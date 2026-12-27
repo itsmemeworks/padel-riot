@@ -36,7 +36,8 @@ export function place(rows: Tip[], id: string, cup = false) {
       (r) =>
         r.total &&
         (r.points > pick.points ||
-          (cup && r.points === pick.points &&
+          (cup &&
+            r.points === pick.points &&
             (r.exact > pick.exact || (r.exact === pick.exact && r.total < pick.total)))),
     ).length + 1
   )

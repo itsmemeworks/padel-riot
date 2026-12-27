@@ -117,13 +117,22 @@ test('the league opens on established pairs and keeps all equal rivals and winni
   assert.ok(early.rivals.every((r) => r.total >= 5))
   games.push(game(16, [e, f, a, c]))
   assert.deepEqual(
-    answer().pairs.map((p) => [p.id,p.partner,p.wins]),
-    [[e,f,5], [a,b,6], [c,d,6], [a,c,0]],
+    answer().pairs.map((p) => [p.id, p.partner, p.wins]),
+    [
+      [e, f, 5],
+      [a, b, 6],
+      [c, d, 6],
+      [a, c, 0],
+    ],
   )
   g.players.find((p) => p.id === e)!.retired = true
   assert.deepEqual(
-    answer().pairs.map((p) => [p.id,p.partner,p.wins]),
-    [[a,b,6], [c,d,6], [a,c,0]],
+    answer().pairs.map((p) => [p.id, p.partner, p.wins]),
+    [
+      [a, b, 6],
+      [c, d, 6],
+      [a, c, 0],
+    ],
   )
   assert.ok(answer().rivals.every((r) => r.id !== e && r.other !== e))
 })
