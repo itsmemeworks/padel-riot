@@ -8,7 +8,7 @@ A badge, a familiar greeting and an exceptionally confident “Mine!” go a lon
 
 ## First five minutes
 
-1. **Club colours** — choose a palette and a square badge. Check the preview in light and dark mode. A badge is optional. If you leave it blank the app uses the first letter.
+1. **Club colours** — choose a palette and a square badge. Check the preview in light and dark mode. A badge is optional. If you leave it blank the app uses the first letter. Someone with a valid invitation can see the court colour. The badge, greetings and clips stay with the squad.
 2. **Banter** — put each line on its own row. Try `Who’s covering the middle, {name}?` and `The back glass has asked for a quieter evening`. Use the shuffle button in the preview to see another combination. Add up to eight quick match reactions, each at most two words and ten characters. People can still add a personal catchphrase.
 3. **Sounds** — choose a short recording, trim it and pick the moments when it should play. Listen before adding it. One clip can cover several events. You can assign several clips to the same event.
 4. **Save style** — check the preview first. The saved changes reach the other members on their next sync. **Cancel** leaves the current style alone.
