@@ -252,6 +252,8 @@ export type Board = {
   recoveryReminder?: ID
   /** Current player only. Absent outside a free period. */
   freeThrough?: number
+  /** An expired free period, when known, for this player only. */
+  freeEnded?: number
   passes?: Passes
   usageSharing?: boolean
   space?: Space

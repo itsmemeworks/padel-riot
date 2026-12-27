@@ -87,3 +87,33 @@ test('a rotation rest is visible from the lock, independently of the later team 
   assert.equal(reservePosition(m, resting), undefined)
   assert.equal(reservePosition(m, 'p5'), 1)
 })
+
+test('a past free period belongs only to its player and never becomes current access', () => {
+  const at = Date.UTC(2026, 2, 20, 16)
+  const b = makeDemo(at, 5)
+  const ended = at - 60000
+  const mine = view({ ...b, freeEnded: ended, passes: { mine: false, ready: {} } }, 0, 24, false, true)
+  assert.equal(mine.freeThrough, undefined)
+  assert.equal(mine.freeEnded, ended)
+  assert.equal(mine.passes?.mine, false)
+  assert.equal(JSON.stringify(mine.standings).includes(String(ended)), false)
+  assert.equal('freeEnded' in JSON.parse(JSON.stringify(view(b))), false)
+})
+
+test('former players stay in historical results with no current league place', () => {
+  const at = Date.UTC(2026, 2, 20, 16)
+  const b = makeDemo(at, 6)
+  const former = b.group.players.at(-1)!
+  former.retired = true
+  const club = view(b, 0, 24, true, true)
+  const book = club.season!
+  const i = book.roster.findIndex((r) => r.id === former.id)
+  assert.ok(i >= 0 && book.results.some((m) => m.four.includes(i)))
+  assert.equal(book.roster[i].retired, true)
+  assert.equal(book.roster.filter((r) => r.retired).length, 1)
+  assert.equal(
+    club.standings.some((r) => r.id === former.id),
+    false,
+  )
+  assert.equal(book.progress[former.id], undefined)
+})

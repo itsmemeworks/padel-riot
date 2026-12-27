@@ -378,6 +378,7 @@ export function view(
     }),
     usageSharing: board.usageSharing,
     freeThrough: board.freeThrough,
+    freeEnded: rich ? board.freeEnded : undefined,
     passes: board.passes,
     timeZone: g.settings.timeZone ?? 'Europe/London',
     venue: g.settings.venue,
