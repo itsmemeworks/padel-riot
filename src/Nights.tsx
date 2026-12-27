@@ -48,7 +48,7 @@ import { FirstMatches } from './FirstMatch'
 import { Proposal } from './Availability'
 import { PollPreview, slotTitle } from './FindGame'
 import { Nudge } from './MatchActions'
-import { RSVP, statusOf } from './Home'
+import { RSVP, statusOf, reserveLabel } from './Home'
 import { useWidth } from './useWidth'
 import {
   courts,
@@ -264,6 +264,7 @@ function TicketCard({
     act = <PickTime p={p} />
   } else {
     const m = t.game
+    const reserve = reserveLabel(m, me)
     const cup = g.cups.find((c) => c.id === m.cup)
     const yes = available(g, m),
       cap = m.secondCourt ? 8 : 4
@@ -275,7 +276,7 @@ function TicketCard({
         ? cap === 4 && yes.length === 5
           ? tr('Five for four places')
           : tr('{0} in. {1} places.', yes.length, cap)
-        : cup?.title || statusOf(g, m, me, now)
+        : reserve?.title || cup?.title || statusOf(g, m, me, now)
     sub = [
       startLabel(m),
       m.venue,
@@ -297,7 +298,9 @@ function TicketCard({
       </button>
     ) : m.answers[me] !== undefined || m.paired || m.starts <= now ? (
       <button className="ticket-mark" onClick={() => go(fixturePath(t))}>
-        {m.answers[me] === true ? (
+        {reserve ? (
+          reserve.detail
+        ) : m.answers[me] === true ? (
           <>
             <Check />
             {tr('You’re in')}

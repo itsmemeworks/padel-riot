@@ -23,7 +23,7 @@ import { lineup, needsLineup, rotation } from '../shared/rotation'
 import { round } from '../shared/play'
 import { PlayerLink, PlayerNames } from './PlayerLink'
 import { NightCourt } from './NightCourt'
-import { RSVP } from './Home'
+import { RSVP, reserveLabel } from './Home'
 import { YourTime } from './TimeZone'
 import { courtLabel } from './display'
 
@@ -60,41 +60,44 @@ export function useNight(m: Game) {
   const people = (asked ? yes : m.slots).map((id) => player(g, id))
   const unanswered = active(g).filter((p) => m.answers[p.id] === undefined && p.id !== me)
   const declined = active(g).filter((p) => m.answers[p.id] === false && p.id !== me)
-  const headline = m.score
-    ? check && !m.review?.change
-      ? tr('{0}. Is that right?', scoreLine(m.score).replaceAll('  ', ', '))
-      : won
-        ? tr('You won.')
-        : closed
-          ? scoreLine(m.score)
-          : m.review?.change
-            ? tr('Pick the right score')
-            : tr('Review the score')
-    : checkLineup
-      ? tr('Who played?')
-      : score
-        ? tr('So, who won?')
-        : m.day === localTime(now, m.timeZone).day
-          ? tr('Today. {0}.', startLabel(m))
-          : part
-            ? tr('You’re with {0}.', name(g, part))
-            : m.paired
-              ? tr('Teams')
-              : !asked && !filled
-                ? tr('Replacement needed')
-                : filled
-                  ? tr('Four locked')
-                  : yes.length === 5 && cap === 4
-                    ? tr('Five of you. Four places.')
-                    : yes.length === 4 && cap === 4
-                      ? tr('That’s four.')
-                      : yes.length === 3 && cap === 4
-                        ? m.answers[me] === false
-                          ? tr('Still three.')
-                          : tr('Three in. One more.')
-                        : yes.length
-                          ? tr('{0} in. {1} places.', yes.length, cap)
-                          : tr('Can you play?')
+  const reserve = reserveLabel(m, me)
+  const headline =
+    reserve?.title ??
+    (m.score
+      ? check && !m.review?.change
+        ? tr('{0}. Is that right?', scoreLine(m.score).replaceAll('  ', ', '))
+        : won
+          ? tr('You won.')
+          : closed
+            ? scoreLine(m.score)
+            : m.review?.change
+              ? tr('Pick the right score')
+              : tr('Review the score')
+      : checkLineup
+        ? tr('Who played?')
+        : score
+          ? tr('So, who won?')
+          : m.day === localTime(now, m.timeZone).day
+            ? tr('Today. {0}.', startLabel(m))
+            : part
+              ? tr('You’re with {0}.', name(g, part))
+              : m.paired
+                ? tr('Teams')
+                : !asked && !filled
+                  ? tr('Replacement needed')
+                  : filled
+                    ? tr('Four locked')
+                    : yes.length === 5 && cap === 4
+                      ? tr('Five of you. Four places.')
+                      : yes.length === 4 && cap === 4
+                        ? tr('That’s four.')
+                        : yes.length === 3 && cap === 4
+                          ? m.answers[me] === false
+                            ? tr('Still three.')
+                            : tr('Three in. One more.')
+                          : yes.length
+                            ? tr('{0} in. {1} places.', yes.length, cap)
+                            : tr('Can you play?'))
   const action = checkLineup
     ? tr('Who played?')
     : score
@@ -109,6 +112,7 @@ export function useNight(m: Game) {
   return {
     moment,
     headline,
+    reserve,
     action,
     bench,
     extra,
@@ -163,7 +167,7 @@ export function CourtScene({
 
 export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
   const { g, now } = useClub()
-  const { headline, bench, check, opposition, part } = useNight(m)
+  const { headline, bench, check, opposition, part, reserve, playing } = useNight(m)
   const venue = [m.venue, courtLabel(g, m)].filter(Boolean).join(', ')
   const deadline = localTime(due(m), m.timeZone)
   const description =
@@ -201,11 +205,14 @@ export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
               name(g, opposition[0]),
               name(g, opposition[1]),
             )
-          : !home && hasFour(m) && !m.paired
+          : !home && playing && hasFour(m) && !m.paired
             ? tr('You four. Who’s with who?')
             : headline}
       </h1>
-      <div className="night-lead">{description}</div>
+      <div className="night-lead">
+        {reserve && reserve.detail !== headline && <strong>{reserve.detail} </strong>}
+        {description}
+      </div>
       {!home && m.score && (
         <div className="night-lead">
           <PlayerNames ids={m.slots.slice(0, 2)} /> · <PlayerNames ids={m.slots.slice(2)} />

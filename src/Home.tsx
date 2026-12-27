@@ -1,4 +1,4 @@
-import { departure } from '../shared/standby'
+import { departure, reservePosition } from '../shared/standby'
 import { useFirstReply } from './AfterReply'
 import { RunWatch } from './RunWatch'
 import { ChatButton } from './ChatEntry'
@@ -39,6 +39,18 @@ import { type Stats, cupPlace } from '../shared/stats.js'
 import { useClub } from './context'
 import { Avatar, Ball, Stack, FormDots, Meter, Tabs } from './ui.js'
 
+// A yes is availability, not a place on court. Only the original draw
+// records a rotation rest. A late yes can join the same reserve queue.
+export function reserveLabel(m: Game, id: ID) {
+  const place = !m.score && reservePosition(m, id)
+  if (!place) return
+  const label = tr('Reserve {0}', place)
+  return {
+    label,
+    title: m.rested.includes(id) ? tr('You’re resting this one.') : label,
+    detail: place === 1 ? tr('You’re first in reserve.') : label,
+  }
+}
 export function statusOf(g: Group, m: Game, me: ID, now: number) {
   if (confirmed(m, now)) return tr('Confirmed')
   if (m.score) return m.review?.change ? tr('Correction') : tr('In review')
@@ -51,7 +63,7 @@ export function statusOf(g: Group, m: Game, me: ID, now: number) {
   return tr('{0} / {1} replies', responded(g, m), active(g).length)
 }
 export function useMatchReply(m: Game) {
-  const { decide, me, move, now, busy, g, status, offerUndo } = useClub()
+  const { decide, me, move, now, busy, g, status, offerUndo, toast } = useClub()
   const responded = useFirstReply()
   const other = m.session && g.games.find((x) => x.id === m.session?.other)
   const ans = m.answers[me]
@@ -88,16 +100,23 @@ export function useMatchReply(m: Game) {
       )
         return
     }
-    if (
-      await move({ type: 'answer', game: m.id, yes }, yes ? tr('You’re in!') : tr('Marked unavailable'))
-    ) {
+    const late = yes && !!m.slots.length
+    const reply = await move(
+      { type: 'answer', game: m.id, yes },
+      late ? undefined : yes ? tr('You’re in!') : tr('Marked unavailable'),
+    )
+    if (reply) {
+      const updated = reply.board?.group.games.find((game) => game.id === m.id)
+      const reserve = updated && reserveLabel(updated, me)
+      if (late)
+        toast(reserve?.detail ?? (updated?.slots.includes(me) ? tr('You’re in!') : tr('Available')))
       if (typeof ans === 'boolean' && !m.slots.length && !m.paired && !m.session && m.starts > now)
         offerUndo({ type: 'reply', game: m.id, me, squad: g.id, current: yes, prior: ans })
-      responded(yes, m.day)
+      if (!late) responded(yes, m.day)
     }
   }
 
-  return { giveUp, vote, ans, now, busy, status }
+  return { giveUp, vote, ans, now, busy, status, reserve: reserveLabel(m, me) }
 }
 export function RSVP({
   m,
@@ -110,19 +129,19 @@ export function RSVP({
   ticket?: boolean
   arrival?: string
 }) {
-  const { vote, ans, now, busy, status } = useMatchReply(m)
+  const { vote, ans, now, busy, status, reserve } = useMatchReply(m)
   if (m.score || (m.starts <= now && (m.paired || m.starts + m.minutes * 60000 <= now))) return null
   return (
-    <div className="rsvp">
+    <div className={ticket || arrival ? 'rsvp' : 'rsvp rsvp-panel'}>
       <button
-        className={'btn ' + (ans === undefined ? 'primary' : 'ghost')}
+        className={ticket ? 'btn' : ans === undefined ? 'btn primary' : 'btn ghost'}
         aria-pressed={ans === true}
         disabled={busy || status === 'offline'}
         onClick={() => vote(true)}
       >
-        {!arrival && (!compact || ans === true) && <Check />}
+        {!arrival && !reserve && (!compact || ans === true) && <Check />}
         {ans
-          ? tr('You’re in')
+          ? (reserve?.label ?? tr('You’re in'))
           : arrival
             ? tr('I’m in for {0}', arrival)
             : ticket
@@ -130,7 +149,7 @@ export function RSVP({
               : tr('I’m in')}
       </button>
       <button
-        className="btn ghost"
+        className={ticket ? 'btn' : 'btn ghost'}
         aria-pressed={ans === false}
         disabled={busy || status === 'offline'}
         onClick={() => vote(false)}

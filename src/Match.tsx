@@ -382,7 +382,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
       <Shuffle />
       {action}
     </button>
-  ) : !m.paired && future && (full || extra) ? (
+  ) : !m.paired && future && (full || extra) && !m.waiting.includes(me) ? (
     <>
       <button className="btn soft" onClick={() => go(page + '/pick')}>
         {full ? tr('Who’s with who?') : tr('Who sits out?')}

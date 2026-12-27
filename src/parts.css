@@ -303,7 +303,7 @@
 .app .form-dots .f-L {
   background: var(--pr-lose);
 }
-.app .rsvp {
+.app .rsvp-panel {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   width: 100%;
@@ -312,10 +312,10 @@
   background: var(--pr-c-night);
   border-radius: var(--pr-radius-panel);
 }
-[data-theme='night'] .app .rsvp {
+[data-theme='night'] .app .rsvp-panel {
   background: var(--pr-c-night-raised);
 }
-.app .rsvp .btn {
+.app .rsvp-panel .btn {
   display: flex;
   min-height: 58px;
   padding: var(--pr-space-2);
@@ -324,19 +324,19 @@
   background: var(--pr-c-raised);
   color: var(--pr-c-chalk);
 }
-.app .rsvp .btn:first-child,
-.app .rsvp .btn[aria-pressed='true'] {
+.app .rsvp-panel .btn:first-child,
+.app .rsvp-panel .btn[aria-pressed='true'] {
   color: var(--pr-c-night);
   background: var(--pr-win);
 }
-.app .rsvp:has([aria-pressed='true']) .btn[aria-pressed='false'] {
+.app .rsvp-panel:has([aria-pressed='true']) .btn[aria-pressed='false'] {
   background: transparent;
   color: var(--pr-c-quiet);
 }
-.app .rsvp .btn:last-child[aria-pressed='true'] {
+.app .rsvp-panel .btn:last-child[aria-pressed='true'] {
   background: var(--pr-lose);
 }
-.app .rsvp .btn[aria-pressed='false'] svg {
+.app .rsvp-panel .btn[aria-pressed='false'] svg {
   display: none;
 }
 .app .decision {
