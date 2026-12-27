@@ -345,8 +345,14 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (m) return <Match key={m.id} m={m} tab="chat" review={sub} />
       break
     case 'receipts':
-      if (m && sealedDraw(m, board.me, board.now)) return <Match key={m.id} m={m} />
-      if (m) return <AuditTrail m={m} detail={sub} />
+      if (m) {
+        const log = <AuditTrail m={m} detail={sub} />
+        return sealedDraw(m, board.me, board.now) ? (
+          <Match key={board.me + '/' + m.id} m={m} afterReveal={log} />
+        ) : (
+          log
+        )
+      }
       break
     case 'edit':
       if (m) return <ChangeBooking key={m.id} m={m} />
@@ -547,7 +553,9 @@ function ClubPage() {
                               ? 'achievements'
                               : primary.split('/')[0] === 'stats'
                                 ? 'stats'
-                                : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
+                                : primary
+                                    .replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
+                                    .replace(/^(receipts\/[^/]+)\/[^/]+$/, '$1')
         }
         mode={keepSource ? 'hidden' : 'visible'}
       >

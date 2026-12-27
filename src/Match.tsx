@@ -298,7 +298,17 @@ function Unread({ m }: { m: Game }) {
   const n = posts.slice(after).filter((p) => p.by !== me).length
   return n ? <i className="room-total">{n}</i> : null
 }
-export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?: string }) {
+export function Match({
+  m,
+  tab = '',
+  review,
+  afterReveal,
+}: {
+  m: Game
+  tab?: string
+  review?: string
+  afterReveal?: ReactNode
+}) {
   const { decide, g, me, admin, go, move, now, replay, back } = useClub()
   const { canLock, choose, action, score, checkLineup, extra, check } = useNight(m)
   const wide = useWidth(768)
@@ -324,6 +334,9 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   const mine = m.slots.includes(me)
   const [opening] = useState(() => ({ stamp: m.records.at(-1)?.id, slots: m.slots.join() }))
   const [friendly, setFriendly] = useState(false)
+  // A direct record and its list share this view. Continue to the requested
+  // page even when the browser could not retain the viewing marker.
+  if (afterReveal && !sealed) return afterReveal
   const selecting = (tab === 'pick' || tab === 'manual') && !checkLineup && !m.score
   if (selecting && (opening.stamp !== m.records.at(-1)?.id || opening.slots !== m.slots.join()))
     return <PickChanged m={m} />
