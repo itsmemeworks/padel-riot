@@ -42,5 +42,5 @@ export function finalWords(m: Game, g: Group, me: ID) {
       : r?.acceptedAt
         ? tr('All four agreed')
         : tr('Nobody argued for 12 hours')
-  return {score,slots,result, title,settled,by}
+  return { score, slots, result, title, settled, by }
 }

@@ -189,51 +189,64 @@ export function CourtScene({
   )
 }
 
-export function MatchHook({ m, home = false, wide=false }: { m: Game; home?: boolean; wide?:boolean }) {
+export function MatchHook({
+  m,
+  home = false,
+  wide = false,
+}: {
+  m: Game
+  home?: boolean
+  wide?: boolean
+}) {
   const { g, me, now } = useClub()
   const { headline, bench, check, opposition, part, reserve, playing, final, change } = useNight(m)
-  const settled = !home && final ? finalWords(m,g,me) : undefined
+  const settled = !home && final ? finalWords(m, g, me) : undefined
   const slots = final?.slots ?? m.slots
   const venue = [m.venue, courtLabel(g, m)].filter(Boolean).join(', ')
   const deadline = localTime(due(m), m.timeZone)
-  const description =
-    settled ? settled.by : (!home || check) && m.review && !m.review.change ? (
-      <>
-        {phrase('{0} added the score.', <PlayerLink id={m.review.by} />)}{' '}
-        {tr('It counts once all four agree, or at {0}.', deadline.time + ' · ' + pretty(deadline.day))}
-      </>
-    ) : bench ? (
-      bench.byRun ? (
-        phrase(
-          '{0}’s played {1} since a rest, so {2}’s due a rest.',
-          <PlayerLink inSentence id={bench.id} />,
-          word(bench.run).toLowerCase(),
-          <PlayerLink inSentence id={bench.id} />,
-        )
-      ) : (
-        phrase('{0}’s due a rest.', <PlayerLink inSentence id={bench.id} />)
+  const description = settled ? (
+    settled.by
+  ) : (!home || check) && m.review && !m.review.change ? (
+    <>
+      {phrase('{0} added the score.', <PlayerLink id={m.review.by} />)}{' '}
+      {tr('It counts once all four agree, or at {0}.', deadline.time + ' · ' + pretty(deadline.day))}
+    </>
+  ) : bench ? (
+    bench.byRun ? (
+      phrase(
+        '{0}’s played {1} since a rest, so {2}’s due a rest.',
+        <PlayerLink inSentence id={bench.id} />,
+        word(bench.run).toLowerCase(),
+        <PlayerLink inSentence id={bench.id} />,
       )
-    ) : !home && part && !m.score && m.starts > now ? (
-      tr('Calls close at {0} on {1}.', startLabel(m), pretty(m.day))
     ) : (
-      <>
-        {pretty(m.day, true)}, {startLabel(m)}. {venue}
-        <YourTime b={m} />
-      </>
+      phrase('{0}’s due a rest.', <PlayerLink inSentence id={bench.id} />)
     )
+  ) : !home && part && !m.score && m.starts > now ? (
+    tr('Calls close at {0} on {1}.', startLabel(m), pretty(m.day))
+  ) : (
+    <>
+      {pretty(m.day, true)}, {startLabel(m)}. {venue}
+      <YourTime b={m} />
+    </>
+  )
   return (
     <div className="night-hook">
       <h1 className={home ? 'night-shout' : 'night-title'}>
-        {settled && wide ? settled.title : !home && m.score && !final && !check && !m.review?.change ? tr('Score posted') : !home && !change && part && !m.score
-          ? tr(
-              'You and {0}. {1} and {2}.',
-              name(g, part),
-              name(g, opposition[0]),
-              name(g, opposition[1]),
-            )
-          : !home && playing && hasFour(m) && !m.paired
-            ? tr('You four. Who’s with who?')
-            : headline}
+        {settled && wide
+          ? settled.title
+          : !home && m.score && !final && !check && !m.review?.change
+            ? tr('Score posted')
+            : !home && !change && part && !m.score
+              ? tr(
+                  'You and {0}. {1} and {2}.',
+                  name(g, part),
+                  name(g, opposition[0]),
+                  name(g, opposition[1]),
+                )
+              : !home && playing && hasFour(m) && !m.paired
+                ? tr('You four. Who’s with who?')
+                : headline}
       </h1>
       <div className="night-lead">
         {reserve && reserve.detail !== headline && <strong>{reserve.detail} </strong>}

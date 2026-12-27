@@ -501,7 +501,7 @@ function Final({ m }: { m: Game }) {
   const { g, me, go } = useClub()
   const [again, show] = useState(false)
   const r = m.review
-  const {score, slots, result, title, settled, by} = finalWords(m,g,me)
+  const { score, slots, result, title, settled, by } = finalWords(m, g, me)
   const time = m.imported ? m.starts : resultTime(m)
   const right = Object.keys(m.predictions).filter((id) => predictPoints(m, m.predictions[id]) === 5)
   return (

@@ -47,7 +47,7 @@ export function PassReady({ m }: { m: Game; editor?: boolean }) {
   )
 }
 // This tile is a summary. All changes use the versioned score route.
-export function Review({ m, details=false }: { m: Game; details?:boolean }) {
+export function Review({ m, details = false }: { m: Game; details?: boolean }) {
   const { g, now, go, demo } = useClub()
   const r = m.review,
     final = confirmed(m, now)
@@ -55,7 +55,9 @@ export function Review({ m, details=false }: { m: Game; details?:boolean }) {
   if (!m.score) {
     if (m.starts <= now)
       return (
-        <p className="night-panel">{tr('Waiting for one of the four to post the score. No pressure.')}</p>
+        <p className="night-panel">
+          {tr('Waiting for one of the four to post the score. No pressure.')}
+        </p>
       )
     return (
       <section className="night-panel stack">
@@ -72,34 +74,52 @@ export function Review({ m, details=false }: { m: Game; details?:boolean }) {
       </section>
     )
   }
-  const view = final ? finalResult(m.slots,m.score) : {slots:m.slots,score:m.score}
-  const label=final ? tr('Final score') : r?.change ? tr('Pick the right score') : tr('Review the score')
-  const deadline = localTime(due(m),m.timeZone)
+  const view = final ? finalResult(m.slots, m.score) : { slots: m.slots, score: m.score }
+  const label = final
+    ? tr('Final score')
+    : r?.change
+      ? tr('Pick the right score')
+      : tr('Review the score')
+  const deadline = localTime(due(m), m.timeZone)
   return (
     <section className="night-panel stack score-tile" aria-label={label}>
       <SetBoard slots={view.slots} pad={begin(view.score, true)} />
-      {final && view.score.tiebreak && <small>{tr('The last one’s a super tie-break, in points. It doesn’t count as games.')}</small>}
-      {final && view.score.timed && <small>{tr('Timed finish')}</small>}
-      {!final && r && (r.change ?
-        <p>{tr('Automatic approval is paused. All four players need to agree.')}</p>
-        : <div className="flex" aria-live="polite">
-          <Stack profiles g={g} list={r.approved} size={26} />
-          <small>{phrase('{0} of 4 approved', r.approved.length)}</small>
-        </div>
+      {final && view.score.tiebreak && (
+        <small>{tr('The last one’s a super tie-break, in points. It doesn’t count as games.')}</small>
       )}
-      {details && <>
-        {!final && !r?.change && <p>{tr('It counts once all four agree, or at {0}.', deadline.time+' · '+pretty(deadline.day))}</p>}
-        <button type="button" className="btn soft" onClick={open}>
-          <PenLine />
-          {label}
-        </button>
-        {final && (
-          <button type="button" className="btn primary" onClick={() => go('match/' + m.id + '/share')}>
-            <Share2 />
-            {tr('Share result')}
+      {final && view.score.timed && <small>{tr('Timed finish')}</small>}
+      {!final &&
+        r &&
+        (r.change ? (
+          <p>{tr('Automatic approval is paused. All four players need to agree.')}</p>
+        ) : (
+          <div className="flex" aria-live="polite">
+            <Stack profiles g={g} list={r.approved} size={26} />
+            <small>{phrase('{0} of 4 approved', r.approved.length)}</small>
+          </div>
+        ))}
+      {details && (
+        <>
+          {!final && !r?.change && (
+            <p>
+              {tr(
+                'It counts once all four agree, or at {0}.',
+                deadline.time + ' · ' + pretty(deadline.day),
+              )}
+            </p>
+          )}
+          <button type="button" className="btn soft" onClick={open}>
+            <PenLine />
+            {label}
           </button>
-        )}
-      </>}
+          {final && (
+            <button type="button" className="btn primary" onClick={() => go('match/' + m.id + '/share')}>
+              <Share2 />
+              {tr('Share result')}
+            </button>
+          )}
+        </>
+      )}
     </section>
   )
 }

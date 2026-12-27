@@ -306,7 +306,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   const page = 'match/' + m.id
   const full = hasFour(m)
   const showSides = wide && full && m.paired
-  const settled=confirmed(m,now)
+  const settled = confirmed(m, now)
   const future = !m.score && m.starts > now
   const cancel = useCancelBooking(m)
   const canEdit = mayChange(m, admin, me, now)
@@ -397,7 +397,8 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
     </button>
   ) : settled ? (
     <button type="button" className="btn tall primary" onClick={() => go(page + '/share')}>
-      <Share2 />{wide ? tr('Send the proof') : tr('Share result')}
+      <Share2 />
+      {wide ? tr('Send the proof') : tr('Share result')}
     </button>
   ) : score || check || m.score ? (
     <button className="btn tall primary" onClick={() => go(page + '/score')}>
