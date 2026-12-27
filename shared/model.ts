@@ -238,6 +238,7 @@ export type RequestInfo = {
   id: ID
   /** Initial for the front of the queue. Re-evaluate on every refresh. */
   colour?: number
+  avatarRGB?: number
   noticeId?: ID
   name: string
   courtName?: string

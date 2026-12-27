@@ -1,3 +1,5 @@
+import { invitationProof } from '../shared/protocol.js'
+import { playerRGB } from '../shared/avatars.js'
 import { parseScore } from '../shared/csv.js'
 import { version } from '../shared/release.js'
 import test from 'node:test'
@@ -33,6 +35,45 @@ async function call(rt: Runtime, path: string, key = '', value?: object, platfor
   assert.match(res.headers.get('cache-control') || '', /no-store/)
   return { status: res.status, value: (await res.json()) as any }
 }
+for (const platform of ['iOS', 'Android']) {
+  test(platform + ' can show one initial colour from the invite through approval', async (t) => {
+    const { rt, db, client, squad } = make(':memory:', 16)
+    t.after(() => db.close())
+    const { admin, members, group, token } = await squad(6)
+    await admin.act({ type: 'retire', player: (await members[2].get()).board!.me })
+    const owner = admin.mobileHeader(group)
+    const read = async (key: string) =>
+      (await call(rt, 'mobile?group=' + group + '&lens=1', key, undefined, platform)).value
+    const preview = { op: 'previewInvite', group, proof: await invitationProof(token) }
+    const invite = (await call(rt, 'mobile', '', preview, platform)).value.invitation
+    const join = await call(rt, 'mobile', '', { op: 'join', group, name: 'Luz', token }, platform)
+    assert.equal(join.status, 200)
+    const { device } = join.value
+    assert.ok(device)
+    // As on the phone, the first screen comes from a fresh, scoped GET.
+    const { waiting } = await read(device)
+    const other = client()
+    await other.post({ op: 'join', group, name: 'Kim', token })
+    const [first, later] = (await read(owner)).club.pending
+    assert.equal(first.code, waiting.code)
+    for (const face of [invite, waiting, (await read(device)).waiting, first]) {
+      assert.equal(face.colour, 2)
+      assert.equal(face.avatarRGB, playerRGB(2))
+    }
+    assert.equal(later.avatarRGB, undefined)
+    assert.equal((await client().post(preview)).invitation?.avatarRGB, undefined)
+    assert.equal((await admin.get()).board!.pending[0].avatarRGB, undefined)
+    assert.equal(
+      (await call(rt, 'mobile', owner, { op: 'decide', group, id: first.id, accept: true }, platform))
+        .status,
+      200,
+    )
+    const club = (await read(device)).club
+    assert.equal(club.standings.find((p: { name: string }) => p.name === 'Luz').avatarRGB, playerRGB(2))
+    assert.equal((await read(owner)).club.pending[0].avatarRGB, playerRGB(6))
+  })
+}
+
 test('Private multi-squad hosts still accept older raw setup keys at the create step', async () => {
   const { rt, db } = make()
   try {
