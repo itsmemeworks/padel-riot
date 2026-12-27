@@ -190,12 +190,7 @@ export function ClubBasics({ clock }: { clock: boolean }) {
         />
       )}
       {status === 'offline' && <p role="status">{tr('Reconnecting. Recent changes may be missing.')}</p>}
-      <SettingsFoot>
-        {changed && (
-          <p className="setting-alert" role="status">
-            {tr('Another device saved changes. Your edits are still here. Which version do you want?')}
-          </p>
-        )}
+      <SettingsFoot conflict={changed}>
         {waiting === board.revision && (
           <p role="status">{tr('Reconnecting. Recent changes may be missing.')}</p>
         )}

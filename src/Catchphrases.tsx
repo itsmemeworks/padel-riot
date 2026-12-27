@@ -144,12 +144,7 @@ export function Catchphrases({
           </div>
         )}
       </div>
-      <SettingsFoot>
-        {warning && (
-          <p role="status" className="setting-alert">
-            {tr('Another device saved changes. Your edits are still here. Which version do you want?')}
-          </p>
-        )}
+      <SettingsFoot conflict={warning}>
         <SaveChanges
           label={warning ? tr('Save mine') : tr('Save your phrases')}
           saving={saving}
