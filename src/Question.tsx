@@ -3,6 +3,7 @@ import { CalendarCheck, ChevronRight, Send, Check, X } from 'lucide-react'
 import { availability, conflict, openPolls } from '../shared/schedule'
 import { fitsSlot, windowBooking, pollsFull, type GameSlot } from '../shared/windows'
 import { useClub } from './context'
+import { questionTitle } from './HomeQuestion'
 import {
   type Booking,
   type Poll,
@@ -361,20 +362,7 @@ export function Question({ p }: { p: Poll }) {
   const can = yes.length
   const day = weekday(p.day)
   const end = bookingEnd(p)
-  const top =
-    can === 4
-      ? tr('Four for {0}. Get a court.', day)
-      : can > 4
-        ? tr('{0} available', can)
-        : can === 3
-          ? tr('Three can. One to go.')
-          : can === 2
-            ? tr('Two can. Two to go.')
-            : can === 1
-              ? p.by === me && p.votes[me]
-                ? tr('Asked. You make one.')
-                : tr('One can. Three to go.')
-              : tr('Who’s free?')
+  const top = questionTitle(p,can,me)
   const label = questionTime(p.day, p.time)
   const content = [
     tr('Who’s free?'),

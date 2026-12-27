@@ -8,6 +8,7 @@ import {
   type AvailabilityPoll,
   type RequestInfo,
 } from '../shared/model'
+import { homeAvailability } from './first-night'
 import { guidesFirstMatch } from './calendar-list'
 import { openWindows } from '../shared/windows'
 import { openPolls } from '../shared/schedule'
@@ -114,6 +115,10 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     case '': {
       const next = homeGame(g, me, now)
       if (next && needsLineup(g, next, now)) return 'find'
+      if(!next && !section){
+        const question=homeAvailability(g,me,now)
+        if(question) return question.yes.length>=4?'agree':'replies'
+      }
       return next ? gameStage(g, next, me, now) : g.games.some((m) => !m.cancelled) ? 'find' : 'replies'
     }
     case 'match':

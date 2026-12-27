@@ -22,6 +22,7 @@ import { useClub } from './context'
 import { tr, phrase } from './language'
 import { Avatar } from './ui'
 import { firstNight, practiceRace } from './first-night'
+import { useQuestionCard } from './HomeQuestion'
 import { Scene, Row, Road, fourFor, PencilCourt, InviteAction, Chores } from './FirstHome'
 import { AdminMark, PlayerLink } from './PlayerLink'
 import { ClubMedal, FirstMedal, useHonours } from './ClubMedal'
@@ -62,6 +63,8 @@ export function FirstMatches({ results = false }: { results?: boolean }) {
     </div>
   )
   const get = asking ? 'find/' + poll.id : 'find'
+  const question=useQuestionCard(n.vote && !n.m && !results ? n.question : undefined)
+  if(question) return <Scene header={tab} {...question}><Road night={n}/><Before/></Scene>
   return (
     <Scene
       header={tab}

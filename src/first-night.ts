@@ -1,4 +1,4 @@
-import { type Board, history, active, upcoming, localTime, confirmed } from '../shared/model'
+import { type Board, type Group, type ID, history, active, upcoming, localTime, confirmed } from '../shared/model'
 import { openWindows, windowResults } from '../shared/windows'
 import { openPolls } from '../shared/schedule'
 import { readSlate, matchChalk } from './pencil'
@@ -13,6 +13,31 @@ export const practiceRace = [
   [50, 67, 50, 33],
   [57, 71, 43, 29],
 ]
+// A question about one time and a range of nights have different reply
+// formats. Choose between them using active, explicit replies only.
+export function homeAvailability(g: Group, me: ID, now: number) {
+  const people = active(g)
+  const options = [
+    ...openPolls(g, now).map(vote => ({
+      vote, times: undefined,
+      yes: people.filter(p=>vote.votes[p.id]===true),
+    })),
+    ...openWindows(g, now).map(p=>{
+      const results=windowResults(g,p,now)
+      const ids=results.best[0]?.players ?? []
+      return {vote:undefined,times:{p,...results},yes:people.filter(player=>ids.includes(player.id))}
+    }),
+  ]
+  function priority(option: typeof options[number]) {
+    const poll = option.vote ?? option.times.p
+    const ready = option.yes.length >= 4
+    const canBook = g.owner === me || poll.by === me
+    return ready ? canBook ? 3 : 2 : poll.votes[me] === undefined ? 1 : 0
+  }
+  options.sort((a,b)=>priority(b)-priority(a)||b.yes.length-a.yes.length)
+  return options.at(0)
+}
+
 export function firstNight(b: Board) {
   const { group: g, now, me } = b
   const players = active(g),
@@ -28,11 +53,9 @@ export function firstNight(b: Board) {
   )
   const m = check ?? played ?? live.find((m) => m.starts + m.minutes * 60000 > now)
   const today = m && (m.starts <= now || m.day === localTime(now, m.timeZone).day)
-  const times = openWindows(g, now)
-    .map((p) => ({ p, ...windowResults(g, p, now) }))
-    .sort((a, b) => (b.best[0]?.players.length ?? 0) - (a.best[0]?.players.length ?? 0))[0]
+  const question = homeAvailability(g, me, now)
+  const {times, vote} = question ?? {}
   const day = times?.best[0]
-  const vote = openPolls(g, now)[0]
   const gate = mine ? b.pending[0] : undefined
   const slate = readSlate(b)
   const pencilled = slate.mates.map((x) => x.trim()).filter(Boolean)
@@ -49,7 +72,7 @@ export function firstNight(b: Board) {
         ? 'tonight'
         : m
           ? 'booked'
-          : day?.players.length >= 4
+          : question && question.yes.length >= 4
             ? 'works'
             : times || vote
               ? 'asking'
@@ -87,6 +110,7 @@ export function firstNight(b: Board) {
     players,
     gate,
     times,
+    question,
     vote,
     day,
     mine,

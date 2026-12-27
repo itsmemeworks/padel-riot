@@ -30,6 +30,7 @@ import {
   type Player,
 } from './display'
 import { useClub } from './context'
+import { useQuestionCard } from './HomeQuestion'
 import { YourTime } from './TimeZone'
 import { tr, locale } from './language'
 import { firstNight, writeSlate, readSlate } from './first-night'
@@ -177,12 +178,12 @@ export function Road({ night: n }: { night: Night }) {
     [
       tr('Pick a night'),
       tr('Everyone ticks the ones they can do'),
-      n.times ? 'find/' + n.times.p.id : 'find',
+      n.vote?'ask/detail/'+n.vote.id:n.times ? 'find/' + n.times.p.id : 'find',
     ],
     [
       tr('Book the court'),
       tr('At your club, like you always do'),
-      n.m ? 'match/' + n.m.id : 'first/book',
+      n.m ? 'match/' + n.m.id : n.vote ? n.scene==='works'&&(n.vote.by===me||n.mine)?'poll/'+n.vote.id:'ask/detail/'+n.vote.id : 'first/book',
     ],
     [
       tr('Turn up and play'),
@@ -422,6 +423,7 @@ export function InviteAction({ night: n }: { night: Night }) {
 export function FirstHome() {
   const { g, board, me, go, admin, path } = useClub()
   const n = firstNight(board)
+  const question = useQuestionCard(n.vote ? n.question : undefined)
   const { scene: s, players, gate, day, times, m, mine, pencilled } = n
   const slot = day && weekday(day.day)
   const guest = gate?.name ?? ''
@@ -432,6 +434,7 @@ export function FirstHome() {
   const route = availableToBook ? poll + '/' + day.key : 'book'
   const missing = Math.max(0, 4 - numbers)
   if (m) return <FirstBooking n={n} m={m} />
+  if (question) return <Scene {...question}><Road night={n}/></Scene>
   const action = (label: string, to: string, Icon?: LucideIcon, soft = false) => (
     <button className={'btn ' + (soft ? 'soft' : 'primary')} onClick={() => go(to)}>
       {Icon && <Icon />}
