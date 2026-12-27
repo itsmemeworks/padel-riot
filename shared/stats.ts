@@ -158,7 +158,7 @@ export function record(
 export type Stats = ReturnType<typeof record>
 type TableRow = Pick<Stats, 'id' | 'wins' | 'total' | 'rate' | 'setDiff' | 'gameDiff'>
 
-function rankOrder(a: TableRow, b: TableRow) {
+export function rankOrder(a: TableRow, b: TableRow) {
   return (
     Number(!a.total) - Number(!b.total) ||
     b.wins * a.total - a.wins * b.total ||
@@ -171,6 +171,31 @@ export function leaderboard(members: Player[], games: Game[]) {
   return members.map((p) => record(games, p.id)).sort(rankOrder)
 }
 
+// The row is a layout position. A league place belongs only to an active
+// player with five results, and exact ties share a place (1, 1, 3).
+type Roster = readonly Pick<Player, 'id' | 'retired'>[]
+export function leagueTable(members: Roster) {
+  const playing = new Set(members.filter((p) => !p.retired).map((p) => p.id))
+  const eligible = (row: TableRow) => row.total >= 5 && playing.has(row.id)
+  return <T extends TableRow>(rows: readonly T[]) => {
+    const ordered = rows
+      .slice()
+      .sort((a, b) => Number(eligible(b)) - Number(eligible(a)) || rankOrder(a, b))
+    const places = new Map<ID, number>()
+    let place = 0
+    for (const [i, row] of ordered.entries()) {
+      if (!eligible(row)) break
+      if (!i || rankOrder(ordered[i - 1], row)) place = i + 1
+      places.set(row.id, place)
+    }
+    return { ordered, places }
+  }
+}
+
+export function leaguePlaces(members: Roster, rows: readonly TableRow[]) {
+  return leagueTable(members)(rows).places
+}
+
 export type RankRow = TableRow & {
   rank: number
   move: number
@@ -181,8 +206,9 @@ export type RankRow = TableRow & {
 
 // Games arrive newest first. Each frame uses the same full-precision tie
 // breaks and stable roster order as the table. Keep a player's place blank
-// until their first match, and measure runs in squad matches, including rests.
+// until they qualify, and measure runs in squad matches, including rests.
 export function rankFrames(members: Player[], games: Game[]) {
+  const table = leagueTable(members)
   const state = members.map(
     ({ id }): RankRow => ({
       id,
@@ -217,20 +243,18 @@ export function rankFrames(members: Player[], games: Game[]) {
           p.gameDiff += points[a] - points[b]
         })
       }
-      return state
-        .slice()
-        .sort(rankOrder)
-        .map((p, index) => {
-          if (p.total) {
-            const rank = index + 1
-            p.move = p.rank ? p.rank - rank : 0
-            p.held = p.rank === rank ? p.held + 1 : 1
-            p.rank = rank
-            p.best = p.best ? Math.min(p.best, rank) : rank
-            if (rank === 1) p.leads++
-          }
-          return { ...p }
-        })
+      const { ordered, places } = table(state)
+      return ordered.map((p) => {
+        const rank = places.get(p.id)
+        if (rank) {
+          p.move = p.rank ? p.rank - rank : 0
+          p.held = p.rank === rank ? p.held + 1 : 1
+          p.rank = rank
+          p.best = p.best ? Math.min(p.best, rank) : rank
+          if (rank === 1) p.leads++
+        }
+        return { ...p }
+      })
     })
 }
 export function duos(members: Player[], games: Game[]) {
