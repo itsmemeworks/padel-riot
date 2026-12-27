@@ -79,3 +79,57 @@ it('the bench can read why only the four can enter a result',async({page})=>{
     }
   }finally{await n.close()}
 })
+
+it('a split court keeps one review action with a local deadline, then credits the winning pair',async({page})=>{
+  const n=await playedNight(page)
+  try{
+    n.h.advance(38*HOUR)
+    await n.post('4-6 6-3 4-6')
+    const stage='match/'+n.game
+    const viewer=n.four[2]
+    const review=page.getByRole('button',{name:'Review the score',exact:true})
+    const hero=page.locator('.match-body .night-hook')
+    const screen=page.locator('.match-body')
+    const widths=[[820,1180],[1180,820],[1440,900]]
+    for(const phase of ['check','waiting','final']){
+      if(phase==='waiting') await n.approve(2)
+      if(phase==='final'){
+        await n.approve(1)
+        await n.approve(3)
+        const m=await n.read()
+        await viewer.act({type:'revealResult',game:n.game,round:m.review!.at})
+      }
+      await page.goto('about:blank')
+      await n.visit(stage,viewer)
+      for(const [width,height] of widths){
+        await page.setViewportSize({width,height})
+        await expect(hero).toBeVisible()
+        await expect(page.locator('.chat-room')).toBeVisible()
+        await expect(screen.locator('.match-corner')).toHaveCount(1)
+        await picture(page,phase+'-'+width)
+        const text=await screen.innerText()
+        expect.soft(text).not.toMatch(/Posted by|Confirm by|\d+:\d+:\d+|\bUTC\b/i)
+        expect.soft(await screen.locator('h1').count()).toBe(1)
+        expect.soft(await review.count()).toBe(phase==='final'?0:1)
+        expect.soft(await screen.locator('.reaction-strip').innerText()).not.toMatch(/^React$/i)
+        if(phase==='final'){
+          expect.soft(await screen.getByRole('button',{name:'Final score',exact:true}).count()).toBe(0)
+          expect.soft(await hero.innerText()).toMatch(/you and.*two sets to one/is)
+          expect.soft(await hero.innerText()).toMatch(/all four agreed/i)
+          expect.soft(await page.getByRole('button',{name:'Send the proof',exact:true}).count()).toBe(1)
+          const lines = screen.locator('.score-tile .fixed-set')
+          for (const [i,set] of [['6','4'],['3','6'],['6','4']].entries())
+            expect.soft(await lines.nth(i).locator('b').allTextContents()).toEqual(set)
+        }else{
+          expect.soft(await hero.innerText()).toMatch(/counts once all four agree, or at \d{1,2}:\d{2}/i)
+          await expect.soft(screen.locator('.score-tile')).toContainText(phase==='check'?'1 of 4 approved':'2 of 4 approved')
+        }
+      }
+    }
+    const share=page.getByRole('button',{name:'Send the proof',exact:true})
+    if(await share.isVisible()){
+      await share.click()
+      await expect(page).toHaveURL(/\/share$/)
+    }
+  }finally{await n.close()}
+})
