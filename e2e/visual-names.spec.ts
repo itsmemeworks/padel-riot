@@ -102,3 +102,59 @@ test('the pretend Cup label and focused player stay clear of the demo and play b
     )
     .toBe(true)
 })
+
+test('empty match chat stays keyboard readable with double text', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 690 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => localStorage.setItem('riot:language', 'de'))
+  await page.goto('/#demo/chat/score')
+  const history = page.locator('.convo')
+  await expect(history.locator('.empty-chat')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', /^de/)
+  await page.evaluate(() => {
+    document.documentElement.style.setProperty('font-size', '200%', 'important')
+    return document.fonts.ready.then(() => true)
+  })
+  expect(await history.evaluate((el) => el.tabIndex)).toBe(0)
+  await history.focus()
+  await expect(history).toBeFocused()
+  await page.keyboard.press('PageDown')
+  await expect
+    .poll(() => history.evaluate((el) => el.scrollHeight <= el.clientHeight || el.scrollTop > 0))
+    .toBe(true)
+  await page.keyboard.press('Tab')
+  await expect(history).not.toBeFocused()
+  await expect(page.getByRole('log')).toHaveCount(1)
+})
+
+test('tablet navigation, share and Cup players stay tappable with double text', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1090 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const hidden: string[] = []
+  for (const [lang, path, selector] of [
+    ['fi', 'stats/pairs', '.screen-tools .q-tool'],
+    ['fi', 'cups/preview', '.season-who .person-link'],
+    ['de', 'cups/start', '.season-people .person-link'],
+  ]) {
+    await page.goto('/')
+    await page.evaluate((l) => localStorage.setItem('riot:language', l), lang)
+    await page.goto('/#demo/' + path)
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang))
+    const link = page.locator(selector).first()
+    await expect(link).toBeVisible()
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty('font-size', '200%', 'important')
+      return document.fonts.ready.then(() => true)
+    })
+    await link.focus()
+    await expect(link).toBeFocused()
+    const reachable = await link.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      const x = r.left + r.width / 2
+      return [r.top + 6, r.bottom - 6].every((y) => el.contains(document.elementFromPoint(x, y)))
+    })
+    if (!reachable) hidden.push(path)
+  }
+  expect(hidden).toEqual([])
+})

@@ -42,6 +42,9 @@
   scrollbar-width: thin;
   overflow: auto;
 }
+.app .room-thread .convo:focus-visible {
+  outline-offset: -3px;
+}
 .app .room-thread .post {
   position: relative;
   display: grid;
@@ -230,7 +233,7 @@
   gap: var(--pr-space-2);
 }
 .app .thread .empty-chat h2 {
-  font: 400 2.125rem/1.1 var(--title);
+  font: 400 min(2.125rem, 44.2px)/1.1 var(--title);
   text-transform: uppercase;
   color: inherit;
 }

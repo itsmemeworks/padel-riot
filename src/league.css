@@ -466,6 +466,13 @@
     grid-template-columns: repeat(6, 6px);
   }
 }
+/* At tablet widths with enlarged text the Cup folds into one long column.
+   Keep the action in the flow so it can't cover the roster or the standings. */
+@container riot (width >= 600px) and (width < 34rem) {
+  .app .season-split .season-foot {
+    position: static;
+  }
+}
 @container riot (min-width: 700px) and (min-width: 34rem) {
   .app .season-split {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);

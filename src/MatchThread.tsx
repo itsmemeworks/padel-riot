@@ -314,6 +314,9 @@ export function Thread({ m, review, inline = false }: { m: Game; review?: string
       <Arrivals m={m} />
       <div
         className="convo"
+        role="group"
+        aria-label={tr('Chat')}
+        tabIndex={0}
         ref={listEl}
         onScroll={(e) => {
           const el = e.currentTarget

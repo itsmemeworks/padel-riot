@@ -346,6 +346,10 @@
   }
 }
 @media (min-width: 600px) and (max-width: 1099px) {
+  /* Reserve the hit area of all five tabs before wrapping a long page name. */
+  .club .club-header .tab-dock .tab-bar {
+    min-width: max-content;
+  }
   .app.club .squad-top .squad-mark > :last-child {
     display: none;
   }
