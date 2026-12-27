@@ -87,6 +87,7 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
       ? tr('Welcome to {0}. You’re player number {1}.', g.name, group.length)
       : tr('Welcome to {0}. Nothing’s booked yet, so have a look round.', g.name)
   const count = next && available(g, next).length
+  const place=next && [next.venue,next.court].filter(Boolean).join(', ')
   const day =
     next &&
     new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' }).format(
@@ -138,9 +139,9 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
                 <span>{startLabel(next)}</span>
               </button>
               <p>
-                {[next.venue, next.court].filter(Boolean).join(', ')}
+                {place}
                 {count && count >= 4 && !next.session
-                  ? ' ' + tr('{0} are in for four places, so saying yes puts you in the running.', count)
+                  ? <>{place && <br/>}{tr('{0} are in for four places, so saying yes puts you in the running.',count)}</>
                   : ''}
               </p>
             </div>

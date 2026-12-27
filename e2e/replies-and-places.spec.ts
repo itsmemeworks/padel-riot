@@ -98,6 +98,9 @@ test('the welcome and both actions stay readable on every player colour', async 
     const yes = gate.locator('.rsvp button').first()
     const no = gate.getByRole('button', { name: 'Can’t make it' })
     await expect(no).toBeVisible()
+    const detail=gate.locator('.landing-booking p')
+    await expect.soft(detail).toHaveText(/3\s*4 are in/)
+    expect.soft(await detail.innerText()).toMatch(/3\n4 are in/)
     for (const colorScheme of ['dark', 'light'] as const) {
       await guest.emulateMedia({ colorScheme })
       const original = await gate.evaluate((node) =>
