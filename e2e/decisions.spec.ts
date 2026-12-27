@@ -1,5 +1,5 @@
 import { demoSize, countDemo } from './demo-size'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { it } from './intercepted'
 import { make } from '../test/host'
 import { picture } from './readability'
@@ -200,3 +200,92 @@ for (const fresh of [true, false])
       }
     },
   )
+
+async function cancelRisk(page:Page, heading:string, label:string, capture:string){
+  const box=page.getByRole('alertdialog')
+  await expect(box).toBeVisible()
+  await picture(page,capture)
+  const actual=await box.evaluate(el=>{
+    const action=el.querySelector<HTMLElement>('.btn.primary')!
+    const cancel=el.querySelector<HTMLElement>('.btn.ghost')!
+    const sample=document.createElement('span')
+    sample.style.background='var(--pr-c-red)'
+    el.appendChild(sample)
+    const red=getComputedStyle(sample).backgroundColor
+    sample.remove()
+    const a=action.getBoundingClientRect(),b=cancel.getBoundingClientRect()
+    return {
+      heading:el.querySelector('h2')?.textContent,
+      detail:!!el.querySelector('#decision-copy p')?.textContent,
+      action:action.textContent?.trim(),
+      danger:red===getComputedStyle(action).backgroundColor,
+      aligned:innerWidth<600||Math.abs(a.top-b.top)<1&&Math.abs(a.height-b.height)<1,
+      first:document.activeElement===cancel,
+    }
+  })
+  expect.soft(actual).toEqual({heading,detail:true,action:label,danger:true,aligned:true,first:true})
+  await page.keyboard.press('Escape')
+  await expect(box).toHaveCount(0)
+}
+
+test('Member, profile and safety decisions lead with a question and a red action',async ({page,browser})=>{
+  const s=await players(browser,page,2)
+  try {
+    await s.via(0,'admin/remove/'+s.roster[1])
+    await page.getByRole('button',{name:'Remove Mate 1',exact:true}).click()
+    await cancelRisk(page,'Remove Mate 1?','Remove Mate 1','remove-member')
+    await s.via(0,'squad/safety/'+s.roster[1])
+    await page.getByRole('button',{name:/Block Finn/}).click()
+    await cancelRisk(page,'Block Finn?','Block Finn','block-person')
+    await page.getByRole('button',{name:/Pause posting/}).click()
+    await cancelRisk(page,'Pause Finn’s posting?','Pause posting','pause-posting')
+    const friend=await s.via(1,'account/delete')
+    await friend.getByLabel('Type your name to confirm: Mate 1').fill('Mate 1')
+    await friend.getByRole('button',{name:'Delete my profile'}).click()
+    await cancelRisk(friend,'Delete my profile?','Delete my profile','delete-profile')
+    await fits(friend)
+    expect((await s.get()).group.players).toHaveLength(2)
+  } finally {
+    await s.cleanup()
+  }
+})
+
+test('Deleting a sole-player squad counts one profile and keeps cancellation in focus',async ({page,browser})=>{
+  const s=await players(browser,page,1)
+  try {
+    await s.via(0,'admin/delete')
+    await page.locator('.account-deletion input').fill('Nine Lobs')
+    await page.getByRole('button',{name:'Delete the squad', exact:true}).click()
+    const q=page.getByRole('alertdialog')
+    await expect.soft(q).toContainText('0 matches and 1 profile go now')
+    await cancelRisk(page,'Delete the squad?','Delete the squad','sole-organiser')
+    expect((await s.get()).group.players).toHaveLength(1)
+  } finally {
+    await s.cleanup()
+  }
+})
+
+test('The recipient gets a personal deadline and the former organiser sees the accepted handover',async ({page,browser})=>{
+  const s=await players(browser,page,2)
+  try {
+    await s.via(0,'admin/handover/'+s.roster[1])
+    await page.getByRole('button',{name:'Offer it to Mate 1'}).click()
+    await page.getByRole('button',{name:'Send the offer'}).click()
+    await expect(page.getByRole('button',{name:'Take back the offer'})).toBeVisible()
+    await picture(page,'offered')
+    const friend=await s.via(1,'admin/handover')
+    const take=friend.getByRole('button',{name:'Take over the squad'})
+    await expect(take).toBeVisible()
+    await picture(friend,'recipient')
+    await expect.soft(friend.locator('.safety-centre')).toContainText('You have until',{timeout:900})
+    await take.click()
+    await expect.poll(async()=>(await s.get()).group.owner).toBe(s.roster[1])
+    await page.evaluate(()=>window.dispatchEvent(new Event('riot:refresh')))
+    await expect(page.getByRole('button',{name:'Back to Home'})).toBeVisible()
+    await picture(page,'accepted')
+    await expect(page.getByRole('heading',{name:'Finn runs it now.'})).toBeVisible()
+    await expect(page.locator('body')).not.toContainText('That offer’s gone.')
+  } finally {
+    await s.cleanup()
+  }
+})
