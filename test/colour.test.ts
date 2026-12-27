@@ -30,6 +30,7 @@ test('each active player keeps a separate colour, including after a replacement 
     assert.equal(preview.waiting?.colour, 5)
     const req = (await admin.get()).board!.pending.at(-1)!
     await admin.post({ op: 'decide', id: req.id, accept: true })
+    assert.equal(req.colour, 5)
     const after = (await members[8].get()).board!.group.players
     assert.deepEqual(
       after.slice(0, 16).map((p) => p.colour),
@@ -50,6 +51,14 @@ test('a waiting preview follows admission order without reserving a colour or ex
     await first.post({ op: 'join', name: 'Luca', group, token })
     await second.post({ op: 'join', name: 'Toni', group, token })
     const board = (await admin.get()).board!
+    assert.deepEqual(
+      board.pending.map((p) => [p.name, p.colour]),
+      [
+        ['Luca', 3],
+        ['Toni', undefined],
+      ],
+    )
+    assert.equal(view(board).pending[0].colour, 3)
     const waiting = await first.get(group)
     assert.equal(waiting.waiting?.colour, 3)
     assert.equal((await second.get(group)).waiting?.colour, 3)
@@ -61,6 +70,8 @@ test('a waiting preview follows admission order without reserving a colour or ex
     assert.equal((await second.get(group)).board!.group.players.at(-1)?.colour, 3)
     const preview = (await first.get(group)).waiting!.colour
     assert.equal(preview, 4)
+    assert.equal((await admin.get()).board!.pending[0].colour, preview)
+    assert.deepEqual((await second.get(group)).board!.pending, [])
     await accept('Luca')
     assert.equal((await first.get(group)).board!.group.players.at(-1)?.colour, preview)
   } finally {
