@@ -4,6 +4,7 @@ import { tr, phrase } from './language'
 import { Clock3, PenLine, ShieldCheck, Share2 } from 'lucide-react'
 import { confirmed, due, startLabel, finalResult, localTime, pretty, type Game } from './display.js'
 import { useClub } from './context'
+import { PlayerLink } from './PlayerLink'
 import { Stack, Ball } from './ui.js'
 export function PassReady({ m }: { m: Game; editor?: boolean }) {
   const { board, me, go } = useClub()
@@ -83,6 +84,24 @@ export function Review({ m, details = false }: { m: Game; details?: boolean }) {
   const deadline = localTime(due(m), m.timeZone)
   return (
     <section className="night-panel stack score-tile" aria-label={label}>
+      {details && r && (
+        <small>
+          {tr('Posted by')} <PlayerLink inSentence id={r.by} />
+        </small>
+      )}
+      {final && (r?.settledByOrganiser || details) && (
+        <small>
+          {m.imported
+            ? tr('Imported from history')
+            : r?.settledByOrganiser
+              ? m.cup
+                ? tr('Cup decision')
+                : tr('Organiser decision')
+              : r?.acceptedAt
+                ? tr('All four approved')
+                : tr('Confirmed after 12 hours')}
+        </small>
+      )}
       <SetBoard slots={view.slots} pad={begin(view.score, true)} />
       {final && view.score.tiebreak && (
         <small>{tr('The last one’s a super tie-break, in points. It doesn’t count as games.')}</small>
