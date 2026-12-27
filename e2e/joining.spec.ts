@@ -1,4 +1,5 @@
 import { sandboxClipboard, clipboard } from './entry'
+import { picture } from './readability'
 import { fork } from 'node:child_process'
 import { once } from 'node:events'
 import { expect, test as shared, type Page, type BrowserContext } from '@playwright/test'
@@ -135,7 +136,7 @@ test('iPhone Safari explains how to return after approval before the guest leave
 }) => {
   const host = await browser.newContext()
   try {
-    const { link } = await invite(host)
+    const { link, group } = await invite(host)
     await page.addInitScript(() =>
       Object.defineProperty(navigator, 'userAgent', { value: 'iPhone Safari' }),
     )
@@ -144,7 +145,17 @@ test('iPhone Safari explains how to return after approval before the guest leave
     await page.getByRole('button', { name: 'Ask to join', exact: true }).click()
     await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
     await expect(page.locator('.waiting-alert')).toContainText('Keep this link', { timeout: 2000 })
-    await expect(page.locator('.waiting-alert')).toContainText('Add to Home Screen')
+    await page.getByRole('button', { name: 'Add to Home Screen' }).click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet).toContainText('Press Share in Safari')
+    await expect(sheet).toContainText('Choose Add to Home Screen')
+    await expect(sheet).toContainText('Open Padel Riot from there')
+    await picture(page, 'waiting-install')
+    const current = (await (await host.request.get('/api/riot?group=' + group)).json()) as Reply
+    await send(host, { op: 'decide', group, accept: true, id: current.board!.pending[0].id })
+    await expect(page.getByRole('heading', { name: /You’re in, Sky/ })).toBeVisible({ timeout: 12000 })
+    await expect(sheet).toHaveCount(0)
+    await picture(page, 'approved')
   } finally {
     await host.close()
   }

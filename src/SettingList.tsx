@@ -1,6 +1,6 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
-import { useSyncExternalStore, type ReactNode } from 'react'
-import { useClub } from './context'
+import { useContext, useSyncExternalStore, type ReactNode } from 'react'
+import { Session, useClub } from './context'
 import { tr } from './language'
 import './setting-list.css'
 
@@ -42,9 +42,11 @@ export function SettingLine({
   active?: boolean
   scope?: string
 }) {
-  const { go } = useClub()
+  // Instructions can appear while a guest is still waiting for approval.
+  // Only a link to a squad page requires a signed-in navigation context.
+  const go = useContext(Session)?.go
   const { label, note, Icon, face, value, count, to, tap, href, outside, risk } = item
-  const target = !!(href || tap || to)
+  const target = !!(href || tap || (to && go))
   const body = (
     <>
       {face ??
@@ -82,7 +84,7 @@ export function SettingLine({
       {body}
     </a>
   ) : target ? (
-    <button type="button" {...attrs} onClick={tap ?? (() => go(to))}>
+    <button type="button" {...attrs} onClick={tap ?? (() => go?.(to))}>
       {body}
     </button>
   ) : (
