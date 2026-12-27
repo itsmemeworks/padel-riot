@@ -99,16 +99,14 @@ test('saved courts keep the time and venue when an older lineup has no viewing d
     })
     assert.equal(lastSchedule(saved.id + '-other'), undefined)
     const games = lastSchedule(saved.id)!.games
-    assert.deepEqual(games.map((m) => m.players), [
-      [],
-      [],
-      marker === true ? [] : four.slice(0, 2),
-      four,
-    ])
-    assert.deepEqual(games.map((m) => m.sealedDraw), [
-      ...Array(3).fill(marker === true ? true : undefined),
-      false,
-    ])
+    assert.deepEqual(
+      games.map((m) => m.players),
+      [[], [], marker === true ? [] : four.slice(0, 2), four],
+    )
+    assert.deepEqual(
+      games.map((m) => m.sealedDraw),
+      [...Array(3).fill(marker === true ? true : undefined), false],
+    )
     for (const m of games) {
       assert.deepEqual([m.court, m.starts, m.venue], [court.court, court.starts, court.venue])
     }
