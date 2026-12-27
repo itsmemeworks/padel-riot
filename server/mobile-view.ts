@@ -238,7 +238,7 @@ export function view(
       canPair: !scored && hasFour(m) && !m.paired && (canPick || played),
       // A reserve who joined after the draw is not taking a rotation turn.
       // No other player's turn status or hidden calls go over the wire.
-      onBench: rich && m.paired && !accepted ? m.rested.includes(me) : undefined,
+      onBench: rich && m.slots.length && !accepted ? m.rested.includes(me) : undefined,
       canPredict: !scored && hasFour(m) && m.paired && m.starts > now,
       prediction: m.predictions[me]?.sets,
       calls:

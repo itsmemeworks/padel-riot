@@ -3,6 +3,7 @@ import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { makeDemo } from '../shared/demo'
 import { change, boardFor } from '../shared/play'
+import { reservePosition } from '../shared/standby'
 import { view } from '../server/mobile-view'
 
 test('one mobile presentation for local examples and a filtered player board, independent of transport', () => {
@@ -45,4 +46,44 @@ test('in-memory practice has every match detail without expanding server respons
   const real = { ...board, group: { ...board.group, id: 'a-club' } }
   assert.equal(review(list(real, true)), undefined)
   assert.equal(guide(list(real, true)), undefined)
+})
+
+test('a rotation rest is visible from the lock, independently of the later team draw', () => {
+  const at = Date.UTC(2026, 2, 20, 16)
+  const b = makeDemo(at, 6)
+  const g = b.group
+  const m = g.games.find((f) => f.id === 'next')!
+  const read = (me: string, rich = true) =>
+    view({ ...b, group: boardFor(g, me, at), me }, 0, 24, false, rich).matches.find(
+      (row) => row.id === m.id,
+    )!
+  assert.equal(read('p0').onBench, undefined)
+  assert.equal(reservePosition(m, 'p0'), undefined)
+  change(g, g.owner, { type: 'lock', mode: 'rotation', friendly: true, game: m.id }, at)
+  assert.equal(m.paired, false)
+  assert.equal(m.waiting.length, 1)
+  const [resting] = m.waiting
+  const [playing] = m.slots
+  assert.equal(reservePosition(m, resting), 1)
+  assert.equal(reservePosition(m, playing), undefined)
+  assert.equal(read(resting).reply, true)
+  assert.equal(read(resting).onBench, true)
+  assert.equal(read(playing).onBench, false)
+  assert.equal(read(resting, false).onBench, undefined)
+  assert.equal(read(resting).canPair, resting === g.owner || resting === m.by)
+  assert.equal(read(resting).canPredict, false)
+  assert.equal(read(resting).calls, undefined)
+  change(g, 'p5', { type: 'answer', yes: true, game: m.id }, at + 1)
+  assert.deepEqual(read('p5').waiting, [resting, 'p5'])
+  assert.equal(read('p5').onBench, false)
+  assert.equal(reservePosition(m, 'p5'), 2)
+  change(g, g.owner, { type: 'pair', game: m.id }, at + 2)
+  assert.equal(read(resting).onBench, true)
+  assert.equal(read(resting).canPredict, true)
+  change(g, playing, { type: 'answer', yes: false, game: m.id }, at + 3)
+  assert.equal(read(resting).onBench, false)
+  assert.ok(read(resting).slots.includes(resting))
+  assert.deepEqual(read('p5').waiting, ['p5'])
+  assert.equal(reservePosition(m, resting), undefined)
+  assert.equal(reservePosition(m, 'p5'), 1)
 })
