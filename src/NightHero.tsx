@@ -26,9 +26,10 @@ import { NightCourt } from './NightCourt'
 import { RSVP, reserveLabel } from './Home'
 import { YourTime } from './TimeZone'
 import { courtLabel } from './display'
+import { draft, draftKey } from './scoreDraft'
 
 export function useNight(m: Game) {
-  const { g, me, now, admin } = useClub()
+  const { g, me, now, admin, board } = useClub()
   const yes = available(g, m)
   const cap = m.secondCourt ? 8 : 4,
     filled = hasFour(m),
@@ -43,6 +44,7 @@ export function useNight(m: Game) {
   const extra = asked && yes.length > cap
   const choose = filled && !m.paired && (admin || playing || me === m.by)
   const score = playing && m.paired && filled && now >= m.starts && !m.score
+  const held = score && !!board.passes && !!draft(draftKey(g.id, me, m))
   const closed = confirmed(m, now)
   const opposition =
     m.paired && filled && playing ? m.slots.slice(mine < 2 ? 2 : 0, mine < 2 ? 4 : 2) : []
@@ -76,7 +78,7 @@ export function useNight(m: Game) {
       : checkLineup
         ? tr('Who played?')
         : score
-          ? tr('So, who won?')
+          ? held ? tr('Your score’s waiting.') : tr('So, who won?')
           : m.day === localTime(now, m.timeZone).day
             ? tr('Today. {0}.', startLabel(m))
             : part
@@ -101,7 +103,7 @@ export function useNight(m: Game) {
   const action = checkLineup
     ? tr('Who played?')
     : score
-      ? tr('Add the score')
+      ? held ? tr('Finish the score') : tr('Add the score')
       : canLock
         ? extra
           ? tr('Pick who sits out')
@@ -122,6 +124,7 @@ export function useNight(m: Game) {
     declined,
     closed,
     score,
+    held,
     check,
     choose,
     canLock,
@@ -261,7 +264,7 @@ export function HomeCard({
 }
 function NightAction({ m, first, corner }: { m: Game; first: boolean; corner: boolean }) {
   const { go, me, g, move, now, busy, status } = useClub()
-  const { action, check, canLock, choose, declined, unanswered } = useNight(m)
+  const { action, check, canLock, choose, declined, unanswered, held } = useNight(m)
   const open = () => go('match/' + m.id)
   const answer =
     !m.score && m.starts > now && (m.answers[me] === undefined || (!canLock && !choose && !m.paired))
@@ -293,7 +296,7 @@ function NightAction({ m, first, corner }: { m: Game; first: boolean; corner: bo
       ) : (
         <button
           className="btn tall primary"
-          onClick={() => go('match/' + m.id + (canLock || choose ? '/pick' : ''))}
+          onClick={() => go('match/' + m.id + (canLock || choose ? '/pick' : held ? '/score' : ''))}
         >
           {(canLock || choose) && <Shuffle />}
           {action}

@@ -395,7 +395,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
     </button>
   ) : score || check ? (
     <button className="btn tall primary" onClick={() => go(page + '/score')}>
-      {score ? tr('Add the score') : tr('Review the score')}
+      {score ? action : tr('Review the score')}
     </button>
   ) : future ? (
     reply
