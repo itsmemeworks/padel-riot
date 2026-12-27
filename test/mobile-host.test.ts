@@ -355,8 +355,7 @@ test('mobile reads filter a fresh archive once and keep subsequent viewers indep
   const before = await rt.store.read(group)
   const clone = t.mock.method(globalThis, 'structuredClone')
   const read = async (by: typeof viewer, stats: boolean) => {
-    const path =
-      'mobile?group=' + group + '&focus=' + fixture.id + '&lens=1' + (stats ? '&stats=1' : '')
+    const path = 'mobile?group=' + group + '&focus=' + fixture.id + '&lens=1' + (stats ? '&stats=1' : '')
     const r = await call(rt, path, by.mobileHeader(group), undefined, stats ? 'Android' : 'iOS')
     assert.equal(r.status, 200)
     const club = r.value.club
@@ -368,7 +367,10 @@ test('mobile reads filter a fresh archive once and keep subsequent viewers indep
   const all = fixture.messages!.map((p) => p.by)
   assert.ok(all.includes(id))
   for (const stats of [false, true]) {
-    assert.deepEqual(await read(viewer, stats), all.filter((p) => p !== id))
+    assert.deepEqual(
+      await read(viewer, stats),
+      all.filter((p) => p !== id),
+    )
     assert.deepEqual(await read(admin, stats), all)
   }
   assert.deepEqual(await rt.store.read(group), before)
