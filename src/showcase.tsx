@@ -49,6 +49,14 @@ void prepareLanguage().then(() => {
     y: Math.abs(linked) < slack ? 0 : scrollY,
     menuOpen: !!root.querySelector('.rw-menu[open]'),
   }
+  // The translated page can be ready for typing before the interactive court.
+  // Keep just that field when React replaces the static form.
+  const earlyLabel = root.querySelector<HTMLInputElement>('.rw-name input')?.value
+  if (earlyLabel)
+    history.replaceState(
+      { ...history.state, riotLabel: earlyLabel.slice(0, 42), riotLabelTime: Date.now() },
+      '',
+    )
   createRoot(root).render(
     <Site early={early}>
       {(route) => (

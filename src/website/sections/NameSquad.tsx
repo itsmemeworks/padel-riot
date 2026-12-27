@@ -30,7 +30,9 @@ export function NameSquad({ live }: { live: boolean }) {
   const [squad, setSquad] = useState(
     () =>
       kept ||
-      (typeof history !== 'undefined' && typeof history.state?.riotLabel === 'string'
+      (typeof history !== 'undefined' &&
+      typeof history.state?.riotLabel === 'string' &&
+      Date.now() - history.state.riotLabelTime < 3600000
         ? history.state.riotLabel.slice(0, 42)
         : ''),
   )
@@ -59,6 +61,17 @@ export function NameSquad({ live }: { live: boolean }) {
   }, [name])
   const to = base + (ready.name === name ? ready.fragment : '')
   useEffect(() => {
+    const save = () => {
+      if (live)
+        history.replaceState(
+          { ...history.state, riotLabel: field.current?.value ?? '', riotLabelTime: Date.now() },
+          '',
+        )
+    }
+    window.addEventListener('pagehide', save)
+    return () => window.removeEventListener('pagehide', save)
+  }, [live])
+  useEffect(() => {
     if (!live) return
     world.stand(lineUp(), false)
     // Ready to type, unless that would throw a keyboard over the offer.
@@ -84,7 +97,7 @@ export function NameSquad({ live }: { live: boolean }) {
   function go(event: MouseEvent<HTMLAnchorElement>) {
     if (!live || !name) return
     // Restore only this field on Back, even if the browser evicts the page.
-    history.replaceState({ ...history.state, riotLabel: squad }, '')
+    history.replaceState({ ...history.state, riotLabel: squad, riotLabelTime: Date.now() }, '')
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     const next = prepare(name)

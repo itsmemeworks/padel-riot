@@ -242,6 +242,35 @@ test('the public website keeps the demo local and opens the right project and in
   expect(errors).toEqual([])
 })
 
+test('a name entered before the translated court loads survives the handoff', async ({ page }) => {
+  await staticSite(page)
+  await flat(page)
+  let resume!: () => void
+  const queued = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route('**/assets/*.js', async (route) => {
+    await queued
+    await route.fallback()
+  })
+  const name = 'Ässä ' + 'P'.repeat(37)
+  const field = page.locator('.rw-name input')
+  await page.goto(website + 'fi/#hosting', { waitUntil: 'commit' })
+  try {
+    await field.fill(name)
+  } finally {
+    resume()
+  }
+  await expect(page.locator('.rw-name a')).toHaveAttribute(
+    'href',
+    /^https:\/\/cloud\.padelriot\.app\/\?lang=fi#create\?squad=[a-zA-Z0-9_-]{342}$/,
+  )
+  await expect(field).toHaveValue(name)
+  await page.reload()
+  await expect(page.locator('.rw-name a')).toHaveAttribute('href', /#create\?squad=/)
+  await expect(field).toHaveValue(name)
+})
+
 test('naming a squad is the way in, and the name goes along to Cloud', async ({ page }) => {
   const errors = await staticSite(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
