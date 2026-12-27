@@ -238,7 +238,15 @@ export const InPhrase = createContext(false)
 export function phrase(key: string, ...values: ReactNode[]) {
   return pattern(key)
     .split(/\{(\d+)\}/)
-    .map((word, i) => (i % 2 ? <InPhrase.Provider key={i} value>{values[Number(word)]}</InPhrase.Provider> : word))
+    .map((word, i) =>
+      i % 2 ? (
+        <InPhrase.Provider key={i} value>
+          {values[Number(word)]}
+        </InPhrase.Provider>
+      ) : (
+        word
+      ),
+    )
 }
 export function LanguagePicker({ full = false }: { full?: boolean }) {
   const lang = useLanguage()

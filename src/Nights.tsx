@@ -1,3 +1,4 @@
+import { unopened } from './matchReveal'
 import { quantity } from './quantities'
 import {
   useState,
@@ -50,7 +51,7 @@ import { Proposal } from './Availability'
 import { PollPreview, slotTitle } from './FindGame'
 import { Nudge } from './MatchActions'
 import { RSVP, statusOf, reserveLabel } from './Home'
-import { useWidth } from './useWidth'
+import { useMediaQuery, useWidth } from './useWidth'
 import {
   courts,
   emptyFilters,
@@ -270,6 +271,7 @@ function TicketCard({
   } else {
     const m = t.game
     const reserve = reserveLabel(m, me)
+    const sealed = unopened(m, me, now)
     const cup = g.cups.find((c) => c.id === m.cup)
     const yes = available(g, m),
       cap = m.secondCourt ? 8 : 4
@@ -296,8 +298,10 @@ function TicketCard({
     ]
       .filter(Boolean)
       .join(', ')
-    faces = m.slots.length ? m.slots.filter(Boolean) : yes
-    act = m.score ? (
+    faces = sealed ? [] : m.slots.length ? m.slots.filter(Boolean) : yes
+    act = sealed && !reserve ? (
+      <button className="ticket-action" onClick={() => go(fixturePath(t))}>{tr('Watch the draw')}</button>
+    ) : m.score ? (
       <button className="ticket-action" onClick={() => go(fixturePath(t))}>
         {tr('Check it')}
       </button>
@@ -485,6 +489,7 @@ function DateBook() {
   const list = nightsFor(g, now)
   const first = list.find((t) => t.id === choice) || list[0]
   const wide = useWidth(1180)
+  const portrait=useMediaQuery('(min-width: 700px) and (max-width: 1079px) and (orientation: portrait)')
   const due = list.filter((t) => t.kind === 'match' && !!t.game.score).length
   const soon = list.length - due
   const label = due
@@ -518,7 +523,7 @@ function DateBook() {
           <RotationLink m={first?.kind === 'match' ? first.game : undefined} />
         </div>
       </div>
-      {wide &&
+      {(wide || portrait) &&
         first &&
         (first.kind === 'match' ? (
           <Brief m={first.game} />

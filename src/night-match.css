@@ -220,7 +220,12 @@
   top: var(--pr-space-5);
   /* Above a split tablet court the tab strip takes its own row. The
      desktop navigation is beside the court instead. */
-  height: max(240px, calc(100dvh - var(--top) - var(--pr-space-6) - var(--match-notices, 0px) - env(safe-area-inset-bottom)));
+  height: max(
+    240px,
+    calc(
+      100dvh - var(--top) - var(--pr-space-6) - var(--match-notices, 0px) - env(safe-area-inset-bottom)
+    )
+  );
 }
 .app .match-hub.reading .thread {
   height: max(

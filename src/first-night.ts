@@ -1,13 +1,5 @@
-import {
-  type Board,
-  type Group,
-  type ID,
-  history,
-  active,
-  upcoming,
-  localTime,
-  confirmed,
-} from '../shared/model'
+import { type Board, type Group, type ID, history, active, localTime } from '../shared/model'
+import { homeGame } from './home-game'
 import { openWindows, windowResults } from '../shared/windows'
 import { openPolls } from '../shared/schedule'
 import { readSlate, matchChalk } from './pencil'
@@ -58,19 +50,14 @@ export function firstNight(b: Board) {
     mine = g.owner === me,
     results = history(g, now)
   const fresh = !results.some((m) => m.slots.includes(me))
-  const live = upcoming(g)
-  const check = g.games.find(
-    (m) => m.score && !m.cancelled && !confirmed(m, now) && m.slots.includes(me),
-  )
-  const played = live.findLast(
-    (m) => m.starts + m.minutes * 60000 <= now && (m.slots.includes(me) || mine),
-  )
-  const m = check ?? played ?? live.find((m) => m.starts + m.minutes * 60000 > now)
+  const m = homeGame(g, me, now)
+  const check = m?.score
+  const played = m && !check && m.starts + m.minutes * 60000 <= now
   const today = m && (m.starts <= now || m.day === localTime(now, m.timeZone).day)
   const question = homeAvailability(g, me, now)
   const { times, vote } = question ?? {}
   const day = times?.best[0]
-  const gate = mine ? [...b.pending].sort((a,b)=>a.until-b.until)[0] : undefined
+  const gate = mine ? [...b.pending].sort((a, b) => a.until - b.until)[0] : undefined
   const slate = readSlate(b)
   const pencilled = slate.mates.map((x) => x.trim()).filter(Boolean)
   const picture =

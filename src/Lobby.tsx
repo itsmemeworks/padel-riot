@@ -7,7 +7,7 @@ import { useWidth } from './useWidth'
 import { ThemeSwitch, useTheme } from './Theme'
 import { stepView } from './Plan'
 import { problemText, locale, LanguagePicker, tr, phrase } from './language'
-import { lazy, useEffect, useState, useRef, useCallback, type ReactNode } from 'react'
+import { lazy, startTransition, useEffect, useState, useRef, useCallback, type ReactNode } from 'react'
 import { LockKeyhole, Play, Plus, Users } from 'lucide-react'
 import { type Board } from './display.js'
 import { type Lobby, type Reply, parseSecret } from '../shared/protocol.js'
@@ -548,9 +548,16 @@ function Live({ id, path }: { id: string; path: string }) {
         delta.current = r.board.now - Date.now()
         ref.current = r.board
         saveSchedule(r.board)
-        setBoard(r.board)
+        const current = r.board
         requestInfo.current = undefined
-        setWait(undefined)
+        const enter = () => {
+          setBoard(current)
+          setWait(undefined)
+        }
+        // Keep the waiting page visible while the signed-in bundle loads.
+        // Only this handover can defer. Losing access must remain immediate.
+        if (queued.current) startTransition(enter)
+        else enter()
       } else if (!ref.current && r.waiting) {
         forgetSchedule(id)
         queued.current = true

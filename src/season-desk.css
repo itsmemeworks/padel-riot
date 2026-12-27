@@ -312,9 +312,25 @@
 .app .season-fixture small .person-link {
   font: inherit;
 }
-.app .season-fixture .season-line {
-  position: relative;
-  z-index: 1;
+.app .season-fixtures {
+  gap: var(--pr-space-2);
+}
+.app .season-fixture .fixture-pair {
+  display: flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  line-height: 1.25;
+}
+.app .season-fixture .fixture-pair > span {
+  display: flex;
+}
+.app .season-fixture .person-word {
+  display: inline;
+  vertical-align: baseline;
+  font: inherit;
+}
+.app .season-fixture small {
+  line-height: 1.35;
 }
 .app .season-result {
   display: grid;
@@ -493,6 +509,8 @@
   .app .season-tips .avatar {
     display: none;
   }
+}
+@container riot (max-width:19rem) {
   .app .season-fixture {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -589,9 +607,6 @@
 .app .season-fixture .season-status {
   display: block;
 }
-.app .season-fixture .season-line {
-  display: block;
-}
 .app .season-single .season-tips tr > :not(.season-identity) {
   width: auto;
 }
@@ -636,4 +651,23 @@
 }
 .app .season-single .night-title button.person-link .admin-mark {
   display: none;
+}
+
+.app .season-linked.with-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  align-items: start;
+  gap: var(--pr-space-5);
+}
+.app .season-linked.with-panel .season-single {
+  width: 100%;
+}
+.app .season-linked .season-side {
+  min-width: 0;
+  position: sticky;
+  top: calc(var(--top, 0px) + var(--pr-space-4));
+  align-self: start;
+}
+.app .season-linked .season-side .season-race {
+  display: grid;
 }

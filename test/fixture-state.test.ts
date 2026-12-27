@@ -7,7 +7,7 @@ import { parseScore } from '../shared/csv.js'
 import { highlights, storyIndex } from '../shared/highlights.js'
 import { targets } from '../shared/stats.js'
 import { view, localAPI } from '../server/mobile.js'
-import { sealedDraw, markWatched } from '../src/matchReveal.js'
+import { sealedDraw, markWatched, unopened } from '../src/matchReveal.js'
 import { data, make } from './host.js'
 
 const now = Date.parse('2026-12-07T08:25Z')
@@ -183,11 +183,22 @@ test('watching the selection belongs to one player and one draw, never to the sq
   const a = m.slots[0],
     b = m.slots[1]
   assert.equal(sealedDraw(m, a, now)?.id, selection.id)
+  const compact = {...m, records: [], drawPreview: selection}
+  const legacy = {...m, records: []}
+  assert.equal(unopened(compact,a,now), true)
+  assert.equal(unopened(legacy,a,now), true)
+  assert.equal(unopened({...compact, drawPreview:null},a,now), false)
+  assert.equal(unopened({...compact, cancelled:true},a,now), false)
+  assert.equal(unopened({...compact, score:parseScore('6-2 6-2')},a,now), false)
   markWatched(selection, a)
+  assert.equal(unopened(compact,a,now), false)
+  assert.equal(unopened(compact,b,now), true)
+  assert.equal(unopened(compact,b,m.starts), false)
   assert.equal(sealedDraw(m, a, now), undefined)
   assert.equal(sealedDraw(m, b, now)?.id, selection.id)
   assert.deepEqual(selection, clean)
   const teams = change(g, g.owner, { type: 'pair', game: m.id }, now + 1).draw!
+  assert.equal(unopened({...m, records:[], drawPreview:teams},a,now+1),true)
   assert.equal(sealedDraw(m, a, now + 1)?.id, teams.id)
   assert.equal(sealedDraw(m, b, now + 1)?.id, teams.id)
   assert.equal(sealedDraw(m, a, m.starts), undefined)

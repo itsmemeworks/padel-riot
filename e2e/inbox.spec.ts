@@ -216,6 +216,8 @@ test('the organiser’s Inbox counts open reports and opens the exact message wi
   const s = await players(browser, page, 4)
   try {
     const game = (await s.act(0, { type: 'book', booking: s.booking })).game!
+    // Leave only the report actionable, with no outstanding RSVP.
+    await s.act(0, { type:'answer', game, yes:true })
     const message = 'An example message to review'
     await s.act(1, { type: 'post', game, text: message })
     const reporter = await s.via(2, 'chat/' + game)

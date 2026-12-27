@@ -1,3 +1,4 @@
+import { unopened } from './matchReveal'
 import { quantity } from './quantities'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
@@ -411,7 +412,7 @@ export function Recent({ r }: { r: Stats }) {
   )
 }
 export function NextMatch({ r }: { r: Stats }) {
-  const { g, go, now } = useClub()
+  const { g, go, now, me } = useClub()
   const { period, label } = useBook()
   const [more, set] = useState(false)
   const next = upcoming(g).filter(
@@ -434,7 +435,7 @@ export function NextMatch({ r }: { r: Stats }) {
               {pretty(m.day)} · {m.time}
             </b>
             <b className="night-number">
-              {mate
+              {unopened(m, me, now) ? tr('Watch the draw') : mate
                 ? tr('With {0}', name(g, mate))
                 : inGame
                   ? tr('Playing')

@@ -57,6 +57,10 @@ for (const task of ['chat', 'score'] as const) {
       const update = page.locator('.host-update')
       await expect(update).toBeVisible()
       expect.soft(await update.getByRole('button', { name: /Reload/ }).count()).toBe(0)
+      if (score)
+        await expect
+          .soft(update)
+          .toContainText('There’s a new version. We’ll wait till your score’s sent.')
       for (const phase of ['update', 'offline']) {
         if (phase === 'offline') {
           await page.route('**/api/riot**', (route) => route.abort())

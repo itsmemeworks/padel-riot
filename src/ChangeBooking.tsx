@@ -1,3 +1,4 @@
+import { unopened } from './matchReveal'
 import { combineEdits } from './last-word'
 import { useState } from 'react'
 import { ArrowLeft, Link2 } from 'lucide-react'
@@ -345,7 +346,7 @@ export function ChangeBooking({ m }: { m: Game }) {
           cup={!!cup}
           b={b}
           title={cup ? tr('Cup night’s moved.') : moving ? tr('It’s moved. Still in?') : undefined}
-          slots={cup ? m.slots : undefined}
+          slots={cup && !unopened(m, me, now) ? m.slots : undefined}
         />
       </div>
     </div>

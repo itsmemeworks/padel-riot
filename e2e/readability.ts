@@ -63,14 +63,16 @@ export async function sentence(page: Page, parent: Locator, label: string) {
   const content = await parent.textContent()
   expect.soft(content).not.toMatch(/\s{2}|\s[.,]/)
   const links = parent.locator('.person-link')
-  const geometry = await links.evaluateAll(nodes => nodes.map(node=>{
-    const names=Array.from(node.querySelectorAll('.player-label,.person-separator'))
-    const rect=node.getBoundingClientRect()
-    const total=names.reduce((sum,name)=>sum+name.getBoundingClientRect().width,0)
-    return Math.abs(rect.width-total)
-  }))
-  console.log(label,content,geometry)
+  const geometry = await links.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const names = Array.from(node.querySelectorAll('.player-label,.person-separator'))
+      const rect = node.getBoundingClientRect()
+      const total = names.reduce((sum, name) => sum + name.getBoundingClientRect().width, 0)
+      return Math.abs(rect.width - total)
+    }),
+  )
+  console.log(label, content, geometry)
   expect.soft(geometry.length).toBeGreaterThan(0)
   expect.soft(Math.max(...geometry)).toBeLessThan(1)
-  await picture(page,label+'-'+page.viewportSize()!.width)
+  await picture(page, label + '-' + page.viewportSize()!.width)
 }

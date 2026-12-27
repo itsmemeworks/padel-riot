@@ -682,84 +682,226 @@ for (const width of [320, 390]) {
   )
 }
 
-test('Let in approves directly on the first Home and private checks remain optional',async({browser,page})=>{
-  const guest=await browser.newContext()
+test('Let in approves directly on the first Home and private checks remain optional', async ({
+  browser,
+  page,
+}) => {
+  const guest = await browser.newContext()
   try {
-    const {group,token}=await invite(page.context())
-    await send(guest,{op:'join',group,token,name:'Jay Mercer',courtName:'Jay'})
-    await page.goto('/#s/'+group)
-    const action=page.getByRole('button',{name:'Let Jay Mercer in',exact:true})
-    await expect(action).toBeInViewport({ratio:1})
+    const { group, token } = await invite(page.context())
+    await send(guest, { op: 'join', group, token, name: 'Jay Mercer', courtName: 'Jay' })
+    await page.goto('/#s/' + group)
+    await page.getByRole('button', { name: /Shout .Jules./ }).click()
+    const action = page.getByRole('button', { name: 'Let Jay Mercer in', exact: true })
+    await expect(action).toBeInViewport({ ratio: 1 })
     await expect(page.locator('.confirm-code')).toHaveCount(0)
-    await picture(page,'home-approval')
+    await picture(page, 'home-approval')
     await action.click()
-    await picture(page,'after-approval')
-    const approved=async()=>((await (await guest.request.get(origin+'/api/riot?group='+group)).json()) as Reply).board?.me
-    await expect.poll(approved,{timeout:2600}).toBeTruthy()
+    await picture(page, 'after-approval')
+    const approved = async () =>
+      ((await (await guest.request.get(origin + '/api/riot?group=' + group)).json()) as Reply).board?.me
+    await expect.poll(approved, { timeout: 2600 }).toBeTruthy()
     await expect(page).not.toHaveURL(/\/requests$/)
     await expect(action).toHaveCount(0)
-    await picture(page,'joined')
-  } finally {await guest.close()}
+    await picture(page, 'joined')
+  } finally {
+    await guest.close()
+  }
 })
 
-test('Requests, Inbox and Alerts each have one headline with centred request coins and inset notices', async ({browser,page})=>{
-  const guest=await browser.newContext()
+test('Requests, Inbox and Alerts each have one headline with centred request coins and inset notices', async ({
+  browser,
+  page,
+}) => {
+  const guest = await browser.newContext()
   try {
-    const {group,token}=await invite(page.context())
-    await send(guest,{op:'join',group,token,name:'Bea Stone',courtName:'Bea'})
-    for(const {width,height} of [{width:390,height:844},{width:820,height:1180},{width:1440,height:900}]) {
-      await page.setViewportSize({width,height})
-      for(const route of ['requests','inbox','alerts']) {
-        await page.goto('/#s/'+group+'/'+route)
-        const label=page.locator('.page-title h1')
-        const title=page.locator('.gate-story h1,.mail-feed .night-title,.signal-intro h2').first()
+    const { group, token } = await invite(page.context())
+    await send(guest, { op: 'join', group, token, name: 'Bea Stone', courtName: 'Bea' })
+    for (const { width, height } of [
+      { width: 390, height: 844 },
+      { width: 820, height: 1180 },
+      { width: 1440, height: 900 },
+    ]) {
+      await page.setViewportSize({ width, height })
+      for (const route of ['requests', 'inbox', 'alerts']) {
+        await page.goto('/#s/' + group + '/' + route)
+        const label = page.locator('.page-title h1')
+        const title = page.locator('.gate-story h1,.mail-feed .night-title,.signal-intro h2').first()
         await expect(title).toBeVisible()
-        const sizes = await Promise.all([label,title].map(node=>node.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))))
-        console.log(route,width,sizes)
+        const sizes = await Promise.all(
+          [label, title].map((node) => node.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))),
+        )
+        console.log(route, width, sizes)
         expect.soft(sizes[0]).toBeLessThanOrEqual(20)
         expect.soft(sizes[1]).toBeGreaterThan(24)
-        await picture(page,route+'-'+width)
-        if(route==='requests') {
-          const nav=page.locator('.tab-bar [data-key="5"]:visible').first()
+        await picture(page, route + '-' + width)
+        if (route === 'requests') {
+          const nav = page.locator('.tab-bar [data-key="5"]:visible').first()
           expect.soft(await nav.getAttribute('aria-current')).toBe('page')
           expect.soft(await page.locator('.gate-hero').innerText()).not.toContain('Expires')
-          if (width===390) {
-            const primary=page.getByRole('button',{name:'Let Bea in',exact:true})
-            const clearance=await primary.evaluate(el=>{
-              const bar=Array.from(document.querySelectorAll('.tab-bar')).find(n=>n.getBoundingClientRect().top>0&&n.clientHeight)
-              return (bar?.getBoundingClientRect().top ?? innerHeight)-el.getBoundingClientRect().bottom
+          if (width === 390) {
+            const primary = page.getByRole('button', { name: 'Let Bea in', exact: true })
+            const clearance = await primary.evaluate((el) => {
+              const bar = Array.from(document.querySelectorAll('.tab-bar')).find(
+                (n) => n.getBoundingClientRect().top > 0 && n.clientHeight,
+              )
+              return (
+                (bar?.getBoundingClientRect().top ?? innerHeight) - el.getBoundingClientRect().bottom
+              )
             })
-            console.log('approval clearance',clearance)
+            console.log('approval clearance', clearance)
             expect.soft(clearance).toBeGreaterThanOrEqual(0)
           }
         }
-        if(route==='alerts') continue
-        const coin=page.locator('.gate-person .avatar').first()
+        if (route === 'alerts') continue
+        const coin = page.locator('.gate-person .avatar').first()
         await expect(coin).toHaveText('B')
-        const offset=await coin.evaluate(el=>{
-          const range=document.createRange()
+        const offset = await coin.evaluate((el) => {
+          const range = document.createRange()
           range.selectNodeContents(el)
-          const ink=range.getBoundingClientRect()
-          const box=el.getBoundingClientRect()
-          return [Math.abs(ink.x+ink.width/2-box.x-box.width/2),Math.abs(ink.y+ink.height/2-box.y-box.height/2)]
+          const ink = range.getBoundingClientRect()
+          const box = el.getBoundingClientRect()
+          return [
+            Math.abs(ink.x + ink.width / 2 - box.x - box.width / 2),
+            Math.abs(ink.y + ink.height / 2 - box.y - box.height / 2),
+          ]
         })
-        console.log('coin',route,width,offset)
+        console.log('coin', route, width, offset)
         expect.soft(Math.max(...offset)).toBeLessThanOrEqual(3)
       }
     }
-    await page.setViewportSize({width:390,height:844})
-    await page.goto('/#s/'+group+'/inbox')
-    await page.getByRole('button',{name:'Let Bea in',exact:true}).click()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/#s/' + group + '/inbox')
+    await page.getByRole('button', { name: 'Let Bea in', exact: true }).click()
     await expect(page.locator('.gate-person')).toHaveCount(0)
-    const rows=page.locator('.settings-box > .mail-info')
+    const rows = page.locator('.settings-box > .mail-info')
     await expect(rows.first()).toBeVisible()
-    await picture(page,'squad-notices')
-    const insets=await rows.evaluateAll(nodes=>nodes.map(el=>{
-      const frame=el.parentElement!.getBoundingClientRect()
-      const icon=el.querySelector('svg')!.getBoundingClientRect()
-      return icon.left-frame.left
-    }))
-    console.log('Inbox icon insets',insets)
+    await picture(page, 'squad-notices')
+    const insets = await rows.evaluateAll((nodes) =>
+      nodes.map((el) => {
+        const frame = el.parentElement!.getBoundingClientRect()
+        const icon = el.querySelector('svg')!.getBoundingClientRect()
+        return icon.left - frame.left
+      }),
+    )
+    console.log('Inbox icon insets', insets)
     expect.soft(Math.min(...insets)).toBeGreaterThanOrEqual(16)
-  } finally {await guest.close()}
+  } finally {
+    await guest.close()
+  }
+})
+
+it('Portrait entry uses the full court above the form from 700 through 1079 pixels',async({page,browser})=>{
+  const host=await browser.newContext()
+  try {
+    await page.emulateMedia({reducedMotion:'reduce'})
+    const {link,group}=await invite(host)
+    const widths=[700,820,1079]
+    const entry=async(stage:string,form=true)=>{
+      for(const width of widths){
+        await page.setViewportSize({width,height:Math.max(width+150,1180)})
+        await page.evaluate(()=>document.fonts.ready)
+        const story=page.locator('.door-flow > .door-story').first()
+        await expect(story).toBeVisible()
+        const court=page.locator('.door-flow > .door-court').first()
+        await expect(court).toBeVisible()
+        await picture(page,stage+'-'+width)
+        const a=(await story.boundingBox())!,b=(await court.boundingBox())!
+        expect.soft(a.width,stage).toBeGreaterThan(width*.87)
+        expect.soft(b.width,stage).toBeGreaterThan(width*.86)
+        expect.soft(b.y,stage).toBeGreaterThanOrEqual(a.y+a.height-1)
+        if(form){
+          const formBox=(await page.locator('.door-flow .door-form').first().boundingBox())!
+          expect.soft(formBox.y,stage).toBeGreaterThanOrEqual(b.y+b.height-1)
+          expect.soft(formBox.width,stage).toBeGreaterThan(width*.85)
+        }
+        expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      }
+    }
+    await page.setViewportSize({width:820,height:1180})
+    await page.goto(link)
+    await page.locator('input[autocomplete=name]').fill('Sky')
+    await entry('invite')
+    await page.getByRole('button',{name:'Ask to join',exact:true}).click()
+    await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
+    await entry('waiting')
+    await page.getByText('Make your coin while you wait').click()
+    await expect(page.locator('.waiting-coin')).toBeVisible()
+    await page.setViewportSize({width:820,height:1180})
+    await picture(page,'coin')
+    const coin=(await page.locator('.waiting-coin').boundingBox())!
+    const profile=(await page.locator('.waiting-profile').boundingBox())!
+    expect.soft(coin.width).toBeGreaterThan(730)
+    expect.soft(profile.y).toBeGreaterThanOrEqual(coin.y+coin.height-1)
+    await page.getByRole('button',{name:'That’s me'}).click()
+    await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
+    const current=await (await host.request.get(origin+'/api/riot?group='+group)).json() as Reply
+    await send(host,{op:'decide',group,accept:true,id:current.board!.pending[0].id})
+    await expect(page.locator('.gate-arrival')).toBeVisible({timeout:12000})
+    await entry('arrival',false)
+  }finally{await host.close()}
+})
+
+it('The waiting page stays visible until the coin lands and spreads its colour',async({page,browser})=>{
+  const host=await browser.newContext()
+  try {
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    // Make the signed-in code arrive late. The old page should keep painting.
+    await page.route('**/assets/Club-*.js',async route=>{
+      await new Promise(resolve=>setTimeout(resolve,420))
+      await route.continue()
+    })
+    const {group,link}=await invite(host)
+    await page.goto(link)
+    await page.locator('input[autocomplete=name]').fill('Sky')
+    await page.getByRole('button',{name:'Ask to join',exact:true}).click()
+    await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
+    const current=await (await host.request.get(origin+'/api/riot?group='+group)).json() as Reply
+    await picture(page,'before-approval')
+    const frames=page.evaluate(async()=>{
+      const started=performance.now()
+      let loaders=0, faded=0, different=0, radii=0, duration=0, error=Infinity
+      let prior=''
+      const seen=new Set<string>()
+      while(performance.now()-started<14000){
+        await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
+        if(document.querySelector('.app-loader'))loaders++
+        const flow=document.querySelector<HTMLElement>('.gate-arrival .door-flow')
+        const root=flow?.closest<HTMLElement>('.gate-arrival')
+        const coin=flow?.querySelector<HTMLButtonElement>('.arrival-you')
+        if(!root||!coin||!flow)continue
+        const stage=flow.dataset.stage!
+        seen.add(stage)
+        if(Number(getComputedStyle(coin).opacity)<.99) faded++
+        if(stage==='3')break
+        if(stage!=='2')continue
+        const layer=getComputedStyle(root,'::after')
+        if(layer.content==='none')continue
+        const sky=getComputedStyle(root).backgroundColor
+        if(layer.backgroundColor!==sky)different++
+        const clip=layer.clipPath
+        if(clip.startsWith('circle')&&clip!==prior) radii++
+        prior=clip
+        duration=parseFloat(layer.animationDuration)
+        const [x,y]=layer.getPropertyValue('--splash-origin').split(' ').map(parseFloat)
+        const rect=coin.getBoundingClientRect()
+        const page=root.getBoundingClientRect()
+        error=Math.hypot(x+page.x-rect.x-rect.width/2,y+page.y-rect.y-rect.height/2)
+      }
+      return {loaders,faded,different,radii,duration,error,seen:[...seen]}
+    })
+    await send(host,{op:'decide',group,accept:true,id:current.board!.pending[0].id})
+    const observed=await frames
+    console.log('approval frames',observed)
+    await expect(page.locator('.gate-arrival h1')).toHaveText('You’re in, Sky.')
+    await expect(page.locator('.gate-arrival h1')).toBeFocused()
+    await picture(page,'after-landing')
+    expect.soft(observed.seen).toEqual(['0','1','2','3'])
+    expect.soft(observed.loaders).toBe(0)
+    expect.soft(observed.faded).toBe(0)
+    expect.soft(observed.different).toBeGreaterThan(4)
+    expect.soft(observed.radii).toBeGreaterThan(4)
+    expect.soft(observed.duration).toBeCloseTo(.65,2)
+    expect.soft(observed.error).toBeLessThan(2)
+  }finally{await host.close()}
 })

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useClub } from './context'
 import { Avatar, useReducedMotion } from './ui'
 import { Door, DoorTop } from './Door'
@@ -20,6 +20,26 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
   const [step, set] = useState(() => (readSlate(board).landed || reduce || quiet ? 3 : 0))
   const stage = quiet || reduce ? 3 : step
   const title = useRef<HTMLHeadingElement>(null)
+  const coin=useRef<HTMLButtonElement>(null)
+  useLayoutEffect(()=>{
+    if(stage!==2 || !coin.current) return
+    const surface=coin.current.closest<HTMLElement>('.gate-arrival')
+    if(!surface) return
+    const centre=()=>{
+      const token=coin.current?.getBoundingClientRect()
+      if(!token) return
+      const page=surface.getBoundingClientRect()
+      const x=token.left + token.width/2 - page.left
+      const y=token.top + token.height/2 - page.top
+      surface.style.setProperty('--splash-origin',x+'px '+y+'px')
+      surface.style.setProperty('--splash-radius',Math.ceil(Math.hypot(Math.max(x,page.width-x),Math.max(y,page.height-y)))+'px')
+    }
+    centre()
+    const observer = new ResizeObserver(centre)
+    observer.observe(surface)
+    observer.observe(coin.current)
+    return ()=>observer.disconnect()
+  },[stage])
   const heard = useRef(0)
   const landed = stage >= 2,
     done = stage === 3
@@ -67,6 +87,7 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
       ? tr('Welcome to {0}. You’re player number {1}.', g.name, group.length)
       : tr('Welcome to {0}. Nothing’s booked yet, so have a look round.', g.name)
   const count = next && available(g, next).length
+  const place=next && [next.venue,next.court].filter(Boolean).join(', ')
   const day =
     next &&
     new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' }).format(
@@ -101,6 +122,7 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
             >
               <button
                 className="arrival-you"
+                ref={coin}
                 disabled={!done}
                 onClick={() => go('player/' + me)}
                 aria-label={short}
@@ -117,9 +139,9 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
                 <span>{startLabel(next)}</span>
               </button>
               <p>
-                {[next.venue, next.court].filter(Boolean).join(', ')}
+                {place}
                 {count && count >= 4 && !next.session
-                  ? ' ' + tr('{0} are in for four places, so saying yes puts you in the running.', count)
+                  ? <>{place && <br/>}{tr('{0} are in for four places, so saying yes puts you in the running.',count)}</>
                   : ''}
               </p>
             </div>

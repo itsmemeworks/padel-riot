@@ -28,7 +28,7 @@ import { locale, tr } from './language'
 import { letters, ticketAction, type NightMail, type NeedsReturn } from './inbox-data'
 import { CourtScene, useNight } from './NightHero'
 import { NightCourt } from './NightCourt'
-import { sealedDraw } from './matchReveal'
+import { unopened } from './matchReveal'
 import { Stack } from './ui'
 import { YourTime } from './TimeZone'
 import './inbox.css'
@@ -182,7 +182,7 @@ function TicketView({
   const { people, moment, headline, closed } = useNight(m)
   const fresh = updates.some(shelf.fresh)
   const task = ticketAction(g, m, me, now)
-  const sealed = sealedDraw(m, me, now)
+  const sealed = unopened(m, me, now)
   const chat =
     g.settings.chat && (updates[0].chatBy || updates[0].copy?.title?.key === '{0} in match chat')
   const [act, route] = sealed

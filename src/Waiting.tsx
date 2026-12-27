@@ -190,6 +190,7 @@ function WaitingProfile({
     <>
       <form className="door-flow" onSubmit={save}>
         <div className="door-story waiting-coin">
+          <h1 className="night-title">{tr('Your coin')}</h1>
           <Avatar p={coin} size={150} />
           {value && <q>{value}</q>}
           <div className="night-panel side-by">
@@ -201,7 +202,6 @@ function WaitingProfile({
         </div>
         <section className="door-form">
           <div className="waiting-profile">
-            <h1 className="night-title">{tr('Your coin')}</h1>
             {!w.photos && <p>{tr('This squad doesn’t use photos, so everybody’s an initial.')}</p>}
             {w.photos && (
               <>

@@ -10,17 +10,20 @@
   --pr-go: var(--pr-c-night);
   --pr-on-go: var(--pr-c-lime);
 }
-.gate-arrival:has([data-stage='2'], [data-stage='3']) .door-flow::before {
+.app.gate-arrival:has(.door-flow[data-stage='2']) {
+  background-color: var(--pr-c-night);
+}
+.app.gate-arrival:has(.door-flow[data-stage='2'])::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   background: var(--landing);
   pointer-events: none;
 }
 .gate-arrival .door-page {
   position: relative;
-  z-index: 0;
+  z-index: 1;
 }
 .gate-arrival .door-story p {
   min-height: 2.8em;
@@ -38,7 +41,7 @@
 .gate-arrival .door-dock {
   background: transparent;
 }
-.arrival-you {
+.gate-arrival .arrival-you {
   position: absolute;
   top: 51%;
   left: 48%;
@@ -142,8 +145,11 @@
   .gate-arrival [data-stage='1'] .arrival-you {
     animation: in-through-gate 1050ms both;
   }
-  .gate-arrival .door-flow[data-stage='2']::before {
-    animation: landing-colour 0.62s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+  .app.gate-arrival:has(.door-flow[data-stage='2'])::after {
+    animation: landing-colour var(--pr-time-splash) var(--pr-ease-settle) both;
+  }
+  .gate-arrival .door-flow[data-stage='2'] .door-story {
+    animation: arrival-title 0.17s ease-out 0.34s both;
   }
 }
 @keyframes in-through-gate {
@@ -163,12 +169,16 @@
     transform: translate(-50%, -50%);
   }
 }
+@keyframes arrival-title {
+  from {opacity: 0;}
+  to {opacity: 1;}
+}
 @keyframes landing-colour {
   from {
-    clip-path: circle(0 at 50% 45%);
+    clip-path: circle(0px at var(--splash-origin));
   }
   to {
-    clip-path: circle(105% at 50% 45%);
+    clip-path: circle(var(--splash-radius) at var(--splash-origin));
   }
 }
 

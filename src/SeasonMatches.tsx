@@ -1,9 +1,11 @@
+import { unopened } from './matchReveal'
 import { useState, type ReactNode } from 'react'
 import { ChevronRight, Gavel, CalendarX2 } from 'lucide-react'
 import {
   type Cup,
   type Game,
   confirmed,
+  finalResult,
   pretty,
   scoreLine,
   hasFour,
@@ -27,6 +29,7 @@ export function CupCalls({ c, games }: { c: Cup; games: Game[] }) {
   const [view, set] = useState('all'),
     bench = view === 'bench'
   const next = games.find((m) => m.starts > now && m.paired && hasFour(m) && !m.score)
+  const hidden=next && unopened(next,me,now)
   const played = games.filter((m) => m.starts <= now && confirmed(m, now))
   const table = tips(
     g.players.filter((p) => c.roster.includes(p.id)),
@@ -108,8 +111,8 @@ export function CupCalls({ c, games }: { c: Cup; games: Game[] }) {
       </div>
       {next && (
         <div className="season-foot">
-          <button className="btn primary" onClick={() => go('match/' + next.id + '/call')}>
-            {tr('Call {0}’s', weekday(next.day))}
+          <button className="btn primary" onClick={() => go('match/' + next.id + (hidden ? '' : '/call'))}>
+            {hidden ? tr('Watch the draw') : tr('Call {0}’s', weekday(next.day))}
           </button>
         </div>
       )}
@@ -148,7 +151,7 @@ function Ticket({ m, live }: { m: Game; live: boolean }) {
         <Status m={m} />
       </div>
       <div>
-        <PlayerNames ids={m.slots.filter(Boolean)} size={32} separator=", " />
+        {unopened(m,me,now) ? <button type="button" className="btn soft" onClick={()=>go('match/'+m.id)}>{tr('Watch the draw')}</button> : <PlayerNames ids={m.slots.filter(Boolean)} size={32} separator=", " />}
       </div>
       {m.score && <b>{scoreLine(m.score)}</b>}
       {live && admin && !m.score && (
@@ -165,26 +168,25 @@ function Ticket({ m, live }: { m: Game; live: boolean }) {
           )}
         </div>
       )}
-      {m.score && admin && (
-        <button className="btn soft" onClick={() => go('match/' + m.id + '/ruling')}>
-          {tr('Settle Cup score')}
-        </button>
-      )}
     </section>
   )
 }
 
-function Fixture({ m, full = false }: { m: Game; full?: boolean }) {
-  const { g, go, now, admin } = useClub()
-  const finished = confirmed(m, now)
-  const four = m.slots.filter(Boolean)
+function FixturePair({players}:{players:string[]}) {
+  return <><PlayerLink inSentence id={players[0]}/>{' & '}<PlayerLink inSentence id={players[1]}/></>
+}
+
+function Fixture({ m }: { m: Game }) {
+  const { g, go, now, me } = useClub()
+  const result = m.score && confirmed(m, now) ? finalResult(m.slots,m.score) : undefined
+  const four = unopened(m,me,now) ? [] : m.slots.filter(Boolean)
   return (
     <div className="season-fixture">
       <button
         type="button"
         className="season-result"
         aria-label={
-          (finished ? scoreLine(m.score!) + ' · ' : '') +
+          (result ? tr('Final') + ' · ' + scoreLine(result.score) + ' · ' : '') +
           tr('View match') +
           ' · ' +
           pretty(m.day) +
@@ -193,34 +195,32 @@ function Fixture({ m, full = false }: { m: Game; full?: boolean }) {
         }
         onClick={() => go('match/' + m.id)}
       >
-        {finished ? (
-          <strong className="night-number">{scoreLine(m.score!)}</strong>
+        {result ? (
+          <strong className="night-number">{scoreLine(result.score)}</strong>
         ) : (
           <ChevronRight aria-hidden size={20} />
         )}
       </button>
       <div>
-        {finished ? (
+        {result ? (
           <>
-            <PlayerNames ids={four.slice(0, 2)} size={28} />
+            <div className="fixture-pair">
+              <span aria-hidden><Stack g={g} list={result.slots.slice(0,2)} size={26}/></span>
+              <b><FixturePair players={result.slots.slice(0,2)}/></b>
+            </div>
             <small>
-              {pretty(m.day)}, <PlayerNames ids={four.slice(2)} />
+              {pretty(m.day)}, <FixturePair players={result.slots.slice(2)}/>
             </small>
           </>
         ) : (
           <>
-            <Stack profiles g={g} list={four} size={28} />
+            {four.length ? <Stack profiles g={g} list={four} size={28} /> : <b>{tr('Watch the draw')}</b>}
             <small>
               {pretty(m.day)} · {startLabel(m)}
             </small>
           </>
         )}
-        {(!finished || full) && <Status m={m} />}
-        {m.score && admin && full && (
-          <button type="button" className="season-line" onClick={() => go('match/' + m.id + '/ruling')}>
-            {tr('Settle Cup score')}
-          </button>
-        )}
+        {!result && <Status m={m} />}
       </div>
     </div>
   )
@@ -245,7 +245,10 @@ export function CupSchedule({
 }) {
   const { g, go, now } = useClub()
   const [limit, more] = useState(10)
-  const pending = games.filter((m) => !confirmed(m, now))
+  // Lead with the next booked night, ahead of older results still being agreed.
+  const pending = games.filter((m) => !confirmed(m, now)).sort((a,b) =>
+    Number(a.starts < now || !!a.score) - Number(b.starts < now || !!b.score) || a.starts - b.starts
+  )
   const final = games.filter((m) => confirmed(m, now)).reverse()
   if (compact)
     return (
@@ -281,8 +284,8 @@ export function CupSchedule({
     <div className="season-flow">
       <h1 className="night-title">
         {live
-          ? tr('{0} down. {1} to go.', word(played), total - played)
-          : tr('{0} of {1} played', played, total)}
+          ? tr('{0} down. {1} to go.', word(played), word(total - played))
+          : tr('{0} of {1} played', word(played), word(total))}
       </h1>
       {live && (
         <p className="night-lead">
@@ -296,7 +299,7 @@ export function CupSchedule({
         <section className="night-panel season-fixtures">
           <b>{tr('Played')}</b>
           {cap(final, pending.length).map((m) => (
-            <Fixture key={m.id} full m={m} />
+            <Fixture key={m.id} m={m} />
           ))}
         </section>
       )}
