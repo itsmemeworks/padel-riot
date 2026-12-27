@@ -42,9 +42,11 @@ export function periodGames(games: Game[], period: Period, now: number, today: s
   )
 }
 export type Result = 'W' | 'L' | 'D'
+function sideResult(winner: number, team: number): Result {
+  return winner === -1 ? 'D' : winner === team ? 'W' : 'L'
+}
 export function outcome(m: Game, p: ID): Result {
-  const { winner } = counts(m.score!)
-  return winner === -1 ? 'D' : winner === side(m, p) ? 'W' : 'L'
+  return sideResult(counts(m.score!).winner, side(m, p))
 }
 export const percent = (a: number, n: number) => (n ? Math.round((a * 100) / n) : 0)
 export function record(
@@ -89,7 +91,7 @@ export function record(
       b = 1 - a,
       score = m.score!,
       summary = counts(score),
-      r = outcome(m, id)
+      r = sideResult(summary.winner, a)
     minutes += m.minutes
     gamesFor += summary.games[a]
     gamesAgainst += summary.games[b]
@@ -297,9 +299,10 @@ export function comparePair(pair: RecordSummary, apartA: RecordSummary, apartB: 
 }
 export function predictPoints(m: Game, pick?: Prediction) {
   if (!pick || !m.score) return 0
-  return points(counts(m.score), pick)
+  return pointsForCall(counts(m.score), pick)
 }
-function points({ winner, sets }: ReturnType<typeof counts>, pick: Prediction) {
+export function pointsForCall({ winner, sets }: ReturnType<typeof counts>, pick?: Prediction) {
+  if (!pick) return 0
   return (winner < 0 ? 2 : winner) !== pick.winner
     ? 0
     : 3 + 2 * Number(sets[0] === pick.sets[0] && sets[1] === pick.sets[1])
@@ -316,10 +319,11 @@ export function pickLog(games: Game[], id: ID, bench: boolean, now: number) {
   const calls = entries
     .map((game) => {
       const pick = game.predictions[id]
-      const points = predictPoints(game, pick)
+      const result = counts(game.score!)
+      const points = pointsForCall(result, pick)
       run = points > 0 ? run + 1 : 0
       best = Math.max(run, best)
-      return { game, points, predicted: pick.sets, actual: counts(game.score!).sets }
+      return { game, points, predicted: pick.sets, actual: result.sets }
     })
     .reverse()
   return { calls, run, best }
@@ -337,7 +341,7 @@ export function tips(members: Player[], games: Game[], reserve = false) {
       const row = byPlayer.get(id)
       const pick = m.predictions[id]
       if (!row || !pick || (reserve && !m.rested.includes(id))) continue
-      const value = points((summary ??= counts(m.score)), pick)
+      const value = pointsForCall((summary ??= counts(m.score)), pick)
       row.total++
       row.points += value
       if (value > 0) row.correct++
@@ -399,7 +403,7 @@ function replayTargets(g: Group, now: number, only?: ID) {
       games,
       (m, summary) => {
         const pick = m.predictions[p]
-        return !!pick && points(summary ?? counts(m.score!), pick) === 5
+        return !!pick && pointsForCall(summary ?? counts(m.score!), pick) === 5
       },
       wins.get(p) ?? new Set<ID>(),
       facts,
