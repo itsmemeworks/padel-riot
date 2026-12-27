@@ -16,7 +16,7 @@ import { CupArt, SeasonPlayer, SeasonBoard, CupProgress, SeasonCap } from './Sea
 export function CupOrganiser() {
   const { g, admin } = useClub()
   return (
-    <section className="night-panel cup-official">
+    <section className="night-panel cup-official cup-official-name">
       <PlayerLink
         id={g.owner}
         size={44}
@@ -242,7 +242,7 @@ export function CupForm({ page = false }: { page?: boolean }) {
         </div>
       </form>
       {check === stamp && (
-        <NightSheet title={tr('Start the {0}?', label)} kind="season-sure" close={() => open(undefined)}>
+        <NightSheet title={tr('Start {0}?', label)} kind="season-sure" close={() => open(undefined)}>
           <p>
             {tr(
               'These {0} play it, and nobody can be added once it starts. {1} matches, {2} each.',

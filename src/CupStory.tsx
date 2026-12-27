@@ -278,7 +278,7 @@ function Champs({ c, desk, awards }: Show) {
                   <PlayerLink
                     id={r.id}
                     size={38}
-                    caption={tr('{0} sets, {1} games', delta(r.setDiff), delta(r.gameDiff))}
+                    caption={tr('Sets {0} · Games {1}', delta(r.setDiff), delta(r.gameDiff))}
                   />
                   <b className="night-number">{r.points}</b>
                 </div>

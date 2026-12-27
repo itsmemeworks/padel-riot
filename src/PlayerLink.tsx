@@ -94,7 +94,7 @@ export function PlayerLink({
       {size > 0 && <Avatar size={size} p={p} decorative form={form} />}
       {caption ? (
         <span className="player-label">
-          <small>{caption}</small>
+          <small>{caption}</small>{' '}
           <b>
             {children ?? text}
             {!inSentence && <AdminMark id={id} />}

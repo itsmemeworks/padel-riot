@@ -4,6 +4,7 @@ import { type SeasonDesk } from '../shared/cup-desk'
 import { type Honour } from '../shared/cup-race'
 import { face, type Face } from './cards'
 export function cupAnnouncement(title: string) {
+  if (/^Season \d+$/i.test(title)) return tr('{0} goes to…', title)
   return tr('The {0} goes to…', language() === 'en' ? title.replace(/^the /i, '') : title)
 }
 
