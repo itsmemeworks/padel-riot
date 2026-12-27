@@ -108,7 +108,24 @@ test('invite survives reload, a taken nickname gets help in view and a waiting f
     await expect(input).toBeVisible()
     const submit = page.getByRole('button', { name: 'Ask to join', exact: true })
     await expect(submit).toBeInViewport({ ratio: 1 })
-    await expect(page.getByText(/Jules has to say yes/)).toBeVisible()
+    const terms = page.locator('.door-note')
+    await picture(page, 'invite-terms')
+    if (test.info().config.metadata.edition === 'cloud') {
+      await expect(terms).toContainText('Your free month starts when your organiser says yes.')
+      await expect(terms).toContainText('four on court each need a £1.49 monthly pass')
+      await expect(terms).not.toContainText('free to play')
+      const popup = page.waitForEvent('popup')
+      await terms.getByRole('link', { name: 'How passes work' }).click()
+      const guide = await popup
+      await expect(guide.locator('[data-copy=price]')).toBeInViewport()
+      await expect(guide.locator('[data-copy=price]')).toContainText('£1.49')
+      await picture(guide, 'price')
+      await guide.close()
+    } else {
+      await expect(terms).toContainText('Jules has to say yes.')
+      await expect(terms).not.toContainText('£')
+      await expect(terms.getByRole('link', { name: 'How passes work' })).toHaveCount(0)
+    }
     await input.fill('Jules')
     await submit.click()
     await notice(page, /Jules’s already in/)

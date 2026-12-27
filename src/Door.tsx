@@ -3,9 +3,9 @@ import { useEffect, useState, type ReactNode, type FormEventHandler } from 'reac
 import { ChevronLeft } from 'lucide-react'
 import { Brand } from './ui'
 import { cloud } from './edition'
-import { tr, LanguagePicker, playerCount, locale } from './language'
+import { tr, LanguagePicker, playerCount, locale, languageQuery } from './language'
 import { ThemeSwitch, useTheme, useDark } from './Theme'
-import { useMode, stepView } from './Plan'
+import { stepView } from './Plan'
 import { NightCourt } from './NightCourt'
 import { useWidth } from './useWidth'
 import { Names, type NameFields } from './Names'
@@ -106,16 +106,20 @@ export function DoorTerms({ demo, guest }: { demo?: boolean; guest?: string }) {
         tr('Try the steps with made-up names. Nothing here creates a real squad.')
       ) : (
         <>
-          {guest ? (
-            tr('{0} has to say yes. It’s free to join and free to play.', guest)
-          ) : cloud ? (
-            <StartPrice />
-          ) : (
-            tr('You’ll be the organiser. It’s free, and it all stays on {0}.', location.host)
-          )}{' '}
+          {cloud
+            ? guest
+              ? tr(
+                  'Your free month starts when your organiser says yes. No automatic charges. Then the four on court each need a £1.49 monthly pass to record scores.',
+                )
+              : tr(
+                  'You’ll be the organiser. Free to start. After your first month, saving scores is £1.49 a month each. Nothing’s charged unless you choose it.',
+                )
+            : guest
+              ? tr('{0} has to say yes. It’s free to join and free to play.', guest)
+              : tr('You’ll be the organiser. It’s free, and it all stays on {0}.', location.host)}{' '}
           {cloud && (
             <>
-              <a href="/about.html" target="_blank" rel="noreferrer">
+              <a href={'/about.html' + languageQuery() + '#plan'} target="_blank" rel="noreferrer">
                 {tr('How passes work')}
               </a>
               .{' '}
@@ -127,17 +131,6 @@ export function DoorTerms({ demo, guest }: { demo?: boolean; guest?: string }) {
     </div>
   )
 }
-function StartPrice() {
-  const mode = useMode()
-  return mode === 'beta'
-    ? tr(
-        'You’ll be the organiser. Free to start. After your first month, saving scores is £1.49 a month each. Nothing’s charged unless you choose it.',
-      )
-    : tr('Set up and book for free. Only the four on court need a pass to record a score.') +
-        ' ' +
-        tr('£1.49 per player per month.')
-}
-
 export function ClubCourt({
   squad,
   me,
