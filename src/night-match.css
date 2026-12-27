@@ -173,6 +173,18 @@
   padding: var(--pr-space-2) var(--pr-space-3);
   gap: var(--pr-space-2);
 }
+.app .match-hub .reaction-strip[data-compact] {
+  padding: 0;
+  justify-self: start;
+  max-width: 100%;
+  background: transparent;
+}
+.app .match-hub .reaction-strip[data-compact] .reacts > button {
+  min-width: 44px;
+  justify-content: center;
+  color: var(--pr-on-panel);
+  background: var(--pr-panel);
+}
 .app .reaction-strip .reacts {
   display: flex;
   flex-wrap: wrap;

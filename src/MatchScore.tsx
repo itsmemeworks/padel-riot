@@ -1,12 +1,10 @@
-import { PlayerLink } from './PlayerLink'
 import { SetBoard } from './ScorePad'
 import { begin } from './set-pad'
 import { tr, phrase } from './language'
 import { Clock3, PenLine, ShieldCheck, Share2 } from 'lucide-react'
-import { confirmed, due, startLabel, type Game } from './display.js'
+import { confirmed, due, startLabel, finalResult, localTime, pretty, type Game } from './display.js'
 import { useClub } from './context'
 import { Stack, Ball } from './ui.js'
-import { matchDate } from './MatchAudit'
 export function PassReady({ m }: { m: Game; editor?: boolean }) {
   const { board, me, go } = useClub()
   if (!board.passes || m.score || m.slots.length !== 4) return null
@@ -49,7 +47,7 @@ export function PassReady({ m }: { m: Game; editor?: boolean }) {
   )
 }
 // This tile is a summary. All changes use the versioned score route.
-export function Review({ m }: { m: Game }) {
+export function Review({ m, details=false }: { m: Game; details?:boolean }) {
   const { g, now, go, demo } = useClub()
   const r = m.review,
     final = confirmed(m, now)
@@ -74,59 +72,34 @@ export function Review({ m }: { m: Game }) {
       </section>
     )
   }
+  const view = final ? finalResult(m.slots,m.score) : {slots:m.slots,score:m.score}
+  const label=final ? tr('Final score') : r?.change ? tr('Pick the right score') : tr('Review the score')
+  const deadline = localTime(due(m),m.timeZone)
   return (
-    <section className="night-panel stack score-tile">
-      <h2>
-        <ShieldCheck />
-        {final ? tr('Final score') : r?.change ? tr('Pick the right score') : tr('Review the score')}
-      </h2>
-      {r && (
-        <small>
-          {tr('Posted by')} <PlayerLink id={r.by} />
-        </small>
+    <section className="night-panel stack score-tile" aria-label={label}>
+      <SetBoard slots={view.slots} pad={begin(view.score, true)} />
+      {final && view.score.tiebreak && <small>{tr('The last one’s a super tie-break, in points. It doesn’t count as games.')}</small>}
+      {final && view.score.timed && <small>{tr('Timed finish')}</small>}
+      {!final && r && (r.change ?
+        <p>{tr('Automatic approval is paused. All four players need to agree.')}</p>
+        : <div className="flex" aria-live="polite">
+          <Stack profiles g={g} list={r.approved} size={26} />
+          <small>{phrase('{0} of 4 approved', r.approved.length)}</small>
+        </div>
       )}
-      {final && (
-        <small>
-          {m.imported
-            ? tr('Imported from history')
-            : r?.settledByOrganiser
-              ? m.cup
-                ? tr('Cup decision')
-                : tr('Organiser decision')
-              : r?.acceptedAt
-                ? tr('All four approved')
-                : tr('Confirmed after 12 hours')}
-        </small>
-      )}
-      <SetBoard slots={m.slots} pad={begin(m.score, true)} />
-      {!final &&
-        r &&
-        (r.change ? (
-          <p>{tr('Automatic approval is paused. All four players need to agree.')}</p>
-        ) : (
-          <>
-            <div className="flex">
-              <Stack profiles g={g} list={r.approved} size={26} />
-              <small>{phrase('{0} of 4 approved', r.approved.length)}</small>
-            </div>
-            <p>
-              {tr(
-                'Confirm by {0}. The score counts after 12 hours unless challenged.',
-                matchDate(due(m), m.timeZone),
-              )}
-            </p>
-          </>
-        ))}
-      <button type="button" className="btn soft" onClick={open}>
-        <PenLine />
-        {final ? tr('Final score') : tr('Review the score')}
-      </button>
-      {final && (
-        <button type="button" className="btn primary" onClick={() => go('match/' + m.id + '/share')}>
-          <Share2 />
-          {tr('Share result')}
+      {details && <>
+        {!final && !r?.change && <p>{tr('It counts once all four agree, or at {0}.', deadline.time+' · '+pretty(deadline.day))}</p>}
+        <button type="button" className="btn soft" onClick={open}>
+          <PenLine />
+          {label}
         </button>
-      )}
+        {final && (
+          <button type="button" className="btn primary" onClick={() => go('match/' + m.id + '/share')}>
+            <Share2 />
+            {tr('Share result')}
+          </button>
+        )}
+      </>}
     </section>
   )
 }

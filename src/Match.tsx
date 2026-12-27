@@ -28,6 +28,7 @@ import {
   Check,
   X,
   Shuffle,
+  Share2,
   ChevronRight,
   MessageCircle,
 } from 'lucide-react'
@@ -305,6 +306,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   const page = 'match/' + m.id
   const full = hasFour(m)
   const showSides = wide && full && m.paired
+  const settled=confirmed(m,now)
   const future = !m.score && m.starts > now
   const cancel = useCancelBooking(m)
   const canEdit = mayChange(m, admin, me, now)
@@ -393,7 +395,11 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
     <button className="btn tall primary" onClick={() => go(page + '/call')}>
       {tr('Call the score')}
     </button>
-  ) : score || check ? (
+  ) : settled ? (
+    <button type="button" className="btn tall primary" onClick={() => go(page + '/share')}>
+      <Share2 />{wide ? tr('Send the proof') : tr('Share result')}
+    </button>
+  ) : score || check || m.score ? (
     <button className="btn tall primary" onClick={() => go(page + '/score')}>
       {score ? action : tr('Review the score')}
     </button>
@@ -547,7 +553,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                     {tr('Pick history')}
                   </button>
                 )}
-                {m.score && <Review m={m} />}
+                {m.score && <Review m={m} details />}
                 {!m.score && full && m.paired && <Teams m={m} />}
                 {!m.score && !full && <RotationBox m={m} />}
                 {!room && <ChatPreview m={m} />}
@@ -588,7 +594,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
           </>
         ) : (
           <>
-            <MatchHook m={m} />
+            <MatchHook m={m} wide={wide} />
             {!choosing && next && <div className="match-primary">{next}</div>}
             {checkLineup &&
               (admin ? (
@@ -612,11 +618,12 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                 )}
                 {!room && <ChatPreview m={m} />}
                 {m.paired && full && !m.score && <Teams m={m} spotlight />}
-                <ReactionBar m={m} />
+                {!choosing && m.score && <Review m={m} />}
+                {!m.score && <ReactionBar m={m} />}
                 {future && m.paired && full && !m.imported && <CallLink m={m} />}
               </div>
               <div className="match-secondary">
-                {!choosing && m.score && <Review m={m} />}
+                {m.score && <ReactionBar m={m} compact />}
                 {!m.imported && !m.score && <People m={m} />}
                 {(!canAnswer || choosing) &&
                   (m.paired || !future || !(full || extra) || !!canLock || !!choose || choosing) &&
@@ -634,7 +641,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                 {full && m.paired && (
                   <>
                     <PassReady m={m} />
-                    <RunWatch match={m} />
+                    {!m.score && <RunWatch match={m} />}
                     {!future && !m.imported && <CallLink m={m} />}
                     {future && <Review m={m} />}
                     {!future && !m.score && !mine && <Review m={m} />}
