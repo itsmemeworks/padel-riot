@@ -149,6 +149,7 @@ export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking
   const [part, editPart] = useState<Part>()
   const [slip, show] = useState<Recorder>()
   const [confirmed, tick] = useState(false)
+  const [guess, guessPlace] = useState(false)
   const [review, verify] = useState(!!again || !!seed)
   const [alternate, suggest] = useState('')
   const [refusal, reject] = useState<CalendarRefusal>()
@@ -188,6 +189,7 @@ export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking
   const havePast = !start && !alternate && past && !typed && !clash
   const locked = busy || saving || status === 'offline'
   const confirmTime = (review && !repeat) || begins.length === 2
+  const checkPlace = guess && !alternate && !clash && !havePast
   const invalid =
     !b.venue.trim() ||
     !at ||
@@ -203,6 +205,7 @@ export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking
     text.trim() ||
     invalid ||
     invalidCourts ||
+    guess ||
     duplicate ||
     (confirmTime && !confirmed)
   )
@@ -222,7 +225,12 @@ export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking
       : scene === 'shot'
         ? tr('Read a screenshot')
         : tr('Add a booking')
-  const [heading, lead] = headingCopy(scene)
+  const [heading, lead] = checkPlace
+    ? [
+        tr('Is it {0}?', b.venue),
+        tr('We couldn’t read the club. Check the place before you tell everyone.'),
+      ]
+    : headingCopy(scene)
   const h1: ReactNode =
     two && !alternate && !clash && !havePast
       ? tr('Eight of you. Two courts.')
@@ -266,7 +274,7 @@ export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking
     if (part || saved || !page.current) return
     page.current.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-  }, [scene, focus, alternate, saved])
+  }, [scene, focus, alternate, saved, checkPlace])
   useLayoutEffect(() => {
     if (!saved) return
     document.querySelector<HTMLElement>('.booked-night h1')?.focus({ preventScroll: true })
@@ -279,6 +287,7 @@ export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking
       ...Object.fromEntries(Object.entries(next).filter(([k, v]) => b[k as keyof Booking] !== v)),
     }))
     set(next)
+    if (next.venue !== b.venue) guessPlace(false)
     tick(false)
     mark(true)
     warn('')
@@ -291,6 +300,9 @@ export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking
     const merged = replaceShare(base, manual, data)
     if (!data.court && !manual.court) merged.court = ''
     set(merged)
+    // A second paste must never inherit confirmation from the first. Editing
+    // a date (including a weekday mismatch) cannot verify a missing place.
+    guessPlace(!data.venue && !!merged.venue.trim() && mode !== 'link')
     verify(needsReview)
     tick(false)
     show(read)
@@ -573,6 +585,7 @@ export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking
   const preview = !start && !havePast && !clash && !alternate && !repeat
   const edit = (v: Booking) => {
     change(v)
+    if (part === 'place') guessPlace(false)
     editPart(undefined)
   }
   const openText = focus && (
@@ -684,6 +697,7 @@ export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking
                     b={b}
                     second={secondCourt}
                     otherDay={alternate}
+                    guess={guess}
                     showYear={havePast || review}
                     open={alternate || havePast ? undefined : editPart}
                   />
@@ -743,7 +757,7 @@ export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking
           {typed && differ && duplicate && <p role="alert">{tr('Give each court a different name.')}</p>}
           {typed && !b.venue.trim() && <p role="alert">{tr('Enter a venue.')}</p>}
           {status === 'offline' && <p role="status">{tr('Reconnecting to the squad…')}</p>}
-          {!alternate && !clash && !havePast && confirmTime && (
+          {!alternate && !clash && !havePast && !guess && confirmTime && (
             <div className="plan-info">
               <CheckLine
                 className="court-confirm"
@@ -799,6 +813,15 @@ export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking
                   onClick={() => step('typed')}
                 >
                   {tr('Change the date')}
+                </button>
+              </>
+            ) : checkPlace ? (
+              <>
+                <button type="button" className="btn primary" onClick={() => guessPlace(false)}>
+                  {tr('Yes, {0}', b.venue)}
+                </button>
+                <button type="button" className="btn soft" onClick={() => editPart('place')}>
+                  {tr('Somewhere else')}
                 </button>
               </>
             ) : (

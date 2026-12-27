@@ -183,6 +183,7 @@ export function TicketStub({
   b,
   open,
   otherDay,
+  guess = false,
   second,
   blank,
   showYear,
@@ -190,6 +191,7 @@ export function TicketStub({
   b: Booking
   open?: (part: Part) => void
   otherDay?: string
+  guess?: boolean
   second?: string
   blank?: boolean
   showYear?: boolean
@@ -216,8 +218,8 @@ export function TicketStub({
         const inner = (
           <>
             <small>
-              {!blank && <i aria-hidden />}
-              {label}
+              {!blank && !(key === 'venue' && guess) && <i aria-hidden />}
+              {key === 'venue' && guess ? tr('Our guess') : label}
             </small>
             {blank ? (
               <span className="ticket-space" />

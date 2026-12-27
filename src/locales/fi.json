@@ -5511,5 +5511,9 @@
   "What’s riding on it": "Mitä on pelissä",
   "You and {0}’s wins together": "Voittosi pelaajan {0} kanssa",
   "{0} and {1}’s wins together": "{0} ja {1} yhdessä voittaneet",
-  "First time together": "Ensimmäistä kertaa parina"
+  "First time together": "Ensimmäistä kertaa parina",
+  "Our guess": "Arviomme",
+  "Is it {0}?": "Onko paikka {0}?",
+  "We couldn’t read the club. Check the place before you tell everyone.": "Emme saaneet selvää seuran nimestä. Tarkista paikka ennen kuin ilmoitat muille.",
+  "Yes, {0}": "Kyllä, {0}"
 }

@@ -5511,5 +5511,9 @@
   "What’s riding on it": "Lo que está en juego",
   "You and {0}’s wins together": "Tus victorias con {0}",
   "{0} and {1}’s wins together": "Victorias de {0} y {1} en pareja",
-  "First time together": "Primera vez en pareja"
+  "First time together": "Primera vez en pareja",
+  "Our guess": "Nuestra suposición",
+  "Is it {0}?": "¿Es en {0}?",
+  "We couldn’t read the club. Check the place before you tell everyone.": "No hemos podido leer el nombre del club. Comprueba el lugar antes de avisar al grupo.",
+  "Yes, {0}": "Sí, {0}"
 }

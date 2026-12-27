@@ -5511,5 +5511,9 @@
   "What’s riding on it": "Det er på spil",
   "You and {0}’s wins together": "Dine sejre med {0}",
   "{0} and {1}’s wins together": "Sejre for {0} og {1} sammen",
-  "First time together": "Første gang sammen"
+  "First time together": "Første gang sammen",
+  "Our guess": "Vores gæt",
+  "Is it {0}?": "Er det {0}?",
+  "We couldn’t read the club. Check the place before you tell everyone.": "Vi kunne ikke læse klubbens navn. Tjek stedet, inden du giver alle besked.",
+  "Yes, {0}": "Ja, {0}"
 }

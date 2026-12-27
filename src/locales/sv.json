@@ -5511,5 +5511,9 @@
   "What’s riding on it": "Det här står på spel",
   "You and {0}’s wins together": "Dina vinster med {0}",
   "{0} and {1}’s wins together": "Vinster för {0} och {1} ihop",
-  "First time together": "Första gången ihop"
+  "First time together": "Första gången ihop",
+  "Our guess": "Vår gissning",
+  "Is it {0}?": "Är det {0}?",
+  "We couldn’t read the club. Check the place before you tell everyone.": "Vi kunde inte läsa klubbens namn. Kontrollera platsen innan du meddelar alla.",
+  "Yes, {0}": "Ja, {0}"
 }

@@ -5511,5 +5511,9 @@
   "What’s riding on it": "Wat er op het spel staat",
   "You and {0}’s wins together": "Jouw zeges met {0}",
   "{0} and {1}’s wins together": "Zeges van {0} en {1} samen",
-  "First time together": "Voor het eerst samen"
+  "First time together": "Voor het eerst samen",
+  "Our guess": "Onze gok",
+  "Is it {0}?": "Is het bij {0}?",
+  "We couldn’t read the club. Check the place before you tell everyone.": "We konden de clubnaam niet lezen. Controleer de locatie voor je iedereen op de hoogte brengt.",
+  "Yes, {0}": "Ja, {0}"
 }
