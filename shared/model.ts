@@ -100,6 +100,11 @@ export type RecordOfDraw = {
   swap?: Substitution
   companion?: { id: ID; four: ID[] }
 }
+// A paged board can identify the reveal without sending the participants,
+// proofs or history of an unopened draw. Only full records support replay.
+export type DrawPreview = Pick<RecordOfDraw, 'id' | 'group' | 'game' | 'kind' | 'at'> & {
+  companion?: { id: ID }
+}
 // Quotes reference another entry in this same bounded thread. Never retain a
 // second copy of a player's text or photo. An empty id means unavailable.
 export type ChatPost = {
@@ -126,6 +131,8 @@ export type Game = Booking & {
   swap?: Substitution
   paired: boolean
   records: RecordOfDraw[]
+  // Present on upcoming compact lineups. A null value rules out a reveal.
+  drawPreview?: DrawPreview | null
   mix?: SocialRound
   score?: Score
   review?: Review
