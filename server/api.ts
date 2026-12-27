@@ -1,6 +1,6 @@
 import { assignCourts, courtName, courtFeedback, usedCourts, occupied } from '../shared/court-name.js'
 import { sameName } from '../shared/identity.js'
-import { assignColours, nextColour } from '../shared/avatars.js'
+import { assignColours, nextColour, playerRGB } from '../shared/avatars.js'
 import { z } from 'zod'
 import type { PushSubscription } from '@block65/webcrypto-web-push'
 import { version, protocol } from '../shared/release.js'
@@ -461,6 +461,10 @@ function courtPalette(s: State) {
   const { palette } = saved
   return palette !== 'riot' && palettes.includes(palette) ? palette : undefined
 }
+function admissionColour(s: State, rt: Runtime) {
+  const colour = nextColour(s.group.players)
+  return { colour, avatarRGB: rt.nativePlatform ? playerRGB(colour) : undefined }
+}
 function snapshot(
   s: State,
   hash: string,
@@ -477,7 +481,7 @@ function snapshot(
     return {
       waiting: {
         name: request.name,
-        colour: nextColour(s.group.players),
+        ...admissionColour(s, rt),
         courtName: request.courtName,
         until: request.until,
         code: request.code,
@@ -515,7 +519,7 @@ function snapshot(
           .map(({ id, name, courtName, code, until, noticeId, photo }, index) => ({
             id,
             // Only the first request can preview the next slot. Admission order is up to the organiser.
-            colour: index === 0 ? nextColour(s.group.players) : undefined,
+            ...(index === 0 ? admissionColour(s, rt) : {}),
             name,
             courtName,
             code,
@@ -2009,7 +2013,7 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
           organiser: name(g, g.owner),
           players: roster.length,
           full: full || undefined,
-          colour: full ? undefined : nextColour(g.players),
+          ...(full ? {} : admissionColour(state, rt)),
           nextDay,
           photos: photos.length ? photos : undefined,
         },

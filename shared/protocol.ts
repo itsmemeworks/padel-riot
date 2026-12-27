@@ -23,6 +23,8 @@ export type StoragePreview = { revision: number; cutoff: number; count: number; 
 export type InvitePreview = {
   /** Prospective initial. No slot is reserved until approval. */
   colour?: number
+  /** Resolved 24-bit value for a native initial. */
+  avatarRGB?: number
   palette?: Style['palette']
   full?: true
   photos?: string[]
@@ -57,6 +59,7 @@ export type Reply = {
     palette?: Style['palette']
     /** Next available profile colour. Admission order can change this preview. */
     colour?: number
+    avatarRGB?: number
     code: string
     name: string
     courtName?: string
