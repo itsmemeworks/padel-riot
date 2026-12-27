@@ -275,7 +275,7 @@ type SavePicker = (opts: { suggestedName: string }) => Promise<{
 export function WayBack() {
   const { board, g, me, go, admin, back, send, busy, path, recovery, forgetKey, dark } = useClub()
   const [saved, done] = useState(false)
-  const [verify, setVerify] = useState(false)
+  const [verify, setVerify] = useState<'copy' | 'file' | false>(false)
   const [pending, setPending] = useState(false)
   const [error, fail] = useState('')
   const [gone, replace] = useState(!recovery)
@@ -313,6 +313,7 @@ export function WayBack() {
     if (!live || busy || pending) return
     fail('')
     setPending(true)
+    if (method !== 'confirm') setVerify(false)
     try {
       if (method === 'copy') await navigator.clipboard.writeText(live.url)
       if (method === 'file') {
@@ -324,12 +325,12 @@ export function WayBack() {
           await stream.close()
         } else {
           download(live.url + '\n', 'padel-riot.txt')
-          setVerify(true)
+          setVerify('file')
           return
         }
       }
       if (method === 'copy') {
-        setVerify(true)
+        setVerify('copy')
         return
       }
       if (live.reminder && !(await send({ op: 'savedRecovery', stamp: live.reminder }))) {
@@ -442,7 +443,10 @@ export function WayBack() {
                         'There’s no password and no email here. If you lose every device, this private link brings your profile back.',
                       )}
                 </p>
-                <div aria-live="polite" className="entry-key">
+                <div className="entry-key" aria-live="polite">
+                  <span role="status" className="sheet-copied">
+                    {verify === 'copy' && <><Check aria-hidden />{tr('Copied')}</>}
+                  </span>
                   {saved ? (
                     <Row icon={Check} title={tr('Saved')} detail={tr('We’ll stop reminding you.')} />
                   ) : (

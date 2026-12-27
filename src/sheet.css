@@ -120,3 +120,17 @@ dialog.night-sheet h2[tabindex='-1']:focus {
     border-radius: var(--pr-radius-sheet);
   }
 }
+
+.night-sheet .sheet-copied:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.night-sheet .sheet-copied {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  max-width: 100%;
+  font-weight: 800;
+}
