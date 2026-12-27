@@ -8,6 +8,8 @@ import {
   requireOK,
   archiveSize,
   confirmed,
+  hasFour,
+  drawPreview,
   due,
   kickoff,
   localTime,
@@ -422,6 +424,24 @@ function awayTotals(g: Group, at: number, players: string[]) {
   }
   return totals
 }
+// Closing a web thread discards its signed records. Preserve the same
+// compact reference on focused fixtures so navigation cannot undo the seal.
+// This is a read projection only. A match write never persists the preview.
+async function previews(store: Store, g: Group, at: number) {
+  const pending = new Map<string, Game>()
+  for (const m of g.games) {
+    if (m.starts <= at || m.cancelled || m.score || !hasFour(m)) continue
+    if (m.records.length) m.drawPreview = drawPreview(m)
+    else pending.set(m.id, m)
+  }
+  const ids = [...pending.keys()]
+  for (let i = 0; i < ids.length; i += PAGE) {
+    for (const row of await store.lastDraws(g.id, ids.slice(i, i + PAGE))) {
+      const m = pending.get(row.game)!
+      m.drawPreview = row.body ? drawPreview(m, JSON.parse(row.body)) : null
+    }
+  }
+}
 // Native clients need the all-time table plus a short page of results.
 // Load compact match summaries in bounded SQL batches, without paying for
 // a full request/session cycle per web sync page. A single revision check
@@ -436,6 +456,7 @@ export async function loadForNative(store: Store, g: Group, u: URL, at: number):
   if (detail) {
     await Promise.all([attach(store, g, 'draws', detail), attach(store, g, 'chats', detail)])
   }
+  if (u.searchParams.get('lens') === '1') await previews(store, g, at)
   const away =
     u.searchParams.get('stats') === '1'
       ? awayTotals(
@@ -520,6 +541,7 @@ export async function loadView(
       if (row) g.games.push(unpack(row))
     }
   }
+  await previews(store, g, at)
   const profile = p.get('visits')
   let away: Board['away']
   if (!more && profile && g.players.some((p) => p.id === profile)) {

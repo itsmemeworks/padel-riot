@@ -188,7 +188,7 @@ export async function mobile(req: Request, rt: Runtime) {
     u.searchParams.set('audio', url.searchParams.get('audio')!)
     return handle(new Request(u, { headers, signal: req.signal }), rt)
   }
-  for (const param of ['group', 'focus', 'wait', 'rev', 'wake', 'stats'])
+  for (const param of ['group', 'focus', 'wait', 'rev', 'wake', 'stats', 'lens'])
     if (url.searchParams.has(param)) u.searchParams.set(param, url.searchParams.get(param)!)
   const page = Math.max(0, Math.min(999, parseInt(url.searchParams.get('page') ?? '0', 10) || 0))
   return handle(new Request(u, { headers, signal: req.signal }), {
