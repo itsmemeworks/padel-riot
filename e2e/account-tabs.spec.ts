@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { it } from './intercepted'
 import { fits } from './match-players'
+import { make } from '../test/host'
 test('profile, phrases and photo are one draft with local keyboard cropping', async ({ page }) => {
   await page.goto('/#demo/account/profile')
   const pageRoot = page.locator('.account-view'),
@@ -23,6 +24,8 @@ test('profile, phrases and photo are one draft with local keyboard cropping', as
   await last.fill('Gooooo')
   await pageRoot.getByRole('button', { name: 'Save your phrases', exact: true }).click()
   await expect(court).toHaveValue('Zazu')
+  await expect(pageRoot.getByRole('button', { name: 'Save your card' })).toBeVisible()
+  await expect(pageRoot.getByRole('button', { name: 'Keep theirs' })).toHaveCount(0)
   await pageRoot.locator('[data-account="photo"]').first().click()
   const pick = page.locator('.photo-choice input[type=file]')
   const img = await page.evaluate(() => {
@@ -49,6 +52,7 @@ test('profile, phrases and photo are one draft with local keyboard cropping', as
   await expect.poll(() => crop.evaluate((c: HTMLCanvasElement) => c.toDataURL())).not.toBe(before)
   await page.getByRole('button', { name: 'Use this photo' }).click()
   await expect(court).toHaveValue('Zazu')
+  await expect(pageRoot.getByRole('button', { name: 'Save mine' })).toHaveCount(0)
   await pageRoot.getByRole('button', { name: 'Save your card' }).click()
   // Wait for the signed-in identity to change. A transient toast can be
   // gone by the time a slow device releases the software keyboard.
@@ -62,6 +66,70 @@ test('profile, phrases and photo are one draft with local keyboard cropping', as
   await expect(pageRoot.locator('.card-rehearsal img[src^="data:"]').first()).toBeVisible()
   await fits(page)
 })
+it('saving a phrase keeps my name draft and still warns about another device changing it', async ({
+  page,
+}) => {
+  const h = make()
+  try {
+    h.advance(Date.now() - h.rt.now!())
+    const { admin, group } = await h.squad(4, true)
+    const second = h.client()
+    const token = (await admin.post({ op: 'issue', kind: 'link' })).token!.value
+    await second.post({ op: 'device', group, token })
+    const saved = async () => {
+      const { board } = await admin.get()
+      const p = board!.group.players.find((v) => v.id === board!.me)!
+      return [p.name, p.courtName, p.alias]
+    }
+    let race = false
+    await page.route('**/api/riot**', async (route) => {
+      const req = route.request()
+      const url = new URL(req.url())
+      if (url.searchParams.has('wait')) return route.fulfill({ json: { unchanged: true } })
+      const body = req.method() === 'POST' ? req.postDataJSON() : undefined
+      const reply = await second.hit(body, url.search)
+      if (race && body?.action?.phrases) {
+        race = false
+        await admin.act({ type: 'profile', name: 'Liv West', alias: body.action.alias })
+      }
+      await route.fulfill({ json: reply })
+    })
+    await page.goto('/#s/' + group + '/account/profile')
+    const court = page.locator('.card-editor input[name=courtName]')
+    const press = (name: string) => page.getByRole('button', { name, exact: true })
+    async function phrase(text: string) {
+      await press('Change them').click()
+      await page.locator('.player-sayings input').first().fill(text)
+      await press('Save your phrases').click()
+      await expect(page.locator('.card-rehearsal')).toContainText(text)
+    }
+    await court.fill('Topper')
+    await phrase('Nice')
+    await expect(court).toHaveValue('Topper')
+    await expect(press('Keep theirs')).toHaveCount(0)
+    await expect(press('Save your card')).toBeVisible()
+    expect(await saved()).toEqual(['Liv', 'Liv', 'Nice'])
+    await press('Save your card').click()
+    await expect.poll(saved).toEqual(['Liv', 'Topper', 'Nice'])
+    await expect(press('Leave it as it was')).toHaveCount(0)
+    await court.fill('Spins')
+    race = true
+    await phrase('Vamos')
+    await expect(court).toHaveValue('Spins')
+    await expect(press('Save mine')).toBeVisible()
+    await expect(press('Keep theirs')).toBeVisible()
+    expect(await saved()).toEqual(['Liv West', 'Topper', 'Vamos'])
+    await press('Keep theirs').click()
+    await expect(court).toHaveValue('Topper')
+    await expect(page.locator('.card-editor input[name=name]')).toHaveValue('Liv West')
+    await expect(press('Save mine')).toHaveCount(0)
+    expect(await saved()).toEqual(['Liv West', 'Topper', 'Vamos'])
+  } finally {
+    await page.unrouteAll({ behavior: 'wait' })
+    h.db.close()
+  }
+})
+
 test('a saved display choice can follow this device again and honours less movement', async ({
   page,
 }) => {
