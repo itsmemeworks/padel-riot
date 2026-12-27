@@ -117,7 +117,13 @@
   font-size: 0.875rem;
   color: var(--pr-c-lime);
 }
-.house-toggles .toggle {
+.app .house-toggles.night-panel {
+  --pr-panel: var(--pr-c-night);
+  --pr-on-panel: var(--pr-c-chalk);
+  --pr-on-panel-quiet: var(--pr-c-quiet);
+  --pr-line: var(--pr-c-raised);
+}
+.app .house-toggles .toggle {
   width: 100%;
   min-height: var(--control-height);
   padding: var(--pr-space-3) var(--pr-space-4);
