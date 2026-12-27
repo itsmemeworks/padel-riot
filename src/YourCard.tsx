@@ -10,6 +10,7 @@ import { Catchphrases } from './Catchphrases'
 import { useNames, Names } from './Names'
 import { player, type Player } from './display'
 import { SettingTitle, SettingsBlock, SettingsFoot } from './SettingList'
+import { firstCourt } from '../shared/court-name'
 import { personalPhrases } from '../shared/identity'
 import type { Action } from '../shared/schema'
 
@@ -27,31 +28,30 @@ export function YourCard({ page }: { page?: string }) {
   )
   const [posting, wait] = useState(false)
   const [message, report] = useState('')
-  const base = useRef({ name: p.name, court: p.courtName })
-  const expected = useRef<{ name: string; court?: string } | null>(null)
-  const [warning, warn] = useState(false)
   const selected = useRef<HTMLFormElement>(null)
   const phrases = personalPhrases(p)
-  const issue =
-    message || (warning ? tr('Your card changed on another device. Here’s the latest one.') : '')
-  // A photo or a set of phrases can be saved while a name is still a draft.
-  // Only a change to the actual names should replace the two name inputs.
-  if (base.current.name !== p.name || base.current.court !== p.courtName) {
-    if (!expected.current || expected.current.name !== p.name || expected.current.court !== p.courtName)
-      warn(true)
-    expected.current = null
-    base.current = { name: p.name, court: p.courtName }
+  // A name is its own draft. A profile refresh can update the photo or
+  // the rest of the card while this person decides which name to keep.
+  const current = {name:p.name, courtName:p.courtName, alias:p.alias}
+  const [base, rebase] = useState(current)
+  const dirty = names.name !== base.name || names.court !== (base.courtName ?? firstCourt(base.name))
+  const changed = base.name !== p.name || base.courtName !== p.courtName || base.alias !== p.alias
+  const settled = names.name.trim() === p.name && names.clean === (p.courtName ?? firstCourt(p.name))
+  const warning = changed && dirty && !settled
+  function keep() {
+    rebase(current)
     names.setName(p.name)
-    names.setCourt(p.courtName ?? '')
+    names.setCourt(p.courtName ?? firstCourt(p.name))
+    report('')
   }
+  if (changed && !warning) keep()
+  const issue = message
   const offline = status === 'offline'
   const held = posting || busy || offline
   async function save(change: Partial<Your>, returnToCard = false) {
     if (held) return
     wait(true)
     report('')
-    warn(false)
-    if (change.courtName) expected.current = { name: change.name!, court: change.courtName }
     try {
       await run({
         op: 'action',
@@ -60,7 +60,6 @@ export function YourCard({ page }: { page?: string }) {
       toast(tr('Profile saved'))
       if (returnToCard) back()
     } catch (err) {
-      expected.current = null
       if (names.reject(err)) {
         requestAnimationFrame(() =>
           selected.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus(),
@@ -86,7 +85,6 @@ export function YourCard({ page }: { page?: string }) {
       <>
         {notice}
         <Catchphrases
-          key={JSON.stringify([p.alias, p.phrases])}
           p={p}
           busy={held}
           save={(alias, before, values) => void save({ alias, phrases: { before, values } }, true)}
@@ -144,7 +142,6 @@ export function YourCard({ page }: { page?: string }) {
             value={names}
             onEdit={() => {
               report('')
-              warn(false)
             }}
           />
           <div className="phrase-summary">
@@ -167,21 +164,13 @@ export function YourCard({ page }: { page?: string }) {
             </small>
           </div>
           <SettingsFoot>
+            {warning && <p role="status" className="setting-alert">{tr('Another device saved changes. Your edits are still here. Which version do you want?')}</p>}
             <button type="submit" className="btn primary" disabled={held || !names.valid}>
-              {tr('Save your card')}
+              {warning ? tr('Save mine') : tr('Save your card')}
             </button>
-            {names.name.trim() !== p.name || names.clean !== p.courtName ? (
-              <button
-                type="button"
-                className="plain"
-                onClick={() => {
-                  names.setName(p.name)
-                  names.setCourt(p.courtName ?? '')
-                  report('')
-                  warn(false)
-                }}
-              >
-                {tr('Leave it as it was')}
+            {warning || dirty ? (
+              <button type="button" className={warning ? 'btn soft' : 'plain'} onClick={keep} disabled={posting}>
+                {warning ? tr('Keep theirs') : tr('Leave it as it was')}
               </button>
             ) : null}
           </SettingsFoot>

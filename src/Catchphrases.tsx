@@ -14,8 +14,18 @@ export function Catchphrases({
   save: (alias: string, before: string[], values: string[]) => void
   busy: boolean
 }) {
-  const [before] = useState(() => [p.alias ?? '', ...(p.phrases ?? [])])
+  const latest = [p.alias ?? '', ...(p.phrases ?? [])]
+  const [before, remember] = useState(latest)
   const [draft, set] = useState(before)
+  const current = JSON.stringify(latest)
+  const original = JSON.stringify(before)
+  const changed = original !== current
+  const warning = changed && JSON.stringify(draft) !== original && JSON.stringify(draft) !== current
+  function keep() {
+    remember(latest)
+    set(latest)
+  }
+  if(changed && !warning) keep()
   const wrap = useRef<HTMLDivElement>(null)
   const lines = draft.map(tidyPhrase)
   const [alias, ...rest] = lines
@@ -32,7 +42,7 @@ export function Catchphrases({
       className="setting-series"
       onSubmit={(event) => {
         event.preventDefault()
-        if (valid && !busy) save(alias, before, rest.filter(Boolean))
+        if (valid && !busy) save(alias, warning ? latest : before, rest.filter(Boolean))
       }}
     >
       <SettingTitle label={tr('Things you say')}>
@@ -133,9 +143,11 @@ export function Catchphrases({
         )}
       </div>
       <SettingsFoot>
+        {warning && <p role="status" className="setting-alert">{tr('Another device saved changes. Your edits are still here. Which version do you want?')}</p>}
         <button type="submit" className="btn primary" disabled={!valid || busy}>
-          {tr('Save your phrases')}
+          {warning ? tr('Save mine') : tr('Save your phrases')}
         </button>
+        {warning && <button type="button" className="btn soft" disabled={busy} onClick={keep}>{tr('Keep theirs')}</button>}
       </SettingsFoot>
     </form>
   )
