@@ -14,6 +14,7 @@ import {
   name,
   active,
   city,
+  sameZone,
 } from './display'
 import { dayTitle } from './TimePaint'
 import { tr, languageQuery } from './language'
@@ -404,8 +405,8 @@ export function Question({ p }: { p: Poll }) {
             {top}
           </h1>
           <p>
-            {tr('{0} to {1}, probably {2}. No court yet.', label, end?.time ?? p.time, p.venue)} ·{' '}
-            {city(p.timeZone)}
+            {tr('{0} to {1}, probably {2}. No court yet.', label, end?.time ?? p.time, p.venue)}
+            {!sameZone(p.timeZone)&&' · '+city(p.timeZone)}
           </p>
           <YourTime b={p} />
           <NightCourt

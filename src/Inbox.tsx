@@ -65,10 +65,10 @@ function SquadInfo({ n }: { n: Notice }) {
         ? UserRoundPlus
         : n.title === 'Admin handover' || n.title === 'A new device joined'
           ? ShieldCheck
-          : n.title === 'Season closed' || n.copy?.title?.key === '{0} is on!'
+          : n.cup || n.title === 'Season closed' || n.copy?.title?.key === '{0} is on!'
             ? Trophy
             : Bell
-  const link = n.windowId
+  const link = n.cup ? 'cups/'+n.cup+'/champions' : n.windowId
     ? 'find/' + n.windowId
     : n.title === 'Availability check'
       ? 'matches'

@@ -112,7 +112,7 @@ export function useMatchReply(m: Game) {
         toast(reserve?.detail ?? (updated?.slots.includes(me) ? tr('You’re in!') : tr('Available')))
       if (typeof ans === 'boolean' && !m.slots.length && !m.paired && !m.session && m.starts > now)
         offerUndo({ type: 'reply', game: m.id, me, squad: g.id, current: yes, prior: ans })
-      if (!late) responded(yes, m.day)
+      if (!late) responded(yes, m.id)
     }
   }
 

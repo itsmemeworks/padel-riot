@@ -1,4 +1,4 @@
-import { lazy, useEffect } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import { useLanguage } from './language'
 import { Invitation } from './Joining'
 import { cloud, standalone } from './edition'
@@ -12,6 +12,13 @@ const LobbyPage = lazy(() => import('./Lobby'))
 export default function App({ route }: { route: string }) {
   const [kind] = route.split('/')
   const lang = useLanguage()
+  // The invitation owns the two name fields. Keep that instance alive for
+  // the recovery detour only, without writing either name into history.
+  const [fromInvite, remember] = useState('')
+  useEffect(()=>{
+    if(kind==='join')remember(route)
+    else if(route!=='returning')remember('')
+  },[kind,route])
   useEffect(() => {
     if (standalone || !('serviceWorker' in navigator)) return
     let active = true
@@ -52,7 +59,8 @@ export default function App({ route }: { route: string }) {
     return () => navigator.serviceWorker.removeEventListener('message', receive)
   }, [])
   if (kind === 'about') return <FairPlay />
-  if (kind === 'join') return <Invitation key={route} route={route} />
+  const invite = kind==='join' ? route : route==='returning' ? fromInvite : ''
+  if (invite) return <Invitation key={invite} route={invite} recovering={route==='returning'} />
   if (!cloud && kind === 'install') return <InstallGuide practice={route === 'install/practice'} />
   if (kind === 'demo') return <Demo path={route.slice(5)} />
   return <LobbyPage key={kind} route={route} />

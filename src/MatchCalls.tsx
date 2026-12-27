@@ -8,8 +8,6 @@ import {
   hasFour,
   confirmed,
   startLabel,
-  deviceZone,
-  possibleStarts,
   counts,
   type Game,
 } from './display'
@@ -61,7 +59,7 @@ function forSide(n: number, against: boolean) {
 export function MatchCalls({ m }: { m: Game }) {
   const { g, me, go, now, move, busy, games, status } = useClub()
   const wide = useWidth(768)
-  const closing = deviceZone() === m.timeZone && possibleStarts(m).length === 1 ? m.time : startLabel(m)
+  const closing = startLabel(m)
   const shut = now >= m.starts
   const ids = m.picked ?? Object.keys(m.predictions)
   const open = !shut && !m.score && !m.cancelled && !!m.paired && hasFour(m) && !m.imported

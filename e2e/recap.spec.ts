@@ -125,3 +125,75 @@ test('in reduced motion a full frame stays up for reading and a keyboard can ste
   await page.keyboard.press('Escape')
   await expect(page.locator('.play-year')).toBeFocused()
 })
+
+test('the finished Wrapped picture holds under a circular colour change', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/#demo/wrapped')
+  await page.locator('.play-year').click()
+  const dlg=story(page)
+  await expect(key(page,'Pause')).toBeVisible()
+  const playback=await dlg.evaluate(async node=>{
+    const scene=()=>node.querySelector<HTMLElement>(':scope > .wrap-scene')!
+    const frame=()=>scene().querySelector<HTMLElement>('[data-frame]')!
+    const original=frame().dataset.frame
+    const start=performance.now()
+    const tick=()=>new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
+    const samples:Array<{at:number, balls:number}>=[]
+    const masks=new Set<string>(), colours=new Set<string>()
+    let before=0, after=0, duration=0
+    function filled(root: Element) {
+      const canvas=root.querySelector('canvas')!
+      if(!canvas)return 0
+      const stamp=document.createElement('canvas')
+      stamp.width=84
+      stamp.height=60
+      const ctx=stamp.getContext('2d')!
+      ctx.drawImage(canvas,0,0,84,60)
+      const area=ctx.getImageData(0,0,84,60).data
+      let count=0
+      for(let i=3;i<area.length;i+=4)if(area[i]>120)count++
+      return count
+    }
+    while(frame().dataset.frame===original && performance.now()-start<6500){
+      const elapsed=performance.now()-start
+      if(elapsed>=1400&&elapsed-(samples.at(-1)?.at??0)>=80){
+        samples.push({at:Math.round(elapsed),balls:filled(scene())})
+      }
+      await tick()
+    }
+    const changed=performance.now()
+    while(performance.now()-changed<1000){
+      const css=getComputedStyle(scene())
+      colours.add(getComputedStyle(node).backgroundColor)
+      if(css.clipPath.startsWith('circle(')){
+        masks.add(css.clipPath)
+        const layer=node.querySelector('[aria-hidden=true].wrap-previous')
+        if(layer){
+          const value=filled(layer)
+          before ||= value
+          after=value
+        }
+        const animation=scene().getAnimations().find(a=>'animationName' in a && a.animationName==='wrap-splash')
+        duration=Number(animation?.effect?.getTiming().duration)
+      }
+      await tick()
+    }
+    return {samples,original,changed:frame().dataset.frame,transitionColours:[...colours], masks:masks.size,before,after,duration}
+  })
+  console.log('Wrapped transition',JSON.stringify(playback))
+  expect(playback.changed).not.toBe(playback.original)
+  const areas=playback.samples.map(sample=>sample.balls)
+  expect.soft(Math.min(...areas)).toBeGreaterThan(100)
+  expect.soft(Math.max(...areas)-Math.min(...areas)).toBeLessThanOrEqual(2)
+  expect.soft(playback.transitionColours).toHaveLength(1)
+  expect.soft(playback.masks).toBeGreaterThan(2)
+  expect.soft(playback.duration).toBe(650)
+  expect.soft(playback.before).toBe(areas[0])
+  expect.soft(playback.after).toBe(playback.before)
+  await expect(dlg.locator('.wrap-previous canvas')).toHaveCount(0)
+  await key(page,'Pause').click()
+  await page.keyboard.press('ArrowRight')
+  await expect(key(page,'Play')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dlg).toHaveCount(0)
+})

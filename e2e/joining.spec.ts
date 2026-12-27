@@ -43,14 +43,14 @@ async function send(ctx: BrowserContext, body: object) {
   expect(r.ok(), json.error).toBe(true)
   return json
 }
-async function invite(ctx: BrowserContext) {
+async function invite(ctx: BrowserContext, capacity=6) {
   const group = (
     await send(ctx, {
       op: 'create',
       data: {
         name: 'Tuesday Smashers',
         admin: 'Jules',
-        settings: { capacity: 6, chat: true, history: false, photos: true, venue: 'Secret court' },
+        settings: { capacity, chat: true, history: false, photos: true, venue: 'Secret court' },
       },
     })
   ).board!.group.id
@@ -505,4 +505,75 @@ test('a closed request loses its ticket and never says a player was removed', as
   } finally {
     await organiser.close()
   }
+})
+
+test('a full invitation explains the limit before typing and shares only a request',async({page,browser})=>{
+ const host=await browser.newContext()
+ try {
+  const {group,token,link}=await invite(host,4)
+  for(const name of ['Liv','Rae','Max']){
+    const friend=await browser.newContext()
+    try{
+      await send(friend,{op:'join',group,token,name,courtName:name})
+      const board=await (await host.request.get(origin+'/api/riot?group='+group)).json() as Reply
+      await send(host,{op:'decide',group,id:board.board!.pending[0].id,accept:true})
+    }finally{await friend.close()}
+  }
+  await sandboxClipboard(page)
+  await page.addInitScript(()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true}))
+  await page.goto(link)
+  await expect(page.locator('.door-story')).toBeVisible()
+  await picture(page,'full-invite')
+  const form=page.locator('input[autocomplete=name]')
+  if(test.info().config.metadata.edition==='cloud'){
+    // There is no hosted squad capacity. Four people must not block another.
+    await expect(form).toBeVisible()
+    return
+  }
+  await expect(page.getByRole('heading',{name:'No room at the court.'})).toBeVisible()
+  await expect(form).toHaveCount(0)
+  await expect(page.getByRole('button',{name:'Ask to join'})).toHaveCount(0)
+  await page.getByRole('button',{name:'Tell the organiser'}).click()
+  expect(await clipboard(page)).toBe('I tried to join Tuesday Smashers, but the squad is full. Could you make room for me?')
+  await page.reload()
+  await page.getByRole('link',{name:/Played here before/}).click()
+  await expect(page.getByRole('heading',{name:'Then don’t join twice.'})).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('heading',{name:'No room at the court.'})).toBeVisible()
+ }finally{await host.close()}
+})
+
+test('that’s me leads to recovery and Back restores the invitation names',async({page,browser})=>{
+ const host=await browser.newContext()
+ try{
+  const {link,token}=await invite(host)
+  await page.goto(link)
+  const name=page.locator('input[autocomplete=name]')
+  const court=page.getByRole('textbox',{name:'Court name'})
+  await name.fill('Jules')
+  await court.fill('July')
+  await page.getByRole('button',{name:'Ask to join'}).click()
+  const mine=page.getByRole('button',{name:'That’s me',exact:true})
+  await expect(mine).toBeVisible()
+  await picture(page,'duplicate')
+  await mine.focus()
+  await page.keyboard.press('Enter')
+  const recovery=page.getByRole('heading',{name:'Then don’t join twice.'})
+  await expect(page.locator('main, .door-flow').first()).toBeVisible()
+  await picture(page,'returning')
+  await expect(recovery).toBeVisible()
+  await expect(page.locator('.checked-before .checked-choices > *')).toHaveCount(3)
+  expect(new URL(page.url()).hash==='#returning').toBeTruthy()
+  expect(await page.evaluate(secret=>JSON.stringify([history.state,localStorage,sessionStorage]).includes(secret),token)).toBe(false)
+  await page.goBack()
+  await expect(name).toHaveValue('Jules')
+  await expect(court).toHaveValue('July')
+  expect(new URL(page.url()).hash===link.slice(1)).toBeTruthy()
+  await page.goForward()
+  await expect(recovery).toBeVisible()
+  await page.getByRole('button',{name:'Back',exact:true}).click()
+  await expect(name).toHaveValue('Jules')
+  await expect(court).toHaveValue('July')
+  await picture(page,'back')
+ }finally{await host.close()}
 })

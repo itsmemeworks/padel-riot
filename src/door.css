@@ -53,6 +53,21 @@
 .door-back {
   flex: 1 1 7rem;
 }
+button.door-back {
+  background:none;
+  border:0;
+  padding:0;
+  color:inherit;
+}
+.door-return span {
+  flex:1;
+  display:grid;
+  text-align:start;
+  gap:var(--pr-space-1);
+}
+.door-return small {
+  font-weight:500;
+}
 .door-tools {
   margin-left: auto;
   flex: none;

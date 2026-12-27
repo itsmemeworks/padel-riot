@@ -51,6 +51,12 @@
   font-size: min(2.65rem, 56px);
   text-wrap: pretty;
 }
+.score-recap .set-total {
+  white-space: nowrap;
+}
+.choice-teams {
+  font-weight: 700;
+}
 .book-end .score-welcome {
   gap: 8px;
 }
@@ -280,6 +286,9 @@
   display: grid;
   gap: 3px;
   font-weight: 800;
+}
+.app .book-end :is(.at-issue, .shared-set) > small {
+  color: inherit;
 }
 .at-issue b {
   font: 400 min(3.75rem, 16cqi)/1 var(--title);

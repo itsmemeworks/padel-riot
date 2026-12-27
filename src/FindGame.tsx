@@ -18,6 +18,7 @@ import {
   name,
   player,
   city,
+  sameZone,
   pretty,
   shift,
   zone,
@@ -75,8 +76,10 @@ function Connection({ p }: { p: AvailabilityPoll }) {
     <span className="find-host">
       <PlayerLink id={p.by} size={25} />
       <span aria-hidden="true">·</span>
-      <span>{city(p.timeZone)}</span>
-      <span aria-hidden="true">·</span>
+      {!sameZone(p.timeZone)&&<>
+        <span>{city(p.timeZone)}</span>
+        <span aria-hidden="true">·</span>
+      </>}
       {tr('{0} of {1} replied', Object.keys(p.votes).length, active(g).length)}
     </span>
   )
@@ -480,7 +483,7 @@ export function PollPage({ p }: { p: AvailabilityPoll }) {
   const title = rangeTitle(p.from, p.to)
   const text = [
     '🎾 ' + g.name + ' · ' + tr('Who’s free?'),
-    title + ' · ' + city(p.timeZone),
+    sameZone(p.timeZone)?title:title + ' · ' + city(p.timeZone),
     tr('No court booked yet'),
     ...(demo ? [] : [location.origin + '/' + languageQuery() + '#' + base + '/find/' + p.id]),
   ].join('\n')

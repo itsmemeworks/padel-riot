@@ -32,6 +32,7 @@ export type Reversal =
   | { type: 'handover'; player: string }
 export interface AppState extends ClubProps {
   shelf: ReturnType<typeof import('./Inbox').useOpened>
+  champion?: NonNullable<ReturnType<typeof import('../shared/finish').homeChampion>> & {dismiss:()=>void}
   decide: Decide
   offerUndo: (step: Reversal) => void
   invite?: import('../shared/protocol').KeyResult
@@ -43,7 +44,7 @@ export interface AppState extends ClubProps {
   now: number
   games: Game[]
   base: string
-  go: (path?: string) => void
+  go: (path?: string, options?: { fresh?: boolean }) => void
   back: () => void
   busy: boolean
   move: (action: Action, success?: string) => Promise<Reply | undefined>

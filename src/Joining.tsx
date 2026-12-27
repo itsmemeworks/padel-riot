@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { lazy, useEffect, useRef, useState, type FormEvent } from 'react'
 import { JoinForm } from './Door'
 import { useNames } from './Names'
 import { invitationProof, parseSecret, type InvitePreview } from '../shared/protocol'
@@ -12,6 +12,8 @@ import { stepView } from './Plan'
 import { ThemeSwitch, useTheme } from './Theme'
 import { Brand, Share } from './ui'
 import './joining.css'
+
+const AlreadyPlayed = lazy(async()=>({default:(await import('./CheckedCourts')).AlreadyPlayed}))
 
 function JoinError({ message }: { message: string }) {
   const ref = useRef<HTMLParagraphElement>(null)
@@ -27,7 +29,7 @@ function JoinError({ message }: { message: string }) {
   )
 }
 
-export function Invitation({ route }: { route: string }) {
+export function Invitation({ route, recovering }: { route: string; recovering:boolean }) {
   useLanguage()
   const dark = useTheme()
   const [preview, show] = useState<InvitePreview>()
@@ -41,6 +43,7 @@ export function Invitation({ route }: { route: string }) {
   const invalid = 'This invitation has expired or been revoked. Ask for a new link.'
   const controller = useRef<AbortController | null>(null)
   useEffect(() => {
+    if (recovering) return
     stepView('join')
     window.scrollTo(0, 0)
     const ctl = new AbortController()
@@ -73,10 +76,10 @@ export function Invitation({ route }: { route: string }) {
         )
     })
     return () => ctl.abort()
-  }, [group, token, tries])
+  }, [group, token, tries, recovering])
   async function send(e: FormEvent) {
     e.preventDefault()
-    if (!group || !token || busy || !preview || !names.valid) return
+    if (!group || !token || busy || !preview || preview.full || !names.valid) return
     const signal = controller.current?.signal
     sending(true)
     report('')
@@ -93,6 +96,11 @@ export function Invitation({ route }: { route: string }) {
       if (signal?.aborted) return
       if (names.reject(e)) return
       const message = (e as Error).message
+      // The last place may have gone while someone was typing.
+      if(message==='This squad is full.'){
+        show({...preview,full:true})
+        return
+      }
       if (
         message === 'Already signed into this squad. Switch devices from your profile.' ||
         message === 'You already have a request awaiting approval.'
@@ -108,6 +116,7 @@ export function Invitation({ route }: { route: string }) {
       sending(false)
     }
   }
+  if (recovering) return <AlreadyPlayed back={()=>history.back()} />
   if (preview)
     return (
       <JoinForm
