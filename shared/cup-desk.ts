@@ -1,6 +1,6 @@
 import { confirmed, type Cup, type ID, type Game, type Group } from './model.js'
 import { cupQuota, cupLength, cupGames } from './rotation.js'
-import { cupPlace, cupRows, outcome, type Result, type Stats } from './stats.js'
+import { cupPlace, cupRows, cupTableOrder, outcome, type Result, type Stats } from './stats.js'
 import { type CupProjection, type CupStory, cupStory, sampleScores, projection } from './cup-race.js'
 
 // A pending score hasn't given anyone points yet. Keep this decision aid
@@ -76,7 +76,7 @@ export function replayTable(base: SeasonDesk, preview: CupProjection, index: num
     return { id, points: r.points, left: base.quota - r.total, setDiff: r.setDiff, gameDiff: r.gameDiff }
   })
   const after = projection(before, preview.teams, score)
-  const rows = after.map((result, i) => {
+  const rows = after.map((result) => {
     const old = byID.get(result.id)!
     const r = { ...old, ...result }
     if (preview.teams.includes(r.id)) {
@@ -88,8 +88,9 @@ export function replayTable(base: SeasonDesk, preview: CupProjection, index: num
       else r.losses++
     }
     r.max = r.points + result.left * 3
-    r.place = r.total ? cupPlace(after, i) : null
     return r
   })
+  rows.sort(cupTableOrder)
+  for (const [i, r] of rows.entries()) r.place = r.total ? cupPlace(rows, i) : null
   return { ...base, played: base.played + 1, rows, out: [...new Set([...base.out, ...scene.knocked])] }
 }
