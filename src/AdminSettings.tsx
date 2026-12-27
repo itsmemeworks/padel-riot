@@ -8,32 +8,46 @@ import { ruleTotals } from '../shared/run-club'
 import { cloud } from './edition'
 import { SettingLine, SettingsBlock, SettingsFoot, SettingTitle } from './SettingList'
 import { TownPicker, townName, townNote } from './CourtTowns'
-import { useSaveSettings } from './useSaveSettings'
+import { Problem } from './api'
+import type { Preferences } from './display'
 import { useDraftExit } from './useDraftExit'
 import { Toggle } from './ui'
 import { Retention } from './Hosting'
 
+function basics(name: string, { venue, timeZone, capacity }: Preferences) {
+  return JSON.stringify([name, venue, timeZone, capacity])
+}
+
 export function ClubBasics({ clock }: { clock: boolean }) {
-  const { board, g, busy, demo, decide, go, back, status, now } = useClub()
-  const save = useSaveSettings()
-  const [name, title] = useState(g.name)
-  const [draft, update] = useState(g.settings)
-  const values = JSON.stringify([name, draft])
-  const [saved, remember] = useState(values)
-  useDraftExit(saved !== values, {
+  const { board, g, busy, demo, decide, send, back, status, now } = useClub()
+  const [form, edit] = useState<{ base: string; name: string; draft: Preferences }>()
+  const loaded = basics(g.name, g.settings)
+  const name = form?.name ?? g.name
+  const draft = form?.draft ?? g.settings
+  const dirty = basics(name,draft) !== loaded
+  const changed = dirty && form?.base !== loaded
+  const [waiting, waitFor] = useState<number>()
+  function change(name: string, draft: Preferences) {
+    edit(basics(name, draft) === loaded ? undefined : { base: dirty && form ? form.base : loaded, name, draft })
+  }
+  const title = (next: string) => change(next, draft)
+  const update = (next: Preferences) => change(name, next)
+  useDraftExit(dirty, {
     title: tr('Your changes to the squad settings will be lost.'),
     leave: tr('Leave without saving?'),
     stay: tr('Keep editing'),
     retains: (path) => ['admin/setup', 'admin/zone', 'organiser/setup', 'organiser/zone'].includes(path),
   })
-  const [blocked, stale] = useState(false)
   const [checking, review] = useState(false)
   const count = active(g).length,
     minimum = Math.max(4, count)
   const limited = !cloud || demo
   const current = draft.timeZone ?? zone
+  // Saving this form must never switch off photos, chat or history
+  // changed elsewhere, even when the organiser explicitly keeps this draft.
   const valid = settings.safeParse({
-    ...draft,
+    ...g.settings,
+    timeZone: draft.timeZone,
     capacity: limited ? draft.capacity : 0,
     venue: draft.venue.trim(),
   })
@@ -68,12 +82,20 @@ export function ClubBasics({ clock }: { clock: boolean }) {
       className="setting-series admin-basic"
       onSubmit={async (e) => {
         e.preventDefault()
-        if (!ready || busy || checking || status === 'offline') return
+        if (!ready || busy || checking || status === 'offline' || waiting === board.revision) return
         review(true)
         try {
-          const ok = await save(name.trim(), valid.data, tr('Saved for everyone'))
-          if (ok) remember(values)
-          stale(!ok)
+          const ok = await send(
+            { op:'action', revision:board.revision, action:{type:'prefs', name:name.trim(), settings:valid.data} },
+            tr('Saved for everyone'),
+            undefined,
+            (error) => {
+              if (!(error instanceof Problem) || error.code !== 'conflict') return false
+              waitFor(board.revision)
+              return true
+            },
+          )
+          if (ok) edit(current => current === form ? undefined : current)
         } finally {
           review(false)
         }
@@ -160,18 +182,13 @@ export function ClubBasics({ clock }: { clock: boolean }) {
         />
       )}
       {status === 'offline' && <p role="status">{tr('Reconnecting. Recent changes may be missing.')}</p>}
-      {blocked && (
-        <div className="setting-series">
-          <p role="alert">{tr('Check the latest settings before trying again.')}</p>
-          <button type="button" className="btn soft" onClick={() => go('admin')}>
-            {tr('Run the squad')}
-          </button>
-        </div>
-      )}
       <SettingsFoot>
-        <button className="btn primary" disabled={!ready || busy || checking || status === 'offline'}>
-          {tr('Save for everyone')}
+        {changed && <p className="setting-alert" role="status">{tr('Another device saved changes. Your edits are still here. Which version do you want?')}</p>}
+        {waiting === board.revision && <p role="status">{tr('Reconnecting. Recent changes may be missing.')}</p>}
+        <button className="btn primary" aria-busy={checking} disabled={!ready || busy || checking || status === 'offline' || waiting === board.revision}>
+          {checking ? tr('Saving…') : changed ? tr('Save mine') : tr('Save for everyone')}
         </button>
+        {changed && <button type="button" className="btn soft" disabled={checking} onClick={()=>edit(undefined)}>{tr('Keep theirs')}</button>}
       </SettingsFoot>
     </form>
   )
