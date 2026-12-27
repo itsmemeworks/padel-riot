@@ -117,8 +117,8 @@
   place-items: center;
   gap: var(--pr-space-3);
 }
-.waiting-coin > .avatar {
-  box-shadow: 0 0 0 var(--pr-space-1) var(--pr-ink);
+.app.door.gate-coin {
+  --pr-sky: var(--landing);
 }
 .waiting-coin q {
   word-break: break-word;
@@ -199,8 +199,7 @@
   width: 100%;
 }
 .waiting-coin > .avatar {
-  border: 4px solid var(--pr-c-night);
-  background: var(--pr-sky) !important;
+  border: var(--pr-space-2) solid var(--pr-c-night);
 }
 .gate-hero .gate-card {
   gap: var(--pr-space-2);
@@ -216,6 +215,6 @@
     height: auto !important;
     aspect-ratio: 1;
     width: min(72%, 21rem) !important;
-    font: 400 7rem/1 var(--title);
+    font: 400 7rem/1 var(--title) !important;
   }
 }
