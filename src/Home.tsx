@@ -67,6 +67,7 @@ export function statusOf(g: Group, m: Game, me: ID, now: number) {
 export function useMatchReply(m: Game) {
   const { decide, me, move, now, busy, g, status, offerUndo, toast } = useClub()
   const responded = useFirstReply()
+  const [sending, setSending] = useState<boolean>()
   const other = m.session && g.games.find((x) => x.id === m.session?.other)
   const ans = m.answers[me]
   const giveUp = departure(m, me, now, other)
@@ -103,10 +104,11 @@ export function useMatchReply(m: Game) {
         return
     }
     const late = yes && !!m.slots.length
+    setSending(yes)
     const reply = await move(
       { type: 'answer', game: m.id, yes },
       late ? undefined : yes ? tr('You’re in!') : tr('Marked unavailable'),
-    )
+    ).finally(() => setSending(undefined))
     if (reply) {
       const updated = reply.board?.group.games.find((game) => game.id === m.id)
       const reserve = updated && reserveLabel(updated, me)
@@ -118,7 +120,7 @@ export function useMatchReply(m: Game) {
     }
   }
 
-  return { giveUp, vote, ans, now, busy, status, reserve: reserveLabel(m, me) }
+  return { giveUp, vote, ans, now, busy, status, sending, reserve: reserveLabel(m, me) }
 }
 export function RSVP({
   m,
@@ -131,18 +133,19 @@ export function RSVP({
   ticket?: boolean
   arrival?: string
 }) {
-  const { vote, ans, now, busy, status, reserve } = useMatchReply(m)
+  const { vote, ans, now, busy, status, reserve, sending } = useMatchReply(m)
   if (m.score || (m.starts <= now && (m.paired || m.starts + m.minutes * 60000 <= now))) return null
   return (
     <div className={ticket || arrival ? 'rsvp' : 'rsvp rsvp-panel'}>
       <button
         className={ticket ? 'btn' : ans === undefined ? 'btn primary' : 'btn ghost'}
         aria-pressed={ans === true}
+        aria-busy={sending === true}
         disabled={busy || status === 'offline'}
         onClick={() => vote(true)}
       >
-        {!arrival && !reserve && (!compact || ans === true) && <Check />}
-        {ans
+        {sending !== true && !arrival && !reserve && (!compact || ans === true) && <Check />}
+        {sending === true ? <span role="status">{tr('Sending')}</span> : ans
           ? (reserve?.label ?? tr('You’re in'))
           : arrival
             ? tr('I’m in for {0}', arrival)
@@ -153,11 +156,12 @@ export function RSVP({
       <button
         className={ticket ? 'btn' : 'btn ghost'}
         aria-pressed={ans === false}
+        aria-busy={sending === false}
         disabled={busy || status === 'offline'}
         onClick={() => vote(false)}
       >
-        {!arrival && (!compact || ans === false) && <X />}
-        {arrival
+        {sending !== false && !arrival && (!compact || ans === false) && <X />}
+        {sending === false ? <span role="status">{tr('Sending')}</span> : arrival
           ? tr('Can’t make it')
           : ticket
             ? tr('I can’t')

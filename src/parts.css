@@ -345,6 +345,12 @@
 .app .rsvp-panel .btn:last-child[aria-pressed='true'] {
   background: var(--pr-lose);
 }
+.app .rsvp .btn[aria-busy='true']:disabled {
+  opacity: 1;
+  cursor: progress;
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
 .app .rsvp-panel .btn[aria-pressed='false'] svg {
   display: none;
 }
