@@ -1,6 +1,6 @@
 import { storyIndex } from '../shared/highlights.js'
 import { active, confirmed, localTime, name, type Board } from '../shared/model.js'
-import { attendance } from '../shared/season.js'
+import { rosterAttendance } from '../shared/season.js'
 import { predictPoints, seasonTargets, periodGames, type Period } from '../shared/stats.js'
 import type { Badge } from '../shared/badges.js'
 
@@ -64,15 +64,16 @@ export function season({ group: g, now, me, away }: Board, goals: Badge[]) {
   )
   const ranges: Period[] = ['all', 'year', '90', '30', ...(years as Period[])]
   const official = g.games.filter((m) => confirmed(m, now))
+  const players = roster.map((p) => p.id)
   const visits = Object.fromEntries(
     ranges.map((range) => {
       const games = periodGames(official, range, now, today)
       return [
         range,
-        roster.map((p) => {
-          const v = attendance(games, p.id)
-          return { ...v, away: away?.[p.id]?.[range] ?? v.away }
-        }),
+        rosterAttendance(games, players).map((v, i) => ({
+          ...v,
+          away: away?.[players[i]]?.[range] ?? v.away,
+        })),
       ]
     }),
   )

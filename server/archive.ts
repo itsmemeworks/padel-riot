@@ -17,7 +17,7 @@ import {
   playtomicKey,
 } from '../shared/model.js'
 import { periodGames, type Period } from '../shared/stats.js'
-import { attendance } from '../shared/season.js'
+import { rosterAttendance } from '../shared/season.js'
 import { editedBooking } from '../shared/play.js'
 import type { Turn } from '../shared/rotation.js'
 import type { Action } from '../shared/schema.js'
@@ -420,7 +420,8 @@ function awayTotals(g: Group, at: number, players: string[]) {
   const ranges: Period[] = ['all', 'year', '30', '90', ...(Array.from(years) as Period[])]
   for (const range of ranges) {
     const games = periodGames(official, range, at, today)
-    for (const id of players) totals[id][range] = attendance(games, id).away
+    const visits = rosterAttendance(games, players)
+    for (const [i, id] of players.entries()) totals[id][range] = visits[i].away
   }
   return totals
 }

@@ -3,6 +3,7 @@ import { runBook } from '../shared/runs.js'
 import {
   connections,
   attendance,
+  rosterAttendance,
   series,
   cumulative,
   ledger,
@@ -373,6 +374,61 @@ test('player breakdown separates replies, rotation, missing data and multi-court
   assert.deepEqual(data.visits['30'][who], { turns: 1, away: 1, last: b.day })
   assert.ok(data.results.every((m) => !('answers' in m)))
 })
+test('the full attendance table preserves per-player replies, shared courts and partial periods', () => {
+  const roster = Array.from({ length: 16 }, (_, n) => 'p' + n)
+  const batch = Array.from({ length: 160 }, (_, i) => {
+    const m = game(
+      1 + (i % 19),
+      [
+        [6, 2],
+        [6, 3],
+      ],
+      false,
+      roster.slice(i % 13, (i % 13) + 4),
+    )
+    m.id = 'visit-' + i
+    m.answers = Object.fromEntries(roster.map((id, j) => [id, (i + j) % 3 !== 0]))
+    m.rested = roster.filter((_, j) => (j + i) % 5 === 0)
+    m.session = undefined
+    if (i % 13 === 1) m.cancelled = true
+    if (i % 11 === 2) m.score = undefined
+    if (i % 7 === 4) m.answers = {}
+    return m
+  })
+  for (let i = 0; i < batch.length - 1; i += 8) {
+    const first = batch[i],
+      next = batch[i + 1]
+    first.session = { lead: true, label: 'Court 1', other: next.id }
+    next.session = { lead: false, label: 'Court 2', other: first.id }
+    first.answers.p15 = false
+    next.rested.push('p15')
+  }
+  const original = structuredClone(batch)
+  for (const games of [
+    [],
+    batch,
+    batch.slice(1, 97),
+    batch.slice(3),
+    batch.slice().reverse(),
+    [...batch, ...batch],
+  ]) {
+    for (const players of [
+      [],
+      ['p7'],
+      roster.slice(2, 6),
+      roster,
+      [...roster].reverse(),
+      ['former', ...roster],
+    ]) {
+      assert.deepEqual(
+        rosterAttendance(games, players),
+        players.map((id) => attendance(games, id)),
+      )
+    }
+  }
+  assert.deepEqual(batch, original)
+})
+
 test('one-off wins never outrank established partners, score conversions reflect the side played', () => {
   const roster = makeDemo(now, 5).group.players
   const games = [
