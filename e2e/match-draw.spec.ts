@@ -219,7 +219,7 @@ it('An unopened draw stays off Home, chat, Cup and linked match pages until this
       page.evaluate(() => JSON.parse(localStorage.getItem('riot:offline') || '{}').games?.[0]?.players)
     await expect.poll(offlinePlayers).toEqual([])
     const label =
-      '.room-title .avatar, .court-spot:not(.vacant), .ticket-foot .avatar, .season-ticket .avatar, .season-ticket .person-link, .season-fixture .avatar, .mail-ticket .avatar, .mail-night .avatar, .match-details [data-form-player]'
+      '.room-title .avatar, .court-spot:not(.vacant), .ticket-foot .avatar, .season-ticket .avatar, .season-ticket .person-link, .season-fixture .avatar, .mail-ticket .avatar, .mail-night .avatar, .match-details .match-roll [data-form-player]'
     for (const [path, selector, title] of [
       [match, '.match-primary', 'locked-match'],
       ['chat/' + game, '.room-thread:visible', 'locked-chat'],
@@ -235,13 +235,17 @@ it('An unopened draw stays off Home, chat, Cup and linked match pages until this
         await expect(page.locator('.mail-ticket').first()).toContainText('Watch the line-up reveal.')
         await expect(page.locator('body')).not.toContainText('Aa, Ab, Ac, Ad')
       }
+      if (path.endsWith('/details')) {
+        await expect(page.locator('.match-details')).toContainText('Added by Liv')
+        await expect(page.locator('.match-details')).not.toContainText(/Playing|Reserve 1|Pick history/)
+      }
       await picture(page, title)
       expect.soft(await page.locator(label).count(), title).toBe(0)
       expect.soft(await page.locator('.season-if .avatar').count(), title).toBe(0)
     }
     await visit(match, '.match-primary')
     await skip.click()
-    await expect(page.locator('.court-spot:not(.vacant)').first()).toBeVisible()
+    await expect(page.locator('.court-spot:not(.vacant) .avatar').first()).toBeVisible()
     await visit('matches', '.night-ticket-row')
     await expect.soft(page.locator('.ticket-foot .avatar')).toHaveCount(4)
     await picture(page, 'line-up-open')
@@ -256,6 +260,10 @@ it('An unopened draw stays off Home, chat, Cup and linked match pages until this
       ['receipts/' + game, 'main h1', 'teams-history'],
     ]) {
       await visit(path, selector)
+      if (path.endsWith('/details')) {
+        await expect(page.locator('.match-details')).toContainText('Added by Liv')
+        await expect(page.locator('.match-details')).not.toContainText(/Playing|Reserve 1|Pick history/)
+      }
       await picture(page, title)
       expect.soft(await page.locator(label).count(), title).toBe(0)
       expect.soft(await page.locator('.season-if .avatar').count(), title).toBe(0)
