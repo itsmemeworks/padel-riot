@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { makeDemo } from '../shared/demo'
+import { localTime, name } from '../shared/model'
+import { yearCalls } from '../test/season-calls'
 import { highlights } from '../shared/highlights'
 import { fits, players } from './match-players'
 
@@ -210,4 +212,56 @@ test('the finished Wrapped picture holds under a circular colour change', async 
   await expect(key(page, 'Play')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dlg).toHaveCount(0)
+})
+
+test('Wrapped skips a scoreless squad and shows shared predictions without borrowing a call count', async ({
+  page,
+}) => {
+  for (const tied of [false, true]) {
+    const now = Date.now()
+    const board = yearCalls(now, tied)
+    const g = board.group
+    const year = g.games[0].day.slice(0, 4)
+    const seed = await page.addInitScript(
+      (data) => localStorage.setItem('riot:demo-v1', data),
+      JSON.stringify({ board, day: localTime(now, g.settings.timeZone).day }),
+    )
+    await page.goto('/#demo/wrapped')
+    const menu = page.locator('.wrap-year select')
+    if (await menu.count()) await menu.selectOption(year)
+    await page.locator('.wrap-choice button').last().click()
+    await page.locator('.play-year').click()
+    const dlg = story(page)
+    const frame = dlg.locator('[data-chapter]')
+    await expect(frame).toHaveAttribute('data-chapter', 'Squad matches')
+    await expect(frame).toHaveAttribute('data-figure', '6')
+    const seen = []
+    for (let i = 0; i < 18 && (await frame.count()); i++) {
+      const title = await frame.getAttribute('data-chapter')
+      if (title === 'Prediction points') {
+        seen.push(await frame.getAttribute('data-figure'))
+        expect(tied, 'a miss does not make a prediction winner').toBe(true)
+        await expect(frame.locator('p')).toHaveText('3 shared the lead.')
+        await expect(frame.locator('h2')).not.toContainText('knew')
+        await expect(frame.locator('canvas.wrap-graphic')).toBeVisible()
+        await key(page, 'Share').click()
+        const sheet = page.locator('.wrap-proof')
+        const poster = sheet.locator('.q-print img')
+        await expect(poster).toHaveAttribute('alt', /3 shared the lead\./)
+        await expect(poster).not.toHaveAttribute('alt', /right from|knew/)
+        await sheet.locator('.wrap-options button').first().click()
+        for (const id of ['p1', 'p2', 'p4']) {
+          await expect(poster).toHaveAttribute('alt', new RegExp(name(g, id)))
+        }
+        await page.keyboard.press('Escape')
+        await expect(sheet).toHaveCount(0)
+      }
+      await page.keyboard.press('ArrowRight')
+    }
+    await expect(dlg.locator('.wrap-facts')).toBeVisible()
+    expect(seen).toEqual(tied ? ['15'] : [])
+    await key(page, 'Close').click()
+    await seed.dispose()
+    await page.goto('about:blank')
+  }
 })
