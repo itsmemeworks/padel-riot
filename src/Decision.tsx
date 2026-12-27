@@ -133,7 +133,7 @@ export function QuestionBox({
           onClick={() => done(true)}
         >
           {prompt.action}
-          <ArrowRight aria-hidden />
+          {!prompt.destructive && <ArrowRight aria-hidden />}
         </button>
       </div>
     </dialog>
