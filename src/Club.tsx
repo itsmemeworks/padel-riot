@@ -1173,6 +1173,8 @@ export default function Club(props: ClubProps) {
           paused={
             !!flying ||
             finish.holding ||
+            !!champion ||
+            (section === 'cups' && path.split('/')[2] === 'champions') ||
             !!msg ||
             ['book', 'chat', 'edit', 'wrapped', 'style', 'history'].includes(section)
           }

@@ -70,6 +70,7 @@ for (const joint of [false, true]) {
         const checkCeremony = async () => {
           await expect(page).toHaveURL(new RegExp('/cups/' + cup + '/champions$'))
           await expect(ceremony).toBeVisible()
+          await expect(page.locator('.medal-moment[open]')).toHaveCount(0)
           await expect(ceremony.locator('.champion-rain')).toHaveCount(0)
           await expect(ceremony.locator('.champion-coins .person-link')).toHaveCount(joint ? 4 : 1)
         }
