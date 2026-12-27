@@ -1,0 +1,179 @@
+import { test, expect } from '@playwright/test'
+import { players } from './match-players'
+import { picture } from './readability'
+import { parseScore } from '../shared/csv'
+import { shift } from '../shared/model'
+
+for (const leaver of [false, true])
+  test(
+    'league places stay consistent after ' + (leaver ? 'retirement' : 'a first win'),
+    async ({ page, browser }) => {
+      const s = await players(browser, page, 6)
+      try {
+        const [maya, finn, jay, zoe, ruby, liv] = s.roster
+        const recent = leaver ? 5 : 1
+        const rows = Array.from({ length: 10 + recent }, (_, i) => ({
+          booking: { ...s.booking, day: shift(s.booking.day, -25 + i) },
+          slots:
+            i >= 10
+              ? [liv, leaver ? ruby : finn, jay, zoe]
+              : [maya, ...[finn, jay, zoe].slice(i % 3), ...[finn, jay, zoe].slice(0, i % 3)],
+          score: parseScore(i === 0 || i === 3 ? '3-6 4-6' : '6-3 6-4'),
+        }))
+        await s.act(0, { type: 'history', rows })
+        if (leaver) await s.act(0, { type: 'retire', player: ruby })
+        const position = leaver ? 2 : 1
+        const place = leaver ? '2nd' : '1st'
+        await s.via(0, '')
+        const mark = page.locator('.league-mark')
+        await expect(mark).toContainText('#' + position)
+        await mark.scrollIntoViewIfNeeded()
+        await picture(page, 'home-league')
+        await mark.click()
+        const lane = page.locator('.lane[aria-description=Maya]')
+        await expect(lane).toBeVisible()
+        await picture(page, 'race')
+        expect.soft(await lane.getAttribute('data-place')).toBe(String(position))
+        expect.soft(await page.locator('body').innerText()).not.toMatch(/too early to call/i)
+        if (!leaver)
+          expect.soft(await page.locator('.lane[data-played="1"]').getAttribute('data-place')).toBeNull()
+        await page.getByRole('button', { name: 'Table', exact: true }).click()
+        const table = page.getByRole('table', { name: 'Overall scores' })
+        await expect(table).toBeVisible()
+        await picture(page, 'table')
+        const row = table
+          .getByRole('row')
+          .filter({ hasText: /Maya|You/ })
+          .first()
+        expect.soft(await row.locator('td').first().innerText()).toBe(String(position))
+        await page.goto(s.paths + 'player/' + maya)
+        const card = page.locator('.pass-figures b').first()
+        await expect(card).toBeVisible()
+        await picture(page, 'player')
+        expect.soft(await card.innerText()).toBe(place)
+        await page.getByRole('button', { name: 'Share', exact: true }).click()
+        const image = page.getByRole('dialog').locator('.q-print img')
+        await expect(image).toBeVisible()
+        await picture(page, 'shared-card')
+        expect.soft(await image.getAttribute('alt')).toContain(place)
+      } finally {
+        await s.cleanup()
+      }
+    },
+  )
+
+test('level players share places and claims throughout the league', async ({ page, browser }) => {
+  const s = await players(browser, page, 4)
+  try {
+    const rows = Array.from({ length: 12 }, (_, i) => ({
+      booking: { ...s.booking, day: shift(s.booking.day, -130 + i * 10) },
+      slots: s.roster,
+      score: parseScore(Math.floor(i / 3) % 2 ? '3-6 4-6' : '6-3 6-4'),
+    }))
+    await s.act(0, { type: 'history', rows })
+    await s.via(0, '')
+    const standings = page.locator('.home-league .night-row')
+    await expect(standings).toHaveCount(4)
+    expect
+      .soft(await standings.locator('> .night-number:first-child').allTextContents())
+      .toEqual(['1', '1', '1', '1'])
+    await page.goto(s.paths + 'stats')
+    const lanes = page.locator('.lane')
+    await expect(lanes).toHaveCount(4)
+    await picture(page, 'league-level')
+    expect
+      .soft(await page.locator('body').innerText())
+      .not.toMatch(/0.0 points|over Jay|you’re top|’s top\./i)
+    expect.soft(await page.locator('body').innerText()).toMatch(/4 share the lead/i)
+    expect.soft(await lanes.locator('> .night-number').allTextContents()).toEqual(['1', '1', '1', '1'])
+    expect
+      .soft(
+        new Set(await lanes.evaluateAll((list) => list.map((el) => el.getBoundingClientRect().top)))
+          .size,
+      )
+      .toBe(4)
+    const tiles = page.locator('.q-suggestions')
+    await tiles.scrollIntoViewIfNeeded()
+    await picture(page, 'level-tiles')
+    expect.soft(await tiles.innerText()).toMatch(/level/i)
+    expect.soft(await tiles.innerText()).toMatch(/4 share the record/i)
+    await page.getByRole('button', { name: 'Table', exact: true }).click()
+    const grid = page.locator('.q-units tbody tr')
+    await expect(grid).toHaveCount(4)
+    await picture(page, 'level-table')
+    expect.soft(await grid.locator('td:first-child').allTextContents()).toEqual(['1', '1', '1', '1'])
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
+    const image = page.locator('.q-print img')
+    await expect(image).toBeVisible()
+    await picture(page, 'level-share')
+    expect.soft((await image.getAttribute('alt'))?.match(/#1/g)).toHaveLength(4)
+    await page.goto(s.paths + 'stats/months')
+    await expect(page.locator('button[data-month]').first()).toBeVisible()
+    await picture(page, 'level-months')
+    expect.soft(await page.locator('body').innerText()).toMatch(/tied for most months/i)
+    await page.goto(s.paths + 'stats/records')
+    await expect(page.getByText('Longest winning run', { exact: true }).first()).toBeVisible()
+    await picture(page, 'level-records')
+  } finally {
+    await s.cleanup()
+  }
+})
+
+test('the league on Home and Stats uses the same decimal in every language', async ({
+  page,
+  browser,
+}) => {
+  const s = await players(browser, page, 4)
+  try {
+    const rows = Array.from({ length: 7 }, (_, i) => ({
+      booking: { ...s.booking, day: shift(s.booking.day, -30 + i) },
+      slots: s.roster,
+      score: parseScore(i < 4 ? '6-4 6-3' : '4-6 3-6'),
+    }))
+    await s.act(0, { type: 'history', rows })
+    await s.via(0, '')
+    for (const lang of ['de', 'fi', 'es', 'it', 'fr', 'pt', 'nl', 'da', 'sv', 'en']) {
+      await page.evaluate((code) => localStorage.setItem('riot:language', code), lang)
+      await page.reload()
+      await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang))
+      const entry = page.locator('.home-league .night-row[aria-current=true] .night-number').last()
+      await expect(entry).toBeVisible()
+      const printed = await entry.innerText()
+      if (lang === 'de' || lang === 'fi') {
+        await entry.scrollIntoViewIfNeeded()
+        await picture(page, 'home-' + lang)
+      }
+      await page.goto(s.paths + 'stats')
+      const lane = page.locator('.lane[aria-description=Maya] .lane-info strong')
+      await expect(lane).toBeVisible()
+      expect.soft(printed, lang).toBe((await lane.innerText()).replace('%', '').trim())
+      if (lang === 'de' || lang === 'fi') await picture(page, 'league-' + lang)
+      await page.goto(s.paths)
+    }
+  } finally {
+    await s.cleanup()
+  }
+})
+
+test('an organiser alone sees empty lanes until they start the pretend race', async ({
+  page,
+  browser,
+}) => {
+  const s = await players(browser, page, 1)
+  try {
+    await s.via(0, 'stats')
+    const lanes = page.locator('.first-race')
+    await expect(lanes).toBeVisible()
+    await picture(page, 'solo')
+    expect.soft(await lanes.innerText()).not.toMatch(/Jay|Finn|Zoe/)
+    expect.soft(await lanes.getByRole('button', { disabled: true }).count()).toBe(3)
+    await page.getByRole('button', { name: 'Run a pretend season' }).click()
+    await expect(page.locator('.pretend-label')).toBeVisible()
+    await picture(page, 'pretend')
+    await page.getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(page.locator('.pretend-label')).toHaveCount(0)
+    expect.soft(await lanes.innerText()).not.toMatch(/Jay|Finn|Zoe/)
+  } finally {
+    await s.cleanup()
+  }
+})

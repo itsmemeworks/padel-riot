@@ -1,7 +1,8 @@
 import { useState, useMemo, useEffect, useRef, type CSSProperties } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { name, player, counts, type Game, type Group, pretty, names, clockLabel } from './display'
-import { type Stats as Line, pickLog, tips, percent } from '../shared/stats'
+import { type Stats as Line, pickLog, tips, percent, rankOrder } from '../shared/stats'
+import { place as predictionPlace } from '../shared/match-story'
 import { frequencies, matchRecords, months } from '../shared/season'
 import { useClub } from './context'
 import { tr, locale } from './language'
@@ -253,7 +254,14 @@ export function MonthsPage() {
     () =>
       months(checked, members)
         .reverse()
-        .map((m) => ({ ...m, rows: m.rows.filter((r) => r.total) })),
+        .map((m) => {
+          const rows = m.rows.filter((r) => r.total)
+          // Keep the chart's physical rows distinct while sharing the
+          // monthly place of everyone level on all the tie-breaks.
+          const places = rows.map((r) => rows.findIndex((p) => !rankOrder(r, p)) + 1)
+          const leaders = rows.filter((_, i) => places[i] === 1)
+          return { ...m, rows, places, leaders }
+        }),
     [members, checked],
   )
   const [at, choose] = useState('')
@@ -261,10 +269,14 @@ export function MonthsPage() {
   const selected = history.find((m) => m.month === at) ?? history.at(-1)
   const list = members.filter((p) => history.some((m) => m.rows.some((r) => r.id === p.id)))
   const winners = list
-    .map((p) => ({ id: p.id, total: history.filter((m) => m.rows[0]?.id === p.id).length }))
+    .map((p) => ({
+      id: p.id,
+      total: history.filter((m) => m.leaders.some((r) => r.id === p.id)).length,
+    }))
     .sort((a, b) => b.total - a.total)
   const wins = winners.find((x) => x.id === id)?.total ?? 0
   const top = winners[0]
+  const shared = winners.filter((p) => p.total === top.total).length
   const grid = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (grid.current && !at) grid.current.scrollLeft = grid.current.scrollWidth
@@ -281,17 +293,19 @@ export function MonthsPage() {
           : tr('{0} months were {1}’s.', number(wins, true), f(id))
   const who = (key: string) => (key === me ? tr('You') : name(g, key))
   const sub =
-    history.length === 1
-      ? tr('One month, one table. Win rate that month, whoever played.')
-      : top
-        ? tr(
-            '{0} months, {1} tables. Win rate that month, whoever played. {2} topped the most, with {3}.',
-            number(history.length, true),
-            number(history.length),
-            who(top.id),
-            top.total,
-          )
-        : undefined
+    shared > 1
+      ? tr('{0} tied for most months on top, with {1} each.', shared, top.total)
+      : history.length === 1
+        ? tr('One month, one table. Win rate that month, whoever played.')
+        : top
+          ? tr(
+              '{0} months, {1} tables. Win rate that month, whoever played. {2} topped the most, with {3}.',
+              number(history.length, true),
+              number(history.length),
+              who(top.id),
+              top.total,
+            )
+          : undefined
   const multiYear = history[0]?.month.slice(0, 4) !== history.at(-1)?.month.slice(0, 4)
   const years = history.map((x, i) =>
     Number(multiYear && i > 0 && x.month.slice(0, 4) !== history[i - 1].month.slice(0, 4)),
@@ -304,10 +318,13 @@ export function MonthsPage() {
         title: (f) =>
           civil(selected.month + '-01', { month: 'long', year: 'numeric' }) +
           ' · ' +
-          f(selected.rows[0].id),
+          (selected.leaders.length > 1
+            ? tr('{0} share the lead.', selected.leaders.length)
+            : f(selected.rows[0].id)),
         words: (f) => title(f) + ' ' + civil(selected.month + '-01', { month: 'long', year: 'numeric' }),
-        entries: selected.rows.map((r) => ({
+        entries: selected.rows.map((r, i) => ({
           id: r.id,
+          place: selected.places[i],
           value: r.rate + '%',
           ratio: r.rate / 100,
           detail: tr('{0} of {1}', r.wins, r.total),
@@ -332,7 +349,7 @@ export function MonthsPage() {
               <div className="q-month-rank" aria-hidden>
                 <span />
                 {Array.from({ length: size }, (_, i) => (
-                  <small key={i}>{i + 1}</small>
+                  <small key={i}>{selected.places[i]}</small>
                 ))}
               </div>
               {history.map((m, i) => {
@@ -354,7 +371,7 @@ export function MonthsPage() {
                       (result
                         ? name(g, id) +
                           ' · #' +
-                          (place + 1) +
+                          m.places[place] +
                           ' · ' +
                           result.rate +
                           '% · ' +
@@ -430,7 +447,7 @@ export function MonthsPage() {
             </b>
             <div className="night-panel flush k-list">
               {selected.rows.map((r, i) => (
-                <MonthRow key={r.id} r={r} i={i} on={r.id === id} follow={follow} />
+                <MonthRow key={r.id} r={r} place={selected.places[i]} on={r.id === id} follow={follow} />
               ))}
             </div>
             <div className="night-panel">
@@ -444,19 +461,19 @@ export function MonthsPage() {
 }
 function MonthRow({
   r,
-  i,
+  place,
   on,
   follow,
 }: {
   r: Line
-  i: number
+  place: number
   on: boolean
   follow: (id: string) => void
 }) {
   const { g, me } = useClub()
   return (
     <button type="button" aria-pressed={on} className="month-row" onClick={() => follow(r.id)}>
-      <small>{i + 1}</small>
+      <small>{place}</small>
       <Avatar p={player(g, r.id)} size={32} decorative />
       <span>
         <b>{r.id === me ? tr('You') : name(g, r.id)}</b>
@@ -556,6 +573,8 @@ export function PredictionLeague() {
     [members, checked, bench],
   )
   const top = rows[0]
+  const tied = rows.filter((r) => r.points === top.points).length > 1
+  const noLeader = !top?.points || tied
   const next = g.games
     .filter(
       (m) =>
@@ -571,35 +590,45 @@ export function PredictionLeague() {
   const first = (person: string, you: boolean) =>
     !top
       ? tr('Nobody’s guessed a thing.')
-      : bench
-        ? you
-          ? tr('You’re best from the bench.')
-          : tr('{0}’s best from the bench.', person)
-        : you
-          ? tr('You saw it coming.')
-          : tr('{0} saw it coming.', person)
+      : !top.points
+        ? tr('No points yet.')
+        : tied
+          ? tr('{0} share the lead.', rows.filter((r) => r.points === top.points).length)
+          : bench
+            ? you
+              ? tr('You’re best from the bench.')
+              : tr('{0}’s best from the bench.', person)
+            : you
+              ? tr('You saw it coming.')
+              : tr('{0} saw it coming.', person)
   const title = first(top ? name(g, top.id) : '', top?.id === me)
   const lead = top
-    ? bench
-      ? tr('Only the calls you made while sitting out. {0} points from {1}.', top.points, top.total)
-      : tr(
-          '{0} points from {1} calls. Three for the winner, two more for the exact sets.',
-          top.points,
-          top.total,
-        )
+    ? noLeader || top.total === 1
+      ? tr('Three points for the right winner. Two more for the exact score.')
+      : bench
+        ? tr('Only the calls you made while sitting out. {0} points from {1}.', top.points, top.total)
+        : tr(
+            '{0} points from {1} calls. Three for the winner, two more for the exact sets.',
+            top.points,
+            top.total,
+          )
     : bench
       ? tr('Nobody sitting out has made a call in this period.')
       : tr('No calls in this period.')
   const share: Answer | undefined = top
     ? {
         kind: 'guess',
-        focus: { type: 'guess', total: top.points },
-        fact: tr('{0} calls, {1} right, {2} exact', top.total, top.correct, top.exact),
+        focus: noLeader ? undefined : { type: 'guess', total: top.points },
+        fact:
+          noLeader || top.total === 1
+            ? undefined
+            : tr('{0} calls, {1} right, {2} exact', top.total, top.correct, top.exact),
         title: (f) => first(f(top.id), false),
         words: (f) => first(f(top.id), false) + ' ' + lead,
         entries: rows.map((r) => ({
           id: r.id,
           value: String(r.points),
+          place: predictionPlace(rows, r.id),
           detail: tr('{0} right, {1} exact', r.correct, r.exact),
           ratio: r.points / (top.points || 1),
         })),
@@ -636,7 +665,7 @@ export function PredictionLeague() {
         <div className="q-split q-guesses">
           <div className="q-col">
             <div className="night-panel flush k-list prediction-lines">
-              {rows.map((r, i) => {
+              {rows.map((r) => {
                 const p = player(g, r.id)
                 const full = top.points || 1
                 return (
@@ -646,7 +675,7 @@ export function PredictionLeague() {
                     aria-pressed={selected === r.id}
                     onClick={() => pick(r.id)}
                   >
-                    <small>{i + 1}</small>
+                    <small>{predictionPlace(rows, r.id)}</small>
                     <Avatar p={p} decorative size={35} />
                     <span>
                       <span className="q-line spread">

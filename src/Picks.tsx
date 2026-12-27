@@ -168,7 +168,7 @@ export function Picks({
           subject={tab === 'bench' ? tr('From the bench') : heading}
           ids={rows.filter((r) => r.total).map((r) => r.id)}
           scores={rows.filter((r) => r.total).map((r) => tr('{0} pts', r.points))}
-          places={rows.filter((r) => r.total).map((r) => place(rows, r.id)!)}
+          places={rows.filter((r) => r.total).map((r) => place(rows, r.id, cup)!)}
           figure=""
           detail={heading + ' · ' + counted(games.length, 'match', 'matches')}
           text={
@@ -178,7 +178,7 @@ export function Picks({
             '\n' +
             rows
               .filter((r) => r.total)
-              .map((r) => tr('{0}. {1} · {2} pts', place(rows, r.id)!, name(g, r.id), r.points))
+              .map((r) => tr('{0}. {1} · {2} pts', place(rows, r.id, cup)!, name(g, r.id), r.points))
               .join('\n')
           }
         />

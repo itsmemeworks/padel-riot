@@ -142,8 +142,7 @@ function Podium({ slide, phase }: { slide: Slide; phase: number }) {
   const arrived = phase >= 4 || crossed || !mine?.from
   if (!mine) return null
   const base = Math.min(Math.max(0, mine.to - 2), Math.max(0, rows.length - 3))
-  const moving = !!mine.from && mine.from !== mine.to
-  const change = mine.from - mine.to
+  const change = mine.placeBefore && mine.placeAfter ? mine.placeBefore - mine.placeAfter : 0
   const place = (r: Row) => Math.max(-1, Math.min(3, (done ? r.to : r.from || r.to) - base - 1))
   const focus = rows.filter(
     (x) => (x.to > base && x.to <= base + 3) || (x.from > base && x.from <= base + 3),
@@ -157,8 +156,9 @@ function Podium({ slide, phase }: { slide: Slide; phase: number }) {
       <div className="ladder-display" style={{ '--rows': Math.min(3, rows.length) } as CSSProperties}>
         {focus.map((r) => {
           const isMe = r.id === me
-          const rank = done ? r.to : r.from || r.to
-          const visible = rank > base && rank <= base + 3 && (done || !mine.from || !!r.from)
+          const lane = done ? r.to : r.from || r.to
+          const rank = done ? r.placeAfter : r.placeBefore
+          const visible = lane > base && lane <= base + 3 && (done || !mine.from || !!r.from)
           const position = place(r)
           return (
             <button
@@ -173,10 +173,10 @@ function Podium({ slide, phase }: { slide: Slide; phase: number }) {
                 opacity: done || r.from || !mine.from ? 1 : 0,
               }}
             >
-              <b>{rank}</b>
+              <b>{rank || '–'}</b>
               <Avatar p={player(g, r.id)!} decorative size={32} />
               <strong>{isMe ? tr('You') : name(g, r.id)}</strong>
-              {isMe && done && moving && (
+              {isMe && done && change !== 0 && (
                 <small>{change > 0 ? tr('Up {0}', change) : tr('Down {0}', -change)}</small>
               )}
               <b>{dec(arrived ? r.after : (r.before ?? r.after))}</b>
@@ -374,11 +374,11 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
   const canExcuse = loss && played && g.settings.chat && !line && !player(g, me)?.limited
   const next = weekday(rematch(m, now).day)
   const self = slide.rows.find((x) => x.id === me)
-  const change = self && self.from ? self.from - self.to : 0
+  const change = self?.placeBefore && self.placeAfter ? self.placeBefore - self.placeAfter : 0
   const headline = [
     title,
     sets.join(', ') + '.',
-    self ? tr('Number {0} in the table.', self.to) : '',
+    self?.placeAfter ? tr('Number {0} in the table.', self.placeAfter) : tr('Early days'),
     change > 0 ? tr('Up {0}', change) : change < 0 ? tr('Down {0}', -change) : '',
     slide.streak > 1 ? tr('{0} in a row.', slide.streak) : '',
   ]

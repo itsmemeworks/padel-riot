@@ -27,8 +27,9 @@ import Papa from 'papaparse'
 import { useClub } from './context'
 import { tr } from './language'
 import { confirmed, localTime, name, player, pretty, type Game, type Player } from './display'
-import { leaderboard, selectPeriod, type Period, type Stats as Line } from '../shared/stats'
+import { leagueTable, leaderboard, selectPeriod, type Period, type Stats as Line } from '../shared/stats'
 import { exportCSV } from '../shared/csv'
+import { leagueAnswers } from '../shared/season'
 import { Avatar, Ball, download, stash } from './ui'
 import { NightSheet } from './NightSheet'
 import { Row } from './FirstHome'
@@ -45,6 +46,7 @@ export type Book = {
   games: Game[]
   members: Player[]
   rows: Line[]
+  places: Map<string, number>
   checked: Game[]
   reviews: Game[]
   preview: boolean
@@ -52,6 +54,10 @@ export type Book = {
 }
 const Desk = createContext<Book | null>(null)
 export const useBook = () => useContext(Desk)!
+export function useLeagueAnswers() {
+  const { members, games, rows, checked } = useBook()
+  return useMemo(() => leagueAnswers(members, games, rows, checked), [members, games, rows, checked])
+}
 export const choices: Record<string, () => string> = {
   top: () => tr('Who’s top?'),
   rivals: () => tr('Who owns who?'),
@@ -104,10 +110,11 @@ export function StatsDesk({
   const reviews = provisional.filter((m) => !confirmed(m, now))
   const preview = include && !official && reviews.length > 0
   const games = preview ? provisional : checked
-  const { members, rows } = useMemo(() => {
+  const { members, rows, places } = useMemo(() => {
     const seen = new Set(games.flatMap((m) => m.slots))
     const members = g.players.filter((p) => !p.retired || seen.has(p.id))
-    return { members, rows: leaderboard(members, games) }
+    const { ordered, places } = leagueTable(members)(leaderboard(members, games))
+    return { members, rows: ordered, places }
   }, [g.players, games])
   const label = preview ? tr('Including reviews') + ' · ' + sel.label : sel.label
   return (
@@ -120,6 +127,7 @@ export function StatsDesk({
         games,
         members,
         rows,
+        places,
         checked,
         reviews,
         preview,

@@ -12,7 +12,7 @@ import { type Answer, StatProof } from './StatProof'
 import { type Stats, record } from '../shared/stats'
 import {
   SeasonCard,
-  place,
+  leagueFigure,
   Turnout,
   Finishes,
   Duel,
@@ -67,11 +67,11 @@ function MedalShelf({ id, fresh }: { id: string; fresh: boolean }) {
 }
 function Others({ p }: { p: Player }) {
   const { g, me, go } = useClub(),
-    { rows, members } = useBook()
+    { rows, members, places } = useBook()
   const list = rows.filter((v) => !player(g, v.id)?.retired || v.total)
   return (
     <div role="group" aria-label={tr('Pick somebody')} className="night-panel player-choose">
-      {list.map((r, i) => {
+      {list.map((r) => {
         const q = members.find((t) => t.id === r.id)!
         return (
           <button
@@ -83,7 +83,7 @@ function Others({ p }: { p: Player }) {
               if (p.id !== q.id) go('player/' + q.id)
             }}
           >
-            <small>{r.total >= 5 ? i + 1 : '–'}</small>
+            <small>{places.get(r.id) ?? '–'}</small>
             <Avatar p={q} size={31} decorative />
             <span>{q.id === me ? tr('You') : name(g, q.id)}</span>
             {!!r.total && <b>{r.rate}%</b>}
@@ -121,7 +121,7 @@ function PersonalFooter({ p, on }: { p: Player; on?: 'safety' | 'photo' }) {
 }
 function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
   const { g, me, go, admin, demo } = useClub(),
-    { label, rows, select, period } = useBook()
+    { label, places, select, period } = useBook()
   const id = p.id,
     you = me === id,
     code = name(g, id)
@@ -143,7 +143,7 @@ function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
       }
     })
   }
-  const rank = rows.findIndex((q) => q.id === id) + 1
+  const rank = places.get(id)
   const answer: Answer = {
     kind: 'player',
     group: [id],
@@ -154,7 +154,7 @@ function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
           focus: {
             type: 'player' as const,
             numbers: [
-              [r.total < 5 ? '–' : place(rank), r.total < 5 ? tr('needs five') : tr('in the league')],
+              leagueFigure(p, rank),
               [dec(rate(r.wins, r.total)) + '%', tr('won')],
               r.streak > 0
                 ? [String(r.streak), tr('in a row')]

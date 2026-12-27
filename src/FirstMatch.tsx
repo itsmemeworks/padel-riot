@@ -430,8 +430,19 @@ export function FirstStats() {
                   className="race-lane"
                   style={{ width: 'calc(45% + ' + values[i] * 0.55 + '%)' }}
                 >
-                  <b>{p.id === me ? tr('You') : p.courtName || p.name}</b>
-                  <Avatar p={p} size={32} decorative />
+                  {!k && p.id.startsWith('chalk-') ? (
+                    <>
+                      <b>{tr('Open spot')}</b>
+                      <span className="pencil-coin" aria-hidden>
+                        ?
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <b>{p.id === me ? tr('You') : p.courtName || p.name}</b>
+                      <Avatar p={p} size={32} decorative />
+                    </>
+                  )}
                 </button>
               </div>
             ))}

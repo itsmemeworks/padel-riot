@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { ChevronRight, Pause, Play } from 'lucide-react'
 import { useClub } from './context'
-import { locale, tr } from './language'
+import { tr } from './language'
 import { Avatar, Ball, FormDots, useReducedMotion } from './ui'
 import { player, name, pretty, type Game } from './display'
 import { outcome, type Stats as Line } from '../shared/stats'
@@ -10,10 +10,8 @@ import { connections } from '../shared/season'
 import { PlayerLink } from './PlayerLink'
 import { GameRows, useBook } from './StatsDesk'
 
-export const rate = (wins: number, total: number) => (total ? (100 * wins) / total : 0)
-export const pc = (v: number) =>
-  v.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-export const dec = (n: number) => n.toLocaleString(locale(), { maximumFractionDigits: 1 })
+import { rate, pc, dec } from './leagueNumbers'
+export { rate, pc, dec }
 export function usePlayback(key: string, n: number) {
   const reduced = useReducedMotion(),
     { quiet } = useClub()
@@ -271,7 +269,7 @@ export function Dossier({
     ? undefined
     : connections(selectedGames ?? games, members, me, false).rows.find((r) => r.other === line.id)
   const link = mine ? tr('Everything about you') : tr('Everything about {0}', person)
-  const rank = history && line.total >= 5 ? history : null
+  const rank = history?.rank ? history : null
   return (
     <aside className="q-col q-report">
       <section className="night-panel">

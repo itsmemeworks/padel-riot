@@ -1,6 +1,7 @@
 import { Check, ChevronRight, MessageCircle, Plus, X, ShieldCheck } from 'lucide-react'
 import { nextTarget } from '../shared/badges'
-import { leaderboard, record, targets, type Stats } from '../shared/stats'
+import { pc, rate } from './leagueNumbers'
+import { leaderboard, leaguePlaces, record, targets, type Stats } from '../shared/stats'
 import { currentCup, cupGames, cupLength } from '../shared/rotation'
 import { useClub } from './context'
 import { active, confirmed, player, name, pretty, scoreLine, startLabel, type Game } from './display'
@@ -147,7 +148,8 @@ export function YourTurn({ hero }: { hero?: Game }) {
   )
 }
 
-export function HomeLeague({ rows }: { rows: Stats[] }) {
+type League = { rows: Stats[]; places: Map<string, number> }
+function HomeLeague({ rows, places }: League) {
   const { me, go, g } = useClub()
   return (
     <section className="home-league">
@@ -158,19 +160,19 @@ export function HomeLeague({ rows }: { rows: Stats[] }) {
         </button>
       </div>
       <div className="night-panel flush">
-        {rows.slice(0, 8).map((r, i) => (
+        {rows.slice(0, 8).map((r) => (
           <button
             key={r.id}
             className="night-row"
             aria-current={me === r.id ? 'true' : undefined}
             onClick={() => go('player/' + r.id)}
           >
-            <span className="night-number">{i + 1}</span>
+            <span className="night-number">{places.get(r.id)}</span>
             <Avatar size={34} p={player(g, r.id)} decorative />
             <b className="grow">{name(g, r.id)}</b>
             <small>{tr('{0} of {1}', r.wins, r.total)}</small>
-            <span className="night-number" aria-label={r.rate + '%'}>
-              {((100 * r.wins) / r.total).toFixed(1)}
+            <span className="night-number" aria-label={pc(rate(r.wins, r.total)) + '%'}>
+              {pc(rate(r.wins, r.total))}
             </span>
           </button>
         ))}
@@ -179,9 +181,9 @@ export function HomeLeague({ rows }: { rows: Stats[] }) {
   )
 }
 
-function HomeForm({ rows, mine }: { rows: Stats[]; mine: Stats }) {
+function HomeForm({ rows, places, mine }: League & { mine: Stats }) {
   const { me, g, go, games, now } = useClub()
-  const idx = rows.findIndex((r) => r.id === me)
+  const place = places.get(me)
   const rivals = active(g)
     .filter((p) => p.id !== me)
     .map((p) => ({ p, vs: record(games, me, p.id, 'against') }))
@@ -233,11 +235,11 @@ function HomeForm({ rows, mine }: { rows: Stats[]; mine: Stats }) {
             {mine.streak === mine.peak && <small>{tr('Your best yet')}</small>}
           </button>
         )}
-        {idx >= 0 && (
+        {place && (
           <button className="league-mark" onClick={() => go('stats')}>
             <b>{tr('In the league')}</b>
             <span className="night-number">
-              #{idx + 1} <small>/ {rows.length}</small>
+              #{place} <small>/ {rows.length}</small>
             </span>
             <small>
               {tr('{0} of {1}', mine.wins, mine.total)} · {mine.rate}%
@@ -286,9 +288,10 @@ export function NightHome() {
   const records = leaderboard(active(g), games)
   const mine = records.find((r) => r.id === me)
   const ready = !!mine?.total
-  const rows = records.filter((r) => r.total >= 5)
+  const places = leaguePlaces(g.players, records)
+  const rows = records.filter((r) => places.has(r.id))
   const c = currentCup(g, now)
-  const numbers = ready && <HomeForm rows={rows} mine={mine} />
+  const numbers = ready && <HomeForm rows={rows} places={places} mine={mine} />
   const tools = (
     <>
       <div className="night-choices">
@@ -323,7 +326,7 @@ export function NightHome() {
           {!wide && <YourTurn hero={m} />}
           <div className="home-lane home-record">
             {!wide && numbers}
-            {ready && !!rows.length && <HomeLeague rows={rows} />}
+            {ready && !!rows.length && <HomeLeague rows={rows} places={places} />}
             {wide && tools}
           </div>
           <div className="home-lane home-turn">
