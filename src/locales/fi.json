@@ -5649,5 +5649,7 @@
   "Player photos {0} · Starter photos {1} · On requests {2}.": "Pelaajakuvat {0} · Aloituskuvat {1} · Pyynnöissä {2}.",
   "{0} runs it now.": "{0} hoitaa järjestelyt nyt.",
   "You have until {0} to accept. Nothing changes until then.": "Voit hyväksyä tarjouksen {0} mennessä. Siihen asti mikään ei muutu.",
-  "First names will do. They stay on this device and nobody’s told.": "Etunimet riittävät. Ne säilyvät vain tällä laitteella, eikä kenellekään ilmoiteta."
+  "First names will do. They stay on this device and nobody’s told.": "Etunimet riittävät. Ne säilyvät vain tällä laitteella, eikä kenellekään ilmoiteta.",
+  "{0} called it off.": "{0} perui ottelun.",
+  "The court itself stays booked with the club.": "Kenttävaraus seuralla on edelleen voimassa."
 }

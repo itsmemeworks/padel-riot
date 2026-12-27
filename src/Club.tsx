@@ -47,7 +47,9 @@ import {
   WifiOff,
   MailPlus,
 } from 'lucide-react'
-import { active, player, history, confirmed, type RecordOfDraw } from './display.js'
+import { active, player, history, confirmed, name, courtLabel, type RecordOfDraw } from './display.js'
+import { dayTitle } from './TimePaint'
+import { courtHours } from './TimeZone'
 import { replyStillReversible } from './last-word'
 import { Feedback, useDecision, UndoNotice } from './Decision'
 import { Session, useClub, type Reversal, type AppState, type ClubProps } from './context'
@@ -431,7 +433,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
   // cancellation that this member can already see in the returned squad.
   const off =
     ['match', 'chat', 'edit', 'receipts'].includes(section) &&
-    g.games.some((x) => x.id === id && x.cancelled)
+    g.games.find((x) => x.id === id && x.cancelled)
   return (
     <EmptyCourt
       kind={off ? 'cancelled' : 'missing'}
@@ -439,7 +441,12 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       title={off ? tr('This one’s off.') : tr('That’s gone, or never was.')}
       reason={
         off
-          ? tr('It won’t count in anyone’s stats.')
+          ? [
+            [dayTitle(off.day), courtHours(off, true), off.venue, courtLabel(g, off)].filter(Boolean).join(' · ') + '.',
+            off.cancelledBy && tr('{0} called it off.',name(g,off.cancelledBy)),
+            !off.score && tr('The court itself stays booked with the club.'),
+            tr('It won’t count in anyone’s stats.'),
+          ].filter(Boolean).join(' ')
           : tr('The page has moved, or it isn’t yours to see. The link can’t tell us which.')
       }
     >
