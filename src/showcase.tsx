@@ -8,6 +8,7 @@ import { deployment } from './edition'
 import { renew } from './website/renew'
 import './index.css'
 import { Site } from './website/Site'
+import { keepOffer } from './website/sections/NameSquad'
 
 const InstallGuide = lazy(async () => ({ default: (await import('./InstallGuide')).InstallGuide }))
 const SelfHost = lazy(async () => ({ default: (await import('./website/setup/SelfHost')).SelfHost }))
@@ -34,7 +35,12 @@ const siteWords = import.meta.glob<Record<string, string>>('./website/locales/*.
 })
 extendWords((code) => siteWords['./website/locales/' + code + '.json'](), renew)
 
-void prepareLanguage().then(() => {
+void prepareLanguage().then(async () => {
+  const pressed = document.querySelector('.rw-name a[data-pressed]')
+  if (pressed)
+    await new Promise<void>((resolve) =>
+      pressed.addEventListener('riot:released', () => resolve(), { once: true }),
+    )
   const root = document.getElementById('root')!
   // The static page is already readable, and may already be in use.
   // Someone still where their link put them follows the link, not the pixels:
@@ -58,11 +64,13 @@ void prepareLanguage().then(() => {
     field && field === document.activeElement
       ? ([field.selectionStart, field.selectionEnd] as const)
       : undefined
-  if (earlyLabel)
+  if (earlyLabel) {
+    keepOffer(earlyLabel.trim(), root.querySelector<HTMLAnchorElement>('.rw-name a')?.hash ?? '')
     history.replaceState(
       { ...history.state, riotLabel: earlyLabel.slice(0, 42), riotLabelTime: Date.now() },
       '',
     )
+  }
   // A concurrent first render leaves a window between reading the name and
   // replacing its field. Keep that change within this browser event.
   document.dispatchEvent(new Event('riot:interactive'))

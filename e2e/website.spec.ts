@@ -294,6 +294,57 @@ test('a name entered before the translated court loads survives the handoff', as
   await expect(field).toHaveValue(name)
 })
 
+for (const gesture of ['copy', 'press']) {
+  test('keep a prepared Cloud link during court startup · ' + gesture, async ({ page }) => {
+    await staticSite(page)
+    await flat(page)
+    let resume!: () => void
+    const queued = new Promise<void>((r) => {
+      resume = r
+    })
+    await page.route('**/assets/*.js', async (r) => {
+      await queued
+      await r.fallback()
+    })
+    await page.route('https://cloud.padelriot.app/**', (r) =>
+      r.fulfill({ contentType: 'text/html', body: 'Setup' }),
+    )
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto(website + 'da/#hosting', { waitUntil: 'commit' })
+    const input = page.locator('.rw-name input')
+    const link = page.locator('.rw-name a')
+    await input.fill('Søren & venner – 2:1')
+    await expect(link).toHaveAttribute('href', /#create\?squad=/)
+    // Observe the very first button after replacement. A retrying locator
+    // alone can miss a brief reset to the generic onboarding link.
+    await link.evaluate((a) => {
+      const before = a
+      const observer = new MutationObserver(() => {
+        const after = document.querySelector<HTMLAnchorElement>('.rw-name a')
+        if (after && before !== after) {
+          document.documentElement.dataset.prepared = String(after.hash.startsWith('#create?squad='))
+          observer.disconnect()
+        }
+      })
+      observer.observe(document.documentElement, { childList: true, subtree: true })
+    })
+    if (gesture === 'press') {
+      await link.hover()
+      await page.mouse.down()
+    }
+    resume()
+    if (gesture === 'copy') {
+      await expect(page.locator('html')).toHaveAttribute('data-prepared', 'true')
+    } else {
+      await page.waitForLoadState('load')
+      await page.mouse.up()
+      await expect(page).toHaveURL(
+        /^https:\/\/cloud\.padelriot\.app\/\?lang=da#create\?squad=[a-zA-Z0-9_-]{342}$/,
+      )
+    }
+  })
+}
+
 test('naming a squad is the way in, and the name goes along to Cloud', async ({ page }) => {
   const errors = await staticSite(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
