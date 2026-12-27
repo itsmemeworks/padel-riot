@@ -1,6 +1,7 @@
 import { validPin } from './badges.js'
 import {
   type Group,
+  type Player,
   type Cup,
   type Game,
   type ID,
@@ -59,6 +60,27 @@ import { lostMatch, shortExcuse } from './excuses.js'
 import { usedCourts, validCourt, occupied } from './court-name.js'
 import { blocked, privateView, flag, activeConcerns, safePost } from './safety.js'
 import type { Action } from './schema.js'
+type Profile = Extract<Action, { type: 'profile' }>
+function canChangePhrases(person: Player, a: Profile) {
+  if (!a.phrases) return true
+  const current = JSON.stringify([person.alias ?? '', ...(person.phrases ?? [])])
+  return (
+    current === JSON.stringify(a.phrases.before) ||
+    current === JSON.stringify([a.alias, ...a.phrases.values])
+  )
+}
+// A photo or a phrase edit also carries the current name and alias. Compare
+// only the saved identity and any phrases the editor is actually changing.
+export function profileMatches(person: Player, a: Profile) {
+  const before = a.before
+  return (
+    !before ||
+    (person.name === before.name &&
+      person.courtName === before.courtName &&
+      (person.alias ?? '') === (before.alias ?? '') &&
+      canChangePhrases(person, a))
+  )
+}
 export function message(key: string, ...values: NoticeText['values']): NoticeText {
   return { key, values }
 }
@@ -300,6 +322,7 @@ export function change(
       return {}
     }
     case 'profile':
+      requireOK(profileMatches(person, a), 'Someone made a change. Check the updated details and try again.')
       requireOK(
         safePost(a.name) &&
           safePost(a.courtName ?? '') &&
@@ -315,14 +338,11 @@ export function change(
           'That court name’s taken.',
         )
       }
-      if (a.phrases) {
-        const current = JSON.stringify([person.alias ?? '', ...(person.phrases ?? [])])
+      if (!a.before)
         requireOK(
-          current === JSON.stringify(a.phrases.before) ||
-            current === JSON.stringify([a.alias, ...a.phrases.values]),
+          canChangePhrases(person, a),
           'Your catchphrases changed on another device. Reopen your profile.',
         )
-      }
       requireOK(
         distinctPhrases([a.alias, ...(a.phrases?.values ?? person.phrases ?? [])].filter(Boolean)),
         'Use up to eight different catchphrases, each with at most two words and ten characters.',

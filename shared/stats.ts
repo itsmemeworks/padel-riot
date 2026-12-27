@@ -326,21 +326,25 @@ export function pickLog(games: Game[], id: ID, bench: boolean, now: number) {
 }
 
 export function tips(members: Player[], games: Game[], reserve = false) {
-  return members
-    .map((p) => {
-      const picks = games.filter(
-        (m) => m.score && m.predictions[p.id] && (!reserve || m.rested.includes(p.id)),
-      )
-      const values = picks.map((m) => predictPoints(m, m.predictions[p.id]))
-      return {
-        id: p.id,
-        total: picks.length,
-        correct: values.filter((n) => n > 0).length,
-        exact: values.filter((n) => n === 5).length,
-        points: values.reduce((a, b) => a + b, 0),
-      }
-    })
-    .sort((a, b) => b.points - a.points || b.exact - a.exact || a.total - b.total)
+  // A match can have a prediction from every player. Count its sets once.
+  // Keep roster order for exact ties, even when the first caller was last.
+  const rows = members.map(({ id }) => ({ id, total: 0, correct: 0, exact: 0, points: 0 }))
+  const byPlayer = new Map(rows.map((row) => [row.id, row]))
+  for (const m of games) {
+    if (!m.score) continue
+    let summary: ReturnType<typeof counts> | undefined
+    for (const id of Object.keys(m.predictions)) {
+      const row = byPlayer.get(id)
+      const pick = m.predictions[id]
+      if (!row || !pick || (reserve && !m.rested.includes(id))) continue
+      const value = points((summary ??= counts(m.score)), pick)
+      row.total++
+      row.points += value
+      if (value > 0) row.correct++
+      if (value === 5) row.exact++
+    }
+  }
+  return rows.sort((a, b) => b.points - a.points || b.exact - a.exact || a.total - b.total)
 }
 export type CupLine = Pick<Stats, 'id' | 'points' | 'setDiff' | 'gameDiff'>
 

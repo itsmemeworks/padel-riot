@@ -12,10 +12,11 @@ import {
   drawPreview,
   due,
   kickoff,
+  localTime,
   courtBooking,
   playtomicKey,
 } from '../shared/model.js'
-import { selectPeriod, type Period } from '../shared/stats.js'
+import { periodGames, type Period } from '../shared/stats.js'
 import { attendance } from '../shared/season.js'
 import { editedBooking } from '../shared/play.js'
 import type { Turn } from '../shared/rotation.js'
@@ -411,10 +412,14 @@ export type Projection = {
 // a score changes, two courts share a session or a result is removed.
 function awayTotals(g: Group, at: number, players: string[]) {
   const totals: NonNullable<Board['away']> = Object.fromEntries(players.map((id) => [id, {}]))
-  const years = new Set(g.games.filter((m) => confirmed(m, at)).map((m) => m.day.slice(0, 4)))
+  // Replies are independent of match order. A single confirmation pass
+  // also keeps the year and rolling windows on the same local day.
+  const official = g.games.filter((m) => confirmed(m, at))
+  const today = localTime(at, g.settings.timeZone).day
+  const years = new Set(official.map((m) => m.day.slice(0, 4)))
   const ranges: Period[] = ['all', 'year', '30', '90', ...(Array.from(years) as Period[])]
   for (const range of ranges) {
-    const games = selectPeriod(g, range, at)
+    const games = periodGames(official, range, at, today)
     for (const id of players) totals[id][range] = attendance(games, id).away
   }
   return totals

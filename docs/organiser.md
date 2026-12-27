@@ -55,8 +55,8 @@ Open **Squad style** on the invite step or in **Squad → Organiser panel**. Set
 ### Invite your regulars
 
 1. Tap **Create invite**. Choose **Share invite** on a phone, **Copy message** for WhatsApp or **Copy link** on any device. A group invite stays open for 48 hours unless cancelled or replaced.
-2. Each person opens the link on their own device and picks a nickname.
-3. Open **Notifications** and tap **Approve** for someone you recognise. If in doubt, open **Not sure it’s them?** and ask them to send you the four digits from **Show my code** in a private chat. Only approve if they match. Their screen updates automatically. You have 24 hours from each request to approve it, even if the link expires in the meantime.
+2. Each person opens the link on their own device and picks a nickname. The preview shows the next available player colour. It can change if you let somebody else in first.
+3. Tap the bell to open **Inbox**. Use the button with the player’s name, such as **Let Maya in**, if you recognise them. If in doubt, use the check number. Ask the player to send you their four digits privately and approve the request only if the numbers match. Their screen updates automatically. You have 24 hours from each request to approve it, even if the link expires in the meantime.
 4. Cancel the invite when everyone has joined. Cancelling also clears any outstanding requests.
 
 A code helps you recognise a request. It cannot sign someone in by itself.
@@ -97,7 +97,7 @@ A URL on its own is a reference. If that’s all you have, paste the full messag
 
 Check the year, venue, local time and duration before tapping **Add match & ask the squad**. Only then does the squad get an availability request. People listed by Playtomic still need to reply in Padel Riot.
 
-**Pick four.** Wait for replies before locking. With four yeses all four play. With more, choose rotation or a random draw. Rotation rests players with the longest runs first. A “can’t play” neither adds to that run nor uses a rest. Earlier locked bookings also reserve turns. Set the initial tie-break in **Squad → Organiser panel → Starting order**.
+**Pick four.** Wait for replies before locking. With four yeses all four play. With more, choose rotation or a random draw. In rotation, whoever has played the most matches since a rest sits out first. Missing a game leaves that count unchanged. Earlier locked bookings also reserve turns. Set the initial tie-break in **Squad → Organiser panel → Starting order**.
 
 **Draw the pairs.** Pick the teams yourself or draw them. The booker, organiser or an eligible player can lock a selection. The result has an actor, time and receipt. Watching again keeps the same result. A change of line-up clears old predictions.
 
@@ -109,7 +109,7 @@ Check the year, venue, local time and duration before tapping **Add match & ask 
 
 **Call the score.** Everyone can predict before play. Picks stay hidden from other players until the start. Score three points for the right winner and two more for the exact score in sets. Check the reserve table if you sat out.
 
-**Review together.** A player submits the sets. The other players can approve or suggest a correction. All four agreeing confirms the result immediately. Without a challenge it counts after 12 hours, even if some people have not replied. A proposed correction suspends the timer until all four agree on one version. Only confirmed results feed the standings.
+**Review together.** A player submits the sets. The other players can approve or suggest a correction. All four agreeing confirms the result immediately. Without a challenge it counts after 12 hours, even if some people have not replied. A correction pauses automatic confirmation. Only the person suggesting it moves to the new score. Everyone else who agreed with the original keeps that vote. If someone changes the correction, the others who backed it must check the new sets and vote again. Only confirmed results feed the standings.
 
 **Send the result to the group.** Share a scorecard with both pairs’ names and avatars, or turn personalisation off before sharing. The image leaves out private links, match chat and court details. For the next game, **Same time next week?** opens a fresh draft with the local time and venue. Book the court separately and check the new date before sending.
 

@@ -201,6 +201,10 @@ export const move = z.discriminatedUnion('type', [
   z
     .object({
       type: z.literal('profile'),
+      before: z
+        .object({ name: nickname, courtName: courtName.optional(), alias: opt(10).optional() })
+        .strict()
+        .optional(),
       name: nickname,
       courtName: courtName.optional(),
       alias: opt(10).refine((s) => s.split(/\s+/).length <= 2),
