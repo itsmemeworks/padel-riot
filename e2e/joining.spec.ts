@@ -512,25 +512,70 @@ test('a closed request loses its ticket and never says a player was removed', as
   }
 })
 
+async function admit(
+  host: BrowserContext,
+  { group, token }: Awaited<ReturnType<typeof invite>>,
+  name: string,
+) {
+  const friend = await host.browser()!.newContext()
+  try {
+    await send(friend, { op: 'join', group, token, name, courtName: name })
+    const current = (await (await host.request.get(origin + '/api/riot?group=' + group)).json()) as Reply
+    await send(host, { op: 'decide', group, id: current.board!.pending[0].id, accept: true })
+  } finally {
+    await friend.close()
+  }
+}
+
+test('the last place can go while a guest is entering their name', async ({ page, browser }) => {
+  const host = await browser.newContext()
+  try {
+    const invitation = await invite(host, 4)
+    const { group, link } = invitation
+    for (const name of ['Liv', 'Rae']) await admit(host, invitation, name)
+    await page.goto(link)
+    const player = page.getByLabel('Your name', { exact: true })
+    await player.fill('Juno Rivers')
+    await picture(page, 'before-last-place')
+    await admit(host, invitation, 'Max')
+    await page.getByRole('button', { name: 'Ask to join' }).click()
+    const current = async () =>
+      ((await (await host.request.get(origin + '/api/riot?group=' + group)).json()) as Reply).board!
+    if (test.info().config.metadata.edition === 'cloud') {
+      await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
+      expect((await current()).pending).toHaveLength(1)
+      await picture(page, 'still-accepting')
+      return
+    }
+    await expect(page.getByRole('heading', { name: 'No room at the court.' })).toBeFocused()
+    await expect(player).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Tell the organiser' })).toBeVisible()
+    const full = await current()
+    expect(full.pending).toHaveLength(0)
+    await picture(page, 'last-place-taken')
+    await send(host, {
+      op: 'action',
+      group,
+      revision: full.revision,
+      action: { type: 'retire', player: full.group.players.find((p) => p.name === 'Max')!.id },
+    })
+    await page.reload()
+    await expect(player).toBeVisible()
+    await picture(page, 'room-again')
+  } finally {
+    await host.close()
+  }
+})
+
 test('a full invitation explains the limit before typing and shares only a request', async ({
   page,
   browser,
 }) => {
   const host = await browser.newContext()
   try {
-    const { group, token, link } = await invite(host, 4)
-    for (const name of ['Liv', 'Rae', 'Max']) {
-      const friend = await browser.newContext()
-      try {
-        await send(friend, { op: 'join', group, token, name, courtName: name })
-        const board = (await (
-          await host.request.get(origin + '/api/riot?group=' + group)
-        ).json()) as Reply
-        await send(host, { op: 'decide', group, id: board.board!.pending[0].id, accept: true })
-      } finally {
-        await friend.close()
-      }
-    }
+    const invitation = await invite(host, 4)
+    const { link } = invitation
+    for (const name of ['Liv', 'Rae', 'Max']) await admit(host, invitation, name)
     await sandboxClipboard(page)
     await page.addInitScript(() =>
       Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }),
