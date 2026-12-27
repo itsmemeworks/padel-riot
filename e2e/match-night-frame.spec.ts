@@ -1,4 +1,37 @@
 import { test, expect } from '@playwright/test'
+import { picture } from './readability'
+
+test('the production stylesheet blurs text behind the phone tabs', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#demo/stats')
+  const bar = page.locator('.tab-bar')
+  await expect(bar).toBeVisible()
+  const styles = await page
+    .locator('link[rel=stylesheet]')
+    .evaluateAll((links) =>
+      links
+        .map((n) => (n as HTMLLinkElement).href)
+        .filter((url) => new URL(url).origin === location.origin),
+    )
+  const sheets = await Promise.all(styles.map(async (url) => (await page.request.get(url)).text()))
+  const rules = sheets.join('\n').match(/\.tab-bar\s*\{[^}]*\}/g) ?? []
+  expect
+    .soft(
+      rules.some((rule) => /(?:[;{])\s*backdrop-filter:\s*blur\(24px\)/.test(rule)),
+      rules.join('\n'),
+    )
+    .toBeTruthy()
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    await page
+      .locator('.q-suggestions')
+      .evaluate((node) => window.scrollBy(0, node.getBoundingClientRect().top - innerHeight + 78))
+    await picture(page, 'glass-' + colorScheme)
+    expect.soft(await bar.evaluate((node) => getComputedStyle(node).backdropFilter)).toBe('blur(24px)')
+  }
+  await page.setViewportSize({ width: 820, height: 1180 })
+  await expect(bar).toHaveCSS('backdrop-filter', 'none')
+})
 
 test('the five tabs keep their own place and pressing the current tab returns to the top', async ({
   page,
