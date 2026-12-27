@@ -129,22 +129,26 @@ export function OfflineSchedule({
                       </span>
                     </div>
                   </div>
-                  <div>
-                    <Users aria-hidden />
+                  {(m.sealedDraw !== undefined || m.players.length > 0) && (
                     <div>
-                      {m.paired && m.players.length === 4 ? (
-                        <>
-                          <strong>{tr('A · {0}', m.players.slice(0, 2).join(' & '))}</strong>
-                          <strong>{tr('B · {0}', m.players.slice(2).join(' & '))}</strong>
-                        </>
-                      ) : (
-                        <>
-                          {!!m.players.length && <strong>{m.players.join(' · ')}</strong>}
-                          <span>{tr('Teams weren’t out yet')}</span>
-                        </>
-                      )}
+                      <Users aria-hidden />
+                      <div>
+                        {m.sealedDraw ? (
+                          <strong>{tr('The draw’s done.')}</strong>
+                        ) : m.paired && m.players.length === 4 ? (
+                          <>
+                            <strong>{tr('A · {0}', m.players.slice(0, 2).join(' & '))}</strong>
+                            <strong>{tr('B · {0}', m.players.slice(2).join(' & '))}</strong>
+                          </>
+                        ) : (
+                          <>
+                            {!!m.players.length && <strong>{m.players.join(' · ')}</strong>}
+                            <span>{tr('Teams weren’t out yet')}</span>
+                          </>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </article>
               ))}
               {!opening && games.length > 0 && (

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { makeDemo } from '../shared/demo.js'
-import { fixtures } from '../src/offline.js'
+import { fixtures, lastSchedule, scheduleKey } from '../src/offline.js'
 
 test('an offline card contains only the court and players for the next four live bookings', () => {
   const board = makeDemo()
@@ -38,6 +38,7 @@ test('an offline card contains only the court and players for the next four live
     'minutes',
     'paired',
     'players',
+    'sealedDraw',
     'starts',
     'time',
     'timeZone',
@@ -64,4 +65,52 @@ test('before a draw, use court names of players who accepted, without storing th
   const saved = fixtures(board)
   assert.deepEqual(saved.games[0].players, ['Lob', third.courtName ?? third.name])
   assert(!JSON.stringify(saved).includes(second.id))
+})
+
+test('saved courts keep the time and venue when an older lineup has no viewing decision', (t) => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  const saved = fixtures(makeDemo())
+  const court = saved.games[0]
+  const four = ['Liv', 'Lee', 'Mila', 'Saf']
+  const line = (paired: boolean, players: string[], sealedDraw?: unknown) => ({
+    ...court,
+    players,
+    paired,
+    sealedDraw,
+  })
+  let value = ''
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: (key: string) => (key === scheduleKey ? value : null) },
+  })
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'localStorage', original)
+    else Reflect.deleteProperty(globalThis, 'localStorage')
+  })
+  for (const marker of [undefined, null, 'false', 0, true]) {
+    value = JSON.stringify({
+      ...saved,
+      games: [
+        line(true, four, marker),
+        line(false, four, marker),
+        line(false, four.slice(0, 2), marker),
+        line(true, four, false),
+      ],
+    })
+    assert.equal(lastSchedule(saved.id + '-other'), undefined)
+    const games = lastSchedule(saved.id)!.games
+    assert.deepEqual(games.map((m) => m.players), [
+      [],
+      [],
+      marker === true ? [] : four.slice(0, 2),
+      four,
+    ])
+    assert.deepEqual(games.map((m) => m.sealedDraw), [
+      ...Array(3).fill(marker === true ? true : undefined),
+      false,
+    ])
+    for (const m of games) {
+      assert.deepEqual([m.court, m.starts, m.venue], [court.court, court.starts, court.venue])
+    }
+  }
 })

@@ -57,6 +57,7 @@ export interface AppState extends ClubProps {
     handled?: (error: unknown) => boolean,
   ) => Promise<Reply | undefined>
   toast: (msg: string, bad?: boolean) => void
+  watched: (r: RecordOfDraw) => void
   replay: (r: RecordOfDraw) => void
   dark: boolean
   quiet: boolean
