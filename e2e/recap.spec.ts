@@ -249,10 +249,13 @@ test('Wrapped skips a scoreless squad and shows shared predictions without borro
         const poster = sheet.locator('.q-print img')
         await expect(poster).toHaveAttribute('alt', /3 shared the lead\./)
         await expect(poster).not.toHaveAttribute('alt', /right from|knew/)
+        const winners = ['p1', 'p2', 'p4'].map((id) => new RegExp(name(g, id)))
+        for (const who of winners) await expect(poster).toHaveAttribute('alt', who)
         await sheet.locator('.wrap-options button').first().click()
-        for (const id of ['p1', 'p2', 'p4']) {
-          await expect(poster).toHaveAttribute('alt', new RegExp(name(g, id)))
-        }
+        for (const who of winners) await expect(poster).toHaveAttribute('alt', who)
+        await sheet.getByRole('switch', { name: /Names/ }).click()
+        await expect(poster).toHaveAttribute('alt', /Player [1-6]/)
+        for (const who of winners) await expect(poster).not.toHaveAttribute('alt', who)
         await page.keyboard.press('Escape')
         await expect(sheet).toHaveCount(0)
       }

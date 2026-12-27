@@ -26,7 +26,14 @@ export function yearCalls(now: number, tied: boolean) {
       ...localTime(starts, g.settings.timeZone),
       slots: [me, 'p1', 'p2', 'p3'],
       rested: ['p4', 'p5'],
-      score: { sets: [[6, 4], [6, 4]], tiebreak: false, timed: false },
+      score: {
+        sets: [
+          [6, 4],
+          [6, 4],
+        ],
+        tiebreak: false,
+        timed: false,
+      },
       review: undefined,
       predictions,
     }
