@@ -42,6 +42,7 @@ import { record } from '../shared/stats.js'
 
 import { RSVP, RotationBox } from './Home'
 import { courtHours, YourTime } from './TimeZone'
+import { dayTitle } from './TimePaint'
 import { useClub } from './context'
 import { Avatar, Stack, FormDots, counted } from './ui.js'
 import { Reserves, ReserveDesk } from './Reserve'
@@ -450,9 +451,14 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
           </>
         ) : details ? (
           <>
-            <h1 className="night-title">{tr('Details')}</h1>
-            {reply}
+            <h1 className="sr">{tr('Details')}</h1>
             <div className="match-details">
+              <div className="stack">
+                {!sealed && !m.imported && !m.score && <People m={m} />}
+                {sealed ? next : <Reserves m={m} />}
+                {reply}
+                <ReactionBar m={m} />
+              </div>
               <div className="stack">
                 <section className="card stack">
                   <h2>
@@ -462,7 +468,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   <p>
                     {[m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}
                     <br />
-                    {phrase('{0} · {1}', m.day, courtHours(m, true))}
+                    {phrase('{0} · {1}', dayTitle(m.day), courtHours(m, true))}
                     <br />
                     {phrase('{0} min · Added by {1}', m.minutes, <PlayerLink id={m.by} />)}
                   </p>
@@ -516,10 +522,6 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   )}
                 </section>
 
-                {!sealed && !m.imported && !m.score && <People m={m} />}
-                {sealed ? next : <Reserves m={m} />}
-              </div>
-              <div className="stack">
                 {m.session && (
                   <button className="btn soft" onClick={() => go('match/' + m.session!.other)}>
                     {tr('View match')} · {m.session.label}
@@ -558,7 +560,6 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                 {!sealed && !m.score && full && m.paired && <Teams m={m} />}
                 {!m.score && !full && <RotationBox m={m} />}
                 {!room && <ChatPreview m={m} />}
-                <ReactionBar m={m} />
               </div>
             </div>
           </>
