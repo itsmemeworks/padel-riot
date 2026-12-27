@@ -91,3 +91,63 @@ test('Desktop squad names wrap in place, including a long unbroken club name', a
     await s.cleanup()
   }
 })
+
+test('less transparency keeps the tabs and draw controls solid in both themes', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'The transparency preference is emulated through Chromium.')
+  const cdp = await page.context().newCDPSession(page)
+  const solid = async (item: Locator) => {
+    await expect(item).toBeVisible()
+    const paint = await item.evaluate((node) => {
+      const style = getComputedStyle(node)
+      const ctx = document.createElement('canvas').getContext('2d')!
+      ctx.fillStyle = style.backgroundColor
+      ctx.fillRect(0, 0, 1, 1)
+      return { filter: style.backdropFilter, opacity: ctx.getImageData(0, 0, 1, 1).data[3] }
+    })
+    expect.soft(paint).toEqual({ filter: 'none', opacity: 255 })
+  }
+  for (const value of ['light', 'dark']) {
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [
+        { name: 'prefers-reduced-transparency', value: 'reduce' },
+        { name: 'prefers-reduced-motion', value: 'reduce' },
+        { name: 'prefers-color-scheme', value },
+      ],
+    })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/#demo/stats')
+    const theme = value === 'light' ? /\bday\b/ : /^(?!.*\bday\b)/
+    await expect(page.locator('.app').first()).toHaveClass(theme)
+    const preference = await page.evaluate(
+      () => matchMedia('(prefers-reduced-transparency: reduce)').matches,
+    )
+    expect(preference).toBe(true)
+    const bar = page.locator('.tab-bar:visible')
+    await bar.locator('[aria-current=page]').waitFor()
+    await page.locator('.q-suggestions').scrollIntoViewIfNeeded()
+    await solid(bar)
+    await picture(page, 'solid-tabs-' + value)
+    for (const tab of await bar.locator('button').all()) {
+      expect.soft(await contrast(tab)).toBeGreaterThanOrEqual(4.5)
+    }
+    await page.setViewportSize({ width: 820, height: 1000 })
+    await solid(bar)
+    await page.setViewportSize({ width: 1200, height: 840 })
+    await page.goto('/#draw')
+    await page.getByRole('button', { name: 'Play the draw', exact: true }).click()
+    const close = page.getByRole('button', { name: 'Close draw' })
+    await solid(close)
+    const sound = page.getByRole('button', { name: /^Sound (on|off)$/ })
+    await solid(sound)
+    expect.soft(await contrast(sound)).toBeGreaterThanOrEqual(4.5)
+    await close.hover()
+    await solid(close)
+    expect.soft(await contrast(close)).toBeGreaterThanOrEqual(4.5)
+    await picture(page, 'solid-draw-' + value)
+    await close.click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+})

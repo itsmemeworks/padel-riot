@@ -188,6 +188,12 @@
   /* Let the production CSS target supply the prefix, as for the wide override. */
   backdrop-filter: blur(24px);
 }
+@media (prefers-reduced-transparency: reduce) {
+  .club .club-header .tab-dock .tab-bar {
+    background: var(--pr-sky);
+    backdrop-filter: none;
+  }
+}
 .club .club-header .tab-dock .tab-bar button {
   display: flex;
   position: relative;
