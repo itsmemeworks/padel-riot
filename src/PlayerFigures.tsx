@@ -158,7 +158,11 @@ export function Turnout({ r }: { r: Stats }) {
       </div>
       {last && (
         <small className="q-note">
-          {quantity('Last sat out on {0}. {1} hours booked on court.', pretty(last.day), dec(r.minutes / 60))}
+          {quantity(
+            'Last sat out on {0}. {1} hours booked on court.',
+            pretty(last.day),
+            dec(r.minutes / 60),
+          )}
         </small>
       )}
     </section>
@@ -336,7 +340,15 @@ export function People({ id }: { id: string }) {
         >
           <Avatar p={player(g, top.other)} size={74} decorative />
           <span>
-            <small>{top.total < minimum ? tr('Early days') : withMe ? tr('Best with') : top.wins < top.losses ? tr('Hates seeing') : tr('Other side')}</small>
+            <small>
+              {top.total < minimum
+                ? tr('Early days')
+                : withMe
+                  ? tr('Best with')
+                  : top.wins < top.losses
+                    ? tr('Hates seeing')
+                    : tr('Other side')}
+            </small>
             <b className="night-number">{name(g, top.other)}</b>
             <small>{quantity('{0} wins from {1}', top.wins, top.total)}</small>
           </span>

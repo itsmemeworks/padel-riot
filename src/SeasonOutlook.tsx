@@ -136,7 +136,13 @@ export function outlookTitle(
         : tr('Out with these teams'),
     ]
   if (left === 0)
-    return [tr(mine.points === 1 ? '{0} point. Now you wait.' : '{0} points. Now you wait.', word(mine.points)), tr('You’ve played all your matches.')]
+    return [
+      tr(
+        mine.points === 1 ? '{0} point. Now you wait.' : '{0} points. Now you wait.',
+        word(mine.points),
+      ),
+      tr('You’ve played all your matches.'),
+    ]
   const headline =
     mine.place === 1
       ? winners.length > 1

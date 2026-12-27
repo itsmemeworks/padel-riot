@@ -448,32 +448,36 @@ function Content({ archive }: { archive: ArchiveSearch }) {
 // Keep the chat composer and score controls inside the visible space left
 // by live connection, update and approval notices. Their copy can wrap.
 function useMatchSpace(path: string) {
-  const task=useRef<HTMLDivElement>(null)
-  useLayoutEffect(()=>{
-    const page=task.current, main=page?.parentElement
+  const task = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const page = task.current,
+      main = page?.parentElement
     if (!page || !main || !/^(match|chat)\//.test(path)) return
-    const measure=()=>{
-      const used = Math.max(0, Math.ceil(page.getBoundingClientRect().top - main.getBoundingClientRect().top))
-      page.style.setProperty('--match-notices', used+'px')
+    const measure = () => {
+      const used = Math.max(
+        0,
+        Math.ceil(page.getBoundingClientRect().top - main.getBoundingClientRect().top),
+      )
+      page.style.setProperty('--match-notices', used + 'px')
     }
-    const resize=new ResizeObserver(measure)
-    const observe=()=>{
+    const resize = new ResizeObserver(measure)
+    const observe = () => {
       resize.disconnect()
       for (const strip of main.children) {
-        if(strip===page) break
+        if (strip === page) break
         resize.observe(strip)
       }
       measure()
     }
-    const changes=new MutationObserver(observe)
-    changes.observe(main,{childList:true})
+    const changes = new MutationObserver(observe)
+    changes.observe(main, { childList: true })
     observe()
-    return ()=>{
+    return () => {
       changes.disconnect()
       resize.disconnect()
       page.style.removeProperty('--match-notices')
     }
-  },[path])
+  }, [path])
   return task
 }
 // An in-page player link should not throw away an unsaved form, a comparison or
@@ -484,7 +488,7 @@ function useMatchSpace(path: string) {
 function ClubPage() {
   const session = useClub()
   const { path } = session
-  const task=useMatchSpace(path)
+  const task = useMatchSpace(path)
   const profile = path.startsWith('player/')
   // Keep typed results searches in this player's in-memory view. Opening a
   // match and going back should not lose the filters or expose them in a URL.

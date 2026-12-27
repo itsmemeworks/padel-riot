@@ -39,7 +39,13 @@ import './finish.css'
 type Story = ReturnType<typeof finishStats>
 type Slide = Story['slide']
 type Row = Slide['rows'][number]
-type ResultProps = { firstResult: boolean; game: Game; more: number; close: () => void; done: () => void }
+type ResultProps = {
+  firstResult: boolean
+  game: Game
+  more: number
+  close: () => void
+  done: () => void
+}
 const dec = (n: number) =>
   n.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'
 function vibrate(ms: number) {

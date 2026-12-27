@@ -630,7 +630,13 @@ export function Teams() {
       title={q ? claim((id) => name(g, id)) : tr('Pair against pair')}
       lead={
         q
-          ? all.length === 1 || q.line.total === 1 ? tr('Line-ups {0} · Meetings {1}', all.length, q.line.total) : tr('{0} different line-ups have met. These two pairs, {1} times.', all.length, q.line.total)
+          ? all.length === 1 || q.line.total === 1
+            ? tr('Line-ups {0} · Meetings {1}', all.length, q.line.total)
+            : tr(
+                '{0} different line-ups have met. These two pairs, {1} times.',
+                all.length,
+                q.line.total,
+              )
           : undefined
       }
       share={

@@ -400,7 +400,9 @@ export function MonthsPage() {
                         <span
                           key={r.id}
                           data-on={r.id === id}
-                          title={name(g, r.id) + ' · ' + r.rate + '% · ' + quantity('{0} matches', r.total)}
+                          title={
+                            name(g, r.id) + ' · ' + r.rate + '% · ' + quantity('{0} matches', r.total)
+                          }
                         >
                           {place === j && seats[i + 1] >= 0 && (
                             <svg

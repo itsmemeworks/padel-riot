@@ -148,7 +148,11 @@ export function TurnOrder({ m }: { m?: Game }) {
                 <span className="grow">
                   <b>{name(g, p.id)}</b>
                   <small>
-                    {p.run ? tr('{0} since a rest', p.run) : p.last ? tr('Sat out last') : tr('Yet to play')}
+                    {p.run
+                      ? tr('{0} since a rest', p.run)
+                      : p.last
+                        ? tr('Sat out last')
+                        : tr('Yet to play')}
                   </small>
                 </span>
                 {next && (
