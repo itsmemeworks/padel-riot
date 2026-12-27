@@ -637,3 +637,22 @@
 .app .season-single .night-title button.person-link .admin-mark {
   display: none;
 }
+
+.app .season-linked.with-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  align-items: start;
+  gap: var(--pr-space-5);
+}
+.app .season-linked.with-panel .season-single {
+  width: 100%;
+}
+.app .season-linked .season-side {
+  min-width: 0;
+  position: sticky;
+  top: calc(var(--top, 0px) + var(--pr-space-4));
+  align-self: start;
+}
+.app .season-linked .season-side .season-race {
+  display: grid;
+}

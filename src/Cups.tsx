@@ -207,12 +207,6 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
   const choice = index === undefined ? undefined : forecast?.scenarios[index]
   const chart = choice && forecast && index !== undefined ? replayTable(desk, forecast, index) : desk
   const [headline, lead] = outlookTitle(c, chart, me, forecast, index, next, panel === 'whatif')
-  const sub = (body: ReactNode) => (
-    <div className="season-page season-single">
-      <SeasonCap title={c.title} home={root} />
-      {body}
-    </div>
-  )
   const cap = (
     <div className="season-flow season-head" aria-live="polite" aria-atomic>
       <h1 className="night-title">{headline}</h1>
@@ -268,6 +262,18 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
       compact={panel !== 'fixtures'}
     />
   )
+  // Keep the active controls mounted across the desktop breakpoint.
+  // A simulated race always belongs to the simulated table in this view.
+  const side = panel === 'table' || panel === 'whatif' ? viewRace || schedule : table
+  const sub = (body: ReactNode) => (
+    <div className={'season-linked'+(wide?' with-panel':'')}>
+      <div className="season-page season-single">
+        <SeasonCap title={c.title} home={root} />
+        {body}
+      </div>
+      {wide && <aside className="season-side" aria-label={panel==='table'||panel==='whatif' ? viewRace ? tr('Who can still win it') : tr('Matches') : tr('The table')}>{side}</aside>}
+    </div>
+  )
   if (panel === 'decisions') return sub(<CupLog c={c} />)
   if (panel === 'calls') return sub(<CupCalls c={c} games={games} />)
   if (panel === 'fixtures') return sub(schedule)
@@ -305,7 +311,7 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
           />
         </div>
         <SeasonBoard title={progress} tiebreaks={ties} controlled desk={desk} legend />
-        {story?.race && (
+        {!wide && story?.race && (
           <button className="btn soft" onClick={() => go(root + '/race')}>
             {tr('Who can still win it')}
           </button>
