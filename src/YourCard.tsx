@@ -74,7 +74,6 @@ export function YourCard({ page }: { page?: string }) {
       } else {
         const text = problemText((err as Error).message)
         report(text)
-        if (returnToCard) toast(text, true)
       }
     } finally {
       wait(false)
@@ -126,7 +125,7 @@ export function YourCard({ page }: { page?: string }) {
           <small>{tr('How everybody sees you')}</small>
         </aside>
         <div className="setting-series">
-          {notice}
+          {!photo && notice}
           <SettingsBlock
             group={{
               items: [
@@ -186,6 +185,8 @@ export function YourCard({ page }: { page?: string }) {
         <CropPhoto
           heading={p.photo && !p.chosePhoto ? tr('Is this you?') : tr('Your photo')}
           close={back}
+          saveError={message}
+          clearError={()=>report('')}
           apply={(value) => void save({ photo: value }, true)}
           busy={held}
         >
@@ -197,11 +198,6 @@ export function YourCard({ page }: { page?: string }) {
               )}
             </span>
           </div>
-          {issue && (
-            <p role="alert" className="setting-alert">
-              {issue}
-            </p>
-          )}
           {p.photo && !p.chosePhoto && (
             <button
               className="btn primary"
