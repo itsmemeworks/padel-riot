@@ -396,6 +396,18 @@ export function groupStore(driver: Driver) {
           ? query('SELECT game,body FROM riot_chats WHERE squad=?', id)
           : query('SELECT game,body FROM riot_chats WHERE squad=? AND game=?', id, game),
       ),
+    // Only the final entry for each requested match. One indexed seek per
+    // open lineup, irrespective of the size of the signed history.
+    lastDraws: (id: string, games: string[]) =>
+      driver.all<{ game: string; body: string | null }>(
+        query(
+          `SELECT j.value AS game,
+          (SELECT d.body FROM riot_draws d WHERE d.squad=? AND d.game=j.value ORDER BY d.seq DESC LIMIT 1) AS body
+          FROM json_each(?) AS j`,
+          id,
+          JSON.stringify(games),
+        ),
+      ),
     draws: (id: string, game?: string) =>
       driver.all<{ game: string; body: string }>(
         game === undefined

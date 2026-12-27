@@ -368,6 +368,12 @@ export function view(
       reactionBy: rich && (m === focus || g.id === 'sample') ? m.reactions : undefined,
       reactions: Object.values(m.reactions),
       reaction: m.reactions[me],
+      drawPreview:
+        rich && m.drawPreview
+          ? { ...m.drawPreview, by: who(m.drawPreview.actor) }
+          : rich
+            ? m.drawPreview
+            : undefined,
       draws: m.records.map((r) => cue(r, cup)),
     }
   })

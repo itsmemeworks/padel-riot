@@ -909,7 +909,7 @@ export function change(
       announce(
         g,
         'The four are locked',
-        a.mode === 'lottery'
+        a.mode === 'lottery' || draw.queue.length
           ? 'Watch the line-up reveal.'
           : message('{0} are on court.', names(g, m.slots, ', ')),
         at,
