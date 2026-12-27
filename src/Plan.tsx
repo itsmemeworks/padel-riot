@@ -33,7 +33,8 @@ export function CloudTerms() {
         </>
       ) : (
         <>
-          <strong>{tr('£1.49 per player per month.')}</strong> {tr('Nothing’s charged unless you choose it.')}
+          <strong>{tr('£1.49 per player per month.')}</strong>{' '}
+          {tr('Nothing’s charged unless you choose it.')}
         </>
       )}{' '}
       {tr('Set up and book for free. Only the four on court need a pass to record a score.')}{' '}
