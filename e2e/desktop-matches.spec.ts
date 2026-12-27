@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { it } from './intercepted'
+import { picture } from './readability'
 import { make } from '../test/host'
 import { HOUR, localTime } from '../shared/model'
 import { parseScore } from '../shared/csv'
@@ -43,6 +44,14 @@ it('desktop pairs date tickets and scores with a preview, and chat with a workin
     await expect(tickets).toContainText('Harbour Padel')
     await expect(detail).toContainText('Court 2')
     expect((await detail.boundingBox())!.x).toBeGreaterThan((await tickets.boundingBox())!.x)
+    await page.setViewportSize({ width:820, height:1180 })
+    await picture(page,'portrait-fixture')
+    await expect.soft(detail).toBeVisible({timeout:900})
+    const preview=await detail.boundingBox()
+    if(preview){
+      expect.soft(preview.y).toBeGreaterThan((await tickets.boundingBox())!.y)
+      expect.soft(preview.width).toBeGreaterThan(700)
+    }
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(detail).toBeHidden()
     await page.goto('/#s/' + group + '/chat/' + game)
