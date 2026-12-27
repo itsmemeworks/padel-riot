@@ -28,6 +28,7 @@ export type Fact = Chapter & {
   heading: string
   detail: string
   short: string
+  credit?: string
   total: number
   game?: Game
   tiles?: string[]
@@ -246,6 +247,19 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
         }
       }
       case 'Prediction points': {
+        if (ids.length > 1) {
+          const credit = teams(ids.map(who))
+          const group = ids.length > 3 ? tr('Joint leaders · {0} players', ids.length) : credit
+          return {
+            ...f,
+            key: 'guess',
+            sky: tokens('lime'),
+            heading: tr('points for guessing.'),
+            detail: tr('{0} shared the lead.', ids.length),
+            credit,
+            short: quantity('{0}, {1} prediction points', group, k),
+          }
+        }
         const total =
           tips(
             g.players.filter((p) => p.id === a),

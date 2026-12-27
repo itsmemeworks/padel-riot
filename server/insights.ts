@@ -77,7 +77,7 @@ export function insights(
     const winners = !best?.points
       ? []
       : tips(g.players, r.games)
-          .filter((p) => p.points === best.points && p.exact === best.exact && p.total === best.total)
+          .filter((p) => p.points === best.points)
           .map((p) => p.id)
     return {
       period,

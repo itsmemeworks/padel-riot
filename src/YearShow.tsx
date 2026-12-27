@@ -448,6 +448,7 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
                   {item.heading}
                 </h2>
                 <p>{item.detail}</p>
+                {item.credit && <span className="sr-only">{item.credit}</span>}
                 <span className="sr-only">{tr('{0} of {1}', index + 1, frames.length)}</span>
               </div>
               <div className="wrap-image">
