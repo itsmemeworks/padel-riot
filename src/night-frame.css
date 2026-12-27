@@ -159,11 +159,7 @@
 .rail-person a[aria-current] i {
   background: var(--pr-c-lime);
 }
-.rail-person > a > span {
-  min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
+.rail-person > a > span,
 .rail-person > button > span:last-child {
   overflow: hidden;
   white-space: nowrap;
@@ -413,6 +409,11 @@
   .app.club .tab-dock .rail-person {
     display: grid;
     margin-top: auto;
+  }
+  .app.club .tab-dock .rail-person > a > span {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .app.club .tab-dock .rail-art {
     display: flex;
