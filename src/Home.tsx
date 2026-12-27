@@ -8,6 +8,7 @@ import { useState } from 'react'
 import { YourTime, courtHours } from './TimeZone'
 import { courtLabel } from './display.js'
 import { tr, phrase } from './language'
+import { quantity } from './quantities'
 import {
   Activity,
   CalendarCheck,
@@ -62,7 +63,7 @@ export function statusOf(g: Group, m: Game, me: ID, now: number) {
   if (m.paired) return m.predictions[me] ? tr('Prediction saved') : tr('Predict the score')
   if (hasFour(m)) return tr('Choose teams')
   if (available(g, m).length >= (m.secondCourt ? 8 : 4)) return tr('Draw ready')
-  return tr('{0} / {1} replies', responded(g, m), active(g).length)
+  return quantity('{0} / {1} replies', responded(g, m), active(g).length)
 }
 export function useMatchReply(m: Game) {
   const { decide, me, move, now, busy, g, status, offerUndo, toast } = useClub()

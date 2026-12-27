@@ -4,6 +4,7 @@ import { locale, tr } from './language'
 // Translate the whole sentence so each language can choose its own word order.
 export const forms = {
   '{0} matches': ['{0} match', 0],
+  '{0} / {1} replies': ['{0} / {1} reply', 1],
   '{0} draws': ['{0} draw', 0],
   '{0} results': ['{0} result', 0],
   '{0} points': ['{0} point', 0],
