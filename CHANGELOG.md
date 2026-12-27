@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.4.1 · Cloudflare update checks
+
+- **Check for updates** can read the latest release on Cloudflare Workers again. This also fixes the same request setting for optional usage reports. Reporting stays off until an organiser enables it. Neither request follows redirects.
+- **Start a squad** keeps the prepared link when you copy it or hold the button down while the website loads.
+
+**For hosts.** Protocol 1. [Upgrade from 0.4.0 or an earlier version](docs/upgrade.md). There are no database changes from [0.4.0](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.4.0). If the old check cannot reach GitHub, [get the download here](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.4.1).
+
 ## 0.4.0 · Match night
 
 [Try the demo](https://padelriot.app/#demo) · [Get the organiser kit](https://github.com/itsmemeworks/padel-riot/releases/tag/v0.4.0) · [Upgrade your squad](docs/upgrade.md)

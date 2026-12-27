@@ -133,7 +133,8 @@ export function sendCounts(send: typeof fetch = fetch): Sender {
   return async (token, report) => {
     const response = await send(collector, {
       method: 'POST',
-      redirect: 'error',
+      // Workers supports manual mode. Reject every redirect via response.ok.
+      redirect: 'manual',
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
       signal: AbortSignal.timeout(4500),

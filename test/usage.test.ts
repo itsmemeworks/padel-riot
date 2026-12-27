@@ -93,7 +93,9 @@ test('Reporting code never follows redirects and sends only the allowlisted enve
   const r = records[0]
   assert.equal(r.url, collector)
   assert.equal(r.credentials, 'omit')
-  assert.equal(r.redirect, 'error')
+  assert.equal(r.redirect, 'manual')
+  const redirect = sendCounts(async () => Response.redirect('https://example.com/', 307))
+  await assert.rejects(redirect('dummy', { version: 1, revision: 7, data: null }))
   assert.equal(r.referrerPolicy, 'no-referrer')
   assert.equal(r.headers.has('cookie'), false)
   await assert.rejects(

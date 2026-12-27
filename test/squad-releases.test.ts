@@ -12,7 +12,7 @@ test('Self-host updates only check on organiser request and never contact GitHub
     checked++
     assert.equal(r.url, 'https://api.github.com/repos/itsmemeworks/padel-riot/releases?per_page=30')
     assert.equal(r.referrerPolicy, 'no-referrer')
-    assert.equal(r.redirect, 'error')
+    assert.equal(r.redirect, 'manual')
     assert.equal(r.credentials, 'omit')
     assert.equal(r.method, 'GET')
     assert.deepEqual([...r.headers.keys()], ['accept', 'user-agent'])
@@ -68,6 +68,7 @@ test('Only accept supported release numbers. A timeout, empty repo or malformed 
   assert.equal(newer('4/../main', '0.1.0'), false)
   assert.equal((await releaseCheck(async () => Response.json([]))).latest, undefined)
   await assert.rejects(releaseCheck(async () => Response.json({})))
+  await assert.rejects(releaseCheck(async () => Response.redirect('https://example.com/', 302)))
   await assert.rejects(
     releaseCheck(async () => new Response('[]', { headers: { 'content-length': '100000000' } })),
   )
@@ -79,6 +80,6 @@ test('Only accept supported release numbers. A timeout, empty repo or malformed 
 })
 
 test('the current build can be distinguished from the last organiser kit', () => {
-  assert(newer(version, '0.2.0-beta.6'))
-  assert(!newer('0.2.0-beta.6', version))
+  assert(newer(version, '0.4.0'))
+  assert(!newer('0.4.0', version))
 })
