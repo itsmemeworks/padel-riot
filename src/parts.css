@@ -427,6 +427,13 @@
 
 /* A contrast theme replaces both sides of a colour-only selection.
    Draw the selection inside its control and leave keyboard focus outside. */
+@media (prefers-contrast: more) {
+  .app,
+  [data-theme] .app[data-moment] {
+    --pr-ink-quiet: var(--pr-ink);
+    --pr-on-panel-quiet: var(--pr-on-panel);
+  }
+}
 @media (forced-colors: active) {
   .app :is(button, a).btn {
     border: 2px solid ButtonText;

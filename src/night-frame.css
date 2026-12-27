@@ -181,17 +181,37 @@
   padding: var(--pr-space-1);
   gap: 0;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  background: color-mix(in srgb, var(--pr-sky) 80%, transparent);
+  background: var(--pr-sky);
   border: 1px solid color-mix(in srgb, var(--pr-ink) 20%, transparent);
   border-radius: var(--pr-radius-panel);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--pr-c-night) 10%, transparent);
-  /* Let the production CSS target supply the prefix, as for the wide override. */
-  backdrop-filter: blur(24px);
 }
-@media (prefers-reduced-transparency: reduce) {
+/* Keep a solid sky when the browser cannot mix the glass or blur the page. */
+@supports (background: color-mix(in srgb, currentColor 80%, transparent)) and
+  ((backdrop-filter: blur(24px)) or (-webkit-backdrop-filter: blur(24px))) {
+  .club .club-header .tab-dock .tab-bar {
+    background: color-mix(in srgb, var(--pr-sky) 80%, transparent);
+    backdrop-filter: blur(24px);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .club .club-header .tab-dock .tab-bar {
     background: var(--pr-sky);
     backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .club .club-header .tab-dock .tab-bar {
+    border-color: color-mix(in srgb, var(--pr-ink) 70%, transparent);
+  }
+}
+@media (forced-colors: active) {
+  .club .club-header .tab-dock .tab-bar {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+  .club .club-header .tab-dock .tab-bar button {
+    border: 1px solid ButtonText;
   }
 }
 .club .club-header .tab-dock .tab-bar button {
@@ -490,6 +510,14 @@
   }
   .app.club:where(:not([data-section='player'])):has(.chat-room) .head-tools {
     margin-inline-end: calc(var(--room-width) + var(--gutter));
+  }
+}
+@media (min-width: 1100px) and (prefers-contrast: more) {
+  .club .club-header .tab-dock .tab-bar button:not([aria-current]) {
+    color: var(--pr-c-chalk);
+  }
+  .club .club-header .tab-dock .tab-bar button::after {
+    opacity: 1;
   }
 }
 @media (hover: hover) {

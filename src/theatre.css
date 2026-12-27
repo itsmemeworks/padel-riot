@@ -1318,12 +1318,29 @@ html:has(.arena-overlay) {
     padding-block-start: 2.75cqh;
   }
 }
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .show-action {
     background: var(--pr-c-night);
     backdrop-filter: none;
   }
   .show-action:hover {
     background: var(--pr-c-night-raised) !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .show-action {
+    border-color: currentColor;
+  }
+}
+@media (forced-colors: active) {
+  .show-action,
+  .show-action:hover {
+    background: ButtonFace !important;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+  .show-action[aria-pressed='true'] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
   }
 }
