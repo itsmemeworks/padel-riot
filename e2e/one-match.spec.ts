@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { parseScore } from '../shared/csv'
+import { HOUR } from '../shared/model'
+import { it } from './intercepted'
+import { playedNight } from './review-night'
 import { players, fits } from './match-players'
 import { contrast, picture } from './readability'
 
@@ -160,5 +163,32 @@ test('one player sees a singular reply count before and after answering', async 
     await picture(page, 'only-reply')
   } finally {
     await s.cleanup()
+  }
+})
+
+it('a drawn Cup opener gives each player one point in the forecast and share', async ({ page }) => {
+  const night = await playedNight(page, 4, undefined, true)
+  try {
+    const { game, four } = night
+    const cup = (await night.read()).cup!
+    night.h.advance(38 * HOUR)
+    await night.visit('match/' + game + '/details')
+    const forecast = page.locator('.cup-if')
+    await forecast.getByRole('button', { name: 'Draw', exact: true }).click()
+    await expect(forecast.getByRole('status')).toHaveText(/· 1 pt\b/)
+    await forecast.scrollIntoViewIfNeeded()
+    await picture(page, 'one-point-forecast')
+    await page.goto('about:blank')
+    await night.finish('6-4 4-6')
+    const round = (await night.read()).review!.at
+    await four[0].act({ type: 'revealResult', game, round })
+    await night.visit('cups/' + cup + '/share')
+    const poster = page.locator('.league-card img')
+    await expect(poster).toHaveJSProperty('naturalWidth', 1080)
+    const description = await poster.getAttribute('alt')
+    expect(description?.match(/^1\. .+ · 1 pt$/gm)).toHaveLength(4)
+    await picture(page, 'one-point-table')
+  } finally {
+    await night.close()
   }
 })
