@@ -187,6 +187,16 @@ export function connections(games: Game[], roster: Player[], id: ID, paired: boo
   return { rows, minimum, highlight: rows.find((r) => r.total >= minimum) ?? rows[0] }
 }
 
+function sessionKey(m: Game) {
+  return m.session && !m.session.lead ? m.session.other : m.id
+}
+
+function absence(m: Game, who: ID) {
+  if (m.slots.includes(who)) return
+  if (m.rested.includes(who)) return 'rest'
+  if (m.answers[who] === false) return 'away'
+}
+
 // A missing invitation, unknown reply or imported non-participant does not
 // count as an absence. Two courts booked for the same session share replies.
 export function attendance(games: Game[], who: ID) {
@@ -194,15 +204,49 @@ export function attendance(games: Game[], who: ID) {
   const turns = new Set<ID>()
   let last = ''
   for (const m of games) {
-    if (m.cancelled || !m.score || m.slots.includes(who)) continue
-    const id = m.session && !m.session.lead ? m.session.other : m.id
-    if (m.rested.includes(who)) {
-      turns.add(id)
+    if (m.cancelled || !m.score) continue
+    const kind = absence(m, who)
+    if (kind === 'rest') {
+      turns.add(sessionKey(m))
       if (!last || last < m.day) last = m.day
-    } else if (m.answers[who] === false) away.add(id)
+    } else if (kind === 'away') away.add(sessionKey(m))
   }
   for (const key of turns) away.delete(key)
   return { turns: turns.size, away: away.size, last }
+}
+
+// Group the session keys once for a whole table. Only repeated keys need
+// per-player sets to reconcile a rest and a reply from two different courts.
+export function rosterAttendance(games: Game[], players: ID[]) {
+  if (players.length < 4 || games.length < 50) return players.map((id) => attendance(games, id))
+  const single = new Map<ID, Game | null>()
+  const shared: Game[] = []
+  for (const m of games) {
+    if (m.cancelled || !m.score) continue
+    const key = sessionKey(m)
+    const first = single.get(key)
+    if (first === undefined) single.set(key, m)
+    else {
+      if (first) {
+        shared.push(first)
+        single.set(key, null)
+      }
+      shared.push(m)
+    }
+  }
+  const totals = players.map((id) => attendance(shared, id))
+  for (const m of single.values()) {
+    if (!m) continue
+    for (let i = 0; i < players.length; i++) {
+      const kind = absence(m, players[i])
+      const row = totals[i]
+      if (kind === 'rest') {
+        row.turns++
+        if (row.last < m.day) row.last = m.day
+      } else if (kind === 'away') row.away++
+    }
+  }
+  return totals
 }
 
 function blankMeeting() {
