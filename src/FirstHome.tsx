@@ -30,6 +30,7 @@ import {
   type Player,
 } from './display'
 import { useClub } from './context'
+import { YourTime } from './TimeZone'
 import { tr, locale } from './language'
 import { firstNight, writeSlate, readSlate } from './first-night'
 import { chalkPlayer } from './PlayAlong'
@@ -296,19 +297,19 @@ export function weekday(day: string) {
 }
 function FirstBooking({ m, n }: { m: Game; n: Night }) {
   const { go, g, me, now } = useClub()
-  const { score, playing, choose, canLock, headline, reserve, held } = useNight(m)
+  const { score, playing, choose, canLock, headline, reserve, held, change, partner } = useNight(m)
   const yes = available(g, m).length
   const ready = n.scene === 'booked' && ((yes >= 4 && m.answers[me] === true) || m.slots.includes(me))
   const matchLink = 'match/' + m.id
   const showPlay = n.scene === 'booked' || n.scene === 'tonight'
   const h =
-    reserve?.title ??
+    change ?? reserve?.title ?? partner ??
     (score
       ? headline
       : n.scene === 'tonight'
         ? tr('First one. Tonight.')
         : n.mine
-          ? tr('It’s on. {0}, {1}.', weekday(m.day), startLabel(m))
+          ? tr('It’s on. {0}, {1}.', weekday(m.day), m.time)
           : !m.secondCourt && !m.slots.length && yes === 4 && m.answers[me]
             ? tr('That’s four. It’s on.')
             : m.slots.length || m.answers[me] !== undefined
@@ -316,13 +317,14 @@ function FirstBooking({ m, n }: { m: Game; n: Night }) {
               : yes === 3 && !m.secondCourt
                 ? tr('They’re one short. Hello.')
                 : tr('Can you play?'))
+  const when=startLabel(m)
   const detail = held
     ? tr('Kept on this device for seven days.')
     : score
       ? tr('Any of the four can add it. When the others agree, you’ve got a league.')
       : n.scene === 'tonight' && !m.paired
         ? tr('Draw the teams when you’re all at the court. Everybody’s phone shows the same draw.')
-        : [!n.mine && pretty(m.day, true) + ' · ' + startLabel(m), m.venue, courtLabel(g, m)]
+        : [(!n.mine || change || partner || when!==m.time) && pretty(m.day, true) + ' · ' + when, m.venue, courtLabel(g, m)]
             .filter(Boolean)
             .join(', ')
   return (
@@ -331,9 +333,12 @@ function FirstBooking({ m, n }: { m: Game; n: Night }) {
       detail={
         m.score || (n.scene === 'score' && !playing)
           ? undefined
-          : reserve && reserve.detail !== h
-            ? reserve.detail + ' ' + detail
-            : detail
+          : <>
+            {reserve && reserve.detail !== h && reserve.detail+' '}
+            {detail}
+            {when!==m.time && !detail.includes(when) && ' · '+when}
+            <YourTime b={m}/>
+          </>
       }
       picture={
         <>

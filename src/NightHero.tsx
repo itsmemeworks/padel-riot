@@ -22,6 +22,8 @@ import { word } from './DrawWords'
 import { gameStage, needsAgreement } from './stage'
 import { lineup, needsLineup, rotation } from '../shared/rotation'
 import { round } from '../shared/play'
+import { pendingSwap } from '../shared/standby'
+import { sealedDraw } from './matchReveal'
 import { PlayerLink, PlayerNames } from './PlayerLink'
 import { NightCourt } from './NightCourt'
 import { RSVP, reserveLabel } from './Home'
@@ -61,12 +63,18 @@ export function useNight(m: Game) {
   // A Cup can put eligibility before rest order. Never claim the streak
   // caused the selection when that happened.
   const bench = resting && resting.run > 0 && { ...resting, byRun: !guide?.cup }
-  const people = (asked ? yes : final?.slots ?? m.slots).map((id) => player(g, id))
+  const sealed=sealedDraw(m,me,now)
+  const people = (sealed ? [] : asked ? yes : final?.slots ?? m.slots).map((id) => player(g, id))
   const unanswered = active(g).filter((p) => m.answers[p.id] === undefined && p.id !== me)
   const declined = active(g).filter((p) => m.answers[p.id] === false && p.id !== me)
   const reserve = reserveLabel(m, me)
+  const sub=pendingSwap(m,now)
+  const change= sub
+    ? sub.to===me ? tr('Confirm substitution') : tr('Waiting for {0}',name(g,sub.to))
+    : !m.score && !asked && !filled && !checkLineup ? tr('Replacement needed') : undefined
+  const partner=part && !m.score && !sealed && m.starts>now ? tr('You’re with {0}.',name(g,part)):undefined
   const headline =
-    reserve?.title ??
+    change ?? reserve?.title ?? partner ??
     (m.score
       ? check && !m.review?.change
         ? tr('{0}. Is that right?', scoreLine(m.score).replaceAll('  ', ', '))
@@ -84,13 +92,9 @@ export function useNight(m: Game) {
             ? tr('Your score’s waiting.')
             : tr('So, who won?')
           : m.day === localTime(now, m.timeZone).day
-            ? tr('Today. {0}.', startLabel(m))
-            : part
-              ? tr('You’re with {0}.', name(g, part))
-              : m.paired
+            ? tr('Today. {0}.', m.time)
+            : m.paired
                 ? tr('Teams')
-                : !asked && !filled
-                  ? tr('Replacement needed')
                   : filled
                     ? tr('Four locked')
                     : yes.length === 5 && cap === 4
@@ -120,6 +124,8 @@ export function useNight(m: Game) {
   return {
     moment,
     headline,
+    change,
+    partner,
     reserve,
     action,
     bench,
@@ -177,7 +183,7 @@ export function CourtScene({
 
 export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
   const { g, now } = useClub()
-  const { headline, bench, check, opposition, part, reserve, playing, final } = useNight(m)
+  const { headline, bench, check, opposition, part, reserve, playing, final, change } = useNight(m)
   const slots = final?.slots ?? m.slots
   const venue = [m.venue, courtLabel(g, m)].filter(Boolean).join(', ')
   const deadline = localTime(due(m), m.timeZone)
@@ -209,7 +215,7 @@ export function MatchHook({ m, home = false }: { m: Game; home?: boolean }) {
   return (
     <div className="night-hook">
       <h1 className={home ? 'night-shout' : 'night-title'}>
-        {!home && part && !m.score
+        {!home && !change && part && !m.score
           ? tr(
               'You and {0}. {1} and {2}.',
               name(g, part),
