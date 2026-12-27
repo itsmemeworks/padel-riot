@@ -1,4 +1,5 @@
 import { demoLanguage } from './demo-size'
+import { picture } from './readability'
 import { test, expect, type Page } from '@playwright/test'
 import { languages } from '../src/language'
 async function fit(page: Page, selector: string) {
@@ -51,14 +52,36 @@ test('test an outcome without saving, play a Cup to its last match, then replay 
   await tap('What if?')
   await expect(page.locator('.season-example')).toContainText('Example teams')
   const choices = page.locator('.season-if button')
-  await choices.first().click()
-  await expect(board).toContainText('6–4 6–4')
+  const points = () =>
+    board.locator('tbody tr').evaluateAll((rows) =>
+      rows.map((row) => ({
+        name: row.getAttribute('aria-label')!.split(',')[0].replace(/^\d+\.\s*/, ''),
+        points: Number(row.querySelector('.season-points')!.textContent),
+      })),
+    )
+  const before = await points()
+  expect(before).toHaveLength(8)
+  async function win(side: 0 | 2) {
+    const choice = choices.nth(side)
+    const winners = (await choice.getAttribute('title'))!.split(' & ')
+    expect(winners).toHaveLength(2)
+    await choice.click()
+    await expect(choice).toHaveAttribute('aria-pressed', 'true')
+    await expect(board).toContainText('6–4 6–4')
+    const after = await points()
+    for (const row of before) {
+      const gain = winners.includes(row.name) ? 3 : 0
+      expect(after.find((r) => r.name === row.name)?.points).toBe(row.points + gain)
+    }
+    await picture(page, side ? 'forecast-b' : 'forecast-a')
+  }
+  await win(0)
   await tap('Draw')
   await expect(page.locator('.season-single')).toContainText('1 pt')
-  await choices.last().click()
-  await expect(board).toContainText('4–6 4–6')
+  await win(2)
   await tap('Back')
   await expect(board).toContainText('1 of 8 played')
+  expect(await points()).toEqual(before)
   if (!(await page.locator('.season-track:visible').count())) await tap('Who can still win it')
   await expect(page.locator('.season-track:visible')).toHaveCount(8)
   if (page.url().endsWith('/race')) await tap('Back')
@@ -167,8 +190,13 @@ test('review picks, open a result and switch back to an earlier Cup without chan
   await expect(page.locator('.calls-read[data-final=true]')).toBeVisible()
   await button(page, 'Back to the match').click()
   await expect(page).toHaveURL(/\/match\/[^/]+$/)
-  await expect(page.locator('.pair-goal')).toHaveCount(2)
+  const targets = page.locator('.pair-goal')
+  await expect(targets).toHaveCount(2)
+  await targets.last().scrollIntoViewIfNeeded()
+  await expect(targets.first()).toBeVisible()
+  await expect(targets.last()).toBeVisible()
   await expect(page.locator('.pair-goal[data-status="open"]')).toHaveCount(0)
+  await picture(page, 'settled-targets')
   await start(page)
   await button(page, 'Finish season').click()
   await button(page, 'Cup predictions').click()

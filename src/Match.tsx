@@ -649,7 +649,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                     {!future && !m.score && !mine && <Review m={m} />}
                   </>
                 )}
-                {confirmed(m, now) && (
+                {settled && (
                   <button className="btn soft" onClick={() => go('rematch/' + m.id)}>
                     <CalendarDays />
                     {tr('Same time next week?')}
@@ -680,6 +680,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                     {tr('Pick history')} · {m.records.length}
                   </button>
                 )}
+                {settled && full && m.paired && <RunWatch match={m} />}
               </div>
             </div>
           </>
