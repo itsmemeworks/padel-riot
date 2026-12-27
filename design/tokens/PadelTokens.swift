@@ -98,6 +98,29 @@ enum PadelMoment: String, CaseIterable {
         case .work: PadelColour.chalk
         }
     }
+    /// How much of the sky stays in the glass header by day, and in reveals and results. At night use PadelGlass.night.
+    var glassTint: Double {
+        switch self {
+        case .find: 0.8
+        case .replies: 0.68
+        case .five: 0.68
+        case .teams: 0.88
+        case .court: 0.68
+        case .draw: 0.88
+        case .agree: 0.68
+        case .loss: 0.8
+        case .work: 0.68
+        }
+    }
+}
+
+/// The header the page scrolls behind. See “Under the glass” in design/README.md.
+enum PadelGlass {
+    static let night: Double = 0.68
+    static let line: Double = 0.16
+    static let strong: Double = 0.7
+    static let solid: Double = 0.96
+    static let over: CGFloat = 16
 }
 
 enum PadelSpace { static let all: [CGFloat] = [4, 8, 12, 16, 24, 32, 48, 72] }

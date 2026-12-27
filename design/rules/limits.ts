@@ -100,11 +100,35 @@ export const LIMITS: Limit[] = [
     'Four play and the rest wait in order. At eight you can open a second court.',
   ],
   ['Nobody’s played', '0', 'Never 0%. Show a dash, and say what would fill it.'],
-  ['Fewer than five matches', '1 to 4', 'Shown as early days and left out of first place.'],
+  [
+    'Fewer than five matches',
+    '1 to 4',
+    'Shown as early days, with no place in the table until the fifth. Everyone else is numbered as if they weren’t there, and it’s the same place on every screen.',
+  ],
   [
     'Level at the top',
     'Settled in order',
     'Win rate, then wins, then sets, then games. If a Cup’s still level after that, they share it.',
+  ],
+  [
+    'Level on everything',
+    'Shared',
+    'Say it’s level. Never “Maya over Jay”, “top” or “0 points clear”. A shared record names everybody who holds it. Nobody leads a guessing table until somebody has a point.',
+  ],
+  [
+    'One of anything',
+    '1',
+    'Write it as one: 1 win, 1 match, 1 comeback. That’s its own phrase in every language, in pictures and for screen readers too.',
+  ],
+  [
+    'Same first letter',
+    'Two people',
+    'Without faces, use the first letter and the first one that’s different: My and Mx for Maya and Max.',
+  ],
+  [
+    'Long headlines',
+    'As many lines as it takes',
+    'Every line keeps the same spacing, even with an Ä or É on it. A score, a set or a time never splits across two lines.',
   ],
   [
     'Big numbers',
@@ -119,6 +143,11 @@ export const LIMITS: Limit[] = [
     'If a time happens twice that night, it asks which one. If it doesn’t exist, it says so and offers the nearest two.',
   ],
   [
+    'Playing somewhere else',
+    'Only when it matters',
+    'Forms that set a time, and Details, always name the time zone. Everywhere else it shows only if yours is different. Never in a headline.',
+  ],
+  [
     'Two people press at once',
     'First one counts',
     'The second sees what happened and who did it. It’s never an error, and nothing’s saved twice.',
@@ -126,7 +155,22 @@ export const LIMITS: Limit[] = [
   [
     'Offline or slow',
     'Up to 7 days for a score',
-    'What you typed stays on the phone. It never says “sent” until it is.',
+    'What you typed stays on the device. It never says “sent” until it is.',
+  ],
+  [
+    'Matches since a rest',
+    'Since they last sat out',
+    'A match you missed doesn’t count, and it isn’t a rest. So it’s “six since a rest”, never “six in a row”. Keep “in a row” for wins.',
+  ],
+  [
+    'Two scores for one match',
+    'Two at a time',
+    'Everybody’s agreement stays with the score they picked. Suggesting another moves only your own.',
+  ],
+  [
+    'Half-typed things',
+    'Kept',
+    'Going back, turning the phone or reloading keeps them. If something can’t be kept, it asks before you leave. Signing out clears them.',
   ],
   [
     'Somebody leaves',

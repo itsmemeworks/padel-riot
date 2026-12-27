@@ -19,10 +19,10 @@ Campo
 Chat
 Detalhes
 São cinco. Há quatro lugares.
-Liv fez seis seguidos. É a sua vez de descansar.
+Liv fez seis jogos desde o último descanso. É a sua vez de descansar.
 Escolher quem descansa
 {0}, a descansar.
-Seis seguidos. É a maior série.
+Seis desde o último descanso. Ninguém tem mais.
 Sorteio de Maya às 18:42. Não se repete.
 Fazer as duplas
 Voltar ao jogo

@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { format, resolveConfig } from 'prettier'
 import { esbuild, here, options } from './build.mjs'
-import { COLOUR, MOMENT, RADIUS, ROLE, SPACE, TYPE } from './tokens/source.mjs'
+import { COLOUR, GLASS, MOMENT, RADIUS, ROLE, SPACE, TYPE } from './tokens/source.mjs'
 import { files as tokenFiles } from './tokens/write.mjs'
 
 const LIVE = 'https://itsmemeworks.github.io/padel-riot/design/'
@@ -27,7 +27,7 @@ async function load() {
       ...options,
       stdin: {
         contents: `export { SECTIONS } from './page/sections'; export { arrange } from './page/order.mjs'
-export { LIMITS, NICK } from './rules/limits'; export { MOTION, RULES } from './rules/motion'`,
+export { LIMITS, NICK } from './rules/limits'; export { MARK, UNDER } from './rules/glass'; export { ACCESS } from './rules/access'; export { MOTION, RULES } from './rules/motion'`,
         resolveDir: here,
       },
       format: 'esm',
@@ -40,7 +40,7 @@ export { LIMITS, NICK } from './rules/limits'; export { MOTION, RULES } from './
 }
 
 export async function generate() {
-  const { SECTIONS, arrange, LIMITS, NICK, MOTION, RULES } = await load()
+  const { SECTIONS, arrange, LIMITS, NICK, MOTION, RULES, UNDER, MARK, ACCESS } = await load()
   const screens = arrange(SECTIONS)
   const journeys = SECTIONS.flatMap((section) => section.journeys ?? [])
   const known = new Map(screens.map((screen) => [screen.id, screen]))
@@ -72,6 +72,30 @@ export async function generate() {
     space: `Space: ${SPACE.join(', ')}. Corners: ${Object.entries(RADIUS)
       .map(([name, size]) => `${name} ${size}`)
       .join(', ')}.`,
+    glass: table(
+      ['Part', 'Value'],
+      [
+        ['Blur', `${GLASS.blur} points, colours ${GLASS.saturate} times stronger`],
+        ['Line along the bottom', `1 pixel, \`ink\` at ${GLASS.line * 100}%`],
+        ['Arrives over', `the first ${GLASS.over} points of scrolling, tied to the thumb`],
+        [
+          '`sky` in the glass by day',
+          MOMENT.map(([id]) => `${id} ${Math.round(GLASS.tint[id] * 100)}%`).join(', '),
+        ],
+        ['`sky` in the glass at night', `${Math.round(GLASS.tint.night * 100)}%`],
+        [
+          'When it can’t blur, or can’t keep up',
+          `${Math.round(GLASS.solid * 100)}%, with the same line`,
+        ],
+        ['Less transparency', 'solid `sky`, with the same line'],
+        ['More contrast', `solid \`sky\`, with the line at ${Math.round(GLASS.strong * 100)}%`],
+      ],
+    ),
+    under: [
+      table(['When', 'What happens', 'iPhone and iPad', 'Android'], UNDER),
+      `**Fast enough to blur?** ${MARK}`,
+    ].join('\n\n'),
+    access: ACCESS.map(([what, rule]) => `- **${stop(what)}** ${rule}`).join('\n'),
     names: NICK.map(([what, rule]) => `- **${stop(what)}** ${rule}`).join('\n'),
     limits: table(
       ['What', 'Limit', 'What people see'],

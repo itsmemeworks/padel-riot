@@ -1868,7 +1868,7 @@ const Banner = () => {
         <span className="title" style={{ fontSize: 34 }}>
           {t('Your 2026, Wrapped.')}
         </span>
-        <b className="small">{t('Eleven facts. One of them’s flattering.')}</b>
+        <b className="small">{t('Your year in facts. One of them’s flattering.')}</b>
         <span style={{ position: 'absolute', right: -12, bottom: -34, width: 150 }}>
           {[
             ['#6a3be8', -13],
@@ -7480,7 +7480,7 @@ function Share({
             <Note tone="lime" icon={Check}>
               {os === 'web' && !phone
                 ? t('Saved to your downloads.')
-                : t('Over to your phone’s share sheet.')}
+                : t('Over to your device’s share sheet.')}
             </Note>
           )}
           <div className="row g8">
@@ -7690,7 +7690,7 @@ export default {
       render: (p) => <Guess {...p} />,
       why: 'Points are drawn the way they were earned: solid for exact scores, striped for the right winner. Press anybody to see their calls and their run.',
       build: {
-        all: 'Three points for the winner, two more for the exact sets. Skipped matches keep a run alive. ‘Sitting out’ counts only calls made while rested. Nobody’s call on an open match appears here, only the closing time.',
+        all: 'Three points for the winner, two more for the exact sets. Skipped matches keep a run alive. ‘Sitting out’ counts only calls made while rested. Nobody’s call on an open match appears here, only the closing time. Nobody’s top until somebody has a point.',
         web: 'Picks.tsx. Table semantics with the bar as decoration; second column from 768 px.',
       },
       motion: [],
@@ -7816,7 +7816,7 @@ export default {
       render: (p) => <Badges {...p} sheet />,
       why: 'What it is, how far off you are in plain words, who got there first, and the match that did it.',
       build: {
-        all: 'Unearned medals never appear in full colour here or on Home. ‘Chase this one’ replaces the current pin and can be undone. On someone else’s badge there’s no pin, only a way to see your own progress.',
+        all: 'Unearned medals never appear in full colour here or on Home. ‘Chase this one’ replaces the current pin and can be undone. On someone else’s badge there’s no pin, only a way to see your own progress. A badge’s moment plays once, on the screen where it was earned. It’s never shown over support, safety, money, signing out or anything half-typed. It waits for Home.',
         web: 'Achievements.tsx. Sheet on phones, side column with room. Focus returns to the medal you pressed.',
       },
       motion: ['Sheet'],
@@ -7861,7 +7861,7 @@ export default {
       render: (p) => <Share {...p} />,
       why: 'Every screen shares its own answer, as a poster in the squad’s colours. What you see is the picture that goes.',
       build: {
-        all: '4:5, exported at 1080 by 1350. Names off gives numbers, faces off gives colours. The words are shown before they’re copied. No link is attached. Provisional results print ‘in review’ on the poster.',
+        all: '4:5, exported at 1080 by 1350. Names off gives numbers, faces off gives colours. The words are shown before they’re copied. No link is attached. Provisional results print ‘in review’ on the poster. No photo: the letter on their colour. No matches yet: their name, colour and phrase, and no zeros.',
         web: 'StatCard.tsx. Canvas or SVG to PNG; Web Share with files where it exists, otherwise download.',
       },
       motion: ['Sheet'],

@@ -112,7 +112,7 @@ function useShort() {
   useEffect(() => {
     const el = ref.current?.closest('.scroll')
     if (!el) return
-    const f = () => set(el.clientHeight < 640)
+    const f = () => set(el.clientHeight - parseFloat(getComputedStyle(el).paddingTop) < 640)
     f()
     const o = new ResizeObserver(f)
     o.observe(el)
@@ -619,7 +619,7 @@ function Score({ note, over, busy, ...init }: ScoreP) {
         ),
         offline: (
           <Note icon={WifiOff} tone="err">
-            <b>{t('That didn’t send.')}</b> {t('No signal. The score’s safe on this phone.')}
+            <b>{t('That didn’t send.')}</b> {t('No signal. The score’s safe on this device.')}
           </Note>
         ),
         unsure: (
@@ -3127,7 +3127,7 @@ function Handover({ st, cup }: { st?: any; cup?: boolean }) {
         <Row icon={Download} title={t('Save to photos')} to={backTo} chev={false} />
       </Rows>
       <p className="small q">
-        {t('This part belongs to your phone, so it’ll look the way your phone does.')}
+        {t('This part belongs to your device, so it’ll look the way your device does.')}
       </p>
     </Sheet>
   )
@@ -6681,7 +6681,7 @@ export default {
       render: (p) => <Dispute key={JSON.stringify(p ?? {})} {...p} />,
       why: 'You start from the score that was sent and touch only the set that’s wrong. Before it goes, you see the old and new set side by side and what it does to the clock.',
       build: {
-        all: 'Who played? opens the match to check the teams. The line-up cannot be changed once a score has been sent. Prefill from the current version. Same pad and rules as Add the score. Send is off until something is different, and the button says the new set. Sending pauses the 12 hours, starts a second version with your vote on it, and takes your vote off the first.',
+        all: 'Who played? opens the match to check the teams. The line-up cannot be changed once a score has been sent. Prefill from the current version. Same pad and rules as Add the score. Send is off until something is different, and the button says the new set. Sending pauses the 12 hours, starts a second version with your vote on it, and takes your vote off the first. Everybody else’s stays where it is, so nobody has to press twice. If somebody changes the second version, only the votes on that one are cleared.',
         web: 'ScoreEditor.tsx from Review. The pad sits beside the court on a wide screen.',
       },
       before: P('i 28-correct', 'w 28-correct'),
@@ -6832,7 +6832,7 @@ export default {
       render: (p) => <Share key={JSON.stringify(p ?? {})} {...p} />,
       why: 'Three pictures you’d actually post: the court with the score on the turf, the score as big as it goes, and a back page that takes your side. What you see is the picture that gets sent, and it says what’s in it and what never is.',
       build: {
-        all: 'One renderer draws the preview and the export, at 1080 by 1080 or 1080 by 1920, so they can’t differ. Never include the venue, start time, chat, booking, squad name or a link. Always offer the text version. The headline follows the result: a close win is “nick it”, straight sets “no trouble”, a loss “We were robbed”. Remember the last look on this device.',
+        all: 'One renderer draws the preview and the export, at 1080 by 1080 or 1080 by 1920, so they can’t differ. Never include the venue, start time, chat, booking, squad name or a link. Always offer the text version. The headline follows the result: a close win is “nick it”, straight sets “no trouble”, a loss “We were robbed”. Remember the last look on this device. Names wrap or shrink before they’re cut. A player without a photo gets their letter on their colour, and one without a match gets no numbers.',
         web: 'MatchCard and ImageActions in ScoreCard.tsx with CardStyle.tsx. Draw to a canvas; wait for the fonts first.',
       },
       before: P('i 29-result-card', 'w 29-result-card'),
@@ -6891,7 +6891,7 @@ export default {
         p?.before ? <Before is={p.before} /> : <CupTab key={JSON.stringify(p ?? {})} {...p} />,
       why: 'The tab tells you where you stand and what the next match does to it. On a tablet or a computer it’s a broadcast table: standings, title race and matches together, with three buttons that play out Thursday across all of it.',
       build: {
-        all: 'The headline comes from the table: leading, chasing, finished, out or not started. The balls are matches played out of the total. Each row shows its matches as marks: tall for a win, low for a loss, middle for a draw, a ring for still to play. Someone who hasn’t played has a dash and no rank. “Out” is written, not only faded, when the most they can reach is below the leader. If the locked pairs rule them out, explain why instead. A row that changes place slides there, 600 ms, spring; reduced motion swaps it at once. Before launch, show the trophy and one button, and three rules in plain words. Members get the pretend Cup, not a button that won’t work.',
+        all: 'The headline comes from the table: leading, chasing, finished, out or not started. The balls are matches played out of the total. Each row shows its matches as marks: tall for a win, low for a loss, middle for a draw, a ring for still to play. Someone who hasn’t played has a dash and no rank. “Out” is written, not only faded, when the most they can reach is below the leader. If the locked pairs rule them out, explain why instead. A row that changes place slides there, 600 ms, spring; reduced motion swaps it at once. Before launch, show the trophy and one button, and three rules in plain words. Members get the pretend Cup, not a button that won’t work. The score that settles it goes straight into the ceremony for whoever’s there. Everyone gets one alert, and it names the champion.',
         web: 'Cups.tsx with Race and WhatIf from CupStory.tsx. Three columns from 1180 px. A real table element with row headers. Routes /cup and /cup/:id.',
       },
       before: P('i 42-cup-table', 'p 42-cup-table', 'd 42-cup-table', 'i 40-cup'),
@@ -7548,6 +7548,7 @@ export default {
       who: 'Maya',
       goal: 'Enjoy it',
       steps: [
+        { screen: 'home', state: 'champion', does: 'Finds out on Home, and presses Watch it' },
         { screen: 'cup/champions', state: 'dark', does: 'The lights go down' },
         { screen: 'cup/champions', state: 'solo', does: 'The Cup lands, and it’s Maya' },
         { screen: 'cup/awards', state: 'champion', does: 'The awards start' },

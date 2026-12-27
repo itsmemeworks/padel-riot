@@ -2684,7 +2684,9 @@ function Join({ is = 'open' }: { is?: JoinState }) {
         me="join/paste#before"
       />
       <p className="small q" style={{ maxWidth: 580 }}>
-        {t('Maya has to say yes. It’s free to join and free to play.')}{' '}
+        {t(
+          'Maya has to say yes. First month’s free. Then it’s £1.49 a month to save scores, only if you choose it.',
+        )}{' '}
         <button type="button" className="d-in" onClick={useGo('pass')}>
           {t('How passes work')}
         </button>
@@ -3667,7 +3669,7 @@ function Club({
     </button>
   )
 }
-function Lobby({ is = 'several' }: { is?: 'several' | 'waiting' | 'one' | 'none' }) {
+function Lobby({ is = 'several' }: { is?: 'several' | 'waiting' | 'one' | 'elsewhere' | 'none' }) {
   const { s, p } = useApp(),
     t = useT(),
     big = s !== 'phone',
@@ -3716,6 +3718,16 @@ function Lobby({ is = 'several' }: { is?: 'several' | 'waiting' | 'one' | 'none'
             />
           )}
         </div>
+      )}
+      {is === 'elsewhere' && (
+        <Rows>
+          <Row
+            icon={Server}
+            title={t('2 more on another server')}
+            note={t('padel.example.org. Switch to see them')}
+            to="door/server"
+          />
+        </Rows>
       )}
       <div className={big ? 'cols' : 'col g16'}>
         <Rows>
@@ -5022,7 +5034,7 @@ const TOUR: { sky: Sky; turf: Turf; h: string; p: string }[] = [
     sky: 'pink',
     turf: 'blue',
     h: 'Too many? One rests.',
-    p: 'It’s whoever has played the most in a row. A night you couldn’t make doesn’t count as your rest.',
+    p: 'It’s whoever has played the most since a rest. A night you couldn’t make doesn’t count as your rest.',
   },
   {
     sky: 'violet',
@@ -5788,12 +5800,13 @@ const screens: Screen[] = [
       st('several', 'Two squads'),
       st('waiting', 'One still waiting'),
       st('one', 'One squad'),
+      st('elsewhere', 'More on another server', undefined),
       st('none', 'None on this device'),
     ],
     render: (p) => <Lobby key={p.is} {...p} />,
     why: 'Each squad is its own big court in its own colour, with the next night on it. You can tell them apart before you’ve read the name.',
     build: {
-      all: 'The next night on each court is new: save it on the device whenever that squad opens, and leave the line out when there’s nothing saved. Waiting requests sit with the squads, not below them.',
+      all: 'The next night on each court is new: save it on the device whenever that squad opens, and leave the line out when there’s nothing saved. Waiting requests sit with the squads, not below them. If this device has squads on another server, say how many and where, even when there are none here.',
       web: 'Lobby.tsx. Three across on desktop. Each court is one link.',
     },
     before: ev(
@@ -5852,7 +5865,7 @@ const screens: Screen[] = [
     render: (p) => <Join key={p.is} is={p.is} />,
     why: '“Maya wants you in.” Their court, their faces, the day of the next match, and you standing at the gate. Two boxes, and the second fills itself in. Type your name and your coin turns up.',
     build: {
-      all: 'Show nothing about the squad until the invite checks out. Then: organiser, squad, player count and weekday only, never the time or place. Faces have no names and only show when photos are on. The invite survives a reload, a server switch and an install. Disable the button after one press.',
+      all: 'Show nothing about the squad until the invite checks out. Then: organiser, squad, player count and weekday only, never the time or place. Faces have no names and only show when photos are on. The invite survives a reload, a server switch and an install. Disable the button after one press. On Cloud, say the same price here as when you start a squad, and open “How passes work” at the price. Promise a free month only if this person gets one. On your own server, leave the money out. If the squad’s full, say so before they type anything.',
       web: 'Joining.tsx. No 3D or video here: the court is one image of about 60 KB. Focus the name field on desktop only, so phones don’t open with the keyboard up.',
     },
     motion: ['Drop in', 'Knock'],

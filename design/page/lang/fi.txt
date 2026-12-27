@@ -19,10 +19,10 @@ Kenttä
 Keskustelu
 Tiedot
 Teitä on viisi. Paikkoja on neljä.
-Liv on pelannut kuusi putkeen, joten on Livin lepovuoro.
+Liv on pelannut kuusi edellisen lepovuoron jälkeen, joten on Livin lepovuoro.
 Valitse kuka lepää
 {0}, jalat ylös.
-Kuusi putkeen. Se on pisin putki.
+Kuusi edellisen lepovuoron jälkeen. Kenelläkään ei ole enempää.
 Maya arpoi klo 18:42. Uusintaa ei tule.
 Arvo joukkueet
 Takaisin otteluun

@@ -5,7 +5,7 @@ import { test } from 'node:test'
 // @ts-expect-error The design folder is plain JavaScript.
 import { generate } from '../design/generate.mjs'
 // @ts-expect-error The design folder is plain JavaScript.
-import { COLOUR, MOMENT, ROLE, TYPE, hex, ratio } from '../design/tokens/source.mjs'
+import { COLOUR, GLASS, MOMENT, ROLE, TYPE, hex, ratio } from '../design/tokens/source.mjs'
 import { LIMITS } from '../design/rules/limits'
 import { call, groupName, nickname } from '../shared/identity'
 import { courtName } from '../shared/court-name'
@@ -54,6 +54,39 @@ test('text and outlines stand out in all three settings', () => {
       }
   deepStrictEqual([...new Set(faint)], [])
   for (const [name, , sizes] of TYPE) ok(Math.min(...sizes) >= 12, name + ' is too small')
+})
+
+test('words on the glass header stand out whatever slides behind it', () => {
+  const mix = (over: string, under: string, tint: number) =>
+    '#' +
+    [1, 3, 5]
+      .map((i) => {
+        const [a, b] = [over, under].map((v) => parseInt(hex(v).slice(i, i + 2), 16))
+        return Math.round(a! * tint + b! * (1 - tint))
+          .toString(16)
+          .padStart(2, '0')
+      })
+      .join('')
+  const faint: string[] = []
+  const check = (name: string, ink: string, sky: string, tint: number) => {
+    for (const under of Object.keys(COLOUR)) {
+      const found = ratio(ink, mix(sky, under, tint))
+      if (found < 4.5) faint.push(`${name} over ${under}: ${found.toFixed(2)}`)
+    }
+  }
+  for (const [id, , sky] of MOMENT)
+    check(id, ['court', 'draw'].includes(id) ? 'chalk' : 'night', sky, GLASS.tint[id as 'find'])
+  check('night', 'chalk', 'night', GLASS.tint.night)
+  // With more contrast switched on, the line itself has to be easy to see.
+  for (const [id, sky] of [
+    ...MOMENT.map(([id, , sky]: string[]) => [id, sky] as const),
+    ['night', 'night'] as const,
+  ]) {
+    const ink = ['court', 'draw', 'night'].includes(id!) ? 'chalk' : 'night',
+      found = ratio(mix(ink, sky!, GLASS.strong), sky!)
+    if (found < 3) faint.push(`the line on ${id}: ${found.toFixed(2)}`)
+  }
+  deepStrictEqual(faint, [])
 })
 
 test('the limits in the design are the ones the server uses', () => {

@@ -6,7 +6,7 @@ This is the one place the app’s look, words and rules are decided: iPhone, iPa
 
 <!-- counts -->
 
-214 screens, 970 states and 89 journeys.
+214 screens, 978 states and 89 journeys.
 
 <!-- /counts -->
 
@@ -27,7 +27,7 @@ This is the one place the app’s look, words and rules are decided: iPhone, iPa
 And the ones people forget:
 
 - No gradients. No shadows on panels. No blue on blue.
-- Glass is for the bars you look through, like the walls of a court. Never for panels, cards or sheets.
+- Glass is for the bars you look through, like the walls of a court. Never for panels, cards or whole sheets. Pages slide [under it](#under-the-glass).
 - One filled button a screen. If it isn’t ready, it can still be pressed and says what’s missing.
 - Lime means press this, this is on, or you won. Orange means you lost. Never swap them, and never use either as text on a pale page.
 - Anything that hasn’t happened yet is drawn in chalk, with a dashed line. Anything made up says “Pretend”.
@@ -112,17 +112,74 @@ Space: 4, 8, 12, 16, 24, 32, 48, 72. Corners: cell 9, control 14, button 20, pan
 
 <!-- /space -->
 
-| Window       | Layout                                                             |
-| ------------ | ------------------------------------------------------------------ |
-| Under 600    | One column. Tabs at the bottom, one main button docked above them. |
-| 600 to 1,099 | Two columns. The match and its chat sit together.                  |
-| 1,100 and up | The list stays, and what you picked opens beside it.               |
+| Window       | Layout                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| Under 600    | One column. Tabs at the bottom, one main button docked above them.                               |
+| 600 to 719   | One column beside the rail. The match keeps its tabs for court, chat and details, as on a phone. |
+| 720 to 1,099 | Two columns. The match and its chat sit together.                                                |
+| 1,100 and up | The list stays, and what you picked opens beside it.                                             |
 
 Measure the window, not the device. Anything you press is at least 44 points on iOS and the web, and 48 on Android.
 
 ## The court
 
 [The court pictures](assets/court) come in five angles and seven colours, by day and by night. [anchors.json](assets/court/anchors.json) says where feet land on each one, so a person’s coin stands in the right place. Everyone keeps the same corner all night.
+
+## Under the glass
+
+On the native apps, the page scrolls behind the header. You see its colour and shape slide past, blurred, right up behind the clock.
+
+- **At the top there’s no bar.** As soon as something’s under it, it’s glass, with one faint line along the bottom.
+- **It’s one pane.** The clock and the header share the same glass, from the top edge of the screen.
+- **The title and buttons never move, shrink or fade.** Only the page does.
+- **Every page that scrolls,** and any sheet long enough to scroll under its own title. Draws, reveals and results fill the screen and have no header.
+- **Only the native apps.** The web app keeps its own header, and the bottom bars stay as they are: glass on iPhone, solid on Android.
+
+[Try it live](https://itsmemeworks.github.io/padel-riot/design/#system): scroll it, and switch it to each fallback.
+
+<!-- glass -->
+
+| Part                                 | Value                                                                                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Blur                                 | 12 points, colours 1.5 times stronger                                                          |
+| Line along the bottom                | 1 pixel, `ink` at 16%                                                                          |
+| Arrives over                         | the first 16 points of scrolling, tied to the thumb                                            |
+| `sky` in the glass by day            | find 80%, replies 68%, five 68%, teams 88%, court 68%, draw 88%, agree 68%, loss 80%, work 68% |
+| `sky` in the glass at night          | 68%                                                                                            |
+| When it can’t blur, or can’t keep up | 96%, with the same line                                                                        |
+| Less transparency                    | solid `sky`, with the same line                                                                |
+| More contrast                        | solid `sky`, with the line at 70%                                                              |
+
+<!-- /glass -->
+
+### In every situation
+
+<!-- under -->
+
+| When                    | What happens                                                                                                                                                                                                                                                                                                                                 | iPhone and iPad                                                                                 | Android                                                                                               |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| At the top of a page    | No bar, no blur, no line. The sky runs from the very top of the screen to the bottom.                                                                                                                                                                                                                                                        | The page starts below the header through the safe area.                                         | The page starts below the header through padding inside the scroll.                                   |
+| Scrolling               | Over the first 16 points, the blur, the sky and the line all arrive together. The amount follows the scroll and has no timer. After that nothing changes until you’re back in those 16 points.                                                                                                                                               | Follows the bounce too: pulled down past the top counts as the top.                             | The stretch at either end doesn’t count as scrolling.                                                 |
+| The clock and the edges | One pane, from the top edge of the screen to the bottom of the header. The clock, signal and battery take the header’s `ink`: dark on a light sky, light on a dark one, by day and by night.                                                                                                                                                 | Runs behind the island or the notch.                                                            | Runs behind the status bar and any camera hole. Icons follow the page’s sky, not the phone’s theme.   |
+| Short pages             | If everything fits, it never turns to glass, even while you pull at it.                                                                                                                                                                                                                                                                      | Bounce only when there’s something to scroll.                                                   | Nothing to do.                                                                                        |
+| Long sheets             | A sheet does the same under its own title and handle, in the sheet’s own colour. The page behind it stays exactly as it was, under the dark.                                                                                                                                                                                                 | Pull down from the top of the sheet to close it. The glass never moves with the drag.           | The same, with the system’s own sheet drag.                                                           |
+| Rows under the header   | “Catching up”, the demo and practice strips, filters and search are part of the page, so they pass under the glass with it. If one comes or goes while you’re down the page, you keep your place. Anything that sticks, like Court, Chat and Details over a chat, stops at the bottom of the header in solid `sky` and never joins the pane. | The same                                                                                        | The same                                                                                              |
+| Opening a page          | The new page brings its own header, clear at the top. The old one leaves as it was. The two never fade into each other.                                                                                                                                                                                                                      | The system’s push.                                                                              | The system’s page change.                                                                             |
+| Coming back             | You land where you were, with the glass already there on the first frame. Tabs remember their place in the same way. Pressing the tab you’re on goes back to the top.                                                                                                                                                                        | Every tab stays alive, so only the one on screen decides.                                       | Keep the scroll position when the page is saved and restored.                                         |
+| Swiping back            | Both pages keep the glass they had while your thumb moves. Let go early and nothing has changed.                                                                                                                                                                                                                                             | The edge swipe drags the whole page, header and all.                                            | The predictive preview shrinks the whole page, header and all. The blur may turn solid until it ends. |
+| Jumping to something    | Whatever it jumps to stops 8 points below the header, never behind it. That goes for search, a chat message, the box you’re typing in and anything a keyboard or screen reader lands on.                                                                                                                                                     | The same                                                                                        | The same                                                                                              |
+| On its side             | A phone’s tabs move to the left edge and the pane starts at their right. It’s only as tall as the header, which stays 44, and the title and buttons keep clear of the corners and any notch. Home has no header this way round, so it has no glass.                                                                                          | The clock goes, as the system does.                                                             | The clock stays, and the pane covers it too.                                                          |
+| Tablets                 | Side-by-side lists share one pane, and the one that’s furthest down decides. A panel with its own title, like the chat, keeps its own and never slides under.                                                                                                                                                                                | Full width, behind the floating tabs. The tabs don’t blur a second time while they’re on it.    | Starts at the right of the rail. The rail stays solid.                                                |
+| Day and night           | By day the pane keeps enough of the sky for the words on it to reach 4.5 to 1. At night it’s the night sky. If the theme or the colour of the moment changes while you’re down the page, the pane changes with the page, in the same frame.                                                                                                  | The same                                                                                        | The same                                                                                              |
+| Bigger text             | The header grows with its words and the page starts lower to match. The title stays on one line, ends in “…” if it has to, and is read out in full. Buttons keep their size.                                                                                                                                                                 | The same                                                                                        | The same                                                                                              |
+| More contrast           | No blur. Solid `sky`, and the line goes up to 70% so it reaches 3 to 1. Where the system picks the colours, use its own for both.                                                                                                                                                                                                            | Increase Contrast                                                                               | High contrast text or a raised contrast level                                                         |
+| Less movement           | The same as always, because it only moves when you do. Jumps to the top or to a message cut straight there.                                                                                                                                                                                                                                  | Reduce Motion                                                                                   | Remove animations                                                                                     |
+| Less transparency       | No blur. Solid `sky` and the usual line, arriving over the same 16 points.                                                                                                                                                                                                                                                                   | Reduce Transparency                                                                             | Android has no setting for this. Use the fallback below                                               |
+| When blur is too slow   | Use 96% `sky` and the usual line, arriving over the same 16 points. The header still separates from the page, so nothing else changes. Decide once when the app opens, never halfway down a page.                                                                                                                                            | The system’s material looks after itself. Fall back only if a phone we support misses the mark. | Always below Android 12, on low-memory phones, and on any phone that misses the mark.                 |
+
+**Fast enough to blur?** Scroll Stats and a year of results for ten seconds each. If more than 1 frame in 20 is late, that phone gets the fallback.
+
+<!-- /under -->
 
 ## Names
 
@@ -156,30 +213,54 @@ These are today’s limits unless they say New or Changed. What people see is th
 
 <!-- limits -->
 
-| What                      | Limit                                         | What people see                                                                                                                              |
-| ------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Full name                 | 22 characters                                 | In full on their card, their season, Members and requests. Wraps if it has to.                                                               |
-| Court name                | 6 letters (New)                               | What everyone sees on the court, the scorecard and the table. One of each in a squad.                                                        |
-| Squad name                | 42 characters                                 | One line, cut with “…” in the top bar. In full on Squad, on the invite and when deleting. On the court it’s one word a line, as big as fits. |
-| Phrase                    | 10 characters, 2 words                        | The box counts down. Up to eight each, all different.                                                                                        |
-| Club, court               | 80 and 30 characters                          | Wraps to two lines on the match. Cut on a ticket. The map link always uses the whole name.                                                   |
-| Message                   | 300 characters                                | The count shows from 260. The latest 60 stay, and the page says so.                                                                          |
-| Excuse                    | 6 words, 48 characters                        | One line per match, losers only.                                                                                                             |
-| People in a squad         | No limit on Cloud, 4 to 16 on your own server | Up to ten stand on the court. After that it’s the ten who played most recently, then everyone else below.                                    |
-| Just you, or two or three | Allowed                                       | The empty places are drawn in chalk. No table, no streak, no percentages.                                                                    |
-| More than four in         | Any number                                    | Four play and the rest wait in order. At eight you can open a second court.                                                                  |
-| Nobody’s played           | 0                                             | Never 0%. Show a dash, and say what would fill it.                                                                                           |
-| Fewer than five matches   | 1 to 4                                        | Shown as early days and left out of first place.                                                                                             |
-| Level at the top          | Settled in order                              | Win rate, then wins, then sets, then games. If a Cup’s still level after that, they share it.                                                |
-| Big numbers               | 1,000 and up (New)                            | Use the local separator. Over 9,999 becomes 10k on tiles and stays whole in tables. A red dot stops at 9+.                                   |
-| Long sets                 | 7–6, and tie-breaks to any score              | Cells grow for two digits, so 18–16 fits.                                                                                                    |
-| The clocks change         | Squad’s time zone                             | If a time happens twice that night, it asks which one. If it doesn’t exist, it says so and offers the nearest two.                           |
-| Two people press at once  | First one counts                              | The second sees what happened and who did it. It’s never an error, and nothing’s saved twice.                                                |
-| Offline or slow           | Up to 7 days for a score                      | What you typed stays on the phone. It never says “sent” until it is.                                                                         |
-| Somebody leaves           | Results stay                                  | They become “Former player” in old matches, with a grey coin, and come off the table. Everyone else’s numbers stay the same.                 |
-| Small phone, big text     | 320 wide, 200%                                | Things stack. Buttons, scores and names are never cut. Pictures shrink first.                                                                |
+| What                      | Limit                                         | What people see                                                                                                                                                           |
+| ------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Full name                 | 22 characters                                 | In full on their card, their season, Members and requests. Wraps if it has to.                                                                                            |
+| Court name                | 6 letters (New)                               | What everyone sees on the court, the scorecard and the table. One of each in a squad.                                                                                     |
+| Squad name                | 42 characters                                 | One line, cut with “…” in the top bar. In full on Squad, on the invite and when deleting. On the court it’s one word a line, as big as fits.                              |
+| Phrase                    | 10 characters, 2 words                        | The box counts down. Up to eight each, all different.                                                                                                                     |
+| Club, court               | 80 and 30 characters                          | Wraps to two lines on the match. Cut on a ticket. The map link always uses the whole name.                                                                                |
+| Message                   | 300 characters                                | The count shows from 260. The latest 60 stay, and the page says so.                                                                                                       |
+| Excuse                    | 6 words, 48 characters                        | One line per match, losers only.                                                                                                                                          |
+| People in a squad         | No limit on Cloud, 4 to 16 on your own server | Up to ten stand on the court. After that it’s the ten who played most recently, then everyone else below.                                                                 |
+| Just you, or two or three | Allowed                                       | The empty places are drawn in chalk. No table, no streak, no percentages.                                                                                                 |
+| More than four in         | Any number                                    | Four play and the rest wait in order. At eight you can open a second court.                                                                                               |
+| Nobody’s played           | 0                                             | Never 0%. Show a dash, and say what would fill it.                                                                                                                        |
+| Fewer than five matches   | 1 to 4                                        | Shown as early days, with no place in the table until the fifth. Everyone else is numbered as if they weren’t there, and it’s the same place on every screen.             |
+| Level at the top          | Settled in order                              | Win rate, then wins, then sets, then games. If a Cup’s still level after that, they share it.                                                                             |
+| Level on everything       | Shared                                        | Say it’s level. Never “Maya over Jay”, “top” or “0 points clear”. A shared record names everybody who holds it. Nobody leads a guessing table until somebody has a point. |
+| One of anything           | 1                                             | Write it as one: 1 win, 1 match, 1 comeback. That’s its own phrase in every language, in pictures and for screen readers too.                                             |
+| Same first letter         | Two people                                    | Without faces, use the first letter and the first one that’s different: My and Mx for Maya and Max.                                                                       |
+| Long headlines            | As many lines as it takes                     | Every line keeps the same spacing, even with an Ä or É on it. A score, a set or a time never splits across two lines.                                                     |
+| Big numbers               | 1,000 and up (New)                            | Use the local separator. Over 9,999 becomes 10k on tiles and stays whole in tables. A red dot stops at 9+.                                                                |
+| Long sets                 | 7–6, and tie-breaks to any score              | Cells grow for two digits, so 18–16 fits.                                                                                                                                 |
+| The clocks change         | Squad’s time zone                             | If a time happens twice that night, it asks which one. If it doesn’t exist, it says so and offers the nearest two.                                                        |
+| Playing somewhere else    | Only when it matters                          | Forms that set a time, and Details, always name the time zone. Everywhere else it shows only if yours is different. Never in a headline.                                  |
+| Two people press at once  | First one counts                              | The second sees what happened and who did it. It’s never an error, and nothing’s saved twice.                                                                             |
+| Offline or slow           | Up to 7 days for a score                      | What you typed stays on the device. It never says “sent” until it is.                                                                                                     |
+| Matches since a rest      | Since they last sat out                       | A match you missed doesn’t count, and it isn’t a rest. So it’s “six since a rest”, never “six in a row”. Keep “in a row” for wins.                                        |
+| Two scores for one match  | Two at a time                                 | Everybody’s agreement stays with the score they picked. Suggesting another moves only your own.                                                                           |
+| Half-typed things         | Kept                                          | Going back, turning the phone or reloading keeps them. If something can’t be kept, it asks before you leave. Signing out clears them.                                     |
+| Somebody leaves           | Results stay                                  | They become “Former player” in old matches, with a grey coin, and come off the table. Everyone else’s numbers stay the same.                                              |
+| Small phone, big text     | 320 wide, 200%                                | Things stack. Buttons, scores and names are never cut. Pictures shrink first.                                                                                             |
 
 <!-- /limits -->
+
+## For everybody
+
+<!-- access -->
+
+- **Contrast.** Words reach 4.5 to 1 against what’s really behind them, by day and by night. Headlines, outlines, switches and the edge of anything you press reach 3 to 1. The clock and battery count as words.
+- **Never colour alone.** What’s picked, on, unread or won also has a shape, a tick, a weight or a word. In a list beside a court, the picked row is filled.
+- **More contrast.** Glass goes solid and its line gets stronger. Quiet words become full strength. In a browser’s high-contrast mode, what’s picked gets an outline and every button gets an edge.
+- **Bigger text.** Up to 200%. Things stack, and nothing overlaps or loses its last line. Red dots and counts stay round, and sit beside their icon instead of over it.
+- **The keyboard on screen.** The box you’re typing in, its label and the main button all stay above it, in both directions. Return goes to the next box, and presses the button on the last one.
+- **A real keyboard.** Everything can be reached and pressed, in the order you’d read it. The focus ring is always there. A new page puts focus on its headline without scrolling the headline away.
+- **Screen readers.** One stop for each thing, with one name, said once. A player on court is one stop. Two names are joined with “and”. Changes are read out politely, once.
+- **Turning the phone.** Both ways up, on everything. Turning it keeps your place, what you typed and whatever was open, and looks the same as opening the page that way round.
+- **Your thumb.** A drag up or down always scrolls the page, even when it starts on a chart. Only a sideways drag moves along the chart.
+
+<!-- /access -->
 
 ## Movement
 
@@ -187,6 +268,7 @@ These are today’s limits unless they say New or Changed. What people see is th
 
 - **One big moment at a time.** If a badge and a win arrive together, the win plays first and the badge waits on the same screen.
 - **Never in the way.** Every moment can be skipped from the first frame and replayed later. Skipping shows the same result, complete.
+- **Knows when to wait.** Nothing celebrates over support, safety, money, signing out or anything half-typed. An offer, like installing the app, waits until the coin’s landed and you’ve had two seconds with it.
 - **Nothing you do daily waits.** Replying, chatting, changing tabs and adding a score respond at once. Movement runs alongside, never before.
 - **The server owns the draw.** The result exists before anything moves. The show starts from the server’s clock, so everyone watching sees the same beat.
 - **Sixty frames, or less of it.** Drop the shadows first, then the number of balls, then the bounce. Never the result.
@@ -199,6 +281,7 @@ These are today’s limits unless they say New or Changed. What people see is th
 | Drop in          | A court appears with people on it, once per visit   | Coins fall from above the glass, 130 ms apart, each with its shadow growing under it.                                                                                                                             | 900 each                                      | Everyone’s in place                        |
 | Not ready        | You press something that can’t happen yet           | The button shakes its head and the line above says what’s missing.                                                                                                                                                | 300                                           | The line appears and is read out           |
 | Sheet            | A sheet, pane or menu opens                         | Arrives from its own edge and settles. The page behind darkens and stays still.                                                                                                                                   | 500 in, 250 out                               | Fades in 120 ms                            |
+| Under the glass  | You scroll a page in the native apps                | The page slides behind the header. The blur and a faint line arrive with the first 16 points, and leave when you’re back at the top.                                                                              | None. It follows your thumb                   | The same. It only moves when you do        |
 | Push             | You open something from a list                      | The system’s own page change. The coin or ticket you pressed travels into its new place.                                                                                                                          | 350                                           | Cross-fade                                 |
 | Colour change    | The night moves on: replies, sit-out, teams, result | The new colour splashes out from the ball until it fills the screen. It never fades.                                                                                                                              | 650                                           | Plain cut                                  |
 | Send             | You send a message                                  | The bubble leaves the box and lands at the end of the chat. Reactions pop at 1.1, once.                                                                                                                           | 350                                           | Appears                                    |
@@ -252,7 +335,8 @@ They hold the same values and are made from [one file](tokens/source.mjs), so do
 - It matches the live page by day and by night, on a phone, a tablet and a wide window.
 - Loading, empty, error, offline, not allowed and somebody-got-there-first are all built.
 - It holds up with four six-letter court names, a 22-letter full name, a 42-letter squad, German and Finnish, and 200% text.
-- It works with a screen reader, a keyboard and reduced motion.
+- It works with a screen reader, a keyboard, more contrast, less transparency and reduced motion.
+- On the native apps, the page passes [under the glass](#under-the-glass) in every situation listed there.
 - Somebody brand new can use it.
 
 Everybody here is made up, and the faces are generated. Notes for building the native apps live with the native apps.

@@ -526,6 +526,12 @@
 .app[data-s='phone'] .cols {
   grid-template-columns: 1fr;
 }
+/* A small tablet with a rail has room for one column. */
+@container app (max-width: 719px) {
+  .app .cols {
+    grid-template-columns: 1fr;
+  }
+}
 
 /* status bars */
 .status {
@@ -693,6 +699,124 @@
 .app[data-p='android'] .ib .dot {
   top: 3px;
   right: 1px;
+}
+
+/* The header on the native apps. The page scrolls behind it: clear at the top, glass once something's under it. */
+.app[data-under] {
+  --st: 0px;
+  --bar: 0px;
+  --tint: 68%;
+}
+.app[data-under][data-t='day']:is([data-sky='orange']),
+.app[data-under][data-keep][data-sky='orange'] {
+  --tint: 80%;
+}
+.app[data-under][data-t='day']:is([data-sky='green'], [data-sky='violet']),
+.app[data-under][data-keep]:is([data-sky='green'], [data-sky='violet']) {
+  --tint: 88%;
+}
+.app[data-under] .status {
+  position: relative;
+  z-index: 21;
+}
+.app[data-under] .main > .scroll {
+  margin-top: calc(-1 * (var(--st) + var(--bar)));
+  padding-top: calc(var(--st) + var(--bar));
+  scroll-padding-top: calc(var(--st) + var(--bar) + 8px);
+}
+.app[data-under] .main .slides {
+  margin-top: calc(-1 * (var(--st) + var(--bar)));
+  padding-top: calc(4px + var(--st) + var(--bar)) !important;
+}
+.pane {
+  position: absolute;
+  z-index: 19;
+  top: calc(-1 * var(--st));
+  left: 0;
+  right: 0;
+  height: calc(var(--st) + var(--bar));
+  opacity: var(--under, 0);
+  background: color-mix(in srgb, var(--sky) var(--tint), transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--ink) 16%, transparent);
+  pointer-events: none;
+}
+/* A long sheet does the same thing under its own title. */
+.app[data-under] .sheet .grab,
+.app[data-under] .sheet .sh {
+  position: relative;
+  z-index: 2;
+}
+.app[data-under] .sheet .sb {
+  margin-top: calc(-1 * var(--sh, 0px));
+  padding-top: calc(4px + var(--sh, 0px));
+}
+.sheet {
+  --under: 0;
+}
+.sheet > .pane {
+  z-index: 1;
+  top: 0;
+  height: var(--sh, 0px);
+  background: color-mix(in srgb, var(--sheet) 68%, transparent);
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--on) 16%, transparent);
+}
+/* The fallbacks. `data-glass` shows one on the design page: "slow", "solid" or "contrast". */
+[data-glass] .app .pane {
+  background: var(--sky);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-glass] .app .sheet > .pane {
+  background: var(--sheet);
+}
+[data-glass='slow'] .app .pane {
+  background: color-mix(in srgb, var(--sky) 96%, transparent);
+}
+[data-glass='slow'] .app .sheet > .pane {
+  background: color-mix(in srgb, var(--sheet) 96%, transparent);
+}
+[data-glass='contrast'] .app .pane {
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--ink) 70%, transparent);
+}
+[data-glass='contrast'] .app .sheet > .pane {
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--on) 70%, transparent);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .app .pane {
+    background: var(--sky);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .app .sheet > .pane {
+    background: var(--sheet);
+  }
+}
+@media (prefers-contrast: more) {
+  .app {
+    --ink-2: var(--ink);
+    --on-2: var(--on);
+  }
+  .app .pane {
+    box-shadow: inset 0 -1px color-mix(in srgb, var(--ink) 70%, transparent);
+  }
+  .app .sheet > .pane {
+    box-shadow: inset 0 -1px color-mix(in srgb, var(--on) 70%, transparent);
+  }
+}
+/* The system picks the colours here, so shape has to say what's picked and what can be pressed. */
+@media (forced-colors: active) {
+  .app .pane {
+    border-bottom: 1px solid CanvasText;
+  }
+  .app :is(.btn, .ib, .chip, .seg) {
+    border: 1px solid ButtonText;
+  }
+  .app :is([aria-pressed='true'], [aria-current], [aria-selected='true'], [aria-checked='true']) {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
 }
 
 /* bottom navigation */
@@ -1510,6 +1634,21 @@
   font: 400 calc(var(--c, 40px) * 0.46)/1 Anton;
   box-shadow: 0 0 0 calc(var(--c, 40px) * 0.055) var(--pc);
 }
+/* Somebody's own colour on nearly the same colour: a dark ring keeps it a coin. */
+.app:is([data-t='day'], [data-keep])[data-sky='lime'] .coin[data-near='lime'],
+.app:is([data-t='day'], [data-keep])[data-sky='orange'] .coin[data-near='orange'],
+.app:is([data-t='day'], [data-keep])[data-sky='pink'] .coin[data-near='pink'],
+.app:is([data-t='day'], [data-keep])[data-sky='lilac'] .coin[data-near='lilac'],
+.app:is([data-t='day'], [data-keep])[data-sky='green'] .coin[data-near='green'],
+.app :is(.r.me, .panel.lime) .coin[data-near='lime'],
+.app .panel.orange .coin[data-near='orange'],
+.app .panel.pink .coin[data-near='pink'],
+.app .panel.lilac .coin[data-near='lilac'],
+.app .panel.green .coin[data-near='green'] {
+  box-shadow:
+    0 0 0 calc(var(--c, 40px) * 0.055) var(--pc),
+    0 0 0 calc(var(--c, 40px) * 0.055 + 2px) var(--night);
+}
 .coin img {
   width: 100%;
   height: 100%;
@@ -2136,22 +2275,23 @@
   z-index: 71;
   display: flex;
   flex-direction: column;
-  background: var(--panel);
+  --sheet: var(--panel);
+  background: var(--sheet);
   color: var(--on);
   overflow: hidden;
 }
 .app[data-sky='page'][data-t='day'] .sheet {
-  background: var(--chalk);
+  --sheet: var(--chalk);
   --panel: #fff;
 }
 .app:not([data-sky='page'])[data-t='day'] .sheet {
   --panel: #1b245f;
   --raise: #2d3878;
   --line: #35408a;
-  background: var(--night);
+  --sheet: var(--night);
 }
 .app[data-t='night'] .sheet {
-  background: #141b52;
+  --sheet: #141b52;
   --panel: #1f2867;
   --raise: #303b80;
 }
@@ -2367,7 +2507,9 @@
   position: absolute;
   z-index: 65;
   left: 50%;
-  bottom: 104px;
+  /* Above the tabs, and above the docked button if there is one. Presses go through to what's behind. */
+  bottom: max(104px, calc(var(--dock, 0px) + 10px));
+  pointer-events: none;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -2384,6 +2526,7 @@
   animation: rise 0.5s var(--spring) both;
 }
 .app .toast button {
+  pointer-events: auto;
   color: #1b3ed1;
   font-weight: 800;
   min-height: 44px;
@@ -2393,7 +2536,7 @@
   border-radius: 12px;
 }
 .app:not([data-s='phone']) .toast {
-  bottom: 26px;
+  bottom: max(26px, calc(var(--dock, 0px) + 10px));
 }
 .note {
   display: flex;

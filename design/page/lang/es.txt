@@ -19,10 +19,10 @@ Pista
 Chat
 Detalles
 Sois cinco. Hay cuatro sitios.
-Liv lleva seis seguidos. Le toca descansar.
+Liv lleva seis partidos desde su último descanso. Le toca descansar.
 Elegir quién descansa
 {0}, a descansar.
-Seis seguidos. Es la racha más larga.
+Seis desde el último descanso. Nadie lleva más.
 Maya hizo el sorteo a las 18:42. No se repite.
 Hacer las parejas
 Volver al partido
