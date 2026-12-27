@@ -119,7 +119,8 @@ test('less transparency keeps the tabs and draw controls solid in both themes', 
     })
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/#demo/stats')
-    await expect(page.locator('.app').first()).toHaveClass(value === 'light' ? /\bday\b/ : /^(?!.*\bday\b)/)
+    const theme = value === 'light' ? /\bday\b/ : /^(?!.*\bday\b)/
+    await expect(page.locator('.app').first()).toHaveClass(theme)
     const preference = await page.evaluate(
       () => matchMedia('(prefers-reduced-transparency: reduce)').matches,
     )
