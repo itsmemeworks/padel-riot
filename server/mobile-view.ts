@@ -55,7 +55,7 @@ export function view(
 ) {
   const { group: g, me, now, revision, pending, devices, latestDraw } = board
   const who = (id: string) => name(g, id)
-  const cupFor = (m?: Game) => m?.cup ? g.cups.find((c) => c.id === m.cup) : undefined
+  const cupFor = (m?: Game) => (m?.cup ? g.cups.find((c) => c.id === m.cup) : undefined)
   const outside = (queue: string[], cup?: Cup) =>
     rich && cup ? queue.filter((id) => !cup.roster.includes(id)) : undefined
   const cue = (r: NonNullable<Board['latestDraw']>, cup?: Cup) => ({
@@ -142,6 +142,7 @@ export function view(
     // The request handlers only expand a single explicitly focused match.
     const detailed = m === focus || (deviceDemo && g.id === 'sample')
     const canPick = admin || m.by === me
+    const pendingReview = rich && scored && !accepted && played ? m.review : undefined
     const reserve = m.reserve
     const cup = cupFor(m)
     const competition = detailed && !scored && m.paired && hasFour(m) && cup
@@ -241,7 +242,13 @@ export function view(
       slots: m.slots,
       waiting: m.waiting,
       // A player who joined the queue later did not take a rest in the draw.
-      outsideCup: rich && cup ? outside(m.waiting.filter((id) => m.rested.includes(id)), cup) : undefined,
+      outsideCup:
+        rich && cup
+          ? outside(
+              m.waiting.filter((id) => m.rested.includes(id)),
+              cup,
+            )
+          : undefined,
       departure: rich
         ? departure(m, me, now, m.session ? open.find((x) => x.id === m.session!.other) : undefined)
         : undefined,
@@ -294,6 +301,16 @@ export function view(
       recap: m === focus || g.id === 'sample' ? recap(m, done, g.players, now) : undefined,
       canScore: !scored && hasFour(m) && played && m.paired && m.starts <= now,
       canReview: scored && !accepted && played && !!m.review,
+      // Home needs the remaining voters, even before this player opens the match.
+      // Someone who backed either score has responded. A retired player cannot.
+      reviewWaiting: pendingReview
+        ? m.slots.filter(
+            (id) =>
+              !pendingReview.approved.includes(id) &&
+              !pendingReview.change?.approved.includes(id) &&
+              people.some((p) => p.id === id),
+          )
+        : undefined,
       // Per-match votes are already visible on the web. Select the fields
       // explicitly so private reveal bookkeeping never enters the projection.
       scoreCheck:

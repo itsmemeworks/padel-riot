@@ -101,7 +101,7 @@ function chapters(
   add(
     person ? 'Your matches' : 'Squad matches',
     games.length,
-    '{0} sets · {1} games',
+    sets === 1 || played === 1 ? 'Sets {0} · Games {1}' : '{0} sets · {1} games',
     [sets, played],
     all,
     0x1741dc,
