@@ -76,14 +76,18 @@ export function StatsDesk({
       return null
     }
   })
-  const menu=periodMenu(board,history)
-  const names: Partial<Record<Period,string>> = {
+  const menu = periodMenu(board, history)
+  const names: Partial<Record<Period, string>> = {
     all: tr('All time'),
     year: tr('This year'),
     '90': tr('Last 90 days'),
-    '30': tr('Last 30 days')
+    '30': tr('Last 30 days'),
   }
-  const options=Array.from(menu.totals, ([value,total])=>({value,total,label:names[value]??value}))
+  const options = Array.from(menu.totals, ([value, total]) => ({
+    value,
+    total,
+    label: names[value] ?? value,
+  }))
   const sel = options.find((q) => q.value === (period || saved)) ?? options[0]
   const [include, change] = useState(false)
   const value = sel.value
@@ -91,7 +95,7 @@ export function StatsDesk({
     save(v)
     stash(key, v)
   }
-  const selected=menu.view(value,include&&!official)
+  const selected = menu.view(value, include && !official)
   const label = selected.preview ? tr('Including reviews') + ' · ' + sel.label : sel.label
   return (
     <Desk.Provider
