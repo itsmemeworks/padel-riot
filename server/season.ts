@@ -15,7 +15,7 @@ export function season({ group: g, now, me, away }: Board, goals: Badge[]) {
   const past = new Set(history.flatMap((m) => m.slots))
   const roster = g.players
     .filter((p) => !p.retired || past.has(p.id))
-    .map((p) => ({ id: p.id, name: name(g, p.id) }))
+    .map((p) => ({ id: p.id, name: name(g, p.id), retired: p.retired || undefined }))
   const index = new Map(roster.map((p, i) => [p.id, i]))
   const fixture = new Map(history.map((m, i) => [m.id, i]))
   const results = history.map((m) => {

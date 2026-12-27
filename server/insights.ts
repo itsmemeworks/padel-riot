@@ -1,3 +1,4 @@
+import type { pairTable } from '../shared/season.js'
 import { active, confirmed, localTime, name, names, type Board, type Game } from '../shared/model.js'
 import { recapExcuses } from '../shared/excuses.js'
 import { cupStory, seasons } from '../shared/cup-race.js'
@@ -7,11 +8,9 @@ import {
   comparePair,
   cupRows,
   cupPlace,
-  duos,
   percent,
   podium,
   recap,
-  record,
   targets,
   tips,
   type Stats,
@@ -23,7 +22,7 @@ export function insights(
   board: Board,
   done: Game[],
   table: Stats[],
-  pairs: ReturnType<typeof duos>,
+  meetings: ReturnType<typeof pairTable>,
   cupId?: string,
   withDecisions = false,
 ) {
@@ -31,8 +30,8 @@ export function insights(
   const people = active(g)
   const rivals = table.flatMap((a, i) =>
     table.slice(i + 1).map((b) => {
-      const head = record(done, a.id, b.id, 'against')
-      const duo = pairs.find(
+      const head = meetings.against(a.id, b.id)
+      const duo = meetings.pairs.find(
         (d) => (d.id === a.id && d.partner === b.id) || (d.id === b.id && d.partner === a.id),
       )
       const together = duo?.total ?? 0,
