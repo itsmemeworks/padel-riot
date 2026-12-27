@@ -1,3 +1,4 @@
+import type { Style } from './identity.js'
 import type { Board, Booking, ID } from './model.js'
 export type InstallStatus =
   | 'ready'
@@ -20,6 +21,7 @@ export type KeyResult = {
 }
 export type StoragePreview = { revision: number; cutoff: number; count: number; bytes: number }
 export type InvitePreview = {
+  palette?: Style['palette']
   full?: true
   photos?: string[]
   squad: string
@@ -50,6 +52,9 @@ export type Reply = {
     count: number
   }
   waiting?: {
+    palette?: Style['palette']
+    /** Next available profile colour. Admission order can change this preview. */
+    colour?: number
     code: string
     name: string
     courtName?: string
