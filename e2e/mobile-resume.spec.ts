@@ -1,4 +1,5 @@
 import { it } from './intercepted'
+import { picture } from './readability'
 import { expect } from '@playwright/test'
 
 it('Home reconnects when connectivity returns without another online event', async ({ page }) => {
@@ -15,9 +16,13 @@ it('Home reconnects when connectivity returns without another online event', asy
   await page.evaluate(() => window.dispatchEvent(new Event('online')))
   await expect.poll(() => reads).toBeGreaterThan(1)
   await expect(page.locator('.offline-schedule')).toHaveCount(0, { timeout: 6000 })
-  await expect(page.locator('main a[href="#returning"]')).toBeVisible()
+  const invite = page.locator('main a[href="#enter"]')
+  await expect(invite).toBeVisible()
   await expect(page.locator('.entry-card .error')).toHaveCount(0)
   expect(reads).toBe(3)
+  await picture(page, 'online-welcome')
+  await invite.click()
+  await expect(page.locator('main a[href="#returning"]')).toBeVisible()
 })
 it('a visible ranking replay responds to Play before a delayed intersection update', async ({
   page,
