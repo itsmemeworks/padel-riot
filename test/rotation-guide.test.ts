@@ -112,5 +112,20 @@ test('a Cup roster changes the next waiting player without changing the normal r
   m.answers.a = true
   change(g, 'a', { type: 'lock', game: m.id, mode: 'rotation', friendly: false }, now)
   assert.deepEqual(m.waiting, official.queue)
+  const signed = structuredClone(m.records[0])
+  const status = (id: string, rich = true) => read(id, rich).matches.find((x) => x.id === m.id)!
+  for (const id of ['a', 'new']) {
+    assert.deepEqual(status(id).outsideCup, ['new'])
+    assert.deepEqual(status(id).draws[0].outsideCup, ['new'])
+    assert.equal(status(id, false).outsideCup, undefined)
+    assert.equal(status(id, false).draws[0].outsideCup, undefined)
+  }
+  // A late reply goes to the back and cannot be a reason for the original rest.
+  g.players.push({ id: 'late', name: 'Kai' })
+  g.order.push('late')
+  change(g, 'late', { type: 'answer', game: m.id, yes: true }, now + 1)
+  assert.deepEqual(status('late').waiting, ['new', 'late'])
+  assert.deepEqual(status('late').outsideCup, ['new'])
+  assert.deepEqual(m.records[0], signed)
   assert.equal(JSON.parse(JSON.stringify(read())).restGuide, undefined)
 })

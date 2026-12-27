@@ -21,7 +21,11 @@ export function selectPeriod(g: Group, period: Period = 'all', now = Date.now(),
         .filter((m) => m.score && !m.cancelled && m.starts <= now)
         .sort((a, b) => b.starts - a.starts)
     : history(g, now)
-  const today = localTime(now, g.settings.timeZone).day
+  return periodGames(games, period, now, localTime(now, g.settings.timeZone).day)
+}
+
+// Multiple ranges can share one confirmed, ordered history and one local day.
+export function periodGames(games: Game[], period: Period, now: number, today: string) {
   if (/^20\d{2}$/.test(period))
     return games.filter((m) => m.day.startsWith(period + '-') && m.starts <= now)
   const since =
@@ -293,7 +297,9 @@ export function comparePair(pair: RecordSummary, apartA: RecordSummary, apartB: 
 }
 export function predictPoints(m: Game, pick?: Prediction) {
   if (!pick || !m.score) return 0
-  const { winner, sets } = counts(m.score)
+  return points(counts(m.score), pick)
+}
+function points({ winner, sets }: ReturnType<typeof counts>, pick: Prediction) {
   return (winner < 0 ? 2 : winner) !== pick.winner
     ? 0
     : 3 + 2 * Number(sets[0] === pick.sets[0] && sets[1] === pick.sets[1])
@@ -353,26 +359,53 @@ export function cupRows(g: Pick<Group, 'games'>, c: Cup, at: number) {
 export function podium<T extends CupLine>(rows: T[]) {
   return rows.filter((p) => !cupOrder(rows[0], p))
 }
-export function targets(g: Group, p: ID, now = Date.now()) {
+// One replay plan per snapshot. Never carry earned badges between viewers,
+// score corrections, expired reviews or historical imports.
+function replayTargets(g: Group, now: number, only?: ID) {
   const games = history(g, now)
     .filter((m) => m.starts <= now)
     .reverse()
-  const wins = new Set<ID>()
+  const roster = active(g).map((x) => x.id)
+  // A single-player page only needs scores in which that player took part
+  // or made a prediction. For the squad, tally each result once.
+  const facts = only
+    ? undefined
+    : games.map((m) => ({
+        summary: counts(m.score!),
+        weekend: [0, 6].includes(new Date(m.day).getUTCDay()),
+      }))
+  const wins = new Map<ID, Set<ID>>()
   for (const c of g.cups) {
-    if (c.endedEarly || !c.roster.includes(p)) continue
+    if (c.endedEarly || (only && !c.roster.includes(only))) continue
     const rounds = cupGames(g, c)
       .filter((x) => confirmed(x, now))
       .sort((a, b) => a.starts - b.starts)
-    if (rounds.length === cupLength(c) && podium(cupRows(g, c, now)).some((r) => r.id === p))
-      wins.add(rounds[rounds.length - 1].id)
+    if (rounds.length !== cupLength(c)) continue
+    const game = rounds[rounds.length - 1].id
+    for (const { id } of podium(cupRows({ games: rounds }, c, now))) {
+      const titles = wins.get(id) ?? new Set<ID>()
+      titles.add(game)
+      wins.set(id, titles)
+    }
   }
-  return badgeProgress(
-    p,
-    active(g).map((x) => x.id),
-    games,
-    (m) => predictPoints(m, m.predictions[p]) === 5,
-    wins,
-  )
+  return (p: ID) =>
+    badgeProgress(
+      p,
+      roster,
+      games,
+      (m, summary) => {
+        const pick = m.predictions[p]
+        return !!pick && points(summary ?? counts(m.score!), pick) === 5
+      },
+      wins.get(p) ?? new Set<ID>(),
+      facts,
+    )
+}
+export function seasonTargets(g: Group, now: number) {
+  return replayTargets(g, now)
+}
+export function targets(g: Group, p: ID, now = Date.now()) {
+  return replayTargets(g, now, p)(p)
 }
 export function recap(g: Group, period: string, person: string | undefined, now: number) {
   const games = history(g, now).filter(

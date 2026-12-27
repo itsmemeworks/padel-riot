@@ -14,7 +14,10 @@ test('profile comparisons need three appearances together or five on opposite si
     game.score = parseScore(i < 3 || i >= 6 ? '2-6 3-6' : '6-4 6-1')
   }
   const rivals = connections(games, group.players, 'p0', false)
-  assert.deepEqual(rivals.rows.map((r) => r.total), [3, 3, 5, 5])
+  assert.deepEqual(
+    rivals.rows.map((r) => r.total),
+    [3, 3, 5, 5],
+  )
   assert.equal(rivals.highlight?.other, 'p4')
   assert.equal(rivals.highlight?.wins, 3)
   assert.equal(rivals.highlight?.losses, 2)
