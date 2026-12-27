@@ -425,7 +425,9 @@ export async function loadForNative(store: Store, g: Group, u: URL, at: number):
   const focus = u.searchParams.get('focus')
   const detail = focus && /^[\da-f-]{36}$/.test(focus) ? focus : undefined
   g.games = await allMatches(store, g.id)
-  await photos(store, g)
+  // Only a signed-in member can reach this read. The mobile projection
+  // includes the squad appearance and clip names, never the sound bank.
+  await Promise.all([photos(store, g), loadStyle(store, g)])
   if (detail) {
     await Promise.all([attach(store, g, 'draws', detail), attach(store, g, 'chats', detail)])
   }

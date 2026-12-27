@@ -25,3 +25,10 @@ export function assignColours(players: Player[]) {
     counts[slot]++
   }
 }
+
+// Preview the same admission without reserving a slot or changing older profiles.
+export function nextColour(players: Player[]) {
+  const incoming: Player = { id: '', name: '' }
+  assignColours([...players.map((p) => ({ ...p })), incoming])
+  return incoming.colour!
+}

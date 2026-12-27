@@ -288,6 +288,7 @@ test('Only explicit organiser editing can fetch the complete native kit. Revisio
       await admin.act({ type: 'prefs', name: data.name, settings: { ...data.settings, photos: true } })
     ).board!
     const original = kit()
+    original.style.palette = 'electric'
     original.style.starters = [{ name: 'Nina', photo: pic }]
     original.style.clips = Array(3).fill(original.style.clips[0])
     original.audio = Array(3).fill('A'.repeat(128000))
@@ -303,6 +304,11 @@ test('Only explicit organiser editing can fetch the complete native kit. Revisio
       const snapshot = await (await fetchKit(p.mobileHeader(group), 'group=' + group + '&lens=1')).text()
       const { club } = JSON.parse(snapshot)
       assert.equal(club.editStamp, p === admin ? stamp : undefined)
+      assert.equal(club.look?.palette, original.style.palette)
+      assert.equal(club.look.stamp, stamp)
+      assert.equal(club.look.badge, original.style.badge)
+      assert.deepEqual(club.look.clips, original.style.clips)
+      assert.equal(club.look.starters, undefined)
       assert(
         !snapshot.includes('Nina') &&
           !snapshot.includes(original.audio[0]) &&

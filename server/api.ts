@@ -1,6 +1,6 @@
 import { assignCourts, courtName, courtFeedback, usedCourts, occupied } from '../shared/court-name.js'
 import { sameName } from '../shared/identity.js'
-import { assignColours } from '../shared/avatars.js'
+import { assignColours, nextColour } from '../shared/avatars.js'
 import { z } from 'zod'
 import type { PushSubscription } from '@block65/webcrypto-web-push'
 import { version, protocol } from '../shared/release.js'
@@ -49,6 +49,8 @@ import { activeConcerns, safePost } from '../shared/safety.js'
 import {
   call,
   blankStyle,
+  palettes,
+  type Style,
   squadKit,
   assignStarters,
   maxKitBytes,
@@ -93,6 +95,7 @@ type State = Sample & {
   devices: Device[]
   requests: Pending[]
   invite?: Credential
+  invitePalette?: { at: number; palette: Style['palette'] }
   links?: Record<ID, Credential>
   recovery?: string
   // Identifies this particular reminder only. No part of the private link is echoed on reload.
@@ -450,6 +453,14 @@ function recoveryKeys(s: State, rt: Runtime, at: number) {
   for (const [id, key] of Object.entries(s.memberKeys ?? {})) if (id !== owner) list.push({ id, key })
   return list
 }
+// A preview never needs the kit. Older headers can omit this optional hint,
+// and a style saved by an older host can make the previous hint stale.
+function courtPalette(s: State) {
+  const saved = s.invitePalette
+  if (!saved || saved.at !== s.group.styleAt) return
+  const { palette } = saved
+  return palette !== 'riot' && palettes.includes(palette) ? palette : undefined
+}
 function snapshot(
   s: State,
   hash: string,
@@ -466,10 +477,12 @@ function snapshot(
     return {
       waiting: {
         name: request.name,
+        colour: nextColour(s.group.players),
         courtName: request.courtName,
         until: request.until,
         code: request.code,
         squad: s.group.name,
+        palette: courtPalette(s),
         organiser: name(s.group, s.group.owner),
         photos: s.group.settings.photos,
         hasPhoto: s.group.settings.photos && !!request.photo,
@@ -1345,6 +1358,9 @@ async function update(
           const until = at + (a.kind === 'invite' ? 48 * HOUR : 10 * 60_000)
           if (a.kind === 'invite') {
             owner()
+            // Upgrade a pre-existing style during an organiser operation.
+            // Never read private kit media from a guest request.
+            if (g.styleAt && s.invitePalette?.at !== g.styleAt) await loadStyle(rt.store, g)
             s.invite = { hash: digestKey, until }
           } else {
             s.links ??= {}
@@ -1588,6 +1604,9 @@ async function update(
     if (a.op === 'action' && a.action.type === 'prefs') reply.settingsRevision = s.settingsRev
     if (!g.settings.photos) for (const r of s.requests) delete r.photo
     const delta = collect(row.rev + 1)
+    if (delta.style === null) delete s.invitePalette
+    else if (g.styleAt && g.style && palettes.includes(g.style.palette))
+      s.invitePalette = { at: g.styleAt, palette: g.style.palette }
     if (
       g.retainDays &&
       s.archive &&
@@ -1983,6 +2002,7 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
       return json({
         invitation: {
           squad: g.name,
+          palette: courtPalette(state),
           organiser: name(g, g.owner),
           players: roster.length,
           full:
