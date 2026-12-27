@@ -599,3 +599,12 @@ a.squad-mark:hover b {
     transform: none;
   }
 }
+
+/* This greeting is its own panel. A row's inherited ink and end corners
+   belong to a parent list, which this standalone button doesn't have. */
+.app .night-row.squad-greeting.night-panel {
+  border-radius: var(--pr-radius-panel);
+}
+.app .night-row.squad-greeting:is(:not([data-palette]), [data-palette='riot']) {
+  color: var(--pr-on-panel);
+}
