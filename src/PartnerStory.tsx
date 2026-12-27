@@ -9,7 +9,7 @@ import { tr } from './language'
 import { Avatar, FormDots, Stack, Tabs } from './ui'
 import { NightCourt } from './NightCourt'
 import { PlayerLink } from './PlayerLink'
-import { StatsPage, GameRows, Faces, useBook } from './StatsDesk'
+import { StatsPage, GameRows, Faces, useBook, useLeagueAnswers } from './StatsDesk'
 import type { Answer } from './StatProof'
 import { Matrix, both, useSelection, useBoxWidth, useReturnToAnswer } from './Meetings'
 
@@ -265,7 +265,7 @@ function Most({
     <div className="q-col">
       <b>{tr('Most wins together')}</b>
       <div className="night-panel flush k-list">
-        {rows.slice(0, limit).map((r, i) => {
+        {rows.slice(0, limit).map((r) => {
           const list = both(r.id, r.partner)
           return (
             <button
@@ -274,7 +274,7 @@ function Most({
               aria-pressed={!!a && !!b && list.includes(a) && list.includes(b)}
               onClick={() => choose(list)}
             >
-              <small>{i + 1}</small>
+              <small>{rows.findIndex((q) => q.wins === r.wins) + 1}</small>
               <Stack g={g} list={list} size={29} />
               <span>
                 <b>{names(g, list)}</b>
@@ -366,12 +366,17 @@ export function BestPairs() {
   const { games, members } = useBook()
   const [ref, w] = useBoxWidth()
   const pairs = useMemo(() => duos(members, games), [games, members])
-  const best = pairs.filter((q) => q.total >= 5).sort((x, y) => y.wins * x.total - x.wins * y.total)[0]
+  const { pairs: eligible } = useLeagueAnswers()
+  const best = eligible[0]
+  const tied = eligible.filter((r) => r.wins === best.wins && r.total === best.total).length
   const [a, b] = !explicit && best ? [best.id, best.partner] : [x, y]
   const r = record(games, a, b)
-  const h = best
-    ? tr('{0} and {1}. Break them up.', name(g, best.id), name(g, best.partner))
-    : tr('Nobody’s settled yet.')
+  const h =
+    tied > 1
+      ? tr('{0} pairs share the lead.', tied)
+      : best
+        ? tr('{0} and {1}. Break them up.', name(g, best.id), name(g, best.partner))
+        : tr('Nobody’s settled yet.')
   const lead = best
     ? tr(
         '{0} wins from {1} together. The best rate of any pair with five matches.',

@@ -124,7 +124,7 @@ function People({ m }: { m: Game }) {
               </span>
               <small>
                 {run && m.answers[p.id] && n === -1 && !m.slots.length
-                  ? tr('{0} in a row', run)
+                  ? tr('{0} since a rest', run)
                   : status}
               </small>
             </button>
@@ -382,7 +382,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
       <Shuffle />
       {action}
     </button>
-  ) : !m.paired && future && (full || extra) ? (
+  ) : !m.paired && future && (full || extra) && !m.waiting.includes(me) ? (
     <>
       <button className="btn soft" onClick={() => go(page + '/pick')}>
         {full ? tr('Who’s with who?') : tr('Who sits out?')}
@@ -395,7 +395,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
     </button>
   ) : score || check ? (
     <button className="btn tall primary" onClick={() => go(page + '/score')}>
-      {score ? tr('Add the score') : tr('Review the score')}
+      {score ? action : tr('Review the score')}
     </button>
   ) : future ? (
     reply

@@ -470,3 +470,24 @@
   margin: 0;
   padding-inline: 0;
 }
+
+/* The personal pass prompt and the entered sets are one review grid. */
+.pass-check .pass-ready {
+  width: 100%;
+  max-width: none;
+}
+.pass-check .held-score {
+  display: grid;
+  gap: var(--pr-space-3);
+}
+@container riot (min-width: 700px) {
+  .book-end.pass-check .score-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .book-end.pass-check .score-split {
+    display: grid;
+    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--pr-space-4);
+  }
+}

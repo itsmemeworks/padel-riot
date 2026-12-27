@@ -170,7 +170,7 @@ it('the busiest player sees their run and rest before five choose a four', async
       await open(1, home)
       const hint = page
         .locator('.night-hook .night-lead')
-        .filter({ hasText: /played four in a row, so .+’s due a rest\./ })
+        .filter({ hasText: /played four since a rest, so .+’s due a rest\./ })
       await expect(hint).toBeVisible()
       await expect(hint.getByText(players[0].courtName!, { exact: true })).toHaveCount(2)
       // Keep both player links, without putting an organiser shield inside “Name’s”.

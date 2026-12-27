@@ -5,7 +5,7 @@ import { useClub } from './context'
 import { scoreLine, confirmed, hasFour, type Game, type Score } from './display'
 import { round } from '../shared/play'
 import { draft, draftKey, saveDraft } from './scoreDraft'
-import { problemText, tr } from './language'
+import { locale, problemText, tr } from './language'
 import { ScoreStage, ScorePad, SetBoard } from './ScorePad'
 import { begin } from './set-pad'
 import { ScoreReview, ScoreWait, ScorePage } from './ScoreReview'
@@ -162,25 +162,34 @@ export function ScoreFlow({ m, tab }: { m: Game; tab: string }) {
   }
   if (holding && !conflict && !m.score) {
     const ready = (pass ?? 4) >= 4
+    const covered = !!board.passes?.mine
+    const end =
+      board.freeEnded ?? (board.freeThrough && board.freeThrough <= now ? board.freeThrough : undefined)
+    const ended =
+      !covered && end
+        ? tr(
+            'Your free month ended on {0}.',
+            new Date(end).toLocaleDateString(locale(), {
+              day: 'numeric',
+              month: 'long',
+              timeZone: g.settings.timeZone,
+            }),
+          )
+        : ''
     return (
       <ScorePage
         m={m}
+        kind="pass-check"
         title={ready ? tr('All four ready.') : tr('{0} of four ready.', pass ?? 4)}
         intro={
           ready
             ? tr('Have a last look, then send it.')
-            : board.passes?.mine
+            : covered
               ? tr('You’re covered. The score can go in once everyone on court is.')
-              : tr('All four players need a pass before this score can be saved.')
+              : [tr('You need a pass to save this one.'), ended].filter(Boolean).join(' ')
         }
         back={() => hold(undefined)}
-        aside={
-          <>
-            <b>{tr('Not sent')}</b>
-            {storage && draft(storage) && <small>{tr('Kept on this device for seven days.')}</small>}
-            <SetBoard slots={m.slots} pad={begin(holding, true)} />
-          </>
-        }
+        aside={<PassReady m={m} editor />}
         foot={
           <>
             {ready ? (
@@ -195,7 +204,7 @@ export function ScoreFlow({ m, tab }: { m: Game; tab: string }) {
             ) : (
               <button
                 type="button"
-                className="btn tall primary"
+                className={covered ? 'btn tall primary' : 'btn tall soft'}
                 onClick={() => window.dispatchEvent(new Event('riot:refresh'))}
               >
                 {tr('Check again')}
@@ -208,7 +217,11 @@ export function ScoreFlow({ m, tab }: { m: Game; tab: string }) {
         }
       >
         {refusal && <p role="alert">{refusal}</p>}
-        <PassReady m={m} editor />
+        <section className="night-panel held-score">
+          <b>{tr('Not sent')}</b>
+          <SetBoard slots={m.slots} pad={begin(holding, true)} />
+          {storage && draft(storage) && <small>{tr('Kept on this device for seven days.')}</small>}
+        </section>
       </ScorePage>
     )
   }

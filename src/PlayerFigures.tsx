@@ -21,7 +21,12 @@ export function place(index: number) {
   )
 }
 
-export function SeasonCard({ p, r, rank }: { p: Player; r: Stats; rank: number }) {
+export function leagueFigure(p: Player, rank?: number): [string, string] {
+  if (rank) return [place(rank), tr('in the league')]
+  return ['–', p.retired ? tr('Former player') : tr('needs five')]
+}
+export function SeasonCard({ p, r, rank }: { p: Player; r: Stats; rank?: number }) {
+  const [position, explanation] = leagueFigure(p, rank)
   const code = p.courtName || p.name
   const phrase = p.alias || p.phrases?.[0]
   const { g } = useClub()
@@ -61,8 +66,8 @@ export function SeasonCard({ p, r, rank }: { p: Player; r: Stats; rank: number }
         <>
           <div className="pass-figures">
             <div>
-              <b>{r.total < 5 ? '–' : place(rank)}</b>
-              <small>{r.total < 5 ? tr('needs five') : tr('in the league')}</small>
+              <b>{position}</b>
+              <small>{explanation}</small>
             </div>
             <div>
               <b>{dec(rate(r.wins, r.total))}%</b>

@@ -296,35 +296,45 @@ export function weekday(day: string) {
 }
 function FirstBooking({ m, n }: { m: Game; n: Night }) {
   const { go, g, me, now } = useClub()
-  const { score, playing, choose, canLock, headline } = useNight(m)
+  const { score, playing, choose, canLock, headline, reserve, held } = useNight(m)
   const yes = available(g, m).length
   const ready = n.scene === 'booked' && ((yes >= 4 && m.answers[me] === true) || m.slots.includes(me))
   const matchLink = 'match/' + m.id
   const showPlay = n.scene === 'booked' || n.scene === 'tonight'
-  const h = score
-    ? tr('So, who won?')
-    : n.scene === 'tonight'
-      ? tr('First one. Tonight.')
-      : n.mine
-        ? tr('It’s on. {0}, {1}.', weekday(m.day), startLabel(m))
-        : !m.secondCourt && !m.slots.length && yes === 4 && m.answers[me]
-          ? tr('That’s four. It’s on.')
-          : m.slots.length || m.answers[me] !== undefined
-            ? headline
-            : yes === 3 && !m.secondCourt
-              ? tr('They’re one short. Hello.')
-              : tr('Can you play?')
-  const detail = score
-    ? tr('Any of the four can add it. When the others agree, you’ve got a league.')
-    : n.scene === 'tonight' && !m.paired
-      ? tr('Draw the teams when you’re all at the court. Everybody’s phone shows the same draw.')
-      : [!n.mine && pretty(m.day, true) + ' · ' + startLabel(m), m.venue, courtLabel(g, m)]
-          .filter(Boolean)
-          .join(', ')
+  const h =
+    reserve?.title ??
+    (score
+      ? headline
+      : n.scene === 'tonight'
+        ? tr('First one. Tonight.')
+        : n.mine
+          ? tr('It’s on. {0}, {1}.', weekday(m.day), startLabel(m))
+          : !m.secondCourt && !m.slots.length && yes === 4 && m.answers[me]
+            ? tr('That’s four. It’s on.')
+            : m.slots.length || m.answers[me] !== undefined
+              ? headline
+              : yes === 3 && !m.secondCourt
+                ? tr('They’re one short. Hello.')
+                : tr('Can you play?'))
+  const detail = held
+    ? tr('Kept on this device for seven days.')
+    : score
+      ? tr('Any of the four can add it. When the others agree, you’ve got a league.')
+      : n.scene === 'tonight' && !m.paired
+        ? tr('Draw the teams when you’re all at the court. Everybody’s phone shows the same draw.')
+        : [!n.mine && pretty(m.day, true) + ' · ' + startLabel(m), m.venue, courtLabel(g, m)]
+            .filter(Boolean)
+            .join(', ')
   return (
     <Scene
       title={m.score || (n.scene === 'score' && !playing) ? undefined : h}
-      detail={m.score || (n.scene === 'score' && !playing) ? undefined : detail}
+      detail={
+        m.score || (n.scene === 'score' && !playing)
+          ? undefined
+          : reserve && reserve.detail !== h
+            ? reserve.detail + ' ' + detail
+            : detail
+      }
       picture={
         <>
           {(m.score || (n.scene === 'score' && !playing)) && <MatchHook m={m} home />}

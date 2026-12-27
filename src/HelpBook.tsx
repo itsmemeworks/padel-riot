@@ -50,7 +50,7 @@ export function HelpNotes({ onPass, onDelete }: { onPass?: () => void; onDelete?
           Icon={Shuffle}
           title={tr('Who sits out, and why')}
           text={tr(
-            'Whoever’s played longest without a break sits out first. Saying you can’t play doesn’t count as a rest.',
+            'Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.',
           )}
         />
         <Question

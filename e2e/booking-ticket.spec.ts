@@ -215,3 +215,46 @@ test('drop on the heading, recover from an oversized calendar and handle the clo
     await s.cleanup()
   }
 })
+
+test('a club from the message wins and a guessed place needs its own confirmation', async ({
+  page,
+  browser,
+}, info) => {
+  const s = await players(browser, page, 4)
+  try {
+    await s.via(0, 'book')
+    await expect(page.locator('.ticket-intro')).toBeVisible()
+    await paste(
+      page,
+      'Your booking at Orchard Padel is confirmed. Date: Tuesday 12 January 2038, 19:00 to 20:30. Court 3.',
+    )
+    const place = page.locator('.ticket-stub [data-ink=venue]')
+    await expect(place).toBeVisible()
+    await page.screenshot({ path: info.outputPath('named-venue.png') })
+    expect.soft(await place.innerText()).toContain('Orchard Padel')
+    await paste(page, 'Padel, Tuesday 12 January 2038 at 19:00 for 90 min. Court 3.')
+    await expect(place).toContainText('Harbour')
+    await page.screenshot({ path: info.outputPath('guessed-venue.png') })
+    await expect(place).toContainText('Our guess')
+    const tell = tap(page, 'Tell everyone')
+    await expect(tell).toHaveCount(0)
+    await tap(page, 'Somewhere else').click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(tell).toHaveCount(0)
+    expect((await s.get()).group.games).toHaveLength(0)
+    await tap(page, 'Yes, Harbour').click()
+    await expect(tell).toBeDisabled()
+    await page.getByRole('checkbox', { name: 'I’ve checked the date and time' }).check()
+    await expect(tell).toBeEnabled()
+    await paste(page, 'Padel, Tuesday 12 January 2038 at 19:00 for 90 min. Court 3.')
+    await expect(tell).toHaveCount(0)
+    await tap(page, 'Yes, Harbour').click()
+    await page.getByRole('checkbox', { name: 'I’ve checked the date and time' }).check()
+    await tell.click()
+    await expect(tap(page, 'See the match')).toBeVisible()
+    expect((await s.get()).group.games[0].venue).toBe('Harbour')
+  } finally {
+    await s.cleanup()
+  }
+})

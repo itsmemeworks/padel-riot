@@ -37,7 +37,14 @@ export type Answer = {
   fact?: string
   frame?: string
   group?: string[]
-  entries?: { id: string; partner?: string; value: string; ratio?: number; detail?: string }[]
+  entries?: {
+    id: string
+    partner?: string
+    value: string
+    place?: number
+    ratio?: number
+    detail?: string
+  }[]
   review?: boolean
 }
 type NoSecrets = { name: string; photo?: string; avatar?: number; colour?: number; number?: number }
@@ -76,6 +83,7 @@ export function printable(
       person: take(r.id),
       partner: r.partner ? take(r.partner) : undefined,
       value: r.value,
+      place: r.place,
       ratio: r.ratio,
       detail: r.detail,
     })) ?? []
@@ -97,7 +105,9 @@ export function printable(
     saying,
     ...group.map((x) => x.name),
     ...entries.map((r) =>
-      [r.person.name, r.partner?.name, r.value, r.detail].filter(Boolean).join(' · '),
+      [r.place && '#' + r.place, r.person.name, r.partner?.name, r.value, r.detail]
+        .filter(Boolean)
+        .join(' · '),
     ),
     caption,
     stamp,
@@ -189,7 +199,17 @@ async function paintAnswer(d: Picture, skin: Skin, source: HTMLElement | null) {
         colour = avatarTint(row.person.colour)
       if (d.kind === 'table') {
         const w = Math.min(248, Math.max(134, (248 * (row.ratio ?? 0)) / 0.78))
-        fit(p, String(j + 1), 24, y, 19, Math.min(step * 0.58, 18), ink, 'center', true)
+        fit(
+          p,
+          row.place ? String(row.place) : '–',
+          24,
+          y,
+          19,
+          Math.min(step * 0.58, 18),
+          ink,
+          'center',
+          true,
+        )
         section(p, 40, y - radius, w, 2 * radius, radius, colour)
         fit(p, row.person.name, 49, y, w - radius * 2 - 11, Math.min(step * 0.48, 17), token('night'))
         p.save()

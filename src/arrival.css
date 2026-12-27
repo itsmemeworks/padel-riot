@@ -1,8 +1,14 @@
 .gate-arrival .door-flow {
   min-height: calc(100svh - 6.5rem);
 }
-.gate-arrival:has([data-stage='2'], [data-stage='3']) {
+/* Like a result, the landing keeps its full colour and dark ink in both themes. */
+.app.gate-arrival[data-moment='agree'] {
   --pr-sky: var(--landing);
+  --pr-headline: var(--pr-c-night);
+  --pr-ink: var(--pr-c-night);
+  --pr-ink-quiet: var(--pr-c-night);
+  --pr-go: var(--pr-c-night);
+  --pr-on-go: var(--pr-c-lime);
 }
 .gate-arrival:has([data-stage='2'], [data-stage='3']) .door-flow::before {
   content: '';

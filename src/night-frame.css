@@ -184,8 +184,8 @@
   border: 1px solid color-mix(in srgb, var(--pr-ink) 20%, transparent);
   border-radius: var(--pr-radius-panel);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--pr-c-night) 10%, transparent);
+  /* Let the production CSS target supply the prefix, as for the wide override. */
   backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
 }
 .club .club-header .tab-dock .tab-bar button {
   display: flex;

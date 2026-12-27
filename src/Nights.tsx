@@ -48,7 +48,7 @@ import { FirstMatches } from './FirstMatch'
 import { Proposal } from './Availability'
 import { PollPreview, slotTitle } from './FindGame'
 import { Nudge } from './MatchActions'
-import { RSVP, statusOf } from './Home'
+import { RSVP, statusOf, reserveLabel } from './Home'
 import { useWidth } from './useWidth'
 import {
   courts,
@@ -127,7 +127,7 @@ export function TurnOrder({ m }: { m?: Game }) {
     <NightSheet title={tr('Who’s next for a rest')} close={back} kind="order-sheet">
       <p>
         {tr(
-          'Whoever’s played longest without a break sits out first. Saying you can’t play doesn’t count as a rest.',
+          'Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.',
         )}
       </p>
       <ol className="turn-order">
@@ -147,7 +147,7 @@ export function TurnOrder({ m }: { m?: Game }) {
                 <span className="grow">
                   <b>{name(g, p.id)}</b>
                   <small>
-                    {p.run ? tr('{0} in a row', p.run) : p.last ? tr('Sat out last') : tr('Yet to play')}
+                    {p.run ? tr('{0} since a rest', p.run) : p.last ? tr('Sat out last') : tr('Yet to play')}
                   </small>
                 </span>
                 {next && (
@@ -264,6 +264,7 @@ function TicketCard({
     act = <PickTime p={p} />
   } else {
     const m = t.game
+    const reserve = reserveLabel(m, me)
     const cup = g.cups.find((c) => c.id === m.cup)
     const yes = available(g, m),
       cap = m.secondCourt ? 8 : 4
@@ -275,7 +276,7 @@ function TicketCard({
         ? cap === 4 && yes.length === 5
           ? tr('Five for four places')
           : tr('{0} in. {1} places.', yes.length, cap)
-        : cup?.title || statusOf(g, m, me, now)
+        : reserve?.title || cup?.title || statusOf(g, m, me, now)
     sub = [
       startLabel(m),
       m.venue,
@@ -297,7 +298,9 @@ function TicketCard({
       </button>
     ) : m.answers[me] !== undefined || m.paired || m.starts <= now ? (
       <button className="ticket-mark" onClick={() => go(fixturePath(t))}>
-        {m.answers[me] === true ? (
+        {reserve ? (
+          reserve.detail
+        ) : m.answers[me] === true ? (
           <>
             <Check />
             {tr('You’re in')}
