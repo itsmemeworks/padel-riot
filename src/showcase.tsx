@@ -65,6 +65,7 @@ void prepareLanguage().then(() => {
     )
   // A concurrent first render leaves a window between reading the name and
   // replacing its field. Keep that change within this browser event.
+  document.dispatchEvent(new Event('riot:interactive'))
   const app = createRoot(root)
   flushSync(() =>
     app.render(

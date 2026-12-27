@@ -242,6 +242,29 @@ test('the public website keeps the demo local and opens the right project and in
   expect(errors).toEqual([])
 })
 
+for (const trigger of ['tap', 'Enter']) {
+  test(
+    'the static website sends a private squad name with ' + trigger + ' before the app loads',
+    async ({ page }) => {
+      const unexpected = await staticSite(page)
+      await page.route('**/assets/*.js', (route) => route.abort())
+      await page.route('https://cloud.padelriot.app/**', (route) =>
+        route.fulfill({ contentType: 'text/html', body: 'Setup' }),
+      )
+      await page.goto(website + 'es/#hosting')
+      const name = "Pádel d'Ana & Tom"
+      const input = page.locator('.rw-name input')
+      await input.fill(name)
+      if (trigger === 'tap') await page.locator('.rw-name a').click()
+      else await input.press('Enter')
+      await expect(page).toHaveURL(
+        /^https:\/\/cloud\.padelriot\.app\/\?lang=es#create\?squad=[a-zA-Z0-9_-]{342}$/,
+      )
+      expect(unexpected).toEqual([])
+    },
+  )
+}
+
 test('a name entered before the translated court loads survives the handoff', async ({ page }) => {
   await staticSite(page)
   await flat(page)
