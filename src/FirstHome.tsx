@@ -148,7 +148,7 @@ export function PencilCourt({ night }: { night: Night }) {
   const positions = pending
     ? [
         ...seats,
-        { id: 'request', name: pending.courtName ?? pending.name, colour: nextColour(g.players) },
+        { id: 'request', name: pending.courtName ?? pending.name, colour: pending.colour ?? nextColour(g.players) },
       ]
     : seats
   return (

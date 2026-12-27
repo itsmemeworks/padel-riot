@@ -859,6 +859,10 @@ it('The waiting page stays visible until the coin lands and spreads its colour',
     const {group,link}=await invite(host)
     await page.goto(link)
     await page.locator('input[autocomplete=name]').fill('Sky')
+    const preview = page.locator('.door-court .avatar').filter({hasText:/^S$/}).first()
+    await expect(preview).toBeVisible()
+    await picture(page,'guest-preview')
+    const colour=await preview.evaluate(el=>getComputedStyle(el).backgroundColor)
     await page.getByRole('button',{name:'Ask to join',exact:true}).click()
     await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
     const current=await (await host.request.get(origin+'/api/riot?group='+group)).json() as Reply
@@ -901,6 +905,7 @@ it('The waiting page stays visible until the coin lands and spreads its colour',
     await expect(page.locator('.gate-arrival h1')).toHaveText('You’re in, Sky.')
     await expect(page.locator('.gate-arrival h1')).toBeFocused()
     await picture(page,'after-landing')
+    expect.soft(await page.locator('.arrival-you .avatar').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(colour)
     expect.soft(observed.seen).toEqual(['0','1','2','3'])
     expect.soft(observed.loaders).toBe(0)
     expect.soft(observed.faded).toBe(0)

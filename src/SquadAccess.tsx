@@ -74,7 +74,7 @@ export function ConfirmRequests({ hero = false, mail = false }: { hero?: boolean
     ) : null
   const people = active(g)
   const full = !!g.settings.capacity && people.length >= g.settings.capacity
-  const colour = nextColour(g.players)
+  const colour = list[0].colour ?? nextColour(g.players)
   const first = list[0],
     label = first.courtName || first.name
   const face = Array.from({ length: 4 }, (_, i) => people[i])
@@ -128,7 +128,8 @@ export function ConfirmRequests({ hero = false, mail = false }: { hero?: boolean
             <article key={p.id} data-testid="join-request" className="gate-card night-panel">
               <div className="gate-person">
                 <Avatar
-                  p={{ id: p.id, name: p.name, courtName: p.courtName, colour, photo: chosen[p.id] }}
+                  unassigned={p.id!==first.id && p.colour===undefined}
+                  p={{ id: p.id, name: p.name, courtName: p.courtName, colour:p.colour??colour, photo: chosen[p.id] }}
                   size={48}
                   decorative
                 />

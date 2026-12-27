@@ -198,8 +198,8 @@ type Common = {
   error: string
   clear: () => void
 }
-const preview = (names: NameFields) =>
-  names.issue ? undefined : { id: 'me-preview', name: names.clean, colour: 0 }
+const preview = (names: NameFields, colour=0) =>
+  names.issue ? undefined : { id: 'me-preview', name: names.clean, colour }
 export function StartForm({
   names,
   submit,
@@ -360,7 +360,7 @@ export function JoinForm({
                 : playerCount(players)}
           </p>
         </div>
-        <ClubCourt squad={squad} me={preview(names)} photos={photos} join moment="five" />
+        <ClubCourt squad={squad} me={preview(names,details.colour)} photos={photos} join moment="five" />
         <div className="door-form">
           {handoff}
           <Names value={names} onEdit={clear} again={() => goto('returning')} />

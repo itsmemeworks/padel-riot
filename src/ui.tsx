@@ -34,7 +34,9 @@ export function Avatar({
   size = 34,
   form,
   decorative = false,
+  unassigned = false,
 }: {
+  unassigned?: boolean
   p?: Player
   size?: number
   form?: Result[]
@@ -42,8 +44,9 @@ export function Avatar({
 }) {
   const n = p?.avatar,
     tag = p?.courtName || p?.name || tr('Open spot')
+  const tint = unassigned ? 'var(--pr-c-lilac)' : avatarTint(p?.colour ?? n)
   const style: CSSProperties = {
-    ['--person' as string]: avatarTint(p?.colour ?? n),
+    ['--person' as string]: tint,
     width: size,
     height: size,
     fontSize: Math.max(minimumText, size * 0.39),
@@ -51,7 +54,7 @@ export function Avatar({
   const portrait = n !== undefined && !p?.photo
   if (portrait) style.backgroundPosition = (n % 3) * 50 + '% ' + Math.floor(n / 3) * 50 + '%'
   else if (!p?.photo) {
-    style.backgroundColor = avatarTint(p?.colour)
+    style.backgroundColor = tint
     style.color = avatarInk
   }
   const alt =
