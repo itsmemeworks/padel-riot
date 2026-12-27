@@ -175,15 +175,16 @@ export function frequencies(games: Game[]) {
   return [...hist.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 }
 
-// Match the original profile rule. Prefer established pairings. Show the
-// sample size even when every available pairing is new.
+// A partnership settles after three matches. Rivals need five meetings.
+// Keep the short samples available so the profile can mark them as early.
 export function connections(games: Game[], roster: Player[], id: ID, paired: boolean) {
   const rows = roster
     .filter((p) => p.id !== id)
     .map((p) => ({ ...record(games, id, p.id, paired ? 'with' : 'against'), other: p.id }))
     .filter((line) => line.total > 0)
     .sort((a, b) => (paired ? 1 : -1) * (b.wins / b.total - a.wins / a.total) || b.total - a.total)
-  return { rows, highlight: rows.find((r) => r.total >= 3) ?? rows[0] }
+  const minimum = paired ? 3 : 5
+  return { rows, minimum, highlight: rows.find((r) => r.total >= minimum) ?? rows[0] }
 }
 
 // A missing invitation, unknown reply or imported non-participant does not

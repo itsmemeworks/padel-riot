@@ -86,25 +86,32 @@ export function view(
   const optionsFor = (m: Game) => {
     const friendly = lineup(g, m, false, true, now)
     const pick = m.secondCourt ? friendly : lineup(g, m, false, false, now)
-    const outsideCup = pick.cup && liveCup
-      ? pick.eligible.filter((id) => !liveCup.roster.includes(id))
-      : undefined
+    const outsideCup =
+      pick.cup && liveCup ? pick.eligible.filter((id) => !liveCup.roster.includes(id)) : undefined
     return { friendly, pick, outsideCup }
   }
   // An active Cup can move someone to the queue even on their first
   // appearance. Show the specific reason separately from the rest count.
-  const nextOptions = rich && next && !next.secondCourt && liveCup && next.starts >= liveCup.at &&
-    available(g, next).length > 4 ? optionsFor(next) : undefined
-  const restGuide = next && liveCup && nextOptions?.pick.cup
-    ? {
-        game: next.id,
-        cup: nextOptions.pick.cup,
-        title: liveCup.title,
-        queue: nextOptions.pick.queue,
-        friendly: nextOptions.friendly.queue,
-        outsideCup: nextOptions.outsideCup ?? [],
-      }
-    : undefined
+  const nextOptions =
+    rich &&
+    next &&
+    !next.secondCourt &&
+    liveCup &&
+    next.starts >= liveCup.at &&
+    available(g, next).length > 4
+      ? optionsFor(next)
+      : undefined
+  const restGuide =
+    next && liveCup && nextOptions?.pick.cup
+      ? {
+          game: next.id,
+          cup: nextOptions.pick.cup,
+          title: liveCup.title,
+          queue: nextOptions.pick.queue,
+          friendly: nextOptions.friendly.queue,
+          outsideCup: nextOptions.outsideCup ?? [],
+        }
+      : undefined
   const focus = board.detail && g.games.find((m) => m.id === board.detail && !m.cancelled)
   // The native demo downloads its fictional season once. Real squads load
   // pages of summaries and one private thread at a time.

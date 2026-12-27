@@ -496,13 +496,13 @@ test('the short example works as a spreadsheet or pasted cells, and a missing co
     assert.equal(match.booking.timeZone, 'Europe/London')
     assert.equal(match.booking.link, '')
     assert.equal(match.booking.venue, '')
-    assert.ok(move.safeParse({ type:'history',rows:[match] }).success)
-    assert.equal(move.safeParse({ type:'book', booking:match.booking }).success,false)
-    const saved=structuredClone(g)
-    change(saved,'p0',{type:'history',rows:[match]},at)
-    assert.equal(saved.games.length,1)
-    assert.equal(saved.games[0].venue,'')
-    assert.equal(saved.games[0].imported,true)
+    assert.ok(move.safeParse({ type: 'history', rows: [match] }).success)
+    assert.equal(move.safeParse({ type: 'book', booking: match.booking }).success, false)
+    const saved = structuredClone(g)
+    change(saved, 'p0', { type: 'history', rows: [match] }, at)
+    assert.equal(saved.games.length, 1)
+    assert.equal(saved.games[0].venue, '')
+    assert.equal(saved.games[0].imported, true)
   }
   for (const fields of [short, columns, columns.slice(0, 12)]) {
     for (const [i, field] of fields.entries()) {
