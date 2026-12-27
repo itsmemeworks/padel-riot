@@ -5626,5 +5626,6 @@
   "{0} second": "{0} seconde",
   "{0} second left for more": "Nog {0} seconde om meer toe te voegen",
   "Only {0} second left": "Nog maar {0} seconde",
-  "Level with {0} · Points {1} · Set difference {2} against {3}": "Gelijk met {0} · Punten {1} · Setsaldo {2} tegen {3}"
+  "Level with {0} · Points {1} · Set difference {2} against {3}": "Gelijk met {0} · Punten {1} · Setsaldo {2} tegen {3}",
+  "Your changes to the squad settings will be lost.": "Je wijzigingen in de groepsinstellingen gaan verloren."
 }

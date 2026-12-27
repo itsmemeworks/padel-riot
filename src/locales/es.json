@@ -5626,5 +5626,6 @@
   "{0} second": "{0} segundo",
   "{0} second left for more": "Queda {0} segundo para añadir más",
   "Only {0} second left": "Solo queda {0} segundo",
-  "Level with {0} · Points {1} · Set difference {2} against {3}": "Empate con {0} · Puntos {1} · Diferencia de sets {2} frente a {3}"
+  "Level with {0} · Points {1} · Set difference {2} against {3}": "Empate con {0} · Puntos {1} · Diferencia de sets {2} frente a {3}",
+  "Your changes to the squad settings will be lost.": "Se perderán tus cambios en los ajustes del grupo."
 }

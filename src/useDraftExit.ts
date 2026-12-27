@@ -2,13 +2,22 @@ import { useLayoutEffect, useRef } from 'react'
 import { useClub } from './context'
 import { duringDraft, goto } from './navigation'
 
-// A booking message can contain names and private links. Keep the draft in
-// memory and interrupt internal journeys before the router drops the form.
-export function useDraftExit(dirty: boolean, copy: { title: string; leave: string; stay: string }) {
+// Keep private drafts in memory. Nested editors can identify sibling pages
+// that retain their state, such as the town picker on the settings form.
+type DraftQuestion = {
+  title: string
+  leave: string
+  stay: string
+  retains?: (path: string) => boolean
+}
+export function useDraftExit(dirty: boolean, copy: DraftQuestion) {
   const { base, path, decide } = useClub()
   const allow = useRef(false)
   const confirming = useRef(false)
   const details = useRef(copy)
+  useLayoutEffect(() => {
+    allow.current = false
+  },[base,path])
   useLayoutEffect(() => {
     details.current = copy
   })
@@ -17,13 +26,11 @@ export function useDraftExit(dirty: boolean, copy: { title: string; leave: strin
     const current = base + '/' + path
     const original = history.state
     function change(next: string) {
-      if (
-        allow.current ||
-        next === current ||
-        next.startsWith(base + '/player/') ||
-        !(next === base || next.startsWith(base + '/'))
-      )
-        return false
+      if (allow.current || next === current) return false
+      const within = next.startsWith(base + '/')
+      const retains = details.current.retains
+      if (retains ? within && retains(next.slice(base.length + 1))
+        : next.startsWith(base + '/player/') || !(next === base || within)) return false
       // Browser Back has already moved the URL. Restore the editing entry
       // without changing the destination underneath it, so Back works again.
       const traversed = location.hash !== '#' + current

@@ -5626,5 +5626,6 @@
   "{0} second": "{0} sekund",
   "{0} second left for more": "{0} sekund kvar för mer",
   "Only {0} second left": "Bara {0} sekund kvar",
-  "Level with {0} · Points {1} · Set difference {2} against {3}": "Lika med {0} · Poäng {1} · Setskillnad {2} mot {3}"
+  "Level with {0} · Points {1} · Set difference {2} against {3}": "Lika med {0} · Poäng {1} · Setskillnad {2} mot {3}",
+  "Your changes to the squad settings will be lost.": "Dina ändringar av gruppinställningarna går förlorade."
 }
