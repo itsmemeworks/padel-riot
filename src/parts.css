@@ -260,6 +260,11 @@
 .app .avatar {
   box-shadow: inset 0 0 0 2px var(--person, var(--edge));
 }
+/* An initial can land on a panel of its own colour. Keep its outline
+   inside the circle, including on highlighted league rows and stacks. */
+.app .avatar:not(.club-portrait):not(:has(img)) {
+  box-shadow: inset 0 0 0 2px var(--pr-c-night);
+}
 .app .avatar img {
   border: 2px solid var(--person, var(--edge));
   border-radius: inherit;
