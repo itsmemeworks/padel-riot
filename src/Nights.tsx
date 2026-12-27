@@ -51,7 +51,7 @@ import { Proposal } from './Availability'
 import { PollPreview, slotTitle } from './FindGame'
 import { Nudge } from './MatchActions'
 import { RSVP, statusOf, reserveLabel } from './Home'
-import { useWidth } from './useWidth'
+import { useMediaQuery, useWidth } from './useWidth'
 import {
   courts,
   emptyFilters,
@@ -489,6 +489,7 @@ function DateBook() {
   const list = nightsFor(g, now)
   const first = list.find((t) => t.id === choice) || list[0]
   const wide = useWidth(1180)
+  const portrait=useMediaQuery('(min-width: 700px) and (max-width: 1079px) and (orientation: portrait)')
   const due = list.filter((t) => t.kind === 'match' && !!t.game.score).length
   const soon = list.length - due
   const label = due
@@ -522,7 +523,7 @@ function DateBook() {
           <RotationLink m={first?.kind === 'match' ? first.game : undefined} />
         </div>
       </div>
-      {wide &&
+      {(wide || portrait) &&
         first &&
         (first.kind === 'match' ? (
           <Brief m={first.game} />

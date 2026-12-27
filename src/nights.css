@@ -743,3 +743,12 @@
     font-size: min(1.5rem, 32px);
   }
 }
+
+@media (min-width: 700px) and (max-width: 1079px) and (orientation: portrait) {
+  .app .calendar-feed:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app .calendar-feed :is(.ticket-top, .ticket-foot) {
+    padding-inline: var(--pr-space-3);
+  }
+}
