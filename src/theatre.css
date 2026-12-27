@@ -1318,3 +1318,12 @@ html:has(.arena-overlay) {
     padding-block-start: 2.75cqh;
   }
 }
+@media (prefers-reduced-transparency: reduce) {
+  .show-action {
+    background: var(--pr-c-night);
+    backdrop-filter: none;
+  }
+  .show-action:hover {
+    background: var(--pr-c-night-raised) !important;
+  }
+}

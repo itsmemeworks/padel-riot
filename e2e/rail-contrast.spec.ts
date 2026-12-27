@@ -120,7 +120,10 @@ test('less transparency keeps the tabs and draw controls solid in both themes', 
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/#demo/stats')
     await expect(page.locator('.app').first()).toHaveClass(value === 'light' ? /\bday\b/ : /^(?!.*\bday\b)/)
-    expect(await page.evaluate(() => matchMedia('(prefers-reduced-transparency: reduce)').matches)).toBe(true)
+    const preference = await page.evaluate(
+      () => matchMedia('(prefers-reduced-transparency: reduce)').matches,
+    )
+    expect(preference).toBe(true)
     const bar = page.locator('.tab-bar:visible')
     await bar.locator('[aria-current=page]').waitFor()
     await page.locator('.q-suggestions').scrollIntoViewIfNeeded()
@@ -129,13 +132,19 @@ test('less transparency keeps the tabs and draw controls solid in both themes', 
     for (const tab of await bar.locator('button').all()) {
       expect.soft(await contrast(tab)).toBeGreaterThanOrEqual(4.5)
     }
+    await page.setViewportSize({ width: 820, height: 1000 })
+    await solid(bar)
     await page.setViewportSize({ width: 1200, height: 840 })
     await page.goto('/#draw')
     await page.getByRole('button', { name: 'Play the draw', exact: true }).click()
     const close = page.getByRole('button', { name: 'Close draw' })
     await solid(close)
+    const sound = page.getByRole('button', { name: /^Sound (on|off)$/ })
+    await solid(sound)
+    expect.soft(await contrast(sound)).toBeGreaterThanOrEqual(4.5)
     await close.hover()
     await solid(close)
+    expect.soft(await contrast(close)).toBeGreaterThanOrEqual(4.5)
     await picture(page, 'solid-draw-' + value)
     await close.click()
     await expect(page.getByRole('dialog')).toHaveCount(0)
