@@ -18,7 +18,8 @@ import {
   startLabel,
   type Game,
 } from './display'
-import { tr, phrase } from './language'
+import { tr, phrase, locale } from './language'
+import { onCourt } from './home-game'
 import { word } from './DrawWords'
 import { gameStage, needsAgreement } from './stage'
 import { lineup, needsLineup, rotation } from '../shared/rotation'
@@ -48,6 +49,8 @@ export function useNight(m: Game) {
   const extra = asked && yes.length > cap
   const choose = filled && !m.paired && (admin || playing || me === m.by)
   const score = playing && m.paired && filled && now >= m.starts && !m.score
+  const live = onCourt(m,now)
+  const until=live ? tr('Until {0}',localTime(m.starts+m.minutes*60000,m.timeZone).time) : undefined
   const held = score && !!board.passes && !!draft(draftKey(g.id, me, m))
   const closed = confirmed(m, now)
   const opposition =
@@ -79,8 +82,13 @@ export function useNight(m: Game) {
       : undefined
   const partner =
     part && !m.score && !sealed && m.starts > now ? tr('You’re with {0}.', name(g, part)) : undefined
+  const voted = playing && m.review && !closed && !check
+  const remaining = voted ? m.slots.filter(id=>!m.review!.approved.includes(id)&&!m.review!.change?.approved.includes(id)&&!player(g,id)?.retired) : []
+  const waiting = voted ? remaining.length ? tr('Waiting for {0}',new Intl.ListFormat(locale(), {type:'conjunction'}).format(remaining.map(id=>name(g,id)))) : tr('They can’t agree.') : undefined
   const headline =
     change ??
+    waiting ??
+    (live ? tr('On court. Phones away.') : undefined) ??
     reserve?.title ??
     partner ??
     (m.score
@@ -131,6 +139,7 @@ export function useNight(m: Game) {
           : tr('View match')
   return {
     moment,
+    until,
     headline,
     change,
     partner,
@@ -199,12 +208,12 @@ export function MatchHook({
   wide?: boolean
 }) {
   const { g, me, now } = useClub()
-  const { headline, bench, check, opposition, part, reserve, playing, final, change } = useNight(m)
+  const { headline, bench, check, opposition, part, reserve, playing, final, change, until } = useNight(m)
   const settled = !home && final ? finalWords(m, g, me) : undefined
   const slots = final?.slots ?? m.slots
   const venue = [m.venue, courtLabel(g, m)].filter(Boolean).join(', ')
   const deadline = localTime(due(m), m.timeZone)
-  const description = settled ? (
+  const description = until ? (<> {until} · {venue}</>) : settled ? (
     settled.by
   ) : (!home || check) && m.review && !m.review.change ? (
     <>
@@ -237,7 +246,7 @@ export function MatchHook({
           ? settled.title
           : !home && m.score && !final && !check && !m.review?.change
             ? tr('Score posted')
-            : !home && !change && part && !m.score
+            : !home && !change && !until && part && !m.score
               ? tr(
                   'You and {0}. {1} and {2}.',
                   name(g, part),
@@ -300,7 +309,7 @@ export function HomeCard({
 }
 function NightAction({ m, first, corner }: { m: Game; first: boolean; corner: boolean }) {
   const { go, me, g, move, now, busy, status } = useClub()
-  const { action, check, canLock, choose, declined, unanswered, held } = useNight(m)
+  const { action, check, canLock, choose, declined, unanswered, score } = useNight(m)
   const open = () => go('match/' + m.id)
   const answer =
     !m.score && m.starts > now && (m.answers[me] === undefined || (!canLock && !choose && !m.paired))
@@ -332,7 +341,7 @@ function NightAction({ m, first, corner }: { m: Game; first: boolean; corner: bo
       ) : (
         <button
           className="btn tall primary"
-          onClick={() => go('match/' + m.id + (canLock || choose ? '/pick' : held ? '/score' : ''))}
+          onClick={() => go('match/' + m.id + (canLock || choose ? '/pick' : score ? '/score' : ''))}
         >
           {(canLock || choose) && <Shuffle />}
           {action}

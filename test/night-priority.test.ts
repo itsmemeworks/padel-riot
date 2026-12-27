@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { makeDemo } from '../shared/demo'
 import { due, hasFour } from '../shared/model'
+import { onCourt } from '../src/home-game'
 import { homeGame, gameStage, needsAgreement, nightJobs } from '../src/stage'
 const now = Date.UTC(2026, 10, 14, 12)
 
@@ -39,4 +40,29 @@ test('Missing results outrank replies but a cancelled match never does', () => {
   assert.equal(homeGame(g, b.me, now), next)
   next.cancelled = true
   assert.equal(homeGame(g, b.me, now), undefined)
+})
+
+test('A saved vote waits for the others behind playable games and ahead of future bookings', () => {
+  const b = makeDemo(now)
+  const g = b.group
+  const waiting = g.games.find((m) => needsAgreement(m,b.me,now))!
+  waiting.review!.approved = [b.me, waiting.slots.find((id)=>id!==b.me)!]
+  const next = g.games.find((m) => !m.score && m.starts > now)!
+  const live = {...next, starts:now, minutes:90, paired:true,slots:[...waiting.slots]}
+  g.games=[waiting,next]
+  assert.equal(homeGame(g,b.me,now),waiting)
+  assert.equal(needsAgreement(waiting,b.me,now),false)
+  g.games.push(live)
+  assert.equal(onCourt(live,now-1),false)
+  assert.equal(onCourt(live,now),true)
+  assert.equal(onCourt(live,now + 90*60000 -1),true)
+  assert.equal(onCourt(live,now + 90*60000),false)
+  assert.equal(homeGame(g,b.me,now),live)
+  waiting.review!.approved.shift()
+  assert.equal(homeGame(g,b.me,now),waiting)
+  waiting.review!.approved.push(b.me)
+  waiting.review!.acceptedAt = now
+  live.cancelled=true
+  assert.equal(onCourt(live,now),false)
+  assert.equal(homeGame(g,b.me,now),next)
 })
