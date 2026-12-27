@@ -14,7 +14,17 @@ import {
   X,
 } from 'lucide-react'
 import { tr, problemText } from './language'
-import { courtName, active, history, name, player, scoreLine, ukZone, zone, type Booking } from './display'
+import {
+  courtName,
+  active,
+  history,
+  name,
+  player,
+  scoreLine,
+  ukZone,
+  zone,
+  type Booking,
+} from './display'
 import {
   columns,
   exampleColumns,

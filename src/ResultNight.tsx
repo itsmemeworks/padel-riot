@@ -531,9 +531,7 @@ export function Recap({ game: m, more, close, done, firstResult }: ResultProps) 
             ))}
         </footer>
       </article>
-      {show && (
-        <ExcuseSheet m={m} close={() => ask(false)} sent={said} />
-      )}
+      {show && <ExcuseSheet m={m} close={() => ask(false)} sent={said} />}
     </dialog>
   )
 }

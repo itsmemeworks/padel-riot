@@ -46,7 +46,10 @@ export function courtName(value = '') {
   return number ? tr('Court {0}', number) : value
 }
 export const courtLabel = (_g: Group, m: Game) =>
-  [m.court,m.secondCourt].filter(Boolean).map(value=>courtName(value)).join(' + ')
+  [m.court, m.secondCourt]
+    .filter(Boolean)
+    .map((value) => courtName(value))
+    .join(' + ')
 
 export function noticeText(n: Notice, field: 'title' | 'body') {
   const message = n.copy?.[field]

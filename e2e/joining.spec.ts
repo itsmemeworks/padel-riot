@@ -205,14 +205,14 @@ test('a replaced invitation gives the next step in view without squad details', 
     await send(host, { op: 'issue', kind: 'invite', group })
     await page.goto(link)
     await expect(page.getByRole('heading').first()).toBeVisible()
-    await picture(page,'replaced-invite')
+    await picture(page, 'replaced-invite')
     await notice(page, /This invite’s finished/)
     await expect(page.locator('.door-story')).toContainText('until the organiser replaces them')
     await expect(page.getByRole('heading', { name: 'This invite’s finished.' })).toBeFocused()
     await expect(page.getByRole('button', { name: 'Ask for a new link' })).toBeInViewport({ ratio: 1 })
     await expect(page.locator('body')).not.toContainText(/Jules|Tuesday Smashers|Secret court/)
-    await page.getByRole('link',{name:'I’ve got another link'}).click()
-    await expect(page.getByRole('heading',{name:'Got a link?'})).toBeVisible()
+    await page.getByRole('link', { name: 'I’ve got another link' }).click()
+    await expect(page.getByRole('heading', { name: 'Got a link?' })).toBeVisible()
     await expect(page.locator('input[autocomplete=name]')).toHaveCount(0)
   } finally {
     await host.close()
@@ -796,163 +796,191 @@ test('Requests, Inbox and Alerts each have one headline with centred request coi
   }
 })
 
-it('Portrait entry uses the full court above the form from 700 through 1079 pixels',async({page,browser})=>{
-  const host=await browser.newContext()
+it('Portrait entry uses the full court above the form from 700 through 1079 pixels', async ({
+  page,
+  browser,
+}) => {
+  const host = await browser.newContext()
   try {
-    await page.emulateMedia({reducedMotion:'reduce'})
-    const {link,group}=await invite(host)
-    const widths=[700,820,1079]
-    const entry=async(stage:string,form=true)=>{
-      for(const width of widths){
-        await page.setViewportSize({width,height:Math.max(width+150,1180)})
-        await page.evaluate(()=>document.fonts.ready)
-        const story=page.locator('.door-flow > .door-story').first()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const { link, group } = await invite(host)
+    const widths = [700, 820, 1079]
+    const entry = async (stage: string, form = true) => {
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: Math.max(width + 150, 1180) })
+        await page.evaluate(() => document.fonts.ready)
+        const story = page.locator('.door-flow > .door-story').first()
         await expect(story).toBeVisible()
-        const court=page.locator('.door-flow > .door-court').first()
+        const court = page.locator('.door-flow > .door-court').first()
         await expect(court).toBeVisible()
-        await picture(page,stage+'-'+width)
-        const a=(await story.boundingBox())!,b=(await court.boundingBox())!
-        expect.soft(a.width,stage).toBeGreaterThan(width*.87)
-        expect.soft(b.width,stage).toBeGreaterThan(width*.86)
-        expect.soft(b.y,stage).toBeGreaterThanOrEqual(a.y+a.height-1)
-        if(form){
-          const formBox=(await page.locator('.door-flow .door-form').first().boundingBox())!
-          expect.soft(formBox.y,stage).toBeGreaterThanOrEqual(b.y+b.height-1)
-          expect.soft(formBox.width,stage).toBeGreaterThan(width*.85)
+        await picture(page, stage + '-' + width)
+        const a = (await story.boundingBox())!,
+          b = (await court.boundingBox())!
+        expect.soft(a.width, stage).toBeGreaterThan(width * 0.87)
+        expect.soft(b.width, stage).toBeGreaterThan(width * 0.86)
+        expect.soft(b.y, stage).toBeGreaterThanOrEqual(a.y + a.height - 1)
+        if (form) {
+          const formBox = (await page.locator('.door-flow .door-form').first().boundingBox())!
+          expect.soft(formBox.y, stage).toBeGreaterThanOrEqual(b.y + b.height - 1)
+          expect.soft(formBox.width, stage).toBeGreaterThan(width * 0.85)
         }
-        expect.soft(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+        expect
+          .soft(await page.evaluate(() => document.documentElement.scrollWidth))
+          .toBeLessThanOrEqual(width)
       }
     }
-    await page.setViewportSize({width:820,height:1180})
+    await page.setViewportSize({ width: 820, height: 1180 })
     await page.goto(link)
     await page.locator('input[autocomplete=name]').fill('Sky')
     await entry('invite')
-    await page.getByRole('button',{name:'Ask to join',exact:true}).click()
+    await page.getByRole('button', { name: 'Ask to join', exact: true }).click()
     await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
     await entry('waiting')
     await page.getByText('Make your coin while you wait').click()
     await expect(page.locator('.waiting-coin')).toBeVisible()
-    await page.setViewportSize({width:820,height:1180})
-    await picture(page,'coin')
-    const coin=(await page.locator('.waiting-coin').boundingBox())!
-    const profile=(await page.locator('.waiting-profile').boundingBox())!
+    await page.setViewportSize({ width: 820, height: 1180 })
+    await picture(page, 'coin')
+    const coin = (await page.locator('.waiting-coin').boundingBox())!
+    const profile = (await page.locator('.waiting-profile').boundingBox())!
     expect.soft(coin.width).toBeGreaterThan(730)
-    expect.soft(profile.y).toBeGreaterThanOrEqual(coin.y+coin.height-1)
-    await page.getByRole('button',{name:'That’s me'}).click()
+    expect.soft(profile.y).toBeGreaterThanOrEqual(coin.y + coin.height - 1)
+    await page.getByRole('button', { name: 'That’s me' }).click()
     await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
-    const current=await (await host.request.get(origin+'/api/riot?group='+group)).json() as Reply
-    await send(host,{op:'decide',group,accept:true,id:current.board!.pending[0].id})
-    await expect(page.locator('.gate-arrival')).toBeVisible({timeout:12000})
-    await entry('arrival',false)
-  }finally{await host.close()}
+    const current = (await (await host.request.get(origin + '/api/riot?group=' + group)).json()) as Reply
+    await send(host, { op: 'decide', group, accept: true, id: current.board!.pending[0].id })
+    await expect(page.locator('.gate-arrival')).toBeVisible({ timeout: 12000 })
+    await entry('arrival', false)
+  } finally {
+    await host.close()
+  }
 })
 
-it('The waiting page stays visible until the coin lands and spreads its colour',async({page,browser})=>{
-  const host=await browser.newContext()
+it('The waiting page stays visible until the coin lands and spreads its colour', async ({
+  page,
+  browser,
+}) => {
+  const host = await browser.newContext()
   try {
-    await page.emulateMedia({reducedMotion:'no-preference'})
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
     // Make the signed-in code arrive late. The old page should keep painting.
-    await page.route('**/assets/Club-*.js',async route=>{
-      await new Promise(resolve=>setTimeout(resolve,420))
+    await page.route('**/assets/Club-*.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 420))
       await route.continue()
     })
-    const {group,link}=await invite(host)
+    const { group, link } = await invite(host)
     await page.goto(link)
     await page.locator('input[autocomplete=name]').fill('Sky')
-    const preview = page.locator('.door-court .avatar').filter({hasText:/^S$/}).first()
+    const preview = page.locator('.door-court .avatar').filter({ hasText: /^S$/ }).first()
     await expect(preview).toBeVisible()
-    await picture(page,'guest-preview')
-    const colour=await preview.evaluate(el=>getComputedStyle(el).backgroundColor)
-    await page.getByRole('button',{name:'Ask to join',exact:true}).click()
+    await picture(page, 'guest-preview')
+    const colour = await preview.evaluate((el) => getComputedStyle(el).backgroundColor)
+    await page.getByRole('button', { name: 'Ask to join', exact: true }).click()
     await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
-    const current=await (await host.request.get(origin+'/api/riot?group='+group)).json() as Reply
-    await picture(page,'before-approval')
-    const frames=page.evaluate(async()=>{
-      const started=performance.now()
-      let loaders=0, faded=0, different=0, radii=0, duration=0, error=Infinity
-      let prior=''
-      const seen=new Set<string>()
-      while(performance.now()-started<14000){
-        await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()))
-        if(document.querySelector('.app-loader'))loaders++
-        const flow=document.querySelector<HTMLElement>('.gate-arrival .door-flow')
-        const root=flow?.closest<HTMLElement>('.gate-arrival')
-        const coin=flow?.querySelector<HTMLButtonElement>('.arrival-you')
-        if(!root||!coin||!flow)continue
-        const stage=flow.dataset.stage!
+    const current = (await (await host.request.get(origin + '/api/riot?group=' + group)).json()) as Reply
+    await picture(page, 'before-approval')
+    const frames = page.evaluate(async () => {
+      const started = performance.now()
+      let loaders = 0,
+        faded = 0,
+        different = 0,
+        radii = 0,
+        duration = 0,
+        error = Infinity
+      let prior = ''
+      const seen = new Set<string>()
+      while (performance.now() - started < 14000) {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+        if (document.querySelector('.app-loader')) loaders++
+        const flow = document.querySelector<HTMLElement>('.gate-arrival .door-flow')
+        const root = flow?.closest<HTMLElement>('.gate-arrival')
+        const coin = flow?.querySelector<HTMLButtonElement>('.arrival-you')
+        if (!root || !coin || !flow) continue
+        const stage = flow.dataset.stage!
         seen.add(stage)
-        if(Number(getComputedStyle(coin).opacity)<.99) faded++
-        if(stage==='3')break
-        if(stage!=='2')continue
-        const layer=getComputedStyle(root,'::after')
-        if(layer.content==='none')continue
-        const sky=getComputedStyle(root).backgroundColor
-        if(layer.backgroundColor!==sky)different++
-        const clip=layer.clipPath
-        if(clip.startsWith('circle')&&clip!==prior) radii++
-        prior=clip
-        duration=parseFloat(layer.animationDuration)
-        const [x,y]=layer.getPropertyValue('--splash-origin').split(' ').map(parseFloat)
-        const rect=coin.getBoundingClientRect()
-        const page=root.getBoundingClientRect()
-        error=Math.hypot(x+page.x-rect.x-rect.width/2,y+page.y-rect.y-rect.height/2)
+        if (Number(getComputedStyle(coin).opacity) < 0.99) faded++
+        if (stage === '3') break
+        if (stage !== '2') continue
+        const layer = getComputedStyle(root, '::after')
+        if (layer.content === 'none') continue
+        const sky = getComputedStyle(root).backgroundColor
+        if (layer.backgroundColor !== sky) different++
+        const clip = layer.clipPath
+        if (clip.startsWith('circle') && clip !== prior) radii++
+        prior = clip
+        duration = parseFloat(layer.animationDuration)
+        const [x, y] = layer.getPropertyValue('--splash-origin').split(' ').map(parseFloat)
+        const rect = coin.getBoundingClientRect()
+        const page = root.getBoundingClientRect()
+        error = Math.hypot(x + page.x - rect.x - rect.width / 2, y + page.y - rect.y - rect.height / 2)
       }
-      return {loaders,faded,different,radii,duration,error,seen:[...seen]}
+      return { loaders, faded, different, radii, duration, error, seen: [...seen] }
     })
-    await send(host,{op:'decide',group,accept:true,id:current.board!.pending[0].id})
-    const observed=await frames
-    console.log('approval frames',observed)
+    await send(host, { op: 'decide', group, accept: true, id: current.board!.pending[0].id })
+    const observed = await frames
+    console.log('approval frames', observed)
     await expect(page.locator('.gate-arrival h1')).toHaveText('You’re in, Sky.')
     await expect(page.locator('.gate-arrival h1')).toBeFocused()
-    await picture(page,'after-landing')
-    expect.soft(await page.locator('.arrival-you .avatar').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(colour)
-    expect.soft(observed.seen).toEqual(['0','1','2','3'])
+    await picture(page, 'after-landing')
+    expect
+      .soft(
+        await page
+          .locator('.arrival-you .avatar')
+          .evaluate((el) => getComputedStyle(el).backgroundColor),
+      )
+      .toBe(colour)
+    expect.soft(observed.seen).toEqual(['0', '1', '2', '3'])
     expect.soft(observed.loaders).toBe(0)
     expect.soft(observed.faded).toBe(0)
     expect.soft(observed.different).toBeGreaterThan(4)
     expect.soft(observed.radii).toBeGreaterThan(4)
-    expect.soft(observed.duration).toBeCloseTo(.65,2)
+    expect.soft(observed.duration).toBeCloseTo(0.65, 2)
     expect.soft(observed.error).toBeLessThan(2)
-  }finally{await host.close()}
+  } finally {
+    await host.close()
+  }
 })
 
-it('A broken invitation names an incomplete link and offers a fresh paste', async ({page})=>{
+it('A broken invitation names an incomplete link and offers a fresh paste', async ({ page }) => {
   await sandboxClipboard(page)
-  await page.addInitScript(()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true}))
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }),
+  )
   await page.goto('/#join/part')
   await expect(page.getByRole('heading').first()).toBeVisible()
-  await picture(page,'broken-invite')
-  await expect(page.getByRole('heading',{name:'This link looks incomplete.'})).toBeFocused()
+  await picture(page, 'broken-invite')
+  await expect(page.getByRole('heading', { name: 'This link looks incomplete.' })).toBeFocused()
   await expect(page.locator('body')).not.toContainText(/48 hours|run out/)
-  await page.getByRole('button',{name:'Ask for a new link'}).click()
-  expect(await clipboard(page)).toBe('My Padel Riot invite no longer works. Can you send me a fresh one?')
-  await page.getByRole('link',{name:'I’ve got another link'}).click()
-  await expect(page.getByRole('heading',{name:'Got a link?'})).toBeVisible()
+  await page.getByRole('button', { name: 'Ask for a new link' }).click()
+  expect(await clipboard(page)).toBe(
+    'My Padel Riot invite no longer works. Can you send me a fresh one?',
+  )
+  await page.getByRole('link', { name: 'I’ve got another link' }).click()
+  await expect(page.getByRole('heading', { name: 'Got a link?' })).toBeVisible()
 })
 
-it('A past invitation offers another link without naming the squad', async ({page})=>{
-  const {make}=await import('../test/host')
+it('A past invitation offers another link without naming the squad', async ({ page }) => {
+  const { make } = await import('../test/host')
   const host = make()
   try {
-    const {group, token}=await host.squad(2)
-    const friend=host.client()
-    host.advance(49*3600000)
-    await page.route('**/api/riot**',async route=>{
-      const req=route.request()
-      const action=req.method()==='POST'?req.postDataJSON():undefined
-      const status=action?.op==='previewInvite'?400:200
-      await route.fulfill({status, json:await friend.hit(action,new URL(req.url()).search,status)})
+    const { group, token } = await host.squad(2)
+    const friend = host.client()
+    host.advance(49 * 3600000)
+    await page.route('**/api/riot**', async (route) => {
+      const req = route.request()
+      const action = req.method() === 'POST' ? req.postDataJSON() : undefined
+      const status = action?.op === 'previewInvite' ? 400 : 200
+      await route.fulfill({ status, json: await friend.hit(action, new URL(req.url()).search, status) })
     })
-    await page.goto('/#join/'+group+'/'+token)
+    await page.goto('/#join/' + group + '/' + token)
     await expect(page.getByRole('heading').first()).toBeVisible()
-    await picture(page,'past-invite')
-    await expect(page.getByRole('heading',{name:'This invite’s finished.'})).toBeFocused()
+    await picture(page, 'past-invite')
+    await expect(page.getByRole('heading', { name: 'This invite’s finished.' })).toBeFocused()
     await expect(page.locator('.door-story')).toContainText('48 hours')
     await expect(page.locator('input[autocomplete=name]')).toHaveCount(0)
-    await page.getByRole('link',{name:'Go to the front page'}).click()
+    await page.getByRole('link', { name: 'Go to the front page' }).click()
     await expect(page).toHaveURL(/#top$/)
   } finally {
-    await page.unrouteAll({behavior:'wait'})
+    await page.unrouteAll({ behavior: 'wait' })
     host.db.close()
   }
 })

@@ -308,11 +308,11 @@ function WaitingProfile({
 }
 export function WaitingNight({ waiting: w, close }: { waiting: Pending; close: () => void }) {
   const organiser = w.organiser ? firstCourt(w.organiser) : ''
-  const you = {id:'you',name:w.name,courtName:w.courtName||firstCourt(w.name),colour:w.colour}
+  const you = { id: 'you', name: w.name, courtName: w.courtName || firstCourt(w.name), colour: w.colour }
   return (
     <Pretend
       you={you}
-      others={pretendMates(you,[{ id:'organiser', name:organiser||tr('Host') }])}
+      others={pretendMates(you, [{ id: 'organiser', name: organiser || tr('Host') }])}
       organiser={organiser || tr('Organiser')}
       close={close}
     />

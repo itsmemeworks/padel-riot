@@ -3,7 +3,7 @@ import { AlertTriangle, ArrowRight, Undo2, X } from 'lucide-react'
 import { tr } from './language'
 import './decision.css'
 
-type Copy = string | { title:string; detail:string }
+type Copy = string | { title: string; detail: string }
 export type Decide = (
   action: string,
   message: Copy,
@@ -84,13 +84,21 @@ export function QuestionBox({
     el.querySelector('button')?.focus({ preventScroll: true })
     return () => el.close()
   }, [])
-  const {message,action} = prompt
+  const { message, action } = prompt
   // Older callers supply a combined question and consequence. A statement
   // on its own is the detail, never the large title.
   const text = typeof message === 'string' ? message : ''
   const at = text.search(/\?(?:\s|$)/u)
-  const title = typeof message !== 'string' ? message.title : at >= 0 ? text.slice(0,at+1) : action.endsWith('?') ? action : tr('{0}?', action)
-  const detail = typeof message !== 'string' ? message.detail : at >= 0 ? text.slice(at+1).trim() : text
+  const title =
+    typeof message !== 'string'
+      ? message.title
+      : at >= 0
+        ? text.slice(0, at + 1)
+        : action.endsWith('?')
+          ? action
+          : tr('{0}?', action)
+  const detail =
+    typeof message !== 'string' ? message.detail : at >= 0 ? text.slice(at + 1).trim() : text
   return (
     <dialog
       ref={ref}

@@ -420,16 +420,26 @@ export function WayBack() {
       </div>
       {sheet && (
         <NightSheet
-          title={invalid ? first ? tr('Make a private link') : tr('That link only shows once') : tr('Save your way back in')}
+          title={
+            invalid
+              ? first
+                ? tr('Make a private link')
+                : tr('That link only shows once')
+              : tr('Save your way back in')
+          }
           close={close}
         >
           <div className="entry-stack">
             {invalid ? (
               <>
                 <p>
-                  {first ? tr('Create a private link and save it somewhere safe. Any earlier link stops working. You stay signed in here.') : tr(
-                    'For privacy we can’t show it again. A new link works straight away and the old one stops working. You stay signed in here.',
-                  )}
+                  {first
+                    ? tr(
+                        'Create a private link and save it somewhere safe. Any earlier link stops working. You stay signed in here.',
+                      )
+                    : tr(
+                        'For privacy we can’t show it again. A new link works straight away and the old one stops working. You stay signed in here.',
+                      )}
                 </p>
                 <button disabled={pending || busy} className="btn primary" onClick={renew}>
                   {first ? tr('Make my private link') : tr('Make a new link')}
@@ -451,7 +461,12 @@ export function WayBack() {
                 </p>
                 <div className="entry-key" aria-live="polite">
                   <span role="status" className="sheet-copied">
-                    {verify === 'copy' && <><Check aria-hidden />{tr('Copied')}</>}
+                    {verify === 'copy' && (
+                      <>
+                        <Check aria-hidden />
+                        {tr('Copied')}
+                      </>
+                    )}
                   </span>
                   {saved ? (
                     <Row icon={Check} title={tr('Saved')} detail={tr('We’ll stop reminding you.')} />

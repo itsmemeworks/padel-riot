@@ -133,7 +133,7 @@ export function fourFor({ players, pencilled }: Night, me: string, fill = false)
   const group = players.filter((p) => p.id !== me)
   const who = players.find((p) => p.id === me)!
   const spare = pencilled.map(chalkPlayer)
-  const next = fill ? pretendMates(who,[...group,...spare]) : [...group,...spare]
+  const next = fill ? pretendMates(who, [...group, ...spare]) : [...group, ...spare]
   const seats = Array.from({ length: 3 }, (_, i) => next[i] ?? null)
   return [who, ...seats]
 }
@@ -144,7 +144,11 @@ export function PencilCourt({ night }: { night: Night }) {
   const positions = pending
     ? [
         ...seats,
-        { id: 'request', name: pending.courtName ?? pending.name, colour: pending.colour ?? nextColour(g.players) },
+        {
+          id: 'request',
+          name: pending.courtName ?? pending.name,
+          colour: pending.colour ?? nextColour(g.players),
+        },
       ]
     : seats
   return (

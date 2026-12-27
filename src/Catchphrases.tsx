@@ -8,12 +8,13 @@ import { SaveChanges, SettingTitle, SettingsFoot } from './SettingList'
 export function Catchphrases({
   p,
   save,
-  busy, saving,
+  busy,
+  saving,
 }: {
   p: Player
   save: (alias: string, before: string[], values: string[]) => void
   busy: boolean
-  saving:boolean
+  saving: boolean
 }) {
   const latest = [p.alias ?? '', ...(p.phrases ?? [])]
   const [before, remember] = useState(latest)
@@ -26,7 +27,7 @@ export function Catchphrases({
     remember(latest)
     set(latest)
   }
-  if(changed && !warning) keep()
+  if (changed && !warning) keep()
   const wrap = useRef<HTMLDivElement>(null)
   const lines = draft.map(tidyPhrase)
   const [alias, ...rest] = lines
@@ -144,9 +145,28 @@ export function Catchphrases({
         )}
       </div>
       <SettingsFoot>
-        {warning && <p role="status" className="setting-alert">{tr('Another device saved changes. Your edits are still here. Which version do you want?')}</p>}
-        <SaveChanges label={warning ? tr('Save mine') : tr('Save your phrases')} saving={saving} blocked={busy} invalid={!valid ? tr('Use up to eight different catchphrases, each with at most two words and ten characters.') : undefined} />
-        {warning && <button type="button" className="btn soft" disabled={busy} onClick={keep}>{tr('Keep theirs')}</button>}
+        {warning && (
+          <p role="status" className="setting-alert">
+            {tr('Another device saved changes. Your edits are still here. Which version do you want?')}
+          </p>
+        )}
+        <SaveChanges
+          label={warning ? tr('Save mine') : tr('Save your phrases')}
+          saving={saving}
+          blocked={busy}
+          invalid={
+            !valid
+              ? tr(
+                  'Use up to eight different catchphrases, each with at most two words and ten characters.',
+                )
+              : undefined
+          }
+        />
+        {warning && (
+          <button type="button" className="btn soft" disabled={busy} onClick={keep}>
+            {tr('Keep theirs')}
+          </button>
+        )}
       </SettingsFoot>
     </form>
   )

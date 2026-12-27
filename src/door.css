@@ -454,7 +454,7 @@ button.door-back {
   }
   .app.door .door-flow > .door-dock {
     align-self: stretch;
-    top:auto;
+    top: auto;
     margin-top: auto;
     position: sticky;
     bottom: 0;

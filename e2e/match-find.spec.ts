@@ -224,43 +224,56 @@ test('paint and erase with one gesture, keep it local and send only the chosen t
   }
 })
 
-test('The fourth yes crosses the net while smaller piles stay entirely below it', async ({page,browser})=>{
- const s=await players(browser,page,6)
- try {
-   const start=s.booking.day
-   const {windowId}=await s.act(1,{type:'findGame',from:start,to:shift(start,6)})
-   // From Monday to Sunday (whatever the week starts on), keep one more
-   // person in each morning slot. The first has no votes, the last has five.
-   for(let i=1;i<=5;i++) await s.act(i,{type:'windowVote',poll:windowId!,previous:null,choices:Array.from({length:6-i},(_,j)=>shift(start,i+j)+'-am')})
-   await s.via(0,'find/'+windowId)
-   for(const width of [820,1180,1440]){
-     await page.setViewportSize({width,height:width===820?1180:900})
-     await expect(page.locator('.find-cell')).toHaveCount(21)
-     const stacks=page.locator('.court-stacks')
-     if (width<1100) await expect(stacks).toHaveCount(0)
-     else await expect(stacks).toBeVisible()
-     await page.evaluate(()=>document.fonts.ready)
-     await picture(page,'poll-'+width)
-     for(let n=0;n<=5;n++){
-       const cell=page.locator('[data-slot="'+shift(start,n)+'-am"]')
-       await expect(cell).toHaveAttribute('data-players',String(n))
-       if(width<1100){
-         await expect(cell.locator('.avatar')).toHaveCount(Math.min(4,n))
-         await expect(cell.locator('.paint-ready')).toHaveCount(n>=4?1:0)
-       } else {
-         const pile=stacks.locator(':scope > div').nth(3*n)
-         await expect(pile.locator('.avatar')).toHaveCount(n)
-         const above=await pile.evaluate(node=>{
-           const parent=node.parentElement!
-           const bottom=parseFloat(getComputedStyle(parent,'::before').bottom)
-           const net=parent.getBoundingClientRect().bottom-bottom
-           return Array.from(node.querySelectorAll('.avatar')).filter(coin=>coin.getBoundingClientRect().top<net).length
-         })
-         console.log('Availability',width,n,above)
-         expect.soft(above).toBe(Math.max(0,n-3))
-       }
-     }
-     await fits(page)
-   }
- } finally {await s.cleanup()}
+test('The fourth yes crosses the net while smaller piles stay entirely below it', async ({
+  page,
+  browser,
+}) => {
+  const s = await players(browser, page, 6)
+  try {
+    const start = s.booking.day
+    const { windowId } = await s.act(1, { type: 'findGame', from: start, to: shift(start, 6) })
+    // From Monday to Sunday (whatever the week starts on), keep one more
+    // person in each morning slot. The first has no votes, the last has five.
+    for (let i = 1; i <= 5; i++)
+      await s.act(i, {
+        type: 'windowVote',
+        poll: windowId!,
+        previous: null,
+        choices: Array.from({ length: 6 - i }, (_, j) => shift(start, i + j) + '-am'),
+      })
+    await s.via(0, 'find/' + windowId)
+    for (const width of [820, 1180, 1440]) {
+      await page.setViewportSize({ width, height: width === 820 ? 1180 : 900 })
+      await expect(page.locator('.find-cell')).toHaveCount(21)
+      const stacks = page.locator('.court-stacks')
+      if (width < 1100) await expect(stacks).toHaveCount(0)
+      else await expect(stacks).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await picture(page, 'poll-' + width)
+      for (let n = 0; n <= 5; n++) {
+        const cell = page.locator('[data-slot="' + shift(start, n) + '-am"]')
+        await expect(cell).toHaveAttribute('data-players', String(n))
+        if (width < 1100) {
+          await expect(cell.locator('.avatar')).toHaveCount(Math.min(4, n))
+          await expect(cell.locator('.paint-ready')).toHaveCount(n >= 4 ? 1 : 0)
+        } else {
+          const pile = stacks.locator(':scope > div').nth(3 * n)
+          await expect(pile.locator('.avatar')).toHaveCount(n)
+          const above = await pile.evaluate((node) => {
+            const parent = node.parentElement!
+            const bottom = parseFloat(getComputedStyle(parent, '::before').bottom)
+            const net = parent.getBoundingClientRect().bottom - bottom
+            return Array.from(node.querySelectorAll('.avatar')).filter(
+              (coin) => coin.getBoundingClientRect().top < net,
+            ).length
+          })
+          console.log('Availability', width, n, above)
+          expect.soft(above).toBe(Math.max(0, n - 3))
+        }
+      }
+      await fits(page)
+    }
+  } finally {
+    await s.cleanup()
+  }
 })

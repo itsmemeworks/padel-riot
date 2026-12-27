@@ -128,8 +128,14 @@ export function ConfirmRequests({ hero = false, mail = false }: { hero?: boolean
             <article key={p.id} data-testid="join-request" className="gate-card night-panel">
               <div className="gate-person">
                 <Avatar
-                  unassigned={p.id!==first.id && p.colour===undefined}
-                  p={{ id: p.id, name: p.name, courtName: p.courtName, colour:p.colour??colour, photo: chosen[p.id] }}
+                  unassigned={p.id !== first.id && p.colour === undefined}
+                  p={{
+                    id: p.id,
+                    name: p.name,
+                    courtName: p.courtName,
+                    colour: p.colour ?? colour,
+                    photo: chosen[p.id],
+                  }}
                   size={48}
                   decorative
                 />

@@ -20,7 +20,9 @@ export function fixtures({ group, now, me }: Board) {
       minutes: m.minutes,
       venue: m.venue,
       court: courtLabel(group, m),
-      players: unopened(m, me, now) ? [] : (m.slots.length ? m.slots : available(group, m)).map((id) => name(group, id)),
+      players: unopened(m, me, now)
+        ? []
+        : (m.slots.length ? m.slots : available(group, m)).map((id) => name(group, id)),
       paired: m.paired,
     })),
   }

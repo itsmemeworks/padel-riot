@@ -99,7 +99,12 @@ function Block({ p, after }: { p: Player; after?: boolean }) {
           blocked ||
           (await decide(
             tr('Block {0}', w),
-            { title:tr('Block {0}?', w), detail:tr('Hide chat, reactions and photos both ways. You still share matches and scores.') },
+            {
+              title: tr('Block {0}?', w),
+              detail: tr(
+                'Hide chat, reactions and photos both ways. You still share matches and scores.',
+              ),
+            },
             true,
           ))
         )
@@ -129,7 +134,10 @@ function Moderate({ person: p }: { person: Player }) {
             p.limited ||
             (await decide(
               tr('Pause posting'),
-              {title:tr('Pause {0}’s posting?',w),detail:tr('Clears the photo and phrases. {0} can still play and score.',w)},
+              {
+                title: tr('Pause {0}’s posting?', w),
+                detail: tr('Clears the photo and phrases. {0} can still play and score.', w),
+              },
               true,
             ))
           )
@@ -154,7 +162,13 @@ function Moderate({ person: p }: { person: Player }) {
             if (
               await decide(
                 tr('Remove the photo'),
-                {title:tr('Remove {0}’s photo?', w), detail:tr('It goes for everyone and can’t be brought back. {0} can add another one.', w)},
+                {
+                  title: tr('Remove {0}’s photo?', w),
+                  detail: tr(
+                    'It goes for everyone and can’t be brought back. {0} can add another one.',
+                    w,
+                  ),
+                },
                 true,
               )
             )

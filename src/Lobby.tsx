@@ -487,7 +487,7 @@ function Live({ id, path }: { id: string; path: string }) {
       const pending = requestInfo.current
       if (reason === 'ended' && pending) reason = pending.until <= Date.now() ? 'elapsed' : 'closed'
       requestInfo.current = undefined
-      forgetMessages(id,ref.current?.me)
+      forgetMessages(id, ref.current?.me)
       ref.current = undefined
       forgetSchedule(id)
       setBoard(undefined)
@@ -697,7 +697,7 @@ function Live({ id, path }: { id: string; path: string }) {
           revoked(body.op === 'delete' ? 'squad' : 'profile')
         else {
           blocked.current = true
-          forgetMessages(id,ref.current?.me)
+          forgetMessages(id, ref.current?.me)
           forgetSchedule(id)
           goto('app')
         }
@@ -785,12 +785,7 @@ function Live({ id, path }: { id: string; path: string }) {
       />
     )
   if ((disconnected || !online) && !board && !waiting)
-    return (
-      <OfflineSchedule
-        id={id}
-        retry={() => bump((x) => x + 1)}
-      />
-    )
+    return <OfflineSchedule id={id} retry={() => bump((x) => x + 1)} />
   if (!board && !waiting && !loading)
     return <Launch key={retry} id={id} retry={() => bump((x) => x + 1)} />
   if (!board && waiting && path === 'first/taste')

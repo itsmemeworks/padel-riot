@@ -4,12 +4,9 @@ export function useWidth(px: number) {
   return useMediaQuery('(min-width: ' + px + 'px)')
 }
 
-export function useMediaQuery(query:string) {
+export function useMediaQuery(query: string) {
   const condition = useMemo(
-    () =>
-      typeof window === 'undefined' || !window.matchMedia
-        ? null
-        : window.matchMedia(query),
+    () => (typeof window === 'undefined' || !window.matchMedia ? null : window.matchMedia(query)),
     [query],
   )
   return useSyncExternalStore(

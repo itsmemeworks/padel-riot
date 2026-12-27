@@ -145,13 +145,17 @@ export function RSVP({
         onClick={() => vote(true)}
       >
         {sending !== true && !arrival && !reserve && (!compact || ans === true) && <Check />}
-        {sending === true ? <span role="status">{tr('Sending')}</span> : ans
-          ? (reserve?.label ?? tr('You’re in'))
-          : arrival
-            ? tr('I’m in for {0}', arrival)
-            : ticket
-              ? tr('I can')
-              : tr('I’m in')}
+        {sending === true ? (
+          <span role="status">{tr('Sending')}</span>
+        ) : ans ? (
+          (reserve?.label ?? tr('You’re in'))
+        ) : arrival ? (
+          tr('I’m in for {0}', arrival)
+        ) : ticket ? (
+          tr('I can')
+        ) : (
+          tr('I’m in')
+        )}
       </button>
       <button
         className={ticket ? 'btn' : 'btn ghost'}
@@ -161,13 +165,17 @@ export function RSVP({
         onClick={() => vote(false)}
       >
         {sending !== false && !arrival && (!compact || ans === false) && <X />}
-        {sending === false ? <span role="status">{tr('Sending')}</span> : arrival
-          ? tr('Can’t make it')
-          : ticket
-            ? tr('I can’t')
-            : compact
-              ? tr('Can’t')
-              : tr('Can’t play')}
+        {sending === false ? (
+          <span role="status">{tr('Sending')}</span>
+        ) : arrival ? (
+          tr('Can’t make it')
+        ) : ticket ? (
+          tr('I can’t')
+        ) : compact ? (
+          tr('Can’t')
+        ) : (
+          tr('Can’t play')
+        )}
       </button>
     </div>
   )

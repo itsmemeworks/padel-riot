@@ -201,7 +201,9 @@ export function Handover({ id, accepted = false }: { id?: string; accepted?: boo
   const [confirm, ask] = useState(false)
   const locked = busy || status === 'offline'
   if (!admin && current?.to !== me)
-    return <Gone title={accepted ? tr('{0} runs it now.',name(g,g.owner)) : tr('That offer’s gone.')} />
+    return (
+      <Gone title={accepted ? tr('{0} runs it now.', name(g, g.owner)) : tr('That offer’s gone.')} />
+    )
   if (!selected)
     return (
       <section className="setting-series">
@@ -246,13 +248,14 @@ export function Handover({ id, accepted = false }: { id?: string; accepted?: boo
         }
       >
         {current && !admin
-          ? tr('You have until {0} to accept. Nothing changes until then.',when(current.until))
-          : current ? phrase(
-              '{0} has until {1} to accept. Nothing changes until then.',
-              <PlayerLink id={next} />,
-              when(current.until),
-            )
-          : tr('They’ll have 24 hours to accept. Until then, you’re still in charge.')}
+          ? tr('You have until {0} to accept. Nothing changes until then.', when(current.until))
+          : current
+            ? phrase(
+                '{0} has until {1} to accept. Nothing changes until then.',
+                <PlayerLink id={next} />,
+                when(current.until),
+              )
+            : tr('They’ll have 24 hours to accept. Until then, you’re still in charge.')}
       </SettingTitle>
       <Leaving
         label={tr('What changes')}
@@ -371,7 +374,7 @@ export function RemoveMember({ id }: { id: string }) {
             className="btn negative"
             disabled={busy || status === 'offline'}
             onClick={async () => {
-              if (await decide(label, {title:tr('Remove {0}?',chosen.name), detail:note},true))
+              if (await decide(label, { title: tr('Remove {0}?', chosen.name), detail: note }, true))
                 await move({ type: 'retire', player: id }, tr('Player removed'))
             }}
           >
