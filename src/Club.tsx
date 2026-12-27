@@ -1028,9 +1028,7 @@ export default function Club(props: ClubProps) {
   if (path === 'start' && !demo)
     return (
       <Session.Provider value={ctx}>
-        <ReplyStep key={g.id + ':' + me} onPrompt={() => setMsg(undefined)}>
-          <Arrival />
-        </ReplyStep>
+        <Arrival key={g.id + ':' + me} onPrompt={() => setMsg(undefined)} />
         {question}
         {feedback}
       </Session.Provider>
