@@ -27,6 +27,7 @@ export function PlayerLink({
   both = false,
   className = '',
   showForm = false,
+  onOpen,
   separator = '',
 }: {
   id: ID
@@ -38,6 +39,7 @@ export function PlayerLink({
   both?: boolean
   className?: string
   showForm?: boolean
+  onOpen?: () => void
   separator?: string
 }) {
   const session = useContext(Session)
@@ -79,7 +81,10 @@ export function PlayerLink({
       className={'person-link ' + (faceOnly ? 'face-link ' : '') + className}
       aria-label={faceOnly ? label : undefined}
       data-form-player={id}
-      onClick={() => session.go('player/' + id)}
+      onClick={() => {
+        onOpen?.()
+        session.go('player/' + id)
+      }}
     >
       {size > 0 && <Avatar size={size} p={p} decorative form={form} />}
       {caption ? (

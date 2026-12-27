@@ -5502,5 +5502,10 @@
   "{0} and {1} lose three points each.": "{0} ja {1} menettävät kumpikin kolme pistettä.",
   "{0} lose one point each.": "{0} menettävät kukin yhden pisteen.",
   "{0}, change the score": "{0}, muuta tulosta",
-  "{0}’s played {1} in a row, so {2}’s due a rest.": "{0} on pelannut {1} putkeen. Lepovuorossa on {2}."
+  "{0}’s played {1} in a row, so {2}’s due a rest.": "{0} on pelannut {1} putkeen. Lepovuorossa on {2}.",
+  "Two badges on your first night. Unbearable.": "Kaksi merkkiä heti ekana iltana. Tästä kuullaan vielä.",
+  "A badge for turning up. You’ve earned it.": "Merkki siitä, että tulit paikalle. Ansaitsit sen.",
+  "Now switched on": "Nyt käytössä",
+  "You 1, {0} 0": "Sinä 1, {0} 0",
+  "{0} 1, you 0": "{0} 1, sinä 0"
 }

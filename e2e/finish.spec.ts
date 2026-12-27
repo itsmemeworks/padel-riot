@@ -110,3 +110,75 @@ test('a drawn match has its own result, announcement and rematch, with no winner
   await result.getByRole('button', { name: /Finish it next/ }).click()
   await expect(page).toHaveURL(/#demo\/rematch\/review$/)
 })
+
+for (const [outcome, light, dark] of [
+  ['win', 'rgb(216, 255, 62)', 'rgb(216, 255, 62)'],
+  ['loss', 'rgb(255, 122, 69)', 'rgb(255, 143, 97)'],
+  ['draw', 'rgb(202, 186, 255)', 'rgb(202, 186, 255)'],
+] as const) {
+  test(
+    'the first league table follows Night and Day after the full colour result - ' + outcome,
+    async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+      await page.goto('/#demo/match/review/score')
+      await page.getByRole('button', { name: 'That’s right', exact: true }).click()
+      const result = page.getByRole('dialog', { name: 'Score confirmed' })
+      await expect(result).toBeVisible()
+      await page.evaluate((kind) => {
+        const data = JSON.parse(localStorage.getItem('riot:demo-v1')!)
+        data.board.me = 'p1'
+        data.board.group.games = data.board.group.games.filter((x: { id: string }) => x.id === 'review')
+        const game = data.board.group.games[0]
+        const top = game.slots.indexOf(data.board.me) < 2
+        const firstWins = (kind === 'win') === top
+        game.score = {
+          sets:
+            kind === 'draw'
+              ? [
+                  [6, 4],
+                  [4, 6],
+                ]
+              : firstWins
+                ? [
+                    [6, 3],
+                    [6, 1],
+                  ]
+                : [
+                    [3, 6],
+                    [1, 6],
+                  ],
+          timed: false,
+          tiebreak: false,
+        }
+        localStorage.setItem('riot:demo-v1', JSON.stringify(data))
+      }, outcome)
+      await page.reload()
+      await expect(result.locator('.finish-day')).toHaveCSS('color', 'rgb(12, 18, 64)')
+      await result.getByRole('button', { name: 'Close' }).click()
+      const table = page.getByRole('dialog', { name: 'It’s official.' })
+      const sky = table.locator('.door')
+      const title = table.getByRole('heading', { name: 'It’s official.' })
+      await expect(table).toBeVisible()
+      await expect(sky).toHaveCSS('background-color', 'rgb(12, 18, 64)')
+      await expect(title).toHaveCSS('color', dark)
+      await page.emulateMedia({ colorScheme: 'light' })
+      await expect(sky).toHaveCSS('background-color', light)
+      await expect(title).toHaveCSS('color', 'rgb(12, 18, 64)')
+
+      const court = table.locator('.first-replay .court-print')
+      if (page.viewportSize()!.width >= 700) await expect(court).toBeVisible()
+      else await expect(court).not.toBeVisible()
+      if (outcome === 'win') {
+        await table.locator('.person-link').first().click()
+        await expect(page).toHaveURL(/#demo\/player\//)
+      } else if (outcome === 'loss') {
+        await table.getByRole('button', { name: /Who owns who/ }).click()
+        await expect(page).toHaveURL(/#demo\/stats\/rivals\//)
+      } else {
+        await table.getByRole('button', { name: 'The Cup' }).click()
+        await expect(page).toHaveURL(/#demo\/cups/)
+      }
+      await expect(table).toHaveCount(0)
+    },
+  )
+}

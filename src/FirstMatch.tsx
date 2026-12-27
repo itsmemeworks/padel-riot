@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   CalendarPlus,
+  Target,
+  Trophy,
   CalendarSearch,
   Plus,
   Play,
@@ -24,6 +26,7 @@ import { AdminMark, PlayerLink } from './PlayerLink'
 import { ClubMedal, FirstMedal, useHonours } from './ClubMedal'
 import { BallRain } from './PlayAlong'
 import { slotTitle } from './FindGame'
+import { NightCourt } from './NightCourt'
 import './first-tabs.css'
 
 function Before() {
@@ -546,8 +549,10 @@ export function FirstResult({ m, exit }: { m: Game; exit: () => void }) {
     return () => node.close()
   }, [])
   const mine = Math.floor(m.slots.indexOf(me) / 2)
-  const winner = counts(m.score!).winner,
-    won = winner === mine
+  const { sets, winner } = counts(m.score!)
+  const won = winner === mine
+  const mood = won ? 'agree' : winner === -1 ? 'replies' : 'loss'
+  const lineUp = mine === 1 ? [...m.slots.slice(2), ...m.slots.slice(0, 2)] : m.slots
   const partner = m.slots[m.slots.indexOf(me) ^ 1]
   const rivals = m.slots.filter((_, i) => Math.floor(i / 2) !== mine)
   const story = [name(g, partner), name(g, rivals[0]), name(g, rivals[1])] as const
@@ -561,14 +566,8 @@ export function FirstResult({ m, exit }: { m: Game; exit: () => void }) {
     go(path)
   }
   return (
-    <dialog
-      ref={ref}
-      className="first-result"
-      aria-label={tr('It’s official.')}
-      onCancel={exit}
-      data-theme="day"
-    >
-      <div className="app door" data-moment="agree" data-keep="">
+    <dialog ref={ref} className="first-result" aria-label={tr('It’s official.')} onCancel={exit}>
+      <div className="app door" data-moment={mood}>
         {won && !quiet && <BallRain />}
         <div className="door-page">
           <header className="door-top">
@@ -578,7 +577,7 @@ export function FirstResult({ m, exit }: { m: Game; exit: () => void }) {
           </header>
           <div className="door-flow">
             <div className="door-story">
-              <h1 className="night-title">{tr('It’s official.')}</h1>
+              <h1 className="night-title night-shout">{tr('It’s official.')}</h1>
               <p className="night-lead">
                 {games.length > 1
                   ? tr('First serve')
@@ -595,7 +594,19 @@ export function FirstResult({ m, exit }: { m: Game; exit: () => void }) {
                         )}
               </p>
             </div>
-            <div className="door-court">
+            <div className="first-replay">
+              <NightCourt
+                camera="corner"
+                layout="wall"
+                moment={mood}
+                players={lineUp.map((id) => player(g, id))}
+                select={(p) => next('player/' + p.id)}
+                scale={2}
+                motion={!quiet && won}
+                paint={[sets[mine], sets[1 - mine]]}
+              />
+            </div>
+            <div className="first-official">
               <div className="night-panel">
                 <div className="first-between">
                   <b>{tr('The league')}</b>
@@ -614,20 +625,46 @@ export function FirstResult({ m, exit }: { m: Game; exit: () => void }) {
                         ) + 1}
                       </b>
                       <span className="grow">
-                        <PlayerLink id={s.id} size={36} />
+                        <PlayerLink id={s.id} size={36} onOpen={exit} />
                       </span>
                       <b className="night-number">{s.rate}%</b>
                     </div>
                   ))}
                 </div>
               </div>
+              {earned.length > 0 && (
+                <button className="first-earnt" onClick={() => next('achievements/' + me)}>
+                  <ClubMedal size={60} holders={owners[earned[0].art].length} index={earned[0].art} />
+                  <span>
+                    <b>{earned.map((b) => tr(b.title)).join(' · ')}</b>
+                    {earned.length === 2 && (
+                      <small>{tr('Two badges on your first night. Unbearable.')}</small>
+                    )}
+                    {earned.length === 1 && (
+                      <small>{tr('A badge for turning up. You’ve earned it.')}</small>
+                    )}
+                  </span>
+                </button>
+              )}
+              <section className="first-group">
+                <h2>{tr('Now switched on')}</h2>
+                <div className="night-panel flush">
+                  <Row
+                    icon={Target}
+                    title={tr('Who owns who')}
+                    detail={
+                      winner < 0
+                        ? tr('All square')
+                        : won
+                          ? tr('You 1, {0} 0', story[1])
+                          : tr('{0} 1, you 0', story[1])
+                    }
+                    tap={() => next('stats/rivals/' + me + '/' + rivals[0])}
+                  />
+                  <Row icon={Trophy} title={tr('The Cup')} tap={() => next('cups')} />
+                </div>
+              </section>
             </div>
-            {earned.length > 0 && (
-              <button className="door-form first-earnt" onClick={() => next('achievements/' + me)}>
-                <ClubMedal size={60} holders={owners[earned[0].art].length} index={earned[0].art} />
-                <b>{earned.map((b) => tr(b.title)).join(' · ')}</b>
-              </button>
-            )}
             <div className="door-dock">
               <button className="btn primary" onClick={() => next('first/next/' + m.id)}>
                 <CalendarPlus />

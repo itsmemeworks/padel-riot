@@ -5502,5 +5502,10 @@
   "{0} and {1} lose three points each.": "{0} y {1} pierden tres puntos cada uno.",
   "{0} lose one point each.": "{0} pierden un punto cada uno.",
   "{0}, change the score": "{0}, cambia el resultado",
-  "{0}’s played {1} in a row, so {2}’s due a rest.": "{0} lleva {1} partidos seguidos. A {2} le toca descansar."
+  "{0}’s played {1} in a row, so {2}’s due a rest.": "{0} lleva {1} partidos seguidos. A {2} le toca descansar.",
+  "Two badges on your first night. Unbearable.": "Dos insignias el primer día. A ver quién te aguanta.",
+  "A badge for turning up. You’ve earned it.": "Una insignia por venir. Te la has ganado.",
+  "Now switched on": "Ya disponible",
+  "You 1, {0} 0": "Tú 1, {0} 0",
+  "{0} 1, you 0": "{0} 1, tú 0"
 }

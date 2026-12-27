@@ -138,7 +138,7 @@
   height: 100dvh;
   max-width: none;
   max-height: none;
-  background: var(--pr-c-lime);
+  background: var(--pr-sky);
   margin: 0;
   overscroll-behavior: contain;
 }
@@ -159,9 +159,46 @@
   height: auto;
   flex: none;
 }
-.first-result .night-row {
+.first-result .first-earnt small {
+  display: block;
+  margin-top: var(--pr-space-1);
+  color: inherit;
+}
+.first-official :is(button, a) {
+  scroll-margin-block: var(--pr-space-4) min(45dvh, 12rem);
+}
+.first-official {
+  grid-area: plate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pr-space-4);
+}
+.first-replay {
+  display: none;
+}
+.first-result .first-official > .night-panel .night-row {
   padding: var(--pr-space-2) 0;
   border: none;
+}
+@media (min-width: 700px) {
+  .first-result .door-flow {
+    align-content: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'story story' 'replay plate' 'dock plate';
+    grid-template-rows: auto auto 1fr;
+  }
+  .first-result .door-page .night-title {
+    max-width: none;
+  }
+  .first-result .door-dock {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .first-replay {
+    display: block;
+    grid-area: replay;
+    min-width: 0;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .app:not(.reduced) .race-row {
