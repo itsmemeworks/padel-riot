@@ -73,7 +73,9 @@ export const createInput = z
   .strict()
 // A historical score may have no recorded venue. A new booking still
 // needs a place for players to meet.
-const historyEntry = z.object({ booking: booking.extend({ venue: opt(80) }), slots: team, score }).strict()
+const historyEntry = z
+  .object({ booking: booking.extend({ venue: opt(80) }), slots: team, score })
+  .strict()
 const mode = z.enum(['rotation', 'lottery', 'mix'])
 const game = { game: id }
 export const move = z.discriminatedUnion('type', [
