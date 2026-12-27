@@ -43,6 +43,8 @@ import { Avatar, Share } from './ui'
 import { PlayerLink } from './PlayerLink'
 import { when } from './Devices'
 import { Greeting } from './StylePreview'
+import { AdmitGuest } from './SquadAccess'
+import { nextColour } from '../shared/avatars'
 import './first-home.css'
 
 export type Night = ReturnType<typeof firstNight>
@@ -140,11 +142,11 @@ export function fourFor({ players, pencilled }: Night, me: string, fill = false)
   return [who, ...seats]
 }
 export function PencilCourt({ night }: { night: Night }) {
-  const { me, dark } = useClub()
+  const { me, dark, g } = useClub()
   const seats = fourFor({ ...night, pencilled: night.picture }, me)
   const pending = night.gate
   const positions = pending
-    ? [...seats, { id: 'request', name: pending.courtName ?? pending.name }]
+    ? [...seats, { id: 'request', name: pending.courtName ?? pending.name, colour:nextColour(g.players) }]
     : seats
   return (
     <NightCourt
@@ -178,12 +180,18 @@ export function Road({ night: n }: { night: Night }) {
     [
       tr('Pick a night'),
       tr('Everyone ticks the ones they can do'),
-      n.vote?'ask/detail/'+n.vote.id:n.times ? 'find/' + n.times.p.id : 'find',
+      n.vote ? 'ask/detail/' + n.vote.id : n.times ? 'find/' + n.times.p.id : 'find',
     ],
     [
       tr('Book the court'),
       tr('At your club, like you always do'),
-      n.m ? 'match/' + n.m.id : n.vote ? n.scene==='works'&&(n.vote.by===me||n.mine)?'poll/'+n.vote.id:'ask/detail/'+n.vote.id : 'first/book',
+      n.m
+        ? 'match/' + n.m.id
+        : n.vote
+          ? n.scene === 'works' && (n.vote.by === me || n.mine)
+            ? 'poll/' + n.vote.id
+            : 'ask/detail/' + n.vote.id
+          : 'first/book',
     ],
     [
       tr('Turn up and play'),
@@ -434,7 +442,12 @@ export function FirstHome() {
   const route = availableToBook ? poll + '/' + day.key : 'book'
   const missing = Math.max(0, 4 - numbers)
   if (m) return <FirstBooking n={n} m={m} />
-  if (question) return <Scene {...question}><Road night={n}/></Scene>
+  if (question)
+    return (
+      <Scene {...question}>
+        <Road night={n} />
+      </Scene>
+    )
   const action = (label: string, to: string, Icon?: LucideIcon, soft = false) => (
     <button className={'btn ' + (soft ? 'soft' : 'primary')} onClick={() => go(to)}>
       {Icon && <Icon />}
@@ -467,7 +480,7 @@ export function FirstHome() {
           tr('{0}’s at the gate.', guest),
           tr('Is that your {0}? Say yes and they’re on the court.', guest),
           <>
-            {action(tr('Let {0} in', guest), 'requests')}
+            {gate && <AdmitGuest home request={gate} />}
             {action(tr('Not sure it’s them'), 'requests', undefined, true)}
           </>,
         ]

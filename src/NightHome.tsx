@@ -76,7 +76,7 @@ function Job({ job: j }: { job: NightJob }) {
   }
   if (j.kind === 'join')
     return (
-      <button className="night-row" onClick={() => go('admin')}>
+      <button className="night-row" onClick={() => go('requests')}>
         <ShieldCheck />
         <span className="grow">
           <b>{j.request.name}</b>
@@ -124,7 +124,7 @@ function Job({ job: j }: { job: NightJob }) {
     </button>
   )
 }
-export function YourTurn({ hero, question }: { hero?: Game; question?:string }) {
+export function YourTurn({ hero, question }: { hero?: Game; question?: string }) {
   const { board, now, arriving, demo } = useClub()
   const snoozed = !demo && Number(readSlate(board).remind) > now
   const jobs = nightJobs(board, hero, now).filter(
@@ -288,7 +288,7 @@ export function NightHome() {
   const rail = useWidth(1180)
   const m = champion ? undefined : homeGame(g, me, now)
   const room = m && rail && g.settings.chat
-  const question=useQuestionCard(!m&&!champion?homeAvailability(g,me,now):undefined)
+  const question = useQuestionCard(!m && !champion ? homeAvailability(g, me, now) : undefined)
   if (!champion && !games.some((s) => s.slots.includes(me))) return <FirstHome />
   const records = leaderboard(active(g), games)
   const mine = records.find((r) => r.id === me)
@@ -359,7 +359,10 @@ export function NightHome() {
                 </button>
               </>
             ) : question ? (
-              <>{question.picture}{question.actions}</>
+              <>
+                {question.picture}
+                {question.actions}
+              </>
             ) : (
               <HomeCard m={m} corner={roomy} />
             )}

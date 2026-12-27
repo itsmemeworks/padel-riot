@@ -147,7 +147,7 @@
   gap: var(--pr-space-3);
   align-items: center;
 }
-.gate-person span,
+.gate-person > span:not(.avatar),
 .gate-person b,
 .gate-person small {
   display: block;

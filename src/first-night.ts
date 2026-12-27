@@ -1,4 +1,13 @@
-import { type Board, type Group, type ID, history, active, upcoming, localTime, confirmed } from '../shared/model'
+import {
+  type Board,
+  type Group,
+  type ID,
+  history,
+  active,
+  upcoming,
+  localTime,
+  confirmed,
+} from '../shared/model'
 import { openWindows, windowResults } from '../shared/windows'
 import { openPolls } from '../shared/schedule'
 import { readSlate, matchChalk } from './pencil'
@@ -18,23 +27,28 @@ export const practiceRace = [
 export function homeAvailability(g: Group, me: ID, now: number) {
   const people = active(g)
   const options = [
-    ...openPolls(g, now).map(vote => ({
-      vote, times: undefined,
-      yes: people.filter(p=>vote.votes[p.id]===true),
+    ...openPolls(g, now).map((vote) => ({
+      vote,
+      times: undefined,
+      yes: people.filter((p) => vote.votes[p.id] === true),
     })),
-    ...openWindows(g, now).map(p=>{
-      const results=windowResults(g,p,now)
-      const ids=results.best[0]?.players ?? []
-      return {vote:undefined,times:{p,...results},yes:people.filter(player=>ids.includes(player.id))}
+    ...openWindows(g, now).map((p) => {
+      const results = windowResults(g, p, now)
+      const ids = results.best[0]?.players ?? []
+      return {
+        vote: undefined,
+        times: { p, ...results },
+        yes: people.filter((player) => ids.includes(player.id)),
+      }
     }),
   ]
-  function priority(option: typeof options[number]) {
+  function priority(option: (typeof options)[number]) {
     const poll = option.vote ?? option.times.p
     const ready = option.yes.length >= 4
     const canBook = g.owner === me || poll.by === me
-    return ready ? canBook ? 3 : 2 : poll.votes[me] === undefined ? 1 : 0
+    return ready ? (canBook ? 3 : 2) : poll.votes[me] === undefined ? 1 : 0
   }
-  options.sort((a,b)=>priority(b)-priority(a)||b.yes.length-a.yes.length)
+  options.sort((a, b) => priority(b) - priority(a) || b.yes.length - a.yes.length)
   return options.at(0)
 }
 
@@ -54,9 +68,9 @@ export function firstNight(b: Board) {
   const m = check ?? played ?? live.find((m) => m.starts + m.minutes * 60000 > now)
   const today = m && (m.starts <= now || m.day === localTime(now, m.timeZone).day)
   const question = homeAvailability(g, me, now)
-  const {times, vote} = question ?? {}
+  const { times, vote } = question ?? {}
   const day = times?.best[0]
-  const gate = mine ? b.pending[0] : undefined
+  const gate = mine ? [...b.pending].sort((a,b)=>a.until-b.until)[0] : undefined
   const slate = readSlate(b)
   const pencilled = slate.mates.map((x) => x.trim()).filter(Boolean)
   const picture =
