@@ -57,7 +57,7 @@ import {
   jpeg,
   smallFrame,
 } from '../shared/identity.js'
-import { change, dropPost, notify, message, boardFor, freeName } from '../shared/play.js'
+import { change, dropPost, notify, message, boardFor, freeName, profileMatches } from '../shared/play.js'
 import { nickname, createInput, move, id } from '../shared/schema.js'
 import { bookingReceipt } from '../shared/import.js'
 import { record, prepareCounts, type Sample, type Sender, type Category } from './usage.js'
@@ -495,6 +495,7 @@ function snapshot(
   }
   const owner = d.player === s.group.owner
   const board: Board = {
+    profileCheck: true,
     group: boardFor(s.group, d.player, now),
     me: d.player,
     now,
@@ -1232,6 +1233,16 @@ async function update(
               )
           }
           if (action.type === 'profile') {
+            // Check again on every retry, before offering court-name suggestions.
+            const person = player(g, me)
+            if (action.before && person && !profileMatches(person, action))
+              return json(
+                {
+                  error: 'Someone made a change. Check the updated details and try again.',
+                  errorCode: 'conflict',
+                },
+                409,
+              )
             const taken = checkCourt(g, s.requests, action.name, action.courtName, me)
             if (taken) return taken
           }
