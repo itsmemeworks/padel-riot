@@ -84,3 +84,51 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
     },
   )
 }
+
+test('a stationary click does not become a hover when a player moves underneath it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.clock.install({ time: new Date(2028, 0, 10, 10) })
+  await page.goto('/#demo/stats/pairs')
+  const person = page.locator('.matrix-side[data-form-player=p0]')
+  const hint = page.getByRole('tooltip')
+  await person.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await page.clock.pauseAt(new Date(2028, 0, 10, 10, 1))
+  const box = (await person.boundingBox())!
+  const point = { clientX: Math.round(box.x + box.width / 2), clientY: Math.round(box.y + box.height / 2) }
+  // Replay the two events browsers can report at exactly the same coordinates
+  // when a new scene arrives. The button under the mouse has changed.
+  const press = (pointerType: string) =>
+    page.locator('body').dispatchEvent('pointerdown', { ...point, pointerType, pointerId: 1 })
+  async function move(pointerType: string, offset = 0, pointerId = 1) {
+    await person.dispatchEvent('pointermove', {
+      ...point,
+      pointerType,
+      pointerId,
+      clientX: point.clientX + offset,
+    })
+    await page.clock.runFor(350)
+  }
+
+  await press('mouse')
+  await move('mouse')
+  await expect(hint).toHaveCount(0)
+  await move('mouse', 1)
+  await expect(hint).toContainText('Recent form')
+  await page.keyboard.press('Escape')
+  await expect(hint).toHaveCount(0)
+
+  await press('touch')
+  await move('touch')
+  await expect(hint).toHaveCount(0)
+  await move('mouse')
+  await expect(hint).toBeVisible()
+  await press('mouse')
+  await move('pen')
+  await expect(hint).toBeVisible()
+  await press('pen')
+  await move('mouse')
+  await expect(hint).toBeVisible()
+  await press('mouse')
+  await move('mouse', 0, 2)
+  await expect(hint).toBeVisible()
+})
