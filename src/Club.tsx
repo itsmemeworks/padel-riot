@@ -103,10 +103,12 @@ const nav = () =>
 const roots = ['', 'matches', 'stats', 'cups', 'squad']
 function TabBar({ section }: { section: string }) {
   const { go, g, me, now } = useClub()
+  const rail = useWidth(1100)
   const requests = g.games.filter(
     (m) => !m.cancelled && !m.score && m.starts > now && m.answers[me] === undefined,
   ).length
   useEffect(() => {
+    if (!rail) return
     const shortcut = (e: KeyboardEvent) => {
       if (
         e.defaultPrevented ||
@@ -115,7 +117,6 @@ function TabBar({ section }: { section: string }) {
         e.metaKey ||
         e.shiftKey ||
         e.isComposing ||
-        !window.matchMedia('(min-width: 1100px)').matches ||
         document.querySelector('dialog[open],[role="dialog"],[inert],.set-stage,.book-end')
       )
         return
@@ -131,7 +132,7 @@ function TabBar({ section }: { section: string }) {
     }
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
-  }, [go])
+  }, [go, rail])
   const selected = [
     'book',
     'history',
@@ -169,7 +170,7 @@ function TabBar({ section }: { section: string }) {
           aria-label={
             short && !title.toLowerCase().includes(short.toLowerCase()) ? short + ' · ' + title : title
           }
-          aria-keyshortcuts={String(index + 1)}
+          aria-keyshortcuts={rail ? String(index + 1) : undefined}
           aria-description={
             path === 'matches' && requests ? quantity('{0} matches waiting', requests) : undefined
           }
