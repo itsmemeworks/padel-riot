@@ -476,11 +476,13 @@ export function LeagueRace() {
   }
   const lead = () => {
     if (!top) return undefined
+    // Each replay sentence already supplies the stop after its date.
+    const matchDay = () => pretty(prefix[0].day).replace(/\.$/, '')
     if (early)
       return tr(
         'A place means nothing until you’ve played five. Match {0}, {1}.',
         i + 1,
-        pretty(prefix[0].day),
+        matchDay(),
       )
     if (tied || !rival || narrow)
       return tr('Ranked by win rate, then wins, then set difference, then game difference.')
@@ -489,7 +491,7 @@ export function LeagueRace() {
       return rival.id === me
         ? quantity('{0} points clear of you. Win rate decides it.', margin)
         : quantity('{0} points clear of {1}. Win rate decides it.', margin, other)
-    const day = pretty(prefix[0].day)
+    const day = matchDay()
     return rival.id === me
       ? quantity('After match {0}, on {1}. {2} was {3} points ahead of you.', i + 1, day, leader, margin)
       : quantity(
