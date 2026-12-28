@@ -158,8 +158,13 @@ const pictureOptions = [
   '.proof-adjust',
   '.proof-rail',
 ].join(',')
-const admissionOptions = '.gate-card, .gate-card > :is(.gate-box, .photo-choice, .mail-check)'
-const guestOptions = '.gate-arrival:has(.welcome-photo) :is(.landing-options > *, .door-dock)'
+const admissionOptions = [
+  '.gate-card',
+  '.gate-card > .gate-box',
+  '.gate-card > .photo-choice',
+  '.gate-card > .mail-check',
+].join(',')
+const guestOptions = '.gate-arrival .landing-options > *, .gate-arrival .door-dock'
 const actionBars = [
   guestOptions,
   admissionOptions,
@@ -196,6 +201,11 @@ function clearActions(message: HTMLElement) {
     const rows: DOMRect[] = []
     const options: DOMRect[] = []
     const admission: DOMRect[] = []
+    // Keep both the guest picker and its disclosure clear, independently
+    // of the organiser's next request. The dock can already be offscreen.
+    const photo = root?.classList.contains('gate-arrival')
+      ? root.querySelector<HTMLElement>('.welcome-photo')
+      : null
     for (const bar of bars) {
       if (bar.closest('dialog')) continue
       const { position, bottom } = getComputedStyle(bar)
@@ -206,7 +216,7 @@ function clearActions(message: HTMLElement) {
       if (
         picture ||
         request ||
-        bar.matches(guestOptions) ||
+        (photo && bar.matches(guestOptions)) ||
         bar.matches('.gate-actions, .proof-output > .btn') ||
         (bar.matches('.setting-foot, .poster-output, .proof-output') && position === 'static')
       ) {
@@ -227,9 +237,6 @@ function clearActions(message: HTMLElement) {
     const box = notice.getBoundingClientRect()
     const gap = parseFloat(getComputedStyle(message).getPropertyValue('--pr-space-3')) || 0
     const share = root?.querySelector<HTMLElement>('.result-share')
-    // Keep both the guest picker and its disclosure clear, independently
-    // of the organiser's next request. The dock can already be offscreen.
-    const photo = root?.querySelector<HTMLElement>('.gate-arrival .welcome-photo')
     const reserve = share ?? photo
     const room = Math.ceil(box.height + 2 * gap)
     const dock = photo && root?.querySelector('.door-dock')
