@@ -38,6 +38,18 @@
 .gate-arrival .door-dock {
   background: transparent;
 }
+/* When both answers need multiple lines the sticky row can cover the
+   player key or the date. Keep the booking and replies in reading order. */
+@media (max-width: 699px) {
+  .gate-arrival .door-flow {
+    container-type: inline-size;
+  }
+  @container (width < 17rem) {
+    .gate-arrival .door-flow[data-stage='3'] > .door-dock {
+      position: static;
+    }
+  }
+}
 .gate-arrival .arrival-you {
   position: absolute;
   top: 51%;
