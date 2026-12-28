@@ -151,6 +151,7 @@ export function QuestionBox({
 // A message can outlive the page that raised it. Keep the notice above the
 // current actions, including when a translated label wraps. A dialog has
 // its own controls and sits above the message.
+const pictureOptions = '.poster-export .poster-tools, .proof-privacy, .proof-adjust, .proof-rail'
 const actionBars = [
   '.gate-actions',
   '.season-foot',
@@ -163,6 +164,7 @@ const actionBars = [
   '.signal-actions',
   '.pair-submit',
   '.send-score.ready',
+  pictureOptions,
   '.poster-output',
   '.proof-output',
   '.proof-output > .btn',
@@ -182,18 +184,22 @@ function clearActions(message: HTMLElement) {
     scrolls = false
     let height = 0
     const rows: DOMRect[] = []
+    const options: DOMRect[] = []
     for (const bar of bars) {
       if (bar.closest('dialog')) continue
       const { position, bottom } = getComputedStyle(bar)
+      const picture = bar.matches(pictureOptions)
       // Admission and share actions scroll with the page. On small screens
       // the match picture uses display: contents above its sticky save row.
       if (
+        picture ||
         bar.matches('.gate-actions, .proof-output > .btn') ||
         (bar.matches('.setting-foot, .poster-output, .proof-output') && position === 'static')
       ) {
         scrolls = true
         const rect = bar.getBoundingClientRect()
-        if (rect.height && rect.bottom > 0 && rect.top < innerHeight) rows.push(rect)
+        const visible = picture ? options : rows
+        if (rect.height && rect.bottom > 0 && rect.top < innerHeight) visible.push(rect)
         continue
       }
       if ((position !== 'sticky' && position !== 'fixed') || bottom === 'auto') continue
@@ -206,6 +212,9 @@ function clearActions(message: HTMLElement) {
     if (!notice) return
     const box = notice.getBoundingClientRect()
     const gap = parseFloat(getComputedStyle(message).getPropertyValue('--pr-space-3')) || 0
+    // Leave the privacy note and format choices readable when there is room.
+    // On short screens the notice itself must stay available for dismissal.
+    rows.push(...options.filter((rect) => rect.top >= box.height + 2 * gap))
     let edge = box.bottom
     for (const row of rows.sort((a, b) => b.top - a.top)) {
       if (row.right < box.left || row.left > box.right) continue
