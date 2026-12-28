@@ -112,7 +112,7 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
             </h1>
             <p role="status">{done ? lead : ''}</p>
           </header>
-          <div className="door-court">
+          <div className="door-court" inert={!done}>
             <NightCourt
               players={Array.from({ length: 4 }, (_, i) => others[i])}
               moment="agree"

@@ -30,6 +30,11 @@
 .gate-arrival .door-court {
   container-type: inline-size;
 }
+/* Other door scenes are illustrations. Once the guest has landed,
+   each welcome coin opens its own profile. */
+.gate-arrival .door-court:not([inert]) .court-wrap button {
+  pointer-events: auto;
+}
 .gate-arrival .door-dock {
   background: transparent;
 }
