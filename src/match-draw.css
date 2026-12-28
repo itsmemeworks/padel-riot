@@ -364,3 +364,21 @@ html:has(.stage-draw[open]) {
     animation: new-pick var(--pr-time-quick) var(--pr-ease-settle);
   }
 }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .draw-inner header .door-round {
+    background: var(--pr-c-night-raised);
+    color: var(--pr-c-chalk);
+  }
+}
+@media (prefers-contrast: more) {
+  .draw-inner header .door-round {
+    border: 1px solid currentColor;
+  }
+}
+@media (forced-colors: active) {
+  .draw-inner header .door-round {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+  }
+}
