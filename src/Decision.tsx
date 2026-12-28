@@ -158,7 +158,9 @@ const pictureOptions = [
   '.proof-adjust',
   '.proof-rail',
 ].join(',')
+const admissionOptions = '.gate-card, .gate-card > :is(.gate-box, .photo-choice, .mail-check)'
 const actionBars = [
+  admissionOptions,
   '.gate-actions',
   '.season-foot',
   '.champion-skip',
@@ -191,20 +193,23 @@ function clearActions(message: HTMLElement) {
     let height = 0
     const rows: DOMRect[] = []
     const options: DOMRect[] = []
+    const admission: DOMRect[] = []
     for (const bar of bars) {
       if (bar.closest('dialog')) continue
       const { position, bottom } = getComputedStyle(bar)
       const picture = bar.matches(pictureOptions)
+      const request = bar.matches(admissionOptions)
       // Admission and share actions scroll with the page. On small screens
       // the match picture uses display: contents above its sticky save row.
       if (
         picture ||
+        request ||
         bar.matches('.gate-actions, .proof-output > .btn') ||
         (bar.matches('.setting-foot, .poster-output, .proof-output') && position === 'static')
       ) {
         scrolls = true
         const rect = bar.getBoundingClientRect()
-        const visible = picture ? options : rows
+        const visible = request ? admission : picture ? options : rows
         if (rect.height && rect.bottom > 0 && rect.top < innerHeight) visible.push(rect)
         continue
       }
@@ -213,7 +218,7 @@ function clearActions(message: HTMLElement) {
       if (box.height) height = Math.max(height, box.height + parseFloat(bottom))
     }
     message.style.setProperty('--message-floor', Math.ceil(height) + 'px')
-    if (!rows.length && !options.length) return
+    if (!rows.length && !options.length && !admission.length) return
     const notice = message.querySelector('.toast, .undo-notice')
     if (!notice) return
     const box = notice.getBoundingClientRect()
@@ -222,9 +227,12 @@ function clearActions(message: HTMLElement) {
     // The choices can be on screen before any of the static save actions.
     // Walk up through each row, including panels that run above the viewport.
     let edge = box.bottom
-    for (const row of [...rows, ...options].sort((a, b) => b.top - a.top)) {
+    for (const row of [...rows, ...options, ...admission].sort((a, b) => b.top - a.top)) {
       if (row.right < box.left || row.left > box.right) continue
       if (row.top >= edge || row.bottom <= edge - box.height) continue
+      // Prefer the space above a request. If the name has scrolled past,
+      // still clear the identity and photo rows without losing Close.
+      if (admission.includes(row) && row.top < box.height + 2 * gap) continue
       if (share && row.top < box.height + 2 * gap) {
         // When a column fills the screen, leave a real gap in the controls
         // for the notice. Keep document scrolling and the sticky save button.
