@@ -51,11 +51,27 @@ for (const leaver of [false, true])
         await expect(card).toBeVisible()
         await picture(page, 'player')
         expect.soft(await card.innerText()).toBe(place)
-        await page.getByRole('button', { name: 'Share', exact: true }).click()
+        const share = page.getByRole('button', { name: 'Share', exact: true })
+        const tools = page.locator('#screen-tools > .screen-tools')
+        await expect(tools).toHaveCount(1)
+        await expect(share).toHaveCount(1)
+        await share.click()
         const image = page.getByRole('dialog').locator('.q-print img')
         await expect(image).toBeVisible()
         await picture(page, 'shared-card')
         expect.soft(await image.getAttribute('alt')).toContain(place)
+        await page.keyboard.press('Escape')
+        await expect(image).toHaveCount(0)
+        await page.getByRole('banner').getByRole('button', { name: 'Back', exact: true }).click()
+        await expect(table).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Table', exact: true })).toHaveAttribute(
+          'aria-pressed',
+          'true',
+        )
+        await expect(tools).toHaveCount(1)
+        await expect(share).toHaveCount(1)
+        await share.click()
+        await expect(image).toHaveAttribute('alt', new RegExp('#' + position + '\\b'))
       } finally {
         await s.cleanup()
       }

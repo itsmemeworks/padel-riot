@@ -125,23 +125,31 @@ export function BackTitle({ children }: { children: ReactNode }) {
     </span>
   )
 }
-export function PageName({ children }: { children: ReactNode }) {
-  const [host, target] = useState<HTMLElement | null>(null)
+// A retained screen can keep its React state while its layout effects are off.
+// Detach that screen's own portal immediately. A state update in cleanup could
+// leave the league and a player both offering Share in the same header.
+function HeaderSlot({ name, children }: { name: 'screen-name' | 'screen-tools'; children: ReactNode }) {
+  const [slot] = useState(() => {
+    if (typeof document === 'undefined') return null
+    if (name === 'screen-name') return document.createElement('span')
+    const el = document.createElement('div')
+    el.className = 'screen-tools'
+    return el
+  })
   useLayoutEffect(() => {
-    target(document.getElementById('screen-name'))
-    return () => target(null)
-  }, [])
-  return host && children ? createPortal(<span>{children}</span>, host) : null
+    if (!slot) return
+    const root = document.getElementById(name)
+    if (!root) return
+    root.appendChild(slot)
+    return () => slot.remove()
+  }, [slot, name])
+  return slot ? createPortal(children, slot) : null
+}
+export function PageName({ children }: { children: ReactNode }) {
+  return children ? <HeaderSlot name="screen-name">{children}</HeaderSlot> : null
 }
 export function HeaderTools({ children }: { children: ReactNode }) {
-  const [host, target] = useState<HTMLElement | null>(null)
-  useLayoutEffect(() => {
-    target(document.getElementById('screen-tools'))
-    return () => {
-      target(null)
-    }
-  }, [])
-  return host ? createPortal(<div className="screen-tools">{children}</div>, host) : null
+  return <HeaderSlot name="screen-tools">{children}</HeaderSlot>
 }
 export type Choice = { key: string; title: string; info?: ReactNode; icon?: LucideIcon; run: () => void }
 export function PopChoice({
