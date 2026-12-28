@@ -6,6 +6,7 @@ import { picture } from './readability'
 import { playedNight } from './review-night'
 import { HOUR } from '../shared/model'
 import { targets } from '../shared/stats'
+import { catchUp } from '../shared/finish'
 
 it('With a seven-second reply, the selected answer shows Sending within one second', async ({
   browser,
@@ -91,6 +92,49 @@ it('An earned badge waits through safety, support, pass and sign-out pages', asy
     await expect(badge).toHaveCount(0)
     await n.visit('matches', member)
     await expect(badge).toHaveCount(0)
+  } finally {
+    await n.close()
+  }
+})
+
+it('a new result waits through both pictures and is claimed once on return', async ({ page }) => {
+  const n = await playedNight(page, 4, undefined, true)
+  try {
+    n.h.advance(38 * HOUR)
+    await n.finish()
+    const cup = (await n.read()).cup
+    const waiting = async () => {
+      const { group, me, now } = (await n.four[0].get()).board!
+      return catchUp(group, me, now).latest?.id
+    }
+    let requests = 0
+    page.on('request', (req) => {
+      if (req.method() !== 'POST' || new URL(req.url()).pathname !== '/api/riot') return
+      if (req.postDataJSON()?.action?.type === 'revealResult') requests++
+    })
+    expect(await waiting()).toBe(n.game)
+    const result = page.getByRole('dialog', { name: 'Score confirmed' })
+    for (const [path, image, step] of [
+      ['match/' + n.game, '.proof-stage img', 'match'],
+      ['cups/' + cup, '.poster-export img', 'cup'],
+    ]) {
+      await n.visit(path + '/share')
+      await expect(page.locator(image)).toHaveJSProperty('naturalWidth', 1080)
+      await picture(page, 'waiting-result-' + step)
+      await expect.soft(result).toHaveCount(0, { timeout: 300 })
+      expect.soft(requests).toBe(0)
+      expect.soft(await waiting()).toBe(n.game)
+    }
+    await n.visit('home')
+    await expect(result).toBeVisible()
+    await picture(page, 'result-after-sharing')
+    expect(await waiting()).toBeUndefined()
+    await result.getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(result).toHaveCount(0)
+    await page.reload()
+    await expect(page.locator('.club-header')).toBeVisible()
+    await expect(result).toHaveCount(0)
+    expect(requests).toBe(1)
   } finally {
     await n.close()
   }
