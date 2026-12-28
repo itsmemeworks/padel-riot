@@ -183,10 +183,14 @@ it('a drawn Cup opener gives each player one point in the forecast and share', a
     const round = (await night.read()).review!.at
     await four[0].act({ type: 'revealResult', game, round })
     await night.visit('cups/' + cup + '/share')
+    const medal = page.locator('dialog.medal-moment')
+    await medal.getByRole('button', { name: 'Close', exact: true }).click()
+    await expect(medal).toHaveCount(0)
     const poster = page.locator('.league-card img')
     await expect(poster).toHaveJSProperty('naturalWidth', 1080)
     const description = await poster.getAttribute('alt')
     expect(description?.match(/^1\. .+ · 1 pt$/gm)).toHaveLength(4)
+    await poster.click({ trial: true })
     await picture(page, 'one-point-table')
   } finally {
     await night.close()
