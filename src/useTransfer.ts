@@ -20,8 +20,8 @@ export function useTransfer(key: string | object | undefined) {
   function begin() {
     const action = ++latest.current
     return (words: string, manual = false, blocked = false) => {
-      if (action === latest.current)
-        set({ preview, words, manual, blocked: blocked || !!note?.blocked })
+      if (action !== latest.current) return
+      set({ preview, words, manual, blocked: blocked || !!note?.blocked })
     }
   }
   return { note, begin }

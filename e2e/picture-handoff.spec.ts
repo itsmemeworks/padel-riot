@@ -202,9 +202,7 @@ for (const fail of [false, true]) {
   })
 }
 
-test('a blocked share on an earlier preview leaves the current picture available', async ({
-  page,
-}) => {
+test('a blocked share on an earlier preview leaves the current picture available', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperties(navigator, {
       canShare: { configurable: true, value: () => true },
