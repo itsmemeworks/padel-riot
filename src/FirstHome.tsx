@@ -174,6 +174,9 @@ export function Road({ night: n }: { night: Night }) {
       : n.scene === 'works'
         ? 2
         : 1
+  const scoreLink = n.m
+    ? 'match/' + n.m.id + (step === 4 && n.m.slots.includes(me) ? '/score' : '')
+    : 'first/practice'
   const rows = [
     [
       tr('Get four in'),
@@ -197,14 +200,14 @@ export function Road({ night: n }: { night: Night }) {
           : 'first/book',
     ],
     [
-      tr('Turn up and play'),
+      n.m ? tr('Turn up and play') : tr('Play a pretend night'),
       tr('We draw the teams. No arguing'),
       n.m ? 'match/' + n.m.id : 'first/taste',
     ],
     [
       tr('Call the score'),
-      tr('One of you adds it, the rest agree'),
-      n.m && n.m.slots.includes(me) && step === 4 ? 'match/' + n.m.id + '/score' : 'first/practice',
+      n.m ? tr('One of you adds it, the rest agree') : tr('Practice. Nothing is saved'),
+      scoreLink,
     ],
   ]
   return (
@@ -233,7 +236,7 @@ export function Road({ night: n }: { night: Night }) {
     </section>
   )
 }
-export function Chores() {
+export function Chores({ replay = false }: { replay?: boolean }) {
   const { g, me, admin, board } = useClub()
   const photo = g.settings.photos && !player(g, me)?.photo
   const save =
@@ -274,6 +277,7 @@ export function Chores() {
           to="achievements"
           icon={Medal}
         />
+        {replay && <Row title={tr('Try a pretend night')} to="first/taste" icon={Play} />}
       </div>
     </section>
   )
@@ -400,7 +404,7 @@ function FirstBooking({ m, n }: { m: Game; n: Night }) {
               icon={Shuffle}
               title={tr('Draw the teams')}
               detail={tr('When you’re all there. One go, no swaps')}
-              to="first/taste"
+              to={matchLink}
             />
             <Row icon={Zap} title={tr('Play')} detail={tr('Put your phone down for this bit')} />
             <Row
@@ -420,7 +424,7 @@ function FirstBooking({ m, n }: { m: Game; n: Night }) {
         <Road night={n} />
       )}
       {showPlay && <Road night={n} />}
-      <Chores />
+      <Chores replay />
     </Scene>
   )
 }
