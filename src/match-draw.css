@@ -48,6 +48,8 @@ html:has(.stage-draw[open]) {
   background: url('../design/assets/grain.png') repeat 0 0 / 220px;
 }
 .draw-inner header {
+  /* The heading's line box can extend above its row and catch taps. */
+  z-index: 10;
   display: flex;
   gap: var(--pr-space-2);
   align-items: center;
@@ -332,7 +334,6 @@ html:has(.stage-draw[open]) {
   .draw-inner header {
     position: sticky;
     top: 0;
-    z-index: 10;
   }
   .draw-inner {
     grid-template-rows: max-content max-content minmax(215px, 1fr) max-content;
@@ -376,10 +377,6 @@ html:has(.stage-draw[open]) {
   }
 }
 @media (forced-colors: active) {
-  /* The forced text backdrop can extend above the draw heading's line box. */
-  .draw-inner header {
-    z-index: 10;
-  }
   .draw-inner header .door-round {
     background: ButtonFace;
     color: ButtonText;
