@@ -6,7 +6,7 @@ import { cupGames } from '../shared/rotation'
 import { localTime } from '../shared/model'
 import { parseScore } from '../shared/csv'
 import { cupHonours, cupStory } from '../shared/cup-race'
-import { picture } from './readability'
+import { contrast, picture } from './readability'
 const first = makeDemo().group.games.find((m) => m.id.startsWith('demo-') && m.score)!
 async function cardData(page: Page) {
   return page.evaluate(() => {
@@ -43,6 +43,41 @@ async function capturePoster(page: Page) {
       value: { writeText: async (text: string) => Reflect.set(window, 'cardCopy', text) },
     })
   })
+}
+
+async function posterContrast(page: Page, scene: string) {
+  const view = page.locator('.poster-export')
+  const labels = {
+    title: view.getByRole('heading'),
+    close: view.getByRole('button', { name: 'Close', exact: true }),
+    save: view.getByRole('button', { name: 'Save the picture' }),
+    copy: view.getByRole('button', { name: 'Copy it as text' }),
+    status: view.locator('.poster-output p'),
+    privacy: view.locator('.poster-tools > small'),
+  }
+  await expect(labels.status).toHaveText('Copied. Paste it anywhere.')
+  for (const colorScheme of ['dark', 'light'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-theme',
+      colorScheme === 'dark' ? 'night' : 'day',
+    )
+    await view.evaluate((panel) =>
+      Promise.all(
+        panel
+          .getAnimations({ subtree: true })
+          .filter((a) => a instanceof CSSTransition)
+          .map((a) => a.finished.catch(() => undefined)),
+      ).then(() => undefined),
+    )
+    for (const [name, label] of Object.entries(labels)) {
+      await expect(label).toBeVisible()
+      const ratio = await contrast(label)
+      console.log(scene, colorScheme, name, ratio.toFixed(2))
+      expect.soft(ratio, scene + ' ' + name).toBeGreaterThanOrEqual(name === 'close' ? 3 : 4.5)
+    }
+    await picture(page, scene + '-' + colorScheme)
+  }
 }
 
 for (const type of ['stats', 'match', 'wrapped']) {
@@ -187,6 +222,7 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
     await (await download).saveAs(info.outputPath(personal ? 'full-cup.png' : 'masked-cup.png'))
     await btn('Copy it as text').click()
     const copy = await page.evaluate(() => Reflect.get(window, 'cardCopy'))
+    if (personal) await posterContrast(page, 'table-tools')
     const alt = await preview.getAttribute('alt')
     const drawn = (await cardData(page)).words
     for (const text of [copy, alt, drawn]) {
@@ -280,6 +316,7 @@ for (const joint of [false, true])
           await btn('Copy it as text').click()
           const copied = await page.evaluate(() => Reflect.get(window, 'cardCopy'))
           expect.soft(copied).toBe(alt)
+          if (personal && i === 0) await posterContrast(page, joint ? 'joint-tools' : 'award-tools')
           for (const content of [words, alt, copied]) {
             for (const piece of [title, metric, ...people])
               expect.soft(content.toLowerCase()).toContain(piece.toLowerCase())
