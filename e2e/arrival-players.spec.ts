@@ -63,12 +63,21 @@ for (const mode of ['landing', 'large text', 'long names']) {
       await centre.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
       await fits(page)
       if (long) {
-        const bottom = await flow.locator('.door-story').evaluate((el) => el.getBoundingClientRect().bottom)
+        const bottom = await flow
+          .locator('.door-story')
+          .evaluate((el) => el.getBoundingClientRect().bottom)
         const bubble = centre.getByText('Game on')
         await expect(bubble).toBeInViewport({ ratio: 1 })
-        expect.soft(await bubble.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(bottom)
+        expect
+          .soft(await bubble.evaluate((el) => el.getBoundingClientRect().top))
+          .toBeGreaterThan(bottom)
       }
       await picture(page, long ? 'long' : large ? 'large' : 'landed')
+      if (large) {
+        const bottom = await flow.locator('.landing-booking').boundingBox()
+        const first = await flow.locator('.rsvp button').first().boundingBox()
+        expect.soft(first!.y).toBeGreaterThanOrEqual(bottom!.y + bottom!.height)
+      }
       const blocked = await court.evaluate((root) => {
         const centre = [...root.querySelectorAll('.arrival-you > span')].map((el) =>
           el.getBoundingClientRect(),
