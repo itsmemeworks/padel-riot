@@ -259,7 +259,7 @@ it.describe('Compact record buttons', () => {
       await locked()
       await page.setViewportSize({ width: 320, height: 680 })
       await page.addInitScript(() => {
-        localStorage.setItem('riot:lang', 'de')
+        localStorage.setItem('riot:language', 'de')
         localStorage.setItem('riot:quiet', '1')
         document.addEventListener('DOMContentLoaded', () =>
           document.documentElement.style.setProperty('font-size', '200%', 'important'),

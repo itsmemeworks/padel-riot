@@ -121,7 +121,7 @@ for (const lang of ['de', 'fi'])
         await page.setViewportSize({ width: 320, height: 680 })
         await page.emulateMedia({ reducedMotion: 'reduce' })
         await page.addInitScript((code) => {
-          if (location.protocol === 'http:') localStorage.setItem('riot:lang', code)
+          if (location.protocol === 'http:') localStorage.setItem('riot:language', code)
         }, lang)
         await page.route('**/api/riot**', async (r) => {
           const req = r.request(),

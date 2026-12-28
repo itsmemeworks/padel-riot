@@ -100,7 +100,7 @@ for (const lang of ['fi', 'de'])
     '200% text leaves five named targets and an unbroken active label in ' + lang,
     async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 700 })
-      await page.addInitScript((l) => localStorage.setItem('riot:lang', l), lang)
+      await page.addInitScript((l) => localStorage.setItem('riot:language', l), lang)
       await page.goto('/#demo/stats')
       const tab = page.locator('.tab-bar [aria-current=page]')
       await expect(tab).toBeVisible()
