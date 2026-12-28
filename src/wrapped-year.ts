@@ -112,9 +112,10 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
                 : x
                   ? tr('You won some of them.')
                   : tr('Win rate'),
-          detail: z
-            ? tr('Wins {0} · Losses {1} · Draws {2}', x, y, z)
-            : tr('{0} won, {1} lost, in order.', x, y),
+          detail:
+            z || x === 1 || y === 1
+              ? tr('Wins {0} · Losses {1} · Draws {2}', x, y, z)
+              : tr('{0} won, {1} lost, in order.', x, y),
           short: tr('Won {0}%', pct),
         }
       }

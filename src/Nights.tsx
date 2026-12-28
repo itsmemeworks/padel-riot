@@ -868,26 +868,26 @@ function Scores({ archive }: { archive: ArchiveSearch }) {
     if (!months.has(month)) months.set(month, [])
     months.get(month)!.push(m)
   }
-  const quantity = list.length
+  const matchCount = list.length
   const heading =
-    !quantity && source.length
+    !matchCount && source.length
       ? tr('Never happened.')
-      : f.view === 'review' && quantity === 1
+      : f.view === 'review' && matchCount === 1
         ? tr('One still to agree.')
         : f.quick === 'mine'
-          ? tr('You’ve played {0}.', quantity)
+          ? quantity('You’ve played {0}.', matchCount)
           : f.quick === 'won'
-            ? tr('You’ve won {0}.', quantity)
+            ? quantity('You’ve won {0}.', matchCount)
             : f.quick === 'lost'
-              ? tr('You’ve lost {0}.', quantity)
+              ? quantity('You’ve lost {0}.', matchCount)
               : f.quick === 'with'
-                ? tr('You and {0}: {1}.', name(g, f.partner), quantity)
+                ? tr('You and {0}: {1}.', name(g, f.partner), matchCount)
                 : f.view === 'review' || f.view === 'correction'
                   ? tr('In review')
-                  : quantity === 96
+                  : matchCount === 96
                     ? tr('Ninety-six played.')
-                    : quantity
-                      ? tr('{0} played.', quantity)
+                    : matchCount
+                      ? quantity('{0} played.', matchCount)
                       : tr('The evidence goes here.')
   return (
     <div className="night-book past-book">
@@ -951,8 +951,8 @@ function Scores({ archive }: { archive: ArchiveSearch }) {
             {!!count && <span>{count}</span>}
           </button>
           <small className="date-sr" role="status">
-            {quantity ? tr('{0} of ', '1–' + rows.length) : ''}
-            {quantity.toLocaleString(language)} {quantity === 1 ? tr('result') : tr('results')}
+            {matchCount ? tr('{0} of ', '1–' + rows.length) : ''}
+            {matchCount.toLocaleString(language)} {matchCount === 1 ? tr('result') : tr('results')}
           </small>
         </div>
         <div className="quick-picks">
@@ -1026,7 +1026,7 @@ function Scores({ archive }: { archive: ArchiveSearch }) {
             {tr('Bring in old results')}
           </button>
         )}
-        {rows.length < quantity && (
+        {rows.length < matchCount && (
           <button ref={load} className="btn soft" onClick={next}>
             {tr('Load more')}
           </button>

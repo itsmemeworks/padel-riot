@@ -330,7 +330,7 @@ function FaceCard({
             {back
               ? tr('Match {0} of {1}', at, r.total)
               : r.total + (r.total === 1 ? ' ' + tr('match') : ' ' + tr('matches'))}
-            {!back && r.draws ? tr(' · {0} drawn', r.draws) : ''}
+            {!back && r.draws ? ' · ' + quantity('{0} draws', r.draws) : ''}
           </small>
         </div>
         {!r.total ? (

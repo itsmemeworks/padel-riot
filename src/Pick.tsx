@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useState, type ReactNode } from 'react'
 import { Check, ChevronRight, Lock, Moon, Play, Shuffle, Trophy, UserMinus } from 'lucide-react'
 import {
@@ -351,7 +352,7 @@ export function LockFour({
     >
       {!option ? (
         <>
-          <p>{tr('{0} more needed before you can lock the line-up.', places - total)}</p>
+          <p>{quantity('{0} more needed before you can lock the line-up.', places - total)}</p>
           {nudge}
         </>
       ) : (

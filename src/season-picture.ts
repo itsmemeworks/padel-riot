@@ -1,5 +1,5 @@
+import { quantity } from './quantities'
 import type { SeasonCard } from './season-card'
-import { tr } from './language'
 import { section, png, portraits } from './cards'
 import { big, grain, load, lines, fit } from './draw-proof'
 import { sitePrefix } from './edition'
@@ -92,7 +92,7 @@ export async function seasonPicture(d: SeasonCard, { tall, night }: { tall: bool
     fit(p, String(v.place), 32, y, 23, Math.min(24, row * 0.66), chalk, 'center', true)
     draw[i](p, 68, y, r, night ? ink('raised') : navy)
     fit(p, v.person.name, 96, y, 107, Math.min(18, row * 0.61), chalk)
-    fit(p, tr('{0} played', v.played), 296, y, 85, Math.min(13, row * 0.5), ink('quiet'), 'right')
+    fit(p, quantity('{0} played', v.played), 296, y, 85, Math.min(13, row * 0.5), ink('quiet'), 'right')
     fit(p, String(v.points), 322, y, 29, Math.min(24, row * 0.67), lime, 'center', true)
   })
   return png(canvas, 'padel-riot-cup')

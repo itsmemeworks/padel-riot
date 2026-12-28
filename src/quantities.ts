@@ -4,6 +4,25 @@ import { locale, tr } from './language'
 // Translate the whole sentence so each language can choose its own word order.
 export const forms = {
   '{0} matches': ['{0} match', 0],
+  '{0} played.': ['{0} match played.', 0],
+  '{0} played': ['{0} match played', 0],
+  'You’ve played {0}.': ['You’ve played {0} match.', 0],
+  'You’ve won {0}.': ['You’ve won {0} match.', 0],
+  'You’ve lost {0}.': ['You’ve lost {0} match.', 0],
+  '{0} victories': ['{0} win', 0],
+  '{0} losses': ['{0} loss', 0],
+  '{0} completed sets, excluding match tie-breaks': ['{0} completed set, excluding match tie-breaks', 0],
+  '{0} more needed before you can lock the line-up.': [
+    '{0} more player needed before you can lock the line-up.',
+    0,
+  ],
+  '{0} said {1}': ['{0} player said {1}', 0],
+  '{0} skipped': ['{0} row skipped', 0],
+  '{0} earned': ['{0} badge earned', 0],
+  '{0} taken. Four to sixteen.': ['{0} place taken. Four to sixteen.', 0],
+  '{0}, {1} exact': ['{0}, {1} exact score', 1],
+  '{0} sat out, by the rota': ['{0} rest by rotation', 0],
+  '{0} couldn’t make it': ['{0} absence', 0],
   '{0} / {1} replies': ['{0} / {1} reply', 1],
   '{0} draws': ['{0} draw', 0],
   '{0} results': ['{0} result', 0],
@@ -70,6 +89,12 @@ export function quantity(key: keyof typeof forms, ...args: (string | number)[]) 
   const [one, slot] = forms[key]
   const single = /^[-−+]?1(?:[.,]0{1,2})?$/.test(String(args[slot]))
   return tr(single ? one : key, ...args)
+}
+
+export function playedAndWon(played: number, won: number) {
+  return played === 1 || won === 1
+    ? quantity('{0} played', played) + ' · ' + quantity('{0} victories', won)
+    : tr('{0} played · {1} won', played, won)
 }
 
 export function wordsFor(n: number) {

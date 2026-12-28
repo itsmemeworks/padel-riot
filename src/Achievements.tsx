@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useState, useEffect, useRef } from 'react'
 import { Pin, PinOff, Share2 } from 'lucide-react'
 import { tr, phrase } from './language'
@@ -285,7 +286,7 @@ function Wall({ who, badge }: { who: string; badge?: string }) {
                 ? tr('{0} left to be first', num)
                 : mine
                   ? tr('you have {0}', num)
-                  : tr('{0} earned', num)}
+                  : quantity('{0} earned', num)}
             </small>
           </div>
         )

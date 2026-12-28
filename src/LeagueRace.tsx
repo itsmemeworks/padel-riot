@@ -51,7 +51,7 @@ function Lane({
   const description = review
     ? tr('in review')
     : q.total < 5
-      ? tr('{0} played', q.total)
+      ? quantity('{0} played', q.total)
       : tr('{0} of {1}', q.wins, q.total)
   const out = wide <= 42
   const click = () => (window.matchMedia('(min-width: 768px)').matches ? choose() : go('player/' + q.id))
@@ -315,7 +315,7 @@ function Answers() {
             ? tr('No points yet.')
             : tipsTied.length > 1
               ? tr('{0} share the lead.', tipsTied.length)
-              : tr('{0}, {1} exact', name(g, tip.id), tip.exact),
+              : quantity('{0}, {1} exact', name(g, tip.id), tip.exact),
       },
       {
         id: 'records',

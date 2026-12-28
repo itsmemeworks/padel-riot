@@ -239,7 +239,9 @@ export function RecordBook() {
                   </div>
                 ))}
               </div>
-              <p className="q-note">{tr('{0} completed sets, excluding match tie-breaks', total)}</p>
+              <p className="q-note">
+                {quantity('{0} completed sets, excluding match tie-breaks', total)}
+              </p>
             </>
           )}
         </div>
@@ -532,7 +534,9 @@ export function CallsStrip({ id, rest = false }: { id: string; rest?: boolean })
               ))}
             </div>
             <small className="q-note">
-              {tr('The last {0}. Tall is exact, half is the winner, flat is wrong.', last.length)}
+              {last.length === 1
+                ? tr('Last call. Tall is exact, half is the winner, flat is wrong.')
+                : tr('The last {0}. Tall is exact, half is the winner, flat is wrong.', last.length)}
             </small>
           </>
         ) : (

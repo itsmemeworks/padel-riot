@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useState } from 'react'
 import { CalendarCheck, ChevronRight, Send, Check, X } from 'lucide-react'
 import { availability, conflict, openPolls } from '../shared/schedule'
@@ -176,7 +177,7 @@ export function AskOrBook({ seed, p, windowChoice }: QProps) {
                   <Stack g={g} list={positive} profiles limit={6} />
                   <b>
                     {selected
-                      ? tr('{0} said {1}', count, longSlot(selected))
+                      ? quantity('{0} said {1}', count, longSlot(selected))
                       : tr('{0} available', count)}
                   </b>
                 </div>

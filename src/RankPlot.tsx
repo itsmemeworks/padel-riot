@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { rankPlot, rankColors, tapSize } from './design'
 import { useId, useMemo, type CSSProperties } from 'react'
 import { tr } from './language'
@@ -160,7 +161,7 @@ export function RankPlot({ members, frames, index, selected, onSelect, onSeek }:
             (selected.rank
               ? '#' + selected.rank
               : selected.total
-                ? tr('{0} played', selected.total)
+                ? quantity('{0} played', selected.total)
                 : tr('before first match'))
           }
           onPointerDown={() => onSeek(index)}

@@ -158,7 +158,7 @@ export function Rolling({ line }: { line: Line }) {
       <div className="q-line spread">
         <div className="q-line">
           <b className="night-number">{dec(n)}%</b>
-          <b>{at < 9 ? tr('first {0}', at + 1) : tr('last ten')}</b>
+          <b>{at === 0 ? tr('first match') : at < 9 ? tr('first {0}', at + 1) : tr('last ten')}</b>
         </div>
         <small>{pretty(m.day)}</small>
       </div>
@@ -288,7 +288,7 @@ export function Dossier({
                     : quantity('#{0} for the last {1} matches', rank.rank, rank.held)}
                 </p>
               ) : (
-                <b>{line.total ? tr('{0} played', line.total) : tr('Yet to play')}</b>
+                <b>{line.total ? quantity('{0} played', line.total) : tr('Yet to play')}</b>
               )}
             </div>
           </div>

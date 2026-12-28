@@ -137,25 +137,25 @@ export function Turnout({ r }: { r: Stats }) {
       <div className="turn-key">
         <small>
           <i data-played="W" />
-          {tr('{0} won', r.wins)}
+          {quantity('{0} victories', r.wins)}
         </small>
         <small>
           <i data-played="L" />
-          {tr('{0} lost', r.losses)}
+          {quantity('{0} losses', r.losses)}
         </small>
         {!!r.draws && (
           <small>
             <i data-played="D" />
-            {tr('{0} drawn', r.draws)}
+            {quantity('{0} draws', r.draws)}
           </small>
         )}
         <small>
           <i data-played="rest" />
-          {tr('{0} sat out, by the rota', rest.length)}
+          {quantity('{0} sat out, by the rota', rest.length)}
         </small>
         <small>
           <i data-played="away" />
-          {tr('{0} couldn’t make it', away.length)}
+          {quantity('{0} couldn’t make it', away.length)}
         </small>
       </div>
       {last && (

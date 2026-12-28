@@ -107,6 +107,30 @@ it('the bench can read why only the four can enter a result', async ({ page }) =
   }
 })
 
+it('one approval keeps its count and the correct noun on the review tile', async ({ page }) => {
+  const n = await playedNight(page)
+  try {
+    n.h.advance(38 * HOUR)
+    await n.post()
+    await n.visit('match/' + n.game, n.four[2])
+    await page.setViewportSize({ width: 820, height: 1180 })
+    for (const [lang, label] of [
+      ['fr', 'Validations · 1 sur 4'],
+      ['it', 'Conferme · 1 su 4'],
+      ['pt', 'Aprovações · 1 de 4'],
+    ]) {
+      await page.evaluate((code) => localStorage.setItem('riot:language', code), lang)
+      await page.reload()
+      const score = page.locator('.match-body .score-tile')
+      await expect(score).toContainText(label)
+      await score.scrollIntoViewIfNeeded()
+      await picture(page, 'one-vote-' + lang)
+    }
+  } finally {
+    await n.close()
+  }
+})
+
 it('a split court keeps one review action with a local deadline, then credits the winning pair', async ({
   page,
 }) => {

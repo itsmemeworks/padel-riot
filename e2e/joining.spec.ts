@@ -1022,8 +1022,14 @@ it('A past invitation offers another link without naming the squad', async ({ pa
     await expect(page.getByRole('heading', { name: 'This invite’s finished.' })).toBeFocused()
     await expect(page.locator('.door-story')).toContainText('48 hours')
     await expect(page.locator('input[autocomplete=name]')).toHaveCount(0)
-    await page.getByRole('link', { name: 'Go to the front page' }).click()
-    await expect(page).toHaveURL(/#top$/)
+    const front = page.getByRole('link', { name: 'Go to the front page' })
+    await expect(front).toHaveAttribute('href', '#top')
+    // Only the self-hosted front page is local. The hosted suite intercepts
+    // its website redirect in a separate check.
+    if (test.info().config.metadata.edition !== 'cloud') {
+      await front.click()
+      await expect(page).toHaveURL(/#top$/)
+    }
   } finally {
     await page.unrouteAll({ behavior: 'wait' })
     host.db.close()
