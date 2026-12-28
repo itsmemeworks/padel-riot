@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { fits } from './match-players'
+import { picture } from './readability'
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 async function season(p: Page, hold = false) {
   await p.goto('/#demo/cups/start')
@@ -128,4 +129,49 @@ test('a quick visit to Champions cannot put the previous success notice over Ski
   expect(accessible).toBe(true)
   await skip.click({ timeout: 3500 })
   await expect(button(page, 'Watch it again')).toBeVisible()
+})
+
+test('changing motion back keeps the Cup settled until someone asks for a replay', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.clock.install({ time: new Date(2028, 0, 10, 10) })
+  await season(page, true)
+  const room = page.locator('.champion-room')
+  const replay = button(page, 'Watch it again')
+  await expect(button(page, 'Skip')).toBeVisible()
+  await page.clock.runFor(800)
+  await expect(room).toHaveAttribute('data-phase', 'land')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(room).toHaveAttribute('data-short', 'true')
+  await expect(replay).toBeVisible()
+  await expect(room).toHaveAttribute('data-phase', 'done')
+  await expect(room.locator('.champion-rain')).toHaveCount(0)
+  await picture(page, 'trophy-quiet')
+
+  // Remember every transition. A replay that finishes between two reads
+  // would otherwise look identical to a ceremony that stayed still.
+  await room.evaluate((el) => {
+    const phases = [el.getAttribute('data-phase')]
+    Reflect.set(el, 'cupPhases', phases)
+    new MutationObserver(() => phases.push(el.getAttribute('data-phase'))).observe(el, {
+      attributes: true,
+      attributeFilter: ['data-phase'],
+    })
+  })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(room).not.toHaveAttribute('data-short', 'true')
+  await page.clock.runFor(2100)
+  await picture(page, 'trophy-restored')
+  const phases = await room.evaluate((el) => Reflect.get(el, 'cupPhases') as string[])
+  expect(phases, 'only an explicit replay can restart the Cup').toEqual(['done'])
+  await expect(button(page, 'Skip')).toHaveCount(0)
+  await replay.click()
+  await expect(button(page, 'Skip')).toBeVisible()
+  await page.clock.runFor(2100)
+  await expect(room).toHaveAttribute('data-phase', 'winner')
+  await picture(page, 'trophy-again')
+  await page.clock.runFor(1000)
+  await expect(room.locator('.champion-rain img').first()).toBeAttached()
+  await button(page, 'Skip').click()
+  await expect(replay).toBeVisible()
+  await expect(room.locator('.champion-rain')).toHaveCount(0)
 })
