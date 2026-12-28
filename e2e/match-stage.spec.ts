@@ -400,3 +400,67 @@ it('Details starts with everyone’s answers before the booking and a spoken dat
     await s.close()
   }
 })
+
+it('the first match guide opens the booking before and after the teams are drawn', async ({ page }) => {
+  const { admin, group, h, game, open, reply, close } = await stage(page, 4)
+  try {
+    for (let i = 0; i < 4; i++) await reply(i)
+    const read = async () => (await admin.get()).board!.group.games.find((m) => m.id === game)!
+    const home = () => open(0, true)
+    async function follow(title: string) {
+      await home()
+      const step = page
+        .locator('button.night-row')
+        .filter({ has: page.getByText(title, { exact: true }) })
+      const previous = page.url()
+      await step.click()
+      await expect(page).not.toHaveURL(previous)
+      expect(new URL(page.url()).hash).toBe('#s/' + group + '/match/' + game)
+      await expect(page.locator('.match-body')).toBeVisible()
+      await expect(page.locator('.pretend-label, .pad-practice')).toHaveCount(0)
+    }
+    const booked = await read()
+    await follow('Draw the teams')
+    await follow('Call the score')
+    expect((await read()).slots).toEqual([])
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    h.advance(booked.starts + 10000 - h.rt.now!())
+    await page.clock.setFixedTime(new Date(h.rt.now!()))
+    await follow('Draw the teams')
+    await admin.act({ type: 'pair', game })
+    const paired = await read()
+    expect(paired.slots).toHaveLength(4)
+    for (const title of ['Draw the teams', 'Turn up and play', 'Call the score']) await follow(title)
+    expect(await read()).toEqual(paired)
+  } finally {
+    await close()
+  }
+})
+
+it('a booked player can still choose either rehearsal without changing the game', async ({ page }) => {
+  const { admin, game, open, close } = await stage(page, 4)
+  try {
+    const before = (await admin.get()).board!
+    await open(0, true)
+    const practice = page.getByRole('button', { name: /^One of you adds the score/ })
+    await expect(practice).toContainText('Have a practice now')
+    await practice.click()
+    await expect(page).toHaveURL(/\/first\/practice$/)
+    await expect(page.getByText('Pretend', { exact: true })).toBeVisible()
+    await open(0, true)
+    const replay = page.getByRole('button', { name: 'Try a pretend night', exact: true })
+    await expect(replay).toHaveCount(1)
+    await replay.scrollIntoViewIfNeeded()
+    await picture(page, 'first-replay')
+    await replay.click()
+    await expect(page).toHaveURL(/\/first\/taste$/)
+    await expect(page.locator('.pretend-label')).toHaveText('Pretend')
+    const after = (await admin.get()).board!
+    expect(after.group.games.find((m) => m.id === game)).toEqual(
+      before.group.games.find((m) => m.id === game),
+    )
+    expect(after.revision).toBe(before.revision)
+  } finally {
+    await close()
+  }
+})
