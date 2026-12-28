@@ -795,17 +795,40 @@ for (const width of [320, 390]) {
         await page.keyboard.press('Tab')
         await expect(photo).toBeFocused()
         await controls('focused')
+        // The next approval can appear under the old click. Compare dismissal
+        // with the pointer clear both times, then exercise the hover lift itself.
+        const canHover = await page.evaluate(() => matchMedia('(hover: hover)').matches)
+        async function pointer(overApproval: boolean) {
+          if (!canHover) return
+          if (overApproval) await admit.hover()
+          else await page.mouse.move(0, 0)
+          await card.locator('.gate-actions button').evaluateAll(async (buttons) => {
+            await new Promise<void>((done) => requestAnimationFrame(() => done()))
+            const motion = buttons
+              .flatMap((button) => button.getAnimations())
+              .filter((a) => 'transitionProperty' in a && a.transitionProperty === 'transform')
+            await Promise.allSettled(motion.map((a) => a.finished))
+          })
+        }
         // Bring the lower edge clear of the navigation before checking the full controls.
         await card.evaluate((element) =>
           element.scrollIntoView({ block: 'center', behavior: 'instant' }),
         )
+        await pointer(false)
         const before = await controls('centred')
         expect(before.every((row) => row.clear)).toBe(true)
         await photo.click({ trial: true, timeout: 1200 })
         await notice.click({ timeout: 1200 })
         await expect(notice).toHaveCount(0)
+        await pointer(false)
         const after = await controls('dismissed')
         expect(after).toEqual(before)
+        if (canHover) {
+          await pointer(true)
+          const hovered = await controls('hovered')
+          expect(hovered.every((row) => row.clear)).toBe(true)
+          expect(hovered[2].top).toBe(after[2].top - 2)
+        }
 
         await identity.click()
         const dialog = page.getByRole('dialog')
