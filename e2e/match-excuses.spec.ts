@@ -82,16 +82,39 @@ test('the losing pair can choose an excuse, see it on the result and in private 
       await expect(badge).toHaveCount(1)
       await expect(badge).toHaveText('Excuse of the night')
       await badge.scrollIntoViewIfNeeded()
-      await expect(badge).toBeInViewport({ ratio: 1 })
+      await expect(badge).toBeVisible()
       await picture(page, 'excuse-in-bubble-' + width)
-      const inset = await badge.evaluate((el) => {
+      // A rounded intersection ratio can include fractions of the padding.
+      // Check every edge of the actual text against the visible, unclipped
+      // part of the badge and keep the bubble's original six-pixel inset.
+      const bounds = await badge.evaluate(async (el) => {
+        const visible = await new Promise<DOMRectReadOnly>((resolve) => {
+          const observer = new IntersectionObserver(([entry]) => {
+            observer.disconnect()
+            resolve(entry.intersectionRect)
+          })
+          observer.observe(el)
+        })
         const bubble = el.parentElement!.getBoundingClientRect()
         const range = document.createRange()
         range.selectNodeContents(el)
         const label = range.getBoundingClientRect()
-        return Math.min(label.left - bubble.left, bubble.right - label.right, label.top - bubble.top)
+        return {
+          width: label.width,
+          height: label.height,
+          inset: Math.min(label.left - bubble.left, bubble.right - label.right, label.top - bubble.top),
+          clearance: Math.min(
+            label.left - visible.left,
+            visible.right - label.right,
+            label.top - visible.top,
+            visible.bottom - label.bottom,
+          ),
+        }
       })
-      expect.soft(inset).toBeGreaterThanOrEqual(6)
+      expect(bounds.width).toBeGreaterThan(0)
+      expect(bounds.height).toBeGreaterThan(0)
+      expect(bounds.clearance).toBeGreaterThanOrEqual(0)
+      expect.soft(bounds.inset).toBeGreaterThanOrEqual(6)
     }
     await page.setViewportSize(initial)
     await page.goto(s.paths + 'wrapped')
