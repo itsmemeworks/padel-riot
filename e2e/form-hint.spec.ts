@@ -85,7 +85,9 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
   )
 }
 
-test('a stationary click does not become a hover when a player moves underneath it', async ({ page }) => {
+test('a stationary click does not become a hover when a player moves underneath it', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.clock.install({ time: new Date(2028, 0, 10, 10) })
   await page.goto('/#demo/stats/pairs')
@@ -94,7 +96,10 @@ test('a stationary click does not become a hover when a player moves underneath 
   await person.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await page.clock.pauseAt(new Date(2028, 0, 10, 10, 1))
   const box = (await person.boundingBox())!
-  const point = { clientX: Math.round(box.x + box.width / 2), clientY: Math.round(box.y + box.height / 2) }
+  const point = {
+    clientX: Math.round(box.x + box.width / 2),
+    clientY: Math.round(box.y + box.height / 2),
+  }
   // Replay the two events browsers can report at exactly the same coordinates
   // when a new scene arrives. The button under the mouse has changed.
   const press = (pointerType: string) =>
