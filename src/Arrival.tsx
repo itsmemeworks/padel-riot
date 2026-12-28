@@ -121,6 +121,9 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
               motion={false}
               label={(p) => (landed ? name(g, p.id) : '')}
               scale={2.3}
+              // The arriving coin and its speech bubble sit over the net.
+              // Keep the four ordinary labels clear of both.
+              reserve={(w, h) => ({ left: 0.35 * w, top: 0, w: 0.26 * w, h: 0.7 * h })}
               select={landed ? (p) => go('player/' + p.id) : undefined}
             >
               <button
@@ -130,7 +133,7 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
                 onClick={() => go('player/' + me)}
                 aria-label={short}
               >
-                {done && self?.alias && <span>{self.alias}</span>}
+                {done && self?.alias && <span className="arrival-phrase">{self.alias}</span>}
                 <Avatar p={self} size={62} decorative />
               </button>
             </NightCourt>

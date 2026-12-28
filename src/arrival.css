@@ -59,7 +59,7 @@
   border: 3px solid var(--pr-c-chalk);
   box-shadow: 0 4px 0 var(--pr-c-night);
 }
-.arrival-you > span:first-child:not(.avatar) {
+.arrival-you .arrival-phrase {
   position: absolute;
   bottom: 110%;
   font-size: 0.875rem;
@@ -71,13 +71,24 @@
   background: var(--pr-c-chalk);
   padding: 0.4em 0.5em;
 }
-.arrival-you > span:first-child:not(.avatar)::after {
+.arrival-you .arrival-phrase::after {
   position: absolute;
   content: '';
   border: 6px solid transparent;
   border-left-color: var(--pr-c-chalk);
   top: calc(100% - 6px);
   left: 0;
+}
+/* A large phrase needs its own row above the blue court. */
+@container (width < 22rem) {
+  .gate-arrival .court-scene:has(.arrival-phrase) {
+    margin-block-start: 3.25rem;
+  }
+  .arrival-you .arrival-phrase {
+    width: max-content;
+    max-width: 90cqi;
+    bottom: calc(50% + 28cqi);
+  }
 }
 .gate-arrival .court-spot.vacant {
   visibility: hidden;
