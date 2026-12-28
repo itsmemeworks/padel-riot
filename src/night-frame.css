@@ -194,6 +194,18 @@
     backdrop-filter: blur(24px);
   }
 }
+@media (width < 600px) {
+  /* Some renderers accept the blur but skip it during composition. Keep
+     the glass at the rim and the sky behind the icons and labels. */
+  .club .club-header .tab-dock .tab-bar {
+    background-image: linear-gradient(
+      transparent,
+      var(--pr-sky) 14px,
+      var(--pr-sky) calc(100% - 10px),
+      transparent
+    );
+  }
+}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   .club .club-header .tab-dock .tab-bar {
     background: var(--pr-sky);
