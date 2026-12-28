@@ -21,6 +21,7 @@ import {
   type Moment,
   type Camera,
   type Turf,
+  type Rect,
 } from './court-layout'
 import { tr } from './language'
 import type { Player } from './display'
@@ -46,6 +47,7 @@ type Options = {
   scale?: number
   badge?: (who: Player) => ReactNode
   label?: (who: Player) => string
+  reserve?: (width: number, height: number) => Rect
   seat?: (who: Player) => {
     'data-seat': string
     'data-over': boolean
@@ -81,6 +83,7 @@ export function NightCourt({
   seat: seatAction,
   open,
   label,
+  reserve,
   badge,
   paint,
   inscription,
@@ -143,6 +146,7 @@ export function NightCourt({
       },
       space.zoom,
       detail ? decorations.map((b) => (b ? 34 : 0)) : undefined,
+      reserve?.(space.width, height),
     )
   const first = projectLabels(!!badge)
   const all = !!badge && !first.some((x, i) => !x && text[i])

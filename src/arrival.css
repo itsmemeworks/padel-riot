@@ -30,8 +30,25 @@
 .gate-arrival .door-court {
   container-type: inline-size;
 }
+/* Other door scenes are illustrations. Once the guest has landed,
+   each welcome coin opens its own profile. */
+.gate-arrival .door-court:not([inert]) .court-wrap button {
+  pointer-events: auto;
+}
 .gate-arrival .door-dock {
   background: transparent;
+}
+/* When both answers need multiple lines the sticky row can cover the
+   player key or the date. Keep the booking and replies in reading order. */
+@media (max-width: 699px) {
+  .gate-arrival .door-flow {
+    container-type: inline-size;
+  }
+  @container (width < 17rem) {
+    .gate-arrival .door-flow[data-stage='3'] > .door-dock {
+      position: static;
+    }
+  }
 }
 .gate-arrival .arrival-you {
   position: absolute;
@@ -40,7 +57,6 @@
   display: grid;
   place-items: center;
   z-index: 3;
-  transform: translate(-50%, -50%);
   border-radius: 50%;
   background: transparent;
   padding: 0;
@@ -54,7 +70,7 @@
   border: 3px solid var(--pr-c-chalk);
   box-shadow: 0 4px 0 var(--pr-c-night);
 }
-.arrival-you > span:first-child:not(.avatar) {
+.arrival-you .arrival-phrase {
   position: absolute;
   bottom: 110%;
   font-size: 0.875rem;
@@ -66,13 +82,24 @@
   background: var(--pr-c-chalk);
   padding: 0.4em 0.5em;
 }
-.arrival-you > span:first-child:not(.avatar)::after {
+.arrival-you .arrival-phrase::after {
   position: absolute;
   content: '';
   border: 6px solid transparent;
   border-left-color: var(--pr-c-chalk);
   top: calc(100% - 6px);
   left: 0;
+}
+/* A large phrase needs its own row above the blue court. */
+@container (width < 22rem) {
+  .gate-arrival .court-scene:has(.arrival-phrase) {
+    margin-block-start: 3.25rem;
+  }
+  .arrival-you .arrival-phrase {
+    width: max-content;
+    max-width: 90cqi;
+    bottom: calc(50% + 28cqi);
+  }
 }
 .gate-arrival .court-spot.vacant {
   visibility: hidden;
@@ -195,8 +222,11 @@
 .gate-arrival .rsvp .btn.primary:hover {
   filter: brightness(0.93);
 }
-.gate-arrival .door-flow[data-stage='2'] .arrival-you {
+/* Press feedback uses transform, including an immediate reset with
+   reduced motion. Keep the landed coin centred throughout the tap. */
+.gate-arrival .door-flow:is([data-stage='2'], [data-stage='3']) .arrival-you {
   animation: none;
+  translate: -50% -50%;
 }
 @media (min-width: 700px) {
   .gate-arrival .door-story h1 {

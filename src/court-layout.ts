@@ -217,8 +217,10 @@ export function courtLabels(
   measure: (s: string, size: number) => number,
   textScale = 1,
   extras?: number[],
+  reserved?: Rect,
 ) {
   const occupied: Rect[] = targets.map(coinBox)
+  if (reserved) occupied.push(reserved)
   const placed: (Label | undefined)[] = []
   for (const [index, anchor] of targets.entries()) {
     const label = labels[index]

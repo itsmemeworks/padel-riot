@@ -14,7 +14,13 @@ import './arrival.css'
 
 // Joining has already succeeded. This is a one-time introduction on this device,
 // never another request or an automatic RSVP, even after an interrupted landing.
-export function Arrival({ onPrompt }: { onPrompt: () => void }) {
+export function Arrival({
+  onPrompt,
+  feedback,
+}: {
+  onPrompt: () => void
+  feedback: import('react').ReactNode
+}) {
   const { g, me, now, board, go, quiet, sound, voices } = useClub()
   const reduce = useReducedMotion()
   const [step, set] = useState(() => (readSlate(board).landed || reduce || quiet ? 3 : 0))
@@ -112,7 +118,7 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
             </h1>
             <p role="status">{done ? lead : ''}</p>
           </header>
-          <div className="door-court">
+          <div className="door-court" inert={!done}>
             <NightCourt
               players={Array.from({ length: 4 }, (_, i) => others[i])}
               moment="agree"
@@ -121,6 +127,9 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
               motion={false}
               label={(p) => (landed ? name(g, p.id) : '')}
               scale={2.3}
+              // The arriving coin and its speech bubble sit over the net.
+              // Keep the four ordinary labels clear of both.
+              reserve={(w, h) => ({ left: 0.35 * w, top: 0, w: 0.26 * w, h: 0.7 * h })}
               select={landed ? (p) => go('player/' + p.id) : undefined}
             >
               <button
@@ -130,7 +139,7 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
                 onClick={() => go('player/' + me)}
                 aria-label={short}
               >
-                {done && self?.alias && <span>{self.alias}</span>}
+                {done && self?.alias && <span className="arrival-phrase">{self.alias}</span>}
                 <Avatar p={self} size={62} decorative />
               </button>
             </NightCourt>
@@ -211,6 +220,7 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
           </aside>
         )}
       </ReplyStep>
+      {feedback}
     </Door>
   )
 }

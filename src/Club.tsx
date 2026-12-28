@@ -1109,9 +1109,8 @@ export default function Club(props: ClubProps) {
   if (path === 'start' && !demo)
     return (
       <Session.Provider value={ctx}>
-        <Arrival key={g.id + ':' + me} onPrompt={() => setMsg(undefined)} />
+        <Arrival key={g.id + ':' + me} onPrompt={() => setMsg(undefined)} feedback={feedback} />
         {question}
-        {feedback}
       </Session.Provider>
     )
   if (path === 'account/court-name')
