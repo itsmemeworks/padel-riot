@@ -229,7 +229,7 @@ function Card({
             <FormDots values={r.form} />
           </div>
           {r.total < 5 && why !== tr('Early days.') && <small>{tr('Early days.')}</small>}
-          {(best || good) && (
+          {(best || good || hard) && (
             <div className="club-ties">
               {best && fact(tr('Best with'), best, tr('{0} of {1}', best.r.wins, best.r.total))}
               {good && fact(tr('Likes playing'), good, good.r.wins + '–' + good.r.losses)}

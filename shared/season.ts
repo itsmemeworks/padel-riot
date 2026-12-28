@@ -184,7 +184,10 @@ export function connections(games: Game[], roster: Player[], id: ID, paired: boo
     .filter((line) => line.total > 0)
     .sort((a, b) => (paired ? 1 : -1) * (b.wins / b.total - a.wins / a.total) || b.total - a.total)
   const minimum = paired ? 3 : 5
-  return { rows, minimum, highlight: rows.find((r) => r.total >= minimum) ?? rows[0] }
+  // A short rivalry is still early. Prefer three meetings to a one-off
+  // result until somebody qualifies for a claim.
+  const highlight = rows.find((r) => r.total >= minimum) ?? rows.find((r) => r.total >= 3) ?? rows[0]
+  return { rows, minimum, highlight }
 }
 
 function sessionKey(m: Game) {

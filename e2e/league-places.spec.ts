@@ -208,3 +208,54 @@ test('every holder shares the same league claim on the squad card', async ({ pag
     await s.cleanup()
   }
 })
+
+for (const n of [3, 5, 6, 7])
+  test('personal and squad claims after ' + n + ' meetings', async ({ page, browser }) => {
+    const s = await players(browser, page, 7)
+    try {
+      const [maya, finn, jay, zoe, ruby, liv, max] = s.roster
+      const rows = [
+        [jay, zoe],
+        [ruby, jay],
+        [liv, ruby],
+        [zoe, liv],
+        [jay, zoe],
+        [max, zoe],
+        [jay, zoe],
+      ]
+        .slice(0, n)
+        .map(([mate, other], i) => ({
+          booking: { ...s.booking, day: shift(s.booking.day, -16 + i) },
+          slots: [maya, mate, finn, other],
+          score: parseScore([1, 2, 5].includes(i) ? '6-3 6-4' : '3-6 4-6'),
+        }))
+      await s.act(0, { type: 'history', rows })
+      await s.via(0, 'player/' + maya)
+      await expect(page.locator('.player-page')).toBeVisible()
+      const people = page.locator('.player-sections button').filter({ hasText: 'People' })
+      if (await people.count()) await people.click()
+      const top = page.locator('.player-main')
+      await expect(top).toBeVisible()
+      await page.locator('.connections button').filter({ hasText: 'Other side' }).first().click()
+      await expect(top).toHaveAttribute('data-opponent', finn)
+      await expect(top.locator('small').first()).toHaveText(
+        n < 5 ? 'Early days' : n === 6 ? 'Other side' : 'Hates seeing',
+      )
+      await top.scrollIntoViewIfNeeded()
+      await picture(page, 'rival-' + n)
+      await page.goto(s.paths + 'squad/' + maya)
+      await expect(page.locator('.club-victories')).toBeVisible()
+      const facts = page.locator('.club-fact')
+      await expect(facts).toHaveCount(n === 7 ? 2 : n === 5 ? 1 : 0)
+      if (n === 5 || n === 7) {
+        const rival = facts.filter({ hasText: 'Would rather not play' })
+        await expect(rival).toContainText('Finn')
+        await expect(rival.locator('strong')).toHaveText(n === 5 ? '2–3' : '3–4')
+        await rival.scrollIntoViewIfNeeded()
+      }
+      if (n === 7) await expect(facts.filter({ hasText: 'Best with' })).toContainText('Jay')
+      await picture(page, 'squad-' + n)
+    } finally {
+      await s.cleanup()
+    }
+  })
