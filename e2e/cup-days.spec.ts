@@ -157,6 +157,7 @@ test('The Cup diary keeps completed matches on two lines with settlement inside 
 for (const [size, names] of [
   ['short', ['A', 'B', 'C', 'D']],
   ['long', ['Willow', 'WWWWWW', 'Summer', 'Xavier']],
+  ['wide', ['WWWWWW', 'WWWWWM', 'WWWWWY', 'WWWWWT']],
 ] as const) {
   it('an abbreviated player name keeps a separate Cup action, ' + size, async ({ page }, info) => {
     const night = await playedNight(page, 4, undefined, true)
@@ -175,9 +176,13 @@ for (const [size, names] of [
       const people = row.locator('.person-word')
       await expect(people).toHaveText([...names])
       const diary = page.url()
+      const score = row.locator('.season-result .night-number')
+      await expect(score).toHaveText('4–6 6–1 7–5')
       for (const width of [390, 320]) {
         await page.setViewportSize({ width, height: 844 })
         await picture(page, 'diary-' + size + '-' + width)
+        await expect(score).toBeInViewport({ ratio: 1 })
+        expect.soft(await score.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
         await checkDiary(row)
         await fits(page)
       }
