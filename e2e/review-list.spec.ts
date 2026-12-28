@@ -215,6 +215,42 @@ it('the voters open their own profiles from their score without casting a vote',
         await expect(radios.first()).toBeChecked()
         await expect(radios.first()).toBeFocused()
       }
+      if (role === 'organiser') {
+        await page.setViewportSize({ width: 320, height: 720 })
+        await page.addStyleTag({ content: 'html { font-size:200% !important }' })
+        await page.evaluate(() => document.fonts.ready.then(() => undefined))
+        const bounds = await cards.evaluate((list) =>
+          [...list.querySelectorAll('.score-version')].map((card) => {
+            const outer = card.getBoundingClientRect()
+            const faces = [...card.querySelectorAll('.person-link')].map((el) =>
+              el.getBoundingClientRect(),
+            )
+            return (
+              card.scrollWidth <= card.clientWidth + 1 &&
+              faces.every(
+                (box, i) =>
+                  box.left >= outer.left &&
+                  box.right <= outer.right &&
+                  box.top >= outer.top &&
+                  box.bottom <= outer.bottom &&
+                  faces
+                    .slice(0, i)
+                    .every(
+                      (prev) =>
+                        box.left >= prev.right || box.top >= prev.bottom || box.right <= prev.left,
+                    ),
+              )
+            )
+          }),
+        )
+        expect(bounds).toEqual([true, true])
+        const total = voters.last().getByText('1 of 4', { exact: true })
+        await total.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }))
+        const rect = (await total.boundingBox())!
+        await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2)
+        await expect(radios.last()).toBeChecked()
+        await picture(page, 'enlarged-vote')
+      }
       const target = voters.first().getByRole('button').first()
       if (await target.count()) {
         await target.click()
