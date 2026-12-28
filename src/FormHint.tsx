@@ -51,8 +51,7 @@ export function FormHint() {
       else timer = setTimeout(display, 280)
     }
     function down(e: PointerEvent) {
-      press.current =
-        e.pointerType === 'mouse' ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null
+      press.current = e.pointerType === 'mouse' ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null
       clear()
     }
     function leave() {
