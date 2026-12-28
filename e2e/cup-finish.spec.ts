@@ -9,6 +9,7 @@ async function season(p: Page, hold = false) {
   if (hold) await p.clock.pauseAt(new Date(2028, 0, 10, 10, 1))
   await button(p, 'Finish season').click()
   await expect(p.locator('.season-board')).toContainText('8 of 8 played')
+  if (hold) await expect(p.locator('.one-message .toast')).toHaveText('Demo results updated')
   await button(p, 'Champions').click()
 }
 test('the trophy opens once, always has a skip, and the honours follow the winner', async ({ page }) => {
@@ -117,7 +118,7 @@ test('a Cup export defaults to the top five, offers all eight, and never copies 
 test('a quick visit to Champions cannot put the previous success notice over Skip', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  // Hold both clocks still. Neither the short notice nor the crowning should disappear to make this pass.
+  // Keep the simulation receipt alive on the table until we open Champions.
   await page.clock.install({ time: new Date(2028, 0, 10, 10) })
   await season(page, true)
   const skip = button(page, 'Skip')
@@ -129,6 +130,29 @@ test('a quick visit to Champions cannot put the previous success notice over Ski
   expect(accessible).toBe(true)
   await skip.click({ timeout: 3500 })
   await expect(button(page, 'Watch it again')).toBeVisible()
+  await expect(page.locator('.one-message .toast')).toHaveCount(0)
+  await picture(page, 'skip-clear')
+})
+
+test('opening Champions retires the practice update before the spoon is shown', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.clock.install({ time: new Date(2028, 0, 10, 10) })
+  await season(page, true)
+  const message = page.locator('.one-message .toast')
+  const spoon = page.locator('.champion-spoon')
+  await expect(button(page, 'Watch it again')).toBeVisible()
+  await expect(spoon).toContainText(/spoon/)
+  await expect(message).toHaveCount(0)
+  await picture(page, 'quiet-clear')
+  await spoon.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(spoon).toBeInViewport({ ratio: 1 })
+  await spoon.locator('.person-link').first().click()
+  await expect(page).toHaveURL(/\/player\//)
+  await button(page, 'Back').first().click()
+  await expect(spoon).toBeVisible()
+  await button(page, 'Close').first().click()
+  await expect(page.locator('.season-board')).toContainText('8 of 8 played')
+  await expect(message).toHaveCount(0)
 })
 
 test('changing motion back keeps the Cup settled until someone asks for a replay', async ({ page }) => {
