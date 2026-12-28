@@ -88,7 +88,14 @@ export function view(
     .filter((m) => !m.cancelled && !confirmed(m, now))
     .sort((a, b) => a.starts - b.starts)
   const next = open.find((m) => !m.slots.length && m.starts > now)
-  const ordered = rich ? rotation(g, next?.starts) : undefined
+  // Only a locked four between these cutoffs can change the next turn.
+  // Without an open booking the forecast includes every later reservation.
+  const until = next?.starts ?? Infinity
+  const ordered = !rich
+    ? undefined
+    : g.games.some((m) => m.starts >= now && m.starts < until && !m.cancelled && hasFour(m))
+      ? rotation(g, until)
+      : turns
   const optionsFor = (m: Game) => {
     const friendly = lineup(g, m, false, true, now)
     const pick = m.secondCourt ? friendly : lineup(g, m, false, false, now)
