@@ -1,6 +1,6 @@
-import { test, expect, type Locator } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 import { players, fits } from './match-players'
-import { contrast, picture } from './readability'
+import { contrast, contrastOverGrain, picture } from './readability'
 import { parseScore } from '../shared/csv'
 import { shift } from '../shared/model'
 import { playerColours } from '../shared/avatars'
@@ -85,54 +85,6 @@ test('new tickets offer two equally legible unselected answers at every width', 
     await s.cleanup()
   }
 })
-
-// A solid colour check cannot see the grain. Remove only the ink while
-// capturing the label and measure the pixels behind its actual text.
-async function contrastOverGrain(label: Locator) {
-  const png = await label.screenshot({
-    scale: 'css',
-    animations: 'disabled',
-    style:
-      '.gate-arrival :is(header p, button.btn) { -webkit-text-fill-color: transparent !important }',
-  })
-  return label.evaluate(async (node, data) => {
-    const image = new Image()
-    image.src = 'data:image/png;base64,' + data
-    await image.decode()
-    const canvas = document.createElement('canvas')
-    canvas.width = image.width
-    canvas.height = image.height
-    const ctx = canvas.getContext('2d')!
-    const light = (pixels: Uint8ClampedArray, offset = 0) => {
-      const channel = (index: number) => {
-        const n = pixels[offset + index] / 255
-        return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4
-      }
-      return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2) + 0.05
-    }
-    ctx.fillStyle = getComputedStyle(node).color
-    ctx.fillRect(0, 0, 1, 1)
-    const ink = light(ctx.getImageData(0, 0, 1, 1).data)
-    ctx.drawImage(image, 0, 0)
-    const range = document.createRange()
-    range.selectNodeContents(node)
-    const box = node.getBoundingClientRect()
-    let min = Infinity
-    for (const r of range.getClientRects()) {
-      const x = Math.ceil(r.left - box.left),
-        y = Math.ceil(r.top - box.top)
-      const w = Math.floor(r.right - box.left) - x,
-        h = Math.floor(r.bottom - box.top) - y
-      if (w <= 0 || h <= 0) continue
-      const pixels = ctx.getImageData(x, y, w, h).data
-      for (let i = 0; i < pixels.length; i += 4) {
-        const bg = light(pixels, i)
-        min = Math.min(min, Math.max(ink, bg) / Math.min(ink, bg))
-      }
-    }
-    return Number.isFinite(min) ? min : 0
-  }, png.toString('base64'))
-}
 
 test('the welcome and both actions stay readable on every player colour', async ({ page, browser }) => {
   const s = await players(browser, page, 6)

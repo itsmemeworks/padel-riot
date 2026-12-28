@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { paint, avatarTint } from '../src/design'
 import { players, fits } from './match-players'
-import { contrast, picture } from './readability'
+import { contrast, contrastOverGrain, picture } from './readability'
 import { makeDemo } from '../shared/demo'
 import { confirmed } from '../shared/model'
 
@@ -119,6 +119,50 @@ test('the court name keeps navy text and a solid Shout button in both themes', a
     await expect(frame).toHaveCount(0)
   } finally {
     await s.cleanup()
+  }
+})
+
+test('the eighth player can read the photo and catchphrase controls on their blue coin', async ({
+  browser,
+  page,
+}) => {
+  const owner = await browser.newPage()
+  const s = await players(browser, owner, 7)
+  try {
+    await s.act(0, { type: 'book', booking: s.booking })
+    await page.goto(s.invitation)
+    await page.getByLabel('Your name').fill('Ivy')
+    await page.getByRole('button', { name: 'Ask to join' }).click()
+    await page.getByText('Make your coin while you wait').click()
+    const gate = page.locator('.gate-coin')
+    const photo = gate.getByRole('button', { name: 'Choose photo' })
+    const notes = gate.locator('.waiting-profile small')
+    const phrase = gate.getByRole('button', { name: 'My shout.' })
+    await expect(photo).toBeVisible()
+    await expect(notes).toHaveCount(2)
+    await expect(phrase).toBeVisible()
+    expect(await gate.evaluate((n) => getComputedStyle(n).getPropertyValue('--landing').trim())).toBe(
+      avatarTint(7),
+    )
+    for (const colorScheme of themes) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await picture(page, 'coin-controls-' + colorScheme)
+      const values = []
+      for (const label of [photo, notes.first(), notes.last(), phrase]) {
+        const ratio = await contrastOverGrain(label)
+        values.push(ratio)
+        expect.soft(ratio, await label.innerText()).toBeGreaterThanOrEqual(4.5)
+      }
+      console.log('Waiting coin controls', colorScheme, ...values)
+      await fits(page)
+    }
+    await phrase.click()
+    await expect(gate.getByLabel('Catchphrase', { exact: true })).toHaveValue('My shout.')
+  } finally {
+    await s.cleanup()
+    await owner.close()
   }
 })
 
