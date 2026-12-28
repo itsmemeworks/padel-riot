@@ -180,6 +180,85 @@ for (const type of ['stats', 'match', 'wrapped']) {
   )
 }
 
+async function copyWithNotice(page: Page, kind: 'table' | 'match') {
+  const toast = page.locator('.one-message .toast')
+  await expect(toast).toHaveText('Demo results updated')
+  const share = page.locator('.result-share')
+  await share.getByRole('button', { name: 'Copy it as text' }).press('Enter')
+  const status = share.getByRole('status')
+  await expect(status).toHaveText('Copied. Paste it anywhere.')
+  // Keyboard focus keeps the earlier message available throughout the check.
+  await toast.focus()
+  const panel = share.locator(kind === 'table' ? '.poster-output' : '.proof-output')
+  await status.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }))
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  )
+  await picture(page, kind + '-notice')
+  await expect(toast).toBeInViewport({ ratio: 1 })
+  await expect(status).toBeInViewport({ ratio: 1 })
+  const result = await panel.locator('button,[role=status]').evaluateAll((elements) => {
+    const notice = document.querySelector('.one-message .toast')!.getBoundingClientRect()
+    return elements.map((el) => {
+      const r = el.getBoundingClientRect()
+      const clearance = Math.max(
+        r.top - notice.bottom,
+        notice.top - r.bottom,
+        r.left - notice.right,
+        notice.left - r.right,
+      )
+      const under = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      return { label: el.textContent, clearance, reachable: el.contains(under) }
+    })
+  })
+  console.log(kind, 'notice and actions', result)
+  for (const item of result) {
+    expect.soft(item.clearance, item.label!).toBeGreaterThanOrEqual(0)
+    expect.soft(item.reachable, item.label!).toBe(true)
+  }
+  // As on a returning device, one award has been seen and more are waiting.
+  await page.evaluate(() => {
+    const key = 'riot:earned:sample:p0'
+    localStorage.setItem(key, localStorage.getItem(key)!.split(',')[0])
+  })
+  await toast.press('Enter')
+  await expect(toast).toHaveCount(0)
+  await expect(status).toHaveText('Copied. Paste it anywhere.')
+  await expect(page.locator('dialog.medal-moment')).toHaveCount(0)
+}
+
+test('a match and the season awards can be shared before a waiting badge returns', async ({ page }) => {
+  await capturePoster(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const btn = (name: string) => page.getByRole('button', { name, exact: true })
+  await page.goto('/#demo/cups/start')
+  await btn('Start a Mini Cup').click()
+  await btn('Start it and tell everyone').click()
+  await btn('Finish season').click()
+  await btn('Season awards').click()
+  await expect(page.locator('.prize-focus')).toBeVisible()
+  const awards = page.url()
+  const match = new URL(awards)
+  match.hash = 'demo/match/' + first.id + '/share'
+  await page.goto(match.href)
+  await expect(page.locator('.proof-stage img')).toBeVisible()
+  await copyWithNotice(page, 'match')
+  await btn('Copy it as text').click()
+  await page.goto(awards)
+  await btn('Send this one').click()
+  await expect(page.locator('.poster-export .league-card img')).toBeVisible()
+  await btn('Copy it as text').click()
+  await expect(page.locator('.poster-output [role=status]')).toHaveText('Copied. Paste it anywhere.')
+  await btn('Close').click()
+  await expect(page.locator('.prize-focus')).toBeVisible()
+  await btn('Close').click()
+  await expect(page.locator('dialog.medal-moment')).toContainText('Badge unlocked')
+  await picture(page, 'badge-after-sharing')
+})
+
 test('a sixteen-player Cup exports the full table, even when names and photos are hidden', async ({
   page,
 }, info) => {
@@ -203,6 +282,7 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
   else await share.click()
   const preview = page.locator('.poster-export .league-card img')
   await expect(preview).toBeInViewport({ ratio: 0.92 })
+  await copyWithNotice(page, 'table')
   await btn('Tall, everyone').click()
   await expect(preview).toHaveAttribute('height', '1920')
   await expect.poll(async () => (await cardData(page))?.words).toContain(examples[15].name)
@@ -241,6 +321,8 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(0)
   }
+  await btn('Close').click()
+  await expect(page.locator('dialog.medal-moment')).toContainText('Badge unlocked')
 })
 
 for (const joint of [false, true])
