@@ -214,6 +214,10 @@
 .pick-run.off {
   background: var(--pr-c-pink);
 }
+/* Each draw surface sets the ink for both the player and their role. */
+.app :is(.pick-run, .pick-faces, .pair-item) .admin-mark {
+  color: inherit;
+}
 .pick-run strong {
   font-size: min(1.5rem, 2em);
   margin-inline-start: auto;
