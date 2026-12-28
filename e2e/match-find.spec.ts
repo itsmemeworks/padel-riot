@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { players, fits } from './match-players'
 import { shift } from '../shared/model'
-import { picture } from './readability'
+import { contrast, picture } from './readability'
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 async function tab(p: Page, text: string) {
   const item = p.locator('.find-mobile-tabs').getByRole('button', { name: text })
@@ -250,6 +250,21 @@ test('The fourth yes crosses the net while smaller piles stay entirely below it'
       else await expect(stacks).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
       await picture(page, 'poll-' + width)
+      if (width >= 1100) {
+        const more = page.locator('.closest .avatar.extras')
+        await expect(more).toHaveText('+1')
+        for (const colorScheme of ['dark', 'light'] as const) {
+          await page.emulateMedia({ colorScheme })
+          await expect(page.locator('html')).toHaveAttribute(
+            'data-theme',
+            colorScheme === 'dark' ? 'night' : 'day',
+          )
+          await picture(page, 'extra-player-' + colorScheme + '-' + width)
+          const ratio = await contrast(more)
+          console.log('Extra player', colorScheme, width, ratio)
+          expect.soft(ratio).toBeGreaterThanOrEqual(4.5)
+        }
+      }
       for (let n = 0; n <= 5; n++) {
         const cell = page.locator('[data-slot="' + shift(start, n) + '-am"]')
         await expect(cell).toHaveAttribute('data-players', String(n))
