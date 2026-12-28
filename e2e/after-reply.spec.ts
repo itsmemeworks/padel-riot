@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { it } from './intercepted'
-import { sheetInset } from './readability'
+import { picture, sheetInset } from './readability'
 import { make } from '../test/host'
 import { localTime, HOUR } from '../shared/model'
 
@@ -331,6 +331,8 @@ it('the first yes on Home lands and holds before the install offer', async ({ pa
     console.log('Home first yes', t)
     expect(t.landed).toBeGreaterThan(t.pressed)
     expect(t.opened - t.landed).toBeGreaterThanOrEqual(1995)
+    await expect(add(page)).toBeInViewport({ ratio: 0.98 })
+    await picture(page, 'offer-after-landing')
   })
 })
 
@@ -342,6 +344,7 @@ it('leaving the match during the first reply does not interrupt the next page', 
     await expect(page.locator('.mail-feed')).toBeVisible()
     await page.waitForTimeout(3400)
     await expect(page.getByRole('dialog')).toHaveCount(0)
+    await picture(page, 'inbox-after-reply')
   })
 })
 
