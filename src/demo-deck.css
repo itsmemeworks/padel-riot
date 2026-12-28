@@ -293,7 +293,4 @@
     flex: 1 0 auto;
     max-width: 100%;
   }
-  .app.club .main-body:has(> .demo-ribbon) .match-hub.reading .thread {
-    min-height: 60dvh;
-  }
 }
