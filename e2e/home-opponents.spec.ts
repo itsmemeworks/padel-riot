@@ -25,12 +25,13 @@ test('Home compares the reviewer with the pair across the net', async ({ page })
 test('Home follows the replies, selected players and revealed teams', async ({ page, browser }) => {
   const s = await players(browser, page, 5)
   try {
-    // Everyone has faced everyone else, including the player who will rest.
+    // Two complete cycles give everyone eight results. All five qualify
+    // for a league place and have met each other across the net.
     await s.act(0, {
       type: 'history',
-      rows: s.roster.map((_, i) => ({
+      rows: Array.from({ length: 2 * s.roster.length }, (_, i) => ({
         booking: { ...s.booking, day: shift(s.booking.day, i - 20) },
-        slots: [...s.roster.slice(i), ...s.roster.slice(0, i)].slice(0, 4),
+        slots: Array.from({ length: 4 }, (_, j) => s.roster[(i + j) % s.roster.length]),
         score: parseScore('6-3 6-4'),
       })),
     })
@@ -54,7 +55,11 @@ test('Home follows the replies, selected players and revealed teams', async ({ p
       await viewer.getByRole('button', { name: 'Just tell me', exact: true }).click()
       await expect(viewer.locator('.match-primary')).toBeVisible()
       await viewer.goto(s.paths)
-      await compare(viewer, label, expected.map((other) => name(group, other)))
+      await compare(
+        viewer,
+        label,
+        expected.map((other) => name(group, other)),
+      )
       await viewer.goto('about:blank')
     }
     await visit(locked.slots[0], false, locked.slots.slice(1))
