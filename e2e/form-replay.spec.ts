@@ -41,7 +41,11 @@ test('the chart and head-to-head results follow exactly the matches already play
   }
   await replay.press('Home')
   await check(1)
-  const first = all.slice().reverse().findIndex((m) => m.slots.includes('p2')) + 1
+  const first =
+    all
+      .slice()
+      .reverse()
+      .findIndex((m) => m.slots.includes('p2')) + 1
   for (let i = 1; i < first; i++) await replay.press('ArrowRight')
   await check(first)
   await expect(chart.locator('circle')).toHaveAttribute('cx', '196')

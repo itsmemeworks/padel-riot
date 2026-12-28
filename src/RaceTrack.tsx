@@ -156,9 +156,7 @@ function formSeries(gs: Game[], id: string) {
           width={Math.min(10, 290 / gs.length)}
           height={r === 'D' ? 5 : 11}
           rx={1}
-          fill={
-            r === 'W' ? 'var(--pr-c-lime)' : r === 'L' ? 'var(--pr-c-orange)' : 'var(--pr-c-quiet)'
-          }
+          fill={r === 'W' ? 'var(--pr-c-lime)' : r === 'L' ? 'var(--pr-c-orange)' : 'var(--pr-c-quiet)'}
         />
       ))}
     </>
@@ -282,7 +280,10 @@ export function Dossier({
   const mine = me === line.id,
     person = name(g, line.id)
   // The line already covers just this player's games through the replay cursor.
-  const meet = mine ? undefined : record(line.played, me, line.id, 'against')
+  const meet =
+    mine || !members.some((p) => p.id === line.id)
+      ? undefined
+      : record(line.played, me, line.id, 'against')
   const link = mine ? tr('Everything about you') : tr('Everything about {0}', person)
   const rank = history?.rank ? history : null
   return (
