@@ -479,11 +479,7 @@ export function LeagueRace() {
     // Each replay sentence already supplies the stop after its date.
     const matchDay = () => pretty(prefix[0].day).replace(/\.$/, '')
     if (early)
-      return tr(
-        'A place means nothing until you’ve played five. Match {0}, {1}.',
-        i + 1,
-        matchDay(),
-      )
+      return tr('A place means nothing until you’ve played five. Match {0}, {1}.', i + 1, matchDay())
     if (tied || !rival || narrow)
       return tr('Ranked by win rate, then wins, then set difference, then game difference.')
     const margin = pc(gap)
