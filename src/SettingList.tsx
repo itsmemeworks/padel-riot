@@ -1,5 +1,5 @@
 import { ArrowUpRight, ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react'
-import { useContext, useId, useSyncExternalStore, type ReactNode } from 'react'
+import { useContext, useId, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { Session, useClub } from './context'
 import { tr } from './language'
 import './setting-list.css'
@@ -184,8 +184,34 @@ export function SettingTitle({ label, children }: { label: string; children?: Re
     </div>
   )
 }
-export function SettingsFoot({ children }: { children: ReactNode }) {
-  return <div className="setting-foot">{children}</div>
+export function SettingsFoot({ children, conflict }: { children: ReactNode; conflict?: boolean }) {
+  const label = useId()
+  const panel = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const choices = panel.current
+    if (!conflict || !choices) return
+    // Reveal the warning and both decisions together once. An edit while
+    // the same warning is open must leave focus in the player's field.
+    choices.focus({ preventScroll: true })
+    if (document.activeElement === choices)
+      choices.scrollIntoView({ block: 'center', behavior: 'instant' })
+  }, [conflict])
+  return (
+    <div
+      className="setting-foot"
+      ref={panel}
+      role={conflict ? 'group' : undefined}
+      aria-labelledby={conflict ? label : undefined}
+      tabIndex={conflict ? -1 : undefined}
+    >
+      {conflict && (
+        <p id={label} className="setting-alert" role="status">
+          {tr('Another device saved changes. Your edits are still here. Which version do you want?')}
+        </p>
+      )}
+      {children}
+    </div>
+  )
 }
 
 export function SaveChanges({

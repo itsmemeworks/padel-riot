@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { picture } from './readability'
+import { contrast, picture } from './readability'
 
 test('the production stylesheet blurs text behind the phone tabs', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -23,6 +23,16 @@ test('the production stylesheet blurs text behind the phone tabs', async ({ page
     .toBeTruthy()
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
+    const theme = colorScheme === 'light' ? /\bday\b/ : /^(?!.*\bday\b)/
+    await expect(page.locator('.app.club')).toHaveClass(theme)
+    await bar.evaluate(async (node) => {
+      const transitions = node.getAnimations({ subtree: true }).filter((a) => 'transitionProperty' in a)
+      await Promise.allSettled(transitions.map((a) => a.finished))
+    })
+    await expect(bar.locator('[aria-current=page]')).toContainText('Stats')
+    for (const button of await bar.locator('button').all()) {
+      expect.soft(await contrast(button), colorScheme).toBeGreaterThanOrEqual(4.5)
+    }
     await page
       .locator('.q-suggestions')
       .evaluate((node) => window.scrollBy(0, node.getBoundingClientRect().top - innerHeight + 78))
@@ -99,3 +109,61 @@ for (const lang of ['fi', 'de'])
       await expect.poll(ok, { timeout: 1500 }).toBe(true)
     },
   )
+
+test('the production stylesheet hides fine detail behind the tab labels in both themes', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#demo/stats')
+  const bar = page.locator('.tab-bar')
+  await expect(bar).toBeVisible()
+  // A software renderer can report a supported filter but skip it when
+  // painting. Put high-contrast strokes in the scrolling layer and compare
+  // the same pixels beside the bar, behind its icons and behind its labels.
+  await page.addStyleTag({
+    content: `
+      .club .main-body::before {
+        content: '';
+        position: fixed;
+        inset: auto 0 0;
+        height: 220px;
+        z-index: 12;
+        pointer-events: none;
+        background: repeating-linear-gradient(90deg, #000 0 4px, #fff 4px 8px);
+      }
+      .club .tab-bar button > * { visibility: hidden !important }
+    `,
+  })
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    const theme = colorScheme === 'light' ? /\bday\b/ : /^(?!.*\bday\b)/
+    await expect(page.locator('.app.club')).toHaveClass(theme)
+    const png = await page.screenshot({ scale: 'css', animations: 'disabled' })
+    const levels = await bar.evaluate(async (node, data) => {
+      const img = new Image()
+      img.src = 'data:image/png;base64,' + data
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = img.width
+      canvas.height = img.height
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(img, 0, 0)
+      const box = node.getBoundingClientRect()
+      function stroke(y: number) {
+        const rgba = ctx.getImageData(116, Math.round(y), 96, 1).data
+        let sum = 0
+        for (let i = 1; i < rgba.length - 16; i += 4) sum += Math.abs(rgba[i] - rgba[i + 16])
+        return sum / 92
+      }
+      return {
+        outside: stroke(box.top - 24),
+        icons: stroke(box.top + 21),
+        labels: stroke(box.bottom - 17),
+      }
+    }, png.toString('base64'))
+    console.log(colorScheme, levels)
+    expect.soft(levels.outside).toBeGreaterThan(230)
+    expect.soft(levels.icons).toBeLessThan(8)
+    expect.soft(levels.labels).toBeLessThan(8)
+  }
+})

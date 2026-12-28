@@ -33,10 +33,10 @@ export function YourCard({ page }: { page?: string }) {
   const phrases = personalPhrases(p)
   // A name is its own draft. A profile refresh can update the photo or
   // the rest of the card while this person decides which name to keep.
-  const current = { name: p.name, courtName: p.courtName, alias: p.alias }
+  const current = { name: p.name, courtName: p.courtName, alias: p.alias ?? '' }
   const [base, rebase] = useState(current)
   const dirty = names.name !== base.name || names.court !== (base.courtName ?? firstCourt(base.name))
-  const changed = base.name !== p.name || base.courtName !== p.courtName || base.alias !== p.alias
+  const changed = base.name !== p.name || base.courtName !== p.courtName || base.alias !== current.alias
   const settled = names.name.trim() === p.name && names.clean === (p.courtName ?? firstCourt(p.name))
   const warning = changed && dirty && !settled
   function keep() {
@@ -66,6 +66,9 @@ export function YourCard({ page }: { page?: string }) {
           ...(board.profileCheck ? { before: warning || returnToCard ? current : base } : {}),
         } satisfies Your,
       })
+      // The first phrase also appears on the card. Acknowledge just that
+      // field. A concurrent name edit still needs the player's decision.
+      if (change.phrases) rebase((before) => ({ ...before, alias: change.alias ?? '' }))
       toast(tr('Profile saved'))
       if (returnToCard) back()
     } catch (err) {
@@ -173,14 +176,7 @@ export function YourCard({ page }: { page?: string }) {
               {tr('The first one goes on your card. Your mates can use the rest as reactions.')}
             </small>
           </div>
-          <SettingsFoot>
-            {warning && (
-              <p role="status" className="setting-alert">
-                {tr(
-                  'Another device saved changes. Your edits are still here. Which version do you want?',
-                )}
-              </p>
-            )}
+          <SettingsFoot conflict={warning}>
             <SaveChanges
               label={warning ? tr('Save mine') : tr('Save your card')}
               saving={posting && !photo}

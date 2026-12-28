@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 import { it } from './intercepted'
 import { picture } from './readability'
 import { make } from '../test/host'
-import { HOUR, localTime } from '../shared/model'
+import { HOUR, localTime, shortName } from '../shared/model'
 import { parseScore } from '../shared/csv'
 
 for (const joint of [false, true]) {
@@ -110,9 +110,15 @@ for (const joint of [false, true]) {
             .locator('button.mail-info')
             .filter({ hasText: joint ? 'Joint champions' : 'Cup champion' })
           await expect(page.locator('.mail-feed')).toBeVisible()
-          if (index === 0) await picture(page, 'inbox')
           await expect(notice).toHaveCount(1)
           await expect(notice).toContainText('Midwinter')
+          const winners = joint ? board!.group.players.map(shortName) : ['Liv']
+          for (const winner of winners) await expect(notice).toContainText(winner)
+          if (index === 0) {
+            await notice.evaluate((n) => n.scrollIntoView({ block: 'center', behavior: 'instant' }))
+            await expect(notice).toBeInViewport({ ratio: 1 })
+            await picture(page, 'inbox')
+          }
           await notice.click()
           await checkCeremony()
           await page.goto('about:blank')
