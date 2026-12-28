@@ -26,6 +26,7 @@ import {
   active,
   available,
   confirmed,
+  hasTwoScores,
   counts,
   courtLabel,
   pretty,
@@ -278,7 +279,9 @@ function TicketCard({
     const full = !m.slots.length && yes.length > cap
     hue = m.score ? 'lime' : full ? 'pink' : cup ? 'violet' : 'lilac'
     heading = m.score
-      ? scoreLine(m.score).replaceAll('  ', ', ') + '?'
+      ? hasTwoScores(m, now)
+        ? tr('Two scores. One match.')
+        : scoreLine(m.score).replaceAll('  ', ', ') + '?'
       : full
         ? cap === 4 && yes.length === 5
           ? tr('Five for four places')
@@ -306,7 +309,7 @@ function TicketCard({
         </button>
       ) : m.score ? (
         <button className="ticket-action" onClick={() => go(fixturePath(t))}>
-          {tr('Check it')}
+          {m.slots.includes(me) ? tr('Check it') : tr('Open the match')}
         </button>
       ) : m.answers[me] !== undefined || m.paired || m.starts <= now ? (
         <button className="ticket-mark" onClick={() => go(fixturePath(t))}>
@@ -367,19 +370,21 @@ function TicketCard({
   )
 }
 
-function ScoreSides({ m }: { m: Game }) {
-  const { g } = useClub()
-  const score = m.score!
-  const win = counts(score).winner
+function ScoreSides({ m, summary = false }: { m: Game; summary?: boolean }) {
+  const { g, now } = useClub()
+  const disputed = hasTwoScores(m, now)
+  const score = disputed ? undefined : m.score
+  const win = score && counts(score).winner
   return (
     <div className="set-lines">
+      {summary && disputed && <strong>{tr('Two scores. One match.')}</strong>}
       {[0, 1].map((n) => {
         const pair = m.slots.slice(n * 2, n * 2 + 2)
         return (
           <div className="set-side" data-won={n === win || undefined} key={n}>
             <Stack g={g} list={pair} size={20} />
             <span className="grow">{pair.map((id) => name(g, id)).join(' & ')}</span>
-            {score.sets.map((s, i) => (
+            {score?.sets.map((s, i) => (
               <b key={i}>{s[n]}</b>
             ))}
           </div>
@@ -711,7 +716,7 @@ function Monthly({
                   {stamp(m.day, month ? { weekday: 'short' } : { month: 'short', year: '2-digit' })}
                 </small>
               </span>
-              <ScoreSides m={m} />
+              <ScoreSides m={m} summary />
               <span className="set-outcome" data-end={out}>
                 {out}
               </span>

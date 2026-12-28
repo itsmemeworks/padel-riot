@@ -5,6 +5,7 @@ import {
   active,
   available,
   confirmed,
+  hasTwoScores,
   counts,
   due,
   finalResult,
@@ -56,6 +57,7 @@ export function useNight(m: Game) {
     : undefined
   const held = score && !!board.passes && !!draft(draftKey(g.id, me, m))
   const closed = confirmed(m, now)
+  const disputed = hasTwoScores(m, now)
   const opposition =
     m.paired && filled && playing ? m.slots.slice(mine < 2 ? 2 : 0, mine < 2 ? 4 : 2) : []
   const final = m.score && closed ? finalResult(m.slots, m.score) : undefined
@@ -111,14 +113,16 @@ export function useNight(m: Game) {
     (sealed ? (m.paired ? tr('The teams are out.') : tr('The draw’s done.')) : undefined) ??
     partner ??
     (m.score
-      ? check && !m.review?.change
+      ? check && !disputed
         ? tr('{0}. Is that right?', scoreLine(m.score).replaceAll('  ', ', '))
         : won
           ? tr('You won.')
           : final
             ? scoreLine(final.score)
-            : m.review?.change
-              ? tr('Pick the right score')
+            : disputed
+              ? check
+                ? tr('Pick the right score')
+                : tr('Two scores. One match.')
               : tr('Review the score')
       : checkLineup
         ? tr('Who played?')
@@ -174,6 +178,7 @@ export function useNight(m: Game) {
     unanswered,
     declined,
     closed,
+    disputed,
     final,
     score,
     held,
@@ -200,7 +205,7 @@ export function CourtScene({
   scoreView?: 'corner' | 'side' | 'tall'
 }) {
   const { go } = useClub()
-  const { people, extra, moment, checkLineup, final } = useNight(m)
+  const { people, extra, moment, checkLineup, final, disputed } = useNight(m)
   const atNet = tall && !m.paired && people.length >= 4
   const layout = m.score ? 'baseline' : extra || atNet ? 'net' : 'partners'
   const team = layout !== 'net' ? people.slice(0, 4) : people.slice(0, 10)
@@ -214,7 +219,7 @@ export function CourtScene({
       night={scoreView ? true : undefined}
       turf={m.score && !tall ? 'pink' : undefined}
       open={() => go('match/' + m.id)}
-      paint={m.score ? counts(final?.score ?? m.score).sets : undefined}
+      paint={m.score && !disputed ? counts(final?.score ?? m.score).sets : undefined}
       scale={corner ? 1.9 : 1.85}
     />
   )

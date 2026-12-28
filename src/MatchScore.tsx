@@ -1,9 +1,10 @@
 import { SetBoard } from './ScorePad'
 import { begin } from './set-pad'
 import { tr, phrase } from './language'
-import { Clock3, PenLine, ShieldCheck, Share2 } from 'lucide-react'
+import { Clock3, PenLine, ShieldCheck, Share2, Columns2 } from 'lucide-react'
 import { confirmed, due, startLabel, finalResult, localTime, pretty, type Game } from './display.js'
 import { useClub } from './context'
+import { needsAgreement } from './home-game'
 import { PlayerLink } from './PlayerLink'
 import { Stack, Ball } from './ui.js'
 export function PassReady({ m }: { m: Game; editor?: boolean }) {
@@ -49,7 +50,7 @@ export function PassReady({ m }: { m: Game; editor?: boolean }) {
 }
 // This tile is a summary. All changes use the versioned score route.
 export function Review({ m, details = false }: { m: Game; details?: boolean }) {
-  const { g, now, go, demo } = useClub()
+  const { g, now, go, demo, me } = useClub()
   const r = m.review,
     final = confirmed(m, now)
   const open = () => go('match/' + m.id + '/score')
@@ -76,15 +77,18 @@ export function Review({ m, details = false }: { m: Game; details?: boolean }) {
     )
   }
   const view = final ? finalResult(m.slots, m.score) : { slots: m.slots, score: m.score }
+  const disputed = !final && r?.change
   const label = final
     ? tr('Final score')
-    : r?.change
-      ? tr('Pick the right score')
+    : disputed
+      ? needsAgreement(m, me, now)
+        ? tr('Pick the right score')
+        : tr('Compare')
       : tr('Review the score')
   const deadline = localTime(due(m), m.timeZone)
   return (
     <section className="night-panel stack score-tile" aria-label={label}>
-      {details && r && (
+      {details && r && !disputed && (
         <small>
           {tr('Posted by')} <PlayerLink inSentence id={r.by} />
         </small>
@@ -102,7 +106,11 @@ export function Review({ m, details = false }: { m: Game; details?: boolean }) {
                 : tr('Confirmed after 12 hours')}
         </small>
       )}
-      <SetBoard slots={view.slots} pad={begin(view.score, true)} />
+      {disputed ? (
+        <strong>{tr('Two scores. One match.')}</strong>
+      ) : (
+        <SetBoard slots={view.slots} pad={begin(view.score, true)} />
+      )}
       {final && view.score.tiebreak && (
         <small>{tr('The last one’s a super tie-break, in points. It doesn’t count as games.')}</small>
       )}
@@ -128,7 +136,7 @@ export function Review({ m, details = false }: { m: Game; details?: boolean }) {
             </p>
           )}
           <button type="button" className="btn soft" onClick={open}>
-            <PenLine />
+            {disputed ? <Columns2 /> : <PenLine />}
             {label}
           </button>
           {final && (

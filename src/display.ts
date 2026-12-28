@@ -5,6 +5,10 @@ import type { Game, Group, ID, Notice } from '../shared/model.js'
 // Keep storage, imports and draw signatures independent of the viewer's
 // language. Dates here are the same calendar day for the entire squad.
 export * from '../shared/model.js'
+// A second proposal suspends the clock. Neither side has won until the review closes.
+export function hasTwoScores(m: Game, now: number) {
+  return !!(m.score && m.review?.change && !model.confirmed(m, now))
+}
 // Keep each set beside the same two players when the second pair won.
 // Review choices and corrections continue to use the original court order.
 export function finalResult(slots: ID[], score: model.Score) {
