@@ -66,6 +66,19 @@ test('Player legends and result arrows align with their own label and the period
     await expect(tickets).toHaveCount(2)
     expect.soft(await tickets.evaluateAll(([a, b]) => a.clientWidth === b.clientWidth)).toBe(true)
     await picture(page, width + '-next')
+    const venues = tickets.locator('small')
+    await expect(venues).toHaveText([/Court\s+2/, /Court\s+2/])
+    const lines = await venues.evaluateAll((labels) =>
+      labels.map((label) => {
+        const text = label.lastChild!
+        const range = document.createRange()
+        range.setStart(text, text.textContent!.lastIndexOf('Court'))
+        range.setEnd(text, text.textContent!.length)
+        return new Set(Array.from(range.getClientRects(), (box) => box.top)).size
+      }),
+    )
+    console.log('Court label lines', width, lines)
+    expect.soft(lines).toEqual([1, 1])
     await fits(page)
     await plans.getByRole('button', { name: 'Show less' }).click()
     await expect(tickets).toHaveCount(1)

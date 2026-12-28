@@ -247,6 +247,7 @@
 }
 .app .pass-ticket small {
   color: inherit;
+  text-wrap: balance;
 }
 .app .player-plans .night-number {
   font-size: 1.85rem;
