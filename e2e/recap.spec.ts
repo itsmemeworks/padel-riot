@@ -146,6 +146,7 @@ test('the finished Wrapped picture holds under a circular colour change', async 
       colours = new Set<string>()
     let before = 0,
       after = 0,
+      lastUncovered = 0,
       duration = 0
     function filled(root: Element) {
       const canvas = root.querySelector('canvas')!
@@ -183,6 +184,15 @@ test('the finished Wrapped picture holds under a circular colour change', async 
           .getAnimations()
           .find((a) => 'animationName' in a && a.animationName === 'wrap-splash')
         duration = Number(animation?.effect?.getTiming().duration)
+        // A long animation can still finish covering the screen in its first few frames.
+        // Check the actual clipped area before the previous chapter is removed.
+        const sceneBox = scene().getBoundingClientRect()
+        const exposed = [sceneBox.left + 3, sceneBox.right - 3].some((x) =>
+          [sceneBox.top + 3, sceneBox.bottom - 3].some(
+            (y) => !scene().contains(document.elementFromPoint(x, y)),
+          ),
+        )
+        if (exposed) lastUncovered = Number(animation?.currentTime)
       }
       await tick()
     }
@@ -192,6 +202,7 @@ test('the finished Wrapped picture holds under a circular colour change', async 
       changed: frame().dataset.frame,
       transitionColours: [...colours],
       masks: masks.size,
+      lastUncovered,
       before,
       after,
       duration,
@@ -205,6 +216,7 @@ test('the finished Wrapped picture holds under a circular colour change', async 
   expect.soft(playback.transitionColours).toHaveLength(1)
   expect.soft(playback.masks).toBeGreaterThan(2)
   expect.soft(playback.duration).toBe(650)
+  expect.soft(playback.lastUncovered).toBeGreaterThan(520)
   expect.soft(playback.before).toBe(areas[0])
   expect.soft(playback.after).toBe(playback.before)
   await expect(dlg.locator('.wrap-previous canvas')).toHaveCount(0)
