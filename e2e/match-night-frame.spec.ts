@@ -129,7 +129,9 @@ test('the production stylesheet hides fine detail behind the tab labels in both 
         height: 220px;
         z-index: 12;
         pointer-events: none;
-        background: repeating-linear-gradient(90deg, #000 0 4px, #fff 4px 8px);
+        background:
+          linear-gradient(90deg, #000 25%, transparent 25% 75%, #fff 75%),
+          repeating-linear-gradient(90deg, #000 0 4px, #fff 4px 8px);
       }
       .club .tab-bar button > * { visibility: hidden !important }
     `,
@@ -157,12 +159,18 @@ test('the production stylesheet hides fine detail behind the tab labels in both 
       }
       return {
         outside: stroke(box.top - 24),
+        // Keep the edge translucent even when the centre blocks fine strokes.
+        edge:
+          ctx.getImageData(img.width - 52, Math.round(box.top + 4), 1, 1).data[1] -
+          ctx.getImageData(52, Math.round(box.top + 4), 1, 1).data[1],
         icons: stroke(box.top + 21),
         labels: stroke(box.bottom - 17),
       }
     }, png.toString('base64'))
     console.log(colorScheme, levels)
     expect.soft(levels.outside).toBeGreaterThan(230)
+    expect.soft(levels.edge).toBeGreaterThan(16)
+    expect.soft(levels.edge).toBeLessThan(64)
     expect.soft(levels.icons).toBeLessThan(8)
     expect.soft(levels.labels).toBeLessThan(8)
   }
