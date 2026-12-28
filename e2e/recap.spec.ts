@@ -4,6 +4,7 @@ import { localTime, name } from '../shared/model'
 import { yearCalls } from '../test/season-calls'
 import { highlights } from '../shared/highlights'
 import { fits, players } from './match-players'
+import { picture } from './readability'
 
 const story = (page: Page) => page.locator('dialog.wrap-show')
 const key = (page: Page, name: string) => story(page).getByRole('button', { name, exact: true })
@@ -217,6 +218,21 @@ test('the finished Wrapped picture holds under a circular colour change', async 
 test('Wrapped skips a scoreless squad and shows shared predictions without borrowing a call count', async ({
   page,
 }) => {
+  // Compare the alias numbers painted on the exported picture with its spoken description.
+  await page.addInitScript(() => {
+    const pen = CanvasRenderingContext2D.prototype
+    const paint = pen.fillText
+    const labels = new WeakMap<HTMLCanvasElement, string[]>()
+    pen.fillText = function (text, x, y, width) {
+      if (this.canvas.width === 1080 && x === 0 && this.textAlign === 'center' && /^\d+$/.test(text)) {
+        const row = labels.get(this.canvas) ?? []
+        row.push(text)
+        labels.set(this.canvas, row)
+        document.documentElement.dataset.credit = row.join(',')
+      }
+      return paint.call(this, text, x, y, width)
+    }
+  })
   for (const tied of [false, true]) {
     const now = Date.now()
     const board = yearCalls(now, tied)
@@ -244,6 +260,7 @@ test('Wrapped skips a scoreless squad and shows shared predictions without borro
         await expect(frame.locator('p')).toHaveText('3 shared the lead.')
         await expect(frame.locator('h2')).not.toContainText('knew')
         await expect(frame.locator('canvas.wrap-graphic')).toBeVisible()
+        await picture(page, 'prediction-story')
         await key(page, 'Share').click()
         const sheet = page.locator('.wrap-proof')
         const poster = sheet.locator('.q-print img')
@@ -251,11 +268,21 @@ test('Wrapped skips a scoreless squad and shows shared predictions without borro
         await expect(poster).not.toHaveAttribute('alt', /right from|knew/)
         const winners = ['p1', 'p2', 'p4'].map((id) => new RegExp(name(g, id)))
         for (const who of winners) await expect(poster).toHaveAttribute('alt', who)
+        await poster.evaluate((img: HTMLImageElement) => img.decode())
+        await picture(page, 'prediction-story-named')
         await sheet.locator('.wrap-options button').first().click()
         for (const who of winners) await expect(poster).toHaveAttribute('alt', who)
+        await poster.evaluate((img: HTMLImageElement) => img.decode())
+        await picture(page, 'prediction-story-named')
         await sheet.getByRole('switch', { name: /Names/ }).click()
         await expect(poster).toHaveAttribute('alt', /Player [1-6]/)
         for (const who of winners) await expect(poster).not.toHaveAttribute('alt', who)
+        const spoken = await poster.getAttribute('alt')
+        const ids = Array.from(spoken!.matchAll(/Player (\d+)/g), (m) => m[1])
+        expect(new Set(ids).size).toBe(3)
+        await expect(page.locator('html')).toHaveAttribute('data-credit', ids.join(','))
+        await poster.evaluate((img: HTMLImageElement) => img.decode())
+        await picture(page, 'prediction-story-numbers')
         await page.keyboard.press('Escape')
         await expect(sheet).toHaveCount(0)
       }
