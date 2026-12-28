@@ -121,7 +121,7 @@ for (const lang of ['de', 'fi'])
         await page.setViewportSize({ width: 320, height: 680 })
         await page.emulateMedia({ reducedMotion: 'reduce' })
         await page.addInitScript((code) => {
-          if (location.protocol === 'http:') localStorage.setItem('riot:lang', code)
+          if (location.protocol === 'http:') localStorage.setItem('riot:language', code)
         }, lang)
         await page.route('**/api/riot**', async (r) => {
           const req = r.request(),
@@ -140,6 +140,9 @@ for (const lang of ['de', 'fi'])
         const film = page.locator('dialog.stage-draw')
         await expect(film.locator('.draw-decide')).toBeVisible()
         await expect(film.locator('.draw-count,.draw-loader')).toHaveCount(0)
+        await page.evaluate(() => document.fonts.ready.then(() => undefined))
+        await picture(page, 'draw-choice-' + lang)
+        expect(await page.locator('html').getAttribute('lang')).toMatch(new RegExp('^' + lang))
         const fit = await film.evaluate((el) => {
           const box = (s: string) => el.querySelector(s)!.getBoundingClientRect()
           return [

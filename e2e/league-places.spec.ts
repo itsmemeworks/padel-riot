@@ -193,7 +193,16 @@ test('every holder shares the same league claim on the squad card', async ({ pag
       const person = ['Maya', 'Finn', 'Jay', 'Zoe'][index]
       await expect(card.locator('h2')).toHaveText(person)
       await expect(card.locator('.club-victories strong')).toHaveText(String(wins))
-      expect.soft(await card.innerText()).toContain(caption)
+      const claim = card.getByText(caption, { exact: true })
+      await expect(claim).toBeInViewport({ ratio: 1 })
+      await expect
+        .poll(() =>
+          claim.evaluate((el) => {
+            const r = el.getBoundingClientRect()
+            return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+          }),
+        )
+        .toBe(true)
       await picture(page, 'squad-' + person + '-' + wins)
     }
     await s.act(0, { type: 'history', rows: Array.from({ length: 6 }, (_, i) => match(i)) })
@@ -201,8 +210,19 @@ test('every holder shares the same league claim on the squad card', async ({ pag
     await s.act(0, { type: 'history', rows: [match(6)] })
     await page.reload()
     for (let i = 0; i < 2; i++) await visit(i, 4, '2 share the lead.')
+    // Keep the browser session but stop the old page polling during import.
+    // A live poll could mark the badge seen just before a reload.
+    await page.goto('about:blank')
     await s.act(0, { type: 'history', rows: [match(7, [maya, jay, finn, zoe])] })
-    await page.reload()
+    await s.via(0, 'squad/' + maya)
+    await expect(page.locator('.club-person:visible h2')).toHaveText('Maya')
+    const badge = page.locator('dialog.medal-moment')
+    if (page.viewportSize()!.width >= 768) {
+      await expect(badge).toBeVisible()
+      await picture(page, 'holder-badge')
+      await badge.getByRole('button', { name: 'Close', exact: true }).click()
+      await expect(badge).toHaveCount(0)
+    }
     await visit(0, 5, 'Top of the table. Will bring it up.')
   } finally {
     await s.cleanup()

@@ -1,6 +1,6 @@
 .app .first-switch {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   color: var(--pr-ink);
   background: var(--panel);
   padding: var(--pr-space-1);

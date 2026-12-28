@@ -241,6 +241,10 @@
   background: var(--pr-c-lime);
   color: var(--pr-c-night);
 }
+.result-share .proof-menu .toggle,
+.result-share .proof-adjust {
+  margin-block-start: var(--notice-room, 0px);
+}
 .proof-menu .toggle {
   color: inherit;
   padding: 6px 0;

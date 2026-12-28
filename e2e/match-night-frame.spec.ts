@@ -100,7 +100,7 @@ for (const lang of ['fi', 'de'])
     '200% text leaves five named targets and an unbroken active label in ' + lang,
     async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 700 })
-      await page.addInitScript((l) => localStorage.setItem('riot:lang', l), lang)
+      await page.addInitScript((l) => localStorage.setItem('riot:language', l), lang)
       await page.goto('/#demo/stats')
       const tab = page.locator('.tab-bar [aria-current=page]')
       await expect(tab).toBeVisible()
@@ -108,6 +108,8 @@ for (const lang of ['fi', 'de'])
         document.documentElement.style.setProperty('font-size', '200%', 'important')
         await document.fonts.ready
       })
+      await picture(page, 'tabs-stats-' + lang)
+      expect(await page.locator('html').getAttribute('lang')).toMatch(new RegExp('^' + lang))
       const ok = async () =>
         page.locator('.tab-bar button').evaluateAll(
           (btns) =>
@@ -132,6 +134,38 @@ for (const lang of ['fi', 'de'])
       await page.locator('.tab-bar [data-key="2"]').click()
       await expect(tab).toHaveAttribute('data-key', '2')
       await expect.poll(ok, { timeout: 1500 }).toBe(true)
+      await expect(page.locator('main h1:visible').first()).toBeVisible()
+      await picture(page, 'tabs-matches-' + lang)
+      const choices = page.locator('.first-switch:visible button')
+      const labels = lang === 'de' ? ['Demnächst', 'Ergebnisse'] : ['Tulossa', 'Tulokset']
+      const check = async () => {
+        await expect(choices).toHaveText(labels)
+        const broken = await choices.evaluateAll((buttons) =>
+          buttons.flatMap((button) => {
+            const range = document.createRange()
+            range.selectNodeContents(button)
+            const lines = range.getClientRects()
+            const r = button.getBoundingClientRect()
+            const t = range.getBoundingClientRect()
+            const offset = Math.abs(t.left + t.width / 2 - r.left - r.width / 2)
+            return lines.length === 1 && offset <= 1.5 && t.width <= r.width && r.height >= 44
+              ? []
+              : [button.textContent]
+          }),
+        )
+        expect.soft(broken, 'Unbroken and centred match choices').toEqual([])
+      }
+      await check()
+      await choices.last().click()
+      await expect(choices.last()).toHaveAttribute('aria-pressed', 'true')
+      await check()
+      await picture(page, 'tabs-results-' + lang)
+      await page.evaluate(() => document.documentElement.style.removeProperty('font-size'))
+      await check()
+      const tops = await choices.evaluateAll((buttons) =>
+        buttons.map((b) => b.getBoundingClientRect().top),
+      )
+      expect(tops[0]).toBe(tops[1])
     },
   )
 

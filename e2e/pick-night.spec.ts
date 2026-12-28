@@ -259,7 +259,7 @@ it.describe('Compact record buttons', () => {
       await locked()
       await page.setViewportSize({ width: 320, height: 680 })
       await page.addInitScript(() => {
-        localStorage.setItem('riot:lang', 'de')
+        localStorage.setItem('riot:language', 'de')
         localStorage.setItem('riot:quiet', '1')
         document.addEventListener('DOMContentLoaded', () =>
           document.documentElement.style.setProperty('font-size', '200%', 'important'),
@@ -269,6 +269,7 @@ it.describe('Compact record buttons', () => {
       await page.goto(history)
       const open = page.getByRole('button', { name: 'Sag’s mir gleich', exact: true })
       await expect(open).toBeVisible()
+      await expect(page.locator('html')).toHaveAttribute('lang', /^de/)
       await expect(page.locator('.pick-line-actions')).toHaveCount(0)
       await open.click()
       await expect(page.locator('.pick-line-actions')).toBeVisible({ timeout: 1500 })
