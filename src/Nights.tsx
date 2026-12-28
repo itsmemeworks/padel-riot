@@ -682,7 +682,11 @@ function Monthly({
         <div className="month-label">
           <h2>{month}</h2>
           <small>
-            {mine === rows.length ? tr('{0}, all yours', text) : tr('{0}, {1} yours', text, mine)}
+            {mine !== rows.length
+              ? tr('{0}, {1} yours', text, mine)
+              : mine === 1
+                ? tr('You’ve played {0} match.', mine)
+                : tr('{0}, all yours', text)}
           </small>
         </div>
       )}
