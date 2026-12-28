@@ -210,12 +210,12 @@ test('every holder shares the same league claim on the squad card', async ({ pag
     await s.act(0, { type: 'history', rows: [match(6)] })
     await page.reload()
     for (let i = 0; i < 2; i++) await visit(i, 4, '2 share the lead.')
-    // Stay on Maya when the fifth win earns her a badge. Navigating in the
-    // middle can dismiss the celebration before we see what covers the card.
+    // Keep the browser session but stop the old page polling during import.
+    // A live poll could mark the badge seen just before a reload.
+    await page.goto('about:blank')
+    await s.act(0, { type: 'history', rows: [match(7, [maya, jay, finn, zoe])] })
     await s.via(0, 'squad/' + maya)
     await expect(page.locator('.club-person:visible h2')).toHaveText('Maya')
-    await s.act(0, { type: 'history', rows: [match(7, [maya, jay, finn, zoe])] })
-    await page.reload()
     const badge = page.locator('dialog.medal-moment')
     if (page.viewportSize()!.width >= 768) {
       await expect(badge).toBeVisible()
