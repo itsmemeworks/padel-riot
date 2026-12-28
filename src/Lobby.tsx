@@ -522,8 +522,11 @@ function Live({ id, path }: { id: string; path: string }) {
     }
   }, [id, revoked])
   const receive = useCallback(
-    (r: Reply, generation: number, before?: Board) => {
+    (r: Reply, generation: number, before: Board | undefined) => {
       if (blocked.current) return
+      // Keep a response tied to the stage of admission it started from.
+      if (r.waiting && (generation !== networkGeneration.current || before !== ref.current)) return
+      if (r.board && before && !ref.current) return
       // A long poll may complete after going offline. Keep any newer fixture
       // data, but only a request made after the loss can restore controls.
       if (
@@ -559,8 +562,17 @@ function Live({ id, path }: { id: string; path: string }) {
         // Only this handover can defer. Losing access must remain immediate.
         if (queued.current) startTransition(enter)
         else enter()
-      } else if (!ref.current && r.waiting) {
-        forgetSchedule(id)
+      } else if (r.waiting) {
+        if (!requestInfo.current) {
+          endEdits(id, ref.current?.me)
+          forgetSchedule(id)
+        }
+        if (ref.current) {
+          ref.current = undefined
+          setBoard(undefined)
+          setRecovery(undefined)
+          loaded(undefined)
+        }
         queued.current = true
         requestInfo.current = { until: r.waiting.until, organiser: r.waiting.organiser }
         setWait(r.waiting)
@@ -603,9 +615,10 @@ function Live({ id, path }: { id: string; path: string }) {
           r.unchanged &&
           ref.current?.group.games.some((m) => m.picked && m.starts <= Date.now() + delta.current)
         ) {
+          const shown = ref.current
           const reveal = await readClub(
             id,
-            ref.current,
+            shown,
             focus,
             false,
             signal,
@@ -614,7 +627,7 @@ function Live({ id, path }: { id: string; path: string }) {
             undefined,
             profile,
           )
-          if (live && !signal.aborted) receive(reveal, generation)
+          if (live && !signal.aborted) receive(reveal, generation, shown)
         } else receive(r, generation, before)
         fail = 0
         if (!signal.aborted && live) next = setTimeout(() => poll(true), r.waiting ? 1850 : 130)
@@ -706,10 +719,11 @@ function Live({ id, path }: { id: string; path: string }) {
       // a booking, a message or a draw.
       try {
         const generation = networkGeneration.current
+        const shown = ref.current
         receive(
           await readClub(
             id,
-            ref.current,
+            shown,
             currentFocus.current,
             false,
             undefined,
@@ -719,6 +733,7 @@ function Live({ id, path }: { id: string; path: string }) {
             currentProfile.current,
           ),
           generation,
+          shown,
         )
       } catch (e) {
         if (e instanceof Problem && e.code === 'access') revoked()
