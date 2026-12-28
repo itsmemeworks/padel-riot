@@ -448,13 +448,13 @@ export function Recap({ game: m, more, close, done, firstResult }: ResultProps) 
             <div className="finish-pair">
               {result !== 'D' && <Podium slide={slide} phase={motion.phase} />}
               {result === 'D' && slide.fromCup && (
-                <div className="finish-run">
+                <section className="finish-run">
                   <strong>{tr('In the Cup')}</strong>
                   <div>
                     <b>1</b>
                     {tr('point each')}
                   </div>
-                </div>
+                </section>
               )}
               <Run slide={slide} phase={motion.phase} win={win} />
             </div>
