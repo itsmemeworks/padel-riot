@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Locator } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { contrastOverGrain } from './readability'
 
 function btn(p: Page | Locator, name: string | RegExp) {
   return p.getByRole('button', { name, exact: typeof name === 'string' })
@@ -237,6 +238,13 @@ test('a first visit is quiet and one or more new awards show once on this browse
     return Math.min(...ratios)
   })
   expect(contrast).toBeGreaterThanOrEqual(4.5)
+  const share = btn(page.locator('.medal-moment'), 'Show it off')
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    const ratio = await contrastOverGrain(share)
+    console.log('Medal sharing', colorScheme, ratio.toFixed(3))
+    expect.soft(ratio).toBeGreaterThanOrEqual(4.5)
+  }
   await expect.poll(readAwards).toBe(earned)
   await page.locator('.medal-actions .primary').click()
   await expect(page.locator('.medal-detail h2')).toBeVisible()

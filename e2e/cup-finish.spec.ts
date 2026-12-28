@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { fits } from './match-players'
-import { picture } from './readability'
+import { contrastOverGrain, picture } from './readability'
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 async function season(p: Page, hold = false) {
   await p.goto('/#demo/cups/start')
@@ -59,7 +59,14 @@ test('reduced motion starts paused, can choose the spoon, and a player opens wit
     expect.soft(row.bg === places[0].bg).toBe(row.place === '1')
     expect.soft(row.name).toBeLessThanOrEqual(row.caption + 1)
   }
-  await button(page, 'Now the awards').click()
+  const awards = button(page, 'Now the awards')
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    const ratio = await contrastOverGrain(awards)
+    console.log('Cup awards', colorScheme, ratio.toFixed(3))
+    expect.soft(ratio).toBeGreaterThanOrEqual(4.5)
+  }
+  await awards.click()
   await expect(button(page, 'Play')).toBeVisible()
   if (await button(page, 'See them all').isVisible()) await button(page, 'See them all').click()
   const current = page.locator('.prize-list button[aria-pressed=true]')

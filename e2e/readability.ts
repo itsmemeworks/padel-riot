@@ -71,8 +71,11 @@ export async function contrastOverGrain(label: Locator) {
   const png = await label.screenshot({
     scale: 'css',
     animations: 'disabled',
-    style:
-      ':is(.gate-arrival, .gate-coin) :is(header p, button.btn, .waiting-profile small) { -webkit-text-fill-color: transparent !important }',
+    style: `
+      :is(.gate-arrival, .gate-coin) :is(header p, button.btn, .waiting-profile small),
+      :is(.champion-room, .medal-actions) .btn.soft { -webkit-text-fill-color: transparent !important }
+      .medal-actions .btn.soft svg { visibility: hidden !important }
+    `,
   })
   return label.evaluate(async (node, data) => {
     const image = new Image()
