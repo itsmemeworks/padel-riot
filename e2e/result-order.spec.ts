@@ -94,7 +94,7 @@ for (const [name, first, second] of outcomes)
               expect.soft(split, lang + ' ' + width).toBe(false)
             }
           }
-          await page.setViewportSize({ width: 390, height: 844 })
+          await page.setViewportSize(original)
           await page.evaluate(() => localStorage.setItem('riot:language', 'en'))
         }
         const loser = n.four[index ? 0 : 2]
