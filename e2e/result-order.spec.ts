@@ -68,14 +68,37 @@ for (const [name, first, second] of outcomes)
             .soft(await lines.nth(i).locator('b').allTextContents())
             .toEqual(expected.sets[i].map(String))
         }
-        if (index && name === 'straight') {
-          expect.soft(await title.textContent()).not.toMatch(/4–6/)
-          for (const lang of ['en', 'es', 'it', 'fr', 'pt', 'nl', 'de', 'sv', 'da', 'fi']) {
+        if (index && (name === 'straight' || name === 'decider')) {
+          if (name === 'straight') expect.soft(await title.textContent()).not.toMatch(/4–6/)
+          for (const lang of ['en', 'es', 'it', 'fr', 'pt', 'nl', 'de', 'sv', 'da', 'fi'] as const) {
             await page.evaluate((code) => localStorage.setItem('riot:language', code), lang)
             await page.reload()
             await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang))
             await expect(title).toBeVisible()
             await page.evaluate(() => document.fonts.ready.then(() => undefined))
+            const mate = names[1]!
+            const personal = {
+              en: 'You and ' + mate + ' won',
+              da: 'Du og ' + mate + ' vandt',
+              nl: 'Jij en ' + mate + ' wonnen',
+              pt: 'Tu e ' + mate + ' ganharam',
+              sv: 'Du och ' + mate + ' vann',
+              de:
+                name === 'decider'
+                  ? 'Du und ' + mate + ' habt in drei Sätzen gewonnen.'
+                  : 'Du und ' + mate + ' habt gewonnen',
+              es: mate + ' y tú habéis ganado',
+              fi: 'Sinä ja ' + mate + ' voititte',
+              fr: mate + ' et toi avez gagné',
+              it: 'Tu e ' + mate + ' avete vinto',
+            }
+            expect.soft(await title.textContent(), lang).toContain(personal[lang])
+            if (name === 'decider') {
+              await page.setViewportSize({ width: 390, height: 844 })
+              await picture(page, 'decider-' + lang)
+              continue
+            }
+            await expect(title.locator('.set-total')).toHaveText(['6–4', '6–4'])
             for (const width of [320, 360, 375, 390, 412, 430]) {
               await page.setViewportSize({ width, height: 844 })
               const split = await title.evaluate((el) => {
