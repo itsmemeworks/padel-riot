@@ -1,5 +1,5 @@
 import { quantity } from './quantities'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ChevronRight, Pause, Play } from 'lucide-react'
 import { useClub } from './context'
 import { tr } from './language'
@@ -70,12 +70,21 @@ export function Scrub({
 }) {
   const { i, n, seek, play, run } = frame
   const words = caption ?? tr('Match {0} of {1}', i + 1, n)
-  const spans: { colour: string; total: number }[] = []
-  for (const colour of colours) {
-    const last = spans.at(-1)
-    if (last?.colour === colour) last.total++
-    else spans.push({ colour, total: 1 })
-  }
+  const ribbon = useMemo(() => {
+    const spans: { colour: string; total: number }[] = []
+    for (const colour of colours) {
+      const last = spans.at(-1)
+      if (last?.colour === colour) last.total++
+      else spans.push({ colour, total: 1 })
+    }
+    return (
+      <span aria-hidden className="q-ribbon">
+        {spans.map(({ colour, total }, k) => (
+          <i key={k} style={{ flex: total, backgroundColor: colour }} />
+        ))}
+      </span>
+    )
+  }, [colours])
   return (
     <div className="q-scrub">
       <div className="q-line">
@@ -89,11 +98,7 @@ export function Scrub({
           {run ? <Pause size={19} fill="currentColor" /> : <Play fill="currentColor" size={19} />}
         </button>
         <span className="q-drag">
-          <span aria-hidden className="q-ribbon">
-            {spans.map(({ colour, total }, k) => (
-              <i key={k} style={{ flex: total, backgroundColor: colour }} />
-            ))}
-          </span>
+          {ribbon}
           <i className="q-ball" style={{ '--travel': n === 1 ? 1 : i / (n - 1) } as CSSProperties}>
             <Ball size={38} />
           </i>
@@ -120,20 +125,11 @@ export function Scrub({
 export function Form({ row }: { row: Line }) {
   return row.form.length ? <FormDots values={row.form} /> : null
 }
-export function Rolling({ line }: { line: Line }) {
-  const { g, go } = useClub()
-  const [mark, set] = useState<number>()
-  const [pinned, pin] = useState<string>()
-  const gs = line.played
-  if (!gs.length) return null
-  const last = gs.length - 1,
-    chosen = pinned ? gs.findIndex((m) => m.id === pinned) : -1,
-    at = Math.min(mark ?? (chosen < 0 ? last : chosen), last)
-  const select = (index: number) => {
-    set(undefined)
-    pin(gs[index]?.id)
-  }
-  const results = gs.map((m) => outcome(m, line.id))
+// Pointer moves only change the selected match. Keep the full curve and every
+// result marker together until the player or their match list changes.
+function formSeries(gs: Game[], id: string) {
+  const last = gs.length - 1
+  const results = gs.map((m) => outcome(m, id))
   let won = 0
   const path = results.map((v, k) => {
     if (v === 'W') won++
@@ -142,6 +138,47 @@ export function Rolling({ line }: { line: Line }) {
   })
   const x = (k: number) => (last ? 6 + (380 * k) / last : 196),
     y = (v: number) => 110 - v
+  const plot = (
+    <>
+      <path
+        d={path.map((v, k) => (k ? 'L' : 'M') + x(k) + ' ' + y(v)).join(' ')}
+        stroke="var(--pr-c-lime)"
+        strokeWidth="3"
+        strokeLinejoin="round"
+        fill="none"
+        vectorEffect="non-scaling-stroke"
+      />
+      {results.map((r, k) => (
+        <rect
+          key={k}
+          x={x(k) - Math.min(5, 145 / gs.length)}
+          y={r === 'W' ? 121 : r === 'L' ? 135 : 128}
+          width={Math.min(10, 290 / gs.length)}
+          height={r === 'D' ? 5 : 11}
+          rx={1}
+          fill={
+            r === 'W' ? 'var(--pr-c-lime)' : r === 'L' ? 'var(--pr-c-orange)' : 'var(--pr-c-quiet)'
+          }
+        />
+      ))}
+    </>
+  )
+  return { results, path, x, y, plot }
+}
+export function Rolling({ line }: { line: Line }) {
+  const { g, go } = useClub()
+  const [mark, set] = useState<number>()
+  const [pinned, pin] = useState<string>()
+  const gs = line.played
+  const { results, path, x, y, plot } = useMemo(() => formSeries(gs, line.id), [gs, line.id])
+  if (!gs.length) return null
+  const last = gs.length - 1,
+    chosen = pinned ? gs.findIndex((m) => m.id === pinned) : -1,
+    at = Math.min(mark ?? (chosen < 0 ? last : chosen), last)
+  const select = (index: number) => {
+    set(undefined)
+    pin(gs[index]?.id)
+  }
   const m = gs[at],
     n = path[at],
     s = side(m, line.id),
@@ -176,27 +213,7 @@ export function Rolling({ line }: { line: Line }) {
               strokeDasharray="3 3"
             />
           ))}
-          <path
-            d={path.map((v, k) => (k ? 'L' : 'M') + x(k) + ' ' + y(v)).join(' ')}
-            stroke="var(--pr-c-lime)"
-            strokeWidth="3"
-            strokeLinejoin="round"
-            fill="none"
-            vectorEffect="non-scaling-stroke"
-          />
-          {results.map((r, k) => (
-            <rect
-              key={k}
-              x={x(k) - Math.min(5, 145 / gs.length)}
-              y={r === 'W' ? 121 : r === 'L' ? 135 : 128}
-              width={Math.min(10, 290 / gs.length)}
-              height={r === 'D' ? 5 : 11}
-              rx={1}
-              fill={
-                r === 'W' ? 'var(--pr-c-lime)' : r === 'L' ? 'var(--pr-c-orange)' : 'var(--pr-c-quiet)'
-              }
-            />
-          ))}
+          {plot}
           <line x1={x(at)} x2={x(at)} y1={5} y2={148} stroke="currentColor" strokeDasharray="3 4" />
           <circle
             cx={x(at)}
