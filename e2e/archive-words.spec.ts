@@ -63,6 +63,7 @@ for (const [lang, heading] of [
         }
         if (lang === 'it' || lang === 'fr') await picture(p, (who ? 'loss-' : 'win-') + lang)
         await p.goto(s.paths + 'player/' + s.roster[who])
+        await expect(p.locator('.q-rolling')).toContainText(one('first match'))
         const key = p.locator('.turn-key')
         await key.scrollIntoViewIfNeeded()
         await expect(key).toBeVisible()
@@ -72,6 +73,9 @@ for (const [lang, heading] of [
         if (['en', 'fr', 'fi'].includes(lang)) await picture(p, (who ? 'lost-' : 'won-') + lang)
         await fits(p)
       }
+      await page.goto(s.paths + 'squad')
+      const seat = page.locator('[data-seat="' + s.roster[0] + '"]').first()
+      await expect(seat).toHaveAttribute('aria-label', new RegExp(one('Last match')))
     } finally {
       await s.cleanup()
     }

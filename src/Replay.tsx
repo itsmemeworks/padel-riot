@@ -130,7 +130,11 @@ function Spotlight({
           <div className="spot-chart">
             <div>
               <TrendingUp size={18} />
-              <b>{phrase('Form · Last {0}', Math.min(row.total || 10, 10))}</b>
+              <b>
+                {row.total === 1
+                  ? tr('Form') + ' · ' + tr('Last match')
+                  : phrase('Form · Last {0}', Math.min(row.total || 10, 10))}
+              </b>
               <b>{rate != null ? rate + '%' : '—'}</b>
             </div>
             <svg

@@ -29,6 +29,11 @@ export function Brand({ href = '#top' }: { href?: string }) {
     </a>
   )
 }
+export function formDescription(form?: Result[]) {
+  if (!form?.length) return ''
+  if (form.length === 1) return ' · ' + tr('Last match') + ' · ' + tr(form[0])
+  return tr(' · Last {0} · {1}', form.length, form.map((r) => tr(r)).join(' '))
+}
 export function Avatar({
   p,
   size = 34,
@@ -57,8 +62,7 @@ export function Avatar({
     style.backgroundColor = tint
     style.color = avatarInk
   }
-  const alt =
-    tag + (form?.length ? tr(' · Last {0} · {1}', form.length, form.map((r) => tr(r)).join(' ')) : '')
+  const alt = tag + formDescription(form)
   return (
     <span
       className={portrait ? 'avatar club-portrait' : 'avatar'}

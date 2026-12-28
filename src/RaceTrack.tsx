@@ -158,7 +158,7 @@ export function Rolling({ line }: { line: Line }) {
       <div className="q-line spread">
         <div className="q-line">
           <b className="night-number">{dec(n)}%</b>
-          <b>{at < 9 ? tr('first {0}', at + 1) : tr('last ten')}</b>
+          <b>{at === 0 ? tr('first match') : at < 9 ? tr('first {0}', at + 1) : tr('last ten')}</b>
         </div>
         <small>{pretty(m.day)}</small>
       </div>

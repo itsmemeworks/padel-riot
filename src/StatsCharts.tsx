@@ -61,7 +61,9 @@ export function Trend({ entry, profile = false }: { entry: Line; profile?: boole
     <div className="trend stack">
       <div className="flex">
         <b>{rate}%</b>
-        <small>{phrase('Last {0} to {1}', count, date)}</small>
+        <small>
+          {count === 1 ? tr('Last match') + ' · ' + date : phrase('Last {0} to {1}', count, date)}
+        </small>
       </div>
       <div className="trend-chart">
         <div className="trend-axis" aria-hidden="true">

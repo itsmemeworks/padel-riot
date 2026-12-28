@@ -6,7 +6,7 @@ import { useClub } from './context'
 import { player, name, type Player, pretty } from './display'
 import { tr, locale } from './language'
 import { useWidth } from './useWidth'
-import { Avatar, FormDots } from './ui'
+import { Avatar, FormDots, formDescription } from './ui'
 import { AdminMark } from './PlayerLink'
 import { squadTurf } from './style-lab'
 import { NightCourt } from './NightCourt'
@@ -28,8 +28,7 @@ function readRow(p: Player, r: Stats, owner: string, me: string) {
   return (
     [p.courtName ?? p.name, p.id === owner ? tr('Organiser') : '', p.id === me ? tr('You') : '']
       .filter(Boolean)
-      .join(' · ') +
-    (r.form.length ? tr(' · Last {0} · {1}', r.form.length, r.form.map((x) => tr(x)).join(' ')) : '')
+      .join(' · ') + formDescription(r.form)
   )
 }
 function arrow(e: KeyboardEvent<HTMLDivElement>) {
@@ -80,7 +79,7 @@ function Photo({ photo, chosen, pick }: { photo: Picture; chosen?: string; pick:
       {others.length > 0 && (
         <section className="club-extra">
           <div>
-            <h2>{tr('And {0} more', others.length)}</h2>
+            <h2>{others.length === 1 ? tr('And one more') : tr('And {0} more', others.length)}</h2>
             <small>{tr('Latest to play first')}</small>
           </div>
           <div className="club-grid">

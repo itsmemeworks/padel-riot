@@ -19,7 +19,7 @@ test('read a win-rate window, pin its score and follow the player to the same ma
   await expect(slider).toBeVisible()
   if (info.project.name === 'desktop') {
     await trend.locator('.q-chart').hover({ position: { x: 3, y: 24 } })
-    await expect(trend).toContainText('first 1')
+    await expect(trend).toContainText('first match')
     await page.mouse.move(0, 0)
     await expect(trend).toContainText('last ten')
   }

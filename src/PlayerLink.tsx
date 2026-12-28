@@ -1,7 +1,7 @@
 import { useContext, type ReactNode } from 'react'
 import { type Group, type ID, name, player } from './display'
 import { Session } from './context'
-import { Avatar } from './ui'
+import { Avatar, formDescription } from './ui'
 import { record } from '../shared/stats'
 import { InPhrase, tr } from './language'
 import { ShieldCheck } from 'lucide-react'
@@ -78,8 +78,7 @@ export function PlayerLink({
       </>
     )
   const form = showForm ? record(session.games, id).form : undefined
-  const label =
-    text + (form?.length ? tr(' · Last {0} · {1}', form.length, form.map((r) => tr(r)).join(' ')) : '')
+  const label = text + formDescription(form)
   return (
     <button
       type="button"
