@@ -358,7 +358,17 @@
   color: var(--pr-c-quiet);
 }
 .app .rsvp-panel .btn:last-child[aria-pressed='true'] {
+  color: var(--pr-c-night);
   background: var(--pr-lose);
+}
+/* Change ink and fill together, including the instant an answer is recorded. */
+.app .rsvp .btn,
+.app .gate-actions .btn.primary {
+  transition-property: transform;
+}
+/* The saved answer still describes the player's status until the server replies. */
+.app .rsvp[data-sending] .btn:disabled {
+  opacity: 1;
 }
 .app .rsvp .btn[aria-busy='true']:disabled {
   opacity: 1;

@@ -137,7 +137,10 @@ export function RSVP({
   const { vote, ans, now, busy, status, reserve, sending } = useMatchReply(m)
   if (m.score || (m.starts <= now && (m.paired || m.starts + m.minutes * 60000 <= now))) return null
   return (
-    <div className={ticket || arrival ? 'rsvp' : 'rsvp rsvp-panel'}>
+    <div
+      className={ticket || arrival ? 'rsvp' : 'rsvp rsvp-panel'}
+      data-sending={sending !== undefined || undefined}
+    >
       <button
         className={ticket ? 'btn' : ans === undefined ? 'btn primary' : 'btn ghost'}
         aria-pressed={ans === true}
