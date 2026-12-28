@@ -136,6 +136,34 @@ for (const lang of ['fi', 'de'])
       await expect.poll(ok, { timeout: 1500 }).toBe(true)
       await expect(page.locator('main h1:visible').first()).toBeVisible()
       await picture(page, 'tabs-matches-' + lang)
+      const choices = page.locator('.first-switch:visible button')
+      const labels = lang === 'de' ? ['Demnächst', 'Ergebnisse'] : ['Tulossa', 'Tulokset']
+      const check = async () => {
+        await expect(choices).toHaveText(labels)
+        const broken = await choices.evaluateAll((buttons) =>
+          buttons.flatMap((button) => {
+            const range = document.createRange()
+            range.selectNodeContents(button)
+            const lines = range.getClientRects()
+            const r = button.getBoundingClientRect()
+            const t = range.getBoundingClientRect()
+            const offset = Math.abs(t.left + t.width / 2 - r.left - r.width / 2)
+            return lines.length === 1 && offset <= 1.5 && t.width <= r.width && r.height >= 44
+              ? []
+              : [button.textContent]
+          }),
+        )
+        expect.soft(broken, 'Unbroken and centred match choices').toEqual([])
+      }
+      await check()
+      await choices.last().click()
+      await expect(choices.last()).toHaveAttribute('aria-pressed', 'true')
+      await check()
+      await picture(page, 'tabs-results-' + lang)
+      await page.evaluate(() => document.documentElement.style.removeProperty('font-size'))
+      await check()
+      const tops = await choices.evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect().top))
+      expect(tops[0]).toBe(tops[1])
     },
   )
 
