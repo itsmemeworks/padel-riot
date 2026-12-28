@@ -86,6 +86,10 @@ test('the comparison uses only known opponents, including after a withdrawal', (
   assert.deepEqual(opponents(e), [])
   game.slots[2] = ''
   assert.deepEqual(opponents(a), [d])
+  game.slots[1] = ''
+  assert.deepEqual(opponents(a), [d])
+  assert.deepEqual(opponents(d), [a])
+  game.slots[1] = b1
   game.slots[2] = e
   assert.deepEqual(opponents(a), [e, d])
   assert.deepEqual(opponents(c), [])
