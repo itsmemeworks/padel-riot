@@ -219,3 +219,55 @@ it('Saving and unavailable profile and phrase actions remain distinct in either 
     host.db.close()
   }
 })
+
+for (const width of [320, 390]) {
+  it('A saved profile leaves both editors usable at ' + width, async ({ page }) => {
+    const host = make()
+    try {
+      host.advance(Date.now() - host.rt.now!())
+      const { admin, group } = await host.squad(4, true)
+      await page.route('**/api/riot**', async (route) => {
+        const req = route.request()
+        const url = new URL(req.url())
+        if (url.searchParams.has('wait')) return route.fulfill({ json: { unchanged: true } })
+        const body = req.method() === 'POST' ? req.postDataJSON() : undefined
+        await route.fulfill({ json: await admin.hit(body, url.search) })
+      })
+      await page.setViewportSize({ width, height: width === 320 ? 640 : 844 })
+      await page.emulateMedia({ colorScheme: width === 320 ? 'light' : 'dark', reducedMotion: 'reduce' })
+      const toast = page.locator('.one-message .toast')
+      const clear = async (screen: string) => {
+        await expect(toast).toHaveText('Profile saved')
+        await toast.focus()
+        const panel = page.locator('.setting-foot')
+        await panel.scrollIntoViewIfNeeded()
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+            ),
+        )
+        await picture(page, screen + '-saved-' + width)
+        const clearance = await panel.evaluate((footer) => {
+          const box = footer.getBoundingClientRect()
+          const popup = document.querySelector('.one-message .toast')!.getBoundingClientRect()
+          return Math.max(box.top - popup.bottom, popup.top - box.bottom)
+        })
+        console.log(screen, width, 'save panel clearance', clearance)
+        await expect(toast).toBeInViewport({ ratio: 1 })
+        await expect(panel).toBeInViewport({ ratio: 1 })
+        expect.soft(clearance).toBeGreaterThanOrEqual(0)
+      }
+      await page.goto('/#s/' + group + '/account/profile')
+      await button(page, 'Save your card').click()
+      await clear('card')
+      await button(page, 'Change them').click()
+      await page.locator('#say-0').fill('Well played')
+      await expect(button(page, 'Save your phrases')).toBeDisabled()
+      await clear('phrases')
+    } finally {
+      await page.unrouteAll({ behavior: 'wait' })
+      host.db.close()
+    }
+  })
+}

@@ -149,8 +149,8 @@ export function QuestionBox({
 }
 
 // A message can outlive the page that raised it. Keep the notice above the
-// current pinned controls, including when a translated label wraps. Never
-// count actions in a dialog or a wide screen's in-flow alternative.
+// current actions, including when a translated label wraps. A dialog has
+// its own controls and sits above the message.
 const actionBars = [
   '.gate-actions',
   '.season-foot',
@@ -174,31 +174,34 @@ function clearActions(message: HTMLElement) {
   const root = message.closest('.app')
   if (!root) return
   const bars = new Set<Element>()
+  let scrolls = false
   function place() {
+    scrolls = false
     let height = 0
-    const replies: DOMRect[] = []
+    const rows: DOMRect[] = []
     for (const bar of bars) {
       if (bar.closest('dialog')) continue
-      // The next request moves up as soon as its predecessor is accepted.
-      // These buttons scroll with the queue, unlike a fixed footer.
-      if (bar.matches('.gate-actions')) {
+      const { position, bottom } = getComputedStyle(bar)
+      // Admission controls scroll with their request. The settings actions
+      // may also be in the page, together with a reason saving is disabled.
+      if (bar.matches('.gate-actions') || (bar.matches('.setting-foot') && position === 'static')) {
+        scrolls = true
         const rect = bar.getBoundingClientRect()
-        if (rect.height && rect.bottom > 0 && rect.top < innerHeight) replies.push(rect)
+        if (rect.height && rect.bottom > 0 && rect.top < innerHeight) rows.push(rect)
         continue
       }
-      const { position, bottom } = getComputedStyle(bar)
       if ((position !== 'sticky' && position !== 'fixed') || bottom === 'auto') continue
       const box = bar.getBoundingClientRect()
       if (box.height) height = Math.max(height, box.height + parseFloat(bottom))
     }
     message.style.setProperty('--message-floor', Math.ceil(height) + 'px')
-    if (!replies.length) return
+    if (!rows.length) return
     const notice = message.querySelector('.toast, .undo-notice')
     if (!notice) return
     const box = notice.getBoundingClientRect()
     const gap = parseFloat(getComputedStyle(message).getPropertyValue('--pr-space-3')) || 0
     let edge = box.bottom
-    for (const row of replies.sort((a, b) => b.top - a.top)) {
+    for (const row of rows.sort((a, b) => b.top - a.top)) {
       if (row.right < box.left || row.left > box.right) continue
       if (row.top < edge && row.bottom > edge - box.height) edge = row.top - gap
     }
@@ -208,7 +211,7 @@ function clearActions(message: HTMLElement) {
   const sizes = new ResizeObserver(place)
   sizes.observe(message)
   const onScroll = () => {
-    if (Array.from(bars).some((bar) => bar.matches('.gate-actions'))) place()
+    if (scrolls) place()
   }
   const find = () => {
     const next = new Set(root.querySelectorAll(actionBars))
