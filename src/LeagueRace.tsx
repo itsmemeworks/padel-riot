@@ -451,7 +451,7 @@ export function LeagueRace() {
       ? rows.find((x) => x.id === focused.id)!
       : record(prefix, focused.id)
     : undefined
-  const other = rival?.id === me ? tr('you') : rival ? name(g, rival.id) : ''
+  const other = rival ? name(g, rival.id) : ''
   const mine = top?.id === me
   const leader = top ? name(g, top.id) : ''
   const first = (person: string, they: boolean) => {
@@ -474,26 +474,35 @@ export function LeagueRace() {
         ? tr('{0}’s top.', person)
         : tr('{0}’s miles clear.', person)
   }
-  const lead = !top
-    ? undefined
-    : early
-      ? tr(
-          'A place means nothing until you’ve played five. Match {0}, {1}.',
+  const lead = () => {
+    if (!top) return undefined
+    // Each replay sentence already supplies the stop after its date.
+    const matchDay = () => pretty(prefix[0].day).replace(/\.$/, '')
+    if (early)
+      return tr(
+        'A place means nothing until you’ve played five. Match {0}, {1}.',
+        i + 1,
+        matchDay(),
+      )
+    if (tied || !rival || narrow)
+      return tr('Ranked by win rate, then wins, then set difference, then game difference.')
+    const margin = pc(gap)
+    if (end)
+      return rival.id === me
+        ? quantity('{0} points clear of you. Win rate decides it.', margin)
+        : quantity('{0} points clear of {1}. Win rate decides it.', margin, other)
+    const day = matchDay()
+    return rival.id === me
+      ? quantity('After match {0}, on {1}. {2} was {3} points ahead of you.', i + 1, day, leader, margin)
+      : quantity(
+          'After match {0}, on {1}. {2} {4} points ahead of {3}.',
           i + 1,
-          pretty(prefix[0].day),
+          day,
+          mine ? tr('You were') : tr('{0} was', leader),
+          other,
+          margin,
         )
-      : tied || !rival || narrow
-        ? tr('Ranked by win rate, then wins, then set difference, then game difference.')
-        : !end
-          ? quantity(
-              'After match {0}, on {1}. {2} {4} points ahead of {3}.',
-              i + 1,
-              pretty(prefix[0].day),
-              mine ? tr('You were') : tr('{0} was', leader),
-              other,
-              pc(gap),
-            )
-          : quantity('{0} points clear of {1}. Win rate decides it.', pc(gap), other)
+  }
   const colors = useMemo(() => {
     const map = new Map(members.map((p) => [p.id, avatarTint(p.colour ?? p.avatar)]))
     return frames.map((f) =>
@@ -522,7 +531,7 @@ export function LeagueRace() {
     <StatsPage
       view="top"
       title={first(leader, mine)}
-      lead={lead}
+      lead={lead()}
       share={share}
       tools={
         n > 0 && (

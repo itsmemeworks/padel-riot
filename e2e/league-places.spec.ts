@@ -332,3 +332,41 @@ test('one shared result uses singular copy in the match preview', async ({ page,
     await s.cleanup()
   }
 })
+
+test('current and replayed standings address the viewer in second place', async ({ page, browser }) => {
+  const s = await players(browser, page, 4)
+  try {
+    const [maya, finn, jay, zoe] = s.roster
+    const rows = Array.from({ length: 8 }, (_, i) => ({
+      booking: { ...s.booking, day: shift(s.booking.day, -24 + i) },
+      slots: i < 5 ? [finn, maya, jay, zoe] : i < 7 ? [finn, jay, maya, zoe] : [finn, zoe, maya, jay],
+      score: parseScore('6-4 6-3'),
+    }))
+    await s.act(0, { type: 'history', rows })
+    await page.addInitScript(() => localStorage.setItem('riot:language', 'de'))
+    await s.via(0, 'stats')
+    await expect(page.locator('html')).toHaveAttribute('lang', /^de/)
+    const lead = page.locator('.q-heading .night-lead')
+    const scrub = page.locator('.q-race').getByRole('slider')
+    const me = page.locator('.lane[aria-description=Maya]')
+    await expect(scrub).toHaveValue('8')
+    await expect(me).toHaveAttribute('data-place', '2')
+    await picture(page, 'lead-today')
+    expect.soft(await lead.innerText()).toBe('37,5 Punkte vor dir. Die Siegquote entscheidet.')
+    await scrub.press('ArrowLeft')
+    await expect(scrub).toHaveValue('7')
+    await expect(me).toHaveAttribute('data-place', '2')
+    await lead.scrollIntoViewIfNeeded()
+    await picture(page, 'lead-then')
+    const earlier = await lead.innerText()
+    expect.soft(earlier).not.toContain('..')
+    expect.soft(earlier).toMatch(/^Nach Spiel 7 .*Finn lag 28,6 Punkte vor dir\.$/)
+    const spectator = await s.via(2, 'stats')
+    const other = spectator.locator('.q-heading .night-lead')
+    await expect(other).toHaveText('37.5 points clear of Maya. Win rate decides it.')
+    await spectator.locator('.q-race').getByRole('slider').press('ArrowLeft')
+    await expect(other).toContainText('Finn was 28.6 points ahead of Maya.')
+  } finally {
+    await s.cleanup()
+  }
+})

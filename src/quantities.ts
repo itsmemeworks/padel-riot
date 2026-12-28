@@ -68,6 +68,11 @@ export const forms = {
   '{0} places': ['{0} place', 0],
   '{0}, {1} points, maximum {2}': ['{0}, {1} point, maximum {2}', 1],
   '{0}, {1} points, {2} won, {3} to play': ['{0}, {1} point, {2} won, {3} to play', 1],
+  '{0} points clear of you. Win rate decides it.': ['{0} point clear of you. Win rate decides it.', 0],
+  'After match {0}, on {1}. {2} was {3} points ahead of you.': [
+    'After match {0}, on {1}. {2} was {3} point ahead of you.',
+    3,
+  ],
   '{0} points clear of {1}. Win rate decides it.': ['{0} point clear of {1}. Win rate decides it.', 0],
   'After match {0}, on {1}. {2} {4} points ahead of {3}.': [
     'After match {0}, on {1}. {2} {4} point ahead of {3}.',
