@@ -203,6 +203,7 @@ function Champs({ c, desk, awards }: Show) {
   const lifted = ['winner', 'rain', 'spoon', 'done'].includes(phase)
   const top = awards[0].players
   const extra = awards.find((a) => a.kind === 'spoon')
+  const holders = extra && <PlayerNames ids={extra.players} separator=", " />
   const joint = top.length > 1
   const champion = desk.rows[0],
     second = desk.rows[1]
@@ -299,7 +300,9 @@ function Champs({ c, desk, awards }: Show) {
                 <img src={spoon} alt="" />
                 <div>
                   <b>
-                    {phrase('{0} takes the spoon', <PlayerNames ids={extra.players} separator=", " />)}
+                    {extra.players.length === 1
+                      ? phrase('{0} takes the spoon', holders)
+                      : phrase('{0} · {1}', tr('Wooden spoon'), holders)}
                   </b>
                   <small>{tr('Last place, first to laugh about it')}</small>
                 </div>
