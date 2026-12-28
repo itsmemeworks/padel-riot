@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
-import { picture } from './readability'
+import { contrast, picture } from './readability'
+import { it } from './intercepted'
+import { playedNight } from './review-night'
+import { HOUR } from '../shared/model'
 import { players, fits } from './match-players'
 const tap = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 test('before the first draw the organiser confirms a frozen roster while members only play locally', async ({
@@ -147,5 +150,37 @@ test('A real Cup booking leads the list with its date, status and players', asyn
     await expect(page).toHaveURL(new RegExp('/match/' + game + '$'))
   } finally {
     await s.cleanup()
+  }
+})
+
+it('the organiser remains visible on both Cup fixture backgrounds', async ({ page }) => {
+  const n = await playedNight(page, 4, undefined, true)
+  try {
+    n.h.advance(38 * HOUR)
+    const m = await n.read()
+    await n.visit('cups/' + m.cup + '/fixtures', n.members[0])
+    const ticket = page.locator('.season-ticket')
+    const shield = ticket.getByRole('img', { name: 'Organiser' }).locator('svg')
+    for (const stage of ['teams', 'agree']) {
+      if (stage === 'agree') {
+        await n.post()
+        await page.reload()
+      }
+      await expect(ticket).toHaveAttribute('data-stage', stage)
+      await expect(shield).toBeVisible()
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+        await expect(page.locator('html')).toHaveAttribute(
+          'data-theme',
+          colorScheme === 'dark' ? 'night' : 'day',
+        )
+        const mark = await contrast(shield)
+        console.log(stage, colorScheme, 'shield', mark.toFixed(2))
+        expect.soft(mark).toBeGreaterThanOrEqual(3)
+        await picture(page, stage + '-role-' + colorScheme)
+      }
+    }
+  } finally {
+    await n.close()
   }
 })
