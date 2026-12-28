@@ -2,7 +2,6 @@ import { Launch, FirstOpen, EnterLink } from './Opening'
 import { ReturnPass } from './ReturnPass'
 import { CheckedCourts, AlreadyPlayed } from './CheckedCourts'
 import { checkEdits, endEdits } from './deviceEdits'
-import { pruneNights } from './offline'
 import { homeGame } from './stage'
 import { useWidth } from './useWidth'
 import { ThemeSwitch, useTheme } from './Theme'
@@ -17,7 +16,7 @@ import { CreateSquad } from './Setup'
 import { Waiting, WaitingNight } from './Waiting'
 import { cloud } from './edition'
 import { OfflineSchedule } from './OfflineSchedule'
-import { forgetSchedule, lastSchedule, saveSchedule, scheduleKey } from './offline'
+import { checkSchedules, forgetSchedule, lastSchedule, saveSchedule, scheduleKey } from './offline'
 import { Brand } from './ui.js'
 import { Ended, type EndedAccess } from './Ended'
 import { deepUrl, Problem, request } from './api'
@@ -107,18 +106,15 @@ function Launcher({ route }: { route: string }) {
     const ctl = new AbortController()
     let backoff: number | undefined
     const reconcileEdits = checkEdits()
+    const reconcileSchedules = checkSchedules()
     request(undefined, '', ctl.signal)
       .then((r) => {
         if (ctl.signal.aborted) return
         recheck(false)
         disconnect(false)
         if (tries) setError('')
-        if (r.lobby && reconcileEdits(r.lobby)) {
-          pruneNights(r.lobby.groups)
-          const saved = lastSchedule()
-          if (saved && !r.lobby.groups.some((g) => !g.pending && g.id === saved.id))
-            forgetSchedule(saved.id)
-        }
+        const active = r.lobby && reconcileEdits(r.lobby)
+        if (active) reconcileSchedules(active)
         if (route === 'start' && r.lobby?.groups.length === 1) {
           replaceRoute('s/' + r.lobby.groups[0].id)
           return

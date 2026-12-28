@@ -34,8 +34,15 @@ export function checkEdits() {
   }
   return ({ installation, groups }: Lobby) => {
     // A setup error or the server's session limit can leave us without a complete list.
-    if (installation && installation !== 'claimed' && installation !== 'ready') return false
-    if (groups.length >= 16) return false
+    if (installation !== undefined && installation !== 'claimed') return
+    if (
+      !Array.isArray(groups) ||
+      groups.length >= 16 ||
+      groups.some((g) => !g || typeof g.id !== 'string' || !g.id || typeof g.pending !== 'boolean') ||
+      groups.some((g) => typeof g.name !== 'string') ||
+      new Set(groups.map((g) => g.id)).size !== groups.length
+    )
+      return
     const keep = new Set(groups.filter((g) => !g.pending).map((g) => g.id))
     try {
       for (const { key, group, value } of saved) {
@@ -44,6 +51,6 @@ export function checkEdits() {
     } catch {
       /* Storage can become unavailable after the list opens. */
     }
-    return true
+    return keep
   }
 }

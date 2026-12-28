@@ -48,6 +48,15 @@ export function matchChalk(input: Pencil, players: Player[]): Pencil {
 function slateKey({ group, me }: Board) {
   return prefix + group.id + ':' + me
 }
+export function checkSlates() {
+  const current = new Map(memory)
+  return (keep: ReadonlySet<string>) => {
+    for (const [key, item] of current) {
+      const id = key.slice(prefix.length).split(':')[0]
+      if (!keep.has(id) && memory.get(key) === item) memory.delete(key)
+    }
+  }
+}
 export function forgetSlate(id?: string) {
   const key = prefix + (id ? id + ':' : '')
   for (const k of memory.keys()) if (k.startsWith(key)) memory.delete(k)
