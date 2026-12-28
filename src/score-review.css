@@ -307,6 +307,20 @@ button.score-choice:active::after {
   margin-top: auto;
   font-size: 0.88rem;
 }
+.score-tally {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pr-space-1);
+  min-width: 0;
+}
+.score-tally svg {
+  flex: none;
+}
+@container riot (max-width: 600px) {
+  .score-votes .avatar-stack {
+    flex-basis: 100%;
+  }
+}
 .score-votes .face-link {
   position: relative;
   z-index: 1;

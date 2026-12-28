@@ -299,8 +299,10 @@ export function Versions({
             )}
             <div className="score-votes">
               {yes.length > 0 && <Stack g={g} list={yes} size={26} profiles />}
-              <span aria-hidden={select ? true : undefined}>{total}</span>
-              {on === i && <Check size={18} />}
+              <span className="score-tally" aria-hidden={select ? true : undefined}>
+                {total}
+                {on === i && <Check size={18} />}
+              </span>
             </div>
           </div>
         )

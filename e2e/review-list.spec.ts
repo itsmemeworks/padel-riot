@@ -245,6 +245,10 @@ it('the voters open their own profiles from their score without casting a vote',
         )
         expect(bounds).toEqual([true, true])
         const total = voters.last().getByText('1 of 4', { exact: true })
+        const other = voters.first().getByText('3 of 4', { exact: true })
+        const first = (await other.boundingBox())!
+        const second = (await total.boundingBox())!
+        expect(Math.abs(first.y + first.height - second.y - second.height)).toBeLessThanOrEqual(1)
         await total.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }))
         const rect = (await total.boundingBox())!
         await page.emulateMedia({ reducedMotion: 'no-preference' })
