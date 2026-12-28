@@ -250,6 +250,9 @@ function DemoInvitation({ show }: { show: boolean }) {
     </div>
   )
 }
+function matchPicture(panel: string, demo: boolean) {
+  return panel === 'share' || (demo && ['share-anon', 'share-night', 'share-anon-night'].includes(panel))
+}
 function Content({ archive }: { archive: ArchiveSearch }) {
   const { path, g, admin, go, back, board, demo, status, demoIntro } = useClub()
   const [section, id, sub] = path.split('/')
@@ -315,10 +318,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
     case 'matches':
       return <Matches archive={archive} />
     case 'match':
-      if (
-        m &&
-        (sub === 'share' || (demo && ['share-anon', 'share-night', 'share-anon-night'].includes(sub)))
-      )
+      if (m && matchPicture(sub, !!demo))
         return (
           <MatchCard
             key={m.id + sub}
@@ -613,6 +613,11 @@ export default function Club(props: ClubProps) {
     (section === 'squad' && ['safety', 'report', 'report-organiser'].includes(panel)) ||
     (['admin', 'organiser'].includes(section) && ['reports', 'delete'].includes(panel)) ||
     (section === 'chat' && detail === 'report')
+  // Awards open a picture in place. Hold celebrations through both views
+  // so a download or a change to the privacy switch cannot be interrupted.
+  const sharing =
+    (section === 'cups' && ['awards', 'share'].includes(detail)) ||
+    (section === 'match' && matchPicture(detail, !!props.demo))
   const voices = useVoices(g, me, preferences.sound, admin && section === 'style', props.loadAudio)
   const lastY = useRef(0)
   const tabOffsets = useRef<Record<string, number>>({})
@@ -948,6 +953,7 @@ export default function Club(props: ClubProps) {
     props,
     !!flying ||
       privatePage ||
+      sharing ||
       busy ||
       [
         'first',
@@ -1247,9 +1253,10 @@ export default function Club(props: ClubProps) {
           paused={
             !!flying ||
             privatePage ||
+            sharing ||
             finish.holding ||
             !!champion ||
-            (section === 'cups' && path.split('/')[2] === 'champions') ||
+            (section === 'cups' && detail === 'champions') ||
             !!msg ||
             ['book', 'chat', 'edit', 'wrapped', 'style', 'history'].includes(section)
           }
