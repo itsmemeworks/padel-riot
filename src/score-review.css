@@ -86,8 +86,7 @@
 .book-end .pad-sets,
 .approve-countdown,
 .yes-box,
-.both-scores .score-version > button,
-.both-scores .score-version > div:not(.vote-names) {
+.both-scores .score-version {
   border-radius: var(--pr-radius-panel);
   color: var(--pr-c-chalk);
   background: var(--pr-c-night);
@@ -96,15 +95,7 @@
   --muted: var(--pr-c-quiet);
   --edge: var(--pr-c-raised-night);
 }
-[data-theme='night']
-  .book-end
-  :is(
-    .pad-sets,
-    .approve-countdown,
-    .yes-box,
-    .score-version > button,
-    .score-version > div:not(.vote-names)
-  ) {
+[data-theme='night'] .book-end :is(.pad-sets, .approve-countdown, .yes-box, .score-version) {
   background: var(--pr-c-night-raised);
 }
 .book-end .pad-sets {
@@ -239,31 +230,43 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
-.score-version {
+.score-version,
+.score-choice {
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-.score-version > button,
-.score-version > div:not(.vote-names) {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: start;
-  text-align: start;
   gap: 10px;
+}
+.score-version {
+  position: relative;
   padding: 14px;
   font-weight: 700;
-  border: none;
-  width: 100%;
+  text-align: start;
   overflow-wrap: anywhere;
 }
-.score-version > button[aria-checked='true'] {
+.score-choice {
+  flex: 1;
+  width: 100%;
+  justify-content: start;
+}
+/* Keep the card tappable. The portraits open profiles independently of the vote. */
+button.score-choice::after {
+  position: absolute;
+  content: '';
+  inset: 0;
+  border-radius: var(--pr-radius-panel);
+}
+button.score-choice:not(:disabled):active {
+  transform: none;
+}
+.score-version :is(.score-choice, .face-link):focus-visible {
+  outline-color: currentColor;
+}
+.score-version:has(> button[aria-checked='true']) {
   box-shadow: inset 0 0 0 3px var(--pr-c-court);
 }
 .score-source,
 .score-votes,
-.vote-names,
 .shared-set {
   display: flex;
   gap: 6px;
@@ -300,13 +303,12 @@
   margin-top: auto;
   font-size: 0.88rem;
 }
-.vote-names {
-  justify-content: center;
-  gap: 5px;
-}
-.vote-names .person-link {
-  font-size: 0.88rem;
+.score-votes .face-link {
+  position: relative;
+  z-index: 1;
+  min-width: 44px;
   min-height: 44px;
+  outline-offset: -2px;
 }
 .app.club:where(:not([data-section='player'])):has(.book-end:not(.score-recap))
   .book-end
@@ -325,8 +327,7 @@
   }
   .book-end .pad-sets,
   .yes-box,
-  .score-version > button,
-  .score-version > div:not(.vote-names) {
+  .score-version {
     padding: 10px;
   }
   .book-end .night-title {
@@ -436,16 +437,13 @@
   color: var(--pr-c-chalk);
   border-radius: var(--pr-radius-panel);
 }
-[data-theme='day']
-  .app[data-moment='work']
-  .book-end
-  :is(.score-version > button, .score-version > div:not(.vote-names)) {
+[data-theme='day'] .app[data-moment='work'] .book-end .score-version {
   background: var(--pr-c-white);
   --fg: var(--pr-c-night);
   --muted: var(--pr-c-night);
   color: var(--pr-c-night);
 }
-[data-theme='day'] .app[data-moment='work'] .score-version > button[aria-checked='true'] {
+[data-theme='day'] .app[data-moment='work'] .score-version:has(> button[aria-checked='true']) {
   box-shadow: inset 0 0 0 3px var(--pr-c-night);
 }
 .score-stamps > div {
