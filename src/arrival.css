@@ -1,21 +1,6 @@
 .gate-arrival .door-flow {
   min-height: calc(100svh - 6.5rem);
 }
-/* Like a result, the landing keeps its full colour and dark ink in both themes. */
-.app.gate-arrival[data-moment='agree'] {
-  --pr-sky: var(--landing);
-  --pr-headline: var(--pr-c-night);
-  --pr-ink: var(--pr-c-night);
-  --pr-ink-quiet: var(--pr-c-night);
-  --pr-go: var(--pr-c-night);
-  --pr-on-go: var(--pr-c-lime);
-  /* Mix against the coin itself so dark flecks cannot show through the buttons. */
-  --panel: color-mix(in srgb, var(--pr-c-night) 10%, var(--landing));
-}
-.app.door.gate-arrival[data-moment='agree']::before {
-  /* Keep the welcome text legible over the grain in both themes. */
-  opacity: 0.25;
-}
 .app.gate-arrival:has(.door-flow[data-stage='2']) {
   background-color: var(--pr-c-night);
 }
