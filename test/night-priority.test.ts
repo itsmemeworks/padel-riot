@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { makeDemo } from '../shared/demo'
 import { due, hasFour } from '../shared/model'
-import { onCourt } from '../src/home-game'
+import { homeOpponents, onCourt } from '../src/home-game'
 import { homeGame, gameStage, needsAgreement, nightJobs } from '../src/stage'
 const now = Date.UTC(2026, 10, 14, 12)
 
@@ -65,4 +65,34 @@ test('A saved vote waits for the others behind playable games and ahead of futur
   live.cancelled = true
   assert.equal(onCourt(live, now), false)
   assert.equal(homeGame(g, b.me, now), next)
+})
+
+test('the comparison uses only known opponents, including after a withdrawal', () => {
+  const b = makeDemo(now)
+  const game = b.group.games.find((m) => m.id === 'next')!
+  const [a, b1, c, d, e] = b.group.order
+  game.answers = { [a]: true, [b1]: true, [c]: false }
+  const opponents = (viewer: string) => [...homeOpponents(game, viewer, now)]
+  assert.deepEqual(opponents(a), [b1])
+  game.slots = [a, b1, c, d]
+  assert.deepEqual(opponents(a), [b1, c, d])
+  assert.deepEqual(opponents(e), [])
+  game.paired = true
+  // No record on an older summary leaves the teams sealed.
+  assert.deepEqual(opponents(a), [])
+  game.drawPreview = null
+  assert.deepEqual(opponents(a), [c, d])
+  assert.deepEqual(opponents(d), [a, b1])
+  assert.deepEqual(opponents(e), [])
+  game.slots[2] = ''
+  assert.deepEqual(opponents(a), [d])
+  game.slots[1] = ''
+  assert.deepEqual(opponents(a), [d])
+  assert.deepEqual(opponents(d), [a])
+  game.slots[1] = b1
+  game.slots[2] = e
+  assert.deepEqual(opponents(a), [e, d])
+  assert.deepEqual(opponents(c), [])
+  game.cancelled = true
+  assert.deepEqual(opponents(a), [])
 })
