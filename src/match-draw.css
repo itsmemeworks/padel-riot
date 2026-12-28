@@ -376,6 +376,10 @@ html:has(.stage-draw[open]) {
   }
 }
 @media (forced-colors: active) {
+  /* The forced text backdrop can extend above the draw heading's line box. */
+  .draw-inner header {
+    z-index: 10;
+  }
   .draw-inner header .door-round {
     background: ButtonFace;
     color: ButtonText;
