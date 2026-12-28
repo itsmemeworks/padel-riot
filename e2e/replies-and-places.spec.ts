@@ -93,7 +93,7 @@ async function contrastOverGrain(label: Locator) {
     scale: 'css',
     animations: 'disabled',
     style:
-      '.gate-arrival :is(header p, .rsvp button) { -webkit-text-fill-color: transparent !important }',
+      '.gate-arrival :is(header p, button.btn) { -webkit-text-fill-color: transparent !important }',
   })
   return label.evaluate(async (node, data) => {
     const image = new Image()
@@ -146,6 +146,7 @@ test('the welcome and both actions stay readable on every player colour', async 
     const yes = gate.locator('.rsvp button').first()
     const no = gate.getByRole('button', { name: 'Can’t make it' })
     await expect(no).toBeVisible()
+    const home = gate.getByRole('button', { name: 'Go home' })
     const detail = gate.locator('.landing-booking p')
     await expect.soft(detail).toHaveText(/3\s*4 are in/)
     expect.soft(await detail.innerText()).toMatch(/3\n4 are in/)
@@ -178,9 +179,15 @@ test('the welcome and both actions stay readable on every player colour', async 
       await picture(guest, 'arrival-lowest-' + colorScheme)
       const intro = await contrastOverGrain(welcome)
       const decline = await contrastOverGrain(no)
-      console.log('Text over the court colour', colorScheme, lowest, intro, decline)
-      expect.soft(intro).toBeGreaterThanOrEqual(4.5)
-      expect.soft(decline).toBeGreaterThanOrEqual(4.5)
+      const more = await contrastOverGrain(home)
+      console.log('Text over the court colour', colorScheme, lowest, intro, decline, more)
+      for (const value of [intro, decline, more]) expect.soft(value).toBeGreaterThanOrEqual(4.5)
+      if (await guest.evaluate(() => matchMedia('(hover: hover)').matches)) {
+        await no.hover()
+        expect.soft(await contrastOverGrain(no)).toBeGreaterThanOrEqual(4.5)
+        await guest.mouse.move(0, 0)
+      }
+      await guest.evaluate(() => window.scrollTo(0, 0))
       expect.soft(worst[0], colorScheme + ' headline').toBeGreaterThanOrEqual(3)
       for (const n of worst.slice(1))
         expect.soft(n, colorScheme + ' copy and actions').toBeGreaterThanOrEqual(4.5)
