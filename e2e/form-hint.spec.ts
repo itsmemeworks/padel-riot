@@ -41,42 +41,45 @@ async function card(page: Page, person: Locator, name: string, keyboard: boolean
 }
 
 for (const reducedMotion of ['reduce', 'no-preference'] as const) {
-  test('player form stays readable over draw and regular views with ' + reducedMotion, async ({ page }) => {
-    const button = (name: string) => page.getByRole('button', { name, exact: true })
-    await page.emulateMedia({ colorScheme: 'light', reducedMotion })
-    await page.goto('/#demo/cups/start')
-    await button('Start a Mini Cup').click()
-    await button('Start it and tell everyone').click()
-    await button('Finish season').click()
-    await expect(page.locator('.season-board')).toContainText('8 of 8 played')
-    const message = page.locator('.one-message .toast')
-    await expect(message).toHaveText('Demo results updated')
-    await message.click()
-    await button('Champions').click()
-    if (reducedMotion === 'no-preference') await button('Skip').click()
-    await expect(button('Watch it again')).toBeVisible()
-    const root = page.url()
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme, reducedMotion })
-      const mode = colorScheme + '-' + reducedMotion
-      await page.goto(root)
-      await expect(page.locator('html')).toHaveAttribute(
-        'data-theme',
-        colorScheme === 'light' ? 'day' : 'night',
-      )
+  test(
+    'player form stays readable over draw and regular views with ' + reducedMotion,
+    async ({ page }) => {
+      const button = (name: string) => page.getByRole('button', { name, exact: true })
+      await page.emulateMedia({ colorScheme: 'light', reducedMotion })
+      await page.goto('/#demo/cups/start')
+      await button('Start a Mini Cup').click()
+      await button('Start it and tell everyone').click()
+      await button('Finish season').click()
+      await expect(page.locator('.season-board')).toContainText('8 of 8 played')
+      const message = page.locator('.one-message .toast')
+      await expect(message).toHaveText('Demo results updated')
+      await message.click()
+      await button('Champions').click()
+      if (reducedMotion === 'no-preference') await button('Skip').click()
       await expect(button('Watch it again')).toBeVisible()
-      const winner = page.locator('.champion-deck .person-link').first()
-      await card(page, winner, 'podium-' + mode, true)
-      if (page.url() === root) {
+      const root = page.url()
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme, reducedMotion })
+        const mode = colorScheme + '-' + reducedMotion
+        await page.goto(root)
+        await expect(page.locator('html')).toHaveAttribute(
+          'data-theme',
+          colorScheme === 'light' ? 'day' : 'night',
+        )
         await expect(button('Watch it again')).toBeVisible()
-        await page.keyboard.press('Escape')
-        await expect(page).not.toHaveURL(root)
+        const winner = page.locator('.champion-deck .person-link').first()
+        await card(page, winner, 'podium-' + mode, true)
+        if (page.url() === root) {
+          await expect(button('Watch it again')).toBeVisible()
+          await page.keyboard.press('Escape')
+          await expect(page).not.toHaveURL(root)
+        }
+        await page.goto('/#demo/player/p0')
+        const next = page.locator('main .person-link[data-form-player]:visible').first()
+        await card(page, next, 'player-' + mode, false)
+        await page.goto('/#demo/stats/pairs')
+        await card(page, page.locator('.matrix-side[data-form-player=p0]'), 'pairs-' + mode, false)
       }
-      await page.goto('/#demo/player/p0')
-      const next = page.locator('main .person-link[data-form-player]:visible').first()
-      await card(page, next, 'player-' + mode, false)
-      await page.goto('/#demo/stats/pairs')
-      await card(page, page.locator('.matrix-side[data-form-player=p0]'), 'pairs-' + mode, false)
-    }
-  })
+    },
+  )
 }
