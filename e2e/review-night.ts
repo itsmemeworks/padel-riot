@@ -6,12 +6,7 @@ import type { Reply } from '../shared/protocol'
 
 // A live score round needs to start in the future (so everybody can reply)
 // and end in the past. Keep the application clock and the SQLite clock together.
-export async function playedNight(
-  page: Page,
-  size = 4,
-  inspect?: (reply: Reply) => void,
-  cup = false,
-) {
+export async function playedNight(page: Page, size = 4, inspect?: (reply: Reply) => void, cup = false) {
   const h = make(':memory:', Math.max(size, 8))
   const close = async () => {
     await page.unrouteAll({ behavior: 'wait' })

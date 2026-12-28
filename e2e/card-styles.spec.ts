@@ -255,8 +255,7 @@ for (const joint of [false, true])
         const names = award.players.map((id) => g.players.find((p) => p.id === id)!.courtName!)
         const value = await focus.locator('.prize-fact b').first().textContent()
         const units = await focus.locator('.prize-fact b').last().textContent()
-        if (award.kind === 'margin' || award.kind === 'bottle')
-          expect.soft(units).not.toContain(value)
+        if (award.kind === 'margin' || award.kind === 'bottle') expect.soft(units).not.toContain(value)
         const metric = joint
           ? '4 pts · Wins 0'
           : (await page.locator('.prize-list button').nth(i).locator('small').innerText())

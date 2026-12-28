@@ -63,7 +63,7 @@ export async function seasonPicture(d: SeasonCard, { tall, night }: { tall: bool
     for (let i = 0; i < seats; i++) {
       const row = Math.floor(i / columns)
       const count = Math.min(columns, seats - row * columns)
-      const x = 180 + (i % columns - (count - 1) / 2) * width
+      const x = 180 + ((i % columns) - (count - 1) / 2) * width
       const y = top + (row + 0.5) * height - type / 2 - 2
       if (i === n) {
         p.drawImage(art, x - radius, y - radius, radius * 2, radius * 2)
@@ -81,17 +81,7 @@ export async function seasonPicture(d: SeasonCard, { tall, night }: { tall: bool
   }
   const long = d.rows.length > 14
   const start = !tall ? 152 : long ? 146 : 238
-  lines(
-    p,
-    big(d.title),
-    16,
-    48,
-    210,
-    start - 60,
-    tall && !long ? 60 : 43,
-    night ? lime : chalk,
-    true,
-  )
+  lines(p, big(d.title), 16, 48, 210, start - 60, tall && !long ? 60 : 43, night ? lime : chalk, true)
   const size = Math.min(start - 38, 118)
   p.drawImage(art, 344 - size, 41, size, size)
   section(p, 12, start, 336, h - start - 12, 18, night ? ink('raised') : navy)
