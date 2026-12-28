@@ -55,7 +55,12 @@ test('WhatsApp preview contains the four players and score, with local masking a
   )
   const lang = mobile ? 'es' : 'en'
   await page.goto('/?lang=' + lang + '#demo/match/' + game.id)
-  await page.getByRole('button', { name: mobile ? 'Compartir resultado' : 'Share result' }).click()
+  const [compact, wide] = mobile
+    ? ['Compartir resultado', 'Enviar la prueba']
+    : ['Share result', 'Send the proof']
+  const name = page.viewportSize()!.width >= 768 ? wide : compact
+  await page.getByRole('button', { name, exact: true }).click()
+  await expect(page).toHaveURL(/\/share$/)
   const image = page.locator('.card-art img')
   await expect(image).toBeVisible()
   for (const player of players) expect(await image.getAttribute('alt')).toContain(player)

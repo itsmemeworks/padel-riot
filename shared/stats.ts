@@ -42,9 +42,11 @@ export function periodGames(games: Game[], period: Period, now: number, today: s
   )
 }
 export type Result = 'W' | 'L' | 'D'
+function sideResult(winner: number, team: number): Result {
+  return winner === -1 ? 'D' : winner === team ? 'W' : 'L'
+}
 export function outcome(m: Game, p: ID): Result {
-  const { winner } = counts(m.score!)
-  return winner === -1 ? 'D' : winner === side(m, p) ? 'W' : 'L'
+  return sideResult(counts(m.score!).winner, side(m, p))
 }
 export const percent = (a: number, n: number) => (n ? Math.round((a * 100) / n) : 0)
 export function record(
@@ -89,7 +91,7 @@ export function record(
       b = 1 - a,
       score = m.score!,
       summary = counts(score),
-      r = outcome(m, id)
+      r = sideResult(summary.winner, a)
     minutes += m.minutes
     gamesFor += summary.games[a]
     gamesAgainst += summary.games[b]
@@ -297,9 +299,10 @@ export function comparePair(pair: RecordSummary, apartA: RecordSummary, apartB: 
 }
 export function predictPoints(m: Game, pick?: Prediction) {
   if (!pick || !m.score) return 0
-  return points(counts(m.score), pick)
+  return pointsForCall(counts(m.score), pick)
 }
-function points({ winner, sets }: ReturnType<typeof counts>, pick: Prediction) {
+export function pointsForCall({ winner, sets }: ReturnType<typeof counts>, pick?: Prediction) {
+  if (!pick) return 0
   return (winner < 0 ? 2 : winner) !== pick.winner
     ? 0
     : 3 + 2 * Number(sets[0] === pick.sets[0] && sets[1] === pick.sets[1])
@@ -316,10 +319,11 @@ export function pickLog(games: Game[], id: ID, bench: boolean, now: number) {
   const calls = entries
     .map((game) => {
       const pick = game.predictions[id]
-      const points = predictPoints(game, pick)
+      const result = counts(game.score!)
+      const points = pointsForCall(result, pick)
       run = points > 0 ? run + 1 : 0
       best = Math.max(run, best)
-      return { game, points, predicted: pick.sets, actual: counts(game.score!).sets }
+      return { game, points, predicted: pick.sets, actual: result.sets }
     })
     .reverse()
   return { calls, run, best }
@@ -337,7 +341,7 @@ export function tips(members: Player[], games: Game[], reserve = false) {
       const row = byPlayer.get(id)
       const pick = m.predictions[id]
       if (!row || !pick || (reserve && !m.rested.includes(id))) continue
-      const value = points((summary ??= counts(m.score)), pick)
+      const value = pointsForCall((summary ??= counts(m.score)), pick)
       row.total++
       row.points += value
       if (value > 0) row.correct++
@@ -351,6 +355,12 @@ export type CupLine = Pick<Stats, 'id' | 'points' | 'setDiff' | 'gameDiff'>
 export const cupOrder = (a: CupLine, b: CupLine) =>
   b.points - a.points || b.setDiff - a.setDiff || b.gameDiff - a.gameDiff
 
+// No appearance means no place. A player with a loss is still in the
+// table, even when their set difference is below a waiting player's zero.
+type CupEntry = CupLine & { total: number }
+export const cupTableOrder = (a: CupEntry, b: CupEntry) =>
+  Number(!a.total) - Number(!b.total) || cupOrder(a, b)
+
 export function cupPlace(rows: CupLine[], index: number) {
   while (index > 0 && !cupOrder(rows[index - 1], rows[index])) index--
   return index + 1
@@ -358,7 +368,7 @@ export function cupPlace(rows: CupLine[], index: number) {
 
 export function cupRows(g: Pick<Group, 'games'>, c: Cup, at: number) {
   const matches = cupGames(g, c).filter((m) => confirmed(m, at))
-  return c.roster.map((id) => record(matches, id)).sort(cupOrder)
+  return c.roster.map((id) => record(matches, id)).sort(cupTableOrder)
 }
 export function podium<T extends CupLine>(rows: T[]) {
   return rows.filter((p) => !cupOrder(rows[0], p))
@@ -399,7 +409,7 @@ function replayTargets(g: Group, now: number, only?: ID) {
       games,
       (m, summary) => {
         const pick = m.predictions[p]
-        return !!pick && points(summary ?? counts(m.score!), pick) === 5
+        return !!pick && pointsForCall(summary ?? counts(m.score!), pick) === 5
       },
       wins.get(p) ?? new Set<ID>(),
       facts,
@@ -412,18 +422,33 @@ export function targets(g: Group, p: ID, now = Date.now()) {
   return replayTargets(g, now, p)(p)
 }
 export function recap(g: Group, period: string, person: string | undefined, now: number) {
-  const games = history(g, now).filter(
-    (m) => m.day.startsWith(period) && (!person || m.slots.includes(person)),
-  )
+  const pool = history(g, now).filter((m) => m.starts <= now && m.day.startsWith(period + '-'))
+  const games = person ? pool.filter((m) => m.slots.includes(person)) : pool
   const list = person ? g.players.filter((p) => p.id === person) : g.players
   const rows = leaderboard(list, games).filter((r) => r.total)
   const scorers = rows.slice().sort((a, b) => b.wins - a.wins || b.rate - a.rate)
   const longest = rows.filter((r) => r.peak >= 2).sort((a, b) => b.peak - a.peak)[0]
-  const pair = duos(g.players, games).find(
+  const streaks = longest ? rows.filter((r) => r.peak === longest.peak).map((r) => r.id) : []
+  const teams = duos(g.players, games).filter(
     (d) => d.wins > 0 && (!person || d.id === person || d.partner === person),
   )
+  const pair = teams[0]
+  const pairs = pair ? teams.filter((d) => d.wins === pair.wins) : []
   const minutes = games.reduce((v, m) => v + m.minutes, 0)
   const sets = games.reduce((v, m) => v + (m.score?.sets.length || 0), 0)
-  const best = tips(list, games)[0]
-  return { games, minutes, sets, scorers, longest, pair, best, played: rows.length }
+  const forecasts = tips(list, pool)
+  const best = forecasts[0]
+  return {
+    games,
+    minutes,
+    sets,
+    scorers,
+    longest,
+    streaks,
+    pair,
+    pairs,
+    best,
+    forecasts,
+    played: rows.length,
+  }
 }

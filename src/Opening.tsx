@@ -274,14 +274,18 @@ function WelcomeTop() {
     <header className="door-top opening-top">
       <Brand href={cloud ? '#top' : '#start'} />
       <div className="door-tools">
-        <button type="button" onClick={() => set('lang')} aria-label={tr('Language')}>
+        <button
+          type="button"
+          onClick={() => set('lang')}
+          aria-label={languages[lang] + ' · ' + tr('Language')}
+        >
           <Globe2 aria-hidden />
           <span lang={lang}>{languages[lang]}</span>
         </button>
         <button
           type="button"
           data-preferences=""
-          aria-label={tr('Before you start')}
+          aria-label={tr('Appearance') + ' · ' + tr('Before you start')}
           onClick={() => set('more')}
         >
           <Ellipsis aria-hidden />

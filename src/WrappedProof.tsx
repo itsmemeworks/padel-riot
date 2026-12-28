@@ -105,8 +105,13 @@ export function WrappedProof({
   const sky = inkToken(skin === 'club' ? (page?.sky ?? 'lilac') : skin),
     ink = inkToken(dark ? 'chalk' : 'night')
   const lines = page
-    ? [page.amount + ' ' + page.heading, page.detail]
-    : [title, ...frames.map((f) => f.short)]
+    ? [page.amount + ' ' + page.heading, page.detail, page.credit]
+    : [
+        title,
+        ...frames.map((f) =>
+          f.credit && !f.short.includes(f.credit) ? f.short + ' · ' + f.credit : f.short,
+        ),
+      ]
   const text = [...lines, caption, [squad, period].filter(Boolean).join(' · ')]
     .filter(Boolean)
     .join('\n')

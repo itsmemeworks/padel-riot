@@ -127,6 +127,18 @@ function Chart({ r }: { r: Stats }) {
   )
 }
 
+function sharedGames(together: Stats, against: Stats) {
+  if (!against.total) return tr('Together') + ' ' + tr('{0} of {1}', together.wins, together.total)
+  if (!together.total) return tr('Head-to-head') + ' ' + against.wins + '–' + against.losses
+  return tr(
+    '{0} of {1} together, {2}–{3} against',
+    together.wins,
+    together.total,
+    against.wins,
+    against.losses,
+  )
+}
+
 function Card({
   p,
   photo,
@@ -229,7 +241,7 @@ function Card({
             <FormDots values={r.form} />
           </div>
           {r.total < 5 && why !== tr('Early days.') && <small>{tr('Early days.')}</small>}
-          {(best || good) && (
+          {(best || good || hard) && (
             <div className="club-ties">
               {best && fact(tr('Best with'), best, tr('{0} of {1}', best.r.wins, best.r.total))}
               {good && fact(tr('Likes playing'), good, good.r.wins + '–' + good.r.losses)}
@@ -239,15 +251,7 @@ function Card({
           {withMe && againstMe && !!(withMe.total + againstMe.total) && (
             <div className="club-about">
               <b>{tr('You two')}</b>
-              <small>
-                {tr(
-                  '{0} of {1} together, {2}–{3} against',
-                  withMe.wins,
-                  withMe.total,
-                  againstMe.wins,
-                  againstMe.losses,
-                )}
-              </small>
+              <small>{sharedGames(withMe, againstMe)}</small>
             </div>
           )}
           {pane && r.total >= 5 && <Chart r={r} />}

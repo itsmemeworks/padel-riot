@@ -208,3 +208,127 @@ test('every holder shares the same league claim on the squad card', async ({ pag
     await s.cleanup()
   }
 })
+
+for (const n of [3, 5, 6, 7])
+  test('personal and squad claims after ' + n + ' meetings', async ({ page, browser }) => {
+    const s = await players(browser, page, 7)
+    try {
+      const [maya, finn, jay, zoe, ruby, liv, max] = s.roster
+      const rows = [
+        [jay, zoe],
+        [ruby, jay],
+        [liv, ruby],
+        [zoe, liv],
+        [jay, zoe],
+        [max, zoe],
+        [jay, zoe],
+      ]
+        .slice(0, n)
+        .map(([mate, other], i) => ({
+          booking: { ...s.booking, day: shift(s.booking.day, -16 + i) },
+          slots: [maya, mate, finn, other],
+          score: parseScore([1, 2, 5].includes(i) ? '6-3 6-4' : '3-6 4-6'),
+        }))
+      await s.act(0, { type: 'history', rows })
+      await s.via(0, 'player/' + maya)
+      await expect(page.locator('.player-page')).toBeVisible()
+      const people = page.locator('.player-sections button').filter({ hasText: 'People' })
+      if (await people.count()) await people.click()
+      const top = page.locator('.player-main')
+      await expect(top).toBeVisible()
+      await page.locator('.connections button').filter({ hasText: 'Other side' }).first().click()
+      await expect(top).toHaveAttribute('data-opponent', finn)
+      await expect(top.locator('small').first()).toHaveText(
+        n < 5 ? 'Early days' : n === 6 ? 'Other side' : 'Hates seeing',
+      )
+      await top.scrollIntoViewIfNeeded()
+      await picture(page, 'rival-' + n)
+      await page.goto(s.paths + 'squad/' + maya)
+      await expect(page.locator('.club-victories')).toBeVisible()
+      const facts = page.locator('.club-fact')
+      await expect(facts).toHaveCount(n === 7 ? 2 : n === 5 ? 1 : 0)
+      if (n === 5 || n === 7) {
+        const rival = facts.filter({ hasText: 'Would rather not play' })
+        await expect(rival).toContainText('Finn')
+        await expect(rival.locator('strong')).toHaveText(n === 5 ? '2–3' : '3–4')
+        await rival.scrollIntoViewIfNeeded()
+      }
+      if (n === 7) await expect(facts.filter({ hasText: 'Best with' })).toContainText('Jay')
+      await picture(page, 'squad-' + n)
+    } finally {
+      await s.cleanup()
+    }
+  })
+
+test('the personal line describes only the sides the two have played', async ({ page, browser }) => {
+  const s = await players(browser, page, 7)
+  try {
+    const [maya, finn, jay, zoe, ruby, liv, max] = s.roster
+    const match = (n: number, slots: string[]) => ({
+      booking: { ...s.booking, day: shift(s.booking.day, n - 20) },
+      slots,
+      score: parseScore('6-3 6-4'),
+    })
+    await s.act(0, {
+      type: 'history',
+      rows: [match(0, [maya, finn, jay, zoe]), match(1, [zoe, ruby, liv, max])],
+    })
+    const visit = async (id: string, name: string, line?: string) => {
+      await s.via(0, 'squad/' + id)
+      const card = page.locator('.club-person:visible')
+      await expect(card.locator('h2')).toHaveText(name)
+      const note = card.locator('.club-about')
+      if (!line) {
+        await expect(note).toHaveCount(0)
+        return
+      }
+      await expect(note.locator('b')).toHaveText('You two')
+      expect.soft(await note.locator('small').innerText()).toBe(line)
+      await picture(page, 'relationship-' + name + (line.includes(',') ? '-both' : ''))
+    }
+    await visit(maya, 'Maya')
+    await visit(ruby, 'Ruby')
+    await visit(finn, 'Finn', 'Together 1 of 1')
+    await visit(jay, 'Jay', 'Head-to-head 1–0')
+    await s.act(0, { type: 'history', rows: [match(2, [maya, jay, finn, zoe])] })
+    await page.reload()
+    await visit(finn, 'Finn', '1 of 1 together, 1–0 against')
+  } finally {
+    await s.cleanup()
+  }
+})
+
+test('one shared result uses singular copy in the match preview', async ({ page, browser }) => {
+  const s = await players(browser, page, 4)
+  try {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await s.act(0, {
+      type: 'history',
+      rows: [
+        {
+          booking: { ...s.booking, day: shift(s.booking.day, -15) },
+          slots: s.roster,
+          score: parseScore('6-4 6-3'),
+        },
+      ],
+    })
+    await s.via(0, 'matches/results')
+    for (const [lang, one] of [
+      ['en', '1 win from 1 together.'],
+      ['fr', '1 victoire sur 1 ensemble.'],
+      ['es', '1 victoria en 1 juntos.'],
+      ['pt', '1 vitória em 1 juntos.'],
+      ['it', '1 vittoria su 1 insieme.'],
+    ]) {
+      await page.evaluate((code) => localStorage.setItem('riot:language', code), lang)
+      await page.reload()
+      await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang))
+      const preview = page.locator('aside.night-brief')
+      await expect(preview).toBeVisible()
+      await picture(page, 'single-partnership-' + lang)
+      expect.soft(await preview.innerText(), lang).toContain(one)
+    }
+  } finally {
+    await s.cleanup()
+  }
+})

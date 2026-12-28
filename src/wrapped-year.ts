@@ -28,6 +28,7 @@ export type Fact = Chapter & {
   heading: string
   detail: string
   short: string
+  credit?: string
   total: number
   game?: Game
   tiles?: string[]
@@ -104,9 +105,9 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
           total: pct,
           tiles,
           heading:
-            pct === 100
+            x > 0 && y === 0 && z === 0
               ? tr('Every single one.')
-              : pct > 50
+              : x > y + z
                 ? tr('You won most of them.')
                 : x
                   ? tr('You won some of them.')
@@ -213,11 +214,14 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
           sky: tokens('pink'),
           heading: me ? tr('You and {0}.', who(b)) : tr('{0} v {1}.', who(a), who(b)),
           ticks: scores,
-          detail: y
-            ? tr('Meetings {0} · Draws {1}', x, y)
-            : me
-              ? tr('Nobody was across the net more. {0} times.', x)
-              : tr('They met {0} times. More than anybody.', x),
+          detail:
+            z > 1
+              ? tr('Meetings {0} · Draws {1}', x, y) + ' · ' + tr('{0} pairs share the lead.', z)
+              : y || z !== 1
+                ? tr('Meetings {0} · Draws {1}', x, y)
+                : me
+                  ? tr('Nobody was across the net more. {0} times.', x)
+                  : tr('They met {0} times. More than anybody.', x),
           short: who(a) + ' ' + c.figure + ' ' + who(b),
         }
       }
@@ -246,6 +250,19 @@ export function facts(g: Group, book: Book, who: Who, badges: Badge[], owners: n
         }
       }
       case 'Prediction points': {
+        if (ids.length > 1) {
+          const credit = teams(ids.map(who))
+          const group = ids.length > 3 ? tr('Joint leaders · {0} players', ids.length) : credit
+          return {
+            ...f,
+            key: 'guess',
+            sky: tokens('lime'),
+            heading: tr('points for guessing.'),
+            detail: tr('{0} shared the lead.', ids.length),
+            credit,
+            short: quantity('{0}, {1} prediction points', group, k),
+          }
+        }
         const total =
           tips(
             g.players.filter((p) => p.id === a),

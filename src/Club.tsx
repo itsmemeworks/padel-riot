@@ -10,7 +10,8 @@ import { FirstStats, FirstSquad, FirstCup, FirstBadges } from './FirstMatch'
 import { rematch } from '../shared/schedule'
 import { windowBooking } from '../shared/windows'
 import { ConfirmName, useCourtPrompt } from './Names'
-import { clearMessages, forgetMessages } from './chatDraft'
+import { clearMessages } from './chatDraft'
+import { endEdits } from './deviceEdits'
 import { homeGame, gameStage, stageFor } from './stage'
 import { homeChampion } from '../shared/finish'
 import { SquadLinks } from './SquadLinks'
@@ -67,7 +68,8 @@ import { BookingPage } from './Booking'
 import { ChangeBooking } from './ChangeBooking'
 import { MatchCard } from './ShareProof'
 import { Match } from './Match'
-import { markWatched, sealedDraw } from './matchReveal'
+import { sealedDraw } from './matchReveal'
+import { rememberDraw } from './offline'
 import { AuditTrail } from './MatchAudit'
 import { Stats } from './Stats'
 import { Achievements } from './Achievements'
@@ -102,10 +104,12 @@ const nav = () =>
 const roots = ['', 'matches', 'stats', 'cups', 'squad']
 function TabBar({ section }: { section: string }) {
   const { go, g, me, now } = useClub()
+  const rail = useWidth(1100)
   const requests = g.games.filter(
     (m) => !m.cancelled && !m.score && m.starts > now && m.answers[me] === undefined,
   ).length
   useEffect(() => {
+    if (!rail) return
     const shortcut = (e: KeyboardEvent) => {
       if (
         e.defaultPrevented ||
@@ -114,7 +118,6 @@ function TabBar({ section }: { section: string }) {
         e.metaKey ||
         e.shiftKey ||
         e.isComposing ||
-        !window.matchMedia('(min-width: 1100px)').matches ||
         document.querySelector('dialog[open],[role="dialog"],[inert],.set-stage,.book-end')
       )
         return
@@ -130,7 +133,7 @@ function TabBar({ section }: { section: string }) {
     }
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
-  }, [go])
+  }, [go, rail])
   const selected = [
     'book',
     'history',
@@ -168,7 +171,7 @@ function TabBar({ section }: { section: string }) {
           aria-label={
             short && !title.toLowerCase().includes(short.toLowerCase()) ? short + ' · ' + title : title
           }
-          aria-keyshortcuts={String(index + 1)}
+          aria-keyshortcuts={rail ? String(index + 1) : undefined}
           aria-description={
             path === 'matches' && requests ? quantity('{0} matches waiting', requests) : undefined
           }
@@ -814,10 +817,7 @@ export default function Club(props: ClubProps) {
       const reply = await run(body, before)
       offerUndo(undefined)
       setMsg(undefined)
-      if (reply.signedOut && !props.demo) {
-        pruneDrafts(g.id)
-        forgetMessages(g.id, me)
-      }
+      if (reply.signedOut && !props.demo) endEdits(g.id, me)
       const action = body.op === 'action' ? (body.action as Action) : undefined
       const cue = action && actionCue(action)
       const voiced =
@@ -938,6 +938,7 @@ export default function Club(props: ClubProps) {
     toast,
     go,
     back,
+    watched: (r) => rememberDraw(r, board, props.lastRead),
     replay: (r) => {
       if (preferences.sound) enableSound()
       setDraw({ r, offset: 0 })
@@ -1260,7 +1261,7 @@ export default function Club(props: ClubProps) {
             offset={flying.offset}
             live={flying.live}
             close={() => {
-              markWatched(flying.r, me)
+              ctx.watched(flying.r)
               didReveal(true)
               setDraw(undefined)
             }}

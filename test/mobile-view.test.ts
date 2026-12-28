@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { readFileSync } from 'node:fs'
 import { makeDemo } from '../shared/demo'
-import { change, boardFor } from '../shared/play'
+import { change, boardFor, filterBoard } from '../shared/play'
 import { reservePosition } from '../shared/standby'
 import { view } from '../server/mobile-view'
 
@@ -28,6 +28,22 @@ test('one mobile presentation for local examples and a filtered player board, in
       text,
       /from ['"]\.\/(?:api|mobile|worker|node|archive|store)\.js|(?:\bfetch|localStorage|XMLHttpRequest)\s*[.(]/,
     )
+  }
+})
+
+test('a disposable read gives each player the same board as an isolated copy', () => {
+  const at = Date.UTC(2026, 2, 20, 16)
+  const { group } = makeDemo(at, 8)
+  const [host, member, third] = group.players
+  member.muteChat = true
+  third.blocked = [member.id]
+  const original = structuredClone(group)
+  for (const { id } of [member, host, third]) {
+    const fresh = structuredClone(group)
+    const result = filterBoard(fresh, id, at)
+    assert.equal(result, fresh)
+    assert.deepEqual(result, boardFor(group, id, at))
+    assert.deepEqual(group, original)
   }
 })
 

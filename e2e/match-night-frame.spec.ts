@@ -45,9 +45,9 @@ test('the production stylesheet blurs text behind the phone tabs', async ({ page
 
 test('the five tabs keep their own place and pressing the current tab returns to the top', async ({
   page,
-  isMobile,
 }) => {
   await page.goto('/#demo/stats')
+  const rail = await page.evaluate(() => matchMedia('(min-width: 1100px)').matches)
   const bar = page.locator('.tab-bar')
   const tab = (id: number) => bar.locator('[data-key="' + id + '"]')
   await expect(tab(4)).toHaveAttribute('aria-current', 'page')
@@ -58,16 +58,41 @@ test('the five tabs keep their own place and pressing the current tab returns to
   })
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(80)
   const y = await page.evaluate(() => window.scrollY)
-  if (isMobile) await tab(2).click()
-  else await page.keyboard.press('2')
+  if (rail) await page.keyboard.press('2')
+  else await tab(2).click()
   await expect(tab(2)).toHaveAttribute('aria-current', 'page')
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
-  if (isMobile) await tab(4).click()
-  else await page.keyboard.press('4')
+  if (rail) await page.keyboard.press('4')
+  else await tab(4).click()
   await expect(tab(4)).toHaveAttribute('aria-current', 'page')
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y)
   await tab(4).click()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+})
+
+test('only the desktop rail advertises the five number keys', async ({ page }) => {
+  await page.goto('/#demo/stats')
+  const bar = page.locator('.tab-bar')
+  const selected = bar.locator('[aria-current=page]')
+  const keys = bar.locator('button[aria-keyshortcuts]')
+  await expect(selected).toHaveAttribute('data-key', '4')
+  for (const width of [1099, 1100, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(keys).toHaveCount(width === 1100 ? 5 : 0)
+    if (width === 1100) {
+      for (let i = 1; i <= 5; i++) {
+        await expect(keys.nth(i - 1)).toHaveAttribute('aria-keyshortcuts', String(i))
+      }
+      await page.keyboard.press('2')
+      await expect(selected).toHaveAttribute('data-key', '2')
+      await page.keyboard.press('4')
+      await expect(selected).toHaveAttribute('data-key', '4')
+    } else {
+      await page.keyboard.press('2')
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
+      await expect(selected).toHaveAttribute('data-key', '4')
+    }
+  }
 })
 
 for (const lang of ['fi', 'de'])
@@ -129,7 +154,9 @@ test('the production stylesheet hides fine detail behind the tab labels in both 
         height: 220px;
         z-index: 12;
         pointer-events: none;
-        background: repeating-linear-gradient(90deg, #000 0 4px, #fff 4px 8px);
+        background:
+          linear-gradient(90deg, #000 25%, transparent 25% 75%, #fff 75%),
+          repeating-linear-gradient(90deg, #000 0 4px, #fff 4px 8px);
       }
       .club .tab-bar button > * { visibility: hidden !important }
     `,
@@ -157,12 +184,18 @@ test('the production stylesheet hides fine detail behind the tab labels in both 
       }
       return {
         outside: stroke(box.top - 24),
+        // Keep the edge translucent even when the centre blocks fine strokes.
+        edge:
+          ctx.getImageData(img.width - 52, Math.round(box.top + 4), 1, 1).data[1] -
+          ctx.getImageData(52, Math.round(box.top + 4), 1, 1).data[1],
         icons: stroke(box.top + 21),
         labels: stroke(box.bottom - 17),
       }
     }, png.toString('base64'))
     console.log(colorScheme, levels)
     expect.soft(levels.outside).toBeGreaterThan(230)
+    expect.soft(levels.edge).toBeGreaterThan(16)
+    expect.soft(levels.edge).toBeLessThan(64)
     expect.soft(levels.icons).toBeLessThan(8)
     expect.soft(levels.labels).toBeLessThan(8)
   }

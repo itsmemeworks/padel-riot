@@ -137,3 +137,53 @@ test('a forecast table agrees with each individual call, including shared ties a
     }
   }
 })
+
+test('all calls on a scorecard share one tally and stay sealed until the result is due', () => {
+  const b = makeDemo(now, 16)
+  const g = b.group
+  const m = history(g, now)[0]
+  g.games = [m]
+  g.cups = []
+  delete m.cup
+  delete m.review
+  const score = m.score!
+  const sets = score.sets
+  const goals = targets(g, b.me, now)
+  let reads = 0
+  Object.defineProperty(score, 'sets', {
+    get() {
+      reads++
+      return sets
+    },
+  })
+  const read = (count: number) => {
+    m.predictions = {}
+    for (const [i, id] of g.order.slice(0, count).reverse().entries()) {
+      m.predictions[id] = i % 2 ? { winner: 0, sets: [2, 1] } : { winner: 1, sets: [0, 2] }
+    }
+    reads = 0
+    const result = season(b, goals).results[0]
+    return { result, reads }
+  }
+  const one = read(1)
+  const all = read(16)
+  assert.equal(all.result.tips!.length, 16)
+  assert.deepEqual(
+    all.result.tips,
+    Object.entries(m.predictions).map(([id, pick]) => [
+      g.players.findIndex((p) => p.id === id),
+      predictPoints(m, pick),
+      Number(m.rested.includes(id)),
+    ]),
+  )
+  assert.deepEqual(all.result.call, m.predictions[b.me].sets)
+  assert.equal(all.reads, one.reads)
+  m.review = { by: b.me, at: now, approved: [b.me] }
+  const pending = season(b, goals).results[0]
+  assert.equal(pending.pending, true)
+  assert.equal(pending.tips, undefined)
+  assert.equal(pending.call, undefined)
+  const released = season({ ...b, now: due(m) }, goals).results[0]
+  assert.deepEqual(released.tips, all.result.tips)
+  assert.deepEqual(released.call, all.result.call)
+})

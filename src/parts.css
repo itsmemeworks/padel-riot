@@ -280,12 +280,11 @@
   min-width: var(--target);
   min-height: var(--target);
 }
-/* Inline names flow with the sentence. Give the tap area extra room
-   without inserting a visible gap before an apostrophe or punctuation. */
+/* An inline name shares its baseline with the surrounding words. Keep
+   the button as narrow as the name, with a full tap area over the text. */
 .app .person-link.person-word {
   position: relative;
   min-width: 0;
-  min-height: 0;
   padding: 0;
   gap: 0;
   line-height: inherit;
@@ -293,11 +292,23 @@
 .app .person-link.person-word > .person-separator {
   margin: 0;
 }
-.app .person-link.person-word::after {
-  content: '';
+.app .person-word > .person-hit {
   position: absolute;
-  inset-block: -0.125em;
-  inset-inline: -0.2em;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100%, var(--target));
+  height: max(100%, var(--target));
+}
+/* Two short names in a list must never claim the same tap. Keep each
+   comma next to its name and leave the last full stop in the sentence. */
+.app .person-word:has(> .person-separator) {
+  min-width: var(--target);
+  justify-content: flex-end;
+}
+.app .person-word:has(> .person-separator) + .person-word > .person-hit {
+  left: 0;
+  transform: translateY(-50%);
 }
 .app .person-link .player-label {
   min-width: 0;
@@ -427,6 +438,13 @@
 
 /* A contrast theme replaces both sides of a colour-only selection.
    Draw the selection inside its control and leave keyboard focus outside. */
+@media (prefers-contrast: more) {
+  .app,
+  [data-theme] .app[data-moment] {
+    --pr-ink-quiet: var(--pr-ink);
+    --pr-on-panel-quiet: var(--pr-on-panel);
+  }
+}
 @media (forced-colors: active) {
   .app :is(button, a).btn {
     border: 2px solid ButtonText;

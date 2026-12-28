@@ -5,6 +5,7 @@ import { version } from '../shared/release.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { make, data } from './host.js'
+import { oldClub } from './season.js'
 import { digest, type Runtime } from '../server/api.js'
 import { localAPI } from '../server/mobile.js'
 
@@ -342,4 +343,41 @@ test('mobile Cup controls follow the organiser and the fixture, decisions remain
   } finally {
     h.db.close()
   }
+})
+
+test('mobile reads filter a fresh archive once and keep subsequent viewers independent', async (t) => {
+  const { rt, db, group, members, admin, g } = await oldClub(32, 7)
+  t.after(() => db.close())
+  const fixture = g.games.at(-1)!
+  const id = (await members[2].get()).board!.me
+  const viewer = members[1]
+  await viewer.act({ type: 'block', player: id, blocked: true })
+  const before = await rt.store.read(group)
+  const clone = t.mock.method(globalThis, 'structuredClone')
+  const read = async (by: typeof viewer, stats: boolean) => {
+    const path = 'mobile?group=' + group + '&focus=' + fixture.id + '&lens=1' + (stats ? '&stats=1' : '')
+    const r = await call(rt, path, by.mobileHeader(group), undefined, stats ? 'Android' : 'iOS')
+    assert.equal(r.status, 200)
+    const club = r.value.club
+    assert.equal(club.historyCount, 31)
+    assert.equal(!!club.season, stats)
+    const messages = club.matches.find((m: Game) => m.id === fixture.id).messages
+    return messages.map((m: { by: string }) => m.by)
+  }
+  const all = fixture.messages!.map((p) => p.by)
+  assert.ok(all.includes(id))
+  for (const stats of [false, true]) {
+    assert.deepEqual(
+      await read(viewer, stats),
+      all.filter((p) => p !== id),
+    )
+    assert.deepEqual(await read(admin, stats), all)
+  }
+  assert.deepEqual(await rt.store.read(group), before)
+  // Avoid a second deep copy of every score, prediction and reply on each fresh read.
+  const copies = clone.mock.calls.filter(({ arguments: [item] }) => {
+    if (!item || typeof item !== 'object' || !('games' in item)) return false
+    return Array.isArray(item.games) && item.games.length >= g.games.length
+  })
+  assert.equal(copies.length, 0)
 })

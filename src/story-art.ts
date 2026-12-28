@@ -100,6 +100,11 @@ export async function storyArt(f: Fact, who: (id: string) => Face) {
         coin(i, 210 + (j - (indexes.length - 1) / 2) * 2 * s, y, s * step(stage, indexes.length, j)),
       )
     }
+    const winners = () => {
+      const rows = Math.ceil(players / 4)
+      for (let i = 0; i < rows; i++)
+        row(tags.map((_, j) => j).slice(i * 4, i * 4 + 4), (300 / rows) * (i + 0.5), 136 / rows)
+    }
     const n = number
     switch (f.key) {
       case 'matches': {
@@ -154,12 +159,9 @@ export async function storyArt(f: Fact, who: (id: string) => Face) {
         }
         break
       }
-      case 'wins': {
-        const rows = Math.ceil(players / 4)
-        for (let i = 0; i < rows; i++)
-          row(tags.map((_, j) => j).slice(i * 4, i * 4 + 4), (300 / rows) * (i + 0.5), 136 / rows)
+      case 'wins':
+        winners()
         break
-      }
       case 'streak': {
         const s = 204 / n
         for (let i = 0; i < n; i++) {
@@ -281,6 +283,10 @@ export async function storyArt(f: Fact, who: (id: string) => Face) {
         break
       }
       case 'guess': {
+        if (tags.length > 1) {
+          winners()
+          break
+        }
         const [calls, right, exact] = f.ticks!
         const circles = [
           [exact, 0, 72],

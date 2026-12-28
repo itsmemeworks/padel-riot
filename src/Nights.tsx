@@ -431,7 +431,7 @@ function Brief({ m }: { m: Game }) {
               <span>
                 <PlayerNames ids={pair} />
                 {!!together.length && (
-                  <small>{tr('Won {0} of {1} together', wins, together.length)}</small>
+                  <small>{quantity('{0} wins from {1} together.', wins, together.length)}</small>
                 )}
               </span>
             </div>
@@ -442,8 +442,7 @@ function Brief({ m }: { m: Game }) {
           {!!unanswered.length && (
             <div className="night-row">
               <span className="grow">
-                <b>{tr('Still to reply')}</b>{' '}
-                <PlayerNames ids={unanswered.map((p) => p.id)} />
+                <b>{tr('Still to reply')}</b> <PlayerNames ids={unanswered.map((p) => p.id)} />
               </span>
             </div>
           )}
@@ -451,8 +450,7 @@ function Brief({ m }: { m: Game }) {
           {!!declined.length && (
             <div className="night-row">
               <span className="grow">
-                <b>{tr('Can’t play')}</b>{' '}
-                <PlayerNames ids={declined.map((p) => p.id)} />
+                <b>{tr('Can’t play')}</b> <PlayerNames ids={declined.map((p) => p.id)} />
               </span>
             </div>
           )}
