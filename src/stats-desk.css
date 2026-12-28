@@ -1,5 +1,5 @@
 /* League questions. The entire lane is a button and stays in reading order even
-   when the league is racing. Only the transform controls rank movement. */
+   when the league is racing. Rank translation stays independent of the button press. */
 #screen-tools:empty,
 .app.club .head-tools:has(.screen-tools) > :is(.alarm, .account-btn) {
   display: none;
@@ -386,11 +386,12 @@
   width: 100%;
   min-width: 0;
   height: var(--lane-height);
-  transform: translateY(calc(var(--place) * var(--lane-height)));
+  translate: 0 calc(var(--place) * var(--lane-height));
   color: inherit;
   text-align: left;
   transition:
-    transform var(--pr-time-enter) var(--pr-ease-settle),
+    translate var(--pr-time-enter) var(--pr-ease-settle),
+    transform var(--pr-time-settle) var(--pr-ease-spring),
     background-color var(--pr-time-quick);
   border-radius: var(--pr-radius-control);
 }
