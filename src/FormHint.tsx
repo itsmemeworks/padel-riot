@@ -63,7 +63,10 @@ export function FormHint() {
       if (el?.matches(':focus-visible')) enter(el)
     }
     function key(e: KeyboardEvent) {
-      if (e.key === 'Escape') clear()
+      if (e.key !== 'Escape') return
+      // Leave the current screen in place while dismissing its visible hint.
+      if (hint.current) e.preventDefault()
+      clear()
     }
     // A new page or a scrolling table can move an avatar under a stationary
     // mouse. Only deliberate pointer movement should start its hover timer.
@@ -72,7 +75,7 @@ export function FormHint() {
     document.addEventListener('pointerdown', clear, true)
     document.addEventListener('focusin', focus)
     document.addEventListener('focusout', clear)
-    document.addEventListener('keydown', key)
+    document.addEventListener('keydown', key, true)
     window.addEventListener('scroll', scroll, true)
     window.addEventListener('resize', clear)
     window.addEventListener('blur', clear)
@@ -83,7 +86,7 @@ export function FormHint() {
       document.removeEventListener('pointerdown', clear, true)
       document.removeEventListener('focusin', focus)
       document.removeEventListener('focusout', clear)
-      document.removeEventListener('keydown', key)
+      document.removeEventListener('keydown', key, true)
       window.removeEventListener('scroll', scroll, true)
       window.removeEventListener('resize', clear)
       window.removeEventListener('blur', clear)
