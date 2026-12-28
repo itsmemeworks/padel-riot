@@ -755,3 +755,44 @@ test('squad comeback and multi-Cup totals show the whole team, personal totals c
     }
   }
 })
+
+test('a short rivalry prefers three meetings while claims still require five', () => {
+  const roster = makeDemo(now, 8).group.players
+  const games = [
+    ['p2', 'p3'],
+    ['p4', 'p2'],
+    ['p5', 'p4'],
+    ['p3', 'p5'],
+    ['p2', 'p3'],
+    ['p6', 'p3'],
+    ['p2', 'p3'],
+  ].map(([mate, other], i) =>
+    game(
+      i + 1,
+      i === 1 || i === 2 || i === 5
+        ? [
+            [6, 3],
+            [6, 4],
+          ]
+        : [
+            [3, 6],
+            [4, 6],
+          ],
+      false,
+      ['p0', mate, 'p1', other],
+    ),
+  )
+  for (const n of [3, 4, 5, 6, 7]) {
+    const { minimum, highlight } = connections(games.slice(0, n), roster, 'p0', false)
+    assert.equal(minimum, 5)
+    assert.equal(highlight?.other, 'p1')
+    assert.equal(highlight.total, n)
+    assert.equal(highlight.total >= minimum, n >= 5)
+  }
+  const together = connections(games, roster, 'p0', true)
+  assert.equal(together.minimum, 3)
+  assert.equal(together.highlight?.other, 'p2')
+  assert.equal(together.highlight?.total, 3)
+  assert.equal(connections(games.slice(0, 1), roster, 'p0', false).highlight?.total, 1)
+  assert.equal(connections([], roster, 'p0', false).highlight, undefined)
+})
