@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { players, fits } from './match-players'
-import { contrast, picture } from './readability'
+import { contrast, contrastOverGrain, picture } from './readability'
 import { parseScore } from '../shared/csv'
 import { shift } from '../shared/model'
 import { playerColours } from '../shared/avatars'
@@ -98,6 +98,7 @@ test('the welcome and both actions stay readable on every player colour', async 
     const yes = gate.locator('.rsvp button').first()
     const no = gate.getByRole('button', { name: 'Can’t make it' })
     await expect(no).toBeVisible()
+    const home = gate.getByRole('button', { name: 'Go home' })
     const detail = gate.locator('.landing-booking p')
     await expect.soft(detail).toHaveText(/3\s*4 are in/)
     expect.soft(await detail.innerText()).toMatch(/3\n4 are in/)
@@ -108,6 +109,7 @@ test('the welcome and both actions stay readable on every player colour', async 
       )
       await picture(guest, 'arrival-' + colorScheme)
       let worst = [Infinity, Infinity, Infinity, Infinity]
+      let lowest = ''
       for (const rgb of playerColours) {
         await gate.evaluate(
           (node, colour) =>
@@ -119,8 +121,25 @@ test('the welcome and both actions stay readable on every player colour', async 
         )
 
         const scores = await Promise.all([title, welcome, yes, no].map((el) => contrast(el)))
+        if (scores[3] < worst[3]) lowest = '#' + rgb.toString(16).padStart(6, '0')
         worst = worst.map((v, j) => Math.min(v, scores[j]))
       }
+      await gate.evaluate(
+        (node, tint) => (node as HTMLElement).style.setProperty('--landing', tint),
+        lowest,
+      )
+      await picture(guest, 'arrival-lowest-' + colorScheme)
+      const intro = await contrastOverGrain(welcome)
+      const decline = await contrastOverGrain(no)
+      const more = await contrastOverGrain(home)
+      console.log('Text over the court colour', colorScheme, lowest, intro, decline, more)
+      for (const value of [intro, decline, more]) expect.soft(value).toBeGreaterThanOrEqual(4.5)
+      if (await guest.evaluate(() => matchMedia('(hover: hover)').matches)) {
+        await no.hover()
+        expect.soft(await contrastOverGrain(no)).toBeGreaterThanOrEqual(4.5)
+        await guest.mouse.move(0, 0)
+      }
+      await guest.evaluate(() => window.scrollTo(0, 0))
       expect.soft(worst[0], colorScheme + ' headline').toBeGreaterThanOrEqual(3)
       for (const n of worst.slice(1))
         expect.soft(n, colorScheme + ' copy and actions').toBeGreaterThanOrEqual(4.5)

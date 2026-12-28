@@ -473,10 +473,19 @@ button.door-back {
 /* A fixed bright reveal can still have a night-themed ancestor. Set its inks
    on the same element as its sky so a device theme cannot override either. */
 .app.door[data-section='confirm-name'],
-.app.door.gate-coin {
+.app.door:is(.gate-arrival, .gate-coin)[data-moment='agree'] {
   --pr-headline: var(--pr-c-night);
   --pr-ink: var(--pr-c-night);
   --pr-ink-quiet: var(--pr-c-night);
   --pr-go: var(--pr-c-night);
   --pr-on-go: var(--pr-c-lime);
+}
+
+/* Both pages use the player's colour. A solid panel keeps the grain off the actions. */
+.app.door:is(.gate-arrival, .gate-coin)[data-moment='agree'] {
+  --pr-sky: var(--landing);
+  --panel: color-mix(in srgb, var(--pr-c-night) 10%, var(--landing));
+}
+.app.door:is(.gate-arrival, .gate-coin)[data-moment='agree']::before {
+  opacity: 0.25;
 }

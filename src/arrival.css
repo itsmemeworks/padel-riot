@@ -1,15 +1,6 @@
 .gate-arrival .door-flow {
   min-height: calc(100svh - 6.5rem);
 }
-/* Like a result, the landing keeps its full colour and dark ink in both themes. */
-.app.gate-arrival[data-moment='agree'] {
-  --pr-sky: var(--landing);
-  --pr-headline: var(--pr-c-night);
-  --pr-ink: var(--pr-c-night);
-  --pr-ink-quiet: var(--pr-c-night);
-  --pr-go: var(--pr-c-night);
-  --pr-on-go: var(--pr-c-lime);
-}
 .app.gate-arrival:has(.door-flow[data-stage='2']) {
   background-color: var(--pr-c-night);
 }
@@ -26,6 +17,7 @@
   z-index: 1;
 }
 .gate-arrival .door-story p {
+  text-wrap: balance;
   min-height: 2.8em;
   font-weight: 650;
   margin-top: var(--pr-space-2);
@@ -196,11 +188,11 @@
   color: var(--pr-c-lime);
 }
 .gate-arrival .rsvp .btn.ghost {
-  background: color-mix(in srgb, var(--pr-c-night) 10%, transparent);
+  background: var(--panel);
   color: var(--pr-c-night);
   border-color: transparent;
 }
-.gate-arrival .rsvp .btn:hover {
+.gate-arrival .rsvp .btn.primary:hover {
   filter: brightness(0.93);
 }
 .gate-arrival .door-flow[data-stage='2'] .arrival-you {
