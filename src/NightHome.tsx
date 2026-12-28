@@ -11,6 +11,7 @@ import { YourTime } from './TimeZone'
 import { useWidth } from './useWidth'
 import { HomeCard, MatchHook } from './NightHero'
 import { readSlate } from './pencil'
+import { homeOpponents } from './home-game'
 import { nightJobs, homeGame, type NightJob } from './stage'
 import { Avatar } from './ui'
 import { Thread } from './MatchThread'
@@ -185,11 +186,12 @@ function HomeLeague({ rows, places }: League) {
   )
 }
 
-function HomeForm({ rows, places, mine }: League & { mine: Stats }) {
+function HomeForm({ rows, places, mine, game }: League & { mine: Stats; game?: Game }) {
   const { me, g, go, games, now } = useClub()
   const place = places.get(me)
+  const opponents = game && homeOpponents(game, me, now)
   const rivals = active(g)
-    .filter((p) => p.id !== me)
+    .filter((p) => p.id !== me && (!opponents || opponents.has(p.id)))
     .map((p) => ({ p, vs: record(games, me, p.id, 'against') }))
     .filter((a) => a.vs.total)
     .sort((a, b) => b.vs.total - a.vs.total)
@@ -296,7 +298,7 @@ export function NightHome() {
   const places = leaguePlaces(g.players, records)
   const rows = records.filter((r) => places.has(r.id))
   const c = currentCup(g, now)
-  const numbers = ready && <HomeForm rows={rows} places={places} mine={mine} />
+  const numbers = ready && <HomeForm rows={rows} places={places} mine={mine} game={m} />
   const tools = (
     <>
       <div className="night-choices">

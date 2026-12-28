@@ -1,5 +1,18 @@
 import { confirmed, due, hasFour, upcoming, type Game, type Group, type ID } from '../shared/model'
-import { needsLineup } from '../shared/rotation'
+import { needsLineup, side } from '../shared/rotation'
+import { unopened } from './matchReveal'
+
+// Use the same stage of the draw as the court above the comparison.
+export function homeOpponents(m: Game, me: ID, now: number) {
+  if (m.cancelled || unopened(m, me, now)) return new Set<ID>()
+  if (!m.slots.length) {
+    return new Set(Object.keys(m.answers).filter((id) => id !== me && m.answers[id]))
+  }
+  if (!m.slots.includes(me)) return new Set<ID>()
+  return new Set(
+    m.slots.filter((id) => id && id !== me && (!m.paired || side(m, id) !== side(m, me))),
+  )
+}
 
 export const needsAgreement = (m: Game, me: ID, now: number) =>
   !!(
