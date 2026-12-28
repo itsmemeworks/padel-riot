@@ -180,20 +180,32 @@ export function leaderboard(members: Player[], games: Game[]) {
 // The row is a layout position. A league place belongs only to an active
 // player with five results, and exact ties share a place (1, 1, 3).
 type Roster = readonly Pick<Player, 'id' | 'retired'>[]
-export function leagueTable(members: Roster) {
+function leagueOrder(members: Roster) {
   const playing = new Set(members.filter((p) => !p.retired).map((p) => p.id))
-  const eligible = (row: TableRow) => row.total >= 5 && playing.has(row.id)
-  return <T extends TableRow>(rows: readonly T[]) => {
-    const ordered = rows
-      .slice()
-      .sort((a, b) => Number(eligible(b)) - Number(eligible(a)) || rankOrder(a, b))
-    const places = new Map<ID, number>()
-    let place = 0
-    for (const [i, row] of ordered.entries()) {
-      if (!eligible(row)) break
-      if (!i || rankOrder(ordered[i - 1], row)) place = i + 1
-      places.set(row.id, place)
+  return <T extends TableRow>(rows: readonly T[], assign: (row: T, place: number) => void) => {
+    // Check eligibility once per player, outside the sort. Both groups keep
+    // roster order on exact ties, even when two sides draw level again.
+    const ranked: T[] = []
+    const waiting: T[] = []
+    for (const row of rows) {
+      if (row.total >= 5 && playing.has(row.id)) ranked.push(row)
+      else waiting.push(row)
     }
+    ranked.sort(rankOrder)
+    let place = 0
+    for (let i = 0; i < ranked.length; i++) {
+      if (!i || rankOrder(ranked[i - 1], ranked[i])) place = i + 1
+      assign(ranked[i], place)
+    }
+    return waiting.length ? ranked.concat(waiting.sort(rankOrder)) : ranked
+  }
+}
+
+export function leagueTable(members: Roster) {
+  const order = leagueOrder(members)
+  return <T extends TableRow>(rows: readonly T[]) => {
+    const places = new Map<ID, number>()
+    const ordered = order(rows, (row, place) => places.set(row.id, place))
     return { ordered, places }
   }
 }
@@ -214,7 +226,14 @@ export type RankRow = TableRow & {
 // breaks and stable roster order as the table. Keep a player's place blank
 // until they qualify, and measure runs in squad matches, including rests.
 export function rankFrames(members: Player[], games: Game[]) {
-  const table = leagueTable(members)
+  const order = leagueOrder(members)
+  const advance = (p: RankRow, rank: number) => {
+    p.move = p.rank ? p.rank - rank : 0
+    p.held = p.rank === rank ? p.held + 1 : 1
+    p.rank = rank
+    p.best = p.best ? Math.min(p.best, rank) : rank
+    if (rank === 1) p.leads++
+  }
   const state = members.map(
     ({ id }): RankRow => ({
       id,
@@ -249,18 +268,7 @@ export function rankFrames(members: Player[], games: Game[]) {
           p.gameDiff += points[a] - points[b]
         })
       }
-      const { ordered, places } = table(state)
-      return ordered.map((p) => {
-        const rank = places.get(p.id)
-        if (rank) {
-          p.move = p.rank ? p.rank - rank : 0
-          p.held = p.rank === rank ? p.held + 1 : 1
-          p.rank = rank
-          p.best = p.best ? Math.min(p.best, rank) : rank
-          if (rank === 1) p.leads++
-        }
-        return { ...p }
-      })
+      return order(state, advance).map((p) => ({ ...p }))
     })
 }
 export function duos(members: Player[], games: Game[]) {
