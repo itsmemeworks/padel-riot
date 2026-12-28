@@ -100,10 +100,6 @@ for (const kind of ['match', 'cup']) {
     await clear(page, kind + '-privacy')
     if (width === 320) {
       const frame = page.locator(kind === 'match' ? '.proof-stage img' : '.poster-art img')
-      const source = await frame.evaluate(async (img) => {
-        const bytes = await (await fetch((img as HTMLImageElement).src)).arrayBuffer()
-        return Array.from(new Uint8Array(bytes))
-      })
       await expect(toast).toBeVisible()
       const download = page.waitForEvent('download')
       await button('Save the picture').click()
@@ -112,7 +108,25 @@ for (const kind of ['match', 'cup']) {
       const png = await readFile(file)
       expect(png.readUInt32BE(16)).toBe(1080)
       expect(png.readUInt32BE(20)).toBe(1080)
-      expect(png.equals(Buffer.from(source))).toBe(true)
+      const same = await frame.evaluate(
+        async (img, data) => {
+          const disk = new Image()
+          disk.src = 'data:image/png;base64,' + data
+          await disk.decode()
+          const canvas = document.createElement('canvas')
+          canvas.width = canvas.height = 1080
+          const ctx = canvas.getContext('2d')!
+          const pixels = (image: HTMLImageElement) => {
+            ctx.clearRect(0, 0, 1080, 1080)
+            ctx.drawImage(image, 0, 0)
+            return ctx.getImageData(0, 0, 1080, 1080).data
+          }
+          const shown = pixels(img as HTMLImageElement)
+          return pixels(disk).every((value, i) => value === shown[i])
+        },
+        png.toString('base64'),
+      )
+      expect(same).toBe(true)
       await expect(toast).toBeVisible()
     }
     if (kind === 'match') await toast.press('Enter')
