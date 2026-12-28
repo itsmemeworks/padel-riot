@@ -237,19 +237,31 @@ export function rosterAttendance(games: Game[], players: ID[]) {
       shared.push(m)
     }
   }
-  const totals = players.map((id) => attendance(shared, id))
+  // For each single court visit just the recorded players, rests and
+  // replies. Playing takes precedence over a rest, and either over a no.
+  const totals = new Map(
+    players.map((id) => [id, { row: attendance(shared, id), seen: undefined as Game | undefined }]),
+  )
   for (const m of single.values()) {
     if (!m) continue
-    for (let i = 0; i < players.length; i++) {
-      const kind = absence(m, players[i])
-      const row = totals[i]
-      if (kind === 'rest') {
-        row.turns++
-        if (row.last < m.day) row.last = m.day
-      } else if (kind === 'away') row.away++
+    for (const id of m.slots) {
+      const member = totals.get(id)
+      if (member) member.seen = m
+    }
+    for (const id of m.rested) {
+      const member = totals.get(id)
+      if (!member || member.seen === m) continue
+      member.seen = m
+      member.row.turns++
+      if (member.row.last < m.day) member.row.last = m.day
+    }
+    for (const id in m.answers) {
+      if (m.answers[id] !== false) continue
+      const member = totals.get(id)
+      if (member && member.seen !== m) member.row.away++
     }
   }
-  return totals
+  return players.map((id) => ({ ...totals.get(id)!.row }))
 }
 
 function blankMeeting() {
