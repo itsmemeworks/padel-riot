@@ -48,7 +48,9 @@ for (const mode of ['landing', 'large text', 'long names']) {
       const flow = page.locator('.gate-arrival .door-flow')
       await expect(flow).toHaveAttribute('data-stage', '3')
       if (large)
-        await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'))
+        await page.evaluate(() =>
+          document.documentElement.style.setProperty('font-size', '200%', 'important'),
+        )
       else {
         await expect(page.locator('html')).toHaveAttribute('data-intro', '0,1,2')
         expect.soft(await page.locator('html').getAttribute('data-early')).toBeNull()
@@ -60,6 +62,12 @@ for (const mode of ['landing', 'large text', 'long names']) {
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
       await centre.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
       await fits(page)
+      if (long) {
+        const bottom = await flow.locator('.door-story').evaluate((el) => el.getBoundingClientRect().bottom)
+        const bubble = centre.getByText('Game on')
+        await expect(bubble).toBeInViewport({ ratio: 1 })
+        expect.soft(await bubble.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(bottom)
+      }
       await picture(page, long ? 'long' : large ? 'large' : 'landed')
       const blocked = await court.evaluate((root) => {
         const centre = [...root.querySelectorAll('.arrival-you > span')].map((el) =>
@@ -67,9 +75,10 @@ for (const mode of ['landing', 'large text', 'long names']) {
         )
         return [...root.querySelectorAll('.court-tag, .court-disc')].flatMap((el) => {
           const a = el.getBoundingClientRect()
-          return centre.some((b) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom)
-            ? [el.textContent]
-            : []
+          const overlaps = centre.some(
+            (b) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom,
+          )
+          return overlaps ? [el.textContent] : []
         })
       })
       expect.soft(blocked, 'every name and face clears the arriving player').toEqual([])
@@ -86,7 +95,7 @@ for (const mode of ['landing', 'large text', 'long names']) {
         expect(target.hit, name).toBe(true)
         await tap(page, target.x, target.y)
         await expect(page.locator('.pass-identity h1')).toHaveText(name)
-        expect(page.url()).toBe(s.paths + 'player/' + s.roster[i])
+        expect(new URL(page.url()).hash).toBe('#s/' + s.group + '/player/' + s.roster[i])
         if (i === 1) await picture(page, 'selected')
         await page.goBack()
         await expect(flow).toHaveAttribute('data-stage', '3')
