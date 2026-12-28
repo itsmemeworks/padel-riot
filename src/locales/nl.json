@@ -3260,6 +3260,8 @@
   "A set each. Nobody won.": "Ieder een set. Geen winnaar.",
   "{0} won, two sets to one.": "{0} wonnen met twee sets tegen één.",
   "{0} won, {1}.": "{0} wonnen, {1}.",
+  "You and {0} won, {1}.": "Jij en {0} wonnen, {1}.",
+  "You and {0} won, two sets to one.": "Jij en {0} wonnen met twee sets tegen één.",
   "Added from the squad’s old results": "Uit de oude uitslagen van de groep",
   "{0} settled it as organiser": "{0} besliste als organisator",
   "All four agreed": "Alle vier akkoord",

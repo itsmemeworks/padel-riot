@@ -3260,6 +3260,8 @@
   "A set each. Nobody won.": "Et sæt til hver. Ingen vandt.",
   "{0} won, two sets to one.": "{0} vandt med to sæt mod ét.",
   "{0} won, {1}.": "{0} vandt, {1}.",
+  "You and {0} won, {1}.": "Du og {0} vandt, {1}.",
+  "You and {0} won, two sets to one.": "Du og {0} vandt med to sæt mod ét.",
   "Added from the squad’s old results": "Fra gruppens tidligere resultater",
   "{0} settled it as organiser": "{0} afgjorde det som arrangør",
   "All four agreed": "Alle fire var enige",
