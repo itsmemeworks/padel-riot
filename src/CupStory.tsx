@@ -107,6 +107,8 @@ function useCrowning(c: Cup) {
     stash(key, '1')
     if (reduce || !rolling) {
       if (first && reduce) haptic(16)
+      // Changing the motion setting ends this play. A replay needs a new tap.
+      if (rolling) play(false)
       show('done')
       return
     }
@@ -153,7 +155,7 @@ function useCrowning(c: Cup) {
   return {
     watch,
     reduce,
-    phase,
+    phase: reduce ? 'done' : phase,
     skip: () => {
       play(false)
       show('done')
