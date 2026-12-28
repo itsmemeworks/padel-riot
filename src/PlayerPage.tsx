@@ -232,7 +232,7 @@ function CardBody({ p, r, fresh }: { p: Player; r: Stats; fresh: boolean }) {
   const lately = (
     <section className="night-panel q-col">
       <b>{tr('Lately')}</b>
-      <GameRows who={id} games={[...r.played].reverse()} first={4} />
+      <GameRows markViewer games={[...r.played].reverse()} first={4} />
     </section>
   )
   const figures = mine && <Recent r={r} />

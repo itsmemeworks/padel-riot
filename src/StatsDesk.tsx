@@ -616,16 +616,16 @@ export function Faces({
 }
 export function GameRows({
   games,
-  who,
+  markViewer = false,
   first = 3,
   note,
 }: {
   games: Game[]
-  who?: string
+  markViewer?: boolean
   first?: number
   note?: (game: Game) => ReactNode
 }) {
-  const { g, go } = useClub()
+  const { g, go, me } = useClub()
   const [limit, more] = useState(first)
   return (
     <div className="q-games">
@@ -646,7 +646,7 @@ export function GameRows({
                 <b>
                   {m.slots
                     .slice(2 * s, 2 * s + 2)
-                    .map((id) => (id === who ? tr('You') : name(g, id)))
+                    .map((id) => (markViewer && id === me ? tr('You') : name(g, id)))
                     .join(' & ')}
                 </b>
                 <span>
