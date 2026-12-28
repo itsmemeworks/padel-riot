@@ -1046,3 +1046,35 @@
     margin-inline-start: auto;
   }
 }
+
+@media (forced-colors: active) {
+  .app .lane[aria-pressed='true'] {
+    outline: 2px solid ButtonText;
+    outline-offset: -2px;
+  }
+  .app .lane[aria-pressed='true'] .lane-meter > b {
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+  .app .lane:focus-visible {
+    outline: 3px dashed Highlight;
+    outline-offset: -3px;
+  }
+  .app .q-ribbon {
+    border: 2px solid CanvasText;
+  }
+  .app .q-ball img {
+    outline: 2px solid CanvasText;
+    border-radius: 50%;
+  }
+  /* Positions distinguish wins, draws and losses in the system palette. */
+  .app .q-rolling .q-chart svg[aria-hidden] path {
+    stroke: CanvasText;
+  }
+  .app .q-chart svg :is(circle, rect) {
+    fill: CanvasText;
+  }
+  .app .q-chart svg circle {
+    stroke: Canvas;
+  }
+}
