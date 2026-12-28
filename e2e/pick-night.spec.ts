@@ -299,6 +299,23 @@ it.describe('Compact record buttons', () => {
         await action.click({ trial: true })
         await expect(action).toBeInViewport({ ratio: 1 })
       }
+      const save = page.getByRole('button', { name: 'Einträge herunterladen', exact: true })
+      await save.click({ trial: true })
+      await expect(save).toBeInViewport({ ratio: 1 })
+      const wordLines = await save.evaluate((button) => {
+        const it = document.createTreeWalker(button, NodeFilter.SHOW_TEXT)
+        const word = 'herunterladen'
+        for (let node = it.nextNode(); node; node = it.nextNode()) {
+          const start = node.textContent!.indexOf(word)
+          if (start < 0) continue
+          const range = document.createRange()
+          range.setStart(node, start)
+          range.setEnd(node, start + word.length)
+          return Array.from(range.getClientRects()).filter((r) => r.width > 0).length
+        }
+        return 0
+      })
+      expect.soft(wordLines).toBe(1)
       await picture(page, 'record-actions-de-320')
     })
   })
