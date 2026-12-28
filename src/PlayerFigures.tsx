@@ -7,7 +7,7 @@ import { tr, locale } from './language'
 import { Avatar, Tabs } from './ui'
 import { courtName, player, name, pretty, upcoming, type Game, type Player } from './display'
 import { side } from '../shared/rotation'
-import { type Stats, record, rankFrames, outcome } from '../shared/stats'
+import { type Stats, record, currentRanks, outcome } from '../shared/stats'
 import { connections, scoreSplits } from '../shared/season'
 import { useBook, GameRows, PeriodPick } from './StatsDesk'
 import { Form, Rolling, dec, rate } from './RaceTrack'
@@ -383,13 +383,9 @@ export function People({ id }: { id: string }) {
 }
 export function Recent({ r }: { r: Stats }) {
   const { members, games } = useBook()
-  const first = useMemo(
-    () =>
-      rankFrames(members, games)
-        .at(-1)
-        ?.find((v) => v.id === r.id)?.leads,
-    [r.id, members, games],
-  )
+  const eligible = r.total >= 5
+  const table = useMemo(() => (eligible ? currentRanks(members, games) : []), [eligible, members, games])
+  const first = table.find((v) => v.id === r.id)?.leads
   return (
     <section className="night-panel q-col player-form">
       <div className="q-trio">
@@ -401,7 +397,7 @@ export function Recent({ r }: { r: Stats }) {
         </div>
         <div>
           <small>{tr('Matches top')}</small>
-          <b className="night-number player-leads">{r.total < 5 ? '–' : (first ?? 0)}</b>
+          <b className="night-number player-leads">{eligible ? (first ?? 0) : '–'}</b>
         </div>
         <div>
           <small>{tr('Hours booked')}</small>
