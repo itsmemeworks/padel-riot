@@ -18,7 +18,9 @@ for (const [lang, { steps, labels }] of Object.entries(editions)) {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/?lang=' + lang + '#demo/cups/start')
     await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang))
-    await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'))
+    await page.evaluate(() =>
+      document.documentElement.style.setProperty('font-size', '200%', 'important'),
+    )
     for (const name of steps) await page.getByRole('button', { name, exact: true }).click()
     const toast = page.locator('.one-message .toast')
     if (await toast.isVisible()) await toast.press('Enter')
