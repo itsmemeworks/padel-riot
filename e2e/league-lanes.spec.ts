@@ -137,3 +137,39 @@ test('the league picture and clipboard respect both switches even while a previo
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: 'Share', exact: true })).toBeFocused()
 })
+
+test('returning to the table from an early match restores the current standings and share card', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?lang=en#demo/stats')
+  const slider = page.getByRole('slider', { name: 'Rankings after match' })
+  await expect(slider).toHaveValue('96')
+  const leader = page.locator('.q-heading')
+  const tally = page.locator('.q-report .q-trio').first()
+  await expect(tally).toBeVisible()
+  const final = await leader.textContent()
+  const numbers = await tally.textContent()
+  const proof = async () => {
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
+    const poster = page.getByRole('dialog').locator('.q-print img')
+    await expect(poster).toHaveAttribute('alt', /Match 96 of 96/)
+    const value = await poster.getAttribute('alt')
+    await page.keyboard.press('Escape')
+    await expect(poster).toHaveCount(0)
+    return value
+  }
+  const expected = await proof()
+  await slider.press('Home')
+  await expect(slider).toHaveValue('1')
+  await expect(leader).toContainText('Too early to call.')
+  await page.getByRole('button', { name: 'Table', exact: true }).click()
+  await expect(slider).toHaveCount(0)
+  await expect(tally).toBeVisible()
+  expect(await leader.textContent()).toBe(final)
+  expect(await tally.textContent()).toBe(numbers)
+  expect(await proof()).toBe(expected)
+  await page.getByRole('button', { name: 'Race', exact: true }).click()
+  await expect(slider).toHaveValue('96')
+  expect(await tally.textContent()).toBe(numbers)
+})
