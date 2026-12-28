@@ -6,6 +6,7 @@ import { tr, locale } from './language'
 import { stash, Toggle } from './ui'
 import { NightSheet } from './NightSheet'
 import { useArt } from './useCardArt'
+import { useTransfer } from './useTransfer'
 import { canCopyImage, canOffer, copyImage, offer, saveImage as savePNG } from './pictureTransfer'
 import { useWidth } from './useWidth'
 import { captions, looks, lookName, proof, type Proof, type Look } from './proof-data'
@@ -56,12 +57,12 @@ export function MatchCard({
     [cap, caption] = useState(-1),
     [look, choose] = useState<Look>(chooseLook)
   const [round, retry] = useState(0)
-  const [note, say] = useState({ key: '', words: '', manual: false })
   const ready = confirmed(m, now) && m.slots.length === 4
   const root = path.split('/').slice(0, 3).join('/')
   const d = ready ? proof(g, m, me, now, names, captions()[cap]) : undefined
   const key = d ? JSON.stringify([locale(), d, look, night, tall, round]) : ''
   const art = useArt(key, () => drawProof(d!, look, night, tall))
+  const { note, begin } = useTransfer(key)
   if (!d)
     return (
       <button className="btn primary" onClick={() => go('match/' + m.id)}>
@@ -73,9 +74,9 @@ export function MatchCard({
     text = d.text
   const share = canOffer(file)
   const canCopy = canCopyImage()
-  const report = (words: string, manual = false) => say({ key, words, manual })
   const save = () => {
     if (!file || !url) return
+    const report = begin()
     report(
       savePNG(url, file.name)
         ? tr('Download started.')
@@ -83,6 +84,7 @@ export function MatchCard({
     )
   }
   async function copy() {
+    const report = begin()
     try {
       await navigator.clipboard.writeText(text)
       report(tr('Copied. Paste it anywhere.'))
@@ -92,6 +94,7 @@ export function MatchCard({
   }
   async function send() {
     if (!file) return
+    const report = begin()
     report(
       (await offer(file)) === 'returned'
         ? tr('Still here if you want it.')
@@ -100,6 +103,7 @@ export function MatchCard({
   }
   async function image() {
     if (!file) return
+    const report = begin()
     try {
       await copyImage(file)
       report(tr('Copied. Paste it anywhere.'))
@@ -298,9 +302,9 @@ export function MatchCard({
         )}
         {!art?.failed && (wide ? shareImage : share && saveImage)}
         {!art?.failed && copyText}
-        {key === note.key && note.manual && <p className="proof-text">{text}</p>}
+        {note?.manual && <p className="proof-text">{text}</p>}
         <div className="proof-foot">
-          {key === note.key && (
+          {note && (
             <div role="status" className="proof-note">
               {note.words}
             </div>
