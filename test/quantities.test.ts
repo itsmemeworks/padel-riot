@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { makeDemo } from '../shared/demo.js'
 import { languages, previewLanguage, tr, type Language } from '../src/language.js'
-import { forms, playedAndWon, quantity } from '../src/quantities.js'
+import { cupLineup, forms, playedAndWon, quantity } from '../src/quantities.js'
 import { facts, type Book } from '../src/wrapped-year.js'
 
 for (const lang of Object.keys(languages) as Language[]) {
@@ -12,6 +12,17 @@ for (const lang of Object.keys(languages) as Language[]) {
       lang === 'en' ? {} : JSON.parse(readFileSync('src/locales/' + lang + '.json', 'utf8'))
     try {
       previewLanguage(lang, dictionary)
+      for (const paired of [true, false]) {
+        const four = ['a', 'b', 'c', 'd']
+        assert.equal(cupLineup(four, paired), paired ? tr('Teams are out') : tr('Four in'))
+        four[2] = ''
+        assert.equal(cupLineup(four, paired), tr('One place open'))
+        for (const [index, seat] of [0, 3, 1].entries()) {
+          four[seat] = ''
+          const count = lang === 'en' ? ['Two', 'Three', 'Four'][index] : index + 2
+          assert.equal(cupLineup(four, paired), tr('{0} places left', count))
+        }
+      }
       const oneGame = tr('{0} match played', 1)
       const oneWin = tr('{0} win', 1)
       assert.equal(playedAndWon(1, 1), oneGame + ' · ' + oneWin)

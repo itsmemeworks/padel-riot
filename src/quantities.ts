@@ -102,6 +102,13 @@ export function playedAndWon(played: number, won: number) {
     : tr('{0} played · {1} won', played, won)
 }
 
+export function cupLineup(slots: readonly string[], paired: boolean) {
+  const left = 4 - slots.filter(Boolean).length
+  if (left === 1) return tr('One place open')
+  if (left > 1) return tr('{0} places left', locale().startsWith('en') ? wordsFor(left) : left)
+  return paired ? tr('Teams are out') : tr('Four in')
+}
+
 export function wordsFor(n: number) {
   return (
     [

@@ -21,7 +21,7 @@ import { Tabs, Stack } from './ui'
 import { useCancelBooking, mayChange } from './ChangeBooking'
 import { PlayerLink, PlayerNames } from './PlayerLink'
 import { Calls } from './Picks'
-import { wordsFor } from './quantities'
+import { cupLineup, wordsFor } from './quantities'
 import { weekday } from './When'
 import { StatCard } from './StatCard'
 import { Row } from './FirstHome'
@@ -132,15 +132,7 @@ function Status({ m }: { m: Game }) {
   const { now } = useClub()
   return (
     <span className="season-status">
-      {m.score
-        ? confirmed(m, now)
-          ? tr('Final')
-          : tr('Being agreed')
-        : !hasFour(m)
-          ? tr('One place open')
-          : m.paired
-            ? tr('Teams are out')
-            : tr('Four in')}
+      {m.score ? (confirmed(m, now) ? tr('Final') : tr('Being agreed')) : cupLineup(m.slots, m.paired)}
     </span>
   )
 }
