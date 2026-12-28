@@ -9,9 +9,7 @@ export function homeOpponents(m: Game, me: ID, now: number) {
     return new Set(Object.keys(m.answers).filter((id) => id !== me && m.answers[id]))
   }
   if (!m.slots.includes(me)) return new Set<ID>()
-  return new Set(
-    m.slots.filter((id) => id && id !== me && (!m.paired || side(m, id) !== side(m, me))),
-  )
+  return new Set(m.slots.filter((id) => id && id !== me && (!m.paired || side(m, id) !== side(m, me))))
 }
 
 export const needsAgreement = (m: Game, me: ID, now: number) =>
