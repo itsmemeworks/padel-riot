@@ -364,3 +364,25 @@ html:has(.stage-draw[open]) {
     animation: new-pick var(--pr-time-quick) var(--pr-ease-settle);
   }
 }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .draw-inner header .door-round {
+    background: var(--pr-c-night-raised);
+    color: var(--pr-c-chalk);
+  }
+}
+@media (prefers-contrast: more) {
+  .draw-inner header .door-round {
+    border: 1px solid currentColor;
+  }
+}
+@media (forced-colors: active) {
+  /* The forced text backdrop can extend above the draw heading's line box. */
+  .draw-inner header {
+    z-index: 10;
+  }
+  .draw-inner header .door-round {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+  }
+}
