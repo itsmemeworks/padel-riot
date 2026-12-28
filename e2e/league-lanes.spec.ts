@@ -147,9 +147,17 @@ test('returning to the table from an early match restores the current standings 
   await expect(slider).toHaveValue('96')
   const leader = page.locator('.q-heading')
   const tally = page.locator('.q-report .q-trio').first()
-  await expect(tally).toBeVisible()
+  const g = makeDemo().group
+  const rows = leaderboard(g.players, history(g)).filter((r) => r.total)
+  const lanes = page.locator('.q-race .lane')
+  await expect(lanes).toHaveCount(rows.length)
+  await expect(lanes.first()).toBeVisible()
+  const labels = await lanes.allTextContents()
   const final = await leader.textContent()
-  const numbers = await tally.textContent()
+  // Phones show one column. The same player sheet stays beside both views on desktop.
+  const wide = page.viewportSize()!.width >= 1100
+  if (wide) await expect(tally).toBeVisible()
+  const numbers = wide ? await tally.textContent() : null
   const proof = async () => {
     await page.getByRole('button', { name: 'Share', exact: true }).click()
     const poster = page.getByRole('dialog').locator('.q-print img')
@@ -165,11 +173,22 @@ test('returning to the table from an early match restores the current standings 
   await expect(leader).toContainText('Too early to call.')
   await page.getByRole('button', { name: 'Table', exact: true }).click()
   await expect(slider).toHaveCount(0)
-  await expect(tally).toBeVisible()
+  const grid = page.getByRole('table', { name: 'Overall scores' })
+  await expect(grid).toBeVisible()
+  await expect(grid.locator('td[aria-label=Played]')).toHaveText(rows.map((r) => String(r.total)))
+  await expect(grid.locator('td[aria-label=Won]')).toHaveText(rows.map((r) => String(r.wins)))
   expect(await leader.textContent()).toBe(final)
-  expect(await tally.textContent()).toBe(numbers)
+  if (wide) {
+    await expect(tally).toBeVisible()
+    expect(await tally.textContent()).toBe(numbers)
+  }
   expect(await proof()).toBe(expected)
   await page.getByRole('button', { name: 'Race', exact: true }).click()
   await expect(slider).toHaveValue('96')
-  expect(await tally.textContent()).toBe(numbers)
+  await expect(lanes.first()).toBeVisible()
+  expect(await lanes.allTextContents()).toEqual(labels)
+  if (wide) {
+    await expect(tally).toBeVisible()
+    expect(await tally.textContent()).toBe(numbers)
+  }
 })
