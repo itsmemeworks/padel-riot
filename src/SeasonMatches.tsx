@@ -168,7 +168,13 @@ function Ticket({ m, live }: { m: Game; live: boolean }) {
           <PlayerNames ids={m.slots.filter(Boolean)} size={32} separator=", " />
         )}
       </div>
-      {m.score && <b>{hasTwoScores(m, now) ? tr('Two scores. One match.') : scoreLine(m.score)}</b>}
+      {m.score && (
+        <b>
+          {hasTwoScores(m, now)
+            ? tr('Two scores. One match.')
+            : tr('{0}, not final', scoreLine(m.score).replaceAll('  ', ', '))}
+        </b>
+      )}
       {live && admin && !m.score && (
         <div className="season-buttons">
           {mayChange(m, admin, me, now) && (

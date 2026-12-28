@@ -141,16 +141,20 @@ it('a player on the bench can see both proposals without being asked to vote', a
 })
 
 it('a Cup fixture does not announce either score while choices are still open', async ({ page }) => {
-  const n = await playedNight(page, 4, undefined, true)
+  const n = await playedNight(page, 5, undefined, true)
   try {
     n.h.advance(38 * HOUR)
     await n.post('4-6 3-6')
     const m = await n.read()
     const route = 'cups/' + m.cup + '/fixtures'
-    await n.visit(route, n.four[2])
+    const observer = n.members.find((member) => !n.four.includes(member))!
+    await n.visit(route, observer)
     const ticket = page.locator('.season-ticket')
     await expect(ticket).toBeVisible()
-    await expect(ticket).toContainText('4–6 3–6')
+    await expect(ticket).toContainText('Being agreed')
+    await picture(page, 'cup-proposal')
+    expect.soft(await ticket.innerText()).toContain('4–6, 3–6, not final')
+    expect.soft(await ticket.ariaSnapshot()).toContain('4–6, 3–6, not final')
     await n.four[1].act({
       type: 'suggest',
       game: n.game,
@@ -160,8 +164,27 @@ it('a Cup fixture does not announce either score while choices are still open', 
     await page.reload()
     await expect(ticket).toBeVisible()
     await picture(page, 'cup-correction')
-    expect.soft(await ticket.textContent()).toContain('Two scores. One match.')
-    expect.soft(await ticket.textContent()).not.toMatch(/4–6|6–4/)
+    for (const text of [await ticket.innerText(), await ticket.ariaSnapshot()]) {
+      expect.soft(text).toContain('Two scores. One match.')
+      expect.soft(text).not.toMatch(/4–6|6–4|3–6|6–3|not final/)
+    }
+    const disputed = await n.read()
+    for (const i of [2, 3, 1])
+      await n.four[i].act({
+        type: 'approve',
+        game: n.game,
+        round: disputed.review!.change!.at,
+        change: false,
+      })
+    const final = await n.read()
+    expect(confirmed(final, n.h.rt.now!())).toBe(true)
+    expect(final.score).toEqual(m.score)
+    await page.reload()
+    const result = page.locator('.season-fixture .season-result')
+    await expect(result).toHaveText('6–4 6–3')
+    await expect(result).toHaveAccessibleName(/Final · 6–4 6–3/)
+    await expect(ticket).toHaveCount(0)
+    await picture(page, 'cup-confirmed')
   } finally {
     await n.close()
   }

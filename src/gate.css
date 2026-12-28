@@ -117,9 +117,6 @@
   place-items: center;
   gap: var(--pr-space-3);
 }
-.app.door.gate-coin {
-  --pr-sky: var(--landing);
-}
 .waiting-coin q {
   word-break: break-word;
   background: var(--pr-panel);
