@@ -172,6 +172,17 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+@media (width < 600px) {
+  /* Keep both decisions above the tabs when the expiry takes a second line.
+     Put them on separate rows if the labels need the space. */
+  .app .gate-hero .gate-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .gate-hero .gate-actions button {
+    flex: 1 1 max-content;
+  }
+}
 @container riot (min-width: 760px) {
   .gate-hero {
     display: grid;
