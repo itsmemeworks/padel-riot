@@ -145,6 +145,10 @@ test('a short Cup keeps the resting predictions distinct, shows an empty decisio
 test('Cup details keep the race or table beside the choice from 1100 pixels', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await demoSeason(page)
+  const notice = page.locator('.one-message .toast')
+  await expect(notice).toHaveText('Demo results updated')
+  await notice.click()
+  await expect(notice).toHaveCount(0)
   await page.locator('button[data-cup="table"]').first().click()
   await expect(page).toHaveURL(/\/table$/)
   const root = page.url().replace(/\/table$/, '')

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { contrast, picture } from './readability'
 import { it } from './intercepted'
 import { playedNight } from './review-night'
@@ -68,6 +68,55 @@ test('a Cup choice between start and confirmation is not a licence to change the
   }
 })
 
+// The two lines have their own 44 px tap targets. Measure the text separately
+// from those targets, including the date and both ampersands.
+async function checkDiary(fixtures: Locator) {
+  const errors = await fixtures.evaluateAll((rows) => {
+    const issues: string[] = []
+    for (const row of rows) {
+      row.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const lines = ['.fixture-pair b', 'small'].map((selector) => {
+        const part = row.querySelector(selector)!
+        const walker = document.createTreeWalker(part, NodeFilter.SHOW_TEXT)
+        const y: number[] = []
+        for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+          if (!text.textContent?.trim()) continue
+          const range = document.createRange()
+          range.selectNodeContents(text)
+          for (const rect of range.getClientRects()) {
+            if (rect.width) y.push(rect.top + rect.height / 2)
+          }
+        }
+        if (part.querySelectorAll('.person-word').length !== 2 || y.length < 3)
+          issues.push('Missing pair in ' + part.textContent)
+        if (selector === 'small' && !part.firstChild?.textContent?.match(/\d/))
+          issues.push('Missing date before ' + part.textContent)
+        if (Math.max(...y) - Math.min(...y) > 2) issues.push('Wrapped ' + part.textContent)
+        return y[0]
+      })
+      if (lines[1] <= lines[0]) issues.push('Missing second line in ' + row.textContent)
+      const controls = row.querySelectorAll('.person-word, .season-result')
+      if (controls.length !== 5) issues.push('Missing button in ' + row.textContent)
+      for (const button of controls) {
+        const box = (button.querySelector('.person-hit') ?? button).getBoundingClientRect()
+        const left = box.left + (box.width - 44) / 2
+        const top = box.top + (box.height - 44) / 2
+        pixels: for (let y = 0; y < 44; y++) {
+          for (let x = 0; x < 44; x++) {
+            const hit = document.elementFromPoint(left + x + 0.5, top + y + 0.5)
+            if (hit?.closest('button') !== button) {
+              issues.push('Blocked ' + button.textContent + ' at ' + [x, y])
+              break pixels
+            }
+          }
+        }
+      }
+    }
+    return issues
+  })
+  expect.soft(errors).toEqual([])
+}
+
 test('The Cup diary keeps completed matches on two lines with settlement inside the match', async ({
   page,
 }) => {
@@ -78,6 +127,10 @@ test('The Cup diary keeps completed matches on two lines with settlement inside 
     await tap(page, 'Play one round').click()
     await expect(page.locator('.season-board')).toContainText(i + 1 + ' of 8 played')
   }
+  const notice = page.locator('.one-message .toast')
+  await expect(notice).toHaveText('Demo results updated')
+  await notice.click()
+  await expect(notice).toHaveCount(0)
   await tap(page, 'All of them').click()
   const fixtures = page.locator('.season-single .season-fixture')
   await expect(fixtures).toHaveCount(3)
@@ -91,11 +144,7 @@ test('The Cup diary keeps completed matches on two lines with settlement inside 
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
       await picture(page, 'diary-' + width + '-' + colorScheme)
-      const heights = await fixtures.evaluateAll((rows) =>
-        rows.map((row) => row.firstElementChild!.nextElementSibling!.getBoundingClientRect().height),
-      )
-      console.log(width, colorScheme, heights)
-      expect.soft(Math.max(...heights)).toBeLessThanOrEqual(58)
+      await checkDiary(fixtures)
       await fits(page)
     }
   }
@@ -105,6 +154,55 @@ test('The Cup diary keeps completed matches on two lines with settlement inside 
   await expect(tap(page, 'Settle Cup score')).toBeVisible()
   await picture(page, 'settle-in-match')
 })
+for (const [size, names] of [
+  ['short', ['A', 'B', 'C', 'D']],
+  ['long', ['Willow', 'WWWWWW', 'Summer', 'Xavier']],
+  ['wide', ['WWWWWW', 'WWWWWM', 'WWWWWY', 'WWWWWT']],
+] as const) {
+  it('an abbreviated player name keeps a separate Cup action, ' + size, async ({ page }, info) => {
+    const night = await playedNight(page, 4, undefined, true)
+    try {
+      for (const [i, courtName] of names.entries()) {
+        await night.four[i].act({ type: 'profile', name: 'Player ' + courtName, courtName, alias: '' })
+      }
+      const cup = (await night.read()).cup!
+      night.h.advance(38 * HOUR)
+      await night.finish('4-6 6-1 7-5')
+      const round = (await night.read()).review!.at
+      await night.four[0].act({ type: 'revealResult', game: night.game, round })
+      await night.visit('cups/' + cup + '/fixtures')
+      const row = page.locator('.season-single .season-fixture')
+      await expect(row).toHaveCount(1)
+      const people = row.locator('.person-word')
+      await expect(people).toHaveText([...names])
+      const diary = page.url()
+      const score = row.locator('.season-result .night-number')
+      await expect(score).toHaveText('4–6 6–1 7–5')
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 844 })
+        await picture(page, 'diary-' + size + '-' + width)
+        await expect(score).toBeInViewport({ ratio: 1 })
+        expect.soft(await score.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+        await checkDiary(row)
+        await fits(page)
+      }
+      for (const i of [0, 1, 2, 3]) {
+        const player = people.nth(i)
+        const id = await player.getAttribute('data-form-player')
+        if (info.project.use.hasTouch) await player.tap()
+        else await player.click()
+        await expect(page).toHaveURL((url) => url.hash.endsWith('/player/' + id))
+        await page.goBack()
+        await expect(page).toHaveURL(diary)
+      }
+      await row.locator('.season-result').click()
+      await expect(page).toHaveURL((url) => url.hash.endsWith('/match/' + night.game))
+    } finally {
+      await night.close()
+    }
+  })
+}
+
 test('A real Cup booking leads the list with its date, status and players', async ({
   page,
   browser,
