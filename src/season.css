@@ -911,6 +911,13 @@
   transform: rotate(180deg);
 }
 .form-hint {
+  /* The hint sits above the scene, outside the originating player's panel. */
+  --surface: var(--pr-panel);
+  --fg: var(--pr-on-panel);
+  --muted: var(--pr-on-panel-quiet);
+  --edge: var(--pr-line);
+  --tint: var(--pr-raise);
+  --pop: var(--pr-link);
   position: fixed;
   z-index: 120;
   display: grid;
