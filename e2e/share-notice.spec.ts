@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { test, expect, type Page } from '@playwright/test'
 import { makeDemo } from '../shared/demo'
 import { picture } from './readability'
@@ -13,7 +14,7 @@ async function clear(page: Page, step: string) {
     for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
     const box = notice.getBoundingClientRect()
     const targets = document.querySelectorAll(
-      '.result-share button, .poster-tools small, .proof-privacy p, .result-share [role=status]',
+      '.result-share button, .poster-tools small, .proof-privacy p, .result-share [role=status], .result-share header h1',
     )
     const problems: string[] = []
     for (const el of [notice, ...targets]) {
@@ -70,6 +71,20 @@ for (const kind of ['match', 'cup']) {
     await expect(close).toBeInViewport({ ratio: 1 })
     await clear(page, kind + '-open')
     if (kind === 'cup') {
+      const choices = page.locator('.poster-tools fieldset button')
+      await expect(choices).toHaveText(['Club colours', 'Night', 'Square, top five', 'Tall, everyone'])
+      const split = await choices.evaluateAll((buttons) =>
+        buttons.flatMap((button) => {
+          const node = button.firstChild!
+          const range = document.createRange()
+          return [...node.textContent!.matchAll(/\S+/gu)].flatMap((part) => {
+            range.setStart(node, part.index!)
+            range.setEnd(node, part.index! + part[0].length)
+            return range.getClientRects().length > 1 ? [part[0]] : []
+          })
+        }),
+      )
+      expect.soft(split, 'Whole words on both Cup choices').toEqual([])
       const privacy = page.getByRole('switch', { name: 'Names and faces' })
       await privacy.press('Space')
       await expect(privacy).toHaveAttribute('aria-checked', 'false')
@@ -83,9 +98,33 @@ for (const kind of ['match', 'cup']) {
     const note = page.locator(kind === 'cup' ? '.poster-tools > small' : '.proof-privacy')
     await note.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'end' }))
     await clear(page, kind + '-privacy')
+    if (width === 320) {
+      const frame = page.locator(kind === 'match' ? '.proof-stage img' : '.poster-art img')
+      const source = await frame.evaluate(async (img) => {
+        const bytes = await (await fetch((img as HTMLImageElement).src)).arrayBuffer()
+        return Array.from(new Uint8Array(bytes))
+      })
+      await expect(toast).toBeVisible()
+      const download = page.waitForEvent('download')
+      await button('Save the picture').click()
+      const file = info.outputPath(kind + '-artwork.png')
+      await (await download).saveAs(file)
+      const png = await readFile(file)
+      expect(png.readUInt32BE(16)).toBe(1080)
+      expect(png.readUInt32BE(20)).toBe(1080)
+      expect(png.equals(Buffer.from(source))).toBe(true)
+      await expect(toast).toBeVisible()
+    }
     if (kind === 'match') await toast.press('Enter')
     else await toast.click()
     await expect(toast).toHaveCount(0)
+    const sheet = page.locator('.result-share')
+    await expect
+      .poll(() => sheet.evaluate((e) => getComputedStyle(e).getPropertyValue('--notice-room')))
+      .toBe('')
+    await close.scrollIntoViewIfNeeded()
+    await expect(close).toBeInViewport({ ratio: 1 })
+    await picture(page, kind + '-dismissed')
     await close.click()
     await expect(page.locator('.result-share')).toHaveCount(0)
   })
