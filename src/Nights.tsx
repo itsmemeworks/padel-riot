@@ -431,7 +431,7 @@ function Brief({ m }: { m: Game }) {
               <span>
                 <PlayerNames ids={pair} />
                 {!!together.length && (
-                  <small>{tr('Won {0} of {1} together', wins, together.length)}</small>
+                  <small>{quantity('{0} wins from {1} together.', wins, together.length)}</small>
                 )}
               </span>
             </div>
