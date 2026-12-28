@@ -32,10 +32,30 @@ function leaders<T>(rows: T[], value: (x: T) => number) {
   return max > 0 ? rows.filter((r) => value(r) === max) : []
 }
 
+// Bucket appearances in encounter order before asking record to score them.
+// Calls still use the entire period, including predictions made from the bench.
+function standings(people: Group['players'], pool: Game[]) {
+  const appearances = new Map<ID, Game[]>()
+  if (people.length > 4) {
+    for (const p of people) appearances.set(p.id, [])
+    for (const m of pool) {
+      for (const [i, id] of m.slots.entries()) {
+        if (m.slots.indexOf(id) === i) appearances.get(id)?.push(m)
+      }
+    }
+  }
+  const rows = people
+    .map((p) => record(appearances.get(p.id) ?? pool, p.id))
+    .filter((p) => p.total)
+    .sort((a, b) => b.wins - a.wins || b.rate - a.rate)
+  const forecasts = tips(people, pool).filter((p) => p.total)
+  return { rows, forecasts }
+}
+
 // Aggregate confirmed matches once per season, with the same treatment of
 // winners, joint records, predictions and deciding tie-breaks in every app.
 function chapters(
-  g: Group,
+  table: ReturnType<typeof standings>,
   period: string,
   pool: Game[],
   finals: Final[],
@@ -44,11 +64,7 @@ function chapters(
 ): Chapter[] {
   const games = person ? pool.filter((m) => m.slots.includes(person)) : pool
   if (!games.length) return []
-  const people = person ? g.players.filter((p) => p.id === person) : g.players
-  const rows = people
-    .map((p) => record(games, p.id))
-    .filter((p) => p.total)
-    .sort((a, b) => b.wins - a.wins || b.rate - a.rate)
+  const rows = person ? table.rows.filter((p) => p.id === person) : table.rows
   const all = rows.map((r) => r.id)
   const pages: Chapter[] = []
   function add(
@@ -196,7 +212,7 @@ function chapters(
   }
   // A personal prediction can come from a night on the bench. It must not
   // add a match to the play count, alter court time or become a win.
-  const forecasts = tips(people, pool).filter((p) => p.total)
+  const forecasts = person ? table.forecasts.filter((p) => p.id === person) : table.forecasts
   // A personal record includes missed calls. A squad prize needs a
   // positive score and belongs to everyone on that score.
   const holders = person ? forecasts : leaders(forecasts, (r) => r.points)
@@ -256,10 +272,12 @@ function chapters(
 
 export function highlights(g: Group, key: string, me: ID | undefined, now: number): Chapter[] {
   const pool = history(g, now).filter((m) => m.starts <= now)
+  const matches = pool.filter((m) => m.day.startsWith(key + '-'))
+  const people = me ? g.players.filter((p) => p.id === me) : g.players
   return chapters(
-    g,
+    standings(people, matches),
     key,
-    pool.filter((m) => m.day.startsWith(key + '-')),
+    matches,
     titles(g, now, new Set(pool.map((m) => m.id))),
     me ? targets(g, me, now) : [],
     me,
@@ -301,13 +319,13 @@ export function storyIndex(g: Group, now: number, me: ID, goals: Badge[], index:
     }
   }
   const pages: Record<string, ReturnType<typeof item>[]> = Object.fromEntries(
-    [...intervals].flatMap(
-      ([k, matches]) =>
-        [
-          [k, chapters(g, k, matches, finals, goals).map(item)],
-          [k + '-me', chapters(g, k, matches, finals, goals, me).map(item)],
-        ] as const,
-    ),
+    [...intervals].flatMap(([k, matches]) => {
+      const table = standings(g.players, matches)
+      return [
+        [k, chapters(table, k, matches, finals, goals).map(item)],
+        [k + '-me', chapters(table, k, matches, finals, goals, me).map(item)],
+      ] as const
+    }),
   )
   return { vocabulary, pages }
 }
