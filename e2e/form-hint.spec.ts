@@ -140,3 +140,32 @@ test('a stationary click does not become a hover when a player moves underneath 
   await move('mouse', 0, 2)
   await expect(hint).toBeVisible()
 })
+
+test('a keyboard hint survives unrelated pointer events until another player is chosen', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#demo/stats/pairs')
+  const players = page.locator('.matrix-side[data-form-player]')
+  const first = players.first()
+  const second = players.nth(1)
+  await page.keyboard.press('Tab')
+  await first.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(first).toBeInViewport({ ratio: 1 })
+  await first.focus()
+  await expect(first).toHaveAttribute('aria-describedby', 'riot-form-hint')
+
+  // A change of scene can produce either event on the background without
+  // the mouse ever being above the keyboard target.
+  for (const event of ['pointerout', 'pointermove']) {
+    await page.locator('body').dispatchEvent(event, { pointerType: 'mouse' })
+    await expect(first).toBeFocused()
+    await expect(first).toHaveAttribute('aria-describedby', 'riot-form-hint')
+  }
+
+  await second.hover()
+  await expect(second).toHaveAttribute('aria-describedby', 'riot-form-hint')
+  await expect(first).not.toHaveAttribute('aria-describedby', 'riot-form-hint')
+  await page.mouse.move(5, 5)
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+})
