@@ -3,6 +3,7 @@ import { Copy, Download, Share2, Image, X } from 'lucide-react'
 import { Toggle } from './ui'
 import { tr, locale } from './language'
 import { useArt } from './useCardArt'
+import { useTransfer } from './useTransfer'
 import { canCopyImage, canOffer, copyImage, offer, saveImage as savePNG } from './pictureTransfer'
 import { useClub } from './context'
 import './proof.css'
@@ -39,13 +40,13 @@ export function SharePoster<T extends CardSubject>({
   const d = prepare(personal, tall),
     key = JSON.stringify([locale(), d, night, tall, tries])
   const art = useArt(key, () => paint(d, { night, tall }))
-  const [note, say] = useState({ key: '', words: '', manual: false })
-  const report = (words: string, manual = false) => say({ key, words, manual })
+  const { note, begin } = useTransfer(key)
   const file = art?.file,
     url = art?.url
   const canShare = canOffer(file)
   function save() {
     if (!url || !file) return
+    const report = begin()
     report(
       savePNG(url, file.name)
         ? tr('Download started.')
@@ -54,6 +55,7 @@ export function SharePoster<T extends CardSubject>({
   }
   async function send() {
     if (!file) return
+    const report = begin()
     report(
       (await offer(file)) === 'returned'
         ? tr('Still here if you want it.')
@@ -62,6 +64,7 @@ export function SharePoster<T extends CardSubject>({
   }
   async function picture() {
     if (!file) return
+    const report = begin()
     try {
       await copyImage(file)
       report(tr('Copied. Paste it anywhere.'))
@@ -70,6 +73,7 @@ export function SharePoster<T extends CardSubject>({
     }
   }
   async function copy() {
+    const report = begin()
     try {
       await navigator.clipboard.writeText(d.text)
       report(tr('Copied. Paste it anywhere.'))
@@ -183,8 +187,8 @@ export function SharePoster<T extends CardSubject>({
             <Copy aria-hidden />
             {tr('Copy it as text')}
           </button>
-          {note.key === key && <p role="status">{note.words}</p>}
-          {note.key === key && note.manual && (
+          {note && <p role="status">{note.words}</p>}
+          {note?.manual && (
             <textarea
               readOnly
               aria-label={tr('Copy it as text')}

@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
+import { makeDemo } from '../shared/demo'
 
 async function stats(page: Page) {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -104,4 +105,168 @@ test('the short Words action keeps its word together at double text size', async
       return 0
     }),
   ).toBe(1)
+})
+
+async function replacePreview(button: Locator, preview: Locator) {
+  const old = await preview.getAttribute('src')
+  await button.press('Space')
+  await expect(button).toBeFocused()
+  await expect(button).toHaveAttribute('aria-pressed', 'true')
+  await expect(preview).toBeVisible()
+  await expect(preview).not.toHaveAttribute('src', old!)
+}
+
+for (const cup of [false, true]) {
+  test(`a ${cup ? 'Cup' : 'match'} save stays with that preview on a round trip`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })
+    })
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    if (cup) {
+      await page.goto('/?lang=en#demo/cups/start')
+      await button('Start a Mini Cup').click()
+      await button('Start it and tell everyone').click()
+      await button('Finish season').click()
+      await button('Share Cup table').click()
+    } else {
+      const game = makeDemo().group.games.find((m) => m.id.startsWith('demo-') && m.score)!
+      await page.goto('/?lang=en#demo/match/' + game.id + '/share')
+    }
+    const preview = page.locator(cup ? '.poster-art img' : '.proof-stage img')
+    const status = page.locator(cup ? '.poster-output [role=status]' : '.proof-foot [role=status]')
+    await expect(preview).toBeVisible()
+    const save = button('Save the picture')
+    await expect(save).toBeEnabled()
+    let downloads = 0
+    page.on('download', () => downloads++)
+    const download = page.waitForEvent('download')
+    await save.press('Enter')
+    expect(await (await download).failure()).toBeNull()
+    await expect(save).toBeFocused()
+    await expect(status).toHaveText('Download started.')
+    await replacePreview(button(cup ? 'Tall, everyone' : 'Big score'), preview)
+    await expect(status).toHaveCount(0)
+    await replacePreview(button(cup ? 'Square, top five' : 'Court'), preview)
+    expect(downloads).toBe(1)
+    expect(await status.count()).toBe(0)
+  })
+}
+
+async function settleTransfer(page: Page, fail: boolean) {
+  await page.evaluate(async (fail) => {
+    Reflect.get(window, 'completeTransfer')(fail)
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+  }, fail)
+}
+
+for (const fail of [false, true]) {
+  test(`late clipboard ${fail ? 'failure' : 'success'} cannot replace the newer result`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperties(navigator, {
+        share: { configurable: true, value: undefined },
+        clipboard: {
+          configurable: true,
+          value: {
+            writeText: () =>
+              new Promise<void>((resolve, reject) => {
+                Reflect.set(window, 'completeTransfer', (fail: boolean) =>
+                  fail ? reject(new DOMException('Denied', 'NotAllowedError')) : resolve(),
+                )
+              }),
+          },
+        },
+      })
+    })
+    const sheet = await stats(page)
+    const status = sheet.locator('.q-transfer')
+    await sheet.getByRole('button', { name: 'Words', exact: true }).press('Space')
+    expect(await page.evaluate(() => Reflect.has(window, 'completeTransfer'))).toBe(true)
+    if (fail) {
+      const image = sheet.locator('.q-print img')
+      await replacePreview(sheet.getByRole('button', { name: 'Night', exact: true }), image)
+      await replacePreview(sheet.getByRole('button', { name: 'Club colours' }), image)
+    }
+    const download = page.waitForEvent('download')
+    const save = sheet.getByRole('button', { name: 'Download it' })
+    await save.press('Enter')
+    expect(await (await download).failure()).toBeNull()
+    await expect(status).toContainText('Download started.')
+    await settleTransfer(page, fail)
+    expect(await status.innerText()).toContain('Download started.')
+    await expect(sheet.locator('textarea')).toHaveCount(0)
+    await expect(save).toBeFocused()
+  })
+}
+
+test('a blocked share on an earlier preview leaves the current picture available', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperties(navigator, {
+      canShare: { configurable: true, value: () => true },
+      share: {
+        configurable: true,
+        value: () =>
+          new Promise<void>((_, reject) => {
+            Reflect.set(window, 'completeTransfer', () =>
+              reject(new DOMException('Denied', 'NotAllowedError')),
+            )
+          }),
+      },
+    })
+  })
+  const sheet = await stats(page)
+  const share = sheet.getByRole('button', { name: 'Share it' })
+  const preview = sheet.locator('.q-print img')
+  await share.press('Space')
+  await replacePreview(sheet.getByRole('button', { name: 'Night', exact: true }), preview)
+  await replacePreview(sheet.getByRole('button', { name: 'Club colours' }), preview)
+  await settleTransfer(page, true)
+  expect(await sheet.locator('.q-transfer').innerText()).toBe('')
+  await expect(share).toBeEnabled()
+})
+
+test('returning to a style waits for a fresh file after its previous URL was revoked', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })
+  })
+  const sheet = await stats(page)
+  const save = sheet.getByRole('button', { name: 'Download it' })
+  const preview = sheet.locator('.q-print img')
+  const old = await preview.getAttribute('src')
+  await page.evaluate((old) => {
+    const revoke = URL.revokeObjectURL.bind(URL)
+    URL.revokeObjectURL = (url: string) => {
+      if (url === old) Reflect.set(window, 'oldFileRevoked', true)
+      revoke(url)
+    }
+    const toBlob = HTMLCanvasElement.prototype.toBlob
+    const pending: (() => void)[] = []
+    Reflect.set(window, 'pending', pending)
+    HTMLCanvasElement.prototype.toBlob = function (...args) {
+      pending.push(() => toBlob.apply(this, args))
+    }
+    Reflect.set(window, 'resumeDrawing', () => {
+      HTMLCanvasElement.prototype.toBlob = toBlob
+      for (const draw of pending) draw()
+    })
+  }, old)
+  const pending = () => page.evaluate(() => Reflect.get(window, 'pending').length)
+  await sheet.getByRole('button', { name: 'Night', exact: true }).press('Space')
+  await expect.poll(pending).toBeGreaterThan(0)
+  expect(await page.evaluate(() => Reflect.has(window, 'oldFileRevoked'))).toBe(true)
+  await expect(save).toBeDisabled()
+  const count = await pending()
+  await sheet.getByRole('button', { name: 'Club colours' }).press('Space')
+  await expect.poll(pending).toBeGreaterThan(count)
+  expect.soft(await preview.count()).toBe(0)
+  expect.soft(await save.isEnabled()).toBe(false)
+  await page.evaluate(() => Reflect.get(window, 'resumeDrawing')())
+  await expect(preview).toBeVisible()
+  await expect(preview).not.toHaveAttribute('src', old!)
+  await expect(save).toBeEnabled()
 })

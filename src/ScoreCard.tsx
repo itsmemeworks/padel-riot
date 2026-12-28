@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
 import { Download, Share2, Image, Check } from 'lucide-react'
 import { useArt } from './useCardArt'
+import { useTransfer } from './useTransfer'
 import { canCopyImage, canOffer, copyImage, offer, saveImage as savePNG } from './pictureTransfer'
 import { tr } from './language'
 import './scorecard.css'
@@ -14,16 +14,15 @@ export function ImageActions({
   filename?: string
   compact?: boolean
 }) {
-  const [message, note] = useState('')
-  useEffect(() => {
-    note('')
-  }, [art])
+  const { note, begin } = useTransfer(art)
+  const message = note?.words
   const share = canOffer(art?.file)
   const copy = canCopyImage()
   async function send() {
     if (!art?.file) return
+    const report = begin()
     if (share) {
-      note(
+      report(
         (await offer(art.file)) === 'returned'
           ? tr('Still here if you want it.')
           : tr('Save the card and attach it in WhatsApp.'),
@@ -32,9 +31,9 @@ export function ImageActions({
     }
     try {
       await copyImage(art.file)
-      note(tr('Copied'))
+      report(tr('Copied'))
     } catch {
-      note(tr('Save the card and attach it in WhatsApp.'))
+      report(tr('Save the card and attach it in WhatsApp.'))
     }
   }
   if (art?.failed) return <p role="alert">{tr('Image unavailable. You can still copy the text.')}</p>
@@ -59,7 +58,8 @@ export function ImageActions({
         disabled={!art?.url}
         onClick={() => {
           if (!art?.url || !art.file) return
-          note(
+          const report = begin()
+          report(
             savePNG(art.url, filename || art.file.name)
               ? tr('Download started.')
               : tr('The picture didn’t save. Try again, or copy the words.'),

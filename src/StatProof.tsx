@@ -10,6 +10,7 @@ import { useCardStyle } from './CardStyle'
 import { NightSheet } from './NightSheet'
 import { avatarTint } from './design'
 import { useArt } from './useCardArt'
+import { useTransfer } from './useTransfer'
 import { canCopyImage, canOffer, copyImage, offer, saveImage as savePNG } from './pictureTransfer'
 import { face, type Face, png, portraits, section } from './cards'
 import { big, fit, grain, lines, load } from './draw-proof'
@@ -356,24 +357,20 @@ export function PictureProof({
   const [attempt, again] = useState(0)
   const key = JSON.stringify([locale(), skin, signature, attempt, names, faces])
   const art = useArt(key, render)
-  const [state, report] = useState({ key: '', message: '', manual: false })
+  const { note, begin } = useTransfer(key)
   const file = art?.file
   const link = art?.url
-  const [unavailable, setUnavailable] = useState('')
-  const share = unavailable !== key && canOffer(file)
+  const share = !note?.blocked && canOffer(file)
   const failed = tr('The picture didn’t save. Try again, or copy the words.')
-  function note(message: string, manual = false) {
-    report({ key, message, manual })
-  }
   async function send() {
     if (!file || !link) return
+    const report = begin()
     if (share) {
       if ((await offer(file)) === 'blocked') {
-        setUnavailable(key)
-        note(failed)
-      } else note(tr('Still here if you want it.'))
+        report(failed, false, true)
+      } else report(tr('Still here if you want it.'))
     } else {
-      note(
+      report(
         savePNG(link, file.name)
           ? tr('Download started. Look for {0} in your downloads.', file.name)
           : failed,
@@ -382,19 +379,21 @@ export function PictureProof({
   }
   async function picture() {
     if (!file) return
+    const report = begin()
     try {
       await copyImage(file)
-      note(tr('Copied. Paste it anywhere.'))
+      report(tr('Copied. Paste it anywhere.'))
     } catch {
-      note(tr('Save the card and attach it in WhatsApp.'))
+      report(tr('Save the card and attach it in WhatsApp.'))
     }
   }
   async function copy() {
+    const report = begin()
     try {
       await navigator.clipboard.writeText(model.text)
-      note(tr('Copied. Paste it anywhere.'))
+      report(tr('Copied. Paste it anywhere.'))
     } catch {
-      note(tr('Select and copy the text.'), true)
+      report(tr('Select and copy the text.'), true)
     }
   }
   return (
@@ -405,7 +404,7 @@ export function PictureProof({
       foot={
         <>
           <div role="status" className="q-transfer">
-            {state.key === key && state.message}
+            {note?.words}
           </div>
           <div className="q-share-foot">
             <button type="button" onClick={send} className="btn primary" disabled={!link}>
@@ -467,7 +466,7 @@ export function PictureProof({
           {tr('“{0}”', model.text)}{' '}
           {tr('Only the picture or these words go. No link, no chat, no other results.')}
         </p>
-        {state.key === key && state.manual && (
+        {note?.manual && (
           <textarea
             aria-label={tr('Words')}
             readOnly
