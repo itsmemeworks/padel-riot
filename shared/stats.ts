@@ -422,18 +422,33 @@ export function targets(g: Group, p: ID, now = Date.now()) {
   return replayTargets(g, now, p)(p)
 }
 export function recap(g: Group, period: string, person: string | undefined, now: number) {
-  const games = history(g, now).filter(
-    (m) => m.day.startsWith(period) && (!person || m.slots.includes(person)),
-  )
+  const pool = history(g, now).filter((m) => m.starts <= now && m.day.startsWith(period + '-'))
+  const games = person ? pool.filter((m) => m.slots.includes(person)) : pool
   const list = person ? g.players.filter((p) => p.id === person) : g.players
   const rows = leaderboard(list, games).filter((r) => r.total)
   const scorers = rows.slice().sort((a, b) => b.wins - a.wins || b.rate - a.rate)
   const longest = rows.filter((r) => r.peak >= 2).sort((a, b) => b.peak - a.peak)[0]
-  const pair = duos(g.players, games).find(
+  const streaks = longest ? rows.filter((r) => r.peak === longest.peak).map((r) => r.id) : []
+  const teams = duos(g.players, games).filter(
     (d) => d.wins > 0 && (!person || d.id === person || d.partner === person),
   )
+  const pair = teams[0]
+  const pairs = pair ? teams.filter((d) => d.wins === pair.wins) : []
   const minutes = games.reduce((v, m) => v + m.minutes, 0)
   const sets = games.reduce((v, m) => v + (m.score?.sets.length || 0), 0)
-  const best = tips(list, games)[0]
-  return { games, minutes, sets, scorers, longest, pair, best, played: rows.length }
+  const forecasts = tips(list, pool)
+  const best = forecasts[0]
+  return {
+    games,
+    minutes,
+    sets,
+    scorers,
+    longest,
+    streaks,
+    pair,
+    pairs,
+    best,
+    forecasts,
+    played: rows.length,
+  }
 }
