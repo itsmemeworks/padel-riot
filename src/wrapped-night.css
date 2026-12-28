@@ -641,15 +641,7 @@ canvas.wrap-graphic {
   .wrap-show:not(.still) :is(.wrap-item, .wrap-finale) {
     animation: unwind var(--pr-time-settle) var(--pr-ease-settle) both;
   }
-  .wrap-show:not(.still) .wrap-medals .club-medal b {
-    font-size: 35cqi !important;
-  }
-  .wrap-medals .club-medal .lucide {
-    width: 40%;
-    height: 40%;
-  }
-  .wrap-medals .club-medal {
-    container-type: inline-size;
+  .wrap-show:not(.still) .wrap-medals .club-medal {
     animation: unwind var(--pr-time-enter) var(--pr-ease-spring) both;
   }
 }
