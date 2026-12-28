@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 import { button, clipboard, sandboxClipboard } from './entry'
 import { it } from './intercepted'
 import { playedNight } from './review-night'
@@ -12,6 +12,24 @@ async function finaliseCalls(night: Awaited<ReturnType<typeof playedNight>>) {
   await night.finish()
   const round = (await night.read()).review!.at
   await night.four[0].act({ type: 'revealResult', game: night.game, round })
+}
+
+async function exposeTile(page: Page, tile: Locator, name: string) {
+  // The tiles can be inside the viewport but behind the floating tabs.
+  await tile.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  await expect
+    .poll(() =>
+      tile.evaluate((el) => {
+        const { top, bottom, left, width } = el.getBoundingClientRect()
+        const x = left + width / 2
+        return [top + 4, (top + bottom) / 2, bottom - 4].every((y) =>
+          el.contains(document.elementFromPoint(x, y)),
+        )
+      }),
+    )
+    .toBe(true)
+  await picture(page, name)
 }
 
 for (const correct of [false, true])
@@ -38,9 +56,7 @@ for (const correct of [false, true])
         await night.visit('stats')
         const tile = page.locator('.q-suggestions [data-tone=pink]')
         await expect(tile).toBeVisible()
-        await tile.scrollIntoViewIfNeeded()
-        await expect(page.locator('dialog[open]')).toHaveCount(0)
-        await picture(page, 'guess-tile')
+        await exposeTile(page, tile, 'guess-tile')
         expect.soft(await tile.innerText()).toMatch(correct ? /share the lead/i : /no points yet/i)
       } finally {
         await night.close()
@@ -48,7 +64,7 @@ for (const correct of [false, true])
     },
   )
 
-it('three incorrect calls earn no praise on the tile, page, picture or text', async ({ page }) => {
+it('three incorrect calls earn no praise on the tile, page, picture or text', async ({ page }, info) => {
   await sandboxClipboard(page)
   const night = await playedNight(page)
   try {
@@ -60,10 +76,9 @@ it('three incorrect calls earn no praise on the tile, page, picture or text', as
     await expect(tile).toContainText('No points yet.')
     await expect(tile.locator('.night-number')).toHaveText('0')
     await expect(tile.locator('.avatar')).toHaveCount(0)
-    await tile.scrollIntoViewIfNeeded()
-    await expect(page.locator('dialog[open]')).toHaveCount(0)
-    await picture(page, 'three-wrong-tile')
-    await tile.click()
+    await exposeTile(page, tile, 'three-wrong-tile')
+    if (info.project.use.hasTouch) await tile.tap()
+    else await tile.click()
     const list = page.locator('.prediction-lines > button')
     await expect(list.locator('> small')).toHaveText(['1', '1', '1'])
     await expect(list.locator('> .night-number')).toHaveText(['0', '0', '0'])
