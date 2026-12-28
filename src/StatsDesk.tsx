@@ -141,7 +141,9 @@ function HeaderSlot({ name, children }: { name: 'screen-name' | 'screen-tools'; 
     const root = document.getElementById(name)
     if (!root) return
     root.appendChild(slot)
-    return () => slot.remove()
+    return () => {
+      slot.remove()
+    }
   }, [slot, name])
   return slot ? createPortal(children, slot) : null
 }
