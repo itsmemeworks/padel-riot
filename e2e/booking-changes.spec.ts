@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { players, fits } from './match-players'
-import { contrast, picture } from './readability'
+import { buttonTab, contrast, picture } from './readability'
 import { shift } from '../shared/model'
 
 const tap = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
@@ -152,7 +152,9 @@ test('A called-off booking tells another player which court remains booked and w
 test('Tab and Shift-Tab keep the booking link and court choice clear of Save', async ({
   page,
   browser,
+  browserName,
 }) => {
+  const tab = await buttonTab(page, browserName)
   const s = await players(browser, page, 5)
   try {
     const booking = { ...s.booking, day: shift(s.booking.day, -2) }
@@ -177,8 +179,8 @@ test('Tab and Shift-Tab keep the booking link and court choice clear of Save', a
         await page.mouse.move(width - 8, 8)
         await choices.getByRole('button', { name: 'Other', exact: true }).focus()
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-        for (const key of ['Tab', 'Shift+Tab']) {
-          const fields = key === 'Tab' ? [courts, link, cancel, save] : [cancel, link, courts]
+        for (const key of [tab, 'Shift+' + tab]) {
+          const fields = key === tab ? [courts, link, cancel, save] : [cancel, link, courts]
           for (const field of fields) {
             await page.keyboard.press(key)
             await expect(field).toBeFocused()

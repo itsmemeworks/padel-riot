@@ -125,6 +125,28 @@ export async function contrastOverGrain(label: Locator) {
   }, png.toString('base64'))
 }
 
+export async function buttonTab(page: Page, browserName: string) {
+  // A Mac can reserve plain Tab for text fields. Determine the button
+  // gesture on native controls before the app or its handlers exist.
+  let tab = 'Tab'
+  if (browserName === 'webkit' && process.platform === 'darwin') {
+    await page.setContent('<button>First</button><button>Next</button><input>')
+    const start = page.getByRole('button', { name: 'First' })
+    const next = page.getByRole('button', { name: 'Next' })
+    await start.focus()
+    await expect(start).toBeFocused()
+    await page.keyboard.press(tab)
+    if (!(await next.evaluate((el) => el === document.activeElement))) {
+      await expect(page.getByRole('textbox')).toBeFocused()
+      tab = 'Alt+Tab'
+      await start.focus()
+      await page.keyboard.press(tab)
+    }
+    await expect(next).toBeFocused()
+  }
+  return tab
+}
+
 export async function checkLabel(label: Locator, name: string) {
   await expect(label).toBeVisible()
   const ratio = await contrastOverGrain(label)
