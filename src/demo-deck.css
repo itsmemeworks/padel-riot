@@ -265,3 +265,32 @@
     transform: translateX(var(--pr-space-1));
   }
 }
+
+/* Double-sized labels need room for the identity and both actions.
+   Use the measured space above the match when scrolling a control or
+   the four players into view. The demo stays separate from real play. */
+@container riot (width < 600px) and (width < 19rem) {
+  .app.club .main-body:has(.match-hub) > .demo-ribbon {
+    justify-content: space-between;
+  }
+  .app.club .main-body:has(.match-hub) > .demo-ribbon button {
+    padding-inline: var(--pr-space-1);
+  }
+  .app.club .main-body:has(.match-hub) > .demo-ribbon .demo-as {
+    flex-basis: 100%;
+  }
+  .app.club
+    .main-body:has(> .demo-ribbon)
+    .match-body
+    :is(.court-scene, .match-tabs, button, textarea, a) {
+    scroll-margin-block-start: var(--match-notices);
+  }
+  .app.club .main-body:has(> .demo-ribbon) .match-tabs {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .app.club .main-body:has(> .demo-ribbon) .match-tabs button {
+    flex: 1 0 auto;
+    max-width: 100%;
+  }
+}
