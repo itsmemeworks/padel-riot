@@ -40,6 +40,20 @@ for (const [name, first, second] of outcomes)
         await n.visit(stage + '/score', winner)
         const title = page.locator('.score-recap h1')
         await expect(title).toBeVisible()
+        if (index && name === 'straight') {
+          const badge = page.locator('dialog.medal-moment')
+          await badge.getByRole('button', { name: 'Close', exact: true }).click()
+          await expect(badge).toHaveCount(0)
+          await expect(title).toBeInViewport({ ratio: 1 })
+          await expect
+            .poll(() =>
+              title.evaluate((el) => {
+                const { x, y, width, height } = el.getBoundingClientRect()
+                return el.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+              }),
+            )
+            .toBe(true)
+        }
         await picture(page, 'final-result')
         expect
           .soft((await title.innerText()).toLowerCase())
@@ -60,6 +74,7 @@ for (const [name, first, second] of outcomes)
             await page.reload()
             await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang))
             await expect(title).toBeVisible()
+            await page.evaluate(() => document.fonts.ready.then(() => undefined))
             for (const width of [320, 360, 375, 390, 412, 430]) {
               await page.setViewportSize({ width, height: 844 })
               const split = await title.evaluate((el) => {
@@ -74,6 +89,7 @@ for (const [name, first, second] of outcomes)
                 }
                 return false
               })
+              if (width === 390) await picture(page, 'set-total-' + lang)
               expect.soft(split, lang + ' ' + width).toBe(false)
             }
           }
@@ -137,3 +153,28 @@ for (const colorScheme of ['light', 'dark'] as const)
       await ratios('.score-source')
     },
   )
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  it('the deciding set is a legible choice in ' + colorScheme, async ({ page }) => {
+    const night = await playedNight(page)
+    try {
+      night.h.advance(38 * HOUR)
+      await night.post('6-4 3-6 7-5')
+      await page.emulateMedia({ colorScheme })
+      await night.visit('match/' + night.game + '/score', night.four[1])
+      await page.getByText('No, it wasn’t', { exact: true }).click()
+      const labels = page.locator('.wrong-set small')
+      await expect(labels).toHaveText(['Set 1', 'Set 2', 'Set 3'])
+      const third = labels.last()
+      await expect(third).toBeInViewport({ ratio: 1 })
+      await picture(page, 'decider-' + colorScheme)
+      const ratio = await contrast(third)
+      console.log(colorScheme, page.viewportSize()!.width, 'Set 3', ratio.toFixed(2))
+      expect.soft(ratio).toBeGreaterThanOrEqual(4.5)
+      await third.click()
+      await expect(page.getByRole('button', { name: '6–2', exact: true })).toBeVisible()
+    } finally {
+      await night.close()
+    }
+  })
+}

@@ -55,7 +55,10 @@ test('test an outcome without saving, play a Cup to its last match, then replay 
   const points = () =>
     board.locator('tbody tr').evaluateAll((rows) =>
       rows.map((row) => ({
-        name: row.getAttribute('aria-label')!.split(',')[0].replace(/^\d+\.\s*/, ''),
+        name: row
+          .getAttribute('aria-label')!
+          .split(',')[0]
+          .replace(/^\d+\.\s*/, ''),
         points: Number(row.querySelector('.season-points')!.textContent),
       })),
     )

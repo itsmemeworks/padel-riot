@@ -1,5 +1,5 @@
 import { markWatched, unopened } from './matchReveal'
-import { forgetSlate } from './pencil'
+import { checkSlates, forgetSlate } from './pencil'
 import { available, courtLabel, name, upcoming, type Board, type RecordOfDraw } from './display'
 
 export const scheduleKey = 'riot:offline'
@@ -90,15 +90,35 @@ export function savedNight(id: string): { day: string; time: string; until: numb
     /* Storage is optional. */
   }
 }
-export function pruneNights(groups: { id: string; pending: boolean }[]) {
+// A different tab can save a new fixture while the squad list is loading.
+export function checkSchedules() {
+  const slates = checkSlates()
+  const nights = new Map<string, string>()
+  let card: string | null = null
   try {
-    const keep = new Set(groups.filter((g) => !g.pending).map((g) => nightPrefix + g.id))
+    card = localStorage.getItem(scheduleKey)
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(nightPrefix) && (!keep.has(key) || !savedNight(key.slice(nightPrefix.length))))
-        localStorage.removeItem(key)
+      if (!key.startsWith(nightPrefix)) continue
+      const value = localStorage.getItem(key)
+      if (value !== null) nights.set(key, value)
     }
   } catch {
     /* A browser may block local storage. */
+  }
+  return (keep: ReadonlySet<string>) => {
+    slates(keep)
+    try {
+      for (const [key, value] of nights) {
+        const id = key.slice(nightPrefix.length)
+        if ((!keep.has(id) || !savedNight(id)) && localStorage.getItem(key) === value)
+          localStorage.removeItem(key)
+      }
+      const saved = lastSchedule()
+      if (card !== null && (!saved || !keep.has(saved.id)) && localStorage.getItem(scheduleKey) === card)
+        localStorage.removeItem(scheduleKey)
+    } catch {
+      /* Offline storage is optional. */
+    }
   }
 }
 export function saveSchedule(board: Board) {
@@ -134,13 +154,16 @@ export function rememberDraw(record: RecordOfDraw, board: Board, lastRead?: numb
 
 export function forgetSchedule(id?: string) {
   forgetSlate(id)
-  if (!id) pruneNights([])
-  else
-    try {
-      localStorage.removeItem(nightPrefix + id)
-    } catch {
-      /* Disabled. */
+  try {
+    if (id) localStorage.removeItem(nightPrefix + id)
+    else {
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith(nightPrefix)) localStorage.removeItem(key)
+      }
     }
+  } catch {
+    /* Disabled. */
+  }
   try {
     if (!id || id === lastSchedule()?.id) localStorage.removeItem(scheduleKey)
   } catch {

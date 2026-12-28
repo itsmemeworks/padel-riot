@@ -20,10 +20,7 @@ type Card = {
   action?: string
   duel?: boolean
   text?: string
-} & (
-  | { scores: string[]; places: (number | undefined)[] }
-  | { scores?: never; places?: never }
-)
+} & ({ scores: string[]; places: (number | undefined)[] } | { scores?: never; places?: never })
 
 // Render a 4:5 card locally, only after opening the preview. Player identity
 // comes exclusively from the selected faces, never from the chart or page.

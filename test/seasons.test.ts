@@ -429,6 +429,35 @@ test('the full attendance table preserves per-player replies, shared courts and 
   assert.deepEqual(batch, original)
 })
 
+test('attendance keeps a single reply per person when older rosters and court lists overlap', () => {
+  const roster = Array.from({ length: 60 }, (_, i) => 'member-' + i)
+  const games = Array.from({ length: 180 }, (_, i) => {
+    const group = i % (roster.length - 8)
+    const slots = roster.slice(group, group + 4)
+    const m = game(1 + (i % 19), [[6, 1]], false, slots)
+    m.id = 'match-' + i
+    m.session = undefined
+    const [playing, missed, absent] = roster.slice(group + 3)
+    m.rested = [missed, playing, missed, 'guest']
+    m.answers = { [playing]: false, [missed]: false, [absent]: false, guest: false }
+    if (i % 4 === 0) m.answers = {}
+    if (i % 9 === 2) m.cancelled = true
+    if (i % 7 === 3) m.score = undefined
+    return m
+  })
+  const before = structuredClone(games)
+  const people = [roster[4], ...roster, 'former', roster[4]]
+  for (const period of [games, games.slice(7, 57), games.slice().reverse()]) {
+    const totals = rosterAttendance(period, people)
+    assert.deepEqual(
+      totals,
+      people.map((id) => attendance(period, id)),
+    )
+    assert.notEqual(totals[0], totals.at(-1))
+  }
+  assert.deepEqual(games, before)
+})
+
 test('one-off wins never outrank established partners, score conversions reflect the side played', () => {
   const roster = makeDemo(now, 5).group.players
   const games = [

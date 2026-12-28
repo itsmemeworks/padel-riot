@@ -200,8 +200,14 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
       const rect = art?.getBoundingClientRect() ?? current.getBoundingClientRect()
       const scale = Math.min(rect.width / 420, rect.height / 300)
       const pos = splashOrigin(item)
-      current.style.setProperty('--origin-x', rect.left + rect.width / 2 + (pos.x - 210) * scale + 'px')
-      current.style.setProperty('--origin-y', rect.bottom + (pos.y - 300) * scale + 'px')
+      const box = current.getBoundingClientRect()
+      const x = rect.left + rect.width / 2 + (pos.x - 210) * scale - box.left
+      const y = rect.bottom + (pos.y - 300) * scale - box.top
+      current.style.setProperty('--origin-x', x + 'px')
+      current.style.setProperty('--origin-y', y + 'px')
+      // The circle reaches the last corner at the end of the splash.
+      const radius = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y))
+      current.style.setProperty('--splash-radius', Math.ceil(radius) + 'px')
     }
     step(next)
     hold(false)

@@ -269,6 +269,10 @@
   border: 2px solid var(--person, var(--edge));
   border-radius: inherit;
 }
+.app .avatar.extras {
+  background-color: var(--pr-raise);
+  color: var(--pr-on-panel);
+}
 .app .avatar-stack .avatar {
   outline: 2px solid var(--ring, var(--surface));
   outline-offset: -1px;

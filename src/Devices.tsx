@@ -15,7 +15,7 @@ import { PhoneInstall } from './AfterReply'
 import { PrivateCopy } from './PrivateCopy'
 import { locale, tr, phrase } from './language'
 import { useClub } from './context'
-import { deepUrl } from './api'
+import { deepUrl, Problem } from './api'
 import { liveEntry } from './edition'
 import { SettingsBlock, SettingsFoot, SettingTitle, useTwinSettings } from './SettingList'
 import type { KeyResult, Lobby } from '../shared/protocol'
@@ -440,8 +440,17 @@ export function SignOut() {
             <button
               className={safe ? 'btn primary' : 'btn soft'}
               disabled={busy || offline}
-              onClick={async () => {
-                if (!(await send({ op: 'leave' }))) fail(true)
+              onClick={async (event) => {
+                const button = event.currentTarget
+                // The page already explains a lost connection. Keep the general
+                // notice if the player navigated away while waiting.
+                const reply = await send(
+                  { op: 'leave' },
+                  undefined,
+                  undefined,
+                  (error) => button.isConnected && error instanceof Problem && error.code === 'network',
+                )
+                if (!reply) fail(true)
               }}
             >
               {safe ? tr('Sign out') : tr('Sign out anyway')}
