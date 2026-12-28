@@ -1,3 +1,4 @@
+import { playedAndWon, quantity } from './quantities'
 import { paint, timeline } from './design'
 import { tr, phrase, locale } from './language'
 import { useEffect, useId, useRef, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
@@ -82,7 +83,7 @@ function Spotlight({
           <b>
             <PlayerLink id={who} group={g} />
           </b>
-          <small>{phrase('{0} played · {1} won', row.total, row.wins)}</small>
+          <small>{playedAndWon(row.total, row.wins)}</small>
         </div>
         <span className="spot-rank">{rank ? '#' + rank : '–'}</span>
       </div>
@@ -429,7 +430,7 @@ export function Replay({
                 'aria-description': r.rank
                   ? tr('Rank {0}, {1}', r.rank, tr('{0}% win rate', winPercent(r)))
                   : r.total
-                    ? tr('{0} played', r.total)
+                    ? quantity('{0} played', r.total)
                     : tr('before first match'),
               }
               return (

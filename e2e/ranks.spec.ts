@@ -32,9 +32,9 @@ test('the self-hosted replay follows the selected player and honours debut dates
   const first = g.players.find((p) => p.id === games.at(-1)!.slots[0])!
   await follow(first.name).click()
   await expect.soft(star.locator('.spot-rank')).toHaveText('–')
-  await expect.soft(follow(first.name)).toHaveAccessibleDescription('1 played')
+  await expect.soft(follow(first.name)).toHaveAccessibleDescription('1 match played')
   await expect.soft(chart).toContainText('A place means nothing until you’ve played five.')
-  await expect.soft(slider).toHaveAttribute('aria-valuetext', /1 played/)
+  await expect.soft(slider).toHaveAttribute('aria-valuetext', /1 match played/)
   await expect.soft(race).not.toHaveAttribute('aria-valuetext', /leads/)
   await expect.soft(panel.locator('.sprint-row.ahead, .rank-change .lucide-crown')).toHaveCount(0)
   await star.screenshot({ path: info.outputPath('before-qualification.png') })

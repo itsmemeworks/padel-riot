@@ -288,7 +288,7 @@ export function Dossier({
                     : quantity('#{0} for the last {1} matches', rank.rank, rank.held)}
                 </p>
               ) : (
-                <b>{line.total ? tr('{0} played', line.total) : tr('Yet to play')}</b>
+                <b>{line.total ? quantity('{0} played', line.total) : tr('Yet to play')}</b>
               )}
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useCancelBooking, mayChange } from './ChangeBooking'
 import { useWidth } from './useWidth'
 import { Thread } from './MatchThread'
@@ -241,7 +242,7 @@ function Teams({ m, spotlight = false }: { m: Game; spotlight?: boolean }) {
           <div className={showRecords ? 'night-panel series-call' : 'series-call'}>
             <strong>
               {phrase('These teams · A {0}–{1} B', series.a, series.b)}
-              {series.draws > 0 && phrase(' · {0} drawn', series.draws)}
+              {series.draws > 0 && ' · ' + quantity('{0} draws', series.draws)}
             </strong>
             {series.chaser && (
               <span>{phrase('A win for team {0} levels the series.', series.chaser)}</span>

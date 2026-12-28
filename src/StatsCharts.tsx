@@ -1,3 +1,4 @@
+import { playedAndWon } from './quantities'
 import { StatCard } from './StatCard'
 import { ledger, type Unit } from '../shared/season.js'
 import { PlayerLink } from './PlayerLink'
@@ -55,7 +56,7 @@ export function Trend({ entry, profile = false }: { entry: Line; profile?: boole
     ' · ' +
     rate +
     '% · ' +
-    tr('{0} played · {1} won', count, wins)
+    playedAndWon(count, wins)
   return (
     <div className="trend stack">
       <div className="flex">
@@ -123,7 +124,7 @@ export function Trend({ entry, profile = false }: { entry: Line; profile?: boole
               <b>
                 {date} · {rate}%
               </b>
-              {phrase('{0} played · {1} won', count, wins)}
+              {playedAndWon(count, wins)}
             </span>
           )}
         </div>
