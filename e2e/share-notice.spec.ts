@@ -5,13 +5,18 @@ import { picture } from './readability'
 
 const match = makeDemo().group.games.find((m) => m.id.startsWith('demo-') && m.score)!
 
-async function clear(page: Page, step: string) {
+async function clear(page: Page, step: string, held: boolean) {
   const toast = page.locator('.one-message .toast')
+  await expect(toast).toHaveText('Demo results updated')
   await toast.focus()
   await expect(toast).toBeInViewport({ ratio: 1 })
-  const collisions = await toast.evaluate(async (notice) => {
-    await document.fonts.ready
-    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  if (held) await page.clock.runFor(64)
+  else
+    await page.evaluate(async () => {
+      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
+    })
+  const collisions = await toast.evaluate((notice) => {
     const box = notice.getBoundingClientRect()
     const targets = document.querySelectorAll(
       '.result-share button, .poster-tools small, .proof-privacy p, .result-share [role=status], .result-share header h1',
@@ -47,6 +52,12 @@ for (const kind of ['match', 'cup']) {
       Object.defineProperty(navigator, 'share', { configurable: true, value: undefined })
     })
     const button = (name: string) => page.getByRole('button', { name, exact: true })
+    // Regenerating the Cup picture after a privacy change can take longer
+    // than the four-second notice. Exercise the overlap while it is live,
+    // regardless of render speed. Keep the match journey on the real clock.
+    const held = kind === 'cup'
+    const start = Date.now()
+    if (held) await page.clock.install({ time: start })
     await page.goto('/?lang=en#demo/cups/start')
     if (large)
       await page.evaluate(() =>
@@ -54,6 +65,7 @@ for (const kind of ['match', 'cup']) {
       )
     await button('Start a Mini Cup').click()
     await button('Start it and tell everyone').click()
+    if (held) await page.clock.pauseAt(start + 120_000)
     await button('Finish season').click()
     const toast = page.locator('.one-message .toast')
     await expect(toast).toHaveText('Demo results updated')
@@ -69,7 +81,7 @@ for (const kind of ['match', 'cup']) {
     }
     const close = page.locator('.result-share header button')
     await expect(close).toBeInViewport({ ratio: 1 })
-    await clear(page, kind + '-open')
+    await clear(page, kind + '-open', held)
     if (kind === 'cup') {
       const choices = page.locator('.poster-tools fieldset button')
       await expect(choices).toHaveText(['Club colours', 'Night', 'Square, top five', 'Tall, everyone'])
@@ -93,11 +105,11 @@ for (const kind of ['match', 'cup']) {
         'alt',
         /Player [1-9]/,
       )
-      await clear(page, 'cup-numbers')
+      await clear(page, 'cup-numbers', held)
     }
     const note = page.locator(kind === 'cup' ? '.poster-tools > small' : '.proof-privacy')
     await note.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'end' }))
-    await clear(page, kind + '-privacy')
+    await clear(page, kind + '-privacy', held)
     if (width === 320) {
       const frame = page.locator(kind === 'match' ? '.proof-stage img' : '.poster-art img')
       await expect(toast).toBeVisible()
@@ -140,3 +152,30 @@ for (const kind of ['match', 'cup']) {
     await expect(page.locator('.result-share')).toHaveCount(0)
   })
 }
+
+test('a Cup notice spends only its remaining time after keyboard focus leaves', async ({ page }) => {
+  const start = Date.now()
+  await page.clock.install({ time: start })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?lang=en#demo/cups/start')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Start a Mini Cup').click()
+  await button('Start it and tell everyone').click()
+  await page.clock.pauseAt(start + 120_000)
+  await button('Finish season').click()
+  const toast = page.locator('.one-message .toast')
+  await expect(toast).toHaveText('Demo results updated')
+  await page.clock.fastForward(1000)
+  await toast.focus()
+  await expect(toast).toBeFocused()
+  await page.clock.fastForward(6000)
+  await expect(toast).toBeFocused()
+  const share = button('Share Cup table')
+  await share.focus()
+  await expect(share).toBeFocused()
+  await page.clock.fastForward(2900)
+  await expect(toast).toBeVisible()
+  await page.clock.fastForward(200)
+  await expect(toast).toHaveCount(0)
+  await expect(share).toBeFocused()
+})
