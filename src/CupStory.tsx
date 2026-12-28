@@ -39,7 +39,8 @@ export function WhatIf({ preview }: { preview: CupProjection; inline?: boolean }
             </div>
             <b>{preview.final ? tr('Projected champions') : tr('Projected lead')}</b>
             <p>
-              <PlayerNames ids={outcome.leaders} separator=", " /> · {tr('{0} pts', outcome.points)}
+              <PlayerNames ids={outcome.leaders} separator=", " /> ·{' '}
+              {outcome.points === 1 ? tr('1 pt') : tr('{0} pts', outcome.points)}
             </p>
             {outcome.tiebreak && (
               <span>

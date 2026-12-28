@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { parseScore } from '../shared/csv'
+import { HOUR } from '../shared/model'
+import { it } from './intercepted'
+import { playedNight } from './review-night'
 import { players, fits } from './match-players'
 import { contrast, picture } from './readability'
 
@@ -140,5 +143,52 @@ test('a draw, a last-set win and the selected league place stay readable in both
     }
   } finally {
     await s.cleanup()
+  }
+})
+
+test('one player sees a singular reply count before and after answering', async ({ page, browser }) => {
+  const s = await players(browser, page, 1)
+  try {
+    await s.act(0, { type: 'book', booking: s.booking })
+    await s.via(0, 'matches')
+    const ticket = page.locator('.night-ticket-row')
+    const heading = ticket.locator('.ticket-top .grow strong')
+    await expect(heading).toHaveText('0 / 1 reply')
+    await picture(page, 'only-reply-waiting')
+    await ticket.getByRole('button', { name: 'I can’t', exact: true }).click()
+    await expect(heading).toHaveText('1 / 1 reply')
+    await page.reload()
+    await expect(heading).toHaveText('1 / 1 reply')
+    await expect(ticket).toContainText('Can’t play')
+    await picture(page, 'only-reply')
+  } finally {
+    await s.cleanup()
+  }
+})
+
+it('a drawn Cup opener gives each player one point in the forecast and share', async ({ page }) => {
+  const night = await playedNight(page, 4, undefined, true)
+  try {
+    const { game, four } = night
+    const cup = (await night.read()).cup!
+    night.h.advance(38 * HOUR)
+    await night.visit('match/' + game + '/details')
+    const forecast = page.locator('.cup-if')
+    await forecast.getByRole('button', { name: 'Draw', exact: true }).click()
+    await expect(forecast.getByRole('status')).toHaveText(/· 1 pt\b/)
+    await forecast.scrollIntoViewIfNeeded()
+    await picture(page, 'one-point-forecast')
+    await page.goto('about:blank')
+    await night.finish('6-4 4-6')
+    const round = (await night.read()).review!.at
+    await four[0].act({ type: 'revealResult', game, round })
+    await night.visit('cups/' + cup + '/share')
+    const poster = page.locator('.league-card img')
+    await expect(poster).toHaveJSProperty('naturalWidth', 1080)
+    const description = await poster.getAttribute('alt')
+    expect(description?.match(/^1\. .+ · 1 pt$/gm)).toHaveLength(4)
+    await picture(page, 'one-point-table')
+  } finally {
+    await night.close()
   }
 })

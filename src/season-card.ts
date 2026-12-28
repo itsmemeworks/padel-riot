@@ -1,5 +1,6 @@
 import { type Cup, type Group, player } from './display'
 import { language, tr } from './language'
+import { quantity } from './quantities'
 import { type SeasonDesk } from '../shared/cup-desk'
 import { type Honour } from '../shared/cup-race'
 import { face, type Face } from './cards'
@@ -9,7 +10,13 @@ export function cupAnnouncement(title: string) {
 }
 
 export function awardWords(a: Honour, desk: SeasonDesk) {
-  const exact = tr(a.metric, a.value, a.extra ?? '')
+  // Older hosts use the same metric keys for singular and plural scores.
+  const exact =
+    a.metric === '{0} pts · Game difference {1}' || a.metric === '+{0} pts in the second half'
+      ? quantity(a.metric, a.value, a.extra ?? '')
+      : a.metric === '{0} pts' && a.value === 1
+        ? tr('1 pt')
+        : tr(a.metric, a.value, a.extra ?? '')
   const full = desk.quota
   switch (a.kind) {
     case 'champion':
@@ -102,7 +109,7 @@ export function seasonCard(
   const text = [
     stage,
     title,
-    ...rows.map((r) => tr('{0}. {1} · {2} pts', r.place, r.person.name, r.points)),
+    ...rows.map((r) => quantity('{0}. {1} · {2} pts', r.place, r.person.name, r.points)),
   ].join('\n')
   return { kind: 'table' as const, stage, title, rows, text }
 }

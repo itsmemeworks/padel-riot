@@ -5,7 +5,7 @@ import { change } from '../shared/play.js'
 import { cupDays } from '../shared/cup-desk.js'
 import { cupStory } from '../shared/cup-race.js'
 import { previewLanguage } from '../src/language.js'
-import { cupAnnouncement, seasonCard } from '../src/season-card.js'
+import { awardWords, cupAnnouncement, seasonCard } from '../src/season-card.js'
 test('a custom Cup title supplies its own article only once during the reveal', () => {
   assert.equal(cupAnnouncement('Season 1'), 'Season 1 goes to…')
   assert.equal(cupAnnouncement('Winter Cup'), 'The Winter Cup goes to…')
@@ -50,5 +50,25 @@ test('the Cup image and clipboard both start with a minimal anonymous model', ()
       assert.equal(named.rows.length, award.players.length)
       for (const row of named.rows) assert.deepEqual(Object.keys(row), ['person'])
     } else assert.ok(named.rows.length <= 5)
+  }
+})
+
+test('Cup honour values agree with one point without rewriting the saved metric', () => {
+  const { group: g, me } = makeDemo(at, 8)
+  change(g, me, { type: 'cup', format: 'mini', title: 'Example League' }, at)
+  const c = g.cups[0]
+  const desk = cupDays(g, c, at)
+  for (const [kind, metric, line] of [
+    ['pair', '{0} pts · Game difference {1}', '1 pt · Game difference 2'],
+    ['rise', '+{0} pts in the second half', '+1 pt in the second half'],
+    ['second', '{0} pts', '1 pt'],
+  ] as const) {
+    const award = { kind, title: 'Award', players: [me], metric, value: 1, extra: 2 }
+    assert.equal(awardWords(award, desk)[2], line)
+    const card = seasonCard(g, c, desk, false, false, award)
+    assert.equal(card.kind, 'award')
+    assert.equal(card.line, line)
+    assert.equal(award.metric, metric)
+    assert.equal(awardWords({ ...award, value: 10 }, desk)[2], line.replace('1 pt', '10 pts'))
   }
 })

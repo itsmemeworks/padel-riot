@@ -4,9 +4,13 @@ import { locale, tr } from './language'
 // Translate the whole sentence so each language can choose its own word order.
 export const forms = {
   '{0} matches': ['{0} match', 0],
+  '{0} / {1} replies': ['{0} / {1} reply', 1],
   '{0} draws': ['{0} draw', 0],
   '{0} results': ['{0} result', 0],
   '{0} points': ['{0} point', 0],
+  '{0}. {1} · {2} pts': ['{0}. {1} · {2} pt', 2],
+  '{0} pts · Game difference {1}': ['{0} pt · Game difference {1}', 0],
+  '+{0} pts in the second half': ['+{0} pt in the second half', 0],
   '{0} games': ['{0} game', 0],
   '{0} new badges': ['{0} new badge', 0],
   '{0} matches waiting': ['{0} match waiting', 0],
