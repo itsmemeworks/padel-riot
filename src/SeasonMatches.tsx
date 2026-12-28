@@ -172,7 +172,7 @@ function Ticket({ m, live }: { m: Game; live: boolean }) {
         <b>
           {hasTwoScores(m, now)
             ? tr('Two scores. One match.')
-            : tr('{0}, not final', scoreLine(m.score))}
+            : tr('{0}, not final', scoreLine(m.score).replaceAll('  ', ', '))}
         </b>
       )}
       {live && admin && !m.score && (

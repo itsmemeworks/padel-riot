@@ -153,8 +153,8 @@ it('a Cup fixture does not announce either score while choices are still open', 
     await expect(ticket).toBeVisible()
     await expect(ticket).toContainText('Being agreed')
     await picture(page, 'cup-proposal')
-    expect.soft(await ticket.innerText()).toContain('4–6 3–6, not final')
-    expect.soft(await ticket.ariaSnapshot()).toContain('4–6 3–6, not final')
+    expect.soft(await ticket.innerText()).toContain('4–6, 3–6, not final')
+    expect.soft(await ticket.ariaSnapshot()).toContain('4–6, 3–6, not final')
     await n.four[1].act({
       type: 'suggest',
       game: n.game,
