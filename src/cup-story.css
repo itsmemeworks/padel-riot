@@ -256,6 +256,9 @@
   justify-self: start;
   color: inherit;
 }
+.app .champion-deck > div .person-link:focus-visible {
+  outline-color: currentColor;
+}
 .app :is(.champion-deck, .season-honours) .person-link .player-label {
   display: flex;
   flex-direction: column-reverse;
