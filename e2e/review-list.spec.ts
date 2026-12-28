@@ -166,3 +166,63 @@ it('a Cup fixture does not announce either score while choices are still open', 
     await n.close()
   }
 })
+
+it('the voters open their own profiles from their score without casting a vote', async ({ page }) => {
+  const n = await playedNight(page, 6)
+  try {
+    n.h.advance(38 * HOUR)
+    await n.post()
+    await n.approve(2)
+    await n.approve(3)
+    await n.four[1].act({
+      type: 'suggest',
+      game: n.game,
+      round: (await n.read()).review!.at,
+      score: parseScore('6-3 6-2'),
+    })
+    const review = (await n.read()).review!
+    const groups = [review.approved, review.change!.approved]
+    expect(groups.map((g) => g.length)).toEqual([3, 1])
+    const bench = n.members.find((p, i) => i && !n.four.includes(p))!
+    const cards = page.locator('.both-scores')
+    const radios = cards.getByRole('radio')
+    const voters = cards.locator('.score-votes')
+    for (const role of ['bench', 'player', 'organiser']) {
+      const member = role === 'bench' ? bench : role === 'player' ? n.four[1] : n.members[0]
+      const route = role === 'organiser' ? '/ruling' : '/score'
+      await n.visit('match/' + n.game + route, member)
+      await expect(voters).toHaveCount(2)
+      await expect(radios).toHaveCount(role === 'bench' ? 0 : 2)
+      await picture(page, 'voters-' + role)
+      expect.soft(await cards.locator('button button').count()).toBe(0)
+      expect.soft(await cards.locator('.person-link:not(.score-votes *)').count()).toBe(0)
+      for (const [i, ids] of groups.entries()) {
+        const votes = voters.nth(i)
+        await expect(votes).toContainText(ids.length + ' of 4')
+        const people = votes.getByRole('button')
+        expect
+          .soft(await people.evaluateAll((nodes) => nodes.map((el) => el.dataset.formPlayer)))
+          .toEqual(ids)
+        for (const p of await people.all()) {
+          await expect(p).toHaveAccessibleName(/\S/)
+          const rect = (await p.boundingBox())!
+          expect.soft(Math.min(rect.width, rect.height)).toBeGreaterThanOrEqual(44)
+        }
+      }
+      if (role === 'player') {
+        await expect(radios.last()).toBeChecked()
+        await radios.last().press('ArrowLeft')
+        await expect(radios.first()).toBeChecked()
+        await expect(radios.first()).toBeFocused()
+      }
+      const target = voters.first().getByRole('button').first()
+      if (await target.count()) {
+        await target.click()
+        await expect(page).toHaveURL(new RegExp('/player/' + groups[0][0] + '$'))
+      }
+      expect((await n.read()).review).toEqual(review)
+    }
+  } finally {
+    await n.close()
+  }
+})
