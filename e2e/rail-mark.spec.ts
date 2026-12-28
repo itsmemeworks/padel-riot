@@ -57,6 +57,10 @@ test('Desktop home mark stays readable with both system palettes', async ({ page
       await expect
         .poll(() => page.evaluate(() => matchMedia('(forced-colors: active)').matches))
         .toBe(forcedColors === 'active')
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-theme',
+        colorScheme === 'light' ? 'day' : 'night',
+      )
       await link.focus()
       await page.keyboard.press('Tab')
       await page.keyboard.press('Shift+Tab')
@@ -73,5 +77,7 @@ test('Desktop home mark stays readable with both system palettes', async ({ page
     }
   }
   await page.keyboard.press('Enter')
-  await expect(page.locator('.first-scene')).toBeVisible()
+  const home = page.locator('.tab-dock').getByRole('button', { name: 'Home', exact: true })
+  await expect(home).toHaveAttribute('aria-current', 'page')
+  await expect(page.getByRole('heading', { name: 'Borrow our mates.' })).toBeVisible()
 })
