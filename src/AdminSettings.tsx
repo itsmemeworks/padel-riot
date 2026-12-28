@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Camera, Clock, Globe2, History, MessageCircle, Minus, Plus, Users } from 'lucide-react'
 import { useClub } from './context'
@@ -144,7 +145,7 @@ export function ClubBasics({ clock }: { clock: boolean }) {
         <section className="settings-box capacity-box">
           <div>
             <b>{tr('Places in the squad')}</b>
-            <small>{tr('{0} taken. Four to sixteen.', count)}</small>
+            <small>{quantity('{0} taken. Four to sixteen.', count)}</small>
           </div>
           <div>
             <button

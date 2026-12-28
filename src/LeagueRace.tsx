@@ -315,7 +315,7 @@ function Answers() {
             ? tr('No points yet.')
             : tipsTied.length > 1
               ? tr('{0} share the lead.', tipsTied.length)
-              : tr('{0}, {1} exact', name(g, tip.id), tip.exact),
+              : quantity('{0}, {1} exact', name(g, tip.id), tip.exact),
       },
       {
         id: 'records',

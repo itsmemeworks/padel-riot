@@ -302,7 +302,11 @@ export function FirstCup() {
           {admin && (
             <button className="btn soft" onClick={() => go('first/send')}>
               <UserPlus />
-              {missing === 2 ? tr('Get two more in') : tr('Invite {0} more', missing)}
+              {missing === 1
+                ? tr('Invite one more')
+                : missing === 2
+                  ? tr('Get two more in')
+                  : tr('Invite {0} more', missing)}
             </button>
           )}
         </>

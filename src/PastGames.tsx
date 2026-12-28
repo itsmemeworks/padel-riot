@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Check,
@@ -641,7 +642,7 @@ export function HistoryPage({ given }: { given?: Booking } = {}) {
                 title={
                   entries.length === 1 ? tr('One ready to go.') : tr('{0} ready to go.', entries.length)
                 }
-                detail={tr('{0} skipped', skipped)}
+                detail={quantity('{0} skipped', skipped)}
               />
             </div>
             <HistoryPass entries={entries} />
