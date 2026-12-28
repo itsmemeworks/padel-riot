@@ -73,8 +73,16 @@ test('the losing pair can choose an excuse, see it on the result and in private 
     const initial = page.viewportSize()!
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 844 })
-      const badge = page.locator('.post .excuse-label').first()
+      // The thread moves into its own column on wide screens. Wait for
+      // that layout and the original message before measuring the badge.
+      const room = page.locator(
+        width >= 768 ? '.match-hub.with-room aside.chat-room' : '.match-hub.reading .match-body',
+      )
+      const badge = room.locator('.post').filter({ hasText: line }).locator('.excuse-label')
+      await expect(badge).toHaveCount(1)
+      await expect(badge).toHaveText('Excuse of the night')
       await badge.scrollIntoViewIfNeeded()
+      await expect(badge).toBeInViewport({ ratio: 1 })
       await picture(page, 'excuse-in-bubble-' + width)
       const inset = await badge.evaluate((el) => {
         const bubble = el.parentElement!.getBoundingClientRect()
