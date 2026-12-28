@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Locator } from '@playwright/test'
 import { players, fits } from './match-players'
 import { contrast, picture } from './readability'
 import { parseScore } from '../shared/csv'
@@ -86,6 +86,54 @@ test('new tickets offer two equally legible unselected answers at every width', 
   }
 })
 
+// A solid colour check cannot see the grain. Remove only the ink while
+// capturing the label and measure the pixels behind its actual text.
+async function contrastOverGrain(label: Locator) {
+  const png = await label.screenshot({
+    scale: 'css',
+    animations: 'disabled',
+    style:
+      '.gate-arrival :is(header p, .rsvp button) { -webkit-text-fill-color: transparent !important }',
+  })
+  return label.evaluate(async (node, data) => {
+    const image = new Image()
+    image.src = 'data:image/png;base64,' + data
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const ctx = canvas.getContext('2d')!
+    const light = (pixels: Uint8ClampedArray, offset = 0) => {
+      const channel = (index: number) => {
+        const n = pixels[offset + index] / 255
+        return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4
+      }
+      return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2) + 0.05
+    }
+    ctx.fillStyle = getComputedStyle(node).color
+    ctx.fillRect(0, 0, 1, 1)
+    const ink = light(ctx.getImageData(0, 0, 1, 1).data)
+    ctx.drawImage(image, 0, 0)
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    const box = node.getBoundingClientRect()
+    let min = Infinity
+    for (const r of range.getClientRects()) {
+      const x = Math.ceil(r.left - box.left),
+        y = Math.ceil(r.top - box.top)
+      const w = Math.floor(r.right - box.left) - x,
+        h = Math.floor(r.bottom - box.top) - y
+      if (w <= 0 || h <= 0) continue
+      const pixels = ctx.getImageData(x, y, w, h).data
+      for (let i = 0; i < pixels.length; i += 4) {
+        const bg = light(pixels, i)
+        min = Math.min(min, Math.max(ink, bg) / Math.min(ink, bg))
+      }
+    }
+    return Number.isFinite(min) ? min : 0
+  }, png.toString('base64'))
+}
+
 test('the welcome and both actions stay readable on every player colour', async ({ page, browser }) => {
   const s = await players(browser, page, 6)
   try {
@@ -108,6 +156,7 @@ test('the welcome and both actions stay readable on every player colour', async 
       )
       await picture(guest, 'arrival-' + colorScheme)
       let worst = [Infinity, Infinity, Infinity, Infinity]
+      let lowest = ''
       for (const rgb of playerColours) {
         await gate.evaluate(
           (node, colour) =>
@@ -119,8 +168,19 @@ test('the welcome and both actions stay readable on every player colour', async 
         )
 
         const scores = await Promise.all([title, welcome, yes, no].map((el) => contrast(el)))
+        if (scores[3] < worst[3]) lowest = '#' + rgb.toString(16).padStart(6, '0')
         worst = worst.map((v, j) => Math.min(v, scores[j]))
       }
+      await gate.evaluate(
+        (node, tint) => (node as HTMLElement).style.setProperty('--landing', tint),
+        lowest,
+      )
+      await picture(guest, 'arrival-lowest-' + colorScheme)
+      const intro = await contrastOverGrain(welcome)
+      const decline = await contrastOverGrain(no)
+      console.log('Text over the court colour', colorScheme, lowest, intro, decline)
+      expect.soft(intro).toBeGreaterThanOrEqual(4.5)
+      expect.soft(decline).toBeGreaterThanOrEqual(4.5)
       expect.soft(worst[0], colorScheme + ' headline').toBeGreaterThanOrEqual(3)
       for (const n of worst.slice(1))
         expect.soft(n, colorScheme + ' copy and actions').toBeGreaterThanOrEqual(4.5)
