@@ -187,6 +187,10 @@
   .pick-line-actions button {
     flex-grow: 1;
   }
+  .app .save-picks .btn {
+    flex-wrap: wrap;
+    padding-inline: var(--pr-space-3);
+  }
   .pick-facts > div {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--pr-space-1);
