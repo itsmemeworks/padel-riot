@@ -1,6 +1,7 @@
 // This data belongs to the person holding this device, never to a Player,
 // booking, draft request, server session or share card.
 import { confirmed, type Board, type Player } from '../shared/model'
+import { chalk as prefix } from './deviceEdits'
 type Pencil = { mates: string[]; knew: string[] }
 export type Slate = Pencil & {
   remind?: number
@@ -12,7 +13,6 @@ export type Slate = Pencil & {
   practised?: boolean
   landed?: boolean
 }
-const prefix = 'riot:chalk:'
 const memory = new Map<string, Slate>()
 const split = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 export const tidyMate = (s: string) => {

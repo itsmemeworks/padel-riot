@@ -1,5 +1,6 @@
 // The draft never forms part of the match record or its sync payload.
-const prefix = 'riot.chat.draft/'
+import { messages as prefix } from './deviceEdits'
+
 export function threadKey(group: string, me: string, game: string) {
   return [prefix + group, me, game].join('/')
 }
@@ -27,18 +28,6 @@ export function saveMessage(key: string, text: string, reply?: string) {
     return true
   } catch {
     return false
-  }
-}
-// Keep editor state scoped to its membership.
-export function forgetMessages(group: string, me?: string) {
-  if (!me) return clearMessages(group)
-  try {
-    const scope = threadKey(group, me, '')
-    for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(scope)) localStorage.removeItem(key)
-    }
-  } catch {
-    /* Storage is optional. */
   }
 }
 export function clearMessages(group: string, me?: string, removed: string[] = []) {

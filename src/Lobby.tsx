@@ -1,7 +1,7 @@
 import { Launch, FirstOpen, EnterLink } from './Opening'
 import { ReturnPass } from './ReturnPass'
 import { CheckedCourts, AlreadyPlayed } from './CheckedCourts'
-import { forgetMessages } from './chatDraft'
+import { checkEdits, endEdits } from './deviceEdits'
 import { pruneNights } from './offline'
 import { homeGame } from './stage'
 import { useWidth } from './useWidth'
@@ -106,16 +106,19 @@ function Launcher({ route }: { route: string }) {
     if (route === 'create') stepView('start')
     const ctl = new AbortController()
     let backoff: number | undefined
+    const reconcileEdits = checkEdits()
     request(undefined, '', ctl.signal)
       .then((r) => {
         if (ctl.signal.aborted) return
         recheck(false)
         disconnect(false)
         if (tries) setError('')
-        if (r.lobby) pruneNights(r.lobby.groups)
-        const saved = lastSchedule()
-        if (saved && r.lobby && !r.lobby.groups.some((g) => !g.pending && g.id === saved.id))
-          forgetSchedule(saved.id)
+        if (r.lobby && reconcileEdits(r.lobby)) {
+          pruneNights(r.lobby.groups)
+          const saved = lastSchedule()
+          if (saved && !r.lobby.groups.some((g) => !g.pending && g.id === saved.id))
+            forgetSchedule(saved.id)
+        }
         if (route === 'start' && r.lobby?.groups.length === 1) {
           replaceRoute('s/' + r.lobby.groups[0].id)
           return
@@ -487,7 +490,7 @@ function Live({ id, path }: { id: string; path: string }) {
       const pending = requestInfo.current
       if (reason === 'ended' && pending) reason = pending.until <= Date.now() ? 'elapsed' : 'closed'
       requestInfo.current = undefined
-      forgetMessages(id, ref.current?.me)
+      endEdits(id, ref.current?.me)
       ref.current = undefined
       forgetSchedule(id)
       setBoard(undefined)
@@ -697,7 +700,7 @@ function Live({ id, path }: { id: string; path: string }) {
           revoked(body.op === 'delete' ? 'squad' : 'profile')
         else {
           blocked.current = true
-          forgetMessages(id, ref.current?.me)
+          endEdits(id, ref.current?.me)
           forgetSchedule(id)
           goto('app')
         }
