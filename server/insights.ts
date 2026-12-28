@@ -76,9 +76,7 @@ export function insights(
     const best = r.best
     const winners = !best?.points
       ? []
-      : r.forecasts
-          .filter((p) => p.points === best.points)
-          .map((p) => p.id)
+      : r.forecasts.filter((p) => p.points === best.points).map((p) => p.id)
     return {
       period,
       games: r.games.length,

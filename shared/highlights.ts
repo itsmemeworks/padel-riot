@@ -169,9 +169,7 @@ function chapters(
   }
   const meetings = [...rivals.values()]
     .filter((p) => p.meetings >= 2)
-    .sort(
-      (a, b) => b.meetings - a.meetings || Math.abs(a.wins - a.losses) - Math.abs(b.wins - b.losses),
-    )
+    .sort((a, b) => b.meetings - a.meetings || Math.abs(a.wins - a.losses) - Math.abs(b.wins - b.losses))
   const duel = meetings[0]
   if (duel) {
     const tied = meetings.filter((p) => p.meetings === duel.meetings).length
