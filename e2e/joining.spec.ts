@@ -774,7 +774,7 @@ for (const width of [320, 390]) {
         await admit.scrollIntoViewIfNeeded()
 
         async function controls(phase: string) {
-          const rows = await card.evaluate(async (element) => {
+          const { rows, expiryLines, tabs, scroll } = await card.evaluate(async (element) => {
             await new Promise<void>((done) =>
               requestAnimationFrame(() => requestAnimationFrame(() => done())),
             )
@@ -782,7 +782,11 @@ for (const width of [320, 390]) {
             const buttons = element.querySelectorAll<HTMLButtonElement>(
               '.gate-row, .gate-actions button',
             )
-            return Array.from(buttons, (button) => {
+            const lead = document.querySelector('.gate-story .night-lead')!
+            const words = document.createRange()
+            words.selectNodeContents(lead)
+            const tabs = document.querySelector('.club-header .tab-bar')!.getBoundingClientRect().top
+            const rows = Array.from(buttons, (button) => {
               const { left, top, width, height, right, bottom } = button.getBoundingClientRect()
               const overlap =
                 popup && popup.left < right && popup.right > left
@@ -793,18 +797,27 @@ for (const width of [320, 390]) {
               return {
                 top,
                 left,
+                right,
+                bottom,
                 overlap,
                 enabled: !button.disabled,
                 centre: hit(0.5),
                 clear: hit(0.1) && hit(0.9),
               }
             })
+            return { rows, expiryLines: words.getClientRects().length, tabs, scroll: scrollY }
           })
-          console.log('Admission controls', width, phase, rows)
+          console.log('Admission controls', width, phase, { expiryLines, tabs, scroll, rows })
           expect(rows).toHaveLength(4)
           await picture(page, 'gate-options-' + phase + '-' + width)
           for (const row of rows)
             expect.soft(row).toMatchObject({ enabled: true, centre: true, overlap: 0 })
+          // A taller expiry can push the second decision down behind the tabs.
+          for (const action of rows.slice(2)) {
+            expect.soft(action.clear).toBe(true)
+            expect.soft(action.bottom).toBeLessThanOrEqual(tabs)
+          }
+          if (width === 390) expect.soft(rows[2].right).toBeLessThan(rows[3].left)
           return rows
         }
 
@@ -868,6 +881,68 @@ for (const width of [320, 390]) {
     },
   )
 }
+
+test('gate decisions stack and stay tappable with a wrapped expiry and long labels', async ({
+  browser,
+  page,
+}) => {
+  const guest = await browser.newContext()
+  try {
+    const { group, token } = await invite(page.context())
+    await send(guest, { op: 'join', group, token, name: 'Louise Beaumont', courtName: 'Louise' })
+    await page.goto('/?lang=fr#s/' + group + '/requests')
+    const actions = page.getByTestId('join-request').locator('.gate-actions')
+    const accept = actions.getByRole('button', { name: 'Accepter Louise' })
+    const refuse = actions.getByRole('button', { name: 'Ce n’est pas la bonne personne' })
+    await expect(accept).toBeEnabled()
+    await expect(refuse).toBeEnabled()
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: width === 320 ? 640 : 844 })
+      for (const size of [100, 200]) {
+        await page.evaluate((size) => {
+          document.documentElement.style.setProperty('font-size', size + '%', 'important')
+        }, size)
+        const { lines, buttons } = await actions.evaluate(async (element) => {
+          await document.fonts.ready
+          element.scrollIntoView({ block: 'center', behavior: 'instant' })
+          await new Promise<void>((done) => requestAnimationFrame(() => done()))
+          const words = document.createRange()
+          words.selectNodeContents(document.querySelector('.gate-story .night-lead')!)
+          const buttons = Array.from(element.querySelectorAll('button'), (button) => {
+            const r = button.getBoundingClientRect()
+            const hit = [0.1, 0.5, 0.9].every((f) =>
+              button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + f * r.height)),
+            )
+            return {
+              top: r.top,
+              bottom: r.bottom,
+              hit,
+              fits: r.left >= 0 && r.right <= innerWidth && button.scrollWidth <= button.clientWidth + 1,
+            }
+          })
+          return { lines: words.getClientRects().length, buttons }
+        })
+        console.log('Wrapped gate', width, size, lines, buttons)
+        if (size === 200) expect(lines).toBeGreaterThan(1)
+        expect(buttons).toHaveLength(2)
+        expect(buttons[0].bottom).toBeLessThan(buttons[1].top)
+        for (const button of buttons) {
+          expect(button).toMatchObject({ hit: true, fits: true })
+          expect(button.bottom - button.top).toBeGreaterThanOrEqual(44)
+        }
+        await picture(page, 'gate-wrapped-' + width + '-' + size)
+      }
+    }
+    await refuse.click()
+    await expect(page.getByRole('dialog')).toContainText('Refuser Louise')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await accept.click()
+    await expect(actions).toHaveCount(0)
+  } finally {
+    await guest.close()
+  }
+})
 
 test('Let in approves directly on the first Home and private checks remain optional', async ({
   browser,
