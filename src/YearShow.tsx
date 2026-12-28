@@ -164,6 +164,12 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
   const labels = yearPeople(g, book, identity)
   const frames = facts(g, book, (id) => labels(id).name, badges, owners)
   const index = Math.min(Math.max(at, 0), frames.length)
+  // Bringing motion back can resume the clock, but the current chapter
+  // has already shown its final number and artwork. Animate the next one.
+  const [settledAt, settleAt] = useState<number | null>(calm ? index : null)
+  const settled = calm || settledAt === index
+  const nextSettledAt = settled ? index : null
+  if (settledAt !== nextSettledAt) settleAt(nextSettledAt)
   const item = frames[index],
     end = !item,
     part = periodLabel(book.period)
@@ -331,7 +337,7 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
   return (
     <dialog
       ref={root}
-      className={'wrap-show' + (calm ? ' still' : '')}
+      className={'wrap-show' + (settled ? ' still' : '')}
       aria-label={tr('Play Wrapped')}
       data-manual={manualOnly}
       style={
@@ -450,7 +456,7 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
             >
               <div className="wrap-item">
                 <h2>
-                  <BigNumber item={item} still={calm} />
+                  <BigNumber item={item} still={settled} />
                   {item.heading}
                 </h2>
                 <p>{item.detail}</p>
@@ -458,7 +464,7 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
                 <span className="sr-only">{tr('{0} of {1}', index + 1, frames.length)}</span>
               </div>
               <div className="wrap-image">
-                <Figure item={item} still={calm} owners={owners} identity={identity} book={book} />
+                <Figure item={item} still={settled} owners={owners} identity={identity} book={book} />
               </div>
             </div>
           ) : (

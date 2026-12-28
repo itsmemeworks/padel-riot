@@ -315,3 +315,33 @@ test('Wrapped skips a scoreless squad and shows shared predictions without borro
     await page.goto('about:blank')
   }
 })
+
+test('restoring motion leaves the finished chapter in place until the next one', async ({ page }) => {
+  await page.goto('/?lang=en#demo/wrapped')
+  await page.locator('.play-year').click()
+  const frame = story(page).locator(':scope > .wrap-scene [data-chapter]')
+  const count = frame.locator('.wrap-total')
+  await expect(frame).toHaveAttribute('data-chapter', 'Your matches')
+  await expect(count).toHaveText(/\d+/)
+  const finished = await count.innerText()
+  await count.evaluate((el) => {
+    const before = el.textContent
+    new MutationObserver(() => {
+      if (el.textContent !== before) el.dataset.rewound = 'true'
+    }).observe(el, { childList: true, subtree: true, characterData: true })
+  })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(key(page, 'Pause')).toBeVisible()
+  await key(page, 'Pause').click()
+  await expect(key(page, 'Play')).toBeVisible()
+  expect(await count.getAttribute('data-rewound'), 'keep the number the player just read').toBeNull()
+  await expect(count).toHaveText(finished)
+  const names = await frame
+    .locator('.wrap-item')
+    .evaluate((el) => el.getAnimations().map((a) => ('animationName' in a ? a.animationName : '')))
+  expect(names).not.toContain('unwind')
+  await page.keyboard.press('ArrowRight')
+  await expect(frame).toHaveAttribute('data-chapter', 'Win rate')
+  await expect(story(page)).not.toHaveClass(/\bstill\b/)
+  await expect(key(page, 'Play')).toBeVisible()
+})
