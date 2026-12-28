@@ -5,7 +5,7 @@ import { useClub } from './context'
 import { tr } from './language'
 import { Avatar, Ball, FormDots, useReducedMotion } from './ui'
 import { player, name, pretty, type Game } from './display'
-import { outcome, type Stats as Line } from '../shared/stats'
+import { outcome, record, type Stats as Line } from '../shared/stats'
 import { side } from '../shared/rotation'
 import { connections } from '../shared/season'
 import { PlayerLink } from './PlayerLink'
@@ -256,19 +256,16 @@ export function Rolling({ line }: { line: Line }) {
 export function Dossier({
   line,
   history,
-  selectedGames,
 }: {
   line: Line
   history?: { rank: number; leads: number; held: number; best: number }
-  selectedGames?: Game[]
 }) {
   const { g, me, go } = useClub()
-  const { members, games } = useBook()
+  const { members } = useBook()
   const mine = me === line.id,
     person = name(g, line.id)
-  const meet = mine
-    ? undefined
-    : connections(selectedGames ?? games, members, me, false).rows.find((r) => r.other === line.id)
+  // The line already covers just this player's games through the replay cursor.
+  const meet = mine ? undefined : record(line.played, me, line.id, 'against')
   const link = mine ? tr('Everything about you') : tr('Everything about {0}', person)
   const rank = history?.rank ? history : null
   return (
@@ -294,7 +291,7 @@ export function Dossier({
           </div>
           <Form row={line} />
         </div>
-        {!!meet && (
+        {!!meet?.total && (
           <div className="q-line spread">
             <span>{tr('You against {0}', person)}</span>
             <span className="night-number">
@@ -320,12 +317,7 @@ export function Dossier({
       </section>
       <div className="q-twins">
         {[true, false].map((paired) => {
-          const { highlight: other, minimum } = connections(
-            selectedGames ?? games,
-            members,
-            line.id,
-            paired,
-          )
+          const { highlight: other, minimum } = connections(line.played, members, line.id, paired)
           return (
             other && (
               <section className="night-panel" key={other.other + String(paired)}>

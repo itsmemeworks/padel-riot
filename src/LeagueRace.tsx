@@ -587,7 +587,7 @@ export function LeagueRace() {
             </section>
           )}
         </div>
-        {chosen && <Dossier line={chosen} history={focused} selectedGames={prefix} />}
+        {chosen && <Dossier line={chosen} history={focused} />}
       </div>
       {n > 0 && (
         <>
