@@ -184,13 +184,16 @@ async function copyWithNotice(page: Page, kind: 'table' | 'match') {
   const toast = page.locator('.one-message .toast')
   await expect(toast).toHaveText('Demo results updated')
   const share = page.locator('.result-share')
-  await share.getByRole('button', { name: 'Copy it as text' }).press('Enter')
+  const copy = share.getByRole('button', { name: 'Copy it as text' })
+  await copy.press('Enter')
+  await expect(copy).toBeFocused()
   const status = share.getByRole('status')
   await expect(status).toHaveText('Copied. Paste it anywhere.')
   // Keyboard focus keeps the earlier message available throughout the check.
   await toast.focus()
   const panel = share.locator(kind === 'table' ? '.poster-output' : '.proof-output')
-  await status.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }))
+  // Scroll all the way to the end, including the save button below the receipt.
+  await share.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }))
   await page.evaluate(
     () =>
       new Promise<void>((resolve) =>
@@ -200,7 +203,9 @@ async function copyWithNotice(page: Page, kind: 'table' | 'match') {
   await picture(page, kind + '-notice')
   await expect(toast).toBeInViewport({ ratio: 1 })
   await expect(status).toBeInViewport({ ratio: 1 })
-  const result = await panel.locator('button,[role=status]').evaluateAll((elements) => {
+  const privacy = share.locator(kind === 'table' ? '.poster-tools > small' : '.proof-privacy')
+  const actions = panel.locator('button,[role=status]')
+  const result = await actions.or(privacy).evaluateAll((elements) => {
     const notice = document.querySelector('.one-message .toast')!.getBoundingClientRect()
     return elements.map((el) => {
       const r = el.getBoundingClientRect()
@@ -226,6 +231,7 @@ async function copyWithNotice(page: Page, kind: 'table' | 'match') {
   })
   await toast.press('Enter')
   await expect(toast).toHaveCount(0)
+  await expect(privacy).toBeInViewport({ ratio: 1 })
   await expect(status).toHaveText('Copied. Paste it anywhere.')
   await expect(page.locator('dialog.medal-moment')).toHaveCount(0)
 }
