@@ -57,7 +57,6 @@
   display: grid;
   place-items: center;
   z-index: 3;
-  transform: translate(-50%, -50%);
   border-radius: 50%;
   background: transparent;
   padding: 0;
@@ -223,8 +222,11 @@
 .gate-arrival .rsvp .btn.primary:hover {
   filter: brightness(0.93);
 }
-.gate-arrival .door-flow[data-stage='2'] .arrival-you {
+/* Press feedback uses transform, including an immediate reset with
+   reduced motion. Keep the landed coin centred throughout the tap. */
+.gate-arrival .door-flow:is([data-stage='2'], [data-stage='3']) .arrival-you {
   animation: none;
+  translate: -50% -50%;
 }
 @media (min-width: 700px) {
   .gate-arrival .door-story h1 {
