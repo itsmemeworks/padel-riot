@@ -1,13 +1,28 @@
 import { expect } from '@playwright/test'
 import { it } from './intercepted'
-import { picture } from './readability'
+import { contrast, picture } from './readability'
 import { make } from '../test/host'
 import { HOUR, localTime, shortName } from '../shared/model'
 import { parseScore } from '../shared/csv'
 
-for (const joint of [false, true]) {
+const spoonLabels = {
+  en: ['Wooden spoon', '{0} takes the spoon'],
+  es: ['Cuchara de madera', '{0} se lleva la cuchara'],
+  it: ['Cucchiaio di legno', 'Il cucchiaio va a {0}'],
+  fr: ['Cuillère de bois', 'La cuillère pour {0}'],
+  pt: ['Colher de pau', 'A colher vai para {0}'],
+  nl: ['Houten lepel', 'De lepel gaat naar {0}'],
+  de: ['Holzlöffel', '{0} holt den Löffel'],
+  sv: ['Träsleven', '{0} tar skeden'],
+  da: ['Træskeen', '{0} får skeen'],
+  fi: ['Puulusikka', '{0} vie lusikan'],
+} as const
+
+for (const scenario of ['One champion', 'Joint champions', 'A sole spoon holder']) {
+  const joint = scenario === 'Joint champions'
+  const sole = scenario === 'A sole spoon holder'
   it(
-    (joint ? 'Joint champions' : 'One champion') + ' can be revisited from the result, Home and Inbox',
+    scenario + ' can be revisited from the result, Home and Inbox',
     async ({ page }) => {
       const h = make()
       try {
@@ -33,7 +48,9 @@ for (const joint of [false, true]) {
           for (const p of members) await p.act({ type: 'answer', game, yes: true })
           const lock = await admin.act({ type: 'lock', game, mode: 'rotation', friendly: false })
           const slots = lock.board!.group.games.find((m) => m.id === game)!.slots
-          const mate = rest[i % 3].id
+          // Four wins with three partners give two joint last places.
+          // Rotate only two partners to leave a single last place.
+          const mate = rest[i % (sole ? 2 : 3)].id
           const partner =
             slots[0] === owner
               ? mate
@@ -74,17 +91,51 @@ for (const joint of [false, true]) {
           await expect(ceremony.locator('.champion-rain')).toHaveCount(0)
           await expect(ceremony.locator('.champion-coins .person-link')).toHaveCount(joint ? 4 : 1)
         }
+        const checkSpoon = async (lang: keyof typeof spoonLabels) => {
+          const spoon = ceremony.locator('.champion-spoon')
+          if (joint) {
+            await expect(spoon).toHaveCount(0)
+            return
+          }
+          const labels = spoon.locator('.person-link .player-label')
+          await expect(labels).toHaveCount(sole ? 1 : 2)
+          const names = await labels.allTextContents()
+          expect([...names].sort()).toEqual(rest.slice(sole ? 2 : 1).map(shortName).sort())
+          const [groupLabel, one] = spoonLabels[lang]
+          const words = sole ? one.replace('{0}', names[0]) : groupLabel + ' · ' + names.join(', ')
+          expect.soft(await spoon.locator('b').textContent(), lang).toBe(words)
+          await spoon.scrollIntoViewIfNeeded()
+          await expect(spoon).toBeInViewport({ ratio: 1 })
+          await picture(page, (sole ? 'one-spoon-' : 'shared-spoon-') + lang)
+        }
         for (const [index, member] of members.entries()) {
           player = member
+          const colorScheme = index % 2 ? 'dark' : 'light'
+          await page.emulateMedia({ reducedMotion: 'reduce', colorScheme })
           await page.goto(home)
           await expect(finish).toBeVisible()
           if (index === 0) await picture(page, 'result')
+          if (joint && index < 2) {
+            const point = finish.locator('.finish-run').filter({ hasText: 'In the Cup' })
+            await expect(point).toContainText('point each')
+            await point.scrollIntoViewIfNeeded()
+            await expect(point).toBeInViewport({ ratio: 1 })
+            for (const part of ['strong', 'b', 'div']) {
+              const ratio = await contrast(point.locator(part))
+              console.log(colorScheme, 'Cup point', part, ratio.toFixed(2))
+              expect.soft(ratio).toBeGreaterThanOrEqual(4.5)
+            }
+            await picture(page, 'point-' + colorScheme)
+          }
           const primary = finish.locator('footer .btn.primary')
           await expect.soft(primary).toHaveText('Watch the ceremony')
           if (await primary.filter({ hasText: 'Watch the ceremony' }).isVisible()) {
             await primary.click()
             await checkCeremony()
-            if (index === 0) await picture(page, 'ceremony')
+            if (index === 0) {
+              await picture(page, 'ceremony')
+              await checkSpoon('en')
+            }
             await ceremony.getByRole('button', { name: 'Close', exact: true }).click()
           } else await finish.getByRole('button', { name: 'Close', exact: true }).click()
           await expect(finish).toHaveCount(0)
@@ -121,6 +172,17 @@ for (const joint of [false, true]) {
           }
           await notice.click()
           await checkCeremony()
+          if (index === 0 && !joint && page.viewportSize()!.width >= 1000) {
+            for (const lang of Object.keys(spoonLabels) as (keyof typeof spoonLabels)[]) {
+              if (lang === 'en') continue
+              await page.evaluate((l) => localStorage.setItem('riot:language', l), lang)
+              await page.reload()
+              await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang))
+              await checkCeremony()
+              await checkSpoon(lang)
+            }
+            await page.evaluate(() => localStorage.setItem('riot:language', 'en'))
+          }
           await page.goto('about:blank')
         }
       } finally {
