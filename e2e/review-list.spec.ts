@@ -247,7 +247,14 @@ it('the voters open their own profiles from their score without casting a vote',
         const total = voters.last().getByText('1 of 4', { exact: true })
         await total.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }))
         const rect = (await total.boundingBox())!
-        await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2)
+        await page.emulateMedia({ reducedMotion: 'no-preference' })
+        await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2)
+        await page.mouse.down()
+        try {
+          await expect(radios.last()).toHaveCSS('transform', 'none')
+        } finally {
+          await page.mouse.up()
+        }
         await expect(radios.last()).toBeChecked()
         await picture(page, 'enlarged-vote')
       }

@@ -256,8 +256,12 @@ button.score-choice::after {
   inset: 0;
   border-radius: var(--pr-radius-panel);
 }
-button.score-choice:not(:disabled):active {
+/* Scaling the button would shrink its full-card hit area during a press. */
+.app button.score-choice:not(:disabled):active {
   transform: none;
+}
+button.score-choice:active::after {
+  box-shadow: inset 0 0 0 2px currentColor;
 }
 .score-version :is(.score-choice, .face-link):focus-visible {
   outline-color: currentColor;
