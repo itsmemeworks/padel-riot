@@ -702,6 +702,12 @@
   }
 }
 
+/* Leave keyboard focus above the dock and up to two stacked actions. */
+@media (min-height: 746px) and (min-width: 356px) {
+  .app .date-ask:has(.ask-act) :where(button, a, summary, input, select, textarea):not(.ask-act *) {
+    scroll-margin-block-end: calc(var(--dock) + 10rem);
+  }
+}
 @media (max-height: 745px), (max-width: 355px) {
   .app .date-ask .ask-act {
     position: static;

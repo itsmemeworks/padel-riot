@@ -309,7 +309,7 @@
   border-color: var(--accent);
 }
 .app .ask-screen .check-line input:focus-visible + .mark-box {
-  outline: 3px solid var(--pr-c-pink);
+  outline: 3px solid var(--book-fg);
   outline-offset: 4px;
 }
 .app .ask-screen :is(.check-line, .week-instead, .when-preview > div) > span:first-of-type {
