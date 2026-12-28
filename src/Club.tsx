@@ -597,7 +597,7 @@ export default function Club(props: ClubProps) {
   const [busy, setBusy] = useState(false),
     saving = useRef(false)
   const [flying, setDraw] = useState<{ r: RecordOfDraw; offset: number; live?: boolean }>()
-  const [msg, setMsg] = useState<{ s: string; bad: boolean; path: string }>()
+  const [msg, setMsg] = useState<{ s: string; bad: boolean; path: string; simulatedCup?: boolean }>()
   const [preferences, prefs] = useState(() => ({
     quiet: stash('quiet') === '1',
     sound: stash('sound') === '1',
@@ -667,6 +667,10 @@ export default function Club(props: ClubProps) {
       else trail.current.push({ path: from, y: lastY.current })
     }
     previous.current = path
+    // The table already confirmed the simulation. A quick Skip or reduced
+    // motion can show the final award before that notice would time out.
+    if (section === 'cups' && detail === 'champions')
+      setMsg((prior) => (prior?.simulatedCup ? undefined : prior))
     if (roots.includes(from) && from !== path) {
       tabOffsets.current[from] = lastY.current
       try {
@@ -780,8 +784,8 @@ export default function Club(props: ClubProps) {
                     : ''
     go(trail.current.at(-1)?.path ?? fresh)
   }
-  const toast = (s: string, bad = false) => {
-    setMsg({ s, bad, path })
+  const toast = (s: string, bad = false, simulatedCup = false) => {
+    setMsg({ s, bad, path, simulatedCup })
     offerUndo(undefined)
   }
   useEffect(() => {
@@ -845,8 +849,9 @@ export default function Club(props: ClubProps) {
         try {
           props.demo!(cmd, id)
           if (cmd === 'decade') toast(tr('944 more results. Still calling it a friendly?'))
-          if (['cup', 'round', 'approve', 'reset'].includes(cmd))
-            toast(cmd === 'reset' ? tr('Fresh demo ready') : tr('Demo results updated'))
+          const simulatedCup = cmd === 'cup' || cmd === 'round'
+          if (simulatedCup || cmd === 'approve') toast(tr('Demo results updated'), false, simulatedCup)
+          if (cmd === 'reset') toast(tr('Fresh demo ready'))
         } catch (e) {
           toast(problemText((e as Error).message), true)
         }
