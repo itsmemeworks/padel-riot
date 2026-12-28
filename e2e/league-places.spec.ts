@@ -333,10 +333,7 @@ test('one shared result uses singular copy in the match preview', async ({ page,
   }
 })
 
-test('current and replayed standings address the viewer in second place', async ({
-  page,
-  browser,
-}) => {
+test('current and replayed standings address the viewer in second place', async ({ page, browser }) => {
   const s = await players(browser, page, 4)
   try {
     const [maya, finn, jay, zoe] = s.roster
