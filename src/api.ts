@@ -39,7 +39,11 @@ export async function request(body?: object, query = '', signal?: AbortSignal, b
       !r.headers.get('Content-Type')?.includes('application/json')
     )
       throw new Problem(tr('The server isn’t answering.'), 'server')
-    if (!r.headers.get('Content-Type')?.includes('application/json'))
+    if (
+      r.status === 206 ||
+      r.headers.get('Content-Range') ||
+      !r.headers.get('Content-Type')?.includes('application/json')
+    )
       throw new Problem(
         tr('The app couldn’t reach your squad. Reopen the private site and try again.'),
         'network',
@@ -54,6 +58,19 @@ export async function request(body?: object, query = '', signal?: AbortSignal, b
       throw new Problem(reply.error || tr('The server isn’t answering.'), 'server')
     if (reply.error) throw new Problem(reply.error, reply.errorCode, reply.courtSuggestions)
     if (!r.ok) throw new Problem(tr('The server couldn’t save that change.'))
+    const pending = reply.waiting
+    if (
+      pending !== undefined &&
+      (!pending ||
+        !pending.name ||
+        typeof pending.name !== 'string' ||
+        !pending.code ||
+        typeof pending.code !== 'string' ||
+        !Number.isFinite(pending.until) ||
+        reply.board ||
+        reply.unchanged)
+    )
+      throw new Problem(tr('The server isn’t answering.'), 'server')
     return reply
   } catch (e) {
     if (e instanceof Problem) throw e
