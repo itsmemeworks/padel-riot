@@ -18,6 +18,7 @@ export const forms = {
   '{0} wins in a row': ['{0} win in a row', 0],
   '{0} defeats in a row': ['{0} defeat in a row', 0],
   '{0} wins from {1}': ['{0} win from {1}', 0],
+  '{0} wins from {1} together.': ['{0} win from {1} together.', 0],
   'Only {0} matches': ['Only {0} match', 0],
   '{0} wins from {1} on the same side.': ['{0} win from {1} on the same side.', 0],
   '{0} · {1} wins from {2}': ['{0} · {1} win from {2}', 1],
