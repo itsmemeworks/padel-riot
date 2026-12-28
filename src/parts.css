@@ -98,6 +98,9 @@
 .app .night-shout {
   font-size: var(--shout-size);
 }
+.night-set {
+  white-space: nowrap;
+}
 .app .night-ticket {
   font-size: min(1.75rem, 36.4px);
   line-height: 1.1;

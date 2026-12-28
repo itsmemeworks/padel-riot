@@ -32,6 +32,9 @@
   color: inherit;
   overflow-wrap: anywhere;
 }
+.gate-row strong {
+  text-wrap: balance;
+}
 .gate-row small {
   font-size: 0.875rem;
   margin-top: var(--pr-space-1);

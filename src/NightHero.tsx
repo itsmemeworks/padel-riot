@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { CalendarSearch, Check, ChevronRight, Plus, Shuffle } from 'lucide-react'
 import { useClub } from './context'
 import { finalWords } from './final-words'
@@ -18,6 +19,7 @@ import {
   scoreLine,
   startLabel,
   type Game,
+  type Score,
 } from './display'
 import { tr, phrase, locale } from './language'
 import { onCourt } from './home-game'
@@ -33,6 +35,17 @@ import { RSVP, reserveLabel } from './Home'
 import { YourTime } from './TimeZone'
 import { courtLabel } from './display'
 import { draft, draftKey } from './scoreDraft'
+
+function headlineScore(score: Score, separator = '  ') {
+  return scoreLine(score)
+    .split('  ')
+    .map((set, i) => (
+      <Fragment key={i}>
+        {i > 0 && separator}
+        <span className="night-set">{set}</span>
+      </Fragment>
+    ))
+}
 
 export function useNight(m: Game) {
   const { g, me, now, admin, board } = useClub()
@@ -114,11 +127,11 @@ export function useNight(m: Game) {
     partner ??
     (m.score
       ? check && !disputed
-        ? tr('{0}. Is that right?', scoreLine(m.score).replaceAll('  ', ', '))
+        ? phrase('{0}. Is that right?', headlineScore(m.score, ', '))
         : won
           ? tr('You won.')
           : final
-            ? scoreLine(final.score)
+            ? headlineScore(final.score)
             : disputed
               ? check
                 ? tr('Pick the right score')
