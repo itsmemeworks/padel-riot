@@ -393,7 +393,8 @@
   background: color-mix(in srgb, var(--pr-c-night) 10%, transparent);
   flex: 1 1 100px;
 }
-.app .season-ticket .person-link {
+.app .season-ticket .person-link,
+.app .season-ticket .admin-mark {
   color: inherit;
 }
 .app .season-sure .season-end {
