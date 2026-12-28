@@ -730,6 +730,101 @@ for (const width of [320, 390]) {
       }
     },
   )
+
+  test(
+    'identity, photo and decisions stay clear of admission feedback at ' + width,
+    async ({ page, browser }) => {
+      await page.setViewportSize({ width, height: width === 320 ? 640 : 844 })
+      const first = await browser.newContext(),
+        second = await browser.newContext()
+      try {
+        const { group, token } = await invite(page.context())
+        await send(first, { op: 'join', group, token, name: 'Nora' })
+        await send(second, { op: 'join', group, token, name: 'Tara' })
+        await page.goto('/#s/' + group + '/requests')
+        const card = page.getByTestId('join-request')
+        await expect(card).toHaveCount(2)
+        await page.getByRole('button', { name: 'Let Nora in' }).click()
+        await expect(card).toHaveCount(1)
+        const notice = page.locator('.one-message .toast')
+        await expect(notice).toHaveAccessibleName(/Nora is in.*Close/)
+        const admit = card.getByRole('button', { name: 'Let Tara in', exact: true })
+        const identity = card.locator('.gate-row').first(),
+          photo = card.locator('.gate-row').last()
+        await expect(identity).toContainText('Not sure')
+        await expect(photo).toContainText('Give them a photo')
+        await admit.scrollIntoViewIfNeeded()
+
+        async function controls(phase: string) {
+          const rows = await card.evaluate(async (element) => {
+            await new Promise<void>((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => done())),
+            )
+            const popup = document.querySelector('.one-message .toast')?.getBoundingClientRect()
+            const buttons = element.querySelectorAll<HTMLButtonElement>(
+              '.gate-row, .gate-actions button',
+            )
+            return Array.from(buttons, (button) => {
+              const { left, top, width, height, right, bottom } = button.getBoundingClientRect()
+              const overlap =
+                popup && popup.left < right && popup.right > left
+                  ? Math.max(0, Math.min(popup.bottom, bottom) - Math.max(popup.top, top))
+                  : 0
+              const hit = (fraction: number) =>
+                button.contains(document.elementFromPoint(left + width / 2, top + height * fraction))
+              return {
+                top,
+                left,
+                overlap,
+                enabled: !button.disabled,
+                centre: hit(0.5),
+                clear: hit(0.1) && hit(0.9),
+              }
+            })
+          })
+          console.log('Admission controls', width, phase, rows)
+          expect(rows).toHaveLength(4)
+          await picture(page, 'gate-options-' + phase + '-' + width)
+          for (const row of rows)
+            expect.soft(row).toMatchObject({ enabled: true, centre: true, overlap: 0 })
+          return rows
+        }
+
+        await controls('active')
+        await identity.focus()
+        await page.keyboard.press('Tab')
+        await expect(photo).toBeFocused()
+        await controls('focused')
+        // Bring the lower edge clear of the navigation before checking the full controls.
+        await card.evaluate((element) =>
+          element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+        )
+        const before = await controls('centred')
+        expect(before.every((row) => row.clear)).toBe(true)
+        await photo.click({ trial: true, timeout: 1200 })
+        await notice.click({ timeout: 1200 })
+        await expect(notice).toHaveCount(0)
+        const after = await controls('dismissed')
+        expect(after).toEqual(before)
+
+        await identity.click()
+        const dialog = page.getByRole('dialog')
+        await expect(dialog).toContainText('Is it really Tara?')
+        await page.keyboard.press('Escape')
+        await expect(dialog).toHaveCount(0)
+        await photo.click()
+        await expect(card.locator('.photo-choice input[type=file]')).toBeEnabled()
+        await photo.click()
+        await expect(card.locator('.photo-choice')).toHaveCount(0)
+        await admit.click()
+        await expect(card).toHaveCount(0)
+        await expect(notice).toContainText('Tara is in')
+      } finally {
+        await first.close()
+        await second.close()
+      }
+    },
+  )
 }
 
 test('Let in approves directly on the first Home and private checks remain optional', async ({
