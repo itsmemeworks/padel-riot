@@ -161,6 +161,8 @@ test('changing motion back keeps the Cup settled until someone asks for a replay
   await expect(room).not.toHaveAttribute('data-short', 'true')
   await page.clock.runFor(2100)
   await picture(page, 'trophy-restored')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await expect(page.locator('[aria-describedby="riot-form-hint"]')).toHaveCount(0)
   const phases = await room.evaluate((el) => Reflect.get(el, 'cupPhases') as string[])
   expect(phases, 'only an explicit replay can restart the Cup').toEqual(['done'])
   await expect(button(page, 'Skip')).toHaveCount(0)

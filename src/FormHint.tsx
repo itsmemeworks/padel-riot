@@ -12,6 +12,7 @@ export function FormHint() {
   const club = useContext(Session)!
   const [anchor, show] = useState<HTMLElement>()
   const hint = useRef<HTMLDivElement>(null)
+  const press = useRef<{ id: number; x: number; y: number } | null>(null)
   const id = anchor?.dataset.formPlayer
   const person = id ? player(club.g, id) : undefined
   useEffect(() => {
@@ -49,44 +50,75 @@ export function FormHint() {
       if (!event) display()
       else timer = setTimeout(display, 280)
     }
+    function down(e: PointerEvent) {
+      press.current = e.pointerType === 'mouse' ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null
+      clear()
+    }
+    function leave() {
+      press.current = null
+      clear()
+    }
+    function readingWithKeys() {
+      return current === document.activeElement && current?.matches(':focus-visible')
+    }
     function hover(e: PointerEvent) {
-      if (e.pointerType === 'mouse' || e.pointerType === 'pen') enter(find(e.target), e)
+      // WebKit can send a new move at the same click point when a different
+      // player appears beneath it. Keep keyboard focus and other inputs live.
+      const point = press.current
+      if (
+        point &&
+        e.pointerType === 'mouse' &&
+        e.pointerId === point.id &&
+        e.clientX === point.x &&
+        e.clientY === point.y
+      )
+        return
+      press.current = null
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return
+      const player = find(e.target)
+      if (player || !readingWithKeys()) enter(player, e)
     }
     function scroll() {
       if (timer === undefined) clear()
     }
     function exit(e: PointerEvent) {
-      if (find(e.relatedTarget) !== current) clear()
+      // A background element leaving the cursor does not move keyboard focus.
+      if (!readingWithKeys() && find(e.relatedTarget) !== current) clear()
     }
     function focus(e: FocusEvent) {
       const el = find(e.target)
       if (el?.matches(':focus-visible')) enter(el)
     }
     function key(e: KeyboardEvent) {
-      if (e.key === 'Escape') clear()
+      if (e.key !== 'Escape') return
+      // Leave the current screen in place while dismissing its visible hint.
+      if (hint.current) e.preventDefault()
+      clear()
     }
     // A new page or a scrolling table can move an avatar under a stationary
     // mouse. Only deliberate pointer movement should start its hover timer.
     document.addEventListener('pointermove', hover)
     document.addEventListener('pointerout', exit)
-    document.addEventListener('pointerdown', clear, true)
+    document.addEventListener('pointerdown', down, true)
+    document.documentElement.addEventListener('pointerleave', leave)
     document.addEventListener('focusin', focus)
     document.addEventListener('focusout', clear)
-    document.addEventListener('keydown', key)
+    document.addEventListener('keydown', key, true)
     window.addEventListener('scroll', scroll, true)
     window.addEventListener('resize', clear)
-    window.addEventListener('blur', clear)
+    window.addEventListener('blur', leave)
     return () => {
       clear()
       document.removeEventListener('pointermove', hover)
       document.removeEventListener('pointerout', exit)
-      document.removeEventListener('pointerdown', clear, true)
+      document.removeEventListener('pointerdown', down, true)
+      document.documentElement.removeEventListener('pointerleave', leave)
       document.removeEventListener('focusin', focus)
       document.removeEventListener('focusout', clear)
-      document.removeEventListener('keydown', key)
+      document.removeEventListener('keydown', key, true)
       window.removeEventListener('scroll', scroll, true)
       window.removeEventListener('resize', clear)
-      window.removeEventListener('blur', clear)
+      window.removeEventListener('blur', leave)
     }
   }, [club.path])
   useLayoutEffect(() => {
