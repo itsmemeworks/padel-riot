@@ -114,7 +114,7 @@ html:has(dialog.medal-moment[open]) {
   color: var(--pr-c-night);
 }
 .app .medal-actions .btn.soft {
-  background: var(--panel);
+  background: color-mix(in srgb, currentColor 10%, var(--pr-c-violet));
   color: var(--fg);
 }
 @media (min-width: 1040px) {

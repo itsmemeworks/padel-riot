@@ -55,7 +55,7 @@
   color: inherit;
 }
 .app .prize-show .btn.soft {
-  background: color-mix(in srgb, currentColor 13%, transparent);
+  background: color-mix(in srgb, currentColor 10%, var(--show-sky));
   color: inherit;
 }
 .app .prize-show .btn.primary {
