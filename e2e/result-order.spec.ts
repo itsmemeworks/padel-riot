@@ -137,3 +137,28 @@ for (const colorScheme of ['light', 'dark'] as const)
       await ratios('.score-source')
     },
   )
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  it('the deciding set is a legible choice in ' + colorScheme, async ({ page }) => {
+    const night = await playedNight(page)
+    try {
+      night.h.advance(38 * HOUR)
+      await night.post('6-4 3-6 7-5')
+      await page.emulateMedia({ colorScheme })
+      await night.visit('match/' + night.game + '/score', night.four[1])
+      await page.getByText('No, it wasn’t', { exact: true }).click()
+      const labels = page.locator('.wrong-set small')
+      await expect(labels).toHaveText(['Set 1', 'Set 2', 'Set 3'])
+      const third = labels.last()
+      await expect(third).toBeInViewport({ ratio: 1 })
+      await picture(page, 'decider-' + colorScheme)
+      const ratio = await contrast(third)
+      console.log(colorScheme, page.viewportSize()!.width, 'Set 3', ratio.toFixed(2))
+      expect.soft(ratio).toBeGreaterThanOrEqual(4.5)
+      await third.click()
+      await expect(page.getByRole('button', { name: '6–2', exact: true })).toBeVisible()
+    } finally {
+      await night.close()
+    }
+  })
+}
