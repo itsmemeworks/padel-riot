@@ -23,6 +23,7 @@ html:has(.stage-draw[open]) {
   color: var(--fg);
 }
 .app dialog.stage-draw[data-moment='draw'] {
+  --panel: color-mix(in srgb, var(--pr-c-chalk) 10%, var(--pr-c-violet));
   background: var(--pr-c-violet);
 }
 .draw-inner {
@@ -46,6 +47,10 @@ html:has(.stage-draw[open]) {
   pointer-events: none;
   z-index: -1;
   background: url('../design/assets/grain.png') repeat 0 0 / 220px;
+}
+.stage-draw[data-moment='draw'] .draw-inner::before {
+  background-color: var(--pr-c-violet);
+  background-blend-mode: darken;
 }
 .draw-inner header {
   /* The heading's line box can extend above its row and catch taps. */

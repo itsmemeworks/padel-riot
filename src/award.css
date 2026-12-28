@@ -12,6 +12,7 @@ html:has(dialog.medal-moment[open]) {
   border: 0;
   color: var(--pr-c-chalk);
   background: url('../design/assets/grain.png') repeat 0 0 / 220px var(--pr-c-violet);
+  background-blend-mode: darken;
   --fg: var(--pr-c-chalk);
   --panel: color-mix(in srgb, var(--pr-c-chalk) 14%, transparent);
   --accent: var(--pr-c-lime);

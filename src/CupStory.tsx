@@ -1,6 +1,6 @@
 import { quantity } from './quantities'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Check, ChevronLeft, Play, RotateCcw, Share2, X } from 'lucide-react'
+import { Check, ChevronLeft, Play, Share2, X } from 'lucide-react'
 import type { CupProjection, Honour } from '../shared/cup-race'
 import type { SeasonDesk } from '../shared/cup-desk'
 import { tr, phrase } from './language'
@@ -294,7 +294,7 @@ function Champs({ c, desk, awards }: Show) {
                 {tr('The whole table')}
               </button>
               <button className="season-line" type="button" onClick={replay}>
-                <RotateCcw aria-hidden size={16} /> {tr('Watch it again')}
+                {tr('Watch it again')}
               </button>
             </div>
             {extra && (

@@ -47,6 +47,11 @@
   z-index: -1;
   background: url('../design/assets/grain.png') repeat 0 0 / 220px;
 }
+/* Light flecks must not lift the violet above the contrast limit for quiet text. */
+[data-theme='day'] .app[data-moment='draw']::before {
+  background-color: var(--pr-sky);
+  background-blend-mode: darken;
+}
 [data-theme='night'] .app[data-moment]::before {
   opacity: 0.45;
 }
