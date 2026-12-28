@@ -151,7 +151,13 @@ export function QuestionBox({
 // A message can outlive the page that raised it. Keep the notice above the
 // current actions, including when a translated label wraps. A dialog has
 // its own controls and sits above the message.
-const pictureOptions = '.poster-export .poster-tools, .proof-privacy, .proof-adjust, .proof-rail'
+const pictureOptions = [
+  '.poster-export .poster-tools > small',
+  '.result-share .proof-menu > *',
+  '.proof-privacy',
+  '.proof-adjust',
+  '.proof-rail',
+].join(',')
 const actionBars = [
   '.gate-actions',
   '.season-foot',
@@ -207,20 +213,33 @@ function clearActions(message: HTMLElement) {
       if (box.height) height = Math.max(height, box.height + parseFloat(bottom))
     }
     message.style.setProperty('--message-floor', Math.ceil(height) + 'px')
-    if (!rows.length) return
+    if (!rows.length && !options.length) return
     const notice = message.querySelector('.toast, .undo-notice')
     if (!notice) return
     const box = notice.getBoundingClientRect()
     const gap = parseFloat(getComputedStyle(message).getPropertyValue('--pr-space-3')) || 0
-    // Leave the privacy note and format choices readable when there is room.
-    // On short screens the notice itself must stay available for dismissal.
-    rows.push(...options.filter((rect) => rect.top >= box.height + 2 * gap))
+    const share = root?.querySelector<HTMLElement>('.result-share')
+    // The choices can be on screen before any of the static save actions.
+    // Walk up through each row, including panels that run above the viewport.
     let edge = box.bottom
-    for (const row of rows.sort((a, b) => b.top - a.top)) {
+    for (const row of [...rows, ...options].sort((a, b) => b.top - a.top)) {
       if (row.right < box.left || row.left > box.right) continue
-      if (row.top < edge && row.bottom > edge - box.height) edge = row.top - gap
+      if (row.top >= edge || row.bottom <= edge - box.height) continue
+      if (share && row.top < box.height + 2 * gap) {
+        // When a column fills the screen, leave a real gap in the controls
+        // for the notice. Keep document scrolling and the sticky save button.
+        const room = Math.ceil(box.height + 2 * gap)
+        if ((parseFloat(share.style.getPropertyValue('--notice-room')) || 0) < room) {
+          share.style.setProperty('--notice-room', room + 'px')
+          place()
+          return
+        }
+        continue
+      }
+      edge = row.top - gap
     }
-    if (edge < box.bottom)
+    if (share) edge = Math.max(edge, box.height + gap)
+    if (edge !== box.bottom)
       message.style.setProperty('--message-floor', Math.ceil(innerHeight - edge - gap) + 'px')
   }
   const sizes = new ResizeObserver(place)
@@ -260,6 +279,7 @@ function clearActions(message: HTMLElement) {
   return () => {
     window.removeEventListener('scroll', onScroll, true)
     window.removeEventListener('resize', place)
+    root.querySelector<HTMLElement>('.result-share')?.style.removeProperty('--notice-room')
     sizes.disconnect()
     changes.disconnect()
   }
