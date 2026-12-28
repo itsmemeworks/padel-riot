@@ -338,6 +338,10 @@
 .app .setting-foot .save-reason:empty {
   display: none;
 }
+/* Saving changes ink and surface together. Keep the press motion. */
+.app .setting-foot > .btn.primary[aria-busy] {
+  transition-property: transform;
+}
 [data-theme] .app[data-moment] .setting-foot > .btn.primary:disabled {
   background: var(--pr-raise);
   color: var(--pr-on-panel-quiet);
