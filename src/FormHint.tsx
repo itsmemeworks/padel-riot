@@ -58,6 +58,9 @@ export function FormHint() {
       press.current = null
       clear()
     }
+    function readingWithKeys() {
+      return current === document.activeElement && current?.matches(':focus-visible')
+    }
     function hover(e: PointerEvent) {
       // WebKit can send a new move at the same click point when a different
       // player appears beneath it. Keep keyboard focus and other inputs live.
@@ -71,13 +74,16 @@ export function FormHint() {
       )
         return
       press.current = null
-      if (e.pointerType === 'mouse' || e.pointerType === 'pen') enter(find(e.target), e)
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return
+      const player = find(e.target)
+      if (player || !readingWithKeys()) enter(player, e)
     }
     function scroll() {
       if (timer === undefined) clear()
     }
     function exit(e: PointerEvent) {
-      if (find(e.relatedTarget) !== current) clear()
+      // A background element leaving the cursor does not move keyboard focus.
+      if (!readingWithKeys() && find(e.relatedTarget) !== current) clear()
     }
     function focus(e: FocusEvent) {
       const el = find(e.target)
