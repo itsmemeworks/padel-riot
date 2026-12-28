@@ -76,7 +76,7 @@ export async function contrastOverGrain(label: Locator) {
         -webkit-text-fill-color: transparent !important;
         text-decoration-color: transparent !important;
       }
-      .medal-actions .btn.soft svg { visibility: hidden !important }
+      :is(.medal-actions, .season-line, .draw-inner footer) svg { visibility: hidden !important }
     `,
   })
   return label.evaluate(async (node, data) => {
@@ -99,10 +99,17 @@ export async function contrastOverGrain(label: Locator) {
     const ink = light(ctx.getImageData(0, 0, 1, 1).data)
     ctx.drawImage(image, 0, 0)
     const range = document.createRange()
-    range.selectNodeContents(node)
     const box = node.getBoundingClientRect()
+    // A button can include a replay icon or an organiser badge beside the text.
+    const words = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+    const lines: DOMRect[] = []
+    for (let text = words.nextNode(); text; text = words.nextNode()) {
+      if (!text.textContent?.trim()) continue
+      range.selectNodeContents(text)
+      lines.push(...range.getClientRects())
+    }
     let min = Infinity
-    for (const r of range.getClientRects()) {
+    for (const r of lines) {
       const x = Math.ceil(r.left - box.left),
         y = Math.ceil(r.top - box.top)
       const w = Math.floor(r.right - box.left) - x,
