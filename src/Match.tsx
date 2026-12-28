@@ -311,7 +311,7 @@ export function Match({
   afterReveal?: ReactNode
 }) {
   const { decide, g, me, admin, go, move, now, watched, replay, back } = useClub()
-  const { canLock, choose, action, score, checkLineup, extra, check } = useNight(m)
+  const { canLock, choose, action, score, checkLineup, extra, check, disputed } = useNight(m)
   const wide = useWidth(768)
   const room = wide && g.settings.chat
   const chatting = tab === 'chat' && !room
@@ -417,7 +417,7 @@ export function Match({
     </button>
   ) : score || check || m.score ? (
     <button className="btn tall primary" onClick={() => go(page + '/score')}>
-      {score ? action : tr('Review the score')}
+      {score ? action : disputed && !check ? tr('Compare') : tr('Review the score')}
     </button>
   ) : future ? (
     reply
