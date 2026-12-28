@@ -15,6 +15,7 @@ const outcomes = [
 for (const [name, first, second] of outcomes)
   for (const index of [0, 2]) {
     it(name + ' result names the winning pair first, side ' + (index / 2 + 1), async ({ page }) => {
+      const original = page.viewportSize()!
       const n = await playedNight(page)
       try {
         n.h.advance(38 * HOUR)
@@ -102,6 +103,7 @@ for (const [name, first, second] of outcomes)
         const match = page.locator('.night-hook')
         await expect(match).toBeVisible()
         await picture(page, 'final-match')
+        expect.soft(page.viewportSize()).toEqual(original)
         const words = (await match.locator('h1').innerText())
           .replaceAll('[', '')
           .replaceAll(']', '')
