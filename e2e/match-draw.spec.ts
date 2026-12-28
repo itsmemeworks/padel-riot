@@ -140,6 +140,9 @@ for (const lang of ['de', 'fi'])
         const film = page.locator('dialog.stage-draw')
         await expect(film.locator('.draw-decide')).toBeVisible()
         await expect(film.locator('.draw-count,.draw-loader')).toHaveCount(0)
+        await page.evaluate(() => document.fonts.ready.then(() => undefined))
+        await picture(page, 'draw-choice-' + lang)
+        expect(await page.locator('html').getAttribute('lang')).toMatch(new RegExp('^' + lang))
         const fit = await film.evaluate((el) => {
           const box = (s: string) => el.querySelector(s)!.getBoundingClientRect()
           return [

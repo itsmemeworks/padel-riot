@@ -269,6 +269,7 @@ it.describe('Compact record buttons', () => {
       await page.goto(history)
       const open = page.getByRole('button', { name: 'Sag’s mir gleich', exact: true })
       await expect(open).toBeVisible()
+      await expect(page.locator('html')).toHaveAttribute('lang', /^de/)
       await expect(page.locator('.pick-line-actions')).toHaveCount(0)
       await open.click()
       await expect(page.locator('.pick-line-actions')).toBeVisible({ timeout: 1500 })

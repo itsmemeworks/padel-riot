@@ -108,6 +108,8 @@ for (const lang of ['fi', 'de'])
         document.documentElement.style.setProperty('font-size', '200%', 'important')
         await document.fonts.ready
       })
+      await picture(page, 'tabs-stats-' + lang)
+      expect(await page.locator('html').getAttribute('lang')).toMatch(new RegExp('^' + lang))
       const ok = async () =>
         page.locator('.tab-bar button').evaluateAll(
           (btns) =>
@@ -132,6 +134,8 @@ for (const lang of ['fi', 'de'])
       await page.locator('.tab-bar [data-key="2"]').click()
       await expect(tab).toHaveAttribute('data-key', '2')
       await expect.poll(ok, { timeout: 1500 }).toBe(true)
+      await expect(page.locator('main h1:visible').first()).toBeVisible()
+      await picture(page, 'tabs-matches-' + lang)
     },
   )
 
