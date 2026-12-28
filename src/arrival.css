@@ -9,6 +9,12 @@
   --pr-ink-quiet: var(--pr-c-night);
   --pr-go: var(--pr-c-night);
   --pr-on-go: var(--pr-c-lime);
+  /* Mix against the coin itself so dark flecks cannot show through the buttons. */
+  --panel: color-mix(in srgb, var(--pr-c-night) 10%, var(--landing));
+}
+.app.door.gate-arrival[data-moment='agree']::before {
+  /* Keep the welcome text legible over the grain in both themes. */
+  opacity: 0.25;
 }
 .app.gate-arrival:has(.door-flow[data-stage='2']) {
   background-color: var(--pr-c-night);
@@ -196,11 +202,11 @@
   color: var(--pr-c-lime);
 }
 .gate-arrival .rsvp .btn.ghost {
-  background: color-mix(in srgb, var(--pr-c-night) 10%, transparent);
+  background: var(--panel);
   color: var(--pr-c-night);
   border-color: transparent;
 }
-.gate-arrival .rsvp .btn:hover {
+.gate-arrival .rsvp .btn.primary:hover {
   filter: brightness(0.93);
 }
 .gate-arrival .door-flow[data-stage='2'] .arrival-you {
