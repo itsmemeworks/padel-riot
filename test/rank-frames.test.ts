@@ -137,3 +137,41 @@ test('league places use the exact fraction and every tie-break without changing 
     [1, 2, 3, 3, 5, 6, undefined, undefined, undefined],
   )
 })
+
+test('players who draw level reclaim roster order without changing earlier frames', () => {
+  const g = makeDemo(now, 4).group
+  const template = history(g, now)[0]
+  const slots = g.players.map((p) => p.id)
+  const games = Array.from({ length: 6 }, (_, i) => {
+    const set: [number, number] = i % 2 ? [6, 1] : [1, 6]
+    return {
+      ...template,
+      id: 'level' + i,
+      starts: now - (6 - i) * 86400000,
+      slots,
+      score: { sets: [set, set], timed: false, tiebreak: false },
+    }
+  }).reverse()
+  const input = structuredClone({ players: g.players, games })
+  const frames = rankFrames(g.players, games)
+  const [a, b, c, d] = slots
+  assert.deepEqual(
+    frames[4].map((p) => [p.id, p.rank, p.wins]),
+    [
+      [c, 1, 3],
+      [d, 1, 3],
+      [a, 3, 2],
+      [b, 3, 2],
+    ],
+  )
+  assert.deepEqual(
+    frames[5].map((p) => [p.id, p.rank, p.move, p.held, p.leads]),
+    [
+      [a, 1, 2, 1, 1],
+      [b, 1, 2, 1, 1],
+      [c, 1, 0, 2, 2],
+      [d, 1, 0, 2, 2],
+    ],
+  )
+  assert.deepEqual({ players: g.players, games }, input)
+})
