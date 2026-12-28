@@ -150,6 +150,9 @@
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 .landing-options .welcome-photo {
+  /* At large type a full column of actions can leave no clear row.
+     Keep any reserved space until departure so dismissal never moves the picker. */
+  margin-block-start: var(--notice-room, 0px);
   width: min(100%, 30rem);
   min-width: 0;
 }

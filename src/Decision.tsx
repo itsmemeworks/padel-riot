@@ -159,7 +159,9 @@ const pictureOptions = [
   '.proof-rail',
 ].join(',')
 const admissionOptions = '.gate-card, .gate-card > :is(.gate-box, .photo-choice, .mail-check)'
+const guestOptions = '.gate-arrival:has(.welcome-photo) :is(.landing-options > *, .door-dock)'
 const actionBars = [
+  guestOptions,
   admissionOptions,
   '.gate-actions',
   '.season-foot',
@@ -204,6 +206,7 @@ function clearActions(message: HTMLElement) {
       if (
         picture ||
         request ||
+        bar.matches(guestOptions) ||
         bar.matches('.gate-actions, .proof-output > .btn') ||
         (bar.matches('.setting-foot, .poster-output, .proof-output') && position === 'static')
       ) {
@@ -224,6 +227,23 @@ function clearActions(message: HTMLElement) {
     const box = notice.getBoundingClientRect()
     const gap = parseFloat(getComputedStyle(message).getPropertyValue('--pr-space-3')) || 0
     const share = root?.querySelector<HTMLElement>('.result-share')
+    // Keep both the guest picker and its disclosure clear, independently
+    // of the organiser's next request. The dock can already be offscreen.
+    const photo = root?.querySelector<HTMLElement>('.gate-arrival .welcome-photo')
+    const reserve = share ?? photo
+    const room = Math.ceil(box.height + 2 * gap)
+    const dock = photo && root?.querySelector('.door-dock')
+    if (
+      photo &&
+      dock &&
+      !photo.style.getPropertyValue('--notice-room') &&
+      photo.getBoundingClientRect().bottom - dock.getBoundingClientRect().top + room > innerHeight
+    ) {
+      // Reserve before the first scroll so the chooser never moves away from a tap.
+      photo.style.setProperty('--notice-room', room + 'px')
+      place()
+      return
+    }
     // The choices can be on screen before any of the static save actions.
     // Walk up through each row, including panels that run above the viewport.
     let edge = box.bottom
@@ -233,12 +253,11 @@ function clearActions(message: HTMLElement) {
       // Prefer the space above a request. If the name has scrolled past,
       // still clear the identity and photo rows without losing Close.
       if (admission.includes(row) && row.top < box.height + 2 * gap) continue
-      if (share && row.top < box.height + 2 * gap) {
+      if (reserve && row.top < box.height + 2 * gap) {
         // When a column fills the screen, leave a real gap in the controls
         // for the notice. Keep document scrolling and the sticky save button.
-        const room = Math.ceil(box.height + 2 * gap)
-        if ((parseFloat(share.style.getPropertyValue('--notice-room')) || 0) < room) {
-          share.style.setProperty('--notice-room', room + 'px')
+        if ((parseFloat(reserve.style.getPropertyValue('--notice-room')) || 0) < room) {
+          reserve.style.setProperty('--notice-room', room + 'px')
           place()
           return
         }
@@ -246,7 +265,7 @@ function clearActions(message: HTMLElement) {
       }
       edge = row.top - gap
     }
-    if (share) edge = Math.max(edge, box.height + gap)
+    if (reserve) edge = Math.max(edge, box.height + gap)
     if (edge !== box.bottom)
       message.style.setProperty('--message-floor', Math.ceil(innerHeight - edge - gap) + 'px')
   }
