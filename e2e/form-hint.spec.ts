@@ -4,12 +4,15 @@ import { contrast, picture } from './readability'
 async function card(page: Page, person: Locator, name: string, keyboard: boolean) {
   const source = page.url()
   const hint = page.getByRole('tooltip')
-  await person.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   if (keyboard) {
+    // Start at the ceremony entrance. The first row is already in view.
+    // Do not scroll a focused keyboard target with a synthetic pointer.
+    await expect(person).toBeInViewport({ ratio: 1 })
     await page.keyboard.press('Tab')
     await person.focus()
     await expect(person).toBeFocused()
   } else {
+    await person.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await person.hover()
   }
   await expect(person).toHaveAttribute('aria-describedby', 'riot-form-hint')
