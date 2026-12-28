@@ -48,7 +48,9 @@ for (const kind of ['match', 'cup']) {
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     await page.goto('/?lang=en#demo/cups/start')
     if (large)
-      await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'))
+      await page.evaluate(() =>
+        document.documentElement.style.setProperty('font-size', '200%', 'important'),
+      )
     await button('Start a Mini Cup').click()
     await button('Start it and tell everyone').click()
     await button('Finish season').click()
@@ -72,7 +74,10 @@ for (const kind of ['match', 'cup']) {
       await privacy.press('Space')
       await expect(privacy).toHaveAttribute('aria-checked', 'false')
       await expect(page.locator('.poster-tools .proof-menu small')).toHaveText('Numbers only')
-      await expect(page.locator('.poster-export .league-card img')).toHaveAttribute('alt', /Player [1-9]/)
+      await expect(page.locator('.poster-export .league-card img')).toHaveAttribute(
+        'alt',
+        /Player [1-9]/,
+      )
       await clear(page, 'cup-numbers')
     }
     const note = page.locator(kind === 'cup' ? '.poster-tools > small' : '.proof-privacy')
