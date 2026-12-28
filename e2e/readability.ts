@@ -1,5 +1,30 @@
 import { type Locator, type Page, test, expect } from '@playwright/test'
 
+// Count visible lines for each expected phrase, including text split across inline elements.
+export async function lineCounts(label: Locator, phrases: string[]) {
+  return label.evaluate(async (el, phrases) => {
+    await document.fonts.ready
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    const letters: [Node, number][] = []
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      for (let i = 0; i < (node.textContent?.length ?? 0); i++) letters.push([node, i])
+    }
+    const text = (el.textContent ?? '').replace(/[\u00a0\u202f]/g, ' ')
+    let start = 0
+    return phrases.map((phrase) => {
+      const at = text.indexOf(phrase, start)
+      if (at < 0) throw new Error('Missing phrase: ' + phrase)
+      start = at + phrase.length
+      const range = document.createRange()
+      range.setStart(...letters[at])
+      const [last, offset] = letters[start - 1]
+      range.setEnd(last, offset + 1)
+      const boxes = Array.from(range.getClientRects()).filter((r) => r.width > 0)
+      return new Set(boxes.map((r) => Math.round(r.top))).size
+    })
+  }, phrases)
+}
+
 // Resolve CSS variables, colour mixes and alpha over the real surfaces behind
 // a label. Read the browser’s composited sRGB rather than assuming opaque RGB.
 export async function contrast(label: Locator, layer: 'text' | 'fill' | 'knob' | 'outline' = 'text') {

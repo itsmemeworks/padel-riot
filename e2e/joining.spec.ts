@@ -1,5 +1,5 @@
 import { sandboxClipboard, clipboard } from './entry'
-import { picture, sheetInset } from './readability'
+import { lineCounts, picture, sheetInset } from './readability'
 import { fork } from 'node:child_process'
 import { once } from 'node:events'
 import { expect, test as shared, type Page, type BrowserContext } from '@playwright/test'
@@ -931,6 +931,9 @@ test('gate decisions stack and stay tappable with a wrapped expiry and long labe
           expect(button.bottom - button.top).toBeGreaterThanOrEqual(44)
         }
         await picture(page, 'gate-wrapped-' + width + '-' + size)
+        const question = page.getByTestId('join-request').locator('.gate-row strong').first()
+        const count = await lineCounts(question, ['Louise ?'])
+        expect.soft(count, 'French question at ' + width + ' / ' + size).toEqual([1])
       }
     }
     await refuse.click()

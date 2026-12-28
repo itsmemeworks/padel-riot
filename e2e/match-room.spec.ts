@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test'
 import { it } from './intercepted'
 import { HOUR } from '../shared/model'
 import { playedNight } from './review-night'
-import { contrast, picture } from './readability'
+import { contrast, lineCounts, picture } from './readability'
 
 async function measure(page: Page, target: Locator, label: string) {
   await page.evaluate(async () => {
@@ -169,6 +169,10 @@ it('a split court keeps one review action with a local deadline, then credits th
         await expect(page.locator('.chat-room')).toBeVisible()
         await expect(screen.locator('.match-corner')).toHaveCount(1)
         await picture(page, phase + '-' + width)
+        if (phase === 'check') {
+          const sets = await lineCounts(hero.locator('h1'), ['4–6', '6–3', '4–6'])
+          expect.soft(sets, 'set scores at ' + width).toEqual([1, 1, 1])
+        }
         const text = await screen.innerText()
         expect.soft(text).not.toMatch(/Posted by|Confirm by|\d+:\d+:\d+|\bUTC\b/i)
         expect.soft(await screen.locator('h1').count()).toBe(1)
