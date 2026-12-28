@@ -4,7 +4,7 @@ import { contrast, picture } from './readability'
 async function card(page: Page, person: Locator, name: string, keyboard: boolean) {
   const source = page.url()
   const hint = page.getByRole('tooltip')
-  await person.scrollIntoViewIfNeeded()
+  await person.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   if (keyboard) {
     await page.keyboard.press('Tab')
     await person.focus()
@@ -54,6 +54,7 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
       const message = page.locator('.one-message .toast')
       await expect(message).toHaveText('Demo results updated')
       await message.click()
+      const table = page.url()
       await button('Champions').click()
       if (reducedMotion === 'no-preference') await button('Skip').click()
       await expect(button('Watch it again')).toBeVisible()
@@ -74,8 +75,8 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
           await page.keyboard.press('Escape')
           await expect(page).not.toHaveURL(root)
         }
-        await page.goto('/#demo/player/p0')
-        const next = page.locator('main .person-link[data-form-player]:visible').first()
+        await page.goto(table)
+        const next = page.locator('.season-identity .person-link[data-form-player]').first()
         await card(page, next, 'player-' + mode, false)
         await page.goto('/#demo/stats/pairs')
         await card(page, page.locator('.matrix-side[data-form-player=p0]'), 'pairs-' + mode, false)
