@@ -163,6 +163,9 @@ const actionBars = [
   '.signal-actions',
   '.pair-submit',
   '.send-score.ready',
+  '.poster-output',
+  '.proof-output',
+  '.proof-output > .btn',
   '.proof-foot',
   '.unlock-note',
   '.call-back',
@@ -182,9 +185,12 @@ function clearActions(message: HTMLElement) {
     for (const bar of bars) {
       if (bar.closest('dialog')) continue
       const { position, bottom } = getComputedStyle(bar)
-      // Admission controls scroll with their request. The settings actions
-      // may also be in the page, together with a reason saving is disabled.
-      if (bar.matches('.gate-actions') || (bar.matches('.setting-foot') && position === 'static')) {
+      // Admission and share actions scroll with the page. On small screens
+      // the match picture uses display: contents above its sticky save row.
+      if (
+        bar.matches('.gate-actions, .proof-output > .btn') ||
+        (bar.matches('.setting-foot, .poster-output, .proof-output') && position === 'static')
+      ) {
         scrolls = true
         const rect = bar.getBoundingClientRect()
         if (rect.height && rect.bottom > 0 && rect.top < innerHeight) rows.push(rect)
