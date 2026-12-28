@@ -733,8 +733,26 @@ for (const width of [320, 390]) {
 
   test(
     'identity, photo and decisions stay clear of admission feedback at ' + width,
-    async ({ page, browser }) => {
+    async ({ page, browser, browserName }) => {
       await page.setViewportSize({ width, height: width === 320 ? 640 : 844 })
+      // A Mac can reserve plain Tab for text fields. Determine the button
+      // gesture on native controls before the app or its handlers exist.
+      let tab = 'Tab'
+      if (browserName === 'webkit' && process.platform === 'darwin') {
+        await page.setContent('<button>First</button><button>Next</button><input>')
+        const start = page.getByRole('button', { name: 'First' })
+        const next = page.getByRole('button', { name: 'Next' })
+        await start.focus()
+        await expect(start).toBeFocused()
+        await page.keyboard.press(tab)
+        if (!(await next.evaluate((el) => el === document.activeElement))) {
+          await expect(page.getByRole('textbox')).toBeFocused()
+          tab = 'Alt+Tab'
+          await start.focus()
+          await page.keyboard.press(tab)
+        }
+        await expect(next).toBeFocused()
+      }
       const first = await browser.newContext(),
         second = await browser.newContext()
       try {
@@ -792,7 +810,8 @@ for (const width of [320, 390]) {
 
         await controls('active')
         await identity.focus()
-        await page.keyboard.press('Tab')
+        await expect(identity).toBeFocused()
+        await page.keyboard.press(tab)
         await expect(photo).toBeFocused()
         await controls('focused')
         // The next approval can appear under the old click. Compare dismissal
