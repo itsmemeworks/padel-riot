@@ -36,7 +36,8 @@ it('open score choices stay neutral in the calendar and the results list', async
     for (const who of [2, 0]) {
       await open('matches', who)
       await picture(page, 'calendar-dispute-' + who)
-      expect.soft(await tickets.locator('.ticket-top strong').textContent()).toBe('Two scores. One match.')
+      const ticket = tickets.locator('.ticket-top strong')
+      expect.soft(await ticket.textContent()).toBe('Two scores. One match.')
       if (wide) {
         expect.soft(await preview.locator('.court-print').count()).toBe(0)
         expect.soft(await preview.locator('.set-side[data-won]').count()).toBe(0)
@@ -67,6 +68,84 @@ it('open score choices stay neutral in the calendar and the results list', async
     await expect(rows.locator('.set-outcome')).toHaveText('W')
     await expect(rows.locator('.set-side[data-won] b')).toHaveText(['6', '6'])
     await expect(rows.locator('.set-side').first().locator('b')).toHaveText(['4', '3'])
+  } finally {
+    await n.close()
+  }
+})
+
+it('a player on the bench can see both proposals without being asked to vote', async ({ page }) => {
+  const n = await playedNight(page, 6)
+  try {
+    n.h.advance(38 * HOUR)
+    await n.post('4-6 3-6')
+    const spectator = n.members.find((p, i) => i && !n.four.includes(p))!
+    const match = 'match/' + n.game
+    await n.four[1].act({
+      type: 'suggest',
+      game: n.game,
+      round: (await n.read()).review!.at,
+      score: parseScore('6-4 6-3'),
+    })
+    const prior = (await n.read()).review!
+    await n.visit(match, spectator)
+    const head = page.locator('.night-hook h1')
+    await expect(head).toBeVisible()
+    await picture(page, 'bench-court')
+    expect.soft(await head.textContent()).toBe('Two scores. One match.')
+    expect.soft(await page.locator('.court-print').count()).toBe(0)
+    const tile = page.locator('.score-tile')
+    await expect(tile).toBeVisible()
+    expect.soft(await tile.getAttribute('aria-label')).not.toBe('Pick the right score')
+    expect.soft(await tile.locator('.fixed-set').count()).toBe(0)
+    await n.visit(match + '/details', spectator)
+    const action = tile.getByRole('button')
+    await expect(action).toBeVisible()
+    await action.scrollIntoViewIfNeeded()
+    await picture(page, 'bench-details')
+    expect.soft(await action.textContent()).toBe('Compare')
+    await action.click()
+    const choices = page.getByRole('group', { name: 'Which score is right?' })
+    await expect(choices).toBeVisible()
+    await expect(choices.locator('.score-source')).toHaveCount(2)
+    await expect(choices.getByRole('radio')).toHaveCount(0)
+    const wait = page.getByText('The four who played have to pick one. Everyone else waits.')
+    await expect(wait).toBeVisible()
+    await picture(page, 'bench-choices')
+    expect((await n.read()).review).toEqual(prior)
+    await n.visit(match, n.four[3])
+    await expect(head).toHaveText('Pick the right score')
+    await n.visit(match + '/score', n.four[3])
+    await expect(page.getByRole('radio')).toHaveCount(2)
+    await n.visit(match, n.four[1])
+    await expect(head).toContainText('Waiting for')
+    expect((await n.read()).review).toEqual(prior)
+  } finally {
+    await n.close()
+  }
+})
+
+it('a Cup fixture does not announce either score while choices are still open', async ({ page }) => {
+  const n = await playedNight(page, 4, undefined, true)
+  try {
+    n.h.advance(38 * HOUR)
+    await n.post('4-6 3-6')
+    const m = await n.read()
+    const route = 'cups/' + m.cup + '/fixtures'
+    await n.visit(route, n.four[2])
+    const ticket = page.locator('.season-ticket')
+    await expect(ticket).toBeVisible()
+    await expect(ticket).toContainText('4–6 3–6')
+    await n.four[1].act({
+      type: 'suggest',
+      game: n.game,
+      round: m.review!.at,
+      score: parseScore('6-4 6-3'),
+    })
+    await page.reload()
+    await expect(ticket).toBeVisible()
+    await picture(page, 'cup-correction')
+    expect.soft(await ticket.textContent()).toContain('Two scores. One match.')
+    expect.soft(await ticket.textContent()).not.toMatch(/4–6|6–4/)
   } finally {
     await n.close()
   }
