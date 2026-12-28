@@ -40,6 +40,20 @@ for (const [name, first, second] of outcomes)
         await n.visit(stage + '/score', winner)
         const title = page.locator('.score-recap h1')
         await expect(title).toBeVisible()
+        if (index && name === 'straight') {
+          const badge = page.locator('dialog.medal-moment')
+          await badge.getByRole('button', { name: 'Close', exact: true }).click()
+          await expect(badge).toHaveCount(0)
+          await expect(title).toBeInViewport({ ratio: 1 })
+          await expect
+            .poll(() =>
+              title.evaluate((el) => {
+                const { x, y, width, height } = el.getBoundingClientRect()
+                return el.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+              }),
+            )
+            .toBe(true)
+        }
         await picture(page, 'final-result')
         expect
           .soft((await title.innerText()).toLowerCase())
@@ -60,6 +74,7 @@ for (const [name, first, second] of outcomes)
             await page.reload()
             await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang))
             await expect(title).toBeVisible()
+            await page.evaluate(() => document.fonts.ready.then(() => undefined))
             for (const width of [320, 360, 375, 390, 412, 430]) {
               await page.setViewportSize({ width, height: 844 })
               const split = await title.evaluate((el) => {
@@ -74,6 +89,7 @@ for (const [name, first, second] of outcomes)
                 }
                 return false
               })
+              if (width === 390) await picture(page, 'set-total-' + lang)
               expect.soft(split, lang + ' ' + width).toBe(false)
             }
           }
