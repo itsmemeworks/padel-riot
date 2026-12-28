@@ -17,6 +17,7 @@
   z-index: 1;
 }
 .gate-arrival .door-story p {
+  text-wrap: balance;
   min-height: 2.8em;
   font-weight: 650;
   margin-top: var(--pr-space-2);
