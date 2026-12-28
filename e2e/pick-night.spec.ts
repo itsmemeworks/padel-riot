@@ -281,6 +281,25 @@ it.describe('Compact record buttons', () => {
       await expect(page.locator('.match-topbar')).toContainText('Auswahlverlauf')
       await picture(page, 'record-de-320')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+      const title = page.locator('.match-topbar b')
+      const layout = await title.evaluate((el) => {
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const lines = Array.from(range.getClientRects()).filter((r) => r.width > 0)
+        return {
+          lines: lines.length,
+          font: parseFloat(getComputedStyle(el).fontSize),
+          back: el.previousElementSibling!.getBoundingClientRect().width,
+        }
+      })
+      expect(layout.font).toBeGreaterThanOrEqual(32)
+      expect(layout.back).toBeGreaterThanOrEqual(44)
+      expect.soft(layout.lines).toBe(1)
+      for (const action of await page.locator('.pick-line-actions > div button').all()) {
+        await action.click({ trial: true })
+        await expect(action).toBeInViewport({ ratio: 1 })
+      }
+      await picture(page, 'record-actions-de-320')
     })
   })
 })
