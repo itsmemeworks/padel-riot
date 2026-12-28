@@ -120,3 +120,74 @@ for (const mode of ['landing', 'large text', 'long names']) {
     }
   })
 }
+
+test('enlarged translated replies leave the full booking and all player names readable', async ({
+  browser,
+  page,
+}) => {
+  const s = await players(browser, page, 5)
+  try {
+    const game = (await s.act(0, { type: 'book', booking: s.booking })).game!
+    for (const i of [1, 2, 3, 4]) await s.act(i, { type: 'answer', game, yes: true })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    for (const [lang, width, height] of [
+      ['de', 320, 568],
+      ['pt', 390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height })
+      const url = new URL(s.paths + 'start')
+      url.searchParams.set('lang', lang)
+      await page.goto(url.href)
+      await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + lang))
+      const flow = page.locator('.gate-arrival .door-flow')
+      await expect(flow).toHaveAttribute('data-stage', '3')
+      await page.evaluate(() =>
+        document.documentElement.style.setProperty('font-size', '200%', 'important'),
+      )
+      const day = new Intl.DateTimeFormat(lang, { weekday: 'long', timeZone: 'UTC' }).format(
+        new Date(s.booking.day + 'T12:00:00Z'),
+      )
+      const replies = flow.locator('.rsvp')
+      await expect(replies.locator('button')).toHaveText(
+        lang === 'de'
+          ? ['Am ' + day + ' bin ich dabei', 'Ich kann nicht']
+          : ['Contem comigo para ' + day, 'Não posso'],
+      )
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      await replies.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      await fits(page)
+      await expect(replies).toBeInViewport({ ratio: 1 })
+      const book = await flow.locator('.landing-booking').boundingBox()
+      const reply = await replies.boundingBox()
+      expect(reply!.y).toBeGreaterThanOrEqual(book!.y + book!.height)
+      for (const button of await replies.locator('button').all()) {
+        expect(
+          await button.evaluate((el) => {
+            const b = el.getBoundingClientRect()
+            const range = document.createRange()
+            range.selectNodeContents(el)
+            const r = range.getBoundingClientRect()
+            return (
+              r.left >= b.left &&
+              r.right <= b.right &&
+              r.top >= b.top &&
+              r.bottom <= b.bottom &&
+              el.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))
+            )
+          }),
+        ).toBe(true)
+      }
+      await picture(page, 'answers-' + lang)
+      const court = flow.locator('.door-court')
+      await court.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      await expect(court).toBeInViewport({ ratio: 1 })
+      const area = await court.boundingBox()
+      const dock = await replies.boundingBox()
+      expect(dock!.y).toBeGreaterThanOrEqual(area!.y + area!.height)
+      await picture(page, 'names-' + lang)
+    }
+    expect((await s.get()).group.games.find((m) => m.id === game)!.answers[s.roster[0]]).toBeUndefined()
+  } finally {
+    await s.cleanup()
+  }
+})
