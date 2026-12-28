@@ -46,7 +46,7 @@ export function CupPlaces({ cup }: { cup: Cup }) {
             <button key={id} type="button" disabled={!p} onClick={() => go('player/' + id)}>
               <Avatar decorative p={p} size={40} />
               <b>{name(g, id)}</b>
-              <span role="img" aria-label={tr('{0} played, {1} booked, {2} left', played, booked, left)}>
+              <span role="img" aria-label={tr('Played {0}, booked {1}, left {2}', played, booked, left)}>
                 {Array.from({ length: quota }, (_, i) => (
                   <i key={i} data-mark={i < played ? 'played' : i < played + booked ? 'held' : 'open'} />
                 ))}
