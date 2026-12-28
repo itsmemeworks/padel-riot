@@ -123,6 +123,8 @@ export const validPin = (id: string) => catalogue.some((b) => badgeId(b) === id)
 
 const milestones = new Map<Metric, number[]>()
 for (const [metric, goal] of catalogue) milestones.set(metric, [...(milestones.get(metric) ?? []), goal])
+// The catalogue is in display order, which can put the hundredth win before the 25th.
+for (const goals of milestones.values()) goals.sort((a, b) => a - b)
 const sharedGoals = new Set<Metric>([
   'mates',
   'mateRepeat',
@@ -149,8 +151,7 @@ export function badgeProgress(
   cups: Set<ID>,
   facts?: { summary: ReturnType<typeof counts>; weekend: boolean }[],
 ) {
-  const marks = new Map<Metric, number>(),
-    highs = new Map<Metric, number>()
+  const marks = new Map<Metric, { value: number; best: number; next: number; goals: number[] }>()
   const reached = new Map<string, Game>()
   const partners = new Map<ID, number>(),
     runs = new Map<ID, number>(),
@@ -171,22 +172,35 @@ export function badgeProgress(
   // Reuse the milestone helpers for the entire replay, including matches
   // the player missed but predicted.
   let m: Game
-  const set = (key: Metric, v: number) => {
-    marks.set(key, v)
-    const old = highs.get(key) ?? 0
-    if (v <= old) return
-    highs.set(key, v)
-    for (const n of milestones.get(key) ?? []) {
-      if (old < threshold(key, n) && v >= threshold(key, n)) reached.set(key + '-' + n, m)
+  // Each record belongs to this replay. Counts can fall, but only a new
+  // personal best can reach another goal, including several in one match.
+  const set = (key: Metric, value: number, increment = false) => {
+    let progress = marks.get(key)
+    if (!progress) {
+      progress = { value: 0, best: 0, next: 0, goals: milestones.get(key)! }
+      marks.set(key, progress)
+    }
+    progress.value = increment ? progress.value + value : value
+    if (progress.value <= progress.best) return
+    progress.best = progress.value
+    while (progress.next < progress.goals.length) {
+      const n = progress.goals[progress.next]
+      if (progress.best < threshold(key, n)) break
+      reached.set(key + '-' + n, m)
+      progress.next++
     }
   }
-  const add = (key: Metric, n = 1) => set(key, (marks.get(key) ?? 0) + n)
+  const add = (key: Metric, n = 1) => set(key, n, true)
   const streak = (key: Metric, win: boolean) => (win ? add(key) : set(key, 0))
   const mark = (key: Metric, ...ids: ID[]) => {
-    const unique = people.get(key) ?? new Set<ID>()
+    let unique = people.get(key)
+    if (!unique) {
+      unique = new Set<ID>()
+      people.set(key, unique)
+    }
+    const before = unique.size
     for (const id of ids) unique.add(id)
-    people.set(key, unique)
-    set(key, unique.size)
+    if (unique.size !== before) set(key, unique.size)
   }
   for (let i = 0; i < games.length; i++) {
     m = games[i]
@@ -227,7 +241,7 @@ export function badgeProgress(
     runs.set(mate, run)
     // A streak can fall. Only rescan the partner list when one of the
     // longest active runs actually ends.
-    const longest = marks.get('duoRun') ?? 0
+    const longest = marks.get('duoRun')?.value ?? 0
     if (run > longest) set('duoRun', run)
     else if (!win && previousRun > 0 && previousRun === longest) {
       let next = 0
@@ -297,8 +311,8 @@ export function badgeProgress(
       partners.set(mate, wins)
       if (wins >= 2) mark('mateRepeat', mate)
       if (wins >= 5) mark('mateFive', mate)
-      set('duo', Math.max(marks.get('duo') ?? 0, wins))
-      let most = marks.get('nemesis') ?? 0
+      set('duo', Math.max(marks.get('duo')?.value ?? 0, wins))
+      let most = marks.get('nemesis')?.value ?? 0
       for (const id of them) {
         const count = (rivals.get(id) ?? 0) + 1
         rivals.set(id, count)
@@ -321,8 +335,9 @@ export function badgeProgress(
     const key = metric + '-' + n,
       target = threshold(metric, n)
     const unlocked = reached.get(key)
-    const best = highs.get(metric) ?? 0
-    const value = metric === 'marathon' ? best : (marks.get(metric) ?? 0)
+    const progress = marks.get(metric)
+    const best = progress?.best ?? 0
+    const value = metric === 'marathon' ? best : (progress?.value ?? 0)
     const count = unlocked ? Math.max(target, value) : value
     const track =
       metric === 'duo'
