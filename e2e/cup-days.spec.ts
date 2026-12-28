@@ -122,6 +122,29 @@ test('A real Cup booking leads the list with its date, status and players', asyn
     await expect(ticket).toContainText(s.booking.time)
     await picture(page, 'next-night')
     await fits(page)
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      const date = ticket.locator('button.night-number')
+      await expect(date).toContainText(s.booking.time)
+      await picture(page, 'fixture-date-' + width)
+      const result = await date.evaluate((button) => {
+        const arrow = button.querySelector('svg')!.getBoundingClientRect()
+        const time = document.createRange()
+        time.setStart(button, 0)
+        time.setEndBefore(button.querySelector('svg')!)
+        const label = time.getBoundingClientRect()
+        return {
+          beside: arrow.left >= label.right - 1 && arrow.top < label.bottom && arrow.bottom > label.top,
+          height: button.getBoundingClientRect().height,
+        }
+      })
+      console.log('Fixture time', width, result)
+      expect.soft(result.beside).toBe(true)
+      expect.soft(result.height).toBeGreaterThanOrEqual(44)
+      await fits(page)
+    }
+    await ticket.locator('button.night-number').click()
+    await expect(page).toHaveURL(new RegExp('/match/' + game + '$'))
   } finally {
     await s.cleanup()
   }
