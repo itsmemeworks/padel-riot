@@ -25,6 +25,8 @@ export function Arrival({
   const reduce = useReducedMotion()
   const [step, set] = useState(() => (readSlate(board).landed || reduce || quiet ? 3 : 0))
   const stage = quiet || reduce ? 3 : step
+  // Restoring motion must not take a focused reply back to the entrance.
+  if (stage !== step) set(stage)
   const title = useRef<HTMLHeadingElement>(null)
   const coin = useRef<HTMLButtonElement>(null)
   useLayoutEffect(() => {
