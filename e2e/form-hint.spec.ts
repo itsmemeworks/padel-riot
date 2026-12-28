@@ -169,3 +169,42 @@ test('a keyboard hint survives unrelated pointer events until another player is 
   await page.mouse.move(5, 5)
   await expect(page.getByRole('tooltip')).toHaveCount(0)
 })
+
+test('Keyboard focus is visible on both podium surfaces', async ({ page }) => {
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await page.goto('/#demo/cups/start')
+  await button('Start a Mini Cup').click()
+  await button('Start it and tell everyone').click()
+  await button('Finish season').click()
+  await expect(page.locator('.season-board')).toContainText('8 of 8 played')
+  await page.locator('.one-message .toast').click()
+  await button('Champions').click()
+  await expect(button('Watch it again')).toBeVisible()
+  await page.keyboard.press('Tab')
+  const players = page.locator('.champion-deck .person-link')
+  await expect(players).toHaveCount(3)
+  await expect(page.locator('.champion-deck [data-top]')).toHaveCount(2)
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-theme',
+      colorScheme === 'light' ? 'day' : 'night',
+    )
+    for (const [index, person] of (await players.all()).entries()) {
+      await person.focus()
+      await expect(person).toBeFocused()
+      await expect(person).toBeInViewport({ ratio: 1 })
+      const outline = await person.evaluate((el) => {
+        const css = getComputedStyle(el)
+        return { width: parseFloat(css.outlineWidth), style: css.outlineStyle, ink: css.outlineColor }
+      })
+      const ratio = await contrast(person, 'outline')
+      console.log('Podium focus', colorScheme, index + 1, JSON.stringify(outline), ratio)
+      expect.soft(outline.width).toBeGreaterThanOrEqual(2)
+      expect.soft(outline.style).not.toBe('none')
+      expect.soft(ratio).toBeGreaterThanOrEqual(3)
+      await picture(page, 'podium-focus-' + colorScheme + '-' + (index + 1))
+    }
+  }
+})
