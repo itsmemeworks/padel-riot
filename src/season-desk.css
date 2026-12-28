@@ -366,6 +366,16 @@
   color: var(--pr-c-night);
   padding: var(--pr-space-4);
 }
+.app .season-ticket button.night-number {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pr-space-1);
+  min-height: var(--target);
+  text-align: start;
+}
+.app .season-ticket .night-number svg {
+  flex: none;
+}
 .app .season-ticket[data-stage='teams'] {
   background: var(--pr-c-mint);
 }
