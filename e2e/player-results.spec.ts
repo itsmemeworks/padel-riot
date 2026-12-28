@@ -33,7 +33,11 @@ test('Recent matches and score details use the viewer for You', async ({ page })
         games: m.score!.sets.map((set) => set[side]),
       })),
     )
-    console.log('Player rows', label, actual.map((row) => row.map((s) => s.pair).join(' / ')))
+    console.log(
+      'Player rows',
+      label,
+      actual.map((row) => row.map((s) => s.pair).join(' / ')),
+    )
     expect.soft(actual, label).toEqual(wanted)
   }
   for (const id of ['p2', 'p0', other!]) {

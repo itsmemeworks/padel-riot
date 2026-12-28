@@ -247,7 +247,7 @@ export function Finishes({ r }: { r: Stats }) {
             <b>{number}</b>
             <ChevronDown size={16} aria-hidden />
           </button>
-          {revealed === label && <GameRows who={r.id} games={matches} first={3} />}
+          {revealed === label && <GameRows markViewer games={matches} first={3} />}
         </section>
       ))}
     </div>

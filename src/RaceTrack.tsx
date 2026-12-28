@@ -352,7 +352,6 @@ export function Dossier({
   )
 }
 export function LastGames({ line }: { line: Line }) {
-  const { me } = useClub()
   return (
     <div className="q-col">
       <div className="q-line spread">
@@ -361,7 +360,7 @@ export function LastGames({ line }: { line: Line }) {
       </div>
       <GameRows
         games={line.played.slice(-5).reverse()}
-        who={me}
+        markViewer
         first={5}
         note={(m) => <b>{{ W: tr('Won'), L: tr('Lost'), D: tr('Draw') }[outcome(m, line.id)]}</b>}
       />

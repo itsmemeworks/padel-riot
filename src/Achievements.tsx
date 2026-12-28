@@ -146,7 +146,7 @@ function MedalDetail({
       ) : (
         <p className="wall-note">{tr('Nobody’s earned this one. Somebody will be unbearable.')}</p>
       )}
-      {source && <GameRows games={[source]} who={me} />}
+      {source && <GameRows games={[source]} markViewer />}
       {mine ? (
         earned ? (
           <button type="button" className="btn primary" onClick={share}>
