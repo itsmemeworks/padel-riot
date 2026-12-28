@@ -5663,5 +5663,15 @@
   "{0} has to say yes.": "{0} hyväksyy pyynnön.",
   "You’ll be the organiser. Free to start.": "Sinä järjestät. Aloita ilmaiseksi.",
   "Nothing’s charged unless you choose it.": "Maksat vain omasta valinnastasi.",
-  "No link and no squad name. Just the award.": "Ei linkkiä eikä ryhmän nimeä. Vain palkinto."
+  "No link and no squad name. Just the award.": "Ei linkkiä eikä ryhmän nimeä. Vain palkinto.",
+  "{0} match played.": "{0} pelattu ottelu.",
+  "You’ve played {0} match.": "Pelasit {0} ottelun.",
+  "You’ve won {0} match.": "Voitit {0} ottelun.",
+  "You’ve lost {0} match.": "Hävisit {0} ottelun.",
+  "{0} victories": "{0} voittoa",
+  "{0} loss": "{0} tappio",
+  "{0} losses": "{0} tappiota",
+  "{0} rest by rotation": "{0} lepovuoro",
+  "{0} absence": "{0} este",
+  "Played {0}, booked {1}, left {2}": "Pelattu {0}, varattu {1}, jäljellä {2}"
 }
