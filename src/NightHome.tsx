@@ -99,7 +99,9 @@ function Job({ job: j }: { job: NightJob }) {
     )
   const title =
     j.kind === 'check' && m.score
-      ? tr('Review {0}', scoreLine(m.score))
+      ? m.review?.change
+        ? tr('Pick the right score')
+        : tr('Review {0}', scoreLine(m.score))
       : j.kind === 'swap'
         ? tr('Confirm substitution')
         : j.kind === 'reserve'
