@@ -70,7 +70,11 @@ test('Desktop squad names wrap in place, including a long unbroken club name', a
     for (const name of ['The Thursday Club', 'Thursday Padel Night', 'W'.repeat(42)]) {
       await s.act(0, { type: 'prefs', name, settings: config })
       await page.setViewportSize({ width: 1440, height: 900 })
-      await s.via(0, 'home')
+      await page.goto('about:blank')
+      await s.via(0, '')
+      await expect(page.locator('.first-scene')).toBeVisible()
+      const home = page.locator('.tab-dock').getByRole('button', { name: 'Home', exact: true })
+      await expect(home).toHaveAttribute('aria-current', 'page')
       const label = page.locator('.tab-dock .rail-person a[aria-current] span')
       await expect(label).toHaveText(name)
       for (const width of [1440, 1180]) {
