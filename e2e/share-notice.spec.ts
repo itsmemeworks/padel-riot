@@ -108,24 +108,21 @@ for (const kind of ['match', 'cup']) {
       const png = await readFile(file)
       expect(png.readUInt32BE(16)).toBe(1080)
       expect(png.readUInt32BE(20)).toBe(1080)
-      const same = await frame.evaluate(
-        async (img, data) => {
-          const disk = new Image()
-          disk.src = 'data:image/png;base64,' + data
-          await disk.decode()
-          const canvas = document.createElement('canvas')
-          canvas.width = canvas.height = 1080
-          const ctx = canvas.getContext('2d')!
-          const pixels = (image: HTMLImageElement) => {
-            ctx.clearRect(0, 0, 1080, 1080)
-            ctx.drawImage(image, 0, 0)
-            return ctx.getImageData(0, 0, 1080, 1080).data
-          }
-          const shown = pixels(img as HTMLImageElement)
-          return pixels(disk).every((value, i) => value === shown[i])
-        },
-        png.toString('base64'),
-      )
+      const same = await frame.evaluate(async (img, data) => {
+        const disk = new Image()
+        disk.src = 'data:image/png;base64,' + data
+        await disk.decode()
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = 1080
+        const ctx = canvas.getContext('2d')!
+        const pixels = (image: HTMLImageElement) => {
+          ctx.clearRect(0, 0, 1080, 1080)
+          ctx.drawImage(image, 0, 0)
+          return ctx.getImageData(0, 0, 1080, 1080).data
+        }
+        const shown = pixels(img as HTMLImageElement)
+        return pixels(disk).every((value, i) => value === shown[i])
+      }, png.toString('base64'))
       expect(same).toBe(true)
       await expect(toast).toBeVisible()
     }
