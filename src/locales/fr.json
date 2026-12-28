@@ -3260,6 +3260,8 @@
   "A set each. Nobody won.": "Un set partout. Pas de vainqueur.",
   "{0} won, two sets to one.": "{0} ont gagné, deux sets à un.",
   "{0} won, {1}.": "{0} ont gagné, {1}.",
+  "You and {0} won, {1}.": "{0} et toi avez gagné, {1}.",
+  "You and {0} won, two sets to one.": "{0} et toi avez gagné, deux sets à un.",
   "Added from the squad’s old results": "Ajouté depuis les anciens résultats du groupe",
   "{0} settled it as organiser": "Décision de {0} pour le groupe",
   "All four agreed": "Accord des quatre",

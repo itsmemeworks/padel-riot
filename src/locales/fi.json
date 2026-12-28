@@ -3260,6 +3260,8 @@
   "A set each. Nobody won.": "Erä kummallekin. Ei voittajaa.",
   "{0} won, two sets to one.": "{0} voittivat erin 2–1.",
   "{0} won, {1}.": "{0} voittivat, {1}.",
+  "You and {0} won, {1}.": "Sinä ja {0} voititte {1}.",
+  "You and {0} won, two sets to one.": "Sinä ja {0} voititte erin 2–1.",
   "Added from the squad’s old results": "Lisätty porukan aiemmista tuloksista",
   "{0} settled it as organiser": "{0} ratkaisi järjestäjänä",
   "All four agreed": "Kaikki neljä hyväksyivät",

@@ -3260,6 +3260,8 @@
   "A set each. Nobody won.": "Un set cada uno. Nadie ganó.",
   "{0} won, two sets to one.": "{0} ganaron, dos sets a uno.",
   "{0} won, {1}.": "{0} ganaron, {1}.",
+  "You and {0} won, {1}.": "{0} y tú habéis ganado, {1}.",
+  "You and {0} won, two sets to one.": "{0} y tú habéis ganado, dos sets a uno.",
   "Added from the squad’s old results": "Añadido desde el historial del grupo",
   "{0} settled it as organiser": "{0} decidió como responsable",
   "All four agreed": "Los cuatro de acuerdo",
