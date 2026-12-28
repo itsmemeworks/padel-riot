@@ -196,17 +196,18 @@ function chapters(
   // A personal prediction can come from a night on the bench. It must not
   // add a match to the play count, alter court time or become a win.
   const forecasts = tips(people, pool).filter((p) => p.total)
-  if (forecasts.length) {
-    const first = forecasts[0]
-    const tied = forecasts.filter(
-      (r) => r.points === first.points && r.exact === first.exact && r.total === first.total,
-    )
+  // A personal record includes missed calls. A squad prize needs a
+  // positive score and belongs to everyone on that score.
+  const holders = person ? forecasts : leaders(forecasts, (r) => r.points)
+  if (holders.length) {
+    const first = holders[0]
     add(
       'Prediction points',
       first.points,
-      'Correct {0} · Exact {1}',
+      holders.length > 1 ? 'Level at the top.' : 'Correct {0} · Exact {1}',
+      // Older clients read these two slots even with a shared note.
       [first.correct, first.exact],
-      tied.map((t) => t.id),
+      holders.map((t) => t.id),
       0x1649d8,
     )
   }
