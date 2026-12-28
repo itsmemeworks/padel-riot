@@ -96,93 +96,133 @@ test('The same control edge stays with pause, resume and replay', async ({ page,
 
 // Forced colours can paint a text backdrop outside the heading line box.
 // Check the composited ring separately from the icon and its hit area.
-async function headerRings(header: Locator) {
+async function headerRings(header: Locator, forced: boolean) {
   const image = await header.screenshot({ scale: 'css', animations: 'disabled' })
-  return header.evaluate(async (row, png) => {
-    const img = new Image()
-    img.src = 'data:image/png;base64,' + png
-    await img.decode()
-    const canvas = document.createElement('canvas')
-    canvas.width = img.width
-    canvas.height = img.height
-    const ctx = canvas.getContext('2d')!
-    ctx.drawImage(img, 0, 0)
-    const pixels = ctx.getImageData(0, 0, img.width, img.height).data
-    const origin = row.getBoundingClientRect()
-    return Array.from(row.querySelectorAll('button'), (button) => {
-      const r = button.getBoundingClientRect()
-      const radius = r.width / 2
-      const black = getComputedStyle(button).borderTopColor === 'rgb(0, 0, 0)'
-      const arcs = Array<number>(48).fill(0)
-      const hit = (x: number, y: number) =>
-        button.contains(document.elementFromPoint(r.left + x, r.top + y))
-      let misses = 0
-      let points = 0
-      for (let y = 0; y < r.height; y++) {
-        for (let x = 0; x < r.width; x++) {
-          const dx = x + 0.5 - radius
-          const dy = y + 0.5 - radius
-          const distance = Math.hypot(dx, dy)
-          if (distance <= radius - 1) {
-            points++
-            if (!hit(x + 0.5, y + 0.5)) misses++
+  return header.evaluate(
+    async (row, { png, forced }) => {
+      const img = new Image()
+      img.src = 'data:image/png;base64,' + png
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = img.width
+      canvas.height = img.height
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(img, 0, 0)
+      const pixels = ctx.getImageData(0, 0, img.width, img.height).data
+      const origin = row.getBoundingClientRect()
+      return Array.from(row.querySelectorAll('button'), (button) => {
+        const r = button.getBoundingClientRect()
+        const radius = r.width / 2
+        const black = getComputedStyle(button).borderTopColor === 'rgb(0, 0, 0)'
+        const arcs = Array<number>(48).fill(0)
+        const hit = (x: number, y: number) =>
+          button.contains(document.elementFromPoint(r.left + x, r.top + y))
+        let misses = 0
+        let points = 0
+        for (let y = 0; y < r.height; y++) {
+          for (let x = 0; x < r.width; x++) {
+            const dx = x + 0.5 - radius
+            const dy = y + 0.5 - radius
+            const distance = Math.hypot(dx, dy)
+            if (distance <= radius - 1) {
+              points++
+              if (!hit(x + 0.5, y + 0.5)) misses++
+            }
+            if (distance < radius - 1.5 || distance > radius + 0.5) continue
+            const sector = Math.floor((Math.atan2(dy, dx) / (2 * Math.PI) + 0.5) * arcs.length)
+            const px = Math.round(r.left - origin.left) + x
+            const py = Math.round(r.top - origin.top) + y
+            const ink = pixels[(py * img.width + px) * 4]
+            arcs[sector] = Math.max(arcs[sector], black ? 255 - ink : ink)
           }
-          if (distance < radius - 1.5 || distance > radius + 0.5) continue
-          const sector = Math.floor((Math.atan2(dy, dx) / (2 * Math.PI) + 0.5) * arcs.length)
-          const px = Math.round(r.left - origin.left) + x
-          const py = Math.round(r.top - origin.top) + y
-          const ink = pixels[(py * img.width + px) * 4]
-          arcs[sector] = Math.max(arcs[sector], black ? 255 - ink : ink)
         }
-      }
-      return {
-        name: button.getAttribute('aria-label'),
-        size: Math.min(r.width, r.height),
-        bottom: hit(radius, r.height - 0.5),
-        points,
-        misses,
-        // A one-pixel curved edge can straddle two adjacent pixels.
-        gaps: arcs.filter((ink) => ink < 96).length,
-      }
-    })
-  }, image.toString('base64'))
+        return {
+          name: button.getAttribute('aria-label'),
+          size: Math.min(r.width, r.height),
+          bottom: hit(radius, r.height - 0.5),
+          points,
+          misses,
+          // A one-pixel curved edge can straddle two adjacent pixels.
+          gaps: forced ? arcs.filter((ink) => ink < 96).length : undefined,
+        }
+      })
+    },
+    { png: image.toString('base64'), forced },
+  )
 }
 
-test('Each system colour ring surrounds the full replay control', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'This check uses the two Chromium system palettes.')
-  const sizes = [
-    [320, 568],
-    [390, 844],
-  ]
-  if (page.viewportSize()!.width >= 660) sizes.push([1440, 900])
-  for (const [width, height] of sizes) {
-    await page.setViewportSize({ width, height })
-    for (const colorScheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme, forcedColors: 'active', reducedMotion: 'no-preference' })
-      await page.goto('/#demo/receipts/score')
-      await page
-        .locator('.pick-line')
-        .getByRole('button', { name: 'Watch', exact: true })
-        .first()
-        .click()
-      const dialog = page.locator('dialog.stage-draw')
-      await dialog.getByRole('button', { name: 'Skip to the end' }).click()
-      await expect(dialog.getByRole('button', { name: 'Watch it again' })).toBeVisible()
-      await dialog.evaluate(async (el) => {
-        await document.fonts.ready
-        el.scrollTop = 0
-      })
-      await page.mouse.move(5, 5)
-      const rings = await headerRings(dialog.locator('header'))
-      console.log('Draw header', width, colorScheme, JSON.stringify(rings))
-      await picture(page, 'replay-control-' + width + '-' + colorScheme)
-      expect(rings).toHaveLength(3)
-      for (const ring of rings) {
-        expect.soft(ring.size).toBeGreaterThanOrEqual(44)
-        expect.soft(ring, ring.name ?? '').toMatchObject({ bottom: true, misses: 0, gaps: 0 })
+for (const forced of [false, true]) {
+  test(
+    forced
+      ? 'Each system colour ring surrounds the full replay control'
+      : 'The lower edge of each ordinary replay button stays tappable',
+    async ({ page, browserName }) => {
+      test.skip(
+        forced && browserName !== 'chromium',
+        'This check uses the two Chromium system palettes.',
+      )
+      const sizes = [
+        [320, 568],
+        [390, 844],
+      ]
+      if (page.viewportSize()!.width >= 660) sizes.push([1440, 900])
+      for (const [width, height] of sizes) {
+        await page.setViewportSize({ width, height })
+        for (const colorScheme of ['light', 'dark'] as const) {
+          await page.emulateMedia({
+            colorScheme,
+            forcedColors: forced ? 'active' : 'none',
+            reducedMotion: 'no-preference',
+          })
+          await page.goto('/#demo/receipts/score')
+          await page
+            .locator('.pick-line')
+            .getByRole('button', { name: 'Watch', exact: true })
+            .first()
+            .click()
+          const dialog = page.locator('dialog.stage-draw')
+          await dialog.getByRole('button', { name: 'Skip to the end' }).click()
+          await expect(dialog.getByRole('button', { name: 'Watch it again' })).toBeVisible()
+          await dialog.evaluate(async (el) => {
+            await document.fonts.ready
+            el.scrollTop = 0
+          })
+          await page.mouse.move(5, 5)
+          const rings = await headerRings(dialog.locator('header'), forced)
+          console.log(
+            forced ? 'Draw header' : 'Ordinary draw header',
+            width,
+            colorScheme,
+            JSON.stringify(rings),
+          )
+          await picture(
+            page,
+            (forced ? 'replay-control-' : 'replay-natural-') + width + '-' + colorScheme,
+          )
+          expect(rings).toHaveLength(3)
+          for (const ring of rings) {
+            expect.soft(ring.size).toBeGreaterThanOrEqual(44)
+            expect.soft(ring, ring.name ?? '').toMatchObject({ bottom: true, misses: 0 })
+            if (forced) expect.soft(ring.gaps, ring.name ?? '').toBe(0)
+          }
+          const close = dialog.getByRole('button', { name: 'Close draw' })
+          if (!forced && rings.every((r) => r.bottom && !r.misses)) {
+            const sound = dialog.getByRole('button', { name: /^Sound (off|on)$/ })
+            const position = { x: 22, y: 41 }
+            const wasOn = await sound.getAttribute('aria-pressed')
+            await sound.click({ position })
+            await expect(sound).toHaveAttribute('aria-pressed', wasOn === 'true' ? 'false' : 'true')
+            await sound.click({ position })
+            await expect(sound).toHaveAttribute('aria-pressed', wasOn!)
+            await dialog.getByRole('button', { name: 'Watch it again' }).click({ position })
+            await expect(dialog.getByRole('button', { name: 'Pause draw' })).toBeVisible()
+            await dialog.getByRole('button', { name: 'Skip to the end' }).click()
+            await expect(dialog.getByRole('button', { name: 'Back to the match' })).toBeVisible()
+            await close.click({ position })
+          } else await close.click()
+          await expect(dialog).toHaveCount(0)
+        }
       }
-      await dialog.getByRole('button', { name: 'Close draw' }).click()
-      await expect(dialog).toHaveCount(0)
-    }
-  }
-})
+    },
+  )
+}
