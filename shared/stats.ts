@@ -226,6 +226,18 @@ export type RankRow = TableRow & {
 // breaks and stable roster order as the table. Keep a player's place blank
 // until they qualify, and measure runs in squad matches, including rests.
 export function rankFrames(members: Player[], games: Game[]) {
+  const frames: RankRow[][] = []
+  replayRanks(members, games, frames)
+  return frames
+}
+
+// A profile and the table need complete runs and lead counts, but only
+// the replay needs a separate copy of every player after each match.
+export function currentRanks(members: Player[], games: Game[]) {
+  return replayRanks(members, games)
+}
+
+function replayRanks(members: Player[], games: Game[], frames?: RankRow[][]) {
   const order = leagueOrder(members)
   const advance = (p: RankRow, rank: number) => {
     p.move = p.rank ? p.rank - rank : 0
@@ -250,26 +262,27 @@ export function rankFrames(members: Player[], games: Game[]) {
     }),
   )
   const byId = new Map(state.map((p) => [p.id, p]))
-  return games
-    .slice()
-    .reverse()
-    .map((m) => {
-      if (m.score && !m.cancelled) {
-        const { sets, games: points, winner } = counts(m.score)
-        m.slots.forEach((id, k) => {
-          const p = byId.get(id)
-          if (!p) return
-          const a = k < 2 ? 0 : 1,
-            b = 1 - a
-          p.total++
-          if (winner === a) p.wins++
-          p.rate = percent(p.wins, p.total)
-          p.setDiff += sets[a] - sets[b]
-          p.gameDiff += points[a] - points[b]
-        })
-      }
-      return order(state, advance).map((p) => ({ ...p }))
-    })
+  let rows: RankRow[] = []
+  for (let i = games.length - 1; i >= 0; i--) {
+    const m = games[i]
+    if (m.score && !m.cancelled) {
+      const { sets, games: points, winner } = counts(m.score)
+      m.slots.forEach((id, k) => {
+        const p = byId.get(id)
+        if (!p) return
+        const a = k < 2 ? 0 : 1,
+          b = 1 - a
+        p.total++
+        if (winner === a) p.wins++
+        p.rate = percent(p.wins, p.total)
+        p.setDiff += sets[a] - sets[b]
+        p.gameDiff += points[a] - points[b]
+      })
+    }
+    rows = order(state, advance)
+    if (frames) frames.push(rows.map((p) => ({ ...p })))
+  }
+  return rows
 }
 export function duos(members: Player[], games: Game[]) {
   return members

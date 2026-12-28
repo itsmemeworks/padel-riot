@@ -3,6 +3,7 @@ import { useMemo, useState, type CSSProperties } from 'react'
 import { FileSpreadsheet, ArrowUpRight } from 'lucide-react'
 import { confirmed, localTime, name, player, pretty } from './display'
 import {
+  currentRanks,
   rankFrames,
   record,
   leaderboard,
@@ -421,18 +422,16 @@ export function LeagueRace() {
   const [sel, pick] = useState(me),
     [peek, form] = useState<string>(),
     [exporting, emit] = useState(false)
-  const frames = useMemo(
-    () =>
-      rankFrames(
-        members.filter((p) => !p.retired),
-        games,
-      ),
-    [games, members],
-  )
-  const n = frames.length
+  const { frames, current } = useMemo(() => {
+    const active = members.filter((p) => !p.retired)
+    if (view === 'table') return { frames: [], current: currentRanks(active, games) }
+    const frames = rankFrames(active, games)
+    return { frames, current: frames.at(-1) ?? [] }
+  }, [games, members, view])
+  const n = games.length
   const frame = usePlayback(g.id + period + preview + view, n)
   const i = frame.i,
-    l = frames[i] ?? []
+    l = view === 'table' ? current : (frames[i] ?? [])
   const end = i === n - 1,
     top = l[0],
     rival = l[1]?.rank ? l[1] : undefined
@@ -576,8 +575,7 @@ export function LeagueRace() {
               />
               <div className="q-led">
                 <span>{tr('Matches spent top')}</span>
-                {frames
-                  .at(-1)!
+                {current
                   .filter((r) => r.leads)
                   .sort((a, b) => b.leads - a.leads)
                   .map((q) => (
@@ -589,7 +587,7 @@ export function LeagueRace() {
             </section>
           )}
         </div>
-        {chosen && <Dossier line={chosen} history={focused} selectedGames={prefix} />}
+        {chosen && <Dossier line={chosen} history={focused} />}
       </div>
       {n > 0 && (
         <>

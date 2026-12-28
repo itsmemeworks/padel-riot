@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { makeDemo } from '../shared/demo.js'
 import { history } from '../shared/model.js'
-import { leaderboard, leaguePlaces, rankFrames } from '../shared/stats.js'
+import { currentRanks, leaderboard, leaguePlaces, rankFrames } from '../shared/stats.js'
 
 const now = Date.UTC(2026, 8, 11, 13)
 for (const count of [4, 5, 8, 16]) {
@@ -15,6 +15,7 @@ for (const count of [4, 5, 8, 16]) {
       const games = history(g, now)
       const frames = rankFrames(g.players, games)
       assert.equal(frames.length, games.length)
+      assert.deepEqual(currentRanks(g.players, games), frames.at(-1))
       const positions = new Map(g.players.map((p) => [p.id, [] as number[]]))
       frames.forEach((frame, index) => {
         const table = leaderboard(g.players, games.slice(-(index + 1)))
@@ -154,6 +155,7 @@ test('players who draw level reclaim roster order without changing earlier frame
   }).reverse()
   const input = structuredClone({ players: g.players, games })
   const frames = rankFrames(g.players, games)
+  assert.deepEqual(currentRanks(g.players, games), frames.at(-1))
   const [a, b, c, d] = slots
   assert.deepEqual(
     frames[4].map((p) => [p.id, p.rank, p.wins]),
@@ -174,4 +176,33 @@ test('players who draw level reclaim roster order without changing earlier frame
     ],
   )
   assert.deepEqual({ players: g.players, games }, input)
+})
+
+test('the current standings match the full replay at every cut of the same history', () => {
+  const g = makeDemo(now, 8).group
+  const games = history(g, now).slice(0, 22)
+  assert.equal(games.length, 22)
+  g.players[3].retired = true
+  games[0].starts = games[1].starts
+  games[2].cancelled = true
+  delete games[3].score
+  games[4].score = {
+    sets: [
+      [6, 1],
+      [1, 6],
+    ],
+    timed: true,
+    tiebreak: false,
+  }
+  const start = structuredClone({ g, games })
+  const simultaneous = [games[1], games[0], ...games.slice(2)]
+  for (const source of [games, simultaneous]) {
+    const frames = rankFrames(g.players, source)
+    for (let count = 0; count <= source.length; count++) {
+      const subset = source.slice(source.length - count)
+      assert.deepEqual(currentRanks(g.players, subset), frames[count - 1] ?? [])
+    }
+  }
+  assert.deepEqual(currentRanks([], games), [])
+  assert.deepEqual({ g, games }, start)
 })
