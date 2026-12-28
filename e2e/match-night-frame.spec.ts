@@ -162,7 +162,9 @@ for (const lang of ['fi', 'de'])
       await picture(page, 'tabs-results-' + lang)
       await page.evaluate(() => document.documentElement.style.removeProperty('font-size'))
       await check()
-      const tops = await choices.evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect().top))
+      const tops = await choices.evaluateAll((buttons) =>
+        buttons.map((b) => b.getBoundingClientRect().top),
+      )
       expect(tops[0]).toBe(tops[1])
     },
   )
