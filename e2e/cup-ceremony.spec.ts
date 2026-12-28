@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import { it } from './intercepted'
-import { contrast, picture } from './readability'
+import { checkLabel, contrast, picture } from './readability'
 import { make } from '../test/host'
 import { HOUR, localTime, shortName } from '../shared/model'
 import { parseScore } from '../shared/csv'
@@ -146,6 +146,13 @@ for (const scenario of ['One champion', 'Joint champions', 'A sole spoon holder'
         if (index === 0) await picture(page, 'home')
         await expect.soft(hook).toContainText('Midwinter')
         await expect.soft(hook.locator('h1')).toContainText(joint ? 'Joint champions' : 'Liv takes it.')
+        if (joint && index < 2) {
+          const stage = page.locator('.night-home')
+          for (const name of ['Got it', 'Find a night', 'Ask who’s free']) {
+            const action = stage.getByRole('button', { name, exact: true })
+            await checkLabel(action, 'Cup Home ' + colorScheme + ' ' + name)
+          }
+        }
         if (await view.isVisible()) {
           await view.click()
           await checkCeremony()

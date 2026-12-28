@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { fits } from './match-players'
-import { contrastOverGrain, picture } from './readability'
+import { checkLabel, contrastOverGrain, picture } from './readability'
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 async function season(p: Page, hold = false) {
   await p.goto('/#demo/cups/start')
@@ -62,6 +62,9 @@ test('reduced motion starts paused, can choose the spoon, and a player opens wit
   const awards = button(page, 'Now the awards')
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    for (const name of ['The whole table', 'Watch it again']) {
+      await checkLabel(button(page, name), 'Cup link ' + colorScheme + ' ' + name)
+    }
     const ratio = await contrastOverGrain(awards)
     console.log('Cup awards', colorScheme, ratio.toFixed(3))
     expect.soft(ratio).toBeGreaterThanOrEqual(4.5)

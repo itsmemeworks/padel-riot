@@ -72,8 +72,10 @@ export async function contrastOverGrain(label: Locator) {
     scale: 'css',
     animations: 'disabled',
     style: `
-      :is(.gate-arrival, .gate-coin) :is(header p, button.btn, .waiting-profile small),
-      :is(.champion-room, .medal-actions) .btn.soft { -webkit-text-fill-color: transparent !important }
+      * {
+        -webkit-text-fill-color: transparent !important;
+        text-decoration-color: transparent !important;
+      }
       .medal-actions .btn.soft svg { visibility: hidden !important }
     `,
   })
@@ -114,6 +116,13 @@ export async function contrastOverGrain(label: Locator) {
     }
     return Number.isFinite(min) ? min : 0
   }, png.toString('base64'))
+}
+
+export async function checkLabel(label: Locator, name: string) {
+  await expect(label).toBeVisible()
+  const ratio = await contrastOverGrain(label)
+  console.log(name, ratio.toFixed(3))
+  expect.soft(ratio, name).toBeGreaterThanOrEqual(4.5)
 }
 
 export async function picture(page: Page, name: string) {

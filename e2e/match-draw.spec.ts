@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import { it } from './intercepted'
-import { picture } from './readability'
+import { checkLabel, picture } from './readability'
 import { make } from '../test/host'
 import { HOUR, localTime } from '../shared/model'
 
@@ -59,6 +59,7 @@ for (const [n, teams] of [
         await start.click()
         await expect(film).toBeVisible()
         await press('Pause draw')
+        if (teams) await checkLabel(film.locator('footer .btn.soft'), 'Team draw skip')
         const before = await film.locator('.draw-loader').getAttribute('aria-valuenow')
         await page.clock.fastForward(11000)
         expect(await film.locator('.draw-loader').getAttribute('aria-valuenow')).toBe(before)
@@ -69,6 +70,10 @@ for (const [n, teams] of [
         expect(await film.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
         await press('Skip to the end')
         await expect(film.locator('.draw-decide')).toBeVisible()
+        if (teams) {
+          await checkLabel(film.locator('footer small'), 'Team draw receipt')
+          await checkLabel(film.locator('.draw-decide .btn.soft'), 'Team draw action')
+        }
         const out = film.locator('[role=status]')
         const speech = await out.textContent()
         expect(speech).toBeTruthy()
