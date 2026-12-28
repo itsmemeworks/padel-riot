@@ -9,8 +9,21 @@ async function compare(page: Page, scene: string, expected: string[]) {
   const panel = page.locator('.home-rivals')
   await expect(league).toBeVisible()
   const shown = await panel.isVisible()
-  await (shown ? panel : league).scrollIntoViewIfNeeded()
+  await picture(page, 'court-' + scene)
+  const subject = shown ? panel : page.locator('.home-marks')
+  await subject.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await picture(page, scene)
+  if (shown) {
+    await expect(panel).toBeInViewport({ ratio: 0.99 })
+    const clear = await panel.locator('.versus-line').evaluateAll((rows) =>
+      rows.every((row) => {
+        const { left, width, top, bottom } = row.getBoundingClientRect()
+        const x = left + width / 2
+        return [top + 4, bottom - 4].every((y) => row.contains(document.elementFromPoint(x, y)))
+      }),
+    )
+    expect.soft(clear, scene).toBe(true)
+  }
   expect.soft(shown, scene).toBe(expected.length > 0)
   const people = await panel.locator('.versus-line b').allTextContents()
   expect.soft(people.sort(), scene).toEqual([...expected].sort())
