@@ -218,6 +218,12 @@
   }
 }
 @media (forced-colors: active) {
+  /* Keep the SVG on its own backing and let the link use the system focus ring. */
+  .rail-art img {
+    forced-color-adjust: none;
+    background: var(--pr-c-night);
+    box-shadow: 0 0 0 3px var(--pr-c-night);
+  }
   .club .club-header .tab-dock .tab-bar {
     background: Canvas;
     border-color: CanvasText;
