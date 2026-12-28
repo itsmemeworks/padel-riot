@@ -14,7 +14,13 @@ import './arrival.css'
 
 // Joining has already succeeded. This is a one-time introduction on this device,
 // never another request or an automatic RSVP, even after an interrupted landing.
-export function Arrival({ onPrompt }: { onPrompt: () => void }) {
+export function Arrival({
+  onPrompt,
+  feedback,
+}: {
+  onPrompt: () => void
+  feedback: import('react').ReactNode
+}) {
   const { g, me, now, board, go, quiet, sound, voices } = useClub()
   const reduce = useReducedMotion()
   const [step, set] = useState(() => (readSlate(board).landed || reduce || quiet ? 3 : 0))
@@ -214,6 +220,7 @@ export function Arrival({ onPrompt }: { onPrompt: () => void }) {
           </aside>
         )}
       </ReplyStep>
+      {feedback}
     </Door>
   )
 }
