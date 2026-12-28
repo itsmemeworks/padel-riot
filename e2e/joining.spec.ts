@@ -1025,7 +1025,10 @@ it('The waiting page stays visible until the coin lands and spreads its colour',
         different = 0,
         radii = 0,
         duration = 0,
-        error = Infinity
+        lift = 0,
+        across = 0
+      let error: number | undefined
+      let gate: { x: number; y: number } | undefined
       let prior = ''
       const seen = new Set<string>()
       while (performance.now() - started < 14000) {
@@ -1039,6 +1042,18 @@ it('The waiting page stays visible until the coin lands and spreads its colour',
         seen.add(stage)
         if (Number(getComputedStyle(coin).opacity) < 0.99) faded++
         if (stage === '3') break
+        const rect = coin.getBoundingClientRect()
+        if (stage === '0' || stage === '1') {
+          // Measure the actual coin relative to the court, independently of the headline.
+          const court = coin.closest('.court-scene')!.getBoundingClientRect()
+          const x = rect.left + rect.width / 2 - court.left
+          const y = rect.top + rect.height / 2 - court.top
+          if (stage === '0') gate = { x, y }
+          else if (gate) {
+            lift = Math.max(lift, (gate.y - y) / court.width)
+            across = Math.max(across, (x - gate.x) / court.width)
+          }
+        }
         if (stage !== '2') continue
         const layer = getComputedStyle(root, '::after')
         if (layer.content === 'none') continue
@@ -1049,11 +1064,23 @@ it('The waiting page stays visible until the coin lands and spreads its colour',
         prior = clip
         duration = parseFloat(layer.animationDuration)
         const [x, y] = layer.getPropertyValue('--splash-origin').split(' ').map(parseFloat)
-        const rect = coin.getBoundingClientRect()
         const page = root.getBoundingClientRect()
-        error = Math.hypot(x + page.x - rect.x - rect.width / 2, y + page.y - rect.y - rect.height / 2)
+        error = Math.max(
+          error ?? 0,
+          Math.hypot(x + page.x - rect.x - rect.width / 2, y + page.y - rect.y - rect.height / 2),
+        )
       }
-      return { loaders, faded, different, radii, duration, error, seen: [...seen] }
+      return {
+        loaders,
+        faded,
+        different,
+        radii,
+        duration,
+        error: error ?? Infinity,
+        lift,
+        across,
+        seen: [...seen],
+      }
     })
     await send(host, { op: 'decide', group, accept: true, id: current.board!.pending[0].id })
     const observed = await frames
@@ -1074,6 +1101,8 @@ it('The waiting page stays visible until the coin lands and spreads its colour',
     expect.soft(observed.different).toBeGreaterThan(4)
     expect.soft(observed.radii).toBeGreaterThan(4)
     expect.soft(observed.duration).toBeCloseTo(0.65, 2)
+    expect.soft(observed.lift).toBeGreaterThan(0.2)
+    expect.soft(observed.across).toBeGreaterThan(0.15)
     expect.soft(observed.error).toBeLessThan(2)
   } finally {
     await host.close()

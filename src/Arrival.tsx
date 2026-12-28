@@ -30,15 +30,18 @@ export function Arrival({
   const title = useRef<HTMLHeadingElement>(null)
   const coin = useRef<HTMLButtonElement>(null)
   useLayoutEffect(() => {
-    if (stage !== 2 || !coin.current) return
-    const surface = coin.current.closest<HTMLElement>('.gate-arrival')
-    if (!surface) return
+    const token = coin.current
+    if (stage !== 2 || !token) return
+    const surface = token.closest<HTMLElement>('.gate-arrival')
+    const court = token.offsetParent
+    if (!surface || !(court instanceof HTMLElement)) return
     const centre = () => {
-      const token = coin.current?.getBoundingClientRect()
-      if (!token) return
+      // The button's left and top anchor its centre. Its painted rectangle
+      // can still include the last bounce when the splash starts.
+      const anchor = court.getBoundingClientRect()
       const page = surface.getBoundingClientRect()
-      const x = token.left + token.width / 2 - page.left
-      const y = token.top + token.height / 2 - page.top
+      const x = anchor.left + court.clientLeft + token.offsetLeft - page.left
+      const y = anchor.top + court.clientTop + token.offsetTop - page.top
       surface.style.setProperty('--splash-origin', x + 'px ' + y + 'px')
       surface.style.setProperty(
         '--splash-radius',
@@ -48,7 +51,7 @@ export function Arrival({
     centre()
     const observer = new ResizeObserver(centre)
     observer.observe(surface)
-    observer.observe(coin.current)
+    observer.observe(court)
     return () => observer.disconnect()
   }, [stage])
   const heard = useRef(0)

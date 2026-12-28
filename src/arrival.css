@@ -105,7 +105,7 @@
   visibility: hidden;
 }
 .gate-arrival [data-stage='0'] .arrival-you {
-  transform: translate(-31cqi, 10cqi);
+  translate: -31cqi 10cqi;
 }
 .gate-arrival .first-step,
 .gate-arrival .rsvp {
@@ -174,21 +174,26 @@
     animation: arrival-title 0.17s ease-out 0.34s both;
   }
 }
+/* Keep the hop and landing on the same axes. The button's press transition
+   owns transform and must never interpolate a second translation. */
 @keyframes in-through-gate {
   0% {
-    transform: translate(-31cqi, 10cqi);
+    translate: -31cqi 10cqi;
   }
   45% {
-    transform: translate(-16cqi, -23cqi) scale(1.1);
+    translate: -16cqi -23cqi;
+    scale: 1.1;
   }
   80% {
-    transform: translate(-50%, -50%) scale(1.1, 0.89);
+    translate: -50% -50%;
+    scale: 1.1 0.89;
   }
   92% {
-    transform: translate(-50%, -60%);
+    translate: -50% -60%;
+    scale: 1;
   }
   100% {
-    transform: translate(-50%, -50%);
+    translate: -50% -50%;
   }
 }
 @keyframes arrival-title {
