@@ -95,6 +95,15 @@
   font-weight: 750;
   transition: background var(--pr-time-quick) ease;
 }
+/* Reversing the ink while the fill still shows the previous choice
+   can hide its label. Keep the press motion and swap both colours together. */
+.app
+  .ask-screen
+  :is(.date-strip, .ask-dates, .when-picks, .time-picks, .when-reply)
+  > button[aria-pressed],
+.app .ask-screen .ask-act .btn.primary[aria-busy] {
+  transition-property: transform;
+}
 .app .ask-screen .date-strip span {
   font:
     400 1.54rem/1.06 Anton,
@@ -365,7 +374,7 @@
     .ask-screen
     :is(.when-picks, .date-strip, .time-picks, .big-clock, .when-reply)
     button:not([aria-pressed='true']):hover {
-    background: var(--pr-c-raised-night);
+    background: color-mix(in srgb, var(--book-fg) 10%, var(--book-fill));
   }
   .app .ask-screen :is(.when-zone, .when-link) summary:hover,
   .app .ask-screen .when-finish:hover {
