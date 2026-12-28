@@ -1,0 +1,82 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { contrast, picture } from './readability'
+
+async function card(page: Page, person: Locator, name: string, keyboard: boolean) {
+  const source = page.url()
+  const hint = page.getByRole('tooltip')
+  await person.scrollIntoViewIfNeeded()
+  if (keyboard) {
+    await page.keyboard.press('Tab')
+    await person.focus()
+    await expect(person).toBeFocused()
+  } else {
+    await person.hover()
+  }
+  await expect(person).toHaveAttribute('aria-describedby', 'riot-form-hint')
+  await expect(hint).toContainText('Recent form')
+  await hint.evaluate(async (el) => {
+    await Promise.all(el.getAnimations().map((animation) => animation.finished))
+  })
+  await expect(hint).toBeInViewport({ ratio: 1 })
+  const surface = await hint.evaluate((el) => getComputedStyle(el).backgroundColor)
+  const samples = hint.locator('b, strong, small, div:last-child > span:first-child, .form-dots > span')
+  expect(await samples.count()).toBeGreaterThanOrEqual(5)
+  const inks: [string, number][] = []
+  for (const sample of await samples.all()) {
+    const ink = await sample.evaluate((el) => getComputedStyle(el).color)
+    const ratio = await contrast(sample)
+    inks.push([ink, ratio])
+  }
+  console.log(name, surface, JSON.stringify(inks))
+  await picture(page, name)
+  expect.soft(Math.min(...inks.map(([, value]) => value)), name).toBeGreaterThanOrEqual(4.5)
+  await page.keyboard.press('Escape')
+  await expect(hint).toHaveCount(0)
+  await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => done())))
+  expect.soft(page.url(), 'First Escape dismisses just the player card').toBe(source)
+  if (page.url() === source) {
+    await expect(person).not.toHaveAttribute('aria-describedby', 'riot-form-hint')
+    if (keyboard) await expect(person).toBeFocused()
+  }
+}
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test('player form stays readable over draw and regular views with ' + reducedMotion, async ({ page }) => {
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    await page.emulateMedia({ colorScheme: 'light', reducedMotion })
+    await page.goto('/#demo/cups/start')
+    await button('Start a Mini Cup').click()
+    await button('Start it and tell everyone').click()
+    await button('Finish season').click()
+    await expect(page.locator('.season-board')).toContainText('8 of 8 played')
+    const message = page.locator('.one-message .toast')
+    await expect(message).toHaveText('Demo results updated')
+    await message.click()
+    await button('Champions').click()
+    if (reducedMotion === 'no-preference') await button('Skip').click()
+    await expect(button('Watch it again')).toBeVisible()
+    const root = page.url()
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion })
+      const mode = colorScheme + '-' + reducedMotion
+      await page.goto(root)
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-theme',
+        colorScheme === 'light' ? 'day' : 'night',
+      )
+      await expect(button('Watch it again')).toBeVisible()
+      const winner = page.locator('.champion-deck .person-link').first()
+      await card(page, winner, 'podium-' + mode, true)
+      if (page.url() === root) {
+        await expect(button('Watch it again')).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(page).not.toHaveURL(root)
+      }
+      await page.goto('/#demo/player/p0')
+      const next = page.locator('main .person-link[data-form-player]:visible').first()
+      await card(page, next, 'player-' + mode, false)
+      await page.goto('/#demo/stats/pairs')
+      await card(page, page.locator('.matrix-side[data-form-player=p0]'), 'pairs-' + mode, false)
+    }
+  })
+}
