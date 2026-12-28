@@ -25,7 +25,7 @@ import { finishStats } from '../shared/finish'
 import { rematch } from '../shared/schedule'
 import { useClub } from './context'
 import { locale, phrase, tr } from './language'
-import { Avatar } from './ui'
+import { Avatar, useReducedMotion } from './ui'
 import { PlayerLink } from './PlayerLink'
 import { ClubMedal, useHonours } from './ClubMedal'
 import { NightCourt } from './NightCourt'
@@ -56,11 +56,12 @@ function vibrate(ms: number) {
 }
 function useTimeline(m: Game, story: Story) {
   const { voices, quiet, sound, me } = useClub()
+  const still = useReducedMotion() || quiet
   const win = story.result === 'W'
-  const [phase, step] = useState(quiet ? 5 : 0)
+  const [phase, step] = useState(still ? 5 : 0)
   const played = useRef(false)
   const finish = () => step(5)
-  const reduced = quiet || phase === 5
+  const reduced = still || phase === 5
   useEffect(() => {
     if (!played.current) {
       played.current = true
@@ -72,7 +73,7 @@ function useTimeline(m: Game, story: Story) {
         !voices.play('win', m.id)
       )
         ping(true)
-      if (quiet) vibrate(16)
+      if (still) vibrate(16)
     }
     if (reduced) {
       finish()
@@ -110,7 +111,7 @@ function useTimeline(m: Game, story: Story) {
       document.removeEventListener('visibilitychange', complete)
     }
   }, [reduced])
-  return { phase: quiet ? 5 : phase, finish, reduced }
+  return { phase: still ? 5 : phase, finish, reduced }
 }
 function Rain() {
   const [count] = useState(() => (window.innerWidth < 700 ? 26 : 44))
