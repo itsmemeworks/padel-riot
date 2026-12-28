@@ -250,6 +250,7 @@ export function Versions({
       {options.map((s, i) => {
         const who = votes[i]?.by
         const yes = votes[i]?.approved ?? []
+        const total = tr('{0} of 4', yes.length)
         const content = (
           <>
             <span className="score-source">
@@ -270,10 +271,7 @@ export function Versions({
             ))}
             {s.tiebreak && <small>{tr('Super tie-break')}</small>}
             {s.timed && <small>{tr('Timed finish')}</small>}
-            <span className="score-votes">
-              {yes.length > 0 && <Stack g={g} list={yes} size={26} />} {tr('{0} of 4', yes.length)}
-              {on === i && <Check size={18} />}
-            </span>
+            {select && <span className="sr-only">{total}</span>}
           </>
         )
         return (
@@ -281,6 +279,7 @@ export function Versions({
             {select ? (
               <button
                 type="button"
+                className="score-choice"
                 role="radio"
                 aria-checked={i === on}
                 tabIndex={(on ?? 0) === i ? 0 : -1}
@@ -296,15 +295,15 @@ export function Versions({
                 {content}
               </button>
             ) : (
-              <div>{content}</div>
+              <div className="score-choice">{content}</div>
             )}
-            {yes.length > 0 && (
-              <div className="vote-names">
-                {yes.map((id) => (
-                  <PlayerLink key={id} id={id} />
-                ))}
-              </div>
-            )}
+            <div className="score-votes">
+              {yes.length > 0 && <Stack g={g} list={yes} size={26} profiles />}
+              <span className="score-tally" aria-hidden={select ? true : undefined}>
+                {total}
+                {on === i && <Check size={18} />}
+              </span>
+            </div>
           </div>
         )
       })}
