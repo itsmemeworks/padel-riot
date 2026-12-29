@@ -243,6 +243,56 @@ test('The calendar, whole days and time slots each have room for a press', async
   }
 })
 
+test('The whole week stays reachable beside the player names', async ({ page, browser }) => {
+  const s = await players(browser, page, 5)
+  try {
+    const from = s.booking.day
+    const { windowId } = await s.act(0, { type: 'findGame', from, to: shift(from, 6) })
+    await s.via(0, 'find/' + windowId)
+    const choices = page.locator('.sweep-grid .find-cell')
+    for (const width of [1100, 1340]) {
+      await page.setViewportSize({ width, height: 900 })
+      await expect(choices).toHaveCount(21)
+      await choices.first().press('End')
+      await expect(choices.last()).toBeFocused()
+      const corners = await page.locator('.paint-squad').evaluate((panel) => {
+        const edge = panel.getBoundingClientRect().left
+        const until = panel.querySelector('[role=rowheader]')!.getBoundingClientRect().right
+        return ['.paint-stamps', '.paint-hours', '.find-cell'].filter((selector) => {
+          const rect = panel.querySelector(selector)!.getBoundingClientRect()
+          for (let x = edge + 6; x < until; x += 8) {
+            if (document.elementFromPoint(x, rect.top + rect.height / 2)?.closest('button')) return true
+          }
+          return false
+        })
+      })
+      expect.soft(corners, 'The pinned column must not toggle a time').toEqual([])
+      for (const key of ['ArrowLeft', 'ArrowRight']) {
+        const missed: number[] = []
+        for (let step = 0; step <= 20; step++) {
+          if (step) await page.keyboard.press(key)
+          const index = key === 'ArrowLeft' ? 20 - step : step
+          const cell = choices.nth(index)
+          await expect(cell).toBeFocused()
+          const inView = await cell.evaluate(async (el) => {
+            await new Promise(requestAnimationFrame)
+            const box = el.getBoundingClientRect()
+            const y = box.top + box.height / 2
+            return [box.left + 1, box.right - 1].every((x) =>
+              el.contains(document.elementFromPoint(x, y)),
+            )
+          })
+          if (!inView) missed.push(index)
+        }
+        expect.soft(missed, width + ' ' + key).toEqual([])
+      }
+      await fits(page)
+    }
+  } finally {
+    await s.cleanup()
+  }
+})
+
 test('paint and erase with one gesture, keep it local and send only the chosen times', async ({
   browser,
   page,
