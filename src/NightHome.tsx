@@ -189,12 +189,12 @@ function HomeLeague({ rows, places }: League) {
 }
 
 function HomeForm({ rows, places, mine, game }: League & { mine: Stats; game?: Game }) {
-  const { me, g, go, games, now } = useClub()
+  const { me, g, go, now } = useClub()
   const place = places.get(me)
   const opponents = game && homeOpponents(game, me, now)
   const rivals = active(g)
     .filter((p) => p.id !== me && (!opponents || opponents.has(p.id)))
-    .map((p) => ({ p, vs: record(games, me, p.id, 'against') }))
+    .map((p) => ({ p, vs: record(mine.played, me, p.id, 'against') }))
     .filter((a) => a.vs.total)
     .sort((a, b) => b.vs.total - a.vs.total)
   const start = rivals.length > 3 ? Math.floor(now / 86400000) % rivals.length : 0
