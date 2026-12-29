@@ -183,6 +183,26 @@ test('a full poll list gives the next step before a player fills out either form
   }
 })
 
+async function expectReplies(page: Page) {
+  const replies = page.locator('.paint-squad .no-time')
+  await expect(replies.filter({ hasText: 'Hasn’t said' })).toHaveCount(3)
+  await expect(replies.filter({ hasText: 'None of these work' })).toHaveCount(1)
+  const clipped = await replies.evaluateAll(async (labels) => {
+    await document.fonts.ready
+    return labels.flatMap((label) => {
+      const panel = label.closest('.paint-squad')!.getBoundingClientRect()
+      const name = label.parentElement!.querySelector('[role=rowheader]')!.getBoundingClientRect()
+      const text = document.createRange()
+      text.selectNodeContents(label)
+      const box = text.getBoundingClientRect()
+      return box.width > 0 && box.left >= name.right && box.right <= panel.right
+        ? []
+        : [label.textContent]
+    })
+  })
+  expect.soft(clipped, 'Every reply should be readable beside the player name').toEqual([])
+}
+
 test('The calendar, whole days and time slots each have room for a press', async ({ page, browser }) => {
   const s = await players(browser, page, 5)
   try {
@@ -212,6 +232,7 @@ test('The calendar, whole days and time slots each have room for a press', async
     }
     const from = s.booking.day
     const { windowId } = await s.act(0, { type: 'findGame', from, to: shift(from, 6) })
+    await s.act(1, { type: 'windowVote', poll: windowId!, choices: [], previous: null })
     await s.via(0, 'find/' + windowId)
     for (const width of [1100, 1180, 1440]) {
       await page.setViewportSize({ width, height: 900 })
@@ -235,6 +256,7 @@ test('The calendar, whole days and time slots each have room for a press', async
       await expect(first).toBeInViewport({ ratio: 0.99 })
       await first.click()
       await expect(first).toHaveAttribute('aria-pressed', 'true')
+      await expectReplies(page)
       await picture(page, 'poll-grid-' + width)
       await button(page, 'Clear').click()
     }
@@ -248,6 +270,7 @@ test('The whole week stays reachable beside the player names', async ({ page, br
   try {
     const from = s.booking.day
     const { windowId } = await s.act(0, { type: 'findGame', from, to: shift(from, 6) })
+    await s.act(1, { type: 'windowVote', poll: windowId!, choices: [], previous: null })
     await s.via(0, 'find/' + windowId)
     const choices = page.locator('.sweep-grid .find-cell')
     for (const width of [1100, 1180, 1280, 1340, 1440]) {
@@ -267,6 +290,7 @@ test('The whole week stays reachable beside the player names', async ({ page, br
         })
       })
       expect.soft(corners, 'The pinned column must not toggle a time').toEqual([])
+      await expectReplies(page)
       for (const key of ['ArrowLeft', 'ArrowRight']) {
         const missed: number[] = []
         for (let step = 0; step <= 20; step++) {
