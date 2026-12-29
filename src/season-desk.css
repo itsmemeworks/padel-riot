@@ -427,7 +427,8 @@
 .app .season-ticket .btn.soft {
   color: var(--pr-c-night);
   background: color-mix(in srgb, var(--pr-c-night) 10%, transparent);
-  flex: 1 1 100px;
+  flex: 1 1 max-content;
+  max-inline-size: 100%;
 }
 .app .season-ticket .person-link,
 .app .season-ticket .admin-mark {

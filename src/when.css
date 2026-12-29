@@ -366,7 +366,7 @@
     .when-picks button,
     .big-clock button
   ):focus-visible {
-  outline: 2px solid var(--pr-c-pink);
+  outline: 2px solid currentColor;
   outline-offset: -2px;
 }
 @media (hover: hover) {
@@ -459,8 +459,8 @@
   padding: var(--pr-space-1);
   min-height: 44px;
 }
-.app .ask-screen .big-clock input:focus-visible {
-  outline: 3px solid var(--pr-c-pink);
+.app .ask-screen .big-clock input:focus {
+  outline: 3px solid var(--book-fg);
   outline-offset: 1px;
 }
 @container (max-width:16rem) {

@@ -678,8 +678,8 @@
   background: var(--pr-c-raised);
   color: var(--pr-c-quiet);
 }
-.app .ask-calendar .ask-dates button[aria-pressed='true']:focus-visible {
-  outline-color: var(--pr-c-night);
+.app .ask-calendar .ask-dates button:focus-visible {
+  outline-color: currentColor;
 }
 .app .paint-squad .sweep-grid [role='rowheader'] button:focus-visible {
   outline-offset: 0;
