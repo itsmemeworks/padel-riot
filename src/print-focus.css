@@ -9,8 +9,9 @@ dialog.night-sheet.q-picture .sheet-scroll {
   overflow: auto;
   overflow-anchor: none;
   overscroll-behavior: contain;
-  padding-inline: 4px;
-  margin-inline: -4px;
+  /* Leave room for the 3px keyboard outline and its 4px offset. */
+  padding-inline: 8px;
+  margin-inline: -8px;
 }
 dialog.night-sheet.q-picture .q-col {
   gap: 10px;
