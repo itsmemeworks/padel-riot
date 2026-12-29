@@ -183,10 +183,7 @@ test('a full poll list gives the next step before a player fills out either form
   }
 })
 
-test('The calendar, whole days and time slots each have room for a press', async ({
-  page,
-  browser,
-}) => {
+test('The calendar, whole days and time slots each have room for a press', async ({ page, browser }) => {
   const s = await players(browser, page, 5)
   try {
     const check = async (selector: string) => {
@@ -205,7 +202,7 @@ test('The calendar, whole days and time slots each have room for a press', async
       expect.soft(Math.min(sizes.width, sizes.height), selector).toBeGreaterThanOrEqual(44)
     }
     await s.via(0, 'find')
-    for (const width of [320, 390, 760, 820, 1280]) {
+    for (const width of [320, 363, 364, 390, 760, 820, 1100, 1280]) {
       await page.setViewportSize({ width, height: 844 })
       await check('.ask-dates button:enabled')
       await check('.paint-day > button:first-child')
@@ -222,8 +219,24 @@ test('The calendar, whole days and time slots each have room for a press', async
       await check('.paint-hours button')
       await check('.sweep-grid .find-cell')
       await check('.sweep-grid [role=rowheader] button')
+      await check('.paint-shortcuts button')
       await fits(page)
+      const choices = page.locator('.sweep-grid .find-cell')
+      const first = choices.first()
+      const last = choices.last()
+      await first.press('End')
+      await expect(last).toBeFocused()
+      await expect(last).toBeInViewport({ ratio: 0.99 })
+      await last.click()
+      await expect(last).toHaveAttribute('aria-pressed', 'true')
+      await picture(page, 'poll-end-' + width)
+      await last.press('Home')
+      await expect(first).toBeFocused()
+      await expect(first).toBeInViewport({ ratio: 0.99 })
+      await first.click()
+      await expect(first).toHaveAttribute('aria-pressed', 'true')
       await picture(page, 'poll-grid-' + width)
+      await button(page, 'Clear').click()
     }
   } finally {
     await s.cleanup()
