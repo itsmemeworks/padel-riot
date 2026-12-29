@@ -250,7 +250,7 @@ test('The whole week stays reachable beside the player names', async ({ page, br
     const { windowId } = await s.act(0, { type: 'findGame', from, to: shift(from, 6) })
     await s.via(0, 'find/' + windowId)
     const choices = page.locator('.sweep-grid .find-cell')
-    for (const width of [1100, 1340]) {
+    for (const width of [1100, 1180, 1280, 1340, 1440]) {
       await page.setViewportSize({ width, height: 900 })
       await expect(choices).toHaveCount(21)
       await choices.first().press('End')
