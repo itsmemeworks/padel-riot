@@ -468,7 +468,20 @@ export function TimePaint({ slots, selected, set, disabled, large = false, votes
         </div>
       )}
       {large ? (
-        <div className="paint-squad" style={{ '--columns': cells.length } as CSSProperties}>
+        <div
+          className="paint-squad"
+          style={{ '--columns': cells.length } as CSSProperties}
+          onFocus={({ target, currentTarget }) => {
+            // Native focus can stop as soon as a sliver of the next time is visible.
+            if (
+              currentTarget.scrollWidth > currentTarget.clientWidth &&
+              target.matches(':focus-visible') &&
+              !target.closest('[role=rowheader]')
+            ) {
+              target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+            }
+          }}
+        >
           <div className="court-stacks">
             <small>
               {tr('Over the net,')}

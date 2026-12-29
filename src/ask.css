@@ -357,7 +357,7 @@
   pointer-events: none;
 }
 .app .paint-squad {
-  --names: 6rem;
+  --names: calc(6rem + var(--pr-space-4));
   --space: 3px;
   --first: minmax(var(--names), 0.8fr);
   --stacks: var(--first) repeat(var(--columns), minmax(44px, 1fr));
@@ -365,6 +365,7 @@
   min-width: 0;
   overflow-x: auto;
   scroll-padding-inline-start: calc(var(--names) + var(--space));
+  scroll-padding-inline-end: var(--pr-space-4);
 }
 .app .paint-squad :is(.court-stacks, .paint-stamps, .paint-hours, .sweep-grid [role='row']) {
   display: grid;
@@ -431,10 +432,17 @@
   justify-content: start;
   text-align: left;
 }
+.app .date-ask .paint-squad {
+  /* Start the pinned names at the edge so a moving slot cannot peek through the gutter. */
+  padding-inline-start: 0;
+}
+.app .paint-squad .court-stacks > small,
+.app .paint-squad :is(.paint-stamps, .paint-hours) > span:first-child,
 .app .paint-squad .sweep-grid [role='rowheader'] {
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
+  padding-inline-start: var(--pr-space-4);
   background: var(--dark);
   align-self: stretch;
 }
