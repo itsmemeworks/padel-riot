@@ -312,9 +312,61 @@
 .app .season-fixture small .person-link {
   font: inherit;
 }
-.app .season-fixture .season-line {
-  position: relative;
-  z-index: 1;
+.app .season-fixtures {
+  gap: var(--pr-space-2);
+  container: cup-diary / inline-size;
+}
+.app .season-fixture .fixture-pair {
+  display: flex;
+  align-items: center;
+  line-height: 1.25;
+  margin-bottom: 2px;
+}
+.app .season-fixture .fixture-pair > b {
+  flex: none;
+  max-width: 100%;
+}
+/* Two decorative coins and a gap. Let long names take that space first. */
+.app .season-fixture .fixture-pair > span {
+  display: flex;
+  flex: 0 1 54px;
+  min-width: 0;
+  container: fixture-faces / inline-size;
+}
+@container fixture-faces (max-width: 49px) {
+  .app .season-fixture .avatar-stack {
+    display: none;
+  }
+}
+/* Short labels still need distinct areas on either side of the ampersand. */
+.app .season-fixture .person-link.person-word {
+  min-width: var(--target);
+  justify-content: center;
+  vertical-align: baseline;
+  font: inherit;
+}
+.app .season-fixture small {
+  line-height: 1.35;
+}
+/* Leave the entire second line to the date and other pair. At larger text
+   sizes the ordinary single-column layout puts the full score underneath. */
+@container cup-diary (min-width: 15rem) and (max-width: 24rem) {
+  .app .season-fixture:has(.fixture-pair) {
+    column-gap: var(--pr-space-1);
+  }
+  .app .season-fixture > div:has(.fixture-pair) {
+    display: contents;
+  }
+  .app .season-fixture .fixture-pair {
+    grid-area: 1 / 1;
+    font-size: var(--type-detail);
+  }
+  .app .season-fixture .fixture-pair + small {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+  .app .season-fixture:has(.fixture-pair) .season-result .night-number {
+    font-size: 1.125rem;
+  }
 }
 .app .season-result {
   display: grid;
@@ -350,6 +402,16 @@
   color: var(--pr-c-night);
   padding: var(--pr-space-4);
 }
+.app .season-ticket button.night-number {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pr-space-1);
+  min-height: var(--target);
+  text-align: start;
+}
+.app .season-ticket .night-number svg {
+  flex: none;
+}
 .app .season-ticket[data-stage='teams'] {
   background: var(--pr-c-mint);
 }
@@ -365,9 +427,12 @@
 .app .season-ticket .btn.soft {
   color: var(--pr-c-night);
   background: color-mix(in srgb, var(--pr-c-night) 10%, transparent);
-  flex: 1 1 100px;
+  flex: 1 1 max-content;
+  max-inline-size: 100%;
+  padding-inline: var(--pr-space-3);
 }
-.app .season-ticket .person-link {
+.app .season-ticket .person-link,
+.app .season-ticket .admin-mark {
   color: inherit;
 }
 .app .season-sure .season-end {
@@ -468,6 +533,9 @@
   }
 }
 @container riot (max-width:24rem) {
+  .app .season-fixtures:has(.fixture-pair) {
+    padding-inline: var(--pr-space-2);
+  }
   .app .season-tracks {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
     column-gap: var(--pr-space-4);
@@ -493,6 +561,8 @@
   .app .season-tips .avatar {
     display: none;
   }
+}
+@container riot (max-width:19rem) {
   .app .season-fixture {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -589,9 +659,6 @@
 .app .season-fixture .season-status {
   display: block;
 }
-.app .season-fixture .season-line {
-  display: block;
-}
 .app .season-single .season-tips tr > :not(.season-identity) {
   width: auto;
 }
@@ -636,4 +703,23 @@
 }
 .app .season-single .night-title button.person-link .admin-mark {
   display: none;
+}
+
+.app .season-linked.with-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  align-items: start;
+  gap: var(--pr-space-5);
+}
+.app .season-linked.with-panel .season-single {
+  width: 100%;
+}
+.app .season-linked .season-side {
+  min-width: 0;
+  position: sticky;
+  top: calc(var(--top, 0px) + var(--pr-space-4));
+  align-self: start;
+}
+.app .season-linked .season-side .season-race {
+  display: grid;
 }

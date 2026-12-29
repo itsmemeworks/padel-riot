@@ -94,10 +94,10 @@ test('picks stay sealed, ties share a place and a corrected result recomputes on
   assert.deepEqual(
     picks.map((p) => [p.id, p.best, p.before, p.after]),
     [
+      ['aa', true, 2, 1],
       ['bb', true, undefined, 1],
-      ['aa', true, 2, 2],
       ['ff', false, undefined, 3],
-      ['dd', false, 1, 4],
+      ['dd', false, 1, 3],
     ],
   )
   assert.equal(place(tips(people, [m]), 'aa'), 1)
@@ -125,4 +125,23 @@ test('a provisional leader keeps the raw rate, points and a separate recent samp
   assert.deepEqual(comparison(regular), { size: 10, recent: 90, provisional: false })
   games.push(fixture(11, undefined, straight))
   assert.equal(comparison(record(games, 'aa')).recent, 100)
+})
+
+test('points are shared in the league while Cup picks retain their extra tie-breaks', () => {
+  const rows = [
+    { id: 'a', total: 3, points: 15, exact: 3, correct: 3 },
+    { id: 'b', total: 5, points: 15, exact: 0, correct: 5 },
+    { id: 'c', total: 6, points: 15, exact: 0, correct: 5 },
+    { id: 'd', total: 0, points: 0, exact: 0, correct: 0 },
+    { id: 'e', total: 1, points: 0, exact: 0, correct: 0 },
+    { id: 'f', total: 2, points: 0, exact: 0, correct: 0 },
+  ]
+  assert.deepEqual(
+    rows.map((x) => place(rows, x.id)),
+    [1, 1, 1, undefined, 4, 4],
+  )
+  assert.deepEqual(
+    rows.map((x) => place(rows, x.id, true)),
+    [1, 2, 3, undefined, 4, 5],
+  )
 })

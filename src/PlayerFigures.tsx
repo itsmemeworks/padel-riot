@@ -1,11 +1,13 @@
+import { unopened } from './matchReveal'
+import { quantity } from './quantities'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useClub } from './context'
 import { tr, locale } from './language'
 import { Avatar, Tabs } from './ui'
-import { player, name, pretty, upcoming, type Game, type Player } from './display'
+import { courtName, player, name, pretty, upcoming, type Game, type Player } from './display'
 import { side } from '../shared/rotation'
-import { type Stats, record, rankFrames, outcome } from '../shared/stats'
+import { type Stats, record, currentRanks, outcome } from '../shared/stats'
 import { connections, scoreSplits } from '../shared/season'
 import { useBook, GameRows, PeriodPick } from './StatsDesk'
 import { Form, Rolling, dec, rate } from './RaceTrack'
@@ -21,7 +23,12 @@ export function place(index: number) {
   )
 }
 
-export function SeasonCard({ p, r, rank }: { p: Player; r: Stats; rank: number }) {
+export function leagueFigure(p: Player, rank?: number): [string, string] {
+  if (rank) return [place(rank), tr('in the league')]
+  return ['–', p.retired ? tr('Former player') : tr('needs five')]
+}
+export function SeasonCard({ p, r, rank }: { p: Player; r: Stats; rank?: number }) {
+  const [position, explanation] = leagueFigure(p, rank)
   const code = p.courtName || p.name
   const phrase = p.alias || p.phrases?.[0]
   const { g } = useClub()
@@ -61,8 +68,8 @@ export function SeasonCard({ p, r, rank }: { p: Player; r: Stats; rank: number }
         <>
           <div className="pass-figures">
             <div>
-              <b>{r.total < 5 ? '–' : place(rank)}</b>
-              <small>{r.total < 5 ? tr('needs five') : tr('in the league')}</small>
+              <b>{position}</b>
+              <small>{explanation}</small>
             </div>
             <div>
               <b>{dec(rate(r.wins, r.total))}%</b>
@@ -76,8 +83,9 @@ export function SeasonCard({ p, r, rank }: { p: Player; r: Stats; rank: number }
             </div>
           </div>
           <div className="q-line spread">
-            <div className="pass-form">
+            <div className="q-line pass-form">
               <Form row={r} />
+              <small>{quantity('{0} matches', r.total)}</small>
             </div>
             <PeriodPick />
           </div>
@@ -129,30 +137,34 @@ export function Turnout({ r }: { r: Stats }) {
       <div className="turn-key">
         <small>
           <i data-played="W" />
-          {tr('{0} won', r.wins)}
+          {quantity('{0} victories', r.wins)}
         </small>
         <small>
           <i data-played="L" />
-          {tr('{0} lost', r.losses)}
+          {quantity('{0} losses', r.losses)}
         </small>
         {!!r.draws && (
           <small>
             <i data-played="D" />
-            {tr('{0} drawn', r.draws)}
+            {quantity('{0} draws', r.draws)}
           </small>
         )}
         <small>
           <i data-played="rest" />
-          {tr('{0} sat out, by the rota', rest.length)}
+          {quantity('{0} sat out, by the rota', rest.length)}
         </small>
         <small>
           <i data-played="away" />
-          {tr('{0} couldn’t make it', away.length)}
+          {quantity('{0} couldn’t make it', away.length)}
         </small>
       </div>
       {last && (
         <small className="q-note">
-          {tr('Last sat out on {0}. {1} hours booked on court.', pretty(last.day), dec(r.minutes / 60))}
+          {quantity(
+            'Last sat out on {0}. {1} hours booked on court.',
+            pretty(last.day),
+            dec(r.minutes / 60),
+          )}
         </small>
       )}
     </section>
@@ -235,7 +247,7 @@ export function Finishes({ r }: { r: Stats }) {
             <b>{number}</b>
             <ChevronDown size={16} aria-hidden />
           </button>
-          {revealed === label && <GameRows who={r.id} games={matches} first={3} />}
+          {revealed === label && <GameRows markViewer games={matches} first={3} />}
         </section>
       ))}
     </div>
@@ -288,7 +300,7 @@ export function Duel({ id }: { id: string }) {
         </div>
       )}
       <small>
-        {!!a.total && tr('{0} meetings, oldest first.', a.total)} {recap}{' '}
+        {!!a.total && quantity('{0} meetings, oldest first.', a.total)} {recap}{' '}
         {!!b.total && tr('Together you’ve won {0} of {1}.', b.wins, b.total)}
       </small>
       <div className="duel-actions">
@@ -306,7 +318,7 @@ export function People({ id }: { id: string }) {
   const { g, me, go } = useClub()
   const { games, members } = useBook()
   const [withMe, select] = useState(true)
-  const { rows, highlight: top } = connections(games, members, id, withMe)
+  const { rows, highlight: top, minimum } = connections(games, members, id, withMe)
   function visit(other: string) {
     go((withMe ? 'stats/pair/' : 'stats/rivals/') + id + '/' + other)
   }
@@ -330,9 +342,17 @@ export function People({ id }: { id: string }) {
         >
           <Avatar p={player(g, top.other)} size={74} decorative />
           <span>
-            <small>{withMe ? tr('Best with') : tr('Hates seeing')}</small>
+            <small>
+              {top.total < minimum
+                ? tr('Early days')
+                : withMe
+                  ? tr('Best with')
+                  : top.wins < top.losses
+                    ? tr('Hates seeing')
+                    : tr('Other side')}
+            </small>
             <b className="night-number">{name(g, top.other)}</b>
-            <small>{tr('{0} wins from {1}', top.wins, top.total)}</small>
+            <small>{quantity('{0} wins from {1}', top.wins, top.total)}</small>
           </span>
           <b className="night-number">{top.rate}%</b>
         </button>
@@ -347,9 +367,9 @@ export function People({ id }: { id: string }) {
                 <span>
                   <b>{me === q.other ? tr('You') : name(g, q.other)}</b>
                   <small>
-                    {q.total < 3
-                      ? tr('Only {0} matches', q.total)
-                      : tr('{0} wins from {1}', q.wins, q.total)}
+                    {q.total < minimum
+                      ? quantity('Only {0} matches', q.total)
+                      : quantity('{0} wins from {1}', q.wins, q.total)}
                   </small>
                 </span>
                 <b className="night-number">{q.rate}%</b>
@@ -363,13 +383,9 @@ export function People({ id }: { id: string }) {
 }
 export function Recent({ r }: { r: Stats }) {
   const { members, games } = useBook()
-  const first = useMemo(
-    () =>
-      rankFrames(members, games)
-        .at(-1)
-        ?.find((v) => v.id === r.id)?.leads,
-    [r.id, members, games],
-  )
+  const eligible = r.total >= 5
+  const table = useMemo(() => (eligible ? currentRanks(members, games) : []), [eligible, members, games])
+  const first = table.find((v) => v.id === r.id)?.leads
   return (
     <section className="night-panel q-col player-form">
       <div className="q-trio">
@@ -381,7 +397,7 @@ export function Recent({ r }: { r: Stats }) {
         </div>
         <div>
           <small>{tr('Matches top')}</small>
-          <b className="night-number player-leads">{r.total < 5 ? '–' : (first ?? 0)}</b>
+          <b className="night-number player-leads">{eligible ? (first ?? 0) : '–'}</b>
         </div>
         <div>
           <small>{tr('Hours booked')}</small>
@@ -393,8 +409,7 @@ export function Recent({ r }: { r: Stats }) {
   )
 }
 export function NextMatch({ r }: { r: Stats }) {
-  const { g, go, now } = useClub()
-  const { period, label } = useBook()
+  const { g, go, now, me } = useClub()
   const [more, set] = useState(false)
   const next = upcoming(g).filter(
     (m) =>
@@ -404,6 +419,7 @@ export function NextMatch({ r }: { r: Stats }) {
         m.waiting.includes(r.id) ||
         m.answers[r.id] === true),
   )
+  if (!next.length) return null
   return (
     <div className="player-plans">
       {next.slice(0, more ? next.length : 1).map((m) => {
@@ -416,26 +432,22 @@ export function NextMatch({ r }: { r: Stats }) {
               {pretty(m.day)} · {m.time}
             </b>
             <b className="night-number">
-              {mate
-                ? tr('With {0}', name(g, mate))
-                : inGame
-                  ? tr('Playing')
-                  : m.rested.includes(r.id)
-                    ? tr('Sitting out')
-                    : m.waiting.includes(r.id)
-                      ? tr('Reserve {0}', m.waiting.indexOf(r.id) + 1)
-                      : tr('Available')}
+              {unopened(m, me, now)
+                ? tr('Watch the draw')
+                : mate
+                  ? tr('With {0}', name(g, mate))
+                  : inGame
+                    ? tr('Playing')
+                    : m.rested.includes(r.id)
+                      ? tr('Sitting out')
+                      : m.waiting.includes(r.id)
+                        ? tr('Reserve {0}', m.waiting.indexOf(r.id) + 1)
+                        : tr('Available')}
             </b>
-            <small>{[m.venue, m.court].filter(Boolean).join(' · ')}</small>
+            <small>{[m.venue, courtName(m.court)].filter(Boolean).join(' · ')}</small>
           </button>
         )
       })}
-      <div className="night-panel player-range">
-        <small>{tr('Counting')}</small>
-        <b className="night-number">{label}</b>
-        <small>{tr('{0} matches', r.total)}</small>
-        <PeriodPick key={period} />
-      </div>
       {next.length > 1 && (
         <button type="button" className="q-text" onClick={() => set(!more)}>
           {more ? tr('Show less') : tr('Show {0} more', next.length - 1)}

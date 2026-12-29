@@ -8,6 +8,7 @@ import {
   type AvailabilityPoll,
   type RequestInfo,
 } from '../shared/model'
+import { homeAvailability } from './first-night'
 import { guidesFirstMatch } from './calendar-list'
 import { openWindows } from '../shared/windows'
 import { openPolls } from '../shared/schedule'
@@ -15,31 +16,9 @@ import { currentCup, lineup, needsLineup } from '../shared/rotation'
 import { benchWatch, reserveTurn, pendingSwap } from '../shared/standby'
 import type { Moment } from './court-layout'
 
-export const needsAgreement = (m: Game, me: ID, now: number) =>
-  !!(
-    m.score &&
-    !m.cancelled &&
-    m.review &&
-    !confirmed(m, now) &&
-    m.slots.includes(me) &&
-    !m.review.approved.includes(me) &&
-    !m.review.change?.approved.includes(me)
-  )
+import { homeGame, needsAgreement, needsScore } from './home-game'
+export { homeGame, needsAgreement, needsScore } from './home-game'
 
-export const needsScore = (g: Group, m: Game, me: ID, now: number) =>
-  !m.cancelled &&
-  !m.score &&
-  m.starts <= now &&
-  ((m.paired && hasFour(m) && m.slots.includes(me)) || (me === g.owner && needsLineup(g, m, now)))
-export function homeGame(g: Group, me: ID, now: number) {
-  const agree = g.games.filter((m) => needsAgreement(m, me, now)).sort((a, b) => due(a) - due(b))[0]
-  if (agree) return agree
-  const nights = upcoming(g)
-  return (
-    nights.findLast((m) => needsScore(g, m, me, now)) ??
-    nights.find((m) => m.starts + m.minutes * 60000 > now)
-  )
-}
 export function nextGame(g: Group, now: number) {
   return upcoming(g).find((m) => m.starts + m.minutes * 60000 > now)
 }
@@ -114,6 +93,10 @@ export function stageFor(g: Group, path: string, me: ID, now: number): Moment {
     case '': {
       const next = homeGame(g, me, now)
       if (next && needsLineup(g, next, now)) return 'find'
+      if (!next && !section) {
+        const question = homeAvailability(g, me, now)
+        if (question) return question.yes.length >= 4 ? 'agree' : 'replies'
+      }
       return next ? gameStage(g, next, me, now) : g.games.some((m) => !m.cancelled) ? 'find' : 'replies'
     }
     case 'match':

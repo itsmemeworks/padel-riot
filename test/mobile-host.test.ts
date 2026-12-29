@@ -1,8 +1,11 @@
+import { invitationProof } from '../shared/protocol.js'
+import { playerRGB } from '../shared/avatars.js'
 import { parseScore } from '../shared/csv.js'
 import { version } from '../shared/release.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { make, data } from './host.js'
+import { oldClub } from './season.js'
 import { digest, type Runtime } from '../server/api.js'
 import { localAPI } from '../server/mobile.js'
 
@@ -33,6 +36,45 @@ async function call(rt: Runtime, path: string, key = '', value?: object, platfor
   assert.match(res.headers.get('cache-control') || '', /no-store/)
   return { status: res.status, value: (await res.json()) as any }
 }
+for (const platform of ['iOS', 'Android']) {
+  test(platform + ' can show one initial colour from the invite through approval', async (t) => {
+    const { rt, db, client, squad } = make(':memory:', 16)
+    t.after(() => db.close())
+    const { admin, members, group, token } = await squad(6)
+    await admin.act({ type: 'retire', player: (await members[2].get()).board!.me })
+    const owner = admin.mobileHeader(group)
+    const read = async (key: string) =>
+      (await call(rt, 'mobile?group=' + group + '&lens=1', key, undefined, platform)).value
+    const preview = { op: 'previewInvite', group, proof: await invitationProof(token) }
+    const invite = (await call(rt, 'mobile', '', preview, platform)).value.invitation
+    const join = await call(rt, 'mobile', '', { op: 'join', group, name: 'Luz', token }, platform)
+    assert.equal(join.status, 200)
+    const { device } = join.value
+    assert.ok(device)
+    // As on the phone, the first screen comes from a fresh, scoped GET.
+    const { waiting } = await read(device)
+    const other = client()
+    await other.post({ op: 'join', group, name: 'Kim', token })
+    const [first, later] = (await read(owner)).club.pending
+    assert.equal(first.code, waiting.code)
+    for (const face of [invite, waiting, (await read(device)).waiting, first]) {
+      assert.equal(face.colour, 2)
+      assert.equal(face.avatarRGB, playerRGB(2))
+    }
+    assert.equal(later.avatarRGB, undefined)
+    assert.equal((await client().post(preview)).invitation?.avatarRGB, undefined)
+    assert.equal((await admin.get()).board!.pending[0].avatarRGB, undefined)
+    assert.equal(
+      (await call(rt, 'mobile', owner, { op: 'decide', group, id: first.id, accept: true }, platform))
+        .status,
+      200,
+    )
+    const club = (await read(device)).club
+    assert.equal(club.standings.find((p: { name: string }) => p.name === 'Luz').avatarRGB, playerRGB(2))
+    assert.equal((await read(owner)).club.pending[0].avatarRGB, playerRGB(6))
+  })
+}
+
 test('Private multi-squad hosts still accept older raw setup keys at the create step', async () => {
   const { rt, db } = make()
   try {
@@ -301,4 +343,41 @@ test('mobile Cup controls follow the organiser and the fixture, decisions remain
   } finally {
     h.db.close()
   }
+})
+
+test('mobile reads filter a fresh archive once and keep subsequent viewers independent', async (t) => {
+  const { rt, db, group, members, admin, g } = await oldClub(32, 7)
+  t.after(() => db.close())
+  const fixture = g.games.at(-1)!
+  const id = (await members[2].get()).board!.me
+  const viewer = members[1]
+  await viewer.act({ type: 'block', player: id, blocked: true })
+  const before = await rt.store.read(group)
+  const clone = t.mock.method(globalThis, 'structuredClone')
+  const read = async (by: typeof viewer, stats: boolean) => {
+    const path = 'mobile?group=' + group + '&focus=' + fixture.id + '&lens=1' + (stats ? '&stats=1' : '')
+    const r = await call(rt, path, by.mobileHeader(group), undefined, stats ? 'Android' : 'iOS')
+    assert.equal(r.status, 200)
+    const club = r.value.club
+    assert.equal(club.historyCount, 31)
+    assert.equal(!!club.season, stats)
+    const messages = club.matches.find((m: Game) => m.id === fixture.id).messages
+    return messages.map((m: { by: string }) => m.by)
+  }
+  const all = fixture.messages!.map((p) => p.by)
+  assert.ok(all.includes(id))
+  for (const stats of [false, true]) {
+    assert.deepEqual(
+      await read(viewer, stats),
+      all.filter((p) => p !== id),
+    )
+    assert.deepEqual(await read(admin, stats), all)
+  }
+  assert.deepEqual(await rt.store.read(group), before)
+  // Avoid a second deep copy of every score, prediction and reply on each fresh read.
+  const copies = clone.mock.calls.filter(({ arguments: [item] }) => {
+    if (!item || typeof item !== 'object' || !('games' in item)) return false
+    return Array.isArray(item.games) && item.games.length >= g.games.length
+  })
+  assert.equal(copies.length, 0)
 })

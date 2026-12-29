@@ -53,6 +53,21 @@
 .door-back {
   flex: 1 1 7rem;
 }
+button.door-back {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+.door-return span {
+  flex: 1;
+  display: grid;
+  text-align: start;
+  gap: var(--pr-space-1);
+}
+.door-return small {
+  font-weight: 500;
+}
 .door-tools {
   margin-left: auto;
   flex: none;
@@ -399,25 +414,25 @@
   }
 }
 
-/* Give the first court the whole portrait tablet. The three labels share
+/* Give every entry court the whole portrait tablet. The three labels share
    one line at standard text size and become separate rows as type grows. */
 @media (min-width: 700px) and (max-width: 1079px) and (orientation: portrait) {
-  .app.paint-club .door-page {
+  .app.door .door-page {
     --scene-size: min(5.6rem, 12.6vw, 117px);
   }
-  .paint-club .door-page .night-title {
+  .app.door .door-page .door-story :is(.night-title, .night-shout) {
     max-width: none;
   }
-  .paint-club .night-lead {
+  .app.door .door-flow .night-lead {
     font-size: 1.3125rem;
     max-width: 36.25rem;
   }
-  .paint-club .door-flow {
+  .app.door .door-page > .door-flow {
     display: flex;
     align-items: stretch;
     padding-bottom: var(--pr-space-3);
   }
-  .paint-club .door-court {
+  .app.door .door-flow > .door-court {
     align-self: stretch;
     flex: 1 0 auto;
     display: grid;
@@ -433,15 +448,44 @@
   .paint-club .door-form > :not(.door-field, .names-block) {
     grid-column: 1 / -1;
   }
-  .paint-club .door-dock {
+  .app.door .door-flow > :is(.door-story, .setup-column) {
+    align-self: stretch;
+    position: static;
+  }
+  .app.door .door-flow > .door-dock {
+    align-self: stretch;
+    top: auto;
     margin-top: auto;
     position: sticky;
     bottom: 0;
     background: var(--pr-sky);
   }
-  .paint-club .door-form :is(input, textarea, select, button, a) {
+  .app.door.gate-arrival .door-flow > .door-dock {
+    background: transparent;
+  }
+  .app.door .door-form :is(input, textarea, select, button, a) {
     scroll-margin-block-end: calc(
       var(--control-height) + 2 * var(--pr-space-3) + max(env(safe-area-inset-bottom), var(--pr-space-4))
     );
   }
+}
+
+/* A fixed bright reveal can still have a night-themed ancestor. Set its inks
+   on the same element as its sky so a device theme cannot override either. */
+.app.door[data-section='confirm-name'],
+.app.door:is(.gate-arrival, .gate-coin)[data-moment='agree'] {
+  --pr-headline: var(--pr-c-night);
+  --pr-ink: var(--pr-c-night);
+  --pr-ink-quiet: var(--pr-c-night);
+  --pr-go: var(--pr-c-night);
+  --pr-on-go: var(--pr-c-lime);
+}
+
+/* Both pages use the player's colour. A solid panel keeps the grain off the actions. */
+.app.door:is(.gate-arrival, .gate-coin)[data-moment='agree'] {
+  --pr-sky: var(--landing);
+  --panel: color-mix(in srgb, var(--pr-c-night) 10%, var(--landing));
+}
+.app.door:is(.gate-arrival, .gate-coin)[data-moment='agree']::before {
+  opacity: 0.25;
 }

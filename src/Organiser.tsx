@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { CheckCircle, Circle, Crown, FlaskConical, Flag, Palette, UserPlus, Trophy } from 'lucide-react'
 import { tr } from './language'
 import { useClub } from './context'
@@ -147,14 +148,15 @@ function Run({ compact = false }: { compact?: boolean }) {
 
 export function Organiser() {
   const { path, board, admin, g, demo, go } = useClub()
-  const [, requested, id] = path.split('/')
+  const [, requested, id, item] = path.split('/')
   const wide = useTwinSettings()
   const page = requested || undefined
+  const [ranSquad] = useState(admin)
   if (!admin) {
     if (page === 'handover' && !demo)
       return (
         <div className="safety-centre">
-          <Handover />
+          <Handover accepted={ranSquad || id === g.owner} />
         </div>
       )
     return (
@@ -184,7 +186,7 @@ export function Organiser() {
       case 'history':
         return <MatchArchive />
       case 'reports':
-        return <Reports detail={id} />
+        return <Reports detail={id} selected={item} />
       case 'order':
         return <RestOrder key={g.order.join()} />
       case 'remove':

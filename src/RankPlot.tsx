@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { rankPlot, rankColors, tapSize } from './design'
 import { useId, useMemo, type CSSProperties } from 'react'
 import { tr } from './language'
@@ -20,7 +21,10 @@ const y = (rank: number) => (rank - 0.5) * tapSize
 // straight segment. A single clip reveals the lines as the replay advances.
 function paths(members: Player[], frames: RankRow[][]) {
   const rows = new Map(members.map((p) => [p.id, [] as number[]]))
-  for (const frame of frames) for (const p of frame) rows.get(p.id)!.push(p.rank)
+  // Joint places share a number, but every player needs their own lane and tap target.
+  for (const frame of frames) {
+    frame.forEach((p, lane) => rows.get(p.id)!.push(p.rank ? lane + 1 : 0))
+  }
   const step = 400 / Math.max(1, frames.length - 1)
   return members.map((p, index) => {
     let d = '',
@@ -61,14 +65,15 @@ export function RankPlot({ members, frames, index, selected, onSelect, onSeek }:
   const clip = useId().replaceAll(':', '')
   const height = members.length * tapSize,
     x = (400 * (index - 1)) / Math.max(frames.length - 1, 1)
-  const order = new Map(frames[index - 1].map((p) => [p.id, p.rank]))
+  const frame = frames[index - 1]
+  const order = new Map(frame.map((p, lane) => [p.id, { rank: p.rank, lane }]))
   const status = tr('Match {0} of {1}', index, frames.length)
   return (
     <div className="rank-trails">
       <div className="rank-field" style={{ height }}>
         <div className="rank-scale" aria-hidden="true">
-          {members.map((p, j) => (
-            <span key={p.id}>{j + 1}</span>
+          {frame.map((p) => (
+            <span key={p.id}>{p.rank || '–'}</span>
           ))}
         </div>
         <svg aria-hidden="true" viewBox={'0 0 400 ' + height} preserveAspectRatio="none">
@@ -107,13 +112,13 @@ export function RankPlot({ members, frames, index, selected, onSelect, onSeek }:
           </g>
           <path d={'M' + x + ' 0V' + height} stroke={rankPlot.marker} strokeDasharray="3 3" />
           {tracks.map(({ id, color }) => {
-            const rank = order.get(id)!
+            const { rank, lane } = order.get(id)!
             return (
               rank > 0 && (
                 <circle
                   key={id}
                   cx={x}
-                  cy={y(rank)}
+                  cy={y(lane + 1)}
                   r={id === selected.id ? 5.5 : 4}
                   fill={id === selected.id ? 'var(--lime)' : color}
                   stroke={rankPlot.ring}
@@ -125,7 +130,7 @@ export function RankPlot({ members, frames, index, selected, onSelect, onSeek }:
         </svg>
         <div className="rank-faces">
           {tracks.map(({ id, p, color }) => {
-            const rank = order.get(id)!
+            const { rank, lane } = order.get(id)!
             return (
               rank > 0 && (
                 <button
@@ -134,7 +139,7 @@ export function RankPlot({ members, frames, index, selected, onSelect, onSeek }:
                   aria-pressed={selected.id === id}
                   onClick={() => onSelect(p.id)}
                   aria-label={(p.courtName ?? p.name) + ' · #' + rank}
-                  style={{ '--pos': rank - 1, '--player': color } as CSSProperties}
+                  style={{ '--pos': lane, '--player': color } as CSSProperties}
                 >
                   <Avatar p={p} size={27} decorative />
                 </button>
@@ -151,7 +156,13 @@ export function RankPlot({ members, frames, index, selected, onSelect, onSeek }:
           value={index}
           aria-label={tr('Ranking history')}
           aria-valuetext={
-            status + (selected.rank ? ' · #' + selected.rank : ' · ' + tr('before first match'))
+            status +
+            ' · ' +
+            (selected.rank
+              ? '#' + selected.rank
+              : selected.total
+                ? quantity('{0} played', selected.total)
+                : tr('before first match'))
           }
           onPointerDown={() => onSeek(index)}
           onChange={(e) => onSeek(Number(e.target.value))}
@@ -174,7 +185,11 @@ export function RankPlot({ members, frames, index, selected, onSelect, onSeek }:
           </div>
         </div>
       ) : (
-        <span className="rank-debut">{tr('before first match')}</span>
+        <span className="rank-debut">
+          {selected.total
+            ? tr('A place means nothing until you’ve played five.')
+            : tr('before first match')}
+        </span>
       )}
       <small>{tr('Each squad match counts, even when you sit out.')}</small>
     </div>

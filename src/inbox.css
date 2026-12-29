@@ -150,13 +150,6 @@
   }
 }
 @media (max-width: 47.99rem) {
-  .app .page-title:has(.mail-tools) h1,
-  .app .page-title:has(+ .signal-page) h1 {
-    font: inherit;
-    font-weight: 700;
-    letter-spacing: normal;
-    text-transform: none;
-  }
   .app .page-title:has(.mail-tools) {
     margin-bottom: var(--pr-space-2);
   }
@@ -205,6 +198,9 @@
   border-top: 1px solid var(--pr-line);
 }
 .app .settings-box > .mail-info {
+  width: 100%;
+  margin-inline: 0;
+  padding-inline: var(--pr-space-4);
   border-radius: 0;
   border-inline: 0;
   background: none;

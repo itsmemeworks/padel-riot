@@ -1,6 +1,7 @@
 import { Check, ChevronRight, MessageCircle, Plus, X, ShieldCheck } from 'lucide-react'
 import { nextTarget } from '../shared/badges'
-import { leaderboard, record, targets, type Stats } from '../shared/stats'
+import { pc, rate } from './leagueNumbers'
+import { leaderboard, leaguePlaces, record, targets, type Stats } from '../shared/stats'
 import { currentCup, cupGames, cupLength } from '../shared/rotation'
 import { useClub } from './context'
 import { active, confirmed, player, name, pretty, scoreLine, startLabel, type Game } from './display'
@@ -10,10 +11,14 @@ import { YourTime } from './TimeZone'
 import { useWidth } from './useWidth'
 import { HomeCard, MatchHook } from './NightHero'
 import { readSlate } from './pencil'
+import { homeOpponents } from './home-game'
 import { nightJobs, homeGame, type NightJob } from './stage'
 import { Avatar } from './ui'
 import { Thread } from './MatchThread'
 import { FirstHome } from './FirstHome'
+import { useQuestionCard } from './HomeQuestion'
+import { homeAvailability } from './first-night'
+import { ChampionStage } from './CupStory'
 import { PlayerLink } from './PlayerLink'
 import { Medal } from './ClubMedal'
 import { Greeting } from './StylePreview'
@@ -28,7 +33,7 @@ function Job({ job: j }: { job: NightJob }) {
     return (
       <div className="night-row">
         <PlayerLink faceOnly size={36} id={m.by} />
-        <button className="grow" onClick={() => go('poll/' + m.id)}>
+        <button className="grow" onClick={() => go('ask/detail/' + m.id)}>
           <b>
             {pretty(m.day)} · {startLabel(m)}
           </b>
@@ -72,7 +77,7 @@ function Job({ job: j }: { job: NightJob }) {
   }
   if (j.kind === 'join')
     return (
-      <button className="night-row" onClick={() => go('admin')}>
+      <button className="night-row" onClick={() => go('requests')}>
         <ShieldCheck />
         <span className="grow">
           <b>{j.request.name}</b>
@@ -94,7 +99,9 @@ function Job({ job: j }: { job: NightJob }) {
     )
   const title =
     j.kind === 'check' && m.score
-      ? tr('Review {0}', scoreLine(m.score))
+      ? m.review?.change
+        ? tr('Pick the right score')
+        : tr('Review {0}', scoreLine(m.score))
       : j.kind === 'swap'
         ? tr('Confirm substitution')
         : j.kind === 'reserve'
@@ -120,11 +127,12 @@ function Job({ job: j }: { job: NightJob }) {
     </button>
   )
 }
-export function YourTurn({ hero }: { hero?: Game }) {
+export function YourTurn({ hero, question }: { hero?: Game; question?: string }) {
   const { board, now, arriving, demo } = useClub()
   const snoozed = !demo && Number(readSlate(board).remind) > now
   const jobs = nightJobs(board, hero, now).filter(
     (j) =>
+      j.key !== question &&
       !(snoozed && (j.kind === 'access' || j.kind === 'backup')) &&
       !((demo || arriving) && j.kind === 'access'),
   )
@@ -147,7 +155,8 @@ export function YourTurn({ hero }: { hero?: Game }) {
   )
 }
 
-export function HomeLeague({ rows }: { rows: Stats[] }) {
+type League = { rows: Stats[]; places: Map<string, number> }
+function HomeLeague({ rows, places }: League) {
   const { me, go, g } = useClub()
   return (
     <section className="home-league">
@@ -158,19 +167,19 @@ export function HomeLeague({ rows }: { rows: Stats[] }) {
         </button>
       </div>
       <div className="night-panel flush">
-        {rows.slice(0, 8).map((r, i) => (
+        {rows.slice(0, 8).map((r) => (
           <button
             key={r.id}
             className="night-row"
             aria-current={me === r.id ? 'true' : undefined}
             onClick={() => go('player/' + r.id)}
           >
-            <span className="night-number">{i + 1}</span>
+            <span className="night-number">{places.get(r.id)}</span>
             <Avatar size={34} p={player(g, r.id)} decorative />
             <b className="grow">{name(g, r.id)}</b>
             <small>{tr('{0} of {1}', r.wins, r.total)}</small>
-            <span className="night-number" aria-label={r.rate + '%'}>
-              {((100 * r.wins) / r.total).toFixed(1)}
+            <span className="night-number" aria-label={pc(rate(r.wins, r.total)) + '%'}>
+              {pc(rate(r.wins, r.total))}
             </span>
           </button>
         ))}
@@ -179,12 +188,13 @@ export function HomeLeague({ rows }: { rows: Stats[] }) {
   )
 }
 
-function HomeForm({ rows, mine }: { rows: Stats[]; mine: Stats }) {
-  const { me, g, go, games, now } = useClub()
-  const idx = rows.findIndex((r) => r.id === me)
+function HomeForm({ rows, places, mine, game }: League & { mine: Stats; game?: Game }) {
+  const { me, g, go, now } = useClub()
+  const place = places.get(me)
+  const opponents = game && homeOpponents(game, me, now)
   const rivals = active(g)
-    .filter((p) => p.id !== me)
-    .map((p) => ({ p, vs: record(games, me, p.id, 'against') }))
+    .filter((p) => p.id !== me && (!opponents || opponents.has(p.id)))
+    .map((p) => ({ p, vs: record(mine.played, me, p.id, 'against') }))
     .filter((a) => a.vs.total)
     .sort((a, b) => b.vs.total - a.vs.total)
   const start = rivals.length > 3 ? Math.floor(now / 86400000) % rivals.length : 0
@@ -233,11 +243,11 @@ function HomeForm({ rows, mine }: { rows: Stats[]; mine: Stats }) {
             {mine.streak === mine.peak && <small>{tr('Your best yet')}</small>}
           </button>
         )}
-        {idx >= 0 && (
+        {place && (
           <button className="league-mark" onClick={() => go('stats')}>
             <b>{tr('In the league')}</b>
             <span className="night-number">
-              #{idx + 1} <small>/ {rows.length}</small>
+              #{place} <small>/ {rows.length}</small>
             </span>
             <small>
               {tr('{0} of {1}', mine.wins, mine.total)} · {mine.rate}%
@@ -276,19 +286,21 @@ function HomeTarget() {
 }
 
 export function NightHome() {
-  const { g, me, now, games, go, admin } = useClub()
+  const { g, me, now, games, go, admin, champion } = useClub()
   const roomy = useWidth(600)
   const wide = useWidth(1100)
   const rail = useWidth(1180)
-  const m = homeGame(g, me, now)
+  const m = champion ? undefined : homeGame(g, me, now)
   const room = m && rail && g.settings.chat
-  if (!games.some((s) => s.slots.includes(me))) return <FirstHome />
+  const question = useQuestionCard(!m && !champion ? homeAvailability(g, me, now) : undefined)
+  if (!champion && !games.some((s) => s.slots.includes(me))) return <FirstHome />
   const records = leaderboard(active(g), games)
   const mine = records.find((r) => r.id === me)
   const ready = !!mine?.total
-  const rows = records.filter((r) => r.total >= 5)
+  const places = leaguePlaces(g.players, records)
+  const rows = records.filter((r) => places.has(r.id))
   const c = currentCup(g, now)
-  const numbers = ready && <HomeForm rows={rows} mine={mine} />
+  const numbers = ready && <HomeForm rows={rows} places={places} mine={mine} game={m} />
   const tools = (
     <>
       <div className="night-choices">
@@ -308,8 +320,26 @@ export function NightHome() {
   return (
     <div className={'home-stage' + (room ? ' with-room' : '')}>
       <div className="night-home">
-        {m ? (
+        {champion ? (
+          <div className="night-hook">
+            <h1 className="night-shout" tabIndex={-1}>
+              {champion.winners.length === 1
+                ? tr('{0} takes it.', name(g, champion.winners[0]))
+                : tr('Joint champions')}
+            </h1>
+            <p className="night-lead">
+              {champion.title}
+              {champion.winners.length > 1 &&
+                ' · ' + champion.winners.map((id) => name(g, id)).join(', ')}
+            </p>
+          </div>
+        ) : m ? (
           <MatchHook m={m} home />
+        ) : question ? (
+          <div className="night-hook">
+            <h1 className="night-shout">{question.title}</h1>
+            <div className="night-lead">{question.detail}</div>
+          </div>
         ) : (
           <div className="night-hook">
             <h1 className="night-shout">{tr('Nobody’s booked a court.')}</h1>
@@ -318,16 +348,37 @@ export function NightHome() {
         )}
         <div className="home-lanes">
           <div className="home-lane home-game">
-            <HomeCard m={m} corner={roomy} />
+            {champion ? (
+              <>
+                <ChampionStage top={champion.winners} />
+                <button
+                  type="button"
+                  className="btn tall primary"
+                  onClick={() => go('cups/' + champion.cup + '/champions')}
+                >
+                  {tr('Watch the ceremony')}
+                </button>
+                <button type="button" className="btn soft" onClick={champion.dismiss}>
+                  {tr('Got it')}
+                </button>
+              </>
+            ) : question ? (
+              <>
+                {question.picture}
+                {question.actions}
+              </>
+            ) : (
+              <HomeCard m={m} corner={roomy} />
+            )}
           </div>
-          {!wide && <YourTurn hero={m} />}
+          {!wide && <YourTurn hero={m} question={question?.id} />}
           <div className="home-lane home-record">
             {!wide && numbers}
-            {ready && !!rows.length && <HomeLeague rows={rows} />}
+            {ready && !!rows.length && <HomeLeague rows={rows} places={places} />}
             {wide && tools}
           </div>
           <div className="home-lane home-turn">
-            {wide && <YourTurn hero={m} />}
+            {wide && <YourTurn hero={m} question={question?.id} />}
             {wide && numbers}
             {ready && <HomeTarget />}
             <div className="night-panel flush turn-link-panel">

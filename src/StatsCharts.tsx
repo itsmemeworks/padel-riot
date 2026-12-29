@@ -1,3 +1,4 @@
+import { playedAndWon } from './quantities'
 import { StatCard } from './StatCard'
 import { ledger, type Unit } from '../shared/season.js'
 import { PlayerLink } from './PlayerLink'
@@ -5,7 +6,7 @@ import { tr, phrase } from './language'
 import { useId, useRef, useMemo, useState } from 'react'
 import { ChartNoAxesColumn, ChevronRight, Trophy } from 'lucide-react'
 import { name, pretty, type Game, type Player } from './display.js'
-import { type Stats as Line, record, outcome, percent } from '../shared/stats.js'
+import { type Stats as Line, leagueTable, record, outcome, percent } from '../shared/stats.js'
 import { Monthly } from './Season'
 import { Replay } from './Replay'
 import { Table, Result } from './Home'
@@ -55,12 +56,14 @@ export function Trend({ entry, profile = false }: { entry: Line; profile?: boole
     ' · ' +
     rate +
     '% · ' +
-    tr('{0} played · {1} won', count, wins)
+    playedAndWon(count, wins)
   return (
     <div className="trend stack">
       <div className="flex">
         <b>{rate}%</b>
-        <small>{phrase('Last {0} to {1}', count, date)}</small>
+        <small>
+          {count === 1 ? tr('Last match') + ' · ' + date : phrase('Last {0} to {1}', count, date)}
+        </small>
       </div>
       <div className="trend-chart">
         <div className="trend-axis" aria-hidden="true">
@@ -123,7 +126,7 @@ export function Trend({ entry, profile = false }: { entry: Line; profile?: boole
               <b>
                 {date} · {rate}%
               </b>
-              {phrase('{0} played · {1} won', count, wins)}
+              {playedAndWon(count, wins)}
             </span>
           )}
         </div>
@@ -197,10 +200,9 @@ function RankHistory({ games, members }: { games: Game[]; members: Player[] }) {
           <StatCard
             ids={[r.id]}
             subject={tr('Ranking history')}
-            figure={'#' + r.rank}
+            figure={r.rank ? '#' + r.rank : tr('Early days')}
             detail={
-              tr('Best #{0} · Led after {1} of {2}', r.best, r.leads, i) +
-              ' · ' +
+              (r.best ? tr('Best #{0} · Led after {1} of {2}', r.best, r.leads, i) + ' · ' : '') +
               tr('Match {0} of {1}', i, games.length)
             }
           />
@@ -222,6 +224,8 @@ export function ResultsGrid({
   const [selected, select] = useState(me),
     [units, set] = useState<Unit>('matches')
   const entry = record(games, selected)
+  const { ordered, places } = leagueTable(members)(rows)
+  const entrants = ordered.filter((r) => r.total)
   const totals = rows.map((r) => ledger(r, units)).sort((a, b) => b.won - a.won)
   return (
     <>
@@ -233,11 +237,12 @@ export function ResultsGrid({
               {tr('Leaderboard')}
             </h2>
           </div>
-          <Table rows={rows} />
+          <Table rows={ordered} />
           <StatCard
             subject={tr('Leaderboard')}
-            ids={rows.filter((r) => r.total).map((r) => r.id)}
-            scores={rows.filter((r) => r.total).map((r) => r.rate + '%')}
+            ids={entrants.map((r) => r.id)}
+            places={entrants.map((r) => places.get(r.id))}
+            scores={entrants.map((r) => r.rate + '%')}
             figure=""
             detail={tr('Win rate') + ' · ' + counted(games.length, 'match', 'matches')}
           />

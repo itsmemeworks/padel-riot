@@ -9,7 +9,9 @@ import { CropPhoto } from './CropPhoto'
 import { Catchphrases } from './Catchphrases'
 import { useNames, Names } from './Names'
 import { player, type Player } from './display'
-import { SettingTitle, SettingsBlock, SettingsFoot } from './SettingList'
+import { SaveChanges, SettingTitle, SettingsBlock, SettingsFoot } from './SettingList'
+import { Problem } from './api'
+import { firstCourt } from '../shared/court-name'
 import { personalPhrases } from '../shared/identity'
 import type { Action } from '../shared/schema'
 
@@ -18,7 +20,7 @@ export function cardColour(p: Player) {
 }
 type Your = Extract<Action, { type: 'profile' }>
 export function YourCard({ page }: { page?: string }) {
-  const { g, me, back, go, run, toast, status, busy } = useClub()
+  const { board, g, me, back, go, run, editDraft, status, busy } = useClub()
   const p = player(g, me)!
   const names = useNames(
     p.name,
@@ -27,40 +29,53 @@ export function YourCard({ page }: { page?: string }) {
   )
   const [posting, wait] = useState(false)
   const [message, report] = useState('')
-  const base = useRef({ name: p.name, court: p.courtName })
-  const expected = useRef<{ name: string; court?: string } | null>(null)
-  const [warning, warn] = useState(false)
   const selected = useRef<HTMLFormElement>(null)
   const phrases = personalPhrases(p)
-  const issue =
-    message || (warning ? tr('Your card changed on another device. Here’s the latest one.') : '')
-  // A photo or a set of phrases can be saved while a name is still a draft.
-  // Only a change to the actual names should replace the two name inputs.
-  if (base.current.name !== p.name || base.current.court !== p.courtName) {
-    if (!expected.current || expected.current.name !== p.name || expected.current.court !== p.courtName)
-      warn(true)
-    expected.current = null
-    base.current = { name: p.name, court: p.courtName }
+  // A name is its own draft. A profile refresh can update the photo or
+  // the rest of the card while this person decides which name to keep.
+  const current = { name: p.name, courtName: p.courtName, alias: p.alias ?? '' }
+  const [base, rebase] = useState(current)
+  const dirty = names.name !== base.name || names.court !== (base.courtName ?? firstCourt(base.name))
+  const changed = base.name !== p.name || base.courtName !== p.courtName || base.alias !== current.alias
+  const settled = names.name.trim() === p.name && names.clean === (p.courtName ?? firstCourt(p.name))
+  const warning = changed && dirty && !settled
+  function keep() {
+    rebase(current)
     names.setName(p.name)
-    names.setCourt(p.courtName ?? '')
+    names.setCourt(p.courtName ?? firstCourt(p.name))
+    report('')
   }
+  if (changed && !warning && !posting) keep()
+  const issue = message
   const offline = status === 'offline'
   const held = posting || busy || offline
   async function save(change: Partial<Your>, returnToCard = false) {
     if (held) return
     wait(true)
     report('')
-    warn(false)
-    if (change.courtName) expected.current = { name: change.name!, court: change.courtName }
+    const confirm = editDraft('profile')
     try {
       await run({
         op: 'action',
-        action: { type: 'profile', name: p.name, alias: p.alias ?? '', ...change } satisfies Your,
+        action: {
+          type: 'profile',
+          name: p.name,
+          alias: p.alias ?? '',
+          ...change,
+          // Older servers reject unrecognised fields. A competing update
+          // between the last read and this write must preserve both drafts.
+          ...(board.profileCheck ? { before: warning || returnToCard ? current : base } : {}),
+        } satisfies Your,
       })
-      toast(tr('Profile saved'))
+      // The first phrase also appears on the card. Acknowledge just that
+      // field. A concurrent name edit still needs the player's decision.
+      if (change.phrases) rebase((before) => ({ ...before, alias: change.alias ?? '' }))
+      const unchanged = confirm(tr('Profile saved'))
+      if (!unchanged && change.name !== undefined)
+        rebase({ ...current, name: change.name, courtName: change.courtName })
       if (returnToCard) back()
     } catch (err) {
-      expected.current = null
+      if (err instanceof Problem && err.code === 'conflict' && change.photo === undefined) return
       if (names.reject(err)) {
         requestAnimationFrame(() =>
           selected.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus(),
@@ -68,7 +83,6 @@ export function YourCard({ page }: { page?: string }) {
       } else {
         const text = problemText((err as Error).message)
         report(text)
-        if (returnToCard) toast(text, true)
       }
     } finally {
       wait(false)
@@ -86,9 +100,9 @@ export function YourCard({ page }: { page?: string }) {
       <>
         {notice}
         <Catchphrases
-          key={JSON.stringify([p.alias, p.phrases])}
           p={p}
           busy={held}
+          saving={posting}
           save={(alias, before, values) => void save({ alias, phrases: { before, values } }, true)}
         />
       </>
@@ -120,7 +134,7 @@ export function YourCard({ page }: { page?: string }) {
           <small>{tr('How everybody sees you')}</small>
         </aside>
         <div className="setting-series">
-          {notice}
+          {!photo && notice}
           <SettingsBlock
             group={{
               items: [
@@ -143,8 +157,8 @@ export function YourCard({ page }: { page?: string }) {
             mine
             value={names}
             onEdit={() => {
+              editDraft('profile')
               report('')
-              warn(false)
             }}
           />
           <div className="phrase-summary">
@@ -166,22 +180,21 @@ export function YourCard({ page }: { page?: string }) {
               {tr('The first one goes on your card. Your mates can use the rest as reactions.')}
             </small>
           </div>
-          <SettingsFoot>
-            <button type="submit" className="btn primary" disabled={held || !names.valid}>
-              {tr('Save your card')}
-            </button>
-            {names.name.trim() !== p.name || names.clean !== p.courtName ? (
+          <SettingsFoot conflict={warning}>
+            <SaveChanges
+              label={warning ? tr('Save mine') : tr('Save your card')}
+              saving={posting && !photo}
+              blocked={held}
+              invalid={!names.valid ? tr('Check your name and court name.') : undefined}
+            />
+            {warning || dirty ? (
               <button
                 type="button"
-                className="plain"
-                onClick={() => {
-                  names.setName(p.name)
-                  names.setCourt(p.courtName ?? '')
-                  report('')
-                  warn(false)
-                }}
+                className={warning ? 'btn soft' : 'plain'}
+                onClick={keep}
+                disabled={posting}
               >
-                {tr('Leave it as it was')}
+                {warning ? tr('Keep theirs') : tr('Leave it as it was')}
               </button>
             ) : null}
           </SettingsFoot>
@@ -191,6 +204,8 @@ export function YourCard({ page }: { page?: string }) {
         <CropPhoto
           heading={p.photo && !p.chosePhoto ? tr('Is this you?') : tr('Your photo')}
           close={back}
+          saveError={message}
+          clearError={() => report('')}
           apply={(value) => void save({ photo: value }, true)}
           busy={held}
         >
@@ -202,11 +217,6 @@ export function YourCard({ page }: { page?: string }) {
               )}
             </span>
           </div>
-          {issue && (
-            <p role="alert" className="setting-alert">
-              {issue}
-            </p>
-          )}
           {p.photo && !p.chosePhoto && (
             <button
               className="btn primary"

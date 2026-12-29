@@ -1,6 +1,6 @@
 import { assignCourts, courtName, courtFeedback, usedCourts, occupied } from '../shared/court-name.js'
 import { sameName } from '../shared/identity.js'
-import { assignColours } from '../shared/avatars.js'
+import { assignColours, nextColour, playerRGB } from '../shared/avatars.js'
 import { z } from 'zod'
 import type { PushSubscription } from '@block65/webcrypto-web-push'
 import { version, protocol } from '../shared/release.js'
@@ -49,13 +49,23 @@ import { activeConcerns, safePost } from '../shared/safety.js'
 import {
   call,
   blankStyle,
+  palettes,
+  type Style,
   squadKit,
   assignStarters,
   maxKitBytes,
   jpeg,
   smallFrame,
 } from '../shared/identity.js'
-import { change, dropPost, notify, message, boardFor, freeName } from '../shared/play.js'
+import {
+  change,
+  dropPost,
+  notify,
+  message,
+  filterBoard,
+  freeName,
+  profileMatches,
+} from '../shared/play.js'
 import { nickname, createInput, move, id } from '../shared/schema.js'
 import { bookingReceipt } from '../shared/import.js'
 import { record, prepareCounts, type Sample, type Sender, type Category } from './usage.js'
@@ -93,6 +103,7 @@ type State = Sample & {
   devices: Device[]
   requests: Pending[]
   invite?: Credential
+  invitePalette?: { at: number; palette: Style['palette'] }
   links?: Record<ID, Credential>
   recovery?: string
   // Identifies this particular reminder only. No part of the private link is echoed on reload.
@@ -450,6 +461,18 @@ function recoveryKeys(s: State, rt: Runtime, at: number) {
   for (const [id, key] of Object.entries(s.memberKeys ?? {})) if (id !== owner) list.push({ id, key })
   return list
 }
+// A preview never needs the kit. Older headers can omit this optional hint,
+// and a style saved by an older host can make the previous hint stale.
+function courtPalette(s: State) {
+  const saved = s.invitePalette
+  if (!saved || saved.at !== s.group.styleAt) return
+  const { palette } = saved
+  return palette !== 'riot' && palettes.includes(palette) ? palette : undefined
+}
+function admissionColour(s: State, rt: Runtime) {
+  const colour = nextColour(s.group.players)
+  return { colour, avatarRGB: rt.nativePlatform ? playerRGB(colour) : undefined }
+}
 function snapshot(
   s: State,
   hash: string,
@@ -457,6 +480,7 @@ function snapshot(
   now: number,
   rt: Runtime,
   view: Projection = {},
+  native?: Group,
 ): Reply {
   const d = device(s, hash)
   if (!d) {
@@ -466,10 +490,12 @@ function snapshot(
     return {
       waiting: {
         name: request.name,
+        ...admissionColour(s, rt),
         courtName: request.courtName,
         until: request.until,
         code: request.code,
         squad: s.group.name,
+        palette: courtPalette(s),
         organiser: name(s.group, s.group.owner),
         photos: s.group.settings.photos,
         hasPhoto: s.group.settings.photos && !!request.photo,
@@ -482,7 +508,8 @@ function snapshot(
   }
   const owner = d.player === s.group.owner
   const board: Board = {
-    group: boardFor(s.group, d.player, now),
+    profileCheck: true,
+    group: filterBoard(native ?? structuredClone(s.group), d.player, now),
     me: d.player,
     now,
     revision: rev,
@@ -499,8 +526,10 @@ function snapshot(
     pending: owner
       ? s.requests
           .filter((r) => r.until > now)
-          .map(({ id, name, courtName, code, until, noticeId, photo }) => ({
+          .map(({ id, name, courtName, code, until, noticeId, photo }, index) => ({
             id,
+            // Only the first request can preview the next slot. Admission order is up to the organiser.
+            ...(index === 0 ? admissionColour(s, rt) : {}),
             name,
             courtName,
             code,
@@ -568,11 +597,14 @@ async function currentView(
       if (await saveWithPolls(rt.store, row, s)) onRenew()
       continue
     }
-    const view = rt.renderNative
-      ? await loadForNative(rt.store, s.group, u, at)
+    // Native reads attach a fresh archive to a small, private header copy.
+    // Keep the original players for two-way block checks on season highlights.
+    const native = rt.renderNative ? structuredClone(s.group) : undefined
+    const view = native
+      ? await loadForNative(rt.store, native, u, at)
       : await loadView(rt.store, s, u, row.rev, at)
-    if (rt.publicBeta) s.group.settings.capacity = 0
-    const result = snapshot(s, hash, row.rev, at, rt, view)
+    if (rt.publicBeta) (native ?? s.group).settings.capacity = 0
+    const result = snapshot(s, hash, row.rev, at, rt, view, native)
     const wrapped = !rt.renderNative && u.searchParams.get('focus') === 'wrapped'
     if (result.board && (wrapped || (rt.renderNative && u.searchParams.get('stats') === '1'))) {
       if (wrapped) result.board.detail = 'wrapped'
@@ -1219,6 +1251,16 @@ async function update(
               )
           }
           if (action.type === 'profile') {
+            // Check again on every retry, before offering court-name suggestions.
+            const person = player(g, me)
+            if (action.before && person && !profileMatches(person, action))
+              return json(
+                {
+                  error: 'Someone made a change. Check the updated details and try again.',
+                  errorCode: 'conflict',
+                },
+                409,
+              )
             const taken = checkCourt(g, s.requests, action.name, action.courtName, me)
             if (taken) return taken
           }
@@ -1345,6 +1387,9 @@ async function update(
           const until = at + (a.kind === 'invite' ? 48 * HOUR : 10 * 60_000)
           if (a.kind === 'invite') {
             owner()
+            // Upgrade a pre-existing style during an organiser operation.
+            // Never read private kit media from a guest request.
+            if (g.styleAt && s.invitePalette?.at !== g.styleAt) await loadStyle(rt.store, g)
             s.invite = { hash: digestKey, until }
           } else {
             s.links ??= {}
@@ -1588,6 +1633,9 @@ async function update(
     if (a.op === 'action' && a.action.type === 'prefs') reply.settingsRevision = s.settingsRev
     if (!g.settings.photos) for (const r of s.requests) delete r.photo
     const delta = collect(row.rev + 1)
+    if (delta.style === null) delete s.invitePalette
+    else if (g.styleAt && g.style && palettes.includes(g.style.palette))
+      s.invitePalette = { at: g.styleAt, palette: g.style.palette }
     if (
       g.retainDays &&
       s.archive &&
@@ -1697,7 +1745,7 @@ async function update(
       forget,
     )
     const fresh = g.notices.filter((n) => !before.has(n.id))
-    if (d) for (const notice of fresh) if (!drawOutcome(notice)) notice.skip = d.player
+    if (d) for (const notice of fresh) if (!drawOutcome(notice) && !notice.cup) notice.skip = d.player
     const immediate = sendNow(s, fresh, delta)
     if (!(await saveWithPolls(rt.store, row, s, delta))) continue
     // Only the winning save sends the one-off alert. The new device does
@@ -1980,11 +2028,15 @@ export async function handle(req: Request, rt: Runtime): Promise<Response> {
             ?.starts
       const nextDay =
         next === undefined ? undefined : new Date(localTime(next, g.settings.timeZone).day).getUTCDay()
+      const full = !rt.publicBeta && g.settings.capacity > 0 && roster.length >= g.settings.capacity
       return json({
         invitation: {
           squad: g.name,
+          palette: courtPalette(state),
           organiser: name(g, g.owner),
           players: roster.length,
+          full: full || undefined,
+          ...(full ? {} : admissionColour(state, rt)),
           nextDay,
           photos: photos.length ? photos : undefined,
         },

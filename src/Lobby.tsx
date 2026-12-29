@@ -1,13 +1,13 @@
 import { Launch, FirstOpen, EnterLink } from './Opening'
 import { ReturnPass } from './ReturnPass'
 import { CheckedCourts, AlreadyPlayed } from './CheckedCourts'
-import { pruneNights } from './offline'
+import { checkEdits, endEdits } from './deviceEdits'
 import { homeGame } from './stage'
 import { useWidth } from './useWidth'
 import { ThemeSwitch, useTheme } from './Theme'
 import { stepView } from './Plan'
 import { problemText, locale, LanguagePicker, tr, phrase } from './language'
-import { lazy, useEffect, useState, useRef, useCallback, type ReactNode } from 'react'
+import { lazy, startTransition, useEffect, useState, useRef, useCallback, type ReactNode } from 'react'
 import { LockKeyhole, Play, Plus, Users } from 'lucide-react'
 import { type Board } from './display.js'
 import { type Lobby, type Reply, parseSecret } from '../shared/protocol.js'
@@ -16,7 +16,7 @@ import { CreateSquad } from './Setup'
 import { Waiting, WaitingNight } from './Waiting'
 import { cloud } from './edition'
 import { OfflineSchedule } from './OfflineSchedule'
-import { forgetSchedule, lastSchedule, saveSchedule, scheduleKey } from './offline'
+import { checkSchedules, forgetSchedule, lastSchedule, saveSchedule, scheduleKey } from './offline'
 import { Brand } from './ui.js'
 import { Ended, type EndedAccess } from './Ended'
 import { deepUrl, Problem, request } from './api'
@@ -105,16 +105,16 @@ function Launcher({ route }: { route: string }) {
     if (route === 'create') stepView('start')
     const ctl = new AbortController()
     let backoff: number | undefined
+    const reconcileEdits = checkEdits()
+    const reconcileSchedules = checkSchedules()
     request(undefined, '', ctl.signal)
       .then((r) => {
         if (ctl.signal.aborted) return
         recheck(false)
         disconnect(false)
         if (tries) setError('')
-        if (r.lobby) pruneNights(r.lobby.groups)
-        const saved = lastSchedule()
-        if (saved && r.lobby && !r.lobby.groups.some((g) => !g.pending && g.id === saved.id))
-          forgetSchedule(saved.id)
+        const active = r.lobby && reconcileEdits(r.lobby)
+        if (active) reconcileSchedules(active)
         if (route === 'start' && r.lobby?.groups.length === 1) {
           replaceRoute('s/' + r.lobby.groups[0].id)
           return
@@ -200,7 +200,7 @@ function Launcher({ route }: { route: string }) {
     if (
       lobby &&
       !lobby.groups.length &&
-      route === 'start' &&
+      (route === 'start' || route === 'app') &&
       (!single || single === 'claimed' || single === 'ready')
     )
       return (
@@ -486,6 +486,7 @@ function Live({ id, path }: { id: string; path: string }) {
       const pending = requestInfo.current
       if (reason === 'ended' && pending) reason = pending.until <= Date.now() ? 'elapsed' : 'closed'
       requestInfo.current = undefined
+      endEdits(id, ref.current?.me)
       ref.current = undefined
       forgetSchedule(id)
       setBoard(undefined)
@@ -521,8 +522,11 @@ function Live({ id, path }: { id: string; path: string }) {
     }
   }, [id, revoked])
   const receive = useCallback(
-    (r: Reply, generation: number, before?: Board) => {
+    (r: Reply, generation: number, before: Board | undefined) => {
       if (blocked.current) return
+      // Keep a response tied to the stage of admission it started from.
+      if (r.waiting && (generation !== networkGeneration.current || before !== ref.current)) return
+      if (r.board && before && !ref.current) return
       // A long poll may complete after going offline. Keep any newer fixture
       // data, but only a request made after the loss can restore controls.
       if (
@@ -548,11 +552,27 @@ function Live({ id, path }: { id: string; path: string }) {
         delta.current = r.board.now - Date.now()
         ref.current = r.board
         saveSchedule(r.board)
-        setBoard(r.board)
+        const current = r.board
         requestInfo.current = undefined
-        setWait(undefined)
-      } else if (!ref.current && r.waiting) {
-        forgetSchedule(id)
+        const enter = () => {
+          setBoard(current)
+          setWait(undefined)
+        }
+        // Keep the waiting page visible while the signed-in bundle loads.
+        // Only this handover can defer. Losing access must remain immediate.
+        if (queued.current) startTransition(enter)
+        else enter()
+      } else if (r.waiting) {
+        if (!requestInfo.current) {
+          endEdits(id, ref.current?.me)
+          forgetSchedule(id)
+        }
+        if (ref.current) {
+          ref.current = undefined
+          setBoard(undefined)
+          setRecovery(undefined)
+          loaded(undefined)
+        }
         queued.current = true
         requestInfo.current = { until: r.waiting.until, organiser: r.waiting.organiser }
         setWait(r.waiting)
@@ -595,9 +615,10 @@ function Live({ id, path }: { id: string; path: string }) {
           r.unchanged &&
           ref.current?.group.games.some((m) => m.picked && m.starts <= Date.now() + delta.current)
         ) {
+          const shown = ref.current
           const reveal = await readClub(
             id,
-            ref.current,
+            shown,
             focus,
             false,
             signal,
@@ -606,7 +627,7 @@ function Live({ id, path }: { id: string; path: string }) {
             undefined,
             profile,
           )
-          if (live && !signal.aborted) receive(reveal, generation)
+          if (live && !signal.aborted) receive(reveal, generation, shown)
         } else receive(r, generation, before)
         fail = 0
         if (!signal.aborted && live) next = setTimeout(() => poll(true), r.waiting ? 1850 : 130)
@@ -688,6 +709,7 @@ function Live({ id, path }: { id: string; path: string }) {
           revoked(body.op === 'delete' ? 'squad' : 'profile')
         else {
           blocked.current = true
+          endEdits(id, ref.current?.me)
           forgetSchedule(id)
           goto('app')
         }
@@ -697,10 +719,11 @@ function Live({ id, path }: { id: string; path: string }) {
       // a booking, a message or a draw.
       try {
         const generation = networkGeneration.current
+        const shown = ref.current
         receive(
           await readClub(
             id,
-            ref.current,
+            shown,
             currentFocus.current,
             false,
             undefined,
@@ -710,6 +733,7 @@ function Live({ id, path }: { id: string; path: string }) {
             currentProfile.current,
           ),
           generation,
+          shown,
         )
       } catch (e) {
         if (e instanceof Problem && e.code === 'access') revoked()
@@ -775,13 +799,7 @@ function Live({ id, path }: { id: string; path: string }) {
       />
     )
   if ((disconnected || !online) && !board && !waiting)
-    return (
-      <OfflineSchedule
-        id={id}
-        signingOut={path === 'account/sign-out' || path === 'settings/sign-out'}
-        retry={() => bump((x) => x + 1)}
-      />
-    )
+    return <OfflineSchedule id={id} retry={() => bump((x) => x + 1)} />
   if (!board && !waiting && !loading)
     return <Launch key={retry} id={id} retry={() => bump((x) => x + 1)} />
   if (!board && waiting && path === 'first/taste')
@@ -789,6 +807,7 @@ function Live({ id, path }: { id: string; path: string }) {
   if (!board && waiting)
     return (
       <Waiting
+        key={waiting.until}
         waiting={waiting}
         run={run}
         returning={!!returning}

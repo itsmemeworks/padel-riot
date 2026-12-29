@@ -1,3 +1,4 @@
+import type { pairTable } from '../shared/season.js'
 import { active, confirmed, localTime, name, names, type Board, type Game } from '../shared/model.js'
 import { recapExcuses } from '../shared/excuses.js'
 import { cupStory, seasons } from '../shared/cup-race.js'
@@ -7,11 +8,9 @@ import {
   comparePair,
   cupRows,
   cupPlace,
-  duos,
   percent,
   podium,
   recap,
-  record,
   targets,
   tips,
   type Stats,
@@ -23,7 +22,7 @@ export function insights(
   board: Board,
   done: Game[],
   table: Stats[],
-  pairs: ReturnType<typeof duos>,
+  meetings: ReturnType<typeof pairTable>,
   cupId?: string,
   withDecisions = false,
 ) {
@@ -31,8 +30,8 @@ export function insights(
   const people = active(g)
   const rivals = table.flatMap((a, i) =>
     table.slice(i + 1).map((b) => {
-      const head = record(done, a.id, b.id, 'against')
-      const duo = pairs.find(
+      const head = meetings.against(a.id, b.id)
+      const duo = meetings.pairs.find(
         (d) => (d.id === a.id && d.partner === b.id) || (d.id === b.id && d.partner === a.id),
       )
       const together = duo?.total ?? 0,
@@ -77,9 +76,7 @@ export function insights(
     const best = r.best
     const winners = !best?.points
       ? []
-      : tips(g.players, r.games)
-          .filter((p) => p.points === best.points && p.exact === best.exact && p.total === best.total)
-          .map((p) => p.id)
+      : r.forecasts.filter((p) => p.points === best.points).map((p) => p.id)
     return {
       period,
       games: r.games.length,
@@ -88,9 +85,9 @@ export function insights(
       players: r.played,
       leader: leader?.wins ? names(g, leaders, ', ') : '',
       wins: leader?.wins ?? 0,
-      pair: r.pair ? names(g, [r.pair.id, r.pair.partner]) : '',
+      pair: r.pairs.map((p) => names(g, [p.id, p.partner])).join(' · '),
       pairWins: r.pair?.wins ?? 0,
-      streak: r.longest ? name(g, r.longest.id) : '',
+      streak: names(g, r.streaks, ', '),
       run: r.longest?.peak ?? 0,
       oracle: winners.length ? names(g, winners, ', ') : '',
       points: best?.points ?? 0,
@@ -162,7 +159,8 @@ export function insights(
           })),
         rows: tableRows.map(({ id, total, points, wins, draws, losses, setDiff, gameDiff }, index) => ({
           id,
-          place: cupPlace(tableRows, index),
+          // Older clients require a number. The detailed table uses null.
+          place: total ? cupPlace(tableRows, index) : 0,
           setDiff,
           gameDiff,
           total,

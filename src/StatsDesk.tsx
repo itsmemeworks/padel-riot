@@ -1,10 +1,10 @@
+import { quantity } from './quantities'
 import {
   createContext,
   useContext,
   useEffect,
   useId,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -26,9 +26,10 @@ import {
 import Papa from 'papaparse'
 import { useClub } from './context'
 import { tr } from './language'
-import { confirmed, localTime, name, player, pretty, type Game, type Player } from './display'
-import { leaderboard, selectPeriod, type Period, type Stats as Line } from '../shared/stats'
+import { name, player, pretty, type Game } from './display'
+import { selectPeriod, type Period } from '../shared/stats'
 import { exportCSV } from '../shared/csv'
+import { periodMenu, type LeagueView } from './period-menu'
 import { Avatar, Ball, download, stash } from './ui'
 import { NightSheet } from './NightSheet'
 import { Row } from './FirstHome'
@@ -37,21 +38,18 @@ import { StatProof, type Answer } from './StatProof'
 import './stats-desk.css'
 
 type WindowChoice = { value: Period; label: string; total: number }
-export type Book = {
+export type Book = LeagueView & {
   period: Period
   options: WindowChoice[]
   select: (p: Period) => void
   label: string
-  games: Game[]
-  members: Player[]
-  rows: Line[]
-  checked: Game[]
-  reviews: Game[]
-  preview: boolean
   toggle: (v: boolean) => void
 }
 const Desk = createContext<Book | null>(null)
 export const useBook = () => useContext(Desk)!
+export function useLeagueAnswers() {
+  return useBook().answers()
+}
 export const choices: Record<string, () => string> = {
   top: () => tr('Who’s top?'),
   rivals: () => tr('Who owns who?'),
@@ -69,7 +67,7 @@ export function StatsDesk({
   period?: string
   official?: boolean
 }) {
-  const { g, now, games: history } = useClub()
+  const { g, board, games: history } = useClub()
   const key = 'period:' + g.id
   const [saved, save] = useState(() => {
     try {
@@ -78,20 +76,18 @@ export function StatsDesk({
       return null
     }
   })
-  const yr = localTime(now, g.settings.timeZone).day.slice(0, 4)
-  const options = useMemo(() => {
-    const past = [...new Set(history.map((m) => m.day.slice(0, 4)).filter((y) => y < yr))]
-      .sort()
-      .reverse()
-    const labels: [Period, string][] = [
-      ['all', tr('All time')],
-      ['year', tr('This year')],
-      ['90', tr('Last 90 days')],
-      ['30', tr('Last 30 days')],
-      ...past.map((y) => [y as Period, y] as [Period, string]),
-    ]
-    return labels.map(([value, label]) => ({ value, label, total: selectPeriod(g, value, now).length }))
-  }, [g, history, now, yr])
+  const menu = periodMenu(board, history)
+  const names: Partial<Record<Period, string>> = {
+    all: tr('All time'),
+    year: tr('This year'),
+    '90': tr('Last 90 days'),
+    '30': tr('Last 30 days'),
+  }
+  const options = Array.from(menu.totals, ([value, total]) => ({
+    value,
+    total,
+    label: names[value] ?? value,
+  }))
   const sel = options.find((q) => q.value === (period || saved)) ?? options[0]
   const [include, change] = useState(false)
   const value = sel.value
@@ -99,17 +95,8 @@ export function StatsDesk({
     save(v)
     stash(key, v)
   }
-  const checked = useMemo(() => selectPeriod(g, value, now), [g, value, now])
-  const provisional = useMemo(() => selectPeriod(g, value, now, true), [g, value, now])
-  const reviews = provisional.filter((m) => !confirmed(m, now))
-  const preview = include && !official && reviews.length > 0
-  const games = preview ? provisional : checked
-  const { members, rows } = useMemo(() => {
-    const seen = new Set(games.flatMap((m) => m.slots))
-    const members = g.players.filter((p) => !p.retired || seen.has(p.id))
-    return { members, rows: leaderboard(members, games) }
-  }, [g.players, games])
-  const label = preview ? tr('Including reviews') + ' · ' + sel.label : sel.label
+  const selected = menu.view(value, include && !official)
+  const label = selected.preview ? tr('Including reviews') + ' · ' + sel.label : sel.label
   return (
     <Desk.Provider
       value={{
@@ -117,12 +104,7 @@ export function StatsDesk({
         options,
         select,
         label,
-        games,
-        members,
-        rows,
-        checked,
-        reviews,
-        preview,
+        ...selected,
         toggle: change,
       }}
     >
@@ -143,23 +125,33 @@ export function BackTitle({ children }: { children: ReactNode }) {
     </span>
   )
 }
-export function PageName({ children }: { children: ReactNode }) {
-  const [host, target] = useState<HTMLElement | null>(null)
+// A retained screen can keep its React state while its layout effects are off.
+// Detach that screen's own portal immediately. A state update in cleanup could
+// leave the league and a player both offering Share in the same header.
+function HeaderSlot({ name, children }: { name: 'screen-name' | 'screen-tools'; children: ReactNode }) {
+  const [slot] = useState(() => {
+    if (typeof document === 'undefined') return null
+    if (name === 'screen-name') return document.createElement('span')
+    const el = document.createElement('div')
+    el.className = 'screen-tools'
+    return el
+  })
   useLayoutEffect(() => {
-    target(document.getElementById('screen-name'))
-    return () => target(null)
-  }, [])
-  return host && children ? createPortal(<span>{children}</span>, host) : null
+    if (!slot) return
+    const root = document.getElementById(name)
+    if (!root) return
+    root.appendChild(slot)
+    return () => {
+      slot.remove()
+    }
+  }, [slot, name])
+  return slot ? createPortal(children, slot) : null
+}
+export function PageName({ children }: { children: ReactNode }) {
+  return children ? <HeaderSlot name="screen-name">{children}</HeaderSlot> : null
 }
 export function HeaderTools({ children }: { children: ReactNode }) {
-  const [host, target] = useState<HTMLElement | null>(null)
-  useLayoutEffect(() => {
-    target(document.getElementById('screen-tools'))
-    return () => {
-      target(null)
-    }
-  }, [])
-  return host ? createPortal(<div className="screen-tools">{children}</div>, host) : null
+  return <HeaderSlot name="screen-tools">{children}</HeaderSlot>
 }
 export type Choice = { key: string; title: string; info?: ReactNode; icon?: LucideIcon; run: () => void }
 export function PopChoice({
@@ -374,7 +366,7 @@ export function Export({ close }: { close: () => void }) {
     >
       {state === 'saved' ? (
         <div className="q-col" role="status">
-          <h3 className="night-ticket">{tr('{0} results', done.total)}</h3>
+          <h3 className="night-ticket">{quantity('{0} results', done.total)}</h3>
           <p>{tr('Download started. Look for {0} in your downloads.', done.file)}</p>
         </div>
       ) : (
@@ -419,7 +411,7 @@ export function Export({ close }: { close: () => void }) {
                   key={o.value}
                   current={period === o.value}
                   title={o.label}
-                  detail={o.total ? tr('{0} results', o.total) : tr('Nothing played yet')}
+                  detail={o.total ? quantity('{0} results', o.total) : tr('Nothing played yet')}
                   end={period === o.value ? <Check /> : <span />}
                   tap={() => {
                     set('ready')
@@ -487,7 +479,7 @@ export function StatsPage({
   help?: () => void
   choose?: (p: Period) => void
 }) {
-  const { go, path } = useClub(),
+  const { go, path, me } = useClub(),
     b = useBook()
   const [sheet, set] = useState('')
   useEffect(() => {
@@ -503,7 +495,7 @@ export function StatsPage({
             {view === 'months'
               ? tr('Month by month')
               : view === 'pair'
-                ? tr('The two of you')
+                ? tr(path.split('/').slice(2).includes(me) ? 'The two of you' : 'The two of them')
                 : view === 'teams'
                   ? tr('Pair against pair')
                   : (choices[view] ?? (() => tr('Stats')))()}
@@ -634,16 +626,16 @@ export function Faces({
 }
 export function GameRows({
   games,
-  who,
+  markViewer = false,
   first = 3,
   note,
 }: {
   games: Game[]
-  who?: string
+  markViewer?: boolean
   first?: number
   note?: (game: Game) => ReactNode
 }) {
-  const { g, go } = useClub()
+  const { g, go, me } = useClub()
   const [limit, more] = useState(first)
   return (
     <div className="q-games">
@@ -664,7 +656,7 @@ export function GameRows({
                 <b>
                   {m.slots
                     .slice(2 * s, 2 * s + 2)
-                    .map((id) => (id === who ? tr('You') : name(g, id)))
+                    .map((id) => (markViewer && id === me ? tr('You') : name(g, id)))
                     .join(' & ')}
                 </b>
                 <span>

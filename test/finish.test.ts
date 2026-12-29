@@ -280,3 +280,33 @@ test('a requested result can be replayed by its four players after claim, never 
   m.imported = true
   assert.equal(again('p0'), undefined)
 })
+
+test('the recap keeps unique animation lanes but only shows earned, shared places', () => {
+  const { g, m } = posted()
+  const now = at + 12 * HOUR
+  const previous = Array.from({ length: 5 }, (_, i) => ({
+    ...m,
+    id: 'prior' + i,
+    starts: m.starts - (6 - i) * HOUR,
+    review: undefined,
+  }))
+  for (const n of [0, 3, 4, 5]) {
+    g.games = [...previous.slice(0, n), m]
+    const { slide, movers } = finishStats(g, m, m.slots[0], now)
+    const places = [1, 1, 3, 3]
+    const none = [0, 0, 0, 0]
+    assert.deepEqual(
+      slide.rows.map((r) => r.to),
+      [1, 2, 3, 4],
+    )
+    assert.deepEqual(
+      slide.rows.map((r) => r.placeBefore),
+      n >= 5 ? places : none,
+    )
+    assert.deepEqual(
+      slide.rows.map((r) => r.placeAfter),
+      n >= 4 ? places : none,
+    )
+    assert.deepEqual(movers, [])
+  }
+})

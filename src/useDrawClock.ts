@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { beat, enableSound } from './sound'
-import { cues, type Roles } from './draw-clock'
+import { cues, settledAt, type Roles } from './draw-clock'
 import { useClub } from './context'
 import { useReducedMotion } from './ui'
 
@@ -11,7 +11,7 @@ export function useDrawClock(roles: Roles, id: string, offset: number) {
   const motionOff = useReducedMotion()
   const still = quiet || motionOff
   const { teams, end } = roles
-  const finish = end + (teams ? 480 : 520)
+  const finish = settledAt(roles)
   const [time, seek] = useState(still ? finish : Math.min(finish, offset))
   const [paused, pause] = useState(false)
   const [repeats, repeat] = useState(0)

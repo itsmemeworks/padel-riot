@@ -1,12 +1,12 @@
-import { PlayerLink } from './PlayerLink'
 import { SetBoard } from './ScorePad'
 import { begin } from './set-pad'
 import { tr, phrase } from './language'
-import { Clock3, PenLine, ShieldCheck, Share2 } from 'lucide-react'
-import { confirmed, due, startLabel, type Game } from './display.js'
+import { Clock3, PenLine, ShieldCheck, Share2, Columns2 } from 'lucide-react'
+import { confirmed, due, startLabel, finalResult, localTime, pretty, type Game } from './display.js'
 import { useClub } from './context'
+import { needsAgreement } from './home-game'
+import { PlayerLink } from './PlayerLink'
 import { Stack, Ball } from './ui.js'
-import { matchDate } from './MatchAudit'
 export function PassReady({ m }: { m: Game; editor?: boolean }) {
   const { board, me, go } = useClub()
   if (!board.passes || m.score || m.slots.length !== 4) return null
@@ -49,15 +49,17 @@ export function PassReady({ m }: { m: Game; editor?: boolean }) {
   )
 }
 // This tile is a summary. All changes use the versioned score route.
-export function Review({ m }: { m: Game }) {
-  const { g, now, go, demo } = useClub()
+export function Review({ m, details = false }: { m: Game; details?: boolean }) {
+  const { g, now, go, demo, me } = useClub()
   const r = m.review,
     final = confirmed(m, now)
   const open = () => go('match/' + m.id + '/score')
   if (!m.score) {
     if (m.starts <= now)
       return (
-        <div className="hint">{tr('Waiting for one of the four to post the score. No pressure.')}</div>
+        <p className="night-panel">
+          {tr('Waiting for one of the four to post the score. No pressure.')}
+        </p>
       )
     return (
       <section className="night-panel stack">
@@ -74,18 +76,24 @@ export function Review({ m }: { m: Game }) {
       </section>
     )
   }
+  const view = final ? finalResult(m.slots, m.score) : { slots: m.slots, score: m.score }
+  const disputed = !final && r?.change
+  const label = final
+    ? tr('Final score')
+    : disputed
+      ? needsAgreement(m, me, now)
+        ? tr('Pick the right score')
+        : tr('Compare')
+      : tr('Review the score')
+  const deadline = localTime(due(m), m.timeZone)
   return (
-    <section className="night-panel stack score-tile">
-      <h2>
-        <ShieldCheck />
-        {final ? tr('Final score') : r?.change ? tr('Pick the right score') : tr('Review the score')}
-      </h2>
-      {r && (
+    <section className="night-panel stack score-tile" aria-label={label}>
+      {details && r && !disputed && (
         <small>
-          {tr('Posted by')} <PlayerLink id={r.by} />
+          {tr('Posted by')} <PlayerLink inSentence id={r.by} />
         </small>
       )}
-      {final && (
+      {final && (r?.settledByOrganiser || details) && (
         <small>
           {m.imported
             ? tr('Imported from history')
@@ -98,34 +106,46 @@ export function Review({ m }: { m: Game }) {
                 : tr('Confirmed after 12 hours')}
         </small>
       )}
-      <SetBoard slots={m.slots} pad={begin(m.score, true)} />
+      {disputed ? (
+        <strong>{tr('Two scores. One match.')}</strong>
+      ) : (
+        <SetBoard slots={view.slots} pad={begin(view.score, true)} />
+      )}
+      {final && view.score.tiebreak && (
+        <small>{tr('The last one’s a super tie-break, in points. It doesn’t count as games.')}</small>
+      )}
+      {final && view.score.timed && <small>{tr('Timed finish')}</small>}
       {!final &&
         r &&
         (r.change ? (
           <p>{tr('Automatic approval is paused. All four players need to agree.')}</p>
         ) : (
-          <>
-            <div className="flex">
-              <Stack profiles g={g} list={r.approved} size={26} />
-              <small>{phrase('{0} of 4 approved', r.approved.length)}</small>
-            </div>
+          <div className="flex" aria-live="polite">
+            <Stack profiles g={g} list={r.approved} size={26} />
+            <small>{phrase('{0} of 4 approved', r.approved.length)}</small>
+          </div>
+        ))}
+      {details && (
+        <>
+          {!final && !r?.change && (
             <p>
               {tr(
-                'Confirm by {0}. The score counts after 12 hours unless challenged.',
-                matchDate(due(m), m.timeZone),
+                'It counts once all four agree, or at {0}.',
+                deadline.time + ' · ' + pretty(deadline.day),
               )}
             </p>
-          </>
-        ))}
-      <button type="button" className="btn soft" onClick={open}>
-        <PenLine />
-        {final ? tr('Final score') : tr('Review the score')}
-      </button>
-      {final && (
-        <button type="button" className="btn primary" onClick={() => go('match/' + m.id + '/share')}>
-          <Share2 />
-          {tr('Share result')}
-        </button>
+          )}
+          <button type="button" className="btn soft" onClick={open}>
+            {disputed ? <Columns2 /> : <PenLine />}
+            {label}
+          </button>
+          {final && (
+            <button type="button" className="btn primary" onClick={() => go('match/' + m.id + '/share')}>
+              <Share2 />
+              {tr('Share result')}
+            </button>
+          )}
+        </>
       )}
     </section>
   )

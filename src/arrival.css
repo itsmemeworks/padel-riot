@@ -1,22 +1,23 @@
 .gate-arrival .door-flow {
   min-height: calc(100svh - 6.5rem);
 }
-.gate-arrival:has([data-stage='2'], [data-stage='3']) {
-  --pr-sky: var(--landing);
+.app.gate-arrival:has(.door-flow[data-stage='2']) {
+  background-color: var(--pr-c-night);
 }
-.gate-arrival:has([data-stage='2'], [data-stage='3']) .door-flow::before {
+.app.gate-arrival:has(.door-flow[data-stage='2'])::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   background: var(--landing);
   pointer-events: none;
 }
 .gate-arrival .door-page {
   position: relative;
-  z-index: 0;
+  z-index: 1;
 }
 .gate-arrival .door-story p {
+  text-wrap: balance;
   min-height: 2.8em;
   font-weight: 650;
   margin-top: var(--pr-space-2);
@@ -29,17 +30,33 @@
 .gate-arrival .door-court {
   container-type: inline-size;
 }
+/* Other door scenes are illustrations. Once the guest has landed,
+   each welcome coin opens its own profile. */
+.gate-arrival .door-court:not([inert]) .court-wrap button {
+  pointer-events: auto;
+}
 .gate-arrival .door-dock {
   background: transparent;
 }
-.arrival-you {
+/* When both answers need multiple lines the sticky row can cover the
+   player key or the date. Keep the booking and replies in reading order. */
+@media (max-width: 699px) {
+  .gate-arrival .door-flow {
+    container-type: inline-size;
+  }
+  @container (width < 17rem) {
+    .gate-arrival .door-flow[data-stage='3'] > .door-dock {
+      position: static;
+    }
+  }
+}
+.gate-arrival .arrival-you {
   position: absolute;
   top: 51%;
   left: 48%;
   display: grid;
   place-items: center;
   z-index: 3;
-  transform: translate(-50%, -50%);
   border-radius: 50%;
   background: transparent;
   padding: 0;
@@ -53,7 +70,7 @@
   border: 3px solid var(--pr-c-chalk);
   box-shadow: 0 4px 0 var(--pr-c-night);
 }
-.arrival-you > span:first-child:not(.avatar) {
+.arrival-you .arrival-phrase {
   position: absolute;
   bottom: 110%;
   font-size: 0.875rem;
@@ -65,7 +82,7 @@
   background: var(--pr-c-chalk);
   padding: 0.4em 0.5em;
 }
-.arrival-you > span:first-child:not(.avatar)::after {
+.arrival-you .arrival-phrase::after {
   position: absolute;
   content: '';
   border: 6px solid transparent;
@@ -73,11 +90,22 @@
   top: calc(100% - 6px);
   left: 0;
 }
+/* A large phrase needs its own row above the blue court. */
+@container (width < 22rem) {
+  .gate-arrival .court-scene:has(.arrival-phrase) {
+    margin-block-start: 3.25rem;
+  }
+  .arrival-you .arrival-phrase {
+    width: max-content;
+    max-width: 90cqi;
+    bottom: calc(50% + 28cqi);
+  }
+}
 .gate-arrival .court-spot.vacant {
   visibility: hidden;
 }
 .gate-arrival [data-stage='0'] .arrival-you {
-  transform: translate(-31cqi, 10cqi);
+  translate: -31cqi 10cqi;
 }
 .gate-arrival .first-step,
 .gate-arrival .rsvp {
@@ -122,6 +150,9 @@
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 .landing-options .welcome-photo {
+  /* At large type a full column of actions can leave no clear row.
+     Keep any reserved space until departure so dismissal never moves the picker. */
+  margin-block-start: var(--notice-room, 0px);
   width: min(100%, 30rem);
   min-width: 0;
 }
@@ -136,33 +167,49 @@
   .gate-arrival [data-stage='1'] .arrival-you {
     animation: in-through-gate 1050ms both;
   }
-  .gate-arrival .door-flow[data-stage='2']::before {
-    animation: landing-colour 0.62s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+  .app.gate-arrival:has(.door-flow[data-stage='2'])::after {
+    animation: landing-colour var(--pr-time-splash) var(--pr-ease-settle) both;
+  }
+  .gate-arrival .door-flow[data-stage='2'] .door-story {
+    animation: arrival-title 0.17s ease-out 0.34s both;
   }
 }
+/* Keep the hop and landing on the same axes. The button's press transition
+   owns transform and must never interpolate a second translation. */
 @keyframes in-through-gate {
   0% {
-    transform: translate(-31cqi, 10cqi);
+    translate: -31cqi 10cqi;
   }
   45% {
-    transform: translate(-16cqi, -23cqi) scale(1.1);
+    translate: -16cqi -23cqi;
+    scale: 1.1;
   }
   80% {
-    transform: translate(-50%, -50%) scale(1.1, 0.89);
+    translate: -50% -50%;
+    scale: 1.1 0.89;
   }
   92% {
-    transform: translate(-50%, -60%);
+    translate: -50% -60%;
+    scale: 1;
   }
   100% {
-    transform: translate(-50%, -50%);
+    translate: -50% -50%;
+  }
+}
+@keyframes arrival-title {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 @keyframes landing-colour {
   from {
-    clip-path: circle(0 at 50% 45%);
+    clip-path: circle(0px at var(--splash-origin));
   }
   to {
-    clip-path: circle(105% at 50% 45%);
+    clip-path: circle(var(--splash-radius) at var(--splash-origin));
   }
 }
 
@@ -176,15 +223,18 @@
   color: var(--pr-c-lime);
 }
 .gate-arrival .rsvp .btn.ghost {
-  background: color-mix(in srgb, var(--pr-c-night) 10%, transparent);
+  background: var(--panel);
   color: var(--pr-c-night);
   border-color: transparent;
 }
-.gate-arrival .rsvp .btn:hover {
+.gate-arrival .rsvp .btn.primary:hover {
   filter: brightness(0.93);
 }
-.gate-arrival .door-flow[data-stage='2'] .arrival-you {
+/* Press feedback uses transform, including an immediate reset with
+   reduced motion. Keep the landed coin centred throughout the tap. */
+.gate-arrival .door-flow:is([data-stage='2'], [data-stage='3']) .arrival-you {
   animation: none;
+  translate: -50% -50%;
 }
 @media (min-width: 700px) {
   .gate-arrival .door-story h1 {

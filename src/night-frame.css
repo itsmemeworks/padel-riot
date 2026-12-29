@@ -1,6 +1,7 @@
 /* One frame, kept in the document while the user follows a route. */
 .app.club {
   --rail: 0px;
+  --match-notices: 0px;
   --dock: calc(84px + env(safe-area-inset-bottom));
   --top: calc(60px + env(safe-area-inset-top));
   --gutter: var(--pr-space-4);
@@ -180,12 +181,56 @@
   padding: var(--pr-space-1);
   gap: 0;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  background: color-mix(in srgb, var(--pr-sky) 80%, transparent);
+  background: var(--pr-sky);
   border: 1px solid color-mix(in srgb, var(--pr-ink) 20%, transparent);
   border-radius: var(--pr-radius-panel);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--pr-c-night) 10%, transparent);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+}
+/* Keep a solid sky when the browser cannot mix the glass or blur the page. */
+@supports (background: color-mix(in srgb, currentColor 80%, transparent)) and
+  ((backdrop-filter: blur(24px)) or (-webkit-backdrop-filter: blur(24px))) {
+  .club .club-header .tab-dock .tab-bar {
+    background: color-mix(in srgb, var(--pr-sky) 80%, transparent);
+    backdrop-filter: blur(24px);
+  }
+}
+@media (width < 600px) {
+  /* Some renderers accept the blur but skip it during composition. Keep
+     the glass at the rim and the sky behind the icons and labels. */
+  .club .club-header .tab-dock .tab-bar {
+    background-image: linear-gradient(
+      transparent,
+      var(--pr-sky) 14px,
+      var(--pr-sky) calc(100% - 10px),
+      transparent
+    );
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .club .club-header .tab-dock .tab-bar {
+    background: var(--pr-sky);
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .club .club-header .tab-dock .tab-bar {
+    border-color: color-mix(in srgb, var(--pr-ink) 70%, transparent);
+  }
+}
+@media (forced-colors: active) {
+  /* Keep the SVG on its own backing and let the link use the system focus ring. */
+  .rail-art img {
+    forced-color-adjust: none;
+    background: var(--pr-c-night);
+    box-shadow: 0 0 0 3px var(--pr-c-night);
+  }
+  .club .club-header .tab-dock .tab-bar {
+    background: Canvas;
+    border-color: CanvasText;
+  }
+  .club .club-header .tab-dock .tab-bar button {
+    border: 1px solid ButtonText;
+  }
 }
 .club .club-header .tab-dock .tab-bar button {
   display: flex;
@@ -240,6 +285,15 @@
   color: var(--pr-headline);
   text-transform: uppercase;
   letter-spacing: -0.005em;
+}
+.app.club:is([data-section='requests'], [data-section='inbox'], [data-section='alerts'])
+  .app-section
+  > .page-title
+  h1 {
+  font: 700 1rem/1.3 var(--font);
+  color: var(--pr-ink);
+  letter-spacing: normal;
+  text-transform: none;
 }
 .app.club .page-title h1:focus {
   outline: 0;
@@ -401,6 +455,11 @@
     display: grid;
     margin-top: auto;
   }
+  .app.club .tab-dock .rail-person > a > span {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .app.club .tab-dock .rail-art {
     display: flex;
     min-height: 40px;
@@ -469,6 +528,14 @@
   }
   .app.club:where(:not([data-section='player'])):has(.chat-room) .head-tools {
     margin-inline-end: calc(var(--room-width) + var(--gutter));
+  }
+}
+@media (min-width: 1100px) and (prefers-contrast: more) {
+  .club .club-header .tab-dock .tab-bar button:not([aria-current]) {
+    color: var(--pr-c-chalk);
+  }
+  .club .club-header .tab-dock .tab-bar button::after {
+    opacity: 1;
   }
 }
 @media (hover: hover) {

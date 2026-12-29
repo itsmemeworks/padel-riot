@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Lock } from 'lucide-react'
-import { active, player, type Game, type ID } from './display'
+import { courtName, active, player, type Game, type ID } from './display'
 import { tr } from './language'
 import { useClub } from './context'
 import { useWidth } from './useWidth'
@@ -16,7 +16,7 @@ export function Played({ m }: { m: Game }) {
   const wide = useWidth(760)
   const other = m.session && g.games.find((x) => x.id === m.session?.other && !x.cancelled)
   const people = active(g).filter((p) => !other?.slots.includes(p.id))
-  const courts = m.secondCourt ? [m.court, m.secondCourt] : [m.court]
+  const courts = (m.secondCourt ? [m.court, m.secondCourt] : [m.court]).map(courtName)
   const slots = Array.from({ length: courts.length * 4 }, (_, i) =>
     people.some((p) => p.id === picked[i]) ? picked[i] : '',
   )

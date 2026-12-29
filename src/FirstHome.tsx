@@ -30,9 +30,11 @@ import {
   type Player,
 } from './display'
 import { useClub } from './context'
+import { useQuestionCard } from './HomeQuestion'
+import { YourTime } from './TimeZone'
 import { tr, locale } from './language'
 import { firstNight, writeSlate, readSlate } from './first-night'
-import { chalkPlayer } from './PlayAlong'
+import { chalkPlayer, pretendMates } from './PlayAlong'
 import { slotTitle } from './FindGame'
 import { NightCourt } from './NightCourt'
 import { NightSheet } from './NightSheet'
@@ -41,6 +43,8 @@ import { Avatar, Share } from './ui'
 import { PlayerLink } from './PlayerLink'
 import { when } from './Devices'
 import { Greeting } from './StylePreview'
+import { AdmitGuest } from './SquadAccess'
+import { nextColour } from '../shared/avatars'
 import './first-home.css'
 
 export type Night = ReturnType<typeof firstNight>
@@ -129,20 +133,23 @@ export function fourFor({ players, pencilled }: Night, me: string, fill = false)
   const group = players.filter((p) => p.id !== me)
   const who = players.find((p) => p.id === me)!
   const spare = pencilled.map(chalkPlayer)
-  const next = [...group, ...spare]
-  const defaults = ['Jay', 'Finn', 'Zoe']
-  const seats = Array.from(
-    { length: 3 },
-    (_, i) => next[i] ?? (fill ? chalkPlayer(defaults[i], i + 4) : null),
-  )
+  const next = fill ? pretendMates(who, [...group, ...spare]) : [...group, ...spare]
+  const seats = Array.from({ length: 3 }, (_, i) => next[i] ?? null)
   return [who, ...seats]
 }
 export function PencilCourt({ night }: { night: Night }) {
-  const { me, dark } = useClub()
+  const { me, dark, g } = useClub()
   const seats = fourFor({ ...night, pencilled: night.picture }, me)
   const pending = night.gate
   const positions = pending
-    ? [...seats, { id: 'request', name: pending.courtName ?? pending.name }]
+    ? [
+        ...seats,
+        {
+          id: 'request',
+          name: pending.courtName ?? pending.name,
+          colour: pending.colour ?? nextColour(g.players),
+        },
+      ]
     : seats
   return (
     <NightCourt
@@ -167,6 +174,9 @@ export function Road({ night: n }: { night: Night }) {
       : n.scene === 'works'
         ? 2
         : 1
+  const scoreLink = n.m
+    ? 'match/' + n.m.id + (step === 4 && n.m.slots.includes(me) ? '/score' : '')
+    : 'first/practice'
   const rows = [
     [
       tr('Get four in'),
@@ -176,22 +186,28 @@ export function Road({ night: n }: { night: Night }) {
     [
       tr('Pick a night'),
       tr('Everyone ticks the ones they can do'),
-      n.times ? 'find/' + n.times.p.id : 'find',
+      n.vote ? 'ask/detail/' + n.vote.id : n.times ? 'find/' + n.times.p.id : 'find',
     ],
     [
       tr('Book the court'),
       tr('At your club, like you always do'),
-      n.m ? 'match/' + n.m.id : 'first/book',
+      n.m
+        ? 'match/' + n.m.id
+        : n.vote
+          ? n.scene === 'works' && (n.vote.by === me || n.mine)
+            ? 'poll/' + n.vote.id
+            : 'ask/detail/' + n.vote.id
+          : 'first/book',
     ],
     [
-      tr('Turn up and play'),
+      n.m ? tr('Turn up and play') : tr('Play a pretend night'),
       tr('We draw the teams. No arguing'),
       n.m ? 'match/' + n.m.id : 'first/taste',
     ],
     [
       tr('Call the score'),
-      tr('One of you adds it, the rest agree'),
-      n.m && n.m.slots.includes(me) && step === 4 ? 'match/' + n.m.id + '/score' : 'first/practice',
+      n.m ? tr('One of you adds it, the rest agree') : tr('Practice. Nothing is saved'),
+      scoreLink,
     ],
   ]
   return (
@@ -220,7 +236,7 @@ export function Road({ night: n }: { night: Night }) {
     </section>
   )
 }
-export function Chores() {
+export function Chores({ replay = false }: { replay?: boolean }) {
   const { g, me, admin, board } = useClub()
   const photo = g.settings.photos && !player(g, me)?.photo
   const save =
@@ -261,6 +277,7 @@ export function Chores() {
           to="achievements"
           icon={Medal}
         />
+        {replay && <Row title={tr('Try a pretend night')} to="first/taste" icon={Play} />}
       </div>
     </section>
   )
@@ -296,35 +313,61 @@ export function weekday(day: string) {
 }
 function FirstBooking({ m, n }: { m: Game; n: Night }) {
   const { go, g, me, now } = useClub()
-  const { score, playing, choose, canLock, headline } = useNight(m)
+  const { score, playing, choose, canLock, headline, reserve, held, change, partner, until, sealed } =
+    useNight(m)
   const yes = available(g, m).length
-  const ready = n.scene === 'booked' && ((yes >= 4 && m.answers[me] === true) || m.slots.includes(me))
+  const ready =
+    !sealed && n.scene === 'booked' && ((yes >= 4 && m.answers[me] === true) || m.slots.includes(me))
   const matchLink = 'match/' + m.id
   const showPlay = n.scene === 'booked' || n.scene === 'tonight'
-  const h = score
-    ? tr('So, who won?')
-    : n.scene === 'tonight'
-      ? tr('First one. Tonight.')
-      : n.mine
-        ? tr('It’s on. {0}, {1}.', weekday(m.day), startLabel(m))
-        : !m.secondCourt && !m.slots.length && yes === 4 && m.answers[me]
-          ? tr('That’s four. It’s on.')
-          : m.slots.length || m.answers[me] !== undefined
-            ? headline
-            : yes === 3 && !m.secondCourt
-              ? tr('They’re one short. Hello.')
-              : tr('Can you play?')
-  const detail = score
-    ? tr('Any of the four can add it. When the others agree, you’ve got a league.')
-    : n.scene === 'tonight' && !m.paired
-      ? tr('Draw the teams when you’re all at the court. Everybody’s phone shows the same draw.')
-      : [!n.mine && pretty(m.day, true) + ' · ' + startLabel(m), m.venue, courtLabel(g, m)]
-          .filter(Boolean)
-          .join(', ')
+  const h =
+    change ??
+    reserve?.title ??
+    partner ??
+    (score || until || sealed
+      ? headline
+      : n.scene === 'tonight'
+        ? m.time < '17:00'
+          ? tr('Today. {0}.', m.time)
+          : tr('First one. Tonight.')
+        : n.mine
+          ? tr('It’s on. {0}, {1}.', weekday(m.day), m.time)
+          : !m.secondCourt && !m.slots.length && yes === 4 && m.answers[me]
+            ? tr('That’s four. It’s on.')
+            : m.slots.length || m.answers[me] !== undefined
+              ? headline
+              : yes === 3 && !m.secondCourt
+                ? tr('They’re one short. Hello.')
+                : tr('Can you play?'))
+  const when = startLabel(m)
+  const detail = until
+    ? [until, m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')
+    : held
+      ? tr('Kept on this device for seven days.')
+      : score
+        ? tr('Any of the four can add it. When the others agree, you’ve got a league.')
+        : n.scene === 'tonight' && !m.paired
+          ? tr('Draw the teams when you’re all at the court. Everybody’s phone shows the same draw.')
+          : [
+              (!n.mine || change || partner || when !== m.time) && pretty(m.day, true) + ' · ' + when,
+              m.venue,
+              courtLabel(g, m),
+            ]
+              .filter(Boolean)
+              .join(', ')
   return (
     <Scene
       title={m.score || (n.scene === 'score' && !playing) ? undefined : h}
-      detail={m.score || (n.scene === 'score' && !playing) ? undefined : detail}
+      detail={
+        m.score || (n.scene === 'score' && !playing) ? undefined : (
+          <>
+            {reserve && reserve.detail !== h && reserve.detail + ' '}
+            {detail}
+            {when !== m.time && !detail.includes(when) && ' · ' + when}
+            <YourTime b={m} />
+          </>
+        )
+      }
       picture={
         <>
           {(m.score || (n.scene === 'score' && !playing)) && <MatchHook m={m} home />}
@@ -361,7 +404,7 @@ function FirstBooking({ m, n }: { m: Game; n: Night }) {
               icon={Shuffle}
               title={tr('Draw the teams')}
               detail={tr('When you’re all there. One go, no swaps')}
-              to="first/taste"
+              to={matchLink}
             />
             <Row icon={Zap} title={tr('Play')} detail={tr('Put your phone down for this bit')} />
             <Row
@@ -381,7 +424,7 @@ function FirstBooking({ m, n }: { m: Game; n: Night }) {
         <Road night={n} />
       )}
       {showPlay && <Road night={n} />}
-      <Chores />
+      <Chores replay />
     </Scene>
   )
 }
@@ -401,6 +444,7 @@ export function InviteAction({ night: n }: { night: Night }) {
 export function FirstHome() {
   const { g, board, me, go, admin, path } = useClub()
   const n = firstNight(board)
+  const question = useQuestionCard(n.vote ? n.question : undefined)
   const { scene: s, players, gate, day, times, m, mine, pencilled } = n
   const slot = day && weekday(day.day)
   const guest = gate?.name ?? ''
@@ -411,6 +455,12 @@ export function FirstHome() {
   const route = availableToBook ? poll + '/' + day.key : 'book'
   const missing = Math.max(0, 4 - numbers)
   if (m) return <FirstBooking n={n} m={m} />
+  if (question)
+    return (
+      <Scene {...question}>
+        <Road night={n} />
+      </Scene>
+    )
   const action = (label: string, to: string, Icon?: LucideIcon, soft = false) => (
     <button className={'btn ' + (soft ? 'soft' : 'primary')} onClick={() => go(to)}>
       {Icon && <Icon />}
@@ -443,7 +493,7 @@ export function FirstHome() {
           tr('{0}’s at the gate.', guest),
           tr('Is that your {0}? Say yes and they’re on the court.', guest),
           <>
-            {action(tr('Let {0} in', guest), 'requests')}
+            {gate && <AdmitGuest home request={gate} />}
             {action(tr('Not sure it’s them'), 'requests', undefined, true)}
           </>,
         ]

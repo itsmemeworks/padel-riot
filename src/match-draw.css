@@ -23,13 +23,14 @@ html:has(.stage-draw[open]) {
   color: var(--fg);
 }
 .app dialog.stage-draw[data-moment='draw'] {
+  --panel: color-mix(in srgb, var(--pr-c-chalk) 10%, var(--pr-c-violet));
   background: var(--pr-c-violet);
 }
 .draw-inner {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: max-content max-content minmax(260px, 1fr) max-content;
+  grid-template-rows: max-content max-content minmax(260px, auto) max-content;
   grid-template-columns: minmax(0, 1fr);
   margin-inline: auto;
   padding: max(8px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
@@ -47,7 +48,13 @@ html:has(.stage-draw[open]) {
   z-index: -1;
   background: url('../design/assets/grain.png') repeat 0 0 / 220px;
 }
+.stage-draw[data-moment='draw'] .draw-inner::before {
+  background-color: var(--pr-c-violet);
+  background-blend-mode: darken;
+}
 .draw-inner header {
+  /* The heading's line box can extend above its row and catch taps. */
+  z-index: 10;
   display: flex;
   gap: var(--pr-space-2);
   align-items: center;
@@ -162,6 +169,12 @@ html:has(.stage-draw[open]) {
   border-radius: 50%;
   pointer-events: auto;
 }
+.draw-face button .draw-name {
+  padding-inline: 4px;
+}
+.draw-face button :is(.draw-name, .draw-call) {
+  pointer-events: auto;
+}
 .draw-face button:is(:hover, :focus-visible) .draw-disc {
   outline: 4px solid var(--pr-c-chalk);
   outline-offset: 3px;
@@ -189,7 +202,7 @@ html:has(.stage-draw[open]) {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-  font: 800 0.75rem/1.15 var(--font);
+  font: 800 min(0.75rem, 16px)/1.15 var(--font);
 }
 .draw-name span {
   overflow: hidden;
@@ -332,10 +345,9 @@ html:has(.stage-draw[open]) {
   .draw-inner header {
     position: sticky;
     top: 0;
-    z-index: 10;
   }
   .draw-inner {
-    grid-template-rows: max-content max-content minmax(215px, 1fr) max-content;
+    grid-template-rows: max-content max-content minmax(215px, auto) max-content;
   }
   .draw-inner footer {
     min-height: 96px;
@@ -362,5 +374,23 @@ html:has(.stage-draw[open]) {
   }
   .stage-draw:not(.still) .draw-decide {
     animation: new-pick var(--pr-time-quick) var(--pr-ease-settle);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .draw-inner header .door-round {
+    background: var(--pr-c-night-raised);
+    color: var(--pr-c-chalk);
+  }
+}
+@media (prefers-contrast: more) {
+  .draw-inner header .door-round {
+    border: 1px solid currentColor;
+  }
+}
+@media (forced-colors: active) {
+  .draw-inner header .door-round {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText;
   }
 }

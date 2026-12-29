@@ -91,8 +91,10 @@
   background: var(--pr-go);
   color: var(--pr-on-go);
 }
-.app .change-booking .ask-act .btn:disabled {
-  opacity: 0.58;
+.app .change-booking .booking-edit .ask-act .btn.primary:disabled {
+  background: var(--pr-raise);
+  color: var(--pr-on-panel-quiet);
+  opacity: 1;
 }
 .app .change-booking .booking-edit .when-clock .zone-current {
   color: var(--pr-ink);
@@ -108,6 +110,7 @@
 .app .change-booking .when-preview {
   --pr-ink: var(--pr-on-panel);
 }
+.app .change-booking .when-preview > strong,
 .app .change-booking .when-preview small {
   color: var(--pr-on-panel-quiet);
 }
@@ -164,7 +167,6 @@
 @media (min-width: 820px) {
   .app .change-booking .booking-edit .ask-act {
     justify-items: start;
-    background: none;
   }
 }
 

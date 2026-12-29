@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { WifiOff, MapPin, RefreshCw, Users, Flag } from 'lucide-react'
 import { useTheme } from './Theme'
 import { locale, tr } from './language'
-import { city, clockLabel, pretty, timeLabel } from './display'
+import { courtName, city, clockLabel, pretty, timeLabel } from './display'
 import { lastSchedule, scheduleKey } from './offline'
 import { NightCourt } from './NightCourt'
 import { useWidth } from './useWidth'
@@ -53,13 +53,11 @@ export function QuietCourt({ names = [], loading = false }: { names?: string[]; 
 export function OfflineSchedule({
   id,
   retry,
-  signingOut = false,
   opening = false,
   slow = false,
 }: {
   id?: string
   retry: () => void
-  signingOut?: boolean
   opening?: boolean
   slow?: boolean
 }) {
@@ -116,11 +114,6 @@ export function OfflineSchedule({
                       'Matches are kept on this device once you’ve seen them here. You’ll need a connection for the first look.',
                     )}
               </p>
-              {signingOut && (
-                <p role="alert">
-                  {tr('This device is still signed in on the server. Check your signal and try again.')}
-                </p>
-              )}
               <QuietCourt names={first?.players} />
             </div>
             <div className="offline-details">
@@ -129,29 +122,33 @@ export function OfflineSchedule({
                   <div>
                     <MapPin aria-hidden />
                     <div>
-                      <h2>{[m.venue, m.court].filter(Boolean).join(', ')}</h2>
+                      <h2>{[m.venue, courtName(m.court)].filter(Boolean).join(', ')}</h2>
                       <span>
                         {pretty(m.day, true)}, {timeLabel(m)}
                         {m.timeZone && m.timeZone !== here() ? ' · ' + city(m.timeZone) : ''}
                       </span>
                     </div>
                   </div>
-                  <div>
-                    <Users aria-hidden />
+                  {(m.sealedDraw !== undefined || m.players.length > 0) && (
                     <div>
-                      {m.paired && m.players.length === 4 ? (
-                        <>
-                          <strong>{tr('A · {0}', m.players.slice(0, 2).join(' & '))}</strong>
-                          <strong>{tr('B · {0}', m.players.slice(2).join(' & '))}</strong>
-                        </>
-                      ) : (
-                        <>
-                          {!!m.players.length && <strong>{m.players.join(' · ')}</strong>}
-                          <span>{tr('Teams weren’t out yet')}</span>
-                        </>
-                      )}
+                      <Users aria-hidden />
+                      <div>
+                        {m.sealedDraw ? (
+                          <strong>{tr('The draw’s done.')}</strong>
+                        ) : m.paired && m.players.length === 4 ? (
+                          <>
+                            <strong>{tr('A · {0}', m.players.slice(0, 2).join(' & '))}</strong>
+                            <strong>{tr('B · {0}', m.players.slice(2).join(' & '))}</strong>
+                          </>
+                        ) : (
+                          <>
+                            {!!m.players.length && <strong>{m.players.join(' · ')}</strong>}
+                            <span>{tr('Teams weren’t out yet')}</span>
+                          </>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </article>
               ))}
               {!opening && games.length > 0 && (

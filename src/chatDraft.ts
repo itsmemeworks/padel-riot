@@ -1,5 +1,6 @@
 // The draft never forms part of the match record or its sync payload.
-const prefix = 'riot.chat.draft/'
+import { messages as prefix } from './deviceEdits'
+
 export function threadKey(group: string, me: string, game: string) {
   return [prefix + group, me, game].join('/')
 }

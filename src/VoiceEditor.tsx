@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { Check, FileUp, Minus, Pause, Pencil, Play, Plus, Trash2, Volume2 } from 'lucide-react'
 import {
@@ -199,7 +200,7 @@ function Wave({
                 aria-label={edge === 'start' ? tr('Starts at') : tr('Ends at')}
                 style={{ left: (100 * v) / duration + '%' }}
                 tabIndex={0}
-                aria-valuetext={tr('{0} seconds', decimal(v))}
+                aria-valuetext={quantity('{0} seconds', decimal(v))}
                 aria-valuemin={Math.min(min, v)}
                 aria-valuenow={v}
                 aria-valuemax={Math.max(max, v)}
@@ -234,7 +235,12 @@ function Cutter({
   update,
   data,
   close,
-}: Input & { data: { source: Float32Array; label: string } | { index: number }; close: () => void }) {
+  dirty,
+}: Input & {
+  dirty: (value: boolean) => void
+  data: { source: Float32Array; label: string } | { index: number }
+  close: () => void
+}) {
   const { audio, style } = kit
   const index = 'index' in data ? data.index : -1
   const raw = useMemo(
@@ -248,6 +254,10 @@ function Cutter({
   const [clip, edit] = useState<Clip>(() =>
     'label' in data ? { label: data.label, events: [] } : style.clips[index],
   )
+  useEffect(() => {
+    dirty(index < 0 || JSON.stringify(clip) !== JSON.stringify(style.clips[index]))
+    return () => dirty(false)
+  }, [index, clip, style.clips, dirty])
   const pcm = useMemo(
     () => (index < 0 ? cut(raw, time.start, time.length) : audio[index]),
     [raw, time, audio, index],
@@ -310,11 +320,11 @@ function Cutter({
         <div className="clip-audio">
           {listen(pcm, pcm, tr('the clip'))}
           <div>
-            <b>{tr('{0} seconds', decimal(time.length))}</b>
+            <b>{quantity('{0} seconds', decimal(time.length))}</b>
             <small>
               {left < 0
-                ? tr('Only {0} seconds left', decimal(room / sampleRate))
-                : tr('{0} seconds left for more', decimal(left))}
+                ? quantity('Only {0} seconds left', decimal(room / sampleRate))
+                : quantity('{0} seconds left for more', decimal(left))}
             </small>
           </div>
         </div>
@@ -356,7 +366,13 @@ export function VoiceEditor({
   active,
   open,
   choose,
-}: Input & { active?: VoiceDraft; open: (d?: VoiceDraft) => void; choose: () => void }) {
+  dirty,
+}: Input & {
+  dirty: (value: boolean) => void
+  active?: VoiceDraft
+  open: (d?: VoiceDraft) => void
+  choose: () => void
+}) {
   const { audio, style } = kit
   const used = audio.reduce((n, x) => n + samples(x), 0) / sampleRate
   const names = labels(),
@@ -377,7 +393,8 @@ export function VoiceEditor({
         </SettingsFoot>
       </>
     )
-  if (active) return <Cutter kit={kit} update={update} data={active} close={() => open()} />
+  if (active)
+    return <Cutter kit={kit} update={update} data={active} close={() => open()} dirty={dirty} />
   return (
     <div className="setting-series voice-editor">
       {!audio.length && (

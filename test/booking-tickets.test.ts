@@ -118,3 +118,35 @@ test('match/new · the next real date works in every supported language', () => 
   assert.equal(shareBooking('29 February 14:30', today).day, '2028-02-29')
   assert.equal(shareBooking('31 April 14:30', today).day, undefined)
 })
+
+test('match/new · a confirmed booking names the club independently of the usual venue', () => {
+  const text =
+    'Your booking at Riverside Padel is confirmed. Date: Thursday 7 January 2027, 19:00 to 20:30. Court 3.'
+  const r = proof(text)
+  assert.deepEqual(r.preview, {
+    day: '2027-01-07',
+    time: '19:00',
+    minutes: 90,
+    venue: 'Riverside Padel',
+    court: 'Court 3',
+  })
+  assert.equal(r.checkBooking, false)
+  assert.deepEqual(r.words[0], ['venue', 'Riverside Padel'])
+  const forwarded = proof(
+    '[16:20, 22/12/2026] Jo: Your booking at São João – Pádel Centre has been confirmed.\r\n📍 North Town\r\n📅 7 January 2027 7–8pm',
+  )
+  assert.equal(forwarded.preview.venue, 'São João – Pádel Centre')
+  assert.deepEqual(forwarded.words[0], ['venue', 'São João – Pádel Centre'])
+  for (const unknown of [
+    'Your booking is confirmed. Date: Thursday 7 January 2027, 19:00 to 20:30. Court 3.',
+    'Your booking at 7pm is confirmed. 7 January 2027. Court 3.',
+    'Your booking at 19:00 is confirmed. 7 January 2027. Court 3.',
+    'Your booking at Court 3 is confirmed. 7 January 2027, 19:00.',
+    '7 January 2027 19:00 to 20:30. Players: Your booking at Random Club is confirmed.',
+  ]) {
+    const receipt = proof(unknown)
+    assert.equal(receipt.preview.venue, undefined)
+    assert.equal(receipt.checkBooking, true)
+    assert.ok(!receipt.words.some(([field]) => field === 'venue'))
+  }
+})

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarCheck, Copy, Lock, Share2 } from 'lucide-react'
+import { CalendarCheck, Check, Copy, Lock, Share2 } from 'lucide-react'
 import { useClub } from './context'
 import { useWidth } from './useWidth'
 import { tr } from './language'
@@ -11,7 +11,7 @@ import { deepUrl } from './api'
 export function FirstSend({ night = false }: { night?: boolean }) {
   const { board, g, go, now, busy, send, decide, invite, holdInvite, status } = useClub()
   const [tone, set] = useState(night ? 2 : 0)
-  const [confirm, ask] = useState(false)
+  const [confirm, ask] = useState<'copy' | 'share' | false>(false)
   const [opening, working] = useState(false)
   const [error, fail] = useState('')
   const wide = useWidth(1080)
@@ -60,7 +60,7 @@ export function FirstSend({ night = false }: { night?: boolean }) {
       const text = link ? url : choices[tone][1] + '\n\n' + url
       if (link || copy) await navigator.clipboard.writeText(text)
       else await navigator.share({ text })
-      ask(true)
+      ask(link || copy ? 'copy' : 'share')
     } catch (e) {
       if ((e as Error).name !== 'AbortError')
         fail(tr('Sharing didn’t open. Try again or copy the link.'))
@@ -105,6 +105,14 @@ export function FirstSend({ night = false }: { night?: boolean }) {
         )
       }
     >
+      <span role="status" className="sheet-copied">
+        {confirm === 'copy' && (
+          <>
+            <Check aria-hidden />
+            {tr('Copied')}
+          </>
+        )}
+      </span>
       {confirm ? (
         <p>
           {tr(

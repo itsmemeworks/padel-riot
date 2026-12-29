@@ -1,6 +1,15 @@
 import { counts, setDone, type Game, type ID, type Player } from './model.js'
 import { side } from './rotation.js'
-import { leaderboard, record, duos, comparePair, percent, type Stats } from './stats.js'
+import {
+  leaderboard,
+  record,
+  duos,
+  comparePair,
+  percent,
+  tips,
+  type Result,
+  type Stats,
+} from './stats.js'
 
 /** Denominators behind a player’s scorelines. A tie-break counts once per set,
  * while its match appears only once in the evidence. A spare third set after
@@ -109,19 +118,22 @@ export function cumulative(played: Game[], id: ID, unit: Unit) {
     }),
   ]
 }
-// Compute all pair lifts without rescanning the archive for each comparison.
-export function partnerships(members: Player[], games: Game[]) {
-  const people = new Map(leaderboard(members, games).map((r) => [r.id, r]))
-  return duos(members, games).map((pair) => {
+// Compute a lift from the same totals on the hub and the full pair report.
+function liftFrom(people: ReadonlyMap<ID, Stats>) {
+  return <T extends Pick<Stats, 'id' | 'total' | 'wins' | 'rate'> & { partner: ID }>(pair: T) => {
     const apart = (id: ID) => {
-      const p = people.get(id)!,
-        total = p.total - pair.total
+      const p = people.get(id)!
+      const total = p.total - pair.total
       return { id, total, rate: percent(p.wins - pair.wins, total) }
     }
     const a = apart(pair.id),
       b = apart(pair.partner)
     return { pair, a, b, ...comparePair(pair, a, b) }
-  })
+  }
+}
+export function partnerships(members: Player[], games: Game[]) {
+  const people = new Map(leaderboard(members, games).map((r) => [r.id, r]))
+  return duos(members, games).map(liftFrom(people))
 }
 export function matchRecords(games: Game[]) {
   const matches = games.flatMap((m) => {
@@ -163,15 +175,29 @@ export function frequencies(games: Game[]) {
   return [...hist.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 }
 
-// Match the original profile rule. Prefer established pairings. Show the
-// sample size even when every available pairing is new.
+// A partnership settles after three matches. Rivals need five meetings.
+// Keep the short samples available so the profile can mark them as early.
 export function connections(games: Game[], roster: Player[], id: ID, paired: boolean) {
   const rows = roster
     .filter((p) => p.id !== id)
     .map((p) => ({ ...record(games, id, p.id, paired ? 'with' : 'against'), other: p.id }))
     .filter((line) => line.total > 0)
     .sort((a, b) => (paired ? 1 : -1) * (b.wins / b.total - a.wins / a.total) || b.total - a.total)
-  return { rows, highlight: rows.find((r) => r.total >= 3) ?? rows[0] }
+  const minimum = paired ? 3 : 5
+  // A short rivalry is still early. Prefer three meetings to a one-off
+  // result until somebody qualifies for a claim.
+  const highlight = rows.find((r) => r.total >= minimum) ?? rows.find((r) => r.total >= 3) ?? rows[0]
+  return { rows, minimum, highlight }
+}
+
+function sessionKey(m: Game) {
+  return m.session && !m.session.lead ? m.session.other : m.id
+}
+
+function absence(m: Game, who: ID) {
+  if (m.slots.includes(who)) return
+  if (m.rested.includes(who)) return 'rest'
+  if (m.answers[who] === false) return 'away'
 }
 
 // A missing invitation, unknown reply or imported non-participant does not
@@ -181,13 +207,199 @@ export function attendance(games: Game[], who: ID) {
   const turns = new Set<ID>()
   let last = ''
   for (const m of games) {
-    if (m.cancelled || !m.score || m.slots.includes(who)) continue
-    const id = m.session && !m.session.lead ? m.session.other : m.id
-    if (m.rested.includes(who)) {
-      turns.add(id)
+    if (m.cancelled || !m.score) continue
+    const kind = absence(m, who)
+    if (kind === 'rest') {
+      turns.add(sessionKey(m))
       if (!last || last < m.day) last = m.day
-    } else if (m.answers[who] === false) away.add(id)
+    } else if (kind === 'away') away.add(sessionKey(m))
   }
   for (const key of turns) away.delete(key)
   return { turns: turns.size, away: away.size, last }
+}
+
+// Group the session keys once for a whole table. Only repeated keys need
+// per-player sets to reconcile a rest and a reply from two different courts.
+export function rosterAttendance(games: Game[], players: ID[]) {
+  if (players.length < 4 || games.length < 50) return players.map((id) => attendance(games, id))
+  const single = new Map<ID, Game | null>()
+  const shared: Game[] = []
+  for (const m of games) {
+    if (m.cancelled || !m.score) continue
+    const key = sessionKey(m)
+    const first = single.get(key)
+    if (first === undefined) single.set(key, m)
+    else {
+      if (first) {
+        shared.push(first)
+        single.set(key, null)
+      }
+      shared.push(m)
+    }
+  }
+  // For each single court visit just the recorded players, rests and
+  // replies. Playing takes precedence over a rest, and either over a no.
+  const totals = new Map(
+    players.map((id) => [id, { row: attendance(shared, id), seen: undefined as Game | undefined }]),
+  )
+  for (const m of single.values()) {
+    if (!m) continue
+    for (const id of m.slots) {
+      const member = totals.get(id)
+      if (member) member.seen = m
+    }
+    for (const id of m.rested) {
+      const member = totals.get(id)
+      if (!member || member.seen === m) continue
+      member.seen = m
+      member.row.turns++
+      if (member.row.last < m.day) member.row.last = m.day
+    }
+    for (const id in m.answers) {
+      if (m.answers[id] !== false) continue
+      const member = totals.get(id)
+      if (member && member.seen !== m) member.row.away++
+    }
+  }
+  return players.map((id) => ({ ...totals.get(id)!.row }))
+}
+
+function blankMeeting() {
+  return {
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    total: 0,
+    setsFor: 0,
+    setsAgainst: 0,
+    gamesFor: 0,
+    gamesAgainst: 0,
+    form: [] as Result[],
+  }
+}
+type Meeting = ReturnType<typeof blankMeeting>
+
+// Index the two partnerships and four rivalries that actually played each
+// match. A request for the home screen only needs the two partnerships.
+// The lower roster index owns the line. Flipping the selector flips its form.
+export function pairTable(members: Player[], games: Game[], withRivals = true) {
+  const index = new Map(members.map((p, i) => [p.id, i]))
+  const partners = new Map<number, Meeting>()
+  const opponents = new Map<number, Meeting>()
+  const size = members.length
+  const key = (a: number, b: number) => Math.min(a, b) * size + Math.max(a, b)
+  for (const m of games.slice().sort((a, b) => a.starts - b.starts)) {
+    if (!m.score || m.cancelled || m.slots.length !== 4) continue
+    const result = counts(m.score)
+    const ids = m.slots.map((p) => index.get(p))
+    const mark = (x: number, y: number, bucket: Map<number, Meeting>) => {
+      const a = ids[x],
+        b = ids[y]
+      if (a === undefined || b === undefined || a === b) return
+      const k = key(a, b)
+      let line = bucket.get(k)
+      if (!line) bucket.set(k, (line = blankMeeting()))
+      const side = (a < b ? x : y) < 2 ? 0 : 1
+      const outcome = result.winner === -1 ? 'D' : result.winner === side ? 'W' : 'L'
+      line.total++
+      if (outcome === 'W') line.wins++
+      else if (outcome === 'L') line.losses++
+      else line.draws++
+      line.gamesFor += result.games[side]
+      line.gamesAgainst += result.games[1 - side]
+      line.setsFor += result.sets[side]
+      line.setsAgainst += result.sets[1 - side]
+      if (bucket === opponents) {
+        if (line.form.length === 5) line.form.shift()
+        line.form.push(outcome)
+      }
+    }
+    mark(0, 1, partners)
+    mark(2, 3, partners)
+    if (withRivals) {
+      mark(0, 2, opponents)
+      mark(0, 3, opponents)
+      mark(1, 2, opponents)
+      mark(1, 3, opponents)
+    }
+  }
+  const ids = (k: number) => [members[Math.floor(k / size)].id, members[k % size].id]
+  const pairs = [...partners]
+    .sort(([a], [b]) => a - b)
+    .map(([k, r]) => {
+      const [id, partner] = ids(k)
+      return {
+        id,
+        partner,
+        wins: r.wins,
+        losses: r.losses,
+        total: r.total,
+        rate: percent(r.wins, r.total),
+        gameDiff: r.gamesFor - r.gamesAgainst,
+      }
+    })
+    .sort((a, b) => b.wins - a.wins || b.rate - a.rate || b.gameDiff - a.gameDiff)
+  const against = (id: ID, other: ID): Meeting => {
+    const a = index.get(id),
+      b = index.get(other)
+    if (a === undefined || b === undefined) return blankMeeting()
+    const r = opponents.get(key(a, b))
+    if (!r) return blankMeeting()
+    return a < b
+      ? r
+      : {
+          total: r.total,
+          wins: r.losses,
+          losses: r.wins,
+          draws: r.draws,
+          setsFor: r.setsAgainst,
+          setsAgainst: r.setsFor,
+          gamesFor: r.gamesAgainst,
+          gamesAgainst: r.gamesFor,
+          form: r.form.map((v) => (v === 'W' ? 'L' : v === 'L' ? 'W' : 'D')),
+        }
+  }
+  const rivalries = () =>
+    [...opponents]
+      .sort(([a], [b]) => a - b)
+      .map(([k, r]) => {
+        const [a, b] = ids(k)
+        const [id, other] = r.wins >= r.losses ? [a, b] : [b, a]
+        const wins = Math.max(r.wins, r.losses)
+        return {
+          id,
+          other,
+          wins,
+          losses: Math.min(r.wins, r.losses),
+          total: r.total,
+          rate: percent(wins, r.total),
+        }
+      })
+  return { pairs, against, rivalries }
+}
+
+type Sample = Pick<Stats, 'wins' | 'total'>
+export const meetingOrder = (a: Sample, b: Sample) =>
+  b.wins * a.total - a.wins * b.total || b.total - a.total
+
+// Use one period for the five hub answers. Predictions only count after
+// agreement, even when the player is exploring provisional match results.
+export function leagueAnswers(members: Player[], games: Game[], rows: Stats[], checked: Game[]) {
+  const roster = members.filter((p) => !p.retired)
+  const people = new Map(rows.map((r) => [r.id, r]))
+  const { pairs, rivalries } = pairTable(roster, games)
+  const lifts = pairs
+    .map(liftFrom(people))
+    .filter((p) => p.carrier)
+    .sort((a, b) => Math.max(b.liftA, b.liftB) - Math.max(a.liftA, a.liftB))
+  const playing = new Set(roster.map((p) => p.id))
+  return {
+    rivals: rivalries()
+      .filter((r) => r.total >= 5)
+      .sort(meetingOrder),
+    pairs: pairs.filter((r) => r.total >= 5).sort(meetingOrder),
+    lifts,
+    tips: tips(roster, checked).filter((r) => r.total),
+    runs: rows.filter((r) => playing.has(r.id) && r.peak > 0).sort((a, b) => b.peak - a.peak),
+  }
 }

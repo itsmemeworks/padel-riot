@@ -156,7 +156,7 @@
   text-align: center;
   min-width: 0;
   padding: 2px 0;
-  min-height: max(42px, 2em);
+  min-height: max(44px, 2em);
   color: inherit;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -255,7 +255,7 @@
 .app .sweep-phone {
   display: grid;
   gap: 5px;
-  grid-template-columns: minmax(38px, auto) repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(44px, auto) repeat(3, minmax(0, 1fr));
   margin-inline: -3px;
   align-items: stretch;
 }
@@ -357,15 +357,23 @@
   pointer-events: none;
 }
 .app .paint-squad {
-  --first: minmax(6rem, 0.8fr);
-  --stacks: var(--first) repeat(var(--columns), minmax(0, 1fr));
+  --names: calc(6rem + var(--pr-space-4));
+  --space: 3px;
+  --first: minmax(var(--names), 0.8fr);
+  --stacks: var(--first) repeat(var(--columns), minmax(44px, 1fr));
   align-self: start;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-padding-inline-start: calc(var(--names) + var(--space));
+  scroll-padding-inline-end: var(--pr-space-4);
 }
 .app .paint-squad :is(.court-stacks, .paint-stamps, .paint-hours, .sweep-grid [role='row']) {
   display: grid;
   align-items: center;
   grid-template-columns: var(--stacks);
-  gap: 3px;
+  /* Keep the net, dates and votes aligned when a full week needs to scroll. */
+  min-width: calc(var(--names) + var(--columns) * (44px + var(--space)));
+  gap: var(--space);
   margin-block-end: 3px;
 }
 .app .paint-squad .court-stacks {
@@ -377,7 +385,8 @@
   content: '';
   pointer-events: none;
   position: absolute;
-  bottom: 56px;
+  /* 24px coins with a 6px overlap: three reach 60px, four reach 78px. */
+  bottom: 69px;
   left: 0;
   right: 0;
   opacity: 0.56;
@@ -389,18 +398,21 @@
   line-height: 1.27;
 }
 .app .court-stacks > div {
+  align-self: end;
   display: flex;
   align-items: center;
   flex-direction: column;
   position: relative;
 }
 .app .court-stacks > div .avatar {
-  margin-top: -6px;
   border: 1px solid var(--dark);
+}
+.app .court-stacks > div .avatar + .avatar {
+  margin-top: -6px;
 }
 .app .paint-squad :is(.paint-stamps, .paint-hours) button {
   width: 100%;
-  min-height: 36px;
+  min-height: 44px;
   font-size: 0.82rem;
   padding-block: 3px;
 }
@@ -420,8 +432,26 @@
   justify-content: start;
   text-align: left;
 }
+.app .date-ask .paint-squad {
+  /* Start the pinned names at the edge so a moving slot cannot peek through the gutter. */
+  padding-inline-start: 0;
+}
+.app .paint-squad .court-stacks > small,
+.app .paint-squad :is(.paint-stamps, .paint-hours) > span:first-child,
+.app .paint-squad .sweep-grid [role='rowheader'] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  padding-inline-start: var(--pr-space-4);
+  background: var(--dark);
+  align-self: stretch;
+}
+.app .paint-squad .sweep-grid [role='rowheader'] button {
+  min-width: 44px;
+  min-height: 44px;
+}
 .app .paint-squad .sweep-grid [role='row'] {
-  min-height: 38px;
+  min-height: 44px;
   font-weight: 700;
   font-size: 0.92rem;
 }
@@ -464,13 +494,16 @@
   font-weight: 650;
   min-height: 36px;
 }
+.app .paint-squad .no-time > span {
+  position: sticky;
+  inset-inline-start: calc(var(--names) + var(--space) + var(--pr-space-3));
+}
 .app .paint-shortcuts {
   font-size: 0.9rem;
   gap: var(--pr-space-3);
 }
 .app .paint-shortcuts button {
   font-size: 0.9rem;
-  min-height: 36px;
 }
 .app .paint-shortcuts kbd {
   display: inline-block;
@@ -637,6 +670,13 @@
     font-size: 0.92rem;
   }
 }
+@media (max-width: 363px) {
+  .app .date-ask .ask-calendar {
+    /* Let seven 44px days share the outer gutter on a narrow phone. */
+    margin-inline: min(0px, (100% - 320px) / 2);
+    padding-inline: 6px;
+  }
+}
 @media (hover: hover) {
   .app .date-ask .ask-presets button:not([aria-pressed='true'], :disabled):hover,
   .app .ask-rows .night-row:hover,
@@ -674,8 +714,8 @@
   background: var(--pr-c-raised);
   color: var(--pr-c-quiet);
 }
-.app .ask-calendar .ask-dates button[aria-pressed='true']:focus-visible {
-  outline-color: var(--pr-c-night);
+.app .ask-calendar .ask-dates button:focus-visible {
+  outline-color: currentColor;
 }
 .app .paint-squad .sweep-grid [role='rowheader'] button:focus-visible {
   outline-offset: 0;
@@ -698,6 +738,12 @@
   }
 }
 
+/* Leave keyboard focus above the dock and up to two stacked actions. */
+@media (min-height: 746px) and (min-width: 356px) {
+  .app .date-ask:has(.ask-act) :where(button, a, summary, input, select, textarea):not(.ask-act *) {
+    scroll-margin-block-end: calc(var(--dock) + 10rem);
+  }
+}
 @media (max-height: 745px), (max-width: 355px) {
   .app .date-ask .ask-act {
     position: static;

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { make } from './host.js'
 import { HOUR, localTime, type Board } from '../shared/model.js'
 import { bestExcuses, recapExcuses } from '../shared/excuses.js'
-import { view } from '../server/mobile.js'
+import { localAPI, view } from '../server/mobile.js'
 
 async function night(h: ReturnType<typeof make>, draw = false) {
   const { group, members, admin } = await h.squad(5)
@@ -137,6 +137,36 @@ test('Wrapped selects only tagged, visible posts and follows reports, blocks, de
   } finally {
     h.db.close()
   }
+})
+
+test('mobile season highlights keep both directions of a block through successive reads', async (t) => {
+  const h = make()
+  t.after(() => h.db.close())
+  const { group, four, reserve, excuse } = await night(h)
+  h.advance(13 * HOUR)
+  const author = four[2]
+  const reader = (await reserve.get()).board!.me
+  const writer = (await author.get()).board!.me
+  const sees = async (person: typeof author) => {
+    const r = await localAPI(
+      new Request('https://squad.example/api/mobile?group=' + group + '&stats=1', {
+        headers: { 'X-Riot-Native': 'iOS', 'X-Riot-Devices': person.mobileHeader(group) },
+      }),
+      h.rt,
+    )
+    assert.equal(r.status, 200)
+    return (await r.text()).includes(excuse.text)
+  }
+  await author.act(excuse)
+  assert(await sees(reserve))
+  await author.act({ type: 'block', player: reader, blocked: true })
+  assert(!(await sees(reserve)))
+  assert(await sees(four[1]))
+  await reserve.act({ type: 'block', player: writer, blocked: true })
+  await author.act({ type: 'block', player: reader, blocked: false })
+  assert(!(await sees(reserve)))
+  await reserve.act({ type: 'block', player: writer, blocked: false })
+  assert(await sees(reserve))
 })
 
 test('Wrapped ranks reactions first, breaks ties by recency and filters personal results before ranking', async () => {

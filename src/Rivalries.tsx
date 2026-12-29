@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { matchup, heatColors, tapSize } from './design'
 import { PlayerLink } from './PlayerLink'
 import { tr, phrase } from './language'
@@ -329,7 +330,7 @@ function FaceCard({
             {back
               ? tr('Match {0} of {1}', at, r.total)
               : r.total + (r.total === 1 ? ' ' + tr('match') : ' ' + tr('matches'))}
-            {!back && r.draws ? tr(' · {0} drawn', r.draws) : ''}
+            {!back && r.draws ? ' · ' + quantity('{0} draws', r.draws) : ''}
           </small>
         </div>
         {!r.total ? (
@@ -600,7 +601,7 @@ export function RivalryGrid({
                         tabIndex={p.id === row && q.id === first ? 0 : -1}
                         aria-label={
                           lineLabel(p.courtName ?? p.name, q.courtName ?? q.name, r, partners) +
-                          (r.total ? ' · ' + r.rate + '% · ' + tr('{0} matches', r.total) : '')
+                          (r.total ? ' · ' + r.rate + '% · ' + quantity('{0} matches', r.total) : '')
                         }
                         aria-pressed={pinned}
                         className={r.total ? 'heat-cell' : 'heat-cell empty'}

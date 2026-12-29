@@ -95,6 +95,15 @@
   font-weight: 750;
   transition: background var(--pr-time-quick) ease;
 }
+/* Reversing the ink while the fill still shows the previous choice
+   can hide its label. Keep the press motion and swap both colours together. */
+.app
+  .ask-screen
+  :is(.date-strip, .ask-dates, .when-picks, .time-picks, .when-reply)
+  > button[aria-pressed],
+.app .ask-screen .ask-act .btn.primary[aria-busy] {
+  transition-property: transform;
+}
 .app .ask-screen .date-strip span {
   font:
     400 1.54rem/1.06 Anton,
@@ -117,21 +126,44 @@
   display: grid;
   place-content: center;
 }
+/* Native time fields reserve different internal space for their picker.
+   Show the exact court time centred until focus, then use the browser's
+   own editable segments, validation and keyboard navigation. */
+.app .ask-screen .clock-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  align-items: center;
+}
+.app .ask-screen .clock-field > span,
+.app .ask-screen .clock-field input[type='time'] {
+  grid-area: 1 / 1;
+  text-align: center;
+  font:
+    400 clamp(1.7rem, 16.5cqi, 4rem)/1.26 Anton,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.app .ask-screen .clock-field > span {
+  pointer-events: none;
+  white-space: nowrap;
+}
+.app .ask-screen .clock-field:focus-within > span {
+  visibility: hidden;
+}
+.app .ask-screen .clock-field input[type='time']:not(:focus) {
+  opacity: 0;
+}
 .app .ask-screen .big-clock input[type='time'] {
   padding: 0;
   width: 100%;
   min-width: 0;
   max-width: 100%;
   border: 0;
-  text-align: center;
-  font:
-    400 clamp(1.85rem, 15cqi, 3.6rem)/1.26 Anton,
-    sans-serif;
   border-radius: var(--pr-radius-control);
   appearance: none;
   background: transparent;
   color: inherit;
-  font-variant-numeric: tabular-nums;
   color-scheme: dark;
   height: auto;
   min-height: 52px;
@@ -277,7 +309,7 @@
   border-color: var(--accent);
 }
 .app .ask-screen .check-line input:focus-visible + .mark-box {
-  outline: 3px solid var(--pr-c-pink);
+  outline: 3px solid var(--book-fg);
   outline-offset: 4px;
 }
 .app .ask-screen :is(.check-line, .week-instead, .when-preview > div) > span:first-of-type {
@@ -334,7 +366,7 @@
     .when-picks button,
     .big-clock button
   ):focus-visible {
-  outline: 2px solid var(--pr-c-pink);
+  outline: 2px solid currentColor;
   outline-offset: -2px;
 }
 @media (hover: hover) {
@@ -342,7 +374,7 @@
     .ask-screen
     :is(.when-picks, .date-strip, .time-picks, .big-clock, .when-reply)
     button:not([aria-pressed='true']):hover {
-    background: var(--pr-c-raised-night);
+    background: color-mix(in srgb, var(--book-fg) 10%, var(--book-fill));
   }
   .app .ask-screen :is(.when-zone, .when-link) summary:hover,
   .app .ask-screen .when-finish:hover {
@@ -410,9 +442,6 @@
 .app .ask-screen .when-preview > strong {
   color: var(--pr-c-quiet);
 }
-.app .ask-screen .big-clock input[type='time'] {
-  font-size: clamp(1.7rem, 16.5cqi, 4rem);
-}
 .app .ask-screen input[type='time']::-webkit-datetime-edit-fields-wrapper {
   margin: auto;
 }
@@ -430,8 +459,8 @@
   padding: var(--pr-space-1);
   min-height: 44px;
 }
-.app .ask-screen .big-clock input:focus-visible {
-  outline: 3px solid var(--pr-c-pink);
+.app .ask-screen .big-clock input:focus {
+  outline: 3px solid var(--book-fg);
   outline-offset: 1px;
 }
 @container (max-width:16rem) {
@@ -439,7 +468,8 @@
     grid-template-columns: 1fr 1fr;
     justify-items: center;
   }
-  .app .ask-screen .big-clock input {
+  .app .ask-screen .big-clock .clock-field {
+    width: 100%;
     grid-column: 1 / -1;
     grid-row: 1;
   }
@@ -525,7 +555,7 @@
   .app .ticket-fix .big-clock > b {
     grid-row: 1;
   }
-  .app .ticket-fix .big-clock input {
+  .app .ticket-fix .big-clock .clock-field {
     grid-row: 2;
   }
 }

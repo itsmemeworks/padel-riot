@@ -447,7 +447,7 @@ test('opening private links in an existing tab keeps the correct screen and clea
       await page.evaluate(() => JSON.stringify([history.state, sessionStorage, localStorage])),
     ).not.toContain(key)
     await page.goBack()
-    await expect(page.getByRole('heading', { name: 'No squads here yet.' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Good mates. Bad losers.' })).toBeVisible()
   }
 })
 
@@ -474,7 +474,7 @@ test('a join fragment survives reload without being stored or sent to the server
     requestAnimationFrame(observe)
   })
   await page.goto(path)
-  await expect(page.getByRole('heading', { name: 'This invite’s run out.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'This invite’s finished.' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-private-entry', 'visible')
   await expect(page.locator('html')).not.toHaveAttribute('data-marketing', 'shown')
   expect(leaked).toBe(false)

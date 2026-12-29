@@ -10,6 +10,7 @@ import { useCardStyle } from './CardStyle'
 import { NightSheet } from './NightSheet'
 import { avatarTint } from './design'
 import { useArt } from './useCardArt'
+import { useTransfer } from './useTransfer'
 import { canCopyImage, canOffer, copyImage, offer, saveImage as savePNG } from './pictureTransfer'
 import { face, type Face, png, portraits, section } from './cards'
 import { big, fit, grain, lines, load } from './draw-proof'
@@ -37,7 +38,14 @@ export type Answer = {
   fact?: string
   frame?: string
   group?: string[]
-  entries?: { id: string; partner?: string; value: string; ratio?: number; detail?: string }[]
+  entries?: {
+    id: string
+    partner?: string
+    value: string
+    place?: number
+    ratio?: number
+    detail?: string
+  }[]
   review?: boolean
 }
 type NoSecrets = { name: string; photo?: string; avatar?: number; colour?: number; number?: number }
@@ -76,6 +84,7 @@ export function printable(
       person: take(r.id),
       partner: r.partner ? take(r.partner) : undefined,
       value: r.value,
+      place: r.place,
       ratio: r.ratio,
       detail: r.detail,
     })) ?? []
@@ -88,7 +97,13 @@ export function printable(
     names && a.kind === 'player' && a.group?.length
       ? player(g, a.group[0])?.alias || player(g, a.group[0])?.phrases?.[0]
       : undefined
-  const numbers = a.focus?.type === 'player' ? a.focus.numbers.map((pair) => pair.join(' ')) : []
+  const numbers =
+    a.focus?.type === 'player'
+      ? [
+          ...a.focus.numbers.map((pair) => pair.join(' ')),
+          tr('Last results, oldest first. {0}', a.focus.form.map((result) => tr(result)).join(', ')),
+        ]
+      : []
   const text = [words, ...numbers, caption, stamp].filter(Boolean).join('\n')
   const alt = [
     title,
@@ -96,9 +111,10 @@ export function printable(
     ...numbers,
     saying,
     ...group.map((x) => x.name),
-    ...entries.map((r) =>
-      [r.person.name, r.partner?.name, r.value, r.detail].filter(Boolean).join(' · '),
-    ),
+    ...entries.map((r) => {
+      const position = r.place ? '#' + r.place : a.kind === 'table' ? '–' : ''
+      return [position, r.person.name, r.partner?.name, r.value, r.detail].filter(Boolean).join(' · ')
+    }),
     caption,
     stamp,
   ]
@@ -187,9 +203,21 @@ async function paintAnswer(d: Picture, skin: Skin, source: HTMLElement | null) {
     d.entries.forEach((row, j) => {
       const y = top + (j + 0.5) * step,
         colour = avatarTint(row.person.colour)
+      if (d.kind === 'table' || row.place) {
+        fit(
+          p,
+          row.place ? String(row.place) : '–',
+          24,
+          y,
+          19,
+          Math.min(step * 0.58, 18),
+          ink,
+          'center',
+          true,
+        )
+      }
       if (d.kind === 'table') {
         const w = Math.min(248, Math.max(134, (248 * (row.ratio ?? 0)) / 0.78))
-        fit(p, String(j + 1), 24, y, 19, Math.min(step * 0.58, 18), ink, 'center', true)
         section(p, 40, y - radius, w, 2 * radius, radius, colour)
         fit(p, row.person.name, 49, y, w - radius * 2 - 11, Math.min(step * 0.48, 17), token('night'))
         p.save()
@@ -198,7 +226,7 @@ async function paintAnswer(d: Picture, skin: Skin, source: HTMLElement | null) {
         images[i++](p, 0, 0, radius * 2.5, ink)
         p.restore()
       } else {
-        let x = 20 + radius
+        let x = (row.place ? 40 : 20) + radius
         const persons = row.partner ? [row.person, row.partner] : [row.person]
         for (const _ of persons) {
           p.save()
@@ -329,24 +357,20 @@ export function PictureProof({
   const [attempt, again] = useState(0)
   const key = JSON.stringify([locale(), skin, signature, attempt, names, faces])
   const art = useArt(key, render)
-  const [state, report] = useState({ key: '', message: '', manual: false })
+  const { note, begin } = useTransfer(key)
   const file = art?.file
   const link = art?.url
-  const [unavailable, setUnavailable] = useState('')
-  const share = unavailable !== key && canOffer(file)
+  const share = !note?.blocked && canOffer(file)
   const failed = tr('The picture didn’t save. Try again, or copy the words.')
-  function note(message: string, manual = false) {
-    report({ key, message, manual })
-  }
   async function send() {
     if (!file || !link) return
+    const report = begin()
     if (share) {
       if ((await offer(file)) === 'blocked') {
-        setUnavailable(key)
-        note(failed)
-      } else note(tr('Still here if you want it.'))
+        report(failed, false, true)
+      } else report(tr('Still here if you want it.'))
     } else {
-      note(
+      report(
         savePNG(link, file.name)
           ? tr('Download started. Look for {0} in your downloads.', file.name)
           : failed,
@@ -355,19 +379,21 @@ export function PictureProof({
   }
   async function picture() {
     if (!file) return
+    const report = begin()
     try {
       await copyImage(file)
-      note(tr('Copied. Paste it anywhere.'))
+      report(tr('Copied. Paste it anywhere.'))
     } catch {
-      note(tr('Save the card and attach it in WhatsApp.'))
+      report(tr('Save the card and attach it in WhatsApp.'))
     }
   }
   async function copy() {
+    const report = begin()
     try {
       await navigator.clipboard.writeText(model.text)
-      note(tr('Copied. Paste it anywhere.'))
+      report(tr('Copied. Paste it anywhere.'))
     } catch {
-      note(tr('Select and copy the text.'), true)
+      report(tr('Select and copy the text.'), true)
     }
   }
   return (
@@ -378,7 +404,7 @@ export function PictureProof({
       foot={
         <>
           <div role="status" className="q-transfer">
-            {state.key === key && state.message}
+            {note?.words}
           </div>
           <div className="q-share-foot">
             <button type="button" onClick={send} className="btn primary" disabled={!link}>
@@ -440,7 +466,7 @@ export function PictureProof({
           {tr('“{0}”', model.text)}{' '}
           {tr('Only the picture or these words go. No link, no chat, no other results.')}
         </p>
-        {state.key === key && state.manual && (
+        {note?.manual && (
           <textarea
             aria-label={tr('Words')}
             readOnly

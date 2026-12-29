@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, UserRoundPlus } from 'lucide-react'
 import { type SeasonDesk, type SeasonLine } from '../shared/cup-desk'
@@ -213,7 +214,7 @@ export function SeasonBoard({
             const out = outLabel(r, desk)
             const prior = previous?.rows.find((p) => p.id === r.id)?.place
             const rise = prior && r.place ? prior - r.place : 0
-            const fact = tr(
+            const fact = quantity(
               '{0}, {1} points, {2} won, {3} to play',
               label,
               r.points,
@@ -234,7 +235,7 @@ export function SeasonBoard({
                     <span className="season-who">
                       <SeasonPlayer id={r.id} slots={slots} face={32} />
                       {!out && rise !== 0 && (
-                        <small aria-label={tr('{0} places', delta(rise))}>
+                        <small aria-label={quantity('{0} places', delta(rise))}>
                           {rise > 0 ? '▲' : '▼'}
                           {Math.abs(rise)}
                         </small>

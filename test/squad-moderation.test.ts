@@ -146,3 +146,39 @@ test('a private block while reviewing does not defeat a moderator action, a chan
   await admin.act(decision, 409, beforeEdit)
   assert.equal((await admin.get()).board!.group.players.find((p) => p.id === player)?.limited, false)
 })
+
+test('an open report links the current organiser to its own concern without copying chat into the inbox', async (t) => {
+  const h = make()
+  t.after(() => h.db.close())
+  const { admin, members } = await h.squad(5)
+  const [, a, b, c] = members
+  const game = (await admin.act({ type: 'book', booking })).game!
+  const text = 'Wait by the second gate.'
+  const post = (await b.act({ type: 'post', game, text })).board!.group.games[0].messages![0].id
+  const report = { type: 'reportPost' as const, game, message: post }
+  await a.act(report)
+  await a.act(report)
+  const initial = (await admin.get()).board!
+  const concern = initial.group.concerns![0]
+  assert.equal(concern.post, post)
+  assert.equal(concern.game, game)
+  const links = async (viewer: typeof admin) =>
+    (await viewer.get()).board!.group.notices.filter((n) => n.title === 'Report for review')
+  const open = await links(admin)
+  assert.equal(open.length, 1)
+  assert.ok('report' in open[0] && open[0].report === concern.id)
+  assert.ok(!JSON.stringify(open).includes(text))
+  assert.equal(notificationLabel(open[0]), 'Your squad has an update')
+  for (const member of [a, b, c]) assert.deepEqual(await links(member), [])
+  await admin.post({ op: 'transfer', player: (await c.get()).board!.me })
+  await c.post({ op: 'accept' })
+  assert.deepEqual(await links(admin), [])
+  assert.equal((await links(c)).length, 1)
+  await admin.act({ type: 'resolveReport', id: concern.id }, 400)
+  await c.act({ type: 'resolveReport', id: concern.id })
+  assert.deepEqual(await links(c), [])
+  await a.act(report)
+  assert.equal((await links(c)).length, 1)
+  h.advance(30 * 24 * 3600_000)
+  assert.deepEqual(await links(c), [])
+})

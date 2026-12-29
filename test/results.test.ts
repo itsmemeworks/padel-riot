@@ -120,3 +120,37 @@ test('only an explicit native Results request gets the full local match index, w
   }
   assert.equal(demo(now).club.results?.rows.filter((m) => !m.pending).length, 96)
 })
+
+test('current runs and the next rest order use their own booking cutoffs', () => {
+  const cases = [
+    { start: -1, current: 1, next: 1 },
+    { start: 0, current: 0, next: 1 },
+    { start: 1, current: 0, next: 1 },
+    { start: 2, current: 0, next: 0 },
+    { start: 3, current: 0, next: 0 },
+    { start: 3, current: 0, next: 1, last: true },
+    { start: 1, current: 0, next: 0, cancelled: true },
+    { start: 1, current: 0, next: 0, incomplete: true },
+  ]
+  for (const c of cases) {
+    const b = makeDemo(now, 6)
+    const g = b.group
+    const open = g.games.find((m) => m.id === 'next')!
+    const locked = g.games.find((m) => m.id === 'predict')!
+    open.starts = now + 7200000
+    locked.starts = now + c.start * 3600000
+    if (c.cancelled) locked.cancelled = true
+    if (c.incomplete) locked.slots.pop()
+    g.games = c.last ? [locked] : [locked, open]
+    const before = structuredClone(g)
+    const response = view(b, 0, 24, false, true)
+    const expected = rotation(g, c.last ? Infinity : open.starts)
+    assert.deepEqual(
+      response.restOrder,
+      expected.map(({ id, run, last }) => ({ id, run, rested: !!last })),
+    )
+    assert.equal(response.restOrder!.find((t) => t.id === 'p0')!.run, c.next)
+    assert.equal(response.standings.find((t) => t.id === 'p0')!.run, c.current)
+    assert.deepEqual(g, before)
+  }
+})

@@ -30,7 +30,7 @@
   --panel: color-mix(in srgb, currentColor 12%, transparent);
   position: relative;
   isolation: isolate;
-  background: var(--show-sky);
+  background: url('../design/assets/grain.png') repeat 0 0 / 220px var(--show-sky);
   color: var(--pr-ink);
   overflow: clip;
   min-height: 100svh;
@@ -38,13 +38,9 @@
   padding: max(env(safe-area-inset-top), var(--pr-space-3)) var(--gutter)
     max(env(safe-area-inset-bottom), var(--pr-space-4));
 }
-.app .prize-show::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  background: url('../design/assets/grain.png') repeat 0 0/220px;
+.app .champion-room,
+.app .award-show[data-kind='champion'] {
+  background-blend-mode: darken;
 }
 .app .prize-show .season-cap {
   z-index: 2;
@@ -55,7 +51,7 @@
   color: inherit;
 }
 .app .prize-show .btn.soft {
-  background: color-mix(in srgb, currentColor 13%, transparent);
+  background: color-mix(in srgb, currentColor 10%, var(--show-sky));
   color: inherit;
 }
 .app .prize-show .btn.primary {
@@ -110,6 +106,7 @@
 .app .champion-head p {
   margin: 0 auto;
   max-width: 38ch;
+  text-wrap: balance;
   color: inherit;
 }
 .app .champion-stage {
@@ -255,6 +252,9 @@
 .app .champion-deck > div .person-link {
   justify-self: start;
   color: inherit;
+}
+.app .champion-deck > div .person-link:focus-visible {
+  outline-color: currentColor;
 }
 .app :is(.champion-deck, .season-honours) .person-link .player-label {
   display: flex;

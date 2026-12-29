@@ -152,9 +152,15 @@ export function bookingReceipt(raw: string, today = localTime().day) {
   )
   // The pin in a Playtomic match share is the city. The club
   // lives in the bold heading above it. A green tick denotes a booked seat.
-  const heading = plain.text.match(
-    /(?:^|\n|\*+|🎾)\s*(?:p[aá]del\s+)?(?:match|booking|r[eé]servation|partido|reserva|partita|prenotazione|jogo|wedstrijd|boeking|spiel|buchung|kamp|bokning|ottelu|varaus)(?:\s+(?:(?:de|di)\s+)?p[aá]del)?\s+(?:in|at|@|en|no|na|em|a|al|au|à|chez|bij|op|im|bei|i|på|hos)\s+([^\n*]{1,110})/iu,
-  )
+  // A confirmation can put the club inside a sentence instead of a heading.
+  // Stop at the verb, keeping the original UTF-16 span for the preview.
+  const heading =
+    plain.text.match(
+      /(?:^|[.!?\n])\s*(?:your\s+)?(?:p[aá]del\s+)?(?:booking|reservation)\s+at\s+([^\n*]{1,110}?)\s+(?:is|has been)\s+confirmed\b/iu,
+    ) ||
+    plain.text.match(
+      /(?:^|\n|\*+|🎾)\s*(?:p[aá]del\s+)?(?:match|booking|r[eé]servation|partido|reserva|partita|prenotazione|jogo|wedstrijd|boeking|spiel|buchung|kamp|bokning|ottelu|varaus)(?:\s+(?:(?:de|di)\s+)?p[aá]del)?\s+(?:in|at|@|en|no|na|em|a|al|au|à|chez|bij|op|im|bei|i|på|hos)\s+([^\n*]{1,110})/iu,
+    )
   const s = plain.replace(/\*/g, '').replace(/\s*\|\s*/g, '\n')
   // A "4/4 players" header and forwarded chat timestamps are not dates.
   // A per-player price can look exactly like a day and month. Strip
@@ -195,7 +201,7 @@ export function bookingReceipt(raw: string, today = localTime().day) {
       )[0]
       .trim()
       .replace(/[\s,–-]+$/, '')
-    if (venue && venue.length <= 70) {
+    if (venue && venue.length <= 70 && !/^\d{1,2}(?:[:.h]\d\d|\s*[ap]\.?m\.?)\b/i.test(venue)) {
       const capture = heading || where!
       const offset = capture.index! + capture[0].lastIndexOf(capture[1]) + capture[1].indexOf(venue)
       highlights.push((heading ? plain : s).span('venue', offset, offset + venue.length))

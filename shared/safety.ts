@@ -39,8 +39,9 @@ export function flag(
     prior.filter((c) => c.from === by).length < 8 && prior.length < 96,
     'Your organiser has open reports to review.',
   )
-  g.concerns = [...prior, { from: by, id: uid(), player: who, at, kind, game, post }]
-  return true
+  const id = uid()
+  g.concerns = [...prior, { from: by, id, player: who, at, kind, game, post }]
+  return id
 }
 
 export function blocked(g: Group, a: ID, b: ID) {

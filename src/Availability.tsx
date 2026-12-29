@@ -5,20 +5,21 @@ import { CalendarCheck, CalendarDays, Check, X } from 'lucide-react'
 import { useClub } from './context'
 import { Stack, Share } from './ui'
 import { tr, languageQuery } from './language'
-import { active, pretty, type Poll } from './display'
+import { active, pretty, timeLabel, type Poll } from './display'
 import { openPolls } from '../shared/schedule'
-import { courtHours, YourTime } from './TimeZone'
+import { courtHours, courtZone, YourTime } from './TimeZone'
 
 export function Proposal({ p }: { p: Poll }) {
   const { me, g, busy, go, move, admin, base, demo } = useClub()
   const yes = active(g)
     .filter((x) => p.votes[x.id] === true)
     .map((x) => x.id)
-  const title = pretty(p.day, true) + ' ' + p.day.slice(0, 4) + ' · ' + courtHours(p)
+  const date = pretty(p.day, true) + ' ' + p.day.slice(0, 4) + ' · '
+  const zone = courtZone(p, false)
   const label = tr('Who’s free?')
   const message = [
     label,
-    title,
+    date + courtHours(p),
     p.venue,
     tr('This asks who’s free. Nobody is booked in and rotation stays the same.'),
   ]
@@ -33,9 +34,10 @@ export function Proposal({ p }: { p: Poll }) {
       </div>
       <h2>
         <button className="plain" onClick={() => go('ask/detail/' + p.id)}>
-          <CalendarDays /> {title}
+          <CalendarDays /> {date + timeLabel(p)}
         </button>
       </h2>
+      {zone && <small>{zone}</small>}
       <YourTime b={p} />
       <p>
         {p.venue} · {tr('No court booked yet')}

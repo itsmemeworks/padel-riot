@@ -1,9 +1,9 @@
 import { useContext, type ReactNode } from 'react'
 import { type Group, type ID, name, player } from './display'
 import { Session } from './context'
-import { Avatar } from './ui'
+import { Avatar, formDescription } from './ui'
 import { record } from '../shared/stats'
-import { tr } from './language'
+import { InPhrase, tr } from './language'
 import { ShieldCheck } from 'lucide-react'
 
 // Used inside existing buttons too. Keep the whole name and shield one tap target.
@@ -28,7 +28,7 @@ export function PlayerLink({
   className = '',
   showForm = false,
   onOpen,
-  inSentence = false,
+  inSentence: inline,
   separator = '',
 }: {
   id: ID
@@ -46,6 +46,8 @@ export function PlayerLink({
   separator?: string
 }) {
   const session = useContext(Session)
+  const prose = useContext(InPhrase)
+  const inSentence = inline ?? (prose && !size && !caption && !faceOnly)
   const g = group ?? session?.g
   if (!g)
     return (
@@ -76,8 +78,7 @@ export function PlayerLink({
       </>
     )
   const form = showForm ? record(session.games, id).form : undefined
-  const label =
-    text + (form?.length ? tr(' · Last {0} · {1}', form.length, form.map((r) => tr(r)).join(' ')) : '')
+  const label = text + formDescription(form)
   return (
     <button
       type="button"
@@ -94,7 +95,7 @@ export function PlayerLink({
       {size > 0 && <Avatar size={size} p={p} decorative form={form} />}
       {caption ? (
         <span className="player-label">
-          <small>{caption}</small>
+          <small>{caption}</small>{' '}
           <b>
             {children ?? text}
             {!inSentence && <AdminMark id={id} />}
@@ -106,6 +107,7 @@ export function PlayerLink({
           {!faceOnly && !inSentence && <AdminMark id={id} />}
         </>
       )}
+      {inSentence && <span className="person-hit" aria-hidden="true" />}
       {separator && (
         <span className="person-separator" aria-hidden="true">
           {separator}

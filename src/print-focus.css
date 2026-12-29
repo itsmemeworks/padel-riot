@@ -1,13 +1,17 @@
 dialog.night-sheet.q-picture[open] {
+  /* Keep the controls in place as artwork loads, within the usual sheet limits. */
+  height: 100dvh;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 12px;
 }
 dialog.night-sheet.q-picture .sheet-scroll {
   min-height: 0;
   overflow: auto;
+  overflow-anchor: none;
   overscroll-behavior: contain;
-  padding-inline: 4px;
-  margin-inline: -4px;
+  /* Leave room for the 3px keyboard outline and its 4px offset. */
+  padding-inline: 8px;
+  margin-inline: -8px;
 }
 dialog.night-sheet.q-picture .q-col {
   gap: 10px;

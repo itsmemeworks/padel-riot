@@ -1,3 +1,4 @@
+import { unopened } from './matchReveal'
 import { locale } from './language'
 import { MatchExcuse } from './Excuses'
 import { player, name } from './display'
@@ -151,7 +152,8 @@ function Arrivals({ m }: { m: Game }) {
 }
 
 export function Thread({ m, review, inline = false }: { m: Game; review?: string; inline?: boolean }) {
-  const { me, g, move, busy, go, status, board, demo } = useClub()
+  const { me, g, move, busy, go, status, board, demo, now } = useClub()
+  const sealed = unopened(m, me, now)
   const scope = threadKey(g.id, me, m.id)
   const [cached] = useState(() => readMessage(scope))
   const [text, set] = useState(cached.text)
@@ -170,7 +172,9 @@ export function Thread({ m, review, inline = false }: { m: Game; review?: string
   const [failed, failedSend] = useState(false)
   const [returns, returning] = useState(!!cached.text)
   const [overflow, showExcess] = useState(0)
-  const another = m.slots.find((id) => id && id !== me) || m.messages?.find((p) => p.by !== me)?.by
+  const another = sealed
+    ? undefined
+    : m.slots.find((id) => id && id !== me) || m.messages?.find((p) => p.by !== me)?.by
   const starters = m.score
     ? [
         tr(
@@ -302,12 +306,14 @@ export function Thread({ m, review, inline = false }: { m: Game; review?: string
               )}
             </b>
           </button>
-          <Stack
-            g={g}
-            list={m.slots.length ? m.slots.filter(Boolean) : available(g, m)}
-            size={26}
-            limit={5}
-          />
+          {!sealed && (
+            <Stack
+              g={g}
+              list={m.slots.length ? m.slots.filter(Boolean) : available(g, m)}
+              size={26}
+              limit={5}
+            />
+          )}
           <ChatAlerts />
         </div>
       )}

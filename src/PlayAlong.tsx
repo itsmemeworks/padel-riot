@@ -18,6 +18,22 @@ export const chalkPlayer = (name: string, i: number): Player => ({
   name,
   colour: [4, 1, 2, 5][i % 4],
 })
+// Only fill empty seats. Keep every real or privately pencilled name as
+// supplied and never invent a second copy of a player already on the court.
+export function pretendMates(you: Player, others: Player[]) {
+  const lineup = others.slice(0, 4)
+  if (lineup.length >= 3) return lineup
+  const fold = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+  const taken = new Set(
+    [you, ...others].flatMap((p) => [p.name.trim().split(/\s/u)[0], p.courtName ?? ''].map(fold)),
+  )
+  for (const name of ['Jay', 'Finn', 'Zoe', 'Ruby', 'Nico', 'Liv', 'Max', 'Maya', 'Ari', 'Kit']) {
+    if (taken.has(fold(name))) continue
+    lineup.push(chalkPlayer(name, lineup.length + 4))
+    if (lineup.length === 3) break
+  }
+  return lineup
+}
 export const chalkFour = (me: Player, names: string[]) => [
   me,
   ...Array.from({ length: 3 }, (_, i) => (names[i]?.trim() ? chalkPlayer(names[i].trim(), i) : null)),
@@ -31,6 +47,10 @@ export function Mates() {
     return a
   })
   const fieldsRef = useRef<(HTMLInputElement | null)[]>([])
+  const heading = useRef<HTMLHeadingElement>(null)
+  useLayoutEffect(() => {
+    heading.current?.focus({ preventScroll: true })
+  }, [])
   const filled = fields.map((x) => x.trim()).filter(Boolean)
   const ready = filled.length >= 3
   function update(next: string[]) {
@@ -76,9 +96,11 @@ export function Mates() {
     >
       <div className="door-flow">
         <div className="door-story">
-          <h1 className="night-title">{h}</h1>
+          <h1 className="night-title" tabIndex={-1} ref={heading}>
+            {h}
+          </h1>
           <p className="night-lead">
-            {tr('First names will do. They stay on this phone and nobody’s told.')}
+            {tr('First names will do. They stay on this device and nobody’s told.')}
           </p>
         </div>
         <div className="door-court" aria-hidden inert>
@@ -248,7 +270,7 @@ export function Pretend({
     rest: [
       'court',
       settled ? tr('{0}. Feet up.', d) : tr('Not me. Not me.'),
-      settled ? tr('For real, it’s whoever’s gone longest without a rest.') : tr('Somebody has to.'),
+      settled ? tr('Most since a rest sits down.') : tr('Somebody has to.'),
     ],
     teams: [
       'draw',
@@ -431,10 +453,7 @@ export function LocalNight() {
   const ids = g.players.filter((p) => p.id !== me && !p.retired).slice(0, 4)
   const [mates] = useState(() => {
     const a = readSlate(board).mates.filter(Boolean).map(chalkPlayer)
-    const lineup = [...ids, ...a].slice(0, 4)
-    while (lineup.length < 3)
-      lineup.push(chalkPlayer(['Jay', 'Finn', 'Zoe'][lineup.length], lineup.length + 4))
-    return lineup
+    return pretendMates(player(g, me)!, [...ids, ...a])
   })
   if (path === 'first/practice') return <PracticeSets players={[player(g, me)!, ...mates.slice(0, 3)]} />
   return (

@@ -26,16 +26,18 @@ export function seriesFor(m: Game, history: Game[], now: number) {
   }
 }
 type Tip = ReturnType<typeof tips>[number]
-export function place(rows: Tip[], id: string) {
+export function place(rows: Tip[], id: string, cup = false) {
   const pick = rows.find((r) => r.id === id)
   if (!pick?.total) return
-  // Share a place if all three league tie-breaks are equal.
+  // The league shares equal points. Only Cup predictions use exact sets
+  // and fewer calls to separate two players on the same points.
   return (
     rows.filter(
       (r) =>
         r.total &&
         (r.points > pick.points ||
-          (r.points === pick.points &&
+          (cup &&
+            r.points === pick.points &&
             (r.exact > pick.exact || (r.exact === pick.exact && r.total < pick.total)))),
     ).length + 1
   )

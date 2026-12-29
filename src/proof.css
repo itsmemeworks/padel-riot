@@ -12,7 +12,12 @@
   display: none;
 }
 .app.club.day:where(:not([data-section='player'])):has(.result-share) {
+  /* Awards open over the violet draw. The lilac share page needs its own ink. */
   --pr-sky: var(--pr-c-lilac);
+  --pr-ink: var(--pr-c-night);
+  --pr-ink-quiet: var(--pr-c-night-raised);
+  --pr-go: var(--pr-c-night);
+  --pr-on-go: var(--pr-c-lime);
 }
 .app.club:where(:not([data-section='player'])):has(.result-share) .main-body {
   padding-bottom: 0;
@@ -235,6 +240,10 @@
 .proof-menu fieldset button[aria-pressed='true'] {
   background: var(--pr-c-lime);
   color: var(--pr-c-night);
+}
+.result-share .proof-menu .toggle,
+.result-share .proof-adjust {
+  margin-block-start: var(--notice-room, 0px);
 }
 .proof-menu .toggle {
   color: inherit;

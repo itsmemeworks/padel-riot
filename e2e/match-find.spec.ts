@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { players, fits } from './match-players'
 import { shift } from '../shared/model'
+import { buttonTab, contrast, picture } from './readability'
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 async function tab(p: Page, text: string) {
   const item = p.locator('.find-mobile-tabs').getByRole('button', { name: text })
@@ -182,6 +183,170 @@ test('a full poll list gives the next step before a player fills out either form
   }
 })
 
+async function expectReplies(page: Page) {
+  const replies = page.locator('.paint-squad .no-time')
+  await expect(replies.filter({ hasText: 'Hasn’t said' })).toHaveCount(3)
+  await expect(replies.filter({ hasText: 'None of these work' })).toHaveCount(1)
+  const clipped = await replies.evaluateAll(async (labels) => {
+    await document.fonts.ready
+    return labels.flatMap((label) => {
+      const panel = label.closest('.paint-squad')!.getBoundingClientRect()
+      const name = label.parentElement!.querySelector('[role=rowheader]')!.getBoundingClientRect()
+      const text = document.createRange()
+      text.selectNodeContents(label)
+      const box = text.getBoundingClientRect()
+      return box.width > 0 && box.left >= name.right && box.right <= panel.right
+        ? []
+        : [label.textContent]
+    })
+  })
+  expect.soft(clipped, 'Every reply should be readable beside the player name').toEqual([])
+}
+
+test('The calendar, whole days and time slots each have room for a press', async ({ page, browser }) => {
+  const s = await players(browser, page, 5)
+  try {
+    const check = async (selector: string) => {
+      const buttons = page.locator(selector)
+      await expect(buttons.first()).toBeVisible()
+      const sizes = await buttons.evaluateAll(async (nodes) => {
+        await document.fonts.ready
+        const boxes = nodes.map((el) => el.getBoundingClientRect())
+        return {
+          count: boxes.length,
+          width: Math.min(...boxes.map((box) => box.width)),
+          height: Math.min(...boxes.map((box) => box.height)),
+        }
+      })
+      console.log('Press area', page.viewportSize()!.width, selector, JSON.stringify(sizes))
+      expect.soft(Math.min(sizes.width, sizes.height), selector).toBeGreaterThanOrEqual(44)
+    }
+    await s.via(0, 'find')
+    for (const width of [320, 363, 364, 390, 760, 820, 1100, 1280]) {
+      await page.setViewportSize({ width, height: 844 })
+      await check('.ask-dates button:enabled')
+      await check('.paint-day > button:first-child')
+      await check('.paint-day .find-cell')
+      await fits(page)
+      await picture(page, 'pick-days-' + width)
+    }
+    const from = s.booking.day
+    const { windowId } = await s.act(0, { type: 'findGame', from, to: shift(from, 6) })
+    await s.act(1, { type: 'windowVote', poll: windowId!, choices: [], previous: null })
+    await s.via(0, 'find/' + windowId)
+    for (const width of [1100, 1180, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await check('.paint-stamps button')
+      await check('.paint-hours button')
+      await check('.sweep-grid .find-cell')
+      await check('.sweep-grid [role=rowheader] button')
+      await check('.paint-shortcuts button')
+      await fits(page)
+      const choices = page.locator('.sweep-grid .find-cell')
+      const first = choices.first()
+      const last = choices.last()
+      await first.press('End')
+      await expect(last).toBeFocused()
+      await expect(last).toBeInViewport({ ratio: 0.99 })
+      await last.click()
+      await expect(last).toHaveAttribute('aria-pressed', 'true')
+      await picture(page, 'poll-end-' + width)
+      await last.press('Home')
+      await expect(first).toBeFocused()
+      await expect(first).toBeInViewport({ ratio: 0.99 })
+      await first.click()
+      await expect(first).toHaveAttribute('aria-pressed', 'true')
+      await expectReplies(page)
+      await picture(page, 'poll-grid-' + width)
+      await button(page, 'Clear').click()
+    }
+  } finally {
+    await s.cleanup()
+  }
+})
+
+// The last time on a day can fit beside the names even when its date is hidden.
+async function timeAndDateVisible(el: Element) {
+  await new Promise(requestAnimationFrame)
+  const box = el.getBoundingClientRect()
+  const x = box.left + box.width / 2
+  const y = box.top + box.height / 2
+  const panel = el.closest('.paint-squad')!
+  const dates = panel.querySelector('.paint-stamps')!
+  const day = Array.from(dates.querySelectorAll('button')).find((button) => {
+    const rect = button.getBoundingClientRect()
+    return rect.left <= x && x <= rect.right
+  })
+  if (!day) return false
+  const range = document.createRange()
+  range.selectNodeContents(day)
+  const label = range.getBoundingClientRect()
+  return (
+    label.width > 0 &&
+    label.left >= dates.firstElementChild!.getBoundingClientRect().right &&
+    label.right <= panel.getBoundingClientRect().right &&
+    [box.left + 1, box.right - 1].every((edge) => el.contains(document.elementFromPoint(edge, y)))
+  )
+}
+
+test('The whole week stays reachable beside the player names', async ({
+  page,
+  browser,
+  browserName,
+}) => {
+  const backwards = 'Shift+' + (await buttonTab(page, browserName))
+  const s = await players(browser, page, 5)
+  try {
+    const from = s.booking.day
+    const { windowId } = await s.act(0, { type: 'findGame', from, to: shift(from, 6) })
+    await s.act(1, { type: 'windowVote', poll: windowId!, choices: [], previous: null })
+    await s.via(0, 'find/' + windowId)
+    const choices = page.locator('.sweep-grid .find-cell')
+    for (const width of [1100, 1180, 1280, 1340, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await expect(choices).toHaveCount(21)
+      await choices.first().press('End')
+      await expect(choices.last()).toBeFocused()
+      const corners = await page.locator('.paint-squad').evaluate((panel) => {
+        const edge = panel.getBoundingClientRect().left
+        const until = panel.querySelector('[role=rowheader]')!.getBoundingClientRect().right
+        return ['.paint-stamps', '.paint-hours', '.find-cell'].filter((selector) => {
+          const rect = panel.querySelector(selector)!.getBoundingClientRect()
+          for (let x = edge + 6; x < until; x += 8) {
+            if (document.elementFromPoint(x, rect.top + rect.height / 2)?.closest('button')) return true
+          }
+          return false
+        })
+      })
+      expect.soft(corners, 'The pinned column must not toggle a time').toEqual([])
+      await expectReplies(page)
+      for (const key of ['ArrowLeft', 'ArrowRight']) {
+        const missed: number[] = []
+        for (let step = 0; step <= 20; step++) {
+          if (step) await page.keyboard.press(key)
+          const index = key === 'ArrowLeft' ? 20 - step : step
+          const cell = choices.nth(index)
+          await expect(cell).toBeFocused()
+          if (!(await cell.evaluate(timeAndDateVisible))) missed.push(index)
+        }
+        expect.soft(missed, width + ' ' + key).toEqual([])
+      }
+      const hours = page.locator('.paint-hours button')
+      const hidden: number[] = []
+      for (let i = 20; i >= 0; i--) {
+        await page.keyboard.press(backwards)
+        const hour = hours.nth(i)
+        await expect(hour).toBeFocused()
+        if (!(await hour.evaluate(timeAndDateVisible))) hidden.push(i)
+      }
+      expect.soft(hidden, width + ' time headings').toEqual([])
+      await fits(page)
+    }
+  } finally {
+    await s.cleanup()
+  }
+})
+
 test('paint and erase with one gesture, keep it local and send only the chosen times', async ({
   browser,
   page,
@@ -218,6 +383,75 @@ test('paint and erase with one gesture, keep it local and send only the chosen t
     await button(page, 'Send my times').click()
     await expect(page.locator('.find-host')).toContainText('1 of 4 replied')
     expect((await s.get()).group.windows![0].votes[s.roster[0]]).toEqual([from + '-pm'])
+  } finally {
+    await s.cleanup()
+  }
+})
+
+test('The fourth yes crosses the net while smaller piles stay entirely below it', async ({
+  page,
+  browser,
+}) => {
+  const s = await players(browser, page, 6)
+  try {
+    const start = s.booking.day
+    const { windowId } = await s.act(1, { type: 'findGame', from: start, to: shift(start, 6) })
+    // From Monday to Sunday (whatever the week starts on), keep one more
+    // person in each morning slot. The first has no votes, the last has five.
+    for (let i = 1; i <= 5; i++)
+      await s.act(i, {
+        type: 'windowVote',
+        poll: windowId!,
+        previous: null,
+        choices: Array.from({ length: 6 - i }, (_, j) => shift(start, i + j) + '-am'),
+      })
+    await s.via(0, 'find/' + windowId)
+    for (const width of [820, 1180, 1440]) {
+      await page.setViewportSize({ width, height: width === 820 ? 1180 : 900 })
+      await expect(page.locator('.find-cell')).toHaveCount(21)
+      const stacks = page.locator('.court-stacks')
+      if (width < 1100) await expect(stacks).toHaveCount(0)
+      else await expect(stacks).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      await picture(page, 'poll-' + width)
+      if (width >= 1100) {
+        const more = page.locator('.closest .avatar.extras')
+        await expect(more).toHaveText('+1')
+        for (const colorScheme of ['dark', 'light'] as const) {
+          await page.emulateMedia({ colorScheme })
+          await expect(page.locator('html')).toHaveAttribute(
+            'data-theme',
+            colorScheme === 'dark' ? 'night' : 'day',
+          )
+          await picture(page, 'extra-player-' + colorScheme + '-' + width)
+          const ratio = await contrast(more)
+          console.log('Extra player', colorScheme, width, ratio)
+          expect.soft(ratio).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+      for (let n = 0; n <= 5; n++) {
+        const cell = page.locator('[data-slot="' + shift(start, n) + '-am"]')
+        await expect(cell).toHaveAttribute('data-players', String(n))
+        if (width < 1100) {
+          await expect(cell.locator('.avatar')).toHaveCount(Math.min(4, n))
+          await expect(cell.locator('.paint-ready')).toHaveCount(n >= 4 ? 1 : 0)
+        } else {
+          const pile = stacks.locator(':scope > div').nth(3 * n)
+          await expect(pile.locator('.avatar')).toHaveCount(n)
+          const above = await pile.evaluate((node) => {
+            const parent = node.parentElement!
+            const bottom = parseFloat(getComputedStyle(parent, '::before').bottom)
+            const net = parent.getBoundingClientRect().bottom - bottom
+            return Array.from(node.querySelectorAll('.avatar')).filter(
+              (coin) => coin.getBoundingClientRect().top < net,
+            ).length
+          })
+          console.log('Availability', width, n, above)
+          expect.soft(above).toBe(Math.max(0, n - 3))
+        }
+      }
+      await fits(page)
+    }
   } finally {
     await s.cleanup()
   }

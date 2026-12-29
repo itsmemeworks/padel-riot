@@ -1,16 +1,18 @@
 // This data belongs to the person holding this device, never to a Player,
 // booking, draft request, server session or share card.
 import { confirmed, type Board, type Player } from '../shared/model'
+import { chalk as prefix } from './deviceEdits'
 type Pencil = { mates: string[]; knew: string[] }
 export type Slate = Pencil & {
   remind?: number
   sent?: number
   out?: number
   seen?: string
+  // Only the reminder revision, never the private URL or recovery value.
+  seenReminder?: string
   practised?: boolean
   landed?: boolean
 }
-const prefix = 'riot:chalk:'
 const memory = new Map<string, Slate>()
 const split = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 export const tidyMate = (s: string) => {
@@ -46,6 +48,15 @@ export function matchChalk(input: Pencil, players: Player[]): Pencil {
 function slateKey({ group, me }: Board) {
   return prefix + group.id + ':' + me
 }
+export function checkSlates() {
+  const current = new Map(memory)
+  return (keep: ReadonlySet<string>) => {
+    for (const [key, item] of current) {
+      const id = key.slice(prefix.length).split(':')[0]
+      if (!keep.has(id) && memory.get(key) === item) memory.delete(key)
+    }
+  }
+}
 export function forgetSlate(id?: string) {
   const key = prefix + (id ? id + ':' : '')
   for (const k of memory.keys()) if (k.startsWith(key)) memory.delete(k)
@@ -64,6 +75,7 @@ export function writeSlate(b: Board, next: Slate) {
     ...(next.sent ? { sent: next.sent } : {}),
     ...(next.out ? { out: next.out } : {}),
     ...(next.seen ? { seen: next.seen } : {}),
+    ...(next.seenReminder ? { seenReminder: next.seenReminder } : {}),
     ...(next.landed ? { landed: true } : {}),
     ...(next.practised ? { practised: true } : {}),
   }

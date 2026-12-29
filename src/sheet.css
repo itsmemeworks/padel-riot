@@ -1,7 +1,10 @@
 html:has(dialog.night-sheet[open]) {
   overflow: hidden;
 }
+/* Entry pages use a full-bleed canvas. A modal owns its own inset even
+   when the page underneath has a narrower column or no page gutter. */
 dialog.night-sheet {
+  --gutter: var(--pr-space-4);
   border: 0;
   padding: 0;
   max-width: none;
@@ -46,6 +49,16 @@ dialog.night-sheet > footer {
 dialog.night-sheet .door-round {
   color: inherit;
   background: var(--pr-raise);
+}
+@media (min-width: 600px) {
+  dialog.night-sheet {
+    --gutter: var(--pr-space-5);
+  }
+}
+@media (min-width: 1100px) {
+  dialog.night-sheet {
+    --gutter: 28px;
+  }
 }
 @media (min-width: 700px) {
   dialog.night-sheet {
@@ -106,4 +119,18 @@ dialog.night-sheet h2[tabindex='-1']:focus {
     max-height: 90dvh;
     border-radius: var(--pr-radius-sheet);
   }
+}
+
+.night-sheet .sheet-copied:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.night-sheet .sheet-copied {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pr-space-2);
+  max-width: 100%;
+  font-weight: 800;
 }

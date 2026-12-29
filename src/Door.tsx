@@ -1,18 +1,19 @@
 import { FeatureTour } from './Highlights'
 import { useEffect, useState, type ReactNode, type FormEventHandler } from 'react'
-import { ChevronLeft } from 'lucide-react'
-import { Brand } from './ui'
+import { ChevronLeft, ChevronRight, Smartphone } from 'lucide-react'
+import { Brand, Share } from './ui'
 import { cloud } from './edition'
-import { tr, LanguagePicker, playerCount, locale } from './language'
+import { tr, LanguagePicker, playerCount, locale, languageQuery } from './language'
 import { ThemeSwitch, useTheme, useDark } from './Theme'
-import { useMode, stepView } from './Plan'
+import { stepView } from './Plan'
+import { useOffer } from './offer'
 import { NightCourt } from './NightCourt'
 import { useWidth } from './useWidth'
 import { Names, type NameFields } from './Names'
 import { type Player } from './display'
 import { type InvitePreview } from '../shared/protocol'
 import { groupName } from '../shared/schema'
-import { replaceRoute } from './navigation'
+import { goto } from './navigation'
 import { type Moment } from './court-layout'
 import './door.css'
 
@@ -22,14 +23,20 @@ export function DoorTop({
   extra,
   prefs = true,
 }: {
-  exit?: string
+  exit?: string | (() => void)
   label?: string
   extra?: ReactNode
   prefs?: boolean
 }) {
   return (
     <header className="door-top">
-      {exit ? (
+      {typeof exit === 'function' ? (
+        <button type="button" className="door-back" aria-label={tr('Back')} onClick={exit}>
+          <span className="back">
+            <ChevronLeft aria-hidden />
+          </span>
+        </button>
+      ) : exit ? (
         <a
           className="door-back"
           href={exit}
@@ -100,22 +107,36 @@ export function Door({
   )
 }
 export function DoorTerms({ demo, guest }: { demo?: boolean; guest?: string }) {
+  const { firstMonthFree } = useOffer(!demo)
+  function copy() {
+    if (!cloud)
+      return guest
+        ? tr('{0} has to say yes. It’s free to join and free to play.', guest)
+        : tr('You’ll be the organiser. It’s free, and it all stays on {0}.', location.host)
+    if (!firstMonthFree)
+      return [
+        guest ? tr('{0} has to say yes.', guest) : tr('You’ll be the organiser. Free to start.'),
+        tr('The four players on court each need a £1.49 monthly pass to record a score.'),
+        tr('Nothing’s charged unless you choose it.'),
+      ].join(' ')
+    return guest
+      ? tr(
+          'Your free month starts when your organiser says yes. No automatic charges. Then the four on court each need a £1.49 monthly pass to record scores.',
+        )
+      : tr(
+          'You’ll be the organiser. Free to start. After your first month, saving scores is £1.49 a month each. Nothing’s charged unless you choose it.',
+        )
+  }
   return (
     <div className="door-note">
       {demo ? (
         tr('Try the steps with made-up names. Nothing here creates a real squad.')
       ) : (
         <>
-          {guest ? (
-            tr('{0} has to say yes. It’s free to join and free to play.', guest)
-          ) : cloud ? (
-            <StartPrice />
-          ) : (
-            tr('You’ll be the organiser. It’s free, and it all stays on {0}.', location.host)
-          )}{' '}
+          {copy()}{' '}
           {cloud && (
             <>
-              <a href="/about.html" target="_blank" rel="noreferrer">
+              <a href={'/about.html' + languageQuery() + '#plan'} target="_blank" rel="noreferrer">
                 {tr('How passes work')}
               </a>
               .{' '}
@@ -127,17 +148,6 @@ export function DoorTerms({ demo, guest }: { demo?: boolean; guest?: string }) {
     </div>
   )
 }
-function StartPrice() {
-  const mode = useMode()
-  return mode === 'beta'
-    ? tr(
-        'You’ll be the organiser. Free to start. After your first month, saving scores is £1.49 a month each. Nothing’s charged unless you choose it.',
-      )
-    : tr('Set up and book for free. Only the four on court need a pass to record a score.') +
-        ' ' +
-        tr('£1.49 per player per month.')
-}
-
 export function ClubCourt({
   squad,
   me,
@@ -199,8 +209,8 @@ type Common = {
   error: string
   clear: () => void
 }
-const preview = (names: NameFields) =>
-  names.issue ? undefined : { id: 'me-preview', name: names.clean, colour: 0 }
+const preview = (names: NameFields, colour = 0) =>
+  names.issue ? undefined : { id: 'me-preview', name: names.clean, colour }
 export function StartForm({
   names,
   submit,
@@ -285,6 +295,64 @@ export function StartForm({
     </Door>
   )
 }
+function focusHeading(element: HTMLHeadingElement | null) {
+  element?.focus({ preventScroll: true })
+}
+export function ClosedInvite({ squad, incomplete = false }: { squad?: string; incomplete?: boolean }) {
+  return (
+    <Door moment="five" top={<DoorTop />}>
+      <div className="door-flow">
+        <div className="door-story">
+          <h1 className="night-shout" tabIndex={-1} ref={focusHeading}>
+            {squad
+              ? tr('No room at the court.')
+              : incomplete
+                ? tr('This link looks incomplete.')
+                : tr('This invite’s finished.')}
+          </h1>
+          <p className="night-lead">
+            {squad
+              ? tr(
+                  'This squad’s full at the moment. Ask whoever sent the invite to make room, then open it again.',
+                )
+              : incomplete
+                ? tr('Ask whoever sent it to copy the whole invite.')
+                : tr(
+                    'Invites last 48 hours, or until the organiser replaces them. Ask whoever sent it for a new one.',
+                  )}
+          </p>
+        </div>
+        <ClubCourt squad={squad ?? ''} join moment="five" />
+        <div className="door-form">
+          <a className="btn soft door-return" href="#returning">
+            <Smartphone aria-hidden />
+            <span>
+              {tr('Played here before?')}
+              <small>{tr('You don’t need an invite to come back')}</small>
+            </span>
+            <ChevronRight aria-hidden />
+          </a>
+          <Share
+            label={squad ? tr('Tell the organiser') : tr('Ask for a new link')}
+            text={
+              squad
+                ? tr('I tried to join {0}, but the squad is full. Could you make room for me?', squad)
+                : tr('My Padel Riot invite no longer works. Can you send me a fresh one?')
+            }
+          />
+        </div>
+        <div className="door-dock">
+          <a className="btn primary" href="#enter">
+            {tr('I’ve got another link')}
+          </a>
+          <a className="btn soft" href={squad ? '#app' : '#top'}>
+            {squad ? tr('Back to clubhouses') : tr('Go to the front page')}
+          </a>
+        </div>
+      </div>
+    </Door>
+  )
+}
 export function JoinForm({
   names,
   submit,
@@ -295,6 +363,7 @@ export function JoinForm({
   handoff,
 }: Common & { details: InvitePreview; handoff?: ReactNode }) {
   const { squad, organiser, photos, players, nextDay } = details
+  if (details.full) return <ClosedInvite squad={squad} />
   const weekday =
     nextDay === undefined
       ? ''
@@ -316,10 +385,16 @@ export function JoinForm({
                 : playerCount(players)}
           </p>
         </div>
-        <ClubCourt squad={squad} me={preview(names)} photos={photos} join moment="five" />
+        <ClubCourt
+          squad={squad}
+          me={preview(names, details.colour)}
+          photos={photos}
+          join
+          moment="five"
+        />
         <div className="door-form">
           {handoff}
-          <Names value={names} onEdit={clear} again={() => replaceRoute('app/reconnect')} />
+          <Names value={names} onEdit={clear} again={() => goto('returning')} />
           {error && <p role="alert">{error}</p>}
           <DoorTerms guest={organiser} />
         </div>

@@ -1,17 +1,18 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { LockFace } from './LockFace'
 import { InstallLines } from './AlertSettings'
 import { Bell, Check } from 'lucide-react'
 import type { Reply } from '../shared/protocol'
 import type { Run } from './context'
 import { alertSupport, browserSubscription } from './browserAlerts'
-import { PhotoChoice } from './Photo'
+import { CropPhoto } from './CropPhoto'
+import { avatarTint } from './design'
 import { Avatar } from './ui'
 import { ClubCourt, Door, DoorTop } from './Door'
 import { GateRow, NumberCheck } from './Gate'
 import { NightSheet } from './NightSheet'
 import { goto } from './navigation'
-import { Pretend, chalkPlayer } from './PlayAlong'
+import { Pretend, pretendMates } from './PlayAlong'
 import { firstCourt } from '../shared/court-name'
 import { locale, phrase, problemText, tr } from './language'
 import { standalone } from './edition'
@@ -132,11 +133,31 @@ function ApprovalAlert({ waiting, run, returnTip }: { waiting: Pending; run: Run
     </div>
   )
 }
-function WaitingProfile({ waiting: w, run, exit }: { waiting: Pending; run: Run; exit: string }) {
+function WaitingProfile({
+  waiting: w,
+  run,
+  exit,
+  preview,
+  remember,
+}: {
+  waiting: Pending
+  run: Run
+  exit: string
+  preview?: string
+  remember: (picture?: string) => void
+}) {
   const [alias, setAlias] = useState(w.alias || '')
   const [photo, setPhoto] = useState<string | undefined>()
-  const [busy, setBusy] = useState(false),
-    [reading, read] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [cropping, crop] = useState(false)
+  useEffect(() => {
+    if (!w.photos) {
+      crop(false)
+      setPhoto(undefined)
+    }
+  }, [w.photos])
+  const portrait = w.photos ? (photo ?? preview) : undefined
+  const coin = { id: 'me', name: w.name, courtName: w.courtName, colour: w.colour, photo: portrait }
   const [error, fail] = useState(''),
     [saved, success] = useState(false)
   const value = tidyPhrase(alias)
@@ -145,7 +166,7 @@ function WaitingProfile({ waiting: w, run, exit }: { waiting: Pending; run: Run;
   const restored = w.hasPhoto && photo === undefined
   async function save(e: FormEvent) {
     e.preventDefault()
-    if (!changed || !valid || busy || reading) return
+    if (!changed || !valid || busy || cropping) return
     setBusy(true)
     fail('')
     success(false)
@@ -155,6 +176,7 @@ function WaitingProfile({ waiting: w, run, exit }: { waiting: Pending; run: Run;
         alias: value,
         ...(w.photos && photo !== undefined ? { photo: photo || null } : {}),
       })
+      if (w.photos && photo !== undefined) remember(photo || undefined)
       setAlias(value)
       success(true)
       goto(exit)
@@ -165,124 +187,132 @@ function WaitingProfile({ waiting: w, run, exit }: { waiting: Pending; run: Run;
     }
   }
   return (
-    <form className="door-flow" onSubmit={save}>
-      <div className="door-story waiting-coin">
-        <Avatar p={{ id: 'me', name: w.name, courtName: w.courtName, photo }} size={150} />
-        {value && <q>{value}</q>}
-        <div className="night-panel side-by">
-          <strong>{tr('How they’ll see you')}</strong>
-          {[25, 38, 54].map((size) => (
-            <Avatar
-              key={size}
-              p={{ id: 'me', name: w.name, courtName: w.courtName, photo }}
-              size={size}
-              decorative
-            />
-          ))}
-        </div>
-      </div>
-      <section className="door-form">
-        <div className="waiting-profile">
+    <>
+      <form className="door-flow" onSubmit={save}>
+        <div className="door-story waiting-coin">
           <h1 className="night-title">{tr('Your coin')}</h1>
-          {!w.photos && <p>{tr('This squad doesn’t use photos, so everybody’s an initial.')}</p>}
-          {w.photos && (
-            <PhotoChoice
-              person={{ id: 'me', name: w.name, courtName: w.courtName }}
-              photo={photo}
-              change={(v) => {
-                setPhoto(v)
-                success(false)
-                fail('')
-              }}
-              loading={read}
-              disabled={busy}
-            />
-          )}
-          {w.photos && restored && (
-            <div className="side-by">
-              <small>{tr('Player photo ready')}</small>
-              <button
-                type="button"
-                className="plain"
-                disabled={busy}
-                onClick={() => {
-                  setPhoto('')
-                  success(false)
-                }}
-              >
-                {tr('Remove photo')}
-              </button>
-            </div>
-          )}
-          <label>
-            {tr('Your catchphrase')}
-            <input
-              autoComplete="off"
-              aria-label={tr('Catchphrase')}
-              maxLength={10}
-              value={alias}
-              disabled={busy}
-              onChange={(e) => {
-                setAlias(e.target.value)
-                success(false)
-                fail('')
-              }}
-              aria-invalid={!valid}
-            />
-          </label>
-          <small className={valid ? '' : 'error'}>
-            {tr('Up to two words and ten characters. They can throw it back at you in the chat.')}
-          </small>
-          <div className="button-row">
-            {[tr('My shout.'), tr('Unlucky.'), tr('Long!')]
-              .filter((t) => tidyPhrase(t).length <= 10 && tidyPhrase(t).split(/\s+/).length <= 2)
-              .map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  className="btn soft compact"
-                  disabled={busy}
-                  onClick={() => {
-                    setAlias(t)
-                    success(false)
-                  }}
-                >
-                  {t}
-                </button>
-              ))}
+          <Avatar p={coin} size={150} />
+          {value && <q>{value}</q>}
+          <div className="night-panel side-by">
+            <strong>{tr('How they’ll see you')}</strong>
+            {[25, 38, 54].map((size) => (
+              <Avatar key={size} p={coin} size={size} decorative />
+            ))}
           </div>
-          {error && <small role="alert">{error}</small>}
-          {saved && <small role="status">{tr('Profile saved')}</small>}
         </div>
-      </section>
-      <footer className="door-dock">
-        <button
-          type="submit"
-          className="btn primary"
-          disabled={busy || reading || !valid}
-          onClick={(e) => {
-            if (!changed) {
-              e.preventDefault()
-              goto(exit)
-            }
+        <section className="door-form">
+          <div className="waiting-profile">
+            {!w.photos && <p>{tr('This squad doesn’t use photos, so everybody’s an initial.')}</p>}
+            {w.photos && (
+              <>
+                <div className="button-row">
+                  <button
+                    className="btn soft compact"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => crop(true)}
+                  >
+                    {tr('Choose photo')}
+                  </button>
+                  {(portrait || restored) && (
+                    <button
+                      type="button"
+                      className="plain"
+                      disabled={busy}
+                      onClick={() => {
+                        setPhoto('')
+                        success(false)
+                      }}
+                    >
+                      {tr('Remove photo')}
+                    </button>
+                  )}
+                </div>
+                {restored && !portrait && <small>{tr('Player photo ready')}</small>}
+                <small>{tr('Anyone with a valid squad invite can see player photos.')}</small>
+              </>
+            )}
+            <label>
+              {tr('Your catchphrase')}
+              <input
+                autoComplete="off"
+                aria-label={tr('Catchphrase')}
+                maxLength={10}
+                value={alias}
+                disabled={busy}
+                onChange={(e) => {
+                  setAlias(e.target.value)
+                  success(false)
+                  fail('')
+                }}
+                aria-invalid={!valid}
+              />
+            </label>
+            <small className={valid ? '' : 'error'}>
+              {tr('Up to two words and ten characters. They can throw it back at you in the chat.')}
+            </small>
+            <div className="button-row">
+              {[tr('My shout.'), tr('Unlucky.'), tr('Long!')]
+                .filter((t) => tidyPhrase(t).length <= 10 && tidyPhrase(t).split(/\s+/).length <= 2)
+                .map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    className="btn soft compact"
+                    disabled={busy}
+                    onClick={() => {
+                      setAlias(t)
+                      success(false)
+                    }}
+                  >
+                    {t}
+                  </button>
+                ))}
+            </div>
+            {error && <small role="alert">{error}</small>}
+            {saved && <small role="status">{tr('Profile saved')}</small>}
+          </div>
+        </section>
+        <footer className="door-dock">
+          <button
+            type="submit"
+            className="btn primary"
+            disabled={busy || cropping || !valid}
+            onClick={(e) => {
+              if (!changed) {
+                e.preventDefault()
+                goto(exit)
+              }
+            }}
+          >
+            {busy ? tr('One moment…') : tr('That’s me')}
+          </button>
+        </footer>
+      </form>
+      {cropping && w.photos && (
+        <CropPhoto
+          heading={tr('Choose photo')}
+          close={() => crop(false)}
+          apply={(data) => {
+            setPhoto(data)
+            success(false)
+            fail('')
+            crop(false)
           }}
         >
-          {busy ? tr('One moment…') : tr('That’s me')}
-        </button>
-      </footer>
-    </form>
+          <small>{tr('Anyone with a valid squad invite can see player photos.')}</small>
+        </CropPhoto>
+      )}
+    </>
   )
 }
 export function WaitingNight({ waiting: w, close }: { waiting: Pending; close: () => void }) {
   const organiser = w.organiser ? firstCourt(w.organiser) : ''
+  const you = { id: 'you', name: w.name, courtName: w.courtName || firstCourt(w.name), colour: w.colour }
   return (
     <Pretend
-      you={{ id: 'you', name: w.courtName || firstCourt(w.name) }}
-      others={[
-        { id: 'organiser', name: organiser || tr('Host') },
-        chalkPlayer('Finn', 1),
-        chalkPlayer('Jay', 2),
-      ]}
+      you={you}
+      others={pretendMates(you, [{ id: 'organiser', name: organiser || tr('Host') }])}
       organiser={organiser || tr('Organiser')}
       close={close}
     />
@@ -308,6 +338,20 @@ export function Waiting({
   const [busy, setBusy] = useState(false),
     [error, fail] = useState(''),
     [taking, withdraw] = useState(false)
+  // A waiting session receives only a photo flag. Reuse the image the player
+  // just made while they remain here, without putting it in browser storage.
+  const [image, remember] = useState<string>()
+  const preview = w.photos && w.hasPhoto ? image : undefined
+  useEffect(() => {
+    if (!w.photos || !w.hasPhoto) remember(undefined)
+  }, [w.photos, w.hasPhoto])
+  const player = {
+    id: 'waiting',
+    name: w.name,
+    courtName: w.courtName,
+    colour: w.colour,
+    photo: preview,
+  }
   const { apple, installed } = alertSupport()
   const returnTip = apple && !installed && !standalone && !w.alert
   const host = w.organiser || tr('The organiser')
@@ -324,11 +368,13 @@ export function Waiting({
   if (coin && w.squad)
     return (
       <Door
-        moment="work"
-        kind="gate-page"
+        moment="agree"
+        keep
+        backdrop={avatarTint(w.colour)}
+        kind="gate-page gate-coin"
         top={<DoorTop exit={'#' + base} label={tr('Your coin')} prefs={false} />}
       >
-        <WaitingProfile waiting={w} run={run} exit={base} />
+        <WaitingProfile waiting={w} run={run} exit={base} preview={preview} remember={remember} />
       </Door>
     )
   return (
@@ -343,17 +389,12 @@ export function Waiting({
           {returning && <p role="status">{tr('Your request’s in. No second serve needed.')}</p>}
           {w.squad && <strong className="wide-note">{w.squad}</strong>}
         </div>
-        <ClubCourt
-          squad={w.squad || ''}
-          me={{ id: 'waiting', name: w.name, courtName: w.courtName }}
-          join
-          moment="replies"
-        />
+        <ClubCourt squad={w.squad || ''} me={player} join moment="replies" />
         <div className="door-form">
           <div className="night-panel flush gate-box">
             {w.squad && (
               <GateRow
-                icon={<Avatar p={{ id: 'me', name: w.name, courtName: w.courtName }} decorative />}
+                icon={<Avatar p={player} decorative />}
                 title={w.alias ? '“' + w.alias + '”' : tr('Make your coin while you wait')}
                 note={
                   w.hasPhoto

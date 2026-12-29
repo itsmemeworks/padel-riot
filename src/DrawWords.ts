@@ -56,7 +56,9 @@ export function commentary(g: Group, r: RecordOfDraw, me: string, roles: Roles, 
             : r.kind === 'closer'
               ? tr('The closest game on form.')
               : shared?.total
-                ? tr('{0} wins from {1} together.', word(shared.wins), shared.total)
+                ? shared.wins === 1
+                  ? tr('{0} win from {1} together.', 1, shared.total)
+                  : tr('{0} wins from {1} together.', word(shared.wins), shared.total)
                 : tr('Your first match together.'),
       }
     : {
@@ -76,7 +78,7 @@ export function commentary(g: Group, r: RecordOfDraw, me: string, roles: Roles, 
             : !draw
               ? tr('Picked at random. Nobody chose it.')
               : run && run === Math.max(...roles.all.map((x) => runs.get(x) ?? 0))
-                ? tr('{0} in a row. That’s the longest run.', word(run))
+                ? tr('{0} since a rest. That’s the most.', word(run))
                 : tr('Fair turns'),
       }
   function line(t: number) {
@@ -87,7 +89,7 @@ export function commentary(g: Group, r: RecordOfDraw, me: string, roles: Roles, 
         detail: teams
           ? ''
           : runs.size
-            ? tr('The number is matches in a row.')
+            ? tr('The number is matches since a rest.')
             : m?.cup
               ? tr('Cup places prioritise anyone who still needs a turn.')
               : draw
@@ -127,7 +129,7 @@ export function commentary(g: Group, r: RecordOfDraw, me: string, roles: Roles, 
         title: m?.cup
           ? tr('Cup places')
           : draw
-            ? tr('Longest run sits down.')
+            ? tr('Most since a rest sits down.')
             : tr('Pure luck, this one.'),
         detail: tr('{0} places', word(ready.length)),
       }
@@ -145,7 +147,7 @@ export function commentary(g: Group, r: RecordOfDraw, me: string, roles: Roles, 
         ready.length > 4
           ? tr('Two courts tonight')
           : tally !== undefined
-            ? tr('{0} in a row', word(tally))
+            ? tr('{0} since a rest', word(tally))
             : left === 1
               ? tr('One place left')
               : tr('{0} places left', word(left)),

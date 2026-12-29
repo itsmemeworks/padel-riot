@@ -45,7 +45,7 @@ test('A vote sheet is limited to the selected match and never includes unread re
     const change = parseScore('6-4 2-6 6-1')
     await members[1].act({ type: 'suggest', game, round: start.round, score: change })
     const dispute = lens(await read())
-    assert.deepEqual(dispute.scoreCheck?.approved, [])
+    assert.deepEqual(dispute.scoreCheck?.approved, [who])
     assert.deepEqual(dispute.scoreCheck?.change?.score, change)
     assert.equal(dispute.scoreCheck?.due, undefined)
     assert.equal(dispute.scoreCheck?.change?.approved.length, 1)

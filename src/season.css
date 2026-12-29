@@ -911,6 +911,13 @@
   transform: rotate(180deg);
 }
 .form-hint {
+  /* The hint sits above the scene, outside the originating player's panel. */
+  --surface: var(--pr-panel);
+  --fg: var(--pr-on-panel);
+  --muted: var(--pr-on-panel-quiet);
+  --edge: var(--pr-line);
+  --tint: var(--pr-raise);
+  --pop: var(--pr-link);
   position: fixed;
   z-index: 120;
   display: grid;
@@ -1323,7 +1330,7 @@
 .score-splits > div {
   border-top: 1px solid var(--edge);
 }
-.score-split {
+button.score-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(3.5em, auto) 16px;
   text-align: left;
@@ -1407,7 +1414,7 @@
   }
 }
 @container (max-width:395px) {
-  .score-split {
+  button.score-split {
     grid-template-columns: minmax(0, 1fr) auto 16px;
     gap: var(--space-sm) var(--space-inline);
     padding: calc(var(--space-xs) * 2.75) var(--space-md);

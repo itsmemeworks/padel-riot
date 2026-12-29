@@ -1,7 +1,8 @@
 import { tr } from './language'
 import { useState } from 'react'
 import { Check, ChevronDown, Palette, UserPlus } from 'lucide-react'
-import { active } from './display.js'
+import { nextColour } from '../shared/avatars'
+import { active, type RequestInfo } from './display.js'
 import { freeName } from '../shared/play'
 import { NightCourt } from './NightCourt'
 import { NightSheet } from './NightSheet'
@@ -11,6 +12,50 @@ import { useClub } from './context'
 import { PhotoChoice } from './Photo'
 import { when } from './Devices'
 
+export function AdmitGuest({
+  request,
+  mail = false,
+  home = false,
+  photo,
+  reading,
+}: {
+  request: RequestInfo
+  mail?: boolean
+  home?: boolean
+  photo?: string
+  reading?: boolean
+}) {
+  const { busy, status, send, g, go } = useClub()
+  const who = request.courtName || request.name
+  const full = !!g.settings.capacity && active(g).length >= g.settings.capacity
+  if (full || !freeName(g, request.name))
+    return home ? (
+      <button type="button" className="btn primary" onClick={() => go('requests')}>
+        {tr('Review requests')}
+      </button>
+    ) : null
+  return (
+    <button
+      type="button"
+      disabled={busy || status !== 'live' || reading}
+      className={mail ? 'btn soft' : 'btn primary'}
+      onClick={() =>
+        send(
+          {
+            op: 'decide',
+            id: request.id,
+            accept: true,
+            photo: g.settings.photos && !request.hasPhoto ? photo || undefined : undefined,
+          },
+          tr('{0} is in. First lob’s on you.', who),
+        )
+      }
+    >
+      {!mail && !home && <Check />}
+      {tr('Let {0} in', home ? request.name : who)}
+    </button>
+  )
+}
 export function ConfirmRequests({ hero = false, mail = false }: { hero?: boolean; mail?: boolean }) {
   const { board, send, busy, g, dark, go, status, shelf } = useClub()
   const [chosen, put] = useState<Record<string, string>>({})
@@ -29,6 +74,7 @@ export function ConfirmRequests({ hero = false, mail = false }: { hero?: boolean
     ) : null
   const people = active(g)
   const full = !!g.settings.capacity && people.length >= g.settings.capacity
+  const colour = list[0].colour ?? nextColour(g.players)
   const first = list[0],
     label = first.courtName || first.name
   const face = Array.from({ length: 4 }, (_, i) => people[i])
@@ -47,7 +93,13 @@ export function ConfirmRequests({ hero = false, mail = false }: { hero?: boolean
           <NightCourt
             players={[
               ...face,
-              { id: 'pending', name: first.name, courtName: first.courtName, photo: chosen[first.id] },
+              {
+                id: 'pending',
+                name: first.name,
+                courtName: first.courtName,
+                colour,
+                photo: chosen[first.id],
+              },
             ]}
             night={dark}
             layout="gate"
@@ -76,18 +128,27 @@ export function ConfirmRequests({ hero = false, mail = false }: { hero?: boolean
             <article key={p.id} data-testid="join-request" className="gate-card night-panel">
               <div className="gate-person">
                 <Avatar
-                  p={{ id: p.id, name: p.name, courtName: p.courtName, photo: chosen[p.id] }}
+                  unassigned={p.id !== first.id && p.colour === undefined}
+                  p={{
+                    id: p.id,
+                    name: p.name,
+                    courtName: p.courtName,
+                    colour: p.colour ?? colour,
+                    photo: chosen[p.id],
+                  }}
                   size={48}
                   decorative
                 />
                 <span>
                   <b>{mail ? tr('{0} wants to join', p.name) : p.name}</b>
                   {who !== p.name && <small>{who}</small>}
-                  <small>
-                    {mail
-                      ? tr('The request runs out {0}.', when(p.until))
-                      : tr('Expires {0}', when(p.until))}
-                  </small>
+                  {(!hero || list.length > 1) && (
+                    <small>
+                      {mail
+                        ? tr('The request runs out {0}.', when(p.until))
+                        : tr('Expires {0}', when(p.until))}
+                    </small>
+                  )}
                 </span>
                 {mail && g.notices.some((n) => n.id === p.noticeId && shelf.fresh(n)) && (
                   <i className="mail-unread" role="img" aria-label={tr('Unread')} />
@@ -129,26 +190,7 @@ export function ConfirmRequests({ hero = false, mail = false }: { hero?: boolean
                 />
               )}
               <div className="gate-actions">
-                {!clash && !full && (
-                  <button
-                    disabled={blocked || processing[p.id]}
-                    className={mail ? 'btn soft' : 'btn primary'}
-                    onClick={() =>
-                      send(
-                        {
-                          op: 'decide',
-                          id: p.id,
-                          accept: true,
-                          photo: photoOK ? chosen[p.id] || undefined : undefined,
-                        },
-                        tr('{0} is in. First lob’s on you.', who),
-                      )
-                    }
-                  >
-                    {!mail && <Check />}
-                    {tr('Let {0} in', who)}
-                  </button>
-                )}
+                <AdmitGuest request={p} mail={mail} reading={processing[p.id]} photo={chosen[p.id]} />
                 <button className="btn soft" disabled={blocked} onClick={() => ask(p.id)}>
                   {clash || full ? tr('Clear the request') : mail ? tr('Say no') : tr('Not them')}
                 </button>

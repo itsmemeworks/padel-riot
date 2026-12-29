@@ -1,13 +1,29 @@
+import { quantity } from './quantities'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { FileSpreadsheet, ArrowUpRight } from 'lucide-react'
 import { confirmed, localTime, name, player, pretty } from './display'
-import { rankFrames, record, tips, type RankRow, type Stats as Line } from '../shared/stats'
-import { connections, ledger, partnerships, type Unit } from '../shared/season'
+import {
+  currentRanks,
+  rankFrames,
+  record,
+  leaderboard,
+  rankOrder,
+  type RankRow,
+  type Stats as Line,
+} from '../shared/stats'
+import { ledger, type Unit } from '../shared/season'
 import { nextTarget } from '../shared/badges'
 import { useClub } from './context'
 import { tr } from './language'
 import { Avatar, Stack, px, stash, Tabs, Toggle } from './ui'
-import { StatsPage, useBook, choices, Export, StatsEmpty as BlankTable } from './StatsDesk'
+import {
+  StatsPage,
+  useBook,
+  useLeagueAnswers,
+  choices,
+  Export,
+  StatsEmpty as BlankTable,
+} from './StatsDesk'
 import { Dossier, LastGames, Scrub, Form, rate, pc, usePlayback } from './RaceTrack'
 import { NightSheet } from './NightSheet'
 import { PlayerLink } from './PlayerLink'
@@ -36,7 +52,7 @@ function Lane({
   const description = review
     ? tr('in review')
     : q.total < 5
-      ? tr('{0} played', q.total)
+      ? quantity('{0} played', q.total)
       : tr('{0} of {1}', q.wins, q.total)
   const out = wide <= 42
   const click = () => (window.matchMedia('(min-width: 768px)').matches ? choose() : go('player/' + q.id))
@@ -51,7 +67,7 @@ function Lane({
           '--rate': wide + '%',
         } as CSSProperties
       }
-      data-place={q.total ? place : undefined}
+      data-place={q.rank || undefined}
       data-played={q.total}
       data-early={q.total < 5 || undefined}
       data-out={out || undefined}
@@ -59,12 +75,17 @@ function Lane({
       aria-description={q.id === me ? title : undefined}
       aria-label={
         q.total
-          ? place + '. ' + (q.id === me ? tr('You') : title) + ', ' + pc(v) + '%, ' + description
+          ? (q.rank ? q.rank + '. ' : '') +
+            (q.id === me ? tr('You') : title) +
+            ', ' +
+            pc(v) +
+            '%, ' +
+            description
           : (q.id === me ? tr('You') : title) + ', ' + tr('Yet to play')
       }
       onClick={click}
     >
-      <span className="night-number">{q.total ? place : '–'}</span>{' '}
+      <span className="night-number">{q.rank || '–'}</span>{' '}
       <span className="lane-main">
         <span className="lane-meter">
           <b>{q.id === me ? tr('You') : title}</b> <Avatar p={who} size={36} decorative />
@@ -96,10 +117,12 @@ export function TableMetric({ unit, set }: { unit: Unit; set: (v: Unit) => void 
   return <Tabs label={tr('Count')} value={unit} onChange={set} options={unitNames()} />
 }
 function Totals({ onForm, onExport }: { onForm: (s: Line) => void; onExport: () => void }) {
-  const { rows } = useBook()
+  const { rows, places } = useBook()
   const { g } = useClub()
   const [unit, set] = useState<Unit>('matches')
-  const order = rows.filter((r) => r.total).map((r) => ({ r, ...ledger(r, unit) }))
+  const order = rows
+    .filter((r) => r.total && !player(g, r.id)?.retired)
+    .map((r) => ({ r, ...ledger(r, unit) }))
   if (unit !== 'matches') order.sort((a, b) => rate(b.won, b.total) - rate(a.won, a.total))
   const ties = unit === 'matches' && rows.some((r) => r.draws)
   return (
@@ -127,9 +150,9 @@ function Totals({ onForm, onExport }: { onForm: (s: Line) => void; onExport: () 
             </tr>
           </thead>
           <tbody>
-            {order.map(({ r, won, lost, total, diff, rate: v }, i) => (
+            {order.map(({ r, won, lost, total, diff, rate: v }) => (
               <tr key={r.id}>
-                <td>{i + 1}</td>
+                <td>{places.get(r.id) ?? '–'}</td>
                 <th scope="row">
                   <div className="q-line">
                     <Avatar p={player(g, r.id)} size={31} decorative />
@@ -182,7 +205,7 @@ export function LeagueExtras() {
     <div className="q-gifts">
       <button type="button" className="q-gift" onClick={() => go('wrapped')}>
         <span className="night-ticket">{tr('Your {0}, Wrapped.', year)}</span>
-        <b>{tr('Eleven facts. One of them’s flattering.')}</b>
+        <b>{tr('Your year in numbers. One of them’s flattering.')}</b>
         <span className="q-cards" aria-hidden>
           <i />
           <i />
@@ -213,25 +236,24 @@ export function LeagueExtras() {
 }
 function Answers() {
   const { g, go } = useClub()
-  const { games, members, rows, checked } = useBook()
+  const { checked, members } = useBook()
+  const answers = useLeagueAnswers()
   const facts = useMemo(() => {
-    const rivals = members
-      .flatMap((m) => connections(games, members, m.id, false).rows)
-      .filter((x) => x.total >= 5)
-      .sort((a, b) => b.wins / b.total - a.wins / a.total || b.total - a.total)
-    const pairs = partnerships(members, games)
-    const own = rivals[0]
-    const pair = pairs
-      .map((p) => p.pair)
-      .filter((q) => q.total >= 3)
-      .sort((a, b) => b.wins / b.total - a.wins / a.total || b.total - a.total)[0]
-    const lift = pairs
-      .filter((p) => p.carrier)
-      .sort((a, b) => Math.max(b.liftA, b.liftB) - Math.max(a.liftA, a.liftB))[0]
+    const { rivals, pairs, lifts, tips, runs } = answers
+    const own = rivals[0],
+      pair = pairs[0],
+      lift = lifts[0],
+      tip = tips[0],
+      run = runs[0]
     const from = lift?.carrier,
       other = from && from === lift.a.id ? lift.b.id : lift?.a.id
-    const tip = tips(members, checked)[0],
-      run = rows.slice().sort((a, b) => b.peak - a.peak)[0]
+    const rivalsTied = rivals.filter((r) => r.total === own.total && r.wins === own.wins)
+    const pairsTied = pairs.filter((r) => r.total === pair.total && r.wins === pair.wins)
+    const liftsTied = lifts.filter(
+      (r) => Math.max(r.liftA, r.liftB) === Math.max(lift.liftA, lift.liftB),
+    )
+    const tipsTied = tips.filter((r) => r.points === tip.points)
+    const runsTied = runs.filter((r) => r.peak === run.peak)
     const early = tr('Early days')
     const list: {
       id: string
@@ -246,7 +268,15 @@ function Answers() {
         tone: 'orange',
         people: own ? [own.id, own.other] : [],
         value: own ? own.wins + '–' + own.losses : '',
-        text: own ? tr('{0} over {1}', name(g, own.id), name(g, own.other)) : early,
+        text: !own
+          ? early
+          : own.wins === own.losses
+            ? rivalsTied.length > 1
+              ? tr('{0} rivalries are level.', rivalsTied.length)
+              : tr('{0} and {1}. Dead level.', name(g, own.id), name(g, own.other))
+            : rivalsTied.length > 1
+              ? tr('{0} pairs share the lead.', rivalsTied.length)
+              : tr('{0} over {1}', name(g, own.id), name(g, own.other)),
       },
       {
         id: 'pairs',
@@ -254,7 +284,12 @@ function Answers() {
         people: pair ? [pair.id, pair.partner] : [],
         value: pair ? pair.rate + '%' : '',
         unit: pair && tr('from {0}', pair.total),
-        text: pair ? name(g, pair.id) + ' & ' + name(g, pair.partner) : early,
+        text:
+          pairsTied.length > 1
+            ? tr('{0} pairs share the lead.', pairsTied.length)
+            : pair
+              ? name(g, pair.id) + ' & ' + name(g, pair.partner)
+              : early,
       },
       {
         id: 'carry',
@@ -262,37 +297,50 @@ function Answers() {
         people: from ? [from, other] : [],
         value: from ? px(Math.max(lift.liftA, lift.liftB)) : '',
         unit: from ? tr('points') : '',
-        text: from ? tr('{0} lifts {1}', name(g, from), name(g, other)) : early,
+        text:
+          liftsTied.length > 1
+            ? tr('{0} pairs share the lead.', liftsTied.length)
+            : from
+              ? tr('{0} lifts {1}', name(g, from), name(g, other))
+              : early,
       },
       {
         id: 'guess',
         tone: 'pink',
-        people: tip?.total ? [tip.id] : [],
+        people: tip?.points ? tipsTied.map((r) => r.id) : [],
         value: tip?.total ? String(tip.points) : '',
         unit: tip?.total ? tr('points') : '',
-        text: tip?.total ? tr('{0}, {1} exact', name(g, tip.id), tip.exact) : tr('No predictions yet'),
+        text: !tip?.total
+          ? tr('No predictions yet')
+          : !tip.points
+            ? tr('No points yet.')
+            : tipsTied.length > 1
+              ? tr('{0} share the lead.', tipsTied.length)
+              : quantity('{0}, {1} exact', name(g, tip.id), tip.exact),
       },
       {
         id: 'records',
         tone: 'deep',
-        people: run?.peak ? [run.id] : [],
+        people: run?.peak ? runsTied.map((r) => r.id) : [],
         value: run?.peak ? String(run.peak) : '',
         unit: run?.peak ? tr('in a row') : '',
-        text: run?.peak ? tr('{0}, the longest yet', name(g, run.id)) : early,
+        text: run?.peak
+          ? runsTied.length > 1
+            ? tr('{0} share the record.', runsTied.length)
+            : tr('{0}, the longest yet', name(g, run.id))
+          : early,
       },
     ]
     return list
-  }, [g, games, members, checked, rows])
-  const latest = games[0]?.day.slice(0, 7)
-  const high = rows
-    .map((r) =>
-      record(
-        games.filter((m) => m.day.startsWith(latest)),
-        r.id,
-      ),
-    )
-    .filter((r) => r.total)
-    .sort((a, b) => b.wins / b.total - a.wins / a.total || b.wins - a.wins)[0]
+  }, [g, answers])
+  const month = useMemo(() => {
+    if (!checked.length) return []
+    const latest = checked[0].day.slice(0, 7)
+    const results = checked.filter((m) => m.day.startsWith(latest))
+    const sorted = leaderboard(members, results).filter((r) => r.total)
+    return sorted.filter((r) => !rankOrder(r, sorted[0]))
+  }, [checked, members])
+  const high = month[0]
   return (
     <section className="q-col">
       <div className="q-line spread">
@@ -303,10 +351,17 @@ function Answers() {
       </div>
       <div className="q-suggestions">
         {facts.map(({ id, tone, people, value, unit, text }) => (
-          <button key={id} type="button" onClick={() => go('stats/' + id)} data-tone={tone}>
+          <button
+            key={id}
+            type="button"
+            onClick={() =>
+              go('stats/' + id + (id === 'rivals' && people.length === 2 ? '/' + people.join('/') : ''))
+            }
+            data-tone={tone}
+          >
             <b>{choices[id]()}</b>
             <span>
-              <Stack g={g} list={people} size={34} />
+              <Stack g={g} list={people} size={34} limit={3} />
             </span>
             <span className="q-line">
               <span className="night-number">{value}</span>
@@ -320,9 +375,11 @@ function Answers() {
           {high ? (
             <>
               <span>
-                <Avatar size={34} p={player(g, high.id)} decorative />
+                <Stack g={g} list={month.map((r) => r.id)} size={34} limit={3} />
               </span>
-              <span className="night-ticket">{name(g, high.id)}</span>
+              <span className="night-ticket">
+                {month.length > 1 ? tr('{0} share the lead.', month.length) : name(g, high.id)}
+              </span>
               <small>{tr('{0} of {1}', high.wins, high.total)}</small>
             </>
           ) : (
@@ -365,16 +422,24 @@ export function LeagueRace() {
   const [sel, pick] = useState(me),
     [peek, form] = useState<string>(),
     [exporting, emit] = useState(false)
-  const frames = useMemo(() => rankFrames(members, games), [games, members])
-  const n = frames.length
+  const { frames, current } = useMemo(() => {
+    const active = members.filter((p) => !p.retired)
+    if (view === 'table') return { frames: [], current: currentRanks(active, games) }
+    const frames = rankFrames(active, games)
+    return { frames, current: frames.at(-1) ?? [] }
+  }, [games, members, view])
+  const n = games.length
   const frame = usePlayback(g.id + period + preview + view, n)
   const i = frame.i,
-    l = frames[i] ?? []
+    l = view === 'table' ? current : (frames[i] ?? [])
   const end = i === n - 1,
     top = l[0],
-    rival = l[1]
+    rival = l[1]?.rank ? l[1] : undefined
   const gap = top && rival ? rate(top.wins, top.total) - rate(rival.wins, rival.total) : 0
-  const early = top?.total < 5
+  const early = !top?.rank
+  const leaders = l.filter((row) => row.rank === 1)
+  const tied = leaders.length > 1
+  const narrow = gap < 0.05
   const prefix = useMemo(() => (end ? games : games.slice(-i - 1)), [games, end, i])
   const marking = preview
     ? new Set(prefix.filter((m) => !confirmed(m, now)).flatMap((m) => m.slots))
@@ -385,15 +450,22 @@ export function LeagueRace() {
       ? rows.find((x) => x.id === focused.id)!
       : record(prefix, focused.id)
     : undefined
-  const other = rival?.id === me ? tr('you') : rival ? name(g, rival.id) : ''
+  const other = rival ? name(g, rival.id) : ''
   const mine = top?.id === me
   const leader = top ? name(g, top.id) : ''
   const first = (person: string, they: boolean) => {
     if (!top) return tr('Nothing played yet')
     if (early) return tr('Too early to call.')
+    if (tied)
+      return marking.size
+        ? tr('{0} share the lead, if it stands.', leaders.length)
+        : end
+          ? tr('{0} share the lead.', leaders.length)
+          : tr('{0} shared the lead.', leaders.length)
     if (marking.size)
       return they ? tr('You’re top. If it stands.') : tr('{0}’s top, if it stands.', person)
     if (!end) return they ? tr('You were top.') : tr('{0} was top.', person)
+    if (!rival || narrow) return they ? tr('You’re top.') : tr('{0}’s top.', person)
     if (they) return tr('You’re top. Tell {0}.', other)
     return gap < 1
       ? tr('{0}’s top. Just.', person)
@@ -401,27 +473,36 @@ export function LeagueRace() {
         ? tr('{0}’s top.', person)
         : tr('{0}’s miles clear.', person)
   }
-  const lead = !top
-    ? undefined
-    : early
-      ? tr(
-          'A place means nothing until you’ve played five. Match {0}, {1}.',
+  const lead = () => {
+    if (!top) return undefined
+    // Each replay sentence already supplies the stop after its date.
+    const matchDay = () => pretty(prefix[0].day).replace(/\.$/, '')
+    if (early)
+      return tr('A place means nothing until you’ve played five. Match {0}, {1}.', i + 1, matchDay())
+    if (tied || !rival || narrow)
+      return tr('Ranked by win rate, then wins, then set difference, then game difference.')
+    const margin = pc(gap)
+    if (end)
+      return rival.id === me
+        ? quantity('{0} points clear of you. Win rate decides it.', margin)
+        : quantity('{0} points clear of {1}. Win rate decides it.', margin, other)
+    const day = matchDay()
+    return rival.id === me
+      ? quantity('After match {0}, on {1}. {2} was {3} points ahead of you.', i + 1, day, leader, margin)
+      : quantity(
+          'After match {0}, on {1}. {2} {4} points ahead of {3}.',
           i + 1,
-          pretty(prefix[0].day),
+          day,
+          mine ? tr('You were') : tr('{0} was', leader),
+          other,
+          margin,
         )
-      : !end
-        ? tr(
-            'After match {0}, on {1}. {2} {4} points ahead of {3}.',
-            i + 1,
-            pretty(prefix[0].day),
-            mine ? tr('You were') : tr('{0} was', leader),
-            other,
-            pc(gap),
-          )
-        : tr('{0} points clear of {1}. Win rate decides it.', pc(gap), other)
+  }
   const colors = useMemo(() => {
     const map = new Map(members.map((p) => [p.id, avatarTint(p.colour ?? p.avatar)]))
-    return frames.map((f) => map.get(f[0]?.id) ?? 'var(--pr-c-lilac)')
+    return frames.map((f) =>
+      f[0]?.rank && f[1]?.rank !== 1 ? (map.get(f[0]?.id) ?? 'var(--pr-c-lilac)') : 'var(--pr-c-lilac)',
+    )
   }, [members, frames])
   const share: Answer | undefined = top
     ? {
@@ -432,7 +513,12 @@ export function LeagueRace() {
         review: marking.size > 0,
         entries: l
           .filter((r) => r.total)
-          .map((r) => ({ id: r.id, value: pc(rate(r.wins, r.total)) + '%', ratio: r.wins / r.total })),
+          .map((r) => ({
+            id: r.id,
+            place: r.rank,
+            value: pc(rate(r.wins, r.total)) + '%',
+            ratio: r.wins / r.total,
+          })),
       }
     : undefined
   const last = rows.find((r) => r.id === peek && r.total > 0)
@@ -440,7 +526,7 @@ export function LeagueRace() {
     <StatsPage
       view="top"
       title={first(leader, mine)}
-      lead={lead}
+      lead={lead()}
       share={share}
       tools={
         n > 0 && (
@@ -484,13 +570,12 @@ export function LeagueRace() {
                 frame={frame}
                 game={prefix[0]}
                 label={tr('Rankings after match')}
-                winner={leader}
+                winner={early ? '' : tied ? tr('{0} share the lead.', leaders.length) : leader}
                 colours={colors}
               />
               <div className="q-led">
                 <span>{tr('Matches spent top')}</span>
-                {frames
-                  .at(-1)!
+                {current
                   .filter((r) => r.leads)
                   .sort((a, b) => b.leads - a.leads)
                   .map((q) => (
@@ -502,7 +587,7 @@ export function LeagueRace() {
             </section>
           )}
         </div>
-        {chosen && <Dossier line={chosen} history={focused} selectedGames={prefix} />}
+        {chosen && <Dossier line={chosen} history={focused} />}
       </div>
       {n > 0 && (
         <>

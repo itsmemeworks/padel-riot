@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test'
 import { it } from './intercepted'
+import { picture } from './readability'
 import { make } from '../test/host'
 import { HOUR, localTime } from '../shared/model'
 import { parseScore } from '../shared/csv'
@@ -28,6 +29,7 @@ it('desktop pairs date tickets and scores with a preview, and chat with a workin
       })),
     })
     const game = (await admin.act({ type: 'book', booking: booking(33) })).game!
+    await members[2].act({ type: 'answer', game, yes: false })
     await page.route('**/api/riot**', async (route) => {
       const req = route.request(),
         u = new URL(req.url())
@@ -43,6 +45,27 @@ it('desktop pairs date tickets and scores with a preview, and chat with a workin
     await expect(tickets).toContainText('Harbour Padel')
     await expect(detail).toContainText('Court 2')
     expect((await detail.boundingBox())!.x).toBeGreaterThan((await tickets.boundingBox())!.x)
+    const checkNames = async () => {
+      for (const title of ['Still to reply', 'Can’t play']) {
+        const row = detail.locator('.night-row').filter({ hasText: title })
+        const heading = row.locator('b')
+        const person = row.locator('.person-link').first()
+        await expect(person).toBeVisible()
+        const a = (await heading.boundingBox())!
+        const b = (await person.boundingBox())!
+        expect.soft(b.x - a.x - a.width, title).toBeGreaterThanOrEqual(3)
+      }
+    }
+    await checkNames()
+    await page.setViewportSize({ width: 820, height: 1180 })
+    await picture(page, 'portrait-fixture')
+    await expect.soft(detail).toBeVisible({ timeout: 900 })
+    const preview = await detail.boundingBox()
+    if (preview) {
+      await checkNames()
+      expect.soft(preview.y).toBeGreaterThan((await tickets.boundingBox())!.y)
+      expect.soft(preview.width).toBeGreaterThan(700)
+    }
     await page.setViewportSize({ width: 390, height: 844 })
     await expect(detail).toBeHidden()
     await page.goto('/#s/' + group + '/chat/' + game)

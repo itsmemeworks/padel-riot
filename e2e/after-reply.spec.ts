@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { it } from './intercepted'
+import { picture, sheetInset } from './readability'
 import { make } from '../test/host'
 import { localTime, HOUR } from '../shared/model'
 
@@ -291,3 +292,84 @@ it('a simulated permission grant registers only on an explicit click and advance
     await skip(page)
   })
 })
+
+it('the first yes on Home lands and holds before the install offer', async ({ page }) => {
+  await fixture(page, 'iPhone', async ({ group, admin, members, game }) => {
+    for (const p of [admin, ...members.slice(2)]) await p.act({ type: 'answer', game, yes: true })
+    await page.goto('about:blank')
+    await page.goto('/#s/' + group)
+    const button = page.locator('.rsvp').getByRole('button', { name: 'I’m in', exact: true })
+    await expect(button).toBeVisible()
+    await page.evaluate(() => {
+      const times: Record<string, number> = {}
+      Reflect.set(window, 'replySteps', times)
+      document.addEventListener('click', () => (times.pressed ??= performance.now()), true)
+      document.addEventListener('animationend', (e) => {
+        if (
+          e.animationName === 'coin-arrival' &&
+          e.target instanceof HTMLElement &&
+          e.target.getAttribute('aria-label') === 'Aa'
+        )
+          times.landed = performance.now()
+      })
+      const observer = new MutationObserver(() => {
+        if (document.querySelector('dialog[open]')) {
+          times.opened = performance.now()
+          observer.disconnect()
+        }
+      })
+      observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['open'],
+      })
+    })
+    await button.click()
+    await expect(add(page)).toBeVisible({ timeout: 7500 })
+    const t = await page.evaluate(() => Reflect.get(window, 'replySteps') as Record<string, number>)
+    console.log('Home first yes', t)
+    expect(t.landed).toBeGreaterThan(t.pressed)
+    expect(t.opened - t.landed).toBeGreaterThanOrEqual(1995)
+    await expect(add(page)).toBeInViewport({ ratio: 0.98 })
+    await picture(page, 'offer-after-landing')
+  })
+})
+
+it('leaving the match during the first reply does not interrupt the next page', async ({ page }) => {
+  await fixture(page, 'iPhone', async ({ group }) => {
+    await yes(page)
+    await expect(page.locator('.rsvp [aria-pressed=true]')).toContainText(/in/)
+    await page.goto('/#s/' + group + '/inbox')
+    await expect(page.locator('.mail-feed')).toBeVisible()
+    await page.waitForTimeout(3400)
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await picture(page, 'inbox-after-reply')
+  })
+})
+
+for (const width of [390, 820, 1440]) {
+  it('the arrival reply sheet owns its inset at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 820 ? 1180 : width === 390 ? 844 : 900 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await fixture(page, 'iPhone', async ({ group }) => {
+      await page.goto('/#s/' + group + '/start')
+      await page
+        .locator('.gate-arrival .rsvp')
+        .getByRole('button', { name: /I’m in for/ })
+        .click()
+      await sheetInset(page, 'arrival')
+      const row = page.locator('.reply-prompt .reply-home')
+      await expect(row).toBeVisible()
+      expect.soft(await row.evaluate((node) => getComputedStyle(node).display)).toBe('flex')
+      expect
+        .soft(
+          await row.evaluate((node) => {
+            const [icon, label, arrow] = Array.from(node.children, (n) => n.getBoundingClientRect())
+            return icon.right <= label.left && label.right <= arrow.left
+          }),
+        )
+        .toBeTruthy()
+    })
+  })
+}

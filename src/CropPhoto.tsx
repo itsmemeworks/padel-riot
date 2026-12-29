@@ -11,12 +11,16 @@ export function CropPhoto({
   apply,
   children,
   busy = false,
+  saveError,
+  clearError,
 }: {
   heading: string
   close: () => void
   apply: (photo: string) => void
   children?: ReactNode
   busy?: boolean
+  saveError?: string
+  clearError?: () => void
 }) {
   const [img, setImg] = useState<ImageBitmap>()
   const [error, fail] = useState('')
@@ -27,6 +31,14 @@ export function CropPhoto({
   const start = useRef<{ id: number; px: number; py: number; box: Crop } | undefined>(undefined)
   const generation = useRef(0)
   const hint = useId()
+  const alert = useRef<HTMLParagraphElement>(null)
+  const message = error || saveError
+  useLayoutEffect(() => {
+    if (message) {
+      alert.current?.focus({ preventScroll: true })
+      alert.current?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [message])
   const waiting = opening || busy
   useEffect(
     () => () => {
@@ -54,6 +66,7 @@ export function CropPhoto({
   async function pick(file: File) {
     const request = ++generation.current
     fail('')
+    clearError?.()
     setOpening(true)
     try {
       const bitmap = await openPicture(file)
@@ -75,6 +88,7 @@ export function CropPhoto({
   function done() {
     if (!img || waiting) return
     try {
+      fail('')
       apply(cropPhoto(img, crop))
     } catch (e) {
       fail(problemText((e as Error).message))
@@ -113,9 +127,9 @@ export function CropPhoto({
             if (f) void pick(f)
           }}
         />
-        {error && (
-          <p role="alert" className="picture-error">
-            {error}
+        {message && (
+          <p role="alert" className="picture-error" tabIndex={-1} ref={alert}>
+            {message}
           </p>
         )}
         {opening && <p role="status">{tr('Opening…')}</p>}

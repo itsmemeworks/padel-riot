@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { MatchSplash, usePlayerEntry } from './CourtMotion'
 import { useWidth } from './useWidth'
 import { Mates, LocalNight } from './PlayAlong'
@@ -10,7 +11,9 @@ import { rematch } from '../shared/schedule'
 import { windowBooking } from '../shared/windows'
 import { ConfirmName, useCourtPrompt } from './Names'
 import { clearMessages } from './chatDraft'
-import { stageFor } from './stage'
+import { endEdits } from './deviceEdits'
+import { homeGame, gameStage, stageFor } from './stage'
+import { homeChampion } from '../shared/finish'
 import { SquadLinks } from './SquadLinks'
 import { sitePrefix } from './edition'
 import { Finish, useFinish } from './Finish'
@@ -45,10 +48,19 @@ import {
   WifiOff,
   MailPlus,
 } from 'lucide-react'
-import { active, player, history, confirmed, type RecordOfDraw } from './display.js'
+import { active, player, history, confirmed, name, courtLabel, type RecordOfDraw } from './display.js'
+import { dayTitle } from './TimePaint'
+import { courtHours } from './TimeZone'
 import { replyStillReversible } from './last-word'
 import { Feedback, useDecision, UndoNotice } from './Decision'
-import { Session, useClub, type Reversal, type AppState, type ClubProps } from './context'
+import {
+  Session,
+  useClub,
+  type Reversal,
+  type AppState,
+  type ClubProps,
+  type DraftEditor,
+} from './context'
 import { SquadMark, SquadStyle } from './SquadStyle'
 import { Avatar, stash } from './ui.js'
 import { Draw, enableSound, ping } from './Draw'
@@ -63,7 +75,8 @@ import { BookingPage } from './Booking'
 import { ChangeBooking } from './ChangeBooking'
 import { MatchCard } from './ShareProof'
 import { Match } from './Match'
-import { markWatched } from './matchReveal'
+import { sealedDraw } from './matchReveal'
+import { rememberDraw } from './offline'
 import { AuditTrail } from './MatchAudit'
 import { Stats } from './Stats'
 import { Achievements } from './Achievements'
@@ -98,10 +111,12 @@ const nav = () =>
 const roots = ['', 'matches', 'stats', 'cups', 'squad']
 function TabBar({ section }: { section: string }) {
   const { go, g, me, now } = useClub()
+  const rail = useWidth(1100)
   const requests = g.games.filter(
     (m) => !m.cancelled && !m.score && m.starts > now && m.answers[me] === undefined,
   ).length
   useEffect(() => {
+    if (!rail) return
     const shortcut = (e: KeyboardEvent) => {
       if (
         e.defaultPrevented ||
@@ -110,7 +125,6 @@ function TabBar({ section }: { section: string }) {
         e.metaKey ||
         e.shiftKey ||
         e.isComposing ||
-        !window.matchMedia('(min-width: 1100px)').matches ||
         document.querySelector('dialog[open],[role="dialog"],[inert],.set-stage,.book-end')
       )
         return
@@ -126,7 +140,7 @@ function TabBar({ section }: { section: string }) {
     }
     window.addEventListener('keydown', shortcut)
     return () => window.removeEventListener('keydown', shortcut)
-  }, [go])
+  }, [go, rail])
   const selected = [
     'book',
     'history',
@@ -143,9 +157,17 @@ function TabBar({ section }: { section: string }) {
     ? 'matches'
     : ['compare', 'achievements', 'wrapped', 'player'].includes(section)
       ? 'stats'
-      : ['admin', 'style', 'invite', 'account', 'settings', 'devices', 'alerts', 'order'].includes(
-            section,
-          )
+      : [
+            'admin',
+            'style',
+            'invite',
+            'requests',
+            'account',
+            'settings',
+            'devices',
+            'alerts',
+            'order',
+          ].includes(section)
         ? 'squad'
         : section
   return (
@@ -156,9 +178,9 @@ function TabBar({ section }: { section: string }) {
           aria-label={
             short && !title.toLowerCase().includes(short.toLowerCase()) ? short + ' · ' + title : title
           }
-          aria-keyshortcuts={String(index + 1)}
+          aria-keyshortcuts={rail ? String(index + 1) : undefined}
           aria-description={
-            path === 'matches' && requests ? tr('{0} matches waiting', requests) : undefined
+            path === 'matches' && requests ? quantity('{0} matches waiting', requests) : undefined
           }
           title={title}
           data-key={index + 1}
@@ -235,6 +257,9 @@ function DemoInvitation({ show }: { show: boolean }) {
     </div>
   )
 }
+function matchPicture(panel: string, demo: boolean) {
+  return panel === 'share' || (demo && ['share-anon', 'share-night', 'share-anon-night'].includes(panel))
+}
 function Content({ archive }: { archive: ArchiveSearch }) {
   const { path, g, admin, go, back, board, demo, status, demoIntro } = useClub()
   const [section, id, sub] = path.split('/')
@@ -300,10 +325,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
     case 'matches':
       return <Matches archive={archive} />
     case 'match':
-      if (
-        m &&
-        (sub === 'share' || (demo && ['share-anon', 'share-night', 'share-anon-night'].includes(sub)))
-      )
+      if (m && matchPicture(sub, !!demo))
         return (
           <MatchCard
             key={m.id + sub}
@@ -333,7 +355,14 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       if (m) return <Match key={m.id} m={m} tab="chat" review={sub} />
       break
     case 'receipts':
-      if (m) return <AuditTrail m={m} detail={sub} />
+      if (m) {
+        const log = <AuditTrail m={m} detail={sub} />
+        return sealedDraw(m, board.me, board.now) ? (
+          <Match key={board.me + '/' + m.id} m={m} afterReveal={log} />
+        ) : (
+          log
+        )
+      }
       break
     case 'edit':
       if (m) return <ChangeBooking key={m.id} m={m} />
@@ -420,7 +449,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
   // cancellation that this member can already see in the returned squad.
   const off =
     ['match', 'chat', 'edit', 'receipts'].includes(section) &&
-    g.games.some((x) => x.id === id && x.cancelled)
+    g.games.find((x) => x.id === id && x.cancelled)
   return (
     <EmptyCourt
       kind={off ? 'cancelled' : 'missing'}
@@ -428,7 +457,16 @@ function Content({ archive }: { archive: ArchiveSearch }) {
       title={off ? tr('This one’s off.') : tr('That’s gone, or never was.')}
       reason={
         off
-          ? tr('It won’t count in anyone’s stats.')
+          ? [
+              [dayTitle(off.day), courtHours(off, true), off.venue, courtLabel(g, off)]
+                .filter(Boolean)
+                .join(' · ') + '.',
+              off.cancelledBy && tr('{0} called it off.', name(g, off.cancelledBy)),
+              !off.score && tr('The court itself stays booked with the club.'),
+              tr('It won’t count in anyone’s stats.'),
+            ]
+              .filter(Boolean)
+              .join(' ')
           : tr('The page has moved, or it isn’t yours to see. The link can’t tell us which.')
       }
     >
@@ -443,6 +481,41 @@ function Content({ archive }: { archive: ArchiveSearch }) {
     </EmptyCourt>
   )
 }
+// Keep the chat composer and score controls inside the visible space left
+// by live connection, update and approval notices. Their copy can wrap.
+function useMatchSpace(path: string) {
+  const task = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const page = task.current,
+      main = page?.parentElement
+    if (!page || !main || !/^(match|chat)\//.test(path)) return
+    const measure = () => {
+      const used = Math.max(
+        0,
+        Math.ceil(page.getBoundingClientRect().top - main.getBoundingClientRect().top),
+      )
+      page.style.setProperty('--match-notices', used + 'px')
+    }
+    const resize = new ResizeObserver(measure)
+    const observe = () => {
+      resize.disconnect()
+      for (const strip of main.children) {
+        if (strip === page) break
+        resize.observe(strip)
+      }
+      measure()
+    }
+    const changes = new MutationObserver(observe)
+    changes.observe(main, { childList: true })
+    observe()
+    return () => {
+      changes.disconnect()
+      resize.disconnect()
+      page.style.removeProperty('--match-notices')
+    }
+  }, [path])
+  return task
+}
 // An in-page player link should not throw away an unsaved form, a comparison or
 // the current Cup preview. Keep one source page for this member only. Hidden
 // Activity content stops effects and can't be focused or read by assistive tech.
@@ -451,6 +524,7 @@ function Content({ archive }: { archive: ArchiveSearch }) {
 function ClubPage() {
   const session = useClub()
   const { path } = session
+  const task = useMatchSpace(path)
   const profile = path.startsWith('player/')
   // Keep typed results searches in this player's in-memory view. Opening a
   // match and going back should not lose the filters or expose them in a URL.
@@ -489,12 +563,14 @@ function ClubPage() {
                               ? 'achievements'
                               : primary.split('/')[0] === 'stats'
                                 ? 'stats'
-                                : primary.replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
+                                : primary
+                                    .replace(/^(match\/[^/]+\/share[^/]*)\/style$/, '$1')
+                                    .replace(/^(receipts\/[^/]+)\/[^/]+$/, '$1')
         }
         mode={keepSource ? 'hidden' : 'visible'}
       >
         <Session.Provider value={keepSource ? { ...session, path: primary } : session}>
-          <div className="app-section">
+          <div className="app-section" ref={task}>
             <Content archive={archive} />
           </div>
         </Session.Provider>
@@ -528,13 +604,34 @@ export default function Club(props: ClubProps) {
   const [busy, setBusy] = useState(false),
     saving = useRef(false)
   const [flying, setDraw] = useState<{ r: RecordOfDraw; offset: number; live?: boolean }>()
-  const [msg, setMsg] = useState<{ s: string; bad: boolean; path: string }>()
+  const [msg, setMsg] = useState<{
+    s: string
+    bad: boolean
+    path: string
+    simulatedCup?: boolean
+    editor?: DraftEditor
+  }>()
+  const drafts = useRef({ profile: 0, prefs: 0 })
   const [preferences, prefs] = useState(() => ({
     quiet: stash('quiet') === '1',
     sound: stash('sound') === '1',
   }))
   const base = props.demo ? 'demo' : 's/' + g.id,
-    section = path.split('/')[0]
+    [section, panel, detail] = path.split('/')
+  // Keep ceremonies queued, including a server-side result claim, until
+  // the player is clear of a sensitive conversation or account decision.
+  const privatePage =
+    section === 'support' ||
+    (['account', 'settings', 'devices'].includes(section) &&
+      ['pass', 'host', 'help', 'sign-out', 'delete', 'recovery', 'device-add'].includes(panel)) ||
+    (section === 'squad' && ['safety', 'report', 'report-organiser'].includes(panel)) ||
+    (['admin', 'organiser'].includes(section) && ['reports', 'delete'].includes(panel)) ||
+    (section === 'chat' && detail === 'report')
+  // Awards open a picture in place. Hold celebrations through both views
+  // so a download or a change to the privacy switch cannot be interrupted.
+  const sharing =
+    (section === 'cups' && ['awards', 'share'].includes(detail)) ||
+    (section === 'match' && matchPicture(detail, !!props.demo))
   const voices = useVoices(g, me, preferences.sound, admin && section === 'style', props.loadAudio)
   const lastY = useRef(0)
   const tabOffsets = useRef<Record<string, number>>({})
@@ -550,8 +647,10 @@ export default function Club(props: ClubProps) {
     document.addEventListener('click', remember, true)
     return () => document.removeEventListener('click', remember, true)
   }, [path])
+  const freshVisit = useRef<string | null>(null)
   const go = useCallback(
-    (p = '') => {
+    (p = '', options?: { fresh?: boolean }) => {
+      freshVisit.current = options?.fresh ? p : null
       if (p === path) {
         window.scrollTo({ top: 0 })
         return
@@ -570,6 +669,11 @@ export default function Club(props: ClubProps) {
     const from = previous.current
     const last = trail.current.at(-1)
     const returning = last && last.path === path
+    // An edited result can deliberately reopen a previous route with new
+    // content. Its old scroll offset and trigger no longer describe the page.
+    const fresh = freshVisit.current === path
+    freshVisit.current = null
+    if (fresh) triggers.current.delete(path)
     if (returning) {
       trail.current.pop()
     } else if (from !== path) {
@@ -577,6 +681,10 @@ export default function Club(props: ClubProps) {
       else trail.current.push({ path: from, y: lastY.current })
     }
     previous.current = path
+    // The table already confirmed the simulation. A quick Skip or reduced
+    // motion can show the final award before that notice would time out.
+    if (section === 'cups' && detail === 'champions')
+      setMsg((prior) => (prior?.simulatedCup ? undefined : prior))
     if (roots.includes(from) && from !== path) {
       tabOffsets.current[from] = lastY.current
       try {
@@ -590,11 +698,13 @@ export default function Club(props: ClubProps) {
     }
     const remembered =
       window.history.state?.riotTab === tabKey ? window.history.state.riotOffsets?.[path] : 0
-    lastY.current = returning
-      ? last.y
-      : roots.includes(path)
-        ? (tabOffsets.current[path] ?? remembered ?? 0)
-        : 0
+    lastY.current = fresh
+      ? 0
+      : returning
+        ? last.y
+        : roots.includes(path)
+          ? (tabOffsets.current[path] ?? remembered ?? 0)
+          : 0
     if (from.split('/')[0] === 'squad' && path.split('/')[0] === 'squad' && !returning)
       lastY.current = window.scrollY
     if (from.split('/')[0] === 'wrapped' && path.split('/')[0] === 'wrapped' && !returning)
@@ -688,9 +798,20 @@ export default function Club(props: ClubProps) {
                     : ''
     go(trail.current.at(-1)?.path ?? fresh)
   }
-  const toast = (s: string, bad = false) => {
-    setMsg({ s, bad, path })
+  const toast = (s: string, bad = false, simulatedCup = false) => {
+    setMsg({ s, bad, path, simulatedCup })
     offerUndo(undefined)
+  }
+  // Each edit retires just this form's receipt, including one still in flight.
+  const editDraft: AppState['editDraft'] = (editor) => {
+    const version = ++drafts.current[editor]
+    setMsg((previous) => (previous?.editor === editor ? undefined : previous))
+    return (s) => {
+      if (version !== drafts.current[editor]) return false
+      setMsg({ s, bad: false, path, editor })
+      offerUndo(undefined)
+      return true
+    }
   }
   useEffect(() => {
     if (props.alreadyJoined) toast(tr('You’re already in {0}.', g.name))
@@ -730,16 +851,13 @@ export default function Club(props: ClubProps) {
       const reply = await run(body, before)
       offerUndo(undefined)
       setMsg(undefined)
-      if (reply.signedOut && !props.demo) {
-        pruneDrafts(g.id)
-        clearMessages(g.id)
-      }
+      if (reply.signedOut && !props.demo) endEdits(g.id, me)
       const action = body.op === 'action' ? (body.action as Action) : undefined
       const cue = action && actionCue(action)
       const voiced =
         cue && voices.play(cue, undefined, action?.type === 'react' ? action.emoji : undefined)
-      if (success) {
-        toast(success)
+      if (success && (typeof success === 'string' || success())) {
+        if (typeof success === 'string') toast(success)
         if (preferences.sound && !voiced) ping()
       }
       return reply
@@ -756,8 +874,9 @@ export default function Club(props: ClubProps) {
         try {
           props.demo!(cmd, id)
           if (cmd === 'decade') toast(tr('944 more results. Still calling it a friendly?'))
-          if (['cup', 'round', 'approve', 'reset'].includes(cmd))
-            toast(cmd === 'reset' ? tr('Fresh demo ready') : tr('Demo results updated'))
+          const simulatedCup = cmd === 'cup' || cmd === 'round'
+          if (simulatedCup || cmd === 'approve') toast(tr('Demo results updated'), false, simulatedCup)
+          if (cmd === 'reset') toast(tr('Fresh demo ready'))
         } catch (e) {
           toast(problemText((e as Error).message), true)
         }
@@ -809,8 +928,28 @@ export default function Club(props: ClubProps) {
     board.group.games.some((m) => confirmed(m, now)),
   ])
   const shelf = useOpened(g, me)
+  const [dismissedCup, dismissCup] = useState('')
+  const winner = !path || path === 'rotation' ? homeChampion(g, now) : undefined
+  const cupKey = winner ? 'cup-home/' + [g.id, me, winner.cup].join('/') : ''
+  const court = winner && homeGame(g, me, now)
+  // Live courts, revealed teams and any score to settle have priority.
+  const champion =
+    winner &&
+    dismissedCup !== cupKey &&
+    stash(cupKey) !== '1' &&
+    (!court || ['replies', 'five'].includes(gameStage(g, court, me, now)))
+      ? {
+          ...winner,
+          dismiss: () => {
+            stash(cupKey, '1')
+            dismissCup(cupKey)
+            requestAnimationFrame(() => pageHeading()?.focus({ preventScroll: true }))
+          },
+        }
+      : undefined
   const ctx: AppState = {
     shelf,
+    champion,
     holdInvite,
     invite: admin && invite?.until === board.inviteUntil ? invite : undefined,
     ...props,
@@ -832,8 +971,10 @@ export default function Club(props: ClubProps) {
     send,
     busy,
     toast,
+    editDraft,
     go,
     back,
+    watched: (r) => rememberDraw(r, board, props.lastRead),
     replay: (r) => {
       if (preferences.sound) enableSound()
       setDraw({ r, offset: 0 })
@@ -842,6 +983,8 @@ export default function Club(props: ClubProps) {
   const finish = useFinish(
     props,
     !!flying ||
+      privatePage ||
+      sharing ||
       busy ||
       [
         'first',
@@ -997,11 +1140,8 @@ export default function Club(props: ClubProps) {
   if (path === 'start' && !demo)
     return (
       <Session.Provider value={ctx}>
-        <ReplyStep key={g.id + ':' + me} onPrompt={() => setMsg(undefined)}>
-          <Arrival />
-        </ReplyStep>
+        <Arrival key={g.id + ':' + me} onPrompt={() => setMsg(undefined)} feedback={feedback} />
         {question}
-        {feedback}
       </Session.Provider>
     )
   if (path === 'account/court-name')
@@ -1020,7 +1160,7 @@ export default function Club(props: ClubProps) {
       </Session.Provider>
     )
   const moment =
-    props.demo && section === 'look'
+    champion || (props.demo && section === 'look')
       ? 'draw'
       : (!path || section === 'first') && !ctx.games.some((n) => n.slots.includes(me))
         ? firstNight(board).moment
@@ -1142,7 +1282,11 @@ export default function Club(props: ClubProps) {
           key={g.id + ':' + me}
           paused={
             !!flying ||
+            privatePage ||
+            sharing ||
             finish.holding ||
+            !!champion ||
+            (section === 'cups' && detail === 'champions') ||
             !!msg ||
             ['book', 'chat', 'edit', 'wrapped', 'style', 'history'].includes(section)
           }
@@ -1154,7 +1298,7 @@ export default function Club(props: ClubProps) {
             offset={flying.offset}
             live={flying.live}
             close={() => {
-              markWatched(flying.r, me)
+              ctx.watched(flying.r)
               didReveal(true)
               setDraw(undefined)
             }}

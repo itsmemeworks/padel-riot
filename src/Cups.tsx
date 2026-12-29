@@ -17,6 +17,8 @@ import { cupRows } from '../shared/stats'
 import { cupDays, replayTable } from '../shared/cup-desk'
 import { cupStory, seasons } from '../shared/cup-race'
 import { useClub } from './context'
+import { useWidth } from './useWidth'
+import { unopened } from './matchReveal'
 import { tr, phrase } from './language'
 import { Row } from './FirstHome'
 import { word } from './DrawWords'
@@ -180,6 +182,7 @@ function EndCup({ c, played, total }: { c: Cup; played: number; total: number })
 
 function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
   const { g, now, me, go, admin, demo } = useClub()
+  const wide = useWidth(1100)
   const root = 'cups/' + c.id
   const games = cupGames(g, c).sort((a, b) => a.starts - b.starts)
   const rows = cupRows(g, c, now)
@@ -190,7 +193,9 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
   const on = live === c,
     complete = !!story?.awards
   const [ties, tie] = useState(true)
-  const forecast = preview && (played > 0 || !!preview.fixture) ? preview : undefined
+  const next = games.find((m) => m.id === preview?.fixture)
+  const sealed = next && unopened(next, me, now)
+  const forecast = preview && !sealed && (played > 0 || !!preview.fixture) ? preview : undefined
   const [what, set] = useState<{ signature: string; index: number }>()
   // When the season changes under us an old sample must never silently become a new one.
   const signature = JSON.stringify([
@@ -201,14 +206,7 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
   const index = what?.signature === signature ? what.index : undefined
   const choice = index === undefined ? undefined : forecast?.scenarios[index]
   const chart = choice && forecast && index !== undefined ? replayTable(desk, forecast, index) : desk
-  const next = games.find((m) => m.id === forecast?.fixture)
   const [headline, lead] = outlookTitle(c, chart, me, forecast, index, next, panel === 'whatif')
-  const sub = (body: ReactNode) => (
-    <div className="season-page season-single">
-      <SeasonCap title={c.title} home={root} />
-      {body}
-    </div>
-  )
   const cap = (
     <div className="season-flow season-head" aria-live="polite" aria-atomic>
       <h1 className="night-title">{headline}</h1>
@@ -232,7 +230,13 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
       pick={(i) => set(i === undefined ? undefined : { signature, index: i })}
     />
   )
-  const jump = forecast && <ForecastLink root={root} next={next} example={forecast.sample} />
+  const jump = sealed ? (
+    <button type="button" className="btn soft" onClick={() => go('match/' + next.id)}>
+      {tr('Watch the draw')}
+    </button>
+  ) : (
+    forecast && <ForecastLink root={root} next={next} example={forecast.sample} />
+  )
   const example = forecast?.sample && <small className="season-example">{tr('Example teams')}</small>
   const share =
     played > 0 ? (
@@ -263,6 +267,31 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
       book={add}
       compact={panel !== 'fixtures'}
     />
+  )
+  // Keep the active controls mounted across the desktop breakpoint.
+  // A simulated race always belongs to the simulated table in this view.
+  const side = panel === 'table' || panel === 'whatif' ? viewRace || schedule : table
+  const sub = (body: ReactNode) => (
+    <div className={'season-linked' + (wide ? ' with-panel' : '')}>
+      <div className="season-page season-single">
+        <SeasonCap title={c.title} home={root} />
+        {body}
+      </div>
+      {wide && (
+        <aside
+          className="season-side"
+          aria-label={
+            panel === 'table' || panel === 'whatif'
+              ? viewRace
+                ? tr('Who can still win it')
+                : tr('Matches')
+              : tr('The table')
+          }
+        >
+          {side}
+        </aside>
+      )}
+    </div>
   )
   if (panel === 'decisions') return sub(<CupLog c={c} />)
   if (panel === 'calls') return sub(<CupCalls c={c} games={games} />)
@@ -301,7 +330,7 @@ function CupDesk({ c, panel, live }: { c: Cup; panel?: string; live?: Cup }) {
           />
         </div>
         <SeasonBoard title={progress} tiebreaks={ties} controlled desk={desk} legend />
-        {story?.race && (
+        {!wide && story?.race && (
           <button className="btn soft" onClick={() => go(root + '/race')}>
             {tr('Who can still win it')}
           </button>

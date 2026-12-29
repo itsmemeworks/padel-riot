@@ -1,6 +1,6 @@
 import { confirmed, type Game, type Score } from '../shared/model.js'
+import { scores as prefix } from './deviceEdits'
 
-const prefix = 'riot.score.v1/'
 const lifetime = 7 * 86400_000
 export const scope = (club: string, me: string) => prefix + club + '/' + me + '/'
 export function draftKey(club: string, me: string, m: Game) {

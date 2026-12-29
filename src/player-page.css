@@ -40,6 +40,9 @@
   margin-inline-start: auto;
   font-weight: 780;
 }
+.app .player-choose > button[aria-pressed='true'] small {
+  color: inherit;
+}
 .app .player-choose > button[aria-pressed='true'] {
   background: var(--player-paint);
   color: var(--pr-c-night);
@@ -158,6 +161,9 @@
   background: var(--pr-c-night);
   width: fit-content;
 }
+.app .pass-card .pass-form small {
+  color: var(--pr-c-chalk);
+}
 .app .pass-card .q-chip {
   background: transparent;
   color: inherit;
@@ -220,8 +226,7 @@
 .player-duel small {
   color: var(--muted);
 }
-.app .pass-ticket,
-.player-range {
+.app .pass-ticket {
   display: grid;
   gap: 6px;
   border-radius: var(--pr-radius-panel);
@@ -231,22 +236,21 @@
   padding: 14px;
   font-size: var(--type-detail);
 }
+.app .player-plans > :only-child,
+.app .player-plans > .pass-ticket:nth-child(odd):has(+ .q-text),
+.app .player-plans > .q-text {
+  grid-column: 1 / -1;
+}
 .app .pass-ticket {
   background: var(--player-paint);
   color: var(--pr-c-night);
 }
 .app .pass-ticket small {
   color: inherit;
+  text-wrap: balance;
 }
 .app .player-plans .night-number {
   font-size: 1.85rem;
-}
-.app .player-range .q-chip {
-  font-size: var(--type-caption);
-  padding: 4px;
-  max-width: 100%;
-  min-height: 44px;
-  justify-self: start;
 }
 .turn-shapes {
   display: grid;
@@ -254,7 +258,7 @@
   gap: 4px;
   grid-auto-rows: 14px;
 }
-.turn-key > small {
+.app .turn-key > small {
   display: flex;
   gap: 8px;
   align-items: center;

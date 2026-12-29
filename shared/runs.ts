@@ -10,7 +10,8 @@ interface Line {
   form: Result[]
 }
 type Scope = 'player' | 'pair'
-const key = (ids: ID[]) => JSON.stringify([...ids].sort())
+// Players and pairs have separate maps. Only a pair needs an order-independent key.
+const key = (ids: ID[]) => (ids.length === 1 ? ids[0] : JSON.stringify([...ids].sort()))
 function fresh(ids: ID[]): Line {
   return { ids, run: 0, high: 0, low: 0, wins: 0, form: [] }
 }
@@ -154,15 +155,18 @@ export function runBook(history: Game[], fixtures: Game[], active: ID[]) {
     for (const i of [0, 2]) {
       const ids = m.slots.slice(i, i + 2)
       const r = outcome(m, ids[0])
-      const duel = encounter(ids, m.slots.slice(2 - i, 4 - i))
-      rivals.set(duel, update(rivals.get(duel) ?? fresh(ids), r))
+      // Head-to-head challenges appear only beside a fixture.
+      if (fixtures.length) {
+        const duel = encounter(ids, m.slots.slice(2 - i, 4 - i))
+        rivals.set(duel, update(rivals.get(duel) ?? fresh(ids), r))
+      }
       advance(pairs, duos, ids, r)
       for (const id of ids) advance(people, solos, [id], r)
     }
   }
   const byGame = new Map<ID, FormStory[]>()
   const done = history.filter((m) => m.score && !m.cancelled).sort((a, b) => a.starts - b.starts)
-  const official = new Set(done.map((m) => m.id))
+  const official = new Set(fixtures.length ? done.map((m) => m.id) : [])
   let cursor = 0
   for (const game of [...fixtures].sort((a, b) => a.starts - b.starts)) {
     if (game.cancelled || !game.paired || !hasFour(game)) continue

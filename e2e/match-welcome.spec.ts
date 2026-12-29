@@ -1,4 +1,5 @@
 import { it } from './intercepted'
+import { picture } from './readability'
 import { test, expect } from '@playwright/test'
 import { make, data } from '../test/host'
 import { HOUR, localTime } from '../shared/model'
@@ -192,16 +193,40 @@ test('Share externally explains a bare link. A screenshot supplies just the sche
     mimeType: 'image/png',
     buffer: Buffer.from(png, 'base64'),
   })
+  await expect(page.getByRole('heading', { name: 'Is it Riverside Padel?' })).toBeVisible({
+    timeout: 33000,
+  })
+  const send = page.getByRole('button', { name: 'Tell everyone' })
+  await expect(send).toHaveCount(0)
+  await expect(page.locator('[data-ink=venue]')).toContainText('Our guess')
+  await picture(page, 'screenshot-guess')
+  await page.getByRole('button', { name: 'Yes, Riverside Padel' }).click()
   await expect(
     page.getByText('Check the date, time and venue. Only the schedule was read.'),
-  ).toBeVisible({ timeout: 33000 })
+  ).toBeVisible()
   const stub = page.locator('.ticket-stub')
   await expect(stub.locator('[data-ink=day]')).toContainText('23 Dec')
   await expect(stub.locator('[data-ink=time]')).toContainText('15:30')
   await expect(stub.locator('[data-ink=time]')).toContainText('17:00')
   await expect(page.locator('.ticket-row[href]')).toHaveAttribute('href', reference)
-  await expect(page.locator('.book-ticket')).not.toContainText('Player One')
-  await expect(page.getByRole('button', { name: 'Tell everyone' })).toBeDisabled()
+  await expect(page.locator('.book-ticket')).not.toContainText(/Player One|Someone Else/)
+  await expect(send).toBeDisabled()
+  const check = page.getByRole('checkbox', { name: 'I’ve checked the date, time and venue' })
+  await expect(check).not.toBeChecked()
+  await picture(page, 'screenshot-review')
+  await check.check()
+  await expect(send).toBeEnabled()
+  await check.uncheck()
+  await expect(send).toBeDisabled()
+  await page.locator('.ask-cap').getByRole('button', { name: 'Back' }).click()
+  const discard = page.getByRole('alertdialog')
+  await discard.getByRole('button', { name: 'Leave', exact: true }).click()
+  await expect(page.locator('.book-ticket')).toHaveCount(0)
+  await page.goto('/#demo/book')
+  await expect(page.locator('.book-ticket[data-mode=start]')).toBeVisible()
+  await expect(page.locator('.ticket-row[href]')).toHaveCount(0)
+  await expect(send).toHaveCount(0)
+  await picture(page, 'screenshot-discarded')
   expect(unexpected).toEqual([])
 })
 

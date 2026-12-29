@@ -1,7 +1,7 @@
 import { storyIndex } from '../shared/highlights.js'
-import { active, confirmed, localTime, name, type Board } from '../shared/model.js'
-import { attendance } from '../shared/season.js'
-import { predictPoints, targets, selectPeriod, type Period } from '../shared/stats.js'
+import { active, confirmed, counts, localTime, name, type Board } from '../shared/model.js'
+import { rosterAttendance } from '../shared/season.js'
+import { pointsForCall, seasonTargets, periodGames, type Period } from '../shared/stats.js'
 import type { Badge } from '../shared/badges.js'
 
 // This is the detailed Stats response, requested separately from the paged
@@ -15,20 +15,23 @@ export function season({ group: g, now, me, away }: Board, goals: Badge[]) {
   const past = new Set(history.flatMap((m) => m.slots))
   const roster = g.players
     .filter((p) => !p.retired || past.has(p.id))
-    .map((p) => ({ id: p.id, name: name(g, p.id) }))
+    .map((p) => ({ id: p.id, name: name(g, p.id), retired: p.retired || undefined }))
   const index = new Map(roster.map((p, i) => [p.id, i]))
   const fixture = new Map(history.map((m, i) => [m.id, i]))
   const results = history.map((m) => {
     const pending = !confirmed(m, now)
     // Only release the outcome of an already public prediction, never a
     // private choice, pending correction, chat, venue, booking or reply.
-    const predictions = !pending
-      ? Object.entries(m.predictions).flatMap(([p, pick]) => {
-          const i = index.get(p)
-          if (i == null) return []
-          return [[i, predictPoints(m, pick), Number(m.rested.includes(p))]]
-        })
-      : []
+    const predictions: number[][] = []
+    if (!pending) {
+      let tally: ReturnType<typeof counts> | undefined
+      for (const id of Object.keys(m.predictions)) {
+        const i = index.get(id)
+        if (i == null) continue
+        const points = pointsForCall((tally ??= counts(m.score!)), m.predictions[id])
+        predictions.push([i, points, Number(m.rested.includes(id))])
+      }
+    }
     return {
       id: m.id,
       day: m.day,
@@ -45,10 +48,11 @@ export function season({ group: g, now, me, away }: Board, goals: Badge[]) {
   })
   // The catalogue arrives once in stats.badges. Per-person progress is a
   // tuple of count, personal best and result index (-1 means still chasing).
+  const badges = seasonTargets(g, now)
   const progress = Object.fromEntries(
     playing.map((p) => [
       p.id,
-      (p.id === me ? goals : targets(g, p.id, now)).map((t) => [
+      (p.id === me ? goals : badges(p.id)).map((t) => [
         t.count,
         t.best,
         t.game ? (fixture.get(t.game) ?? -1) : -1,
@@ -62,15 +66,17 @@ export function season({ group: g, now, me, away }: Board, goals: Badge[]) {
     (y) => y < today.slice(0, 4),
   )
   const ranges: Period[] = ['all', 'year', '90', '30', ...(years as Period[])]
+  const official = g.games.filter((m) => confirmed(m, now))
+  const players = roster.map((p) => p.id)
   const visits = Object.fromEntries(
     ranges.map((range) => {
-      const games = selectPeriod(g, range, now)
+      const games = periodGames(official, range, now, today)
       return [
         range,
-        roster.map((p) => {
-          const v = attendance(games, p.id)
-          return { ...v, away: away?.[p.id]?.[range] ?? v.away }
-        }),
+        rosterAttendance(games, players).map((v, i) => ({
+          ...v,
+          away: away?.[players[i]]?.[range] ?? v.away,
+        })),
       ]
     }),
   )

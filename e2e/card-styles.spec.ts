@@ -1,6 +1,12 @@
 import { demoSize, countDemo } from './demo-size'
 import { test, expect, type Page } from '@playwright/test'
-import { examples, makeDemo } from '../shared/demo'
+import { examples, makeDemo, simulateCup } from '../shared/demo'
+import { change } from '../shared/play'
+import { cupGames } from '../shared/rotation'
+import { localTime } from '../shared/model'
+import { parseScore } from '../shared/csv'
+import { cupHonours, cupStory } from '../shared/cup-race'
+import { contrast, picture } from './readability'
 const first = makeDemo().group.games.find((m) => m.id.startsWith('demo-') && m.score)!
 async function cardData(page: Page) {
   return page.evaluate(() => {
@@ -37,6 +43,41 @@ async function capturePoster(page: Page) {
       value: { writeText: async (text: string) => Reflect.set(window, 'cardCopy', text) },
     })
   })
+}
+
+async function posterContrast(page: Page, scene: string) {
+  const view = page.locator('.poster-export')
+  const labels = {
+    title: view.getByRole('heading'),
+    close: view.getByRole('button', { name: 'Close', exact: true }),
+    save: view.getByRole('button', { name: 'Save the picture' }),
+    copy: view.getByRole('button', { name: 'Copy it as text' }),
+    status: view.locator('.poster-output p'),
+    privacy: view.locator('.poster-tools > small'),
+  }
+  await expect(labels.status).toHaveText('Copied. Paste it anywhere.')
+  for (const colorScheme of ['dark', 'light'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-theme',
+      colorScheme === 'dark' ? 'night' : 'day',
+    )
+    await view.evaluate((panel) =>
+      Promise.all(
+        panel
+          .getAnimations({ subtree: true })
+          .filter((a) => a instanceof CSSTransition)
+          .map((a) => a.finished.catch(() => undefined)),
+      ).then(() => undefined),
+    )
+    for (const [name, label] of Object.entries(labels)) {
+      await expect(label).toBeVisible()
+      const ratio = await contrast(label)
+      console.log(scene, colorScheme, name, ratio.toFixed(2))
+      expect.soft(ratio, scene + ' ' + name).toBeGreaterThanOrEqual(name === 'close' ? 3 : 4.5)
+    }
+    await picture(page, scene + '-' + colorScheme)
+  }
 }
 
 for (const type of ['stats', 'match', 'wrapped']) {
@@ -139,6 +180,91 @@ for (const type of ['stats', 'match', 'wrapped']) {
   )
 }
 
+async function copyWithNotice(page: Page, kind: 'table' | 'match') {
+  const toast = page.locator('.one-message .toast')
+  await expect(toast).toHaveText('Demo results updated')
+  const share = page.locator('.result-share')
+  const copy = share.getByRole('button', { name: 'Copy it as text' })
+  await copy.press('Enter')
+  await expect(copy).toBeFocused()
+  const status = share.getByRole('status')
+  await expect(status).toHaveText('Copied. Paste it anywhere.')
+  // Keyboard focus keeps the earlier message available throughout the check.
+  await toast.focus()
+  const panel = share.locator(kind === 'table' ? '.poster-output' : '.proof-output')
+  // Scroll all the way to the end, including the save button below the receipt.
+  await share.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }))
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  )
+  await picture(page, kind + '-notice')
+  await expect(toast).toBeInViewport({ ratio: 1 })
+  await expect(status).toBeInViewport({ ratio: 1 })
+  const privacy = share.locator(kind === 'table' ? '.poster-tools > small' : '.proof-privacy')
+  const actions = panel.locator('button,[role=status]')
+  const result = await actions.or(privacy).evaluateAll((elements) => {
+    const notice = document.querySelector('.one-message .toast')!.getBoundingClientRect()
+    return elements.map((el) => {
+      const r = el.getBoundingClientRect()
+      const clearance = Math.max(
+        r.top - notice.bottom,
+        notice.top - r.bottom,
+        r.left - notice.right,
+        notice.left - r.right,
+      )
+      const under = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      return { label: el.textContent, clearance, reachable: el.contains(under) }
+    })
+  })
+  console.log(kind, 'notice and actions', result)
+  for (const item of result) {
+    expect.soft(item.clearance, item.label!).toBeGreaterThanOrEqual(0)
+    expect.soft(item.reachable, item.label!).toBe(true)
+  }
+  // As on a returning device, one award has been seen and more are waiting.
+  await page.evaluate(() => {
+    const key = 'riot:earned:sample:p0'
+    localStorage.setItem(key, localStorage.getItem(key)!.split(',')[0])
+  })
+  await toast.press('Enter')
+  await expect(toast).toHaveCount(0)
+  await expect(privacy).toBeInViewport({ ratio: 1 })
+  await expect(status).toHaveText('Copied. Paste it anywhere.')
+  await expect(page.locator('dialog.medal-moment')).toHaveCount(0)
+}
+
+test('a match and the season awards can be shared before a waiting badge returns', async ({ page }) => {
+  await capturePoster(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const btn = (name: string) => page.getByRole('button', { name, exact: true })
+  await page.goto('/#demo/cups/start')
+  await btn('Start a Mini Cup').click()
+  await btn('Start it and tell everyone').click()
+  await btn('Finish season').click()
+  await btn('Season awards').click()
+  await expect(page.locator('.prize-focus')).toBeVisible()
+  const awards = page.url()
+  const match = new URL(awards)
+  match.hash = 'demo/match/' + first.id + '/share'
+  await page.goto(match.href)
+  await expect(page.locator('.proof-stage img')).toBeVisible()
+  await copyWithNotice(page, 'match')
+  await btn('Copy it as text').click()
+  await page.goto(awards)
+  await btn('Send this one').click()
+  await expect(page.locator('.poster-export .league-card img')).toBeVisible()
+  await btn('Copy it as text').click()
+  await expect(page.locator('.poster-output [role=status]')).toHaveText('Copied. Paste it anywhere.')
+  await btn('Close').click()
+  await expect(page.locator('.prize-focus')).toBeVisible()
+  await btn('Close').click()
+  await expect(page.locator('dialog.medal-moment')).toContainText('Badge unlocked')
+  await picture(page, 'badge-after-sharing')
+})
+
 test('a sixteen-player Cup exports the full table, even when names and photos are hidden', async ({
   page,
 }, info) => {
@@ -162,6 +288,7 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
   else await share.click()
   const preview = page.locator('.poster-export .league-card img')
   await expect(preview).toBeInViewport({ ratio: 0.92 })
+  await copyWithNotice(page, 'table')
   await btn('Tall, everyone').click()
   await expect(preview).toHaveAttribute('height', '1920')
   await expect.poll(async () => (await cardData(page))?.words).toContain(examples[15].name)
@@ -181,6 +308,7 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
     await (await download).saveAs(info.outputPath(personal ? 'full-cup.png' : 'masked-cup.png'))
     await btn('Copy it as text').click()
     const copy = await page.evaluate(() => Reflect.get(window, 'cardCopy'))
+    if (personal) await posterContrast(page, 'table-tools')
     const alt = await preview.getAttribute('alt')
     const drawn = (await cardData(page)).words
     for (const text of [copy, alt, drawn]) {
@@ -199,4 +327,94 @@ test('a sixteen-player Cup exports the full table, even when names and photos ar
       await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
     ).toBeLessThanOrEqual(0)
   }
+  await btn('Close').click()
+  await expect(page.locator('dialog.medal-moment')).toContainText('Badge unlocked')
 })
+
+for (const joint of [false, true])
+  test(
+    joint
+      ? 'a shared Cup award includes all sixteen recipients on the square and in the copy'
+      : 'each Cup award shows only its own people and figure in the picture and in the copy',
+    async ({ page }) => {
+      const now = Date.now()
+      const board = makeDemo(now, joint ? 16 : 8, 'Europe/London')
+      const g = board.group
+      change(g, board.me, { type: 'cup', format: 'mini', title: 'Harbour Cup' }, now)
+      simulateCup(g, now, true)
+      const c = g.cups[0]
+      // Everyone plays four matches. In the mixed season the top predictor
+      // draws every match, and has a different total in the playing table.
+      const games = cupGames(g, c).sort((a, b) => a.starts - b.starts)
+      const scores = ['4-6 6-3 6-2', '6-4 6-3', '6-4 6-1', '6-4 6-0']
+      for (const [i, m] of games.entries()) {
+        const team = Math.floor(i / 4) * 4
+        const slots = g.order.slice(team, team + 4)
+        if (!joint && (i === 2 || i === 3)) [slots[1], slots[2]] = [slots[2], slots[1]]
+        m.slots = slots
+        m.rested = m.waiting = g.order.filter((id) => !slots.includes(id))
+        m.score = parseScore(!joint && i < 4 ? scores[i] : '6-4 4-6')
+        m.review = { by: slots[0], at: now, acceptedAt: now, approved: slots.slice() }
+        m.predictions = {}
+        if (!joint && !i) {
+          m.predictions[g.order[4]] = { sets: [2, 1], winner: 0 }
+          m.predictions[g.order[1]] = { sets: [1, 2], winner: 1 }
+        }
+      }
+      const awards = cupStory(g, c, now)!.awards!
+      expect(awards.map((a) => a.kind)).toEqual(joint ? ['champion'] : cupHonours)
+      await capturePoster(page)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.setViewportSize(joint ? { width: 390, height: 844 } : { width: 1180, height: 900 })
+      await page.addInitScript(
+        (data) => localStorage.setItem('riot:demo-v1', data),
+        JSON.stringify({ board, day: localTime(now, g.settings.timeZone).day }),
+      )
+      await page.goto('/#demo/cups/' + c.id + '/awards')
+      const btn = (name: string) => page.getByRole('button', { name, exact: true })
+      for (const [i, award] of awards.entries()) {
+        if (!joint) await page.locator('.prize-list button').nth(i).click()
+        const focus = page.locator('.prize-focus')
+        const title = (await focus.locator('h1').textContent())!
+        const names = award.players.map((id) => g.players.find((p) => p.id === id)!.courtName!)
+        const value = await focus.locator('.prize-fact b').first().textContent()
+        const units = await focus.locator('.prize-fact b').last().textContent()
+        if (award.kind === 'margin' || award.kind === 'bottle') expect.soft(units).not.toContain(value)
+        const metric = joint
+          ? '4 pts · Wins 0'
+          : (await page.locator('.prize-list button').nth(i).locator('small').innerText())
+              .split(' · ')
+              .slice(1)
+              .join(' · ')
+        await btn('Send this one').click()
+        const img = page.locator('.league-card img')
+        await expect(img).toHaveJSProperty('naturalWidth', 1080)
+        await expect(img).toHaveJSProperty('naturalHeight', 1080)
+        await expect.soft(page.locator('.poster-tools')).toContainText('Just the award.')
+        for (const personal of [true, false]) {
+          if (!personal) {
+            const original = await img.getAttribute('src')
+            await page.getByRole('switch', { name: 'Names and faces' }).click()
+            await expect(img).not.toHaveAttribute('src', original!)
+            await expect(img).toHaveJSProperty('naturalWidth', 1080)
+          }
+          const people = names.map((n, index) => (personal ? n : 'Player ' + (index + 1)))
+          const alt = await img.getAttribute('alt')
+          const { words } = await cardData(page)
+          await btn('Copy it as text').click()
+          const copied = await page.evaluate(() => Reflect.get(window, 'cardCopy'))
+          expect.soft(copied).toBe(alt)
+          if (personal && i === 0) await posterContrast(page, joint ? 'joint-tools' : 'award-tools')
+          for (const content of [words, alt, copied]) {
+            for (const piece of [title, metric, ...people])
+              expect.soft(content.toLowerCase()).toContain(piece.toLowerCase())
+            expect.soft(content).not.toMatch(/\d+ played|Harbour Cup|Thursday Club|https?:/i)
+            if (!personal) for (const name of names) expect.soft(content).not.toContain(name)
+          }
+          await picture(page, award.kind + (personal ? '-award' : '-anonymous'))
+        }
+        await btn('Close').first().click()
+        await expect(focus.locator('h1')).toHaveText(title)
+      }
+    },
+  )

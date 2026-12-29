@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useEffect, useRef, useState } from 'react'
 import {
   CalendarPlus,
@@ -21,6 +22,7 @@ import { useClub } from './context'
 import { tr, phrase } from './language'
 import { Avatar } from './ui'
 import { firstNight, practiceRace } from './first-night'
+import { useQuestionCard } from './HomeQuestion'
 import { Scene, Row, Road, fourFor, PencilCourt, InviteAction, Chores } from './FirstHome'
 import { AdminMark, PlayerLink } from './PlayerLink'
 import { ClubMedal, FirstMedal, useHonours } from './ClubMedal'
@@ -47,7 +49,7 @@ function Before() {
 export function FirstMatches({ results = false }: { results?: boolean }) {
   const { board, me, go } = useClub()
   const n = firstNight(board)
-  const people = fourFor(n, me)
+  const people = fourFor(n, me, results)
   const poll = n.times?.p
   const asking = !!poll
   const tab = (
@@ -61,6 +63,14 @@ export function FirstMatches({ results = false }: { results?: boolean }) {
     </div>
   )
   const get = asking ? 'find/' + poll.id : 'find'
+  const question = useQuestionCard(n.vote && !n.m && !results ? n.question : undefined)
+  if (question)
+    return (
+      <Scene header={tab} {...question}>
+        <Road night={n} />
+        <Before />
+      </Scene>
+    )
   return (
     <Scene
       header={tab}
@@ -93,14 +103,14 @@ export function FirstMatches({ results = false }: { results?: boolean }) {
           {results ? (
             <>
               <div className="first-between">
-                <b>{tr('You & {0}', people[1]?.courtName ?? people[1]?.name ?? 'Jay')}</b>
+                <b>{tr('You & {0}', people[1]!.courtName ?? people[1]!.name)}</b>
                 <b className="night-number">6 4 6</b>
               </div>
               <div className="first-between">
                 <b>
                   {[
-                    people[2]?.courtName ?? people[2]?.name ?? 'Finn',
-                    people[3]?.courtName ?? people[3]?.name ?? 'Zoe',
+                    people[2]!.courtName ?? people[2]!.name,
+                    people[3]!.courtName ?? people[3]!.name,
                   ].join(' & ')}
                 </b>
                 <b className="night-number">3 6 4</b>
@@ -292,7 +302,11 @@ export function FirstCup() {
           {admin && (
             <button className="btn soft" onClick={() => go('first/send')}>
               <UserPlus />
-              {missing === 2 ? tr('Get two more in') : tr('Invite {0} more', missing)}
+              {missing === 1
+                ? tr('Invite one more')
+                : missing === 2
+                  ? tr('Get two more in')
+                  : tr('Invite {0} more', missing)}
             </button>
           )}
         </>
@@ -367,7 +381,7 @@ export function FirstStats() {
                   key={p.id}
                   art={<Avatar p={player(g, p.id)} decorative />}
                   title={name(g, p.id)}
-                  detail={tr('{0} matches', p.total)}
+                  detail={quantity('{0} matches', p.total)}
                   to={'player/' + p.id}
                 />
               ))}
@@ -430,8 +444,19 @@ export function FirstStats() {
                   className="race-lane"
                   style={{ width: 'calc(45% + ' + values[i] * 0.55 + '%)' }}
                 >
-                  <b>{p.id === me ? tr('You') : p.courtName || p.name}</b>
-                  <Avatar p={p} size={32} decorative />
+                  {!k && p.id.startsWith('chalk-') ? (
+                    <>
+                      <b>{tr('Open spot')}</b>
+                      <span className="pencil-coin" aria-hidden>
+                        ?
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <b>{p.id === me ? tr('You') : p.courtName || p.name}</b>
+                      <Avatar p={p} size={32} decorative />
+                    </>
+                  )}
                 </button>
               </div>
             ))}
@@ -610,7 +635,9 @@ export function FirstResult({ m, exit }: { m: Game; exit: () => void }) {
               <div className="night-panel">
                 <div className="first-between">
                   <b>{tr('The league')}</b>
-                  <small>{games.length === 1 ? tr('1 match') : tr('{0} matches', games.length)}</small>
+                  <small>
+                    {games.length === 1 ? tr('1 match') : quantity('{0} matches', games.length)}
+                  </small>
                 </div>
                 <div>
                   {rows.map((s) => (

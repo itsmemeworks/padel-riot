@@ -1,3 +1,4 @@
+import { unopened } from './matchReveal'
 import { combineEdits } from './last-word'
 import { useState } from 'react'
 import { ArrowLeft, Link2 } from 'lucide-react'
@@ -8,7 +9,7 @@ import { useDraftExit } from './useDraftExit'
 import { CupPlaces } from './CupNight'
 import { Stack } from './ui'
 import { linkIsPlaytomic, possibleStarts, type Game, type Booking } from './display'
-import { When, WhenPreview, weekday } from './When'
+import { When, WhenPreview, weekday, keepFieldVisible } from './When'
 import { initialBooking } from './PastGames'
 import { courtPart } from './BookingTicket'
 import { SecondCourt } from './Question'
@@ -227,7 +228,7 @@ export function ChangeBooking({ m }: { m: Game }) {
     )
   }
   return (
-    <div className="date-ask ask-screen change-booking">
+    <div className="date-ask ask-screen change-booking" onFocus={keepFieldVisible}>
       <div className="booking-split" data-preview>
         <div className="booking-edit">
           {bar}
@@ -345,7 +346,7 @@ export function ChangeBooking({ m }: { m: Game }) {
           cup={!!cup}
           b={b}
           title={cup ? tr('Cup night’s moved.') : moving ? tr('It’s moved. Still in?') : undefined}
-          slots={cup ? m.slots : undefined}
+          slots={cup && !unopened(m, me, now) ? m.slots : undefined}
         />
       </div>
     </div>

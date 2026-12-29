@@ -9,6 +9,7 @@ import {
   type Style,
 } from '../shared/identity.js'
 import { useClub } from './context'
+import { useDraftExit } from './useDraftExit'
 import { tr } from './language'
 import { liveEntry } from './edition'
 import { download } from './ui'
@@ -71,6 +72,15 @@ function Editor({ first }: { first: Original }) {
   const [reading, wait] = useState(false)
   const [typing, write] = useState('')
   const [active, edit] = useState<VoiceDraft>()
+  const [trimmed, markTrimmed] = useState(false)
+  const unfinished = clip && (trimmed || active === 'loading')
+  const edited = kit !== first.kit && JSON.stringify(kit) !== JSON.stringify(first.kit)
+  const discard = useDraftExit(edited || !!typing || unfinished, {
+    title: tr('Your changes to this squad style will be lost.'),
+    leave: tr('Leave without saving?'),
+    stay: tr('Keep editing'),
+    retains: (next) => !unfinished && (next === link || next.startsWith(link + '/')),
+  })
   const picker = useRef<HTMLInputElement>(null)
   const request = useRef(0)
   const changed = first.stamp !== (g.styleAt ?? 0) || first.original !== g.name
@@ -93,29 +103,14 @@ function Editor({ first }: { first: Original }) {
     'The style was changed on another device while you were here. Saving now would replace that with yours.',
   )
   function page(where: string) {
-    if (clip && where !== 'clip') {
-      edit(undefined)
-      request.current++
-    }
     stopClip()
     go(where === 'look' ? link : link + '/' + where)
   }
-  async function leave() {
+  function leave() {
     if (starter || clip) {
       page(tab)
       return
     }
-    if (
-      !demo &&
-      (JSON.stringify(kit) !== JSON.stringify(first.kit) || typing) &&
-      !(await decide(
-        tr('Leave without saving?'),
-        tr('Your changes to this squad style will be lost.'),
-        true,
-        tr('Keep editing'),
-      ))
-    )
-      return
     go(exit)
   }
   useEffect(
@@ -162,11 +157,11 @@ function Editor({ first }: { first: Original }) {
           kit: squadKit(g.name, g.style, voices.recordings),
         },
       })
-    go(exit)
+    discard(() => go(exit))
   }
   function open(draft?: VoiceDraft) {
     if (!draft) {
-      page('sounds')
+      discard(() => page('sounds'))
       return
     }
     edit(draft)
@@ -186,6 +181,7 @@ function Editor({ first }: { first: Original }) {
       kit={kit}
       update={update}
       active={clip ? active : undefined}
+      dirty={markTrimmed}
       open={open}
       choose={pickAudio}
     />
@@ -386,7 +382,7 @@ function Editor({ first }: { first: Original }) {
                 {tr('Forget the pack')}
               </button>
             ) : changed ? (
-              <button className="btn soft" type="button" onClick={() => go(exit)}>
+              <button className="btn soft" type="button" onClick={() => discard(() => go(exit))}>
                 {tr('Keep theirs')}
               </button>
             ) : setup ? (

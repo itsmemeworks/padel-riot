@@ -288,6 +288,7 @@ test('Only explicit organiser editing can fetch the complete native kit. Revisio
       await admin.act({ type: 'prefs', name: data.name, settings: { ...data.settings, photos: true } })
     ).board!
     const original = kit()
+    original.style.palette = 'electric'
     original.style.starters = [{ name: 'Nina', photo: pic }]
     original.style.clips = Array(3).fill(original.style.clips[0])
     original.audio = Array(3).fill('A'.repeat(128000))
@@ -303,6 +304,11 @@ test('Only explicit organiser editing can fetch the complete native kit. Revisio
       const snapshot = await (await fetchKit(p.mobileHeader(group), 'group=' + group + '&lens=1')).text()
       const { club } = JSON.parse(snapshot)
       assert.equal(club.editStamp, p === admin ? stamp : undefined)
+      assert.equal(club.look?.palette, original.style.palette)
+      assert.equal(club.look.stamp, stamp)
+      assert.equal(club.look.badge, original.style.badge)
+      assert.deepEqual(club.look.clips, original.style.clips)
+      assert.equal(club.look.starters, undefined)
       assert(
         !snapshot.includes('Nina') &&
           !snapshot.includes(original.audio[0]) &&
@@ -345,14 +351,66 @@ test('a valid invite can show only current squad photos while photo sharing is o
   await admin.act(save(pack))
   const other = members[1]
   await other.act({ type: 'profile', name: 'A1', alias: '', photo: pic })
-  const info = { squad: 'Cross court', organiser: 'Liv', players: 3 }
+  const info = { squad: 'Cross court', organiser: 'Liv', players: 3, colour: 3 }
   assert.deepEqual(await guest.post(preview), { invitation: { ...info, photos: [pic, pic] } })
   await admin.act({ type: 'retire', player: (await other.get()).board!.me })
-  assert.deepEqual(await guest.post(preview), { invitation: { ...info, players: 2, photos: [pic] } })
+  assert.deepEqual(await guest.post(preview), {
+    invitation: { ...info, players: 2, colour: 1, photos: [pic] },
+  })
   await admin.act({ type: 'prefs', name: 'Cross court', settings: data.settings })
-  assert.deepEqual(await guest.post(preview), { invitation: { ...info, players: 2 } })
+  assert.deepEqual(await guest.post(preview), { invitation: { ...info, players: 2, colour: 1 } })
   await admin.post({ op: 'issue', kind: 'invite' })
   const revoked = await guest.post(preview, 400)
   assert.equal(revoked.invitation, undefined)
   assert(!JSON.stringify(revoked).includes(pic))
+})
+
+test('an invitation and its waiting room can match the court without fetching private media', async (t) => {
+  const { client, squad, db, rt } = make()
+  t.after(() => db.close())
+  const { admin, group, token } = await squad(2)
+  const guest = client()
+  const lookup = { op: 'previewInvite', group, proof: await invitationProof(token) }
+  const pack = kit()
+  pack.style.palette = 'clay'
+  await admin.act(save(pack))
+  const info = { squad: pack.name, organiser: data.admin, players: 2, colour: 2 }
+  const { style, audio } = rt.store
+  rt.store.style = rt.store.audio = async () => assert.fail('Joining should not open the kit')
+  const saved = await rt.store.read(group)
+  assert.deepEqual(await guest.post(lookup), { invitation: { ...info, palette: 'clay' } })
+  assert.deepEqual(await rt.store.read(group), saved)
+  const pending = await guest.post({ op: 'join', name: 'Kim', group, token })
+  assert.equal(pending.waiting?.palette, 'clay')
+  assert.equal((await guest.get(group)).waiting?.palette, 'clay')
+  assert.doesNotMatch(JSON.stringify(pending), /image\/jpeg|Winner|Nice lob|greetings|starters|badge/)
+  rt.store.style = style
+  rt.store.audio = audio
+  const club = async () => (await admin.get()).board!.group
+  pack.style.palette = 'violet'
+  await admin.act(save(pack, (await club()).styleAt!, pack.name))
+  assert.equal((await guest.get(group)).waiting?.palette, 'violet')
+  assert.deepEqual(await guest.post(lookup), { invitation: { ...info, palette: 'violet' } })
+  await admin.act(save(null, (await club()).styleAt!, pack.name))
+  assert.deepEqual(await guest.post(lookup), { invitation: info })
+  assert.equal((await guest.get(group)).waiting?.palette, undefined)
+})
+
+test('issuing a new invite upgrades a previously saved court without moving its media', async (t) => {
+  const { client, squad, db, rt } = make()
+  t.after(() => db.close())
+  const { admin, group } = await squad(2)
+  const pack = kit()
+  pack.style.palette = 'mint'
+  await admin.act(save(pack))
+  const original = await rt.store.style(group)
+  db.prepare("UPDATE riot_groups SET body=json_remove(body, '$.invitePalette') WHERE id=?").run(group)
+  const token = (await admin.post({ op: 'issue', kind: 'invite' })).token!.value
+  assert.deepEqual(await rt.store.style(group), original)
+  const lookup = { op: 'previewInvite', group, proof: await invitationProof(token) }
+  const guest = client()
+  assert.equal((await guest.post(lookup)).invitation?.palette, 'mint')
+  assert.equal((await guest.post({ op: 'join', name: 'Kim', group, token })).waiting?.palette, 'mint')
+  await admin.post({ op: 'cancel', kind: 'invite' })
+  assert.equal((await guest.post(lookup, 400)).invitation, undefined)
 })

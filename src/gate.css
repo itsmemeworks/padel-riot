@@ -32,6 +32,9 @@
   color: inherit;
   overflow-wrap: anywhere;
 }
+.gate-row strong {
+  text-wrap: balance;
+}
 .gate-row small {
   font-size: 0.875rem;
   margin-top: var(--pr-space-1);
@@ -117,9 +120,6 @@
   place-items: center;
   gap: var(--pr-space-3);
 }
-.waiting-coin > .avatar {
-  box-shadow: 0 0 0 var(--pr-space-1) var(--pr-ink);
-}
 .waiting-coin q {
   word-break: break-word;
   background: var(--pr-panel);
@@ -147,7 +147,7 @@
   gap: var(--pr-space-3);
   align-items: center;
 }
-.gate-person span,
+.gate-person > span:not(.avatar),
 .gate-person b,
 .gate-person small {
   display: block;
@@ -175,6 +175,17 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+@media (width < 600px) {
+  /* Keep both decisions above the tabs when the expiry takes a second line.
+     Put them on separate rows if the labels need the space. */
+  .app .gate-hero .gate-actions {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .gate-hero .gate-actions button {
+    flex: 1 1 max-content;
+  }
+}
 @container riot (min-width: 760px) {
   .gate-hero {
     display: grid;
@@ -199,8 +210,7 @@
   width: 100%;
 }
 .waiting-coin > .avatar {
-  border: 4px solid var(--pr-c-night);
-  background: var(--pr-sky) !important;
+  border: var(--pr-space-2) solid var(--pr-c-night);
 }
 .gate-hero .gate-card {
   gap: var(--pr-space-2);
@@ -216,6 +226,6 @@
     height: auto !important;
     aspect-ratio: 1;
     width: min(72%, 21rem) !important;
-    font: 400 7rem/1 var(--title);
+    font: 400 7rem/1 var(--title) !important;
   }
 }

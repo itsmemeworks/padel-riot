@@ -51,7 +51,19 @@ function bed(k: number) {
     for (let x = 0; x < cols - (y % 2) && dots.length < k; x++)
       dots.push({ x: x + (y % 2 ? 0.75 : 0.25), y })
   }
-  return { dots, cols, rows: dots.at(-1)?.y ?? 0 }
+  const rows = dots.at(-1)?.y ?? 0
+  const w = Math.min(420 / (cols + 0.5), 290 / (rows * 0.87 + 1))
+  return { dots, w, left: (420 - (cols + 0.5) * w) / 2 }
+}
+
+// The same 420 × 300 space as the poster and live painting.
+export function splashOrigin(f: Fact) {
+  if (f.key === 'matches' && f.total > 0) {
+    const { dots, w, left } = bed(f.total)
+    const last = dots.at(-1)!
+    return { x: left + (last.x + 0.51) * w, y: 300 - (0.49 + 0.87 * last.y) * w }
+  }
+  return { x: 210, y: 150 }
 }
 export async function storyArt(f: Fact, who: (id: string) => Face) {
   const ids = f.key === 'long' ? (f.game?.slots ?? f.people) : f.people
@@ -88,13 +100,16 @@ export async function storyArt(f: Fact, who: (id: string) => Face) {
         coin(i, 210 + (j - (indexes.length - 1) / 2) * 2 * s, y, s * step(stage, indexes.length, j)),
       )
     }
+    const winners = () => {
+      const rows = Math.ceil(players / 4)
+      for (let i = 0; i < rows; i++)
+        row(tags.map((_, j) => j).slice(i * 4, i * 4 + 4), (300 / rows) * (i + 0.5), 136 / rows)
+    }
     const n = number
     switch (f.key) {
       case 'matches': {
         if (!markers || !photo) return
-        const { dots, cols, rows } = markers
-        const w = Math.min(420 / (cols + 0.5), 290 / (rows * 0.87 + 1))
-        const left = (420 - (cols + 0.5) * w) / 2
+        const { dots, w, left } = markers
         dots.forEach(({ x, y }, j) => {
           const off = 1 - step(stage, n, j)
           if (off === 1) return
@@ -144,12 +159,9 @@ export async function storyArt(f: Fact, who: (id: string) => Face) {
         }
         break
       }
-      case 'wins': {
-        const rows = Math.ceil(players / 4)
-        for (let i = 0; i < rows; i++)
-          row(tags.map((_, j) => j).slice(i * 4, i * 4 + 4), (300 / rows) * (i + 0.5), 136 / rows)
+      case 'wins':
+        winners()
         break
-      }
       case 'streak': {
         const s = 204 / n
         for (let i = 0; i < n; i++) {
@@ -271,6 +283,10 @@ export async function storyArt(f: Fact, who: (id: string) => Face) {
         break
       }
       case 'guess': {
+        if (tags.length > 1) {
+          winners()
+          break
+        }
         const [calls, right, exact] = f.ticks!
         const circles = [
           [exact, 0, 72],

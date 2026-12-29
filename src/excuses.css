@@ -5,15 +5,17 @@
   align-items: center;
   gap: var(--space-sm);
 }
-.match-excuse h2 svg,
-.excuse-label {
+.match-excuse h2 svg {
   color: var(--pop);
   flex: none;
 }
-.excuse-label {
+.app .room-thread .bubble .excuse-label {
   display: block;
-  margin-bottom: var(--space-xs);
+  padding: var(--pr-space-3) var(--pr-space-3) 0;
+  color: inherit;
   font-weight: 700;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .excuse-picks {
   flex-wrap: wrap;

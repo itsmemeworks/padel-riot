@@ -36,7 +36,7 @@ function labels() {
     [
       tr('Too many? One rests.'),
       tr(
-        'It’s whoever has played the most in a row. A night you couldn’t make doesn’t count as your rest.',
+        'It’s whoever has played the most since a rest. A night you couldn’t make doesn’t count as your rest.',
       ),
     ],
     [

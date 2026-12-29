@@ -394,31 +394,6 @@ html:has(.result-night[open]) {
 .finish-hall .btn.finish-whole {
   display: none;
 }
-.finish-presets {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.finish-presets .btn[aria-pressed='true'] {
-  background: var(--pr-go);
-  color: var(--pr-on-go);
-}
-.finish-excuse .sheet-scroll {
-  display: grid;
-  gap: var(--pr-space-4);
-}
-.finish-excuse label {
-  display: grid;
-  gap: var(--pr-space-2);
-  font-weight: 800;
-}
-.finish-excuse small {
-  color: var(--muted);
-  font-weight: 500;
-}
-.finish-excuse label small {
-  text-align: right;
-}
 .finish-rain {
   position: absolute;
   inset: 0;

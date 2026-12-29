@@ -825,9 +825,9 @@
   background: var(--kit-deep, var(--match-decade-preview-fill));
   color: var(--color-chalk);
 }
-.app .decade-preview .btn {
-  background: var(--lime);
-  color: var(--match-btn-text);
+.app .decade-preview .btn.soft {
+  background: var(--pr-c-lime);
+  color: var(--pr-c-night);
   justify-self: start;
 }
 .app .decade-preview h2 svg {

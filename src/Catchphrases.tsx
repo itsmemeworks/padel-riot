@@ -3,19 +3,31 @@ import { Plus, X } from 'lucide-react'
 import { call, distinctPhrases, extraPhrases, phraseKey, tidyPhrase } from '../shared/identity.js'
 import type { Player } from '../shared/model'
 import { tr } from './language'
-import { SettingTitle, SettingsFoot } from './SettingList'
+import { SaveChanges, SettingTitle, SettingsFoot } from './SettingList'
 
 export function Catchphrases({
   p,
   save,
   busy,
+  saving,
 }: {
   p: Player
   save: (alias: string, before: string[], values: string[]) => void
   busy: boolean
+  saving: boolean
 }) {
-  const [before] = useState(() => [p.alias ?? '', ...(p.phrases ?? [])])
+  const latest = [p.alias ?? '', ...(p.phrases ?? [])]
+  const [before, remember] = useState(latest)
   const [draft, set] = useState(before)
+  const current = JSON.stringify(latest)
+  const original = JSON.stringify(before)
+  const changed = original !== current
+  const warning = changed && JSON.stringify(draft) !== original && JSON.stringify(draft) !== current
+  function keep() {
+    remember(latest)
+    set(latest)
+  }
+  if (changed && !warning) keep()
   const wrap = useRef<HTMLDivElement>(null)
   const lines = draft.map(tidyPhrase)
   const [alias, ...rest] = lines
@@ -32,7 +44,7 @@ export function Catchphrases({
       className="setting-series"
       onSubmit={(event) => {
         event.preventDefault()
-        if (valid && !busy) save(alias, before, rest.filter(Boolean))
+        if (valid && !busy) save(alias, warning ? latest : before, rest.filter(Boolean))
       }}
     >
       <SettingTitle label={tr('Things you say')}>
@@ -132,10 +144,24 @@ export function Catchphrases({
           </div>
         )}
       </div>
-      <SettingsFoot>
-        <button type="submit" className="btn primary" disabled={!valid || busy}>
-          {tr('Save your phrases')}
-        </button>
+      <SettingsFoot conflict={warning}>
+        <SaveChanges
+          label={warning ? tr('Save mine') : tr('Save your phrases')}
+          saving={saving}
+          blocked={busy}
+          invalid={
+            !valid
+              ? tr(
+                  'Use up to eight different catchphrases, each with at most two words and ten characters.',
+                )
+              : undefined
+          }
+        />
+        {warning && (
+          <button type="button" className="btn soft" disabled={busy} onClick={keep}>
+            {tr('Keep theirs')}
+          </button>
+        )}
       </SettingsFoot>
     </form>
   )

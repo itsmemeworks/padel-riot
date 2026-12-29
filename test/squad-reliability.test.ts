@@ -480,3 +480,44 @@ test('one known repeat cannot hide a conflict or consume another player’s plac
   assert.throws(() => readSheet(Papa.unparse([columns, ...Array(101).fill(row)])), /100/)
   assert.throws(() => readSheet('%PDF-1.5'), /template/)
 })
+
+test('the short example works as a spreadsheet or pasted cells, and a missing column is named', () => {
+  const g = group(4)
+  for (const [i, n] of ['Maya', 'Finn', 'Ruby', 'Zoe'].entries()) g.players[i].courtName = n
+  const short = ['Date', 'Time', 'Player A1', 'Player A2', 'Player B1', 'Player B2', 'Score']
+  const row = ['10/01/2026', '11:00', 'Maya', 'Finn', 'Ruby', 'Zoe', '6–4 6–2']
+  for (const delimiter of [',', ';', '\t']) {
+    const raw = '\uFEFF' + short.join(delimiter) + '\r\n' + row.join(delimiter)
+    const [match] = parseCSV(raw, g, at)
+    assert.deepEqual(match.slots, g.order)
+    assert.deepEqual(match.score, parseScore('6-4 6-2'))
+    assert.equal(match.booking.day, '2026-01-10')
+    assert.equal(match.booking.minutes, 90)
+    assert.equal(match.booking.timeZone, 'Europe/London')
+    assert.equal(match.booking.link, '')
+    assert.equal(match.booking.venue, '')
+    assert.ok(move.safeParse({ type: 'history', rows: [match] }).success)
+    assert.equal(move.safeParse({ type: 'book', booking: match.booking }).success, false)
+    const saved = structuredClone(g)
+    change(saved, 'p0', { type: 'history', rows: [match] }, at)
+    assert.equal(saved.games.length, 1)
+    assert.equal(saved.games[0].venue, '')
+    assert.equal(saved.games[0].imported, true)
+  }
+  for (const fields of [short, columns, columns.slice(0, 12)]) {
+    for (const [i, field] of fields.entries()) {
+      const raw = fields.filter((_, j) => i !== j).join(',') + '\n' + row.join(',')
+      assert.throws(
+        () => readSheet(raw),
+        (e: unknown) => e instanceof Error && e.message.includes(field),
+        field,
+      )
+    }
+  }
+  const swapped = [...short]
+  ;[swapped[2], swapped[3]] = [swapped[3], swapped[2]]
+  assert.throws(() => readSheet(swapped.join(',') + '\n' + row.join(',')), /template/)
+  const result = inspectRows(readSheet(short.join(',') + '\n' + row.slice(0, -1).join(',')), g, at)
+  assert.equal(result[0].state, 'problem')
+  assert.equal(result[0].entry, undefined)
+})

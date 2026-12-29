@@ -1,9 +1,10 @@
+import { quantity } from './quantities'
 import { useCancelBooking, mayChange } from './ChangeBooking'
 import { useWidth } from './useWidth'
 import { Thread } from './MatchThread'
 import { useNight, MatchHook, CourtScene } from './NightHero'
 import { turn } from './stage'
-import { sealedDraw, markWatched } from './matchReveal'
+import { sealedDraw } from './matchReveal'
 import { CupFallback } from './CupNight'
 import { currentCup, lineup, rotation } from '../shared/rotation'
 import { messageText, ReactionBar } from './ThreadTools'
@@ -28,6 +29,7 @@ import {
   Check,
   X,
   Shuffle,
+  Share2,
   ChevronRight,
   MessageCircle,
 } from 'lucide-react'
@@ -41,6 +43,7 @@ import { record } from '../shared/stats.js'
 
 import { RSVP, RotationBox } from './Home'
 import { courtHours, YourTime } from './TimeZone'
+import { dayTitle } from './TimePaint'
 import { useClub } from './context'
 import { Avatar, Stack, FormDots, counted } from './ui.js'
 import { Reserves, ReserveDesk } from './Reserve'
@@ -124,7 +127,7 @@ function People({ m }: { m: Game }) {
               </span>
               <small>
                 {run && m.answers[p.id] && n === -1 && !m.slots.length
-                  ? tr('{0} in a row', run)
+                  ? tr('{0} since a rest', run)
                   : status}
               </small>
             </button>
@@ -239,7 +242,7 @@ function Teams({ m, spotlight = false }: { m: Game; spotlight?: boolean }) {
           <div className={showRecords ? 'night-panel series-call' : 'series-call'}>
             <strong>
               {phrase('These teams · A {0}–{1} B', series.a, series.b)}
-              {series.draws > 0 && phrase(' · {0} drawn', series.draws)}
+              {series.draws > 0 && ' · ' + quantity('{0} draws', series.draws)}
             </strong>
             {series.chaser && (
               <span>{phrase('A win for team {0} levels the series.', series.chaser)}</span>
@@ -296,15 +299,26 @@ function Unread({ m }: { m: Game }) {
   const n = posts.slice(after).filter((p) => p.by !== me).length
   return n ? <i className="room-total">{n}</i> : null
 }
-export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?: string }) {
-  const { decide, g, me, admin, go, move, now, replay, back } = useClub()
-  const { canLock, choose, action, score, checkLineup, extra, check } = useNight(m)
+export function Match({
+  m,
+  tab = '',
+  review,
+  afterReveal,
+}: {
+  m: Game
+  tab?: string
+  review?: string
+  afterReveal?: ReactNode
+}) {
+  const { decide, g, me, admin, go, move, now, watched, replay, back } = useClub()
+  const { canLock, choose, action, score, checkLineup, extra, check, disputed } = useNight(m)
   const wide = useWidth(768)
   const room = wide && g.settings.chat
   const chatting = tab === 'chat' && !room
   const page = 'match/' + m.id
   const full = hasFour(m)
   const showSides = wide && full && m.paired
+  const settled = confirmed(m, now)
   const future = !m.score && m.starts > now
   const cancel = useCancelBooking(m)
   const canEdit = mayChange(m, admin, me, now)
@@ -321,6 +335,9 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
   const mine = m.slots.includes(me)
   const [opening] = useState(() => ({ stamp: m.records.at(-1)?.id, slots: m.slots.join() }))
   const [friendly, setFriendly] = useState(false)
+  // A direct record and its list share this view. Continue to the requested
+  // page even when the browser could not retain the viewing marker.
+  if (afterReveal && !sealed) return afterReveal
   const selecting = (tab === 'pick' || tab === 'manual') && !checkLineup && !m.score
   if (selecting && (opening.stamp !== m.records.at(-1)?.id || opening.slots !== m.slots.join()))
     return <PickChanged m={m} />
@@ -338,10 +355,10 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
     if (cup && lineup(g, m, false, false, now).reason)
       return <CupFallback cup={cup} m={m} close={() => go(page)} friendly={() => setFriendly(true)} />
   }
-  if (tab === 'call' && !checkLineup) return <MatchCalls m={m} />
+  if (tab === 'call' && !checkLineup && !sealed) return <MatchCalls m={m} />
   if (['score', 'correct', 'ruling'].includes(tab) && !checkLineup && !sealed)
     return <ScoreFlow key={m.id + tab} m={m} tab={tab} />
-  if (tab === 'reserve' && !m.score) return <ReserveDesk key={m.id} m={m} />
+  if (tab === 'reserve' && !m.score && !sealed) return <ReserveDesk key={m.id} m={m} />
   if (admin && checkLineup && !tab) return <Played key={m.id + ':' + m.slots.join(',')} m={m} />
   const choosing = checkLineup
   const tabTitle = pretty(m.day) + ', ' + m.time
@@ -363,7 +380,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
     <button
       className="btn tall primary"
       onClick={() => {
-        markWatched(sealed, me)
+        watched(sealed)
         show(sealed.id)
         replay(sealed)
       }}
@@ -382,7 +399,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
       <Shuffle />
       {action}
     </button>
-  ) : !m.paired && future && (full || extra) ? (
+  ) : !m.paired && future && (full || extra) && !m.waiting.includes(me) ? (
     <>
       <button className="btn soft" onClick={() => go(page + '/pick')}>
         {full ? tr('Who’s with who?') : tr('Who sits out?')}
@@ -393,9 +410,14 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
     <button className="btn tall primary" onClick={() => go(page + '/call')}>
       {tr('Call the score')}
     </button>
-  ) : score || check ? (
+  ) : settled ? (
+    <button type="button" className="btn tall primary" onClick={() => go(page + '/share')}>
+      <Share2 />
+      {wide ? tr('Send the proof') : tr('Share result')}
+    </button>
+  ) : score || check || m.score ? (
     <button className="btn tall primary" onClick={() => go(page + '/score')}>
-      {score ? tr('Add the score') : tr('Review the score')}
+      {score ? action : disputed && !check ? tr('Compare') : tr('Review the score')}
     </button>
   ) : future ? (
     reply
@@ -443,9 +465,14 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
           </>
         ) : details ? (
           <>
-            <h1 className="night-title">{tr('Details')}</h1>
-            {reply}
+            <h1 className="sr">{tr('Details')}</h1>
             <div className="match-details">
+              <div className="stack">
+                {!sealed && !m.imported && !m.score && <People m={m} />}
+                {sealed ? next : <Reserves m={m} />}
+                {reply}
+                <ReactionBar m={m} />
+              </div>
               <div className="stack">
                 <section className="card stack">
                   <h2>
@@ -455,7 +482,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   <p>
                     {[m.venue, courtLabel(g, m)].filter(Boolean).join(' · ')}
                     <br />
-                    {phrase('{0} · {1}', m.day, courtHours(m))}
+                    {phrase('{0} · {1}', dayTitle(m.day), courtHours(m, true))}
                     <br />
                     {phrase('{0} min · Added by {1}', m.minutes, <PlayerLink id={m.by} />)}
                   </p>
@@ -509,16 +536,12 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                   )}
                 </section>
 
-                {!m.imported && !m.score && <People m={m} />}
-                <Reserves m={m} />
-              </div>
-              <div className="stack">
                 {m.session && (
                   <button className="btn soft" onClick={() => go('match/' + m.session!.other)}>
                     {tr('View match')} · {m.session.label}
                   </button>
                 )}
-                {m.records.length > 0 && (
+                {!sealed && m.records.length > 0 && (
                   <MatchFold
                     heading={tr('Pick history')}
                     icon={<Lock />}
@@ -547,11 +570,10 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                     {tr('Pick history')}
                   </button>
                 )}
-                {m.score && <Review m={m} />}
-                {!m.score && full && m.paired && <Teams m={m} />}
+                {m.score && <Review m={m} details />}
+                {!sealed && !m.score && full && m.paired && <Teams m={m} />}
                 {!m.score && !full && <RotationBox m={m} />}
                 {!room && <ChatPreview m={m} />}
-                <ReactionBar m={m} />
               </div>
             </div>
           </>
@@ -578,7 +600,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
               <button
                 className="btn soft"
                 onClick={() => {
-                  markWatched(sealed, me)
+                  watched(sealed)
                   show(sealed.id)
                 }}
               >
@@ -588,7 +610,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
           </>
         ) : (
           <>
-            <MatchHook m={m} />
+            <MatchHook m={m} wide={wide} />
             {!choosing && next && <div className="match-primary">{next}</div>}
             {checkLineup &&
               (admin ? (
@@ -612,11 +634,12 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                 )}
                 {!room && <ChatPreview m={m} />}
                 {m.paired && full && !m.score && <Teams m={m} spotlight />}
-                <ReactionBar m={m} />
+                {!choosing && m.score && <Review m={m} />}
+                {!m.score && <ReactionBar m={m} />}
                 {future && m.paired && full && !m.imported && <CallLink m={m} />}
               </div>
               <div className="match-secondary">
-                {!choosing && m.score && <Review m={m} />}
+                {m.score && <ReactionBar m={m} compact />}
                 {!m.imported && !m.score && <People m={m} />}
                 {(!canAnswer || choosing) &&
                   (m.paired || !future || !(full || extra) || !!canLock || !!choose || choosing) &&
@@ -634,13 +657,13 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                 {full && m.paired && (
                   <>
                     <PassReady m={m} />
-                    <RunWatch match={m} />
+                    {!m.score && <RunWatch match={m} />}
                     {!future && !m.imported && <CallLink m={m} />}
                     {future && <Review m={m} />}
                     {!future && !m.score && !mine && <Review m={m} />}
                   </>
                 )}
-                {confirmed(m, now) && (
+                {settled && (
                   <button className="btn soft" onClick={() => go('rematch/' + m.id)}>
                     <CalendarDays />
                     {tr('Same time next week?')}
@@ -671,6 +694,7 @@ export function Match({ m, tab = '', review }: { m: Game; tab?: string; review?:
                     {tr('Pick history')} · {m.records.length}
                   </button>
                 )}
+                {settled && full && m.paired && <RunWatch match={m} />}
               </div>
             </div>
           </>

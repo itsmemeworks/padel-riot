@@ -93,7 +93,7 @@
   min-height: 60px;
   width: 100%;
 }
-@media (min-width: 820px) {
+@media (min-width: 1080px), (min-width: 820px) and (orientation: landscape) {
   .offline-wrap {
     padding: var(--pr-space-4);
   }

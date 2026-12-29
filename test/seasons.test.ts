@@ -3,6 +3,7 @@ import { runBook } from '../shared/runs.js'
 import {
   connections,
   attendance,
+  rosterAttendance,
   series,
   cumulative,
   ledger,
@@ -295,6 +296,37 @@ test('monthly totals and partnership boosts agree with the whole history', () =>
   }
 })
 
+test('Home keeps the same form when the match also shows the head-to-head challenge', () => {
+  const squad = ['p0', 'p1', 'p2', 'p3', 'p4']
+  const win: Score['sets'] = [
+    [6, 2],
+    [6, 1],
+  ]
+  const one = game(1, win)
+  const two = game(2, win, false, ['p1', 'p0', 'p3', 'p2'])
+  const rest = game(3, win, false, ['p2', 'p3', 'p4', 'p1'])
+  const scratch = { ...game(4, win), cancelled: true }
+  const next = { ...game(5, win), score: undefined }
+  const games = [next, scratch, rest, two, one]
+  const solo = runBook(games, [], squad)
+  const withMatch = runBook(games, [next, one], squad)
+  assert.deepEqual(solo.home, withMatch.home)
+  assert.equal(solo.byGame.size, 0)
+  assert.equal(withMatch.byGame.size, 2)
+  assert.equal(solo.home.find((r) => r.ids.length === 1 && r.ids[0] === 'p0')?.run, 2)
+  const goal = withMatch.byGame.get(next.id)!.find((r) => r.ids.includes('p0') && r.goal)?.goal
+  assert.equal(goal?.label, 'Win {0} in a row together')
+  assert.equal(goal?.n, 3)
+  const played = record(games, 'p0').played
+  assert.deepEqual(
+    played.map((m) => m.id),
+    [one.id, two.id],
+  )
+  for (const rival of squad.slice(1)) {
+    assert.deepEqual(record(played, 'p0', rival, 'against'), record(games, 'p0', rival, 'against'))
+  }
+})
+
 test('a pair keeps a run across a sit-out and a change of partner. Only confirmation settles the bet', () => {
   const codes = ['p0', 'p1', 'p2', 'p3', 'p4']
   const win: Score['sets'] = [
@@ -373,6 +405,90 @@ test('player breakdown separates replies, rotation, missing data and multi-court
   assert.deepEqual(data.visits['30'][who], { turns: 1, away: 1, last: b.day })
   assert.ok(data.results.every((m) => !('answers' in m)))
 })
+test('the full attendance table preserves per-player replies, shared courts and partial periods', () => {
+  const roster = Array.from({ length: 16 }, (_, n) => 'p' + n)
+  const batch = Array.from({ length: 160 }, (_, i) => {
+    const m = game(
+      1 + (i % 19),
+      [
+        [6, 2],
+        [6, 3],
+      ],
+      false,
+      roster.slice(i % 13, (i % 13) + 4),
+    )
+    m.id = 'visit-' + i
+    m.answers = Object.fromEntries(roster.map((id, j) => [id, (i + j) % 3 !== 0]))
+    m.rested = roster.filter((_, j) => (j + i) % 5 === 0)
+    m.session = undefined
+    if (i % 13 === 1) m.cancelled = true
+    if (i % 11 === 2) m.score = undefined
+    if (i % 7 === 4) m.answers = {}
+    return m
+  })
+  for (let i = 0; i < batch.length - 1; i += 8) {
+    const first = batch[i],
+      next = batch[i + 1]
+    first.session = { lead: true, label: 'Court 1', other: next.id }
+    next.session = { lead: false, label: 'Court 2', other: first.id }
+    first.answers.p15 = false
+    next.rested.push('p15')
+  }
+  const original = structuredClone(batch)
+  for (const games of [
+    [],
+    batch,
+    batch.slice(1, 97),
+    batch.slice(3),
+    batch.slice().reverse(),
+    [...batch, ...batch],
+  ]) {
+    for (const players of [
+      [],
+      ['p7'],
+      roster.slice(2, 6),
+      roster,
+      [...roster].reverse(),
+      ['former', ...roster],
+    ]) {
+      assert.deepEqual(
+        rosterAttendance(games, players),
+        players.map((id) => attendance(games, id)),
+      )
+    }
+  }
+  assert.deepEqual(batch, original)
+})
+
+test('attendance keeps a single reply per person when older rosters and court lists overlap', () => {
+  const roster = Array.from({ length: 60 }, (_, i) => 'member-' + i)
+  const games = Array.from({ length: 180 }, (_, i) => {
+    const group = i % (roster.length - 8)
+    const slots = roster.slice(group, group + 4)
+    const m = game(1 + (i % 19), [[6, 1]], false, slots)
+    m.id = 'match-' + i
+    m.session = undefined
+    const [playing, missed, absent] = roster.slice(group + 3)
+    m.rested = [missed, playing, missed, 'guest']
+    m.answers = { [playing]: false, [missed]: false, [absent]: false, guest: false }
+    if (i % 4 === 0) m.answers = {}
+    if (i % 9 === 2) m.cancelled = true
+    if (i % 7 === 3) m.score = undefined
+    return m
+  })
+  const before = structuredClone(games)
+  const people = [roster[4], ...roster, 'former', roster[4]]
+  for (const period of [games, games.slice(7, 57), games.slice().reverse()]) {
+    const totals = rosterAttendance(period, people)
+    assert.deepEqual(
+      totals,
+      people.map((id) => attendance(period, id)),
+    )
+    assert.notEqual(totals[0], totals.at(-1))
+  }
+  assert.deepEqual(games, before)
+})
+
 test('one-off wins never outrank established partners, score conversions reflect the side played', () => {
   const roster = makeDemo(now, 5).group.players
   const games = [
@@ -698,4 +814,45 @@ test('squad comeback and multi-Cup totals show the whole team, personal totals c
       assert.deepEqual(frame.people, [id])
     }
   }
+})
+
+test('a short rivalry prefers three meetings while claims still require five', () => {
+  const roster = makeDemo(now, 8).group.players
+  const games = [
+    ['p2', 'p3'],
+    ['p4', 'p2'],
+    ['p5', 'p4'],
+    ['p3', 'p5'],
+    ['p2', 'p3'],
+    ['p6', 'p3'],
+    ['p2', 'p3'],
+  ].map(([mate, other], i) =>
+    game(
+      i + 1,
+      i === 1 || i === 2 || i === 5
+        ? [
+            [6, 3],
+            [6, 4],
+          ]
+        : [
+            [3, 6],
+            [4, 6],
+          ],
+      false,
+      ['p0', mate, 'p1', other],
+    ),
+  )
+  for (const n of [3, 4, 5, 6, 7]) {
+    const { minimum, highlight } = connections(games.slice(0, n), roster, 'p0', false)
+    assert.equal(minimum, 5)
+    assert.equal(highlight?.other, 'p1')
+    assert.equal(highlight.total, n)
+    assert.equal(highlight.total >= minimum, n >= 5)
+  }
+  const together = connections(games, roster, 'p0', true)
+  assert.equal(together.minimum, 3)
+  assert.equal(together.highlight?.other, 'p2')
+  assert.equal(together.highlight?.total, 3)
+  assert.equal(connections(games.slice(0, 1), roster, 'p0', false).highlight?.total, 1)
+  assert.equal(connections([], roster, 'p0', false).highlight, undefined)
 })

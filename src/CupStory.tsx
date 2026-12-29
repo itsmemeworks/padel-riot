@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Check, ChevronLeft, Play, RotateCcw, Share2, X } from 'lucide-react'
+import { quantity } from './quantities'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Check, ChevronLeft, Play, Share2, X } from 'lucide-react'
 import type { CupProjection, Honour } from '../shared/cup-race'
 import type { SeasonDesk } from '../shared/cup-desk'
 import { tr, phrase } from './language'
-import { cupAnnouncement } from './season-card'
+import { awardWords, cupAnnouncement } from './season-card'
 import { useClub } from './context'
 import { PlayerLink, PlayerNames } from './PlayerLink'
 import { Stack, stash, useReducedMotion } from './ui'
@@ -38,7 +39,8 @@ export function WhatIf({ preview }: { preview: CupProjection; inline?: boolean }
             </div>
             <b>{preview.final ? tr('Projected champions') : tr('Projected lead')}</b>
             <p>
-              <PlayerNames ids={outcome.leaders} separator=", " /> · {tr('{0} pts', outcome.points)}
+              <PlayerNames ids={outcome.leaders} separator=", " /> ·{' '}
+              {outcome.points === 1 ? tr('1 pt') : tr('{0} pts', outcome.points)}
             </p>
             {outcome.tiebreak && (
               <span>
@@ -105,6 +107,8 @@ function useCrowning(c: Cup) {
     stash(key, '1')
     if (reduce || !rolling) {
       if (first && reduce) haptic(16)
+      // Changing the motion setting ends this play. A replay needs a new tap.
+      if (rolling) play(false)
       show('done')
       return
     }
@@ -151,7 +155,7 @@ function useCrowning(c: Cup) {
   return {
     watch,
     reduce,
-    phase,
+    phase: reduce ? 'done' : phase,
     skip: () => {
       play(false)
       show('done')
@@ -169,6 +173,30 @@ function useCrowning(c: Cup) {
   }
 }
 
+export function ChampionStage({ top, children }: { top: string[]; children?: ReactNode }) {
+  return (
+    <div className="champion-stage">
+      <NightCourt moment="find" layout="empty" camera="side" night turf="clay" motion={false} />
+      <div className="champion-trophy">
+        <CupArt />
+        {top.length > 0 && (
+          <div className="champion-coins" data-many={top.length > 2 || undefined}>
+            {top.slice(0, 4).map((id) => (
+              <PlayerLink
+                key={id}
+                id={id}
+                faceOnly
+                size={top.length === 1 ? 120 : top.length === 2 ? 96 : 60}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+      {children}
+    </div>
+  )
+}
+
 function Champs({ c, desk, awards }: Show) {
   const { go, back, g } = useClub()
   const root = 'cups/' + c.id
@@ -177,6 +205,7 @@ function Champs({ c, desk, awards }: Show) {
   const lifted = ['winner', 'rain', 'spoon', 'done'].includes(phase)
   const top = awards[0].players
   const extra = awards.find((a) => a.kind === 'spoon')
+  const holders = extra && <PlayerNames ids={extra.players} separator=", " />
   const joint = top.length > 1
   const champion = desk.rows[0],
     second = desk.rows[1]
@@ -185,7 +214,7 @@ function Champs({ c, desk, awards }: Show) {
     ? tr('Level on points, sets and games, so they share it.')
     : set
       ? tr(
-          'Level with {0} on {1} points. {2} sets up against {3}.',
+          'Level with {0} · Points {1} · Set difference {2} against {3}',
           name(g, second.id),
           second.points,
           delta(champion.setDiff),
@@ -221,23 +250,7 @@ function Champs({ c, desk, awards }: Show) {
             </h1>
             {lifted && <p>{copy}</p>}
           </div>
-          <div className="champion-stage">
-            <NightCourt moment="find" layout="empty" camera="side" night turf="clay" motion={false} />
-            <div className="champion-trophy">
-              <CupArt />
-              {lifted && (
-                <div className="champion-coins" data-many={top.length > 2 || undefined}>
-                  {top.slice(0, 4).map((id) => (
-                    <PlayerLink
-                      key={id}
-                      id={id}
-                      faceOnly
-                      size={top.length === 1 ? 120 : top.length === 2 ? 96 : 60}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
+          <ChampionStage top={lifted ? top : []}>
             {lifted &&
               deck
                 .filter((p) => !top.includes(p.id))
@@ -253,7 +266,7 @@ function Champs({ c, desk, awards }: Show) {
                 <PlayerLink faceOnly size={42} id={extra.players[0]} />
               </div>
             )}
-          </div>
+          </ChampionStage>
         </div>
         {!isDone ? (
           <div className="champion-skip">
@@ -270,7 +283,7 @@ function Champs({ c, desk, awards }: Show) {
                   <PlayerLink
                     id={r.id}
                     size={38}
-                    caption={tr('{0} sets, {1} games', delta(r.setDiff), delta(r.gameDiff))}
+                    caption={tr('Sets {0} · Games {1}', delta(r.setDiff), delta(r.gameDiff))}
                   />
                   <b className="night-number">{r.points}</b>
                 </div>
@@ -281,7 +294,7 @@ function Champs({ c, desk, awards }: Show) {
                 {tr('The whole table')}
               </button>
               <button className="season-line" type="button" onClick={replay}>
-                <RotateCcw aria-hidden size={16} /> {tr('Watch it again')}
+                {tr('Watch it again')}
               </button>
             </div>
             {extra && (
@@ -289,7 +302,9 @@ function Champs({ c, desk, awards }: Show) {
                 <img src={spoon} alt="" />
                 <div>
                   <b>
-                    {phrase('{0} takes the spoon', <PlayerNames ids={extra.players} separator=", " />)}
+                    {extra.players.length === 1
+                      ? phrase('{0} takes the spoon', holders)
+                      : phrase('{0} · {1}', tr('Wooden spoon'), holders)}
                   </b>
                   <small>{tr('Last place, first to laugh about it')}</small>
                 </div>
@@ -309,37 +324,6 @@ function Champs({ c, desk, awards }: Show) {
     </div>
   )
 }
-export function awardWords(a: Honour, desk: SeasonDesk) {
-  const exact = tr(a.metric, a.value, a.extra ?? '')
-  const full = desk.quota
-  switch (a.kind) {
-    case 'champion':
-      return [
-        tr(a.title),
-        a.extra === full ? tr('Every match, a win. Annoying, really.') : tr('Cup champion'),
-        exact,
-      ]
-    case 'second':
-      return [tr(a.title), tr('So close.'), exact]
-    case 'pair':
-      return [tr('Best pair'), tr('Book them again.'), exact]
-    case 'calls':
-      return [tr(a.title), tr('Saw it coming.'), exact]
-    case 'margin':
-      return [tr(a.title), tr('Games up over the season.'), exact]
-    case 'rise':
-      return [tr(a.title), tr('Saved the best for later.'), exact]
-    case 'bottle':
-      return [tr(a.title), tr('It was looking good. Then it wasn’t.'), exact]
-    case 'spoon':
-      return [
-        tr('The wooden spoon'),
-        tr('Turned up for every one of them. That’s the hard part.'),
-        tr('{0} points, {1} matches', a.value, full),
-      ]
-  }
-}
-
 function Awards({ awards, c, desk }: Show) {
   const { g, back } = useClub()
   const [list, open] = useState(false)
@@ -405,7 +389,7 @@ function Awards({ awards, c, desk }: Show) {
           </header>
           {show ? (
             <>
-              <h1 className="night-title">{tr('{0} awards. No speeches.', awards.length)}</h1>
+              <h1 className="night-title">{quantity('{0} awards. No speeches.', awards.length)}</h1>
               {side}
               <button
                 type="button"
@@ -445,7 +429,7 @@ function Awards({ awards, c, desk }: Show) {
                     {active.kind === 'margin' || active.kind === 'rise' ? '+' : ''}
                     {active.value}
                   </b>
-                  <b>{figure.replace(/^\+?\d+\s+/, '')}</b>
+                  <b>{figure.replace(/^\+?\d+\s+|\s+(?:\+|· )\d+$/, '')}</b>
                 </div>
                 <p className="night-lead">{joke}</p>
               </div>

@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import {
   useEffect,
   useLayoutEffect,
@@ -19,16 +20,15 @@ import {
   X,
 } from 'lucide-react'
 import { type Game, name, player, counts } from './display'
-import { shortExcuse } from '../shared/excuses'
+import { ExcuseSheet } from './Excuses'
 import { finishStats } from '../shared/finish'
 import { rematch } from '../shared/schedule'
 import { useClub } from './context'
 import { locale, phrase, tr } from './language'
-import { Avatar } from './ui'
+import { Avatar, useReducedMotion } from './ui'
 import { PlayerLink } from './PlayerLink'
 import { ClubMedal, useHonours } from './ClubMedal'
 import { NightCourt } from './NightCourt'
-import { NightSheet } from './NightSheet'
 import { weekday } from './FirstHome'
 import { SetBoard } from './ScorePad'
 import { begin } from './set-pad'
@@ -38,7 +38,13 @@ import './finish.css'
 type Story = ReturnType<typeof finishStats>
 type Slide = Story['slide']
 type Row = Slide['rows'][number]
-type ResultProps = { game: Game; more: number; close: () => void; done: () => void }
+type ResultProps = {
+  firstResult: boolean
+  game: Game
+  more: number
+  close: () => void
+  done: () => void
+}
 const dec = (n: number) =>
   n.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'
 function vibrate(ms: number) {
@@ -50,11 +56,12 @@ function vibrate(ms: number) {
 }
 function useTimeline(m: Game, story: Story) {
   const { voices, quiet, sound, me } = useClub()
+  const still = useReducedMotion() || quiet
   const win = story.result === 'W'
-  const [phase, step] = useState(quiet ? 5 : 0)
+  const [phase, step] = useState(still ? 5 : 0)
   const played = useRef(false)
   const finish = () => step(5)
-  const reduced = quiet || phase === 5
+  const reduced = still || phase === 5
   useEffect(() => {
     if (!played.current) {
       played.current = true
@@ -66,7 +73,7 @@ function useTimeline(m: Game, story: Story) {
         !voices.play('win', m.id)
       )
         ping(true)
-      if (quiet) vibrate(16)
+      if (still) vibrate(16)
     }
     if (reduced) {
       finish()
@@ -104,7 +111,7 @@ function useTimeline(m: Game, story: Story) {
       document.removeEventListener('visibilitychange', complete)
     }
   }, [reduced])
-  return { phase: quiet ? 5 : phase, finish, reduced }
+  return { phase: still ? 5 : phase, finish, reduced }
 }
 function Rain() {
   const [count] = useState(() => (window.innerWidth < 700 ? 26 : 44))
@@ -142,8 +149,7 @@ function Podium({ slide, phase }: { slide: Slide; phase: number }) {
   const arrived = phase >= 4 || crossed || !mine?.from
   if (!mine) return null
   const base = Math.min(Math.max(0, mine.to - 2), Math.max(0, rows.length - 3))
-  const moving = !!mine.from && mine.from !== mine.to
-  const change = mine.from - mine.to
+  const change = mine.placeBefore && mine.placeAfter ? mine.placeBefore - mine.placeAfter : 0
   const place = (r: Row) => Math.max(-1, Math.min(3, (done ? r.to : r.from || r.to) - base - 1))
   const focus = rows.filter(
     (x) => (x.to > base && x.to <= base + 3) || (x.from > base && x.from <= base + 3),
@@ -157,8 +163,9 @@ function Podium({ slide, phase }: { slide: Slide; phase: number }) {
       <div className="ladder-display" style={{ '--rows': Math.min(3, rows.length) } as CSSProperties}>
         {focus.map((r) => {
           const isMe = r.id === me
-          const rank = done ? r.to : r.from || r.to
-          const visible = rank > base && rank <= base + 3 && (done || !mine.from || !!r.from)
+          const lane = done ? r.to : r.from || r.to
+          const rank = done ? r.placeAfter : r.placeBefore
+          const visible = lane > base && lane <= base + 3 && (done || !mine.from || !!r.from)
           const position = place(r)
           return (
             <button
@@ -173,10 +180,10 @@ function Podium({ slide, phase }: { slide: Slide; phase: number }) {
                 opacity: done || r.from || !mine.from ? 1 : 0,
               }}
             >
-              <b>{rank}</b>
+              <b>{rank || '–'}</b>
               <Avatar p={player(g, r.id)!} decorative size={32} />
               <strong>{isMe ? tr('You') : name(g, r.id)}</strong>
-              {isMe && done && moving && (
+              {isMe && done && change !== 0 && (
                 <small>{change > 0 ? tr('Up {0}', change) : tr('Down {0}', -change)}</small>
               )}
               <b>{dec(arrived ? r.after : (r.before ?? r.after))}</b>
@@ -278,72 +285,7 @@ function Lead({ slide }: { slide: Slide }) {
     </div>
   )
 }
-function Excuse({ m, close, sent }: { m: Game; close: () => void; sent: (words: string) => void }) {
-  const { busy, move, status } = useClub()
-  const [text, write] = useState('')
-  const [failed, fail] = useState(false)
-  const line = text.trim()
-  const choices = [tr('The glass moved.'), tr('Windy indoors.'), tr('Wrong shoes.')]
-  const valid = !busy && status !== 'offline' && shortExcuse(line)
-  async function save() {
-    if (!valid) return
-    fail(false)
-    if (await move({ type: 'post', game: m.id, excuse: true, text: line })) sent(line)
-    else fail(true)
-  }
-  const posted = m.messages?.some((p) => p.excuse)
-  return (
-    <NightSheet
-      title={tr('Excuse of the night')}
-      close={close}
-      kind="finish-excuse"
-      foot={
-        <>
-          <button className="btn primary" type="button" disabled={!valid || posted} onClick={save}>
-            {tr('Put it in the chat')}
-          </button>
-          <button className="btn soft" type="button" onClick={close}>
-            {tr('No excuse')}
-          </button>
-        </>
-      }
-    >
-      <p>{tr('One for the whole match, and only the losers get it. Six words at most.')}</p>
-      <div className="finish-presets">
-        {choices.filter(shortExcuse).map((t) => (
-          <button
-            className="btn soft compact"
-            type="button"
-            key={t}
-            aria-pressed={line === t}
-            onClick={() => write(t)}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-      <label>
-        {tr('Or your own')}
-        <input
-          autoComplete="off"
-          value={text}
-          maxLength={48}
-          onChange={(e) => write(e.currentTarget.value)}
-        />
-        <small>{tr('{0} of 48 characters', text.length)}</small>
-      </label>
-      <small>{tr('Six words. Goes in match chat and Wrapped.')}</small>
-      {posted ? (
-        <p role="alert">{tr('There’s already an excuse for this match.')}</p>
-      ) : failed ? (
-        <p role="alert">{tr('That didn’t send.')}</p>
-      ) : status === 'offline' ? (
-        <p role="status">{tr('Reconnecting. Recent changes may be missing.')}</p>
-      ) : null}
-    </NightSheet>
-  )
-}
-export function Recap({ game: m, more, close, done }: ResultProps) {
+export function Recap({ game: m, more, close, done, firstResult }: ResultProps) {
   const { g, me, now, path, go } = useClub()
   const el = useRef<HTMLDialogElement>(null)
   const here = useRef(path)
@@ -374,11 +316,11 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
   const canExcuse = loss && played && g.settings.chat && !line && !player(g, me)?.limited
   const next = weekday(rematch(m, now).day)
   const self = slide.rows.find((x) => x.id === me)
-  const change = self && self.from ? self.from - self.to : 0
+  const change = self?.placeBefore && self.placeAfter ? self.placeBefore - self.placeAfter : 0
   const headline = [
     title,
     sets.join(', ') + '.',
-    self ? tr('Number {0} in the table.', self.to) : '',
+    self?.placeAfter ? tr('Number {0} in the table.', self.placeAfter) : tr('Early days'),
     change > 0 ? tr('Up {0}', change) : change < 0 ? tr('Down {0}', -change) : '',
     slide.streak > 1 ? tr('{0} in a row.', slide.streak) : '',
   ]
@@ -400,9 +342,10 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
   const aim = win ? 'agree' : loss ? 'loss' : 'replies'
   const { owners } = useHonours(me)
   const first = [...badges].sort((a, b) => owners[a.art].length - owners[b.art].length)[0]
+  const ceremony = story.championCup ? 'cups/' + story.championCup + '/champions' : undefined
   const proof = (
     <button
-      className={win ? 'btn primary' : 'btn soft'}
+      className={win && !ceremony ? 'btn primary' : 'btn soft'}
       onClick={() => visit('match/' + m.id + '/share')}
     >
       <Share2 />
@@ -455,6 +398,7 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
               </h1>
             </div>
             <p className="finish-day">
+              {firstResult && tr('Your first result') + ' · '}
               {tr(
                 '{0}. It’s final.',
                 new Date(m.day + 'T12:00Z').toLocaleDateString(locale(), {
@@ -504,13 +448,13 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
             <div className="finish-pair">
               {result !== 'D' && <Podium slide={slide} phase={motion.phase} />}
               {result === 'D' && slide.fromCup && (
-                <div className="finish-run">
+                <section className="finish-run">
                   <strong>{tr('In the Cup')}</strong>
                   <div>
                     <b>1</b>
                     {tr('point each')}
                   </div>
-                </div>
+                </section>
               )}
               <Run slide={slide} phase={motion.phase} win={win} />
             </div>
@@ -535,8 +479,8 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
                 <Reward
                   icon={<Trophy />}
                   title={m.cup && g.cups.find((x) => x.id === m.cup)?.title}
-                  detail={tr('{0} points', slide.cupPoints)}
-                  tap={() => visit('cups/' + m.cup)}
+                  detail={quantity('{0} points', slide.cupPoints)}
+                  tap={() => visit(ceremony ?? 'cups/' + m.cup)}
                 />
               )}
               {result === 'D' && (
@@ -560,7 +504,13 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
           </div>
         </div>
         <footer>
-          {!win && (
+          {ceremony && (
+            <button className="btn primary" onClick={() => visit(ceremony)}>
+              <Trophy />
+              {tr('Watch the ceremony')}
+            </button>
+          )}
+          {!ceremony && !win && (
             <button className="btn primary" onClick={() => visit('rematch/' + m.id)}>
               <CalendarDays />
               {loss ? tr('Same again next {0}', next) : tr('Finish it next {0}', next)}
@@ -574,6 +524,7 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
             proof
           )}
           {win &&
+            !ceremony &&
             (nextUp || (
               <button className="btn soft finish-whole" onClick={() => visit('stats')}>
                 {tr('See the table')}
@@ -581,16 +532,7 @@ export function Recap({ game: m, more, close, done }: ResultProps) {
             ))}
         </footer>
       </article>
-      {show && (
-        <Excuse
-          m={m}
-          close={() => ask(false)}
-          sent={(v) => {
-            ask(false)
-            said(v)
-          }}
-        />
-      )}
+      {show && <ExcuseSheet m={m} close={() => ask(false)} sent={said} />}
     </dialog>
   )
 }

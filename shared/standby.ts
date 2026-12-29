@@ -18,6 +18,14 @@ import {
 export const windowMs = 5 * 60_000
 export const closes = (m: Game) => m.starts - (m.reserve?.cutoff ?? 0) * 60_000
 
+// A yes records availability. Once the four are locked, only a place on court
+// means playing. Later volunteers can be in reserve without earning a rest.
+export function reservePosition(m: Pick<Game, 'slots' | 'waiting'>, id: ID) {
+  if (!m.slots.length || m.slots.includes(id)) return
+  const index = m.waiting.indexOf(id)
+  if (index >= 0) return index + 1
+}
+
 // Use local calendar boundaries, even when a clock change makes the night
 // nine or eleven hours long. The actual cutoff always wins.
 function deadline(m: Game, start: number, timeZone: string) {

@@ -1,12 +1,14 @@
 import { active, type Group, type Game, type Player } from '../shared/model'
 import { rotation } from '../shared/rotation'
-import { record, leaderboard, outcome, type Stats } from '../shared/stats'
+import { record, leaderboard, leaguePlaces, outcome, type Stats } from '../shared/stats'
 
 // Keep the date order stable for a long club. An unused slot stays in
 // roster order, and neither a future draw nor a disputed score moves a face.
 export function squadPhoto(group: Group, games: Game[], now: number) {
   const members = active(group)
   const table = leaderboard(members, games)
+  const places = leaguePlaces(members, table)
+  const leaders = new Set(table.filter((r) => places.get(r.id) === 1).map((r) => r.id))
   const rows = new Map(table.map((s) => [s.id, s]))
   const latest = (p: Player) => rows.get(p.id)?.played.at(-1)?.starts ?? -Infinity
   const line = members.length <= 10 ? members : members.slice().sort((a, b) => latest(b) - latest(a))
@@ -14,7 +16,7 @@ export function squadPhoto(group: Group, games: Game[], now: number) {
     .filter((m) => !m.cancelled && !m.slots.length && m.starts > now)
     .sort((x, y) => x.starts - y.starts)[0]
   const rest = games.length && members.length > 4 ? rotation(group, next?.starts)[0] : undefined
-  return { line, rows, rest, next, first: table.find((t) => t.total >= 5)?.id }
+  return { line, rows, rest, next, leaders }
 }
 
 export type Picture = ReturnType<typeof squadPhoto>
@@ -32,8 +34,8 @@ export function teammates(pic: Picture, p: Player, me: string) {
   const self = me === p.id
   return {
     best,
-    good: others[0],
-    hard: others.length > 1 ? others.at(-1) : undefined,
+    good: others.find(({ r }) => r.wins > r.losses),
+    hard: others.findLast(({ r }) => r.losses > r.wins),
     withMe: !self && record(r.played, p.id, me),
     againstMe: !self && record(r.played, me, p.id, 'against'),
   }

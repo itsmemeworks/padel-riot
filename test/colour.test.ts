@@ -26,9 +26,11 @@ test('each active player keeps a separate colour, including after a replacement 
     )
     await admin.act({ type: 'retire', player: players[5].id })
     const incoming = h.client()
-    await incoming.post({ op: 'join', name: 'Lou', group, token })
+    const preview = await incoming.post({ op: 'join', name: 'Lou', group, token })
+    assert.equal(preview.waiting?.colour, 5)
     const req = (await admin.get()).board!.pending.at(-1)!
     await admin.post({ op: 'decide', id: req.id, accept: true })
+    assert.equal(req.colour, 5)
     const after = (await members[8].get()).board!.group.players
     assert.deepEqual(
       after.slice(0, 16).map((p) => p.colour),
@@ -40,6 +42,43 @@ test('each active player keeps a separate colour, including after a replacement 
     h.db.close()
   }
 })
+test('a waiting preview follows admission order without reserving a colour or exposing other drafts', async () => {
+  const h = make()
+  try {
+    const { admin, group, token } = await h.squad(3)
+    const first = h.client()
+    const second = h.client()
+    await first.post({ op: 'join', name: 'Luca', group, token })
+    await second.post({ op: 'join', name: 'Toni', group, token })
+    const board = (await admin.get()).board!
+    assert.deepEqual(
+      board.pending.map((p) => [p.name, p.colour]),
+      [
+        ['Luca', 3],
+        ['Toni', undefined],
+      ],
+    )
+    assert.equal(view(board).pending[0].colour, 3)
+    const waiting = await first.get(group)
+    assert.equal(waiting.waiting?.colour, 3)
+    assert.equal((await second.get(group)).waiting?.colour, 3)
+    assert.doesNotMatch(JSON.stringify(waiting), /Toni|players|pending|board/)
+    assert.equal((await admin.get()).board!.revision, board.revision)
+    const accept = (name: string) =>
+      admin.post({ op: 'decide', id: board.pending.find((r) => r.name === name)!.id, accept: true })
+    await accept('Toni')
+    assert.equal((await second.get(group)).board!.group.players.at(-1)?.colour, 3)
+    const preview = (await first.get(group)).waiting!.colour
+    assert.equal(preview, 4)
+    assert.equal((await admin.get()).board!.pending[0].colour, preview)
+    assert.deepEqual((await second.get(group)).board!.pending, [])
+    await accept('Luca')
+    assert.equal((await first.get(group)).board!.group.players.at(-1)?.colour, preview)
+  } finally {
+    h.db.close()
+  }
+})
+
 test('native rows carry the same colour as the browser for each real profile', async () => {
   const h = make(':memory:', 16)
   try {

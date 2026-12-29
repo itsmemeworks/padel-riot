@@ -1,3 +1,5 @@
+import { unopened } from './matchReveal'
+import { quantity } from './quantities'
 import {
   useState,
   useRef,
@@ -24,6 +26,7 @@ import {
   active,
   available,
   confirmed,
+  hasTwoScores,
   counts,
   courtLabel,
   pretty,
@@ -48,8 +51,8 @@ import { FirstMatches } from './FirstMatch'
 import { Proposal } from './Availability'
 import { PollPreview, slotTitle } from './FindGame'
 import { Nudge } from './MatchActions'
-import { RSVP, statusOf } from './Home'
-import { useWidth } from './useWidth'
+import { RSVP, statusOf, reserveLabel } from './Home'
+import { useMediaQuery, useWidth } from './useWidth'
 import {
   courts,
   emptyFilters,
@@ -127,7 +130,7 @@ export function TurnOrder({ m }: { m?: Game }) {
     <NightSheet title={tr('Who’s next for a rest')} close={back} kind="order-sheet">
       <p>
         {tr(
-          'Whoever’s played longest without a break sits out first. Saying you can’t play doesn’t count as a rest.',
+          'Whoever’s played most since a rest sits out first. Saying you can’t play doesn’t count as a rest.',
         )}
       </p>
       <ol className="turn-order">
@@ -147,7 +150,11 @@ export function TurnOrder({ m }: { m?: Game }) {
                 <span className="grow">
                   <b>{name(g, p.id)}</b>
                   <small>
-                    {p.run ? tr('{0} in a row', p.run) : p.last ? tr('Sat out last') : tr('Yet to play')}
+                    {p.run
+                      ? tr('{0} since a rest', p.run)
+                      : p.last
+                        ? tr('Sat out last')
+                        : tr('Yet to play')}
                   </small>
                 </span>
                 {next && (
@@ -257,25 +264,29 @@ function TicketCard({
     faces = active(g)
       .filter((m) => p.votes[m.id] === true)
       .map((p) => p.id)
-    heading = tr('{0}’s asking', name(g, p.by))
+    heading = p.by === me ? tr('You’re asking') : tr('{0}’s asking', name(g, p.by))
     sub = [startLabel(p), p.venue, tr('No court booked yet'), tr('{0} available', faces.length)]
       .filter(Boolean)
       .join(' · ')
     act = <PickTime p={p} />
   } else {
     const m = t.game
+    const reserve = reserveLabel(m, me)
+    const sealed = unopened(m, me, now)
     const cup = g.cups.find((c) => c.id === m.cup)
     const yes = available(g, m),
       cap = m.secondCourt ? 8 : 4
     const full = !m.slots.length && yes.length > cap
     hue = m.score ? 'lime' : full ? 'pink' : cup ? 'violet' : 'lilac'
     heading = m.score
-      ? scoreLine(m.score).replaceAll('  ', ', ') + '?'
+      ? hasTwoScores(m, now)
+        ? tr('Two scores. One match.')
+        : scoreLine(m.score).replaceAll('  ', ', ') + '?'
       : full
         ? cap === 4 && yes.length === 5
           ? tr('Five for four places')
           : tr('{0} in. {1} places.', yes.length, cap)
-        : cup?.title || statusOf(g, m, me, now)
+        : reserve?.title || cup?.title || statusOf(g, m, me, now)
     sub = [
       startLabel(m),
       m.venue,
@@ -290,27 +301,34 @@ function TicketCard({
     ]
       .filter(Boolean)
       .join(', ')
-    faces = m.slots.length ? m.slots.filter(Boolean) : yes
-    act = m.score ? (
-      <button className="ticket-action" onClick={() => go(fixturePath(t))}>
-        {tr('Check it')}
-      </button>
-    ) : m.answers[me] !== undefined || m.paired || m.starts <= now ? (
-      <button className="ticket-mark" onClick={() => go(fixturePath(t))}>
-        {m.answers[me] === true ? (
-          <>
-            <Check />
-            {tr('You’re in')}
-          </>
-        ) : m.answers[me] === false ? (
-          tr('Can’t play')
-        ) : (
-          tr('Open the match')
-        )}
-      </button>
-    ) : (
-      <RSVP m={m} compact ticket />
-    )
+    faces = sealed ? [] : m.slots.length ? m.slots.filter(Boolean) : yes
+    act =
+      sealed && !reserve ? (
+        <button className="ticket-action" onClick={() => go(fixturePath(t))}>
+          {tr('Watch the draw')}
+        </button>
+      ) : m.score ? (
+        <button className="ticket-action" onClick={() => go(fixturePath(t))}>
+          {m.slots.includes(me) ? tr('Check it') : tr('Open the match')}
+        </button>
+      ) : m.answers[me] !== undefined || m.paired || m.starts <= now ? (
+        <button className="ticket-mark" onClick={() => go(fixturePath(t))}>
+          {reserve ? (
+            reserve.detail
+          ) : m.answers[me] === true ? (
+            <>
+              <Check />
+              {tr('You’re in')}
+            </>
+          ) : m.answers[me] === false ? (
+            tr('Can’t play')
+          ) : (
+            tr('Open the match')
+          )}
+        </button>
+      ) : (
+        <RSVP m={m} compact ticket />
+      )
   }
   const click = () => go(fixturePath(t))
   const span = t.kind === 'times' && t.times.to !== t.day
@@ -352,19 +370,21 @@ function TicketCard({
   )
 }
 
-function ScoreSides({ m }: { m: Game }) {
-  const { g } = useClub()
-  const score = m.score!
-  const win = counts(score).winner
+function ScoreSides({ m, summary = false }: { m: Game; summary?: boolean }) {
+  const { g, now } = useClub()
+  const disputed = hasTwoScores(m, now)
+  const score = disputed ? undefined : m.score
+  const win = score && counts(score).winner
   return (
     <div className="set-lines">
+      {summary && disputed && <strong>{tr('Two scores. One match.')}</strong>}
       {[0, 1].map((n) => {
         const pair = m.slots.slice(n * 2, n * 2 + 2)
         return (
           <div className="set-side" data-won={n === win || undefined} key={n}>
             <Stack g={g} list={pair} size={20} />
             <span className="grow">{pair.map((id) => name(g, id)).join(' & ')}</span>
-            {score.sets.map((s, i) => (
+            {score?.sets.map((s, i) => (
               <b key={i}>{s[n]}</b>
             ))}
           </div>
@@ -416,7 +436,7 @@ function Brief({ m }: { m: Game }) {
               <span>
                 <PlayerNames ids={pair} />
                 {!!together.length && (
-                  <small>{tr('Won {0} of {1} together', wins, together.length)}</small>
+                  <small>{quantity('{0} wins from {1} together.', wins, together.length)}</small>
                 )}
               </span>
             </div>
@@ -427,8 +447,7 @@ function Brief({ m }: { m: Game }) {
           {!!unanswered.length && (
             <div className="night-row">
               <span className="grow">
-                <b>{tr('Still to reply')}</b>
-                <PlayerNames ids={unanswered.map((p) => p.id)} />
+                <b>{tr('Still to reply')}</b> <PlayerNames ids={unanswered.map((p) => p.id)} />
               </span>
             </div>
           )}
@@ -436,8 +455,7 @@ function Brief({ m }: { m: Game }) {
           {!!declined.length && (
             <div className="night-row">
               <span className="grow">
-                <b>{tr('Can’t play')}</b>
-                <PlayerNames ids={declined.map((p) => p.id)} />
+                <b>{tr('Can’t play')}</b> <PlayerNames ids={declined.map((p) => p.id)} />
               </span>
             </div>
           )}
@@ -477,6 +495,9 @@ function DateBook() {
   const list = nightsFor(g, now)
   const first = list.find((t) => t.id === choice) || list[0]
   const wide = useWidth(1180)
+  const portrait = useMediaQuery(
+    '(min-width: 700px) and (max-width: 1079px) and (orientation: portrait)',
+  )
   const due = list.filter((t) => t.kind === 'match' && !!t.game.score).length
   const soon = list.length - due
   const label = due
@@ -510,7 +531,7 @@ function DateBook() {
           <RotationLink m={first?.kind === 'match' ? first.game : undefined} />
         </div>
       </div>
-      {wide &&
+      {(wide || portrait) &&
         first &&
         (first.kind === 'match' ? (
           <Brief m={first.game} />
@@ -658,7 +679,7 @@ function Monthly({
 }) {
   const { g, me, now } = useClub()
   const mine = rows.filter((m) => m.slots.includes(me)).length
-  const text = rows.length === 1 ? tr('1 match') : tr('{0} matches', rows.length)
+  const text = rows.length === 1 ? tr('1 match') : quantity('{0} matches', rows.length)
   const outcomes = { W: tr('Won'), L: tr('Lost'), D: tr('Draw'), '?': tr('In review'), '': '' }
   return (
     <section className="night-month">
@@ -666,7 +687,11 @@ function Monthly({
         <div className="month-label">
           <h2>{month}</h2>
           <small>
-            {mine === rows.length ? tr('{0}, all yours', text) : tr('{0}, {1} yours', text, mine)}
+            {mine !== rows.length
+              ? tr('{0}, {1} yours', text, mine)
+              : mine === 1
+                ? tr('You’ve played {0} match.', mine)
+                : tr('{0}, all yours', text)}
           </small>
         </div>
       )}
@@ -691,7 +716,7 @@ function Monthly({
                   {stamp(m.day, month ? { weekday: 'short' } : { month: 'short', year: '2-digit' })}
                 </small>
               </span>
-              <ScoreSides m={m} />
+              <ScoreSides m={m} summary />
               <span className="set-outcome" data-end={out}>
                 {out}
               </span>
@@ -852,26 +877,26 @@ function Scores({ archive }: { archive: ArchiveSearch }) {
     if (!months.has(month)) months.set(month, [])
     months.get(month)!.push(m)
   }
-  const quantity = list.length
+  const matchCount = list.length
   const heading =
-    !quantity && source.length
+    !matchCount && source.length
       ? tr('Never happened.')
-      : f.view === 'review' && quantity === 1
+      : f.view === 'review' && matchCount === 1
         ? tr('One still to agree.')
         : f.quick === 'mine'
-          ? tr('You’ve played {0}.', quantity)
+          ? quantity('You’ve played {0}.', matchCount)
           : f.quick === 'won'
-            ? tr('You’ve won {0}.', quantity)
+            ? quantity('You’ve won {0}.', matchCount)
             : f.quick === 'lost'
-              ? tr('You’ve lost {0}.', quantity)
+              ? quantity('You’ve lost {0}.', matchCount)
               : f.quick === 'with'
-                ? tr('You and {0}: {1}.', name(g, f.partner), quantity)
+                ? tr('You and {0}: {1}.', name(g, f.partner), matchCount)
                 : f.view === 'review' || f.view === 'correction'
                   ? tr('In review')
-                  : quantity === 96
+                  : matchCount === 96
                     ? tr('Ninety-six played.')
-                    : quantity
-                      ? tr('{0} played.', quantity)
+                    : matchCount
+                      ? quantity('{0} played.', matchCount)
                       : tr('The evidence goes here.')
   return (
     <div className="night-book past-book">
@@ -935,8 +960,8 @@ function Scores({ archive }: { archive: ArchiveSearch }) {
             {!!count && <span>{count}</span>}
           </button>
           <small className="date-sr" role="status">
-            {quantity ? tr('{0} of ', '1–' + rows.length) : ''}
-            {quantity.toLocaleString(language)} {quantity === 1 ? tr('result') : tr('results')}
+            {matchCount ? tr('{0} of ', '1–' + rows.length) : ''}
+            {matchCount.toLocaleString(language)} {matchCount === 1 ? tr('result') : tr('results')}
           </small>
         </div>
         <div className="quick-picks">
@@ -1010,7 +1035,7 @@ function Scores({ archive }: { archive: ArchiveSearch }) {
             {tr('Bring in old results')}
           </button>
         )}
-        {rows.length < quantity && (
+        {rows.length < matchCount && (
           <button ref={load} className="btn soft" onClick={next}>
             {tr('Load more')}
           </button>

@@ -1,4 +1,5 @@
 import { sandboxClipboard, clipboard } from './entry'
+import { buttonTab, lineCounts, picture, sheetInset } from './readability'
 import { fork } from 'node:child_process'
 import { once } from 'node:events'
 import { expect, test as shared, type Page, type BrowserContext } from '@playwright/test'
@@ -42,14 +43,14 @@ async function send(ctx: BrowserContext, body: object) {
   expect(r.ok(), json.error).toBe(true)
   return json
 }
-async function invite(ctx: BrowserContext) {
+async function invite(ctx: BrowserContext, capacity = 6) {
   const group = (
     await send(ctx, {
       op: 'create',
       data: {
         name: 'Tuesday Smashers',
         admin: 'Jules',
-        settings: { capacity: 6, chat: true, history: false, photos: true, venue: 'Secret court' },
+        settings: { capacity, chat: true, history: false, photos: true, venue: 'Secret court' },
       },
     })
   ).board!.group.id
@@ -107,7 +108,24 @@ test('invite survives reload, a taken nickname gets help in view and a waiting f
     await expect(input).toBeVisible()
     const submit = page.getByRole('button', { name: 'Ask to join', exact: true })
     await expect(submit).toBeInViewport({ ratio: 1 })
-    await expect(page.getByText(/Jules has to say yes/)).toBeVisible()
+    const terms = page.locator('.door-note')
+    await picture(page, 'invite-terms')
+    if (test.info().config.metadata.edition === 'cloud') {
+      await expect(terms).toContainText('Your free month starts when your organiser says yes.')
+      await expect(terms).toContainText('four on court each need a £1.49 monthly pass')
+      await expect(terms).not.toContainText('free to play')
+      const popup = page.waitForEvent('popup')
+      await terms.getByRole('link', { name: 'How passes work' }).click()
+      const guide = await popup
+      await expect(guide.locator('[data-copy=price]')).toBeInViewport()
+      await expect(guide.locator('[data-copy=price]')).toContainText('£1.49')
+      await picture(guide, 'price')
+      await guide.close()
+    } else {
+      await expect(terms).toContainText('Jules has to say yes.')
+      await expect(terms).not.toContainText('£')
+      await expect(terms.getByRole('link', { name: 'How passes work' })).toHaveCount(0)
+    }
     await input.fill('Jules')
     await submit.click()
     await notice(page, /Jules’s already in/)
@@ -135,7 +153,7 @@ test('iPhone Safari explains how to return after approval before the guest leave
 }) => {
   const host = await browser.newContext()
   try {
-    const { link } = await invite(host)
+    const { link, group } = await invite(host)
     await page.addInitScript(() =>
       Object.defineProperty(navigator, 'userAgent', { value: 'iPhone Safari' }),
     )
@@ -144,7 +162,17 @@ test('iPhone Safari explains how to return after approval before the guest leave
     await page.getByRole('button', { name: 'Ask to join', exact: true }).click()
     await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
     await expect(page.locator('.waiting-alert')).toContainText('Keep this link', { timeout: 2000 })
-    await expect(page.locator('.waiting-alert')).toContainText('Add to Home Screen')
+    await page.getByRole('button', { name: 'Add to Home Screen' }).click()
+    const sheet = page.getByRole('dialog')
+    await expect(sheet).toContainText('Press Share in Safari')
+    await expect(sheet).toContainText('Choose Add to Home Screen')
+    await expect(sheet).toContainText('Open Padel Riot from there')
+    await picture(page, 'waiting-install')
+    const current = (await (await host.request.get('/api/riot?group=' + group)).json()) as Reply
+    await send(host, { op: 'decide', group, accept: true, id: current.board!.pending[0].id })
+    await expect(page.getByRole('heading', { name: /You’re in, Sky/ })).toBeVisible({ timeout: 12000 })
+    await expect(sheet).toHaveCount(0)
+    await picture(page, 'approved')
   } finally {
     await host.close()
   }
@@ -176,10 +204,15 @@ test('a replaced invitation gives the next step in view without squad details', 
     const { group, link } = await invite(host)
     await send(host, { op: 'issue', kind: 'invite', group })
     await page.goto(link)
-    await notice(page, /This invite’s run out/)
-    await expect(page.getByRole('heading', { name: 'This invite’s run out.' })).toBeFocused()
+    await expect(page.getByRole('heading').first()).toBeVisible()
+    await picture(page, 'replaced-invite')
+    await notice(page, /This invite’s finished/)
+    await expect(page.locator('.door-story')).toContainText('until the organiser replaces them')
+    await expect(page.getByRole('heading', { name: 'This invite’s finished.' })).toBeFocused()
     await expect(page.getByRole('button', { name: 'Ask for a new link' })).toBeInViewport({ ratio: 1 })
     await expect(page.locator('body')).not.toContainText(/Jules|Tuesday Smashers|Secret court/)
+    await page.getByRole('link', { name: 'I’ve got another link' }).click()
+    await expect(page.getByRole('heading', { name: 'Got a link?' })).toBeVisible()
     await expect(page.locator('input[autocomplete=name]')).toHaveCount(0)
   } finally {
     await host.close()
@@ -476,5 +509,756 @@ test('a closed request loses its ticket and never says a player was removed', as
     await expect(page.getByRole('textbox')).toHaveValue('')
   } finally {
     await organiser.close()
+  }
+})
+
+async function admit(
+  host: BrowserContext,
+  { group, token }: Awaited<ReturnType<typeof invite>>,
+  name: string,
+) {
+  const friend = await host.browser()!.newContext()
+  try {
+    await send(friend, { op: 'join', group, token, name, courtName: name })
+    const current = (await (await host.request.get(origin + '/api/riot?group=' + group)).json()) as Reply
+    await send(host, { op: 'decide', group, id: current.board!.pending[0].id, accept: true })
+  } finally {
+    await friend.close()
+  }
+}
+
+test('the last place can go while a guest is entering their name', async ({ page, browser }) => {
+  const host = await browser.newContext()
+  try {
+    const invitation = await invite(host, 4)
+    const { group, link } = invitation
+    for (const name of ['Liv', 'Rae']) await admit(host, invitation, name)
+    await page.goto(link)
+    const player = page.getByLabel('Your name', { exact: true })
+    await player.fill('Juno Rivers')
+    await picture(page, 'before-last-place')
+    await admit(host, invitation, 'Max')
+    await page.getByRole('button', { name: 'Ask to join' }).click()
+    const current = async () =>
+      ((await (await host.request.get(origin + '/api/riot?group=' + group)).json()) as Reply).board!
+    if (test.info().config.metadata.edition === 'cloud') {
+      await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
+      expect((await current()).pending).toHaveLength(1)
+      await picture(page, 'still-accepting')
+      return
+    }
+    await expect(page.getByRole('heading', { name: 'No room at the court.' })).toBeFocused()
+    await expect(player).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Tell the organiser' })).toBeVisible()
+    const full = await current()
+    expect(full.pending).toHaveLength(0)
+    await picture(page, 'last-place-taken')
+    await send(host, {
+      op: 'action',
+      group,
+      revision: full.revision,
+      action: { type: 'retire', player: full.group.players.find((p) => p.name === 'Max')!.id },
+    })
+    await page.reload()
+    await expect(player).toBeVisible()
+    await picture(page, 'room-again')
+  } finally {
+    await host.close()
+  }
+})
+
+test('a full invitation explains the limit before typing and shares only a request', async ({
+  page,
+  browser,
+}) => {
+  const host = await browser.newContext()
+  try {
+    const invitation = await invite(host, 4)
+    const { link } = invitation
+    for (const name of ['Liv', 'Rae', 'Max']) await admit(host, invitation, name)
+    await sandboxClipboard(page)
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }),
+    )
+    await page.goto(link)
+    await expect(page.locator('.door-story')).toBeVisible()
+    await picture(page, 'full-invite')
+    const form = page.locator('input[autocomplete=name]')
+    if (test.info().config.metadata.edition === 'cloud') {
+      // There is no hosted squad capacity. Four people must not block another.
+      await expect(form).toBeVisible()
+      return
+    }
+    await expect(page.getByRole('heading', { name: 'No room at the court.' })).toBeVisible()
+    await expect(form).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Ask to join' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Tell the organiser' }).click()
+    expect(await clipboard(page)).toBe(
+      'I tried to join Tuesday Smashers, but the squad is full. Could you make room for me?',
+    )
+    await page.reload()
+    await page.getByRole('link', { name: /Played here before/ }).click()
+    await expect(page.getByRole('heading', { name: 'Then don’t join twice.' })).toBeVisible()
+    await page.goBack()
+    await expect(page.getByRole('heading', { name: 'No room at the court.' })).toBeVisible()
+  } finally {
+    await host.close()
+  }
+})
+
+test('that’s me leads to recovery and Back restores the invitation names', async ({ page, browser }) => {
+  const host = await browser.newContext()
+  try {
+    const { link, token } = await invite(host)
+    await page.goto(link)
+    const name = page.locator('input[autocomplete=name]')
+    const court = page.getByRole('textbox', { name: 'Court name' })
+    await name.fill('Jules')
+    await court.fill('July')
+    await page.getByRole('button', { name: 'Ask to join' }).click()
+    const mine = page.getByRole('button', { name: 'That’s me', exact: true })
+    await expect(mine).toBeVisible()
+    await picture(page, 'duplicate')
+    await mine.focus()
+    await page.keyboard.press('Enter')
+    const recovery = page.getByRole('heading', { name: 'Then don’t join twice.' })
+    await expect(page.locator('main, .door-flow').first()).toBeVisible()
+    await picture(page, 'returning')
+    await expect(recovery).toBeVisible()
+    await expect(page.locator('.checked-before .checked-choices > *')).toHaveCount(3)
+    expect(new URL(page.url()).hash === '#returning').toBeTruthy()
+    expect(
+      await page.evaluate(
+        (secret) => JSON.stringify([history.state, localStorage, sessionStorage]).includes(secret),
+        token,
+      ),
+    ).toBe(false)
+    await page.goBack()
+    await expect(name).toHaveValue('Jules')
+    await expect(court).toHaveValue('July')
+    expect(new URL(page.url()).hash === link.slice(1)).toBeTruthy()
+    await page.goForward()
+    await expect(recovery).toBeVisible()
+    await page.getByRole('button', { name: 'Back', exact: true }).click()
+    await expect(name).toHaveValue('Jules')
+    await expect(court).toHaveValue('July')
+    await picture(page, 'back')
+  } finally {
+    await host.close()
+  }
+})
+
+for (const width of [390, 820, 1440]) {
+  test('invitation actions own their sheet inset at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 820 ? 1180 : width === 390 ? 844 : 900 })
+    await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined }))
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const { group } = await invite(page.context())
+    await page.goto('/#s/' + group + '/invite')
+    const sheet = page.locator('dialog.night-sheet[open]')
+    await page
+      .getByRole('button', { name: /Swap it for a new link/ })
+      .first()
+      .click()
+    await sheetInset(page, 'replace')
+    await expect(sheet.getByRole('button', { name: 'Keep this one' })).toBeFocused()
+    await sheet.getByRole('button', { name: 'Stop the old link' }).click()
+    await expect(sheet).toHaveCount(0)
+    await page.getByRole('button', { name: 'Send the invite', exact: true }).click()
+    await sheetInset(page, 'send')
+    await page.keyboard.press('Escape')
+    await expect(sheet).toHaveCount(0)
+    await page.getByRole('button', { name: /Cancel the invite/ }).click()
+    await sheetInset(page, 'cancel')
+    await sheet.getByRole('button', { name: 'Keep the invite' }).click()
+    await expect(sheet).toHaveCount(0)
+  })
+}
+for (const width of [320, 390]) {
+  test(
+    'the next admission stays tappable through the confirmation at ' + width,
+    async ({ page, browser }) => {
+      await page.setViewportSize({ width, height: width === 320 ? 640 : 844 })
+      const first = await browser.newContext(),
+        second = await browser.newContext()
+      try {
+        const { group, token } = await invite(page.context())
+        for (const [ctx, name] of [
+          [first, 'Finn'],
+          [second, 'Indi'],
+        ] as const)
+          await send(ctx, { op: 'join', group, token, name })
+        await page.goto('/#s/' + group + '/requests')
+        const waiting = page.getByTestId('join-request')
+        await expect(waiting).toHaveCount(2)
+        await page.getByRole('button', { name: 'Let Finn in' }).click()
+        await expect(waiting).toHaveCount(1)
+        const next = page.getByRole('button', { name: 'Let Indi in', exact: true })
+        const toast = page.locator('.one-message .toast')
+        await expect(toast).toContainText('Finn is in')
+        await next.scrollIntoViewIfNeeded()
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+            ),
+        )
+        await picture(page, 'next-admission-' + width)
+        const hit = await next.evaluate((node) => {
+          const box = node.getBoundingClientRect(),
+            popup = document.querySelector('.one-message .toast')!.getBoundingClientRect()
+          const blocked = [0.15, 0.5, 0.85].some(
+            (f) =>
+              !node.contains(
+                document.elementFromPoint(box.left + box.width * f, box.top + box.height / 2),
+              ),
+          )
+          return {
+            blocked,
+            overlap: Math.max(0, Math.min(popup.bottom, box.bottom) - Math.max(popup.top, box.top)),
+          }
+        })
+        console.log('Admission', width, hit)
+        expect.soft(hit).toEqual({ blocked: false, overlap: 0 })
+        await expect(toast).toBeVisible()
+        await next.click({ timeout: 1200 })
+        await expect(waiting).toHaveCount(0)
+        await expect(toast).toContainText('Indi is in')
+      } finally {
+        await first.close()
+        await second.close()
+      }
+    },
+  )
+
+  test(
+    'identity, photo and decisions stay clear of admission feedback at ' + width,
+    async ({ page, browser, browserName }) => {
+      await page.setViewportSize({ width, height: width === 320 ? 640 : 844 })
+      const tab = await buttonTab(page, browserName)
+      const first = await browser.newContext(),
+        second = await browser.newContext()
+      try {
+        const { group, token } = await invite(page.context())
+        await send(first, { op: 'join', group, token, name: 'Nora' })
+        await send(second, { op: 'join', group, token, name: 'Tara' })
+        await page.goto('/#s/' + group + '/requests')
+        const card = page.getByTestId('join-request')
+        await expect(card).toHaveCount(2)
+        await page.getByRole('button', { name: 'Let Nora in' }).click()
+        await expect(card).toHaveCount(1)
+        const notice = page.locator('.one-message .toast')
+        await expect(notice).toHaveAccessibleName(/Nora is in.*Close/)
+        const admit = card.getByRole('button', { name: 'Let Tara in', exact: true })
+        const identity = card.locator('.gate-row').first(),
+          photo = card.locator('.gate-row').last()
+        await expect(identity).toContainText('Not sure')
+        await expect(photo).toContainText('Give them a photo')
+        await admit.scrollIntoViewIfNeeded()
+
+        async function controls(phase: string) {
+          const { rows, expiryLines, tabs, scroll } = await card.evaluate(async (element) => {
+            await new Promise<void>((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => done())),
+            )
+            const popup = document.querySelector('.one-message .toast')?.getBoundingClientRect()
+            const buttons = element.querySelectorAll<HTMLButtonElement>(
+              '.gate-row, .gate-actions button',
+            )
+            const lead = document.querySelector('.gate-story .night-lead')!
+            const words = document.createRange()
+            words.selectNodeContents(lead)
+            const tabs = document.querySelector('.club-header .tab-bar')!.getBoundingClientRect().top
+            const rows = Array.from(buttons, (button) => {
+              const { left, top, width, height, right, bottom } = button.getBoundingClientRect()
+              const overlap =
+                popup && popup.left < right && popup.right > left
+                  ? Math.max(0, Math.min(popup.bottom, bottom) - Math.max(popup.top, top))
+                  : 0
+              const hit = (fraction: number) =>
+                button.contains(document.elementFromPoint(left + width / 2, top + height * fraction))
+              return {
+                top,
+                left,
+                right,
+                bottom,
+                overlap,
+                enabled: !button.disabled,
+                centre: hit(0.5),
+                clear: hit(0.1) && hit(0.9),
+              }
+            })
+            return { rows, expiryLines: words.getClientRects().length, tabs, scroll: scrollY }
+          })
+          console.log('Admission controls', width, phase, { expiryLines, tabs, scroll, rows })
+          expect(rows).toHaveLength(4)
+          await picture(page, 'gate-options-' + phase + '-' + width)
+          for (const row of rows)
+            expect.soft(row).toMatchObject({ enabled: true, centre: true, overlap: 0 })
+          // A taller expiry can push the second decision down behind the tabs.
+          for (const action of rows.slice(2)) {
+            expect.soft(action.clear).toBe(true)
+            expect.soft(action.bottom).toBeLessThanOrEqual(tabs)
+          }
+          if (width === 390) expect.soft(rows[2].right).toBeLessThan(rows[3].left)
+          return rows
+        }
+
+        await controls('active')
+        await identity.focus()
+        await expect(identity).toBeFocused()
+        await page.keyboard.press(tab)
+        await expect(photo).toBeFocused()
+        await controls('focused')
+        // The next approval can appear under the old click. Compare dismissal
+        // with the pointer clear both times, then exercise the hover lift itself.
+        const canHover = await page.evaluate(() => matchMedia('(hover: hover)').matches)
+        async function pointer(overApproval: boolean) {
+          if (!canHover) return
+          if (overApproval) await admit.hover()
+          else await page.mouse.move(0, 0)
+          await card.locator('.gate-actions button').evaluateAll(async (buttons) => {
+            await new Promise<void>((done) => requestAnimationFrame(() => done()))
+            const motion = buttons
+              .flatMap((button) => button.getAnimations())
+              .filter((a) => 'transitionProperty' in a && a.transitionProperty === 'transform')
+            await Promise.allSettled(motion.map((a) => a.finished))
+          })
+        }
+        // Bring the lower edge clear of the navigation before checking the full controls.
+        await card.evaluate((element) =>
+          element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+        )
+        await pointer(false)
+        const before = await controls('centred')
+        expect(before.every((row) => row.clear)).toBe(true)
+        await photo.click({ trial: true, timeout: 1200 })
+        await notice.click({ timeout: 1200 })
+        await expect(notice).toHaveCount(0)
+        await pointer(false)
+        const after = await controls('dismissed')
+        expect(after).toEqual(before)
+        if (canHover) {
+          await pointer(true)
+          const hovered = await controls('hovered')
+          expect(hovered.every((row) => row.clear)).toBe(true)
+          expect(hovered[2].top).toBe(after[2].top - 2)
+        }
+
+        await identity.click()
+        const dialog = page.getByRole('dialog')
+        await expect(dialog).toContainText('Is it really Tara?')
+        await page.keyboard.press('Escape')
+        await expect(dialog).toHaveCount(0)
+        await photo.click()
+        await expect(card.locator('.photo-choice input[type=file]')).toBeEnabled()
+        await photo.click()
+        await expect(card.locator('.photo-choice')).toHaveCount(0)
+        await admit.click()
+        await expect(card).toHaveCount(0)
+        await expect(notice).toContainText('Tara is in')
+      } finally {
+        await first.close()
+        await second.close()
+      }
+    },
+  )
+}
+
+test('gate decisions stack and stay tappable with a wrapped expiry and long labels', async ({
+  browser,
+  page,
+}) => {
+  const guest = await browser.newContext()
+  try {
+    const { group, token } = await invite(page.context())
+    await send(guest, { op: 'join', group, token, name: 'Louise Beaumont', courtName: 'Louise' })
+    await page.goto('/?lang=fr#s/' + group + '/requests')
+    const actions = page.getByTestId('join-request').locator('.gate-actions')
+    const accept = actions.getByRole('button', { name: 'Accepter Louise' })
+    const refuse = actions.getByRole('button', { name: 'Ce n’est pas la bonne personne' })
+    await expect(accept).toBeEnabled()
+    await expect(refuse).toBeEnabled()
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: width === 320 ? 640 : 844 })
+      for (const size of [100, 200]) {
+        await page.evaluate((size) => {
+          document.documentElement.style.setProperty('font-size', size + '%', 'important')
+        }, size)
+        const { lines, buttons } = await actions.evaluate(async (element) => {
+          await document.fonts.ready
+          element.scrollIntoView({ block: 'center', behavior: 'instant' })
+          await new Promise<void>((done) => requestAnimationFrame(() => done()))
+          const words = document.createRange()
+          words.selectNodeContents(document.querySelector('.gate-story .night-lead')!)
+          const buttons = Array.from(element.querySelectorAll('button'), (button) => {
+            const r = button.getBoundingClientRect()
+            const hit = [0.1, 0.5, 0.9].every((f) =>
+              button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + f * r.height)),
+            )
+            return {
+              top: r.top,
+              bottom: r.bottom,
+              hit,
+              fits: r.left >= 0 && r.right <= innerWidth && button.scrollWidth <= button.clientWidth + 1,
+            }
+          })
+          return { lines: words.getClientRects().length, buttons }
+        })
+        console.log('Wrapped gate', width, size, lines, buttons)
+        if (size === 200) expect(lines).toBeGreaterThan(1)
+        expect(buttons).toHaveLength(2)
+        expect(buttons[0].bottom).toBeLessThan(buttons[1].top)
+        for (const button of buttons) {
+          expect(button).toMatchObject({ hit: true, fits: true })
+          expect(button.bottom - button.top).toBeGreaterThanOrEqual(44)
+        }
+        await picture(page, 'gate-wrapped-' + width + '-' + size)
+        const question = page.getByTestId('join-request').locator('.gate-row strong').first()
+        const count = await lineCounts(question, ['Louise ?'])
+        expect.soft(count, 'French question at ' + width + ' / ' + size).toEqual([1])
+      }
+    }
+    await refuse.click()
+    await expect(page.getByRole('dialog')).toContainText('Refuser Louise')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await accept.click()
+    await expect(actions).toHaveCount(0)
+  } finally {
+    await guest.close()
+  }
+})
+
+test('Let in approves directly on the first Home and private checks remain optional', async ({
+  browser,
+  page,
+}) => {
+  const guest = await browser.newContext()
+  try {
+    const { group, token } = await invite(page.context())
+    await send(guest, { op: 'join', group, token, name: 'Jay Mercer', courtName: 'Jay' })
+    await page.goto('/#s/' + group)
+    await page.getByRole('button', { name: /Shout .Jules./ }).click()
+    const action = page.getByRole('button', { name: 'Let Jay Mercer in', exact: true })
+    await expect(action).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.confirm-code')).toHaveCount(0)
+    await picture(page, 'home-approval')
+    await action.click()
+    await picture(page, 'after-approval')
+    const approved = async () =>
+      ((await (await guest.request.get(origin + '/api/riot?group=' + group)).json()) as Reply).board?.me
+    await expect.poll(approved, { timeout: 2600 }).toBeTruthy()
+    await expect(page).not.toHaveURL(/\/requests$/)
+    await expect(action).toHaveCount(0)
+    await picture(page, 'joined')
+  } finally {
+    await guest.close()
+  }
+})
+
+test('Requests, Inbox and Alerts each have one headline with centred request coins and inset notices', async ({
+  browser,
+  page,
+}) => {
+  const guest = await browser.newContext()
+  try {
+    const { group, token } = await invite(page.context())
+    await send(guest, { op: 'join', group, token, name: 'Bea Stone', courtName: 'Bea' })
+    for (const { width, height } of [
+      { width: 390, height: 844 },
+      { width: 820, height: 1180 },
+      { width: 1440, height: 900 },
+    ]) {
+      await page.setViewportSize({ width, height })
+      for (const route of ['requests', 'inbox', 'alerts']) {
+        await page.goto('/#s/' + group + '/' + route)
+        const label = page.locator('.page-title h1')
+        const title = page.locator('.gate-story h1,.mail-feed .night-title,.signal-intro h2').first()
+        await expect(title).toBeVisible()
+        const sizes = await Promise.all(
+          [label, title].map((node) => node.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))),
+        )
+        console.log(route, width, sizes)
+        expect.soft(sizes[0]).toBeLessThanOrEqual(20)
+        expect.soft(sizes[1]).toBeGreaterThan(24)
+        await picture(page, route + '-' + width)
+        if (route === 'requests') {
+          const nav = page.locator('.tab-bar [data-key="5"]:visible').first()
+          expect.soft(await nav.getAttribute('aria-current')).toBe('page')
+          expect.soft(await page.locator('.gate-hero').innerText()).not.toContain('Expires')
+          if (width === 390) {
+            const primary = page.getByRole('button', { name: 'Let Bea in', exact: true })
+            const clearance = await primary.evaluate((el) => {
+              const bar = Array.from(document.querySelectorAll('.tab-bar')).find(
+                (n) => n.getBoundingClientRect().top > 0 && n.clientHeight,
+              )
+              return (
+                (bar?.getBoundingClientRect().top ?? innerHeight) - el.getBoundingClientRect().bottom
+              )
+            })
+            console.log('approval clearance', clearance)
+            expect.soft(clearance).toBeGreaterThanOrEqual(0)
+          }
+        }
+        if (route === 'alerts') continue
+        const coin = page.locator('.gate-person .avatar').first()
+        await expect(coin).toHaveText('B')
+        const offset = await coin.evaluate((el) => {
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          const ink = range.getBoundingClientRect()
+          const box = el.getBoundingClientRect()
+          return [
+            Math.abs(ink.x + ink.width / 2 - box.x - box.width / 2),
+            Math.abs(ink.y + ink.height / 2 - box.y - box.height / 2),
+          ]
+        })
+        console.log('coin', route, width, offset)
+        expect.soft(Math.max(...offset)).toBeLessThanOrEqual(3)
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/#s/' + group + '/inbox')
+    await page.getByRole('button', { name: 'Let Bea in', exact: true }).click()
+    await expect(page.locator('.gate-person')).toHaveCount(0)
+    const rows = page.locator('.settings-box > .mail-info')
+    await expect(rows.first()).toBeVisible()
+    await picture(page, 'squad-notices')
+    const insets = await rows.evaluateAll((nodes) =>
+      nodes.map((el) => {
+        const frame = el.parentElement!.getBoundingClientRect()
+        const icon = el.querySelector('svg')!.getBoundingClientRect()
+        return icon.left - frame.left
+      }),
+    )
+    console.log('Inbox icon insets', insets)
+    expect.soft(Math.min(...insets)).toBeGreaterThanOrEqual(16)
+  } finally {
+    await guest.close()
+  }
+})
+
+it('Portrait entry uses the full court above the form from 700 through 1079 pixels', async ({
+  page,
+  browser,
+}) => {
+  const host = await browser.newContext()
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const { link, group } = await invite(host)
+    const widths = [700, 820, 1079]
+    const entry = async (stage: string, form = true) => {
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: Math.max(width + 150, 1180) })
+        await page.evaluate(() => document.fonts.ready)
+        const story = page.locator('.door-flow > .door-story').first()
+        await expect(story).toBeVisible()
+        const court = page.locator('.door-flow > .door-court').first()
+        await expect(court).toBeVisible()
+        await picture(page, stage + '-' + width)
+        const a = (await story.boundingBox())!,
+          b = (await court.boundingBox())!
+        expect.soft(a.width, stage).toBeGreaterThan(width * 0.87)
+        expect.soft(b.width, stage).toBeGreaterThan(width * 0.86)
+        expect.soft(b.y, stage).toBeGreaterThanOrEqual(a.y + a.height - 1)
+        if (form) {
+          const formBox = (await page.locator('.door-flow .door-form').first().boundingBox())!
+          expect.soft(formBox.y, stage).toBeGreaterThanOrEqual(b.y + b.height - 1)
+          expect.soft(formBox.width, stage).toBeGreaterThan(width * 0.85)
+        }
+        expect
+          .soft(await page.evaluate(() => document.documentElement.scrollWidth))
+          .toBeLessThanOrEqual(width)
+      }
+    }
+    await page.setViewportSize({ width: 820, height: 1180 })
+    await page.goto(link)
+    await page.locator('input[autocomplete=name]').fill('Sky')
+    await entry('invite')
+    await page.getByRole('button', { name: 'Ask to join', exact: true }).click()
+    await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
+    await entry('waiting')
+    await page.getByText('Make your coin while you wait').click()
+    await expect(page.locator('.waiting-coin')).toBeVisible()
+    await page.setViewportSize({ width: 820, height: 1180 })
+    await picture(page, 'coin')
+    const coin = (await page.locator('.waiting-coin').boundingBox())!
+    const profile = (await page.locator('.waiting-profile').boundingBox())!
+    expect.soft(coin.width).toBeGreaterThan(730)
+    expect.soft(profile.y).toBeGreaterThanOrEqual(coin.y + coin.height - 1)
+    await page.getByRole('button', { name: 'That’s me' }).click()
+    await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
+    const current = (await (await host.request.get(origin + '/api/riot?group=' + group)).json()) as Reply
+    await send(host, { op: 'decide', group, accept: true, id: current.board!.pending[0].id })
+    await expect(page.locator('.gate-arrival')).toBeVisible({ timeout: 12000 })
+    await entry('arrival', false)
+  } finally {
+    await host.close()
+  }
+})
+
+it('The waiting page stays visible until the coin lands and spreads its colour', async ({
+  page,
+  browser,
+}) => {
+  const host = await browser.newContext()
+  try {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    // Make the signed-in code arrive late. The old page should keep painting.
+    await page.route('**/assets/Club-*.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 420))
+      await route.continue()
+    })
+    const { group, link } = await invite(host)
+    await page.goto(link)
+    await page.locator('input[autocomplete=name]').fill('Sky')
+    const preview = page.locator('.door-court .avatar').filter({ hasText: /^S$/ }).first()
+    await expect(preview).toBeVisible()
+    await picture(page, 'guest-preview')
+    const colour = await preview.evaluate((el) => getComputedStyle(el).backgroundColor)
+    await page.getByRole('button', { name: 'Ask to join', exact: true }).click()
+    await expect(page.getByText('You’ve got a check number for that')).toBeVisible()
+    const current = (await (await host.request.get(origin + '/api/riot?group=' + group)).json()) as Reply
+    await picture(page, 'before-approval')
+    const frames = page.evaluate(async () => {
+      const started = performance.now()
+      let loaders = 0,
+        faded = 0,
+        different = 0,
+        radii = 0,
+        duration = 0,
+        lift = 0,
+        across = 0
+      let error: number | undefined
+      let gate: { x: number; y: number } | undefined
+      let prior = ''
+      const seen = new Set<string>()
+      while (performance.now() - started < 14000) {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+        if (document.querySelector('.app-loader')) loaders++
+        const flow = document.querySelector<HTMLElement>('.gate-arrival .door-flow')
+        const root = flow?.closest<HTMLElement>('.gate-arrival')
+        const coin = flow?.querySelector<HTMLButtonElement>('.arrival-you')
+        if (!root || !coin || !flow) continue
+        const stage = flow.dataset.stage!
+        seen.add(stage)
+        if (Number(getComputedStyle(coin).opacity) < 0.99) faded++
+        if (stage === '3') break
+        const rect = coin.getBoundingClientRect()
+        if (stage === '0' || stage === '1') {
+          // Measure the actual coin relative to the court, independently of the headline.
+          const court = coin.closest('.court-scene')!.getBoundingClientRect()
+          const x = rect.left + rect.width / 2 - court.left
+          const y = rect.top + rect.height / 2 - court.top
+          if (stage === '0') gate = { x, y }
+          else if (gate) {
+            lift = Math.max(lift, (gate.y - y) / court.width)
+            across = Math.max(across, (x - gate.x) / court.width)
+          }
+        }
+        if (stage !== '2') continue
+        const layer = getComputedStyle(root, '::after')
+        if (layer.content === 'none') continue
+        const sky = getComputedStyle(root).backgroundColor
+        if (layer.backgroundColor !== sky) different++
+        const clip = layer.clipPath
+        if (clip.startsWith('circle') && clip !== prior) radii++
+        prior = clip
+        duration = parseFloat(layer.animationDuration)
+        const [x, y] = layer.getPropertyValue('--splash-origin').split(' ').map(parseFloat)
+        const page = root.getBoundingClientRect()
+        error = Math.max(
+          error ?? 0,
+          Math.hypot(x + page.x - rect.x - rect.width / 2, y + page.y - rect.y - rect.height / 2),
+        )
+      }
+      return {
+        loaders,
+        faded,
+        different,
+        radii,
+        duration,
+        error: error ?? Infinity,
+        lift,
+        across,
+        seen: [...seen],
+      }
+    })
+    await send(host, { op: 'decide', group, accept: true, id: current.board!.pending[0].id })
+    const observed = await frames
+    console.log('approval frames', observed)
+    await expect(page.locator('.gate-arrival h1')).toHaveText('You’re in, Sky.')
+    await expect(page.locator('.gate-arrival h1')).toBeFocused()
+    await picture(page, 'after-landing')
+    expect
+      .soft(
+        await page
+          .locator('.arrival-you .avatar')
+          .evaluate((el) => getComputedStyle(el).backgroundColor),
+      )
+      .toBe(colour)
+    expect.soft(observed.seen).toEqual(['0', '1', '2', '3'])
+    expect.soft(observed.loaders).toBe(0)
+    expect.soft(observed.faded).toBe(0)
+    expect.soft(observed.different).toBeGreaterThan(4)
+    expect.soft(observed.radii).toBeGreaterThan(4)
+    expect.soft(observed.duration).toBeCloseTo(0.65, 2)
+    expect.soft(observed.lift).toBeGreaterThan(0.2)
+    expect.soft(observed.across).toBeGreaterThan(0.15)
+    expect.soft(observed.error).toBeLessThan(2)
+  } finally {
+    await host.close()
+  }
+})
+
+it('A broken invitation names an incomplete link and offers a fresh paste', async ({ page }) => {
+  await sandboxClipboard(page)
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }),
+  )
+  await page.goto('/#join/part')
+  await expect(page.getByRole('heading').first()).toBeVisible()
+  await picture(page, 'broken-invite')
+  await expect(page.getByRole('heading', { name: 'This link looks incomplete.' })).toBeFocused()
+  await expect(page.locator('body')).not.toContainText(/48 hours|run out/)
+  await page.getByRole('button', { name: 'Ask for a new link' }).click()
+  expect(await clipboard(page)).toBe(
+    'My Padel Riot invite no longer works. Can you send me a fresh one?',
+  )
+  await page.getByRole('link', { name: 'I’ve got another link' }).click()
+  await expect(page.getByRole('heading', { name: 'Got a link?' })).toBeVisible()
+})
+
+it('A past invitation offers another link without naming the squad', async ({ page }) => {
+  const { make } = await import('../test/host')
+  const host = make()
+  try {
+    const { group, token } = await host.squad(2)
+    const friend = host.client()
+    host.advance(49 * 3600000)
+    await page.route('**/api/riot**', async (route) => {
+      const req = route.request()
+      const action = req.method() === 'POST' ? req.postDataJSON() : undefined
+      const status = action?.op === 'previewInvite' ? 400 : 200
+      await route.fulfill({ status, json: await friend.hit(action, new URL(req.url()).search, status) })
+    })
+    await page.goto('/#join/' + group + '/' + token)
+    await expect(page.getByRole('heading').first()).toBeVisible()
+    await picture(page, 'past-invite')
+    await expect(page.getByRole('heading', { name: 'This invite’s finished.' })).toBeFocused()
+    await expect(page.locator('.door-story')).toContainText('48 hours')
+    await expect(page.locator('input[autocomplete=name]')).toHaveCount(0)
+    const front = page.getByRole('link', { name: 'Go to the front page' })
+    await expect(front).toHaveAttribute('href', '#top')
+    // Only the self-hosted front page is local. The hosted suite intercepts
+    // its website redirect in a separate check.
+    if (test.info().config.metadata.edition !== 'cloud') {
+      await front.click()
+      await expect(page).toHaveURL(/#top$/)
+    }
+  } finally {
+    await page.unrouteAll({ behavior: 'wait' })
+    host.db.close()
   }
 })

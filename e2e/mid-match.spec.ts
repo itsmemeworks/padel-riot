@@ -1,4 +1,5 @@
 import { it } from './intercepted'
+import { sentence } from './readability'
 import { expect } from '@playwright/test'
 import { make } from '../test/host'
 import { HOUR } from '../shared/model'
@@ -84,6 +85,7 @@ it('a replacement is a request to one reserve, not permission to rearrange the t
     await expect(yes).toHaveCount(0)
     await visit(reserves[0])
     await expect(page.locator('.bench-page h1')).toContainText('Can you step in for')
+    await sentence(page, page.locator('.bench-title p'), 'replacement')
     await yes.click()
     await expect(page.locator('.bench-page h1')).toContainText('’s on for')
     await expect(yes).toHaveCount(0)

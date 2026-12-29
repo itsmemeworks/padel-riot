@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { StatCard } from './StatCard'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -114,7 +115,7 @@ export function Monthly({ games, members }: GroupView) {
                   }}
                 >
                   <b>{label(month)}</b>
-                  <small>{tr('{0} matches', ms.length)}</small>
+                  <small>{quantity('{0} matches', ms.length)}</small>
                 </button>
                 <PlayerLink id={best.id} size={26} />
                 <strong>
@@ -134,7 +135,7 @@ export function Monthly({ games, members }: GroupView) {
         <div className="month-detail" key={choice.month}>
           <div className="side-by">
             <b>{label(choice.month)}</b>
-            <small>{tr('{0} matches', choice.games.length)}</small>
+            <small>{quantity('{0} matches', choice.games.length)}</small>
           </div>
           {rows.map((r) => (
             <div key={r.id} className="month-result">
@@ -434,10 +435,16 @@ export function PlayerBreakdown({ games, who, period }: { games: Game[]; who: ID
               (row, i) =>
                 row && (
                   <div key={i}>
-                    <small>{tr(i ? 'Toughest opponent' : 'Best partner')}</small>
+                    <small>
+                      {row.total < (i ? rivals.minimum : partners.minimum)
+                        ? tr('Early days')
+                        : i && row.wins >= row.losses
+                          ? tr('Other side')
+                          : tr(i ? 'Toughest opponent' : 'Best partner')}
+                    </small>
                     <PlayerLink id={row.other} size={32} />
                     <b>
-                      {row.rate}% · {tr('{0} matches', row.total)}
+                      {row.rate}% · {quantity('{0} matches', row.total)}
                     </b>
                   </div>
                 ),
@@ -720,7 +727,7 @@ function SeriesLine({ line, left, right }: { line: Stats; left: ID[]; right: ID[
           ' ' +
           names(g, right) +
           '\n' +
-          tr('{0} matches', at) +
+          quantity('{0} matches', at) +
           ' · ' +
           units().find(([k]) => k === unit)![1] +
           ' ' +
@@ -845,7 +852,7 @@ export function TeamBattles({ games }: { games: Game[] }) {
                   {active === s && flip ? s.line.losses : s.line.wins}–
                   {active === s && flip ? s.line.wins : s.line.losses}
                 </b>
-                <small>{tr('{0} matches', s.line.total)}</small>
+                <small>{quantity('{0} matches', s.line.total)}</small>
               </button>
             </div>
           ))}

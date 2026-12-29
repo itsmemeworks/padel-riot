@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   useSyncExternalStore,
@@ -21,7 +22,7 @@ import { requestInstall, watchInstall } from './installPrompt'
 import { InstallView, installMethod, installLabel } from './InstallView'
 import './after-reply.css'
 
-const Responded = createContext<(yes: boolean, day: string) => void>(() => undefined)
+const Responded = createContext<(yes: boolean, game: string) => void>(() => undefined)
 export const useFirstReply = () => useContext(Responded)
 
 // The first yes belongs to the squad. Dismissal belongs to this browser and
@@ -60,9 +61,52 @@ function canAsk(board: Board) {
 }
 
 export function ReplyStep({ children, onPrompt }: { children: ReactNode; onPrompt: () => void }) {
-  const { g, me, demo, board } = useClub()
+  const { g, me, demo, board, path, busy, status } = useClub()
   const [day, open] = useState<string>()
-  function responded(yes: boolean, date: string) {
+  const [reply, wait] = useState<{ game: string; path: string }>()
+  const game = reply && g.games.find((m) => m.id === reply.game)
+  const accepted = game && !game.cancelled && game.answers[me] ? game.day : undefined
+  const offer = useEffectEvent((date: string) => {
+    wait(undefined)
+    if (
+      busy ||
+      status === 'offline' ||
+      document.hidden ||
+      document.querySelector('dialog[open]') ||
+      document.activeElement?.matches('input,textarea,select,[contenteditable]')
+    )
+      return
+    onPrompt()
+    open(date)
+  })
+  useEffect(() => {
+    if (!reply) return
+    if (!accepted || reply.path !== path) {
+      wait(undefined)
+      return
+    }
+    // The new coin can arrive later than the response, or immediately with
+    // reduced motion. Give the player two clear seconds after it lands.
+    let timer = 0,
+      cancelled = false
+    const frame = requestAnimationFrame(async () => {
+      const coins = document.querySelectorAll(
+        '.court-scene.arrivals .court-spot:not(.vacant) .court-aim',
+      )
+      const falling = Array.from(coins)
+        .flatMap((coin) => coin.getAnimations?.() ?? [])
+        .filter((a) => 'animationName' in a && a.animationName === 'coin-arrival')
+      await Promise.allSettled(falling.map((a) => a.finished))
+      if (!cancelled) timer = window.setTimeout(() => offer(accepted), 2000)
+    })
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
+    }
+  }, [reply, accepted, path])
+
+  function responded(yes: boolean, game: string) {
     if (
       standalone ||
       !yes ||
@@ -74,10 +118,7 @@ export function ReplyStep({ children, onPrompt }: { children: ReactNode; onPromp
     remember(g.id)
     const person = player(g, me)
     if (!canAsk(board) && !installMethod() && !mayAddCall(person)) return
-    // A modal makes a toast behind it both invisible to assistive technology and
-    // impossible to dismiss. The first-yes sheet includes the confirmation.
-    onPrompt()
-    open(date)
+    wait({ game, path })
   }
   return (
     <Responded.Provider value={responded}>

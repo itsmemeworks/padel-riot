@@ -1,8 +1,10 @@
+import { quantity } from './quantities'
 import { useState } from 'react'
 import { CalendarCheck, ChevronRight, Send, Check, X } from 'lucide-react'
 import { availability, conflict, openPolls } from '../shared/schedule'
 import { fitsSlot, windowBooking, pollsFull, type GameSlot } from '../shared/windows'
 import { useClub } from './context'
+import { questionTitle } from './HomeQuestion'
 import {
   type Booking,
   type Poll,
@@ -14,11 +16,12 @@ import {
   name,
   active,
   city,
+  sameZone,
 } from './display'
 import { dayTitle } from './TimePaint'
 import { tr, languageQuery } from './language'
 import { PollTop, PollLimit, PollClosed, longSlot, ClosePollButton } from './FindGame'
-import { CheckLine, When, WhenPreview, weekday, bookingEnd } from './When'
+import { CheckLine, When, WhenPreview, weekday, bookingEnd, keepFieldVisible } from './When'
 import { NightCourt } from './NightCourt'
 import { YourTime, courtHours } from './TimeZone'
 import { Share, Stack } from './ui'
@@ -149,7 +152,7 @@ export function AskOrBook({ seed, p, windowChoice }: QProps) {
     }
   }
   return (
-    <div className="date-ask ask-screen booking-page">
+    <div className="date-ask ask-screen booking-page" onFocus={keepFieldVisible}>
       <PollTop
         title={
           asking ? (
@@ -174,7 +177,7 @@ export function AskOrBook({ seed, p, windowChoice }: QProps) {
                   <Stack g={g} list={positive} profiles limit={6} />
                   <b>
                     {selected
-                      ? tr('{0} said {1}', count, longSlot(selected))
+                      ? quantity('{0} said {1}', count, longSlot(selected))
                       : tr('{0} available', count)}
                   </b>
                 </div>
@@ -360,20 +363,7 @@ export function Question({ p }: { p: Poll }) {
   const can = yes.length
   const day = weekday(p.day)
   const end = bookingEnd(p)
-  const top =
-    can === 4
-      ? tr('Four for {0}. Get a court.', day)
-      : can > 4
-        ? tr('{0} available', can)
-        : can === 3
-          ? tr('Three can. One to go.')
-          : can === 2
-            ? tr('Two can. Two to go.')
-            : can === 1
-              ? p.by === me && p.votes[me]
-                ? tr('Asked. You make one.')
-                : tr('One can. Three to go.')
-              : tr('Who’s free?')
+  const top = questionTitle(p, can, me)
   const label = questionTime(p.day, p.time)
   const content = [
     tr('Who’s free?'),
@@ -396,7 +386,7 @@ export function Question({ p }: { p: Poll }) {
     </div>
   )
   return (
-    <div className="date-ask ask-screen">
+    <div className="date-ask ask-screen" onFocus={keepFieldVisible}>
       <PollTop title={label} action={<Share text={content.join('\n')} />} />
       <div className="booking-split ask-detail">
         <div className="booking-edit">
@@ -404,8 +394,8 @@ export function Question({ p }: { p: Poll }) {
             {top}
           </h1>
           <p>
-            {tr('{0} to {1}, probably {2}. No court yet.', label, end?.time ?? p.time, p.venue)} ·{' '}
-            {city(p.timeZone)}
+            {tr('{0} to {1}, probably {2}. No court yet.', label, end?.time ?? p.time, p.venue)}
+            {!sameZone(p.timeZone) && ' · ' + city(p.timeZone)}
           </p>
           <YourTime b={p} />
           <NightCourt

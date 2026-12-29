@@ -1,19 +1,18 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { quantity } from './quantities'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ChevronRight, Pause, Play } from 'lucide-react'
 import { useClub } from './context'
-import { locale, tr } from './language'
+import { tr } from './language'
 import { Avatar, Ball, FormDots, useReducedMotion } from './ui'
 import { player, name, pretty, type Game } from './display'
-import { outcome, type Stats as Line } from '../shared/stats'
+import { outcome, record, type Stats as Line } from '../shared/stats'
 import { side } from '../shared/rotation'
 import { connections } from '../shared/season'
 import { PlayerLink } from './PlayerLink'
 import { GameRows, useBook } from './StatsDesk'
 
-export const rate = (wins: number, total: number) => (total ? (100 * wins) / total : 0)
-export const pc = (v: number) =>
-  v.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-export const dec = (n: number) => n.toLocaleString(locale(), { maximumFractionDigits: 1 })
+import { rate, pc, dec } from './leagueNumbers'
+export { rate, pc, dec }
 export function usePlayback(key: string, n: number) {
   const reduced = useReducedMotion(),
     { quiet } = useClub()
@@ -71,12 +70,21 @@ export function Scrub({
 }) {
   const { i, n, seek, play, run } = frame
   const words = caption ?? tr('Match {0} of {1}', i + 1, n)
-  const spans: { colour: string; total: number }[] = []
-  for (const colour of colours) {
-    const last = spans.at(-1)
-    if (last?.colour === colour) last.total++
-    else spans.push({ colour, total: 1 })
-  }
+  const ribbon = useMemo(() => {
+    const spans: { colour: string; total: number }[] = []
+    for (const colour of colours) {
+      const last = spans.at(-1)
+      if (last?.colour === colour) last.total++
+      else spans.push({ colour, total: 1 })
+    }
+    return (
+      <span aria-hidden className="q-ribbon">
+        {spans.map(({ colour, total }, k) => (
+          <i key={k} style={{ flex: total, backgroundColor: colour }} />
+        ))}
+      </span>
+    )
+  }, [colours])
   return (
     <div className="q-scrub">
       <div className="q-line">
@@ -90,11 +98,7 @@ export function Scrub({
           {run ? <Pause size={19} fill="currentColor" /> : <Play fill="currentColor" size={19} />}
         </button>
         <span className="q-drag">
-          <span aria-hidden className="q-ribbon">
-            {spans.map(({ colour, total }, k) => (
-              <i key={k} style={{ flex: total, backgroundColor: colour }} />
-            ))}
-          </span>
+          {ribbon}
           <i className="q-ball" style={{ '--travel': n === 1 ? 1 : i / (n - 1) } as CSSProperties}>
             <Ball size={38} />
           </i>
@@ -121,20 +125,11 @@ export function Scrub({
 export function Form({ row }: { row: Line }) {
   return row.form.length ? <FormDots values={row.form} /> : null
 }
-export function Rolling({ line }: { line: Line }) {
-  const { g, go } = useClub()
-  const [mark, set] = useState<number>()
-  const [pinned, pin] = useState<string>()
-  const gs = line.played
-  if (!gs.length) return null
-  const last = gs.length - 1,
-    chosen = pinned ? gs.findIndex((m) => m.id === pinned) : -1,
-    at = Math.min(mark ?? (chosen < 0 ? last : chosen), last)
-  const select = (index: number) => {
-    set(undefined)
-    pin(gs[index]?.id)
-  }
-  const results = gs.map((m) => outcome(m, line.id))
+// Pointer moves only change the selected match. Keep the full curve and every
+// result marker together until the player or their match list changes.
+function formSeries(gs: Game[], id: string) {
+  const last = gs.length - 1
+  const results = gs.map((m) => outcome(m, id))
   let won = 0
   const path = results.map((v, k) => {
     if (v === 'W') won++
@@ -143,6 +138,45 @@ export function Rolling({ line }: { line: Line }) {
   })
   const x = (k: number) => (last ? 6 + (380 * k) / last : 196),
     y = (v: number) => 110 - v
+  const plot = (
+    <>
+      <path
+        d={path.map((v, k) => (k ? 'L' : 'M') + x(k) + ' ' + y(v)).join(' ')}
+        stroke="var(--pr-c-lime)"
+        strokeWidth="3"
+        strokeLinejoin="round"
+        fill="none"
+        vectorEffect="non-scaling-stroke"
+      />
+      {results.map((r, k) => (
+        <rect
+          key={k}
+          x={x(k) - Math.min(5, 145 / gs.length)}
+          y={r === 'W' ? 121 : r === 'L' ? 135 : 128}
+          width={Math.min(10, 290 / gs.length)}
+          height={r === 'D' ? 5 : 11}
+          rx={1}
+          fill={r === 'W' ? 'var(--pr-c-lime)' : r === 'L' ? 'var(--pr-c-orange)' : 'var(--pr-c-quiet)'}
+        />
+      ))}
+    </>
+  )
+  return { results, path, x, y, plot }
+}
+export function Rolling({ line }: { line: Line }) {
+  const { g, go } = useClub()
+  const [mark, set] = useState<number>()
+  const [pinned, pin] = useState<string>()
+  const gs = line.played
+  const { results, path, x, y, plot } = useMemo(() => formSeries(gs, line.id), [gs, line.id])
+  if (!gs.length) return null
+  const last = gs.length - 1,
+    chosen = pinned ? gs.findIndex((m) => m.id === pinned) : -1,
+    at = Math.min(mark ?? (chosen < 0 ? last : chosen), last)
+  const select = (index: number) => {
+    set(undefined)
+    pin(gs[index]?.id)
+  }
   const m = gs[at],
     n = path[at],
     s = side(m, line.id),
@@ -159,7 +193,7 @@ export function Rolling({ line }: { line: Line }) {
       <div className="q-line spread">
         <div className="q-line">
           <b className="night-number">{dec(n)}%</b>
-          <b>{at < 9 ? tr('first {0}', at + 1) : tr('last ten')}</b>
+          <b>{at === 0 ? tr('first match') : at < 9 ? tr('first {0}', at + 1) : tr('last ten')}</b>
         </div>
         <small>{pretty(m.day)}</small>
       </div>
@@ -177,27 +211,7 @@ export function Rolling({ line }: { line: Line }) {
               strokeDasharray="3 3"
             />
           ))}
-          <path
-            d={path.map((v, k) => (k ? 'L' : 'M') + x(k) + ' ' + y(v)).join(' ')}
-            stroke="var(--pr-c-lime)"
-            strokeWidth="3"
-            strokeLinejoin="round"
-            fill="none"
-            vectorEffect="non-scaling-stroke"
-          />
-          {results.map((r, k) => (
-            <rect
-              key={k}
-              x={x(k) - Math.min(5, 145 / gs.length)}
-              y={r === 'W' ? 121 : r === 'L' ? 135 : 128}
-              width={Math.min(10, 290 / gs.length)}
-              height={r === 'D' ? 5 : 11}
-              rx={1}
-              fill={
-                r === 'W' ? 'var(--pr-c-lime)' : r === 'L' ? 'var(--pr-c-orange)' : 'var(--pr-c-quiet)'
-              }
-            />
-          ))}
+          {plot}
           <line x1={x(at)} x2={x(at)} y1={5} y2={148} stroke="currentColor" strokeDasharray="3 4" />
           <circle
             cx={x(at)}
@@ -248,7 +262,7 @@ export function Rolling({ line }: { line: Line }) {
         aria-label={tr('View match') + ' · ' + pretty(m.day) + '. ' + detail}
         onClick={() => go('match/' + m.id)}
       >
-        {detail}
+        <span>{detail}</span>
         <ChevronRight size={16} aria-hidden />
       </button>
     </section>
@@ -257,21 +271,21 @@ export function Rolling({ line }: { line: Line }) {
 export function Dossier({
   line,
   history,
-  selectedGames,
 }: {
   line: Line
   history?: { rank: number; leads: number; held: number; best: number }
-  selectedGames?: Game[]
 }) {
   const { g, me, go } = useClub()
-  const { members, games } = useBook()
+  const { members } = useBook()
   const mine = me === line.id,
     person = name(g, line.id)
-  const meet = mine
-    ? undefined
-    : connections(selectedGames ?? games, members, me, false).rows.find((r) => r.other === line.id)
+  // The line already covers just this player's games through the replay cursor.
+  const meet =
+    mine || !members.some((p) => p.id === line.id)
+      ? undefined
+      : record(line.played, me, line.id, 'against')
   const link = mine ? tr('Everything about you') : tr('Everything about {0}', person)
-  const rank = history && line.total >= 5 ? history : null
+  const rank = history?.rank ? history : null
   return (
     <aside className="q-col q-report">
       <section className="night-panel">
@@ -285,17 +299,17 @@ export function Dossier({
               {rank ? (
                 <p className="q-note">
                   {rank.rank === 1
-                    ? tr('Top for {0} matches', rank.held)
-                    : tr('#{0} for the last {1} matches', rank.rank, rank.held)}
+                    ? quantity('Top for {0} matches', rank.held)
+                    : quantity('#{0} for the last {1} matches', rank.rank, rank.held)}
                 </p>
               ) : (
-                <b>{line.total ? tr('{0} played', line.total) : tr('Yet to play')}</b>
+                <b>{line.total ? quantity('{0} played', line.total) : tr('Yet to play')}</b>
               )}
             </div>
           </div>
           <Form row={line} />
         </div>
-        {!!meet && (
+        {!!meet?.total && (
           <div className="q-line spread">
             <span>{tr('You against {0}', person)}</span>
             <span className="night-number">
@@ -321,15 +335,21 @@ export function Dossier({
       </section>
       <div className="q-twins">
         {[true, false].map((paired) => {
-          const other = connections(selectedGames ?? games, members, line.id, paired).highlight
+          const { highlight: other, minimum } = connections(line.played, members, line.id, paired)
           return (
             other && (
               <section className="night-panel" key={other.other + String(paired)}>
                 <small>
-                  {other.total < 3 ? tr('Early days') : paired ? tr('Best with') : tr('Hates seeing')}
+                  {other.total < minimum
+                    ? tr('Early days')
+                    : paired
+                      ? tr('Best with')
+                      : other.wins < other.losses
+                        ? tr('Hates seeing')
+                        : tr('Other side')}
                 </small>
                 <PlayerLink id={other.other} size={35} />
-                <span className="q-note">{tr('{0} wins from {1}', other.wins, other.total)}</span>
+                <span className="q-note">{quantity('{0} wins from {1}', other.wins, other.total)}</span>
               </section>
             )
           )
@@ -342,16 +362,15 @@ export function Dossier({
   )
 }
 export function LastGames({ line }: { line: Line }) {
-  const { me } = useClub()
   return (
     <div className="q-col">
       <div className="q-line spread">
         <Form row={line} />
-        {line.streak > 0 && <strong>{tr('{0} wins in a row', line.streak)}</strong>}
+        {line.streak > 0 && <strong>{quantity('{0} wins in a row', line.streak)}</strong>}
       </div>
       <GameRows
         games={line.played.slice(-5).reverse()}
-        who={me}
+        markViewer
         first={5}
         note={(m) => <b>{{ W: tr('Won'), L: tr('Lost'), D: tr('Draw') }[outcome(m, line.id)]}</b>}
       />

@@ -1,5 +1,5 @@
 /* League questions. The entire lane is a button and stays in reading order even
-   when the league is racing. Only the transform controls rank movement. */
+   when the league is racing. Rank translation stays independent of the button press. */
 #screen-tools:empty,
 .app.club .head-tools:has(.screen-tools) > :is(.alarm, .account-btn) {
   display: none;
@@ -300,13 +300,15 @@
   border-top: 1px solid var(--edge);
   padding-top: 16px;
 }
-.app .q-rolling > .q-line {
+.app .q-rolling > .q-line.spread {
   align-items: baseline;
 }
 .app .q-rolling .night-number {
   font-size: min(2.5rem, 65px);
 }
 .app .q-rolling > button.q-note {
+  display: flex;
+  flex-wrap: nowrap;
   text-align: start;
   min-height: var(--target);
   justify-content: space-between;
@@ -384,11 +386,12 @@
   width: 100%;
   min-width: 0;
   height: var(--lane-height);
-  transform: translateY(calc(var(--place) * var(--lane-height)));
+  translate: 0 calc(var(--place) * var(--lane-height));
   color: inherit;
   text-align: left;
   transition:
-    transform var(--pr-time-enter) var(--pr-ease-settle),
+    translate var(--pr-time-enter) var(--pr-ease-settle),
+    transform var(--pr-time-settle) var(--pr-ease-spring),
     background-color var(--pr-time-quick);
   border-radius: var(--pr-radius-control);
 }
@@ -1041,5 +1044,37 @@
   }
   .app.club .bounds:has(.screen-tools) .head-tools {
     margin-inline-start: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .app .lane[aria-pressed='true'] {
+    outline: 2px solid ButtonText;
+    outline-offset: -2px;
+  }
+  .app .lane[aria-pressed='true'] .lane-meter > b {
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+  .app .lane:focus-visible {
+    outline: 3px dashed Highlight;
+    outline-offset: -3px;
+  }
+  .app .q-ribbon {
+    border: 2px solid CanvasText;
+  }
+  .app .q-ball img {
+    outline: 2px solid CanvasText;
+    border-radius: 50%;
+  }
+  /* Positions distinguish wins, draws and losses in the system palette. */
+  .app .q-rolling .q-chart svg[aria-hidden] path {
+    stroke: CanvasText;
+  }
+  .app .q-chart svg :is(circle, rect) {
+    fill: CanvasText;
+  }
+  .app .q-chart svg circle {
+    stroke: Canvas;
   }
 }

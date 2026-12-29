@@ -9,7 +9,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react'
-import { type Booking, localTime, possibleStarts, linkIsPlaytomic } from './display'
+import { courtName, type Booking, localTime, possibleStarts, linkIsPlaytomic } from './display'
 import { civil } from './TimePaint'
 import { tr } from './language'
 import { bookingEnd, When } from './When'
@@ -172,7 +172,7 @@ export function AttachedLink({ link, remove }: { link: string; remove: () => voi
   )
 }
 export function courtPart(value: string) {
-  return !value.trim() ? tr('Not yet') : /^\d{1,2}[a-z]?$/i.test(value) ? tr('Court {0}', value) : value
+  return !value.trim() ? tr('Not yet') : courtName(value)
 }
 export function shortDay(day: string) {
   return civil(day, { weekday: 'short', day: 'numeric', month: 'short' })
@@ -183,6 +183,7 @@ export function TicketStub({
   b,
   open,
   otherDay,
+  guess = false,
   second,
   blank,
   showYear,
@@ -190,6 +191,7 @@ export function TicketStub({
   b: Booking
   open?: (part: Part) => void
   otherDay?: string
+  guess?: boolean
   second?: string
   blank?: boolean
   showYear?: boolean
@@ -216,8 +218,8 @@ export function TicketStub({
         const inner = (
           <>
             <small>
-              {!blank && <i aria-hidden />}
-              {label}
+              {!blank && !(key === 'venue' && guess) && <i aria-hidden />}
+              {key === 'venue' && guess ? tr('Our guess') : label}
             </small>
             {blank ? (
               <span className="ticket-space" />

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { picture } from './readability'
 
 const entry = '**/assets/index-*.js'
 test('a blocked entry shows help in the selected language and a manual reload keeps the route', async ({
@@ -11,8 +12,17 @@ test('a blocked entry shows help in the selected language and a manual reload ke
   await expect(page.getByRole('alert')).toContainText('No se ha podido abrir Padel Riot.')
   await page.unroute(entry)
   await button.click()
-  await expect(page.locator('main a[href="#returning"]')).toBeVisible()
+  const invite = page.locator('main a[href="#enter"]')
+  await expect(invite).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', /^es(?:-|$)/)
   await expect(page).toHaveURL(/\?lang=es#app$/)
+  await picture(page, 'recovered-welcome')
+  await invite.click()
+  await expect(page).toHaveURL(/\?lang=es#enter$/)
+  await expect(page.locator('main a[href="#returning"]')).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL(/\?lang=es#app$/)
+  await expect(invite).toBeVisible()
 })
 test('a missing lazy chunk has a working fallback even when storage is unavailable', async ({
   page,

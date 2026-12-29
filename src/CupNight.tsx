@@ -3,8 +3,9 @@ import { confirmed, name, player, type Cup, type Game } from './display'
 import { cupGames, cupLength, cupQuota } from '../shared/rotation'
 import { tr } from './language'
 import { useClub } from './context'
+import { unopened } from './matchReveal'
 import { Avatar } from './ui'
-import { WhenPreview } from './When'
+import { WhenPreview, keepFieldVisible } from './When'
 import './cup-night.css'
 
 export function nightsLeft(c: Cup, held: number) {
@@ -17,9 +18,17 @@ export function nightsLeft(c: Cup, held: number) {
 }
 
 export function CupPlaces({ cup }: { cup: Cup }) {
-  const { g, go, now } = useClub()
+  const { g, go, me, now } = useClub()
   const games = cupGames(g, cup),
     quota = cupQuota(cup)
+  // Booking rings identify the selected players just as clearly as a roster.
+  const pending = games.find((m) => unopened(m, me, now))
+  if (pending)
+    return (
+      <button type="button" className="btn soft" onClick={() => go('match/' + pending.id)}>
+        {tr('Watch the draw')}
+      </button>
+    )
   const seats = cup.roster
     .map((id) => {
       const all = games.filter((m) => m.slots.includes(id))
@@ -37,7 +46,7 @@ export function CupPlaces({ cup }: { cup: Cup }) {
             <button key={id} type="button" disabled={!p} onClick={() => go('player/' + id)}>
               <Avatar decorative p={p} size={40} />
               <b>{name(g, id)}</b>
-              <span role="img" aria-label={tr('{0} played, {1} booked, {2} left', played, booked, left)}>
+              <span role="img" aria-label={tr('Played {0}, booked {1}, left {2}', played, booked, left)}>
                 {Array.from({ length: quota }, (_, i) => (
                   <i key={i} data-mark={i < played ? 'played' : i < played + booked ? 'held' : 'open'} />
                 ))}
@@ -64,7 +73,7 @@ export function CupFallback({
   const { g } = useClub()
   const full = cupGames(g, cup).length >= cupLength(cup)
   return (
-    <div className="date-ask ask-screen cup-fallback">
+    <div className="date-ask ask-screen cup-fallback" onFocus={keepFieldVisible}>
       <div className="booking-split" data-preview>
         <div className="booking-edit">
           <header className="ask-cap">

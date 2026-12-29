@@ -31,6 +31,15 @@ const legacy = [
   'Playtomic',
 ]
 export const columns = [...legacy, 'Time zone', 'Occurrence']
+const exampleFields = [0, 1, 5, 6, 7, 8, 9]
+export const exampleColumns = exampleFields.map((i) => columns[i])
+export class MissingColumn extends Error {
+  readonly column: string
+  constructor(column: string) {
+    super('Add the missing “' + column + '” column.')
+    this.column = column
+  }
+}
 // Papa adds an apostrophe before formula-like fields. Quote a literal
 // leading apostrophe too, so '=Sam and =Sam remain two distinct players.
 const keepLiteral = (s: string) => (/^'+[=+@-]/.test(s) ? "'" + s : s)
@@ -126,25 +135,40 @@ export function readSheet(raw: string): SheetRow[] {
   requireOK(new TextEncoder().encode(raw).length <= 180000, 'Choose a CSV smaller than 180 KB.')
   // The required header has no punctuation. Choosing from that row
   // prevents names, quoted venues and decimal commas skewing detection.
-  const text = raw.trim()
+  const text = raw.replace(/^\uFEFF/, '').replace(/^[ \r\n]+|[ \r\n]+$/g, '')
   const hint = text.match(/^"?sep=([,;])"?[ \t]*(?:\r\n|\r|\n)/i)
   const body = text.slice(hint?.[0].length ?? 0)
-  const delimiter = hint?.[1] ?? (body.split(/[\r\n]/, 1)[0].includes(';') ? ';' : ',')
+  const header = body.split(/[\r\n]/, 1)[0]
+  const delimiter = hint?.[1] ?? (header.includes('\t') ? '\t' : header.includes(';') ? ';' : ',')
   const csv = Papa.parse<string[]>(body, { skipEmptyLines: 'greedy', delimiter })
   requireOK(!csv.errors.length, 'Check the CSV quotes and separators.')
   const [keys, ...rows] = csv.data
-  requireOK(
-    [legacy, columns].some(
-      (list) => keys?.map((s) => s.trim().toLowerCase()).join('|') === list.join('|').toLowerCase(),
-    ),
-    'Use all the columns in the downloadable template, in the same order.',
-  )
+  const names = (keys ?? []).map((v) => v.trim().toLowerCase())
+  const matches = (list: string[]) =>
+    names.length === list.length && list.every((name, i) => name.toLowerCase() === names[i])
+  const compact = matches(exampleColumns)
+  if (!compact && !matches(legacy) && !matches(columns)) {
+    // Don't guess a player's column or repeat arbitrary spreadsheet content
+    // in an error. Identify a single omitted header only if every other one fits.
+    for (const list of [exampleColumns, legacy, columns]) {
+      if (list.length !== names.length + 1) continue
+      const missing = list.find((_, i) => matches(list.filter((_, k) => i !== k)))
+      if (missing) throw new MissingColumn(missing)
+    }
+    requireOK(false, 'Use all the columns in the downloadable template, in the same order.')
+  }
   requireOK(rows.length > 0, 'Add between 1 and 100 rows.')
   requireOK(
     rows.length <= 100,
     'Split your results into files of up to 100 matches. Keep the header row in each file.',
   )
-  return rows.map((fields, i) => ({ line: i + 2, fields, width: keys.length }))
+  return rows.map((fields, i) => ({
+    line: i + 2,
+    // Expand with blanks for the optional booking fields, just as a player
+    // would leave them in a full template. Keep malformed row lengths visible.
+    fields: compact ? [...fields.slice(0, 2), '', '', '', ...fields.slice(2), '', '', '', ''] : fields,
+    width: compact ? columns.length : keys.length,
+  }))
 }
 
 // A short, unambiguous near miss is a suggestion only. Explicit selection is

@@ -1,18 +1,9 @@
+import { quantity } from './quantities'
 import { useState } from 'react'
 import { ChevronRight, Lock, Trophy } from 'lucide-react'
 import { useClub } from './context'
 import { tr, locale } from './language'
-import {
-  name,
-  player,
-  hasFour,
-  confirmed,
-  startLabel,
-  deviceZone,
-  possibleStarts,
-  counts,
-  type Game,
-} from './display'
+import { name, player, hasFour, confirmed, startLabel, counts, type Game } from './display'
 import { recap } from '../shared/match-story'
 import { NightCourt } from './NightCourt'
 import { useWidth } from './useWidth'
@@ -61,7 +52,7 @@ function forSide(n: number, against: boolean) {
 export function MatchCalls({ m }: { m: Game }) {
   const { g, me, go, now, move, busy, games, status } = useClub()
   const wide = useWidth(768)
-  const closing = deviceZone() === m.timeZone && possibleStarts(m).length === 1 ? m.time : startLabel(m)
+  const closing = startLabel(m)
   const shut = now >= m.starts
   const ids = m.picked ?? Object.keys(m.predictions)
   const open = !shut && !m.score && !m.cancelled && !!m.paired && hasFour(m) && !m.imported
@@ -146,7 +137,7 @@ export function MatchCalls({ m }: { m: Game }) {
         type="button"
         key={sets.join()}
         aria-pressed={selected}
-        aria-label={tr('{0} sets to {1}', sets[0], sets[1])}
+        aria-label={quantity('{0} sets to {1}', sets[0], sets[1])}
         disabled={busy || pending || status === 'offline'}
         onClick={async () => {
           if (selected || !open) return

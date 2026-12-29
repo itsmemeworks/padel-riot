@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { UserPlus, SlidersHorizontal, Palette, ChevronRight, Volume2 } from 'lucide-react'
 import { targets, type Stats } from '../shared/stats'
@@ -5,7 +6,7 @@ import { useClub } from './context'
 import { player, name, type Player, pretty } from './display'
 import { tr, locale } from './language'
 import { useWidth } from './useWidth'
-import { Avatar, FormDots } from './ui'
+import { Avatar, FormDots, formDescription } from './ui'
 import { AdminMark } from './PlayerLink'
 import { squadTurf } from './style-lab'
 import { NightCourt } from './NightCourt'
@@ -27,8 +28,7 @@ function readRow(p: Player, r: Stats, owner: string, me: string) {
   return (
     [p.courtName ?? p.name, p.id === owner ? tr('Organiser') : '', p.id === me ? tr('You') : '']
       .filter(Boolean)
-      .join(' · ') +
-    (r.form.length ? tr(' · Last {0} · {1}', r.form.length, r.form.map((x) => tr(x)).join(' ')) : '')
+      .join(' · ') + formDescription(r.form)
   )
 }
 function arrow(e: KeyboardEvent<HTMLDivElement>) {
@@ -79,7 +79,7 @@ function Photo({ photo, chosen, pick }: { photo: Picture; chosen?: string; pick:
       {others.length > 0 && (
         <section className="club-extra">
           <div>
-            <h2>{tr('And {0} more', others.length)}</h2>
+            <h2>{others.length === 1 ? tr('And one more') : tr('And {0} more', others.length)}</h2>
             <small>{tr('Latest to play first')}</small>
           </div>
           <div className="club-grid">
@@ -126,6 +126,18 @@ function Chart({ r }: { r: Stats }) {
   )
 }
 
+function sharedGames(together: Stats, against: Stats) {
+  if (!against.total) return tr('Together') + ' ' + tr('{0} of {1}', together.wins, together.total)
+  if (!together.total) return tr('Head-to-head') + ' ' + against.wins + '–' + against.losses
+  return tr(
+    '{0} of {1} together, {2}–{3} against',
+    together.wins,
+    together.total,
+    against.wins,
+    against.losses,
+  )
+}
+
 function Card({
   p,
   photo,
@@ -146,14 +158,16 @@ function Card({
   const { best, good, hard, withMe, againstMe } = useMemo(() => teammates(photo, p, me), [photo, p, me])
   const why = !r.total
     ? tr('No matches yet. Unbeaten.')
-    : photo.first === id && r.total >= 5
-      ? tr('Top of the table. Will bring it up.')
+    : photo.leaders.has(id)
+      ? photo.leaders.size > 1
+        ? tr('{0} share the lead.', photo.leaders.size)
+        : tr('Top of the table. Will bring it up.')
       : r.streak >= 3
         ? tr('{0} wins on the bounce.', r.streak)
         : photo.rest?.id === id && photo.rest.run > 1
-          ? tr('{0} matches in a row. Due a sit-down.', photo.rest.run)
+          ? tr('{0} since a rest. Due a sit-down.', photo.rest.run)
           : best && best.r.wins > best.r.losses
-            ? tr(
+            ? quantity(
                 '{0} wins from {1} with {2}. Ask for {2}.',
                 best.r.wins,
                 best.r.total,
@@ -221,12 +235,12 @@ function Card({
         <>
           <div className="club-tally">
             <div className="club-victories">
-              <strong>{r.wins}</strong> {tr('wins from {0}', r.total)}
+              <strong>{r.wins}</strong> {tr(r.wins === 1 ? 'win from {0}' : 'wins from {0}', r.total)}
             </div>
             <FormDots values={r.form} />
           </div>
           {r.total < 5 && why !== tr('Early days.') && <small>{tr('Early days.')}</small>}
-          {(best || good) && (
+          {(best || good || hard) && (
             <div className="club-ties">
               {best && fact(tr('Best with'), best, tr('{0} of {1}', best.r.wins, best.r.total))}
               {good && fact(tr('Likes playing'), good, good.r.wins + '–' + good.r.losses)}
@@ -236,15 +250,7 @@ function Card({
           {withMe && againstMe && !!(withMe.total + againstMe.total) && (
             <div className="club-about">
               <b>{tr('You two')}</b>
-              <small>
-                {tr(
-                  '{0} of {1} together, {2}–{3} against',
-                  withMe.wins,
-                  withMe.total,
-                  againstMe.wins,
-                  againstMe.losses,
-                )}
-              </small>
+              <small>{sharedGames(withMe, againstMe)}</small>
             </div>
           )}
           {pane && r.total >= 5 && <Chart r={r} />}
@@ -407,7 +413,7 @@ export function Squad() {
                 <Row
                   icon={<Avatar p={rest} size={42} decorative />}
                   title={tr('{0}’s next to sit out', name(g, rest.id))}
-                  detail={tr('Matches since last sit-out · {0}', photo.rest.run)}
+                  detail={tr('{0} since a rest', photo.rest.run)}
                   path="squad/rotation"
                 />
               </div>

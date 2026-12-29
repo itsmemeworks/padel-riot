@@ -8,13 +8,16 @@ import {
   requireOK,
   archiveSize,
   confirmed,
+  hasFour,
+  drawPreview,
   due,
   kickoff,
+  localTime,
   courtBooking,
   playtomicKey,
 } from '../shared/model.js'
-import { selectPeriod, type Period } from '../shared/stats.js'
-import { attendance } from '../shared/season.js'
+import { periodGames, type Period } from '../shared/stats.js'
+import { rosterAttendance } from '../shared/season.js'
 import { editedBooking } from '../shared/play.js'
 import type { Turn } from '../shared/rotation.js'
 import type { Action } from '../shared/schema.js'
@@ -158,6 +161,9 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
     'cup',
     'closeCup',
     'resolveCup',
+    'score',
+    'approve',
+    'suggest',
     'retire',
     'lock',
     'answer',
@@ -178,6 +184,18 @@ export async function loadForChange(store: Store, g: Group, a: Action, at: numbe
     unresolvedAt: a.type === 'retire' ? at : undefined,
   })
   g.games = rows.map(unpack)
+  // An organiser can correct an earlier Cup after a new one has started.
+  if (a.type === 'resolveCup') {
+    const cup = g.games.find((m) => m.id === a.game)?.cup
+    if (cup && cup !== season?.id && g.cups.find((c) => c.id === cup)?.finale) {
+      const earlier = await store.lookup(g.id, { cup })
+      const present = new Set(g.games.map((m) => m.id))
+      for (const row of earlier) {
+        const prior = unpack(row)
+        if (!present.has(prior.id)) g.games.push(prior)
+      }
+    }
+  }
   // A linked session changes both court summaries in one CAS transaction.
   if ('game' in a && ['answer', 'confirmSwap', 'remove', 'played'].includes(a.type)) {
     const other = g.games.find((m) => m.id === a.game)?.session?.other
@@ -394,13 +412,36 @@ export type Projection = {
 // a score changes, two courts share a session or a result is removed.
 function awayTotals(g: Group, at: number, players: string[]) {
   const totals: NonNullable<Board['away']> = Object.fromEntries(players.map((id) => [id, {}]))
-  const years = new Set(g.games.filter((m) => confirmed(m, at)).map((m) => m.day.slice(0, 4)))
+  // Replies are independent of match order. A single confirmation pass
+  // also keeps the year and rolling windows on the same local day.
+  const official = g.games.filter((m) => confirmed(m, at))
+  const today = localTime(at, g.settings.timeZone).day
+  const years = new Set(official.map((m) => m.day.slice(0, 4)))
   const ranges: Period[] = ['all', 'year', '30', '90', ...(Array.from(years) as Period[])]
   for (const range of ranges) {
-    const games = selectPeriod(g, range, at)
-    for (const id of players) totals[id][range] = attendance(games, id).away
+    const games = periodGames(official, range, at, today)
+    const visits = rosterAttendance(games, players)
+    for (const [i, id] of players.entries()) totals[id][range] = visits[i].away
   }
   return totals
+}
+// Closing a web thread discards its signed records. Preserve the same
+// compact reference on focused fixtures so navigation cannot undo the seal.
+// This is a read projection only. A match write never persists the preview.
+async function previews(store: Store, g: Group, at: number) {
+  const pending = new Map<string, Game>()
+  for (const m of g.games) {
+    if (m.starts <= at || m.cancelled || m.score || !hasFour(m)) continue
+    if (m.records.length) m.drawPreview = drawPreview(m)
+    else pending.set(m.id, m)
+  }
+  const ids = [...pending.keys()]
+  for (let i = 0; i < ids.length; i += PAGE) {
+    for (const row of await store.lastDraws(g.id, ids.slice(i, i + PAGE))) {
+      const m = pending.get(row.game)!
+      m.drawPreview = row.body ? drawPreview(m, JSON.parse(row.body)) : null
+    }
+  }
 }
 // Native clients need the all-time table plus a short page of results.
 // Load compact match summaries in bounded SQL batches, without paying for
@@ -410,10 +451,13 @@ export async function loadForNative(store: Store, g: Group, u: URL, at: number):
   const focus = u.searchParams.get('focus')
   const detail = focus && /^[\da-f-]{36}$/.test(focus) ? focus : undefined
   g.games = await allMatches(store, g.id)
-  await photos(store, g)
+  // Only a signed-in member can reach this read. The mobile projection
+  // includes the squad appearance and clip names, never the sound bank.
+  await Promise.all([photos(store, g), loadStyle(store, g)])
   if (detail) {
     await Promise.all([attach(store, g, 'draws', detail), attach(store, g, 'chats', detail)])
   }
+  if (u.searchParams.get('lens') === '1') await previews(store, g, at)
   const away =
     u.searchParams.get('stats') === '1'
       ? awayTotals(
@@ -498,6 +542,7 @@ export async function loadView(
       if (row) g.games.push(unpack(row))
     }
   }
+  await previews(store, g, at)
   const profile = p.get('visits')
   let away: Board['away']
   if (!more && profile && g.players.some((p) => p.id === profile)) {

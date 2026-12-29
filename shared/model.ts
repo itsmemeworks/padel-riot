@@ -6,6 +6,7 @@ export type ID = string
 export const MAX_PLAYERS = 16
 export const REVIEW_HOURS = 12
 export const HOUR = 3600_000
+export const CHAMPION_WINDOW = 7 * 24 * HOUR
 export type Booking = CourtTime & {
   minutes: number
   venue: string
@@ -99,6 +100,11 @@ export type RecordOfDraw = {
   swap?: Substitution
   companion?: { id: ID; four: ID[] }
 }
+// A paged board can identify the reveal without sending the participants,
+// proofs or history of an unopened draw. Only full records support replay.
+export type DrawPreview = Pick<RecordOfDraw, 'id' | 'group' | 'game' | 'kind' | 'at' | 'actor'> & {
+  companion?: { id: ID }
+}
 // Quotes reference another entry in this same bounded thread. Never retain a
 // second copy of a player's text or photo. An empty id means unavailable.
 export type ChatPost = {
@@ -125,6 +131,8 @@ export type Game = Booking & {
   swap?: Substitution
   paired: boolean
   records: RecordOfDraw[]
+  // Present on upcoming compact lineups. A null value rules out a reveal.
+  drawPreview?: DrawPreview | null
   mix?: SocialRound
   score?: Score
   review?: Review
@@ -135,6 +143,7 @@ export type Game = Booking & {
   imported?: boolean
   importBatch?: ID
   cancelled?: boolean
+  cancelledBy?: ID
   // Count on summary pages. Only an open match downloads its conversation.
   messageCount?: number
   messages?: ChatPost[]
@@ -154,6 +163,8 @@ export type CupDecision = {
   after?: string
 }
 export type Cup = {
+  /** When every result will be official. Pending deadlines stay on the server. */
+  finale?: { game: ID; at: number; winners: ID[]; announced?: true; superseded?: true }
   decisions?: CupDecision[]
   id: ID
   title: string
@@ -166,6 +177,7 @@ export type Cup = {
 export type NoticeText = { key: string; values: (string | number | { day: string })[] }
 export type Notice = {
   welcome?: boolean
+  report?: ID
   skip?: ID
   replies?: boolean
   // Older readers and archived notices use the canonical title and body.
@@ -174,6 +186,7 @@ export type Notice = {
   at: number
   title: string
   body: string
+  cup?: ID
   game?: ID
   windowId?: ID
   chatBy?: ID
@@ -223,6 +236,9 @@ export type Group = {
 }
 export type RequestInfo = {
   id: ID
+  /** Initial for the front of the queue. Re-evaluate on every refresh. */
+  colour?: number
+  avatarRGB?: number
   noticeId?: ID
   name: string
   courtName?: string
@@ -244,6 +260,9 @@ export const archiveSize = (s: Space) =>
   s.gameBytes + s.chatBytes + s.photoBytes + s.receiptBytes + (s.styleBytes ?? 0)
 export type Passes = { mine: boolean; ready: Record<ID, number> }
 export type Board = {
+  // Older hosts reject unknown action fields. Only send a profile comparison
+  // to a host that advertises it on this authenticated board.
+  profileCheck?: true
   // Profile totals by player and period. Never send the archived replies.
   away?: Record<ID, Record<string, number>>
   // Requested only by Wrapped. Never part of a squad header or share card.
@@ -252,6 +271,8 @@ export type Board = {
   recoveryReminder?: ID
   /** Current player only. Absent outside a free period. */
   freeThrough?: number
+  /** An expired free period, when known, for this player only. */
+  freeEnded?: number
   passes?: Passes
   usageSharing?: boolean
   space?: Space
@@ -283,6 +304,22 @@ export const name = (g: Group, id: ID) => {
 export const names = (g: Group, list: ID[], separator = ' & ') =>
   list.map((p) => name(g, p)).join(separator)
 export const hasFour = (m: Pick<Game, 'slots'>) => m.slots.length === 4 && m.slots.every(Boolean)
+// A later manual pairing or substitution supersedes the original selection.
+// Watch receipts are scoped to a player on their own device.
+export function drawPreview(m: Game, last = m.records.at(-1)): DrawPreview | null {
+  if (
+    !last ||
+    !hasFour(m) ||
+    !m.slots.every((id, i) => id === last.four[i]) ||
+    (m.paired
+      ? !['shuffle', 'closer', 'mix'].includes(last.kind)
+      : !last.queue.length || !['rotation', 'lottery'].includes(last.kind))
+  )
+    return null
+  const { id, group, game, kind, at, actor, companion } = last
+  return { id, group, game, kind, at, actor, ...(companion ? { companion: { id: companion.id } } : {}) }
+}
+
 export const available = (g: Group, m: Game) => ids(g).filter((id) => m.answers[id] === true)
 export const responded = (g: Group, m: Game) =>
   ids(g).filter((id) => typeof m.answers[id] === 'boolean').length
@@ -292,6 +329,10 @@ export const confirmed = (m: Game, at = Date.now()) =>
   !!(m.score && !m.cancelled && (!m.review || m.review.acceptedAt || (!m.review.change && due(m) <= at)))
 export const history = (g: Group, at = Date.now()) =>
   g.games.filter((m) => confirmed(m, at)).sort((a, b) => b.starts - a.starts)
+// A new season can be opened before its first booking.
+export const latestTitle = (g: Group, at: number) =>
+  g.cups.find((c) => c.finale && c.finale.at <= at && !c.endedEarly)
+
 export const upcoming = (g: Group) =>
   g.games.filter((m) => !m.cancelled && !m.score).sort((a, b) => a.starts - b.starts)
 export class RuleError extends Error {}
@@ -396,6 +437,11 @@ export function scoreError(s: Score) {
   if (s.tiebreak && (s.sets.length !== 3 || counts({ ...s, sets: s.sets.slice(0, 2) }).winner !== -1))
     return 'A match tie-break needs one set each first.'
   return ''
+}
+// Narrative lines use the winner's side first. The recorded score, set
+// review and spreadsheet keep the same side order as the original draw.
+export function winnerFirst(s: Score): Score {
+  return counts(s).winner === 1 ? { ...s, sets: s.sets.map(([a, b]) => [b, a]) } : s
 }
 export const scoreLine = (s: Score) =>
   s.sets.map(([a, b], i) => (s.tiebreak && i === 2 ? '[' + a + '–' + b + ']' : a + '–' + b)).join('  ')

@@ -1,3 +1,4 @@
+import { finalWords } from './final-words'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import {
   CalendarDays,
@@ -63,7 +64,7 @@ export function ScorePage({
 }: {
   m: Game
   children: ReactNode
-  title: string
+  title: ReactNode
   intro?: ReactNode
   foot?: ReactNode
   aside?: ReactNode
@@ -107,7 +108,15 @@ export function ScorePage({
     </section>
   )
 }
-export function PaintedResult({ m, score }: { m: Game; score?: Score }) {
+export function PaintedResult({
+  m,
+  score,
+  slots = m.slots,
+}: {
+  m: Game
+  score?: Score
+  slots?: string[]
+}) {
   const { g } = useClub()
   return (
     <div className="recap-court">
@@ -115,7 +124,7 @@ export function PaintedResult({ m, score }: { m: Game; score?: Score }) {
       <NightCourt
         camera="side"
         layout="wall"
-        players={m.slots.map((id) => player(g, id))}
+        players={slots.map((id) => player(g, id))}
         turf={m.score && !score ? 'pink' : 'blue'}
         moment={m.score && !score ? 'five' : 'court'}
         scale={1.9}
@@ -241,6 +250,7 @@ export function Versions({
       {options.map((s, i) => {
         const who = votes[i]?.by
         const yes = votes[i]?.approved ?? []
+        const total = tr('{0} of 4', yes.length)
         const content = (
           <>
             <span className="score-source">
@@ -261,10 +271,7 @@ export function Versions({
             ))}
             {s.tiebreak && <small>{tr('Super tie-break')}</small>}
             {s.timed && <small>{tr('Timed finish')}</small>}
-            <span className="score-votes">
-              {yes.length > 0 && <Stack g={g} list={yes} size={26} />} {tr('{0} of 4', yes.length)}
-              {on === i && <Check size={18} />}
-            </span>
+            {select && <span className="sr-only">{total}</span>}
           </>
         )
         return (
@@ -272,6 +279,7 @@ export function Versions({
             {select ? (
               <button
                 type="button"
+                className="score-choice"
                 role="radio"
                 aria-checked={i === on}
                 tabIndex={(on ?? 0) === i ? 0 : -1}
@@ -287,15 +295,15 @@ export function Versions({
                 {content}
               </button>
             ) : (
-              <div>{content}</div>
+              <div className="score-choice">{content}</div>
             )}
-            {yes.length > 0 && (
-              <div className="vote-names">
-                {yes.map((id) => (
-                  <PlayerLink key={id} id={id} />
-                ))}
-              </div>
-            )}
+            <div className="score-votes">
+              {yes.length > 0 && <Stack g={g} list={yes} size={26} profiles />}
+              <span className="score-tally" aria-hidden={select ? true : undefined}>
+                {total}
+                {on === i && <Check size={18} />}
+              </span>
+            </div>
           </div>
         )
       })}
@@ -343,7 +351,14 @@ function BothScores({ m }: { m: Game }) {
       title={title}
       intro={intro}
       kind="score-compare"
-      aside={<Versions m={m} options={scores} on={choice} select={mine ? select : undefined} />}
+      aside={
+        <>
+          <p className="choice-teams">
+            {tr('{0} vs {1}', names(g, m.slots.slice(0, 2)), names(g, m.slots.slice(2)))}
+          </p>
+          <Versions m={m} options={scores} on={choice} select={mine ? select : undefined} />
+        </>
+      }
       foot={
         mine && (
           <button
@@ -484,34 +499,8 @@ function VotePage({ m }: { m: Game }) {
 function Final({ m }: { m: Game }) {
   const { g, me, go } = useClub()
   const [again, show] = useState(false)
-  const score = m.score!,
-    r = m.review
-  const result = counts(score)
-  const won = result.winner
-  const winners = m.slots.slice(2 * won, 2 * won + 2)
-  const together = winners.includes(me)
-    ? tr('You and {0}', name(g, winners.find((x) => x !== me)!))
-    : tr('{0} and {1}', name(g, winners[0]), name(g, winners[1]))
-  const hi = Math.max(...result.sets),
-    lo = Math.min(...result.sets)
-  const title =
-    won < 0
-      ? hi
-        ? tr('A set each. Nobody won.')
-        : tr('A draw. Dead level.')
-      : score.tiebreak
-        ? tr('{0}, on a super tie-break.', together)
-        : hi === 2 && lo === 1
-          ? tr('{0} won, two sets to one.', together)
-          : tr('{0} won, {1}.', together, scoreWords(score))
-  const settled = !!r?.settledByOrganiser
-  const by = m.imported
-    ? tr('Added from the squad’s old results')
-    : settled
-      ? phrase('{0} settled it as organiser', <PlayerLink id={r!.by} />)
-      : r?.acceptedAt
-        ? tr('All four agreed')
-        : tr('Nobody argued for 12 hours')
+  const r = m.review
+  const { score, slots, result, title, settled, by } = finalWords(m, g, me)
   const time = m.imported ? m.starts : resultTime(m)
   const right = Object.keys(m.predictions).filter((id) => predictPoints(m, m.predictions[id]) === 5)
   return (
@@ -520,7 +509,7 @@ function Final({ m }: { m: Game }) {
       kind="score-recap"
       title={title}
       share
-      aside={<PaintedResult m={m} score={score} />}
+      aside={<PaintedResult m={m} score={score} slots={slots} />}
       foot={
         <button className="btn primary tall" onClick={() => go('rematch/' + m.id)}>
           <CalendarDays />
@@ -528,7 +517,7 @@ function Final({ m }: { m: Game }) {
         </button>
       }
     >
-      <SetBoard slots={m.slots} pad={begin(score, true)} />
+      <SetBoard slots={slots} pad={begin(score, true)} />
       {score.tiebreak && (
         <p>{tr('The last one’s a super tie-break, in points. It doesn’t count as games.')}</p>
       )}

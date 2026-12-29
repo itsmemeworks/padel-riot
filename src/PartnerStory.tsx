@@ -1,3 +1,5 @@
+import { quantity } from './quantities'
+import { avatarTint } from './design'
 import { useMemo, useState, type CSSProperties } from 'react'
 import { ArrowLeftRight, ArrowUp } from 'lucide-react'
 import { type Game, player, name, names } from './display'
@@ -9,7 +11,7 @@ import { tr } from './language'
 import { Avatar, FormDots, Stack, Tabs } from './ui'
 import { NightCourt } from './NightCourt'
 import { PlayerLink } from './PlayerLink'
-import { StatsPage, GameRows, Faces, useBook } from './StatsDesk'
+import { StatsPage, GameRows, Faces, useBook, useLeagueAnswers } from './StatsDesk'
 import type { Answer } from './StatProof'
 import { Matrix, both, useSelection, useBoxWidth, useReturnToAnswer } from './Meetings'
 
@@ -265,7 +267,7 @@ function Most({
     <div className="q-col">
       <b>{tr('Most wins together')}</b>
       <div className="night-panel flush k-list">
-        {rows.slice(0, limit).map((r, i) => {
+        {rows.slice(0, limit).map((r) => {
           const list = both(r.id, r.partner)
           return (
             <button
@@ -274,12 +276,12 @@ function Most({
               aria-pressed={!!a && !!b && list.includes(a) && list.includes(b)}
               onClick={() => choose(list)}
             >
-              <small>{i + 1}</small>
+              <small>{rows.findIndex((q) => q.wins === r.wins) + 1}</small>
               <Stack g={g} list={list} size={29} />
               <span>
                 <b>{names(g, list)}</b>
                 {r.total < 5 ? (
-                  <small>{tr('Only {0} matches', r.total)}</small>
+                  <small>{quantity('Only {0} matches', r.total)}</small>
                 ) : (
                   <FormDots values={r.form} />
                 )}
@@ -306,10 +308,12 @@ function pairProof(a: string, b: string, r: Line): Answer | undefined {
         kind: 'pair',
         title: (who) => pairing(who(a), who(b), r),
         words: (who) =>
-          pairing(who(a), who(b), r) + ' ' + tr('{0} wins from {1} on the same side.', r.wins, r.total),
+          pairing(who(a), who(b), r) +
+          ' ' +
+          quantity('{0} wins from {1} on the same side.', r.wins, r.total),
         group: [a, b],
         focus: { type: 'pair', scores: [r.wins, r.losses] },
-        fact: tr('{0} wins from {1} on the same side.', r.wins, r.total),
+        fact: quantity('{0} wins from {1} on the same side.', r.wins, r.total),
       }
     : undefined
 }
@@ -328,7 +332,7 @@ export function PairStory() {
       view="pair"
       on="pairs"
       title={pairing(who(a), who(b), r)}
-      lead={r.total ? tr('{0} wins from {1} on the same side.', r.wins, r.total) : undefined}
+      lead={r.total ? quantity('{0} wins from {1} on the same side.', r.wins, r.total) : undefined}
       share={pairProof(a, b, r)}
       tools={
         b && (
@@ -366,14 +370,19 @@ export function BestPairs() {
   const { games, members } = useBook()
   const [ref, w] = useBoxWidth()
   const pairs = useMemo(() => duos(members, games), [games, members])
-  const best = pairs.filter((q) => q.total >= 5).sort((x, y) => y.wins * x.total - x.wins * y.total)[0]
+  const { pairs: eligible } = useLeagueAnswers()
+  const best = eligible[0]
+  const tied = eligible.filter((r) => r.wins === best.wins && r.total === best.total).length
   const [a, b] = !explicit && best ? [best.id, best.partner] : [x, y]
   const r = record(games, a, b)
-  const h = best
-    ? tr('{0} and {1}. Break them up.', name(g, best.id), name(g, best.partner))
-    : tr('Nobody’s settled yet.')
+  const h =
+    tied > 1
+      ? tr('{0} pairs share the lead.', tied)
+      : best
+        ? tr('{0} and {1}. Break them up.', name(g, best.id), name(g, best.partner))
+        : tr('Nobody’s settled yet.')
   const lead = best
-    ? tr(
+    ? quantity(
         '{0} wins from {1} together. The best rate of any pair with five matches.',
         best.wins,
         best.total,
@@ -404,7 +413,9 @@ export function BestPairs() {
             <div className="pair-readout q-col" aria-live="polite">
               <h2 className="night-ticket">{pairing(name(g, a), name(g, b), r)}</h2>
               {r.total > 0 && (
-                <p className="q-note">{tr('{0} wins from {1} on the same side.', r.wins, r.total)}</p>
+                <p className="q-note">
+                  {quantity('{0} wins from {1} on the same side.', r.wins, r.total)}
+                </p>
               )}
               <Details key={a + '/' + b} a={a} b={b} />
             </div>
@@ -419,6 +430,7 @@ function Difference({ c }: { c: Partnership }) {
   const { g, me } = useClub()
   const id = gains(c).id
   const x = c.carrier!
+  const partner = player(g, x)
   const before = gains(c).rate
   const after = c.pair.rate
   const label = x === me ? tr('you') : name(g, x)
@@ -428,9 +440,16 @@ function Difference({ c }: { c: Partnership }) {
       role="group"
       aria-label={tr('{0} wins {1}% without {2} and {3}% with', name(g, id), before, name(g, x), after)}
     >
-      <div className="lift-scale">
+      <div
+        className="lift-scale"
+        style={{ '--partner': avatarTint(partner?.colour ?? partner?.avatar) } as CSSProperties}
+      >
         {[before, after].map((v, i) => (
-          <div key={i} style={{ '--height': Math.max(25, v) + '%' } as CSSProperties}>
+          <div
+            key={i}
+            data-full={v === 100 || undefined}
+            style={{ '--ratio': Math.max(25, v) / 100 } as CSSProperties}
+          >
             <PlayerLink id={id} faceOnly size={62} />
             <b className="night-number">{v}%</b>
             {i === 1 && <PlayerLink id={x} faceOnly size={55} />}
@@ -438,7 +457,7 @@ function Difference({ c }: { c: Partnership }) {
         ))}
         <span className="night-number">
           +{after - before}
-          <ArrowUp strokeWidth={3} />
+          <ArrowUp size={34} strokeWidth={3} />
         </span>
       </div>
       <div>
@@ -572,7 +591,7 @@ export function Carriers() {
           {fine.length > 0 && (
             <details className="night-panel k-list">
               <summary>
-                {tr('Too close to call')} · {tr('{0} pairs pulling their weight', fine.length)}
+                {tr('Too close to call')} · {quantity('{0} pairs pulling their weight', fine.length)}
               </summary>
               {rows(fine)}
             </details>

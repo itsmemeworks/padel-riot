@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { picture } from './readability'
 
 test('the decisive vote gives each player one result and an explicit share preview', async ({
   page,
@@ -65,10 +66,12 @@ test('loss has no rain and the excuse goes only to this game after confirmation'
   await expect(reveal.getByText('You lost.', { exact: true })).toBeVisible()
   await expect(reveal.locator('.finish-rain')).toHaveCount(0)
   await reveal.getByText('Get your excuse in', { exact: true }).click()
-  const dialog = page.getByRole('dialog', { name: 'Excuse of the night' })
-  const draft = dialog.getByRole('textbox')
+  await picture(page, 'excuse-from-result')
+  const dialog = page.getByRole('dialog', { name: 'What’s the excuse?' })
+  await expect(dialog.locator('.excuse-sign')).toBeVisible()
+  const draft = dialog.getByRole('textbox', { name: 'Your excuse' })
   await draft.fill('That was clearly well over the line')
-  const release = dialog.getByRole('button', { name: 'Put it in the chat' })
+  const release = dialog.getByRole('button', { name: 'Go with that' })
   await expect(release).toBeDisabled()
   await draft.fill('Wrong shoes.')
   await release.click()

@@ -18,6 +18,7 @@ import {
   name,
   player,
   city,
+  sameZone,
   pretty,
   shift,
   zone,
@@ -34,6 +35,7 @@ import {
 import { tr, locale, languageQuery } from './language'
 import { useClub } from './context'
 import { Stack, Share, Tabs } from './ui'
+import { keepFieldVisible } from './When'
 import { PlayerLink } from './PlayerLink'
 import './find-game.css'
 
@@ -75,8 +77,12 @@ function Connection({ p }: { p: AvailabilityPoll }) {
     <span className="find-host">
       <PlayerLink id={p.by} size={25} />
       <span aria-hidden="true">·</span>
-      <span>{city(p.timeZone)}</span>
-      <span aria-hidden="true">·</span>
+      {!sameZone(p.timeZone) && (
+        <>
+          <span>{city(p.timeZone)}</span>
+          <span aria-hidden="true">·</span>
+        </>
+      )}
       {tr('{0} of {1} replied', Object.keys(p.votes).length, active(g).length)}
     </span>
   )
@@ -156,7 +162,7 @@ export function NewPoll() {
   }
   const valid = dayRange(from, to).length > 0 && slots.length > 0
   return (
-    <div className="date-ask">
+    <div className="date-ask" onFocus={keepFieldVisible}>
       <PollTop title={tr('Find a night')} />
       <h1 className="night-shout">{tr('Which nights?')}</h1>
       <p aria-live="polite">{tr('{0}. Nothing’s booked and nobody’s in yet.', rangeTitle(from, to))}</p>
@@ -480,7 +486,7 @@ export function PollPage({ p }: { p: AvailabilityPoll }) {
   const title = rangeTitle(p.from, p.to)
   const text = [
     '🎾 ' + g.name + ' · ' + tr('Who’s free?'),
-    title + ' · ' + city(p.timeZone),
+    sameZone(p.timeZone) ? title : title + ' · ' + city(p.timeZone),
     tr('No court booked yet'),
     ...(demo ? [] : [location.origin + '/' + languageQuery() + '#' + base + '/find/' + p.id]),
   ].join('\n')
@@ -513,7 +519,7 @@ export function PollPage({ p }: { p: AvailabilityPoll }) {
   const none = saved !== null && !saved.length && !dirty
   const side = beside && !wide
   return (
-    <div className="date-ask" data-vote="true">
+    <div className="date-ask" data-vote="true" onFocus={keepFieldVisible}>
       <PollTop
         title={tr('{0}’s poll', name(g, p.by)) + ', ' + title}
         action={<Share label={tr('Share')} text={text} />}

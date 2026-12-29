@@ -1,4 +1,6 @@
 import { avatarTint } from './design'
+import { tr } from './language'
+import type { Result } from '../shared/stats'
 import { section, type portraits } from './cards'
 import { fit, lines, big, load, stamp } from './draw-proof'
 import { courtLayout } from './court-layout'
@@ -7,9 +9,10 @@ import court from '../design/assets/court/side-blue-day.webp'
 
 // Values and labels must already be safe to publish. The renderer doesn't have the club.
 export type Focus =
-  | { type: 'player'; numbers: [string, string][] }
+  | { type: 'player'; numbers: [string, string][]; form: Result[] }
+  | { type: 'wall'; earned: boolean[] }
   | { type: 'medal'; index: number; holders: number }
-  | { type: 'rivals' | 'pair' | 'carry'; scores: [number, number] }
+  | { type: 'rivals' | 'pair' | 'carry' | 'teams'; scores: [number, number] }
   | { type: 'record'; count: number }
   | { type: 'guess'; total: number }
 
@@ -66,21 +69,88 @@ export async function focusArt(
     else lines(p, s, 180 - w / 2, y - h / 2, w, h, font, ink, bold, 'center')
   }
   if (d.kind === 'player') {
-    const name = d.group[0].name
-    const stack = Array.from(name).length > 4
-    const size = stack ? 65 : 53
-    const x = stack ? 180 : 279
-    const y = stack ? 200 : 92
-    fit(p, big(name), 19, 69, stack ? 322 : 188, d.group[0].number ? 48 : 79, ink, 'left', true)
-    if (d.saying) lines(p, d.saying, 19, 113, stack ? 322 : 180, 28, 17, ink)
-    face(0, x, stack ? y + 8 : y, size)
+    // Echo the lines of the pass on the player page, even with no face or no results.
+    p.save()
+    p.globalAlpha = 0.11
+    p.strokeStyle = ink
+    p.lineWidth = 5
+    p.stroke(new Path2D('M-30 326 96 38M396 320 244 38M-20 226H380M24 124H336M174 38 190 328'))
+    p.restore()
+    const { name, number } = d.group[0]
+    fit(p, big(name), 180, 51, 320, number ? 48 : 68, ink, 'center', true)
+    if (d.saying) centre(d.saying, 102, 320, 29, 17)
+    const top = d.saying ? 122 : 94
     if (f?.type === 'player') {
-      f.numbers.forEach(([value, text], i) => {
-        const x = 19 + i * 111
-        fit(p, big(value), x, base - 61, 101, 41, ink, 'left', true)
-        lines(p, text, x, base - 32, 100, 32, 14, ink)
+      const bottom = base - 158
+      face(0, 180, (top + bottom) / 2, (bottom - top) / 2 - 4)
+      const pitch = 58
+      f.form.forEach((result, i) => {
+        const x = 180 + (i - (f.form.length - 1) / 2) * pitch
+        const y = base - 124
+        const fill = token(result === 'W' ? 'lime' : result === 'L' ? 'sky-orange' : 'lilac')
+        section(p, x - 26, y - 26, 52, 52, 26, token('night'))
+        section(p, x - 23, y - 23, 46, 46, 23, fill)
+        fit(p, tr(result), x, y, 35, 26, token('night'), 'center', true)
       })
+      f.numbers.forEach(([value, text], i) => {
+        const x = 70 + i * 110
+        fit(p, big(value), x, base - 60, 102, 41, ink, 'center', true)
+        lines(p, text, x - 51, base - 32, 102, 32, 14, ink, false, 'center')
+      })
+    } else {
+      const bottom = base - 85
+      face(0, 180, (top + bottom) / 2, (bottom - top) / 2 - 4)
+      centre(big(d.fact ?? ''), base - 36, 316, 72, 35, true)
     }
+    return true
+  }
+  if (f?.type === 'teams') {
+    const top = title() + 32
+    const height = (base - top - 12) / 2
+    f.scores.forEach((score, i) => {
+      const y = top + i * (height + 12)
+      const r = Math.min(43, (height - 44) / 2)
+      section(p, 19, y, 322, height, 18, token(i ? 'mint' : 'sky-orange'))
+      for (let j = 0; j < 2; j++) {
+        const index = 2 * i + j
+        const x = 73 + 101 * j
+        face(index, x, y + (height - 26) / 2, r)
+        fit(p, d.group[index].name, x, y + height - 17, 95, 16, token('night'), 'center')
+      }
+      fit(p, String(score), 277, y + height / 2, 99, height * 0.63, token('night'), 'center', true)
+    })
+    return true
+  }
+  if (f?.type === 'wall') {
+    face(0, 64, 65, 42)
+    lines(p, big(d.title), 122, 22, 218, 88, 38, ink, true)
+    centre(big(d.fact ?? ''), 149, 322, 64, 35, true)
+    const rows = Math.ceil(f.earned.length / 10)
+    const pitch = Math.min(31, (base - 186) / rows)
+    const r = pitch * 0.41
+    f.earned.forEach((earned, i) => {
+      const x = 180 + ((i % 10) - 4.5) * 32
+      const y = 186 + (Math.floor(i / 10) + 0.5) * pitch
+      p.save()
+      if (earned) {
+        section(p, x - r, y - r, 2 * r, 2 * r, r, token('night'))
+        section(p, x - r + 1, y - r + 1, 2 * r - 2, 2 * r - 2, r, token('medal-gold'))
+        p.translate(x, y)
+        p.scale(r, r)
+        p.fillStyle = token('night')
+        p.fill(
+          new Path2D('M0 -.7 .22 -.22 .7 -.2 .34 .12 .42 .6 0 .36 -.42 .6 -.34 .12 -.7 -.2 -.22 -.22Z'),
+        )
+      } else {
+        p.globalAlpha = 0.35
+        p.lineWidth = 2
+        p.strokeStyle = ink
+        p.beginPath()
+        p.arc(x, y, r - 1, 0, 2 * Math.PI)
+        p.stroke()
+      }
+      p.restore()
+    })
     return true
   }
   if (f?.type === 'medal' && source) {

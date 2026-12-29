@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import { picture } from './readability'
 import { players, fits } from './match-players'
 
 const tap = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
@@ -33,7 +34,8 @@ test('What if changes this Cup alone, restores its table and separates playing f
   expect(await table.textContent()).toBe(before)
   await choices.first().click()
   await choices.last().click()
-  await expect(page.locator('.season-board')).toContainText('4–6 4–6')
+  await expect(choices.last()).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.season-board')).toContainText('6–4 6–4')
   await tap(page, 'Back').first().click()
   await expect(page.locator('.season-board')).toContainText('3 of 8 played')
   expect(await table.textContent()).toBe(before)
@@ -137,5 +139,41 @@ test('a short Cup keeps the resting predictions distinct, shows an empty decisio
     await fits(page)
   } finally {
     await s.cleanup()
+  }
+})
+
+test('Cup details keep the race or table beside the choice from 1100 pixels', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await demoSeason(page)
+  const notice = page.locator('.one-message .toast')
+  await expect(notice).toHaveText('Demo results updated')
+  await notice.click()
+  await expect(notice).toHaveCount(0)
+  await page.locator('button[data-cup="table"]').first().click()
+  await expect(page).toHaveURL(/\/table$/)
+  const root = page.url().replace(/\/table$/, '')
+  for (const part of ['table', 'whatif', 'race', 'calls', 'fixtures', 'decisions']) {
+    await page.goto(root + '/' + part)
+    await expect(page.locator('.season-single .night-title').first()).toBeVisible()
+    for (const width of [1440, 1100, 1099]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.evaluate(() => document.fonts.ready)
+      const side = page.locator('.season-side')
+      if (width < 1100) {
+        await expect(side).toHaveCount(0)
+      } else {
+        const choice = part === 'table' || part === 'whatif' ? '.season-race' : '.season-board'
+        const partner = side.locator(choice)
+        await picture(page, part + '-' + width)
+        await expect.soft(partner, part).toBeVisible({ timeout: 500 })
+        const l = await page.locator('.season-single').boundingBox(),
+          r = await partner.boundingBox()
+        if (l && r) {
+          expect.soft(l.x + l.width, part).toBeLessThan(r.x)
+          expect.soft(r.y, part).toBeLessThan(l.y + 100)
+        }
+        await fits(page)
+      }
+    }
   }
 })

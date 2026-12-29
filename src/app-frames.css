@@ -544,7 +544,8 @@
   width: 46px;
   height: 27px;
   border-radius: calc(var(--radius-xs) * 10);
-  background: var(--low);
+  background: var(--pr-c-edge-day);
+  box-shadow: 0 0 0 1px var(--pr-c-night);
   flex-shrink: 0;
   transition: background 0.2s;
 }
@@ -561,11 +562,33 @@
   transition: transform 0.23s cubic-bezier(0.35, 0.7, 0.5, 1.4);
 }
 [aria-checked='true'] .switch {
-  background: var(--pop);
+  background: var(--pr-c-lime);
 }
 [aria-checked='true'] .switch:before {
   transform: translateX(19px);
-  background: var(--bg);
+  background: var(--pr-c-night);
+}
+@media (forced-colors: active) {
+  /* System palettes can replace both fills and remove the track shadow. */
+  .toggle > .switch {
+    outline: 2px solid ButtonText;
+    outline-offset: -2px;
+  }
+  .toggle > .switch::before {
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 10px solid ButtonText;
+  }
+  .toggle:disabled {
+    opacity: 1;
+  }
+  .toggle:disabled > .switch {
+    outline-color: GrayText;
+  }
+  .toggle:disabled > .switch::before {
+    border-color: GrayText;
+  }
 }
 .meter {
   height: 8px;

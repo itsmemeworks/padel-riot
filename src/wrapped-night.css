@@ -320,12 +320,22 @@ html:has(.wrap-show[open]) {
   border-radius: 0;
   color: var(--ph);
   background: var(--page);
-  transition: background-color var(--pr-time-quick) var(--pr-ease-settle);
 }
 .wrap-show::backdrop {
   background: var(--page);
 }
+.wrap-previous {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wrap-previous * {
+  animation: none !important;
+  transition: none !important;
+}
 .wrap-scene {
+  position: relative;
+  background: var(--page);
   --right: max(var(--pr-space-4), env(safe-area-inset-right));
   --left: max(var(--pr-space-4), env(safe-area-inset-left));
   --panel: color-mix(in srgb, var(--ph) 12%, transparent);
@@ -625,19 +635,22 @@ canvas.wrap-graphic {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .wrap-show:not(.still) > .wrap-scene.spreading {
+    animation: wrap-splash var(--pr-time-splash) var(--pr-ease-gravity) both;
+  }
   .wrap-show:not(.still) :is(.wrap-item, .wrap-finale) {
     animation: unwind var(--pr-time-settle) var(--pr-ease-settle) both;
   }
-  .wrap-show:not(.still) .wrap-medals .club-medal b {
-    font-size: 35cqi !important;
-  }
-  .wrap-medals .club-medal .lucide {
-    width: 40%;
-    height: 40%;
-  }
-  .wrap-medals .club-medal {
-    container-type: inline-size;
+  .wrap-show:not(.still) .wrap-medals .club-medal {
     animation: unwind var(--pr-time-enter) var(--pr-ease-spring) both;
+  }
+}
+@keyframes wrap-splash {
+  from {
+    clip-path: circle(0px at var(--origin-x) var(--origin-y));
+  }
+  to {
+    clip-path: circle(var(--splash-radius) at var(--origin-x) var(--origin-y));
   }
 }
 @keyframes unwind {

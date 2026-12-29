@@ -1,4 +1,5 @@
-import { departure } from '../shared/standby'
+import { unopened } from './matchReveal'
+import { departure, reservePosition } from '../shared/standby'
 import { useFirstReply } from './AfterReply'
 import { RunWatch } from './RunWatch'
 import { ChatButton } from './ChatEntry'
@@ -7,6 +8,7 @@ import { useState } from 'react'
 import { YourTime, courtHours } from './TimeZone'
 import { courtLabel } from './display.js'
 import { tr, phrase } from './language'
+import { quantity } from './quantities'
 import {
   Activity,
   CalendarCheck,
@@ -35,11 +37,24 @@ import {
   responded,
 } from './display.js'
 import { rotation, needsLineup } from '../shared/rotation.js'
-import { type Stats, cupPlace } from '../shared/stats.js'
+import { type Stats, cupPlace, leaguePlaces } from '../shared/stats.js'
 import { useClub } from './context'
 import { Avatar, Ball, Stack, FormDots, Meter, Tabs } from './ui.js'
 
+// A yes is availability, not a place on court. Only the original draw
+// records a rotation rest. A late yes can join the same reserve queue.
+export function reserveLabel(m: Game, id: ID) {
+  const place = !m.score && reservePosition(m, id)
+  if (!place) return
+  const label = tr('Reserve {0}', place)
+  return {
+    label,
+    title: m.rested.includes(id) ? tr('You’re resting this one.') : label,
+    detail: place === 1 ? tr('You’re first in reserve.') : label,
+  }
+}
 export function statusOf(g: Group, m: Game, me: ID, now: number) {
+  if (unopened(m, me, now)) return m.paired ? tr('The teams are out.') : tr('The draw’s done.')
   if (confirmed(m, now)) return tr('Confirmed')
   if (m.score) return m.review?.change ? tr('Correction') : tr('In review')
   if (me === g.owner && needsLineup(g, m, now)) return tr('Who played?')
@@ -48,11 +63,12 @@ export function statusOf(g: Group, m: Game, me: ID, now: number) {
   if (m.paired) return m.predictions[me] ? tr('Prediction saved') : tr('Predict the score')
   if (hasFour(m)) return tr('Choose teams')
   if (available(g, m).length >= (m.secondCourt ? 8 : 4)) return tr('Draw ready')
-  return tr('{0} / {1} replies', responded(g, m), active(g).length)
+  return quantity('{0} / {1} replies', responded(g, m), active(g).length)
 }
 export function useMatchReply(m: Game) {
-  const { decide, me, move, now, busy, g, status, offerUndo } = useClub()
+  const { decide, me, move, now, busy, g, status, offerUndo, toast } = useClub()
   const responded = useFirstReply()
+  const [sending, setSending] = useState<boolean>()
   const other = m.session && g.games.find((x) => x.id === m.session?.other)
   const ans = m.answers[me]
   const giveUp = departure(m, me, now, other)
@@ -88,16 +104,24 @@ export function useMatchReply(m: Game) {
       )
         return
     }
-    if (
-      await move({ type: 'answer', game: m.id, yes }, yes ? tr('You’re in!') : tr('Marked unavailable'))
-    ) {
+    const late = yes && !!m.slots.length
+    setSending(yes)
+    const reply = await move(
+      { type: 'answer', game: m.id, yes },
+      late ? undefined : yes ? tr('You’re in!') : tr('Marked unavailable'),
+    ).finally(() => setSending(undefined))
+    if (reply) {
+      const updated = reply.board?.group.games.find((game) => game.id === m.id)
+      const reserve = updated && reserveLabel(updated, me)
+      if (late)
+        toast(reserve?.detail ?? (updated?.slots.includes(me) ? tr('You’re in!') : tr('Available')))
       if (typeof ans === 'boolean' && !m.slots.length && !m.paired && !m.session && m.starts > now)
         offerUndo({ type: 'reply', game: m.id, me, squad: g.id, current: yes, prior: ans })
-      responded(yes, m.day)
+      if (!late) responded(yes, m.id)
     }
   }
 
-  return { giveUp, vote, ans, now, busy, status }
+  return { giveUp, vote, ans, now, busy, status, sending, reserve: reserveLabel(m, me) }
 }
 export function RSVP({
   m,
@@ -110,39 +134,52 @@ export function RSVP({
   ticket?: boolean
   arrival?: string
 }) {
-  const { vote, ans, now, busy, status } = useMatchReply(m)
+  const { vote, ans, now, busy, status, reserve, sending } = useMatchReply(m)
   if (m.score || (m.starts <= now && (m.paired || m.starts + m.minutes * 60000 <= now))) return null
   return (
-    <div className="rsvp">
+    <div
+      className={ticket || arrival ? 'rsvp' : 'rsvp rsvp-panel'}
+      data-sending={sending !== undefined || undefined}
+    >
       <button
-        className={'btn ' + (ans === undefined ? 'primary' : 'ghost')}
+        className={ticket ? 'btn' : ans === undefined ? 'btn primary' : 'btn ghost'}
         aria-pressed={ans === true}
+        aria-busy={sending === true}
         disabled={busy || status === 'offline'}
         onClick={() => vote(true)}
       >
-        {!arrival && (!compact || ans === true) && <Check />}
-        {ans
-          ? tr('You’re in')
-          : arrival
-            ? tr('I’m in for {0}', arrival)
-            : ticket
-              ? tr('I can')
-              : tr('I’m in')}
+        {sending !== true && !arrival && !reserve && (!compact || ans === true) && <Check />}
+        {sending === true ? (
+          <span role="status">{tr('Sending')}</span>
+        ) : ans ? (
+          (reserve?.label ?? tr('You’re in'))
+        ) : arrival ? (
+          tr('I’m in for {0}', arrival)
+        ) : ticket ? (
+          tr('I can')
+        ) : (
+          tr('I’m in')
+        )}
       </button>
       <button
-        className="btn ghost"
+        className={ticket ? 'btn' : 'btn ghost'}
         aria-pressed={ans === false}
+        aria-busy={sending === false}
         disabled={busy || status === 'offline'}
         onClick={() => vote(false)}
       >
-        {!arrival && (!compact || ans === false) && <X />}
-        {arrival
-          ? tr('Can’t make it')
-          : ticket
-            ? tr('I can’t')
-            : compact
-              ? tr('Can’t')
-              : tr('Can’t play')}
+        {sending !== false && !arrival && (!compact || ans === false) && <X />}
+        {sending === false ? (
+          <span role="status">{tr('Sending')}</span>
+        ) : arrival ? (
+          tr('Can’t make it')
+        ) : ticket ? (
+          tr('I can’t')
+        ) : compact ? (
+          tr('Can’t')
+        ) : (
+          tr('Can’t play')
+        )}
       </button>
     </div>
   )
@@ -203,6 +240,7 @@ export function Table({
   const { me, g, go } = useClub()
   const [column, show] = useState('results')
   const margins = points && column === 'diff'
+  const places = !points ? leaguePlaces(g.players, rows) : undefined
   const delta = (n: number) => (n > 0 ? '+' + n : String(n))
   return (
     <div
@@ -256,14 +294,14 @@ export function Table({
           className={'rank-row touch ' + (s.id === me ? 'mine' : '')}
           onClick={() => (click ? click(s.id) : go('player/' + s.id))}
         >
-          <span>{points ? (rows.some((p) => p.total) ? cupPlace(rows, i) : '–') : i + 1}</span>
+          <span>{points ? (s.total ? cupPlace(rows, i) : '–') : (places?.get(s.id) ?? '–')}</span>
           <span className="person">
             <Avatar p={player(g, s.id)} size={32} decorative />
             <b>
               {name(g, s.id)}
               <AdminMark id={s.id} />
             </b>
-            {(points ? cupPlace(rows, i) === 1 && !!s.total : i === 0 && !!s.wins) && (
+            {(points ? cupPlace(rows, i) === 1 && !!s.total : places?.get(s.id) === 1) && (
               <Trophy size={15} />
             )}
           </span>
@@ -301,7 +339,7 @@ export function Next({ m }: { m: Game }) {
   const { me, g, go, now } = useClub()
   const yes = available(g, m),
     locked = !!m.slots.length,
-    list = locked ? m.slots : yes
+    list = unopened(m, me, now) ? [] : locked ? m.slots : yes
   return (
     <section className="hero-card">
       <div className="court-art" aria-hidden="true">
@@ -380,7 +418,7 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
         )}
       </div>
       <p className="explain">
-        {phrase('Matches played since the last turn out{0}.', m ? ' ' + tr('before this booking') : '')}
+        {phrase('Matches since a rest{0}.', m ? ' ' + tr('before this booking') : '')}
       </p>
       {order.slice(0, full ? undefined : 5).map((r) => (
         <button
@@ -402,7 +440,7 @@ export function RotationBox({ m, full = false }: { m?: Game; full?: boolean }) {
       {full && (
         <p className="explain">
           {tr(
-            'The longest run rests first. A “can’t play” reply doesn’t count as a rest. Earlier locked bookings count towards the next rotation.',
+            'Whoever’s played most since a rest sits out first. Saying you can’t play isn’t a rest. Earlier locked bookings count towards the next rotation.',
           )}
         </p>
       )}

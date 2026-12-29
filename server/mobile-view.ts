@@ -3,7 +3,7 @@
 import { operations } from '../shared/run-club.js'
 import { lostMatch } from '../shared/excuses.js'
 import { playerRGB } from '../shared/avatars.js'
-import { catchUp, finishStats } from '../shared/finish.js'
+import { catchUp, finishStats, homeChampion } from '../shared/finish.js'
 import { resultIndex } from '../shared/results.js'
 import { runBook } from '../shared/runs.js'
 import { season } from './season.js'
@@ -23,12 +23,15 @@ import {
   responded,
   scoreLine,
   type Board,
+  type Cup,
+  type Game,
 } from '../shared/model.js'
 import { nextChange } from '../shared/clock.js'
 import { round } from '../shared/play.js'
 import { pairEvidence } from '../shared/draw-options.js'
 import { lineup, pairs as pairChoices, rotation, currentCup, needsLineup } from '../shared/rotation.js'
-import { leaderboard, duos } from '../shared/stats.js'
+import { leaderboard } from '../shared/stats.js'
+import { pairTable } from '../shared/season.js'
 import { openWindows, windowResults, pollRange } from '../shared/windows.js'
 import { openPolls, rematch } from '../shared/schedule.js'
 import { benchWatch, canSwap, closes, departure, pendingSwap, reserveTurn } from '../shared/standby.js'
@@ -52,7 +55,10 @@ export function view(
 ) {
   const { group: g, me, now, revision, pending, devices, latestDraw } = board
   const who = (id: string) => name(g, id)
-  const cue = (r: NonNullable<Board['latestDraw']>) => ({
+  const cupFor = (m?: Game) => (m?.cup ? g.cups.find((c) => c.id === m.cup) : undefined)
+  const outside = (queue: string[], cup?: Cup) =>
+    rich && cup ? queue.filter((id) => !cup.roster.includes(id)) : undefined
+  const cue = (r: NonNullable<Board['latestDraw']>, cup?: Cup) => ({
     id: r.id,
     game: r.game,
     actor: r.actor,
@@ -62,6 +68,8 @@ export function view(
     players: names(g, r.four, ', '),
     four: r.four,
     queue: r.queue,
+    // Project the reason from this fixture's Cup. Keep the signed record intact.
+    outsideCup: r.kind === 'rotation' || r.kind === 'lottery' ? outside(r.queue, cup) : undefined,
     eligible: r.eligible,
     companion: r.companion,
     mixRound: r.mix ? (r.mix.serial % 14) + 1 : undefined,
@@ -70,7 +78,7 @@ export function view(
   const done = history(g, now),
     people = active(g)
   const rows = leaderboard(people, done)
-  const pairs = duos(people, done)
+  const meetings = pairTable(people, done, withStats)
   const photos = new Map(
     people.map((p) => [p.id, g.settings.photos && p.photo && smallFrame(p.photo) ? p.photo : undefined]),
   )
@@ -79,6 +87,44 @@ export function view(
   const open = g.games
     .filter((m) => !m.cancelled && !confirmed(m, now))
     .sort((a, b) => a.starts - b.starts)
+  const next = open.find((m) => !m.slots.length && m.starts > now)
+  // Only a locked four between these cutoffs can change the next turn.
+  // Without an open booking the forecast includes every later reservation.
+  const until = next?.starts ?? Infinity
+  const ordered = !rich
+    ? undefined
+    : g.games.some((m) => m.starts >= now && m.starts < until && !m.cancelled && hasFour(m))
+      ? rotation(g, until)
+      : turns
+  const optionsFor = (m: Game) => {
+    const friendly = lineup(g, m, false, true, now)
+    const pick = m.secondCourt ? friendly : lineup(g, m, false, false, now)
+    const outsideCup =
+      pick.cup && liveCup ? pick.eligible.filter((id) => !liveCup.roster.includes(id)) : undefined
+    return { friendly, pick, outsideCup }
+  }
+  // An active Cup can move someone to the queue even on their first
+  // appearance. Show the specific reason separately from the rest count.
+  const nextOptions =
+    rich &&
+    next &&
+    !next.secondCourt &&
+    liveCup &&
+    next.starts >= liveCup.at &&
+    available(g, next).length > 4
+      ? optionsFor(next)
+      : undefined
+  const restGuide =
+    next && liveCup && nextOptions?.pick.cup
+      ? {
+          game: next.id,
+          cup: nextOptions.pick.cup,
+          title: liveCup.title,
+          queue: nextOptions.pick.queue,
+          friendly: nextOptions.friendly.queue,
+          outsideCup: nextOptions.outsideCup ?? [],
+        }
+      : undefined
   const focus = board.detail && g.games.find((m) => m.id === board.detail && !m.cancelled)
   // The native demo downloads its fictional season once. Real squads load
   // pages of summaries and one private thread at a time.
@@ -103,8 +149,9 @@ export function view(
     // The request handlers only expand a single explicitly focused match.
     const detailed = m === focus || (deviceDemo && g.id === 'sample')
     const canPick = admin || m.by === me
+    const pendingReview = rich && scored && !accepted && played ? m.review : undefined
     const reserve = m.reserve
-    const cup = m.cup ? g.cups.find((c) => c.id === m.cup) : undefined
+    const cup = cupFor(m)
     const competition = detailed && !scored && m.paired && hasFour(m) && cup
     const manageCup = rich && admin && g.id !== 'sample' && m === focus && cup
     const { current: offer, next: start, waiting: queued, changeAt } = reserveTurn(m, now, me)
@@ -119,10 +166,10 @@ export function view(
     if (detailed && !scored && rich) {
       const ready = available(g, m)
       if (!m.slots.length && ready.length >= (m.secondCourt ? 8 : 4)) {
-        const friendly = lineup(g, m, false, true, now)
-        const pick = m.secondCourt ? friendly : lineup(g, m, false, false, now)
+        const { friendly, pick, outsideCup } = m === next && nextOptions ? nextOptions : optionsFor(m)
         turnGuide = {
-          runs: rotation(g, m.starts)
+          outsideCup,
+          runs: (m === next && ordered ? ordered : rotation(g, m.starts))
             .filter((x) => ready.includes(x.id))
             .map(({ id, run }) => ({ id, run })),
           order: [...pick.four, ...pick.queue],
@@ -201,6 +248,14 @@ export function view(
       paired: m.paired,
       slots: m.slots,
       waiting: m.waiting,
+      // A player who joined the queue later did not take a rest in the draw.
+      outsideCup:
+        rich && cup
+          ? outside(
+              m.waiting.filter((id) => m.rested.includes(id)),
+              cup,
+            )
+          : undefined,
       departure: rich
         ? departure(m, me, now, m.session ? open.find((x) => x.id === m.session!.other) : undefined)
         : undefined,
@@ -238,7 +293,7 @@ export function view(
       canPair: !scored && hasFour(m) && !m.paired && (canPick || played),
       // A reserve who joined after the draw is not taking a rotation turn.
       // No other player's turn status or hidden calls go over the wire.
-      onBench: rich && m.paired && !accepted ? m.rested.includes(me) : undefined,
+      onBench: rich && m.slots.length && !accepted ? m.rested.includes(me) : undefined,
       canPredict: !scored && hasFour(m) && m.paired && m.starts > now,
       prediction: m.predictions[me]?.sets,
       calls:
@@ -253,6 +308,16 @@ export function view(
       recap: m === focus || g.id === 'sample' ? recap(m, done, g.players, now) : undefined,
       canScore: !scored && hasFour(m) && played && m.paired && m.starts <= now,
       canReview: scored && !accepted && played && !!m.review,
+      // Home needs the remaining voters, even before this player opens the match.
+      // Someone who backed either score has responded. A retired player cannot.
+      reviewWaiting: pendingReview
+        ? m.slots.filter(
+            (id) =>
+              !pendingReview.approved.includes(id) &&
+              !pendingReview.change?.approved.includes(id) &&
+              people.some((p) => p.id === id),
+          )
+        : undefined,
       // Per-match votes are already visible on the web. Select the fields
       // explicitly so private reveal bookkeeping never enters the projection.
       scoreCheck:
@@ -310,10 +375,16 @@ export function view(
       reactionBy: rich && (m === focus || g.id === 'sample') ? m.reactions : undefined,
       reactions: Object.values(m.reactions),
       reaction: m.reactions[me],
-      draws: m.records.map(cue),
+      drawPreview:
+        rich && m.drawPreview
+          ? { ...m.drawPreview, by: who(m.drawPreview.actor) }
+          : rich
+            ? m.drawPreview
+            : undefined,
+      draws: m.records.map((r) => cue(r, cup)),
     }
   })
-  const stats = withStats ? insights(board, done, rows, pairs, cupId, rich) : undefined
+  const stats = withStats ? insights(board, done, rows, meetings, cupId, rich) : undefined
   const goals = rich ? (stats?.badges ?? targets(g, me, now)) : undefined
   const pin = people.find((p) => p.id === me)?.pin
   const style = g.style
@@ -338,11 +409,8 @@ export function view(
     unlocks: goals?.filter((b) => b.earned).map(({ key, art, title }) => ({ key, art, title })),
     // Only the position and status the squad can see, in the same order as
     // the web app. Keep the older run field as-is for clients using it on Home.
-    restOrder: rich
-      ? rotation(g, open.find((m) => !m.slots.length && m.starts > now)?.starts).map(
-          ({ id, run, last }) => ({ id, run, rested: !!last }),
-        )
-      : undefined,
+    restOrder: ordered?.map(({ id, run, last }) => ({ id, run, rested: !!last })),
+    restGuide,
     resultSearch: rich ? 1 : undefined,
     results: rich && withResults ? resultIndex(g, now) : undefined,
     season: rich && stats ? season(board, stats.badges) : undefined,
@@ -377,6 +445,7 @@ export function view(
     }),
     usageSharing: board.usageSharing,
     freeThrough: board.freeThrough,
+    freeEnded: rich ? board.freeEnded : undefined,
     passes: board.passes,
     timeZone: g.settings.timeZone ?? 'Europe/London',
     venue: g.settings.venue,
@@ -392,6 +461,7 @@ export function view(
     page,
     matches,
     latestDraw: latestDraw?.id,
+    champion: rich ? homeChampion(g, now) : undefined,
     finish: finish
       ? {
           id: finish.id,
@@ -403,7 +473,10 @@ export function view(
       : undefined,
     // Clients on the home screen have not fetched the match's private thread.
     // Send just the signed selection's public fields for the simultaneous reveal.
-    reveal: latestDraw && now - latestDraw.at < 8000 ? cue(latestDraw) : undefined,
+    reveal:
+      latestDraw && now - latestDraw.at < 8000
+        ? cue(latestDraw, cupFor(g.games.find((m) => m.id === latestDraw.game)))
+        : undefined,
     standings: rows.map(
       (
         {
@@ -452,7 +525,7 @@ export function view(
       }),
     ),
     stats,
-    pairs: pairs.map(({ id, partner, wins, total, rate }) => ({
+    pairs: meetings.pairs.map(({ id, partner, wins, total, rate }) => ({
       id,
       partner,
       name: names(g, [id, partner]),
@@ -464,6 +537,8 @@ export function view(
       id: n.id,
       at: n.at,
       game: n.game,
+      cup: rich ? n.cup : undefined,
+      report: rich && g.owner === me ? n.report : undefined,
       windowId: n.windowId,
       title: n.title,
       body: n.body,

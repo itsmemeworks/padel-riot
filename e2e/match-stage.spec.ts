@@ -4,6 +4,7 @@ import { make } from '../test/host'
 import { round } from '../shared/play'
 import { parseScore } from '../shared/csv'
 import { localTime, HOUR } from '../shared/model'
+import { picture } from './readability'
 
 async function stage(page: Page, n: number) {
   const h = make(':memory:', n)
@@ -170,7 +171,7 @@ it('the busiest player sees their run and rest before five choose a four', async
       await open(1, home)
       const hint = page
         .locator('.night-hook .night-lead')
-        .filter({ hasText: /played four in a row, so .+’s due a rest\./ })
+        .filter({ hasText: /played four since a rest, so .+’s due a rest\./ })
       await expect(hint).toBeVisible()
       await expect(hint.getByText(players[0].courtName!, { exact: true })).toHaveCount(2)
       // Keep both player links, without putting an organiser shield inside “Name’s”.
@@ -345,6 +346,120 @@ it('a new partnership has no invented record and confirmed pairs see their own w
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await stakes.getByRole('button').first().click()
     await expect(page).toHaveURL(/player|profile|season/)
+  } finally {
+    await close()
+  }
+})
+
+it('Details starts with everyone’s answers before the booking and a spoken date', async ({ page }) => {
+  const s = await stage(page, 6)
+  try {
+    await s.reply(0)
+    await s.reply(1)
+    await s.reply(2)
+    await s.reply(3, false)
+    await s.open()
+    const m = (await s.admin.get()).board!.group.games.find((row) => row.id === s.game)!
+    const spoken = new Date(m.day + 'T12:00Z').toLocaleDateString('en-GB', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'UTC',
+    })
+    await page.goto('/#s/' + s.group + '/match/' + s.game + '/details')
+    const people = page.locator('.match-details .match-roll')
+    const booking = page.locator('.match-details section.card').filter({ hasText: 'Booking' }).first()
+    await expect(people).toContainText('3 in, 1 out, 2 quiet')
+    await expect(people.locator('.night-row')).toHaveCount(6)
+    for (const width of [390, 820, 1440]) {
+      await page.setViewportSize({ width, height: width === 820 ? 1180 : 844 })
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await picture(page, 'details-' + width)
+      await expect.soft(people).toBeInViewport({ timeout: 400 })
+      const p = await people.boundingBox(),
+        b = await booking.boundingBox()
+      expect.soft(p && b && (p.y + p.height <= b.y + 1 || p.x + p.width <= b.x + 1)).toBe(true)
+    }
+    expect
+      .soft(
+        await page
+          .locator('.match-details')
+          .evaluate(
+            (node) =>
+              node
+                .querySelector('.match-roll')!
+                .compareDocumentPosition(node.querySelector('section.card')!) &
+              Node.DOCUMENT_POSITION_FOLLOWING,
+          ),
+      )
+      .toBe(4)
+    await expect.soft(booking).toContainText(spoken, { timeout: 500 })
+    await expect.soft(booking).not.toContainText(m.day, { timeout: 500 })
+    await expect(booking.getByRole('button', { name: 'Change the booking' })).toBeVisible()
+  } finally {
+    await s.close()
+  }
+})
+
+it('the first match guide opens the booking before and after the teams are drawn', async ({ page }) => {
+  const { admin, group, h, game, open, reply, close } = await stage(page, 4)
+  try {
+    for (let i = 0; i < 4; i++) await reply(i)
+    const read = async () => (await admin.get()).board!.group.games.find((m) => m.id === game)!
+    const home = () => open(0, true)
+    async function follow(title: string) {
+      await home()
+      const step = page
+        .locator('button.night-row')
+        .filter({ has: page.getByText(title, { exact: true }) })
+      const previous = page.url()
+      await step.click()
+      await expect(page).not.toHaveURL(previous)
+      expect(new URL(page.url()).hash).toBe('#s/' + group + '/match/' + game)
+      await expect(page.locator('.match-body')).toBeVisible()
+      await expect(page.locator('.pretend-label, .pad-practice')).toHaveCount(0)
+    }
+    const booked = await read()
+    await follow('Draw the teams')
+    await follow('Call the score')
+    expect((await read()).slots).toEqual([])
+    await admin.act({ type: 'lock', game, mode: 'rotation', friendly: true })
+    h.advance(booked.starts + 10000 - h.rt.now!())
+    await page.clock.setFixedTime(new Date(h.rt.now!()))
+    await follow('Draw the teams')
+    await admin.act({ type: 'pair', game })
+    const paired = await read()
+    expect(paired.slots).toHaveLength(4)
+    for (const title of ['Draw the teams', 'Turn up and play', 'Call the score']) await follow(title)
+    expect(await read()).toEqual(paired)
+  } finally {
+    await close()
+  }
+})
+
+it('a booked player can still choose either rehearsal without changing the game', async ({ page }) => {
+  const { admin, game, open, close } = await stage(page, 4)
+  try {
+    const before = (await admin.get()).board!
+    await open(0, true)
+    const practice = page.getByRole('button', { name: /^One of you adds the score/ })
+    await expect(practice).toContainText('Have a practice now')
+    await practice.click()
+    await expect(page).toHaveURL(/\/first\/practice$/)
+    await expect(page.getByText('Pretend', { exact: true })).toBeVisible()
+    await open(0, true)
+    const replay = page.getByRole('button', { name: 'Try a pretend night', exact: true })
+    await expect(replay).toHaveCount(1)
+    await replay.scrollIntoViewIfNeeded()
+    await picture(page, 'first-replay')
+    await replay.click()
+    await expect(page).toHaveURL(/\/first\/taste$/)
+    await expect(page.locator('.pretend-label')).toHaveText('Pretend')
+    const after = (await admin.get()).board!
+    expect(after.group.games.find((m) => m.id === game)).toEqual(
+      before.group.games.find((m) => m.id === game),
+    )
+    expect(after.revision).toBe(before.revision)
   } finally {
     await close()
   }

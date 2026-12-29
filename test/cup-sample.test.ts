@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { seasonLines } from '../shared/cup-desk.js'
 import { cupSample } from '../src/cupSample.js'
 
 test('Cup examples always fill four spaces, rotate equally and count only the sample fixtures', () => {
@@ -65,4 +66,13 @@ test('forward, backward and replay agree on points, draws, open spots and the ti
   assert.deepEqual(full.leaders, ['other'])
   assert.equal(full.rows[0].points, 23)
   assert.deepEqual(cupSample(ids, 'mini', 1).rows, first.rows)
+})
+
+test('a first practice win leaves the other pair third, regardless of the waiting list', () => {
+  const ids = Array.from({ length: 8 }, (_, i) => String(i))
+  const sample = cupSample(ids, 'mini', 1)
+  assert.deepEqual(
+    seasonLines(sample.rows, sample.quota).map((r) => r.place),
+    [1, 1, 3, 3, null, null, null, null],
+  )
 })

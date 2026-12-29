@@ -14,7 +14,7 @@ import { Medal } from './ClubMedal'
 import { WrappedProof } from './WrappedProof'
 import { type Badge } from '../shared/badges'
 import { type Book, type Fact, periodLabel, facts } from './wrapped-year'
-import { storyArt, type Identity, yearPeople } from './story-art'
+import { storyArt, splashOrigin, type Identity, yearPeople } from './story-art'
 import { tr, locale } from './language'
 
 type View = {
@@ -53,6 +53,9 @@ function Figure({
   owners: number[]
 }) {
   const art = useRef<HTMLCanvasElement>(null)
+  // A fresh copy of the squad can arrive while the same chapter is still
+  // playing. Redraw any new data at this frame’s current point in time.
+  const entered = useRef<number | undefined>(undefined)
   const { g } = useClub()
   const [failed, fail] = useState(false)
   useEffect(() => {
@@ -65,7 +68,7 @@ function Figure({
     const render = async () => {
       const length = ms(node, 'coin', 900)
       const painter = await storyArt(item, yearPeople(g, book, identity))
-      const start = performance.now()
+      const start = (entered.current ??= performance.now())
       const tick = (ms: number) => {
         if (!live) return
         const pct = still ? 1 : Math.min(1, (ms - start) / length)
@@ -76,7 +79,7 @@ function Figure({
         pen.restore()
         if (pct < 1) token = requestAnimationFrame(tick)
       }
-      tick(start)
+      tick(performance.now())
     }
     void render().catch(() => {
       if (live) fail(true)
@@ -151,6 +154,7 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
   const [sharing, share] = useState(false)
   const [background, hide] = useState(document.hidden)
   const [stalled, reading] = useState(false)
+  const previous = useRef<HTMLDivElement>(null)
   const root = useRef<HTMLDialogElement>(null),
     content = useRef<HTMLDivElement>(null)
   const start = useRef<Start | null>(null),
@@ -160,6 +164,12 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
   const labels = yearPeople(g, book, identity)
   const frames = facts(g, book, (id) => labels(id).name, badges, owners)
   const index = Math.min(Math.max(at, 0), frames.length)
+  // Bringing motion back can resume the clock, but the current chapter
+  // has already shown its final number and artwork. Animate the next one.
+  const [settledAt, settleAt] = useState<number | null>(calm ? index : null)
+  const settled = calm || settledAt === index
+  const nextSettledAt = settled ? index : null
+  if (settledAt !== nextSettledAt) settleAt(nextSettledAt)
   const item = frames[index],
     end = !item,
     part = periodLabel(book.period)
@@ -172,9 +182,55 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
       ? tr('{0}, {1}', g.name, part)
       : part
   function move(n: number) {
-    step(Math.max(0, Math.min(n, frames.length)))
+    const next = Math.max(0, Math.min(n, frames.length))
+    const current = content.current?.parentElement
+    if (next !== index && item && !calm && current && previous.current) {
+      // Preserve the actual painting. Remounting a second Figure would
+      // replay the drawing and start a second set of timers.
+      const copy = current.cloneNode(true) as HTMLDivElement
+      copy.classList.remove('spreading')
+      for (const marker of copy.querySelectorAll('[data-frame]')) {
+        marker.removeAttribute('data-frame')
+        marker.removeAttribute('data-chapter')
+        marker.removeAttribute('data-figure')
+      }
+      const art = current.querySelector<HTMLCanvasElement>('canvas.wrap-graphic')
+      const painting = copy.querySelector<HTMLCanvasElement>('canvas.wrap-graphic')
+      if (art && painting) painting.getContext('2d')?.drawImage(art, 0, 0)
+      const ink = getComputedStyle(current)
+      copy.style.setProperty('--ph', ink.color)
+      copy.style.setProperty('--page', ink.backgroundColor)
+      previous.current.replaceChildren(copy)
+      const scroller = copy.querySelector('.wrap-content')
+      if (scroller) scroller.scrollTop = content.current!.scrollTop
+      const rect = art?.getBoundingClientRect() ?? current.getBoundingClientRect()
+      const scale = Math.min(rect.width / 420, rect.height / 300)
+      const pos = splashOrigin(item)
+      const box = current.getBoundingClientRect()
+      const x = rect.left + rect.width / 2 + (pos.x - 210) * scale - box.left
+      const y = rect.bottom + (pos.y - 300) * scale - box.top
+      current.style.setProperty('--origin-x', x + 'px')
+      current.style.setProperty('--origin-y', y + 'px')
+      // The circle reaches the last corner at the end of the splash.
+      const radius = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y))
+      current.style.setProperty('--splash-radius', Math.ceil(radius) + 'px')
+    }
+    step(next)
     hold(false)
   }
+  useLayoutEffect(() => {
+    const current = content.current!.parentElement!
+    const still = previous.current!
+    current.classList.remove('spreading')
+    if (calm || sharing) {
+      still.replaceChildren()
+      return
+    }
+    if (still.firstElementChild) {
+      void current.offsetWidth
+      current.classList.add('spreading')
+    }
+  }, [index, calm, sharing])
   useLayoutEffect(() => {
     const dlg = root.current!
     const old = document.activeElement
@@ -281,7 +337,7 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
   return (
     <dialog
       ref={root}
-      className={'wrap-show' + (calm ? ' still' : '')}
+      className={'wrap-show' + (settled ? ' still' : '')}
       aria-label={tr('Play Wrapped')}
       data-manual={manualOnly}
       style={
@@ -303,7 +359,17 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
         } else if (e.key === 'Tab') pause(true)
       }}
     >
-      <div className="wrap-scene" data-inverse={inverse}>
+      <div className="wrap-previous" inert aria-hidden ref={previous} />
+      <div
+        className="wrap-scene"
+        data-inverse={inverse}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget && e.animationName === 'wrap-splash') {
+            e.currentTarget.classList.remove('spreading')
+            previous.current?.replaceChildren()
+          }
+        }}
+      >
         <header>
           <div className="wrap-progress" aria-hidden>
             {frames.map((f, i) => (
@@ -390,14 +456,15 @@ export function YearShow({ book, badges, owners, identity, change, manual, at, s
             >
               <div className="wrap-item">
                 <h2>
-                  <BigNumber item={item} still={calm} />
+                  <BigNumber item={item} still={settled} />
                   {item.heading}
                 </h2>
                 <p>{item.detail}</p>
+                {item.credit && <span className="sr-only">{item.credit}</span>}
                 <span className="sr-only">{tr('{0} of {1}', index + 1, frames.length)}</span>
               </div>
               <div className="wrap-image">
-                <Figure item={item} still={calm} owners={owners} identity={identity} book={book} />
+                <Figure item={item} still={settled} owners={owners} identity={identity} book={book} />
               </div>
             </div>
           ) : (

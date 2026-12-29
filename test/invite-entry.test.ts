@@ -16,7 +16,7 @@ test('invitation preview is read-only and reveals only the invitation details wh
   const { admin, group, token } = await squad(2)
   const guest = client()
   const lookup = await preview(group, token)
-  const info = { squad: 'The Test Club', organiser: 'Liv', players: 2 }
+  const info = { squad: 'The Test Club', organiser: 'Liv', players: 2, colour: 2 }
   assert.deepEqual(await guest.post(lookup), { invitation: info })
   await admin.act({
     type: 'book',
@@ -75,4 +75,29 @@ test('preview and join share the same access limit', async (t) => {
   await guest.post(lookup, 429)
   advance(61000)
   assert.ok((await guest.post({ op: 'join', name: 'Kim', group, token })).waiting)
+})
+
+test('a checked invitation tells a visitor when the last place has gone and opens again on a departure', async (t) => {
+  const h = make(':memory:', 4)
+  t.after(() => h.db.close())
+  const { admin, members, group, token } = await h.squad(4)
+  const guest = h.client()
+  const lookup = await preview(group, token)
+  const before = await h.rt.store.read(group)
+  const info = { squad: 'The Test Club', organiser: 'Liv', players: 4, full: true }
+  assert.deepEqual((await guest.post(lookup)).invitation, info)
+  assert.deepEqual(await h.rt.store.read(group), before)
+  assert.equal(
+    (await guest.post({ op: 'join', group, token, name: 'Mila' }, 400)).error,
+    'This squad is full.',
+  )
+  assert.equal((await guest.post(await preview(group, 'x'.repeat(43)), 400)).invitation, undefined)
+  await admin.act({ type: 'retire', player: (await members[3].get()).board!.me })
+  assert.deepEqual((await guest.post(lookup)).invitation, {
+    squad: 'The Test Club',
+    organiser: 'Liv',
+    players: 3,
+    colour: 3,
+  })
+  assert.ok((await guest.post({ op: 'join', group, token, name: 'Mila' })).waiting)
 })

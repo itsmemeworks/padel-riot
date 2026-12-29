@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { locale, tr } from './language'
 import { useState } from 'react'
 import {
@@ -120,7 +121,11 @@ export function Retention() {
         <div className="settings-box review-amount" role="status">
           <b>
             {summary.count
-              ? tr('{0} chats go. {1} stay.', summary.count, Math.max(0, total - summary.count))
+              ? tr(
+                  'Chats to delete {0} · Chats to keep {1}',
+                  summary.count,
+                  Math.max(0, total - summary.count),
+                )
               : tr('Nothing goes today.')}
           </b>
           {summary.count > 0 && <small>{tr('This can’t be undone.')}</small>}
@@ -137,7 +142,7 @@ export function Retention() {
             disabled={locked || (!summary.count && days === (g.retainDays ?? 0))}
             onClick={submit}
           >
-            {summary.count ? tr('Delete {0} chats', summary.count) : tr('Save')}
+            {summary.count ? quantity('Delete {0} chats', summary.count) : tr('Save')}
           </button>
         ) : (
           <button type="button" className="btn soft" onClick={() => read(days)} disabled={locked}>
@@ -279,7 +284,17 @@ export function DeleteClub() {
     if (
       !(await decide(
         tr('Delete the squad'),
-        tr('{0} matches and {1} profiles go now and can’t be brought back.', nights, count),
+        tr(
+          nights === 1
+            ? count === 1
+              ? '{0} match and {1} profile go now and can’t be brought back.'
+              : '{0} match and {1} profiles go now and can’t be brought back.'
+            : count === 1
+              ? '{0} matches and {1} profile go now and can’t be brought back.'
+              : '{0} matches and {1} profiles go now and can’t be brought back.',
+          nights,
+          count,
+        ),
         true,
         tr('Keep the squad'),
       ))
@@ -314,7 +329,14 @@ export function DeleteClub() {
         group={{
           title: tr('What goes'),
           items: [
-            { key: 'nights', Icon: Trash2, label: tr('All {0} matches, results and draws', nights) },
+            {
+              key: 'nights',
+              Icon: Trash2,
+              label:
+                nights === 1
+                  ? tr('The match, result and draw')
+                  : tr('All {0} matches, results and draws', nights),
+            },
             { key: 'chat', Icon: MessageSquare, label: tr('Every chat, photo and phrase') },
             {
               key: 'table',

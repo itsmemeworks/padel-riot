@@ -14,34 +14,15 @@ import { PostFlag } from './Safety'
 import './excuses.css'
 
 export function MatchExcuse({ m, chip = false }: { m: Game; chip?: boolean }) {
-  const { decide, me, g, admin, now, busy, move, status, go } = useClub()
-  const [line, setLine] = useState('')
+  const { decide, me, g, admin, now, busy, move, status } = useClub()
   const [opened, show] = useState(false)
-  const [failed, fail] = useState(false)
   if (!g.settings.chat) return null
   const post = m.messages?.find((p) => p.excuse && lostMatch(m, p.by, now))
   const eligible = lostMatch(m, me, now) && !player(g, me)?.limited
   if ((!post || chip) && !eligible) return null
   const title = tr('Excuse of the night')
-  const words = line.trim().split(/\s+/u).filter(Boolean).length
-  const bad = !!line.trim() && !shortExcuse(line)
-  const send = async () => {
-    if (busy || status === 'offline' || !eligible || post || !shortExcuse(line)) return
-    if (await move({ type: 'post', game: m.id, excuse: true, text: line.trim() })) {
-      setLine('')
-      show(false)
-    } else fail(true)
-  }
   const action = !post && (
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      className="open-excuse"
-      onClick={() => {
-        fail(false)
-        show(true)
-      }}
-    >
+    <button type="button" aria-haspopup="dialog" className="open-excuse" onClick={() => show(true)}>
       {tr('What’s the excuse?')}
     </button>
   )
@@ -81,89 +62,126 @@ export function MatchExcuse({ m, chip = false }: { m: Game; chip?: boolean }) {
           )}
         </section>
       )}
-      {opened && (
-        <NightSheet
-          kind="excuse-editor"
-          title={post ? title : tr('What’s the excuse?')}
-          close={() => show(false)}
-          foot={
-            post ? (
+      <ExcuseSheet m={m} open={opened} chip={chip} close={() => show(false)} />
+    </>
+  )
+}
+
+export function ExcuseSheet({
+  m,
+  open = true,
+  chip = false,
+  close,
+  sent,
+}: {
+  m: Game
+  open?: boolean
+  chip?: boolean
+  close: () => void
+  sent?: (words: string) => void
+}) {
+  const { me, g, now, busy, move, status, go } = useClub()
+  const [line, setLine] = useState('')
+  const [failed, fail] = useState(false)
+  if (!open || !g.settings.chat) return null
+  const title = tr('Excuse of the night')
+  const post = m.messages?.find((p) => p.excuse && lostMatch(m, p.by, now))
+  const eligible = lostMatch(m, me, now) && !player(g, me)?.limited
+  const dismiss = () => {
+    fail(false)
+    close()
+  }
+  const words = line.trim().split(/\s+/u).filter(Boolean).length
+  const bad = !!line.trim() && !shortExcuse(line)
+  const send = async () => {
+    if (busy || status === 'offline' || !eligible || post || !shortExcuse(line)) return
+    if (await move({ type: 'post', game: m.id, excuse: true, text: line.trim() })) {
+      setLine('')
+      sent?.(line.trim())
+      close()
+    } else fail(true)
+  }
+  return (
+    <NightSheet
+      kind="excuse-editor"
+      title={post ? title : tr('What’s the excuse?')}
+      close={dismiss}
+      foot={
+        post ? (
+          <button
+            className="btn soft"
+            onClick={() => {
+              dismiss()
+              if (!chip) go('chat/' + m.id)
+            }}
+          >
+            {tr('Back to the chat')}
+          </button>
+        ) : (
+          <button
+            className="btn primary"
+            onClick={() => void send()}
+            disabled={busy || !eligible || status === 'offline' || !shortExcuse(line)}
+          >
+            {tr('Go with that')}
+          </button>
+        )
+      }
+    >
+      {post ? (
+        <>
+          <h3 role="status">
+            {phrase('{0}’s already used it.', <PlayerLink inSentence id={post.by} />)}
+          </h3>
+          <p>{tr('One excuse a match. You can still blame the racket in the chat.')}</p>
+        </>
+      ) : (
+        <>
+          <div className="excuse-sign">
+            <b>{phrase('{0}’s excuse of the night', <PlayerLink inSentence id={me} size={34} />)}</b>
+            <textarea
+              aria-label={tr('Your excuse')}
+              value={line}
+              aria-invalid={bad}
+              maxLength={48}
+              rows={2}
+              aria-describedby={'word-count-' + m.id}
+              placeholder={tr('Six words, tops')}
+              onChange={(e) => {
+                setLine(e.target.value.replace(/[\r\n]+/gu, ' '))
+                fail(false)
+              }}
+            />
+          </div>
+          <small id={'word-count-' + m.id} role="status" className={bad ? 'too-many' : ''}>
+            {bad ? tr('{0} words. Six is the limit.', words) : tr('{0} of 6 words', words)}
+            {line.length >= 36 && ' · ' + tr('{0} left', 48 - line.length)}
+          </small>
+          <div className="excuse-picks">
+            {[tr('The glass moved.'), tr('Windy indoors.'), tr('Wrong shoes.')].map((value) => (
               <button
-                className="btn soft"
+                className="btn soft compact"
+                type="button"
+                key={value}
+                aria-pressed={line === value}
                 onClick={() => {
-                  show(false)
-                  if (!chip) go('chat/' + m.id)
+                  setLine(value)
+                  fail(false)
                 }}
               >
-                {tr('Back to the chat')}
+                {value}
               </button>
-            ) : (
-              <button
-                className="btn primary"
-                onClick={() => void send()}
-                disabled={busy || status === 'offline' || !shortExcuse(line)}
-              >
-                {tr('Go with that')}
-              </button>
-            )
-          }
-        >
-          {post ? (
-            <>
-              <h3 role="status">
-                {phrase('{0}’s already used it.', <PlayerLink inSentence id={post.by} />)}
-              </h3>
-              <p>{tr('One excuse a match. You can still blame the racket in the chat.')}</p>
-            </>
+            ))}
+          </div>
+          <p>{tr('One per match, losers only. The best ones turn up in Wrapped.')}</p>
+          {status === 'offline' ? (
+            <p role="status">{tr('Offline')}</p>
           ) : (
-            <>
-              <div className="excuse-sign">
-                <b>{phrase('{0}’s excuse of the night', <PlayerLink inSentence id={me} size={34} />)}</b>
-                <textarea
-                  aria-label={tr('Your excuse')}
-                  value={line}
-                  aria-invalid={bad}
-                  maxLength={48}
-                  rows={2}
-                  aria-describedby={'word-count-' + m.id}
-                  placeholder={tr('Six words, tops')}
-                  onChange={(e) => {
-                    setLine(e.target.value.replace(/[\r\n]+/gu, ' '))
-                    fail(false)
-                  }}
-                />
-              </div>
-              <small id={'word-count-' + m.id} role="status" className={bad ? 'too-many' : ''}>
-                {bad ? tr('{0} words. Six is the limit.', words) : tr('{0} of 6 words', words)}
-                {line.length >= 36 && ' · ' + tr('{0} left', 48 - line.length)}
-              </small>
-              <div className="excuse-picks">
-                {[tr('The glass moved.'), tr('Windy indoors.'), tr('Wrong shoes.')].map((value) => (
-                  <button
-                    className="btn soft compact"
-                    type="button"
-                    key={value}
-                    aria-pressed={line === value}
-                    onClick={() => {
-                      setLine(value)
-                      fail(false)
-                    }}
-                  >
-                    {value}
-                  </button>
-                ))}
-              </div>
-              <p>{tr('One per match, losers only. The best ones turn up in Wrapped.')}</p>
-              {status === 'offline' ? (
-                <p role="status">{tr('Offline')}</p>
-              ) : (
-                failed && <p role="alert">{tr('Your message is still here.')}</p>
-              )}
-            </>
+            failed && <p role="alert">{tr('Your message is still here.')}</p>
           )}
-        </NightSheet>
+        </>
       )}
-    </>
+    </NightSheet>
   )
 }
 

@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-declare const __RIOT_FREE_BETA__: boolean
+import { useOffer } from './offer'
 import { cloud } from './edition'
 import { tr } from './language'
 import { Toggle } from './ui'
@@ -20,42 +19,24 @@ export function stepView(step: string) {
   }).catch(() => {})
 }
 export function useMode() {
-  // The distribution without a purchase module cannot take payments.
-  // Show its actual terms on first paint, even on slow networks.
-  const [mode, set] = useState(
-    typeof __RIOT_FREE_BETA__ !== 'undefined' && __RIOT_FREE_BETA__ ? 'beta' : '',
-  )
-  useEffect(() => {
-    if (!cloud) return
-    const ctl = new AbortController()
-    void fetch('/api/config', { cache: 'no-store', credentials: 'omit', signal: ctl.signal })
-      .then(async (r) => {
-        if (r.ok) {
-          const body = (await r.json()) as { edition?: string; billing?: string }
-          if (!ctl.signal.aborted && body.edition === 'cloud') set(String(body.billing))
-        }
-      })
-      .catch(() => {})
-    return () => ctl.abort()
-  }, [])
-  return mode
+  return useOffer().mode
 }
 export function CloudTerms() {
-  const mode = useMode()
+  const { mode, firstMonthFree } = useOffer()
   return (
     <span className="host-terms">
-      <strong>
-        {mode === 'beta'
-          ? tr('First month free. No automatic charges.')
-          : tr('£1.49 per player per month.')}
-      </strong>{' '}
-      {mode === 'beta' && (
+      {firstMonthFree ? (
         <>
-          {tr('No card needed')}
+          <strong>{tr('First month free. No automatic charges.')}</strong> {tr('No card needed')}
           <br />
-          <strong>{tr('Then £1.49 per player per month if you opt in.')}</strong>{' '}
+          <strong>{tr('Then £1.49 per player per month if you opt in.')}</strong>
         </>
-      )}
+      ) : (
+        <>
+          <strong>{tr('£1.49 per player per month.')}</strong>{' '}
+          {tr('Nothing’s charged unless you choose it.')}
+        </>
+      )}{' '}
       {tr('Set up and book for free. Only the four on court need a pass to record a score.')}{' '}
       {mode === 'production' && tr('Manage your player pass in the mobile app.')}
     </span>

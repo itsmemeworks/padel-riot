@@ -19,7 +19,34 @@ async function targets(page: Page, scene: string) {
         getComputedStyle(el).visibility !== 'visible'
       )
         continue
-      if (r.width < 43.99 || r.height < 43.99)
+      // An inline name can be shorter than its hit area. Check that the
+      // entire 44px square really opens THIS player, including at the edges.
+      const pad = el.querySelector<HTMLElement>(':scope > .person-hit')
+      if (pad && el.matches('button.person-word')) {
+        el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+        const box = pad.getBoundingClientRect()
+        const label = el.getBoundingClientRect()
+        if (
+          box.width < 43.99 ||
+          box.height < 43.99 ||
+          box.left > label.left + 1 ||
+          box.right < label.right - 1 ||
+          box.top > label.top + 1 ||
+          box.bottom < label.bottom - 1
+        )
+          small.add('Short tap area for ' + el.textContent)
+        const left = box.left + (box.width - 44) / 2
+        const top = box.top + (box.height - 44) / 2
+        pixels: for (let y = 0; y < 44; y++) {
+          for (let x = 0; x < 44; x++) {
+            const hit = document.elementFromPoint(left + x + 0.5, top + y + 0.5)
+            if (hit?.closest('button') !== el) {
+              small.add('Blocked ' + el.textContent + ' at ' + [x, y] + ' by ' + hit?.className)
+              break pixels
+            }
+          }
+        }
+      } else if (r.width < 43.99 || r.height < 43.99)
         small.add(
           [
             el.parentElement?.className,

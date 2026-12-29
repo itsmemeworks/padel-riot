@@ -150,6 +150,33 @@ test('keyboard names, contrast and semantic checks', async ({ page }) => {
   expect(hits).toEqual([])
 })
 
+test('opening buttons keep their visible names when only icons fit', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const code of ['en', 'es', 'it', 'pt', 'fr', 'nl', 'de', 'sv', 'da', 'fi']) {
+    await page.setViewportSize({ width: 1080, height: 820 })
+    await page.goto('/?lang=' + code + '#app')
+    await expect(page.locator('html')).toHaveAttribute('lang', new RegExp('^' + code, 'i'))
+    const buttons = page.locator('.opening-top .door-tools > button')
+    await expect(buttons).toHaveCount(2)
+    const names = []
+    for (const control of await buttons.all()) {
+      const label = control.locator('span')
+      await expect(label).toBeVisible()
+      const visible = (await label.innerText()).trim()
+      expect(visible.length).toBeGreaterThan(0)
+      const name = await control.getAttribute('aria-label')
+      expect.soft(name, code).toContain(visible)
+      await expect(control).toHaveAccessibleName(name!)
+      names.push(name!)
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    for (const [i, name] of names.entries()) {
+      await expect(buttons.nth(i).locator('span')).toBeHidden()
+      await expect(buttons.nth(i)).toHaveAccessibleName(name)
+    }
+  }
+})
+
 test('spoken names include the visible labels on both draws and in every compact language', async ({
   page,
 }) => {

@@ -1,3 +1,4 @@
+import { quantity } from './quantities'
 import { useState, useEffect, useRef } from 'react'
 import { Pin, PinOff, Share2 } from 'lucide-react'
 import { tr, phrase } from './language'
@@ -146,7 +147,7 @@ function MedalDetail({
       ) : (
         <p className="wall-note">{tr('Nobody’s earned this one. Somebody will be unbearable.')}</p>
       )}
-      {source && <GameRows games={[source]} who={me} />}
+      {source && <GameRows games={[source]} markViewer />}
       {mine ? (
         earned ? (
           <button type="button" className="btn primary" onClick={share}>
@@ -261,6 +262,7 @@ function Wall({ who, badge }: { who: string; badge?: string }) {
     kind: 'badge',
     group: [who],
     title: (f) => tr('{0}’s badges', f(who)),
+    focus: { type: 'wall', earned: badges.map((b) => b.earned) },
     fact: tr('{0} of {1} badges', earned, total),
     words: (f) => tr('{0} has {1} of {2}.', f(who), earned, total),
   }
@@ -284,7 +286,7 @@ function Wall({ who, badge }: { who: string; badge?: string }) {
                 ? tr('{0} left to be first', num)
                 : mine
                   ? tr('you have {0}', num)
-                  : tr('{0} earned', num)}
+                  : quantity('{0} earned', num)}
             </small>
           </div>
         )

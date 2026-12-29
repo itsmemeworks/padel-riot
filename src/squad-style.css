@@ -145,7 +145,7 @@ a.squad-mark:hover b {
   background: center / contain no-repeat url('/racket-on-dark.svg');
   border-radius: 0;
 }
-.day:not([data-moment='draw']) .squad-mark > span.squad-racket:first-child {
+.day:not([data-moment='draw'], [data-moment='court']) .squad-mark > span.squad-racket:first-child {
   background-image: url('/racket-on-light.svg');
 }
 .club-header .squad-mark {
@@ -598,4 +598,13 @@ a.squad-mark:hover b {
   .app .style-lab .palette-picks button:hover i {
     transform: none;
   }
+}
+
+/* This greeting is its own panel. A row's inherited ink and end corners
+   belong to a parent list, which this standalone button doesn't have. */
+.app .night-row.squad-greeting.night-panel {
+  border-radius: var(--pr-radius-panel);
+}
+.app .night-row.squad-greeting:is(:not([data-palette]), [data-palette='riot']) {
+  color: var(--pr-on-panel);
 }
