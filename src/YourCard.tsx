@@ -20,7 +20,7 @@ export function cardColour(p: Player) {
 }
 type Your = Extract<Action, { type: 'profile' }>
 export function YourCard({ page }: { page?: string }) {
-  const { board, g, me, back, go, run, toast, status, busy } = useClub()
+  const { board, g, me, back, go, run, editDraft, status, busy } = useClub()
   const p = player(g, me)!
   const names = useNames(
     p.name,
@@ -45,7 +45,7 @@ export function YourCard({ page }: { page?: string }) {
     names.setCourt(p.courtName ?? firstCourt(p.name))
     report('')
   }
-  if (changed && !warning) keep()
+  if (changed && !warning && !posting) keep()
   const issue = message
   const offline = status === 'offline'
   const held = posting || busy || offline
@@ -53,6 +53,7 @@ export function YourCard({ page }: { page?: string }) {
     if (held) return
     wait(true)
     report('')
+    const confirm = editDraft('profile')
     try {
       await run({
         op: 'action',
@@ -69,7 +70,9 @@ export function YourCard({ page }: { page?: string }) {
       // The first phrase also appears on the card. Acknowledge just that
       // field. A concurrent name edit still needs the player's decision.
       if (change.phrases) rebase((before) => ({ ...before, alias: change.alias ?? '' }))
-      toast(tr('Profile saved'))
+      const unchanged = confirm(tr('Profile saved'))
+      if (!unchanged && change.name !== undefined)
+        rebase({ ...current, name: change.name, courtName: change.courtName })
       if (returnToCard) back()
     } catch (err) {
       if (err instanceof Problem && err.code === 'conflict' && change.photo === undefined) return
@@ -154,6 +157,7 @@ export function YourCard({ page }: { page?: string }) {
             mine
             value={names}
             onEdit={() => {
+              editDraft('profile')
               report('')
             }}
           />

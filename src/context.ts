@@ -30,6 +30,7 @@ export type Reversal =
   | ({ type: 'reply' } & import('./last-word').PriorReply)
   | { type: 'style'; action: Extract<Action, { type: 'style' }> }
   | { type: 'handover'; player: string }
+export type DraftEditor = 'profile' | 'prefs'
 export interface AppState extends ClubProps {
   shelf: ReturnType<typeof import('./Inbox').useOpened>
   champion?: NonNullable<ReturnType<typeof import('../shared/finish').homeChampion>> & {
@@ -52,11 +53,12 @@ export interface AppState extends ClubProps {
   move: (action: Action, success?: string) => Promise<Reply | undefined>
   send: (
     body: Parameters<Run>[0],
-    success?: string,
+    success?: string | (() => boolean),
     before?: number,
     handled?: (error: unknown) => boolean,
   ) => Promise<Reply | undefined>
   toast: (msg: string, bad?: boolean) => void
+  editDraft: (editor: DraftEditor) => (message: string) => boolean
   watched: (r: RecordOfDraw) => void
   replay: (r: RecordOfDraw) => void
   dark: boolean

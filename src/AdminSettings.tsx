@@ -20,7 +20,7 @@ function basics(name: string, { venue, timeZone, capacity }: Preferences) {
 }
 
 export function ClubBasics({ clock }: { clock: boolean }) {
-  const { board, g, busy, demo, decide, send, back, status, now } = useClub()
+  const { board, g, busy, demo, decide, send, back, status, now, editDraft } = useClub()
   const [form, edit] = useState<{ base: string; name: string; draft: Preferences }>()
   const loaded = basics(g.name, g.settings)
   const name = form?.name ?? g.name
@@ -28,9 +28,11 @@ export function ClubBasics({ clock }: { clock: boolean }) {
   const dirty = basics(name, draft) !== loaded
   const changed = dirty && form?.base !== loaded
   const [waiting, waitFor] = useState<number>()
+  const [checking, review] = useState(false)
   function change(name: string, draft: Preferences) {
+    editDraft('prefs')
     edit(
-      basics(name, draft) === loaded
+      !checking && basics(name, draft) === loaded
         ? undefined
         : { base: dirty && form ? form.base : loaded, name, draft },
     )
@@ -43,7 +45,6 @@ export function ClubBasics({ clock }: { clock: boolean }) {
     stay: tr('Keep editing'),
     retains: (path) => ['admin/setup', 'admin/zone', 'organiser/setup', 'organiser/zone'].includes(path),
   })
-  const [checking, review] = useState(false)
   const count = active(g).length,
     minimum = Math.max(4, count)
   const limited = !cloud || demo
@@ -89,6 +90,7 @@ export function ClubBasics({ clock }: { clock: boolean }) {
         e.preventDefault()
         if (!ready || busy || checking || status === 'offline' || waiting === board.revision) return
         review(true)
+        const confirm = editDraft('prefs')
         try {
           const ok = await send(
             {
@@ -96,7 +98,7 @@ export function ClubBasics({ clock }: { clock: boolean }) {
               revision: board.revision,
               action: { type: 'prefs', name: name.trim(), settings: valid.data },
             },
-            tr('Saved for everyone'),
+            () => confirm(tr('Saved for everyone')),
             undefined,
             (error) => {
               if (!(error instanceof Problem) || error.code !== 'conflict') return false
@@ -104,7 +106,11 @@ export function ClubBasics({ clock }: { clock: boolean }) {
               return true
             },
           )
-          if (ok) edit((current) => (current === form ? undefined : current))
+          if (ok) {
+            // A newer draft is relative to our accepted write, never a later device update.
+            const base = basics(name.trim(), valid.data)
+            edit((current) => (!current || current === form ? undefined : { ...current, base }))
+          }
         } finally {
           review(false)
         }
