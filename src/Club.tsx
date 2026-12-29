@@ -856,9 +856,8 @@ export default function Club(props: ClubProps) {
       const cue = action && actionCue(action)
       const voiced =
         cue && voices.play(cue, undefined, action?.type === 'react' ? action.emoji : undefined)
-      if (success) {
+      if (success && (typeof success === 'string' || success())) {
         if (typeof success === 'string') toast(success)
-        else success()
         if (preferences.sound && !voiced) ping()
       }
       return reply

@@ -49,6 +49,25 @@ for (const profile of [false, true]) {
           }
           await route.fulfill({ status, json: await second.hit(body, url.search, status) })
         })
+        // Count requested sound cues without producing audio on the host.
+        if (!profile)
+          await page.addInitScript(() => {
+            const audio = new OfflineAudioContext(1, 1, 44100)
+            const oscillator = audio.createOscillator.bind(audio)
+            let starts = 0
+            Object.defineProperty(audio, 'state', { value: 'running' })
+            audio.createOscillator = () => {
+              document.documentElement.dataset.starts = String(++starts)
+              return oscillator()
+            }
+            Object.defineProperty(window, 'AudioContext', {
+              value: function () {
+                return audio
+              },
+            })
+            localStorage.setItem('riot:sound', '1')
+          })
+        const cues = () => page.evaluate(() => Number(document.documentElement.dataset.starts ?? 0))
         await page.goto('/#s/' + group + (profile ? '/account/profile' : '/admin/setup'))
         const editor = page.locator(profile ? '.card-editor' : '.admin-basic')
         const input = editor.locator('input').first()
@@ -65,6 +84,8 @@ for (const profile of [false, true]) {
           expect(await stored()).toBe(name)
         }
         await submit('First draft')
+        const initial = await cues()
+        if (!profile) expect(initial).toBeGreaterThan(0)
         await input.fill('Still editing')
         // Check now. Waiting for the old confirmation to time out would mask the bug.
         expect.soft(await saved.count(), 'new draft').toBe(0)
@@ -83,21 +104,30 @@ for (const profile of [false, true]) {
         await picture(page, 'conflict')
         await keep.press('Enter')
         await expect(input).toHaveValue('Other device')
+        expect(await cues()).toBe(initial)
 
-        pause = 'success'
-        await input.fill('Submitted')
-        await save.press('Enter')
-        await expect.poll(() => !!release).toBe(true)
-        await input.fill('Newer draft')
-        resume()
-        await expect(save).toBeEnabled()
-        await expect(input).toHaveValue('Newer draft')
-        expect(await stored()).toBe('Submitted')
-        expect.soft(await saved.count(), 'overtaken save').toBe(0)
-        expect.soft(await save.textContent()).toBe(label)
-        expect.soft(await keep.count(), 'own response').toBe(0)
-        await picture(page, 'overtaken')
-        await submit('Newer draft')
+        // On the second attempt the new draft equals the last stored value.
+        for (const state of ['overtaken', 'reverted']) {
+          expect(await stored()).toBe(state === 'overtaken' ? 'Other device' : 'Newer draft')
+          const before = await cues()
+          pause = 'success'
+          await input.fill('Submitted')
+          await save.press('Enter')
+          await expect.poll(() => !!release).toBe(true)
+          await input.fill('Newer draft')
+          resume()
+          await expect(save).toBeEnabled()
+          await expect(input).toHaveValue('Newer draft')
+          await expect(input).toBeFocused()
+          expect(await stored()).toBe('Submitted')
+          expect.soft(await saved.count(), 'overtaken save').toBe(0)
+          expect.soft(await save.textContent()).toBe(label)
+          expect.soft(await keep.count(), 'own response').toBe(0)
+          expect.soft(await cues(), 'overtaken confirmation sound').toBe(before)
+          await picture(page, state)
+          await submit('Newer draft')
+          expect(await cues()).toBe(before + initial)
+        }
       } finally {
         resume()
         await page.unrouteAll({ behavior: 'wait' })

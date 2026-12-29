@@ -53,7 +53,7 @@ export interface AppState extends ClubProps {
   move: (action: Action, success?: string) => Promise<Reply | undefined>
   send: (
     body: Parameters<Run>[0],
-    success?: string | (() => void),
+    success?: string | (() => boolean),
     before?: number,
     handled?: (error: unknown) => boolean,
   ) => Promise<Reply | undefined>
