@@ -53,7 +53,14 @@ import { dayTitle } from './TimePaint'
 import { courtHours } from './TimeZone'
 import { replyStillReversible } from './last-word'
 import { Feedback, useDecision, UndoNotice } from './Decision'
-import { Session, useClub, type Reversal, type AppState, type ClubProps } from './context'
+import {
+  Session,
+  useClub,
+  type Reversal,
+  type AppState,
+  type ClubProps,
+  type DraftEditor,
+} from './context'
 import { SquadMark, SquadStyle } from './SquadStyle'
 import { Avatar, stash } from './ui.js'
 import { Draw, enableSound, ping } from './Draw'
@@ -597,7 +604,14 @@ export default function Club(props: ClubProps) {
   const [busy, setBusy] = useState(false),
     saving = useRef(false)
   const [flying, setDraw] = useState<{ r: RecordOfDraw; offset: number; live?: boolean }>()
-  const [msg, setMsg] = useState<{ s: string; bad: boolean; path: string; simulatedCup?: boolean }>()
+  const [msg, setMsg] = useState<{
+    s: string
+    bad: boolean
+    path: string
+    simulatedCup?: boolean
+    editor?: DraftEditor
+  }>()
+  const drafts = useRef({ profile: 0, prefs: 0 })
   const [preferences, prefs] = useState(() => ({
     quiet: stash('quiet') === '1',
     sound: stash('sound') === '1',
@@ -788,6 +802,17 @@ export default function Club(props: ClubProps) {
     setMsg({ s, bad, path, simulatedCup })
     offerUndo(undefined)
   }
+  // Each edit retires just this form's receipt, including one still in flight.
+  const editDraft: AppState['editDraft'] = (editor) => {
+    const version = ++drafts.current[editor]
+    setMsg((previous) => (previous?.editor === editor ? undefined : previous))
+    return (s) => {
+      if (version !== drafts.current[editor]) return false
+      setMsg({ s, bad: false, path, editor })
+      offerUndo(undefined)
+      return true
+    }
+  }
   useEffect(() => {
     if (props.alreadyJoined) toast(tr('You’re already in {0}.', g.name))
     const original = window.history.scrollRestoration
@@ -832,7 +857,8 @@ export default function Club(props: ClubProps) {
       const voiced =
         cue && voices.play(cue, undefined, action?.type === 'react' ? action.emoji : undefined)
       if (success) {
-        toast(success)
+        if (typeof success === 'string') toast(success)
+        else success()
         if (preferences.sound && !voiced) ping()
       }
       return reply
@@ -946,6 +972,7 @@ export default function Club(props: ClubProps) {
     send,
     busy,
     toast,
+    editDraft,
     go,
     back,
     watched: (r) => rememberDraw(r, board, props.lastRead),
