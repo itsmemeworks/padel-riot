@@ -27,7 +27,10 @@ export async function lineCounts(label: Locator, phrases: string[]) {
 
 // Resolve CSS variables, colour mixes and alpha over the real surfaces behind
 // a label. Read the browser’s composited sRGB rather than assuming opaque RGB.
-export async function contrast(label: Locator, layer: 'text' | 'fill' | 'knob' | 'outline' = 'text') {
+export async function contrast(
+  label: Locator,
+  layer: 'text' | 'fill' | 'knob' | 'outline' | 'inset' = 'text',
+) {
   return label.evaluate((node, layer) => {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 1
@@ -56,7 +59,7 @@ export async function contrast(label: Locator, layer: 'text' | 'fill' | 'knob' |
     paint(
       layer === 'text'
         ? getComputedStyle(node).color
-        : layer === 'outline'
+        : layer === 'outline' || layer === 'inset'
           ? getComputedStyle(node).outlineColor
           : getComputedStyle(node, layer === 'knob' ? '::before' : null).backgroundColor,
     )

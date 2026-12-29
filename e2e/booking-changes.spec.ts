@@ -211,6 +211,19 @@ test('Tab and Shift-Tab keep the booking link and court choice clear of Save', a
             if (field === link) await picture(page, 'link-' + width + '-' + colorScheme + '-' + key)
           }
         }
+        await page.keyboard.press('Shift+' + tab)
+        const other = choices.getByRole('button', { name: 'Other', exact: true })
+        await expect(other).toBeFocused()
+        const time = page.getByLabel('Start time', { exact: true })
+        await expect(other).toHaveCSS('outline-style', 'solid')
+        const inset = await contrast(other, 'inset')
+        await time.focus()
+        await expect(time).toBeFocused()
+        await expect(time).toHaveCSS('outline-style', 'solid')
+        const outer = await contrast(time, 'outline')
+        console.log('Court and time outlines', width, colorScheme, inset.toFixed(3), outer.toFixed(3))
+        expect.soft(inset).toBeGreaterThanOrEqual(3)
+        expect.soft(outer).toBeGreaterThanOrEqual(3)
       }
     }
     expect((await s.get()).group.games[0].court).toBe(s.booking.court)

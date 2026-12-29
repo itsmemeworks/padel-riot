@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { contrast, picture } from './readability'
+import { contrast, lineCounts, picture } from './readability'
 import { it } from './intercepted'
 import { playedNight } from './review-night'
 import { HOUR } from '../shared/model'
@@ -246,6 +246,42 @@ test('A real Cup booking leads the list with its date, status and players', asyn
     }
     await ticket.locator('button.night-number').click()
     await expect(page).toHaveURL(new RegExp('/match/' + game + '$'))
+  } finally {
+    await s.cleanup()
+  }
+})
+
+test('The Cup booking actions keep a long word together on a narrow screen', async ({
+  page,
+  browser,
+}) => {
+  const s = await players(browser, page, 5)
+  try {
+    await s.act(0, { type: 'cup', format: 'mini', title: 'Harbour Cup' })
+    const game = (await s.act(0, { type: 'book', booking: s.booking })).game!
+    for (let i = 0; i < 4; i++) await s.act(i, { type: 'answer', game, yes: true })
+    const locked = await s.act(0, { type: 'lock', game, mode: 'rotation', friendly: false })
+    const cup = locked.board!.group.games.find((m) => m.id === game)!.cup
+    await s.act(3, { type: 'answer', game, yes: false })
+    const url = new URL(s.paths + 'cups/' + cup + '/fixtures')
+    url.searchParams.set('lang', 'de')
+    await page.setViewportSize({ width: 320, height: 700 })
+    await page.goto(url.href)
+    const ticket = page.locator('.season-ticket')
+    await expect(ticket.locator('.season-status')).toHaveText('Ein Platz frei')
+    for (const size of [100, 200]) {
+      await page.evaluate((n) => (document.documentElement.style.fontSize = n + '%'), size)
+      for (const name of ['Verschieben', 'Absagen']) {
+        const button = ticket.getByRole('button', { name, exact: true })
+        const lines = await lineCounts(button, [name])
+        console.log('Fixture action', size, name, lines[0])
+        expect.soft(lines).toEqual([1])
+        await button.scrollIntoViewIfNeeded()
+        await expect(button).toBeInViewport({ ratio: 1 })
+      }
+      await fits(page)
+      await picture(page, 'ticket-actions-' + size)
+    }
   } finally {
     await s.cleanup()
   }
