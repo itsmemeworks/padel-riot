@@ -183,6 +183,53 @@ test('a full poll list gives the next step before a player fills out either form
   }
 })
 
+test('The calendar, whole days and time slots each have room for a press', async ({
+  page,
+  browser,
+}) => {
+  const s = await players(browser, page, 5)
+  try {
+    const check = async (selector: string) => {
+      const buttons = page.locator(selector)
+      await expect(buttons.first()).toBeVisible()
+      const sizes = await buttons.evaluateAll(async (nodes) => {
+        await document.fonts.ready
+        const boxes = nodes.map((el) => el.getBoundingClientRect())
+        return {
+          count: boxes.length,
+          width: Math.min(...boxes.map((box) => box.width)),
+          height: Math.min(...boxes.map((box) => box.height)),
+        }
+      })
+      console.log('Press area', page.viewportSize()!.width, selector, JSON.stringify(sizes))
+      expect.soft(Math.min(sizes.width, sizes.height), selector).toBeGreaterThanOrEqual(44)
+    }
+    await s.via(0, 'find')
+    for (const width of [320, 390, 760, 820, 1280]) {
+      await page.setViewportSize({ width, height: 844 })
+      await check('.ask-dates button:enabled')
+      await check('.paint-day > button:first-child')
+      await check('.paint-day .find-cell')
+      await fits(page)
+      await picture(page, 'pick-days-' + width)
+    }
+    const from = s.booking.day
+    const { windowId } = await s.act(0, { type: 'findGame', from, to: shift(from, 6) })
+    await s.via(0, 'find/' + windowId)
+    for (const width of [1100, 1180, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await check('.paint-stamps button')
+      await check('.paint-hours button')
+      await check('.sweep-grid .find-cell')
+      await check('.sweep-grid [role=rowheader] button')
+      await fits(page)
+      await picture(page, 'poll-grid-' + width)
+    }
+  } finally {
+    await s.cleanup()
+  }
+})
+
 test('paint and erase with one gesture, keep it local and send only the chosen times', async ({
   browser,
   page,
