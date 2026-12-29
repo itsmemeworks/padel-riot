@@ -131,9 +131,11 @@ test('Settled player targets leave space for names above and court aliases below
         assert.ok(p.size >= 44, note)
         assert.ok(Math.abs(p.y) + p.size / 2 + 26 <= h / 2, note)
         for (const other of people.slice(i + 1)) {
-          const reach = (Math.max(44, p.size) + Math.max(44, other.size)) / 2
+          const reach = (p.size + other.size) / 2
+          const width = (face: typeof p) =>
+            Math.max(face.size, Math.min(124, face.captionWidth ?? face.size * 1.14))
           assert.ok(
-            Math.abs(p.x - other.x) >= Math.min(124, reach * 1.14) + 2 ||
+            Math.abs(p.x - other.x) >= (width(p) + width(other)) / 2 + 2 ||
               Math.abs(p.y - other.y) >= reach + 54,
             note + ' and ' + other.id,
           )

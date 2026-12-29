@@ -169,6 +169,9 @@ html:has(.stage-draw[open]) {
   border-radius: 50%;
   pointer-events: auto;
 }
+.draw-face button .draw-name {
+  padding-inline: 4px;
+}
 .draw-face button :is(.draw-name, .draw-call) {
   pointer-events: auto;
 }

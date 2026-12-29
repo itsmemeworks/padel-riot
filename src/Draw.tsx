@@ -111,13 +111,17 @@ function DrawField({
               {left}
             </span>
           )}
-          {people.map(({ id, x, y, size, light, quiet, tag, opacity, safe }) => {
+          {people.map(({ id, x, y, size, light, quiet, tag, opacity, safe, captionWidth }) => {
             const label = name(g, id)
             const alias = end ? player(g, id)?.alias : undefined
             const proportion = tag ? Math.max(0.68, Math.min(1, size / 52)) : 1
             const textLimit = Math.max(
               26,
-              Math.min(124, w - 2 * Math.abs(x) - 6, end ? size * 1.14 : Math.max(61, size * 1.2)),
+              Math.min(
+                124,
+                w - 2 * Math.abs(x) - 6,
+                end ? (captionWidth ?? size * 1.14) : Math.max(61, size * 1.2),
+              ),
             )
             const canOpen = end && size >= 32 && !!player(g, id)
             const body = (
