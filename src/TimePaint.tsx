@@ -346,6 +346,27 @@ export function TimePaint({ slots, selected, set, disabled, large = false, votes
     if (!roster[n]) area.current.querySelector<HTMLButtonElement>('[data-hit="' + focus + '"]')?.focus()
     else roster[n].focus()
   }
+  function showTime(panel: HTMLDivElement, target: Element) {
+    if (
+      panel.scrollWidth <= panel.clientWidth ||
+      !target.matches(':focus-visible') ||
+      target.closest('[role=rowheader]')
+    )
+      return
+    // Native focus can stop as soon as a sliver of a time is visible.
+    target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+
+    // Keep the date in sight too. Only move the grid sideways, never focus the heading.
+    const index = week.indexOf(target.getAttribute('data-day') ?? '')
+    if (index < 0) return
+    const stamps = panel.querySelector('.paint-stamps')!
+    const day = stamps.querySelectorAll('button')[index].getBoundingClientRect()
+    const left = stamps.firstElementChild!.getBoundingClientRect().right
+    const right = panel.getBoundingClientRect().right
+    if (day.width > right - left) return
+    const by = day.left < left ? day.left - left : Math.max(0, day.right - right)
+    if (by) panel.scrollBy({ left: by, behavior: 'instant' })
+  }
   function cell(s: GameSlot, grid = false) {
     const on = mine.has(s.key)
     const n = s.players.length
@@ -364,6 +385,7 @@ export function TimePaint({ slots, selected, set, disabled, large = false, votes
         className="find-cell"
         key={s.key}
         data-slot={s.key}
+        data-day={grid ? s.day : undefined}
         data-hit={s.key}
         disabled={disabled}
         aria-pressed={on}
@@ -410,6 +432,7 @@ export function TimePaint({ slots, selected, set, disabled, large = false, votes
         type="button"
         key={id}
         aria-label={large ? title : undefined}
+        data-day={large ? lookup.get(id)?.day : undefined}
         title={title}
         disabled={!keys.length || disabled}
         aria-pressed={!!keys.length && keys.every((k) => mine.has(k))}
@@ -471,16 +494,7 @@ export function TimePaint({ slots, selected, set, disabled, large = false, votes
         <div
           className="paint-squad"
           style={{ '--columns': cells.length } as CSSProperties}
-          onFocus={({ target, currentTarget }) => {
-            // Native focus can stop as soon as a sliver of the next time is visible.
-            if (
-              currentTarget.scrollWidth > currentTarget.clientWidth &&
-              target.matches(':focus-visible') &&
-              !target.closest('[role=rowheader]')
-            ) {
-              target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
-            }
-          }}
+          onFocus={({ currentTarget, target }) => showTime(currentTarget, target)}
         >
           <div className="court-stacks">
             <small>
