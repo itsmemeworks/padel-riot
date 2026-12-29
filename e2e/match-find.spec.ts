@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { players, fits } from './match-players'
 import { shift } from '../shared/model'
-import { contrast, picture } from './readability'
+import { buttonTab, contrast, picture } from './readability'
 const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 async function tab(p: Page, text: string) {
   const item = p.locator('.find-mobile-tabs').getByRole('button', { name: text })
@@ -289,7 +289,12 @@ async function timeAndDateVisible(el: Element) {
   )
 }
 
-test('The whole week stays reachable beside the player names', async ({ page, browser }) => {
+test('The whole week stays reachable beside the player names', async ({
+  page,
+  browser,
+  browserName,
+}) => {
+  const backwards = 'Shift+' + (await buttonTab(page, browserName))
   const s = await players(browser, page, 5)
   try {
     const from = s.booking.day
@@ -329,7 +334,7 @@ test('The whole week stays reachable beside the player names', async ({ page, br
       const hours = page.locator('.paint-hours button')
       const hidden: number[] = []
       for (let i = 20; i >= 0; i--) {
-        await page.keyboard.press('Shift+Tab')
+        await page.keyboard.press(backwards)
         const hour = hours.nth(i)
         await expect(hour).toBeFocused()
         if (!(await hour.evaluate(timeAndDateVisible))) hidden.push(i)
