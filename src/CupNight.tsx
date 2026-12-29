@@ -5,7 +5,7 @@ import { tr } from './language'
 import { useClub } from './context'
 import { unopened } from './matchReveal'
 import { Avatar } from './ui'
-import { WhenPreview } from './When'
+import { WhenPreview, keepFieldVisible } from './When'
 import './cup-night.css'
 
 export function nightsLeft(c: Cup, held: number) {
@@ -73,7 +73,7 @@ export function CupFallback({
   const { g } = useClub()
   const full = cupGames(g, cup).length >= cupLength(cup)
   return (
-    <div className="date-ask ask-screen cup-fallback">
+    <div className="date-ask ask-screen cup-fallback" onFocus={keepFieldVisible}>
       <div className="booking-split" data-preview>
         <div className="booking-edit">
           <header className="ask-cap">

@@ -1,4 +1,4 @@
-import { useState, useRef, type ReactNode } from 'react'
+import { useState, useRef, type FocusEvent, type ReactNode } from 'react'
 import { CalendarDays, Check, MapPin, Minus, Plus } from 'lucide-react'
 import { useClub } from './context'
 import { useWidth } from './useWidth'
@@ -19,6 +19,26 @@ import { NightCourt } from './NightCourt'
 import './when.css'
 
 export const weekday = (day: string) => civil(day, { weekday: 'long' })
+
+// A browser can tab to a field that is inside the viewport but behind Save.
+// After native scrolling, move only the part still covered by a sticky action.
+export function keepFieldVisible({ target, currentTarget }: FocusEvent<HTMLElement>) {
+  if (target.closest('.ask-act, dialog') || !currentTarget.contains(target)) return
+  requestAnimationFrame(() => {
+    if (document.activeElement !== target || !target.matches(':focus-visible')) return
+    const mark = target.matches('input[type=checkbox]') ? target.nextElementSibling : target
+    const field = (mark ?? target).getBoundingClientRect()
+    let overlap = 0
+    for (const bar of currentTarget.querySelectorAll('.ask-act')) {
+      if (getComputedStyle(bar).position !== 'sticky') continue
+      const box = bar.getBoundingClientRect()
+      if (box.right <= field.left || box.left >= field.right || box.height === 0) continue
+      // Include the outer edge of the checkbox focus ring.
+      overlap = Math.max(overlap, field.bottom + 8 - box.top)
+    }
+    if (overlap > 0) window.scrollBy({ top: Math.ceil(overlap), behavior: 'instant' })
+  })
+}
 
 export function bookingEnd(b: Booking) {
   const t = possibleStarts(b)[b.later ? 1 : 0]

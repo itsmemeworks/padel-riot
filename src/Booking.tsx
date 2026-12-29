@@ -38,7 +38,7 @@ import { HistoryPage, initialBooking } from './PastGames'
 import { AskOrBook, SecondCourt } from './Question'
 import { NightCourt } from './NightCourt'
 import { civil, dayTitle } from './TimePaint'
-import { weekday, When, WhenPreview, CheckLine } from './When'
+import { weekday, When, WhenPreview, CheckLine, keepFieldVisible } from './When'
 import { courtHours, YourTime, CourtField } from './TimeZone'
 import {
   WrongFile,
@@ -104,7 +104,7 @@ function BookingSent({ id, b }: { id: string; b: Booking }) {
     .filter(Boolean)
     .join('\n')
   return (
-    <div className="date-ask booked-night" data-moment="replies">
+    <div className="date-ask booked-night" data-moment="replies" onFocus={keepFieldVisible}>
       <button type="button" className="icon-btn" aria-label={tr('Close')} onClick={() => go(next)}>
         <X />
       </button>
@@ -607,7 +607,12 @@ export function BookingPage({ again, seed, cup }: { again?: Game; seed?: Booking
     </label>
   )
   return (
-    <div ref={page} className="date-ask ask-screen booking-page book-ticket" data-mode={scene}>
+    <div
+      ref={page}
+      className="date-ask ask-screen booking-page book-ticket"
+      data-mode={scene}
+      onFocus={keepFieldVisible}
+    >
       <div className="booking-split" data-preview={preview || undefined}>
         <div className="booking-edit">
           <header className="ask-cap">

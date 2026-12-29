@@ -21,7 +21,7 @@ import {
 import { dayTitle } from './TimePaint'
 import { tr, languageQuery } from './language'
 import { PollTop, PollLimit, PollClosed, longSlot, ClosePollButton } from './FindGame'
-import { CheckLine, When, WhenPreview, weekday, bookingEnd } from './When'
+import { CheckLine, When, WhenPreview, weekday, bookingEnd, keepFieldVisible } from './When'
 import { NightCourt } from './NightCourt'
 import { YourTime, courtHours } from './TimeZone'
 import { Share, Stack } from './ui'
@@ -152,7 +152,7 @@ export function AskOrBook({ seed, p, windowChoice }: QProps) {
     }
   }
   return (
-    <div className="date-ask ask-screen booking-page">
+    <div className="date-ask ask-screen booking-page" onFocus={keepFieldVisible}>
       <PollTop
         title={
           asking ? (
@@ -386,7 +386,7 @@ export function Question({ p }: { p: Poll }) {
     </div>
   )
   return (
-    <div className="date-ask ask-screen">
+    <div className="date-ask ask-screen" onFocus={keepFieldVisible}>
       <PollTop title={label} action={<Share text={content.join('\n')} />} />
       <div className="booking-split ask-detail">
         <div className="booking-edit">
