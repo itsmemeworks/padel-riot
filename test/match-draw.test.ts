@@ -94,3 +94,30 @@ test('Geometry is seekable, stable on pause and inside phone, tablet and wide st
       }
     }
 })
+
+test('Settled player targets leave space for names above and court aliases below', () => {
+  for (const [w, h] of [
+    [288, 215],
+    [358, 439],
+    [704, 664],
+    [850, 260],
+    [960, 436],
+    [1376, 618],
+  ]) {
+    for (const r of [draw(7), draw(9, true), { ...draw(), kind: 'shuffle' as const }]) {
+      const roles = cast(r, 'Ivo')
+      const { people } = position(roles, w, h, roles.end + 600)
+      for (const [i, p] of people.entries()) {
+        const note = [w, h, r.kind, roles.all.length, p.id].join(' ')
+        assert.ok(p.size >= 32, note)
+        for (const other of people.slice(i + 1)) {
+          const reach = (Math.max(44, p.size) + Math.max(44, other.size)) / 2
+          assert.ok(
+            Math.abs(p.x - other.x) >= reach + 2 || Math.abs(p.y - other.y) >= reach + 54,
+            note + ' and ' + other.id,
+          )
+        }
+      }
+    }
+  }
+})
