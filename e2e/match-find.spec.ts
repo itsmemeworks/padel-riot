@@ -265,6 +265,30 @@ test('The calendar, whole days and time slots each have room for a press', async
   }
 })
 
+// The last time on a day can fit beside the names even when its date is hidden.
+async function timeAndDateVisible(el: Element) {
+  await new Promise(requestAnimationFrame)
+  const box = el.getBoundingClientRect()
+  const x = box.left + box.width / 2
+  const y = box.top + box.height / 2
+  const panel = el.closest('.paint-squad')!
+  const dates = panel.querySelector('.paint-stamps')!
+  const day = Array.from(dates.querySelectorAll('button')).find((button) => {
+    const rect = button.getBoundingClientRect()
+    return rect.left <= x && x <= rect.right
+  })
+  if (!day) return false
+  const range = document.createRange()
+  range.selectNodeContents(day)
+  const label = range.getBoundingClientRect()
+  return (
+    label.width > 0 &&
+    label.left >= dates.firstElementChild!.getBoundingClientRect().right &&
+    label.right <= panel.getBoundingClientRect().right &&
+    [box.left + 1, box.right - 1].every((edge) => el.contains(document.elementFromPoint(edge, y)))
+  )
+}
+
 test('The whole week stays reachable beside the player names', async ({ page, browser }) => {
   const s = await players(browser, page, 5)
   try {
@@ -298,18 +322,19 @@ test('The whole week stays reachable beside the player names', async ({ page, br
           const index = key === 'ArrowLeft' ? 20 - step : step
           const cell = choices.nth(index)
           await expect(cell).toBeFocused()
-          const inView = await cell.evaluate(async (el) => {
-            await new Promise(requestAnimationFrame)
-            const box = el.getBoundingClientRect()
-            const y = box.top + box.height / 2
-            return [box.left + 1, box.right - 1].every((x) =>
-              el.contains(document.elementFromPoint(x, y)),
-            )
-          })
-          if (!inView) missed.push(index)
+          if (!(await cell.evaluate(timeAndDateVisible))) missed.push(index)
         }
         expect.soft(missed, width + ' ' + key).toEqual([])
       }
+      const hours = page.locator('.paint-hours button')
+      const hidden: number[] = []
+      for (let i = 20; i >= 0; i--) {
+        await page.keyboard.press('Shift+Tab')
+        const hour = hours.nth(i)
+        await expect(hour).toBeFocused()
+        if (!(await hour.evaluate(timeAndDateVisible))) hidden.push(i)
+      }
+      expect.soft(hidden, width + ' time headings').toEqual([])
       await fits(page)
     }
   } finally {
