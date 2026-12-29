@@ -88,6 +88,25 @@ function fly(a: Point, b: Point, t: number, rise = 0): Point {
     size: along(a.size, b.size, q),
   }
 }
+// The stage can grow inside the scrolling dialog. Reserve an entire row for
+// every group of labelled portraits, even when the phone is short or zoomed.
+function lineUp(ready: number, out: number, w: number) {
+  const wide = w >= 850,
+    two = ready > 4
+  const room = w * (wide ? (two ? 0.32 : 0.4) : 0.96)
+  const columns = Math.max(1, Math.min(out, Math.floor(room / 64)))
+  const benchRows = Math.ceil(out / columns)
+  const courtRows = two ? 2 : 1
+  const rows = wide ? Math.max(courtRows, benchRows) : courtRows + benchRows
+  return { room, columns, benchRows, courtRows, rows }
+}
+
+export const settledAt = ({ end, teams }: Roles) => end + (teams ? 480 : 520)
+
+export function drawHeight({ teams, ready, out }: Roles, w: number) {
+  return teams ? 0 : lineUp(ready.length, out.length, w).rows * 104 + 6
+}
+
 export function position(show: Roles, w: number, h: number, t: number): View {
   const wide = w >= 850,
     land = wide && show.teams
@@ -115,11 +134,25 @@ function pairs({ ready, end }: Roles, w: number, h: number, t: number, wide: boo
     wide ? 3.2 : 3,
     'clay',
   )
-  const goal = targets.map(({ x, y, size }) => ({
-    x: x - cw / 2,
-    y: y - height / 2 - size * 0.34,
-    size,
-  }))
+  const goal = targets.map(({ x, y, size }) => {
+    const across = x - cw / 2
+    const top = y - height / 2 - size * 0.34
+    const radius = Math.max(22, size / 2)
+    return {
+      x: wide ? across : Math.sign(across) * Math.max(29, Math.abs(across)),
+      y: wide ? top : Math.sign(top) * clamp(Math.abs(top), radius + 28, h / 2 - radius - 28),
+      size: radius * 2,
+    }
+  })
+  if (wide) {
+    // In the corner view the far pair project onto the same column.
+    // Keep each name and the optional alias clear of the other player.
+    const [, , back, front] = goal
+    const clearance = (back.size + front.size) / 2 + 56
+    const spread = Math.max(0, clearance - (front.y - back.y))
+    back.y = Math.max(-h / 2 + back.size / 2 + 28, back.y - spread / 2)
+    front.y = Math.max(front.y, back.y + clearance)
+  }
   const gap = Math.min(132, w * 0.205, h * 0.33)
   const row = goal.map((_, i) => ({
     x: (i - 1.5) * gap,
@@ -183,15 +216,22 @@ function sitOut({ all, ready, out, end }: Roles, w: number, h: number, t: number
   const cw = (k: number, ratio: number) => Math.min((h * k * 900) / 1282, w * ratio)
   const small = cw(wide ? (two ? 0.46 : 0.56) : two ? 0.34 : 0.46, wide ? 0.4 : two ? 0.38 : 0.44)
   const mid = cw(wide ? 0.94 : two ? 0.46 : 0.56, wide ? 0.4 : two ? 0.46 : 0.62)
-  const final = cw(
-    wide ? (two ? 0.9 : 0.97) : two ? 0.54 : 0.84,
-    wide ? (two ? 0.27 : 0.4) : two ? 0.49 : 0.9,
+  const final = Math.max(
+    two ? 124 : 0,
+    cw(wide ? (two ? 0.9 : 0.97) : two ? 0.54 : 0.84, wide ? (two ? 0.27 : 0.4) : two ? 0.49 : 0.9),
   )
   const a = ease((t - 5460) / 360),
     b = ease((t - end) / 520)
   const size = along(along(small, mid, a), final, b)
-  const x = wide ? -w * (two ? 0.1 : 0.13) * a : 0,
-    y = wide ? 0 : along(along(-6, -h * 0.21, a), -h * (two ? 0.2 : 0.075), b)
+  const { room, columns, benchRows, courtRows, rows } = lineUp(ready.length, out.length, w)
+  const margin = wide ? 0 : Math.min(44, h * 0.09, Math.max(0, h - rows * 104))
+  const pitch = clamp((h - margin) / rows, 104, 174)
+  const courtHeight = wide ? h : Math.max(104 * courtRows, h - margin - benchRows * pitch)
+  const center = (courtHeight - h) / 2
+  const courtX = wide && out.length ? -w * (two ? 0.18 : 0.22) : 0
+  const benchX = wide ? w * (two ? 0.33 : 0.285) : 0
+  const x = along(wide ? -w * (two ? 0.1 : 0.13) * a : 0, courtX, b)
+  const y = along(wide ? 0 : along(-6, -h * 0.21, a), Math.max(center, ((size * 1282) / 900 - h) / 2), b)
   const floors = Array.from(
     { length: lanes },
     (_, i): Floor => ({
@@ -206,45 +246,55 @@ function sitOut({ all, ready, out, end }: Roles, w: number, h: number, t: number
   const places = ready.map((_, i) => {
     const ground = floors[Math.floor(i / 4)],
       p = net.targets[i % 4]
-    const gap = Math.min(along(96, 132, b), w * along(0.16, 0.205, b))
+    const gap = Math.min(96, w * 0.16)
     const to = {
       x: ground.x + p.x - size / 2,
       y: ground.y + p.y - net.height / 2 - p.size * 0.32,
       size: Math.min(size * 0.236, p.size),
     }
-    return two
+    const start = two
       ? to
       : fly(
           to,
           { x: ground.x + (i - 1.5) * gap, y: ground.y - gap * 0.34, size: gap * 0.82 },
           (t - 5460) / 360,
         )
+    if (!done) return start
+    const step = two ? final / 2 : Math.min(132, w * (wide ? 0.13 : 0.225))
+    const depth = Math.min(courtHeight / courtRows, step + 56)
+    return fly(
+      start,
+      {
+        x: ground.x + (two ? (i % 2) - 0.5 : i - 1.5) * step,
+        y: center + (two ? (i % 4 < 2 ? 0.5 : -0.5) * depth : 0),
+        size: Math.min(step * 0.8, depth - 56),
+      },
+      (t - end) / 520,
+    )
   })
   const arrivals = two ? [3300, 3300, 3300, 4140, 4140, 4960, 4960, end] : [...seats, end]
   const waiting = all.filter((id) => !ready.slice(0, -1).includes(id))
-  const room = wide ? w * 0.425 : w * 0.96
-  const cluster = (count: number, index: number, finish: boolean) => {
-    const cols = Math.min(count, Math.max(2, Math.ceil(room / (finish ? 74 : 112))))
-    const rows = Math.ceil(count / cols)
-    const span = Math.min(cols, count - Math.floor(index / cols) * cols)
-    const gap = Math.min(
-      room / cols,
-      (wide ? h * 0.86 : h * (finish ? 0.32 : 0.46)) / rows,
-      finish ? face * 1.38 : h * 0.42,
-    )
-    const coin = Math.min(gap * 0.8, finish ? face * 1.12 : h * 0.36)
-    const cx = wide ? w * (finish ? (two ? 0.32 : 0.22) : 0.24) : 0
-    const cy = wide
-      ? finish
-        ? -coin * 0.21
-        : 0
-      : finish
-        ? h / 2 - coin * 0.52 - Math.min(tablet ? 62 : 38, h * 0.1) - (rows - 1) * gap * 0.5
-        : h * 0.265
+  const waitingSpot = (index: number) => {
+    const room = wide ? w * 0.425 : w * 0.96
+    const cols = Math.min(waiting.length, Math.max(2, Math.ceil(room / 112)))
+    const rows = Math.ceil(waiting.length / cols)
+    const span = Math.min(cols, waiting.length - Math.floor(index / cols) * cols)
+    const gap = Math.min(room / cols, (wide ? h * 0.86 : h * 0.46) / rows, h * 0.42)
     return {
-      x: cx + ((index % cols) - (span - 1) / 2) * gap,
-      y: cy + (Math.floor(index / cols) - (rows - 1) / 2) * gap,
-      size: coin,
+      x: (wide ? w * 0.24 : 0) + ((index % cols) - (span - 1) / 2) * gap,
+      y: (wide ? 0 : h * 0.265) + (Math.floor(index / cols) - (rows - 1) / 2) * gap,
+      size: Math.min(gap * 0.8, h * 0.36),
+    }
+  }
+  const reserve = (index: number) => {
+    const row = Math.floor(index / columns)
+    const span = Math.min(columns, out.length - row * columns)
+    const gap = Math.min(room / columns, 148)
+    const top = wide ? (-benchRows * pitch) / 2 : h / 2 - margin - benchRows * pitch
+    return {
+      x: benchX + ((index % columns) - (span - 1) / 2) * gap,
+      y: top + (row + 0.5) * pitch,
+      size: Math.min(gap * 0.8, pitch - 56),
     }
   }
   const next = seats.find((z) => z > t)
@@ -259,7 +309,7 @@ function sitOut({ all, ready, out, end }: Roles, w: number, h: number, t: number
     const j = ready.indexOf(id),
       q = waiting.indexOf(id),
       start = ring[i]
-    const pair = q < 0 ? start : cluster(waiting.length, q, false)
+    const pair = q < 0 ? start : waitingSpot(q)
     if (j >= 0 && j < safe)
       return {
         id,
@@ -270,33 +320,32 @@ function sitOut({ all, ready, out, end }: Roles, w: number, h: number, t: number
           Math.min(90, h * 0.2),
         ),
         safe: !done,
-        tag: done && !two ? 'up' : undefined,
+        tag: done ? 'up' : undefined,
       }
     if (done)
       return {
         id,
-        ...fly(
-          pair,
-          cluster(out.length, out.indexOf(id), true),
-          (t - end) / 520,
-          Math.min(30, h * 0.08),
-        ),
+        ...fly(pair, reserve(out.indexOf(id)), (t - end) / 520, Math.min(30, h * 0.08)),
         tag: out.length > 1 ? 'up' : undefined,
       }
     const drop = ease((t - 80 - (i * 1300) / n) / 350)
     const spot = last ? fly(start, pair, (t - 5460) / 360) : { ...start, y: start.y - (1 - drop) * 38 }
     return { id, ...spot, opacity: drop, tag: 'down', light: id === hot, quiet: last && id !== hot }
   })
-  const bench = done && out.length ? cluster(out.length, 0, true) : undefined
+  const bench = done && out.length ? reserve(out.length - 1) : undefined
   return {
     people,
     floors,
     gaps: t < countIn ? [] : places.slice(safe),
     left: t >= countIn && !two && !done && !last ? ready.length - safe : undefined,
     bench: bench && {
-      x: wide ? w * (two ? 0.32 : 0.22) : 0,
+      x: benchX,
       y: bench.y + bench.size * 0.53,
-      size: Math.min(room, bench.size * 1.48 * Math.max(1, out.length * 0.87)),
+      size: Math.min(
+        room,
+        bench.size * 1.48 * columns,
+        Math.max(60, (h / 2 - bench.y - bench.size * 0.53) * 3),
+      ),
     },
   }
 }

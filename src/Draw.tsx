@@ -6,7 +6,7 @@ import { type RecordOfDraw, name, names, clockLabel, player, hasFour } from './d
 import { useClub } from './context'
 import { Avatar } from './ui'
 import { NightCourt } from './NightCourt'
-import { cast, beatAt, position, type Roles, type View } from './draw-clock'
+import { cast, beatAt, drawHeight, position, settledAt, type Roles, type View } from './draw-clock'
 import { commentary } from './DrawWords'
 import { useDrawClock } from './useDrawClock'
 import './match-draw.css'
@@ -59,9 +59,14 @@ function DrawField({
   const { w, h } = area
   const { people, gaps, floors, bench, left } = position(roles, w || 280, h || 300, time)
   const count = beatAt(time)
-  const end = time >= roles.end
+  const end = time >= settledAt(roles)
   return (
-    <div ref={container} className="draw-field" aria-hidden={!end}>
+    <div
+      ref={container}
+      className="draw-field"
+      aria-hidden={!end}
+      style={{ minHeight: w ? drawHeight(roles, w) : undefined }}
+    >
       {w > 0 && h > 0 && (
         <>
           {floors.map(({ x, y, w: width, camera, style }, i) => (
@@ -110,9 +115,10 @@ function DrawField({
             const label = name(g, id)
             const alias = end ? player(g, id)?.alias : undefined
             const proportion = tag ? Math.max(0.68, Math.min(1, size / 52)) : 1
-            const textLimit = tag
-              ? Math.max(26, Math.min(124, w - 2 * Math.abs(x) - 6, Math.max(61, size * 1.2)))
-              : 0
+            const textLimit = Math.max(
+              26,
+              Math.min(124, w - 2 * Math.abs(x) - 6, end ? size * 1.14 : Math.max(61, size * 1.2)),
+            )
             const canOpen = end && size >= 32 && !!player(g, id)
             const body = (
               <>
@@ -124,8 +130,8 @@ function DrawField({
                     className="draw-call"
                     dir="auto"
                     style={{
-                      transform: translate(0, size / 2 + 11) + ' translate(-50%,-50%)',
-                      maxWidth: Math.max(44, size * 1.18),
+                      transform: translate(0, size / 2 + 13) + ' translate(-50%,-50%)',
+                      maxWidth: textLimit,
                     }}
                   >
                     {alias}
