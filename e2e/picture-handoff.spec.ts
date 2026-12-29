@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test'
 import { makeDemo } from '../shared/demo'
+import { picture } from './readability'
 
 async function stats(page: Page) {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -76,6 +77,30 @@ test('the fallback copies only the image from the preview and a blocked clipboar
   const sheet = await stats(page)
   const copy = sheet.getByRole('button', { name: 'Copy image', exact: true })
   await expect(copy).toBeVisible()
+  for (const width of [320, 1440, 390]) {
+    await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 })
+    await copy.press('End')
+    await expect(copy).toBeFocused()
+    await expect(copy).toBeInViewport({ ratio: 1 })
+    const focus = await copy.evaluate((button) => {
+      const area = button.closest('.sheet-scroll')!
+      const start = area.getBoundingClientRect().left + area.clientLeft
+      const box = button.getBoundingClientRect()
+      const style = getComputedStyle(button)
+      const extent = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+      return {
+        visible: button.matches(':focus-visible'),
+        extent,
+        left: box.left - start,
+        right: start + area.clientWidth - box.right,
+      }
+    })
+    await picture(page, 'copy-focus-' + width)
+    expect(focus.visible).toBe(true)
+    expect(focus.extent).toBeGreaterThanOrEqual(7)
+    expect.soft(focus.left).toBeGreaterThanOrEqual(focus.extent)
+    expect.soft(focus.right).toBeGreaterThanOrEqual(focus.extent)
+  }
   await copy.click()
   await expect(sheet.getByRole('status')).toHaveText('Copied. Paste it anywhere.')
   expect(await page.evaluate(() => Reflect.get(window, 'mime'))).toEqual(['image/png'])
