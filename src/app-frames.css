@@ -568,6 +568,28 @@
   transform: translateX(19px);
   background: var(--pr-c-night);
 }
+@media (forced-colors: active) {
+  /* System palettes can replace both fills and remove the track shadow. */
+  .toggle > .switch {
+    outline: 2px solid ButtonText;
+    outline-offset: -2px;
+  }
+  .toggle > .switch::before {
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 10px solid ButtonText;
+  }
+  .toggle:disabled {
+    opacity: 1;
+  }
+  .toggle:disabled > .switch {
+    outline-color: GrayText;
+  }
+  .toggle:disabled > .switch::before {
+    border-color: GrayText;
+  }
+}
 .meter {
   height: 8px;
   background: var(--tint);
