@@ -296,6 +296,37 @@ test('monthly totals and partnership boosts agree with the whole history', () =>
   }
 })
 
+test('Home keeps the same form when the match also shows the head-to-head challenge', () => {
+  const squad = ['p0', 'p1', 'p2', 'p3', 'p4']
+  const win: Score['sets'] = [
+    [6, 2],
+    [6, 1],
+  ]
+  const one = game(1, win)
+  const two = game(2, win, false, ['p1', 'p0', 'p3', 'p2'])
+  const rest = game(3, win, false, ['p2', 'p3', 'p4', 'p1'])
+  const scratch = { ...game(4, win), cancelled: true }
+  const next = { ...game(5, win), score: undefined }
+  const games = [next, scratch, rest, two, one]
+  const solo = runBook(games, [], squad)
+  const withMatch = runBook(games, [next, one], squad)
+  assert.deepEqual(solo.home, withMatch.home)
+  assert.equal(solo.byGame.size, 0)
+  assert.equal(withMatch.byGame.size, 2)
+  assert.equal(solo.home.find((r) => r.ids.length === 1 && r.ids[0] === 'p0')?.run, 2)
+  const goal = withMatch.byGame.get(next.id)!.find((r) => r.ids.includes('p0') && r.goal)?.goal
+  assert.equal(goal?.label, 'Win {0} in a row together')
+  assert.equal(goal?.n, 3)
+  const played = record(games, 'p0').played
+  assert.deepEqual(
+    played.map((m) => m.id),
+    [one.id, two.id],
+  )
+  for (const rival of squad.slice(1)) {
+    assert.deepEqual(record(played, 'p0', rival, 'against'), record(games, 'p0', rival, 'against'))
+  }
+})
+
 test('a pair keeps a run across a sit-out and a change of partner. Only confirmation settles the bet', () => {
   const codes = ['p0', 'p1', 'p2', 'p3', 'p4']
   const win: Score['sets'] = [
