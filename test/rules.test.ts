@@ -245,3 +245,18 @@ test('a Playtomic share uses the sender’s language, but the group still picks 
     assert.equal(shareBooking('📅 ' + date + ', 19:30 (90 min)', today).day, day, date)
   assert.deepEqual(shareBooking('4/4 jugadores\n✅ Toni (3.5)', today), {})
 })
+
+test('a January Playtomic share pasted in December books next year without player details', () => {
+  const january = shareBooking(
+    '*PARTIDO EN CLUB DEL MAR*\n📅 sábado 2 de enero, 10:00 (90 min)\n📍 Valencia\nPista 3\n✅ Alex Ejemplo (2.1)\nhttps://app.playtomic.com/t/example',
+    '2026-12-29',
+  )
+  assert.deepEqual(january, {
+    venue: 'Club Del Mar',
+    court: 'Pista 3',
+    day: '2027-01-02',
+    time: '10:00',
+    minutes: 90,
+    link: 'https://app.playtomic.com/t/example',
+  })
+})
