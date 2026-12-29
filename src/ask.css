@@ -494,6 +494,10 @@
   font-weight: 650;
   min-height: 36px;
 }
+.app .paint-squad .no-time > span {
+  position: sticky;
+  inset-inline-start: calc(var(--names) + var(--space) + var(--pr-space-3));
+}
 .app .paint-shortcuts {
   font-size: 0.9rem;
   gap: var(--pr-space-3);

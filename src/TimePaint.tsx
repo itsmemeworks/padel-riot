@@ -565,7 +565,7 @@ export function TimePaint({ slots, selected, set, disabled, large = false, votes
                     ))
                   ) : (
                     <div role="gridcell" aria-colspan={cells.length} className="no-time">
-                      {votes[p.id] ? tr('None of these work') : tr('Hasn’t said')}
+                      <span>{votes[p.id] ? tr('None of these work') : tr('Hasn’t said')}</span>
                     </div>
                   )}
                 </div>
